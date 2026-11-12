@@ -167,5 +167,13 @@
     ],
     "kind": "code",
     "hotExempt": true
+  },
+  "CARDS": {
+    "sites": [
+      "kpop",
+      "hub"
+    ],
+    "kind": "code",
+    "hotExempt": true
   }
 }
