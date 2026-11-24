@@ -1,0 +1,442 @@
+// The handlers behind the routes of lane D (fan side and staff side). Route files are one-line wrappers, so the same functions run in the
+// route tests against the fake store. Order of every handler: lib/community/server/route-kit.ts `run`. Staff handlers answer 404 to
+// everyone who is not staff at aal2. The admin handlers live in admin-handlers.ts (they need requireAdmin first).
+
+import { after } from 'next/server';
+
+import { clientIp, ipHash } from '@/lib/passport/ticket';
+import { SITE } from '@/lib/site/registry';
+
+import { emailOn } from '../flags';
+import { MODERATION } from '../limits';
+import { REPORT_REASONS, RULE_CODES } from '../types';
+
+import { ackMail, sendToAddress } from './email';
+import { applyEffects, sendNoticeEmailAfterUndo } from './notify';
+import { buildStatement } from './notices';
+import { cmAnon, cmService, cmUser } from './rpc';
+import { fail, flagOff, json, notFound, query, run, sameSiteOrigin, toInt } from './route-kit';
+import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
+
+import type { NextRequest, NextResponse } from 'next/server';
+import type { CmQueueItem, ModActBody, ReportBody } from '../contract.types';
+import type { ModAction, RuleCode, ReportReason } from '../types';
+
+const SITE_ID = SITE.id;
+const FAN = { write: true, who: 'signed_in', site: SITE_ID, flag: 'community' } as const;
+const STAFF_WRITE = { write: true, who: 'staff', site: SITE_ID, flag: 'community' } as const;
+const STAFF_READ = { write: false, who: 'staff', site: SITE_ID, flag: 'community' } as const;
+
+/** Run after the response when Next allows it (`after`), else right away (tests, scripts). Never throws. */
+export function defer(fn: () => Promise<unknown>): void {
+  const go = (): Promise<void> => fn().then(() => undefined, () => undefined);
+  try {
+    after(go);
+  } catch {
+    void go();
+  }
+}
+
+const reason = lit(...REPORT_REASONS);
+const ruleCode = lit(...RULE_CODES);
+
+// ---------------------------------------------------------------------------------------------
+// Fan side
+
+const reportBody = obj({
+  target_type: lit('message', 'post', 'comment', 'member', 'space'),
+  target_id: str(1, 64),
+  reason,
+  details: opt(str(0, 500)),
+  space: opt(int(1)),
+});
+
+/** POST /api/community/reports */
+export function postReport(req: NextRequest): Promise<NextResponse> {
+  return run<ReportBody>(req, { ...FAN, parse: reportBody as never }, async ({ userId, body }) => {
+    const r = await cmService().call('cm_report', {
+      p_actor: userId,
+      p_site: SITE_ID,
+      p_space: body.space ?? null,
+      p_target_type: body.target_type,
+      p_target_id: body.target_id,
+      p_reason: body.reason,
+      p_details: body.details ?? null,
+    });
+    await applyEffects(r.effects);
+    return { ok: true, report_id: r.report_id, hidden: r.hidden };
+  });
+}
+
+/** GET /api/community/reports: "You reported 3 things this month; 2 led to action". */
+export function getMyReports(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...FAN, write: false }, async ({ userId }) => cmUser(userId).call('cm_my_reports', {}));
+}
+
+// The public notice form (S37): no sign-in, honeypot `website`, hashed-IP limiter, same Origin rule.
+const noticeBody = obj({
+  url: str(8, 500),
+  reason,
+  explanation: str(10, 2000),
+  name: opt(str(0, 100)),
+  email: opt(str(0, 200)),
+  good_faith: lit(true),
+  website: opt(str(0, 200)),
+});
+
+const buckets = new Map<string, { start: number; n: number }>();
+const HOUR = 3_600_000;
+
+/** True while this hash may still send a notice at `now` (5 an hour). */
+export function noticeUnderLimit(hash: string, now: number): boolean {
+  if (buckets.size > 5000) for (const [k, v] of buckets) if (now - v.start >= HOUR) buckets.delete(k);
+  const b = buckets.get(hash);
+  if (!b || now - b.start >= HOUR) {
+    buckets.set(hash, { start: now, n: 1 });
+    return true;
+  }
+  b.n += 1;
+  return b.n <= MODERATION.publicNoticePerHour;
+}
+export function resetNoticeLimit(): void {
+  buckets.clear();
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** POST /api/community/notice */
+export async function postNotice(req: NextRequest): Promise<NextResponse> {
+  try {
+    const { communityOn } = await import('../flags');
+    if (!communityOn()) return flagOff();
+    if (!sameSiteOrigin(req)) return json({ error: 'bad_origin' }, 403);
+    let raw: unknown;
+    try {
+      raw = await req.json();
+    } catch {
+      return json({ error: 'bad_shape' }, 400);
+    }
+    const body = noticeBody(raw);
+    if (!body) return json({ error: 'bad_shape' }, 400);
+    // The honeypot: a bot fills it. Answer like a success, store nothing.
+    if (body.website && body.website.trim() !== '') return json({ ok: true });
+    if (body.email && body.email !== '' && !EMAIL.test(body.email)) return json({ error: 'bad_shape' }, 400);
+    // Without NET_IP_HASH_SALT every caller shares one bucket, so the form stays closed to floods.
+    const hash = ipHash(clientIp(req.headers)) ?? ipHash('no-address') ?? 'no-salt';
+    if (!noticeUnderLimit(hash, Date.now())) return json({ error: 'rate_limited', retry_after: 3600 }, 429);
+    const email = body.email && body.email !== '' ? body.email : undefined;
+    const r = await cmService().call('cm_report', {
+      p_actor: null,
+      p_site: SITE_ID,
+      p_target_type: 'url',
+      p_target_id: body.url.trim().slice(0, 500),
+      p_reason: body.reason,
+      p_notifier: { explanation: body.explanation.trim(), good_faith: true, ...(body.name ? { name: body.name } : {}), ...(email ? { email } : {}) },
+      p_ip_hash: hash,
+    });
+    await applyEffects(r.effects);
+    if (email && emailOn()) defer(() => sendToAddress(email, ackMail(SITE.brand.name, 'received', body.url.trim())));
+    return json({ ok: true });
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** GET /api/community/notices/[id]: the notice of the viewer with its statement of reasons (six parts). */
+export function getNotice(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, { ...FAN, write: false }, async ({ userId }) => {
+    const nid = toInt(id);
+    if (!nid || nid < 1) return notFound();
+    const notice = await cmUser(userId).call('cm_my_notice', { p_id: nid });
+    return { notice, statement: buildStatement(notice) };
+  });
+}
+
+const appealBody = obj({ body: str(1, 1000) });
+
+/** POST /api/community/notices/[id]/appeals */
+export function postAppeal(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, { ...FAN, parse: appealBody }, async ({ userId, body }) => {
+    const nid = toInt(id);
+    if (!nid || nid < 1) return notFound();
+    const r = await cmService().call('cm_appeal', { p_actor: userId, p_bundle: nid, p_body: body.body });
+    // The fan is never told who will decide, only when.
+    return { ok: true, appeal_id: r.appeal_id, due_at: r.due_at };
+  });
+}
+
+const applyBody = obj({
+  target: str(2, 60),
+  timezone: str(1, 60),
+  hours: int(2, 80),
+  languages: arr(str(2, 30), 1, 8),
+  why: str(1, 300),
+  answers: arr(str(1, 500), 3, 3),
+  adult: lit(true),
+  code_accepted: lit(true),
+});
+
+/** POST /api/community/apply */
+export function postApply(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...FAN, parse: applyBody }, async ({ userId, body }) => {
+    const r = await cmService().call('cm_apply', {
+      p_actor: userId,
+      p_space_target: body.target,
+      p_site: SITE_ID,
+      p_answers: { timezone: body.timezone, hours: body.hours, languages: body.languages, why: body.why, answers: body.answers },
+      p_adult: body.adult,
+      p_code_accepted: body.code_accepted,
+    });
+    return { ok: true, application_id: r.application_id };
+  });
+}
+
+const withdrawBody = obj({ application: int(1) });
+/** DELETE /api/community/apply */
+export function deleteApply(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...FAN, parse: withdrawBody }, async ({ userId, body }) => {
+    await cmService().call('cm_apply_withdraw', { p_actor: userId, p_application: body.application });
+    return { ok: true };
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Staff side (aal2, 404 for everyone else)
+
+const SOURCES = ['all', 'reports', 'held', 'flags', 'appeals', 'escalations'] as const;
+
+/** GET /api/community/mod/queue?space=&site=&filter=&cursor=&limit=  or  ?key= (one item with its context) */
+export function getQueue(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => {
+    const q = query(req);
+    if (q.key) return cmService().call('cm_queue_item', { p_actor: userId, p_key: q.key });
+    const filter = (SOURCES as readonly string[]).includes(q.filter ?? 'all') ? ((q.filter ?? 'all') as CmQueueItem['source'] | 'all') : 'all';
+    return cmService().call('cm_queue', {
+      p_actor: userId,
+      p_space: toInt(q.space) ?? null,
+      p_site: q.site === 'kpop' || q.site === 'anime' || q.site === 'hub' ? q.site : SITE_ID,
+      p_filter: filter,
+      p_cursor: q.cursor ?? null,
+      p_limit: toInt(q.limit) ?? 50,
+    });
+  });
+}
+
+const claimBody = obj({ report_ids: arr(int(1), 1, 50), space: opt(int(1)) });
+/** POST /api/community/mod/queue: "Lucie is looking at this" */
+export function postClaim(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: claimBody }, async ({ userId, body }) =>
+    cmService().call('cm_queue_claim', { p_actor: userId, p_report_ids: body.report_ids, p_space: body.space ?? null }),
+  );
+}
+
+const actItem = obj({ action: lit(...(['hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'report_dismiss', 'escalate'] as const)), duration_s: opt(nullable(int(0))), detail: opt(any) });
+const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
+  const undo = obj({ undo: int(1) })(raw);
+  if (undo) return undo;
+  const b = obj({
+    space: opt(int(1)),
+    target_type: lit('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link'),
+    target_id: str(1, 64),
+    actions: arr(any, 1, 4),
+    rule: opt(ruleCode),
+    reason: opt(str(0, 500)),
+    report: opt(int(1)),
+  })(raw);
+  if (!b) return null;
+  const items = (b.actions as unknown[]).map((a) => actItem(a));
+  if (items.some((x) => x === null)) return null;
+  return b as unknown as ModActBody;
+};
+
+/** POST /api/community/mod/actions: a whole decision (several actions, one rule, one reason), or `{ undo: bundle }` within 10 seconds. */
+export function postAction(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: modActBody }, async ({ userId, body }) => {
+    if ('undo' in body) {
+      const r = await cmService().call('cm_mod_undo', { p_actor: userId, p_bundle: body.undo });
+      await applyEffects(r.effects);
+      return { ok: true, bundle_id: r.bundle_id };
+    }
+    const b = body as ModActBody;
+    const r = await cmService().call('cm_mod_act', {
+      p_actor: userId,
+      p_space: b.space ?? null,
+      p_site: SITE_ID,
+      p_target_type: b.target_type,
+      p_target_id: b.target_id,
+      p_actions: b.actions,
+      p_rule: b.rule ?? null,
+      p_reason: b.reason ?? null,
+      p_report: b.report ?? null,
+    });
+    await applyEffects(r.effects);
+    if (r.notify_email) defer(() => sendNoticeEmailAfterUndo({ actor: userId, space: b.space ?? null, target: { type: b.target_type, id: b.target_id }, result: r }));
+    return {
+      ok: true,
+      bundle_id: r.bundle_id,
+      notice_id: r.notice_id,
+      actions: b.actions.map((a) => a.action as ModAction),
+      /** The sheet shows "Undo" for this long. */
+      undo_seconds: r.notice_id !== null || b.actions.some((a) => ['hide', 'delete', 'mute', 'ban', 'community_mute', 'community_ban', 'age_hold', 'lock', 'warn'].includes(a.action)) ? 10 : 0,
+    };
+  });
+}
+
+/** GET /api/community/mod/log?space=&site=&staff=&action=&from=&cursor=&limit= */
+export function getLog(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => {
+    const q = query(req);
+    return cmService().call('cm_audit', {
+      p_actor: userId,
+      p_space: toInt(q.space) ?? null,
+      p_site: q.site === 'kpop' || q.site === 'anime' || q.site === 'hub' ? q.site : null,
+      p_staff: q.staff ?? null,
+      p_action: (q.action as ModAction | undefined) ?? null,
+      p_from: q.from ?? null,
+      p_cursor: q.cursor ?? null,
+      p_limit: toInt(q.limit) ?? 50,
+    });
+  });
+}
+
+/** GET /api/community/mod/appeals/[id]: the appeal as a queue item with its action rows. */
+export function getAppeal(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => {
+    const n = toInt(id);
+    if (!n || n < 1) return notFound();
+    return cmService().call('cm_queue_item', { p_actor: userId, p_key: `appeal:${n}` });
+  });
+}
+
+const decideBody = obj({ outcome: lit('upheld', 'reversed'), note: str(1, 500) });
+/** POST /api/community/mod/appeals/[id] */
+export function postDecide(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: decideBody }, async ({ userId, body }) => {
+    const n = toInt(id);
+    if (!n || n < 1) return notFound();
+    const r = await cmService().call('cm_appeal_decide', { p_actor: userId, p_appeal: n, p_outcome: body.outcome, p_note: body.note });
+    await applyEffects(r.effects);
+    return { ok: true, status: r.status, restored: r.restored };
+  });
+}
+
+// Rooms and space settings (space admin and above; the RPC checks the role).
+const channelCreate = obj({
+  space: int(1),
+  kind: lit('chat', 'event'),
+  slug: str(2, 32),
+  name: str(1, 32),
+  topic: opt(nullable(str(0, 160))),
+  min_write_role: opt(lit('member', 'trusted', 'moderator')),
+  spoiler_room: opt(bool),
+  starts_at: opt(nullable(str(10, 40))),
+  ends_at: opt(nullable(str(10, 40))),
+});
+const channelPatch = obj({ channel: int(1), patch: any });
+
+/** GET /api/community/mod/channels?site=&slug= : the rooms of a space (public read, for the settings screen) */
+export function getChannels(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async () => {
+    const q = query(req);
+    if (!q.slug) return json({ error: 'bad_shape' }, 400);
+    const r = await cmAnon().call('cm_get_space', { p_site: q.site === 'anime' || q.site === 'hub' ? q.site : SITE_ID, p_slug: q.slug });
+    return r ?? notFound();
+  });
+}
+
+export function postChannel(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: channelCreate }, async ({ userId, body }) =>
+    cmService().call('cm_channel_create', {
+      p_actor: userId,
+      p_space: body.space,
+      p_kind: body.kind,
+      p_slug: body.slug,
+      p_name: body.name,
+      p_topic: body.topic ?? null,
+      ...(body.min_write_role ? { p_min_write_role: body.min_write_role } : {}),
+      ...(body.spoiler_room !== undefined ? { p_spoiler_room: body.spoiler_room } : {}),
+      p_starts_at: body.starts_at ?? null,
+      p_ends_at: body.ends_at ?? null,
+    }),
+  );
+}
+
+export function patchChannel(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: channelPatch }, async ({ userId, body }) => {
+    const r = await cmService().call('cm_channel_update', { p_actor: userId, p_channel: body.channel, p_patch: body.patch as never });
+    await applyEffects(r.effects);
+    return { channel: r.channel };
+  });
+}
+
+/** GET /api/community/mod/spaces/[id]?q=&cursor= : members with tier, sanctions, notes */
+export function getSpaceMembers(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => {
+    const sid = toInt(id);
+    if (!sid) return notFound();
+    const q = query(req);
+    return cmService().call('cm_member_list', { p_actor: userId, p_space: sid, p_q: q.q ?? null, p_cursor: q.cursor ?? null, p_limit: toInt(q.limit) ?? 50 });
+  });
+}
+
+const spacePatch = obj({
+  tagline: opt(nullable(str(0, 120))),
+  welcome: opt(nullable(str(0, 280))),
+  join_notices: opt(bool),
+  default_tab: opt(lit('posts', 'chat')),
+  rules_extra: opt(arr(str(1, 200), 0, 3)),
+});
+/** PATCH /api/community/mod/spaces/[id] */
+export function patchSpace(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: spacePatch }, async ({ userId, body }) => {
+    const sid = toInt(id);
+    if (!sid) return notFound();
+    return cmService().call('cm_space_update', { p_actor: userId, p_space: sid, p_patch: body as never });
+  });
+}
+
+const noteBody = obj({ user: str(8, 64), body: str(1, 500) });
+/** POST /api/community/mod/spaces/[id]: a private note on a member */
+export function postNote(req: NextRequest, id: string): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: noteBody }, async ({ userId, body }) => {
+    const sid = toInt(id);
+    if (!sid) return notFound();
+    return cmService().call('cm_member_note', { p_actor: userId, p_space: sid, p_user: body.user, p_body: body.body });
+  });
+}
+
+/** GET /api/community/mod/roles?space= */
+export function getRoles(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => cmService().call('cm_staff_list', { p_actor: userId, p_space: toInt(query(req).space) ?? null }));
+}
+
+const roleBody = obj({ space: int(1), target: str(8, 64), role: nullable(lit('moderator', 'space_admin')) });
+/** POST /api/community/mod/roles: appoint (role) or revoke (role null) */
+export function postRole(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: roleBody }, async ({ userId, body }) => {
+    const r = body.role
+      ? await cmService().call('cm_grant_role', { p_actor: userId, p_space: body.space, p_target: body.target, p_role: body.role })
+      : await cmService().call('cm_revoke_role', { p_actor: userId, p_space: body.space, p_target: body.target });
+    await applyEffects(r.effects);
+    return { ok: true, member: r.member };
+  });
+}
+
+const gifBlockBody = obj({ provider: lit('klipy', 'fixture'), id: str(1, 64), rule: ruleCode, reason: str(1, 500), report: opt(int(1)) });
+/** POST /api/community/mod/gifs/block: "Block this GIF everywhere" (moderator and above, not probation: the RPC checks) */
+export function postGifBlock(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, flag: 'gifs', parse: gifBlockBody }, async ({ userId, body }) => {
+    const r = await cmService().call('cm_gif_block', {
+      p_actor: userId,
+      p_provider: body.provider,
+      p_gif_id: body.id,
+      p_rule: body.rule as RuleCode,
+      p_reason: body.reason,
+      p_report: body.report ?? null,
+    });
+    await applyEffects(r.effects, { gif: { p: body.provider, id: body.id } });
+    return { ok: true, places: r.places, authors: r.authors, block_id: r.block_id };
+  });
+}
+
+export type { ReportReason };

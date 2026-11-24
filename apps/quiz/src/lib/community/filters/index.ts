@@ -8,3 +8,4 @@ export { CARE_CARD, FILTER_MESSAGES } from './messages';
 export { duplicateKey } from './normalise';
 export { countMentions } from './spam';
 export * from './types';
+export { loadFilterData, loadSpaceNames, dropFilterCache, useFilterReader } from './load';

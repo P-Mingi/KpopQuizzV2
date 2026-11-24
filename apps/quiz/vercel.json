@@ -106,6 +106,18 @@
     {
       "path": "/api/cron/cards-push",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/community-daily-thread",
+      "schedule": "20 0 * * *"
+    },
+    {
+      "path": "/api/cron/community-daily",
+      "schedule": "35 3 * * *"
+    },
+    {
+      "path": "/api/cron/community-digest",
+      "schedule": "17 8 * * 1"
     }
   ]
 }

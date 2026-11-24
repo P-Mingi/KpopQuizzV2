@@ -75,7 +75,7 @@ describe('every admin page calls requireAdmin', () => {
   it('finds the 22 kpop pages and the anime ones of ADMIN-0, plus the two MFA pages on each build', () => {
     const kpop = adminPages.filter((f) => f.startsWith(KPOP_ADMIN) && !isMfa(f));
     const anime = adminPages.filter((f) => f.startsWith(ANIME_ADMIN) && !isMfa(f));
-    expect(kpop.length).toBe(22);
+    expect(kpop.length).toBe(23); // 22 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests)
     expect(anime.length).toBe(4);
     expect(adminPages.filter(isMfa).sort()).toEqual([
       `${KPOP_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${KPOP_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
@@ -150,7 +150,7 @@ function importedBody(text: string, name: string, file: string): string | null {
 
 describe('every route under api/admin is guarded, method by method', () => {
   it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), all under api/admin (a route in a page tree would need its own review)', () => {
-    expect(adminRoutes.length).toBe(51);
+    expect(adminRoutes.length).toBe(54); // 51 + 3 of COMMUNITY-1 (admin/community/[...path], gifs, gifs/[id]/still)
     expect(adminRoutes.filter((f) => !f.startsWith(`${API_ADMIN}/`))).toEqual([]);
   });
 

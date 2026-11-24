@@ -1,0 +1,260 @@
+'use client';
+
+// Owner console, tab Roles (board S30): applications (interview, accept and appoint, decline with a message), the staff list with
+// probation, actions in 30 days and the reversal rate (coaching above 20%, per moderator from 5 decided appeals), away flags, appoint and
+// revoke, and the global admins. The age band is never shown: only "Eligible for staff". Lane D (CMD).
+
+import { useEffect, useState } from 'react';
+
+import {
+  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationDue, probationLine,
+  reversalView, sortApplications, spaceForTarget, spaceTitle,
+} from '@/lib/community/console-view';
+import { adminApi, modApi } from '@/lib/community/mod-client';
+
+import { Btn, Chip, Dialog, DialogFoot, ErrorLine, Field, Heading, Loaded, Panel, Table, TextInput, Toast, tdCls, textareaCls, trCls, useToast } from './ui';
+import { failText, useLoad } from './use-load';
+
+import type { CmAdminSpace, CmApplicationView, CmStaffRowView } from '@/lib/community/contract.types';
+import type { ApiResult } from '@/lib/community/mod-client';
+
+export interface RolesData { staff: CmStaffRowView[]; applications: CmApplicationView[]; spaces: CmAdminSpace[] }
+export type RolesAsk =
+  | { kind: 'decline' | 'accept'; application: number }
+  | { kind: 'revoke' | 'admin'; user: string; space: number }
+  | { kind: 'global_off'; user: string }
+  | null;
+
+async function loadRoles(): Promise<ApiResult<RolesData>> {
+  const [s, a, sp] = await Promise.all([adminApi.staff(), adminApi.applications(), adminApi.spaces()]);
+  if (!s.ok) return s;
+  if (!a.ok) return a;
+  return { ok: true, data: { staff: s.data.staff, applications: a.data.applications, spaces: sp.ok ? sp.data.spaces : [] } };
+}
+
+export interface RolesTabProps { initial?: RolesData; ask?: RolesAsk; selected?: number; nowMs?: number }
+
+export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesTabProps): React.ReactElement {
+  const load = useLoad(loadRoles, initial);
+  const [ask, setAsk] = useState<RolesAsk>(askIn);
+  const [sel, setSel] = useState(selected ?? 0);
+  const [note, setNote] = useState('');
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [gid, setGid] = useState('');
+  const [gnote, setGnote] = useState('');
+  const toast = useToast();
+  const [now, setNow] = useState(nowMs ?? 0);
+  useEffect(() => { if (nowMs === undefined) setNow(Date.now()); }, [nowMs]);
+
+  const d = load.data;
+  const spaces = d?.spaces ?? [];
+  const nameOf = (id: number | null): string => {
+    if (id === null) return 'All';
+    const s = spaces.find((x) => x.id === id);
+    return s ? spaceTitle(s) : `Space ${id}`;
+  };
+  const apps = d ? sortApplications(d.applications.filter((a) => a.status === 'submitted' || a.status === 'interview' || a.status === 'accepted')) : [];
+  const cur = apps[Math.min(sel, Math.max(0, apps.length - 1))] ?? null;
+  const staff = d?.staff ?? [];
+  const globals = staff.filter((s) => s.role === 'global_admin');
+  const due = probationDue(staff, now || Date.now());
+
+  const act = async (fn: () => Promise<string | null>, done: string): Promise<void> => {
+    setBusy(true);
+    const e = await fn();
+    setBusy(false);
+    if (e === null) {
+      setAsk(null);
+      setError(null);
+      setNote('');
+      setMsg('');
+      toast.say(done);
+      load.reload();
+    } else setError(e);
+  };
+  const decide = (id: number, status: 'interview' | 'accepted' | 'declined', text: string): Promise<string | null> => adminApi.decideApplication(id, status, text.trim() || undefined).then((r) => (r.ok ? null : failText(r)));
+
+  const appSpaceName = (a: CmApplicationView): string => {
+    const sp = spaceForTarget(spaces, a.site_id, a.target);
+    return sp ? spaceTitle(sp) : a.target;
+  };
+  const askApp = ask && (ask.kind === 'decline' || ask.kind === 'accept') ? (d?.applications.find((a) => a.id === ask.application) ?? null) : null;
+  const askStaff = ask && (ask.kind === 'revoke' || ask.kind === 'admin') ? (staff.find((s) => s.user.id === ask.user && s.space_id === ask.space) ?? null) : null;
+
+  return (
+    <div>
+      <Heading sub="Applications, staff and global admins. The age band is never shown: only Eligible for staff, yes or no.">Roles</Heading>
+      <Loaded loading={load.loading} error={load.error}>
+        {d ? (
+          <div className="flex flex-col gap-6">
+            {due.length ? (
+              <div className="flex flex-col gap-2" aria-label="Probation reviews">
+                {due.map((s) => (
+                  <Panel key={`${s.user.id}-${s.space_id}`} label="Probation review">
+                    <p className="font-semibold text-primary">{probationLine(s)}</p>
+                    <p className="text-sm text-secondary">{s.actions_30d} actions in 30 days, {s.appeals_decided} appeals decided, {reversalView(s.reversal_rate, s.appeals_decided).text}. You read the actions in the log every week.</p>
+                    <div className="mt-2 flex gap-2">
+                      <a href="#cm-staff" className="inline-flex h-8 items-center rounded-full border border-default px-3 text-xs font-semibold text-primary">Review</a>
+                      {canRevoke(s) ? <Btn small onClick={() => setAsk({ kind: 'revoke', user: s.user.id, space: s.space_id! })}>End probation</Btn> : null}
+                    </div>
+                  </Panel>
+                ))}
+              </div>
+            ) : null}
+
+            <section aria-labelledby="cm-apps">
+              <h3 id="cm-apps" className="mb-2 text-base font-bold text-primary">Applications</h3>
+              {apps.length === 0 || !cur ? (
+                <Panel><p className="font-semibold text-primary">None pending</p><p className="text-sm text-secondary">No applications waiting. New ones arrive from /community/apply and from "I would help moderate".</p></Panel>
+              ) : (
+                <div className="grid grid-cols-[280px_1fr] gap-4">
+                  <ul aria-label="Applications" className="flex flex-col gap-2">
+                    {apps.map((a, i) => (
+                      <li key={a.id}>
+                        <button type="button" aria-current={a === cur ? 'true' : undefined} onClick={() => { setSel(i); setNote(''); }} className={`w-full rounded-lg border p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${a === cur ? 'border-2 border-accent bg-surface' : 'border-default'}`}>
+                          <span className="flex items-center justify-between gap-2"><span className="font-bold text-primary">@{a.applicant.handle}</span><Chip>{APPLICATION_STATUS_LABEL[a.status]}</Chip></span>
+                          <span className="block text-xs text-secondary">{a.target} {'·'} {SITE_NAME[a.site_id]}</span>
+                          <span className="block text-xs text-secondary">{formatDay(a.created_at)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <Panel label={`Application of ${cur.applicant.handle}`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-base font-bold text-primary">@{cur.applicant.handle}</p>
+                        <p className="text-xs text-secondary">for {cur.target} {'·'} {formatDay(cur.created_at)}</p>
+                      </div>
+                      <Chip tone="warn">Answer within 7 days: {formatLeft(new Date(Date.parse(cur.created_at) + 7 * 86_400_000).toISOString(), now || Date.now())}</Chip>
+                    </div>
+                    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Facts">
+                      <li><Chip tone={cur.adult_confirmed ? 'ok' : 'warn'}>Eligible for staff: {cur.adult_confirmed ? 'yes' : 'no'}</Chip></li>
+                      <li><Chip>Account {cur.account_age_days >= 60 ? `${Math.floor(cur.account_age_days / 30)} months` : `${cur.account_age_days} days`}</Chip></li>
+                      <li><Chip>{SITE_NAME[cur.site_id]}</Chip></li>
+                    </ul>
+                    <dl className="mt-3 flex flex-col gap-2 text-sm">
+                      {answerRows(cur.answers as Record<string, unknown>).map((r) => (
+                        <div key={r.q}><dt className="font-semibold text-primary">{r.q}</dt><dd className="text-secondary">{r.a}</dd></div>
+                      ))}
+                    </dl>
+                    <div className="mt-3">
+                      <Field label="Your notes (private, 500)">{(id) => <textarea id={id} maxLength={500} rows={3} className={textareaCls} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+                    </div>
+                    <ErrorLine text={ask === null ? error : null} />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Btn disabled={busy || cur.status !== 'submitted'} onClick={() => void act(() => decide(cur.id, 'interview', note), `Interview set for @${cur.applicant.handle}.`)}>Invite to interview</Btn>
+                      <Btn tone="primary" disabled={busy || cur.status === 'declined'} onClick={() => setAsk({ kind: 'accept', application: cur.id })}>Accept and appoint</Btn>
+                      <Btn tone="danger" disabled={busy} onClick={() => setAsk({ kind: 'decline', application: cur.id })}>Decline</Btn>
+                    </div>
+                  </Panel>
+                </div>
+              )}
+            </section>
+
+            <section aria-labelledby="cm-staff-h" id="cm-staff">
+              <h3 id="cm-staff-h" className="mb-2 text-base font-bold text-primary">Staff</h3>
+              <Table caption="Staff" head={['Staff', 'Role', 'Spaces', 'Probation end', 'Actions 30 d', 'Reversal rate', '']}>
+                {staff.filter((s) => s.role !== 'global_admin').map((s) => {
+                  const rv = reversalView(s.reversal_rate, s.appeals_decided);
+                  return (
+                    <tr key={`${s.user.id}-${s.space_id}`} className={trCls}>
+                      <td className={`${tdCls} font-semibold`}>@{s.user.handle}{s.away ? <span className="ml-2"><Chip tone="warn">Away</Chip></span> : null}</td>
+                      <td className={tdCls}>{ROLE_LABEL[s.role]}</td>
+                      <td className={tdCls}>{nameOf(s.space_id)}</td>
+                      <td className={tdCls}>{s.probation_until ? `${formatDay(s.probation_until)}${probationDue([s], now || Date.now()).length ? ', review due' : ''}` : '·'}</td>
+                      <td className={tdCls}>{s.actions_30d}</td>
+                      <td className={tdCls}>{rv.text}{rv.coaching ? <span className="ml-2"><Chip tone="warn">Coaching</Chip></span> : null}</td>
+                      <td className={tdCls}>
+                        <span className="flex flex-wrap gap-1.5">
+                          {canMakeSpaceAdmin(s) && s.space_id !== null ? <Btn small onClick={() => setAsk({ kind: 'admin', user: s.user.id, space: s.space_id! })}>Make space admin</Btn> : null}
+                          {canRevoke(s) ? <Btn small onClick={() => setAsk({ kind: 'revoke', user: s.user.id, space: s.space_id! })}>Revoke</Btn> : null}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </Table>
+              <p className="mt-2 text-xs text-secondary">Reversal rate is shown from 5 decided appeals, like the KPI; below that the wording replaces it. Make space admin needs 50+ actions in 30 days and a reversal rate under 20%. The two-step column is not reported by the staff route yet.</p>
+            </section>
+
+            <section aria-labelledby="cm-glob">
+              <h3 id="cm-glob" className="mb-2 text-base font-bold text-primary">Global admins</h3>
+              {globals.length === 0 ? (
+                <p className="text-sm text-secondary">None yet. A global admin is a trusted adult volunteer who acts in every space of every site.</p>
+              ) : (
+                <ul className="mb-3 flex flex-col gap-2">
+                  {globals.map((g) => (
+                    <li key={g.user.id} className="flex items-center justify-between rounded-lg border border-default p-3">
+                      <span className="font-semibold text-primary">@{g.user.handle}</span>
+                      <Btn small onClick={() => setAsk({ kind: 'global_off', user: g.user.id })}>Remove</Btn>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-3" onSubmit={(e) => { e.preventDefault(); void act(() => adminApi.setGlobalAdmin(gid.trim(), true, gnote.trim() || undefined).then((r) => (r.ok ? null : failText(r))), 'Global admin appointed.'); setGid(''); setGnote(''); }}>
+                <Field label="Account id of the volunteer">{(id) => <TextInput id={id} value={gid} onChange={(e) => setGid(e.target.value)} required minLength={8} maxLength={64} />}</Field>
+                <Field label="Note (200)">{(id) => <TextInput id={id} value={gnote} maxLength={200} onChange={(e) => setGnote(e.target.value)} />}</Field>
+                <Btn type="submit" tone="primary" disabled={busy || gid.trim().length < 8}>Appoint a global admin</Btn>
+              </form>
+            </section>
+          </div>
+        ) : null}
+      </Loaded>
+
+      {ask?.kind === 'decline' && askApp ? (
+        <Dialog title={`Decline @${askApp.applicant.handle}?`} onClose={() => setAsk(null)}>
+          <div className="mt-3"><Field label="Message to the applicant">{(id) => <textarea id={id} rows={4} maxLength={500} className={textareaCls} value={msg} onChange={(e) => setMsg(e.target.value)} />}</Field></div>
+          <ErrorLine text={error} />
+          <DialogFoot tone="danger" onCancel={() => setAsk(null)} confirm="Decline" busy={busy} onConfirm={() => void act(() => decide(askApp.id, 'declined', msg), `@${askApp.applicant.handle} was declined.`)} />
+        </Dialog>
+      ) : null}
+      {ask?.kind === 'accept' && askApp ? (
+        <Dialog title={`Appoint @${askApp.applicant.handle} as moderator of ${appSpaceName(askApp)}?`} onClose={() => setAsk(null)}>
+          <p className="mt-2 text-sm text-primary">30 days of probation start now. Training and two-step sign-in come first. They get: "You are now a moderator of {appSpaceName(askApp)} (30-day probation)."</p>
+          <ErrorLine text={error} />
+          <DialogFoot
+            onCancel={() => setAsk(null)}
+            confirm="Appoint"
+            busy={busy}
+            onConfirm={() =>
+              void act(async () => {
+                const sp = spaceForTarget(spaces, askApp.site_id, askApp.target);
+                if (!sp) return 'We could not find the space of this application.';
+                if (askApp.status !== 'accepted') {
+                  const e = await decide(askApp.id, 'accepted', note);
+                  if (e) return e;
+                }
+                const r = await modApi.setRole(sp.id, askApp.user_id, 'moderator');
+                return r.ok ? null : failText(r);
+              }, `@${askApp.applicant.handle} is a moderator on probation.`)
+            }
+          />
+        </Dialog>
+      ) : null}
+      {ask?.kind === 'revoke' && askStaff ? (
+        <Dialog title={`Revoke @${askStaff.user.handle} in ${nameOf(askStaff.space_id)}?`} onClose={() => setAsk(null)}>
+          <p className="mt-2 text-sm text-primary">They become a plain member of the space and get a notice. This is logged.</p>
+          <ErrorLine text={error} />
+          <DialogFoot tone="danger" onCancel={() => setAsk(null)} confirm="Revoke" busy={busy} onConfirm={() => void act(() => modApi.setRole(askStaff.space_id!, askStaff.user.id, null).then((r) => (r.ok ? null : failText(r))), `@${askStaff.user.handle} was revoked.`)} />
+        </Dialog>
+      ) : null}
+      {ask?.kind === 'admin' && askStaff ? (
+        <Dialog title={`Make @${askStaff.user.handle} space admin of ${nameOf(askStaff.space_id)}?`} onClose={() => setAsk(null)}>
+          <p className="mt-2 text-sm text-primary">A space admin sets the space's rooms and decides its appeals. This is logged.</p>
+          <ErrorLine text={error} />
+          <DialogFoot onCancel={() => setAsk(null)} confirm="Make space admin" busy={busy} onConfirm={() => void act(() => modApi.setRole(askStaff.space_id!, askStaff.user.id, 'space_admin').then((r) => (r.ok ? null : failText(r))), `@${askStaff.user.handle} is a space admin.`)} />
+        </Dialog>
+      ) : null}
+      {ask?.kind === 'global_off' ? (
+        <Dialog title="Remove this global admin?" onClose={() => setAsk(null)}>
+          <p className="mt-2 text-sm text-primary">They lose access to every space. This is logged.</p>
+          <ErrorLine text={error} />
+          <DialogFoot tone="danger" onCancel={() => setAsk(null)} confirm="Remove" busy={busy} onConfirm={() => void act(() => adminApi.setGlobalAdmin(ask.user, false).then((r) => (r.ok ? null : failText(r))), 'Global admin removed.')} />
+        </Dialog>
+      ) : null}
+      <Toast text={toast.text} />
+    </div>
+  );
+}

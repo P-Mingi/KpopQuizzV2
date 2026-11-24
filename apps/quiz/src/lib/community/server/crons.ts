@@ -1,0 +1,89 @@
+// The three community crons (plan 11.10), as functions the route files wrap, so tests drive them on the fake store.
+//   community-daily-thread  00:20 UTC  one daily thread per open Lounge of this build's site
+//   community-daily         03:35 UTC  cm_daily (stats, trusted, bands, quiet, role decay, archive, retention purge, indexability)
+//   community-digest        Monday 08:17 UTC  the weekly digest, opt-in only, needs NET_COMMUNITY_EMAIL
+// Flags off: every one answers `{ ok: true, skipped: 'disabled' }`. A site outside the cron's list answers `skipped`.
+// Lane D (CMD).
+
+import { SITE } from '@/lib/site/registry';
+
+import { communityOn, emailOn } from '../flags';
+
+import { digestMail, digestUnsubToken, sendTo } from './email';
+import { cmService } from './rpc';
+
+import type { SiteId } from '../types';
+
+export const DISABLED = { ok: true, skipped: 'disabled' } as const;
+
+/** The quiz of the day of a site, or null (the daily quiz publisher is idempotent). Replaced by tests. */
+export type DailyQuizReader = (site: SiteId, day: string) => Promise<string | null>;
+
+let quizReader: DailyQuizReader | null = null;
+export function useDailyQuizReader(r: DailyQuizReader | null): void {
+  quizReader = r;
+}
+
+async function defaultQuiz(site: SiteId, day: string): Promise<string | null> {
+  const { createServiceRoleClient } = await import('@/lib/supabase/server');
+  const { ensureDailyQuizRpc } = await import('@/lib/daily-quiz');
+  const { data, error } = await ensureDailyQuizRpc(createServiceRoleClient(), day, site);
+  if (error || data === null || data === undefined) return null;
+  if (typeof data === 'string') return data;
+  const row = (Array.isArray(data) ? data[0] : data) as { id?: unknown; quiz_id?: unknown } | undefined;
+  const id = row?.quiz_id ?? row?.id;
+  return typeof id === 'string' || typeof id === 'number' ? String(id) : null;
+}
+
+/** UTC day, `YYYY-MM-DD`. */
+export const utcDay = (d: Date): string => d.toISOString().slice(0, 10);
+
+/** Monday of the week of `d` (UTC), `YYYY-MM-DD`: the key of `cm_digest_sends`. */
+export function weekStart(d: Date): string {
+  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const back = (x.getUTCDay() + 6) % 7;
+  x.setUTCDate(x.getUTCDate() - back);
+  return utcDay(x);
+}
+
+export async function runDailyThread(now = new Date(), site: SiteId = SITE.id): Promise<Record<string, unknown>> {
+  if (!communityOn()) return { ...DISABLED };
+  if (site === 'hub') return { ok: true, skipped: 'no_lounge_thread_on_hub' };
+  const day = utcDay(now);
+  const quiz = await (quizReader ?? defaultQuiz)(site, day);
+  // "If the quiz of the day is missing, no thread is posted."
+  if (!quiz) return { ok: true, skipped: 'no_quiz', day };
+  const r = await cmService().call('cm_daily_thread', { p_site: site, p_quiz: quiz, p_day: day });
+  return { ok: true, day, created: r.created, post_id: r.post_id };
+}
+
+export async function runDaily(now = new Date()): Promise<Record<string, unknown>> {
+  if (!communityOn()) return { ...DISABLED };
+  // The retention job of the contract computes the day that just ended.
+  const y = new Date(now.getTime() - 86_400_000);
+  const r = await cmService().call('cm_daily', { p_day: utcDay(y) });
+  return { ok: true, ...r };
+}
+
+export interface DigestOpts {
+  origin: string;
+  secret: string | undefined;
+  limit?: number;
+}
+
+export async function runDigest(now = new Date(), o: DigestOpts): Promise<Record<string, unknown>> {
+  if (!communityOn()) return { ...DISABLED };
+  if (!emailOn()) return { ok: true, skipped: 'email_off' };
+  const week = weekStart(now);
+  const batch = await cmService().call('cm_digest_batch', { p_week: week, p_limit: o.limit ?? 90 });
+  let sent = 0;
+  for (const u of batch.users) {
+    const tok = digestUnsubToken(u.user_id, o.secret);
+    if (!tok) continue; // no secret, no unsubscribe link, no mail
+    const unsub = `${o.origin}/api/community/digest/unsubscribe?u=${u.user_id}&t=${tok}`;
+    // Marked before the send: a crash can lose one digest, never send two in a week.
+    await cmService().call('cm_digest_mark', { p_user: u.user_id, p_week: week });
+    if (await sendTo(u.user_id, digestMail(u, o.origin, SITE.brand.name, unsub))) sent += 1;
+  }
+  return { ok: true, week, users: batch.users.length, sent };
+}
