@@ -2047,7 +2047,7 @@ const BACKLOG_LANES = [
 /** The run's splits of a BACKLOG lane (OWNERSHIP.json): Q0 in three (Q0c: LEDGER D-028), E1 in two, F0 with its never-merged spike. */
 const LANE_SPLITS: Readonly<Record<string, readonly string[]>> = { Q0: ['Q0a', 'Q0b', 'Q0c'], E1: ['E1a', 'E1b'], F0: ['F0', 'F0s'] };
 /** Lanes the owner added after BACKLOG: CARDS (Bunnyverse Cards, owner mission of 2026-11-12, docs/o1/briefs/CARDS-CONTRACT.md). */
-const ADDED_LANES = ['CARDS'] as const;
+const ADDED_LANES = ['CARDS', 'CMA', 'CMB', 'CMC', 'CMD'] as const;
 /** The files every lane cites (LANES.md 1). */
 const CITED_BY_ALL = ['CONTRACT.md', 'naming.md', 'LANES.md', 'defaults.md'];
 /** Readers named in CONTRACT.md's column that are not lanes. */
