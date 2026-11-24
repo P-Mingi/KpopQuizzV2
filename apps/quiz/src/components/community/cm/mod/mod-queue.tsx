@@ -163,6 +163,7 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [detail, setDetail] = useState<CmQueueDetail | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [radius, setRadius] = useState(10);
   const [sheet, setSheetRaw] = useState<{ ctx: SheetContext; picks: ActionId[]; bulk?: SheetContext[] } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const setSheet = (v: { ctx: SheetContext; picks: ActionId[]; bulk?: SheetContext[] }): void => { setSheetRaw(v); setSheetOpen(true); };
@@ -191,6 +192,7 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
     setFlash(null);
     const item = items.find((q) => q.key === key);
     if (readOnly || !item) return;
+    setRadius(10);
     const r = await api.queueItem(key);
     if (!alive.current) return;
     if (!r.ok) { setError(errorText(r.error)); return; }
@@ -203,6 +205,14 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
 
   const ctxOf = (item: CmQueueItem, d: CmQueueDetail | null): SheetContext => ({ role: viewer.role, target: sheetTargetOf(item, d, space, channelSlug), spaceRules, now: new Date() });
   const closeItem = (): void => { setOpenKey(null); setDetail(null); };
+  // "Show 10 earlier" and "Show 10 later": the same read with a radius 10 larger (the route clamps it to 10 to 50).
+  const more = async (): Promise<void> => {
+    if (!openKey || readOnly) return;
+    const next = Math.min(50, radius + 10);
+    const r = await api.queueItem(openKey, next);
+    if (!alive.current) return;
+    if (r.ok) { setRadius(next); setDetail(r.data); } else setError(errorText(r.error));
+  };
   const afterAction = (msg: string): void => { setFlash(msg); closeItem(); void load(); };
   const direct = async (body: ReturnType<typeof dismissBody>, ok: string): Promise<void> => {
     if (!body) return;
@@ -224,6 +234,8 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
       <QueueItemView
         detail={detail} now={now} viewerId={viewer.id} readOnly={readOnly} busy={busy} channelSlug={channelSlug} {...(timeZone ? { timeZone } : {})}
         onBack={closeItem}
+        {...(radius < 50 && !readOnly ? { onMore: () => void more() } : {})}
+        onReveal={() => { if (openKey) void api.reveal(openKey); }}
         onApprove={() => void direct(approveBody(c.target), 'Approved.')}
         onHide={() => setSheet({ ctx: c, picks: ['hide'] })}
         onAct={() => setSheet({ ctx: c, picks: [] })}

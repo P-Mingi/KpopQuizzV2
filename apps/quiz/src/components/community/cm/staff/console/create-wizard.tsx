@@ -74,14 +74,15 @@ export function CreateSpaceWizard({ init, groups: groupsIn, applicants: appsIn, 
   const [slugError, setSlugError] = useState<string | null>(slugErrorIn ?? null);
   const set = (p: Partial<WizardState>): void => setW((x) => ({ ...x, ...p }));
 
-  // The groups of the chosen site come from the request board (every group or series with its status).
+  // The groups of the chosen site come from the admin groups read.
   useEffect(() => {
     if (groupsIn || w.kind !== 'fandom' || w.site === 'hub') return;
     let live = true;
-    void adminApi.requests(w.site).then((r) => {
+    // U3 #14: the groups of the site that have no space yet (`GET /api/admin/community/groups`).
+    void adminApi.groups(w.site).then((r) => {
       if (!live) return;
       if (r.ok) {
-        const g = r.data.rows.map((x): GroupPick => ({ target: x.target, group_id: x.group_id, name: x.name, status: x.status }));
+        const g = r.data.groups.map((x): GroupPick => ({ target: x.slug, group_id: x.id, name: x.name, status: 'none' }));
         setGroups(g);
         setLoadErr(null);
         const hit = prefill ? g.find((x) => x.name.toLowerCase() === prefill.toLowerCase() && x.status === 'none') : undefined;
@@ -227,7 +228,7 @@ export function CreateSpaceWizard({ init, groups: groupsIn, applicants: appsIn, 
                         <Initials name={g.name} />
                         <span className="flex flex-col">
                           <span className="font-semibold text-primary">{g.name}</span>
-                          <span className="text-xs text-secondary">{taken ? 'Already has a space' : `${SITE_NAME[w.site]} · plays in 90 days: not connected yet`}</span>
+                          <span className="text-xs text-secondary">{taken ? 'Already has a space' : SITE_NAME[w.site]}</span>
                         </span>
                       </label>
                     </li>

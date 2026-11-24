@@ -54,7 +54,8 @@ const spaceCreate = obj({
 });
 const statusBody = obj({ status: lit('planned', 'open', 'resting', 'closed'), access: opt(nullable(lit('invite', 'open'))) });
 const rulesBody = obj({ approve: bool });
-const staffBody = obj({ user: str(8, 64), role: nullable(lit('global_admin')), note: opt(nullable(str(0, 200))) });
+const staffBody = obj({ user: opt(str(8, 64)), handle: opt(str(2, 40)), role: nullable(lit('global_admin')), note: opt(nullable(str(0, 200))) });
+const probationBody = obj({ space: int(1), user: str(8, 64), action: lit('confirm', 'extend', 'remind') });
 const appBody = obj({ status: lit('interview', 'accepted', 'declined'), note: opt(nullable(str(0, 500))) });
 const termBody = obj({
   term: str(1, 100),
@@ -133,7 +134,7 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
                 .map((r) => ({
                   target: r.target,
                   name: r.name,
-                  ...unlockGates({ site: s, voters: r.eligible_voters, activeVoters: r.active_voters, plays90: Number(q[`plays_${r.target}`] ?? NaN) || 0, moderators: r.moderators_ready, openSpaces: facts.open_fandom_spaces, wap: facts.wap_mean_2w }),
+                  ...unlockGates({ site: s, voters: r.eligible_voters, activeVoters: r.active_voters, plays90: r.plays90 ?? null, moderators: r.moderators_ready, openSpaces: facts.open_fandom_spaces, wap: facts.wap_mean_2w }),
                 }));
         return json({ facts, spaces, gates });
       }
@@ -141,8 +142,24 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         return json(await svc.call('cm_staff_list', { p_actor: actor, p_space: toInt(q.space) ?? null }));
       case 'POST staff': {
         const x = await body(req, staffBody);
+        if (!x || (!x.user && !x.handle)) return bad();
+        // U3: a global admin by handle (`cm_user_by_handle`), the id if the console has it.
+        const uid = x.user ?? (await svc.call('cm_user_by_handle', { p_actor: actor, p_handle: x.handle!.replace(/^@/, '') })).user.id;
+        return json(await svc.call('cm_staff_set', { p_actor: actor, p_user: uid, p_role: x.role, p_note: x.note ?? null }));
+      }
+      case 'POST staff/probation': {
+        // U3: confirm or extend (once) a probation, or remind a moderator who is away (`cm_probation_review`).
+        const x = await body(req, probationBody);
         if (!x) return bad();
-        return json(await svc.call('cm_staff_set', { p_actor: actor, p_user: x.user, p_role: x.role, p_note: x.note ?? null }));
+        const r = await svc.call('cm_probation_review', { p_actor: actor, p_space: x.space, p_user: x.user, p_action: x.action });
+        await applyEffects(r.effects);
+        return json({ ok: true, member: r.member });
+      }
+      case 'GET groups': {
+        // U3 #14: the groups of a site that have no space yet, for the create wizard.
+        const s = site(q.site);
+        const have = new Set((await cmAnon().call('cm_list_spaces', { p_site: s })).spaces.map((x) => x.group_id).filter((g): g is number => g !== null));
+        return json({ groups: (await listGroups(s)).filter((g) => !have.has(g.id)) });
       }
       case 'GET applications':
         return json(await svc.call('cm_application_list', { p_actor: actor, p_status: (q.status as never) ?? null }));
@@ -172,7 +189,10 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         if (!space) return notFound();
         const row = await spaceRef(space.id, space.site_id, space.kind);
         const [data, sp] = await Promise.all([loadFilterData(), loadSpaceNames(row)]);
-        const r = filterText(x.sentence, { site: space.site_id, channel: x.channel ?? 'chat', tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow });
+        // U3 #10: `[member]` stands for a stage name of the chosen space (the first name after the group's own), chosen here, never in the browser.
+        const stage = sp.rawNames[1] ?? sp.rawNames[0] ?? 'Felix';
+        const sentence = x.sentence.replace(/\[member\]/gi, stage);
+        const r = filterText(sentence, { site: space.site_id, channel: x.channel ?? 'chat', tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow });
         return json({ result: { verdict: r.verdict, category: r.category, rule: r.rule, priority: r.priority, reason: r.reason, message: r.message, care: r.care, hits: r.hits.map((h) => ({ category: h.category, verdict: h.verdict })) } });
       }
       case 'POST links':
@@ -226,6 +246,19 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
   } catch (e) {
     return fail(e);
   }
+}
+
+/** Groups of a site, paged past the 1000-row cap (`groups` is site scoped). Replaced by tests. */
+export type GroupsReader = (site: SiteId) => Promise<Array<{ id: number; slug: string; name: string }>>;
+let groupsReader: GroupsReader | null = null;
+export function useGroupsReader(r: GroupsReader | null): void {
+  groupsReader = r;
+}
+async function listGroups(s: SiteId): Promise<Array<{ id: number; slug: string; name: string }>> {
+  if (groupsReader) return groupsReader(s);
+  const [{ createServiceRoleClient }, { fetchAllRows }, { forSite }] = await Promise.all([import('@/lib/supabase/server'), import('@/lib/db/fetch-all'), import('@/lib/site/scope')]);
+  const db = createServiceRoleClient();
+  return fetchAllRows<{ id: number; slug: string; name: string }>(() => forSite(db.from('groups').select('id, slug, name'), s).order('name', { ascending: true }));
 }
 
 async function spaceRef(id: number, site_id: SiteId, kind: 'fandom' | 'lounge'): Promise<{ site_id: SiteId; kind: 'fandom' | 'lounge'; group_id: number | null }> {

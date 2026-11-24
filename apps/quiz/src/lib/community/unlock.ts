@@ -48,7 +48,7 @@ export interface UnlockInput {
   /** Of those, active (played or posted) in the last 14 days. */
   activeVoters: number;
   /** Plays of the group in the last 90 days (the site's documented plays query, never typed). */
-  plays90: number;
+  plays90: number | null;
   /** Approved moderators of that space, the owner not counted. */
   moderators: number;
   /** Open fandom spaces of the site now. */
@@ -69,7 +69,7 @@ export function unlockGates(i: UnlockInput): UnlockResult {
   const cap = capacityLimit(i.wap);
   const gates: [Gate, Gate, Gate, Gate] = [
     { id: 'D', label: 'Demand', value: i.voters, needed: t.voters, ok: i.voters >= t.voters && i.activeVoters >= t.activeVoters, text: `Votes: ${i.voters} of ${t.voters}, ${i.activeVoters} of ${t.activeVoters} active in 14 days` },
-    { id: 'T', label: 'Traffic', value: i.plays90, needed: t.plays, ok: i.plays90 >= t.plays, text: `Plays in 90 days: ${i.plays90} of ${t.plays}` },
+    { id: 'T', label: 'Traffic', value: i.plays90 ?? 0, needed: t.plays, ok: i.plays90 !== null && i.plays90 >= t.plays, text: i.plays90 === null ? 'Plays in 90 days: no group to count' : `Plays in 90 days: ${i.plays90} of ${t.plays}` },
     { id: 'S', label: 'Supply', value: i.moderators, needed: UNLOCK.moderatorsFandom, ok: i.moderators >= UNLOCK.moderatorsFandom, text: `Moderators: ${i.moderators} of ${UNLOCK.moderatorsFandom}` },
     { id: 'C', label: 'Capacity', value: i.openSpaces, needed: cap, ok: i.openSpaces < cap, text: `Open spaces: ${i.openSpaces}, room for ${cap}` },
   ];

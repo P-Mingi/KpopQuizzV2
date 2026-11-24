@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useFilterReader } from '../filters/load';
 import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 
-import { adminDispatch } from './admin-handlers';
-import { adminGifs, adminGifStill, useGifAdminReader } from './admin-gifs';
+import { adminDispatch, useGroupsReader } from './admin-handlers';
+import { adminGifs, adminGifStill } from './admin-gifs';
 import { useFakeCommunity } from './rpc';
 
 type D = ReturnType<typeof fakeDriver>;
@@ -33,7 +33,7 @@ beforeEach(async () => {
 afterEach(() => {
   useFakeCommunity(null);
   useFilterReader(null);
-  useGifAdminReader(null);
+  useGroupsReader(null);
   vi.unstubAllEnvs();
 });
 
@@ -128,15 +128,49 @@ describe('the owner console API', () => {
   });
 });
 
+describe('contract items of round D (U3)', () => {
+  it('a global admin by handle, with or without the @', async () => {
+    expect((await go('POST', 'staff', { handle: '@sol_moa', role: 'global_admin' })).status).toBe(200);
+    expect((await go('GET', 'staff')).body.staff.some((s: { user: { handle: string } }) => s.user.handle === 'sol_moa')).toBe(true);
+    expect((await go('POST', 'staff', { handle: 'nobody_here', role: 'global_admin' })).status).toBe(404);
+    expect((await go('POST', 'staff', { role: 'global_admin' })).status).toBe(400);
+  });
+  it('probation: confirm, extend once, remind', async () => {
+    const teo = d.world.user.teo;
+    const staff = (await go('GET', `staff?space=${d.world.space.stay}`)).body.staff.find((s: { user: { handle: string } }) => s.user.handle === 'teo_army');
+    expect(staff.two_step === null || typeof staff.two_step === 'boolean').toBe(true);
+    expect(staff.probation_extended).toBe(false);
+    const ext = await go('POST', 'staff/probation', { space: d.world.space.stay, user: teo, action: 'extend' });
+    expect([ext.status, ext.body.ok]).toEqual([200, true]);
+    expect((await go('POST', 'staff/probation', { space: d.world.space.stay, user: teo, action: 'extend' })).status).toBeGreaterThanOrEqual(409);
+    expect((await go('POST', 'staff/probation', { space: d.world.space.stay, user: teo, action: 'confirm' })).status).toBe(200);
+    expect((await go('POST', 'staff/probation', { space: d.world.space.stay, user: teo, action: 'nope' })).status).toBe(400);
+  });
+  it('set access alone keeps the status', async () => {
+    const r = await go('PATCH', `spaces/${d.world.space.stay}`, { status: 'open', access: 'invite' });
+    expect([r.status, r.body.space.status, r.body.space.access]).toEqual([200, 'open', 'invite']);
+  });
+  it('the groups for the wizard are the groups without a space', async () => {
+    useGroupsReader(async () => [{ id: d.world.group.bts, slug: 'bts', name: 'BTS' }, { id: d.world.group['stray-kids'], slug: 'stray-kids', name: 'Stray Kids' }]);
+    const g = await go('GET', 'groups?site=kpop');
+    expect(g.body.groups.map((x: { slug: string }) => x.slug)).toEqual(['bts']);
+  });
+  it('plays and clean_90d on applications, plays90 on the gates', async () => {
+    await d.call('service', 'cm_apply', { p_actor: d.world.user.mira, p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true });
+    const a = (await go('GET', 'applications')).body.applications[0];
+    expect(typeof a.plays).toBe('number');
+    expect(typeof a.clean_90d).toBe('boolean');
+    const f = await go('GET', 'site-facts?site=kpop');
+    for (const g of f.body.gates) expect(g.gates[1].text).toMatch(/^Plays in 90 days/);
+  });
+  it('the tester replaces [member] with a stage name of the space, on the server', async () => {
+    const r = await go('POST', 'filters/test', { sentence: 'Is [member] dating someone?', space: d.world.space.stay });
+    expect(r.body.result).toMatchObject({ verdict: 'hold', category: 'private_life' });
+  });
+});
+
 describe('the GIFs tab', () => {
   const row = { provider: 'fixture', gif_id: 'gif1', title: 'Happy dance', tags: ['happy'], rating: 'g', w: 480, h: 270, thumb_url: 'https://media.fixture.test/g/t.webp', thumb_loop_url: 'https://media.fixture.test/g/t.mp4', still_url: 'https://media.fixture.test/g/s.webp', loop_url: 'https://media.fixture.test/g/l.mp4', webm_url: 'https://media.fixture.test/g/l.webm', resolved_at: '' };
-  beforeEach(() => {
-    useGifAdminReader({
-      blocks: async () => d.store.gifBlocks,
-      media: async (p, id) => d.store.gifMedia.find((m) => m.provider === p && m.gif_id === id) ?? null,
-      creatorHandle: async (id) => d.store.profiles.get(id)?.handle ?? null,
-    });
-  });
   const call = async (m: string, body?: unknown, who = 'mingi'): Promise<{ status: number; body: any }> => {
     const r = await adminGifs(m, req(m, body, {}, '/api/admin/community/gifs'), d.world.user[who]!);
     return { status: r.status, body: await r.json() };
@@ -161,9 +195,9 @@ describe('the GIFs tab', () => {
     await d.call('service', 'cm_gif_media_upsert', { p_rows: [{ ...row, resolved_at: new Date(d.store.now()).toISOString() }] });
     const b = (await d.call('service', 'cm_gif_block', { p_actor: d.world.user.lucie, p_provider: 'fixture', p_gif_id: 'gif1', p_rule: 'R4', p_reason: 'x' })) as { block_id: number };
     expect((await call('DELETE', { block: b.block_id }, 'lucie')).status).toBe(403);
-    expect((await adminGifStill('99999')).status).toBe(404);
+    expect((await adminGifStill('99999', d.world.user.mingi!)).status).toBe(404);
     vi.stubEnv('NET_COMMUNITY_GIFS', '');
     expect((await call('GET')).status).toBe(404);
-    expect((await adminGifStill(String(b.block_id))).status).toBe(404);
+    expect((await adminGifStill(String(b.block_id), d.world.user.mingi!)).status).toBe(404);
   });
 });

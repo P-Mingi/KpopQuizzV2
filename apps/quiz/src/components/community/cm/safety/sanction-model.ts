@@ -1,6 +1,7 @@
 // S22 mute and ban: the view model of every banner the fan sees when a sanction is active. Lanes B and C place the banners (the composer,
 // the space page, the community page); they pass the `CmSanctionView` of `cm_viewer_state` and the label of the space. Pure.
 
+import { ANIME_NAME, KPOP_DOMAIN } from '@/lib/community/site-names';
 import { ruleLine } from '@/lib/community/rules-text';
 
 import { formatDateTime, formatDay, formatTime, sameDay, wordsRemaining } from './time';
@@ -44,7 +45,7 @@ export const SEE_NOTICE = 'See the notice';
 export const APPEAL = 'Appeal';
 export const PLAY_A_QUIZ = 'Play a quiz';
 
-const COMMUNITY_READ_ONLY = 'Every space is read-only for you on kpopquiz.org, OtakuQuiz and the hub. Quizzes and daily games still work.';
+const COMMUNITY_READ_ONLY = `Every space is read-only for you on ${KPOP_DOMAIN}, ${ANIME_NAME} and the hub. Quizzes and daily games still work.`;
 
 export function bannerKind(view: Pick<CmSanctionView, 'scope' | 'kind'>): BannerKind {
   if (view.kind === 'age_hold') return 'age_hold';

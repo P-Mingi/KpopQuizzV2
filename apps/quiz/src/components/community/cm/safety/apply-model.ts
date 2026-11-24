@@ -11,6 +11,8 @@ import type { ApiResult } from '@/lib/community/mod-client';
 import type { ApplyBody } from '@/lib/community/contract.types';
 import type { HandbookSituation } from './moderator-code';
 
+import type { CmApplyStatus } from '@/lib/community/contract.types';
+
 export const HOURS_MIN = 2;
 export const HOURS_MAX = 80;
 export const WHY_MAX = 300;
@@ -214,4 +216,21 @@ export function applyResult(res: ApiResult<{ ok: true; application_id: number }>
   if (code === 'not_eligible') return { kind: 'notice', view: ineligibleView(res.error.reason, facts) };
   if (code === 'unauthenticated' || code === 'unauthorized') return { kind: 'notice', view: { id: 'signed_out', title: 'Sign in to apply.', body: 'Moderators are fans with an account.', action: { label: 'Sign in', href: '/login?next=%2Fcommunity%2Fapply' } } };
   return { kind: 'error', message: errorText(res.error) };
+}
+
+/** The status page of S24 (`GET /api/community/apply`, `cm_apply_status`): an open application, a declined one with the date to reapply,
+ *  or a reason the fan cannot apply. Null when the fan may simply fill the form. */
+export function statusView(st: CmApplyStatus | null | undefined, tz?: string): { view: ApplyNoticeView; applicationId: number | null } | null {
+  if (!st) return null;
+  const a = st.application;
+  if (a && (a.status === 'submitted' || a.status === 'interview')) {
+    const f: ApplyFacts = { spaceLabel: a.space_label, appliedAt: a.created_at, applicationId: a.id, tz, ...(a.answer_by ? { answerBy: a.answer_by } : {}) };
+    return { view: alreadyAppliedView(f), applicationId: a.id };
+  }
+  if (a && a.status === 'declined') return { view: declinedView({ ...(a.reapply_from ? { from: a.reapply_from } : {}), tz }), applicationId: null };
+  if (!st.eligibility.ok) {
+    const e = st.eligibility;
+    return { view: ineligibleView(e.reason, { ...(e.from ? { from: e.from } : {}), ...(e.played !== undefined ? { played: e.played } : {}), ...(e.notice !== undefined ? { noticeId: e.notice } : {}), tz }), applicationId: null };
+  }
+  return null;
 }

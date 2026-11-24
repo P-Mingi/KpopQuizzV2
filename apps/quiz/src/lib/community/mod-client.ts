@@ -6,7 +6,7 @@
 import type {
   AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
   CmAdminSpace, CmSiteFacts, CmStatsRow, CmFilterTermRow, CmLinkAllowRow, CmNotice, ModActBody, ModGifBlockBody, NoticeFormBody, ReportBody, Id,
-  CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject,
+  CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject, CmApplyStatus,
 } from './contract.types';
 import type { Statement } from './server/notices';
 import type { ModAction, RuleCode, SiteId } from './types';
@@ -51,10 +51,12 @@ export const fanApi = {
   report: (b: ReportBody) => call<{ ok: true; report_id: Id; hidden: boolean }>('POST', '/api/community/reports', b),
   myReports: () => call<CmReportSummary>('GET', '/api/community/reports'),
   /** The public form. `website` is the honeypot: leave it empty. */
-  notice: (b: NoticeFormBody) => call<{ ok: true }>('POST', '/api/community/notice', b),
+  notice: (b: NoticeFormBody) => call<{ ok: true; reference?: string }>('POST', '/api/community/notice', b),
   getNotice: (id: number) => call<{ notice: CmNotice; statement: Statement }>('GET', `/api/community/notices/${id}`),
   appeal: (id: number, b: AppealBody) => call<{ ok: true; appeal_id: Id; due_at: string }>('POST', `/api/community/notices/${id}/appeals`, b),
   apply: (b: ApplyBody) => call<{ ok: true; application_id: Id }>('POST', '/api/community/apply', b),
+  /** The fan's own application and whether they may apply (U1, `cm_apply_status`). */
+  applyStatus: () => call<CmApplyStatus>('GET', '/api/community/apply'),
   withdrawApplication: (application: Id) => call<{ ok: true }>('DELETE', '/api/community/apply', { application }),
 };
 
@@ -71,7 +73,10 @@ export interface MemberRowView {
 
 export const modApi = {
   queue: (p: QueueParams = {}) => call<CmQueuePage>('GET', `/api/community/mod/queue${qs({ ...p })}`),
-  queueItem: (key: string) => call<CmQueueDetail>('GET', `/api/community/mod/queue${qs({ key })}`),
+  /** `radius` 10 to 50: the messages shown before and after (Show 10 earlier, Show 10 later). */
+  queueItem: (key: string, radius?: number) => call<CmQueueDetail>('GET', `/api/community/mod/queue${qs({ key, radius })}`),
+  /** A staff member showed blurred text: one audit line. */
+  reveal: (key: string) => call<{ ok: true }>('POST', '/api/community/mod/queue', { reveal: key }),
   claim: (report_ids: Id[], space?: Id) => call<{ assigned: Id[]; taken_by: Array<{ report_id: Id; handle: string }> }>('POST', '/api/community/mod/queue', { report_ids, ...(space ? { space } : {}) }),
   /** One decision: 1 to 4 actions, one rule, one reason. `undo_seconds` > 0 means the sheet shows Undo for that long. */
   act: (b: ModActBody) => call<{ ok: true; bundle_id: Id; notice_id: Id | null; actions: ModAction[]; undo_seconds: number }>('POST', '/api/community/mod/actions', b),
@@ -85,6 +90,8 @@ export const modApi = {
   patchChannel: (channel: Id, patch: Partial<Pick<CmChannelRow, 'name' | 'topic' | 'sort' | 'status' | 'min_write_role' | 'slow_mode_s' | 'spoiler_room' | 'starts_at' | 'ends_at'>>) =>
     call<{ channel: CmChannelRow }>('PATCH', '/api/community/mod/channels', { channel, patch }),
   members: (space: Id, p: { q?: string; cursor?: string } = {}) => call<{ members: MemberRowView[]; next_cursor: string | null }>('GET', `/api/community/mod/spaces/${space}${qs(p)}`),
+  /** The space's own daily numbers (Stats tab). */
+  spaceStats: (space: Id) => call<{ rows: CmStatsRow[] }>('GET', `/api/community/mod/spaces/${space}${qs({ stats: 1 })}`),
   patchSpace: (space: Id, patch: SpacePatch) => call<{ space: CmSpaceRow }>('PATCH', `/api/community/mod/spaces/${space}`, patch),
   note: (space: Id, user: string, body: string) => call<{ note_id: Id }>('POST', `/api/community/mod/spaces/${space}`, { user, body }),
   staff: (space?: Id) => call<{ staff: CmStaffRowView[] }>('GET', `/api/community/mod/roles${qs({ space })}`),
@@ -112,6 +119,12 @@ export const adminApi = {
     call<{ facts: CmSiteFacts; spaces: CmAdminSpace[]; gates: UnlockGateRow[] }>('GET', `${A}/site-facts${qs({ site, ...Object.fromEntries(Object.entries(plays).map(([k, v]) => [`plays_${k}`, v])) })}`),
   staff: (space?: Id) => call<{ staff: CmStaffRowView[] }>('GET', `${A}/staff${qs({ space })}`),
   setGlobalAdmin: (user: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { user, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
+  /** A global admin by handle (`cm_user_by_handle`), with or without the @. */
+  setGlobalAdminByHandle: (handle: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { handle, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
+  /** Confirm or extend (once) a probation, or remind a moderator who is away. */
+  probation: (space: Id, user: string, action: 'confirm' | 'extend' | 'remind') => call<{ ok: true }>('POST', `${A}/staff/probation`, { space, user, action }),
+  /** The groups of a site that have no space yet (the create wizard). */
+  groups: (site: SiteId) => call<{ groups: Array<{ id: number; slug: string; name: string }> }>('GET', `${A}/groups${qs({ site })}`),
   applications: (status?: CmModApplicationRow['status']) => call<{ applications: CmApplicationView[] }>('GET', `${A}/applications${qs({ status })}`),
   decideApplication: (id: Id, status: 'interview' | 'accepted' | 'declined', note?: string) => call<{ application: CmModApplicationRow }>('PATCH', `${A}/applications/${id}`, { status, ...(note ? { note } : {}) }),
   requests: (site: SiteId) => call<{ rows: CmRequestRow[]; votes_left: number | null }>('GET', `${A}/requests${qs({ site })}`),

@@ -76,6 +76,10 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
   };
   const decide = (id: number, status: 'interview' | 'accepted' | 'declined', text: string): Promise<string | null> => adminApi.decideApplication(id, status, text.trim() || undefined).then((r) => (r.ok ? null : failText(r)));
 
+  // U3: a probation review: confirm (the moderator stays), extend 30 days (once), or remind a moderator who is away.
+  const review = (s: { user: { id: string }; space_id: number | null }, action: 'confirm' | 'extend' | 'remind', done: string): Promise<void> =>
+    act(() => adminApi.probation(s.space_id!, s.user.id, action).then((r) => (r.ok ? null : failText(r))), done);
+
   const appSpaceName = (a: CmApplicationView): string => {
     const sp = spaceForTarget(spaces, a.site_id, a.target);
     return sp ? spaceTitle(sp) : a.target;
@@ -97,6 +101,8 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                     <p className="text-sm text-secondary">{s.actions_30d} actions in 30 days, {s.appeals_decided} appeals decided, {reversalView(s.reversal_rate, s.appeals_decided).text}. You read the actions in the log every week.</p>
                     <div className="mt-2 flex gap-2">
                       <a href="#cm-staff" className="inline-flex h-8 items-center rounded-full border border-default px-3 text-xs font-semibold text-primary">Review</a>
+                      <Btn small tone="primary" onClick={() => void review(s, 'confirm', `@${s.user.handle} is confirmed.`)}>Confirm</Btn>
+                      {s.probation_extended ? null : <Btn small onClick={() => void review(s, 'extend', 'Probation extended by 30 days.')}>Extend 30 days</Btn>}
                       {canRevoke(s) ? <Btn small onClick={() => setAsk({ kind: 'revoke', user: s.user.id, space: s.space_id! })}>End probation</Btn> : null}
                     </div>
                   </Panel>
@@ -133,6 +139,8 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                       <li><Chip tone={cur.adult_confirmed ? 'ok' : 'warn'}>Eligible for staff: {cur.adult_confirmed ? 'yes' : 'no'}</Chip></li>
                       <li><Chip>Account {cur.account_age_days >= 60 ? `${Math.floor(cur.account_age_days / 30)} months` : `${cur.account_age_days} days`}</Chip></li>
                       <li><Chip>{SITE_NAME[cur.site_id]}</Chip></li>
+                      {cur.plays !== undefined ? <li><Chip tone={cur.plays >= 20 ? 'ok' : 'warn'}>{cur.plays} quiz plays</Chip></li> : null}
+                      {cur.clean_90d !== undefined ? <li><Chip tone={cur.clean_90d ? 'ok' : 'warn'}>{cur.clean_90d ? 'No sanction in 90 days' : 'A sanction in the last 90 days'}</Chip></li> : null}
                     </ul>
                     <dl className="mt-3 flex flex-col gap-2 text-sm">
                       {answerRows(cur.answers as Record<string, unknown>).map((r) => (
@@ -155,7 +163,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
 
             <section aria-labelledby="cm-staff-h" id="cm-staff">
               <h3 id="cm-staff-h" className="mb-2 text-base font-bold text-primary">Staff</h3>
-              <Table caption="Staff" head={['Staff', 'Role', 'Spaces', 'Probation end', 'Actions 30 d', 'Reversal rate', '']}>
+              <Table caption="Staff" head={['Staff', 'Role', 'Spaces', 'Probation end', 'Two-step', 'Actions 30 d', 'Reversal rate', '']}>
                 {staff.filter((s) => s.role !== 'global_admin').map((s) => {
                   const rv = reversalView(s.reversal_rate, s.appeals_decided);
                   return (
@@ -164,11 +172,13 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                       <td className={tdCls}>{ROLE_LABEL[s.role]}</td>
                       <td className={tdCls}>{nameOf(s.space_id)}</td>
                       <td className={tdCls}>{s.probation_until ? `${formatDay(s.probation_until)}${probationDue([s], now || Date.now()).length ? ', review due' : ''}` : '·'}</td>
+                      <td className={tdCls}>{s.two_step === undefined || s.two_step === null ? '·' : s.two_step ? <Chip tone="ok">On</Chip> : <Chip tone="warn">Off</Chip>}</td>
                       <td className={tdCls}>{s.actions_30d}</td>
                       <td className={tdCls}>{rv.text}{rv.coaching ? <span className="ml-2"><Chip tone="warn">Coaching</Chip></span> : null}</td>
                       <td className={tdCls}>
                         <span className="flex flex-wrap gap-1.5">
                           {canMakeSpaceAdmin(s) && s.space_id !== null ? <Btn small onClick={() => setAsk({ kind: 'admin', user: s.user.id, space: s.space_id! })}>Make space admin</Btn> : null}
+                          {s.away && s.space_id !== null ? <Btn small onClick={() => void review(s, 'remind', `A reminder went to @${s.user.handle}.`)}>Remind</Btn> : null}
                           {canRevoke(s) ? <Btn small onClick={() => setAsk({ kind: 'revoke', user: s.user.id, space: s.space_id! })}>Revoke</Btn> : null}
                         </span>
                       </td>
@@ -193,10 +203,10 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                   ))}
                 </ul>
               )}
-              <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-3" onSubmit={(e) => { e.preventDefault(); void act(() => adminApi.setGlobalAdmin(gid.trim(), true, gnote.trim() || undefined).then((r) => (r.ok ? null : failText(r))), 'Global admin appointed.'); setGid(''); setGnote(''); }}>
-                <Field label="Account id of the volunteer">{(id) => <TextInput id={id} value={gid} onChange={(e) => setGid(e.target.value)} required minLength={8} maxLength={64} />}</Field>
+              <form className="grid grid-cols-[1fr_1fr_auto] items-end gap-3" onSubmit={(e) => { e.preventDefault(); void act(() => adminApi.setGlobalAdminByHandle(gid.trim(), true, gnote.trim() || undefined).then((r) => (r.ok ? null : failText(r))), 'Global admin appointed.'); setGid(''); setGnote(''); }}>
+                <Field label="Handle of the volunteer">{(id) => <TextInput id={id} value={gid} onChange={(e) => setGid(e.target.value)} required minLength={2} maxLength={40} />}</Field>
                 <Field label="Note (200)">{(id) => <TextInput id={id} value={gnote} maxLength={200} onChange={(e) => setGnote(e.target.value)} />}</Field>
-                <Btn type="submit" tone="primary" disabled={busy || gid.trim().length < 8}>Appoint a global admin</Btn>
+                <Btn type="submit" tone="primary" disabled={busy || gid.trim().length < 2}>Appoint a global admin</Btn>
               </form>
             </section>
           </div>

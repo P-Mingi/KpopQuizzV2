@@ -14,38 +14,6 @@ import { fail, json, notFound, sameSiteOrigin } from './route-kit';
 import { bool, int, obj, opt, str } from './shape';
 
 import type { NextRequest } from 'next/server';
-import type { CmGifBlockRow, CmGifMediaRow } from '../contract.types';
-
-export interface GifAdminReader {
-  blocks(): Promise<CmGifBlockRow[]>;
-  media(provider: string, gifId: string): Promise<Pick<CmGifMediaRow, 'title' | 'tags' | 'still_url' | 'w' | 'h'> | null>;
-  creatorHandle(id: string): Promise<string | null>;
-}
-
-let reader: GifAdminReader | null = null;
-export function useGifAdminReader(r: GifAdminReader | null): void {
-  reader = r;
-}
-
-async function defaultReader(): Promise<GifAdminReader> {
-  const { createServiceRoleClient } = await import('@/lib/supabase/server');
-  const db = createServiceRoleClient();
-  return {
-    async blocks() {
-      const { data } = await db.from('cm_gif_blocks').select('*').order('created_at', { ascending: false }).limit(500);
-      return (data ?? []) as CmGifBlockRow[];
-    },
-    async media(provider, gifId) {
-      const { data } = await db.from('cm_gif_media').select('title, tags, still_url, w, h').eq('provider', provider).eq('gif_id', gifId).maybeSingle();
-      return (data as Pick<CmGifMediaRow, 'title' | 'tags' | 'still_url' | 'w' | 'h'> | null) ?? null;
-    },
-    async creatorHandle(id) {
-      const { data } = await db.from('profiles').select('handle').eq('id', id).maybeSingle();
-      return (data as { handle?: string } | null)?.handle ?? null;
-    },
-  };
-}
-const rd = async (): Promise<GifAdminReader> => reader ?? (await defaultReader());
 
 const addWord = obj({ term: str(1, 50) });
 const lift = obj({ block: opt(int(1)), term: opt(str(1, 50)), on: opt(bool) });
@@ -58,20 +26,12 @@ export async function adminGifs(method: string, req: NextRequest, actor: string)
     if (method !== 'GET' && !sameSiteOrigin(req)) return json({ error: 'bad_origin' }, 403);
     const svc = cmService();
     if (method === 'GET') {
-      const r = await rd();
-      const rows = await r.blocks();
-      const gifs = await Promise.all(
-        rows
-          .filter((b) => b.kind === 'gif' && b.lifted_at === null)
-          .map(async (b) => {
-            const m = b.provider && b.gif_id ? await r.media(b.provider, b.gif_id) : null;
-            return {
-              id: b.id, provider: b.provider, gif_id: b.gif_id, alt: m?.title ?? null, rule: b.rule, reason: b.reason, at: b.created_at, places_removed: b.places_removed,
-              blocked_by: await r.creatorHandle(b.created_by), has_still: !!m?.still_url,
-            };
-          }),
-      );
-      const terms = await Promise.all(rows.filter((b) => b.kind === 'term' && b.lifted_at === null).map(async (b) => ({ id: b.id, term: b.term, at: b.created_at, added_by: await r.creatorHandle(b.created_by) })));
+      // D3: `cm_gif_block_list` returns the active blocks and words with title, still and creator.
+      const { blocks } = await svc.call('cm_gif_block_list', { p_actor: actor });
+      const gifs = blocks
+        .filter((b) => b.kind === 'gif')
+        .map((b) => ({ id: b.id, provider: b.provider, gif_id: b.gif_id, alt: b.title, rule: b.rule, reason: b.reason, at: b.created_at, places_removed: b.places_removed, blocked_by: b.created_by?.handle ?? null, has_still: !!b.still_url }));
+      const terms = blocks.filter((b) => b.kind === 'term').map((b) => ({ id: b.id, term: b.term, at: b.created_at, added_by: b.created_by?.handle ?? null }));
       return json({ gifs, terms, blocklist: await svc.call('cm_gif_blocklist', {}) });
     }
     let raw: unknown;
@@ -110,18 +70,15 @@ export async function adminGifs(method: string, req: NextRequest, actor: string)
 }
 
 /** GET `/api/admin/community/gifs/[id]/still`: the still of a blocked GIF (by block id), so a wrong block can be judged. No cache. */
-export async function adminGifStill(id: string): Promise<NextResponse> {
+export async function adminGifStill(id: string, actor: string): Promise<NextResponse> {
   try {
     if (!gifsOn()) return json({ error: 'flag_off' }, 404);
-    const r = await rd();
     const bid = Number(id);
-    const block = (await r.blocks()).find((b) => b.id === bid && b.kind === 'gif');
-    if (!block?.provider || !block.gif_id) return notFound();
-    const m = await r.media(block.provider, block.gif_id);
-    if (!m?.still_url) return notFound();
+    const block = (await cmService().call('cm_gif_block_list', { p_actor: actor })).blocks.find((b) => b.id === bid && b.kind === 'gif');
+    if (!block?.still_url) return notFound();
     let u: URL;
     try {
-      u = new URL(m.still_url);
+      u = new URL(block.still_url);
     } catch {
       return notFound();
     }

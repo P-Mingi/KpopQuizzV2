@@ -279,7 +279,7 @@ describe('S31 unlock queue', () => {
     expect(t).toContain('WAP 14 and 0');
   });
   it('plays not connected: no row is Ready, the Traffic gate says so', () => {
-    const html = R(h(UnlockTab, { initial: unlockData(27, rows), nowMs: NOW }));
+    const html = R(h(UnlockTab, { initial: unlockData(27, rows), playsKnown: false, nowMs: NOW }));
     const t = text(html);
     expect(t).toContain('Plays: not connected yet');
     expect(t).toContain('Nothing is ready to open');

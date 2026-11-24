@@ -95,3 +95,13 @@ export async function loadApplySpaces(site: SiteId): Promise<Array<{ target: str
     return [];
   }
 }
+
+/** "Who moderates" (U1): the active staff of a site, from the public read `cm_public_staff` (never probation, never away). Fails soft to none. */
+export async function loadPublicStaff(site: SiteId): Promise<Array<{ handle: string; flair: string; where: string }>> {
+  try {
+    const { cmAnon } = await import('./rpc');
+    return (await cmAnon().call('cm_public_staff', { p_site: site })).staff;
+  } catch {
+    return [];
+  }
+}

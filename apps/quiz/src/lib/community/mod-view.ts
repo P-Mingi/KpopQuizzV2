@@ -237,6 +237,7 @@ export function authorPanelRows(a: NonNullable<CmQueueDetail['author']>): PanelR
     { k: 'Member status', v: a.is_new_member ? 'New member' : 'Member' },
     { k: 'Sanctions in this space', v: a.sanctions_here === 0 ? 'None' : String(a.sanctions_here) },
     { k: 'Prior reports', v: String(a.prior_upheld_reports) },
+    ...(a.plays !== undefined ? [{ k: 'Quiz plays', v: String(a.plays) }] : []),
   ];
 }
 
@@ -250,7 +251,8 @@ export function reliabilityLabel(r: Pick<Reporter, 'reliability' | 'led_to_actio
 
 /** "Insult · 3 reports" style summary under a cluster title (S25 state 7). */
 export function reporterLine(r: Reporter): string {
-  return `${r.handle ? `@${r.handle}` : 'A visitor'} · ${reliabilityLabel(r)}`;
+  const tier = r.tier === 'trusted' || r.tier === 'staff' ? ' · trusted, counts twice' : '';
+  return `${r.handle ? `@${r.handle}` : 'A visitor'} · ${reliabilityLabel(r)}${tier}`;
 }
 
 export interface ContextRow { key: string; time: string; handle: string; text: string | null; gif: CmStaffMessage['gif']; reported: boolean; hidden: boolean }
