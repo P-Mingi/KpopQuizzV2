@@ -5,7 +5,7 @@ import { validateDoc } from '@/lib/community/doc-schema';
 import { postBody } from '@/lib/community/server/bodies';
 import { applyEffects } from '@/lib/community/server/effects';
 import { fail, idParam, route } from '@/lib/community/server/route';
-import { guardText } from '@/lib/community/server/writes';
+import { guardText, withFreshGifs } from '@/lib/community/server/writes';
 import { postPath, postSlug } from '@/lib/community/slugs';
 import { SORTS, TOP_WINDOWS } from '@/lib/community/types';
 
@@ -34,11 +34,11 @@ export const POST = route({ auth: 'user', body: postBody }, async (c) => {
   if (!doc.ok) return fail(doc.code, doc.code === 'too_long' ? { limit: 20000 } : {});
   const g = await guardText(c, { spaceId: id, text: [b.title, doc.text, b.summary ?? '', ...doc.links].join('\n'), channel: 'board' });
   if ('response' in g) return g.response;
-  const r = await c.svc.call('cm_post_create', {
+  const r = await withFreshGifs(doc.gifs, () => c.svc.call('cm_post_create', {
     p_actor: c.user!.id, p_space: id, p_flair: b.flair, p_title: b.title, p_slug: postSlug(b.title), p_body: b.body as CmDoc, p_body_text: doc.text,
     p_summary: b.summary ?? null, p_cover: (b.cover ?? null) as never, p_spoiler_arc_ord: b.spoiler_arc_ord ?? null,
     p_search_opt_in: b.search_opt_in ?? false, p_poll: b.poll ?? null, p_hold: g.hold, p_flag: g.flag,
-  });
+  }));
   await applyEffects(r.effects);
   const spaces = await c.read.call('cm_list_spaces', { p_site: c.site });
   const space = spaces.spaces.find((s) => s.id === id);

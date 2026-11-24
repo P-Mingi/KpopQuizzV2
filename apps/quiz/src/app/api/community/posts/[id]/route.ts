@@ -4,7 +4,7 @@ import { validateDoc } from '@/lib/community/doc-schema';
 import { postEditBody } from '@/lib/community/server/bodies';
 import { applyEffects } from '@/lib/community/server/effects';
 import { fail, idParam, route } from '@/lib/community/server/route';
-import { guardText } from '@/lib/community/server/writes';
+import { guardText, withFreshGifs } from '@/lib/community/server/writes';
 import { queueIndexNow } from '@/lib/community/seo/outbox';
 import { postPath } from '@/lib/community/slugs';
 
@@ -35,10 +35,10 @@ export const PATCH = route({ auth: 'user', body: postEditBody }, async (c) => {
   if (!before) return fail('not_found');
   const g = await guardText(c, { spaceId: before.space_id, text: [b.title, doc.text, b.summary ?? '', ...doc.links].join('\n'), channel: 'board' });
   if ('response' in g) return g.response;
-  const r = await c.svc.call('cm_post_edit', {
+  const r = await withFreshGifs(doc.gifs, () => c.svc.call('cm_post_edit', {
     p_actor: c.user!.id, p_post: id, p_title: b.title, p_body: b.body as CmDoc, p_body_text: doc.text, p_summary: b.summary ?? null,
     p_cover: (b.cover ?? null) as never, p_spoiler_arc_ord: b.spoiler_arc_ord ?? null, p_search_opt_in: b.search_opt_in ?? false,
-  });
+  }));
   await applyEffects(r.effects);
   // A material edit of a featured post (its title or text changed) is announced; a cosmetic one is not.
   if (before.featured && (before.title !== r.post.title || before.word_count !== r.post.word_count)) {

@@ -21,9 +21,12 @@ import { wordsOf } from '@/lib/community/doc-schema';
 import { Banner } from '../ui';
 import { useCmViewer } from '../viewer';
 
+import { GifBlockTool } from '../gifs/gif-block-tool';
+
 import { postExtensions } from './extensions';
 
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
+import type { GifProvider } from '@/lib/community/types';
 
 export interface EditorSpace { id: number; slug: string; name: string; flairs: readonly string[]; anime: boolean }
 export interface LibraryPhoto { id: number; credit: string }
@@ -36,6 +39,7 @@ interface Props {
   photos: readonly LibraryPhoto[];
   groupName: string;
   gifsOn: boolean;
+  gifProvider?: GifProvider | null;
 }
 
 const EMPTY: CmDoc = { type: 'doc', content: [{ type: 'paragraph' }] };
@@ -44,7 +48,7 @@ const SUMMARY_FEATURE = { min: 40, max: 60 };
 
 type Errs = { title?: string; flair?: string; body?: string; summary?: string; submit?: string };
 
-export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos, groupName, gifsOn }: Props): React.ReactElement {
+export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos, groupName, gifsOn, gifProvider = null }: Props): React.ReactElement {
   const router = useRouter();
   const toast = useUxToast();
   const viewer = useCmViewer();
@@ -74,7 +78,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
   const newMember = tier === 'new' || (me ? !me.spaces.some((s) => s.space_id === spaceId && s.tier !== 'new') : false);
 
   const editor = useEditor({
-    extensions: postExtensions({ gifs: gifsOn }),
+    extensions: postExtensions({ gifs: gifsOn && gifProvider !== null }),
     content: (edit?.body as object | null) ?? EMPTY,
     immediatelyRender: false,
     editorProps: { attributes: { 'aria-label': 'Post body', 'data-testid': 'post-editor-body' } },
@@ -97,6 +101,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
     return () => window.clearInterval(t);
   }, [editor, spaceId, title, edit]);
 
+  const gifCount = editor ? (editor.getJSON().content ?? []).filter((n) => n.type === 'gif').length : 0;
   const wordCount = editor ? wordsOf(editor.getText()) : 0;
   const summaryWords = wordsOf(summary);
   const toggle = (name: string, attrs?: Record<string, unknown>): void => { editor?.chain().focus().toggleMark(name, attrs).run(); };
@@ -209,6 +214,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
             <button type="button" className="cm-tool" aria-label="Spoiler block" aria-pressed={editor?.isActive('spoiler') ?? false} onClick={() => { if (editor?.isActive('spoiler')) chain()?.lift('spoiler').run(); else chain()?.wrapIn('spoiler').run(); }}><Icon name="eye" /></button>
             <button type="button" className="cm-tool" aria-label="Link" aria-pressed={editor?.isActive('link') ?? false} onClick={() => void addLink()}><Icon name="link" /></button>
             <button type="button" className="cm-tool" aria-label="Quiz card" onClick={() => setQuizOpen((o) => !o)}><Icon name="target" /></button>
+            {gifsOn && gifProvider ? <GifBlockTool space={spaceId} provider={gifProvider} count={gifCount} locked={tier === 'new'} onInsert={(a) => chain()?.insertContent({ type: 'gif', attrs: a }).run()} /> : null}
             <button type="button" className="cm-tool" aria-label={trusted ? 'Poll' : 'Poll, locked'} aria-disabled={!trusted} title={trusted ? 'Add a poll' : 'Polls unlock for trusted members.'} onClick={() => { if (trusted && !edit) setPoll((p) => ({ ...p, on: !p.on })); }}><Icon name="debate" /></button>
           </div>
           {!trusted ? <p className="cm-hint">Polls unlock for trusted members. Trusted members and staff get the Poll tool: 2 to 6 options, 1 to 7 days, results from 5 votes.</p> : null}

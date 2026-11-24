@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 
 import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
-import { chatOn } from '@/lib/community/flags';
+import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
 import { readArcs } from '@/lib/community/server/series';
 import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
@@ -100,7 +100,7 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const arcs = series?.arcs ?? [];
     const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
     const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null }];
-    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: false };
+    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
         <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: edit ? 'Edit' : 'Write' }]} />

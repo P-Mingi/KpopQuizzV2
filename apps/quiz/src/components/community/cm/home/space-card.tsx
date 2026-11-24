@@ -8,6 +8,7 @@ import { memberLabel, postedTodayLine, pulseLabel } from '@/lib/community/floors
 import { crossHref } from '@/lib/community/site';
 
 import { JoinButton } from './join-button';
+import { JumpLink } from './jump-link';
 import { SpaceInitials } from '../ui';
 
 import type { CmSpaceView } from '@/lib/community/contract.types';
@@ -22,6 +23,8 @@ export function pulseOf(space: Pick<CmSpaceView, 'posted_today' | 'last_message_
 
 export function SpaceCard({ space, site, nowMs, showJoin = true, landing }: { space: CmSpaceView; site: SiteId; nowMs: number; showJoin?: boolean; landing?: string }): React.ReactElement {
   const resting = space.status === 'resting';
+  // The hub opening a K-pop space is a jump to another origin (the passport screen of S01); anime is the same origin, no jump.
+  const jump = site === 'hub' && space.site_id === 'kpop';
   const href = crossHref(site, space.site_id, `/community/${space.slug}`);
   const pulse = resting ? null : pulseOf(space, nowMs);
   const today = resting ? null : postedTodayLine(space.posted_today);
@@ -32,7 +35,7 @@ export function SpaceCard({ space, site, nowMs, showJoin = true, landing }: { sp
       <div className="cm-card-head">
         <SpaceInitials space={space} />
         <div style={{ minWidth: 0 }}>
-          <div className="cm-h3"><Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>{title}</Link></div>
+          <div className="cm-h3">{jump ? <JumpLink href={href} style={{ color: 'inherit', textDecoration: 'none' }}>{title}</JumpLink> : <Link href={href} style={{ color: 'inherit', textDecoration: 'none' }}>{title}</Link>}</div>
           <div className="cm-meta">{space.kind === 'lounge' ? (space.tagline ?? null) : space.fandom_name}</div>
         </div>
         <span className="cm-spacer" />
