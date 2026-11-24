@@ -152,7 +152,7 @@ describe('copy and static laws', () => {
     for (const f of mine) expect(readFileSync(f, 'utf8'), f).not.toMatch(/dangerouslySetInnerHTML/);
   });
   it('no em dash, en dash, ellipsis character or emoji in any visible string', () => {
-    const bad = /[–—…]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+    const bad = /[\u2013\u2014\u2026]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
     for (const f of [...mine, ...files(join(__dirname, '../../../../app/api/community'))].filter((x) => !x.endsWith('.test.ts'))) expect(readFileSync(f, 'utf8'), f).not.toMatch(bad);
   });
   it('the refusal texts are the board texts', () => {
