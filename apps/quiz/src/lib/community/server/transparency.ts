@@ -3,11 +3,12 @@
 // that tests replace; every read fails soft: an unreadable table is "no data" (the page then shows the plan's sentence), never an error page.
 
 import { monthOf, transparencyOf } from '../transparency';
+import { labelOfSpace } from '../space-name';
 
 import type { SiteTransparency, StatsDayRow } from '../transparency';
 import type { SiteId } from '../types';
 
-export interface PublicSpaceRow { slug: string; name: string; kind: 'fandom' | 'lounge'; status: 'planned' | 'open' | 'resting' | 'closed'; rules_extra: string[] }
+export interface PublicSpaceRow { slug: string; name: string; fandom_name?: string | null; kind: 'fandom' | 'lounge'; status: 'planned' | 'open' | 'resting' | 'closed'; rules_extra: string[] }
 
 export type StatsReader = (site: SiteId, fromDay: string, toDay: string) => Promise<StatsDayRow[]>;
 export type SpacesReader = (site: SiteId) => Promise<PublicSpaceRow[]>;
@@ -45,7 +46,7 @@ async function defaultStats(site: SiteId, fromDay: string, toDay: string): Promi
 async function defaultSpaces(site: SiteId): Promise<PublicSpaceRow[]> {
   const { createServiceRoleClient } = await import('@/lib/supabase/server');
   const db = createServiceRoleClient();
-  const { data, error } = await db.from('cm_spaces').select('slug, name, kind, status, rules_extra').eq('site_id', site).neq('status', 'closed').order('kind', { ascending: false }).order('name', { ascending: true }).limit(500);
+  const { data, error } = await db.from('cm_spaces').select('slug, name, fandom_name, kind, status, rules_extra').eq('site_id', site).neq('status', 'closed').order('kind', { ascending: false }).order('name', { ascending: true }).limit(500);
   if (error || !data) return [];
   return data as unknown as PublicSpaceRow[];
 }
@@ -72,7 +73,7 @@ export async function loadTransparency(now: Date = new Date(), sites: readonly S
 }
 
 /** "STAY space", "K-pop Lounge": the label of a space in a sentence. */
-export const spaceLabelOf = (s: Pick<PublicSpaceRow, 'name' | 'kind'>): string => (s.kind === 'lounge' ? s.name : `${s.name} space`);
+export const spaceLabelOf = (s: Pick<PublicSpaceRow, 'name' | 'kind' | 'fandom_name'>): string => labelOfSpace(s);
 
 /** The space rules of the live spaces of a site (S1 to S3, approved by the owner), for the rules page. */
 export async function loadSpaceRules(site: SiteId): Promise<Array<{ label: string; rules: Array<{ code: string; text: string }> }>> {

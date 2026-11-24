@@ -4,6 +4,8 @@
 
 import { siteConfig } from '@/lib/site/registry';
 
+import { labelOfSpace } from './space-name';
+
 import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
@@ -91,7 +93,7 @@ export function formatLeft(dueIso: string, nowMs: number): string {
 export const daysBetween = (fromIso: string, nowMs: number): number => Math.max(0, Math.floor((nowMs - Date.parse(fromIso)) / 86_400_000));
 
 /** "BTS space" for a fandom space, the plain name for a Lounge. */
-export const spaceTitle = (s: Pick<CmAdminSpace, 'name' | 'kind'>): string => (s.kind === 'lounge' || /\bspace$/i.test(s.name) ? s.name : `${s.name} space`);
+export const spaceTitle = (s: Pick<CmAdminSpace, 'name'> & { kind?: CmAdminSpace['kind']; fandom_name?: string | null }): string => labelOfSpace(s);
 
 /** Up to 3 letters for the colour initials: "Stray Kids" gives "SK", "BTS" gives "BTS". */
 export function initials(name: string): string {
@@ -317,9 +319,9 @@ export function openUnlockConfirm(name: string, voters: number): ConfirmView {
 export function restUnlockConfirm(space: Pick<CmAdminSpace, 'name' | 'site_id'>): ConfirmView {
   const site = space.site_id === 'anime' ? 'anime' : 'kpop';
   return {
-    title: `Rest ${space.name} space?`,
+    title: `Rest ${spaceTitle(space)}?`,
     body: restBanner(space),
-    confirm: `Rest ${space.name} space`,
+    confirm: `Rest ${spaceTitle(space)}`,
     lines: ['Chat closes and the board turns read-only.', 'Members keep their membership. Staff keep their role, inactive.', `The request board shows a reopen goal of ${reopenGoal(site)} votes (60% of ${UNLOCK[site].voters}).`, 'Nothing is deleted.'],
   };
 }
