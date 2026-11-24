@@ -1,6 +1,6 @@
 -- C05-growth.rollback.sql: undoes C05-growth.sql.
--- Refused while any of the five tables holds a row (votes, applications, invites, daily numbers and digest records are data).
--- Drops the fifteen functions and the eight helpers of C05, then the five tables. Nothing else is touched.
+-- Refused while any of the six tables holds a row (votes, applications, invites, daily numbers and digest records are data).
+-- Drops the seventeen functions and the helpers of C05, then the six tables. Nothing else is touched.
 -- o1-transaction: single, ONE DO block.
 
 do $cm05r$
@@ -25,11 +25,12 @@ begin
 
   execute (select coalesce(string_agg(format('drop function if exists %s', p.oid::regprocedure), '; '), 'select 1') from pg_proc p
             where p.pronamespace = 'public'::regnamespace
-              and p.proname in ('cm_invite_create', 'cm_redeem_invite', 'cm_vote_request', 'cm_request_board', 'cm_apply', 'cm_apply_withdraw', 'cm_apply_status', 'cm_application_decide', 'cm_application_list',
+              and p.proname in ('cm_invite_create', 'cm_redeem_invite', 'cm_vote_request', 'cm_request_board', 'cm_apply', 'cm_apply_withdraw', 'cm_apply_status', 'cm_rest_dismiss', 'cm_application_decide', 'cm_application_list',
                                 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_daily', 'cm_daily_thread', 'cm_digest_batch', 'cm_digest_mark', 'cm_voter_block', 'cm_posters',
-                                'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json', 'cm_c05_apply_gate'));
+                                'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json', 'cm_c05_apply_gate', 'cm_c05_items', 'cm_c05_day_kpi'));
 
   drop table if exists public.cm_digest_sends;
+  drop table if exists public.cm_rest_dismissals;
   drop table if exists public.cm_stats_daily;
   drop table if exists public.cm_invites;
   drop table if exists public.cm_mod_applications;

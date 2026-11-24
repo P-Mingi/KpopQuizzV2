@@ -8,7 +8,7 @@ win over the plan text; the plan wins for rules, data and security everywhere el
 How to read it:
 
 - Section 1 lists the closed lists. Section 2 lists every table. Section 3 says who may read and execute what.
-- Section 4 is the RPC reference: 101 functions, each with its exact SQL signature, grant, checks in the order they run, effect
+- Section 4 is the RPC reference: 105 functions, each with its exact SQL signature, grant, checks in the order they run, effect
   and return shape. Section 5 maps every `cm:<code>` to an HTTP status and a JSON body. Section 6 lists every route.
 - Section 7 is Realtime, section 8 notifications, section 9 the constants (limits, floors, slugs, reasons, actions).
 - Section 10 walks the two flow boards step by step. Section 11 lists what this contract decided where the plan and the ten
@@ -122,8 +122,10 @@ The post doc: a GIF is a top-level node `gif` with `attrs {p, id, w, h, alt, spo
 | `cm_space_requests` | `id`, `site_id`, `target` (group slug, or `lounge` on the hub), `group_id`, `user_id` FK cascade, `would_moderate`, `created_at`, `withdrawn_at` | unique (site_id, target, user_id); (site_id, target) where withdrawn_at is null |
 | `cm_mod_applications` | `id`, `user_id` FK cascade, `site_id`, `target`, `answers jsonb`, `adult_confirmed`, `code_accepted_at`, `status` (submitted, interview, accepted, declined, withdrawn), `reviewed_by`, `reviewed_at`, `note` (500), `created_at` | (status, created_at); (user_id) |
 | `cm_invites` | `id`, `space_id` FK cascade, `code_hash` (SHA-256 hex), `max_uses`, `uses`, `expires_at`, `created_by`, `created_at` | unique (code_hash) |
-| `cm_stats_daily` | `id`, `site_id`, `space_id` (null = whole site), `day`, `messages`, `posts`, `comments`, `posters`, `new_members`, `reports`, `actions jsonb`, `median_review_s` | unique (site_id, space_id, day) nulls not distinct |
+| `cm_stats_daily` | `id`, `site_id`, `space_id` (null = whole site), `day`, `messages`, `posts`, `comments`, `posters`, `new_members`, `reports`, `actions jsonb`, `median_review_s`, `kpi jsonb` (whole-site rows) | unique (site_id, space_id, day) nulls not distinct |
 | `cm_digest_sends` | `id`, `user_id` FK cascade, `week`, `sent_at` | unique (user_id, week) |
+| **new** `cm_filter_proposals` | `id`, `kind` (term or link), `by_user` FK set null, `term`, `lang`, `category`, `action`, `near_name`, `domain`, `site_id`, `note`, `status` (pending, approved, rejected), `decided_by`, `decided_at`, `created_at` | shape check per kind; index (status, id) |
+| **new** `cm_rest_dismissals` | `space_id` PK FK cascade, `until`, `by_user` FK set null, `created_at` | one row per space |
 
 Retention of 9.9 and 17.12 is applied by `cm_daily` (section 4, `cm_daily`). `creator_notifications` (C06) holds the notification rows.
 
@@ -379,7 +381,7 @@ Returns: `{ ok }`.
 
 SQL: `cm_mod_act(p_actor uuid, p_target_type text, p_target_id text, p_actions jsonb, p_space bigint = null, p_site text = null, p_rule text = null, p_reason text = null, p_report bigint = null)`  
 Grant: service role  
-Checks, in order: preamble; 1 to 4 actions (`action_invalid`); target resolves (`not_found`, `space_not_found`); actor is staff of the space (`forbidden`, reason `not_staff`); target type `appeal` takes `escalate` only and an open appeal (`action_invalid`), with no `p_report`; per action: in the list and valid for the target (`action_invalid`), a space is needed except for `community_mute`, `community_ban` and `lift` (`action_invalid`), role at or above the minimum of `MIN_ROLE` (`forbidden`, reason `probation` or `role`), duration from the closed lists (`duration_invalid`), flair and spoiler arcs (`flair_invalid`, `spoiler_invalid`), state (hide a visible item, restore a hidden one, approve a held one: `action_invalid`); the target user is not staff of equal or higher rank, nor the owner, nor yourself (`target_protected`); a restricting action needs a valid rule (`rule_required`) and a reason of at most 500 (`reason_required`).  
+Checks, in order: preamble; 1 to 4 actions (`action_invalid`); target resolves (`not_found`, `space_not_found`); actor is staff of the space (`forbidden`, reason `not_staff`); a space-less public notice (target type `report`) takes `report_dismiss` and `escalate` from global staff; target type `appeal` takes `escalate` only and an open appeal (`action_invalid`), with no `p_report`; per action: in the list and valid for the target (`action_invalid`), a space is needed except for `community_mute`, `community_ban` and `lift` (`action_invalid`), role at or above the minimum of `MIN_ROLE` (`forbidden`, reason `probation` or `role`), duration from the closed lists (`duration_invalid`), flair and spoiler arcs (`flair_invalid`, `spoiler_invalid`), state (hide a visible item, restore a hidden one, approve a held one: `action_invalid`); the target user is not staff of equal or higher rank, nor the owner, nor yourself (`target_protected`); a restricting action needs a valid rule (`rule_required`) and a reason of at most 500 (`reason_required`).  
 Effect: **correction 1 and 2**: one decision, one `bundle_id`, one audit row per action through the internal `cm_mod_apply` (not granted to anyone); hide and delete set the content `hidden` with `moderation`, mute and ban insert `cm_sanctions` and send `k`, restore and approve bring content back, lock, feature, move, flair, mark_spoiler, slow_mode, lockdown change the room or the post, report_dismiss and escalate close the reports of the target (a dismissal can pause the reporter, 9.3); `escalate` on an appeal assigns it to the owner and raises an `escalation` alert, the audit row has `target_type` `appeal` and `appeal_id`; one `cm_mod` notification for the target when anything restricts; `last_staff_action_at`.  
 Returns: `{ bundle_id, action_ids, notice_id, notify_email, target_user, effects }`.
 
@@ -555,6 +557,38 @@ Checks, in order: preamble; global admin or the owner (`forbidden`); the handle 
 Effect: none.  
 Returns: `{ user: CmAuthor }`: the console appoints a global admin by handle and never shows an id.
 
+#### `cm_rest_dismiss`
+
+SQL: `cm_rest_dismiss(p_actor uuid, p_space bigint, p_on boolean = true)`  
+Grant: service role  
+Checks, in order: preamble; the owner (`forbidden`); space exists (`space_not_found`).  
+Effect: hides the rest proposal of the space for 28 days (`cm_rest_dismissals`), or brings it back with `p_on` false.  
+Returns: `{ until }`; `cm_admin_spaces` gives it as `rest_dismissed_until` while it lasts.
+
+#### `cm_filter_propose`
+
+SQL: `cm_filter_propose(p_actor uuid, p_kind text, p_term text = null, p_lang text = null, p_category text = null, p_action text = null, p_near_name boolean = false, p_domain text = null, p_site text = null, p_note text = null)`  
+Grant: service role  
+Checks, in order: preamble; staff of at least one space at moderator or above, or global staff (`forbidden`); a term needs text, a language of the list, a category and an action, a link needs a domain (`body_invalid`).  
+Effect: insert a pending `cm_filter_proposals` row; audit `filter_update` or `link_update` with detail `{ proposal, stage: proposed }`.  
+Returns: `{ proposal }`.
+
+#### `cm_filter_proposals`
+
+SQL: `cm_filter_proposals(p_actor uuid, p_status text = 'pending')`  
+Grant: service role  
+Checks, in order: preamble; global admin or the owner (`forbidden`).  
+Effect: none.  
+Returns: `{ proposals }` with the status asked for.
+
+#### `cm_filter_decide`
+
+SQL: `cm_filter_decide(p_actor uuid, p_id bigint, p_approve boolean)`  
+Grant: service role  
+Checks, in order: preamble; global admin or the owner (`forbidden`); the proposal exists (`not_found`) and is pending (`action_invalid`).  
+Effect: approve writes the term (`cm_filter_upsert`) or the link (`cm_link_upsert`), each with its own audit row; the proposal becomes approved or rejected; one more audit row with detail `{ proposal, stage }`.  
+Returns: `{ proposal }`.
+
 #### `cm_filter_upsert`
 
 SQL: `cm_filter_upsert(p_actor uuid, p_term text, p_lang text, p_category text, p_action text, p_on boolean, p_near_name boolean = false, p_note text = null)`  
@@ -660,7 +694,7 @@ Returns: `{ retry_after }`: 0, or the seconds to the end of the window when `hit
 SQL: `cm_daily(p_day date)`  
 Grant: service role  
 Checks, in order: none.  
-Effect: replaces the day's `cm_stats_daily` rows: one per space and, for every site that has opened a space by that day, one whole-site row (`space_id` null, empty days included) with `actions` `{ removed: { <rule>: n }, mutes, space_bans, community_bans, appeals, reversed }` (removals: hides and deletes by rule, a GIF block counts its places; mutes, bans: not undone) and `median_review_s` (median seconds from report to resolution of the reports resolved that day, a daily job cannot keep each report so the month shows the median of the days' medians); trusted set and cleared (6.1); bands follow birthdays; quiet windows (5.3); role decay: away after 30 days, seat reopened after 60 (6.4); event rooms archived 7 days after the end; `indexable` recomputed for featured posts (section 10 without the flag); the retention purge of 9.9 and 17.12 (the only code allowed to delete audit rows, `cm.purge`); idempotent.  
+Effect: replaces the day's `cm_stats_daily` rows: one per space and, for every site that has opened a space by that day, one whole-site row (`space_id` null, empty days included) with `actions` `{ removed: { <rule>: n }, mutes, space_bans, community_bans, appeals, reversed }` (removals: hides and deletes by rule, a GIF block counts its places; mutes, bans: not undone) and, on whole-site rows, `kpi` (`first_reply_s` and `first_reply_n`: median seconds from a visible post of the day to the first visible comment by another fan, and how many posts it covers; `d7_joiners` and `d7_again`: fans whose first item on the site was 7 days before, and how many posted again 2 to 7 days after it; `wap_7d` and `wap_players_7d`: posters of the 7 days ending the day and how many played a quiz of the site in them; `reports_closed`, `p0_closed`, `p0_fast`: reports resolved that day, the P0 ones, and those within an hour) and `median_review_s` (median seconds from report to resolution of the reports resolved that day, a daily job cannot keep each report so the month shows the median of the days' medians); trusted set and cleared (6.1); bands follow birthdays; quiet windows (5.3); role decay: away after 30 days, seat reopened after 60 (6.4); event rooms archived 7 days after the end; `indexable` recomputed for featured posts (section 10 without the flag); the retention purge of 9.9 and 17.12 (the only code allowed to delete audit rows, `cm.purge`); idempotent.  
 Returns: `DailyResult`.
 
 #### `cm_daily_thread`
@@ -983,9 +1017,9 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `unauthorized` | 401 | none | see the entries of section 4 |
 | `team_account` | 403 | none | `cm_grant_role`, `cm_staff_set` |
 | `platform_banned` | 403 | none | see the entries of section 4 |
-| `forbidden` | 403 | `reason` | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_pin`, `cm_post_create`, `cm_post_edit` and 36 more |
+| `forbidden` | 403 | `reason` | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_pin`, `cm_post_create`, `cm_post_edit` and 40 more |
 | `permission_denied` | 403 | none | the route |
-| `not_found` | 404 | none | `cm_edit_message`, `cm_delete_message`, `cm_react`, `cm_pin`, `cm_message_ctx`, `cm_post_edit` and 22 more |
+| `not_found` | 404 | none | `cm_edit_message`, `cm_delete_message`, `cm_react`, `cm_pin`, `cm_message_ctx`, `cm_post_edit` and 23 more |
 | `not_live` | 503 | none | the route |
 | `internal` | 500 | none | the route |
 | `not_onboarded` | 403 | none | `cm_accept_rules`, `cm_set_prefs`, `cm_join`, `cm_grant_role`, `cm_vote_request`, `cm_apply` |
@@ -993,7 +1027,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `age_invalid` | 422 | none | `cm_onboard` |
 | `under_age` | 403 | none | `cm_join` |
 | `rules_stale` | 409 | `current` | `cm_onboard`, `cm_accept_rules`, `cm_join` |
-| `space_not_found` | 404 | none | `cm_join`, `cm_post_create`, `cm_mod_act`, `cm_probation_review`, `cm_board` |
+| `space_not_found` | 404 | none | `cm_join`, `cm_post_create`, `cm_mod_act`, `cm_rest_dismiss`, `cm_probation_review`, `cm_board` |
 | `space_not_open` | 409 | none | `cm_join`, `cm_send`, `cm_post_create`, `cm_comment`, `cm_channel_create` |
 | `space_resting` | 409 | none | `cm_join`, `cm_send`, `cm_react`, `cm_post_create`, `cm_comment` |
 | `invite_required` | 403 | none | `cm_join` |
@@ -1014,7 +1048,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `mention_limit` | 422 | `limit` | `cm_send`, `cm_comment` |
 | `reply_invalid` | 422 | none | `cm_send`, `cm_comment` |
 | `duplicate` | 409 | none | `cm_invite_create`, `cm_send`, `cm_comment` |
-| `body_invalid` | 422 | none | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_react`, `cm_post_create`, `cm_comment` and 14 more |
+| `body_invalid` | 422 | none | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_react`, `cm_post_create`, `cm_comment` and 15 more |
 | `too_long` | 422 | `limit` | `cm_send`, `cm_post_create`, `cm_comment`, `cm_report`, `cm_appeal` |
 | `edit_window` | 403 | none | `cm_edit_message`, `cm_comment_edit` |
 | `not_author` | 403 | none | `cm_edit_message`, `cm_delete_message`, `cm_post_edit`, `cm_post_delete`, `cm_comment_edit`, `cm_comment_delete` |
@@ -1038,7 +1072,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `target_protected` | 403 | none | `cm_mod_act` |
 | `reason_required` | 422 | none | `cm_mod_act`, `cm_gif_block` |
 | `rule_required` | 422 | none | `cm_mod_act`, `cm_gif_block` |
-| `action_invalid` | 422 | none | `cm_mod_act`, `cm_mod_undo`, `cm_channel_update`, `cm_revoke_role`, `cm_apply_withdraw`, `cm_space_set_status` and 5 more |
+| `action_invalid` | 422 | none | `cm_mod_act`, `cm_mod_undo`, `cm_channel_update`, `cm_revoke_role`, `cm_apply_withdraw`, `cm_space_set_status` and 6 more |
 | `duration_invalid` | 422 | none | `cm_mod_act`, `cm_channel_create`, `cm_channel_update`, `cm_event_upsert` |
 | `appeal_expired` | 409 | none | `cm_appeal` |
 | `appeal_exists` | 409 | none | `cm_appeal` |
@@ -1121,11 +1155,13 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | GET, POST | `/api/community/mod/appeals/[id]` | staff_aal2 | community | D | `cm_appeal_decide` |  |  |
 | GET, POST, PATCH | `/api/community/mod/channels` | staff_aal2 | community | D | `cm_channel_create`, `cm_channel_update` |  |  |
 | GET, PATCH | `/api/community/mod/spaces/[id]` | staff_aal2 | community | D | `cm_space_update`, `cm_member_list`, `cm_member_note` |  |  |
+| GET, POST | `/api/community/mod/filters/propose` | staff_aal2 | community | D | `cm_filter_propose` |  | a space staff member proposes a term or a link; global staff decide in the console |
 | GET, POST | `/api/community/mod/roles` | staff_aal2 | community | D | `cm_grant_role`, `cm_revoke_role`, `cm_staff_list` |  |  |
 | POST | `/api/community/mod/gifs/block` | staff_aal2 | gifs | D | `cm_gif_block` | `ModGifBlockBody` |  |
-| GET, POST, PATCH, DELETE | `/api/admin/community/[...path]` | owner_admin | community | D | `cm_space_create`, `cm_space_set_status`, `cm_staff_set`, `cm_filter_upsert`, `cm_link_upsert`, `cm_rules_extra_approve`, `cm_application_decide`, `cm_application_list`, `cm_admin_spaces`, `cm_site_facts`, `cm_stats`, `cm_sanction_list`, `cm_filter_list`, `cm_invite_create`, `cm_user_by_handle`, `cm_probation_review` |  | requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites |
+| GET, POST, PATCH, DELETE | `/api/admin/community/[...path]` | owner_admin | community | D | `cm_space_create`, `cm_space_set_status`, `cm_staff_set`, `cm_filter_upsert`, `cm_link_upsert`, `cm_rules_extra_approve`, `cm_application_decide`, `cm_application_list`, `cm_admin_spaces`, `cm_site_facts`, `cm_stats`, `cm_sanction_list`, `cm_filter_list`, `cm_invite_create`, `cm_user_by_handle`, `cm_probation_review`, `cm_filter_proposals`, `cm_filter_decide`, `cm_rest_dismiss` |  | requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites |
 | GET, POST, DELETE | `/api/admin/community/gifs` | owner_admin | gifs | D | `cm_gif_unblock`, `cm_gif_term_upsert`, `cm_gif_blocklist`, `cm_gif_block_list` |  | blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store |
 | GET | `/api/cron/community-daily-thread` | cron | community | D | `cm_daily_thread` |  | 20 0 * * * UTC, answers disabled when the flag is off |
+| GET | `/api/community/people/[id]/card` | anyone | community | C | `cm_profile_card` |  | R-C-19: the public card of a member; `space` in the query gives the site XP, the join date and the staff flair |
 | GET, POST | `/api/community/digest/unsubscribe` | anyone | community | D | `cm_set_prefs` |  | one-click unsubscribe of the weekly digest (RFC 8058); account id and an HMAC of it in the query, no session |
 | GET | `/api/cron/community-daily` | cron | community | D | `cm_daily` |  | 35 3 * * * UTC |
 | GET | `/api/cron/community-digest` | cron | community | D | `cm_digest_batch`, `cm_digest_mark` |  | 17 8 * * 1 UTC, also needs NET_COMMUNITY_EMAIL |
@@ -1405,6 +1441,7 @@ The plan and the ten corrections fix most of the contract. These are the places 
 26. **Three service reads for routes (lane B requests R1 and R2).** `cm_message_ctx(p_message)` gives `{ channel_id, space_id }` so a route filters with the room's own names and tier; `cm_message_out(p_message)` gives the redacted `CmMessageOut` of a visible message (null otherwise), the payload of `m` for `effects.restored`; `cm_room_state(p_channel)` gives the `RtRoomState` payload of `s` for `effects.room_state`. All three are service role only, in C02.
 27. **Round D and C additions (CMD.md, CMC.md).** (a) New fields are optional in the TypeScript types and always present in an answer of the fake store and the SQL, so earlier fixtures of other lanes compile: `CmQueueItem.assigned_to.name`, `notifier_email`, `CmQueueDetail.author.plays`, `reporters[].tier`, `CmAuditRow.undone`, `CmStaffRowView.two_step` and `probation_extended`, `CmApplicationView.plays` and `clean_90d`, `CmRequestRow.plays90`, `CmSpaceView.recent_writers_10m`, `series_group_id` on a post. (b) The audit action `reveal` (the logged reveal of a blurred P0 text) joins the list of actions. (c) `cm_notice_of(p_actor, p_user, p_id)` is the staff read of a notice; the old internal helper of that name is now `cm_sanction_notice(sanction)`. (d) `cm_apply` and `cm_apply_status` share one gate: 20 plays (`LIMITS.applicantPlays`, "20+ quiz plays" of 6.4) and fewer than 2 moderator spaces join the age, account age and sanction checks; the "or 1 published quiz" alternative of 6.4 is not read (no quiz-author data in this lot). The 90 day wait after a decline is shown (`reapply_from`) and not enforced by `cm_apply`. (e) `plays90` is the count of `plays` rows joined to `quizzes.group_id` in the last 90 days (the production tables of migration 001; the site's own documented plays query of rulebook 4.1 is not in this clone). (f) A pin of a post goes through `POST /api/community/posts/[id]/pin` (`cm_post_pin`), not through `cm_mod_act`: pin is not one of its actions (R-C-6). (g) The set-access request needs no new RPC: `cm_space_set_status` already takes the current status with a new `p_access` (shared case `spaces.set-access-alone`). (h) `cm_stats_daily` has one whole-site row per site per day (`space_id` null) next to the per-space rows; `cm_stats` returns both with `actions` and `median_review_s`. (i) The document check of `cm_post_create` accepts a top-level `poll` marker and a `quiz` node with `attrs { site, quiz_id }` (R-C-8): the SQL check only refuses GIF nodes that are nested or invalid; the one-marker limit and the quiz attrs are the route validator's (`doc-schema.ts`). (j) `legacy_ref` of the C08 import is `thread:<id>` and `blog:<id>` (was `essay:`), written into C08 and read by `cm_legacy_post`. (k) `cm_profile_card` returns `level.xp` of the account (the per-site level table is not in this lot) and the three newest earned badges (no showcase column exists). (l) The rate bucket `export` (3 an hour) is the limiter of the export route.
 28. **Last round.** (a) `cm_apply` refuses a fan whose application was declined in the last 90 days: `not_eligible`, reason `reapply`, `until` the date (decision 27d no longer applies to the wait); `cm_apply_status` gives the same reason with `from`. (b) The applicant bar is 20 plays or one published quiz of the site (`quizzes.status = 'published'`, `creator_id` the fan, group on that site). (c) The profile card gives the site XP (`level: { xp, site_id }`); the level and its title are computed by `getLevelInfo(xp, site_id)` of `lib/constants.ts` (no level column exists), and the badges are the pinned badge first (decision 27k no longer applies). (d) `plays90` reads rows of `plays` through `quizzes.group_id`, the same table the site stats function (`lib/stats/site-stats.ts`) counts; that function counts all time and per site, not per group over 90 days, so the 90 day per group count is this one. (e) `cm_queue` builds the items of a page in one statement (`cm_c04_queue_groups`).
+29. **Round D8, proposals, rest dismissal, KPIs.** (a) A public notice has no space, so `report_dismiss` and `escalate` no longer need one; they stay global-staff only because a space-less target gives no staff rank elsewhere, and the restricting actions already work wherever the target (a message, post or comment) has a space. (b) `cm_filter_proposals` and `cm_rest_dismissals` are the two new tables. (c) The KPIs `cm_daily` derives are in `cm_stats_daily.kpi` of the whole-site row. Not derivable from rows: the realtime peak (the owner's Supabase report, K-12); the first-reply time is measured on board posts and their comments only (the chat has no reply link between messages), at the time the daily job runs, so a reply that comes later is missed; "active hours" of the P0 KPI are not defined by any row, so `p0_fast` is the P0 reports resolved within an hour of any time; the quiz loop counts the plays of the site's quizzes through `quizzes.group_id`; the D7 cohort is the fans whose first item on the site was 7 days before (the join date of `cm_members` is per space and not the first post). Removals in 30 days come from summing `actions.removed` over 30 rows.
 
 
 ## 12. Flags and env
@@ -1415,4 +1452,4 @@ Seven flags, all off by default, set per Vercel project (`O1_FLAGS`, `docs/o1/co
 
 `fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
 
-`contract-cases.ts` is the one list of "call, expected result or error" (80 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.
+`contract-cases.ts` is the one list of "call, expected result or error" (84 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.

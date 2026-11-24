@@ -152,12 +152,16 @@ export class SqlDriver implements CaseDriver {
     }
     if (p.pinned !== undefined) await this.db.query('update public.profiles set pinned_badge_id = $2 where id = $1', [u, p.pinned]);
   }
+  async addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void> {
+    const q = await this.db.query<{ id: string }>('insert into public.quizzes (group_id, creator_id) values ($1, $2) returning id', [this.world.group[group], this.world.user.mingi]);
+    await this.db.query(`insert into public.plays (quiz_id, player_id, created_at) values ($1, $2, now() - make_interval(days => $3::int))`, [q.rows[0]!.id, this.world.user[user], daysAgo]);
+  }
   async addQuiz(user: string, group: keyof World['group']): Promise<void> {
     await this.db.query(`insert into public.quizzes (creator_id, group_id, status) values ($1, $2, 'published')`, [this.world.user[user], this.world.group[group]]);
   }
   async addBadge(user: string, id: string, name: string): Promise<void> {
     await this.db.query(`insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text) values ($1, $2, 'x', 'star', '#fff', '#000', '#000') on conflict do nothing`, [id, name]);
-    await this.db.query('insert into public.user_badges (user_id, badge_id) values ($1, $2)', [this.world.user[user], id]);
+    await this.db.query(`insert into public.user_badges (user_id, badge_id, earned_at) values ($1, $2, now() + (select count(*) from public.user_badges where user_id = $1) * interval '1 minute')`, [this.world.user[user], id]);
   }
   async stamp(user: string, site: Site): Promise<void> {
     await this.db.query('insert into public.world_memberships (user_id, site_id) values ($1, $2) on conflict do nothing', [this.world.user[user], site]);
