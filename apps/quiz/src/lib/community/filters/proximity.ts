@@ -41,7 +41,7 @@ interface TermsImpl {
 const firstChar = (w: string): string => [...w][0] ?? '';
 
 function needleOf(text: string): Needle | null {
-  const w = words(text);
+  const w = words(text.normalize("NFKC"));
   if (!w.length) return null;
   const caps = w.length === 1 && /^\p{Script=Latin}$/u.test(w[0]!) && w[0]!.length === 1 ? text.trim() : null;
   if (caps !== null && caps !== caps.toUpperCase()) return null;
@@ -64,6 +64,8 @@ export function compileNames(names: readonly string[]): CompiledNames {
   for (const raw of names) {
     const n = needleOf(raw);
     if (!n) continue;
+    // A punctuated name that folds to a tiny word ("I.N" -> "i n") would match ordinary words: the console adds a longer alias instead.
+    if (/[^\p{L}\p{N}\s]/u.test(raw) && n.w.join('').length <= 3) continue;
     add(n, raw);
     if (n.w.length > 1) add({ w: [n.w.join('')], caps: null }, raw);
   }
