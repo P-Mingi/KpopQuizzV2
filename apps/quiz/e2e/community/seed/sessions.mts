@@ -115,7 +115,7 @@ const abs = (k: string): string => path.join(AUTH_DIR, `cm-${k}.json`);
 const env: Record<string, string> = {
   COMMUNITY_E2E_WRITES: '1', COMMUNITY_E2E_SPACE: 'stray-kids', COMMUNITY_E2E_ROOM: 'general',
   COMMUNITY_E2E_STATE_A: abs('a'), COMMUNITY_E2E_STATE_B: abs('b'), COMMUNITY_E2E_STATE_NEW: abs('new'), COMMUNITY_E2E_STATE_STAFF: abs('staff'),
-  COMMUNITY_E2E_USER2_STATE: abs('b'), COMMUNITY_E2E_FAN_STATE: abs('new'), CM_OWNER_STORAGE: abs('owner'),
+  COMMUNITY_E2E_USER2_STATE: abs('b'), COMMUNITY_E2E_FAN_STATE: abs('new'), COMMUNITY_E2E_UNDER15_STATE: abs('new'), CM_OWNER_STORAGE: abs('owner'),
   ...(resting ? { COMMUNITY_E2E_RESTING_SPACE: resting.slug } : {}),
   ...(spoiler && series ? { COMMUNITY_E2E_SPOILER_POST: `/anime/community/${series.slug}/p/${spoiler.id}-${spoiler.slug}` } : {}),
   ...(notice ? { COMMUNITY_E2E_NOTICE_ID: String(notice.bundle_id) } : {}),

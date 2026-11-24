@@ -23,6 +23,9 @@ begin
   end if;
 
   -- 2. the community rows of the fan
+  -- the posts and comments this fan wrote today (the new member is limited to 1 post a day, so a rerun the same day starts clean); WHERE on the fan
+  delete from public.cm_comments where author_id = u and created_at >= date_trunc('day', now());
+  delete from public.cm_posts where author_id = u and created_at >= date_trunc('day', now());
   delete from public.cm_reads where user_id = u;
   delete from public.creator_notifications where user_id = u and type like 'cm\_%';
   delete from public.cm_members where user_id = u;
