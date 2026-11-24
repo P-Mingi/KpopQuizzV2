@@ -15,6 +15,7 @@
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC, after C01 to C03; then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets','cm_filter_proposals') and relrowsecurity;   expect 9
 -- Verify: select category, count(*) from public.cm_filter_terms group by category order by category;   expect contact 36, private_life 71, sasaeng 45, self_harm 45, sexual_idol 34, spam 7 (more when the owner added terms)
+-- Verify: inside a rolled-back block, two cm_filter_propose calls for the same term, language and category (or the same domain and site) while the first is pending: the second raises cm:duplicate; after the first is decided it is accepted again.
 -- Verify: select count(*) from public.cm_link_allow where site_id is null;   expect 8 (more when the owner added domains)
 -- Verify: select has_function_privilege('authenticated', 'public.cm_gif_block(uuid,text,text,text,text,bigint)', 'execute');   expect f
 -- Verify: select has_function_privilege('authenticated', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute'), has_function_privilege('service_role', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute');   expect f, f
@@ -1636,9 +1637,11 @@ begin
   if p_kind = 'term' then
     if v_term = '' or p_lang is null or p_lang not in ('en', 'fr', 'es', 'id', 'pt', 'ko') or p_category is null or p_category not in ('abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam')
        or p_action is null or p_action not in ('block', 'hold', 'flag', 'care') then perform public.cm_raise('body_invalid'); end if;
+    if exists (select 1 from public.cm_filter_proposals where status = 'pending' and kind = 'term' and term = v_term and lang = p_lang and category = p_category) then perform public.cm_raise('duplicate'); end if;
     insert into public.cm_filter_proposals (kind, by_user, term, lang, category, action, near_name, note) values ('term', p_actor, v_term, p_lang, p_category, p_action, coalesce(p_near_name, false), p_note) returning id into v_id;
   elsif p_kind = 'link' then
     if p_domain is null or not (p_domain ~ '^[a-z0-9.-]+$') then perform public.cm_raise('body_invalid'); end if;
+    if exists (select 1 from public.cm_filter_proposals where status = 'pending' and kind = 'link' and domain = p_domain and site_id is not distinct from p_site) then perform public.cm_raise('duplicate'); end if;
     insert into public.cm_filter_proposals (kind, by_user, domain, site_id, note) values ('link', p_actor, p_domain, p_site, p_note) returning id into v_id;
   else
     perform public.cm_raise('body_invalid');

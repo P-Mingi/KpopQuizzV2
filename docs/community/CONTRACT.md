@@ -569,7 +569,7 @@ Returns: `{ until }`; `cm_admin_spaces` gives it as `rest_dismissed_until` while
 
 SQL: `cm_filter_propose(p_actor uuid, p_kind text, p_term text = null, p_lang text = null, p_category text = null, p_action text = null, p_near_name boolean = false, p_domain text = null, p_site text = null, p_note text = null)`  
 Grant: service role  
-Checks, in order: preamble; staff of at least one space at moderator or above, or global staff (`forbidden`); a term needs text, a language of the list, a category and an action, a link needs a domain (`body_invalid`).  
+Checks, in order: preamble; staff of at least one space at moderator or above, or global staff (`forbidden`); a term needs text, a language of the list, a category and an action, a link needs a domain (`body_invalid`); no pending proposal for the same term, language and category, or the same domain and site (`duplicate`).  
 Effect: insert a pending `cm_filter_proposals` row; audit `filter_update` or `link_update` with detail `{ proposal, stage: proposed }`.  
 Returns: `{ proposal }`.
 
@@ -1047,7 +1047,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `rate_limited` | 429 | `retry_after`, `limit` | `cm_send`, `cm_react`, `cm_post_create`, `cm_comment`, `cm_report` |
 | `mention_limit` | 422 | `limit` | `cm_send`, `cm_comment` |
 | `reply_invalid` | 422 | none | `cm_send`, `cm_comment` |
-| `duplicate` | 409 | none | `cm_invite_create`, `cm_send`, `cm_comment` |
+| `duplicate` | 409 | none | `cm_invite_create`, `cm_send`, `cm_comment`, `cm_filter_propose` |
 | `body_invalid` | 422 | none | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_react`, `cm_post_create`, `cm_comment` and 15 more |
 | `too_long` | 422 | `limit` | `cm_send`, `cm_post_create`, `cm_comment`, `cm_report`, `cm_appeal` |
 | `edit_window` | 403 | none | `cm_edit_message`, `cm_comment_edit` |

@@ -2847,6 +2847,7 @@ export class FakeCommunity {
       if (!a.p_domain || !/^[a-z0-9.-]+$/.test(a.p_domain)) throw this.err('body_invalid');
       row = { id: 0, kind: 'link', by_user: a.p_actor, term: null, lang: null, category: null, action: null, near_name: false, domain: a.p_domain, site_id: a.p_site ?? null, note: a.p_note ?? null, status: 'pending', decided_by: null, decided_at: null, created_at: this.iso() };
     } else throw this.err('body_invalid');
+    if (this.filterProposals.some((x) => x.status === 'pending' && x.kind === row.kind && x.term === row.term && x.lang === row.lang && x.category === row.category && x.domain === row.domain && x.site_id === row.site_id)) throw this.err('duplicate');
     row.id = this.next('filterProposals');
     this.filterProposals.push(row);
     this.audit({ actor: a.p_actor, role: this.actorRole(null, a.p_actor), site: 'kpop', space: null, action: row.kind === 'term' ? 'filter_update' : 'link_update', targetType: row.kind === 'term' ? 'filter' : 'link', targetId: row.kind === 'term' ? `${row.category}:${row.term}` : row.domain, bundle: this.next('bundles'), detail: { proposal: row.id, stage: 'proposed' } });
