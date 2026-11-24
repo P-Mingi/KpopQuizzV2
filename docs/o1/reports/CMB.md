@@ -156,3 +156,22 @@ CLS (chat-cls, 390 and 1440, light and dark): worst 0.0043 desktop, 0.0034 mobil
 Failures by owner (`S3-failures.md`): lane C: member join spec races the Join button (it counts the button before the viewer state arrives, so a first visit after onboarding skips the click; the product joins fine), under-15 spec needs a declared age under 15 (added scratch-under15.sql, mine). No lane B failures, no lane D failures in this pass.
 
 Scratch files added: `scratch-under15.sql` (declares the fan 14 through the real cm_onboard), reset also removes the fan's posts and comments of today, second-pass.sh runs reset before the final seed.
+
+## S3 third step: send p95 under 400 ms (train after 5433ea7)
+
+Changes (all in `server/chat-http.ts` and `chat-handlers.ts`, lane B files): the room-level reads (filter lists and the names of a room already seen) start before `getUser()` and run with it (`warmRoom`); the room (space, channel kind) is cached 60 s by channel, apart from the fan; the per-fan part (tier, only for the TypeScript filter) is cached 10 minutes, since `cm_send` judges membership, mutes and bans itself and nothing is read twice; on a miss the public space reads of the fan's spaces run together instead of one after the other. `getUser()` stays on the write path, no getSession and no unverified JWT. tsc clean, 1,916 community tests pass.
+
+Load rerun (same settings: 200 subscribers, 5 senders, 10 minutes, limit 500, the go is the lot prompt, passed as "go chat load test"; idle machine):
+
+| stage | before p50 / p95 | now p50 / p95 |
+|---|---|---|
+| auth | 82 / 174 | 86 / 212 |
+| ctx | 0 / 279 | 0 / 0 |
+| filter | 1 / 3 | 1 / 3 |
+| mention | 0 / 0 | 0 / 0 |
+| rpc | 75 / 139 | 87 / 172 |
+| server total | 247 / 488 | 190 / 354 |
+| send, client side | 257 / 499 | 197 / 367 (budget 400: within) |
+| delivery | 328 / 615 | 277 / 493 (budget 800: within) |
+
+140 sent, 36 refused as rate_limited, 27,999 of 28,000 deliveries (one stale subscriber, recovered by gap fill). An intermediate run with a 2 minute tier cache gave send p95 404 ms (ctx p95 105): the 10 minute cache removes the remaining misses. Anime chat specs (chat-room, chat-guest) on the anime build: 16 passed, 1 skipped (the sasaeng hold, K-pop rule), desktop and mobile.

@@ -13,7 +13,7 @@ import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
 import { gifFilterContext, kit } from './chat-kit';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
-import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText } from './chat-http';
+import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText, warmRoom } from './chat-http';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { dispatch, msgEdit, msgNew, msgPins, msgReactions, sendAll } from './send';
 import { startTimer, timingOn, withTiming } from './timing';
@@ -107,8 +107,12 @@ function gifDeps(): GifServiceDeps | null {
 export function messagesPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
     const T = startTimer();
+    // The room-level part (names, filter lists) is read while getUser() verifies the user: it needs nothing of the user.
+    const earlyId = idOf(await param(ctx.params, 'id'));
+    const warm = earlyId !== null && flagGate('chat') === null ? warmRoom(earlyId) : Promise.resolve(null);
     const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, SEND_KEYS) && isUuid(b.client_nonce)); if (isResponse(pre)) return pre;
     T.mark('auth');
+    await warm;
     const { body: raw, user } = pre;
     const channel = idOf(await param(ctx.params, 'id')); if (channel === null) return badShape();
     if (!onlyKeys(raw, SEND_KEYS)) return badShape();
