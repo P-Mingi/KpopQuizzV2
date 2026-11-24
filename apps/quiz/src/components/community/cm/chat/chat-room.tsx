@@ -26,12 +26,15 @@ import { IcLock } from './icons';
 import { MessageList } from './message-list';
 import { MessageMenu } from './message-menu';
 import { ChannelList, DetailsPane, RoomSwitcher } from './panes';
+import { useChatModHooks } from '../mod/chat-mod-sheets';
+import { KickNote, LiftedNote, MuteBanner, SanctionBanner } from '../safety/sanction-banners';
 import { REACTION_LABEL, ReactionIcon } from './icons';
 import { ConnectionState, JumpToLatest, LiveBadge, PinnedBar } from './small';
 
 import type { MessageListHandle } from './message-list';
 import type { RowCtx } from './message-row';
 import type { CmHistory, CmMessageOut, CmMessageView, Id } from '@/lib/community/contract.types';
+import type { CmSanctionView } from '@/lib/community/contract.types';
 import type { Reaction, SanctionKind } from '@/lib/community/types';
 import type { ChatHooks, ChatMod, ChatRoomLink, ChatSpace, ChatViewer } from './types';
 
@@ -54,11 +57,16 @@ export interface ChatRoomProps extends ChatHooks {
 }
 
 const localDate = (iso: string): string => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
-const localDateTime = (iso: string): string => `${localDate(iso)}, ${new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
 
 export function ChatRoom(props: ChatRoomProps): React.ReactElement {
   const { room, rooms, space, viewer, mods } = props;
   const toast = useUxToast();
+  // Lane D's sheets (report, mod action, block GIF) are mounted here; a page may still pass its own hooks, which win.
+  const mod = useChatModHooks(
+    { id: space.id, site: space.siteId, name: space.displayName, slug: space.slug, rules: space.rules },
+    { signedIn: viewer.signedIn ?? true, role: viewer.staffRole },
+  );
+  const hk = { ...mod.hooks, ...(props.onReport ? { onReport: props.onReport } : {}), ...(props.onStaffAction ? { onStaffAction: props.onStaffAction } : {}), ...(props.onBlockGif ? { onBlockGif: props.onBlockGif } : {}) };
   const phone = useMediaQuery('(max-width: 768px)');
   const store = useMemo(() => new ChatStore({ channelId: room.id, me: viewer.id, transport: fetchTransport(room.id), ...(props.onNotification ? { onNotification: props.onNotification } : {}) }), [room.id, viewer.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const snap = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
@@ -138,14 +146,15 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
   const kick = snap.kicked && (snap.kicked.space_id === null || snap.kicked.space_id === space.id) ? snap.kicked : null;
   const sanction = kick && kick.kind !== 'lift' ? { kind: kick.kind, until: null as string | null, noticeId: null as number | null } : kick?.kind === 'lift' ? null : props.sanction ?? null;
   let closed: { icon: React.ReactNode; title: string; note?: string; href?: string; hrefLabel?: string } | null = null;
-  if (sanction?.kind === 'ban' || sanction?.kind === 'age_hold') closed = { icon: <IcLock size={18} />, title: CHAT.banned, ...(sanction.noticeId ? { href: space.noticeHref(sanction.noticeId), hrefLabel: CHAT.seeNotice } : {}) };
-  else if (sanction?.kind === 'mute') closed = { icon: <IcLock size={18} />, title: sanction.until ? CHAT.mutedUntil(localDateTime(sanction.until)) : 'You are muted. You can still read.', ...(sanction.noticeId ? { href: space.noticeHref(sanction.noticeId), hrefLabel: CHAT.seeNotice } : {}) };
+  if (sanction) closed = null; // the banner below replaces the composer
   else if (space.status === 'resting') closed = { icon: <IcLock size={18} />, title: CHAT.resting };
   else if (snap.channel?.status === 'archived') closed = { icon: <IcLock size={18} />, title: CHAT.archived };
   else if (snap.channel?.status === 'locked' && viewer.tier !== 'staff') closed = { icon: <IcLock size={18} />, title: CHAT.locked, note: CHAT.lockedNote };
   else if (endsAt !== null && now > endsAt) closed = { icon: <IcLock size={18} />, title: CHAT.eventEnded(localDate(props.window!.endsAt!)) };
   else if (startsAt !== null && now < startsAt && viewer.tier !== 'staff') closed = { icon: <IcLock size={18} />, title: CHAT.eventNotOpen(localDate(props.window!.startsAt!)) };
 
+  const sanctionView: CmSanctionView | null = sanction ? { scope: kick && kick.space_id === null ? 'community' : 'space', space_id: space.id, kind: sanction.kind, ends_at: sanction.until, notice_id: sanction.noticeId, rule: null } : null;
+  const bannerProps = { view: sanctionView!, spaceLabel: space.displayName };
   const onEdited = (m: CmMessageOut): void => { store.applyEdit(m); setEditing(null); };
 
   const roomHeader = (
@@ -188,23 +197,27 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
           <div className="cmc-menu-pos" style={menu.mode === 'popover' ? { left: menu.x, top: menu.y } : undefined}>
             <MessageMenu
               m={menu.m} mode={menu.mode} open onClose={() => setMenu(null)}
-              viewer={{ me: viewer.id, isStaff: viewer.isStaff, canBlockGif: viewer.canBlockGif, canReact: ctx.canReact, editWindowMs: EDIT_WINDOW_MINUTES.chat * 60_000, now: Date.now(), pinned: snap.pins.includes(menu.m.id), pinCount: snap.pins.length }}
+              viewer={{ me: viewer.id, role: viewer.staffRole, canReact: ctx.canReact, editWindowMs: EDIT_WINDOW_MINUTES.chat * 60_000, now: Date.now(), pinned: snap.pins.includes(menu.m.id), pinCount: snap.pins.length }}
               handlers={{
                 onReply: () => ctx.onReply(menu.m),
                 onReact: (r, on) => ctx.onReact(menu.m, r, on),
                 onCopy: () => { void navigator.clipboard?.writeText(menu.m.body ?? '').then(() => toast(CHAT.copied)).catch(() => {}); },
                 onEdit: () => { setReplyTo(null); setEditing(menu.m); },
                 onDelete: () => setDel(menu.m),
-                onReport: props.onReport ? () => props.onReport!({ messageId: menu.m.id, channelId: room.id }) : undefined,
+                onReport: hk.onReport ? () => hk.onReport!({ messageId: menu.m.id, channelId: room.id }) : undefined,
                 onMute: () => { const a = menu.m.author; if (a) { void muteFan(a.id, true); setMuted((s) => new Set(s).add(a.id)); } },
-                onStaff: props.onStaffAction ? (action) => props.onStaffAction!({ action, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
+                onStaff: hk.onStaffAction ? (action) => hk.onStaffAction!({ action, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
                 onPin: (on) => { void pinMessage(menu.m.id, on).then((r) => { if (!r.ok) toast(r.code === 'limit_reached' ? 'Five messages are pinned already.' : r.code === 'aal2_required' ? 'Confirm your second factor to pin.' : CHAT.errors.generic); }); },
-                onBlockGif: props.onBlockGif && menu.m.gif && !('removed' in menu.m.gif) ? () => { const g = menu.m.gif as Exclude<CmMessageView['gif'], null | { removed: true }>; props.onBlockGif!({ messageId: menu.m.id, channelId: room.id, gif: { p: g.p, id: g.id, alt: g.alt ?? null } }); } : undefined,
+                onBlockGif: hk.onBlockGif && menu.m.gif && !('removed' in menu.m.gif) ? () => { const g = menu.m.gif as Exclude<CmMessageView['gif'], null | { removed: true }>; hk.onBlockGif!({ messageId: menu.m.id, channelId: room.id, gif: { p: g.p, id: g.id, alt: g.alt ?? null } }); } : undefined,
               }}
             />
           </div>
         ) : null}
-        {closed ? (
+        {kick && kick.kind !== 'lift' && sanctionView ? <KickNote kind={sanctionView} /> : null}
+        {kick?.kind === 'lift' ? <LiftedNote kind="mute" /> : null}
+        {sanctionView ? (
+          <div className="cmc-closed" data-testid="composer-closed">{sanctionView.kind === 'mute' ? <MuteBanner {...bannerProps} /> : <SanctionBanner {...bannerProps} />}</div>
+        ) : closed ? (
           <div className="cmc-closed" role="status" data-testid="composer-closed">{closed.icon}<div><b>{closed.title}</b>{closed.note ? <small>{closed.note}</small> : null}</div>{closed.href ? <a href={closed.href}>{closed.hrefLabel}</a> : null}</div>
         ) : snap.status === 'ready' || snap.status === 'error' ? (
           <Composer
@@ -217,6 +230,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
       </section>
       {!phone ? <DetailsPane room={room} space={space} slow={snap.channel?.slow_mode_s ?? 0} pins={snap.pins} messages={messages} mods={mods} notifLabel={props.notifLabel ?? CHAT.mentionsAndReplies} /> : null}
 
+      {mod.sheets}
       <RoomSwitcher open={switcher} onClose={() => setSwitcher(false)} space={space} rooms={rooms} currentId={room.id} />
       <Sheet open={pinsOpen} onClose={() => setPinsOpen(false)} title={CHAT.pinnedHeading} width={420}>
         <ul className="cmc-pins">{snap.pins.map((id) => <li key={id}><button type="button" onClick={() => { setPinsOpen(false); void jumpTo(id); }}>{messages.get(id)?.body ?? 'GIF'}</button></li>)}</ul>

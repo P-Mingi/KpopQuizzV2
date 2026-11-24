@@ -66,7 +66,6 @@ export async function chatWorld(opts: { adapter?: GifAdapter } = {}): Promise<Ch
     filterBase: async () => ({ terms: buildTermSet([{ term: 'idiotface', action: 'block' }]), linkAllow: undefined }),
     names: async (s) => [s.name, 'Felix', 'Hyunjin', 'Bang Chan'],
     gifCache: new GifPageCache(),
-    loaders: {},
   });
   return {
     d, store: d.store, sent, quizzes, plays, adapter,
