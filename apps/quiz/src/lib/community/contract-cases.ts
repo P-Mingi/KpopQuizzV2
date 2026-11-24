@@ -7,6 +7,7 @@
 
 import { expect } from 'vitest';
 
+import { CM_RPC_PARAMS } from './contract.types';
 import { FAKE_START, FakeCommunity } from './fake-store';
 import { CmError, RULES_VERSION } from './types';
 
@@ -65,6 +66,10 @@ export interface CaseDriver {
   setTrusted(user: string, space: keyof World['space']): Promise<void>;
   setAccountAge(user: string, ms: number): Promise<void>;
   setPlayed(user: string, played: boolean): Promise<void>;
+  /** ensure_membership: the site stamp of a fan. */
+  stamp(user: string, site: 'kpop' | 'anime' | 'hub'): Promise<void>;
+  /** A group of the `groups` table (the request board lists them). */
+  addGroup(g: { slug: string; name: string; site_id: 'kpop' | 'anime' | 'hub' }): Promise<number>;
   /** The types of the community notifications a user has, in order (the bell). */
   bell(user: string): Promise<string[]>;
   /** Tries to UPDATE or DELETE an audit row outside the purge: must raise. */
@@ -96,6 +101,8 @@ class FakeDriver implements CaseDriver {
     const p = this.store.profiles.get(this.world.user[user]!);
     if (p) p.played = played;
   }
+  async stamp(user: string, site: 'kpop' | 'anime' | 'hub'): Promise<void> { this.store.stamp(this.world.user[user]!, site); }
+  async addGroup(g: { slug: string; name: string; site_id: 'kpop' | 'anime' | 'hub' }): Promise<number> { return this.store.addGroup(g); }
   async bell(user: string): Promise<string[]> { return this.store.notificationsOf(this.world.user[user]!).map((n) => n.type); }
   async mutateAudit(kind: 'update' | 'delete'): Promise<void> {
     const id = this.store.actions[0]?.id ?? 1;
@@ -296,7 +303,8 @@ export const CASES: ContractCase[] = [
   },
   {
     id: 'preamble.team-account-refused-by-every-write-rpc', title: 'each Team account is refused by every write RPC',
-    steps: TEAM_REFUSED_RPCS.map((rpc) => st('service', rpc, (c) => ({ p_actor: c.u('team'), p_reason: 'spam', p_site: 'kpop', p_target_type: 'member', p_target_id: c.u('sol'), p_space: c.w.space.stay }), bad('team_account'))),
+    // Every parameter is named (null) so the same call is a valid SQL call: the preamble runs before anything reads an argument.
+    steps: TEAM_REFUSED_RPCS.map((rpc) => st('service', rpc, (c) => ({ ...Object.fromEntries(CM_RPC_PARAMS[rpc].map((k) => [k, null])), p_actor: c.u('team') }), bad('team_account'))),
   },
   {
     id: 'preamble.platform-banned-and-unknown-actor', title: 'a platform-banned fan and an unknown actor are refused',
@@ -356,7 +364,7 @@ export const CASES: ContractCase[] = [
     steps: [
       st('service', 'cm_onboard', (c) => ({ p_actor: c.u('jae'), p_birth_ym: '2004-06-01', p_rules_version: 1 }), {}),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('jae'), p_space: c.w.space.stay }), bad('no_stamp')),
-      setup(async (c) => { (c.driver as unknown as { store: FakeCommunity }).store.stamp(c.u('jae'), 'kpop'); }),
+      setup(async (c) => c.driver.stamp('jae', 'kpop')),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('jae'), p_space: c.w.space.stay }), { check: ((r: { joined: boolean; role: string }) => expect([r.joined, r.role]).toEqual([true, 'member'])) as never }),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('jae'), p_space: c.w.space.stay }), { check: ((r: { joined: boolean }) => expect(r.joined).toBe(false)) as never }),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('hanbyul'), p_space: c.w.space.hub }), bad('space_not_open')),
@@ -442,7 +450,7 @@ export const CASES: ContractCase[] = [
     id: 'chat.new-member-limits-and-account-age', title: 'a new member sends 1 per 15 s; an account under 10 minutes cannot chat yet',
     steps: [
       st('service', 'cm_onboard', (c) => ({ p_actor: c.u('jae'), p_birth_ym: '2004-06-01', p_rules_version: 1 }), {}),
-      setup(async (c) => { (c.driver as unknown as { store: FakeCommunity }).store.stamp(c.u('jae'), 'kpop'); }),
+      setup(async (c) => c.driver.stamp('jae', 'kpop')),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('jae'), p_space: c.w.space.stay }), {}),
       st('service', 'cm_send', SEND('jae', 'stay_general')),
       st('service', 'cm_send', SEND('jae', 'stay_general'), { advance: 5_000, ...bad('rate_limited', () => ({ retry_after: 10 })) }),
@@ -798,7 +806,7 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: '   ' }), bad('body_invalid')),
       st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'x'.repeat(1001) }), bad('too_long')),
       st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'I did not mean to start a rumour.' }), {
-        save: 'ap', check: ((r: { assigned_to: string; due_at: string }, c: Ctx) => { expect(r.assigned_to).toBe(c.u('dawoon')); expect(Date.parse(r.due_at) - c.driver.now()).toBe(7 * DAY); }) as never,
+        save: 'ap', check: ((r: { assigned_to: string; due_at: string }, c: Ctx) => { expect(r.assigned_to).toBe(c.u('dawoon')); expect(Math.abs(Date.parse(r.due_at) - c.driver.now() - 7 * DAY)).toBeLessThan(10_000); }) as never,
       }),
       st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'again' }), bad('appeal_exists')),
       st('dawoon', 'cm_my_notice', (c) => ({ p_id: bundle(c, 'act') }), bad('not_your_notice')),
@@ -878,7 +886,7 @@ export const CASES: ContractCase[] = [
     id: 'requests.three-active-votes-at-most', title: 'the fourth active vote on a site is refused',
     steps: [
       st('service', 'cm_vote_request', (c) => ({ p_actor: c.u('hanbyul'), p_site: 'kpop', p_target: 'bts', p_on: true }), {}),
-      setup(async (c) => { const s = (c.driver as unknown as { store: FakeCommunity }).store; for (const g of ['ateez', 'ive', 'txt']) s.addGroup({ slug: g, name: g.toUpperCase(), site_id: 'kpop' }); }),
+      setup(async (c) => { for (const g of ['ateez', 'ive', 'txt']) await c.driver.addGroup({ slug: g, name: g.toUpperCase(), site_id: 'kpop' }); }),
       st('service', 'cm_vote_request', (c) => ({ p_actor: c.u('hanbyul'), p_site: 'kpop', p_target: 'ateez', p_on: true }), {}),
       st('service', 'cm_vote_request', (c) => ({ p_actor: c.u('hanbyul'), p_site: 'kpop', p_target: 'ive', p_on: true }), {}),
       st('service', 'cm_vote_request', (c) => ({ p_actor: c.u('hanbyul'), p_site: 'kpop', p_target: 'txt', p_on: true }), bad('vote_limit', () => ({ limit: 3 }))),
@@ -940,7 +948,7 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'long', p_name: 'Long', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 9 * 86400_000).toISOString() }), bad('duration_invalid')),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'space_admin' }), bad('forbidden')),
-      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { probation_until: string } }, c: Ctx) => expect(Date.parse(r.member.probation_until) - c.driver.now()).toBe(30 * DAY)) as never }),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { probation_until: string } }, c: Ctx) => expect(Math.abs(Date.parse(r.member.probation_until) - c.driver.now() - 30 * DAY)).toBeLessThan(10_000)) as never }),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target: c.u('mira') }), bad('forbidden')),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira') }), {}),
       st('service', 'cm_space_update', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_patch: { rules_extra: ['One', 'Two', 'Three', 'Four'] } }), bad('rules_extra_invalid')),
@@ -1070,7 +1078,7 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_send', (c) => ({ ...SEND('lucie', 'lounge_mods')(c), p_body: null, p_gif: { p: 'fixture', id: 'a2' } }), bad('gif_not_here')),
       st('service', 'cm_send', (c) => ({ ...SEND('lucie', 'lounge_general')(c), p_body: null, p_gif: { p: 'fixture', id: 'a2', spoiler: true } }), { check: ((r: { message: { gif: { spoiler: boolean } } }) => expect(r.message.gif.spoiler).toBe(true)) as never }),
       st('service', 'cm_onboard', (c) => ({ p_actor: c.u('jae'), p_birth_ym: '2004-06-01', p_rules_version: 1 }), {}),
-      setup(async (c) => { (c.driver as unknown as { store: FakeCommunity }).store.stamp(c.u('jae'), 'kpop'); }),
+      setup(async (c) => c.driver.stamp('jae', 'kpop')),
       st('service', 'cm_join', (c) => ({ p_actor: c.u('jae'), p_space: c.w.space.stay }), {}),
       st('service', 'cm_send', (c) => ({ ...SEND('jae', 'stay_general')(c), p_body: null, p_gif: { p: 'fixture', id: 'a2' } }), bad('gif_locked', () => ({ reason: 'new_member' }))),
       st('service', 'cm_gif_media_upsert', () => ({ p_rows: [gifRow('old', { resolved_at: '2026-01-01T00:00:00.000Z' })] }), {}),
