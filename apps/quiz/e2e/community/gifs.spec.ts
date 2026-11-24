@@ -55,6 +55,7 @@ test.describe('GIFs in the chat', () => {
     const A = await as(browser, 'a');
     await A.page.emulateMedia({ reducedMotion: 'reduce' });
     await openRoom(A.page);
+    await A.page.locator('.cmc-row').first().waitFor({ timeout: 10_000 }); // the history has arrived
     const tile = A.page.locator('.cmg-tile[data-state]').first();
     test.skip((await tile.count()) === 0, 'no GIF in the room yet');
     await expect(tile).toHaveAttribute('data-state', /paused|spoiler|unavailable/);
@@ -66,6 +67,7 @@ test.describe('GIFs in the chat', () => {
   test('the tile box has the same size before and after the video mounts (no layout shift)', async ({ browser }) => {
     const A = await as(browser, 'a');
     await openRoom(A.page);
+    await A.page.locator('.cmc-row').first().waitFor({ timeout: 10_000 }); // the history has arrived
     const tile = A.page.locator('.cmg-tile[data-state]').first();
     test.skip((await tile.count()) === 0, 'no GIF in the room yet');
     const before = await tile.boundingBox();
