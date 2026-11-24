@@ -34,7 +34,7 @@ export interface FakeProfile {
   id: Uuid; handle: string; name: string; avatar: string | null; created_at: Iso; team: boolean; banned: boolean;
   /** Has played at least one quiz (the 7.4 hold rule). */ played: boolean;
   /** Quiz plays of the account (the applicant bar is 20). */ plays: number;
-  /** The card: bio, XP, bias group and the badges earned, oldest first. */ bio?: string; xp?: number; bias?: string | null; badges?: Array<{ id: string; name: string }>;
+  /** The card: bio, XP (kpop), the XP of the other sites, bias group, the pinned badge and the badges earned, oldest first. */ bio?: string; xp?: number; siteXp?: Partial<Record<SiteId, number>>; bias?: string | null; pinnedBadge?: string | null; badges?: Array<{ id: string; name: string }>;
 }
 export type FakeUserInit = Partial<Omit<FakeProfile, 'id' | 'handle'>> & { id: Uuid; handle: string };
 
@@ -79,6 +79,8 @@ export class FakeCommunity {
   readonly twoStep = new Set<Uuid>();
   /** Published series (`series.group_id`), the groups a Lounge post may name. */
   readonly series = new Set<number>();
+  /** Quizzes a fan wrote (the applicant bar accepts one published quiz in place of 20 plays). */
+  readonly quizzes: Array<{ author: Uuid; group_id: number; published: boolean }> = [];
   readonly arcs = new Map<Id, number>();
 
   // ---- the tables
@@ -152,6 +154,7 @@ export class FakeCommunity {
   stamp(user: Uuid, site: SiteId): void { this.stamps.add(`${site}:${user}`); }
   playsOf(user: Uuid): number { return this.profiles.get(user)?.plays ?? 0; }
   addGroupPlays(groupId: number, n: number, daysAgo = 0): void { this.groupPlays.push({ group_id: groupId, n, at: this.iso(this.ms - daysAgo * DAY) }); }
+  addQuiz(author: Uuid, groupId: number, published = true): void { this.quizzes.push({ author, group_id: groupId, published }); }
   addSeries(groupId: number): void { this.series.add(groupId); }
   setTwoStep(user: Uuid, on: boolean): void { if (on) this.twoStep.add(user); else this.twoStep.delete(user); }
   addGroup(g: { slug: string; name: string; site_id: SiteId; color?: string }): number {
@@ -2360,14 +2363,16 @@ export class FakeCommunity {
   }
 
   /** The reasons a fan cannot apply to moderate (6.4), in the order cm_apply checks them. */
-  private applyGate(actor: Uuid, adult: boolean): { reason: 'age' | 'account_age' | 'sanction' | 'plays' | 'max_spaces'; from?: Iso; played?: number; notice?: Id } | null {
+  private applyGate(actor: Uuid, adult: boolean, site: SiteId): { reason: 'age' | 'account_age' | 'sanction' | 'reapply' | 'plays' | 'max_spaces'; from?: Iso; played?: number; notice?: Id } | null {
     const prof = this.cmProfiles.get(actor);
     if (prof?.age_band !== '18p' || !adult) return { reason: 'age' };
     const born = this.t(this.profile(actor).created_at);
     if (this.ms - born < LIMITS.applicantAccountDays * DAY) return { reason: 'account_age', from: this.iso(born + LIMITS.applicantAccountDays * DAY) };
     const recent = this.sanctions.filter((s) => s.user_id === actor && this.ms - this.t(s.starts_at) < LIMITS.applicantNoSanctionDays * DAY).sort((x, y) => this.t(y.starts_at) - this.t(x.starts_at) || y.id - x.id)[0];
     if (recent) return { reason: 'sanction', from: this.iso(this.t(recent.starts_at) + LIMITS.applicantNoSanctionDays * DAY), notice: this.noticeOf(recent) };
-    if (this.playsOf(actor) < LIMITS.applicantPlays) return { reason: 'plays', played: this.playsOf(actor) };
+    const declined = this.applications.filter((x) => x.user_id === actor && x.status === 'declined').map((x) => this.t(x.reviewed_at ?? x.created_at)).sort((x, y) => y - x)[0];
+    if (declined !== undefined && this.ms - declined < APPLY_REAPPLY_DAYS * DAY) return { reason: 'reapply', from: this.iso(declined + APPLY_REAPPLY_DAYS * DAY) };
+    if (this.playsOf(actor) < LIMITS.applicantPlays && !this.quizzes.some((q) => q.author === actor && q.published && this.groups.find((g) => g.id === q.group_id)?.site_id === site)) return { reason: 'plays', played: this.playsOf(actor) };
     if (this.members.filter((x) => x.user_id === actor && x.status === 'active' && x.role !== 'member').length >= LIMITS.maxModeratorSpaces) return { reason: 'max_spaces' };
     return null;
   }
@@ -2379,6 +2384,13 @@ export class FakeCommunity {
     return { space_slug: this.space(p.space_id).slug, post_id: p.id, slug: p.slug, status: p.status };
   }
 
+  private siteXpOf(p: FakeProfile, space: Id | null | undefined): { xp: number; site_id: SiteId } | null {
+    if (space == null) return null;
+    const site = this.space(space).site_id;
+    const xp = site === 'kpop' ? p.xp : p.siteXp?.[site];
+    return xp === undefined ? null : { xp, site_id: site };
+  }
+
   /** R-C-3: redacting; the bio is for an 18+ account only. */
   rpc_cm_profile_card(a: RpcArgs<'cm_profile_card'>): RpcResult<'cm_profile_card'> {
     const p = this.profiles.get(a.p_user);
@@ -2386,8 +2398,8 @@ export class FakeCommunity {
     const m = a.p_space != null ? this.activeMember(a.p_space, a.p_user) : undefined;
     const adult = this.cmProfiles.get(a.p_user)?.age_band === '18p';
     return {
-      author: this.author(p.id, a.p_space ?? null)!, level: p.xp === undefined ? null : { xp: p.xp }, since: m?.joined_at ?? null, bias: p.bias ?? null,
-      badges: [...(p.badges ?? [])].slice(-3).reverse(), bio: adult && p.bio ? p.bio : null,
+      author: this.author(p.id, a.p_space ?? null)!, level: this.siteXpOf(p, a.p_space), since: m?.joined_at ?? null, bias: p.bias ?? null,
+      badges: [...(p.badges ?? [])].reverse().sort((x, y) => Number(y.id === p.pinnedBadge) - Number(x.id === p.pinnedBadge)).slice(0, 3), bio: adult && p.bio ? p.bio : null,
     };
   }
 
@@ -2443,7 +2455,7 @@ export class FakeCommunity {
     this.pre(a.p_actor);
     const prof = this.cmProfiles.get(a.p_actor);
     if (!prof?.onboarded_at) throw this.err('not_onboarded');
-    const gate = this.applyGate(a.p_actor, a.p_adult);
+    const gate = this.applyGate(a.p_actor, a.p_adult, a.p_site);
     if (gate) throw this.err('not_eligible', { reason: gate.reason, ...(gate.from ? { until: gate.from } : {}), ...(gate.notice != null ? { notice: gate.notice } : {}), ...(gate.played != null ? { played: gate.played } : {}) });
     if (!a.p_code_accepted) throw this.err('body_invalid');
     if (this.applications.some((x) => x.user_id === a.p_actor && (x.status === 'submitted' || x.status === 'interview'))) throw this.err('application_open');
@@ -2460,7 +2472,7 @@ export class FakeCommunity {
     this.pre(a.p_actor);
     const app = this.applications.filter((x) => x.user_id === a.p_actor && x.site_id === a.p_site).sort((x, y) => y.id - x.id)[0];
     const prof = this.cmProfiles.get(a.p_actor);
-    const gate = prof?.onboarded_at ? this.applyGate(a.p_actor, true) : { reason: 'not_onboarded' as const };
+    const gate = prof?.onboarded_at ? this.applyGate(a.p_actor, true, a.p_site) : { reason: 'not_onboarded' as const };
     const waiting = app && (app.status === 'submitted' || app.status === 'interview');
     return {
       application: app ? {

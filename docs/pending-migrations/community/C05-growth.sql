@@ -387,7 +387,7 @@ begin
   perform public.cm_pre(p_actor);
   select * into v_prof from public.cm_profiles where user_id = p_actor;
   if not found or v_prof.onboarded_at is null then perform public.cm_raise('not_onboarded'); end if;
-  v_gate := public.cm_c05_apply_gate(p_actor, p_adult);
+  v_gate := public.cm_c05_apply_gate(p_actor, p_adult, p_site);
   if v_gate is not null then
     perform public.cm_raise('not_eligible', jsonb_build_object('reason', v_gate ->> 'reason') || case when v_gate ? 'from' then jsonb_build_object('until', v_gate -> 'from') else '{}'::jsonb end
                                            || case when v_gate ? 'notice' then jsonb_build_object('notice', v_gate -> 'notice') else '{}'::jsonb end
@@ -404,10 +404,11 @@ begin
 end $$;
   $f$;
 
+  drop function if exists public.cm_c05_apply_gate(uuid, boolean);
   execute $f$
-create or replace function public.cm_c05_apply_gate(p_actor uuid, p_adult boolean) returns jsonb
+create or replace function public.cm_c05_apply_gate(p_actor uuid, p_adult boolean, p_site text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare v_prof public.cm_profiles%rowtype; v_created timestamptz; v_s public.cm_sanctions%rowtype; v_plays bigint;
+declare v_prof public.cm_profiles%rowtype; v_created timestamptz; v_s public.cm_sanctions%rowtype; v_plays bigint; v_declined timestamptz;
 begin
   select * into v_prof from public.cm_profiles where user_id = p_actor;
   if v_prof.age_band is distinct from '18p' or not coalesce(p_adult, false) then return jsonb_build_object('reason', 'age'); end if;
@@ -415,8 +416,12 @@ begin
   if now() - v_created < interval '30 days' then return jsonb_build_object('reason', 'account_age', 'from', public.cm_iso(v_created + interval '30 days')); end if;
   select * into v_s from public.cm_sanctions where user_id = p_actor and now() - starts_at < interval '90 days' order by starts_at desc, id desc limit 1;
   if found then return jsonb_build_object('reason', 'sanction', 'from', public.cm_iso(v_s.starts_at + interval '90 days'), 'notice', public.cm_sanction_notice(v_s.id)); end if;
+  select max(coalesce(reviewed_at, created_at)) into v_declined from public.cm_mod_applications where user_id = p_actor and status = 'declined';
+  if v_declined is not null and now() - v_declined < interval '90 days' then return jsonb_build_object('reason', 'reapply', 'from', public.cm_iso(v_declined + interval '90 days')); end if;
   select count(*) into v_plays from public.plays where player_id = p_actor;
-  if v_plays < public.cm_const('applicantPlays') then return jsonb_build_object('reason', 'plays', 'played', v_plays); end if;
+  -- 6.4: 20 quiz plays, or one published quiz of this site written by the fan
+  if v_plays < public.cm_const('applicantPlays')
+     and not exists (select 1 from public.quizzes q join public.groups g on g.id = q.group_id where q.creator_id = p_actor and q.status = 'published' and g.site_id = p_site) then return jsonb_build_object('reason', 'plays', 'played', v_plays); end if;
   if (select count(*) from public.cm_members where user_id = p_actor and status = 'active' and role <> 'member') >= public.cm_const('maxModeratorSpaces') then return jsonb_build_object('reason', 'max_spaces'); end if;
   return null;
 end $$;
@@ -431,7 +436,7 @@ begin
   select * into v_app from public.cm_mod_applications where user_id = p_actor and site_id = p_site order by id desc limit 1;
   v_has := found;
   select * into v_prof from public.cm_profiles where user_id = p_actor;
-  v_gate := case when v_prof.onboarded_at is null then jsonb_build_object('reason', 'not_onboarded') else public.cm_c05_apply_gate(p_actor, true) end;
+  v_gate := case when v_prof.onboarded_at is null then jsonb_build_object('reason', 'not_onboarded') else public.cm_c05_apply_gate(p_actor, true, p_site) end;
   if v_has then
     v_label := coalesce((select g.name from public.groups g where g.site_id = p_site and g.slug = v_app.target), case when p_site = 'hub' and v_app.target = 'lounge' then 'Bunnyverse Lounge' end, v_app.target);
   end if;

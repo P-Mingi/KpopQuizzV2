@@ -1300,21 +1300,27 @@ end $$;
   execute $f$
 create or replace function public.cm_profile_card(p_user uuid, p_space bigint default null)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare v_p record; v_xp integer := null; v_bias text := null; v_badges jsonb := '[]'::jsonb; v_since timestamptz := null; v_adult boolean; v_has_xp boolean; v_has_bias boolean;
+declare v_p record; v_xp integer := null; v_bias text := null; v_badges jsonb := '[]'::jsonb; v_since timestamptz := null; v_adult boolean; v_has_xp boolean; v_has_bias boolean; v_site text; v_pin text := null; v_level jsonb := null;
 begin
   select id, bio, banned_at into v_p from public.profiles where id = p_user;
   if not found or v_p.banned_at is not null or public.is_editorial(p_user) then return null; end if;
-  select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'xp') into v_has_xp;
-  select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'bias') into v_has_bias;
-  if v_has_xp then execute 'select xp from public.profiles where id = $1' into v_xp using p_user; end if;
-  if v_has_bias then execute 'select bias from public.profiles where id = $1' into v_bias using p_user; end if;
+  if p_space is not null then
+    select site_id into v_site from public.cm_spaces where id = p_space;
+    -- the XP of the site of the space: kpop is on profiles, the other sites on world_memberships (multisite 003)
+    if v_site = 'kpop' then execute 'select xp from public.profiles where id = $1' into v_xp using p_user;
+    elsif v_site is not null then execute 'select xp from public.world_memberships where user_id = $1 and site_id = $2' into v_xp using p_user, v_site;
+    end if;
+    if v_xp is not null then v_level := jsonb_build_object('xp', v_xp, 'site_id', v_site); end if;
+  end if;
+  execute 'select bias, pinned_badge_id from public.profiles where id = $1' into v_bias, v_pin using p_user;
   if to_regclass('public.user_badges') is not null and to_regclass('public.badge_definitions') is not null then
-    execute 'select coalesce(jsonb_agg(jsonb_build_object(''id'', z.badge_id, ''name'', z.name) order by z.earned_at desc, z.badge_id), ''[]''::jsonb) from (
-               select ub.badge_id, bd.name, ub.earned_at from public.user_badges ub join public.badge_definitions bd on bd.id = ub.badge_id where ub.user_id = $1 order by ub.earned_at desc, ub.badge_id limit 3) z' into v_badges using p_user;
+    execute 'select coalesce(jsonb_agg(jsonb_build_object(''id'', z.badge_id, ''name'', z.name) order by z.pinned desc, z.earned_at desc, z.badge_id), ''[]''::jsonb) from (
+               select ub.badge_id, bd.name, ub.earned_at, (ub.badge_id = $2) as pinned from public.user_badges ub join public.badge_definitions bd on bd.id = ub.badge_id where ub.user_id = $1
+               order by (ub.badge_id = $2) desc, ub.earned_at desc, ub.badge_id limit 3) z' into v_badges using p_user, v_pin;
   end if;
   if p_space is not null then select joined_at into v_since from public.cm_members where space_id = p_space and user_id = p_user and status = 'active'; end if;
   select coalesce(cp.age_band = '18p', false) into v_adult from public.cm_profiles cp where cp.user_id = p_user;
-  return jsonb_build_object('author', public.cm_author(p_user, p_space), 'level', case when v_has_xp then jsonb_build_object('xp', coalesce(v_xp, 0)) else null end,
+  return jsonb_build_object('author', public.cm_author(p_user, p_space), 'level', v_level,
     'since', public.cm_iso(v_since), 'bias', v_bias, 'badges', v_badges, 'bio', case when coalesce(v_adult, false) and btrim(coalesce(v_p.bio, '')) <> '' then v_p.bio else null end);
 end $$;
   $f$;

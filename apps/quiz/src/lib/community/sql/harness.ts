@@ -108,6 +108,7 @@ create table public.profiles (
   bio text default '',
   xp integer not null default 0,
   bias text,
+  pinned_badge_id text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   banned_at timestamptz
@@ -118,7 +119,7 @@ create table public.groups (
 );
 create table public.world_memberships (
   user_id uuid not null references public.profiles(id) on delete cascade, site_id text not null references public.sites(id),
-  joined_at timestamptz not null default now(), joined_via text not null default 'signup', primary key (user_id, site_id)
+  joined_at timestamptz not null default now(), joined_via text not null default 'signup', xp integer, primary key (user_id, site_id)
 );
 create table public.editorial_accounts (user_id uuid primary key references public.profiles(id) on delete cascade, display_name text, beat text, active boolean not null default true);
 create function public.is_editorial(uid uuid) returns boolean language sql stable security definer set search_path = public as $$

@@ -1068,36 +1068,42 @@ begin
 end $$;
   $f$;
 
-  execute $f$create or replace function public.cm_c04_queue_group(p_tt text, p_tid text, p_global boolean, p_spaces bigint[])
-returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare
-  v_ids bigint[]; v_prio int; v_created timestamptz; v_esc boolean; v_allf boolean; v_reasons text[]; v_head public.cm_reports%rowtype; v_tstatus text; v_tbody text; v_tch bigint; v_source text; v_assigned uuid;
-  v_sla constant int[] := array[3600, 43200, 86400, 259200];
-begin
-    select array_agg(r.id order by r.id), min(r.priority), min(r.created_at), bool_or(r.status = 'escalated'), bool_and(r.source = 'filter')
-      into v_ids, v_prio, v_created, v_esc, v_allf
-      from public.cm_reports r where r.status in ('open', 'escalated') and r.target_type = p_tt and r.target_id = p_tid
-       and ((r.space_id is null and p_global) or r.space_id = any (p_spaces));
-    select * into v_head from public.cm_reports r where r.id = any (v_ids) order by r.priority, r.created_at, r.id limit 1;
-    select array(select x.reason from (select r.reason, min(r.id) mid from public.cm_reports r where r.id = any (v_ids) group by r.reason) x order by x.mid) into v_reasons;
-    select r.assigned_to into v_assigned from public.cm_reports r where r.id = any (v_ids) and r.assigned_to is not null order by r.id limit 1;
-    v_tstatus := null; v_tbody := null; v_tch := null;
-    if p_tt = 'message' then select status, body, channel_id into v_tstatus, v_tbody, v_tch from public.cm_messages where id = p_tid::bigint;
-    elsif p_tt = 'comment' then select status, body into v_tstatus, v_tbody from public.cm_comments where id = p_tid::bigint;
-    elsif p_tt = 'post' then select status into v_tstatus from public.cm_posts where id = p_tid::bigint;
-    end if;
-    v_source := case when v_esc then 'escalations' when v_allf then case when v_tstatus = 'held' then 'held' else 'flags' end else 'reports' end;
-    return jsonb_build_object(
-      'key', 't:' || p_tt || ':' || p_tid, 'source', v_source, 'priority', v_prio, 'created_at', public.cm_iso(v_created),
-      'sla_due_at', public.cm_iso(v_created + make_interval(secs => v_sla[v_prio + 1])), 'space_id', v_head.space_id, 'channel_id', v_tch,
-      'target', jsonb_build_object('type', p_tt, 'id', p_tid),
-      'title', array_length(v_ids, 1) || case when array_length(v_ids, 1) = 1 then ' report' else ' reports' end || ' · ' || array_to_string(v_reasons, ', '),
-      'reasons', to_jsonb(v_reasons), 'report_ids', to_jsonb(v_ids), 'report_count', array_length(v_ids, 1), 'appeal_id', null, 'hidden', v_tstatus = 'hidden',
-      'assigned_to', case when v_assigned is null then null else jsonb_build_object('id', v_assigned, 'handle', coalesce((select username from public.profiles where id = v_assigned), ''), 'name', coalesce((select coalesce(display_name, username) from public.profiles where id = v_assigned), '')) end,
-      'author', case when v_head.target_author is null then null else jsonb_build_object('id', v_head.target_author, 'handle', coalesce((select username from public.profiles where id = v_head.target_author), '')) end,
-      'excerpt', case when p_tt in ('message', 'comment') then to_jsonb(left(coalesce(v_tbody, ''), 120)) else null end,
-      'notifier_email', (select r.notifier ->> 'email' from public.cm_reports r where r.id = any (v_ids) and r.is_notice and nullif(r.notifier ->> 'email', '') is not null order by r.id limit 1));
-end $$;
+  -- The items of one page of the queue, built in one statement: p_page is the sorted light list (`g` marks a report cluster, `tt` and `tid` its target); an appeal passes through.
+  drop function if exists public.cm_c04_queue_group(text, text, boolean, bigint[]);
+  execute $f$create or replace function public.cm_c04_queue_groups(p_page jsonb, p_global boolean, p_spaces bigint[])
+returns jsonb language sql stable security definer set search_path = public as $$
+  with k as (select x.o, x.v from jsonb_array_elements(p_page) with ordinality x(v, o)),
+  kg as (select o, v ->> 'tt' as tt, v ->> 'tid' as tid from k where v ? 'g'),
+  rs as (
+    select kg.o, r.* from kg join public.cm_reports r on r.target_type = kg.tt and r.target_id = kg.tid and r.status in ('open', 'escalated')
+                                                        and ((r.space_id is null and p_global) or r.space_id = any (p_spaces))),
+  a as (
+    select o, array_agg(id order by id) as ids, min(priority) as prio, min(created_at) as cr, bool_or(status = 'escalated') as esc, bool_and(source = 'filter') as allf,
+           (array_agg(assigned_to order by id) filter (where assigned_to is not null))[1] as assigned,
+           (array_agg(notifier ->> 'email' order by id) filter (where is_notice and nullif(notifier ->> 'email', '') is not null))[1] as email
+      from rs group by o),
+  h as (select distinct on (o) o, space_id, target_author from rs order by o, priority, created_at, id),
+  rn as (select o, array_agg(reason order by mid) as reasons from (select o, reason, min(id) as mid from rs group by o, reason) x group by o),
+  t as (
+    select kg.o, m.status, m.body, m.channel_id from kg join public.cm_messages m on kg.tt = 'message' and m.id = (case when kg.tt = 'message' then kg.tid::bigint end)
+    union all select kg.o, c.status, c.body, null::bigint from kg join public.cm_comments c on kg.tt = 'comment' and c.id = (case when kg.tt = 'comment' then kg.tid::bigint end)
+    union all select kg.o, p.status, null, null::bigint from kg join public.cm_posts p on kg.tt = 'post' and p.id = (case when kg.tt = 'post' then kg.tid::bigint end)),
+  u as (select pr.id, pr.username, coalesce(pr.display_name, pr.username) as name from public.profiles pr where pr.id in (select assigned from a union select target_author from h)),
+  items as (
+    select a.o, jsonb_build_object(
+      'key', 't:' || kg.tt || ':' || kg.tid,
+      'source', case when a.esc then 'escalations' when a.allf then case when t.status = 'held' then 'held' else 'flags' end else 'reports' end,
+      'priority', a.prio, 'created_at', public.cm_iso(a.cr), 'sla_due_at', public.cm_iso(a.cr + make_interval(secs => (array[3600, 43200, 86400, 259200])[a.prio + 1])),
+      'space_id', h.space_id, 'channel_id', t.channel_id, 'target', jsonb_build_object('type', kg.tt, 'id', kg.tid),
+      'title', array_length(a.ids, 1) || case when array_length(a.ids, 1) = 1 then ' report' else ' reports' end || ' · ' || array_to_string(rn.reasons, ', '),
+      'reasons', to_jsonb(rn.reasons), 'report_ids', to_jsonb(a.ids), 'report_count', array_length(a.ids, 1), 'appeal_id', null, 'hidden', coalesce(t.status = 'hidden', false),
+      'assigned_to', case when a.assigned is null then null else jsonb_build_object('id', a.assigned, 'handle', coalesce(ua.username, ''), 'name', coalesce(ua.name, '')) end,
+      'author', case when h.target_author is null then null else jsonb_build_object('id', h.target_author, 'handle', coalesce(uh.username, '')) end,
+      'excerpt', case when kg.tt in ('message', 'comment') then to_jsonb(left(coalesce(t.body, ''), 120)) else null end,
+      'notifier_email', a.email) as item
+      from a join kg on kg.o = a.o join rn on rn.o = a.o left join h on h.o = a.o left join t on t.o = a.o left join u ua on ua.id = a.assigned left join u uh on uh.id = h.target_author)
+  select coalesce(jsonb_agg(coalesce(i.item, k.v) order by k.o), '[]'::jsonb) from k left join items i on i.o = k.o
+$$;
   $f$;
 
   execute $f$create or replace function public.cm_queue(p_actor uuid, p_space bigint default null, p_site text default null, p_filter text default 'all', p_cursor text default null, p_limit int default 50)
@@ -1140,7 +1146,7 @@ begin
   select coalesce(jsonb_agg(x.v order by (x.v ->> 'priority')::int, x.v ->> 'created_at', x.v ->> 'key'), '[]'::jsonb) into v_sorted
     from jsonb_array_elements(v_all) x(v) where coalesce(p_filter, 'all') = 'all' or x.v ->> 'source' = p_filter;
   v_total := jsonb_array_length(v_sorted);
-  select coalesce(jsonb_agg(case when z.v ? 'g' then public.cm_c04_queue_group(z.v ->> 'tt', z.v ->> 'tid', v_global, v_spaces) else z.v end order by z.o), '[]'::jsonb) into v_page
+  select public.cm_c04_queue_groups(coalesce(jsonb_agg(z.v order by z.o), '[]'::jsonb), v_global, v_spaces) into v_page
     from (select t.v, t.o from jsonb_array_elements(v_sorted) with ordinality t(v, o) order by t.o offset v_start limit v_limit) z;
   return jsonb_build_object('items', v_page, 'next_cursor', case when v_start + v_limit < v_total then to_jsonb((v_start + v_limit)::text) else null end);
 end $$;
@@ -1824,7 +1830,7 @@ end $$;
   perform public.cm_grant_fn('cm_c04_reliability', 'none');
   perform public.cm_grant_fn('cm_c04_staff_spaces', 'none');
   perform public.cm_grant_fn('cm_c04_staff_msg', 'none');
-  perform public.cm_grant_fn('cm_c04_queue_group', 'none');
+  perform public.cm_grant_fn('cm_c04_queue_groups', 'none');
   perform public.cm_grant_fn('cm_c04_notice', 'none');
   perform public.cm_grant_fn('cm_c04_two_step', 'none');
   perform public.cm_grant_fn('cm_notice_of', 'service');
@@ -1845,5 +1851,5 @@ end $$;
   if not has_function_privilege('service_role', 'public.cm_mod_act(uuid,text,text,jsonb,bigint,text,text,text,bigint)', 'execute') or not has_function_privilege('authenticated', 'public.cm_my_notice(bigint)', 'execute') then
     raise exception 'C04 self-check: a grant is missing';
   end if;
-  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_group', 'cm_c04_notice', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 43 then raise exception 'C04 self-check: a function is missing'; end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_groups', 'cm_c04_notice', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 43 then raise exception 'C04 self-check: a function is missing'; end if;
 end $cm04$;

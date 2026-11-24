@@ -36,10 +36,12 @@ C04 `cm_queue` now groups the open reports in one set-based statement, keeps onl
 
 | # | Query | Before (ms) | After paging (ms) | After the whole round (ms) |
 |---|---|---|---|---|
-| 15 | 5 cm_queue (function) | 192.790 | 29.642 | 37.323 |
+| 15 | 5 cm_queue (function) | 192.790 | 29.642 | 17.0 to 17.4 (last round; 37.323 before it) |
 | 14 | 5 open reports | 0.073 | 0.073 | 0.163 |
 
-The 20 ms budget is not met at 300 open reports: the page of 50 items still builds each item with about eight small statements (about 0.5 ms each). In the same run a trivial function (`cm_send`) takes 13.8 ms, so the call overhead of this box is about 13 ms and `cm_queue` costs about 24 ms above it. It is 5 times faster than before and flat in the number of open reports (the cost is the page, not the backlog). Building the page with fewer statements per item (one join for the head report, the reasons and the assignee) is the next step if the owner wants the budget met; it was not done in this round. The "Summary" and "Plans" below are the first run, before this change.
+Last round: the items of a page are now built in one statement for the whole page (`cm_c04_queue_groups`, one join per fact instead of about eight statements per item). Three runs: 17.4, 17.0 and 17.0 ms while `cm_send` takes 13.9 to 22.7 ms in the same runs, so the budget of 20 ms is met for a page of 50 at 300 open reports (37.3 ms before this change, 192.8 ms at the start).
+
+The "Summary" and "Plans" below are the first run, before this change.
 
 ## Plans
 

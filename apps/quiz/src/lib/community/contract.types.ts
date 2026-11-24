@@ -293,8 +293,8 @@ export interface CmRequestRow {
 
 /** The public card of a member (S18). Redacting: `bio` is null unless the account is 18+ and has one; a banned, Team or unknown account is no card (null). */
 export interface CmProfileCard {
-  author: CmAuthor; /** The account's XP; the screen turns it into the level chip. Null when the profile has no XP column. */ level: { xp: number } | null;
-  /** When the member joined the space asked for, else null. */ since: Iso | null; bias: string | null; /** The three newest earned badges. */ badges: Array<{ id: string; name: string }>; bio: string | null;
+  author: CmAuthor; /** The XP of the member on the site of the space asked for (kpop: `profiles.xp`, another site: `world_memberships.xp`); the screen turns it into the level and title with `getLevelInfo(xp, site_id)`. Null without a space or without a row. */ level: { xp: number; site_id: SiteId } | null;
+  /** When the member joined the space asked for, else null. */ since: Iso | null; bias: string | null; /** Up to three badges: the pinned one (`profiles.pinned_badge_id`) first, then the newest earned. */ badges: Array<{ id: string; name: string }>; bio: string | null;
 }
 export interface CmUserSpace { slug: string; name: string; role: StaffFlair | null }
 /** The fan's own export (`GET /api/community/me/export`). Each list holds at most 2000 rows, newest first; `truncated` says one was cut. */
@@ -316,8 +316,8 @@ export interface CmApplyStatus {
     /** Submitted and interview: created_at + 7 days; null once decided. */ answer_by: Iso | null; /** Declined: decision + 90 days; null otherwise. */ reapply_from: Iso | null;
   } | null;
   eligibility: {
-    ok: boolean; reason?: 'age' | 'account_age' | 'sanction' | 'plays' | 'max_spaces' | 'not_onboarded';
-    /** The day the reason ends (`account_age`, `sanction`). */ from?: Iso; /** `plays`: the plays so far. */ played?: number; /** `sanction`: the notice of the sanction. */ notice?: Id;
+    ok: boolean; reason?: 'age' | 'account_age' | 'sanction' | 'reapply' | 'plays' | 'max_spaces' | 'not_onboarded';
+    /** The day the reason ends (`account_age`, `sanction`, `reapply`). */ from?: Iso; /** `plays`: the plays so far. */ played?: number; /** `sanction`: the notice of the sanction. */ notice?: Id;
   };
 }
 /** One active staff member of a site, for "Who moderates" (never probation, never away). `where` is the space name, or "All spaces" for global staff. */
