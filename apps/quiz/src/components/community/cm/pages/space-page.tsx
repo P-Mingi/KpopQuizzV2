@@ -7,10 +7,8 @@ import { notFound } from 'next/navigation';
 import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
-import { cmUser } from '@/lib/community/server/rpc';
-import { verifiedUser } from '@/lib/community/server/session';
 import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/server/series';
-import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
+import { readBoard, readComments, readEvents, readOwnHeldPost, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
 import { crossHref } from '@/lib/community/site';
 import { parsePostParam } from '@/lib/community/slugs';
@@ -27,7 +25,7 @@ import { Crumbs, LoadError } from '../ui';
 import { CmViewerProvider } from '../viewer';
 
 import type { Metadata } from 'next';
-import type { CmPostFull, CmSpaceView } from '@/lib/community/contract.types';
+import type { CmSpaceView } from '@/lib/community/contract.types';
 import type { SiteId } from '@/lib/site/types';
 import type { Series, SeriesMap } from '../post/series-of';
 
@@ -38,18 +36,6 @@ const kindOf = (s: CmSpaceView, site: SiteId): keyof typeof FLAIRS_BY_KIND => (s
 const readMinutes = (words: number): number => Math.max(1, Math.round(words / 220));
 
 /** The series of the Lounge posts of a page (R-C-1); empty outside the anime Lounge. */
-/** The post of the signed-in fan (the author of a held post sees it); null for anyone else. */
-async function readOwnHeldPost(id: number): Promise<CmPostFull | null> {
-  try {
-    const u = await verifiedUser();
-    if (!u) return null;
-    const p = await cmUser(u.id).call('cm_get_post', { p_post: id });
-    return p && p.status === 'held' ? p : null;
-  } catch {
-    return null;
-  }
-}
-
 async function loungeSeries(site: SiteId, posts: ReadonlyArray<{ series_group_id?: number | null; spoiler_arc_ord: number | null }>): Promise<SeriesMap> {
   return site === 'anime' ? readSeriesMap(posts) : {};
 }
