@@ -1,9 +1,11 @@
 // COMMUNITY-1, lane C (CMC). Legacy routing (plan 3.2): `/community/thread/{id}` and `/community/blog/{id}` go to the imported post (a permanent
 // redirect), or answer "gone" when the imported row was removed; a thread or blog that was never imported renders as today (the optional
-// import C08 writes `legacy_ref = 'thread:{id}'` or `'blog:{id}'`). debate and challenge are never touched. Read with the service role
-// (a table read of two columns of public data, no RPC exists for it: request R-C-2). Fails open to "as today": a failed read never hides a live legacy page.
+// import C08 writes `legacy_ref = 'thread:{id}'` or `'blog:{id}'`). debate and challenge are never touched. Read through the public RPC
+// `cm_legacy_post(p_ref)` (R-C-2: null when there is no such post or it is held). Fails open to "as today": a failed read never hides a live legacy page.
 
 import { postPath } from '../slugs';
+
+import { cmAnon } from './rpc';
 
 import type { SiteId } from '@/lib/site/types';
 
@@ -17,16 +19,12 @@ export async function resolveLegacy(site: SiteId, kind: 'thread' | 'blog', id: s
   const ref = legacyRef(kind, id);
   if (!ref) return { kind: 'none' };
   try {
-    const { createServiceRoleClient } = await import('@/lib/supabase/server');
-    const db = createServiceRoleClient();
-    const { data: post } = await db.from('cm_posts').select('id, slug, status, space_id, site_id').eq('legacy_ref', ref).maybeSingle();
-    const p = post as { id: number; slug: string; status: string; space_id: number; site_id: SiteId } | null;
-    if (!p || p.site_id !== site) return { kind: 'none' };
-    const { data: sp } = await db.from('cm_spaces').select('slug, name').eq('id', p.space_id).maybeSingle();
-    const s = sp as { slug: string; name: string } | null;
-    if (!s) return { kind: 'none' };
-    if (p.status === 'visible' || p.status === 'held') return { kind: 'redirect', to: postPath(s.slug, p.id, p.slug) };
-    return { kind: 'gone', spaceSlug: s.slug, spaceName: s.name };
+    const found = await cmAnon().call('cm_legacy_post', { p_ref: ref });
+    if (!found) return { kind: 'none' };
+    if (found.status === 'visible') return { kind: 'redirect', to: postPath(found.space_slug, found.post_id, found.slug) };
+    const spaces = await cmAnon().call('cm_list_spaces', { p_site: site });
+    const sp = spaces.spaces.find((s) => s.slug === found.space_slug);
+    return sp ? { kind: 'gone', spaceSlug: sp.slug, spaceName: sp.name } : { kind: 'none' };
   } catch {
     return { kind: 'none' };
   }

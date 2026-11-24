@@ -4,7 +4,7 @@
 // popover and sheet). Avatar, display name, @handle, the staff flair (Owner, Admin, Mod). Actions: View passport, Follow (the existing follow
 // route), Mute, Block (confirm first, network-wide, the fan is not told), Report. A 15 to 17 year old's card has no bio and no links, and
 // nothing on the card shows an age band (it is not in the data this component receives). Staff viewers see "Mod tools" (lane D's console).
-// The level chip, "since" line, bias and badges need a read the contract does not have yet (request R-C-3 in docs/o1/requests/CMC.md).
+// The level chip, "since" line, bias, badges and bio (never for a 15 to 17 year old) come from `cm_profile_card` through GET /api/community/people/{id}/card (R-C-3).
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -16,14 +16,41 @@ import { UxPopover } from '@/components/ux-v1/popover';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
+import { getLevelInfo } from '@/lib/constants';
+import { SITE } from '@/lib/site/registry';
 
 import { useCmViewer } from '../viewer';
 
 import { ReportButton } from './report-button';
 
-import type { CmAuthor } from '@/lib/community/contract.types';
+import type { CmAuthor, CmProfileCard } from '@/lib/community/contract.types';
 
 interface Props { author: CmAuthor; spaceSlug?: string; spaceId?: number; children: React.ReactNode }
+
+const SINCE = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+/** The rest of the card (R-C-3): level chip, "since", bias, up to 3 badges, bio. Read when the card opens; a failed read leaves the basic card. */
+function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number }): React.ReactElement | null {
+  const [card, setCard] = useState<CmProfileCard | null>(null);
+  useEffect(() => {
+    let live = true;
+    void call<{ card: CmProfileCard }>('GET', `/api/community/people/${authorId}/card${spaceId !== undefined ? `?space=${spaceId}` : ''}`).then((r) => { if (live && r.ok) setCard(r.data.card); });
+    return () => { live = false; };
+  }, [authorId, spaceId]);
+  if (!card) return null;
+  const lv = card.level ? getLevelInfo(card.level.xp, SITE.id) : null;
+  return (
+    <div className="cm-stack" style={{ gap: 6 }} data-testid="profile-card-extras">
+      <div className="cm-row-wrap">
+        {lv ? <span className="cm-pill">Lv {lv.level} {lv.name}</span> : null}
+        {card.since ? <span className="cm-meta">Member since {SINCE.format(new Date(card.since))}</span> : null}
+        {card.bias ? <span className="cm-meta">Bias: {card.bias}</span> : null}
+      </div>
+      {card.badges.length > 0 ? <div className="cm-row-wrap">{card.badges.map((b) => <span key={b.id} className="cm-pill">{b.name}</span>)}</div> : null}
+      {card.bio ? <p className="cm-small" style={{ margin: 0 }}>{card.bio}</p> : null}
+    </div>
+  );
+}
 
 export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): React.ReactElement {
   const me = useUxMe();
@@ -62,6 +89,7 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
           <div className="cm-profile" data-testid="profile-card">
             <div className="cm-row"><UxAvatar name={author.name || author.handle} src={author.avatar} size={60} />
               <div><div className="cm-h3">{author.name || author.handle}{author.flair ? <> <span className="cm-flair cm-flair-staff">{author.flair}</span></> : null}</div><div className="cm-meta">@{author.handle}</div></div></div>
+            <CardExtras authorId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} />
             {blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You blocked this fan. <button type="button" className="cm-link-btn" onClick={() => void setBlock('block', false)}>Unblock</button></p> : null}
             {muted && !blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You muted this fan. Their messages collapse for you. <button type="button" className="cm-link-btn" onClick={() => void setBlock('mute', false)}>Unmute</button></p> : null}
             <div className="cm-profile-actions">

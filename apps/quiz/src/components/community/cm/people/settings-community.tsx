@@ -64,6 +64,14 @@ function Inner(): React.ReactElement | null {
     refresh();
     toast('You left all spaces.');
   };
+  const download = async (): Promise<void> => {
+    const r = await call<Record<string, unknown>>('GET', '/api/community/me/export');
+    if (!r.ok) { toast(r.error.error === 'rate_limited' ? 'You can download your data 3 times an hour. Try again later.' : errorText(r.error)); return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'my-community-data.json'; document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
   const blocked = (blocks ?? []).filter((b) => b.kind === 'block');
   const muted = (blocks ?? []).filter((b) => b.kind === 'mute');
 
@@ -106,6 +114,7 @@ function Inner(): React.ReactElement | null {
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your data and spaces</h3>
       <div className="cm-row-wrap">
+        <UxButton size="sm" variant="ghost" onClick={() => void download()}>Download my community data</UxButton>
         <UxButton size="sm" variant="ghost" disabled={me.spaces.length === 0} onClick={() => setLeave(true)}>Leave all spaces</UxButton>
       </div>
       <ConfirmSheet open={leave} title="Leave all spaces?" body={`You leave ${me.spaces.map((s) => s.name).join(' and ')} on every site. Your posts and messages stay. You can join again any time.`} confirmLabel="Leave all" cancelLabel="Cancel" onConfirm={() => void leaveAll()} onCancel={() => setLeave(false)} />

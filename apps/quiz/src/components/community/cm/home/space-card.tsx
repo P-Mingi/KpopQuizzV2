@@ -14,11 +14,11 @@ import { SpaceInitials } from '../ui';
 import type { CmSpaceView } from '@/lib/community/contract.types';
 import type { SiteId } from '@/lib/site/types';
 
-/** "Live now" needs 2 different writers in 10 minutes. The space row carries the last message and the posters of today: two posters
- *  today and a message in the last 10 minutes is the closest honest reading (requested from lane A: a `recent_writers_10m` field). */
-export function pulseOf(space: Pick<CmSpaceView, 'posted_today' | 'last_message_at'>, nowMs: number): { live: boolean; text: string } | null {
+/** "Live now" needs 2 different writers in 10 minutes: `recent_writers_10m` of the space row (R-C-4). A row without it (an older fixture) falls back to
+ *  the closest honest reading: a message in the last 10 minutes and two posters today. */
+export function pulseOf(space: Pick<CmSpaceView, 'posted_today' | 'last_message_at'> & { recent_writers_10m?: number }, nowMs: number): { live: boolean; text: string } | null {
   const recent = space.last_message_at !== null && nowMs - Date.parse(space.last_message_at) <= 10 * 60_000;
-  return pulseLabel({ recentWriters: recent && space.posted_today >= 2 ? 2 : 0, lastMessageAt: space.last_message_at, nowMs });
+  return pulseLabel({ recentWriters: typeof space.recent_writers_10m === 'number' ? space.recent_writers_10m : recent && space.posted_today >= 2 ? 2 : 0, lastMessageAt: space.last_message_at, nowMs });
 }
 
 export function SpaceCard({ space, site, nowMs, showJoin = true, landing }: { space: CmSpaceView; site: SiteId; nowMs: number; showJoin?: boolean; landing?: string }): React.ReactElement {

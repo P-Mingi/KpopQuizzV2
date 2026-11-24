@@ -37,7 +37,7 @@ export const POST = route({ auth: 'user', body: postBody }, async (c) => {
   const r = await withFreshGifs(doc.gifs, () => c.svc.call('cm_post_create', {
     p_actor: c.user!.id, p_space: id, p_flair: b.flair, p_title: b.title, p_slug: postSlug(b.title), p_body: b.body as CmDoc, p_body_text: doc.text,
     p_summary: b.summary ?? null, p_cover: (b.cover ?? null) as never, p_spoiler_arc_ord: b.spoiler_arc_ord ?? null,
-    p_search_opt_in: b.search_opt_in ?? false, p_poll: b.poll ?? null, p_hold: g.hold, p_flag: g.flag,
+    p_series_group_id: b.series_group_id ?? null, p_search_opt_in: b.search_opt_in ?? false, p_poll: b.poll ?? null, p_hold: g.hold, p_flag: g.flag,
   }));
   await applyEffects(r.effects);
   const spaces = await c.read.call('cm_list_spaces', { p_site: c.site });

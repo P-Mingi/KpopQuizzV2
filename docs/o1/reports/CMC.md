@@ -77,7 +77,7 @@ Test failures after the merge, none in lane C files: lane D's "8: Staff: probati
 - **The four SEO gates**, on the kpop flags-on build served locally (`next start -p 3021`, offline database). They cannot pass on an offline database and none of their findings is a community URL:
   - `check:indexability`: failed, `/{group}-name-all-members` pages in the sitemap answer HTTP 500 (they read the database).
   - `check:sitemap-hygiene`: failed, priority hubs (`/bts-quiz`...) missing from the sitemap (the quiz and group reads failed).
-  - `check:metadata-dupes`: "passed: 63 checked URLs all have a unique title, a unique description"; the 11 `/…-name-all-members` URLs answered 500.
+  - `check:metadata-dupes`: "passed: 63 checked URLs all have a unique title, a unique description"; the 11 `/{group}-name-all-members` URLs answered 500.
   - `check:orphans`: failed at the floor, "the non-verse sitemap has 75 URLs, below the floor of 600" (the sitemap collapsed without the database).
   - Community facts read from that server: `/community` answers 200 with `robots: noindex, follow`; `/sitemap.xml` holds no community URL while `NET_COMMUNITY_INDEXING` is off (as designed). The gates need o1-dev data: ORCH runs them in S3.
 
