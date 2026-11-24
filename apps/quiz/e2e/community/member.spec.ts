@@ -64,6 +64,8 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
   test('join, write, comment, heart, report entry, leave', async ({ page }) => {
     await page.goto(PATHS.space);
     await waitHydrated(page);
+    // The viewer state arrives after the page is hydrated; until then the Join button is disabled and has no space name (data-viewer=loading).
+    await expect(page.locator('.cm-join-slot[data-viewer="ready"]').or(page.getByRole('button', { name: 'Joined' })).first()).toBeVisible({ timeout: 15_000 });
     const join = page.getByRole('button', { name: /^Join / }).first();
     if (await join.count()) await join.click();
     await expect(page.getByRole('button', { name: 'Joined' })).toBeVisible({ timeout: 15_000 });
@@ -97,6 +99,7 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     await waitHydrated(page);
     const vote = page.getByRole('button', { name: /^Vote for / }).first();
     test.skip((await vote.count()) === 0, 'no request row');
+    await expect(vote).toBeEnabled({ timeout: 15_000 });
     await vote.click();
     await expect(page.getByRole('button', { name: /^Withdraw your vote/ }).first()).toBeVisible();
   });
