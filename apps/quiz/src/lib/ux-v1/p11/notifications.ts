@@ -56,7 +56,7 @@ export function matchesFilter(n: Pick<P11Notification, 'type'>, filter: P11Filte
 /** Row icon per type (prototype NF: play, msg, trophy, star, user, heart, flame,
  *  layers, target, mail). The types the prototype does not draw: rating (a
  *  "banger" reaction) = zap, verse_watch (a watched Verse page) = eye. */
-const TYPE_ICON: Record<NotificationType, UxIconName> = {
+const TYPE_ICON: Partial<Record<NotificationType, UxIconName>> = {
   milestone: 'play',
   rating: 'zap',
   comment: 'msg',
@@ -74,14 +74,11 @@ const TYPE_ICON: Record<NotificationType, UxIconName> = {
   community_comment: 'msg',
   // a sourced correction to fix in one of your quizzes (lib/quiz-corrections): the editor pen
   quiz_correction: 'pen',
-  // COMMUNITY-1 (lib/community/notification-text.ts): mentions, replies and comments are speech, a space is a door, role and moderation are a shield
-  cm_mention: 'at',
-  cm_reply: 'msg',
-  cm_comment: 'msg',
-  cm_space: 'users',
-  cm_role: 'shield',
-  cm_mod: 'shield',
-  cm_appeal: 'shield',
+  // COMMUNITY-1 (lib/community/notification-text.ts): mentions, replies and comments are speech, a space is a door, role and moderation are a shield.
+  // Only in a build with NEXT_PUBLIC_NET_COMMUNITY on (inlined); off, the map is today's.
+  ...(process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true'
+    ? { cm_mention: 'at', cm_reply: 'msg', cm_comment: 'msg', cm_space: 'users', cm_role: 'shield', cm_mod: 'shield', cm_appeal: 'shield' } as const
+    : {}),
 };
 
 export function iconOf(type: string): UxIconName {

@@ -51,8 +51,8 @@ const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 type WorldKit = typeof import('@/components/passport-ui/world-settings-kit');
 // COMMUNITY-1 (lane C): the Community section (board S36), with NEXT_PUBLIC_NET_COMMUNITY on only (next/dynamic: with it off no module of the community
 // is reached and the page is today's).
-const NET_COMMUNITY = flagOn(process.env.NEXT_PUBLIC_NET_COMMUNITY);
-const CommunitySettings = dynamic(() => import('@/components/community/cm/people/settings-community').then((m) => m.CommunitySettings), { ssr: false });
+const NET_COMMUNITY = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true');
+const CommunitySettings = NET_COMMUNITY ? dynamic(() => import('@/components/community/cm/people/settings-community').then((m) => m.CommunitySettings), { ssr: false }) : null;
 const WorldSeriesSection = dynamic(() => import('@/components/passport-ui/settings-world').then((m) => m.WorldSeriesSection), { ssr: false });
 // Run O1, lot (e), lane B7 (owner decision of 2026-10-24): with NEXT_PUBLIC_NET_DELETION on, "Delete account" starts the passport
 // deletion (components/passport-ui/account-deletion, next/dynamic: no kpop page reaches it while the flag is off). Off: the row and the
@@ -581,7 +581,7 @@ export function UxSettings({ world }: { world?: SettingsWorld | undefined } = {}
         </div>
       </section>
 
-      {NET_COMMUNITY ? <CommunitySettings /> : null}
+      {CommunitySettings ? <CommunitySettings /> : null}
 
       {/* ---------- Appearance ---------- */}
       <section className="ux-sec" aria-labelledby="p10-s-look2">
