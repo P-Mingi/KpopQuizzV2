@@ -930,6 +930,29 @@
       "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row H-21."
     },
     {
+      "id": "23h",
+      "site": "anime",
+      "route": "/community/{space}/** (not found)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/not-found.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/post-gone"
+      ],
+      "renders": [
+        "components/community/cm/pages/post-gone.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row H-22."
+    },
+    {
       "id": "24",
       "site": "anime",
       "route": "/about",
@@ -2133,6 +2156,25 @@
       "owner": "CMC",
       "body": "local",
       "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row 23g."
+    },
+    {
+      "id": "H-22",
+      "site": "hub",
+      "route": "/community/lounge/** (not found)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/not-found.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/post-gone.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row 23h."
     },
     {
       "id": "46",
