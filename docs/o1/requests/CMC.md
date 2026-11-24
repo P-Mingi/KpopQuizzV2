@@ -73,3 +73,11 @@ answers 410 when `cm_get_post` says deleted, or accept 404.
 
 **R-C-16. The IndexNow outbox is in process.** `queueIndexNow` calls `pingIndexNow` through `after()` on feature (done by lane D's mod action),
 unfeature, a material edit and a delete. There is no persisted queue; if one is wanted it needs a table (lane A).
+
+## The TARGETS.md row (no lane owns `docs/seo/TARGETS.md`, so ORCH adds it)
+
+**R-C-17.** Append this row to the table of `docs/seo/TARGETS.md` (plan 10, rulebook 11.3): no commit guard lets a lane write that file.
+
+```
+| fan essays and discussions, per group | {group} fan essay, {group} analysis, {group} theory, why {song} matters | /community/{space}/p/{id}-{slug} | read a fan's perspective on one group or series (a featured, adult-written, 300+ word post only) | en | none yet: a new page type (COMMUNITY-1, plan 10); every other community URL is noindex | impressions per featured post, Google position per post (90 days after the first featured post) | planned (NET_COMMUNITY_INDEXING off) |
+```
