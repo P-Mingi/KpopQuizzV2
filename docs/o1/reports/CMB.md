@@ -72,3 +72,7 @@ Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the r
 - R-C-10: lane C's comment integration (`CommentComposer`, `CommentNode`) matches `GifButton`, `GifAttachment`, `GifPicker`, `GifTile` and `GifListProvider` props. The editor toolbar had no GIF tool: lane B ships `gifs/gif-block-tool.tsx` (`GifBlockTool`, props `space, provider, count, locked, onInsert`, attrs `{ p, id, w, h, alt, spoiler }`, "{n} of 3 GIFs", disabled at 3); lane C drops it into the toolbar and inserts the node. `server/gif-resolve.ts` exports `reresolveGif(provider, id)` and `withFreshGif(gif, write)` (retry once on `gif_invalid`).
 - R-C-11: `/api/community/cards/quiz` answers `{ site, quiz_id, title, card }`.
 - R-C-9: `sendEffects` is exported; `dispatch(effects)` with no loaders sends `n`, `k` and `d` without a read and uses the contract reads (`cm_message_out`, `cm_room_state`) by default for `m` and `s`.
+
+## Round 4 (train 03946ce): check-site-scope
+
+`server/cards.ts` reads `quizzes` with `.in('site_id', sites)`: `QuizReader.byId(id, sites)` takes the sites the asking space may show (`quizSitesFor(space site)`), so a quiz of another site is simply not found (a cross-site share is now 404, was 403). The quiz card route takes an optional `site` (the chat card sends the embed's site). `chat-test-support.ts` takes its origin and hrefs from `netOrigin` of the registry. `check-site-scope` no longer lists any lane B file.

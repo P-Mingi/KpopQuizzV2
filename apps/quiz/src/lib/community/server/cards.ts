@@ -24,7 +24,8 @@ export interface PlayRow { id: string; quiz_id: string; player_id: string; score
 
 export interface QuizReader {
   bySlug(site: SiteId, slug: string): Promise<QuizCardData | null>;
-  byId(id: string): Promise<QuizCardData | null>;
+  /** A quiz of one of `sites` (the sites the asking space may show): never a quiz of another site. */
+  byId(id: string, sites: readonly SiteId[]): Promise<QuizCardData | null>;
   play(playId: string): Promise<PlayRow | null>;
 }
 
@@ -82,8 +83,8 @@ export async function supabaseQuizReader(env: NetOriginEnv): Promise<QuizReader>
       const { data } = await db.from('quizzes').select(SEL).eq('site_id', site).eq('slug', slug).eq('status', 'published').limit(1).maybeSingle();
       return data ? card(data as unknown as QuizRowDb, env) : null;
     },
-    async byId(id) {
-      const { data } = await db.from('quizzes').select(SEL).eq('id', id).eq('status', 'published').limit(1).maybeSingle();
+    async byId(id, sites) {
+      const { data } = await db.from('quizzes').select(SEL).in('site_id', [...sites]).eq('id', id).eq('status', 'published').limit(1).maybeSingle();
       return data ? card(data as unknown as QuizRowDb, env) : null;
     },
     async play(playId) {

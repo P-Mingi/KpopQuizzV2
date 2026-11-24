@@ -13,24 +13,25 @@ import type { CmEmbed } from '@/lib/community/contract.types';
 export interface QuizCardData { id: string; site: string; slug: string; title: string; subject: string | null; questions: number | null; href: string }
 
 const cache = new Map<string, Promise<QuizCardData | null>>();
-export function loadQuizCard(id: string): Promise<QuizCardData | null> {
-  let p = cache.get(id);
+export function loadQuizCard(id: string, site: string): Promise<QuizCardData | null> {
+  const key = `${site}:${id}`;
+  let p = cache.get(key);
   if (!p) {
-    p = fetch(withBasePath(`/api/community/cards/quiz?id=${encodeURIComponent(id)}`), { credentials: 'same-origin' })
+    p = fetch(withBasePath(`/api/community/cards/quiz?id=${encodeURIComponent(id)}&site=${encodeURIComponent(site)}`), { credentials: 'same-origin' })
       .then(async (r) => (r.ok ? ((await r.json()) as { card: QuizCardData }).card : null)).catch(() => null);
-    cache.set(id, p);
+    cache.set(key, p);
   }
   return p;
 }
-function useCard(id: string): QuizCardData | null | undefined {
+function useCard(id: string, site: string): QuizCardData | null | undefined {
   const [c, setC] = useState<QuizCardData | null | undefined>(undefined);
-  useEffect(() => { let on = true; void loadQuizCard(id).then((x) => { if (on) setC(x); }); return () => { on = false; }; }, [id]);
+  useEffect(() => { let on = true; void loadQuizCard(id, site).then((x) => { if (on) setC(x); }); return () => { on = false; }; }, [id, site]);
   return c;
 }
 const initials = (s: string): string => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || 'Q';
 
 export function QuizCard({ embed }: { embed: Extract<CmEmbed, { kind: 'quiz' }> }): React.ReactElement {
-  const c = useCard(embed.quiz_id);
+  const c = useCard(embed.quiz_id, embed.site);
   if (!c) return <div className="cmc-card cmc-card-sk" aria-hidden={c === undefined}>{c === null ? <span>This quiz is not available.</span> : null}</div>;
   return (
     <div className="cmc-card" data-testid="quiz-card">
@@ -42,7 +43,7 @@ export function QuizCard({ embed }: { embed: Extract<CmEmbed, { kind: 'quiz' }> 
 }
 
 export function ResultCard({ embed, handle }: { embed: Extract<CmEmbed, { kind: 'result' }>; handle: string }): React.ReactElement {
-  const c = useCard(embed.quiz_id);
+  const c = useCard(embed.quiz_id, embed.site);
   const title = c?.title ?? 'a quiz';
   return (
     <div className="cmc-card cmc-res" data-testid="result-card">
