@@ -83,28 +83,52 @@ export interface ChannelInfo {
 }
 
 const infoCache = new Map<string, { at: number; info: ChannelInfo | null }>();
+/** The per-fan part (tier) only steers the TypeScript filter: cm_send judges membership, mutes and bans itself, so a 2 minute cache is safe. */
+const INFO_TTL_MS = 120_000;
+/** The room-level part (space and channel kind): nothing here depends on the user. */
+const roomCache = new Map<number, { at: number; space: ChannelInfo['space']; channelKind: ChannelInfo['channelKind'] }>();
+const ROOM_TTL_MS = 60_000;
+
+/** The names and filter lists of a room already seen, started while the user is being verified (nothing that needs the user). */
+export function warmRoom(channelId: Id): Promise<unknown> {
+  const k = kit();
+  const room = roomCache.get(channelId);
+  const base = k.filterBase().catch(() => null);
+  return room && k.now() - room.at < ROOM_TTL_MS ? Promise.all([base, k.names(room.space).catch(() => null)]) : base;
+}
 
 /** The channel's space for this viewer, from `cm_viewer_state` and the public `cm_get_space`. Null when it cannot be found. */
 export async function channelInfo(user: VerifiedUser, channelId: Id, state?: CmViewerState): Promise<ChannelInfo | null> {
   const k = kit();
   const key = `${user.id}:${channelId}`;
   const hit = infoCache.get(key);
-  if (hit && k.now() - hit.at < 30_000) return hit.info;
+  if (hit && k.now() - hit.at < INFO_TTL_MS) return hit.info;
   const st = state ?? await cmUser(user.id).call('cm_viewer_state', { p_site: k.site });
   let info: ChannelInfo | null = null;
-  for (const vs of st.spaces) {
-    const r = await cmAnon().call('cm_get_space', { p_site: vs.site_id, p_slug: vs.slug });
-    const ch = r?.channels.find((c) => c.id === channelId);
-    if (r && ch) {
-      info = { channelId, space: r.space, channelKind: ch.kind === 'event' ? 'event' : ch.kind === 'mod' ? 'mod' : 'chat', tier: vs.tier, viewerSpace: vs };
-      break;
+  const room = roomCache.get(channelId);
+  const fresh = room && k.now() - room.at < ROOM_TTL_MS ? room : null;
+  const mine = fresh ? st.spaces.find((vs) => vs.space_id === fresh.space.id) : undefined;
+  if (fresh && mine) info = { channelId, space: fresh.space, channelKind: fresh.channelKind, tier: mine.tier, viewerSpace: mine };
+  else {
+    // the public reads of every space of the fan at once
+    const reads = await Promise.all(st.spaces.map((vs) => cmAnon().call('cm_get_space', { p_site: vs.site_id, p_slug: vs.slug })));
+    for (let i = 0; i < st.spaces.length; i++) {
+      const vs = st.spaces[i]!; const r = reads[i];
+      const ch = r?.channels.find((c) => c.id === channelId);
+      if (r && ch) {
+        const channelKind = ch.kind === 'event' ? 'event' : ch.kind === 'mod' ? 'mod' : 'chat';
+        info = { channelId, space: r.space, channelKind, tier: vs.tier, viewerSpace: vs };
+        roomCache.set(channelId, { at: k.now(), space: r.space, channelKind });
+        break;
+      }
     }
   }
   infoCache.set(key, { at: k.now(), info });
   if (infoCache.size > 2000) infoCache.clear();
+  if (roomCache.size > 500) roomCache.clear();
   return info;
 }
-export function resetChatCaches(): void { infoCache.clear(); }
+export function resetChatCaches(): void { infoCache.clear(); roomCache.clear(); }
 
 // ---------------------------------------------------------------------------------------------
 // The filter flow of a write (step 5, decision 5).
