@@ -2,6 +2,8 @@
 // moves of `cm_space_set_status`, the unlock gate cards, term list grouping and masking, escalation order, the reversal-rate coaching rule.
 // Pure and node-testable: the components are thin renderers of these. No dash, no ellipsis, no emoji in any text. Lane D (CMD).
 
+import { siteConfig } from '@/lib/site/registry';
+
 import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
@@ -40,7 +42,7 @@ export const tabHref = (id: TabId): string => (id === 'spaces' ? '/admin/communi
 // ---------------------------------------------------------------------------------------------
 // Sites, counts, times
 
-export const SITE_NAME: Readonly<Record<SiteId, string>> = { kpop: 'kpopquiz.org', anime: 'OtakuQuiz', hub: 'bunnyverse.org' };
+export const SITE_NAME: Readonly<Record<SiteId, string>> = { kpop: siteConfig('kpop').domain, anime: siteConfig('anime').brand.name, hub: siteConfig('hub').domain };
 export const SITE_ORDER: readonly SiteId[] = ['kpop', 'anime', 'hub'];
 
 /** 1240 gives "1,240". */

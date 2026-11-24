@@ -65,3 +65,10 @@ Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the r
 - `ChatViewer` now has `staffRole` and `signedIn` (replacing `isStaff`, `canBlockGif`, `canPin`); `ChatSpace` has `rules`.
 - Members route: lane C has none in this train, so mine stays.
 - Gates: full `tsc --noEmit` clean; chat vitest files green.
+
+## Round 3 (train b6aa970 merged)
+
+- `base-path-sinks.test.ts` is green: every client fetch of the chat and GIF components goes through `withBasePath`; `mediaPath` (the stills, loops and thumbs, also in `GifItem`) carries the base path on the anime build (tested with `__NEXT_ROUTER_BASEPATH=/anime`).
+- R-C-10: lane C's comment integration (`CommentComposer`, `CommentNode`) matches `GifButton`, `GifAttachment`, `GifPicker`, `GifTile` and `GifListProvider` props. The editor toolbar had no GIF tool: lane B ships `gifs/gif-block-tool.tsx` (`GifBlockTool`, props `space, provider, count, locked, onInsert`, attrs `{ p, id, w, h, alt, spoiler }`, "{n} of 3 GIFs", disabled at 3); lane C drops it into the toolbar and inserts the node. `server/gif-resolve.ts` exports `reresolveGif(provider, id)` and `withFreshGif(gif, write)` (retry once on `gif_invalid`).
+- R-C-11: `/api/community/cards/quiz` answers `{ site, quiz_id, title, card }`.
+- R-C-9: `sendEffects` is exported; `dispatch(effects)` with no loaders sends `n`, `k` and `d` without a read and uses the contract reads (`cm_message_out`, `cm_room_state`) by default for `m` and `s`.

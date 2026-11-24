@@ -21,7 +21,7 @@ const html = (e: ReactElement): string => renderToStaticMarkup(e);
 const text = (e: ReactElement): string => html(e).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const NO_DASH = new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}]|[\\ud800-\\udbff][\\udc00-\\udfff]`);
 const admin = { id: 'u-dawoon', handle: 'dawoon', role: 'space_admin' as const };
-const settings = (o: Partial<Parameters<typeof SpaceSettings>[0]> = {}): ReactElement => createElement(SpaceSettings, { space: { ...LOUNGE, open_event_room: null }, channels: CHANNELS, viewer: admin, timeZone: 'UTC', ...o });
+const settings = (o: Partial<Parameters<typeof SpaceSettings>[0]> = {}): ReactElement => createElement(SpaceSettings, { space: { ...LOUNGE, open_event_room: null }, channels: CHANNELS, viewer: admin, timeZone: 'UTC', initialNow: NOW.getTime(), ...o });
 
 describe('S27 space settings', () => {
   it('1: Rooms: the six sub-tabs, rooms with status, slow mode values and lock switch', () => {

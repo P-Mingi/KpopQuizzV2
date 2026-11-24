@@ -2,6 +2,8 @@
 // official sites. A host passes when it is a listed domain or a subdomain of one: "evil-kpopquiz.org",
 // "kpopquiz.org.evil.com" and "https://kpopquiz.org@evil.com" do not.
 
+import { siteConfig } from '@/lib/site/registry';
+
 import { fold, spanOf } from './normalise';
 
 import type { FilterSpan, LinkAllowEntry } from './types';
@@ -9,8 +11,8 @@ import type { SiteId } from '@/lib/site/types';
 
 /** Plan 9.2 base list. */
 export const BASE_LINK_ALLOW: readonly string[] = [
-  'kpopquiz.org',
-  'bunnyverse.org',
+  siteConfig('kpop').domain,
+  siteConfig('hub').domain,
   'youtube.com',
   'youtu.be',
   'open.spotify.com',

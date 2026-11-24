@@ -3,6 +3,7 @@
 // COMMUNITY-1 lane B (plan 8.6, S06, S35 state 8): QuizCard (a pasted quiz URL or a shared quiz) and ResultCard (a verified play).
 // The message carries only `{ site, quiz_id }` or the score; the title comes from `/api/community/cards/quiz?id=` (cached per tab).
 
+import { withBasePath } from '@/lib/site/base-path';
 import { useEffect, useState } from 'react';
 
 import { CHAT } from './copy';
@@ -15,7 +16,7 @@ const cache = new Map<string, Promise<QuizCardData | null>>();
 export function loadQuizCard(id: string): Promise<QuizCardData | null> {
   let p = cache.get(id);
   if (!p) {
-    p = fetch(`/api/community/cards/quiz?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' })
+    p = fetch(withBasePath(`/api/community/cards/quiz?id=${encodeURIComponent(id)}`), { credentials: 'same-origin' })
       .then(async (r) => (r.ok ? ((await r.json()) as { card: QuizCardData }).card : null)).catch(() => null);
     cache.set(id, p);
   }

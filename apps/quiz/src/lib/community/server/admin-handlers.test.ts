@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useFilterReader } from '../filters';
+import { useFilterReader } from '../filters/load';
 import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 
 import { adminDispatch } from './admin-handlers';

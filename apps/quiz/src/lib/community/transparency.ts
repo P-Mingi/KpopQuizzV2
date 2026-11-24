@@ -19,6 +19,8 @@
 // A month is complete when it ended before the current UTC month AND the site has a row for every day of it (so a site that opened in the
 // middle of a month shows that month never) AND the month holds at least one message or post. Anything else shows the plan's sentence.
 
+import { siteConfig } from '@/lib/site/registry';
+
 import type { SiteId } from './types';
 
 export const NO_MONTH_YET = 'Numbers appear after the first full month.';
@@ -56,7 +58,7 @@ export interface SiteTransparency {
   earlier: MonthBlock[];
 }
 
-export const SITE_LABEL: Readonly<Record<SiteId, string>> = { kpop: 'kpopquiz.org', anime: 'OtakuQuiz', hub: 'bunnyverse.org' };
+export const SITE_LABEL: Readonly<Record<SiteId, string>> = { kpop: siteConfig('kpop').domain, anime: siteConfig('anime').brand.name, hub: siteConfig('hub').domain };
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
 

@@ -1,6 +1,7 @@
 // COMMUNITY-1 lane B, GIFs (plan 17.2 to 17.6, 17.12). One place for the constants of the provider layer.
 // The numbers that also sit in `limits.ts` (`GIF`) are read from there, never copied.
 
+import { withBasePath } from '@/lib/site/base-path';
 import { GIF } from '../limits';
 
 import type { SiteId } from '../types';
@@ -26,7 +27,7 @@ export const MEDIA_CONTENT_TYPES = ['video/mp4', 'video/webm', 'image/jpeg', 'im
 
 /** The path of one rendition on our own origin: the only URL a browser ever loads (17.6). */
 export function mediaPath(provider: string, id: string, rendition: Rendition): string {
-  return `/api/community/gifs/m/${provider}/${id}/${rendition}`;
+  return withBasePath(`/api/community/gifs/m/${provider}/${id}/${rendition}`);
 }
 
 /** 17.4: the fixed category chips are our own words. */

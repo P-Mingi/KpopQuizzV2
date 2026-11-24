@@ -156,11 +156,11 @@ export async function trendingGifs(d: GifServiceDeps, a: { actor: Uuid; space: I
  * A write that carries a GIF re-reads the media row: older than 24 hours is re-resolved first (17.4, decision 18).
  * Missing row or a provider that no longer has it: `gif_invalid`.
  */
-export async function ensureFreshMedia(d: Pick<GifServiceDeps, 'adapter' | 'svc' | 'now'> & { media: import('./media-store').MediaStore; site: SiteId }, provider: 'klipy' | 'fixture', id: string): Promise<void> {
+export async function ensureFreshMedia(d: Pick<GifServiceDeps, 'adapter' | 'svc' | 'now'> & { media: import('./media-store').MediaStore; site: SiteId }, provider: 'klipy' | 'fixture', id: string, force = false): Promise<void> {
   const row = await d.media.get(provider, id);
   if (!row || row.blocked) return; // the RPC answers gif_invalid or gif_blocked itself
   const fresh = d.now() - Date.parse(row.resolved_at) <= GIF.mediaFreshHours * 3600_000;
-  if (fresh && !row.gone_at) return;
+  if (fresh && !row.gone_at && !force) return;
   if (d.adapter.id !== provider) return;
   let g: ProviderGif | null = null;
   try { g = await d.adapter.byId(id, d.site); } catch { throw new CmError('gif_invalid'); }

@@ -40,6 +40,8 @@ export interface SpaceSettingsProps {
   api?: ModApi;
   saveEvent?: SaveEvent;
   timeZone?: string;
+  /** The clock the first render uses (server render and tests); the page ticks from real time after mount. */
+  initialNow?: number;
   /** Board states. */
   initialTab?: SettingsTab;
   initialEditor?: boolean;
@@ -54,7 +56,7 @@ const EMPTY_FORM: EventForm = { title: '', kind: 'comeback', name: '', starts: '
 
 export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   const { space: space0, viewer, readOnly = false, roomThreshold = null, api = defaultApi, saveEvent, timeZone } = props;
-  const now = useNow(60000);
+  const now = useNow(60000, props.initialNow);
   const [tab, setTab] = useState<SettingsTab>(props.initialTab ?? 'Rooms');
   const [space, setSpace] = useState(space0);
   const [channels, setChannels] = useState<readonly CmChannelRow[]>(props.channels);

@@ -1,6 +1,7 @@
 // COMMUNITY-1 lane B: the fetch transport of a room (implements `ChatTransport` against /api/community). A route's refusal is a
 // ChatError (the composer reads it); a network failure is an OfflineError (the message waits with Retry).
 
+import { withBasePath } from '@/lib/site/base-path';
 import { ChatError, OfflineError } from '@/lib/community/chat-store';
 
 import type { ChatTransport } from '@/lib/community/chat-store';
@@ -9,7 +10,7 @@ import type { Reaction } from '@/lib/community/types';
 
 async function go(url: string, init: RequestInit = {}): Promise<{ status: number; json: Record<string, unknown> }> {
   let res: Response;
-  try { res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...init, headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers } }); } catch { throw new OfflineError(); }
+  try { res = await fetch(withBasePath(url), { credentials: 'same-origin', cache: 'no-store', ...init, headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers } }); } catch { throw new OfflineError(); }
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return { status: res.status, json };
 }
