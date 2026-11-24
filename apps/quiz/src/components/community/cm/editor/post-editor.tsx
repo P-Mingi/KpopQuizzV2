@@ -153,7 +153,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     if (!r.ok) {
       if (r.error.error === 'blocked_term' || r.error.error === 'link_blocked' || r.error.error === 'contact_blocked') { setFilterMsg(r.error.message ?? errorText(r.error)); if (r.error.care) setCare(true); return; }
       const code = r.error.error;
-      const text = code === 'rate_limited' ? `You can write ${tier === 'trusted' ? 6 : tier === 'new' ? 1 : 3} posts a day. Try again tomorrow.` : errorText(r.error);
+      const text = code === 'rate_limited' ? `You can write ${tier === 'new' ? '1 post' : `${tier === 'trusted' ? 6 : 3} posts`} a day. Try again tomorrow.` : errorText(r.error);
       setErrs({ submit: text });
       return;
     }
