@@ -781,7 +781,7 @@
       ],
       "owner": "O1 (O3: the spoiler flair)",
       "body": "shared",
-      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders _legacy/home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip."
+      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders legacy-home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip."
     },
     {
       "id": "23b",
