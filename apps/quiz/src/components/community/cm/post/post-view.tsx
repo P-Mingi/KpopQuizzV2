@@ -74,7 +74,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
           <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{space.name} {'·'} {post.flair}</Link></div>
         </div>
         <span className="cm-spacer" />
-        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} />
+        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} />
       </div>
       {gated ? (
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>

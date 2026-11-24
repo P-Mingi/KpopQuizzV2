@@ -17,7 +17,6 @@ import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
 import { getLevelInfo } from '@/lib/constants';
-import { SITE } from '@/lib/site/registry';
 
 import { useCmViewer } from '../viewer';
 
@@ -38,7 +37,7 @@ function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number 
     return () => { live = false; };
   }, [authorId, spaceId]);
   if (!card) return null;
-  const lv = card.level ? getLevelInfo(card.level.xp, SITE.id) : null;
+  const lv = card.level ? getLevelInfo(card.level.xp, card.level.site_id) : null;
   return (
     <div className="cm-stack" style={{ gap: 6 }} data-testid="profile-card-extras">
       <div className="cm-row-wrap">

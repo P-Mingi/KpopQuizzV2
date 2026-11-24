@@ -81,3 +81,11 @@ unfeature, a material edit and a delete. There is no persisted queue; if one is 
 ```
 | fan essays and discussions, per group | {group} fan essay, {group} analysis, {group} theory, why {song} matters | /community/{space}/p/{id}-{slug} | read a fan's perspective on one group or series (a featured, adult-written, 300+ word post only) | en | none yet: a new page type (COMMUNITY-1, plan 10); every other community URL is noindex | impressions per featured post, Google position per post (90 days after the first featured post) | planned (NET_COMMUNITY_INDEXING off) |
 ```
+
+## Round 4: answers of lane A wired
+
+R-C-1 to R-C-8 are answered and used (CONTRACT.md 27). One new request:
+
+**R-C-19. A row for the profile card route.** `GET /api/community/people/{id}/card?space={id}` (anyone, flag community, lane C, `cm_profile_card`) is in
+the code and not in the route table of CONTRACT.md section 6 (`CM_ROUTES`); the card read needs a route because the card opens in the browser.
+Please print the row. Nothing else is needed: the middleware already lets `/api/community/*` through.
