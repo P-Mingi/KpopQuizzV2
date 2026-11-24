@@ -385,6 +385,13 @@ export interface CmRpcMap {
   cm_react: { args: Svc<{ p_message: Id; p_reaction: Reaction; p_on: boolean }>; result: ReactResult };
   cm_pin: { args: Svc<{ p_message: Id; p_on: boolean }>; result: { channel_id: Id; pins: Id[]; effects: CmEffects } };
   cm_mark_read: { args: { p_channel: Id; p_seq: number }; result: { last_read_seq: number } };
+  // ---- reads the routes need (lane B requests R1 and R2; service role only)
+  /** The room and space of a message, so a route filters with the room's own names and tier. */
+  cm_message_ctx: { args: { p_message: Id }; result: { channel_id: Id; space_id: Id } };
+  /** The redacted row of a visible message (author flair, reply summary), null when it is not visible: the payload of `m` for `effects.restored`. */
+  cm_message_out: { args: { p_message: Id }; result: CmMessageOut | null };
+  /** The state of a room: the payload of `s` for `effects.room_state`. */
+  cm_room_state: { args: { p_channel: Id }; result: RtRoomState };
   // ---- posts and comments
   cm_post_create: {
     args: Svc<{
@@ -515,7 +522,7 @@ export type RpcGrant = 'service' | 'authenticated' | 'public';
 export const CM_RPC_GRANTS = {
   cm_onboard: 'service', cm_accept_rules: 'service', cm_set_prefs: 'service', cm_join: 'service', cm_leave: 'service',
   cm_invite_create: 'service', cm_redeem_invite: 'service', cm_send: 'service', cm_edit_message: 'service', cm_delete_message: 'service',
-  cm_react: 'service', cm_pin: 'service', cm_mark_read: 'authenticated', cm_post_create: 'service', cm_post_edit: 'service',
+  cm_react: 'service', cm_pin: 'service', cm_mark_read: 'authenticated', cm_message_ctx: 'service', cm_message_out: 'service', cm_room_state: 'service', cm_post_create: 'service', cm_post_edit: 'service',
   cm_post_delete: 'service', cm_post_pin: 'service', cm_comment: 'service', cm_comment_edit: 'service', cm_comment_delete: 'service',
   cm_heart: 'service', cm_poll_vote: 'service', cm_report: 'service', cm_filter_hit: 'service', cm_block: 'service', cm_mod_act: 'service',
   cm_mod_undo: 'service', cm_queue_claim: 'service', cm_appeal: 'service', cm_appeal_decide: 'service', cm_member_note: 'service',
@@ -549,6 +556,9 @@ export const CM_RPC_PARAMS = {
   cm_react: ['p_actor', 'p_message', 'p_reaction', 'p_on'],
   cm_pin: ['p_actor', 'p_message', 'p_on'],
   cm_mark_read: ['p_channel', 'p_seq'],
+  cm_message_ctx: ['p_message'],
+  cm_message_out: ['p_message'],
+  cm_room_state: ['p_channel'],
   cm_post_create: ['p_actor', 'p_space', 'p_flair', 'p_title', 'p_slug', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in', 'p_poll', 'p_hold', 'p_flag'],
   cm_post_edit: ['p_actor', 'p_post', 'p_title', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in'],
   cm_post_delete: ['p_actor', 'p_post'],

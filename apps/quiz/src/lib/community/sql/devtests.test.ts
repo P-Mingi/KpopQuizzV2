@@ -26,12 +26,17 @@ describe('the o1-dev SQL tests on PGlite', () => {
       try { await db.exec(readSql(`tests/${f}`)); } finally { await db.exec('rollback').catch(() => undefined); }
     });
   }
-  it('explain/hot-queries.sql runs and prints the 17 plans', async () => {
+  it('explain/hot-queries.sql runs and ends with the summary of the 17 plans, and prints one full plan on request', async () => {
     try {
       const res = await db.exec(readSql('explain/hot-queries.sql'));
-      const plans = res.filter((r) => r.fields.some((f) => f.name === 'QUERY PLAN'));
-      expect(plans.length).toBe(17);
-      expect(plans.every((r) => r.rows.some((x) => String((x as Record<string, unknown>)['QUERY PLAN']).startsWith('Execution Time')))).toBe(true);
+      const summary = res.find((r) => r.fields.some((f) => f.name === 'execution_ms'));
+      expect(summary?.rows.length).toBe(17);
+      expect(summary?.rows.every((x) => Number((x as Record<string, unknown>).execution_ms) >= 0)).toBe(true);
     } finally { await db.exec('rollback').catch(() => undefined); }
+    try {
+      const res = await db.exec(`set cm.show = '7';\n${readSql('explain/hot-queries.sql')}`);
+      const full = res.find((r) => r.fields.some((f) => f.name === 'plan'));
+      expect(String((full?.rows[0] as Record<string, unknown>).plan)).toContain('Execution Time');
+    } finally { await db.exec('rollback').catch(() => undefined); await db.exec('reset cm.show').catch(() => undefined); }
   });
 });

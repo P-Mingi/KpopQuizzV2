@@ -568,6 +568,25 @@ export const CASES: ContractCase[] = [
     ],
   },
   {
+    id: 'chat.reads-for-the-routes', title: 'R1 and R2: the room of a message, the redacted row of a visible one, the state of a room (service role only)',
+    steps: [
+      st('service', 'cm_send', SEND('lucie', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_message_ctx', (c) => ({ p_message: msgId(c, 'm') }), { check: ((r: { channel_id: number; space_id: number }, c: Ctx) => expect(r).toEqual({ channel_id: c.w.channel.stay_general, space_id: c.w.space.stay })) as never }),
+      st('service', 'cm_message_ctx', () => ({ p_message: 999999 }), bad('not_found')),
+      st('service', 'cm_message_out', (c) => ({ p_message: msgId(c, 'm') }), { check: ((r: { author: { handle: string; flair: string }; status: string; body: string }, c: Ctx) => { expect([r.author.handle, r.author.flair, r.status]).toEqual(['lucie_stay', 'Mod', 'visible']); expect(r.body).toBe((c.v.m as { message: { body: string } }).message.body); }) as never }),
+      st('service', 'cm_message_out', () => ({ p_message: 999999 }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
+      st('service', 'cm_room_state', (c) => ({ p_channel: c.w.channel.stay_general }), { check: ((r: { status: string; slow_mode_s: number; slow_temp_s: number | null; locked_until: string | null }) => expect([r.status, r.slow_mode_s, r.slow_temp_s, r.locked_until]).toEqual(['open', 0, null, null])) as never }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'channel', p_target_id: String(c.w.channel.stay_general), p_actions: [{ action: 'lockdown', duration_s: 600 }] }), {}),
+      st('service', 'cm_room_state', (c) => ({ p_channel: c.w.channel.stay_general }), { check: ((r: { status: string; locked_until: string | null }) => { expect(r.status).toBe('locked'); expect(r.locked_until).not.toBeNull(); }) as never }),
+      st('service', 'cm_room_state', (c) => ({ p_channel: c.w.channel.stay_general }), { advance: 601_000, check: ((r: { status: string; locked_until: string | null }) => expect([r.status, r.locked_until]).toEqual(['open', null])) as never }),
+      st('service', 'cm_room_state', () => ({ p_channel: 999999 }), bad('channel_not_found')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }], p_rule: 'R1', p_reason: 'No.' }), {}),
+      st('service', 'cm_message_out', (c) => ({ p_message: msgId(c, 'm') }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
+      st('hanbyul', 'cm_message_ctx', (c) => ({ p_message: msgId(c, 'm') }), bad('permission_denied')),
+      st('anon', 'cm_room_state', (c) => ({ p_channel: c.w.channel.stay_general }), bad('permission_denied')),
+    ],
+  },
+  {
     id: 'chat.mark-read-and-the-topic-policy', title: 'mark_read is monotonic; cm_topic_ok allows a member room and one own topic only',
     steps: [
       st('hanbyul', 'cm_mark_read', (c) => ({ p_channel: c.w.channel.stay_general, p_seq: 7 }), { check: ((r: { last_read_seq: number }) => expect(r.last_read_seq).toBe(7)) as never }),
