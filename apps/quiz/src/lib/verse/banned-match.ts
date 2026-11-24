@@ -75,7 +75,7 @@ export function joinedWords(ws: readonly string[]): string[] {
 
 const collapse = (w: string): string => w.replace(/(.)\1+/gu, '$1');
 
-function wordMatches(word: string, term: string): boolean {
+export function wordMatches(word: string, term: string): boolean {
   if (HANGUL.test(term)) {
     if (HANGUL_EXCEPTIONS.has(word)) return false;
     if (word === term) return true;
