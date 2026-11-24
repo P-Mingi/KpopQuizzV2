@@ -353,7 +353,8 @@ export function quizCardGet(req: Request): Promise<NextResponse> {
       card = await reader.bySlug(found.site, found.slug);
     } else return badShape();
     if (!card) return json(404, { error: 'not_found' });
-    const res = json(200, { card });
+    // R-C-11: the editor reads `{ site, quiz_id, title }`; the chat reads `card`.
+    const res = json(200, { card, site: card.site, quiz_id: card.id, title: card.title });
     res.headers.set('Cache-Control', 'private, max-age=60');
     return res;
   });

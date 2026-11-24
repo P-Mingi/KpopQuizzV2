@@ -4,6 +4,7 @@
 // `cm_member_search`: active members, fans who blocked you skipped). Up and Down move, Enter or Tab picks, Esc closes. A tier cap of
 // mentions is told when it is reached. It never holds the full member list.
 
+import { withBasePath } from '@/lib/site/base-path';
 import { useEffect, useRef, useState } from 'react';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
@@ -35,7 +36,7 @@ export function MentionMenu({ space, query, limitReached, onPick, onClose, regis
       ac.current?.abort();
       const c = new AbortController(); ac.current = c;
       try {
-        const r = await fetch(`/api/community/spaces/${space}/members?q=${encodeURIComponent(query)}`, { signal: c.signal, credentials: 'same-origin' });
+        const r = await fetch(withBasePath(`/api/community/spaces/${space}/members?q=${encodeURIComponent(query)}`), { signal: c.signal, credentials: 'same-origin' });
         if (!r.ok) { setRows([]); return; }
         setRows(((await r.json()) as { members: CmAuthor[] }).members);
         setI(0);

@@ -4,6 +4,7 @@
 // card, Send. `POST /api/community/share-result { play_id, space, line }`: the server reads the play row, so the score cannot be edited.
 // The button on the results screen is lane C's; it opens this sheet. A guest gets the sign-in sheet first (the score is kept).
 
+import { withBasePath } from '@/lib/site/base-path';
 import { useId, useState } from 'react';
 
 import { Sheet } from '@/components/ux-v1/sheet';
@@ -40,7 +41,7 @@ export function ShareScoreSheet({ open, onClose, playId, quizTitle, score, total
   const send = async (): Promise<void> => {
     setState('sending'); setErr('');
     try {
-      const r = await fetch('/api/community/share-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ play_id: playId, space: t.space.id, ...(line.trim() ? { line: line.trim() } : {}) }) });
+      const r = await fetch(withBasePath('/api/community/share-result'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ play_id: playId, space: t.space.id, ...(line.trim() ? { line: line.trim() } : {}) }) });
       const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
       if (r.ok) { setState('sent'); onShared?.(t); return; }
       setState('error');

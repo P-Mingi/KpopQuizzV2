@@ -280,6 +280,39 @@ describe('the reads of the effects (R1, R2) and the room of an edit', () => {
   });
 });
 
+describe('R-C-9, R-C-10, R-C-11 for the other lanes', () => {
+  it('dispatch with no loaders still sends the n pings and the k kicks, and reads restored and room state by default', async () => {
+    const { dispatch, sendEffects } = await import('./send');
+    const m = (await send('hanbyul', { body: 'something that comes back' })).json.message;
+    w.sent.length = 0;
+    await dispatch({ pings: [{ user_id: w.uid('sol'), type: 'cm_reply' }], kicks: [{ user_id: w.uid('yuna'), space_id: stay, kind: 'mute' }], removed: [{ channel_id: general, id: m.id, status: 'hidden' }] });
+    expect(w.sent.map((x) => [x.event, x.topic])).toEqual([['d', `cm:c:${general}`], ['k', `cm:u:${w.uid('yuna')}`], ['n', `cm:u:${w.uid('sol')}`]]);
+    w.sent.length = 0;
+    await sendEffects({ restored: [{ channel_id: general, id: m.id }], room_state: [{ channel_id: general }] });
+    expect(w.sent.map((x) => x.event)).toEqual(['m', 's']);
+  });
+  it('reresolveGif refreshes a stale row; withFreshGif retries a write once', async () => {
+    const { reresolveGif, withFreshGif } = await import('./gif-resolve');
+    const { CmError } = await import('../types');
+    w.as('hanbyul');
+    await gifTrendingPost(post(`${U}/gifs/trending`, { space: stay }));
+    const row = w.store.gifMedia.find((g) => g.gif_id === 'fx-happy-dance')!;
+    w.store.advance(25 * 3600_000);
+    expect(await reresolveGif('fixture', 'fx-happy-dance')).toBe(true);
+    expect(Date.parse(row.resolved_at)).toBe(w.store.now());
+    expect(await reresolveGif('fixture', 'fx-gone-for-good')).toBe(true); // no row: nothing to refresh, the RPC answers gif_invalid itself
+    let tries = 0;
+    const out = await withFreshGif({ p: 'fixture', id: 'fx-happy-dance' }, async () => { tries += 1; if (tries === 1) throw new CmError('gif_invalid'); return 'ok'; });
+    expect([out, tries]).toEqual(['ok', 2]);
+    await expect(withFreshGif({ p: 'fixture', id: 'fx-happy-dance' }, async () => { throw new CmError('too_long'); })).rejects.toMatchObject({ code: 'too_long' });
+    await expect(withFreshGif(null, async () => { throw new CmError('gif_invalid'); })).rejects.toMatchObject({ code: 'gif_invalid' });
+  });
+  it('the quiz route answers { site, quiz_id, title } for the editor and { card } for the chat', async () => {
+    const r = await (await quizCardGet(get(`${U}/cards/quiz?url=${encodeURIComponent('https://kpopquiz.org/q/stray-kids-title-tracks')}`))).json();
+    expect(r).toMatchObject({ site: 'kpop', quiz_id: 'q-titles', title: 'Stray Kids title tracks', card: { id: 'q-titles' } });
+  });
+});
+
 describe('quiz cards and share result', () => {
   it('resolves a pasted quiz URL of the allowed site and refuses another host', async () => {
     const ok = await (await quizCardGet(get(`${U}/cards/quiz?url=${encodeURIComponent('https://kpopquiz.org/q/stray-kids-title-tracks')}`))).json();
