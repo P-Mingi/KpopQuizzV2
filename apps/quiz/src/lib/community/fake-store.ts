@@ -1820,7 +1820,7 @@ export class FakeCommunity {
     const active = sanc.filter((s) => !s.lifted_at && (s.ends_at === null || this.t(s.ends_at) > this.ms));
     const gifBlock = head.action === 'gif_block';
     const notice: CmNotice = {
-      id: id, at: head.at, site_id: head.site_id, space: space ? { id: space.id, slug: space.slug, name: space.name } : null,
+      id: id, at: head.at, site_id: head.site_id, space: space ? { id: space.id, slug: space.slug, name: space.name, fandom_name: space.fandom_name } : null,
       channel: channel ? { id: channel.id, slug: channel.slug } : null,
       what: rows.map((r) => ({ action: r.action, duration_s: r.duration_s, ends_at: r.duration_s == null ? null : this.iso(this.t(r.at) + r.duration_s * MS) })),
       rule: rows.map((r) => r.rule).find(Boolean) ?? null, reason: head.reason ?? '',
@@ -2897,7 +2897,7 @@ export class FakeCommunity {
   rpc_cm_admin_spaces(a: RpcArgs<'cm_admin_spaces'>): RpcResult<'cm_admin_spaces'> {
     this.pre(a.p_actor);
     this.needRank(a.p_actor, null, 'global_admin');
-    return { spaces: this.spaces.map((s): CmAdminSpace => ({ rest_dismissed_until: this.restDismissals.find((x) => x.space_id === s.id && this.t(x.until) > this.ms)?.until ?? null, id: s.id, site_id: s.site_id, slug: s.slug, name: s.name, kind: s.kind, status: s.status, access: s.access, members: s.member_count, wap: this.posters(s.id, null, this.ms - 7 * DAY, this.ms + 1), quiet_windows: s.kind === 'fandom' && s.status === 'open' ? this.quietWindows(s) : 0, staff: this.members.filter((m) => m.space_id === s.id && m.status === 'active' && m.role !== 'member').length })) };
+    return { spaces: this.spaces.map((s): CmAdminSpace => ({ fandom_name: s.fandom_name, rest_dismissed_until: this.restDismissals.find((x) => x.space_id === s.id && this.t(x.until) > this.ms)?.until ?? null, id: s.id, site_id: s.site_id, slug: s.slug, name: s.name, kind: s.kind, status: s.status, access: s.access, members: s.member_count, wap: this.posters(s.id, null, this.ms - 7 * DAY, this.ms + 1), quiet_windows: s.kind === 'fandom' && s.status === 'open' ? this.quietWindows(s) : 0, staff: this.members.filter((m) => m.space_id === s.id && m.status === 'active' && m.role !== 'member').length })) };
   }
 
   rpc_cm_site_facts(a: RpcArgs<'cm_site_facts'>): RpcResult<'cm_site_facts'> {
