@@ -193,7 +193,7 @@ export const ACTIONS = [
   'lift', 'lock', 'unlock', 'pin', 'unpin', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode',
   'lockdown', 'age_hold', 'channel_create', 'channel_update', 'channel_archive', 'role_grant', 'role_revoke',
   'space_create', 'space_open', 'space_rest', 'space_reopen', 'space_close', 'rules_update', 'filter_update',
-  'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock',
+  'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock', 'reveal',
 ] as const;
 export type ModAction = (typeof ACTIONS)[number];
 
@@ -316,6 +316,8 @@ export const LIMITS = {
   voterAccountDays: 7,
   applicantAccountDays: 30,
   applicantNoSanctionDays: 90,
+  /** Quiz plays an applicant has played (6.4: "20+ quiz plays"). */
+  applicantPlays: 20,
   maxActiveVotes: 3,
   maxModeratorSpaces: 2,
   probationDays: 30,
@@ -391,13 +393,15 @@ export function spaceTypeOf(site: SiteId, kind: SpaceKind): SpaceType {
 export const GIF_PROVIDERS = ['klipy', 'fixture'] as const;
 export type GifProvider = (typeof GIF_PROVIDERS)[number];
 export const GIF_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending'] as const;
+/** `export` is the limiter of `GET /api/community/me/export` (R-C-7). */
+export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export'] as const;
 export type GifBucket = (typeof GIF_BUCKETS)[number];
 /** Route buckets of 17.4: `[window seconds, max]`. */
 export const GIF_BUCKET_LIMITS: Readonly<Record<GifBucket, LimitWindow>> = {
   gif_search: { seconds: 60, max: 30 },
   gif_search_day: { seconds: 86400, max: 300 },
   gif_trending: { seconds: 60, max: 20 },
+  export: { seconds: 3600, max: 3 },
 };
 export const GIF_GATE_REASONS = ['new_member', 'not_member', 'muted', 'banned', 'not_onboarded', 'mod_room'] as const;
 export type GifGateReason = (typeof GIF_GATE_REASONS)[number];

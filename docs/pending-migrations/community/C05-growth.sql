@@ -14,7 +14,7 @@
 -- Verify: select count(*) from pg_class where relname in ('cm_space_requests','cm_mod_applications','cm_invites','cm_stats_daily','cm_digest_sends') and relrowsecurity;   expect 5
 -- Verify: select count(*) from public.cm_space_requests;   expect 0
 -- Verify: select count(*) from pg_indexes where indexname = 'cm_stats_daily_day_key' and indexdef like '%NULLS NOT DISTINCT%';   expect 1
--- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 15
+-- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 16
 -- Verify: select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');   expect t
 -- Undo:   C05-growth.rollback.sql (refused while any of the 5 tables holds a row)
@@ -240,7 +240,8 @@ begin
   return jsonb_build_object(
     'target', p_target, 'group_id', p_group_id, 'name', p_name, 'status', coalesce(v_sp.status, 'none'), 'votes', v_votes, 'active_voters', v_active,
     'eligible_voters', v_elig, 'moderators_ready', v_mods, 'would_moderate', v_wm, 'viewer_voted', p_viewer is not null and v_voted,
-    'viewer_votes_left', case when p_viewer is not null then greatest(0, 3 - coalesce(v_mine, 0)) else null end, 'reopen_goal', v_goal);
+    'viewer_votes_left', case when p_viewer is not null then greatest(0, 3 - coalesce(v_mine, 0)) else null end, 'reopen_goal', v_goal,
+    'plays90', case when p_group_id is null then null else (select count(*) from public.plays pl join public.quizzes q on q.id = pl.quiz_id where q.group_id = p_group_id and pl.created_at >= now() - interval '90 days') end);
 end $$;
   $f$;
 
@@ -275,9 +276,9 @@ begin
   if v_sid is not null then
     select * into v_s from public.cm_sanctions where id = v_sid;
     if v_s.kind = 'age_hold' or (v_s.kind = 'ban' and v_s.scope = 'community') then
-      perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_sid)));
+      perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_sid)));
     elsif v_s.kind = 'ban' then
-      perform public.cm_raise('space_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_sid)));
+      perform public.cm_raise('space_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_sid)));
     end if;
   end if;
   v_global := public.cm_global_role(p_actor) is not null;
@@ -381,16 +382,16 @@ end $$;
   execute $f$
 create or replace function public.cm_apply(p_actor uuid, p_space_target text, p_site text, p_answers jsonb, p_adult boolean, p_code_accepted boolean) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare v_prof public.cm_profiles%rowtype; v_created timestamptz; v_id bigint;
+declare v_prof public.cm_profiles%rowtype; v_id bigint; v_gate jsonb;
 begin
   perform public.cm_pre(p_actor);
   select * into v_prof from public.cm_profiles where user_id = p_actor;
   if not found or v_prof.onboarded_at is null then perform public.cm_raise('not_onboarded'); end if;
-  if v_prof.age_band <> '18p' or not coalesce(p_adult, false) then perform public.cm_raise('not_eligible', jsonb_build_object('reason', 'age')); end if;
-  select created_at into v_created from public.profiles where id = p_actor;
-  if now() - v_created < interval '30 days' then perform public.cm_raise('not_eligible', jsonb_build_object('reason', 'account_age')); end if;
-  if exists (select 1 from public.cm_sanctions where user_id = p_actor and now() - starts_at < interval '90 days') then
-    perform public.cm_raise('not_eligible', jsonb_build_object('reason', 'sanction'));
+  v_gate := public.cm_c05_apply_gate(p_actor, p_adult);
+  if v_gate is not null then
+    perform public.cm_raise('not_eligible', jsonb_build_object('reason', v_gate ->> 'reason') || case when v_gate ? 'from' then jsonb_build_object('until', v_gate -> 'from') else '{}'::jsonb end
+                                           || case when v_gate ? 'notice' then jsonb_build_object('notice', v_gate -> 'notice') else '{}'::jsonb end
+                                           || case when v_gate ? 'played' then jsonb_build_object('played', v_gate -> 'played') else '{}'::jsonb end);
   end if;
   if not coalesce(p_code_accepted, false) then perform public.cm_raise('body_invalid'); end if;
   if exists (select 1 from public.cm_mod_applications where user_id = p_actor and status in ('submitted', 'interview')) then perform public.cm_raise('application_open'); end if;
@@ -400,6 +401,45 @@ begin
   insert into public.cm_mod_applications (user_id, site_id, target, answers, adult_confirmed, code_accepted_at, status)
     values (p_actor, p_site, p_space_target, coalesce(p_answers, '{}'::jsonb), true, now(), 'submitted') returning id into v_id;
   return jsonb_build_object('application_id', v_id);
+end $$;
+  $f$;
+
+  execute $f$
+create or replace function public.cm_c05_apply_gate(p_actor uuid, p_adult boolean) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare v_prof public.cm_profiles%rowtype; v_created timestamptz; v_s public.cm_sanctions%rowtype; v_plays bigint;
+begin
+  select * into v_prof from public.cm_profiles where user_id = p_actor;
+  if v_prof.age_band is distinct from '18p' or not coalesce(p_adult, false) then return jsonb_build_object('reason', 'age'); end if;
+  select created_at into v_created from public.profiles where id = p_actor;
+  if now() - v_created < interval '30 days' then return jsonb_build_object('reason', 'account_age', 'from', public.cm_iso(v_created + interval '30 days')); end if;
+  select * into v_s from public.cm_sanctions where user_id = p_actor and now() - starts_at < interval '90 days' order by starts_at desc, id desc limit 1;
+  if found then return jsonb_build_object('reason', 'sanction', 'from', public.cm_iso(v_s.starts_at + interval '90 days'), 'notice', public.cm_sanction_notice(v_s.id)); end if;
+  select count(*) into v_plays from public.plays where player_id = p_actor;
+  if v_plays < public.cm_const('applicantPlays') then return jsonb_build_object('reason', 'plays', 'played', v_plays); end if;
+  if (select count(*) from public.cm_members where user_id = p_actor and status = 'active' and role <> 'member') >= public.cm_const('maxModeratorSpaces') then return jsonb_build_object('reason', 'max_spaces'); end if;
+  return null;
+end $$;
+  $f$;
+
+  execute $f$
+create or replace function public.cm_apply_status(p_actor uuid, p_site text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare v_app public.cm_mod_applications%rowtype; v_has boolean; v_prof public.cm_profiles%rowtype; v_gate jsonb; v_label text;
+begin
+  perform public.cm_pre(p_actor);
+  select * into v_app from public.cm_mod_applications where user_id = p_actor and site_id = p_site order by id desc limit 1;
+  v_has := found;
+  select * into v_prof from public.cm_profiles where user_id = p_actor;
+  v_gate := case when v_prof.onboarded_at is null then jsonb_build_object('reason', 'not_onboarded') else public.cm_c05_apply_gate(p_actor, true) end;
+  if v_has then
+    v_label := coalesce((select g.name from public.groups g where g.site_id = p_site and g.slug = v_app.target), case when p_site = 'hub' and v_app.target = 'lounge' then 'Bunnyverse Lounge' end, v_app.target);
+  end if;
+  return jsonb_build_object(
+    'application', case when not v_has then null else jsonb_build_object('id', v_app.id, 'target', v_app.target, 'space_label', v_label, 'status', v_app.status, 'created_at', public.cm_iso(v_app.created_at),
+        'answer_by', case when v_app.status in ('submitted', 'interview') then public.cm_iso(v_app.created_at + interval '7 days') else null end,
+        'reapply_from', case when v_app.status = 'declined' then public.cm_iso(coalesce(v_app.reviewed_at, v_app.created_at) + interval '90 days') else null end) end,
+    'eligibility', case when v_gate is null then jsonb_build_object('ok', true) else jsonb_build_object('ok', false) || v_gate end);
 end $$;
   $f$;
 
@@ -451,7 +491,9 @@ begin
   for v_a in select * from public.cm_mod_applications where p_status is null or status = p_status order by id loop
     v_out := v_out || jsonb_build_array(public.cm_application_json(v_a) || jsonb_build_object(
       'applicant', public.cm_author(v_a.user_id, null),
-      'account_age_days', coalesce(floor(extract(epoch from (now() - (select created_at from public.profiles where id = v_a.user_id))) / 86400)::int, 0)));
+      'account_age_days', coalesce(floor(extract(epoch from (now() - (select created_at from public.profiles where id = v_a.user_id))) / 86400)::int, 0),
+      'plays', (select count(*) from public.plays pl where pl.player_id = v_a.user_id),
+      'clean_90d', not exists (select 1 from public.cm_sanctions z where z.user_id = v_a.user_id and now() - z.starts_at < interval '90 days')));
   end loop;
   return jsonb_build_object('applications', v_out);
 end $$;
@@ -507,7 +549,7 @@ begin
     perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role'));
   end if;
   select coalesce(jsonb_agg(jsonb_build_object('site_id', s.site_id, 'space_id', s.space_id, 'day', s.day::text, 'messages', s.messages, 'posts', s.posts, 'comments', s.comments,
-           'posters', s.posters, 'new_members', s.new_members, 'reports', s.reports) order by s.id), '[]'::jsonb)
+           'posters', s.posters, 'new_members', s.new_members, 'reports', s.reports, 'actions', s.actions, 'median_review_s', s.median_review_s) order by s.id), '[]'::jsonb)
     into v_rows
     from public.cm_stats_daily s
    where s.site_id = p_site and (p_space is null or s.space_id = p_space) and s.day >= p_from and s.day <= p_to;
@@ -523,7 +565,7 @@ declare
   v_stats integer := 0; v_tset integer := 0; v_tclr integer := 0; v_bands integer := 0; v_away integer := 0; v_seats integer := 0; v_arch integer := 0;
   v_quiet jsonb := '[]'::jsonb; v_idx bigint[] := '{}'; v_s record; v_m record; v_ok boolean; v_w integer; v_band text; v_sw integer; v_open boolean;
   v_last timestamptz; v_p record; v_pm integer; v_ph integer; v_pe integer; v_pr integer; v_pa integer; v_psn integer; v_pap integer; v_pf integer; v_pg integer; v_pb integer;
-  v_prq integer; v_papl integer;
+  v_prq integer; v_papl integer; v_site text; v_mutes integer; v_sbans integer; v_cbans integer; v_removed jsonb;
 begin
   delete from public.cm_stats_daily where day = p_day;
   for v_s in select * from public.cm_spaces order by id loop
@@ -537,6 +579,40 @@ begin
       (select count(*) from public.cm_reports where space_id = v_s.id and created_at >= v_from and created_at < v_to),
       coalesce((select jsonb_object_agg(q.action, q.n) from (select a.action, count(*) as n from public.cm_mod_actions a where a.space_id = v_s.id and a.at >= v_from and a.at < v_to group by a.action) q), '{}'::jsonb),
       null);
+    v_stats := v_stats + 1;
+  end loop;
+  -- One whole-site row per site per day (space_id null), empty days included, from the day the site opens: the transparency block of /community/rules reads these.
+  for v_site in select distinct sp.site_id from public.cm_spaces sp where sp.opened_at is not null and sp.opened_at < v_to order by 1 loop
+    select count(*) filter (where a.action in ('mute', 'community_mute')), count(*) filter (where a.action = 'ban'), count(*) filter (where a.action = 'community_ban')
+      into v_mutes, v_sbans, v_cbans
+      from public.cm_mod_actions a where a.site_id = v_site and a.at >= v_from and a.at < v_to and not (a.detail ? 'undo_of')
+       and not exists (select 1 from public.cm_mod_actions u where u.detail ->> 'undo_of' = a.bundle_id::text);
+    select coalesce(jsonb_object_agg(z.rule, z.n), '{}'::jsonb) into v_removed from (
+      select u.rule, sum(u.n)::int as n from (
+        select a.rule, count(*) as n from public.cm_mod_actions a
+         where a.site_id = v_site and a.at >= v_from and a.at < v_to and a.action in ('hide', 'delete') and a.rule is not null and not (a.detail ? 'undo_of')
+           and not exists (select 1 from public.cm_mod_actions x where x.detail ->> 'undo_of' = a.bundle_id::text) group by a.rule
+        union all
+        select b.rule, sum(b.pl) from (
+          select distinct on (a.detail ->> 'block_id') a.rule, coalesce((a.detail ->> 'places')::int, 0) as pl from public.cm_mod_actions a
+           where a.site_id = v_site and a.at >= v_from and a.at < v_to and a.action = 'gif_block' and a.rule is not null and not (a.detail ? 'undo_of')
+             and not exists (select 1 from public.cm_mod_actions x where x.detail ->> 'undo_of' = a.bundle_id::text)
+           order by a.detail ->> 'block_id', a.id) b group by b.rule) u group by u.rule) z;
+    insert into public.cm_stats_daily (site_id, space_id, day, messages, posts, comments, posters, new_members, reports, actions, median_review_s)
+    values (v_site, null, p_day,
+      (select count(*) from public.cm_messages m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.status = 'visible' and m.created_at >= v_from and m.created_at < v_to),
+      (select count(*) from public.cm_posts m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.status = 'visible' and m.created_at >= v_from and m.created_at < v_to),
+      (select count(*) from public.cm_comments m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.status = 'visible' and m.created_at >= v_from and m.created_at < v_to),
+      public.cm_posters(null, v_site, v_from, v_to),
+      (select count(*) from public.cm_members m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.joined_at >= v_from and m.joined_at < v_to),
+      (select count(*) from public.cm_reports where site_id = v_site and created_at >= v_from and created_at < v_to),
+      jsonb_build_object('removed', v_removed, 'mutes', v_mutes, 'space_bans', v_sbans, 'community_bans', v_cbans,
+        'appeals', (select count(*) from public.cm_appeals ap where ap.created_at >= v_from and ap.created_at < v_to
+                      and (select a.site_id from public.cm_mod_actions a where a.bundle_id = ap.bundle_id and not (a.detail ? 'undo_of') order by a.id limit 1) = v_site),
+        'reversed', (select count(*) from public.cm_appeals ap where ap.status = 'reversed' and ap.decided_at >= v_from and ap.decided_at < v_to
+                      and (select a.site_id from public.cm_mod_actions a where a.bundle_id = ap.bundle_id and not (a.detail ? 'undo_of') order by a.id limit 1) = v_site)),
+      (select floor(percentile_cont(0.5) within group (order by extract(epoch from (r.resolved_at - r.created_at))))::int from public.cm_reports r
+        where r.site_id = v_site and r.status in ('actioned', 'dismissed') and r.resolved_at >= v_from and r.resolved_at < v_to));
     v_stats := v_stats + 1;
   end loop;
   -- trusted (6.1)
@@ -682,6 +758,7 @@ end $$;
   perform public.cm_grant_fn('cm_request_board', 'public');
   perform public.cm_grant_fn('cm_apply', 'service');
   perform public.cm_grant_fn('cm_apply_withdraw', 'service');
+  perform public.cm_grant_fn('cm_apply_status', 'service');
   perform public.cm_grant_fn('cm_application_decide', 'service');
   perform public.cm_grant_fn('cm_application_list', 'service');
   perform public.cm_grant_fn('cm_admin_spaces', 'service');
@@ -694,7 +771,7 @@ end $$;
   -- Internal helpers: nobody.
   execute (select string_agg(format('revoke all on function %s from public, anon, authenticated, service_role', p.oid::regprocedure), '; ')
              from pg_proc p where p.pronamespace = 'public'::regnamespace
-              and p.proname in ('cm_voter_block', 'cm_posters', 'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json'));
+              and p.proname in ('cm_voter_block', 'cm_posters', 'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json', 'cm_c05_apply_gate'));
   revoke all on table public.cm_space_requests, public.cm_mod_applications, public.cm_invites, public.cm_stats_daily, public.cm_digest_sends from anon;
   revoke insert, update, delete, truncate on table public.cm_space_requests, public.cm_mod_applications, public.cm_invites, public.cm_stats_daily, public.cm_digest_sends from authenticated;
 
@@ -703,8 +780,8 @@ end $$;
     raise exception 'C05: the five tables are not all there with row level security';
   end if;
   if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create', 'cm_redeem_invite', 'cm_vote_request', 'cm_request_board', 'cm_apply',
-       'cm_apply_withdraw', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_daily', 'cm_daily_thread', 'cm_digest_batch', 'cm_digest_mark')) <> 15 then
-    raise exception 'C05: the fifteen functions are not all defined';
+       'cm_apply_withdraw', 'cm_apply_status', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_daily', 'cm_daily_thread', 'cm_digest_batch', 'cm_digest_mark')) <> 16 then
+    raise exception 'C05: the sixteen functions are not all defined';
   end if;
   if has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute') or has_function_privilege('anon', 'public.cm_apply(uuid,text,text,jsonb,boolean,boolean)', 'execute') then
     raise exception 'C05: a write function is executable by a browser role';

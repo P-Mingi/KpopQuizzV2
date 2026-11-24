@@ -24,7 +24,7 @@ import type {
   CmMessageRow, CmMessageView, CmModActionRow, CmModApplicationRow, CmNotice, CmPinRow, CmPollOut,
   CmPollRow, CmPollVoteRow, CmPostCard, CmPostFull, CmPostRow, CmProfileRow, CmQueueItem, CmRateBucketRow,
   CmReactionRow, CmReadRow, CmReportRow, CmRequestRow, CmSanctionRow, CmSpaceRequestRow, CmSpaceRow, CmSpaceView,
-  CmStaffRow, CmStaffRowView, CmStaffMessage, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
+  CmStaffRow, CmStaffRowView, CmStaffMessage, CmUserSpace, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
   CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
   RpcName, RpcResult, StaffFlair, Uuid,
 } from './contract.types';
@@ -33,11 +33,15 @@ import type {
 export interface FakeProfile {
   id: Uuid; handle: string; name: string; avatar: string | null; created_at: Iso; team: boolean; banned: boolean;
   /** Has played at least one quiz (the 7.4 hold rule). */ played: boolean;
+  /** Quiz plays of the account (the applicant bar is 20). */ plays: number;
+  /** The card: bio, XP, bias group and the badges earned, oldest first. */ bio?: string; xp?: number; bias?: string | null; badges?: Array<{ id: string; name: string }>;
 }
 export type FakeUserInit = Partial<Omit<FakeProfile, 'id' | 'handle'>> & { id: Uuid; handle: string };
 
 const MS = 1000;
 const DAY = 86400 * MS;
+const APPLY_ANSWER_DAYS = 7;
+const APPLY_REAPPLY_DAYS = 90;
 export const FAKE_START = Date.parse('2026-11-24T12:00:00.000Z');
 
 const norm = (s: string): string => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -69,6 +73,12 @@ export class FakeCommunity {
   // ---- the world
   readonly profiles = new Map<Uuid, FakeProfile>();
   readonly stamps = new Set<string>();
+  /** Plays of a group's quizzes, in lots (the site's plays query of the last 90 days reads these). */
+  readonly groupPlays: Array<{ group_id: number; n: number; at: Iso }> = [];
+  /** Accounts with a verified two-step factor (`auth.mfa_factors`). */
+  readonly twoStep = new Set<Uuid>();
+  /** Published series (`series.group_id`), the groups a Lounge post may name. */
+  readonly series = new Set<number>();
   readonly arcs = new Map<Id, number>();
 
   // ---- the tables
@@ -132,7 +142,7 @@ export class FakeCommunity {
     const p: FakeProfile = {
       id: init.id, handle: init.handle, name: init.name ?? init.handle, avatar: init.avatar ?? null,
       created_at: init.created_at ?? this.iso(this.ms - 400 * DAY), team: init.team ?? false, banned: init.banned ?? false,
-      played: init.played ?? true,
+      played: init.played ?? true, plays: init.plays ?? ((init.played ?? true) ? 30 : 0), xp: init.xp ?? 0,
     };
     this.profiles.set(p.id, p);
     // The kpop stamp exists for every profile (backfill); anime and hub stamps are made by ensure_membership.
@@ -140,6 +150,10 @@ export class FakeCommunity {
     return p;
   }
   stamp(user: Uuid, site: SiteId): void { this.stamps.add(`${site}:${user}`); }
+  playsOf(user: Uuid): number { return this.profiles.get(user)?.plays ?? 0; }
+  addGroupPlays(groupId: number, n: number, daysAgo = 0): void { this.groupPlays.push({ group_id: groupId, n, at: this.iso(this.ms - daysAgo * DAY) }); }
+  addSeries(groupId: number): void { this.series.add(groupId); }
+  setTwoStep(user: Uuid, on: boolean): void { if (on) this.twoStep.add(user); else this.twoStep.delete(user); }
   addGroup(g: { slug: string; name: string; site_id: SiteId; color?: string }): number {
     const id = this.next('groups');
     this.groups.push({ id, ...g });
@@ -911,7 +925,7 @@ export class FakeCommunity {
       id: p.id, space_id: p.space_id, slug: p.slug, title: gone ? '' : p.title, flair: p.flair, author: gone ? null : this.author(p.author_id, p.space_id), author_kind: p.author_kind,
       excerpt: gone ? '' : clip(p.body_text ?? '', 160), cover: gone ? null : p.cover, status: p.status, held_for_viewer: p.status === 'held' && p.author_id === viewer,
       locked: !!p.locked_at, pinned: !!p.pinned_at, featured: !!p.featured_at, heart_count: p.heart_count, comment_count: p.comment_count,
-      spoiler_arc_ord: p.spoiler_arc_ord, created_at: p.created_at, last_activity_at: p.last_activity_at,
+      spoiler_arc_ord: p.spoiler_arc_ord, series_group_id: p.series_group_id ?? null, created_at: p.created_at, last_activity_at: p.last_activity_at,
       hearted: !!viewer && this.hearts.some((h) => h.target_type === 'post' && h.target_id === p.id && h.user_id === viewer),
     };
   }
@@ -952,6 +966,9 @@ export class FakeCommunity {
     this.checkDoc(a.p_body, tier);
     if ((a.p_summary ?? '').length > SIZES.summary) throw this.err('too_long', { limit: SIZES.summary });
     if (a.p_spoiler_arc_ord != null && (sp.site_id !== 'anime' || a.p_spoiler_arc_ord < 1)) throw this.err('spoiler_invalid');
+    // R-C-1: a Lounge post names the series its spoiler line is about; only the anime Lounge, only a published series.
+    if (a.p_series_group_id != null && (sp.site_id !== 'anime' || sp.kind !== 'lounge' || !this.series.has(a.p_series_group_id))) throw this.err('spoiler_invalid');
+    if (a.p_spoiler_arc_ord != null && sp.kind === 'lounge' && a.p_series_group_id == null) throw this.err('spoiler_invalid');
     const cover = this.checkCover(a.p_cover);
     if (a.p_poll) {
       if (tier !== 'trusted' && !staff) throw this.err('poll_locked');
@@ -968,7 +985,7 @@ export class FakeCommunity {
     const fx = effectsEmpty();
     const row: CmPostRow = {
       id: this.next('posts'), space_id: sp.id, channel_id: board.id, site_id: sp.site_id, author_id: a.p_actor, author_kind: 'fan', title: a.p_title, slug: a.p_slug,
-      body: a.p_body, body_text: a.p_body_text, word_count: words, summary: a.p_summary ?? null, flair: a.p_flair, cover, spoiler_arc_ord: a.p_spoiler_arc_ord ?? null,
+      body: a.p_body, body_text: a.p_body_text, word_count: words, summary: a.p_summary ?? null, flair: a.p_flair, cover, spoiler_arc_ord: a.p_spoiler_arc_ord ?? null, series_group_id: a.p_series_group_id ?? null,
       status: held ? 'held' : 'visible', locked_at: null, pinned_at: null, featured_at: null, featured_by: null, search_opt_in: !!a.p_search_opt_in, indexable: false,
       heart_count: 0, comment_count: 0, hot_score: 0, last_activity_at: this.iso(), edited_at: null, created_at: this.iso(), updated_at: this.iso(), legacy_ref: null,
       legal_hold: false, moderation: null,
@@ -1331,7 +1348,7 @@ export class FakeCommunity {
         this.notify(author, 'cm_mod', space.site_id, `mod:bundle:${bundle}`, null, `bundle:${bundle}`, { bundle_id: bundle, space_id: space.id }, fx);
       }
     }
-    return { report_id: row.id, hidden: bundle !== null, bundle_id: bundle, effects: fx };
+    return { report_id: row.id, reference: `N-${row.created_at.slice(2, 4)}${row.created_at.slice(5, 7)}-${String(row.id).padStart(4, '0')}`, hidden: bundle !== null, bundle_id: bundle, effects: fx };
   }
 
   // ---- moderation core
@@ -1454,7 +1471,13 @@ export class FakeCommunity {
         (fx.alerts ??= []).push({ kind: 'lockdown', space_id: x.space, ref: `${x.targetType}:${x.targetId}` });
         break;
       }
-      case 'report_dismiss': case 'escalate': break;
+      case 'report_dismiss': break;
+      case 'escalate': {
+        const ap = x.targetType === 'appeal' ? this.appeals.find((q) => q.id === x.appeal) : undefined;
+        const owner = this.staff.find((q) => q.role === 'owner');
+        if (ap && owner) { ap.assigned_to = owner.user_id; (fx.alerts ??= []).push({ kind: 'escalation', space_id: x.space, ref: `appeal:${ap.id}` }); }
+        break;
+      }
       default: break;
     }
     return row;
@@ -1477,6 +1500,12 @@ export class FakeCommunity {
     }
     if (t === 'channel') { const c = this.channel(Number(a.p_target_id)); const space = this.spaceOfChannel(c); return { space, site: space.site_id, user: null }; }
     if (t === 'space') { const space = this.space(Number(a.p_target_id)); return { space, site: space.site_id, user: null }; }
+    if (t === 'appeal') {
+      const ap = this.must(this.appeals.find((x) => x.id === Number(a.p_target_id)), 'not_found');
+      const head = this.bundleRows(ap.bundle_id)[0];
+      const space = head?.space_id ? this.space(head.space_id) : null;
+      return { space, site: head?.site_id ?? 'kpop', user: ap.user_id };
+    }
     if (t === 'report') { const r = this.must(this.reports.find((x) => x.id === Number(a.p_target_id)), 'not_found'); const space = r.space_id ? this.space(r.space_id) : null; return { space, site: r.site_id, user: r.target_author }; }
     throw this.err('action_invalid');
   }
@@ -1496,6 +1525,7 @@ export class FakeCommunity {
     if (actorRank < ROLE_RANK.probation) throw this.err('forbidden', { reason: 'not_staff' });
     // ---- every action, before any effect
     const restricting = items.filter((i) => RESTRICTING_ACTIONS.includes(i.action));
+    if (tt === 'appeal' && (items.some((i) => i.action !== 'escalate') || this.appeals.find((x) => x.id === Number(a.p_target_id))?.status !== 'open')) throw this.err('action_invalid');
     for (const it of items) {
       if (!ACTIONS.includes(it.action)) throw this.err('action_invalid');
       const ok =
@@ -1508,7 +1538,7 @@ export class FakeCommunity {
         (['report_dismiss', 'escalate'].includes(it.action));
       if (!ok) throw this.err('action_invalid');
       const community = it.action === 'community_mute' || it.action === 'community_ban' || it.action === 'lift';
-      if (!community && !space) throw this.err('action_invalid');
+      if (!community && !space && tt !== 'appeal') throw this.err('action_invalid');
       const need = this.requiredRank(it.action, it.duration_s, 'moderator');
       if (actorRank < need) throw this.err('forbidden', { reason: actorRole === 'probation' ? 'probation' : 'role' });
       const d = it.duration_s ?? null;
@@ -1532,7 +1562,7 @@ export class FakeCommunity {
       if (it.action === 'delete' && content && content.status === 'deleted') throw this.err('action_invalid');
       if (it.action === 'restore' && content && content.status !== 'hidden') throw this.err('action_invalid');
       if (it.action === 'approve' && content && content.status !== 'held') throw this.err('action_invalid');
-      if ((it.action === 'report_dismiss' || it.action === 'escalate') && a.p_report == null) throw this.err('action_invalid');
+      if ((it.action === 'report_dismiss' || it.action === 'escalate') && a.p_report == null && tt !== 'appeal') throw this.err('action_invalid');
       if (it.action === 'feature' && (!content || (content as CmPostRow).status !== 'visible')) throw this.err('action_invalid');
     }
     // ---- who the target is: a staff member of equal or higher rank, or the owner, is protected
@@ -1562,7 +1592,7 @@ export class FakeCommunity {
     for (const it of items) {
       const row = this.modApply({
         actor: a.p_actor, role, site, space: space?.id ?? null, action: it.action, targetType: tt, targetId: a.p_target_id, targetUser: user,
-        rule: a.p_rule ?? null, reason: a.p_reason ?? null, automated: false, durationS: it.duration_s ?? null, report: a.p_report ?? null, appeal: null, bundle,
+        rule: a.p_rule ?? null, reason: a.p_reason ?? null, automated: false, durationS: it.duration_s ?? null, report: a.p_report ?? null, appeal: tt === 'appeal' ? Number(a.p_target_id) : null, bundle,
         detail: { ...(it.detail ?? {}) },
       }, fx);
       first ??= row;
@@ -1738,21 +1768,33 @@ export class FakeCommunity {
   // ---- notices and the fan's own safety views
 
   rpc_cm_my_notice(a: RpcArgs<'cm_my_notice'>, viewer: Uuid | null): RpcResult<'cm_my_notice'> {
-    const v = this.must(viewer, 'unauthorized');
-    const rows = this.bundleRows(a.p_id).filter((r) => r.target_user === v && RESTRICTING_ACTIONS.includes(r.action));
-    if (!rows.length || this.bundleVoid(a.p_id)) throw this.err('not_your_notice');
+    return this.noticeFor(this.must(viewer, 'unauthorized'), a.p_id);
+  }
+
+  /** The statement of a notice for the staff side (the heavy-case email): the actor is staff of the space of the notice, or global staff. */
+  rpc_cm_notice_of(a: RpcArgs<'cm_notice_of'>): RpcResult<'cm_notice_of'> {
+    this.pre(a.p_actor);
+    const head = this.bundleRows(a.p_id).find((r) => r.target_user === a.p_user && RESTRICTING_ACTIONS.includes(r.action));
+    if (!head || this.bundleVoid(a.p_id)) throw this.err('not_your_notice');
+    if (this.staffRank(a.p_actor, head.space_id) < ROLE_RANK.probation) throw this.err('forbidden', { reason: 'not_staff' });
+    return this.noticeFor(a.p_user, a.p_id);
+  }
+
+  private noticeFor(v: Uuid, id: Id): CmNotice {
+    const rows = this.bundleRows(id).filter((r) => r.target_user === v && RESTRICTING_ACTIONS.includes(r.action));
+    if (!rows.length || this.bundleVoid(id)) throw this.err('not_your_notice');
     const head = rows[0]!;
     const space = head.space_id ? this.spaces.find((s) => s.id === head.space_id) ?? null : null;
     const content = head.target_id ? this.contentRow(head.target_type, head.target_id) : undefined;
     const channel = content && 'channel_id' in content ? this.channels.find((c) => c.id === (content as CmMessageRow).channel_id) : undefined;
     const report = head.report_id ? this.reports.find((r) => r.id === head.report_id) : undefined;
-    const ap = this.appeals.find((p) => p.bundle_id === a.p_id && p.user_id === v);
+    const ap = this.appeals.find((p) => p.bundle_id === id && p.user_id === v);
     const expired = this.ms - this.t(head.at) > APPEAL_WINDOW_DAYS * DAY;
     const sanc = this.sanctions.filter((s) => rows.some((r) => r.id === s.action_id));
     const active = sanc.filter((s) => !s.lifted_at && (s.ends_at === null || this.t(s.ends_at) > this.ms));
     const gifBlock = head.action === 'gif_block';
     const notice: CmNotice = {
-      id: a.p_id, at: head.at, site_id: head.site_id, space: space ? { id: space.id, slug: space.slug, name: space.name } : null,
+      id: id, at: head.at, site_id: head.site_id, space: space ? { id: space.id, slug: space.slug, name: space.name } : null,
       channel: channel ? { id: channel.id, slug: channel.slug } : null,
       what: rows.map((r) => ({ action: r.action, duration_s: r.duration_s, ends_at: r.duration_s == null ? null : this.iso(this.t(r.at) + r.duration_s * MS) })),
       rule: rows.map((r) => r.rule).find(Boolean) ?? null, reason: head.reason ?? '',
@@ -1902,6 +1944,20 @@ export class FakeCommunity {
     };
   }
 
+  rpc_cm_gif_block_list(a: RpcArgs<'cm_gif_block_list'>): RpcResult<'cm_gif_block_list'> {
+    this.pre(a.p_actor);
+    this.needRank(a.p_actor, null, 'global_admin');
+    return {
+      blocks: this.gifBlocks.filter((b) => !b.lifted_at).map((b) => {
+        const media = b.kind === 'gif' ? this.gifMedia.find((g) => g.provider === b.provider && g.gif_id === b.gif_id) : undefined;
+        return {
+          id: b.id, kind: b.kind, provider: b.provider, gif_id: b.gif_id, term: b.term, title: media?.title ?? null, still_url: media?.still_url ?? null, rule: b.rule, reason: b.reason,
+          places_removed: b.places_removed, created_by: b.created_by ? { id: b.created_by, handle: this.handleOf(b.created_by) ?? '' } : null, created_at: b.created_at,
+        };
+      }),
+    };
+  }
+
   rpc_cm_rate_take(a: RpcArgs<'cm_rate_take'>): RpcResult<'cm_rate_take'> {
     this.pre(a.p_actor);
     const lim = GIF_BUCKET_LIMITS[a.p_bucket as GifBucket];
@@ -2004,6 +2060,14 @@ export class FakeCommunity {
     }
     this.audit({ actor: a.p_actor, role: 'owner', site: 'kpop', space: null, action: a.p_role ? 'role_grant' : 'role_revoke', targetType: 'member', targetId: a.p_user, targetUser: a.p_user, bundle: this.next('bundles'), detail: { role: a.p_role } });
     return { ok: true };
+  }
+
+  rpc_cm_user_by_handle(a: RpcArgs<'cm_user_by_handle'>): RpcResult<'cm_user_by_handle'> {
+    this.pre(a.p_actor);
+    this.needRank(a.p_actor, null, 'global_admin');
+    const h = a.p_handle.trim().replace(/^@/, '').toLowerCase();
+    const p = this.must([...this.profiles.values()].find((x) => x.handle.toLowerCase() === h), 'not_found');
+    return { user: this.author(p.id, null)! };
   }
 
   rpc_cm_filter_upsert(a: RpcArgs<'cm_filter_upsert'>): RpcResult<'cm_filter_upsert'> {
@@ -2172,6 +2236,31 @@ export class FakeCommunity {
     return { member: m, effects: fx };
   }
 
+  /** 6.4 probation review: confirm ends probation, extend adds 30 days once, remind pings a moderator who has been away for 30 days. */
+  rpc_cm_probation_review(a: RpcArgs<'cm_probation_review'>): RpcResult<'cm_probation_review'> {
+    this.pre(a.p_actor);
+    const sp = this.space(a.p_space);
+    this.needRank(a.p_actor, sp.id, 'space_admin');
+    const m = this.must(this.activeMember(sp.id, a.p_user), 'not_member');
+    if (m.role === 'member' || !['confirm', 'extend', 'remind'].includes(a.p_action)) throw this.err('action_invalid');
+    const fx = effectsEmpty();
+    if (a.p_action === 'remind') {
+      if (this.ms - Math.max(this.t(m.last_staff_action_at), this.t(m.last_seen_at)) <= 30 * DAY) throw this.err('action_invalid', { reason: 'not_away' });
+      this.notify(a.p_user, 'cm_role', sp.site_id, `role:${sp.id}:away`, a.p_actor, `role:${sp.id}:away`, { space_id: sp.id, role: m.role, reminder: 'away' }, fx);
+      return { member: m, effects: fx };
+    }
+    if (!m.probation_until) throw this.err('action_invalid', { reason: 'not_on_probation' });
+    if (a.p_action === 'extend') {
+      if (this.probationExtended(sp.id, a.p_user)) throw this.err('action_invalid', { reason: 'already_extended' });
+      m.probation_until = this.iso(Math.max(this.t(m.probation_until), this.ms) + LIMITS.probationDays * DAY);
+    } else m.probation_until = null;
+    this.audit({
+      actor: a.p_actor, role: this.actorRole(sp.id, a.p_actor), site: sp.site_id, space: sp.id, action: 'role_grant', targetType: 'member', targetId: a.p_user, targetUser: a.p_user, bundle: this.next('bundles'),
+      detail: { role: m.role, ...(a.p_action === 'extend' ? { probation_extended: true } : { probation_confirmed: true }) },
+    });
+    return { member: m, effects: fx };
+  }
+
   rpc_cm_event_upsert(a: RpcArgs<'cm_event_upsert'>): RpcResult<'cm_event_upsert'> {
     this.pre(a.p_actor);
     const sp = this.space(a.p_space);
@@ -2239,6 +2328,7 @@ export class FakeCommunity {
       eligible_voters: votes.filter((r) => this.eligibleVoter(r.user_id) === null).length, moderators_ready: mods, would_moderate: votes.filter((r) => r.would_moderate).length,
       viewer_voted: !!viewer && votes.some((r) => r.user_id === viewer), viewer_votes_left: viewer ? Math.max(0, LIMITS.maxActiveVotes - mine) : null,
       reopen_goal: sp?.status === 'resting' ? Math.ceil(key.demandVoters * 0.6) : null,
+      plays90: tg.group_id === null ? null : this.groupPlays.filter((g) => g.group_id === tg.group_id && this.ms - this.t(g.at) <= UNLOCK.playsWindowDays * DAY).reduce((n, g) => n + g.n, 0),
     };
   }
   private recentlyPosted(uid: Uuid, days: number): boolean {
@@ -2269,13 +2359,92 @@ export class FakeCommunity {
     return { rows, votes_left: rows[0]?.viewer_votes_left ?? (viewer ? LIMITS.maxActiveVotes : null) };
   }
 
+  /** The reasons a fan cannot apply to moderate (6.4), in the order cm_apply checks them. */
+  private applyGate(actor: Uuid, adult: boolean): { reason: 'age' | 'account_age' | 'sanction' | 'plays' | 'max_spaces'; from?: Iso; played?: number; notice?: Id } | null {
+    const prof = this.cmProfiles.get(actor);
+    if (prof?.age_band !== '18p' || !adult) return { reason: 'age' };
+    const born = this.t(this.profile(actor).created_at);
+    if (this.ms - born < LIMITS.applicantAccountDays * DAY) return { reason: 'account_age', from: this.iso(born + LIMITS.applicantAccountDays * DAY) };
+    const recent = this.sanctions.filter((s) => s.user_id === actor && this.ms - this.t(s.starts_at) < LIMITS.applicantNoSanctionDays * DAY).sort((x, y) => this.t(y.starts_at) - this.t(x.starts_at) || y.id - x.id)[0];
+    if (recent) return { reason: 'sanction', from: this.iso(this.t(recent.starts_at) + LIMITS.applicantNoSanctionDays * DAY), notice: this.noticeOf(recent) };
+    if (this.playsOf(actor) < LIMITS.applicantPlays) return { reason: 'plays', played: this.playsOf(actor) };
+    if (this.members.filter((x) => x.user_id === actor && x.status === 'active' && x.role !== 'member').length >= LIMITS.maxModeratorSpaces) return { reason: 'max_spaces' };
+    return null;
+  }
+
+  /** R-C-2: the post a legacy URL (`/community/thread/{id}`, `/community/blog/{id}`) points at. */
+  rpc_cm_legacy_post(a: RpcArgs<'cm_legacy_post'>): RpcResult<'cm_legacy_post'> {
+    const p = this.posts.find((x) => x.legacy_ref === a.p_ref);
+    if (!p) return null;
+    return { space_slug: this.space(p.space_id).slug, post_id: p.id, slug: p.slug, status: p.status };
+  }
+
+  /** R-C-3: redacting; the bio is for an 18+ account only. */
+  rpc_cm_profile_card(a: RpcArgs<'cm_profile_card'>): RpcResult<'cm_profile_card'> {
+    const p = this.profiles.get(a.p_user);
+    if (!p || p.banned || p.team) return null;
+    const m = a.p_space != null ? this.activeMember(a.p_space, a.p_user) : undefined;
+    const adult = this.cmProfiles.get(a.p_user)?.age_band === '18p';
+    return {
+      author: this.author(p.id, a.p_space ?? null)!, level: p.xp === undefined ? null : { xp: p.xp }, since: m?.joined_at ?? null, bias: p.bias ?? null,
+      badges: [...(p.badges ?? [])].slice(-3).reverse(), bio: adult && p.bio ? p.bio : null,
+    };
+  }
+
+  /** R-C-5: the spaces of a member on one site: public staff rows, and every row for the member themself. */
+  rpc_cm_user_spaces(a: RpcArgs<'cm_user_spaces'>, viewer: Uuid | null): RpcResult<'cm_user_spaces'> {
+    const own = viewer === a.p_user;
+    const spaces: CmUserSpace[] = [];
+    for (const m of this.members.filter((x) => x.user_id === a.p_user && x.status === 'active').sort((x, y) => x.space_id - y.space_id)) {
+      const sp = this.space(m.space_id);
+      if (sp.site_id !== a.p_site || sp.status === 'closed') continue;
+      const staff = m.role !== 'member' && !(m.probation_until && this.t(m.probation_until) > this.ms) && this.ms - Math.max(this.t(m.last_staff_action_at), this.t(m.last_seen_at)) <= 30 * DAY;
+      if (!own && !staff) continue;
+      spaces.push({ slug: sp.slug, name: sp.name, role: m.role === 'space_admin' ? 'Admin' : m.role === 'moderator' ? 'Mod' : null });
+    }
+    return { spaces };
+  }
+
+  /** R-C-7: the fan's own words, newest first, at most 2000 of each. */
+  rpc_cm_my_export(a: RpcArgs<'cm_my_export'>): RpcResult<'cm_my_export'> {
+    this.pre(a.p_actor);
+    const cap = 2000;
+    const newest = <T extends { id: Id }>(rows: T[]): T[] => [...rows].sort((x, y) => y.id - x.id);
+    const posts = newest(this.posts.filter((x) => x.author_id === a.p_actor));
+    const comments = newest(this.comments.filter((x) => x.author_id === a.p_actor));
+    const messages = newest(this.messages.filter((x) => x.author_id === a.p_actor));
+    return {
+      generated_at: this.iso(), truncated: posts.length > cap || comments.length > cap || messages.length > cap,
+      posts: posts.slice(0, cap).map((x) => ({ id: x.id, space_slug: this.space(x.space_id).slug, title: x.title, flair: x.flair, body_text: x.body_text, status: x.status, created_at: x.created_at })),
+      comments: comments.slice(0, cap).map((x) => ({ id: x.id, post_id: x.post_id, body: x.body, status: x.status, created_at: x.created_at })),
+      messages: messages.slice(0, cap).map((x) => ({ id: x.id, channel_id: x.channel_id, space_slug: this.space(x.space_id).slug, body: x.body, status: x.status, created_at: x.created_at })),
+    };
+  }
+
+  rpc_cm_public_staff(a: RpcArgs<'cm_public_staff'>): RpcResult<'cm_public_staff'> {
+    const out: Array<{ handle: string; flair: StaffFlair; where: string }> = [];
+    for (const s of [...this.staff].sort((x, y) => x.id - y.id)) {
+      const au = this.author(s.user_id, null);
+      if (au?.flair && !this.profiles.get(s.user_id)?.team) out.push({ handle: au.handle, flair: au.flair, where: 'All spaces' });
+    }
+    const spaces = this.spaces.filter((sp) => sp.site_id === a.p_site && sp.status !== 'closed').sort((x, y) => x.id - y.id);
+    for (const sp of spaces) {
+      const rows = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)
+        && !(m.probation_until && this.t(m.probation_until) > this.ms) && this.ms - Math.max(this.t(m.last_staff_action_at), this.t(m.last_seen_at)) <= 30 * DAY);
+      for (const m of rows.sort((x, y) => (this.handleOf(x.user_id) ?? '').localeCompare(this.handleOf(y.user_id) ?? ''))) {
+        const au = this.author(m.user_id, sp.id);
+        if (au?.flair) out.push({ handle: au.handle, flair: au.flair, where: sp.name });
+      }
+    }
+    return { staff: out };
+  }
+
   rpc_cm_apply(a: RpcArgs<'cm_apply'>): RpcResult<'cm_apply'> {
     this.pre(a.p_actor);
     const prof = this.cmProfiles.get(a.p_actor);
     if (!prof?.onboarded_at) throw this.err('not_onboarded');
-    if (prof.age_band !== '18p' || !a.p_adult) throw this.err('not_eligible', { reason: 'age' });
-    if (this.ms - this.t(this.profile(a.p_actor).created_at) < LIMITS.applicantAccountDays * DAY) throw this.err('not_eligible', { reason: 'account_age' });
-    if (this.sanctions.some((s) => s.user_id === a.p_actor && this.ms - this.t(s.starts_at) < LIMITS.applicantNoSanctionDays * DAY)) throw this.err('not_eligible', { reason: 'sanction' });
+    const gate = this.applyGate(a.p_actor, a.p_adult);
+    if (gate) throw this.err('not_eligible', { reason: gate.reason, ...(gate.from ? { until: gate.from } : {}), ...(gate.notice != null ? { notice: gate.notice } : {}), ...(gate.played != null ? { played: gate.played } : {}) });
     if (!a.p_code_accepted) throw this.err('body_invalid');
     if (this.applications.some((x) => x.user_id === a.p_actor && (x.status === 'submitted' || x.status === 'interview'))) throw this.err('application_open');
     if (!this.requestTargets(a.p_site).some((t) => t.target === a.p_space_target)) throw this.err('target_unknown');
@@ -2285,6 +2454,22 @@ export class FakeCommunity {
     };
     this.applications.push(row);
     return { application_id: row.id };
+  }
+
+  rpc_cm_apply_status(a: RpcArgs<'cm_apply_status'>): RpcResult<'cm_apply_status'> {
+    this.pre(a.p_actor);
+    const app = this.applications.filter((x) => x.user_id === a.p_actor && x.site_id === a.p_site).sort((x, y) => y.id - x.id)[0];
+    const prof = this.cmProfiles.get(a.p_actor);
+    const gate = prof?.onboarded_at ? this.applyGate(a.p_actor, true) : { reason: 'not_onboarded' as const };
+    const waiting = app && (app.status === 'submitted' || app.status === 'interview');
+    return {
+      application: app ? {
+        id: app.id, target: app.target, space_label: this.requestTargets(a.p_site).find((t) => t.target === app.target)?.name ?? app.target, status: app.status, created_at: app.created_at,
+        answer_by: waiting ? this.iso(this.t(app.created_at) + APPLY_ANSWER_DAYS * DAY) : null,
+        reapply_from: app.status === 'declined' ? this.iso(this.t(app.reviewed_at ?? app.created_at) + APPLY_REAPPLY_DAYS * DAY) : null,
+      } : null,
+      eligibility: gate ? { ok: false, ...gate } : { ok: true },
+    };
   }
 
   rpc_cm_apply_withdraw(a: RpcArgs<'cm_apply_withdraw'>): RpcResult<'cm_apply_withdraw'> {
@@ -2342,7 +2527,7 @@ export class FakeCommunity {
     }
     void viewer;
     return {
-      ...sp, posted_today: today, last_message_at: chat?.last_message_at ?? null, board_channel_id: board?.id ?? null, chat_channel_id: chat?.id ?? null,
+      ...sp, recent_writers_10m: uniq(this.messages.filter((m) => m.space_id === sp.id && m.status === 'visible' && this.ms - this.t(m.created_at) <= 600 * MS).map((m) => m.author_id).filter((x): x is Uuid => !!x)).length, posted_today: today, last_message_at: chat?.last_message_at ?? null, board_channel_id: board?.id ?? null, chat_channel_id: chat?.id ?? null,
       open_event_room: this.channels.find((c) => c.space_id === sp.id && c.kind === 'event' && c.status !== 'archived' && (!c.ends_at || this.t(c.ends_at) > this.ms))?.id ?? null, staff,
     };
   }
@@ -2387,6 +2572,8 @@ export class FakeCommunity {
     return ids;
   }
 
+  private assignee(u: Uuid): { id: Uuid; handle: string; name: string } { return { id: u, handle: this.handleOf(u) ?? '', name: this.profiles.get(u)?.name ?? this.handleOf(u) ?? '' }; }
+
   private staffMsg(m: CmMessageRow, reported: boolean): CmStaffMessage {
     return { id: m.id, seq: m.seq, author: this.author(m.author_id, m.space_id), body: m.body, gif: m.gif, status: m.status, at: m.created_at, reported };
   }
@@ -2408,8 +2595,9 @@ export class FakeCommunity {
       items.push({
         key, source, priority: prio, created_at: this.iso(created), sla_due_at: this.iso(created + SLA_SECONDS[prio] * MS), space_id: head.space_id, channel_id: ch?.id ?? null,
         target: { type: head.target_type, id: head.target_id }, title: `${rs.length} ${rs.length === 1 ? 'report' : 'reports'} · ${reasons.map((x) => x).join(', ')}`, reasons, report_ids: rs.map((r) => r.id),
-        report_count: rs.length, appeal_id: null, hidden: target?.status === 'hidden', assigned_to: rs.find((r) => r.assigned_to) ? { id: rs.find((r) => r.assigned_to)!.assigned_to!, handle: this.handleOf(rs.find((r) => r.assigned_to)!.assigned_to) ?? '' } : null,
+        report_count: rs.length, appeal_id: null, hidden: target?.status === 'hidden', assigned_to: rs.find((r) => r.assigned_to) ? this.assignee(rs.find((r) => r.assigned_to)!.assigned_to!) : null,
         author: head.target_author ? { id: head.target_author, handle: this.handleOf(head.target_author) ?? '' } : null, excerpt: target && 'body' in target ? clip((target as CmMessageRow).body ?? '', 120) : null,
+        notifier_email: rs.find((r) => r.is_notice && r.notifier?.email)?.notifier?.email ?? null,
       });
     }
     for (const ap of this.appeals.filter((p) => p.status === 'open')) {
@@ -2420,7 +2608,7 @@ export class FakeCommunity {
       items.push({
         key: `appeal:${ap.id}`, source: 'appeals', priority: 2, created_at: ap.created_at, sla_due_at: ap.due_at, space_id: sid, channel_id: null, target: { type: 'appeal', id: String(ap.id) },
         title: `Appeal by @${this.handleOf(ap.user_id) ?? ''} · ${rows.map((r) => r.action).join(' + ')}`, reasons: [], report_ids: [], report_count: 0, appeal_id: ap.id, hidden: false,
-        assigned_to: ap.assigned_to ? { id: ap.assigned_to, handle: this.handleOf(ap.assigned_to) ?? '' } : null, author: { id: ap.user_id, handle: this.handleOf(ap.user_id) ?? '' }, excerpt: clip(ap.body, 120),
+        assigned_to: ap.assigned_to ? this.assignee(ap.assigned_to) : null, author: { id: ap.user_id, handle: this.handleOf(ap.user_id) ?? '' }, excerpt: clip(ap.body, 120), notifier_email: null,
       });
     }
     const f = a.p_filter ?? 'all';
@@ -2431,6 +2619,7 @@ export class FakeCommunity {
   }
 
   rpc_cm_queue_item(a: RpcArgs<'cm_queue_item'>): RpcResult<'cm_queue_item'> {
+    const radius = Math.min(Math.max(a.p_radius ?? 10, 1), 50);
     const page = this.rpc_cm_queue({ p_actor: a.p_actor, p_limit: SIZES.historyMax });
     const item = this.must(page.items.find((i) => i.key === a.p_key), 'not_found');
     const reports = this.reports.filter((r) => item.report_ids.includes(r.id));
@@ -2440,8 +2629,8 @@ export class FakeCommunity {
     if (target && item.target.type === 'message') {
       const m = target as CmMessageRow;
       const all = this.messages.filter((x) => x.channel_id === m.channel_id).sort((x, y) => x.seq - y.seq);
-      before = all.filter((x) => x.seq < m.seq).slice(-10).map((x) => this.staffMsg(x, reportedIds.has(x.id)));
-      after = all.filter((x) => x.seq > m.seq).slice(0, 10).map((x) => this.staffMsg(x, false));
+      before = all.filter((x) => x.seq < m.seq).slice(-radius).map((x) => this.staffMsg(x, reportedIds.has(x.id)));
+      after = all.filter((x) => x.seq > m.seq).slice(0, radius).map((x) => this.staffMsg(x, false));
       tmsg = this.staffMsg(m, true);
     }
     const authorId = item.author?.id ?? null;
@@ -2457,18 +2646,31 @@ export class FakeCommunity {
       author: authorId ? {
         id: authorId, handle: this.handleOf(authorId) ?? '', account_age_days: Math.floor((this.ms - this.t(this.profiles.get(authorId)?.created_at ?? null)) / DAY),
         is_new_member: sp ? this.tierOf(sp.id, authorId) === 'new' : false, sanctions_here: this.sanctions.filter((s) => s.user_id === authorId && (!sp || s.space_id === sp.id)).length,
-        prior_upheld_reports: this.reports.filter((r) => r.target_author === authorId && r.status === 'actioned').length,
+        prior_upheld_reports: this.reports.filter((r) => r.target_author === authorId && r.status === 'actioned').length, plays: this.playsOf(authorId),
       } : null,
-      reporters: reports.map((r) => ({ id: r.reporter_id, handle: this.handleOf(r.reporter_id), ...(r.reporter_id ? (({ reliability, led, of }) => ({ reliability, led_to_action: led, of }))(rel(r.reporter_id)) : { reliability: 'new' as const, led_to_action: 0, of: 0 }), reason: r.reason, at: r.created_at })),
+      reporters: reports.map((r) => ({ id: r.reporter_id, handle: this.handleOf(r.reporter_id), tier: r.reporter_id && sp && this.activeMember(sp.id, r.reporter_id) ? this.tierOf(sp.id, r.reporter_id) : null, ...(r.reporter_id ? (({ reliability, led, of }) => ({ reliability, led_to_action: led, of }))(rel(r.reporter_id)) : { reliability: 'new' as const, led_to_action: 0, of: 0 }), reason: r.reason, at: r.created_at })),
       appeal: ap ? { ...ap, action_rows: this.bundleRows(ap.bundle_id) } : null,
     };
+  }
+
+  /** Logs one audit line when a moderator reveals the blurred text of a queue item (board S25 callout b). */
+  rpc_cm_queue_reveal(a: RpcArgs<'cm_queue_reveal'>): RpcResult<'cm_queue_reveal'> {
+    const page = this.rpc_cm_queue({ p_actor: a.p_actor, p_limit: SIZES.historyMax });
+    const item = this.must(page.items.find((i) => i.key === a.p_key), 'not_found');
+    if (item.target.type === 'appeal') throw this.err('action_invalid');
+    const sp = item.space_id ? this.space(item.space_id) : null;
+    this.audit({
+      actor: a.p_actor, role: this.actorRole(item.space_id, a.p_actor), site: sp?.site_id ?? 'kpop', space: item.space_id, action: 'reveal', targetType: item.target.type === 'url' ? 'report' : item.target.type, targetId: item.target.type === 'url' ? String(item.report_ids[0] ?? '') : item.target.id,
+      targetUser: item.author?.id ?? null, report: item.report_ids[0] ?? null, bundle: this.next('bundles'), detail: { key: item.key },
+    });
+    return { ok: true };
   }
 
   private auditRow(r: CmModActionRow): CmAuditRow {
     return {
       id: r.id, at: r.at, bundle_id: r.bundle_id, actor: r.actor_id ? { id: r.actor_id, handle: this.handleOf(r.actor_id) ?? '' } : null, actor_role: r.actor_role, action: r.action,
       target_type: r.target_type, target_id: r.target_id, target_user: r.target_user ? { id: r.target_user, handle: this.handleOf(r.target_user) ?? '' } : null, rule: r.rule, reason: r.reason,
-      automated: r.automated, duration_s: r.duration_s, report_id: r.report_id, appeal_id: r.appeal_id,
+      automated: r.automated, duration_s: r.duration_s, report_id: r.report_id, appeal_id: r.appeal_id, undone: this.bundleVoid(r.bundle_id),
     };
   }
 
@@ -2513,6 +2715,8 @@ export class FakeCommunity {
     };
   }
 
+  private probationExtended(space: Id, user: Uuid): boolean { return this.actions.some((r) => r.action === 'role_grant' && r.space_id === space && r.target_user === user && r.detail.probation_extended === true); }
+
   rpc_cm_staff_list(a: RpcArgs<'cm_staff_list'>): RpcResult<'cm_staff_list'> {
     this.pre(a.p_actor);
     const global = this.globalRole(a.p_actor) !== null;
@@ -2523,11 +2727,11 @@ export class FakeCommunity {
       const ap = this.appeals.filter((p) => p.status !== 'open' && this.bundleRows(p.bundle_id).some((r) => r.actor_id === u));
       return { n30, rate: ap.length ? ap.filter((p) => p.status === 'reversed').length / ap.length : null, decided: this.appeals.filter((p) => p.decided_by === u).length };
     };
-    if (global) for (const s of this.staff) { const r = rates(s.user_id); out.push({ user: this.author(s.user_id, null)!, role: s.role, space_id: null, probation_until: null, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: null, away: false }); }
+    if (global) for (const s of this.staff) { const r = rates(s.user_id); out.push({ user: this.author(s.user_id, null)!, role: s.role, space_id: null, probation_until: null, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: null, away: false, two_step: this.twoStep.has(s.user_id), probation_extended: false }); }
     for (const m of this.members.filter((x) => x.status === 'active' && x.role !== 'member' && (a.p_space == null || x.space_id === a.p_space) && (global || this.staffRank(a.p_actor, x.space_id) >= ROLE_RANK.space_admin))) {
       const r = rates(m.user_id);
       const last = Math.max(this.t(m.last_staff_action_at), this.t(m.last_seen_at));
-      out.push({ user: this.author(m.user_id, m.space_id)!, role: this.roleIn(m.space_id, m.user_id) === 'probation' ? 'probation' : m.role === 'space_admin' ? 'space_admin' : 'moderator', space_id: m.space_id, probation_until: m.probation_until, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: m.last_staff_action_at, away: this.ms - last > 30 * DAY });
+      out.push({ user: this.author(m.user_id, m.space_id)!, role: this.roleIn(m.space_id, m.user_id) === 'probation' ? 'probation' : m.role === 'space_admin' ? 'space_admin' : 'moderator', space_id: m.space_id, probation_until: m.probation_until, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: m.last_staff_action_at, away: this.ms - last > 30 * DAY, two_step: this.twoStep.has(m.user_id), probation_extended: this.probationExtended(m.space_id, m.user_id) });
     }
     return { staff: out };
   }
@@ -2535,7 +2739,7 @@ export class FakeCommunity {
   rpc_cm_application_list(a: RpcArgs<'cm_application_list'>): RpcResult<'cm_application_list'> {
     this.pre(a.p_actor);
     this.needRank(a.p_actor, null, 'global_admin');
-    return { applications: this.applications.filter((x) => !a.p_status || x.status === a.p_status).map((x) => ({ ...x, applicant: this.author(x.user_id, null)!, account_age_days: Math.floor((this.ms - this.t(this.profiles.get(x.user_id)?.created_at ?? null)) / DAY) })) };
+    return { applications: this.applications.filter((x) => !a.p_status || x.status === a.p_status).map((x) => ({ ...x, applicant: this.author(x.user_id, null)!, account_age_days: Math.floor((this.ms - this.t(this.profiles.get(x.user_id)?.created_at ?? null)) / DAY), plays: this.playsOf(x.user_id), clean_90d: !this.sanctions.some((z) => z.user_id === x.user_id && this.ms - this.t(z.starts_at) < LIMITS.applicantNoSanctionDays * DAY) })) };
   }
 
   private posters(spaceId: Id | null, site: SiteId | null, from: number, to: number): number {
@@ -2582,7 +2786,7 @@ export class FakeCommunity {
     this.needRank(a.p_actor, a.p_space ?? null, a.p_space == null ? 'global_admin' : 'space_admin');
     return {
       rows: this.stats.filter((s) => s.site_id === a.p_site && (a.p_space == null ? true : s.space_id === a.p_space) && s.day >= a.p_from && s.day <= a.p_to)
-        .map((s) => ({ site_id: s.site_id, space_id: s.space_id, day: s.day, messages: s.messages, posts: s.posts, comments: s.comments, posters: s.posters, new_members: s.new_members, reports: s.reports })),
+        .map((s) => ({ site_id: s.site_id, space_id: s.space_id, day: s.day, messages: s.messages, posts: s.posts, comments: s.comments, posters: s.posters, new_members: s.new_members, reports: s.reports, actions: s.actions, median_review_s: s.median_review_s })),
     };
   }
 
@@ -2622,6 +2826,38 @@ export class FakeCommunity {
       this.stats.push({
         id: this.next('stats'), site_id: sp.site_id, space_id: sp.id, day, messages: msgs.length, posts: posts.length, comments: cms.length, posters: this.posters(sp.id, null, from, to), new_members: this.members.filter((m) => m.space_id === sp.id && inD(m.joined_at)).length,
         reports: this.reports.filter((r) => r.space_id === sp.id && inD(r.created_at)).length, actions: acts, median_review_s: null,
+      });
+      res.stats_rows += 1;
+    }
+    // One whole-site row per site per day (space_id null), empty days included, from the day the site opens: the transparency block of /community/rules reads these.
+    for (const site of uniq(this.spaces.map((sp) => sp.site_id))) {
+      if (!this.spaces.some((sp) => sp.site_id === site && sp.opened_at && this.t(sp.opened_at) < to)) continue;
+      const mine = (spaceId: Id): boolean => this.space(spaceId).site_id === site;
+      const acts = this.actions.filter((x) => x.site_id === site && inD(x.at) && !x.detail.undo_of && !this.bundleVoid(x.bundle_id));
+      const removed: Record<string, number> = {};
+      const seenBlocks = new Set<unknown>();
+      for (const r of acts) {
+        if (!r.rule) continue;
+        if (r.action === 'hide' || r.action === 'delete') removed[r.rule] = (removed[r.rule] ?? 0) + 1;
+        else if (r.action === 'gif_block' && !seenBlocks.has(r.detail.block_id)) { seenBlocks.add(r.detail.block_id); removed[r.rule] = (removed[r.rule] ?? 0) + Number(r.detail.places ?? 0); }
+      }
+      const siteAppeal = (ap: CmAppealRow): boolean => this.bundleRows(ap.bundle_id)[0]?.site_id === site;
+      const secs = this.reports.filter((r) => r.site_id === site && (r.status === 'actioned' || r.status === 'dismissed') && r.resolved_at && inD(r.resolved_at))
+        .map((r) => (this.t(r.resolved_at) - this.t(r.created_at)) / MS).sort((x, y) => x - y);
+      const mid = secs.length === 0 ? null : Math.floor(secs.length % 2 ? secs[(secs.length - 1) / 2]! : (secs[secs.length / 2 - 1]! + secs[secs.length / 2]!) / 2);
+      this.stats.push({
+        id: this.next('stats'), site_id: site, space_id: null, day,
+        messages: this.messages.filter((m) => m.status === 'visible' && mine(m.space_id) && inD(m.created_at)).length,
+        posts: this.posts.filter((m) => m.status === 'visible' && mine(m.space_id) && inD(m.created_at)).length,
+        comments: this.comments.filter((m) => m.status === 'visible' && mine(m.space_id) && inD(m.created_at)).length,
+        posters: this.posters(null, site, from, to), new_members: this.members.filter((m) => mine(m.space_id) && inD(m.joined_at)).length,
+        reports: this.reports.filter((r) => r.site_id === site && inD(r.created_at)).length,
+        actions: {
+          removed, mutes: acts.filter((r) => r.action === 'mute' || r.action === 'community_mute').length, space_bans: acts.filter((r) => r.action === 'ban').length,
+          community_bans: acts.filter((r) => r.action === 'community_ban').length, appeals: this.appeals.filter((ap) => inD(ap.created_at) && siteAppeal(ap)).length,
+          reversed: this.appeals.filter((ap) => ap.status === 'reversed' && ap.decided_at && inD(ap.decided_at) && siteAppeal(ap)).length,
+        },
+        median_review_s: mid,
       });
       res.stats_rows += 1;
     }

@@ -66,6 +66,17 @@ export interface CaseDriver {
   setTrusted(user: string, space: keyof World['space']): Promise<void>;
   setAccountAge(user: string, ms: number): Promise<void>;
   setPlayed(user: string, played: boolean): Promise<void>;
+  /** Exactly `n` quiz plays for the account (the applicant bar is 20). */
+  setPlays(user: string, n: number): Promise<void>;
+  /** `n` plays of the group's quizzes, `daysAgo` days back (the 90 day traffic gate). */
+  addGroupPlays(group: keyof World['group'], n: number, daysAgo: number): Promise<void>;
+  /** The group has a published series row (an anime Lounge post may name it). */
+  addSeries(group: keyof World['group']): Promise<void>;
+  /** The account has a verified two-step factor. */
+  setTwoStep(user: string, on: boolean): Promise<void>;
+  /** The card of a profile: bio, XP and bias. */
+  setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void>;
+  addBadge(user: string, id: string, name: string): Promise<void>;
   /** ensure_membership: the site stamp of a fan. */
   stamp(user: string, site: 'kpop' | 'anime' | 'hub'): Promise<void>;
   /** A group of the `groups` table (the request board lists them). */
@@ -99,7 +110,22 @@ class FakeDriver implements CaseDriver {
   }
   async setPlayed(user: string, played: boolean): Promise<void> {
     const p = this.store.profiles.get(this.world.user[user]!);
-    if (p) p.played = played;
+    if (p) { p.played = played; p.plays = played ? 30 : 0; }
+  }
+  async setPlays(user: string, n: number): Promise<void> {
+    const p = this.store.profiles.get(this.world.user[user]!);
+    if (p) { p.plays = n; p.played = n > 0; }
+  }
+  async addGroupPlays(group: keyof World['group'], n: number, daysAgo: number): Promise<void> { this.store.addGroupPlays(this.world.group[group], n, daysAgo); }
+  async addSeries(group: keyof World['group']): Promise<void> { this.store.addSeries(this.world.group[group]); }
+  async setTwoStep(user: string, on: boolean): Promise<void> { this.store.setTwoStep(this.world.user[user]!, on); }
+  async setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void> {
+    const f = this.store.profiles.get(this.world.user[user]!);
+    if (f) { if (p.bio !== undefined) f.bio = p.bio; if (p.xp !== undefined) f.xp = p.xp; if (p.bias !== undefined) f.bias = p.bias; }
+  }
+  async addBadge(user: string, id: string, name: string): Promise<void> {
+    const f = this.store.profiles.get(this.world.user[user]!);
+    if (f) f.badges = [...(f.badges ?? []), { id, name }];
   }
   async stamp(user: string, site: 'kpop' | 'anime' | 'hub'): Promise<void> { this.store.stamp(this.world.user[user]!, site); }
   async addGroup(g: { slug: string; name: string; site_id: 'kpop' | 'anime' | 'hub' }): Promise<number> { return this.store.addGroup(g); }
@@ -265,7 +291,7 @@ const WRITE_RPCS = [
   'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_event_upsert', 'cm_event_remind', 'cm_vote_request', 'cm_apply', 'cm_apply_withdraw', 'cm_space_create',
   'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_gif_gate', 'cm_gif_block', 'cm_gif_unblock',
   'cm_gif_term_upsert', 'cm_rate_take', 'cm_queue', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_staff_list', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts',
-  'cm_stats', 'cm_sanction_list', 'cm_filter_list',
+  'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_apply_status', 'cm_probation_review', 'cm_queue_reveal', 'cm_user_by_handle', 'cm_notice_of', 'cm_gif_block_list', 'cm_my_export',
 ] as const satisfies readonly RpcName[];
 export const TEAM_REFUSED_RPCS: readonly RpcName[] = WRITE_RPCS;
 
@@ -1014,8 +1040,8 @@ export const CASES: ContractCase[] = [
   {
     id: 'notice.public-form-needs-good-faith-and-ip-hash', title: 'the public notice form works signed out, with good faith and a hashed IP; it enters the queue as P1',
     steps: [
-      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://kpopquiz.org/community/stray-kids/p/1-x', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law.', good_faith: true } }), bad('body_invalid')),
-      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://kpopquiz.org/community/stray-kids/p/1-x', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law.', good_faith: true }, p_ip_hash: 'f'.repeat(64) }), { check: ((r: { report_id: number }) => expect(r.report_id).toBeGreaterThan(0)) as never }),
+      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://example.org/community/stray-kids/p/1-x', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law.', good_faith: true } }), bad('body_invalid')),
+      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://example.org/community/stray-kids/p/1-x', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law.', good_faith: true }, p_ip_hash: 'f'.repeat(64) }), { check: ((r: { report_id: number }) => expect(r.report_id).toBeGreaterThan(0)) as never }),
       st('service', 'cm_queue', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop' }), { check: ((r: { items: Array<{ priority: number; source: string; target: { type: string } }> }) => expect(r.items.find((i) => i.target.type === 'url')).toMatchObject({ priority: 1, source: 'reports' })) as never }),
     ],
   },
@@ -1040,7 +1066,7 @@ export const CASES: ContractCase[] = [
     steps: [
       st('service', 'cm_daily', () => ({ p_day: '2026-11-24' }), { save: 'a' }),
       st('service', 'cm_daily', () => ({ p_day: '2026-11-24' }), { check: ((r: { stats_rows: number }, c: Ctx) => expect(r.stats_rows).toBe((c.v.a as { stats_rows: number }).stats_rows)) as never }),
-      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: '2026-11-24', p_to: '2026-11-24' }), { check: ((r: { rows: unknown[] }) => expect(r.rows.length).toBe(2)) as never }),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: '2026-11-24', p_to: '2026-11-24' }), { check: ((r: { rows: Array<{ space_id: number | null }> }) => { expect(r.rows.length).toBe(3); expect(r.rows.filter((x) => x.space_id === null).length).toBe(1); }) as never }),
       st('service', 'cm_site_facts', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop' }), { check: ((r: { open_fandom_spaces: number }) => expect(r.open_fandom_spaces).toBe(1)) as never }),
       st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { spaces: unknown[] }) => expect(r.spaces.length).toBe(4)) as never }),
       st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('dawoon') }), bad('forbidden')),
@@ -1192,6 +1218,253 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_member_list', (c) => ({ p_actor: c.u('hanbyul'), p_space: c.w.space.stay }), bad('forbidden')),
       st('service', 'cm_staff_list', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay }), { check: ((r: { staff: Array<{ user: { handle: string }; role: string }> }) => expect(r.staff.map((s) => s.user.handle).sort()).toEqual(['dawoon', 'lucie_stay', 'teo_army'])) as never }),
       st('service', 'cm_sanction_list', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_active: true }), { check: ((r: { sanctions: unknown[] }) => expect(r.sanctions.length).toBe(0)) as never }),
+    ],
+  },
+  // ---- COMMUNITY-1 round D and C (lane requests CMD.md and CMC.md)
+  {
+    id: 'queue.notifier-email-tier-plays-radius-and-reveal', title: 'the queue item carries the notifier email, the assignee name, the reporter tier and the author plays; the context radius pages; a reveal is one audit line',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_report', (c) => ({ p_actor: null, p_site: 'kpop', p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_reason: 'illegal', p_notifier: { name: 'A reader', email: 'reader@example.test', explanation: 'It breaks the law.', good_faith: true }, p_ip_hash: 'e'.repeat(64) }), { save: 'r1',
+        check: ((r: { reference: string; report_id: number }) => expect(r.reference).toMatch(/^N-\d{4}-\d{4}$/)) as never }),
+      st('service', 'cm_report', (c) => ({ p_actor: c.u('hanbyul'), p_site: 'kpop', p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_reason: 'insult' }), { save: 'r2' }),
+      st('service', 'cm_queue_claim', (c) => ({ p_actor: c.u('lucie'), p_report_ids: [(c.v.r1 as { report_id: number }).report_id, (c.v.r2 as { report_id: number }).report_id] }), {}),
+      st('service', 'cm_queue_item', (c) => ({ p_actor: c.u('lucie'), p_key: `t:message:${msgId(c, 'm')}` }), { check: ((r: { item: { notifier_email: string | null; assigned_to: { name?: string } | null }; author: { plays?: number }; reporters: Array<{ handle: string | null; tier?: string | null }>; context: { before: unknown[] } }) => {
+        expect(r.item.notifier_email).toBe('reader@example.test');
+        expect(r.item.assigned_to?.name).toBe('Lucie');
+        expect(r.author.plays).toBe(30);
+        expect(r.reporters.map((x) => [x.handle, x.tier])).toEqual([[null, null], ['hanbyul_skz', 'trusted']]);
+        expect(r.context.before.length).toBe(10);
+      }) as never }),
+      st('service', 'cm_queue_item', (c) => ({ p_actor: c.u('lucie'), p_key: `t:message:${msgId(c, 'm')}`, p_radius: 3 }), { check: ((r: { context: { before: unknown[]; after: unknown[] } }) => expect([r.context.before.length, r.context.after.length]).toEqual([3, 0])) as never }),
+      st('service', 'cm_queue_item', (c) => ({ p_actor: c.u('lucie'), p_key: `t:message:${msgId(c, 'm')}`, p_radius: 99 }), { check: ((r: { context: { before: unknown[] } }) => expect(r.context.before.length).toBe(35)) as never }),
+      st('service', 'cm_queue_reveal', (c) => ({ p_actor: c.u('hanbyul'), p_key: `t:message:${msgId(c, 'm')}` }), bad('forbidden')),
+      st('service', 'cm_queue_reveal', (c) => ({ p_actor: c.u('lucie'), p_key: 't:message:999999' }), bad('not_found')),
+      st('service', 'cm_queue_reveal', (c) => ({ p_actor: c.u('lucie'), p_key: `t:message:${msgId(c, 'm')}` }), { check: ((r: { ok: boolean }) => expect(r.ok).toBe(true)) as never }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_action: 'reveal' }), { check: ((r: { rows: Array<{ actor: { handle: string }; target_type: string; undone?: boolean }> }) => expect(r.rows.map((x) => [x.actor.handle, x.target_type, x.undone])).toEqual([['lucie_stay', 'message', false]])) as never }),
+    ],
+  },
+  {
+    id: 'audit.undone-flag', title: 'an audit row says whether its bundle was undone',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act' }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_action: 'hide' }), { check: ((r: { rows: Array<{ undone?: boolean }> }) => expect(r.rows.map((x) => x.undone)).toEqual([false])) as never }),
+      st('service', 'cm_mod_undo', (c) => ({ p_actor: c.u('lucie'), p_bundle: bundle(c, 'act') }), { advance: 4_000 }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_action: 'hide' }), { check: ((r: { rows: Array<{ undone?: boolean }> }) => expect(r.rows.map((x) => x.undone)).toEqual([true])) as never }),
+    ],
+  },
+  {
+    id: 'notice.staff-read-for-the-email', title: 'cm_notice_of gives the statement of a notice to staff of its space and to nobody else',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }, { action: 'mute', duration_s: 86400 }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act' }),
+      st('service', 'cm_notice_of', (c) => ({ p_actor: c.u('mira'), p_user: c.u('yuna'), p_id: bundle(c, 'act') }), bad('forbidden')),
+      st('service', 'cm_notice_of', (c) => ({ p_actor: c.u('lucie'), p_user: c.u('mira'), p_id: bundle(c, 'act') }), bad('not_your_notice')),
+      st('service', 'cm_notice_of', (c) => ({ p_actor: c.u('lucie'), p_user: c.u('yuna'), p_id: bundle(c, 'act') + 99 }), bad('not_your_notice')),
+      st('service', 'cm_notice_of', (c) => ({ p_actor: c.u('lucie'), p_user: c.u('yuna'), p_id: bundle(c, 'act') }), { check: ((r: CmNotice, c: Ctx) => { expect(r.id).toBe(bundle(c, 'act')); expect(r.what.map((x) => x.action)).toEqual(['hide', 'mute']); expect(r.rule).toBe('R5'); expect(r.content?.kind).toBe('message'); expect(r.appeal.can_appeal).toBe(true); }) as never }),
+      st('anon', 'cm_notice_of', (c) => ({ p_actor: c.u('lucie'), p_user: c.u('yuna'), p_id: bundle(c, 'act') }), bad('permission_denied')),
+    ],
+  },
+  {
+    id: 'gifs.block-list-for-the-console', title: 'cm_gif_block_list gives the active blocks and words with title, still, creator and places, to global staff only',
+    steps: [
+      upsertGif('a1'),
+      st('service', 'cm_send', (c) => ({ ...SEND('mira', 'stay_general')(c), p_body: 'one', p_gif: { p: 'fixture', id: 'a1' } }), {}),
+      st('service', 'cm_gif_block', (c) => ({ p_actor: c.u('lucie'), p_provider: 'fixture', p_gif_id: 'a1', p_rule: 'R4', p_reason: 'Not fine for 15 year olds.' }), {}),
+      st('service', 'cm_gif_term_upsert', (c) => ({ p_actor: c.u('mingi'), p_term: 'naughty', p_on: true }), {}),
+      st('service', 'cm_gif_block_list', (c) => ({ p_actor: c.u('lucie') }), bad('forbidden')),
+      st('service', 'cm_gif_block_list', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { blocks: Array<{ kind: string; gif_id: string | null; term: string | null; title: string | null; still_url: string | null; places_removed: number; created_by: { handle: string } | null }> }) => {
+        expect(r.blocks.map((b) => [b.kind, b.gif_id, b.term])).toEqual([['gif', 'a1', null], ['term', null, 'naughty']]);
+        expect(r.blocks[0]).toMatchObject({ title: 'Happy dance', places_removed: 1, created_by: { handle: 'lucie_stay' } });
+        expect(r.blocks[0]?.still_url).toContain('/a1/s.webp');
+        expect(r.blocks[1]?.title).toBeNull();
+      }) as never }),
+    ],
+  },
+  {
+    id: 'cron.daily-writes-one-whole-site-row-per-day', title: 'cm_daily writes one whole-site row per site per day, empty days included, with the removals, mutes, bans, appeals and the median review time',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_report', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop', p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_reason: 'insult' }), { save: 'r' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }, { action: 'mute', duration_s: 86400 }], p_rule: 'R5', p_reason: 'Fan wars.', p_report: (c.v.r as { report_id: number }).report_id }), { save: 'act' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'It was a joke.' }), { save: 'ap' }),
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now()).toISOString().slice(0, 10) }), {}),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: new Date(c.driver.now() - DAY).toISOString().slice(0, 10), p_to: new Date(c.driver.now() + DAY).toISOString().slice(0, 10) }), { check: ((r: { rows: Array<{ space_id: number | null; messages: number; reports: number; actions: Record<string, unknown> }> }) => {
+        const site = r.rows.filter((x) => x.space_id === null);
+        expect(site.length).toBe(1);
+        expect(site[0]?.reports).toBe(1);
+        expect(site[0]?.actions).toEqual({ removed: { R5: 1 }, mutes: 1, space_bans: 0, community_bans: 0, appeals: 1, reversed: 0 });
+      }) as never }),
+      // a quiet day after the site opened still has its row; a day before it opened has none
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now() - 3 * DAY).toISOString().slice(0, 10) }), {}),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: new Date(c.driver.now() - 3 * DAY).toISOString().slice(0, 10), p_to: new Date(c.driver.now() - 3 * DAY).toISOString().slice(0, 10) }), { check: ((r: { rows: Array<{ space_id: number | null; messages: number; actions: Record<string, unknown> }> }) => {
+        const site = r.rows.filter((x) => x.space_id === null);
+        expect(site.length).toBe(1);
+        expect(site[0]).toMatchObject({ messages: 0, actions: { removed: {}, mutes: 0, space_bans: 0, community_bans: 0, appeals: 0, reversed: 0 } });
+      }) as never }),
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now() - 90 * DAY).toISOString().slice(0, 10) }), {}),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: new Date(c.driver.now() - 90 * DAY).toISOString().slice(0, 10), p_to: new Date(c.driver.now() - 90 * DAY).toISOString().slice(0, 10) }), { check: ((r: { rows: Array<{ space_id: number | null }> }) => expect(r.rows.filter((x) => x.space_id === null).length).toBe(0)) as never }),
+    ],
+  },
+  {
+    id: 'apply.status-and-gates', title: 'the fan reads their own application status and eligibility; a fan under the bar of plays or holding two spaces cannot apply',
+    steps: [
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { application: unknown; eligibility: { ok: boolean } }) => { expect(r.application).toBeNull(); expect(r.eligibility).toEqual({ ok: true }); }) as never }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('kai'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'age' })) as never }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('jae'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'not_onboarded' })) as never }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('lucie'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'max_spaces' })) as never }),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('lucie'), p_space_target: 'bts', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), bad('not_eligible', () => ({ reason: 'max_spaces' }))),
+      setup(async (c) => c.driver.setPlays('sol', 5)),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; played?: number } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'plays', played: 5 })) as never }),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('sol'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), bad('not_eligible', () => ({ reason: 'plays', played: 5 }))),
+      setup(async (c) => { await c.driver.setPlays('sol', 20); await c.driver.setAccountAge('sol', 10 * DAY); }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; from?: string } }) => { expect(r.eligibility.reason).toBe('account_age'); expect(typeof r.eligibility.from).toBe('string'); }) as never }),
+      setup(async (c) => c.driver.setAccountAge('sol', 400 * DAY)),
+      st('service', 'cm_send', SEND('pablo', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('sol'), p_actions: [{ action: 'mute', duration_s: 3600 }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act' }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; notice?: number; from?: string } }, c: Ctx) => { expect(r.eligibility.reason).toBe('sanction'); expect(r.eligibility.notice).toBe(bundle(c, 'act')); expect(typeof r.eligibility.from).toBe('string'); }) as never }),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('sol'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), bad('not_eligible', (c) => ({ reason: 'sanction', notice: bundle(c, 'act') }))),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('noor'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { save: 'a' }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), { check: ((r: { application: { target: string; space_label: string; status: string; answer_by: string | null; reapply_from: string | null } | null; eligibility: { ok: boolean } }) => {
+        expect(r.application).toMatchObject({ target: 'stray-kids', space_label: 'Stray Kids', status: 'submitted', reapply_from: null });
+        expect(typeof r.application?.answer_by).toBe('string');
+      }) as never }),
+      st('service', 'cm_application_list', (c) => ({ p_actor: c.u('mingi'), p_status: 'submitted' }), { check: ((r: { applications: Array<{ plays?: number; clean_90d?: boolean }> }) => expect([r.applications[0]?.plays, r.applications[0]?.clean_90d]).toEqual([30, true])) as never }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.a as { application_id: number }).application_id, p_status: 'declined' }), {}),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), { check: ((r: { application: { status: string; answer_by: string | null; reapply_from: string | null } | null }) => {
+        expect(r.application?.status).toBe('declined'); expect(r.application?.answer_by).toBeNull(); expect(typeof r.application?.reapply_from).toBe('string');
+      }) as never }),
+      st('anon', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), bad('permission_denied')),
+    ],
+  },
+  {
+    id: 'requests.plays-of-the-last-90-days', title: 'a request row carries the plays of its group in the last 90 days; a row without a group has none',
+    steps: [
+      setup(async (c) => { await c.driver.addGroupPlays('stray-kids', 40, 10); await c.driver.addGroupPlays('stray-kids', 7, 100); }),
+      st('anon', 'cm_request_board', () => ({ p_site: 'kpop' }), { check: ((r: { rows: Array<{ target: string; plays90?: number | null }> }) => expect(r.rows.map((x) => [x.target, x.plays90])).toEqual([['stray-kids', 40], ['bts', 0], ['general-kpop', 0]])) as never }),
+      st('anon', 'cm_request_board', () => ({ p_site: 'hub' }), { check: ((r: { rows: Array<{ target: string; plays90?: number | null }> }) => expect(r.rows.map((x) => [x.target, x.plays90])).toEqual([['lounge', null]])) as never }),
+    ],
+  },
+  {
+    id: 'spaces.set-access-alone', title: 'the owner changes the access of a space without moving its status',
+    steps: [
+      st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'open', p_access: 'invite' }), { check: ((r: { space: { status: string; access: string } }) => expect([r.space.status, r.space.access]).toEqual(['open', 'invite'])) as never }),
+      st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'open', p_access: 'open' }), { check: ((r: { space: { status: string; access: string } }) => expect([r.space.status, r.space.access]).toEqual(['open', 'open'])) as never }),
+      st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_status: 'open', p_access: 'invite' }), bad('forbidden')),
+    ],
+  },
+  {
+    id: 'staff.probation-review-and-two-step', title: 'a space admin confirms, extends once or reminds a moderator on probation; the staff list shows the two-step factor and the extension',
+    steps: [
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'extend' }), bad('forbidden')),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('mira'), p_action: 'extend' }), bad('action_invalid')),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'pause' as never }), bad('action_invalid')),
+      st('service', 'cm_staff_list', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay }), { save: 'before', check: ((r: { staff: Array<{ user: { handle: string }; two_step?: boolean | null; probation_extended?: boolean }> }) => {
+        expect(r.staff.map((x) => [x.user.handle, x.two_step, x.probation_extended])).toEqual([['dawoon', false, false], ['lucie_stay', false, false], ['teo_army', false, false]]);
+      }) as never }),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'extend' }), { save: 'ext' }),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'extend' }), bad('action_invalid', () => ({ reason: 'already_extended' }))),
+      setup(async (c) => c.driver.setTwoStep('teo', true)),
+      st('service', 'cm_staff_list', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay }), { check: ((r: { staff: Array<{ user: { handle: string }; two_step?: boolean | null; probation_extended?: boolean; probation_until: string | null }> }, c: Ctx) => {
+        const teo = r.staff.find((x) => x.user.handle === 'teo_army')!;
+        expect([teo.two_step, teo.probation_extended]).toEqual([true, true]);
+        const first = (c.v.before as { staff: Array<{ user: { handle: string }; probation_until: string | null }> }).staff.find((x) => x.user.handle === 'teo_army')!;
+        expect(Date.parse(teo.probation_until!) - Date.parse(first.probation_until!)).toBeGreaterThanOrEqual(29 * DAY);
+      }) as never }),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'remind' }), bad('action_invalid', () => ({ reason: 'not_away' }))),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'remind' }), { advance: 31 * DAY, check: ((r: { member: { user_id: string } }, c: Ctx) => expect(r.member.user_id).toBe(c.u('teo'))) as never }),
+      setup(async (c) => expect((await c.driver.bell('teo')).filter((t) => t === 'cm_role').length).toBe(2)),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'confirm' }), { check: ((r: { member: { probation_until: string | null } }) => expect(r.member.probation_until).toBeNull()) as never }),
+      st('service', 'cm_probation_review', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_user: c.u('teo'), p_action: 'confirm' }), bad('action_invalid', () => ({ reason: 'not_on_probation' }))),
+    ],
+  },
+  {
+    id: 'staff.user-by-handle', title: 'global staff resolve a handle to an account; nobody else, and an unknown handle is not found',
+    steps: [
+      st('service', 'cm_user_by_handle', (c) => ({ p_actor: c.u('mingi'), p_handle: '@Dawoon' }), { check: ((r: { user: { id: string; handle: string } }, c: Ctx) => expect([r.user.handle, r.user.id]).toEqual(['dawoon', c.u('dawoon')])) as never }),
+      st('service', 'cm_user_by_handle', (c) => ({ p_actor: c.u('lucie'), p_handle: 'dawoon' }), bad('forbidden')),
+      st('service', 'cm_user_by_handle', (c) => ({ p_actor: c.u('mingi'), p_handle: 'nobody_here' }), bad('not_found')),
+    ],
+  },
+  {
+    id: 'appeals.escalate-to-the-owner', title: 'a moderator escalates an appeal to the owner with no report: the owner is assigned and an alert goes out',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }, { action: 'mute', duration_s: 3600 }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'It was a joke.' }), { save: 'ap' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_target_type: 'appeal', p_target_id: '99999', p_actions: [{ action: 'escalate' }] }), bad('not_found')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_target_type: 'appeal', p_target_id: String((c.v.ap as { appeal_id: number }).appeal_id), p_actions: [{ action: 'hide' }] }), bad('action_invalid')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('hanbyul'), p_target_type: 'appeal', p_target_id: String((c.v.ap as { appeal_id: number }).appeal_id), p_actions: [{ action: 'escalate' }] }), bad('forbidden')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('dawoon'), p_target_type: 'appeal', p_target_id: String((c.v.ap as { appeal_id: number }).appeal_id), p_actions: [{ action: 'escalate' }] }), { check: ((r: { notice_id: number | null; effects: { alerts?: Array<{ kind: string }> } }) => { expect(r.notice_id).toBeNull(); expect(r.effects.alerts?.[0]?.kind).toBe('escalation'); }) as never }),
+      st('service', 'cm_queue', (c) => ({ p_actor: c.u('mingi'), p_filter: 'appeals' }), { check: ((r: { items: Array<{ appeal_id: number | null; assigned_to: { handle: string } | null }> }) => expect(r.items.map((x) => x.assigned_to?.handle)).toEqual(['mingi'])) as never }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('mingi'), p_action: 'escalate' }), { check: ((r: { rows: Array<{ target_type: string; appeal_id: number | null; report_id: number | null }> }, c: Ctx) => expect(r.rows.map((x) => [x.target_type, x.appeal_id, x.report_id])).toEqual([['appeal', (c.v.ap as { appeal_id: number }).appeal_id, null]])) as never }),
+    ],
+  },
+  {
+    id: 'posts.series-of-a-lounge-post-and-the-doc-markers', title: 'a spoiler line in the anime Lounge names a published series; a poll marker and a quiz node are accepted in a document',
+    steps: [
+      st('service', 'cm_post_create', (c) => POST('emi', { p_space: c.w.space.anime, p_flair: 'Discussion', p_spoiler_arc_ord: 3 })(c), bad('spoiler_invalid')),
+      st('service', 'cm_post_create', (c) => POST('emi', { p_space: c.w.space.anime, p_flair: 'Discussion', p_spoiler_arc_ord: 3, p_series_group_id: c.w.group['anime-mix'] })(c), bad('spoiler_invalid')),
+      setup(async (c) => c.driver.addSeries('anime-mix')),
+      st('service', 'cm_post_create', (c) => POST('hanbyul', { p_space: c.w.space.stay, p_series_group_id: c.w.group['anime-mix'] })(c), bad('spoiler_invalid')),
+      st('service', 'cm_post_create', (c) => POST('emi', { p_space: c.w.space.anime, p_flair: 'Discussion', p_spoiler_arc_ord: 3, p_series_group_id: c.w.group['anime-mix'] })(c), { save: 'p', check: ((r: { post: { series_group_id?: number | null; spoiler_arc_ord: number | null } }, c: Ctx) => expect([r.post.series_group_id, r.post.spoiler_arc_ord]).toEqual([c.w.group['anime-mix'], 3])) as never }),
+      st('anon', 'cm_get_post', (c) => ({ p_post: postId(c, 'p') }), { check: ((r: { series_group_id?: number | null }, c: Ctx) => expect(r.series_group_id).toBe(c.w.group['anime-mix'])) as never }),
+      st('service', 'cm_post_create', (c) => POST('emi', { p_space: c.w.space.anime, p_flair: 'Discussion', p_body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A quiz to try' }] }, { type: 'poll' }, { type: 'quiz', attrs: { site: 'anime', quiz_id: 'quiz-one' } }] } })(c), { check: ((r: { post: { id: number } }) => expect(r.post.id).toBeGreaterThan(0)) as never }),
+    ],
+  },
+  {
+    id: 'posts.legacy-lookup', title: 'a legacy reference finds its post, with its space and status; an unknown reference finds nothing',
+    steps: [
+      st('service', 'cm_daily_thread', () => ({ p_site: 'kpop', p_quiz: 'quiz-1', p_day: '2026-11-24' }), { save: 't' }),
+      st('anon', 'cm_legacy_post', () => ({ p_ref: 'daily:kpop:2026-11-24' }), { check: ((r: { space_slug: string; post_id: number; status: string }, c: Ctx) => expect([r.space_slug, r.post_id, r.status]).toEqual(['lounge', (c.v.t as { post_id: number }).post_id, 'visible'])) as never }),
+      st('anon', 'cm_legacy_post', () => ({ p_ref: 'thread:123456' }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
+    ],
+  },
+  {
+    id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio for a 15 to 17 year old; the spaces row shows public staff and the viewer\'s own rows only',
+    steps: [
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('yuna'), p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), {}),
+      setup(async (c) => { await c.driver.setProfile('hanbyul', { bio: 'ARMY and STAY', xp: 1200, bias: 'Stray Kids' }); await c.driver.setProfile('kai', { bio: 'Hello there' }); await c.driver.addBadge('hanbyul', 'first_steps', 'First steps'); }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul'), p_space: c.w.space.stay }), { check: ((r: { author: { handle: string }; level: { xp: number } | null; since: string | null; bias: string | null; badges: unknown[]; bio: string | null }) => {
+        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200 }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], 'ARMY and STAY']);
+        expect(typeof r.since).toBe('string');
+      }) as never }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('kai') }), { check: ((r: { bio: string | null; since: string | null }) => expect([r.bio, r.since]).toEqual([null, null])) as never }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('team') }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('banned') }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
+      st('anon', 'cm_user_spaces', (c) => ({ p_user: c.u('lucie'), p_site: 'kpop' }), { check: ((r: { spaces: Array<{ slug: string; role: string | null }> }) => expect(r.spaces.map((x) => [x.slug, x.role])).toEqual([['stray-kids', 'Mod']])) as never }),
+      st('anon', 'cm_user_spaces', (c) => ({ p_user: c.u('hanbyul'), p_site: 'kpop' }), { check: ((r: { spaces: unknown[] }) => expect(r.spaces).toEqual([])) as never }),
+      st('mira', 'cm_user_spaces', (c) => ({ p_user: c.u('hanbyul'), p_site: 'kpop' }), { check: ((r: { spaces: unknown[] }) => expect(r.spaces).toEqual([])) as never }),
+      st('hanbyul', 'cm_user_spaces', (c) => ({ p_user: c.u('hanbyul'), p_site: 'kpop' }), { check: ((r: { spaces: Array<{ slug: string; role: string | null }> }) => expect(r.spaces.map((x) => [x.slug, x.role])).toEqual([['lounge', null], ['stray-kids', null]])) as never }),
+      st('anon', 'cm_user_spaces', (c) => ({ p_user: c.u('teo'), p_site: 'kpop' }), { check: ((r: { spaces: unknown[] }) => expect(r.spaces).toEqual([])) as never }),
+      st('teo', 'cm_user_spaces', (c) => ({ p_user: c.u('teo'), p_site: 'kpop' }), { check: ((r: { spaces: Array<{ slug: string; role: string | null }> }) => expect(r.spaces.map((x) => [x.slug, x.role])).toEqual([['lounge', null], ['stray-kids', 'Mod']])) as never }),
+    ],
+  },
+  {
+    id: 'spaces.recent-writers-in-ten-minutes', title: 'a space says how many fans wrote in the last 10 minutes',
+    steps: [
+      st('anon', 'cm_get_space', () => ({ p_site: 'kpop', p_slug: 'stray-kids' }), { check: ((r: { space: { recent_writers_10m?: number } }) => expect(r.space.recent_writers_10m).toBe(0)) as never }),
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), {}),
+      st('service', 'cm_send', SEND('mira', 'stay_general'), { advance: 20_000 }),
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { advance: 20_000 }),
+      st('anon', 'cm_get_space', () => ({ p_site: 'kpop', p_slug: 'stray-kids' }), { check: ((r: { space: { recent_writers_10m?: number } }) => expect(r.space.recent_writers_10m).toBe(2)) as never }),
+      st('anon', 'cm_get_space', () => ({ p_site: 'kpop', p_slug: 'stray-kids' }), { advance: 11 * 60_000, check: ((r: { space: { recent_writers_10m?: number } }) => expect(r.space.recent_writers_10m).toBe(0)) as never }),
+    ],
+  },
+  {
+    id: 'export.my-own-words', title: 'the fan downloads their own posts, comments and messages, rate limited by the export bucket',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), {}),
+      st('service', 'cm_post_create', (c) => POST('yuna', {})(c), { save: 'p' }),
+      st('service', 'cm_comment', (c) => ({ p_actor: c.u('yuna'), p_post: postId(c, 'p'), p_body: 'my comment' }), {}),
+      st('service', 'cm_my_export', (c) => ({ p_actor: c.u('yuna') }), { check: ((r: { truncated: boolean; posts: unknown[]; comments: Array<{ body: string }>; messages: unknown[] }) => {
+        expect([r.truncated, r.posts.length, r.comments.map((x) => x.body), r.messages.length]).toEqual([false, 1, ['my comment'], 6]);
+      }) as never }),
+      st('service', 'cm_my_export', (c) => ({ p_actor: c.u('team') }), bad('team_account')),
+      st('anon', 'cm_my_export', (c) => ({ p_actor: c.u('yuna') }), bad('permission_denied')),
+      ...Array.from({ length: 3 }, () => st('service', 'cm_rate_take', (c) => ({ p_actor: c.u('yuna'), p_bucket: 'export', p_window_s: 3600, p_max: 3 }), { check: ((r: { retry_after: number }) => expect(r.retry_after).toBe(0)) as never })),
+      st('service', 'cm_rate_take', (c) => ({ p_actor: c.u('yuna'), p_bucket: 'export', p_window_s: 3600, p_max: 3 }), { check: ((r: { retry_after: number }) => expect(r.retry_after).toBeGreaterThan(0)) as never }),
     ],
   },
 ];

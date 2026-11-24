@@ -30,6 +30,17 @@ Budget (plan 11.16): every RPC p95 20 ms in the database at today's size, `cm_hi
 
 **Finding.** `cm_queue` (row 15) takes 192.8 ms with 300 open reports: it builds every cluster and its detail before it pages. At today's size (a handful of reports) it is far under budget, but the queue should page in SQL before it builds details (a change in C04 `cm_queue`, to do before the first real queue). All other functions are between 12 and 19 ms; every statement under them is under 1 ms, and each one uses its index (`cm_messages_author_idx`, the channel and seq index, the board indexes).
 
+## Update: `cm_queue` paged in SQL (round COMMUNITY-1 D)
+
+C04 `cm_queue` now groups the open reports in one set-based statement, keeps only the sort keys (key, source, priority, created_at), filters and pages those, and builds the full item (`cm_c04_queue_group`) only for the page. Same 300 open reports, same fixture, rerun on o1-scratch after reapplying C04 (twice: after the paging, and after the notifier email, the assignee name, the reporter tier and the plays of this round).
+
+| # | Query | Before (ms) | After paging (ms) | After the whole round (ms) |
+|---|---|---|---|---|
+| 15 | 5 cm_queue (function) | 192.790 | 29.642 | 37.323 |
+| 14 | 5 open reports | 0.073 | 0.073 | 0.163 |
+
+The 20 ms budget is not met at 300 open reports: the page of 50 items still builds each item with about eight small statements (about 0.5 ms each). In the same run a trivial function (`cm_send`) takes 13.8 ms, so the call overhead of this box is about 13 ms and `cm_queue` costs about 24 ms above it. It is 5 times faster than before and flat in the number of open reports (the cost is the page, not the backlog). Building the page with fewer statements per item (one join for the head report, the reasons and the assignee) is the next step if the owner wants the budget met; it was not done in this round. The "Summary" and "Plans" below are the first run, before this change.
+
 ## Plans
 
 ### 1. 1 cm_send (function)

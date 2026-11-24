@@ -1,6 +1,6 @@
 -- C03-posts.rollback.sql: undoes C03-posts.sql (COMMUNITY-1, lane A).
 -- Refused while a post or a comment exists: dropping the tables would delete fans' writing. Delete or export them first.
--- Drops the 13 RPCs, the cm_c03_* helpers, the hearts trigger, the policies and the six tables (cm_post_edits, cm_hearts, cm_polls and
+-- Drops the 15 RPCs, the cm_c03_* helpers, the hearts trigger, the policies and the six tables (cm_post_edits, cm_hearts, cm_polls and
 -- cm_poll_votes follow their posts). Touches nothing else. Idempotent: a second run changes nothing.
 -- o1-transaction: single, ONE DO block.
 
@@ -30,7 +30,7 @@ begin
      where p.pronamespace = 'public'::regnamespace
        and (p.proname like 'cm\_c03\_%'
             or p.proname in ('cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote',
-                             'cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children'))
+                             'cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children', 'cm_my_export', 'cm_legacy_post'))
   loop
     execute format('drop function if exists %s', v_f);
   end loop;

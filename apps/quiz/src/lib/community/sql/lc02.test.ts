@@ -10,7 +10,7 @@ const FILE = 'launch/LC02-founding-badge.sql';
 async function db() {
   const d = await freshDb();
   await d.exec(`alter table public.badge_definitions add column icon text, add column site_id text not null default 'kpop' references public.sites(id);
-    create table public.user_badges (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade, badge_id text not null references public.badge_definitions(id), earned_at timestamptz not null default now());`);
+    create table if not exists public.user_badges (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade, badge_id text not null references public.badge_definitions(id), earned_at timestamptz not null default now());`);
   return d;
 }
 

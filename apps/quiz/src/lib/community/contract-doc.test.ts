@@ -87,7 +87,7 @@ describe('CONTRACT.md against the code', () => {
     for (const x of [...REACTIONS, ...RULE_CODES.filter((c) => c === 'LAW'), ...HIT_CATEGORIES, ...HIT_CHANNELS, ...CM_NOTIFICATION_TYPES]) expect(DOC, x).toContain(`\`${x}\``);
     for (const t of Object.values(FLAIRS).flat()) expect(section(9), t).toContain(t);
     for (const s of SLOW_MODE_VALUES) expect(section(1), String(s)).toContain(String(s));
-    expect(ACTIONS.length).toBe(42);
+    expect(ACTIONS.length).toBe(43);
     expect(MOD_ACT_ACTIONS.every((a) => (ACTIONS as readonly string[]).includes(a))).toBe(true);
     expect(RESTRICTING_ACTIONS.every((a) => (ACTIONS as readonly string[]).includes(a))).toBe(true);
     expect(REPORT_REASONS.length).toBe(13);

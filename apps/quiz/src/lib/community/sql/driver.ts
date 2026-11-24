@@ -68,7 +68,7 @@ export class SqlDriver implements CaseDriver {
         [id, c.handle, c.handle.split('_')[0]!.replace(/^./, (x) => x.toUpperCase()), !!c.banned],
       );
       if (c.team) await db.query('insert into public.editorial_accounts (user_id, display_name, beat, active) values ($1, $2, $3, true)', [id, c.handle, 'team']);
-      else await db.query('insert into public.plays (player_id) values ($1)', [id]);
+      else await db.query('insert into public.plays (player_id) select $1 from generate_series(1, 30)', [id]);
       for (const site of ['kpop', 'anime', 'hub'] as const) {
         if (site !== 'kpop' && c.team) continue;
         if (['jae', 'fresh', 'tiny'].includes(key)) continue;
@@ -128,7 +128,27 @@ export class SqlDriver implements CaseDriver {
   }
   async setPlayed(user: string, played: boolean): Promise<void> {
     await this.db.query('delete from public.plays where player_id = $1', [this.world.user[user]]);
-    if (played) await this.db.query('insert into public.plays (player_id) values ($1)', [this.world.user[user]]);
+    if (played) await this.db.query('insert into public.plays (player_id) select $1 from generate_series(1, 30)', [this.world.user[user]]);
+  }
+  async setPlays(user: string, n: number): Promise<void> {
+    await this.db.query('delete from public.plays where player_id = $1', [this.world.user[user]]);
+    if (n > 0) await this.db.query('insert into public.plays (player_id) select $1 from generate_series(1, $2::int)', [this.world.user[user], n]);
+  }
+  async addGroupPlays(group: keyof World['group'], n: number, daysAgo: number): Promise<void> {
+    const q = await this.db.query<{ id: string }>('insert into public.quizzes (group_id, creator_id) values ($1, $2) returning id', [this.world.group[group], this.world.user.mingi]);
+    await this.db.query(`insert into public.plays (quiz_id, created_at) select $1, now() - make_interval(days => $3::int) from generate_series(1, $2::int)`, [q.rows[0]!.id, n, daysAgo]);
+  }
+  async addSeries(group: keyof World['group']): Promise<void> { await this.db.query('insert into public.series (group_id) values ($1) on conflict do nothing', [this.world.group[group]]); }
+  async setTwoStep(user: string, on: boolean): Promise<void> {
+    await this.db.query('delete from auth.mfa_factors where user_id = $1', [this.world.user[user]]);
+    if (on) await this.db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [this.world.user[user]]);
+  }
+  async setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void> {
+    await this.db.query('update public.profiles set bio = coalesce($2, bio), xp = coalesce($3, xp), bias = coalesce($4, bias) where id = $1', [this.world.user[user], p.bio ?? null, p.xp ?? null, p.bias ?? null]);
+  }
+  async addBadge(user: string, id: string, name: string): Promise<void> {
+    await this.db.query(`insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text) values ($1, $2, 'x', 'star', '#fff', '#000', '#000') on conflict do nothing`, [id, name]);
+    await this.db.query('insert into public.user_badges (user_id, badge_id) values ($1, $2)', [this.world.user[user], id]);
   }
   async stamp(user: string, site: Site): Promise<void> {
     await this.db.query('insert into public.world_memberships (user_id, site_id) values ($1, $2) on conflict do nothing', [this.world.user[user], site]);
