@@ -56,3 +56,22 @@ describe('floors (plan 13.3)', () => {
     expect(transparencyShown(1)).toBe(true);
   });
 });
+
+import { OWNER_FLOORS, STATS_FLOOR_SENTENCE, statsView } from './floors';
+
+describe('the owner floors and the staff stats view', () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({ day: `2026-11-${String(10 + i).padStart(2, '0')}`, messages: 10, posts: 2, comments: 3, posters: 4 + i, new_members: 1, reports: 0 }));
+  it('the two owner floors', () => { expect(OWNER_FLOORS).toEqual({ d7Joiners: 20, reversalAppeals: 5 }); });
+  it('under the floors: the plan sentence and no number', () => {
+    const v = statsView({ rows: [], memberCount: 4, postedToday: 1, lastMessageAt: null, nowMs: NOW });
+    expect(v).toMatchObject({ shown: false, sentence: STATS_FLOOR_SENTENCE, week: [], members: 'New space', postedToday: null });
+  });
+  it('past them: the sums of the last 7 days, the biggest poster day, never a zero line sentence', () => {
+    const v = statsView({ rows, memberCount: 120, postedToday: 5, lastMessageAt: new Date(NOW - 5 * 3600_000).toISOString(), nowMs: NOW });
+    expect(v.shown).toBe(true);
+    expect(v.week.find((w) => w.label === 'Messages')?.value).toBe(70);
+    expect(v.week.find((w) => w.label === 'Posters')?.value).toBe(11);
+    expect(v.postedToday).toBe('5 fans posted today');
+    expect(v.quiet).toBe('Last message 5 h ago');
+  });
+});

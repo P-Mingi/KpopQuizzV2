@@ -19,6 +19,8 @@ import { appHref, call, errorText } from '@/lib/community/client';
 
 import { useCmViewer } from '../viewer';
 
+import { ReportButton } from './report-button';
+
 import type { CmAuthor } from '@/lib/community/contract.types';
 
 interface Props { author: CmAuthor; spaceSlug?: string; spaceId?: number; children: React.ReactNode }
@@ -69,7 +71,7 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
                   <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
                   <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
                   <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
-                  <Link className="ux-btn ux-btn-ghost ux-btn-sm" href={`/community/report?type=member&id=${author.id}`}>Report</Link>
+                  <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} />
                 </>
               ) : null}
               {staff && spaceSlug && !self ? <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?member=${author.id}`}>Mod tools</Link> : null}

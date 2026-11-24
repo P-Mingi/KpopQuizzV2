@@ -51,7 +51,7 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
         <ChatIsland
           space={chatSpace as never} room={room} rooms={rooms} mods={mods}
           window={ch && ch.kind === 'event' ? { startsAt: ch.starts_at, endsAt: ch.ends_at } : null}
-          gifProvider={gifProvider()} postedToday={space.posted_today} inviteOnly={space.access === 'invite'}
+          gifProvider={gifProvider()} postedToday={space.posted_today} inviteOnly={space.access === 'invite'} rules={space.rules_extra}
         />
       </CmViewerProvider>
     </UxPage>

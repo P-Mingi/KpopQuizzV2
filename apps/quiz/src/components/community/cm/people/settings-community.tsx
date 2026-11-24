@@ -12,11 +12,12 @@ import { UxButton } from '@/components/ux-v1/button';
 import { ConfirmSheet } from '@/components/ux-v1/confirm-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { call, errorText } from '@/lib/community/client';
+import { REPORT_REASON_TEXT } from '@/lib/community/types';
 
 import { SpaceInitials } from '../ui';
 import { useCmRefresh, useCmViewer, CmViewerProvider } from '../viewer';
 
-import type { CmBlockView } from '@/lib/community/contract.types';
+import type { CmBlockView, CmReportSummary } from '@/lib/community/contract.types';
 
 function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }): React.ReactElement {
   return (
@@ -33,12 +34,17 @@ function Inner(): React.ReactElement | null {
   const refresh = useCmRefresh();
   const [blocks, setBlocks] = useState<CmBlockView[] | null>(null);
   const [leave, setLeave] = useState(false);
+  const [reports, setReports] = useState<CmReportSummary | null>(null);
 
   const load = useCallback(async () => {
     const r = await call<{ blocks: CmBlockView[] }>('GET', '/api/community/blocks');
     setBlocks(r.ok ? r.data.blocks : []);
   }, []);
-  useEffect(() => { if (v.status === 'in') void load(); }, [v.status, load]);
+  useEffect(() => {
+    if (v.status !== 'in') return;
+    void load();
+    void call<CmReportSummary>('GET', '/api/community/reports').then((r) => { if (r.ok) setReports(r.data); });
+  }, [v.status, load]);
 
   if (v.status !== 'in') return null;
   const me = v.me;
@@ -90,6 +96,12 @@ function Inner(): React.ReactElement | null {
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your record</h3>
       <p className="cm-small">{me.rules.accepted_version !== null ? 'Rules accepted.' : 'Rules not accepted yet.'} <Link href="/community/rules">Read the rules</Link></p>
+      {reports && reports.total > 0 ? (
+        <div data-testid="my-reports">
+          <p className="cm-small">Your reports: {reports.total} this month, {reports.led_to_action} led to action</p>
+          <ul className="cm-list">{reports.items.map((r) => <li key={r.id} className="cm-small" style={{ padding: '6px 0' }}>{REPORT_REASON_TEXT[r.reason]} {'\u00B7'} {r.status === 'actioned' ? 'A moderator acted' : r.status === 'dismissed' ? 'No action needed' : 'Waiting for a moderator'}</li>)}</ul>
+        </div>
+      ) : null}
       <p className="cm-small">Age declared. <Link href="/contact">Contact us to correct it</Link></p>
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your data and spaces</h3>

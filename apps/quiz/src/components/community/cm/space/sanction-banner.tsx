@@ -30,6 +30,8 @@ export function SanctionBanner({ spaceId, spaceName }: { spaceId: number; spaceN
   if (v.me.age_lock !== 'none') return <Banner icon="shield"><p>The community is for fans 15 and over.</p></Banner>;
   const s = v.me.sanctions.find((x) => x.scope === 'community' || x.space_id === spaceId);
   if (!s) return null;
+  // A ban and an age hold are drawn by lane D's SpaceBanNotice and CommunityBanNotice (home/ban-note.tsx); only a mute stays here.
+  if (s.kind !== 'mute') return null;
   const notice = s.notice_id !== null ? `/community/notices/${s.notice_id}` : null;
   const until = s.ends_at ? fmt(s.ends_at) : null;
   const text = s.kind === 'mute'

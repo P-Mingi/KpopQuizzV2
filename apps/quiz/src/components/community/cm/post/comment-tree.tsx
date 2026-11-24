@@ -20,6 +20,7 @@ import { agoShort, commentsLabel } from '@/lib/community/floors';
 import { SIZES } from '@/lib/community/limits';
 
 import { ProfileCard } from '../people/profile-card';
+import { ReportButton } from '../people/report-button';
 import { Banner, EmptyState } from '../ui';
 import { useCmViewer } from '../viewer';
 
@@ -162,7 +163,7 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply }: { c: CmComme
         <div className="cm-row-wrap">
           <HeartButton type="comment" id={c.id} count={c.heart_count} hearted={c.hearted} returnTo={returnTo} />
           {locked ? null : <button type="button" className="cm-link-btn" onClick={onReply}>Reply</button>}
-          <Link className="cm-link-btn" href={`/community/report?type=comment&id=${c.id}`}>Report</Link>
+          <ReportButton targetType="comment" targetId={c.id} />
         </div>
       </div>
     </div>

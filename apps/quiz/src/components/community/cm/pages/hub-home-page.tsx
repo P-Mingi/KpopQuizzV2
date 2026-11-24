@@ -19,6 +19,7 @@ import { SpaceCard } from '../home/space-card';
 import { VoteButton } from '../requests/vote-button';
 import { GoalMeter } from '../requests/goal-meter';
 import { WorldSwitch } from '../home/world-switch';
+import { BanNote } from '../home/ban-note';
 import { YourSpaces } from '../home/your-spaces';
 import { SpaceInitials, LoadError } from '../ui';
 import { CmViewerProvider } from '../viewer';
@@ -49,6 +50,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
           <h1 className="cm-h1">Community</h1>
           <p className="cm-lead">{copy.lead}</p>
         </header>
+        <BanNote spaceId={null} />
         <YourSpaces site="hub" loungeName={copy.loungeName} loungePath="/community/lounge" />
         <WorldSwitch>
           <div className="cm-grid-2" style={{ marginTop: 24 }}>

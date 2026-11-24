@@ -10,6 +10,7 @@ import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 
 import { ProfileCard } from '../people/profile-card';
+import { ReportButton } from '../people/report-button';
 import { Banner, Crumbs } from '../ui';
 
 import { CommentTree } from './comment-tree';
@@ -80,7 +81,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series,
         {commentsLabel(post.comment_count) ? <span className="cm-muted">{commentsLabel(post.comment_count)}</span> : null}
         <span className="cm-spacer" />
         <ShareButton url={url} title={post.title} />
-        <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/report?type=post&id=${post.id}`}>Report</Link>
+        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} />
       </div>
       <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
     </article>

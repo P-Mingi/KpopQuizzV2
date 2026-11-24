@@ -88,3 +88,42 @@ export function commentsLabel(n: number): string | null {
 export const TRANSPARENCY_FLOOR_TEXT = 'Numbers appear after the first full month.';
 /** Transparency counts exist only for a complete month. */
 export const transparencyShown = (completeMonths: number): boolean => completeMonths >= 1;
+
+// ---------------------------------------------------------------------------------------------
+// The owner-side floors (13.3) and the view model of the staff Stats tab (request U2 #4 and U3 #13 of lane D). Lane D's `KPI_FLOORS` in
+// `kpis.ts` imports `OWNER_FLOORS` from here.
+
+export const OWNER_FLOORS = { d7Joiners: 20, reversalAppeals: 5 } as const;
+
+export const STATS_FLOOR_SENTENCE = 'Numbers will show here when there is enough activity.';
+
+export interface StatsRowIn { day: string; messages: number; posts: number; comments: number; posters: number; new_members: number; reports: number }
+export interface StatsViewIn { rows: readonly StatsRowIn[]; memberCount: number; postedToday: number; lastMessageAt: string | null; nowMs: number }
+export interface StatsView {
+  /** False under the floors: the tab says the plan sentence and shows no number. */
+  shown: boolean;
+  sentence: string;
+  /** The last 7 complete days: exact sums (the daily job counts them), shown only when the space is past its member floor. */
+  week: { label: string; value: number }[];
+  members: string;
+  postedToday: string | null;
+  quiet: string | null;
+}
+
+/** Messages, Posts, Posters of the last 7 rows, the member line, "N fans posted today" from 3, the real last time when quiet. */
+export function statsView(i: StatsViewIn): StatsView {
+  const last = [...i.rows].sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 7);
+  const sum = (k: 'messages' | 'posts' | 'comments' | 'posters' | 'new_members' | 'reports'): number => last.reduce((n, r) => n + r[k], 0);
+  const enough = i.memberCount >= FLOORS.members && last.length >= 1 && sum('messages') + sum('posts') + sum('comments') > 0;
+  return {
+    shown: enough,
+    sentence: enough ? '' : STATS_FLOOR_SENTENCE,
+    week: enough ? [
+      { label: 'Messages', value: sum('messages') }, { label: 'Posts', value: sum('posts') }, { label: 'Comments', value: sum('comments') },
+      { label: 'Posters', value: Math.max(...last.map((r) => r.posters)) }, { label: 'New members', value: sum('new_members') }, { label: 'Reports', value: sum('reports') },
+    ] : [],
+    members: memberLabel(i.memberCount),
+    postedToday: postedTodayLine(i.postedToday),
+    quiet: i.lastMessageAt && i.nowMs - Date.parse(i.lastMessageAt) > 3 * 3600_000 ? `Last message ${agoShort(Date.parse(i.lastMessageAt), i.nowMs)}` : null,
+  };
+}

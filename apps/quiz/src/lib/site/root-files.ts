@@ -160,9 +160,12 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     // Daily games step 4: the pages of the Terrier, only with the flag on (lib/dle/seo.ts): the read of the day is not even made with it off.
     const live = site.features.dailyGuess ? await liveDleGames(db) : null;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
+    // COMMUNITY-1: /community/rules is indexable on every site (nothing unless NET_COMMUNITY_INDEXING is on).
+    const community = await communitySitemapEntries('hub');
     return [
       home,
       ...dle,
+      ...community,
       { path: '/privacy', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/legal', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, indexable like /legal (components/hub/legal).

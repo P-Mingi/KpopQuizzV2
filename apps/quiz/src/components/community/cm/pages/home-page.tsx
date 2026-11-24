@@ -18,6 +18,7 @@ import { utcDate } from '@/lib/ux-v1/p8/format';
 import { EventCard } from '../events/event-card';
 import { copyFor, SPACES_ERROR } from '../copy';
 import { SpaceCard } from '../home/space-card';
+import { BanNote } from '../home/ban-note';
 import { YourSpaces } from '../home/your-spaces';
 import { PostCardView } from '../board/post-card';
 import { RequestRow } from '../requests/request-row';
@@ -71,6 +72,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
           </header>
           <div className="cm-cols" style={{ marginTop: 8 }}>
             <div>
+              <BanNote spaceId={null} />
               <YourSpaces site={site} loungeName={copy.loungeName} loungePath={loungePath} />
               <section className="cm-section" id="cm-open" aria-labelledby="cm-open-h">
                 <h2 id="cm-open-h" className="cm-h2">Open spaces</h2>

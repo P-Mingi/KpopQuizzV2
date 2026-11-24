@@ -13,6 +13,8 @@ export interface CommunitySitemapRow { path: string; lastModified: Date; changeF
 
 export async function communitySitemapEntries(site: SiteId): Promise<CommunitySitemapRow[]> {
   if (!indexingOn()) return [];
+  // /community/rules is a trust page: indexable, on the three sites, listed with the flag (plan 10, request O2 of lane D).
+  const rules: CommunitySitemapRow[] = [{ path: '/community/rules', lastModified: new Date('2026-11-24T00:00:00Z'), changeFrequency: 'weekly', priority: 0.4 }];
   try {
     const { createPublicReadClient } = await import('@/lib/supabase/server');
     const db = createPublicReadClient();
@@ -20,14 +22,14 @@ export async function communitySitemapEntries(site: SiteId): Promise<CommunitySi
       .select('id, slug, space_id, status, featured_at, locked_at, indexable, search_opt_in, author_kind, updated_at, edited_at')
       .eq('site_id', site).eq('status', 'visible').eq('indexable', true).not('featured_at', 'is', null).order('featured_at', { ascending: false }).limit(1000);
     const rows = (data ?? []) as Array<{ id: number; slug: string; space_id: number; status: 'visible'; featured_at: string; locked_at: string | null; indexable: boolean; search_opt_in: boolean; author_kind: 'fan' | 'system'; updated_at: string; edited_at: string | null }>;
-    if (rows.length === 0) return [];
+    if (rows.length === 0) return rules;
     const ids = [...new Set(rows.map((r) => r.space_id))];
     const { data: sp } = await db.from('cm_spaces').select('id, slug').in('id', ids);
     const slugOf = new Map(((sp ?? []) as Array<{ id: number; slug: string }>).map((s) => [s.id, s.slug]));
-    return rows
+    return [...rules, ...rows
       .filter((r) => slugOf.has(r.space_id) && rowIndexable({ indexable: r.indexable, featured: true, status: r.status, locked: r.locked_at !== null, searchOptIn: r.search_opt_in, authorKind: r.author_kind }, true))
-      .map((r) => ({ path: postPath(slugOf.get(r.space_id)!, r.id, r.slug), lastModified: new Date(r.edited_at ?? r.updated_at), changeFrequency: 'weekly' as const, priority: 0.5 }));
+      .map((r) => ({ path: postPath(slugOf.get(r.space_id)!, r.id, r.slug), lastModified: new Date(r.edited_at ?? r.updated_at), changeFrequency: 'weekly' as const, priority: 0.5 }))];
   } catch {
-    return [];
+    return rules;
   }
 }
