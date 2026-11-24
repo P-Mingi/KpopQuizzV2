@@ -185,18 +185,14 @@ export function messagePatch(req: Request, ctx: { params: Params }): Promise<Nex
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     if (!onlyKeys(raw, ['body', 'remove_gif']) || typeof raw.body !== 'string' || (raw.remove_gif !== undefined && typeof raw.remove_gif !== 'boolean')) return badShape();
     if (raw.body.length > SIZES.chatBody * 2) return failBody(422, { error: 'too_long', limit: SIZES.chatBody });
-    // The channel of a message is not in the contract's reads: the filter runs with the names of every space the fan is in.
-    const state = await cmUser(user.id).call('cm_viewer_state', { p_site: kit().site });
-    const infos = (await Promise.all(state.spaces.filter((s) => s.chat_channel_id !== null).map((s) => channelInfo(user, s.chat_channel_id!, state)))).filter((x): x is NonNullable<typeof x> => x !== null);
-    const lowest = infos.find((i) => i.tier === 'new') ?? infos[0] ?? null;
-    const fctx = await filterContextFor(lowest, 'chat');
-    const names = new Set<string>();
-    for (const i of infos) for (const n of await kit().names(i.space)) names.add(n);
-    const { compileNames } = await import('../filters');
-    const s = await screenText(user, raw.body, { ...fctx, names: compileNames([...names]) }, lowest?.space.id ?? null);
+    // The room of the message (R1): its own names and the fan's tier there.
+    const mctx = await cmService().call('cm_message_ctx', { p_message: id });
+    const info = await channelInfo(user, mctx.channel_id);
+    const fctx = await filterContextFor(info, 'chat');
+    const s = await screenText(user, raw.body, fctx, info?.space.id ?? mctx.space_id);
     if (s.refusal) return s.refusal;
     if (s.hold) return failBody(422, { error: 'blocked_term' }); // an edit is never held: nothing to hold it with
-    const entities = lowest ? buildEntities(raw.body, await mentionMap(user, lowest.space.id, raw.body), () => true, MENTION_CAP + 1) : null;
+    const entities = buildEntities(raw.body, await mentionMap(user, mctx.space_id, raw.body), () => true, MENTION_CAP + 1);
     const r = await cmService().call('cm_edit_message', { p_actor: user.id, p_message: id, p_body: raw.body, ...(entities ? { p_entities: entities } : {}), ...(raw.remove_gif === true ? { p_remove_gif: true } : {}) });
     if (r.message.status === 'visible') await dispatch(r.effects, [msgEdit(r.message)], kit().loaders);
     return json(200, { message: r.message });

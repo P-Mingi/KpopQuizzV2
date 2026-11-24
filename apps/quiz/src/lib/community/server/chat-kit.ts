@@ -12,8 +12,11 @@ import { gifProvider } from '../flags';
 import { supabaseMediaStore } from '../gifs/media-store';
 import { supabaseQuizReader } from './cards';
 import { SITE_ID } from '@/lib/site/registry';
+import { cmService } from './rpc';
+import { verifiedUser } from './session';
+import type { VerifiedUser } from './session';
 
-import type { CmSpaceView, RtRoomState, CmMessageOut } from '../contract.types';
+import type { CmSpaceView } from '../contract.types';
 import type { FilterTermSet, GifFilterContext, LinkAllowEntry } from '../filters';
 import type { GifAdapter } from '../gifs/provider';
 import type { MediaStore } from '../gifs/media-store';
@@ -22,7 +25,7 @@ import type { EffectLoaders } from './send';
 import type { SiteId } from '../types';
 import type { NetOriginEnv } from '@/lib/site/registry';
 
-export interface VerifiedUser { id: string; aal: 'aal1' | 'aal2' }
+export type { VerifiedUser };
 
 /** The words and lists a filter needs, loaded once in a while (5 minutes) and shared by every room of the site. */
 export interface FilterBase { terms: FilterTermSet; linkAllow: readonly (string | LinkAllowEntry)[] | undefined }
@@ -91,19 +94,6 @@ async function defaultNames(space: Pick<CmSpaceView, 'id' | 'name' | 'fandom_nam
   return out;
 }
 
-async function defaultUser(): Promise<VerifiedUser | null> {
-  const { createServerClient } = await import('@/lib/supabase/server');
-  const supabase = await createServerClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  let aal: 'aal1' | 'aal2' = 'aal1';
-  try {
-    const { data: lvl } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (lvl?.currentLevel === 'aal2') aal = 'aal2';
-  } catch { /* aal1 */ }
-  return { id: data.user.id, aal };
-}
-
 function defaultAdapter(): GifAdapter | null {
   const p = gifProvider();
   if (p === 'fixture') return fixtureAdapter();
@@ -117,27 +107,10 @@ let adapterMemo: { p: string | null; a: GifAdapter | null } | null = null;
 
 const gifCache = new GifPageCache();
 
-const supaLoaders: EffectLoaders = {
-  async roomState(channel) {
-    const { createServiceRoleClient } = await import('@/lib/supabase/server');
-    const { data } = await createServiceRoleClient().from('cm_channels').select('id, status, slow_mode_s, slow_temp_s, slow_temp_until, locked_until').eq('id', channel).limit(1).maybeSingle();
-    if (!data) return null;
-    const r = data as { id: number; status: RtRoomState['status']; slow_mode_s: number; slow_temp_s: number | null; slow_temp_until: string | null; locked_until: string | null };
-    return { channel_id: r.id, status: r.status, slow_mode_s: r.slow_mode_s, slow_temp_s: r.slow_temp_s, slow_temp_until: r.slow_temp_until, locked_until: r.locked_until };
-  },
-  async message(id) {
-    const { createServiceRoleClient } = await import('@/lib/supabase/server');
-    const { data } = await createServiceRoleClient().from('cm_messages')
-      .select('id, channel_id, seq, kind, body, entities, embed, gif, status, reaction_counts, edited_at, created_at, author:profiles!cm_messages_author_id_fkey(id, username, display_name, avatar_url)')
-      .eq('id', id).limit(1).maybeSingle();
-    if (!data || (data as { status: string }).status !== 'visible') return null;
-    const r = data as unknown as Omit<CmMessageOut, 'author' | 'reply' | 'at'> & { created_at: string; author: { id: string; username: string; display_name: string | null; avatar_url: string | null } | null };
-    return {
-      id: r.id, channel_id: r.channel_id, seq: r.seq, kind: r.kind, body: r.body, entities: r.entities, embed: r.embed, gif: r.gif, status: r.status,
-      reaction_counts: r.reaction_counts ?? {}, edited_at: r.edited_at, at: r.created_at, reply: null,
-      author: r.author ? { id: r.author.id, handle: r.author.username, name: r.author.display_name ?? r.author.username, avatar: r.author.avatar_url, flair: null } : null,
-    };
-  },
+/** The reads of the effects go through the service RPCs of the contract (R2): no table is read from here. */
+const rpcLoaders: EffectLoaders = {
+  roomState: (channel) => cmService().call('cm_room_state', { p_channel: channel }),
+  message: (id) => cmService().call('cm_message_out', { p_message: id }),
 };
 
 function defaults(): ChatKit {
@@ -146,14 +119,14 @@ function defaults(): ChatKit {
   return {
     site: SITE_ID,
     originEnv: () => ({ NEXT_PUBLIC_NET_ORIGINS: process.env.NEXT_PUBLIC_NET_ORIGINS, VERCEL_ENV: process.env.VERCEL_ENV }),
-    user: defaultUser,
+    user: verifiedUser,
     now: () => Date.now(),
     adapter: () => adapterMemo!.a,
     media: supabaseMediaStore,
     quizzes: () => supabaseQuizReader({ NEXT_PUBLIC_NET_ORIGINS: process.env.NEXT_PUBLIC_NET_ORIGINS, VERCEL_ENV: process.env.VERCEL_ENV }),
     filterBase: defaultFilterBase,
     names: defaultNames,
-    loaders: supaLoaders,
+    loaders: rpcLoaders,
     gifCache,
   };
 }
