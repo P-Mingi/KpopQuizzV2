@@ -42,7 +42,8 @@ export function ChatIsland({ space, room, rooms, mods, window: win, gifProvider,
   const [busy, setBusy] = useState(false);
   const here = `/community/${space.slug}/chat/${room.slug}`;
 
-  if (v.status === 'loading') return <div className="cm-skel" aria-busy="true" />;
+  // The room's own box while the viewer loads (lane B S3: the late mount of an 800 px room moved the footer by 0.24 of CLS).
+  if (v.status === 'loading') return <div className="cmc-root cmc-root-sk" aria-busy="true" aria-label="Loading the chat" />;
   const wall = (mode: 'guest' | 'not_joined' | 'invite'): React.ReactElement => (
     <GuestChatWall
       mode={mode} roomName={room.name} topic={room.topic ?? null} spaceName={space.displayName} postedToday={postedToday} error={err} busy={busy}

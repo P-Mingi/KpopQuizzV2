@@ -76,3 +76,36 @@ Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the r
 ## Round 4 (train 03946ce): check-site-scope
 
 `server/cards.ts` reads `quizzes` with `.in('site_id', sites)`: `QuizReader.byId(id, sites)` takes the sites the asking space may show (`quizSitesFor(space site)`), so a quiz of another site is simply not found (a cross-site share is now 404, was 403). The quiz card route takes an optional `site` (the chat card sends the embed's site). `chat-test-support.ts` takes its origin and hrefs from `netOrigin` of the registry. `check-site-scope` no longer lists any lane B file.
+
+## S3 (o1-scratch): e2e, load, budgets
+
+Setup (all in `apps/quiz/e2e/community/seed/`): `scratch-seed.sql` (one DO block, scratch only, applied twice, second run changes nothing; real `cm_*` RPCs for onboarding, joins, grants, opening, posts, messages, pin, a hide and warn notice, event, request, a held line and a P0 report; it also completes the bare `auth.users` row of the fixture `mingi`, which GoTrue could not sign in, and creates no auth user) and `sessions.mts` (generateLink then SSR verify, storage states in the gitignored `e2e/.auth/`, TOTP enrolled for the moderator and the owner, secret in `~/kpq-o1/secrets/cm-e2e-totp.json` mode 600, never printed). The `oq_creator_*` fixtures are Team accounts and cannot join a space, so the cast is five named fixtures plus mingi (see the seed header). A kpop build with the community flags, `next start -p 3021` under `env.sh scratch`, `NEXT_PUBLIC_NET_ORIGINS=kpop=http://localhost:3021` (the Origin check compares with the site origin). Stopped and `.next` removed at the end.
+
+Fixed in my files during the run: the hover bar was `display: none` so a keyboard user could not reach Reply, React and More (now hidden with opacity, in the tab order); the GIF-locked line was hidden behind the new-member line; the room switched its panes with JS after hydration and the chat page mounted late (CLS 0.62 on a phone, 0.25 on desktop: both panes now in the HTML hidden by CSS, the pin bar overlays instead of pushing, and the loading box of `chat-island.tsx` has the room's size); a body with a wrong shape is now 400 before the 401 (contract section 6 order); the specs' selectors.
+
+Results (`--retries=0`, `COMMUNITY_E2E_WRITES=1`; lane B specs from the last run, other lanes from the full run):
+
+| spec | desktop pass/skip/fail | mobile pass/skip/fail |
+|---|---|---|
+| chat-api | 2/1/0 | 2/1/0 |
+| chat-guest | 4/0/0 | 4/0/0 |
+| chat-room | 13/0/0 | 13/0/0 |
+| gifs | 7/2/0 | 7/2/0 |
+| chat-cls | 14/0/6 | 20/0/0 (see below) |
+| guest (C) | 22/0/2 | 22/0/2 |
+| member (C) | 3/2/5 | 3/2/5 |
+| console (D) | 4/0/2 | 4/0/2 |
+| mod-queue, mod-action-sheet, mod-appeal (D) | 1/0/10 | 1/0/10 |
+| safety-notice (D) | 5/0/2 | 5/0/2 |
+| safety-public-notice, safety-rules (D) | 11/0/0 | 11/0/0 |
+| total | 86/5/27 | 92/5/21 |
+
+Lane B: 0 failures in both projects. The 3 skips per project: the flags-off run of `chat-api` (flags are on), and the two GIF tile specs, which counted tiles before the history had arrived (a race in my spec: fixed afterwards by waiting for the first row, NOT re-run because the build was already removed). Axe: `@axe-core/playwright` is present in node_modules, so `a11y()` ran full axe (lane C's `guest` spec fails its board on `aria-allowed-attr` of the filter chips: see S3-failures.md). The failures of other lanes, with spec, step, expected and received, are in `docs/o1/reports/CMB/S3-failures.md`, grouped by owner. The spoiler post spec needs an anime build, which no lane B spec covers, so it was not run.
+
+Load (real mode on scratch, 200 subscribers, 5 senders, 10 minutes, limit 500, owner O-4; app and runner on one laptop, Realtime and database on scratch): 158 messages sent (15 refused `rate_limited`, the new-member sender), 31,600 of 31,600 deliveries (loss 0.00 %), every subscriber complete (gap fill not needed), delivery p50 440 ms and p95 1,491 ms (budget 800 ms), send p50 411 ms and p95 965 ms (budget 400 ms). The two latency budgets are not met in this setup. The send time is the POST answer: every call is a round trip from the laptop to the remote database (viewer state, space read, member search, `cm_send`), the laptop was also compiling for three other lanes (load average 50 to 70), so the figures are an upper bound; they should be re-run on o1-dev with the app deployed next to the database before they are read as a verdict. The route does 3 to 5 sequential RPCs per send (channel context is cached 30 s); the first thing to trim if o1-dev shows the same is `cm_member_search` per mention and the `cm_viewer_state` of the channel lookup.
+
+Budgets from the real Next build (gzip): chat island chunk 20.8 KB, plus the shared chunk it loads with the GIF tile 13.0 KB (33.7 KB, budget 80 KB); the Supabase client is its own lazy chunk of 59.5 KB (not in the route manifest); the GIF picker is a lazy chunk of 3.0 KB (budget 14 KB); the GIF tile 2.1 KB measured alone with esbuild (it shares a chunk in the build, 3 KB budget); route client JS total 107 KB over 9 chunks (budget 170 KB).
+
+CLS (`chat-cls.spec.ts`, desktop project at explicit viewports, budget 0.05): chat room 0.0022 at 1440 and 0.0034 at 390 (before the fix 0.25 and 0.62); post 0.0017 and 0.0085; space and board at 1440 0.0002 and 0.0001. Over budget and not mine: home at 390 0.094 to 0.096, space 0.060 and board 0.059 at 390 (lane C). In the mobile project (Pixel 5, `isMobile`) the layout-shift observer reported 0.0000 for most pages, so those passes are not evidence: the desktop project is the one to read.
+
+Left: re-run the load test on o1-dev; the anime build for the spoiler and Anime Lounge chat; lane C's one-token fix of `chat-page.tsx` and its phone CLS; lane D's queue pages.

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import '@/styles/community/chat.css';
 import '@/styles/community/gifs.css';
 
+import { withBasePath } from '@/lib/site/base-path';
 import { ChatStore } from '@/lib/community/chat-store';
 import { openRoomSocket } from '@/lib/community/realtime-client';
 import { EDIT_WINDOW_MINUTES } from '@/lib/community/limits';
@@ -126,7 +127,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
 
   const ctx: RowCtx = useMemo(() => ({
     me: viewer.id, meHandle: viewer.handle, autoplay: viewer.gifAutoplay, canReact: space.status === 'open' && snap.channel?.status === 'open', muted,
-    noticeHref: space.noticeHref,
+    noticeHref: (id: number) => withBasePath(`/community/notices/${id}`),
     onReply: (m) => { setEditing(null); setReplyTo(m); setFocusKey((k) => k + 1); },
     onReact: (m, r, on) => { void store.react(m.id, r, on); },
     onReactors: (m, r) => { void loadReactors(m.id, r).then((res) => { if (res) setRx({ m, reaction: r, users: res.users, total: res.total }); }); },
@@ -137,7 +138,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
     onJump: (id) => { void jumpTo(id); },
     onUnmute: (uid) => { void muteFan(uid, false); setMuted((s) => { const n = new Set(s); n.delete(uid); return n; }); },
     onAuthorClick: props.onAuthorClick,
-  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, space.noticeHref, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick]);
+  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick]);
 
   // What closes the composer (reading always works): a lock, the end of an event, a resting space, a sanction.
   const now = Date.now();
@@ -159,24 +160,22 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
 
   const roomHeader = (
     <header className="cmc-hd">
-      {phone ? (
-        <button type="button" className="cmc-hd-t is-btn" aria-haspopup="dialog" aria-label={`#${room.name}. ${CHAT.switchRoom}`} onClick={() => setSwitcher(true)}><h1><span aria-hidden="true">#</span>{room.name}</h1><small>{space.displayName} ·</small></button>
-      ) : (
-        <div className="cmc-hd-t"><h1><span aria-hidden="true">#</span>{room.name}</h1>{room.topic ? <small>{room.topic}</small> : null}</div>
-      )}
+      {/* both headers are in the HTML; the CSS shows one (no switch after hydration: no layout shift) */}
+      <button type="button" className="cmc-hd-t is-btn cmc-only-phone" aria-haspopup="dialog" aria-label={`#${room.name}. ${CHAT.switchRoom}`} onClick={() => setSwitcher(true)}><h1><span aria-hidden="true">#</span>{room.name}</h1><small>{space.displayName} ·</small></button>
+      <div className="cmc-hd-t cmc-only-desk"><h1><span aria-hidden="true">#</span>{room.name}</h1>{room.topic ? <small>{room.topic}</small> : null}</div>
       <LiveBadge live={snap.live} lastAt={snap.lastMessageAt} />
     </header>
   );
 
   return (
     <div className="cmc-root" data-testid="chat-room" data-room={room.id} data-connection={snap.connection} ref={wrap}>
-      {!phone ? <ChannelList space={space} rooms={rooms} currentId={room.id} /> : null}
+      <ChannelList space={space} rooms={rooms} currentId={room.id} />
       <section className="cmc-chat" aria-label={`#${room.name}`}>
         {roomHeader}
         <ConnectionState connection={snap.connection} />
-        <PinnedBar pins={snap.pins} messages={messages} onOpen={() => (phone ? setPinsOpen(true) : list.current?.scrollToId(snap.pins[snap.pins.length - 1] ?? 0))} />
         <GifListProvider>
           <div className="cmc-stage">
+          <PinnedBar pins={snap.pins} messages={messages} onOpen={() => (phone ? setPinsOpen(true) : list.current?.scrollToId(snap.pins[snap.pins.length - 1] ?? 0))} />
             {snap.status === 'loading' ? <div className="cmc-skel" role="status" aria-label="Loading messages">{['70%', '45%', '85%', '55%'].map((w, i) => <div key={i}><i /><span style={{ width: w }} /></div>)}</div> : null}
             {snap.status === 'error' ? <div className="cmc-err" role="alert"><p>{CHAT.historyError}</p><button type="button" className="ux-btn ux-btn-ghost" onClick={() => void store.load()}>{CHAT.tryAgain}</button></div> : null}
             {snap.status === 'ready' ? (
@@ -219,16 +218,16 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
           <div className="cmc-closed" data-testid="composer-closed">{sanctionView.kind === 'mute' ? <MuteBanner {...bannerProps} /> : <SanctionBanner {...bannerProps} />}</div>
         ) : closed ? (
           <div className="cmc-closed" role="status" data-testid="composer-closed">{closed.icon}<div><b>{closed.title}</b>{closed.note ? <small>{closed.note}</small> : null}</div>{closed.href ? <a href={closed.href}>{closed.hrefLabel}</a> : null}</div>
-        ) : snap.status === 'ready' || snap.status === 'error' ? (
+        ) : (
           <Composer
             store={store} roomName={room.name} spaceId={space.id} spaceName={space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
             prefill={prefill}
           />
-        ) : null}
+        )}
       </section>
-      {!phone ? <DetailsPane room={room} space={space} slow={snap.channel?.slow_mode_s ?? 0} pins={snap.pins} messages={messages} mods={mods} notifLabel={props.notifLabel ?? CHAT.mentionsAndReplies} /> : null}
+      <DetailsPane room={room} space={space} slow={snap.channel?.slow_mode_s ?? 0} pins={snap.pins} messages={messages} mods={mods} notifLabel={props.notifLabel ?? CHAT.mentionsAndReplies} />
 
       {mod.sheets}
       <RoomSwitcher open={switcher} onClose={() => setSwitcher(false)} space={space} rooms={rooms} currentId={room.id} />

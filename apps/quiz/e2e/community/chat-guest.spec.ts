@@ -18,7 +18,7 @@ test.describe('the chat as a guest', () => {
     await page.goto(ROOM_URL);
     await expect(page.getByTestId('chat-wall')).toBeVisible();
     await expect(page.getByRole('heading', { name: /Sign in and join .* to read and chat\./ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByTestId('chat-wall').getByRole('button', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByTestId('composer')).toHaveCount(0);
     expect(calls).toEqual([]);
     expect(ws.filter((u) => u.includes('realtime'))).toEqual([]);
@@ -26,7 +26,7 @@ test.describe('the chat as a guest', () => {
 
   test('Sign in opens the sheet and closing it returns focus to the button', async ({ page }) => {
     await page.goto(ROOM_URL);
-    const btn = page.getByRole('button', { name: 'Sign in' });
+    const btn = page.getByTestId('chat-wall').getByRole('button', { name: 'Sign in' });
     await btn.click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');

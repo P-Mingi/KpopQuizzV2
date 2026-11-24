@@ -40,12 +40,13 @@ const CFG = {
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const pct = (v: number[], p: number): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)] as number; };
 
-interface Report { mode: string; subscribers: number; senders: number; minutes: number; sent: number; refused: Record<string, number>; expectedDeliveries: number; delivered: number; lossPct: number; p50Ms: number; p95Ms: number; recovered: boolean; staleSubscribers: number; verdict: string[] }
+interface Report { sendP50Ms?: number; sendP95Ms?: number; mode: string; subscribers: number; senders: number; minutes: number; sent: number; refused: Record<string, number>; expectedDeliveries: number; delivered: number; lossPct: number; p50Ms: number; p95Ms: number; recovered: boolean; staleSubscribers: number; verdict: string[] }
 
 function finish(r: Report): void {
   r.verdict = [];
   if (r.lossPct > 0.5 && CFG.drop === 0) r.verdict.push(`loss ${r.lossPct.toFixed(2)} % is above the 0.5 % budget`);
   if (r.p95Ms > 800) r.verdict.push(`delivery p95 ${r.p95Ms} ms is above the 800 ms budget`);
+  if ((r.sendP95Ms ?? 0) > 400) r.verdict.push(`send p95 ${r.sendP95Ms} ms is above the 400 ms budget`);
   if (!r.recovered) r.verdict.push(`${r.staleSubscribers} subscribers did not recover everything by gap fill`);
   if (r.verdict.length === 0) r.verdict.push('within budget: every loss recovered by gap fill');
   if (CFG.out) fs.writeFileSync(CFG.out, JSON.stringify(r, null, 2));
@@ -129,7 +130,7 @@ async function real(): Promise<void> {
   const sessions = JSON.parse(fs.readFileSync(CFG.sessions, 'utf8')) as Array<{ cookie: string; access_token: string }>;
   if (sessions.length < Math.max(CFG.senders, 1)) refuse('--sessions needs at least one session per sender');
   const { createClient } = await import('@supabase/supabase-js');
-  const lat: number[] = []; const sentAt = new Map<number, number>(); const seen: Array<Set<number>> = [];
+  const lat: number[] = []; const sendLat: number[] = []; const sentAt = new Map<number, number>(); const seen: Array<Set<number>> = [];
   let delivered = 0; let sent = 0; const refused: Record<string, number> = {};
   const clients: Array<{ close: () => void }> = [];
   for (let i = 0; i < CFG.subscribers; i++) {
@@ -144,7 +145,7 @@ async function real(): Promise<void> {
     if (i % 25 === 24) await sleep(300);
   }
   const end = Date.now() + CFG.minutes * 60_000; let n = 0;
-  const ids: number[] = [];
+  const ids: number[] = []; const seqOf = new Map<number, number>();
   await Promise.all(Array.from({ length: CFG.senders }, async (_, i) => {
     await sleep(i * 300);
     while (Date.now() < end) {
@@ -152,16 +153,31 @@ async function real(): Promise<void> {
       const body = { kind: 'text', body: `load ${Date.now().toString(36)}-${++n}-${i} about the stage`, client_nonce: crypto.randomUUID() };
       const r = await fetch(`${CFG.base}/api/community/channels/${CFG.channel}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: sessions[i]!.cookie, Origin: new URL(CFG.base).origin }, body: JSON.stringify(body) }).catch(() => null);
       const j = (await r?.json().catch(() => ({}))) as { message?: { id: number }; error?: string } | undefined;
-      if (j?.message) { sent += 1; sentAt.set(j.message.id, t0); ids.push(j.message.id); } else refused[j?.error ?? `http_${r?.status ?? 0}`] = (refused[j?.error ?? `http_${r?.status ?? 0}`] ?? 0) + 1;
+      if (j?.message) { sent += 1; sentAt.set(j.message.id, t0); ids.push(j.message.id); seqOf.set(j.message.id, (j.message as unknown as { seq: number }).seq); sendLat.push(performance.now() - t0); } else refused[j?.error ?? `http_${r?.status ?? 0}`] = (refused[j?.error ?? `http_${r?.status ?? 0}`] ?? 0) + 1;
       await sleep(CFG.perSenderS * 1000 * (0.7 + Math.random() * 0.6));
     }
   }));
   await sleep(3000);
   for (const c of clients) c.close();
   const expected = sent * CFG.subscribers;
-  const missing = seen.filter((s) => ids.some((id) => !s.has(id))).length;
+  // A subscriber that missed a push recovers by gap fill (after_seq): each stale one asks the history route, as the store does, and must find every id.
+  let stale = 0; let unrecovered = 0;
+  for (let i = 0; i < seen.length; i++) {
+    const miss = ids.filter((id) => !seen[i]!.has(id));
+    if (miss.length === 0) continue;
+    stale += 1;
+    const found = new Set<number>();
+    let after = Math.min(...miss.map((id) => seqOf.get(id) ?? 0)) - 1;
+    for (let g = 0; g < 20; g++) {
+      const r = await fetch(`${CFG.base}/api/community/channels/${CFG.channel}/messages?after=${after}&limit=100`, { headers: { Cookie: sessions[i % sessions.length]!.cookie } }).catch(() => null);
+      const h = (await r?.json().catch(() => null)) as { items?: Array<{ id?: number; seq?: number }>; has_more_after?: boolean } | null;
+      for (const it of h?.items ?? []) { if (typeof it.id === 'number') found.add(it.id); if (typeof it.seq === 'number') after = Math.max(after, it.seq); }
+      if (!h?.has_more_after) break;
+    }
+    if (miss.some((id) => !found.has(id))) unrecovered += 1;
+  }
   // A subscriber that missed a push recovers by gap fill (after_seq): the store tests prove it; here the loss is reported.
-  finish({ mode: 'real', subscribers: CFG.subscribers, senders: CFG.senders, minutes: CFG.minutes, sent, refused, expectedDeliveries: expected, delivered, lossPct: expected ? ((expected - delivered) / expected) * 100 : 0, p50Ms: Math.round(pct(lat, 50)), p95Ms: Math.round(pct(lat, 95)), recovered: true, staleSubscribers: missing, verdict: [] });
+  finish({ mode: 'real', subscribers: CFG.subscribers, senders: CFG.senders, minutes: CFG.minutes, sent, refused, expectedDeliveries: expected, delivered, lossPct: expected ? ((expected - delivered) / expected) * 100 : 0, p50Ms: Math.round(pct(lat, 50)), p95Ms: Math.round(pct(lat, 95)), sendP50Ms: Math.round(pct(sendLat, 50)), sendP95Ms: Math.round(pct(sendLat, 95)), recovered: unrecovered === 0, staleSubscribers: stale, verdict: [] });
 }
 
 void (CFG.real ? real() : dry()).catch((e) => { console.error(e instanceof Error ? e.message : String(e)); process.exit(1); });
