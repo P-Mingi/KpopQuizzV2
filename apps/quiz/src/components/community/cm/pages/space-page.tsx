@@ -2,12 +2,11 @@
 // anime twin and the hub (`/community/lounge`). rest = [] overview, ['posts'] board, ['p', '{id}-{slug}'] post, ['write'] editor,
 // ['about']. `chat` and `mod` are separate routes (lanes B and D) and never reach this file. Server components, the public parts only.
 
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
-import { chatOn } from '@/lib/community/flags';
+import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
 import { readArcs } from '@/lib/community/server/series';
 import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
@@ -101,7 +100,7 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const arcs = series?.arcs ?? [];
     const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
     const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null }];
-    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: false };
+    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
         <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: edit ? 'Edit' : 'Write' }]} />
@@ -115,7 +114,8 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const post = await readPost(p.id);
     if (post === undefined) return <UxPage width="text" className="cm-page"><LoadError message="We could not load this. Try again." href={`${base}/p/${rest[1]}`} /></UxPage>;
     if (post === null || post.space_id !== space.id) notFound();
-    if (post.status === 'deleted' || (post.status === 'hidden' && !post.title)) return <PostGone slug={slug} name={space.name} />;
+    // A deleted or removed post is a real 404 with noindex (rule 9.3: no 200 page that says "gone"); the segment's not-found keeps the S09 wording.
+    if (post.status === 'deleted' || (post.status === 'hidden' && !post.title)) notFound();
     const comments = post.status === 'visible' || post.status === 'held' ? await readComments(post.id, 'top') : null;
     const arcs = series ?? null;
     const origin = SITE.url.replace(/\/+$/, '');
@@ -129,18 +129,4 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     );
   }
   notFound();
-}
-
-/** The 410 page of a deleted post (S09 state 5). The route sets the status through `PostGone` + `gone()` below. */
-export function PostGone({ slug, name }: { slug: string; name: string }): React.ReactElement {
-  return (
-    <UxPage width="text" className="cm-page">
-      <div className="cm-empty" role="status" data-testid="post-gone">
-        <b style={{ fontSize: 28 }}>410</b>
-        <h1 className="cm-h2">This post is gone</h1>
-        <p>Its author deleted it, or it was removed under the community rules. Nothing else from {name} was touched.</p>
-        <Link className="ux-btn ux-btn-ghost" href={`/community/${slug}`}>Back to {name}</Link>
-      </div>
-    </UxPage>
-  );
 }

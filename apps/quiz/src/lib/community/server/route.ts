@@ -11,20 +11,19 @@ import { communityOn } from '../flags';
 import { CmError } from '../types';
 
 import { cmAnon, cmService, cmUser, errorAnswer } from './rpc';
-import { parseBody } from './cm-shape';
+import { parseJsonBody } from './body-checks';
 
 import type { NextRequest } from 'next/server';
 import type { NetOriginEnv } from '@/lib/site/registry';
 import type { SiteId } from '@/lib/site/types';
 import type { CmClient } from '../contract.types';
-import type { CmUser } from './cm-session';
-import type { P } from './cm-shape';
+import type { VerifiedUser } from './session';
 
 export interface RouteCtx<B> {
   req: NextRequest;
   site: SiteId;
   /** The verified user; null for a guest on a route that allows guests. */
-  user: CmUser | null;
+  user: VerifiedUser | null;
   body: B;
   params: Record<string, string>;
   /** The service role: every write RPC. */
@@ -36,13 +35,13 @@ export interface RouteCtx<B> {
 export interface RouteOpts<B> {
   /** `user`: a verified user is required (401 `unauthenticated`). */
   auth: 'anyone' | 'user';
-  body?: P<B>;
+  body?: (raw: unknown) => B | null;
   /** An empty request body is accepted as `{}` (a join with no invite code). */
   optionalBody?: boolean;
   /** Overrides for tests. */
   site?: SiteId;
   env?: NetOriginEnv;
-  getUser?: () => Promise<CmUser | null>;
+  getUser?: () => Promise<VerifiedUser | null>;
 }
 
 export function answer(status: number, body: unknown): NextResponse {
@@ -76,12 +75,12 @@ export function route<B = undefined>(opts: RouteOpts<B>, fn: Handler<B>): RouteF
         body = {} as B;
       } else {
         if (!(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) return fail('bad_shape');
-        const parsed = parseBody(text, opts.body);
+        const parsed = parseJsonBody(text, opts.body);
         if (!parsed.ok) return fail('bad_shape');
         body = parsed.v;
       }
     }
-    const user = await (opts.getUser ?? (await import('./cm-session')).verifiedUser)();
+    const user = await (opts.getUser ?? (await import('./session')).verifiedUser)();
     if (opts.auth === 'user' && !user) return fail('unauthenticated');
     const params = ctx ? await ctx.params : {};
     try {

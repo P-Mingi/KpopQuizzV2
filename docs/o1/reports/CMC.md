@@ -65,3 +65,18 @@ Name clashes at the merge: lane D and I both wrote `server/shape.ts` and `server
 After the merge of the train the anime build fails: `components/community/cm/chat/composer.tsx` (lane B) imports `@/lib/community/filters` (index), which now re-exports `filters/load.ts` (lane D), which imports `@/lib/supabase/server` (`next/headers`) into the client bundle. Fix for B or D: `composer.tsx` imports the engine files directly, or `index.ts` stops exporting `load.ts`. The builds before the merge (kpop, anime, hub flags on, kpop flags off) all finished with exit 0; the last tsc (after the merge) is clean (exit 0). Not rebuilt after the fix because it is not mine.
 
 Test failures after the merge, none in lane C files: lane D's "8: Staff: probation..." and lane B's chat files in `base-path-sinks.test.ts`.
+
+## Round 3 (rulings and the new items)
+
+- Merged `o1/cm` (b6aa970, then da4c0ab with lane B round 3).
+- **404, not 200 "gone"** (R-C-14): a deleted or removed post and a removed legacy post call `notFound()`; `[space]/[[...rest]]/not-found.tsx` (kpop and shared anime and hub file) draws the S09 state 5 wording through `pages/post-gone.tsx`. TWINS rows 23h and H-22.
+- **One `shape.ts` and one `session.ts`** (lane D's): `cm-shape.ts` and `cm-session.ts` are deleted. My routes use `Check`-style bodies (`server/bodies.ts`) and `VerifiedUser {id, aal}`; the aal check of the events route reads `c.user.aal`; the deletion helper reads the email itself. Missing from lane D's `shape.ts`, so kept in my own `server/body-checks.ts` on its primitives (list for lane D): `pattern(re, min, max)`, `uuid`, `isoTime`, `nested(parser)` (an `obj` as a field of another), `parseJsonBody(text, parser, maxBytes)`.
+- **S01 passport jump**: `home/jump-link.tsx`. A plain click on a K-pop card of the hub draws "Opening kpopquiz.org", "Same passport. You stay signed in." (guest: "Same passport on every Bunnyverse site.") and "Then kpopquiz.org/community/..." for 900 ms, then goes on; the link works without script. Anime cards (same origin) do not jump.
+- **GifBlockTool** is in the editor toolbar behind `gifsOn` and the provider, inserts the `gif` node with `{p,id,w,h,alt,spoiler}`; locked for a new member. `withFreshGifs(doc.gifs, write)` wraps `cm_post_create`, `cm_post_edit` and `cm_comment` (lane B's `withFreshGif`, one layer per GIF).
+- tsc exit 0; vitest: 70 files, 2186 tests passed (`src/lib/community`, `src/app/api/community`, `src/components/community`, `contract.test.ts`); kpop flags-on build exit 0.
+- **The four SEO gates**, on the kpop flags-on build served locally (`next start -p 3021`, offline database). They cannot pass on an offline database and none of their findings is a community URL:
+  - `check:indexability`: failed, `/{group}-name-all-members` pages in the sitemap answer HTTP 500 (they read the database).
+  - `check:sitemap-hygiene`: failed, priority hubs (`/bts-quiz`...) missing from the sitemap (the quiz and group reads failed).
+  - `check:metadata-dupes`: "passed: 63 checked URLs all have a unique title, a unique description"; the 11 `/…-name-all-members` URLs answered 500.
+  - `check:orphans`: failed at the floor, "the non-verse sitemap has 75 URLs, below the floor of 600" (the sitemap collapsed without the database).
+  - Community facts read from that server: `/community` answers 200 with `robots: noindex, follow`; `/sitemap.xml` holds no community URL while `NET_COMMUNITY_INDEXING` is off (as designed). The gates need o1-dev data: ORCH runs them in S3.

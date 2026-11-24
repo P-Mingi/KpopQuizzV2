@@ -3,11 +3,12 @@
 // cannot drift apart.
 
 import { blockBody, loadFilterContext, namesOfSpaces, recordHit, runFilters } from './guard';
+import { withFreshGif } from './gif-resolve';
 import { answer } from './route';
 
 import type { NextResponse } from 'next/server';
 import type { Tier } from '../filters';
-import type { FilterCategory } from '../types';
+import type { FilterCategory, GifProvider } from '../types';
 import type { RouteCtx } from './route';
 
 export type Guarded = { response: NextResponse } | { hold: FilterCategory | null; flag: FilterCategory | null; care: boolean };
@@ -23,4 +24,10 @@ export async function guardText(c: RouteCtx<unknown>, o: { spaceId: number | nul
     return { response: answer(422, blockBody(v)) };
   }
   return v.kind === 'allow' ? { hold: v.hold, flag: v.flag, care: v.care } : { hold: null, flag: null, care: false };
+}
+
+/** Runs a write that carries GIFs; each stale media row (decision 18) is re-resolved and the write retried (lane B's `withFreshGif`, one layer per GIF). */
+export async function withFreshGifs<T>(gifs: ReadonlyArray<{ p: GifProvider; id: string }>, write: () => Promise<T>): Promise<T> {
+  const run = gifs.reduceRight<() => Promise<T>>((next, g) => () => withFreshGif(g, next), write);
+  return run();
 }

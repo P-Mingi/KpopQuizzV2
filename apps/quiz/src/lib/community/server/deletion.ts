@@ -16,7 +16,7 @@ export interface DeletionStart { runAfter: string }
  * device, and sends the neutral notice. Returns the date the deletion runs, or null when it could not be recorded (the route
  * still answers: the fan is locked either way, and support sees the log line).
  */
-export async function startUnder13Deletion(userId: string, email: string | null, site: SiteId): Promise<DeletionStart | null> {
+export async function startUnder13Deletion(userId: string, site: SiteId): Promise<DeletionStart | null> {
   const { createServerClient, createServiceRoleClient } = await import('@/lib/supabase/server');
   const { data, error } = await createServiceRoleClient().rpc('passport_request_deletion', { p_user: userId, p_from_site: site, p_keep_quizzes: false });
   if (error || typeof data !== 'string') {
@@ -29,6 +29,7 @@ export async function startUnder13Deletion(userId: string, email: string | null,
   } catch {
     console.info(`[community] under13 signout failed ${site}`);
   }
+  const email = (await (await createServerClient()).auth.getUser().catch(() => null))?.data.user?.email ?? null;
   if (email) defer(() => sendDeletionNotice(email, runAfter, undefined, undefined, site));
   console.info(`[community] under13 deletion started ${site}`);
   return { runAfter };

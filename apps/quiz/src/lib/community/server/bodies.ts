@@ -1,38 +1,46 @@
-// COMMUNITY-1, lane C (CMC). The strict request bodies of the lane's routes (contract.types.ts: PostBodyIn, CommentBodyIn, ...).
-import { arr, bool, int, iso, json, nullable, obj, oneOf, opt, str } from './cm-shape';
+// COMMUNITY-1, lane C (CMC). The strict request bodies of the lane's routes (contract.types.ts: PostBodyIn, CommentBodyIn, ...), on lane D's `shape.ts`.
+import { isoTime, nested, pattern, uuid } from './body-checks';
+import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
 
 export const postBody = obj({
-  flair: str({ min: 1, max: 32 }),
-  title: str({ min: 1, max: 200 }),
-  body: json,
-  summary: opt(str({ max: 700 })),
-  cover: opt(nullable(json)),
-  spoiler_arc_ord: opt(nullable(int({ min: 0, max: 10000 }))),
+  flair: str(1, 32),
+  title: str(1, 200),
+  body: any,
+  summary: opt(str(0, 700)),
+  cover: opt(nullable(any)),
+  spoiler_arc_ord: opt(nullable(int(0, 10000))),
   search_opt_in: opt(bool),
-  poll: opt(obj({ options: arr(str({ min: 1, max: 200 }), { min: 2, max: 6 }), closes_at: iso })),
+  poll: opt(nested(obj({ options: arr(str(1, 200), 2, 6), closes_at: isoTime }))),
 });
 
-/** PATCH of a post: the same fields (a flair change is a staff action, a poll cannot be added later), both optional here. */
+/** PATCH of a post: the same fields (a flair change is a staff action, a poll cannot be added later). */
 export const postEditBody = obj({
-  flair: opt(str({ min: 1, max: 32 })),
-  title: str({ min: 1, max: 200 }),
-  body: json,
-  summary: opt(nullable(str({ max: 700 }))),
-  cover: opt(nullable(json)),
-  spoiler_arc_ord: opt(nullable(int({ min: 0, max: 10000 }))),
+  flair: opt(str(1, 32)),
+  title: str(1, 200),
+  body: any,
+  summary: opt(nullable(str(0, 700))),
+  cover: opt(nullable(any)),
+  spoiler_arc_ord: opt(nullable(int(0, 10000))),
   search_opt_in: opt(bool),
 });
 
-export const gifInput = obj({ p: oneOf(['klipy', 'fixture'] as const), id: str({ min: 1, max: 64, re: /^[A-Za-z0-9_-]+$/ }), alt: opt(str({ max: 100 })), spoiler: opt(bool) });
+export const gifInput = obj({ p: lit('klipy', 'fixture'), id: pattern(/^[A-Za-z0-9_-]+$/, 1, 64), alt: opt(str(0, 100)), spoiler: opt(bool) });
 
-export const commentBody = obj({ parent_id: opt(int({ min: 1 })), body: opt(str({ min: 1, max: 4000 })), gif: opt(gifInput) });
-export const editBody = obj({ body: str({ min: 0, max: 4000 }), remove_gif: opt(bool) });
-export const heartBody = obj({ target_type: oneOf(['post', 'comment'] as const), target_id: int({ min: 1 }), on: bool });
-export const voteBody = obj({ option_id: int({ min: 0, max: 100 }) });
-export const blocksBody = obj({ other: str({ re: /^[0-9a-f-]{36}$/i }), kind: oneOf(['mute', 'block'] as const), on: bool });
-export const requestBody = obj({ target: str({ min: 1, max: 80, re: /^[a-z0-9-]+$/ }), on: bool, would_moderate: opt(bool) });
+export const commentBody = obj({ parent_id: opt(int(1)), body: opt(str(1, 4000)), gif: opt(nested(gifInput)) });
+export const editBody = obj({ body: str(0, 4000), remove_gif: opt(bool) });
+export const heartBody = obj({ target_type: lit('post', 'comment'), target_id: int(1), on: bool });
+export const voteBody = obj({ option_id: int(0, 100) });
+export const blocksBody = obj({ other: uuid, kind: lit('mute', 'block'), on: bool });
+export const requestBody = obj({ target: pattern(/^[a-z0-9-]+$/, 1, 80), on: bool, would_moderate: opt(bool) });
 export const eventBody = obj({
-  space: int({ min: 1 }), id: opt(int({ min: 1 })), kind: oneOf(['office_hours', 'quiz_night', 'comeback', 'episode', 'other'] as const),
-  title: str({ min: 1, max: 120 }), body: opt(str({ max: 700 })), starts_at: iso, ends_at: iso, channel: opt(int({ min: 1 })),
-  live_room_code: opt(str({ min: 1, max: 12, re: /^[A-Z0-9]+$/ })), status: opt(oneOf(['scheduled', 'cancelled', 'done'] as const)),
+  space: int(1), id: opt(int(1)), kind: lit('office_hours', 'quiz_night', 'comeback', 'episode', 'other'),
+  title: str(1, 120), body: opt(str(0, 700)), starts_at: isoTime, ends_at: isoTime, channel: opt(int(1)),
+  live_room_code: opt(pattern(/^[A-Z0-9]+$/, 1, 12)), status: opt(lit('scheduled', 'cancelled', 'done')),
 });
+
+export const onboardBody = obj({ birth_ym: pattern(/^\d{4}-\d{2}-01$/), rules_version: int(1), bell_mentions: opt(bool), digest_weekly: opt(bool) });
+export const prefsBody = obj({ bell_mentions: opt(bool), digest_weekly: opt(bool), gif_autoplay: opt(bool), space: opt(int(1)), space_notif: opt(lit('mentions', 'none')) });
+export const rulesBody = obj({ version: int(1) });
+export const joinBody = obj({ invite_code: opt(pattern(/^[A-Za-z0-9-]+$/, 4, 64)) });
+export const redeemBody = obj({ code: pattern(/^[A-Za-z0-9-]+$/, 4, 64) });
+export const remindBody = obj({ on: bool });
