@@ -1,0 +1,85 @@
+// COMMUNITY-1 flags (plan 11.11 and 17.15; docs/o1/contracts/flags-env.md, rows NET_COMMUNITY to NET_COMMUNITY_GIF_PROVIDER).
+// Lane A (CMA) owns this file. Every flag is off by default on every site and is set per Vercel project (kpopquiz, otakuquiz,
+// fandomverse): the "per site" switch is the project, the build reads its own environment. Both UX flags
+// (NEXT_PUBLIC_UX_V1, NEXT_PUBLIC_UX_V12) stay required on a non-kpop build and are checked elsewhere (next.config.ts).
+//
+//   NET_COMMUNITY               server  pages, /api/community/* routes and crons act. Off: kpop and anime /community render today's
+//                                       page, the hub /community is a 404, every new route answers 404 (/api/community/fans unchanged),
+//                                       crons answer `disabled`.
+//   NEXT_PUBLIC_NET_COMMUNITY   public  the twin: nav mention dot, entry points, client islands (inlined at build).
+//   NET_COMMUNITY_CHAT          server  chat rooms, Realtime topics, chat routes (needs NET_COMMUNITY).
+//   NET_COMMUNITY_EMAIL         server  digest and moderation emails (needs NET_COMMUNITY).
+//   NET_COMMUNITY_INDEXING      server  eligible featured posts are index, follow, in the sitemap (needs NET_COMMUNITY).
+//   NET_COMMUNITY_GIFS          server  the GIF button, picker, three GIF routes and GIF writes (needs NET_COMMUNITY and a provider).
+//   NET_COMMUNITY_GIF_PROVIDER  server  `klipy` or `fixture`; unset or anything else: GIFs act as off.
+//
+// Public flags are read with the full `process.env.NAME` so Next inlines them in client code.
+
+import { flagOn } from '@/lib/site/registry';
+
+import type { GifProvider } from './types';
+
+interface Env {
+  readonly NET_COMMUNITY?: string | undefined;
+  readonly NEXT_PUBLIC_NET_COMMUNITY?: string | undefined;
+  readonly NET_COMMUNITY_CHAT?: string | undefined;
+  readonly NET_COMMUNITY_EMAIL?: string | undefined;
+  readonly NET_COMMUNITY_INDEXING?: string | undefined;
+  readonly NET_COMMUNITY_GIFS?: string | undefined;
+  readonly NET_COMMUNITY_GIF_PROVIDER?: string | undefined;
+}
+
+/** The pieces a test replaces. Defaults read the build's site and `process.env` (written out in full so Next inlines the public flag). */
+export interface CommunityFlagCtx {
+  readonly env?: Env;
+}
+
+function envOf(ctx: CommunityFlagCtx | undefined): Env {
+  return (
+    ctx?.env ?? {
+      NET_COMMUNITY: process.env.NET_COMMUNITY,
+      NEXT_PUBLIC_NET_COMMUNITY: process.env.NEXT_PUBLIC_NET_COMMUNITY,
+      NET_COMMUNITY_CHAT: process.env.NET_COMMUNITY_CHAT,
+      NET_COMMUNITY_EMAIL: process.env.NET_COMMUNITY_EMAIL,
+      NET_COMMUNITY_INDEXING: process.env.NET_COMMUNITY_INDEXING,
+      NET_COMMUNITY_GIFS: process.env.NET_COMMUNITY_GIFS,
+      NET_COMMUNITY_GIF_PROVIDER: process.env.NET_COMMUNITY_GIF_PROVIDER,
+    }
+  );
+}
+
+/** The guard of every new community page, `/api/community/*` route and cron: NET_COMMUNITY on. */
+export function communityOn(ctx?: CommunityFlagCtx): boolean {
+  return flagOn(envOf(ctx).NET_COMMUNITY);
+}
+
+/** The public twin: client islands, the nav mention dot, the entry points. Inlined at build, so it needs a redeploy. */
+export function communityPublicOn(ctx?: CommunityFlagCtx): boolean {
+  return flagOn(envOf(ctx).NEXT_PUBLIC_NET_COMMUNITY);
+}
+
+/** Live chat: rooms, Realtime topics, the send routes. Needs NET_COMMUNITY. */
+export function chatOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_CHAT);
+}
+
+/** The weekly digest and the moderation notice emails. Needs NET_COMMUNITY. */
+export function emailOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_EMAIL);
+}
+
+/** Eligible featured posts are index, follow and in the sitemap. Needs NET_COMMUNITY. */
+export function indexingOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_INDEXING);
+}
+
+/** The configured GIF adapter: `klipy`, `fixture`, or null (unset or any other value: GIFs act as off). */
+export function gifProvider(ctx?: CommunityFlagCtx): GifProvider | null {
+  const v = envOf(ctx).NET_COMMUNITY_GIF_PROVIDER?.trim();
+  return v === 'klipy' || v === 'fixture' ? v : null;
+}
+
+/** GIFs: the button, the picker, the three routes and GIF writes. Needs NET_COMMUNITY, NET_COMMUNITY_GIFS and a valid provider. */
+export function gifsOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_GIFS) && gifProvider(ctx) !== null;
+}
