@@ -477,6 +477,15 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NEXT_PUBLIC_NET_CARDS_BRIDGES', scope: 'public', lane: 'ORCH', reserved: false },
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
+  // COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 11.11 and 17.15): all off by default, set per Vercel project. The lane column reads ORCH like Cards;
+  // the readers are lib/community/flags.ts (communityOn(), chatOn(), emailOn(), indexingOn(), gifsOn()) and the public twin in client islands.
+  { name: 'NET_COMMUNITY', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NEXT_PUBLIC_NET_COMMUNITY', scope: 'public', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_CHAT', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_EMAIL', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_INDEXING', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_GIFS', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_GIF_PROVIDER', scope: 'server', lane: 'ORCH', reserved: false },
 ];
 
 /** Existing switches the run never changes (BACKLOG 5.1 "untouched"). */
@@ -487,7 +496,7 @@ export const UNTOUCHED_FLAGS: readonly string[] = [
 /** Secret names of the run (BACKLOG 5.1). Values never enter the repo, a log or a report. */
 export const O1_SECRET_NAMES: readonly string[] = [
   'PASSPORT_TICKET_SECRET', 'PASSPORT_REVALIDATE_SECRET', 'SEND_EMAIL_HOOK_SECRET',
-  'RESEND_API_KEY', 'NET_IP_HASH_SALT', 'NEXT_PUBLIC_GOOGLE_CLIENT_ID',
+  'RESEND_API_KEY', 'NET_IP_HASH_SALT', 'NEXT_PUBLIC_GOOGLE_CLIENT_ID', 'KLIPY_API_KEY',
 ];
 
 /**

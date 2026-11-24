@@ -53,6 +53,13 @@ kpopquiz.org is byte-identical (parity).
 | `NEXT_PUBLIC_NET_CARDS_BRIDGES` | public | ORCH | the public twin of NET_CARDS_BRIDGES, set together with it: the Binder link of the account menu, the quiz-end and Kpopdle-win lines (client code) | they compile to nothing |
 | `NET_CARDS_ADS` | server | ORCH | with NET_CARDS, hub only: `POST /api/cards/ad/ticket` and `/ad/grant` (`cardsAdsOn()`; also needs `CARDS_ADS_PER_DAY` above 0) | both answer 409 `disabled`. Default |
 | `NEXT_PUBLIC_NET_CARDS_ADS` | public | ORCH | hub only: the rewarded ad button, the binder banner, the consent banner (`cardsAdsPublicOn()`) | no ad UI, no ad script. kpopquiz.org never loads one whatever the value |
+| `NET_COMMUNITY` | server | ORCH | Bunnyverse community (docs/community/PLAN-community.md 11.11): the new community pages, `/api/community/*` routes and crons act for the site of the build (`lib/community/flags.ts` `communityOn()`). Needs the SQL files C01 to C07; the code is inert without them (readers fail closed). Both UX flags stay required | kpop and anime `/community` render exactly today's page; the hub `/community` is a 404; every new `/api/community/*` route answers 404 (`/api/community/fans` unchanged); the community crons answer `disabled`. Default |
+| `NEXT_PUBLIC_NET_COMMUNITY` | public | ORCH | the public twin of NET_COMMUNITY, set together with it: the nav mention dot, the entry points (quiz results, comments line, group hub card, hub tab target, Burrow line) and the client islands (client code) | none of them rendered; quiz and group pages keep their bytes |
+| `NET_COMMUNITY_CHAT` | server | ORCH | with NET_COMMUNITY: chat rooms, the Realtime topics, the chat send routes (`chatOn()`) | spaces are boards only, the Chat tab is hidden, chat routes answer 404. Default |
+| `NET_COMMUNITY_EMAIL` | server | ORCH | with NET_COMMUNITY: the weekly digest and the moderation notice emails (`emailOn()`) | in-app only, no email is sent. Default |
+| `NET_COMMUNITY_INDEXING` | server | ORCH | with NET_COMMUNITY: an eligible featured post (`lib/community/indexability.ts`) is index, follow, in the sitemap and the IndexNow outbox (`indexingOn()`) | every post is noindex with no sitemap entry. Default |
+| `NET_COMMUNITY_GIFS` | server | ORCH | with NET_COMMUNITY and a valid `NET_COMMUNITY_GIF_PROVIDER`: the GIF button, the picker, the three GIF routes and GIF writes act (`gifsOn()`); `/api/community/me` says `gifs.on` | every GIF route answers 404, a write with a GIF answers 404 `gif_off`, existing GIFs render "GIF unavailable" with their alt text, `gifs.on` is false. Default |
+| `NET_COMMUNITY_GIF_PROVIDER` | server | ORCH | `klipy` (production) or `fixture` (dev, CI, e2e: files of `e2e/fixtures/gifs/`) picks the GIF adapter (`gifProvider()`) | unset or any other value: GIFs act as off, whatever NET_COMMUNITY_GIFS says. Default |
 
 Reading a reserved flag in code is a review finding (R-SEC).
 
@@ -117,6 +124,7 @@ values are set by the owner at launch. Unit tests use obviously fake literals bu
 | `RESEND_API_KEY` | Supabase Edge Function `send-email`; X1's waitlist script, owner-run | n/a | sending branded emails |
 | `NET_IP_HASH_SALT` | the three Vercel projects (server) | yes | IP hash of rate limits (`/api/n/b`, authorize, redeem) and of `handoff_events` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | the anime and hub projects (public, not a secret value) | no: one Google project per site | Google Identity Services button of that site; unset on kpop (`googleClientIdEnv: null`) |
+| `KLIPY_API_KEY` | the three Vercel projects (server, Sensitive) | yes | KLIPY API calls from `lib/community/gifs/providers/klipy.ts` only; never in a response, a log, a URL or the repo (plan 17.2). Production key in Production, test key in Preview. The owner creates it (K-G1) |
 
 ## 6. Dev hosts, ports and run variables
 

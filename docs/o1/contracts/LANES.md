@@ -67,7 +67,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 
 | lane | SQL files | TWINS rows | copy namespaces | endpoints | modules | flags | formats written |
 |---|---|---|---|---|---|---|---|
-| ORCH | D01, D03, 018, 019, 020, 022, 023, 024, L13, L14, L15 | none | none | none | none | NET_CARDS, NEXT_PUBLIC_NET_CARDS, NET_CARDS_BRIDGES, NEXT_PUBLIC_NET_CARDS_BRIDGES, NET_CARDS_ADS, NEXT_PUBLIC_NET_CARDS_ADS | none |
+| ORCH | D01, D03, 018, 019, 020, 022, 023, 024, L13, L14, L15 | none | none | none | none | NET_CARDS, NEXT_PUBLIC_NET_CARDS, NET_CARDS_BRIDGES, NEXT_PUBLIC_NET_CARDS_BRIDGES, NET_CARDS_ADS, NEXT_PUBLIC_NET_CARDS_ADS, NET_COMMUNITY, NEXT_PUBLIC_NET_COMMUNITY, NET_COMMUNITY_CHAT, NET_COMMUNITY_EMAIL, NET_COMMUNITY_INDEXING, NET_COMMUNITY_GIFS, NET_COMMUNITY_GIF_PROVIDER | none |
 | F0 | none | none | none | none | none | none | none |
 | F0s | none | none | none | none | none | none | none |
 | Q0a | none | none | none | none | none | none | none |
