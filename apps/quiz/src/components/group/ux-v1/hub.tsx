@@ -536,19 +536,20 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               </section>
             ) : null}
 
-            {/* COMMUNITY-1 (board S35, plan 3.3 and 10): the Fan space card and "From the fans". Rendered only with NET_COMMUNITY on: off, the hub is today's. */}
-            {communityOn() ? <CommunityHubBlocks site={SITE_ID} groupSlug={g.slug} groupName={g.name} /> : null}
-
-            {articles.length > 0 ? (
-              <section className="p3-side-sec" aria-labelledby="p3-read-h">
-                <SectionHeader id="p3-read-h" title={`Read more about ${g.name}`} />
-                <div className="ux-rows">
-                  {articles.map((a) => (
-                    <UxRow key={a.slug} href={`/articles/${a.slug}`} lead={<span className="p3-rowico"><Icon name="book" /></span>} title={a.label} />
-                  ))}
-                </div>
-              </section>
-            ) : null}
+            {/* COMMUNITY-1 (board S35, plan 3.3 and 10): the Fan space card and "From the fans" go before "Read more", only with NET_COMMUNITY on. The slot holds the same single child as today with the flag off (parity trees of o1-kpop-tree). */}
+            {(() => {
+              const readMore = articles.length > 0 ? (
+                <section className="p3-side-sec" aria-labelledby="p3-read-h">
+                  <SectionHeader id="p3-read-h" title={`Read more about ${g.name}`} />
+                  <div className="ux-rows">
+                    {articles.map((a) => (
+                      <UxRow key={a.slug} href={`/articles/${a.slug}`} lead={<span className="p3-rowico"><Icon name="book" /></span>} title={a.label} />
+                    ))}
+                  </div>
+                </section>
+                ) : null;
+              return communityOn() ? <><CommunityHubBlocks site={SITE_ID} groupSlug={g.slug} groupName={g.name} />{readMore}</> : readMore;
+            })()}
 
             {showMastered || showAccuracy || showFans ? (
               <section className="p3-side-sec" aria-labelledby="p3-fk-h">
