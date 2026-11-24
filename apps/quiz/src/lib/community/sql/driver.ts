@@ -143,8 +143,17 @@ export class SqlDriver implements CaseDriver {
     await this.db.query('delete from auth.mfa_factors where user_id = $1', [this.world.user[user]]);
     if (on) await this.db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [this.world.user[user]]);
   }
-  async setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void> {
-    await this.db.query('update public.profiles set bio = coalesce($2, bio), xp = coalesce($3, xp), bias = coalesce($4, bias) where id = $1', [this.world.user[user], p.bio ?? null, p.xp ?? null, p.bias ?? null]);
+  async setProfile(user: string, p: { bio?: string; xp?: number; site?: Site; bias?: string; pinned?: string }): Promise<void> {
+    const u = this.world.user[user];
+    await this.db.query('update public.profiles set bio = coalesce($2, bio), bias = coalesce($3, bias) where id = $1', [u, p.bio ?? null, p.bias ?? null]);
+    if (p.xp !== undefined) {
+      if (!p.site || p.site === 'kpop') await this.db.query('update public.profiles set xp = $2 where id = $1', [u, p.xp]);
+      else await this.db.query('update public.world_memberships set xp = $3 where user_id = $1 and site_id = $2', [u, p.site, p.xp]);
+    }
+    if (p.pinned !== undefined) await this.db.query('update public.profiles set pinned_badge_id = $2 where id = $1', [u, p.pinned]);
+  }
+  async addQuiz(user: string, group: keyof World['group']): Promise<void> {
+    await this.db.query(`insert into public.quizzes (creator_id, group_id, status) values ($1, $2, 'published')`, [this.world.user[user], this.world.group[group]]);
   }
   async addBadge(user: string, id: string, name: string): Promise<void> {
     await this.db.query(`insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text) values ($1, $2, 'x', 'star', '#fff', '#000', '#000') on conflict do nothing`, [id, name]);
