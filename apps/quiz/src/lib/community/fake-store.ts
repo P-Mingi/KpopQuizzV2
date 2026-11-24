@@ -584,6 +584,25 @@ export class FakeCommunity {
     return { last_read_seq: r.last_read_seq };
   }
 
+  rpc_cm_message_ctx(a: RpcArgs<'cm_message_ctx'>): RpcResult<'cm_message_ctx'> {
+    const m = this.must(this.messages.find((x) => x.id === a.p_message), 'not_found');
+    return { channel_id: m.channel_id, space_id: m.space_id };
+  }
+
+  rpc_cm_message_out(a: RpcArgs<'cm_message_out'>): RpcResult<'cm_message_out'> {
+    const m = this.messages.find((x) => x.id === a.p_message && x.status === 'visible');
+    return m ? this.msgOut(m, null) : null;
+  }
+
+  rpc_cm_room_state(a: RpcArgs<'cm_room_state'>): RpcResult<'cm_room_state'> {
+    const c = this.channel(a.p_channel);
+    const slow = this.slowTempActive(c);
+    return {
+      channel_id: c.id, status: c.status, slow_mode_s: c.slow_mode_s, slow_temp_s: slow ? c.slow_temp_s : null, slow_temp_until: slow ? c.slow_temp_until : null,
+      locked_until: c.status === 'locked' ? c.locked_until : null,
+    };
+  }
+
   rpc_cm_member_search(a: RpcArgs<'cm_member_search'>, viewer: Uuid | null): RpcResult<'cm_member_search'> {
     const v = this.must(viewer, 'unauthorized');
     const sp = this.space(a.p_space);
