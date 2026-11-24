@@ -43,9 +43,9 @@ case "${1:-}" in
     for p in desktop mobile; do
       sql scratch-reset-fresh.sql >/dev/null && pw --project=$p e2e/community/member.spec.ts -g 'onboarding' > "$OUT/member-onboarding-$p.log" 2>&1; echo "onboarding $p exit $?"
       pw --project=$p e2e/community/member.spec.ts --grep-invert 'onboarding|under 15' > "$OUT/member-rest-$p.log" 2>&1; echo "member rest $p exit $?"
-      sql scratch-reset-fresh.sql >/dev/null && pw --project=$p e2e/community/member.spec.ts -g 'under 15' > "$OUT/member-under15-$p.log" 2>&1; echo "under 15 $p exit $?"
+      sql scratch-reset-fresh.sql >/dev/null && sql scratch-under15.sql >/dev/null && pw --project=$p e2e/community/member.spec.ts -g 'under 15' > "$OUT/member-under15-$p.log" 2>&1; echo "under 15 $p exit $?"
     done
-    sql scratch-seed.sql | tail -1   # puts the fan back as a new member of stray-kids
+    sql scratch-reset-fresh.sql >/dev/null; sql scratch-seed.sql | tail -1   # puts the fan back as a new member of stray-kids
     ;;
   anime)
     specs_env; export BASE_ANIME="http://localhost:3022"
