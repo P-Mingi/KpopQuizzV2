@@ -2,7 +2,8 @@
 // revalidate = 30 on the public parts); everything personal is a client island calling `/api/community/me`.
 // Every reader fails closed: an error is `null` and the page says "We could not load this. Try again.", never "No posts".
 
-import { cmAnon } from './rpc';
+import { cmAnon, cmUser } from './rpc';
+import { verifiedUser } from './session';
 
 import type { CmBoardPage, CmChannelRow, CmCommentPage, CmEventOut, CmPostFull, CmRequestRow, CmSpaceView, Id } from '../contract.types';
 import type { CommentSort, PostSort, SiteId, TopWindow } from '../types';
@@ -30,3 +31,16 @@ export const readComments = (post: Id, sort: CommentSort): Promise<CmCommentPage
 export const readRequests = (site: SiteId): Promise<{ rows: CmRequestRow[]; votes_left: number | null } | null> => safe(cmAnon().call('cm_request_board', { p_site: site }));
 export const readEvents = (o: { space?: Id; site?: SiteId }): Promise<CmEventOut[] | null> =>
   safe(cmAnon().call('cm_list_events', o.space ? { p_space: o.space } : { p_site: o.site ?? null }).then((r) => r.events));
+
+/** A held post is visible to its author only, and the anon reader has nothing for it. The page of a post that was just held (`?held=1`) reads it
+ *  once more with the session of the fan: the post when it is held and theirs, else null (a 404 for anyone else, signed out included). */
+export async function readOwnHeldPost(id: Id): Promise<CmPostFull | null> {
+  try {
+    const u = await verifiedUser();
+    if (!u) return null;
+    const p = await cmUser(u.id).call('cm_get_post', { p_post: id });
+    return p && p.status === 'held' ? p : null;
+  } catch {
+    return null;
+  }
+}

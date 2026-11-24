@@ -8,7 +8,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
 import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/server/series';
-import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
+import { readBoard, readComments, readEvents, readOwnHeldPost, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
 import { crossHref } from '@/lib/community/site';
 import { parsePostParam } from '@/lib/community/slugs';
@@ -120,7 +120,10 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
   if (rest.length === 2 && rest[0] === 'p') {
     const p = parsePostParam(rest[1]!);
     if (!p) notFound();
-    const post = await readPost(p.id);
+    let post = await readPost(p.id);
+    // A held post is visible to its author only: the anon read has nothing, so right after a post is held (the route adds ?held=1 to the link) it is
+    // read once more with the session of the fan. Anything else that the anon read cannot see is a 404.
+    if (post === null && searchParams.held === '1') post = await readOwnHeldPost(p.id);
     if (post === undefined) return <UxPage width="text" className="cm-page"><LoadError message="We could not load this. Try again." href={`${base}/p/${rest[1]}`} /></UxPage>;
     if (post === null || post.space_id !== space.id) notFound();
     // A deleted or removed post is a real 404 with noindex (rule 9.3: no 200 page that says "gone"); the segment's not-found keeps the S09 wording.

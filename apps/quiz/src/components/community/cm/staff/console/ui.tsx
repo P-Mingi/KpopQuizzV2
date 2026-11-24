@@ -121,7 +121,7 @@ export function Dialog({ title, onClose, children, wide, labelledBy }: { title: 
     };
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? hid} className={`max-h-[90vh] w-full overflow-auto rounded-2xl border border-default bg-primary p-6 shadow-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
         <h3 id={hid} className="text-lg font-bold text-primary">{title}</h3>
         {children}
@@ -161,7 +161,7 @@ export function useToast(ms = 4000): { text: string | null; say: (t: string) => 
 
 export function Toast({ text }: { text: string | null }): React.ReactElement {
   return (
-    <div aria-live="polite" role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+    <div aria-live="polite" role="status" className="pointer-events-none fixed bottom-6 left-1/2 z-[100] -translate-x-1/2">
       {text ? <p className="rounded-full border border-default bg-primary px-5 py-2 text-sm font-semibold text-primary shadow-lg">{text}</p> : null}
     </div>
   );

@@ -88,7 +88,8 @@ describe('S29 spaces', () => {
     const t = text(html);
     expect(t).toContain('Step 2 of 5 · Names');
     expect(t).toContain('Name (60)');
-    expect(t).toContain('Fandom name (40)');
+    expect(t).toContain('Fandom label (40)');
+    expect(t).toContain('The full label fans read, for example STAY space.');
     expect(t).toContain('Use 2 to 60 letters, digits or hyphens.');
     expect(html).toContain('aria-invalid="true"');
   });

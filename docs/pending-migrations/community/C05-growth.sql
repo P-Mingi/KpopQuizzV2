@@ -578,6 +578,7 @@ begin
   if public.cm_rank(public.cm_global_role(p_actor)) < 4 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
   for v_s in select * from public.cm_spaces order by id loop
     v_out := v_out || jsonb_build_array(jsonb_build_object(
+      'fandom_name', v_s.fandom_name,
       'rest_dismissed_until', (select public.cm_iso(d.until) from public.cm_rest_dismissals d where d.space_id = v_s.id and d.until > now()),
       'id', v_s.id, 'site_id', v_s.site_id, 'slug', v_s.slug, 'name', v_s.name, 'kind', v_s.kind, 'status', v_s.status, 'access', v_s.access, 'members', v_s.member_count,
       'wap', public.cm_posters(v_s.id, null, now() - interval '7 days', now() + interval '1 millisecond'),

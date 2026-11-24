@@ -5,6 +5,7 @@
 // Lane D (CMD).
 
 import { ruleLine } from '../rules-text';
+import { labelOfSpace } from '../space-name';
 
 import type { CmNotice } from '../contract.types';
 import type { ModAction } from '../types';
@@ -57,7 +58,7 @@ export function durationWords(s: number | null): string {
   return h === 1 ? '1 hour' : `${h} hours`;
 }
 
-const SPACE_WORD = (n: CmNotice): string => (n.space ? `${n.space.name} space` : 'the community');
+const SPACE_WORD = (n: CmNotice): string => (n.space ? labelOfSpace({ name: n.space.name, fandom_name: (n.space as { fandom_name?: string | null }).fandom_name ?? null }) : 'the community');
 
 /** One sentence per action of the bundle ("What we did"). Actions with no notice (restore, lock, pin ...) return null. */
 export function whatLine(a: CmNotice['what'][number], n: CmNotice): string | null {

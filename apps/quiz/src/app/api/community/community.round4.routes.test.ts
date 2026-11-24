@@ -92,3 +92,21 @@ describe('GET /api/community/people/[id]/card', () => {
     expect((await cardGET(req('GET', '/api/community/people/nope/card'), P('nope'))).status).toBe(400);
   });
 });
+
+describe('the link of a new post', () => {
+  const create = async (title: string, text = 'a short body'): Promise<Record<string, unknown>> => {
+    as('mira');
+    return json(await postsPOST(req('POST', '/api/community/spaces/x/posts', { flair: 'Discussion', title, body: docFromParagraphs([text]) }), P(d.world.space.stay)));
+  };
+  it('a post that the filters hold links with ?held=1', async () => {
+    // R3 (sasaeng, the board example of S08: a hotel near the name of the space): the engine holds it, the author still sees the text.
+    const out = await create(`When is the next fan sign ${uniqueText('a')}`, 'The hotel set in the new Stray Kids MV is so pretty.');
+    expect(out.held).toBe(true);
+    expect(String(out.href)).toMatch(/^\/community\/stray-kids\/p\/\d+-[a-z0-9-]+\?held=1$/);
+  });
+  it('a post that passes links without it', async () => {
+    const out = await create(`A calm talk about eras ${uniqueText('b')}`);
+    expect(out.held).toBe(false);
+    expect(String(out.href)).toMatch(/^\/community\/stray-kids\/p\/\d+-[a-z0-9-]+$/);
+  });
+});

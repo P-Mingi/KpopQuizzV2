@@ -43,11 +43,12 @@ test.describe('community console: the owner at aal2', () => {
   test('each tab opens by its query and marks itself current', async ({ page }) => {
     for (const [tab, label] of [['roles', 'Roles'], ['unlock', 'Unlock queue'], ['filters', 'Filters'], ['escalations', 'Escalations'], ['appeals', 'Appeals'], ['sanctions', 'Sanctions'], ['stats', 'Stats']] as const) {
       await page.goto(`/admin/community?tab=${tab}`);
-      await expect(page.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByRole('navigation', { name: 'Community console' }).getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
     }
   });
 
-  test('Filters: the term tester runs the engine and saves nothing', async ({ page }) => {
+  test('Filters: the term tester runs the engine and saves nothing', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the owner console is desktop only (board S32): its two-column filters grid does not fit a phone');
     await page.goto('/admin/community?tab=filters');
     await page.getByLabel('Sentence').fill('add me on insta');
     await page.getByRole('button', { name: 'Test', exact: true }).click();

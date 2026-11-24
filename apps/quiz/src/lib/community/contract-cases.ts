@@ -1590,6 +1590,15 @@ export const CASES: ContractCase[] = [
       setup(async (c) => expect(await c.driver.badgesOf('mira')).toEqual([])),
     ],
   },
+  {
+    id: 'spaces.fandom-label-in-the-admin-list-and-the-notice', title: 'cm_spaces.fandom_name is the label fans read: the admin list and the notice carry it',
+    steps: [
+      st('service', 'cm_space_create', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_kind: 'fandom', p_group_id: c.w.group.bts, p_slug: 'bts', p_name: 'BTS', p_fandom_name: 'ARMY space' }), { save: 'sp' }),
+      st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { spaces: Array<{ slug: string; fandom_name?: string | null }> }) => expect(r.spaces.map((s) => [s.slug, s.fandom_name])).toEqual([['lounge', null], ['stray-kids', null], ['lounge', null], ['lounge', null], ['bts', 'ARMY space']])) as never }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('mingi'), p_target_type: 'member', p_target_id: c.u('yuna'), p_space: (c.v.sp as { space: { id: number } }).space.id, p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'a' }),
+      st('yuna', 'cm_my_notice', (c) => ({ p_id: bundle(c, 'a') }), { check: ((r: CmNotice) => expect(r.space).toMatchObject({ slug: 'bts', name: 'BTS', fandom_name: 'ARMY space' })) as never }),
+    ],
+  },
 ];
 
 export const CASE_IDS: readonly string[] = CASES.map((c) => c.id);

@@ -193,3 +193,13 @@ a.cm-card:hover { border-color: var(--ux-edge); box-shadow: var(--ux-shadow-card
 .cm-world button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ux-muted); font: inherit; font-weight: 500; cursor: pointer; }
 .cm-world button[aria-pressed='true'] { background: var(--ux-paper); color: var(--ux-ink); font-weight: 600; box-shadow: var(--ux-shadow-card); }
 .cm-actions-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.cm-controls a.ux-chip[aria-current="true"], [aria-label="Flair"] > a.ux-chip[aria-current="true"], [aria-label="Top period"] > a.ux-chip[aria-current="true"] { background: var(--ux-ink); color: var(--ux-paper); }
+
+/* Layout shift (budget 0.05 at 390 px): the join control is the same size before and after the viewer arrives ("Join" and "Joined"), the header never wraps it
+   onto its own row, and "Your spaces" keeps one height whatever it holds. */
+.cm-join-slot { flex: none; min-width: 112px; align-items: stretch; }
+.cm-join-slot .ux-btn { width: 100%; justify-content: center; }
+.cm-space-head { flex-wrap: nowrap; }
+.cm-your { min-height: 168px; }
+.cm-your-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.cm-your-chips a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 999px; background: var(--ux-surface); color: var(--ux-ink); text-decoration: none; font-weight: 600; }

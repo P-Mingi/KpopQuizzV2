@@ -5,6 +5,7 @@
 import Link from 'next/link';
 
 import { memberLabel } from '@/lib/community/floors';
+import { spaceLabel } from '@/lib/community/space-label';
 
 import { JoinButton } from '../home/join-button';
 import { Banner, SpaceInitials } from '../ui';
@@ -63,7 +64,7 @@ export function SpaceBanners({ space, loungePath }: { space: CmSpaceView; lounge
         </Banner>
       ) : null}
       {space.status === 'open' && space.access === 'invite' ? <Banner icon="shield"><p>This space is in beta. Have an invite code?</p></Banner> : null}
-      <BanNote spaceId={space.id} spaceLabel={space.kind === 'fandom' ? `${space.name} space` : space.name} />
+      <BanNote spaceId={space.id} spaceLabel={spaceLabel(space)} />
       <SanctionBanner spaceId={space.id} spaceName={space.name} />
     </>
   );

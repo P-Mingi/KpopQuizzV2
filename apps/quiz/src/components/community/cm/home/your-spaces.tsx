@@ -33,10 +33,10 @@ const NOT_ONBOARDED: Record<SiteId, string> = {
 export function YourSpaces({ site, loungeName, loungePath }: Props): React.ReactElement | null {
   const v = useCmViewer();
   const signIn = useSignIn();
-  if (v.status === 'loading') return <section className="cm-section" aria-busy="true"><div className="cm-skel" /></section>;
+  if (v.status === 'loading') return <section className="cm-section cm-your" aria-busy="true"><div className="cm-skel" style={{ height: 168 }} /></section>;
   if (v.status === 'guest') {
     return (
-      <section className="cm-section" aria-labelledby="cm-your">
+      <section className="cm-section cm-your" aria-labelledby="cm-your">
         <h2 id="cm-your" className="cm-sr">Your spaces</h2>
         <Banner icon="user">
           <p><b>{GUEST[site].title}</b></p>
@@ -50,7 +50,7 @@ export function YourSpaces({ site, loungeName, loungePath }: Props): React.React
   if (!v.me.onboarded || v.me.age_lock !== 'none' || mine.length === 0) {
     if (v.me.age_lock !== 'none') return null;
     return (
-      <section className="cm-section" aria-labelledby="cm-your">
+      <section className="cm-section cm-your" aria-labelledby="cm-your">
         <h2 id="cm-your" className="cm-h2">Your spaces</h2>
         <Banner icon="users">
           <p><b>Join a space to start</b></p>
@@ -61,14 +61,14 @@ export function YourSpaces({ site, loungeName, loungePath }: Props): React.React
     );
   }
   return (
-    <section className="cm-section" aria-labelledby="cm-your">
+    <section className="cm-section cm-your" aria-labelledby="cm-your">
       <h2 id="cm-your" className="cm-h2">Your spaces</h2>
-      <ul className="cm-list" data-testid="your-spaces">
+      <ul className="cm-your-chips" data-testid="your-spaces">
         {mine.map((s) => (
           <li key={s.space_id}>
-            <Link className="cm-post-row" href={crossHref(site, s.site_id, `/community/${s.slug}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <SpaceInitials space={{ name: s.name, kind: s.slug === 'lounge' ? 'lounge' : 'fandom', color: null, text_color: null }} size={40} />
-              <span className="cm-h3">{s.name}</span>
+            <Link href={crossHref(site, s.site_id, `/community/${s.slug}`)}>
+              <SpaceInitials space={{ name: s.name, kind: s.slug === 'lounge' ? 'lounge' : 'fandom', color: null, text_color: null }} size={32} />
+              <span>{s.name}</span>
               {s.unread_dot ? <span className="cm-dot" role="img" aria-label="New replies" /> : null}
             </Link>
           </li>
