@@ -78,6 +78,12 @@ export interface CaseDriver {
   setProfile(user: string, p: { bio?: string; xp?: number; site?: 'kpop' | 'anime' | 'hub'; bias?: string; pinned?: string }): Promise<void>;
   /** A play of a quiz of the group by the fan, `daysAgo` days back. */
   addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void>;
+  /** The badge exists in `badge_definitions` (LC02 applied). */
+  defineBadge(id: string): Promise<void>;
+  /** The ids of the `user_badges` rows of the fan, oldest first. */
+  badgesOf(user: string): Promise<string[]>;
+  /** The space opened `daysAgo` days ago (the Founding member window runs from it). */
+  setSpaceOpened(space: keyof World['space'], daysAgo: number): Promise<void>;
   /** A published quiz the fan wrote, in the group. */
   addQuiz(user: string, group: keyof World['group']): Promise<void>;
   addBadge(user: string, id: string, name: string): Promise<void>;
@@ -132,6 +138,9 @@ class FakeDriver implements CaseDriver {
     if (p.pinned !== undefined) f.pinnedBadge = p.pinned;
   }
   async addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void> { this.store.addPlayLog(this.world.user[user]!, this.world.group[group], daysAgo); }
+  async defineBadge(id: string): Promise<void> { this.store.defineBadge(id); }
+  async badgesOf(user: string): Promise<string[]> { return this.store.badgesOf(this.world.user[user]!); }
+  async setSpaceOpened(space: keyof World['space'], daysAgo: number): Promise<void> { this.store.setSpaceOpened(this.world.space[space], daysAgo); }
   async addQuiz(user: string, group: keyof World['group']): Promise<void> { this.store.addQuiz(this.world.user[user]!, this.world.group[group]); }
   async addBadge(user: string, id: string, name: string): Promise<void> {
     const f = this.store.profiles.get(this.world.user[user]!);
@@ -1556,6 +1565,25 @@ export const CASES: ContractCase[] = [
         expect({ ...k, first_reply_s: 0 }).toEqual({ first_reply_s: 0, first_reply_n: 1, d7_joiners: 2, d7_again: 1, wap_7d: 4, wap_players_7d: 2, reports_closed: 1, p0_closed: 1, p0_fast: 1 });
         expect(r.rows.filter((x) => x.space_id !== null).every((x) => x.kpi === null || x.kpi === undefined)).toBe(true);
       }) as never }),
+    ],
+  },
+  {
+    id: 'members.founding-badge-within-30-days', title: 'joining a space within 30 days of its opening earns the site\'s Founding member badge, once; day 31 does not; no badge before it is defined',
+    steps: [
+      setup(async (c) => c.driver.setSpaceOpened('anime', 29)),
+      st('service', 'cm_join', (c) => ({ p_actor: c.u('noor'), p_space: c.w.space.anime }), {}),
+      setup(async (c) => expect(await c.driver.badgesOf('noor')).toEqual([])),
+      st('service', 'cm_leave', (c) => ({ p_actor: c.u('noor'), p_space: c.w.space.anime }), {}),
+      setup(async (c) => c.driver.defineBadge('anime_founding_member')),
+      st('service', 'cm_join', (c) => ({ p_actor: c.u('noor'), p_space: c.w.space.anime }), {}),
+      setup(async (c) => expect(await c.driver.badgesOf('noor')).toEqual(['anime_founding_member'])),
+      st('service', 'cm_leave', (c) => ({ p_actor: c.u('noor'), p_space: c.w.space.anime }), {}),
+      st('service', 'cm_join', (c) => ({ p_actor: c.u('noor'), p_space: c.w.space.anime }), {}),
+      setup(async (c) => expect(await c.driver.badgesOf('noor')).toEqual(['anime_founding_member'])),
+      setup(async (c) => c.driver.setSpaceOpened('anime', 31)),
+      st('service', 'cm_join', (c) => ({ p_actor: c.u('pablo'), p_space: c.w.space.anime }), {}),
+      setup(async (c) => expect(await c.driver.badgesOf('pablo')).toEqual([])),
+      setup(async (c) => expect(await c.driver.badgesOf('mira')).toEqual([])),
     ],
   },
 ];

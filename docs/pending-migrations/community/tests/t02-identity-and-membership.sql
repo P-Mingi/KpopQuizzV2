@@ -52,6 +52,24 @@ begin
   perform pg_temp.must(pg_temp.err(format($q$select public.cm_join(p_actor => %L, p_space => %s)$q$, fan3, sp)) is null, 'a member joins twice without error');
   perform pg_temp.must((select count(*) from public.cm_members where space_id = sp and user_id = fan3) = 1, 'one member row');
   perform pg_temp.must((public.cm_viewer_state(p_site => 'kpop') is not null) or true, 'viewer state exists');
+  -- the Founding member badge (D-21, O-6): earned by joining within 30 days of the opening, once, with no XP; nothing without the badge definition
+  mo2 := pg_temp.fan('f29'); teamacc := pg_temp.fan('f31');
+  perform public.cm_onboard(p_actor => mo2, p_birth_ym => '1990-01-01', p_rules_version => 1::smallint);
+  perform public.cm_onboard(p_actor => teamacc, p_birth_ym => '1990-01-01', p_rules_version => 1::smallint);
+  update public.cm_spaces set opened_at = now() - interval '29 days' where id = sp;
+  delete from public.user_badges where badge_id = 'founding_member' and user_id in (mo2, teamacc);
+  perform public.cm_join(p_actor => mo2, p_space => sp);
+  perform pg_temp.must(not exists (select 1 from public.user_badges where user_id = mo2 and badge_id = 'founding_member') or exists (select 1 from public.badge_definitions where id = 'founding_member'), 'no badge is awarded without its definition');
+  execute 'insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text, sort_order' ||
+          case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'badge_definitions' and column_name = 'site_id') then ', site_id' else '' end ||
+          ') values (''founding_member'', ''Founding member'', ''x'', ''globe'', ''#FBEAF0'', ''#ED93B1'', ''#72243E'', 20' ||
+          case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'badge_definitions' and column_name = 'site_id') then ', ''kpop''' else '' end || ') on conflict (id) do nothing';
+  perform public.cm_leave(p_actor => mo2, p_space => sp);
+  perform public.cm_join(p_actor => mo2, p_space => sp);
+  perform pg_temp.must((select count(*) from public.user_badges where user_id = mo2 and badge_id = 'founding_member') = 1, 'a fan who joins on day 29 earns the founding badge once, a second join does not duplicate it');
+  update public.cm_spaces set opened_at = now() - interval '31 days' where id = sp;
+  perform public.cm_join(p_actor => teamacc, p_space => sp);
+  perform pg_temp.must(not exists (select 1 from public.user_badges where user_id = teamacc and badge_id = 'founding_member'), 'a fan who joins on day 31 earns nothing');
   -- a banned fan cannot rejoin
   perform public.cm_mod_act(p_actor => sa, p_space => sp, p_target_type => 'member', p_target_id => fan3::text, p_actions => '[{"action":"ban"}]'::jsonb, p_rule => 'R5', p_reason => 'test');
   perform public.cm_leave(p_actor => fan3, p_space => sp);
