@@ -89,7 +89,12 @@ describe('MessageRow', () => {
     expect(menuItems(msg({ author: { ...author, id: 'u-me' } }), v, hd).main.map((i) => i.label)).toEqual(['Reply', 'React', 'Copy', 'Edit', 'Delete']);
     expect(menuItems(msg({ author: { ...author, id: 'u-me' }, at: '2026-11-24T17:00:00.000Z' }), v, hd).main.map((i) => i.label)).not.toContain('Edit');
     const staff = menuItems(msg({ gif: { p: 'klipy', id: 'a', w: 4, h: 4 } }), { ...v, role: 'moderator' as const }, { ...hd, onStaff: noop, onBlockGif: noop }).staff.map((i) => i.label);
-    expect(staff).toEqual(['Hide', 'Warn', 'Mute', 'Ban', 'Pin', 'Block this GIF everywhere']);
+    expect(staff).toEqual(['Hide', 'Warn', 'Mute', 'Ban', 'Pin', 'Spoiler', 'Block this GIF everywhere']);
+    // each sheet item hands its action and the sheet picks of lane D's menu to onStaffAction
+    const calls: Array<[string, string[]]> = [];
+    const items = menuItems(msg(), { ...v, role: 'moderator' as const }, { ...hd, onStaff: (a: string, p: string[]) => calls.push([a, p]) } as never).staff;
+    for (const i of items) if (!['pin'].includes(i.key)) i.run();
+    expect(calls).toEqual([['hide', ['hide']], ['warn', ['warn']], ['mute', ['mute_24h']], ['ban', ['ban_7d']], ['spoiler', ['mark_spoiler']]]);
     expect(menuItems(msg({ gif: { p: 'klipy', id: 'a', w: 4, h: 4 } }), { ...v, role: 'probation' as const }, { ...hd, onStaff: noop, onBlockGif: noop }).staff.map((i) => i.label)).not.toContain('Block this GIF everywhere');
   });
 });

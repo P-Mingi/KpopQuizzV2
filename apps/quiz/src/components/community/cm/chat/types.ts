@@ -44,7 +44,7 @@ export interface ChatMod { handle: string; flair: 'Owner' | 'Admin' | 'Mod' }
 
 /** Lane D's mod action sheet and report sheet are opened through these (the chat never builds them). */
 export interface ChatHooks {
-  onStaffAction?: (a: { action: 'hide' | 'warn' | 'mute' | 'ban'; messageId: number; channelId: number; authorId: string | null; authorHandle: string | null }) => void;
+  onStaffAction?: (a: { action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; /** The sheet picks of the menu item (`staffMenuItems`), e.g. ['mute_24h'] or ['mark_spoiler']. */ picks: string[]; messageId: number; channelId: number; authorId: string | null; authorHandle: string | null }) => void;
   onReport?: (a: { messageId: number; channelId: number }) => void;
   onBlockGif?: (a: { messageId: number; channelId: number; gif: { p: 'klipy' | 'fixture'; id: string; alt: string | null } }) => void;
   onAuthorClick?: (userId: string) => void;

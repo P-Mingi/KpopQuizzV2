@@ -18,7 +18,9 @@ import type { CmMessageView } from '@/lib/community/contract.types';
 import type { StaffRole } from '@/lib/community/permissions';
 import type { Reaction } from '@/lib/community/types';
 
-export type StaffAction = 'hide' | 'warn' | 'mute' | 'ban';
+export type StaffAction = 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler';
+/** Every message action of `staffMenuItems` that opens the action sheet; pin and block GIF have their own handlers. */
+export const SHEET_ITEMS: Record<string, StaffAction> = { hide: 'hide', warn: 'warn', mute: 'mute', ban: 'ban', spoiler: 'spoiler' };
 
 export interface MenuViewer {
   me: string;
@@ -38,7 +40,7 @@ export interface MenuHandlers {
   onDelete: () => void;
   onReport?: (() => void) | undefined;
   onMute: () => void;
-  onStaff?: ((a: StaffAction) => void) | undefined;
+  onStaff?: ((a: StaffAction, picks: string[]) => void) | undefined;
   onPin: (on: boolean) => void;
   onBlockGif?: (() => void) | undefined;
 }
@@ -60,13 +62,13 @@ export function menuItems(m: CmMessageView, v: MenuViewer, h: MenuHandlers): { m
   const staff: Item[] = [];
   if (v.role && !own) {
     const hasGif = !!m.gif && !('removed' in m.gif);
-    const icon: Record<string, React.ReactNode> = { hide: <IcHide size={18} />, warn: <IcWarn size={18} />, mute: <IcMute size={18} />, ban: <IcBan size={18} />, pin: <IcPin size={18} />, block_gif: <IcGif size={18} /> };
+    const icon: Record<string, React.ReactNode> = { hide: <IcHide size={18} />, spoiler: <IcHide size={18} />, warn: <IcWarn size={18} />, mute: <IcMute size={18} />, ban: <IcBan size={18} />, pin: <IcPin size={18} />, block_gif: <IcGif size={18} /> };
     for (const it of staffMenuItems(v.role, 'message', hasGif)) {
-      if (!(it.id in icon)) continue; // the spoiler cover is a post and comment tool
+      if (!(it.id in icon)) continue;
       const base = { key: it.id, label: it.label, icon: icon[it.id], disabled: it.disabled, why: it.why, danger: it.id === 'ban' || it.id === 'block_gif' };
       if (it.id === 'pin') staff.push({ ...base, label: v.pinned ? CHAT.menuUnpin : CHAT.menuPin, note: `${v.pinCount} of 5`, run: () => h.onPin(!v.pinned) });
       else if (it.id === 'block_gif') { if (h.onBlockGif) staff.push({ ...base, run: h.onBlockGif }); }
-      else if (h.onStaff) { const s = h.onStaff; staff.push({ ...base, run: () => s(it.id as StaffAction) }); }
+      else if (h.onStaff) { const s = h.onStaff; staff.push({ ...base, run: () => s(SHEET_ITEMS[it.id] ?? 'hide', [...it.picks]) }); }
     }
   } else if (v.role && own) {
     const g = staffMenuItems(v.role, 'message').find((i) => i.id === 'pin');
