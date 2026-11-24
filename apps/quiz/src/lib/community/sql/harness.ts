@@ -97,7 +97,7 @@ grant usage on schema realtime to anon, authenticated, service_role;
 grant select on realtime.messages to authenticated;
 
 create table public.sites (id text primary key, domain text, brand text, kind text, status text, sort integer);
-insert into public.sites values ('kpop', 'kpopquiz.org', 'KpopQuiz', 'world', 'live', 1), ('anime', 'bunnyverse.org/anime', 'OtakuQuiz', 'world', 'live', 2), ('hub', 'bunnyverse.org', 'Bunnyverse', 'hub', 'live', 3);
+insert into public.sites values ('kpop', 'kpop.example.test', 'Kpop', 'world', 'live', 1), ('anime', 'bunnyverse.org/anime', 'OtakuQuiz', 'world', 'live', 2), ('hub', 'bunnyverse.org', 'Bunnyverse', 'hub', 'live', 3);
 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
