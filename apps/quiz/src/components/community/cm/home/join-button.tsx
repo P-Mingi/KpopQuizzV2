@@ -62,15 +62,15 @@ export function JoinButton({ spaceId, slug, name, landing, inviteOnly, compact }
   }
 
   return (
-    <div className="cm-stack" style={{ gap: 8 }}>
+    <div className="cm-stack cm-join-slot" style={{ gap: 8 }}>
       {inviteOnly ? (
         <label className="cm-small">
           <span className="cm-sr">Invite code</span>
           <input className="cm-input" placeholder="Invite code" value={code} maxLength={64} onChange={(e) => setCode(e.target.value.trim())} autoComplete="off" />
         </label>
       ) : null}
-      <UxButton variant="primary" size={size} disabled={busy} onClick={() => void join()}>
-        {inviteOnly ? 'Join' : `Join ${name}`}
+      <UxButton variant="primary" size={size} disabled={busy} aria-label={inviteOnly ? undefined : `Join ${name}`} onClick={() => void join()}>
+        Join
       </UxButton>
       {err ? <p className="cm-field-error" role="alert">{err}</p> : null}
     </div>
