@@ -79,3 +79,24 @@ describe('the heavy-case email waits for the undo window, then sends unless undo
     expect(await sendNoticeEmailAfterUndo({ ...job(b), result: { ...(b.res as object), notify_email: false } as never })).toBe(false);
   });
 });
+
+describe('without a test sink, every effect goes through lane B\'s one sender', () => {
+  it('sends d, k, n and gif_removed on the right topics', async () => {
+    const { useBroadcaster } = await import('./send');
+    const got: Array<{ topic: string; event: string }> = [];
+    useBroadcaster(async (m) => { got.push(...m.map((x) => ({ topic: x.topic, event: x.event as string }))); return true; });
+    try {
+      await applyEffects(
+        { removed: [{ channel_id: 7, id: 3, status: 'hidden' }], kicks: [{ user_id: 'u1', space_id: 1, kind: 'mute' }], pings: [{ user_id: 'u1', type: 'cm_mod' }], gif_channels: [7, 7, 8] },
+        { gif: { p: 'fixture', id: 'g1' } },
+      );
+    } finally {
+      useBroadcaster(null);
+    }
+    const ev = got.map((g) => g.event).sort();
+    expect(ev).toEqual(['d', 'gif_removed', 'gif_removed', 'k', 'n']);
+    expect(got.find((g) => g.event === 'd')!.topic).toBe('cm:c:7');
+    expect(got.filter((g) => g.event === 'gif_removed').map((g) => g.topic).sort()).toEqual(['cm:c:7', 'cm:c:8']);
+    expect(got.find((g) => g.event === 'k')!.topic).toBe('cm:u:u1');
+  });
+});

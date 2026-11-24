@@ -113,3 +113,23 @@ GAPS (screen, what differs, what was built, why):
 - S28 targets: the row shows "Message 88412" or "@handle" (the board's "Message in #general" needs the room, which the audit row lacks); the target does not link to the content yet.
 - S28 date filter sends `from`; "System" is filtered in the browser (the route has no null actor filter); older rows load with a button "Show older rows" (the board says on scroll).
 - S39 and S40 staff parts: the reported GIF is `ModGifChip` ("GIF: {alt}", "Play", "GIF removed"); the real tile is lane B's. The rule chips of the block sheet start with the board's four (R5, R1, R4, R9) then the rest.
+
+## D (the lane agent)
+
+Requests to lane A (contract), via ORCH:
+
+- **D1. A service-level read of a notice** (`cm_notice_of(p_actor, p_user, p_id)` returning `CmNotice`). `cm_my_notice` runs as the fan, so the route that mails a heavy case cannot build the full statement; it mails a pointer to the notice page (`noticeLinkMail`). With D1 the mail carries the six parts (`noticeMail` exists and is tested).
+- **D2. Undo is visible in the audit view.** `CmAuditRow` has no `detail`, so "was this bundle undone?" is a heuristic (an inverse row of the same actor on the same target after the bundle, `bundleUndone` in `server/notify.ts`). Ask: `undone boolean` on the audit row, or an `undone_by_bundle` field.
+- **D3. Rows of the GIF blocks for the console.** No RPC returns `cm_gif_blocks` rows with their media (still, alt, creator). `server/admin-gifs.ts` reads the two tables with the service role through a port. Ask: `cm_gif_block_list(p_actor)` returning the active GIF blocks and words with `title`, `still_url`, `created_by` handle, `places_removed`.
+- **D4. The notifier of a notice in the queue detail.** `CmQueueDetail` hides `notifier`, so the decision email of the public form (art. 16) cannot be sent when staff resolve a notice. Ask: `notifier_email` (staff view only) on the queue item of `source = notice`, or `cm_report_notifier(p_actor, p_report)`.
+- **D5. Daily stats keys** (also in section U1): `cm_stats_daily.actions` keys `removed` (per rule), `mutes`, `space_bans`, `community_bans`, `appeals`, `reversed`, and `median_review_s`, one whole-site row per day, for the transparency block of `/community/rules`.
+- **D6. Escalate an appeal** (target_type `appeal` without a report): the fake store refuses it (U2 request 7).
+- **D7. One more route in the table.** `GET, POST /api/community/digest/unsubscribe` (one-click unsubscribe of the weekly digest, RFC 8058) exists in lane D's tree and is not in `CM_ROUTES`.
+
+Requests to ORCH:
+
+- **O1. Admin layout nav link "Community"** in `app/(site)/admin/layout.tsx` (not ours), see U3 request 1.
+- **O2. The route allowlist and the sitemap row** for `/community/rules` (indexable), see U1.
+- **O3. Wire the page that renders `ChatRoom`** (lane C) with `useChatModHooks(space, viewer)` from `components/community/cm/mod/chat-mod-sheets.tsx`: it returns `hooks` for `ChatRoom` and `sheets` to render once.
+- **O4. Lane C mounts** `ModSpace` at `/community/{space}/mod/[[...tab]]` (U2 request 1), and reserves the segments `rules`, `report`, `notices`, `apply` (U1).
+- **O5. The tests of the two admin lock files were extended** (owner rule: brief D.md S2): kpop admin pages 22 to 23, admin routes 51 to 54, in `admin-lock.static.test.ts` and `admin-lock.refusal.test.ts`. The `sameOrigin(req)` caller list of the static test is untouched: lane D's helper is named `sameSiteOrigin`.

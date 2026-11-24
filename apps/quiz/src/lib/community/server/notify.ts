@@ -1,6 +1,6 @@
 // What a route does with the `effects` an RPC returns (FREEZE ruling 6): Realtime events and staff alerts, never the route's own guess.
-// The Realtime sender is lane B's (`server/send.ts`); this file only describes what to send, and calls an injected sink. ORCH wires the
-// real sink (request in docs/o1/requests/CMD.md). The sink must never fail the write: every call here is wrapped.
+// The Realtime sender is lane B's (`server/send.ts`: `dispatch` and `gifRemovedMessages`, request R7 of lane B). Without a test sink,
+// every effect goes through that one sender. The sender never fails the write; every call here is wrapped as well.
 // The heavy-case email waits for the 10 second undo window (`UNDO_WINDOW_SECONDS`), then sends unless the decision was undone.
 
 import { SITE } from '@/lib/site/registry';
@@ -26,9 +26,13 @@ export interface EffectSink {
 }
 
 let sink: EffectSink = {};
+let injected = false;
+/** A test replaces the sender (null restores lane B's `dispatch`). */
 export function useEffectSink(s: EffectSink | null): void {
   sink = s ?? {};
+  injected = s !== null;
 }
+const hasSink = (): boolean => injected;
 
 async function safe(fn: () => Promise<void> | void): Promise<void> {
   try {
@@ -41,14 +45,30 @@ async function safe(fn: () => Promise<void> | void): Promise<void> {
 /** Sends every effect and returns the alerts that were raised (already mailed when email is on). */
 export async function applyEffects(e: CmEffects | undefined, opts: { gif?: { p: string; id: string }; spaceName?: string | null } = {}): Promise<void> {
   if (!e) return;
+  if (!hasSink()) {
+    try {
+      const { dispatch, gifRemovedMessages } = await import('./send');
+      const { kit } = await import('./chat-kit');
+      const extra = e.gif_channels?.length && opts.gif ? gifRemovedMessages(e.gif_channels, { p: opts.gif.p as 'klipy' | 'fixture', id: opts.gif.id }) : [];
+      await dispatch(e, extra, kit().loaders);
+    } catch {
+      /* the client catches up by seq */
+    }
+    await raiseAlerts(e, opts.spaceName ?? null);
+    return;
+  }
   if (e.removed?.length) await safe(() => sink.removed?.(e.removed!));
   if (e.restored?.length) await safe(() => sink.restored?.(e.restored!));
   if (e.kicks?.length) await safe(() => sink.kicks?.(e.kicks!));
   if (e.pings?.length) await safe(() => sink.pings?.(e.pings!));
   if (e.room_state?.length) await safe(() => sink.roomState?.(e.room_state!));
   if (e.gif_channels?.length && opts.gif) await safe(() => sink.gifChannels?.(e.gif_channels!.slice(0, 50), opts.gif!));
+  await raiseAlerts(e, opts.spaceName ?? null);
+}
+
+async function raiseAlerts(e: CmEffects, spaceName: string | null): Promise<void> {
   for (const a of e.alerts ?? []) {
-    const info: AlertInfo = { kind: a.kind, space_name: opts.spaceName ?? null, ref: a.ref };
+    const info: AlertInfo = { kind: a.kind, space_name: spaceName, ref: a.ref };
     await safe(async () => {
       await sendAlert(info, siteOrigin(), SITE.brand.name);
     });
