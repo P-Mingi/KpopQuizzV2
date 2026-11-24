@@ -54,6 +54,7 @@ const spaceCreate = obj({
 });
 const statusBody = obj({ status: lit('planned', 'open', 'resting', 'closed'), access: opt(nullable(lit('invite', 'open'))) });
 const rulesBody = obj({ approve: bool });
+const restBody = obj({ on: bool });
 const staffBody = obj({ user: opt(str(8, 64)), handle: opt(str(2, 40)), role: nullable(lit('global_admin')), note: opt(nullable(str(0, 200))) });
 const probationBody = obj({ space: int(1), user: str(8, 64), action: lit('confirm', 'extend', 'remind') });
 const appBody = obj({ status: lit('interview', 'accepted', 'declined'), note: opt(nullable(str(0, 500))) });
@@ -119,6 +120,24 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const x = await body(req, rulesBody);
         if (!id || !x) return bad();
         return json(await svc.call('cm_rules_extra_approve', { p_actor: actor, p_space: id, p_approve: x.approve }));
+      }
+      case 'POST spaces/:/rest-dismiss': {
+        // U3 #8: the owner hides the "rest this space" proposal until the next quiet window.
+        const id = toInt(b);
+        const x = await body(req, restBody);
+        if (!id || !x) return bad();
+        return json(await svc.call('cm_rest_dismiss', { p_actor: actor, p_space: id, p_on: x.on }));
+      }
+      case 'GET proposals':
+        return json(await svc.call('cm_filter_proposals', { p_actor: actor, p_status: 'pending' }));
+      case 'POST proposals/:': {
+        // U3 #7: global staff approve or decline a proposal of a space staff member.
+        const id = toInt(b);
+        const x = await body(req, rulesBody);
+        if (!id || !x) return bad();
+        const r = await svc.call('cm_filter_decide', { p_actor: actor, p_id: id, p_approve: x.approve });
+        dropFilterCache();
+        return json(r);
       }
       case 'GET site-facts': {
         const s = site(q.site);

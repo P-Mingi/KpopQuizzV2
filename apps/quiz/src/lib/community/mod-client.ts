@@ -6,7 +6,7 @@
 import type {
   AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
   CmAdminSpace, CmSiteFacts, CmStatsRow, CmFilterTermRow, CmLinkAllowRow, CmNotice, ModActBody, ModGifBlockBody, NoticeFormBody, ReportBody, Id,
-  CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject, CmApplyStatus,
+  CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject, CmApplyStatus, CmFilterProposalView,
 } from './contract.types';
 import type { Statement } from './server/notices';
 import type { ModAction, RuleCode, SiteId } from './types';
@@ -97,6 +97,10 @@ export const modApi = {
   staff: (space?: Id) => call<{ staff: CmStaffRowView[] }>('GET', `/api/community/mod/roles${qs({ space })}`),
   /** `role: null` revokes. */
   setRole: (space: Id, target: string, role: 'moderator' | 'space_admin' | null) => call<{ ok: true }>('POST', '/api/community/mod/roles', { space, target, role }),
+  /** A space staff member proposes a term or a link; global staff decide in the console. */
+  proposeTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action']; near_name?: boolean; note?: string | null }) =>
+    call<{ proposal: CmFilterProposalView }>('POST', '/api/community/mod/filters/propose', { kind: 'term', ...b }),
+  proposeLink: (b: { domain: string; site?: SiteId | null; note?: string | null }) => call<{ proposal: CmFilterProposalView }>('POST', '/api/community/mod/filters/propose', { kind: 'link', ...b }),
   blockGif: (b: ModGifBlockBody) => call<{ ok: true; places: number; authors: number; block_id: Id }>('POST', '/api/community/mod/gifs/block', b),
 };
 
@@ -141,6 +145,10 @@ export const adminApi = {
   appeals: (site?: SiteId, all = false) => call<CmQueuePage>('GET', `${A}/appeals${qs({ site, all: all ? 1 : undefined })}`),
   /** Owner-only: the code is returned once. */
   invite: (space: Id, max_uses: number, days?: number) => call<{ invite_id: Id; code: string }>('POST', `${A}/invites`, { space, max_uses, ...(days ? { days } : {}) }),
+  /** Hide the rest proposal of a space until the next quiet window (`on` false brings it back). */
+  dismissRest: (space: Id, on = true) => call<{ until: string | null }>('POST', `${A}/spaces/${space}/rest-dismiss`, { on }),
+  proposals: () => call<{ proposals: CmFilterProposalView[] }>('GET', `${A}/proposals`),
+  decideProposal: (id: Id, approve: boolean) => call<{ proposal: CmFilterProposalView }>('POST', `${A}/proposals/${id}`, { approve }),
   gifs: () => call<{ gifs: GifBlockedView[]; terms: GifTermView[]; blocklist: { ids: string[]; terms: string[] } }>('GET', `${A}/gifs`),
   addGifWord: (term: string) => call<{ ok: true }>('POST', `${A}/gifs`, { term }),
   removeGifWord: (term: string) => call<{ ok: true }>('DELETE', `${A}/gifs`, { term }),

@@ -7,7 +7,7 @@ import { siteConfig } from '@/lib/site/registry';
 import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
-import type { CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
+import type { CmFilterProposalView, CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
 import type { FilterAction, FilterCategory, ReportReason, SiteId, SpaceStatus } from './types';
 import type { UnlockGateRow } from './mod-client';
 
@@ -535,3 +535,14 @@ export const testSpaceLabel = (s: Pick<CmAdminSpace, 'name' | 'kind'>): string =
 
 export const SITE_CHOICE: ReadonlyArray<{ id: SiteId | 'all'; label: string }> = [{ id: 'all', label: 'Every site' }, { id: 'kpop', label: SITE_NAME.kpop }, { id: 'anime', label: SITE_NAME.anime }, { id: 'hub', label: SITE_NAME.hub }];
 export const linkSiteLabel = (site: SiteId | null): string => (site === null ? 'Every site' : SITE_NAME[site]);
+
+/** "@lucie_stay proposes "airport photos" for Sasaeng, hold, only near a name" / "@dawoon proposes namu.wiki for kpopquiz.org: "Korean wiki."" (S32 strip). */
+export function proposalLine(p: CmFilterProposalView): string {
+  const who = `@${p.by.replace(/^@/, '')}`;
+  if (p.kind === 'link') {
+    const where = p.site ? siteConfig(p.site).domain : 'every site';
+    return `${who} proposes ${p.domain ?? ''} for ${where}${p.note ? `: "${p.note}"` : ''}`;
+  }
+  const cat = p.category ? categoryMeta(p.category).label : '';
+  return `${who} proposes "${p.term ?? ''}" for ${cat}, ${p.action ?? ''}${p.near_name ? ', only near a name' : ''}${p.note ? `: "${p.note}"` : ''}`;
+}

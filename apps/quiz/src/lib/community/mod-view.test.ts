@@ -170,3 +170,17 @@ describe('sheet target and appeal routing', () => {
     expect(decisionHelp([{ action: 'hide' }])).toBe('Keep: the content stays removed. Reverse: the content is restored, the notice says so.');
   });
 });
+
+describe('D8: a public notice that names no space', () => {
+  it('its sheet target is the report itself, with no space, so only dismiss and escalate apply', async () => {
+    const { sheetTargetOf, isSpacelessNotice } = await import('./mod-view');
+    const item = { key: 't:url:https://example.org/x', source: 'reports', priority: 1, created_at: '2026-11-24T00:00:00.000Z', sla_due_at: '2026-11-24T12:00:00.000Z', space_id: null, channel_id: null, target: { type: 'url', id: 'https://example.org/x' }, title: '1 report', reasons: ['illegal'], report_ids: [41], report_count: 1, appeal_id: null, hidden: false, assigned_to: null, author: null, excerpt: null } as never;
+    expect(isSpacelessNotice(item)).toBe(true);
+    const t = sheetTargetOf(item, null, { id: 2, label: 'STAY', name: 'STAY', slug: 'stray-kids', site: 'kpop' } as never);
+    expect(t).toMatchObject({ type: 'report', id: '41', spaceId: null, reportId: 41 });
+    const { dismissBody, escalateBody, appliesTo, ACTION_IDS } = await import('./action-sheet');
+    expect(dismissBody(t)).toEqual({ target_type: 'report', target_id: '41', actions: [{ action: 'report_dismiss' }], report: 41 });
+    expect(escalateBody(t, 'x').space).toBeUndefined();
+    for (const id of ACTION_IDS) expect(appliesTo(id, t), id).toBe(false); // the sheet offers nothing else: Dismiss and Escalate are the two direct buttons
+  });
+});

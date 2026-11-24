@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site/registry';
 
 import { emailOn } from '../flags';
 import { MODERATION } from '../limits';
-import { REPORT_REASONS, RULE_CODES } from '../types';
+import { FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
 
 import { ackMail, sendToAddress } from './email';
 import { applyEffects, sendNoticeEmailAfterUndo } from './notify';
@@ -473,6 +473,33 @@ export function postRole(req: NextRequest): Promise<NextResponse> {
     await applyEffects(r.effects);
     return { ok: true, member: r.member };
   });
+}
+
+const proposeBody = obj({
+  kind: lit('term', 'link'),
+  term: opt(str(1, 100)),
+  lang: opt(lit('en', 'fr', 'es', 'id', 'pt', 'ko')),
+  category: opt(lit(...FILTER_CATEGORIES)),
+  action: opt(lit(...FILTER_ACTIONS)),
+  near_name: opt(bool),
+  domain: opt(str(3, 100)),
+  site: opt(nullable(lit('kpop', 'anime', 'hub'))),
+  note: opt(nullable(str(0, 200))),
+});
+
+/** POST /api/community/mod/filters/propose: a staff member proposes a term or a link; the RPC checks what a role may propose. */
+export function postPropose(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: proposeBody }, async ({ userId, body }) =>
+    cmService().call('cm_filter_propose', {
+      p_actor: userId, p_kind: body.kind, p_term: body.term ?? null, p_lang: body.lang ?? null, p_category: body.category ?? null, p_action: body.action ?? null,
+      p_near_name: body.near_name ?? false, p_domain: body.domain ? body.domain.toLowerCase() : null, p_site: body.site ?? null, p_note: body.note ?? null,
+    }),
+  );
+}
+
+/** GET /api/community/mod/filters/propose: the pending proposals (global staff; the RPC refuses the others). */
+export function getProposals(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async ({ userId }) => cmService().call('cm_filter_proposals', { p_actor: userId, p_status: 'pending' }));
 }
 
 const gifBlockBody = obj({ provider: lit('klipy', 'fixture'), id: str(1, 64), rule: ruleCode, reason: str(1, 500), report: opt(int(1)) });

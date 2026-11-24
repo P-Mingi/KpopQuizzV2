@@ -103,6 +103,43 @@ export function windowLabel(from: string, to: string): string {
   return f.getUTCMonth() === t.getUTCMonth() ? `${f.getUTCDate()} to ${t.getUTCDate()} ${mon(t)}` : `${f.getUTCDate()} ${mon(f)} to ${t.getUTCDate()} ${mon(t)}`;
 }
 
+/** n-weighted median of values (CONTRACT.md decision 29: each day gives its own median and its count). */
+function weightedMedian(items: ReadonlyArray<{ v: number; n: number }>): number | null {
+  const xs = items.filter((i) => i.n > 0).sort((a, b) => a.v - b.v);
+  const total = xs.reduce((a, i) => a + i.n, 0);
+  if (!total) return null;
+  let acc = 0;
+  for (const i of xs) {
+    acc += i.n;
+    if (acc * 2 >= total) return i.v;
+  }
+  return xs[xs.length - 1]!.v;
+}
+
+/** The KPIs `cm_daily` derives (`kpi` of the whole-site daily rows, decision 29) as the extras of `buildKpis`. The realtime peak is never in the rows
+ *  (the owner's Supabase report, K-12): it stays "Not measured yet". */
+export function extrasFromRows(rows7: readonly CmStatsRow[], rows30: readonly CmStatsRow[]): KpiExtras {
+  const k7 = siteRows(rows7).filter((r) => r.kpi);
+  const k30 = siteRows(rows30).filter((r) => r.kpi);
+  const out: KpiExtras = {};
+  const fr = weightedMedian(k7.map((r) => ({ v: r.kpi!.first_reply_s ?? 0, n: r.kpi!.first_reply_s === null ? 0 : r.kpi!.first_reply_n })));
+  const frN = k7.reduce((a, r) => a + (r.kpi!.first_reply_s === null ? 0 : r.kpi!.first_reply_n), 0);
+  if (fr !== null) out.firstReply = { medianMinutes: Math.max(1, Math.round(fr / 60)), firstMessages: frN };
+  const joiners = k30.reduce((a, r) => a + r.kpi!.d7_joiners, 0);
+  if (joiners > 0) out.d7 = { joiners, postedAgain: k30.reduce((a, r) => a + r.kpi!.d7_again, 0) };
+  const last = [...k7].sort((a, b) => (a.day < b.day ? 1 : -1))[0];
+  if (last && last.kpi!.wap_7d > 0) out.quizLoop = { players: last.kpi!.wap_players_7d, wap: last.kpi!.wap_7d };
+  const closed = k30.reduce((a, r) => a + r.kpi!.reports_closed, 0);
+  const rv = weightedMedian(siteRows(rows30).filter((r) => r.median_review_s != null && r.kpi).map((r) => ({ v: r.median_review_s!, n: r.kpi!.reports_closed })));
+  if (closed > 0 && rv !== null) out.reportHandling = { medianMinutes: Math.round(rv / 60), closed, p0Total: k30.reduce((a, r) => a + r.kpi!.p0_closed, 0), p0Fast: k30.reduce((a, r) => a + r.kpi!.p0_fast, 0) };
+  const removed = siteRows(rows30).reduce((a, r) => {
+    const m = r.actions?.removed;
+    return m && typeof m === 'object' ? a + Object.values(m).reduce((b, v) => b + (typeof v === 'number' ? v : 0), 0) : a;
+  }, 0);
+  if (siteRows(rows30).some((r) => r.actions && 'removed' in r.actions)) out.removals30 = removed;
+  return out;
+}
+
 /** The 11 rows of plan 13.3, in the board's order. */
 export function buildKpis(i: KpiInput): KpiRow[] {
   const x = i.extras ?? {};

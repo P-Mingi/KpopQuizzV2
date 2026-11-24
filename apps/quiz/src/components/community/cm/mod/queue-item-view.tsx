@@ -6,7 +6,7 @@
 import { useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
-import { MORE_AFTER, MORE_BEFORE, authorPanelRows, blurByDefault, contextRows, itemMeta, itemTitle, reporterLine, slaCountdown, claimLine } from '@/lib/community/mod-view';
+import { MORE_AFTER, MORE_BEFORE, authorPanelRows, blurByDefault, contextRows, itemMeta, itemTitle, reporterLine, slaCountdown, claimLine, isSpacelessNotice } from '@/lib/community/mod-view';
 
 import { ModGifChip } from './mod-gif-chip';
 import { CARD, cx, FOCUS, MUTED, PersonDot, PriorityChip, slaClass, TOUCH } from './mod-ui';
@@ -52,6 +52,7 @@ export function QueueItemView(p: QueueItemViewProps): React.ReactElement {
   const claim = claimLine(item.assigned_to, p.viewerId);
   const off = p.readOnly || p.busy;
   const held = item.source === 'held';
+  const spaceless = isSpacelessNotice(item);
   const disabledWhy = p.readOnly ? 'Turn on two-step sign-in first' : undefined;
 
   const Row = ({ r, strong }: { r: ReturnType<typeof contextRows>[number]; strong?: boolean }): React.ReactElement => (
@@ -129,12 +130,12 @@ export function QueueItemView(p: QueueItemViewProps): React.ReactElement {
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Actions">
         {held ? <UxButton variant="primary" onClick={p.onApprove} disabled={off} title={disabledWhy}>Approve</UxButton> : null}
-        <UxButton variant="ghost" onClick={p.onHide} disabled={off} title={disabledWhy}>Hide</UxButton>
-        <UxButton variant="primary" onClick={p.onAct} disabled={off} title={disabledWhy}>Act</UxButton>
+        {spaceless ? null : <UxButton variant="ghost" onClick={p.onHide} disabled={off} title={disabledWhy}>Hide</UxButton>}
+        {spaceless ? null : <UxButton variant="primary" onClick={p.onAct} disabled={off} title={disabledWhy}>Act</UxButton>}
         <UxButton variant="ghost" onClick={p.onDismiss} disabled={off || item.report_ids.length === 0} title={disabledWhy}>Dismiss</UxButton>
         <UxButton variant="ghost" onClick={p.onEscalate} disabled={off} title={disabledWhy}>Escalate</UxButton>
       </div>
-      {held ? <p className={cx('text-[13px]', MUTED)}>Approve publishes it. Act opens the action sheet.</p> : <p className={cx('text-[13px]', MUTED)}>Act opens the action sheet.</p>}
+      {spaceless ? <p className={cx('text-[13px]', MUTED)}>This notice names no space. Global staff close it: dismiss it, or send it to the owner.</p> : held ? <p className={cx('text-[13px]', MUTED)}>Approve publishes it. Act opens the action sheet.</p> : <p className={cx('text-[13px]', MUTED)}>Act opens the action sheet.</p>}
     </article>
   );
 }

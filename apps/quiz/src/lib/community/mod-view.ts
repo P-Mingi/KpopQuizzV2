@@ -329,12 +329,14 @@ export interface SpaceFacts { id: number; slug: string; name: string; site: impo
 export function sheetTargetOf(item: CmQueueItem, detail: CmQueueDetail | null, space: SpaceFacts, channelSlug?: (id: number) => string | null | undefined): import('./action-sheet').SheetTarget {
   const t = item.target.type;
   const type = t === 'url' ? 'report' : t;
+  // D8: a public notice (URL target) that names no space is closed by global staff with dismiss or escalate, on the report itself.
+  const spaceless = t === 'url' && item.space_id === null;
   const slug = item.channel_id !== null ? channelSlug?.(item.channel_id) : null;
   const msg = detail?.context.target ?? null;
   return {
     type: type as import('./types').AuditTargetType,
-    id: item.target.id,
-    spaceId: item.space_id ?? space.id,
+    id: t === 'url' ? String(item.report_ids[0] ?? '') : item.target.id,
+    spaceId: spaceless ? null : (item.space_id ?? space.id),
     site: space.site,
     spaceName: space.name,
     spaceSlug: space.slug,
@@ -349,6 +351,9 @@ export function sheetTargetOf(item: CmQueueItem, detail: CmQueueDetail | null, s
     sensitive: blurByDefault(item),
   };
 }
+
+/** True for a public notice that names no space: only Dismiss and Escalate are offered, and only global staff reach it. */
+export const isSpacelessNotice = (item: Pick<CmQueueItem, 'target' | 'space_id'>): boolean => item.target.type === 'url' && item.space_id === null;
 
 /** "8 min ago" for the age of an item. */
 export const ageText = (createdAt: string, now: number | Date): string =>

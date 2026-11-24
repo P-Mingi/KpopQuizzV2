@@ -143,3 +143,10 @@ Still open:
 - **U3 #7 staff proposals.** No table holds term or link proposals (`cm_filter_terms` and `cm_link_allow` have no status column, `cm_filter_upsert` is global admin or owner). The strip says "No staff proposals waiting." A proposal needs a table `cm_filter_proposals` (kind, term fields, `proposed_by`, `status`) and two RPCs (propose, decide): lane A.
 - **U3 #8 rest dismissal.** No field came, so "Not now" on a rest proposal is kept in the owner's browser for 28 days.
 - **The stats of the console** (U3 #4: first reply time, quiz loop, report handling, realtime headroom) still read "Not measured yet": the whole-site rows carry only the counts and the median review time.
+
+## Round D8 (lane A's last round): wired
+
+- **D8** space-less public notices: the queue item's sheet target is the report itself with no space (`sheetTargetOf`), the item view offers only Dismiss and Escalate and says global staff close it; a space moderator does not see it; tested through the routes.
+- **U3 #7** proposals: `POST /api/community/mod/filters/propose` (space staff, `cm_filter_propose`), `GET` the pending list; the console strip lists `cm_filter_proposals` with Approve and Decline (`cm_filter_decide`, the filter cache is dropped). Not placed: a "Propose a term" form for space staff in the settings screen (the route and `modApi.proposeTerm` and `proposeLink` exist); lane D S3.
+- **U3 #8** rest dismissal: `cm_rest_dismiss` through the admin route, `rest_dismissed_until` from `cm_admin_spaces`; the browser memory is gone.
+- **KPIs**: first reply, D7, quiz loop, report handling and removals come from the `kpi` jsonb of the whole-site rows (`extrasFromRows`, n-weighted medians). Only "Realtime headroom" reads "Not measured yet" (K-12, decision 29).
