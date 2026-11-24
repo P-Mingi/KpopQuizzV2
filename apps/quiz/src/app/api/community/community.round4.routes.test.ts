@@ -94,14 +94,19 @@ describe('GET /api/community/people/[id]/card', () => {
 });
 
 describe('the link of a new post', () => {
-  it('a held post links with ?held=1, a visible one without', async () => {
+  const create = async (title: string, text = 'a short body'): Promise<Record<string, unknown>> => {
     as('mira');
-    const mk = async (title: string): Promise<Record<string, unknown>> => json(await postsPOST(req('POST', '/api/community/spaces/x/posts', { flair: 'Discussion', title, body: docFromParagraphs([uniqueText('b')]) }), P(d.world.space.stay)));
-    const seen = new Set<string>();
-    for (const t of ['A talk about eras one', 'A talk about eras two', 'A talk about eras three']) {
-      const o = await mk(`${t} ${uniqueText('x')}`);
-      if (o.post) seen.add(`${String(o.held)}:${String(o.href).includes('?held=1')}`);
-    }
-    for (const s of seen) { const [held, has] = s.split(':'); expect(has).toBe(held); }
+    return json(await postsPOST(req('POST', '/api/community/spaces/x/posts', { flair: 'Discussion', title, body: docFromParagraphs([text]) }), P(d.world.space.stay)));
+  };
+  it('a post that the filters hold links with ?held=1', async () => {
+    // R3 (sasaeng, the board example of S08: a hotel near the name of the space): the engine holds it, the author still sees the text.
+    const out = await create(`When is the next fan sign ${uniqueText('a')}`, 'The hotel set in the new Stray Kids MV is so pretty.');
+    expect(out.held).toBe(true);
+    expect(String(out.href)).toMatch(/^\/community\/stray-kids\/p\/\d+-[a-z0-9-]+\?held=1$/);
+  });
+  it('a post that passes links without it', async () => {
+    const out = await create(`A calm talk about eras ${uniqueText('b')}`);
+    expect(out.held).toBe(false);
+    expect(String(out.href)).toMatch(/^\/community\/stray-kids\/p\/\d+-[a-z0-9-]+$/);
   });
 });
