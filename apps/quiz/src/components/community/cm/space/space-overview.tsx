@@ -14,7 +14,7 @@ import { pulseOf } from '../home/space-card';
 import { LoadError } from '../ui';
 
 import type { CmBoardPage, CmEventOut, CmSpaceView } from '@/lib/community/contract.types';
-import type { Series } from '../post/post-view';
+import type { Series, SeriesMap } from '../post/series-of';
 
 interface Props {
   space: CmSpaceView;
@@ -24,9 +24,10 @@ interface Props {
   chatPath: string;
   nowMs: number;
   series: Series | null;
+  seriesMap?: SeriesMap;
 }
 
-export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, series }: Props): React.ReactElement {
+export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, series, seriesMap }: Props): React.ReactElement {
   const owner = space.staff.find((s) => s.role === 'Owner') ?? space.staff[0];
   const pinned = board?.posts.find((p) => p.pinned) ?? null;
   const latest = (board?.posts ?? []).filter((p) => !p.pinned).slice(0, 5);
@@ -49,14 +50,14 @@ export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, s
         {pinned ? (
           <section className="cm-section" aria-label="Pinned">
             <p className="cm-meta" style={{ margin: 0 }}><span className="cm-pill">Pinned {'·'} {pinned.flair}</span></p>
-            <ul className="cm-list"><PostCardView post={pinned} spaceSlug={space.slug} nowMs={nowMs} series={series} /></ul>
+            <ul className="cm-list"><PostCardView post={pinned} spaceSlug={space.slug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} /></ul>
           </section>
         ) : null}
         <section className="cm-section" aria-labelledby="cm-latest">
           <div className="cm-row"><h2 id="cm-latest" className="cm-h2" style={{ margin: 0 }}>Latest posts</h2><span className="cm-spacer" /><Link className="cm-link-btn" href={`/community/${space.slug}/posts`}>All posts</Link></div>
           {board === null ? <LoadError message="We could not load this. Try again." href={`/community/${space.slug}`} /> : latest.length === 0 ? (
             <div className="cm-empty"><b>{space.member_count < 10 ? 'New space. Be one of the first to post.' : 'No posts yet. Ask the first question.'}</b>{space.status === 'open' ? <UxButton href={`/community/${space.slug}/write`} variant="primary" size="sm" icon="pen">Write a post</UxButton> : null}</div>
-          ) : <ul className="cm-list">{latest.map((p) => <PostCardView key={p.id} post={p} spaceSlug={space.slug} nowMs={nowMs} series={series} />)}</ul>}
+          ) : <ul className="cm-list">{latest.map((p) => <PostCardView key={p.id} post={p} spaceSlug={space.slug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} />)}</ul>}
         </section>
       </div>
       <aside className="cm-stack" aria-label="About this space">

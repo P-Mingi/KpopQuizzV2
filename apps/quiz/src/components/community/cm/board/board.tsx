@@ -13,7 +13,7 @@ import { PostCardView } from './post-card';
 
 import type { CmBoardPage } from '@/lib/community/contract.types';
 import type { PostSort, TopWindow } from '@/lib/community/types';
-import type { Series } from '../post/post-view';
+import type { Series, SeriesMap } from '../post/series-of';
 
 export const FLAIRS_BY_KIND: Readonly<Record<'kpop_fandom' | 'anime_series' | 'lounge' | 'hub_lounge', readonly string[]>> = {
   kpop_fandom: ['Discussion', 'Blog', 'Analysis', 'Question', 'Quiz talk', 'Comeback', 'Fan project'],
@@ -61,11 +61,12 @@ interface Props {
   spaceSlug: string;
   nowMs: number;
   series: Series | null;
+  seriesMap?: SeriesMap;
   /** The space is resting: the board is read only. */
   readOnly: boolean;
 }
 
-export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, readOnly }: Props): React.ReactElement {
+export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, seriesMap, readOnly }: Props): React.ReactElement {
   const here = href(base, query);
   const filtered = Boolean(query.q || query.flair);
   return (
@@ -111,7 +112,7 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, rea
       ) : (
         <>
           <ul className="cm-list" aria-label="Posts">
-            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} />)}
+            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} />)}
           </ul>
           {page.next_cursor ? <div style={{ textAlign: 'center', marginTop: 24 }}><Link className="ux-btn ux-btn-ghost" href={href(base, { ...query, cursor: page.next_cursor })}>Show more posts</Link></div> : null}
         </>

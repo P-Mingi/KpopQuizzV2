@@ -18,12 +18,13 @@ import { HeartButton } from './heart-button';
 import { PollBlock } from './poll-block';
 import { PostBody } from './post-body';
 import { PostMenu, ShareButton } from './post-menu';
+import { seriesFor } from './series-of';
 import { SpoilerGate } from './spoiler-gate';
 
 import type { CmCommentPage, CmPostFull, CmSpaceView } from '@/lib/community/contract.types';
-import type { GateArc } from './spoiler-gate';
+import type { Series, SeriesMap } from './series-of';
 
-export interface Series { slug: string; groupId: number; arcs: readonly GateArc[] }
+export type { Series, SeriesMap } from './series-of';
 
 interface Props {
   post: CmPostFull;
@@ -33,6 +34,8 @@ interface Props {
   nowMs: number;
   /** The series of an anime post with a spoiler line (from the space's group, or the Lounge post's series). */
   series: Series | null;
+  /** The series of Lounge posts by group id (R-C-1). */
+  seriesMap?: SeriesMap;
   /** Reads time: "12 min read". */
   readMinutes: number;
   url: string;
@@ -40,7 +43,8 @@ interface Props {
 
 const fmtDate = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
-export function PostView({ post, space, comments, commentsFailed, nowMs, series, readMinutes, url }: Props): React.ReactElement {
+export function PostView({ post, space, comments, commentsFailed, nowMs, series: spaceSeries, seriesMap, readMinutes, url }: Props): React.ReactElement {
+  const series = seriesFor(post, spaceSeries, seriesMap);
   const here = postPath(space.slug, post.id, post.slug);
   const a = post.author;
   const arcName = series?.arcs.find((x) => x.ord === post.spoiler_arc_ord)?.name ?? null;
@@ -70,7 +74,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series,
           <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{space.name} {'·'} {post.flair}</Link></div>
         </div>
         <span className="cm-spacer" />
-        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} />
+        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} />
       </div>
       {gated ? (
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>

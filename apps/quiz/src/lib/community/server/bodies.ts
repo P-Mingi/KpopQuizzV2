@@ -9,6 +9,7 @@ export const postBody = obj({
   summary: opt(str(0, 700)),
   cover: opt(nullable(any)),
   spoiler_arc_ord: opt(nullable(int(0, 10000))),
+  series_group_id: opt(nullable(int(1))),
   search_opt_in: opt(bool),
   poll: opt(nested(obj({ options: arr(str(1, 200), 2, 6), closes_at: isoTime }))),
 });
@@ -44,3 +45,4 @@ export const rulesBody = obj({ version: int(1) });
 export const joinBody = obj({ invite_code: opt(pattern(/^[A-Za-z0-9-]+$/, 4, 64)) });
 export const redeemBody = obj({ code: pattern(/^[A-Za-z0-9-]+$/, 4, 64) });
 export const remindBody = obj({ on: bool });
+export const pinBody = obj({ on: bool });

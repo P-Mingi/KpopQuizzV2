@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
-import { readArcs } from '@/lib/community/server/series';
+import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/server/series';
 import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
 import { crossHref } from '@/lib/community/site';
@@ -27,13 +27,18 @@ import { CmViewerProvider } from '../viewer';
 import type { Metadata } from 'next';
 import type { CmSpaceView } from '@/lib/community/contract.types';
 import type { SiteId } from '@/lib/site/types';
-import type { Series } from '../post/post-view';
+import type { Series, SeriesMap } from '../post/series-of';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 interface Args { site: SiteId; slug: string; rest: readonly string[]; searchParams: SearchParams }
 
 const kindOf = (s: CmSpaceView, site: SiteId): keyof typeof FLAIRS_BY_KIND => (site === 'hub' ? 'hub_lounge' : s.kind === 'lounge' ? 'lounge' : site === 'anime' ? 'anime_series' : 'kpop_fandom');
 const readMinutes = (words: number): number => Math.max(1, Math.round(words / 220));
+
+/** The series of the Lounge posts of a page (R-C-1); empty outside the anime Lounge. */
+async function loungeSeries(site: SiteId, posts: ReadonlyArray<{ series_group_id?: number | null; spoiler_arc_ord: number | null }>): Promise<SeriesMap> {
+  return site === 'anime' ? readSeriesMap(posts) : {};
+}
 
 async function seriesOf(space: CmSpaceView, site: SiteId): Promise<Series | null> {
   if (site !== 'anime' || space.kind !== 'fandom' || space.group_id === null) return null;
@@ -83,12 +88,14 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
 
   if (rest.length === 0) {
     const [board, events] = await Promise.all([readBoard({ space: space.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }), readEvents({ space: space.id })]);
-    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('overview')}<SpaceOverview space={space} board={board} events={events} chatOn={chat} chatPath={chatPath} nowMs={nowMs} series={series} /></CmViewerProvider></UxPage>;
+    const seriesMap = await loungeSeries(site, board?.posts ?? []);
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('overview')}<SpaceOverview space={space} board={board} events={events} chatOn={chat} chatPath={chatPath} nowMs={nowMs} series={series} seriesMap={seriesMap} /></CmViewerProvider></UxPage>;
   }
   if (rest.length === 1 && rest[0] === 'posts') {
     const q = parseBoardQuery(searchParams);
     const page = await readBoard({ space: space.id, sort: q.sort, window: q.window, flair: q.flair, q: q.q, cursor: q.cursor });
-    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('posts')}<Board base={`${base}/posts`} query={q} page={page} flairs={FLAIRS_BY_KIND[kindOf(space, site)]} spaceSlug={slug} nowMs={nowMs} series={series} readOnly={space.status !== 'open'} /></CmViewerProvider></UxPage>;
+    const seriesMap = await loungeSeries(site, page?.posts ?? []);
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('posts')}<Board base={`${base}/posts`} query={q} page={page} flairs={FLAIRS_BY_KIND[kindOf(space, site)]} spaceSlug={slug} nowMs={nowMs} series={series} seriesMap={seriesMap} readOnly={space.status !== 'open'} /></CmViewerProvider></UxPage>;
   }
   if (rest.length === 1 && rest[0] === 'about') {
     return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('about')}<SpaceAbout space={space} /></CmViewerProvider></UxPage>;
@@ -99,8 +106,10 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const prompt = typeof sp.prompt === 'string' && sp.prompt.length <= 120 ? sp.prompt : null;
     const arcs = series?.arcs ?? [];
     const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
-    const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null }];
-    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
+    const isLounge = site === 'anime' && space.kind === 'lounge';
+    const seriesChoices = isLounge ? (await readSeriesChoices()) ?? [] : [];
+    const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null, lounge: isLounge && seriesChoices.length > 0 }];
+    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, seriesChoices, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
         <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: edit ? 'Edit' : 'Write' }]} />
@@ -118,13 +127,14 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     if (post.status === 'deleted' || (post.status === 'hidden' && !post.title)) notFound();
     const comments = post.status === 'visible' || post.status === 'held' ? await readComments(post.id, 'top') : null;
     const arcs = series ?? null;
+    const seriesMap = await loungeSeries(site, [post]);
     const origin = SITE.url.replace(/\/+$/, '');
     const ld = postJsonLd(post, space, origin);
     const url = crossHref(site, site, `${base}/p/${post.id}-${post.slug}`);
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
         {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} /> : null}
-        <PostView post={post} space={space} comments={comments} commentsFailed={comments === null && post.status === 'visible'} nowMs={nowMs} series={arcs} readMinutes={readMinutes(post.word_count)} url={`${origin}${url}`} />
+        <PostView post={post} space={space} comments={comments} commentsFailed={comments === null && post.status === 'visible'} nowMs={nowMs} series={arcs} seriesMap={seriesMap} readMinutes={readMinutes(post.word_count)} url={`${origin}${url}`} />
       </CmViewerProvider></UxPage>
     );
   }

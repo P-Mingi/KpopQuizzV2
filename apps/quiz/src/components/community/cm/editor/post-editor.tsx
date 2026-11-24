@@ -28,7 +28,7 @@ import { postExtensions } from './extensions';
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
 import type { GifProvider } from '@/lib/community/types';
 
-export interface EditorSpace { id: number; slug: string; name: string; flairs: readonly string[]; anime: boolean }
+export interface EditorSpace { id: number; slug: string; name: string; flairs: readonly string[]; anime: boolean; /** The anime Lounge with series to pick (R-C-1). */ lounge?: boolean }
 export interface LibraryPhoto { id: number; credit: string }
 interface Props {
   spaces: readonly EditorSpace[];
@@ -36,6 +36,8 @@ interface Props {
   edit?: CmPostFull | null;
   prompt?: string | null;
   arcs: ReadonlyArray<{ ord: number; name: string }>;
+  /** The series a Lounge post can be about, with their arcs (R-C-1). */
+  seriesChoices?: ReadonlyArray<{ groupId: number; name: string; arcs: ReadonlyArray<{ ord: number; name: string }> }>;
   photos: readonly LibraryPhoto[];
   groupName: string;
   gifsOn: boolean;
@@ -48,7 +50,7 @@ const SUMMARY_FEATURE = { min: 40, max: 60 };
 
 type Errs = { title?: string; flair?: string; body?: string; summary?: string; submit?: string };
 
-export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos, groupName, gifsOn, gifProvider = null }: Props): React.ReactElement {
+export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesChoices = [], photos, groupName, gifsOn, gifProvider = null }: Props): React.ReactElement {
   const router = useRouter();
   const toast = useUxToast();
   const viewer = useCmViewer();
@@ -59,6 +61,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
   const [summary, setSummary] = useState(edit?.summary ?? '');
   const [cover, setCover] = useState<CmPostFull['cover']>(edit?.cover ?? { kind: 'generated' });
   const [arc, setArc] = useState<number | null>(edit?.spoiler_arc_ord ?? null);
+  const [seriesId, setSeriesId] = useState<number | null>(edit?.series_group_id ?? null);
+  const pickedSeries = seriesChoices.find((s) => s.groupId === seriesId) ?? null;
   const [optIn, setOptIn] = useState(edit?.search_opt_in ?? false);
   const [mode, setMode] = useState<'write' | 'preview'>('write');
   const [errs, setErrs] = useState<Errs>({});
@@ -137,7 +141,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
     setBusy(true);
     const doc = editor.getJSON() as CmDoc;
     const body = {
-      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), cover, ...(space.anime ? { spoiler_arc_ord: arc } : {}), search_opt_in: optIn,
+      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), cover, ...(space.anime ? { spoiler_arc_ord: arc } : {}), ...(space.lounge ? { spoiler_arc_ord: seriesId !== null ? arc : null } : {}), ...(!edit && space.lounge && seriesId !== null && arc !== null ? { series_group_id: seriesId } : {}), search_opt_in: optIn,
       ...(edit ? {} : { flair }),
       ...(!edit && poll.on ? { poll: { options: poll.options.map((o) => o.trim()).filter(Boolean), closes_at: new Date(Date.now() + poll.days * 86400_000).toISOString() } } : {}),
     };
@@ -259,6 +263,26 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, photos,
             {arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" aria-pressed={arc === a.ord} onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
           </div>
           <p className="cm-hint">Arcs from the series. Readers behind it see a cover.</p>
+        </section>
+      ) : null}
+
+      {space.lounge ? (
+        <section className="cm-stack" style={{ gap: 8 }}>
+          <h2 className="cm-h3">Spoiler line <span className="cm-muted">optional</span></h2>
+          <label className="cm-stack" style={{ gap: 6 }}>
+            <span className="cm-small">Which series does this post talk about?</span>
+            <select className="cm-input" value={seriesId ?? ''} disabled={Boolean(edit)} onChange={(e) => { setSeriesId(e.target.value ? Number(e.target.value) : null); setArc(null); }}>
+              <option value="">No spoilers</option>
+              {seriesChoices.map((s) => <option key={s.groupId} value={s.groupId}>{s.name}</option>)}
+            </select>
+          </label>
+          {pickedSeries ? (
+            <div className="cm-choice" role="radiogroup" aria-label="Spoiler line">
+              <button type="button" role="radio" aria-checked={arc === null} className="ux-chip" aria-pressed={arc === null} onClick={() => setArc(null)}>No spoilers</button>
+              {pickedSeries.arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" aria-pressed={arc === a.ord} onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
+            </div>
+          ) : null}
+          <p className="cm-hint">Readers who are behind this arc of the series see a cover.</p>
         </section>
       ) : null}
 

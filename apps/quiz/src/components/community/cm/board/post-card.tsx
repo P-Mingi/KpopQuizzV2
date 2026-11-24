@@ -7,12 +7,14 @@ import Link from 'next/link';
 import { agoShort, commentsLabel, heartsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 
+import { seriesFor } from '../post/series-of';
 import { SpoilerGate } from '../post/spoiler-gate';
 
 import type { CmPostCard } from '@/lib/community/contract.types';
-import type { Series } from '../post/post-view';
+import type { Series, SeriesMap } from '../post/series-of';
 
-export function PostCardView({ post, spaceSlug, nowMs, series }: { post: CmPostCard; spaceSlug: string; nowMs: number; series: Series | null }): React.ReactElement {
+export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seriesMap }: { post: CmPostCard; spaceSlug: string; nowMs: number; series: Series | null; seriesMap?: SeriesMap }): React.ReactElement {
+  const series = seriesFor(post, spaceSeries, seriesMap);
   const href = postPath(spaceSlug, post.id, post.slug);
   const hearts = heartsLabel(post.heart_count);
   const comments = commentsLabel(post.comment_count);

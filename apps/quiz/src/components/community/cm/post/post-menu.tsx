@@ -16,7 +16,7 @@ import { call, errorText } from '@/lib/community/client';
 
 import { useCmViewer } from '../viewer';
 
-interface Props { postId: number; authorId: string | null; spaceId: number; spaceSlug: string; held: boolean; url: string }
+interface Props { postId: number; authorId: string | null; spaceId: number; spaceSlug: string; held: boolean; url: string; pinned?: boolean }
 
 export function ShareButton({ url, title }: { url: string; title: string }): React.ReactElement {
   const toast = useUxToast();
@@ -30,7 +30,7 @@ export function ShareButton({ url, title }: { url: string; title: string }): Rea
   return <UxButton variant="quiet" size="sm" icon="share" onClick={() => void share()}>Share</UxButton>;
 }
 
-export function PostMenu({ postId, authorId, spaceId, spaceSlug, held }: Props): React.ReactElement | null {
+export function PostMenu({ postId, authorId, spaceId, spaceSlug, held, pinned = false }: Props): React.ReactElement | null {
   const me = useUxMe();
   const v = useCmViewer();
   const router = useRouter();
@@ -40,6 +40,11 @@ export function PostMenu({ postId, authorId, spaceId, spaceSlug, held }: Props):
   const role = v.status === 'in' ? v.me.spaces.find((s) => s.space_id === spaceId)?.role : null;
   const staff = role === 'moderator' || role === 'space_admin' || (v.status === 'in' && v.me.is_staff);
   if (!mine && !staff) return null;
+
+  async function pin(): Promise<void> {
+    const r = await call('POST', `/api/community/posts/${postId}/pin`, { on: !pinned });
+    if (r.ok) { toast(pinned ? 'Post unpinned' : 'Post pinned'); router.refresh(); } else toast(r.error.error === 'aal2_required' ? 'Turn on your second step to pin posts.' : errorText(r.error));
+  }
 
   async function del(): Promise<void> {
     const r = await call('DELETE', `/api/community/posts/${postId}`);
@@ -54,6 +59,7 @@ export function PostMenu({ postId, authorId, spaceId, spaceSlug, held }: Props):
           <div className="cm-profile" role="menu">
             {mine ? <Link role="menuitem" className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/write?edit=${postId}`} onClick={close}>Edit</Link> : null}
             {mine ? <button role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" onClick={() => { close(); setConfirm(true); }}>Delete</button> : null}
+            {staff && !held ? <button role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" onClick={() => { close(); void pin(); }}>{pinned ? 'Unpin' : 'Pin'}</button> : null}
             {staff ? <Link role="menuitem" className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?target=post:${postId}`} onClick={close}>Mod tools</Link> : null}
           </div>
         )}
