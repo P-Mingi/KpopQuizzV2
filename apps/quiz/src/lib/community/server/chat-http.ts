@@ -83,8 +83,8 @@ export interface ChannelInfo {
 }
 
 const infoCache = new Map<string, { at: number; info: ChannelInfo | null }>();
-/** The per-fan part (tier) only steers the TypeScript filter: cm_send judges membership, mutes and bans itself, so a 2 minute cache is safe. */
-const INFO_TTL_MS = 120_000;
+/** The per-fan part (tier) only steers the TypeScript filter: cm_send judges membership, mutes and bans itself, so a 10 minute cache is safe. */
+const INFO_TTL_MS = 600_000;
 /** The room-level part (space and channel kind): nothing here depends on the user. */
 const roomCache = new Map<number, { at: number; space: ChannelInfo['space']; channelKind: ChannelInfo['channelKind'] }>();
 const ROOM_TTL_MS = 60_000;
