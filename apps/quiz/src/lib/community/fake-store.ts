@@ -812,7 +812,8 @@ export class FakeCommunity {
     const idx = this.reactions.findIndex((r) => r.message_id === m.id && r.user_id === a.p_actor && r.reaction === a.p_reaction);
     if (a.p_on && idx < 0) {
       const recent = this.reactions.filter((r) => r.user_id === a.p_actor && this.ms - this.t(r.created_at) < 60 * MS).map((r) => this.t(r.created_at));
-      this.limitOr(this.windowCheck(recent, [{ seconds: 60, max: LIMITS.reactionsPerMinute[tier] }]));
+      const cap = LIMITS.reactionsPerMinute[tier];
+      if (cap !== null) this.limitOr(this.windowCheck(recent, [{ seconds: 60, max: cap }]));
       this.reactions.push({ id: this.next('reactions'), message_id: m.id, user_id: a.p_actor, reaction: a.p_reaction, created_at: this.iso() });
     } else if (!a.p_on && idx >= 0) this.reactions.splice(idx, 1);
     this.recount(m);
@@ -941,7 +942,8 @@ export class FakeCommunity {
       if (tier === 'trusted' && this.polls.some((p) => this.posts.find((q) => q.id === p.post_id)?.author_id === a.p_actor && this.ms - this.t(p.created_at) < DAY)) throw this.err('rate_limited', { retry_after: 3600 });
     }
     const mine = this.posts.filter((p) => p.author_id === a.p_actor).map((p) => this.t(p.created_at));
-    this.limitOr(this.windowCheck(mine, [{ seconds: 86400, max: LIMITS.postsPerDay[tier] }]));
+    const cap = LIMITS.postsPerDay[tier];
+    if (cap !== null) this.limitOr(this.windowCheck(mine, [{ seconds: 86400, max: cap }]));
     const fresh = this.ms - this.t(prof.created_at) < LIMITS.holdAccountHours * 3600 * MS;
     const held = !!a.p_hold || (!staff && (fresh || !prof.played));
     const fx = effectsEmpty();
@@ -1279,7 +1281,8 @@ export class FakeCommunity {
       if (this.reports.some((r) => r.reporter_id === actor && r.target_type === a.p_target_type && r.target_id === a.p_target_id)) throw this.err('already_reported');
       const tier: Tier = space && this.activeMember(space.id, actor) ? this.tierOf(space.id, actor) : 'member';
       const today = this.reports.filter((r) => r.reporter_id === actor && this.ms - this.t(r.created_at) < DAY).map((r) => this.t(r.created_at));
-      this.limitOr(this.windowCheck(today, [{ seconds: 86400, max: LIMITS.reportsPerDay[tier] }]));
+      const cap = LIMITS.reportsPerDay[tier];
+      if (cap !== null) this.limitOr(this.windowCheck(today, [{ seconds: 86400, max: cap }]));
     }
     const row: CmReportRow = {
       id: this.next('reports'), site_id: site, space_id: space?.id ?? null, target_type: a.p_target_type, target_id: a.p_target_id, target_author: author, snapshot,

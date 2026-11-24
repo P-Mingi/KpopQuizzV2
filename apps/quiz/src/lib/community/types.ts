@@ -276,12 +276,12 @@ export const LIMITS = {
     trusted: [{ seconds: 10, max: 8 }],
     staff: [{ seconds: 10, max: 10 }],
   } as TierLimits<readonly LimitWindow[]>,
-  /** Comments by the author. Staff use the trusted row. */
+  /** Comments by the author. Staff: no cap (the plan's table leaves the cell empty). */
   comment: {
     new: [{ seconds: 30, max: 1 }, { seconds: 86400, max: 20 }],
     member: [{ seconds: 10, max: 1 }, { seconds: 86400, max: 200 }],
     trusted: [{ seconds: 5, max: 1 }],
-    staff: [{ seconds: 5, max: 1 }],
+    staff: [],
   } as TierLimits<readonly LimitWindow[]>,
   /** Messages and comments that carry a GIF (17.3). */
   gif: {
@@ -290,12 +290,12 @@ export const LIMITS = {
     trusted: [{ seconds: 15, max: 1 }, { seconds: 3600, max: 40 }],
     staff: [{ seconds: 10, max: 1 }],
   } as TierLimits<readonly LimitWindow[]>,
-  /** Board posts per 24 h. Staff: no cap. */
-  postsPerDay: { new: 1, member: 3, trusted: 6, staff: 1000 } as TierLimits<number>,
-  /** Reactions per minute. */
-  reactionsPerMinute: { new: 30, member: 60, trusted: 60, staff: 60 } as TierLimits<number>,
-  /** Reports per day. */
-  reportsPerDay: { new: 10, member: 20, trusted: 30, staff: 30 } as TierLimits<number>,
+  /** Board posts per 24 h. Staff: no cap (null). */
+  postsPerDay: { new: 1, member: 3, trusted: 6, staff: null } as TierLimits<number | null>,
+  /** Reactions per minute. Staff: no cap. */
+  reactionsPerMinute: { new: 30, member: 60, trusted: 60, staff: null } as TierLimits<number | null>,
+  /** Reports per day. Staff: no cap. */
+  reportsPerDay: { new: 10, member: 20, trusted: 30, staff: null } as TierLimits<number | null>,
   /** Mentions per message or comment. */
   mentions: { new: 1, member: 3, trusted: 5, staff: 10 } as TierLimits<number>,
   /** Edit windows, seconds. Posts: any time. */

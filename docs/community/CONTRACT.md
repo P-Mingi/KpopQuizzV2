@@ -1125,11 +1125,11 @@ Windows are `max` events in `seconds`, counted on the author's recent rows (`(au
 | What | new | member | trusted | staff |
 |---|---|---|---|---|
 | Chat messages | 1 per 15 s, 20 per 3600 s | 5 per 10 s, 60 per 600 s | 8 per 10 s | 10 per 10 s |
-| Comments | 1 per 30 s, 20 per 86400 s | 1 per 10 s, 200 per 86400 s | 1 per 5 s | 1 per 5 s |
+| Comments | 1 per 30 s, 20 per 86400 s | 1 per 10 s, 200 per 86400 s | 1 per 5 s | none |
 | GIF messages and comments | none | 1 per 30 s, 20 per 3600 s | 1 per 15 s, 40 per 3600 s | 1 per 10 s |
 | Board posts per 24 h | 1 | 3 | 6 | no cap |
-| Reactions per minute | 30 | 60 | 60 | 60 |
-| Reports per day | 10 | 20 | 30 | 30 |
+| Reactions per minute | 30 | 60 | 60 | no cap |
+| Reports per day | 10 | 20 | 30 | no cap |
 | Mentions per message or comment | 1 | 3 | 5 | 10 |
 
 Edit windows: chat 15 min, comments 60 min, posts any time. Duplicate text or GIF id: 60 s. First chat message: account 10 min old. A post by an account under 24 h old or with no quiz play is held. New member: 72 h and 5 visible messages or comments. Trusted: 30 days in the space, 14 active days, 100 visible messages and comments or 5 visible posts, no sanction in 60 days. Voter: account 7 days, at most 3 active votes per site. Applicant: 18+, account 30 days, no sanction in 90 days. A moderator holds at most 2 spaces, a space admin 1; probation 30 days. Raid guard: 10 joins in 10 min or 30 messages in 30 s: slow mode 30 s for new members for 30 min. Slow mode values: 0, 5, 10, 30, 60, 300, 900 s.

@@ -6,7 +6,8 @@
 - `acb4cd1` F0 (asked by lane CMA): the 7 COMMUNITY-1 flags and KLIPY_API_KEY in O1_FLAGS, flags-env.md and the LANES.md ORCH row
 - `38ec4ab` COMMUNITY-1 S1 (CMA): CONTRACT.md, closed lists and constants, contract types
 - `feba06c` COMMUNITY-1 S1 (CMA): fake store, typed RPC caller, shared contract cases, flags
-- this report, the gaps file and the request file (a fifth commit)
+- `0dce618` COMMUNITY-1 S1 (CMA): report, gaps and request
+- a last commit: staff cells of the limits are no cap (comments, reactions, reports, posts), as in lane D's `limits.ts`
 
 ## What is built
 
