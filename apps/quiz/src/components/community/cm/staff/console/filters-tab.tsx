@@ -245,7 +245,7 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
             </Panel>
           </div>
 
-          <Panel label="Test a sentence">
+          <Panel label="Term tester">
             <h3 className="text-base font-bold text-primary">Test a sentence</h3>
             <p className="mb-3 text-xs text-secondary">The same engine as the write route: normalise, contact, links, terms, proximity. Nothing is saved.</p>
             <form className="grid grid-cols-[260px_1fr_auto] items-end gap-3" onSubmit={(e) => { e.preventDefault(); void test(); }}>
@@ -253,7 +253,7 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
               <Field label="Sentence" hint="[member] stands for any stage name of the chosen space. Real names work the same way.">{(id, d) => <input id={id} aria-describedby={d} className={inputCls} maxLength={1000} value={sentence} onChange={(e) => setSentence(e.target.value)} />}</Field>
               <Btn type="submit" tone="primary">Test</Btn>
             </form>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Quick sentences">
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Examples to try">
               {QUICK_SENTENCES.map((q) => (
                 <li key={q}><Btn small onClick={() => { setSentence(q); void test(q); }}>{q}</Btn></li>
               ))}

@@ -67,7 +67,7 @@ test.describe('notice page', () => {
     const box = page.getByLabel('Why should we look again?').filter({ visible: true });
     await expect(page.getByRole('button', { name: 'Send appeal' }).filter({ visible: true })).toBeDisabled();
     await box.fill('I did not know a question like this counted as private life. I will keep to the music from now on.');
-    await expect(page.getByText('96 / 1,000').filter({ visible: true })).toBeVisible();
+    await expect(page.getByText('98 / 1,000').filter({ visible: true })).toBeVisible();
     expect(await box.getAttribute('maxlength')).toBe('1000');
     await page.getByRole('button', { name: 'Send appeal' }).filter({ visible: true }).click();
     expect(seen.appeals).toEqual(['I did not know a question like this counted as private life. I will keep to the music from now on.']);
@@ -103,10 +103,18 @@ test.describe('notice page, real path (plan 11.15)', () => {
     test.skip(process.env.COMMUNITY_E2E_WRITES !== '1' || !/^\d+$/.test(process.env.COMMUNITY_E2E_NOTICE_ID ?? ''), 'needs COMMUNITY_E2E_WRITES=1, COMMUNITY_E2E_NOTICE_ID and COMMUNITY_E2E_FAN_STATE on o1-dev (ORCH)');
     const res = await page.goto(`/community/notices/${process.env.COMMUNITY_E2E_NOTICE_ID}`);
     expect(res?.status()).toBe(200);
-    for (const label of ['What we did', 'Why', 'The facts', 'How we decided', 'Your options']) await expect(page.getByRole('heading', { name: label })).toBeVisible({ timeout: 15_000 });
-    if (phone(page)) await page.getByRole('button', { name: 'Appeal this decision' }).click();
-    await page.getByLabel('Why should we look again?').filter({ visible: true }).fill('E2E appeal from the safety spec, please decide it as another moderator.');
-    await page.getByRole('button', { name: 'Send appeal' }).filter({ visible: true }).click();
-    await expect(page.getByText('Another moderator will review it within 7 days.').first()).toBeVisible({ timeout: 15_000 });
+    for (const label of ['What we did', 'Why', 'The facts', 'How we decided']) await expect(page.getByRole('heading', { name: label })).toBeVisible({ timeout: 15_000 });
+    // The notice is shared by the specs of the lot: once its appeal is sent, or decided by the moderator specs, the last part is "Your appeal" and the form is gone.
+    const form = page.getByLabel('Why should we look again?').filter({ visible: true });
+    if (phone(page) && (await page.getByRole('button', { name: 'Appeal this decision' }).count())) await page.getByRole('button', { name: 'Appeal this decision' }).click();
+    if (await form.count()) {
+      await expect(page.getByRole('heading', { name: 'Your options' })).toBeVisible();
+      await form.fill('E2E appeal from the safety spec, please decide it as another moderator.');
+      await page.getByRole('button', { name: 'Send appeal' }).filter({ visible: true }).click();
+      await expect(page.getByText('Another moderator will review it within 7 days.').first()).toBeVisible({ timeout: 15_000 });
+    } else {
+      await expect(page.getByRole('heading', { name: /^Your (options|appeal)$/ })).toBeVisible();
+      await expect(page.getByText(/Appeal sent|We kept the decision|We reversed the decision|Another moderator will review it within 7 days/).first()).toBeVisible();
+    }
   });
 });
