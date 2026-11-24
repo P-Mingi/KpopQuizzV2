@@ -1512,7 +1512,7 @@ begin
   v_state := case when v_has_ap then case when v_ap.status = 'open' then 'sent' else v_ap.status end when v_expired then 'expired' else 'open' end;
   return jsonb_build_object(
     'id', p_id, 'at', public.cm_iso(v_head.at), 'site_id', v_head.site_id,
-    'space', case when v_has_space then jsonb_build_object('id', v_space.id, 'slug', v_space.slug, 'name', v_space.name) else null end,
+    'space', case when v_has_space then jsonb_build_object('id', v_space.id, 'slug', v_space.slug, 'name', v_space.name, 'fandom_name', v_space.fandom_name) else null end,
     'channel', v_channel, 'what', v_what, 'rule', v_rule, 'reason', coalesce(v_head.reason, ''), 'how', v_how, 'content', v_content,
     'appeal', jsonb_build_object('state', v_state, 'can_appeal', not v_has_ap and not v_expired, 'until', public.cm_iso(v_head.at + interval '183 days'),
                                  'appeal_id', case when v_has_ap then v_ap.id else null end, 'sent_at', case when v_has_ap then public.cm_iso(v_ap.created_at) else null end,

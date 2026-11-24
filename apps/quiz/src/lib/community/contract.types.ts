@@ -287,7 +287,7 @@ export interface CmViewerState {
 }
 
 export interface CmNotice {
-  id: Id; at: Iso; site_id: SiteId; space: { id: Id; slug: string; name: string } | null; channel: { id: Id; slug: string } | null;
+  id: Id; at: Iso; site_id: SiteId; space: { id: Id; slug: string; name: string; /** The label fans read ("STAY space"): `cm_spaces.fandom_name`, null when none was set. Always present in an answer. */ fandom_name?: string | null } | null; channel: { id: Id; slug: string } | null;
   /** "What we did": the actions of the bundle, with the end of each restriction. */
   what: Array<{ action: ModAction; duration_s: number | null; ends_at: Iso | null }>;
   rule: RuleCode | null; /** "The facts": the reason the moderator wrote (or the automatic text). */ reason: string;
@@ -408,7 +408,7 @@ export interface DailyResult {
 export interface DigestUser { user_id: Uuid; site_ids: SiteId[]; top_posts: Array<{ space_id: Id; post_id: Id; title: string }>; missed_replies: number; events: Array<{ id: Id; title: string; starts_at: Iso }> }
 
 /** Admin reads. */
-export interface CmAdminSpace { /** The owner hid the rest proposal until then (always present in an answer). */ rest_dismissed_until?: Iso | null; id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
+export interface CmAdminSpace { /** The label fans read ("STAY space"): `cm_spaces.fandom_name`. Always present in an answer. */ fandom_name?: string | null; /** The owner hid the rest proposal until then (always present in an answer). */ rest_dismissed_until?: Iso | null; id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
 export interface CmSiteFacts { site_id: SiteId; open_fandom_spaces: number; wap_mean_2w: number; wap_last_week: number; lounge_wap: Array<{ space_id: Id; wap_w1: number; wap_w2: number }> }
 export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number; reversal_rate: number | null; appeals_decided: number; last_staff_action_at: Iso | null; away: boolean;
   /** A verified `auth.mfa_factors` row exists (server side, never sent to the browser as a factor); null when the auth schema has no factor table (never in production; always present in an answer). */ two_step?: boolean | null;
