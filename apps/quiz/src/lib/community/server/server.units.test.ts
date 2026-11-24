@@ -7,7 +7,7 @@ import { buildTermSet, DEFAULT_FILTER_ROWS, compileNames, filterText } from '../
 import { sha256Hex } from './invite';
 import { legacyRef } from './legacy';
 import { mapVerdict } from './guard';
-import { arr, bool, int, json, nullable, obj, oneOf, opt, parseBody, str } from './shape';
+import { arr, bool, int, json, nullable, obj, oneOf, opt, parseBody, str } from './cm-shape';
 
 describe('strict body shapes', () => {
   const s = obj({ a: str({ min: 1, max: 5 }), b: opt(int({ min: 0 })), c: opt(nullable(bool)), d: oneOf(['x', 'y'] as const), e: opt(arr(str(), { max: 2 })), f: opt(json) });

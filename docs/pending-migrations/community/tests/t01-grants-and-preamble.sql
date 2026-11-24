@@ -12,7 +12,7 @@ begin if cond is not true then raise exception 'FAIL: %', what; end if; end $f$;
 create function pg_temp.fan(p_name text, p_born date default '1995-06-01') returns uuid language plpgsql as $f$
 declare v uuid := gen_random_uuid();
 begin
-  insert into auth.users (id) values (v);
+  insert into auth.users (id, email, raw_user_meta_data) values (v, 'cmt-' || v || '@example.test', jsonb_build_object('preferred_username', 'cmt_' || p_name || '_' || substr(v::text, 1, 6)));
   insert into public.profiles (id, username) values (v, 'cmt_' || p_name || '_' || substr(v::text, 1, 6));
   update public.profiles set created_at = now() - interval '400 days' where id = v;
   insert into public.world_memberships (user_id, site_id) values (v, 'kpop') on conflict do nothing;

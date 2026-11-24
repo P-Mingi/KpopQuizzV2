@@ -11,14 +11,14 @@ import { communityOn } from '../flags';
 import { CmError } from '../types';
 
 import { cmAnon, cmService, cmUser, errorAnswer } from './rpc';
-import { parseBody } from './shape';
+import { parseBody } from './cm-shape';
 
 import type { NextRequest } from 'next/server';
 import type { NetOriginEnv } from '@/lib/site/registry';
 import type { SiteId } from '@/lib/site/types';
 import type { CmClient } from '../contract.types';
-import type { CmUser } from './session';
-import type { P } from './shape';
+import type { CmUser } from './cm-session';
+import type { P } from './cm-shape';
 
 export interface RouteCtx<B> {
   req: NextRequest;
@@ -81,7 +81,7 @@ export function route<B = undefined>(opts: RouteOpts<B>, fn: Handler<B>): RouteF
         body = parsed.v;
       }
     }
-    const user = await (opts.getUser ?? (await import('./session')).verifiedUser)();
+    const user = await (opts.getUser ?? (await import('./cm-session')).verifiedUser)();
     if (opts.auth === 'user' && !user) return fail('unauthenticated');
     const params = ctx ? await ctx.params : {};
     try {

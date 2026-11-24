@@ -1,5 +1,5 @@
 // COMMUNITY-1, lane C (CMC). The strict request bodies of the lane's routes (contract.types.ts: PostBodyIn, CommentBodyIn, ...).
-import { arr, bool, int, iso, json, nullable, obj, oneOf, opt, str } from './shape';
+import { arr, bool, int, iso, json, nullable, obj, oneOf, opt, str } from './cm-shape';
 
 export const postBody = obj({
   flair: str({ min: 1, max: 32 }),

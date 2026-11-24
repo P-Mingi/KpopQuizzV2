@@ -2,7 +2,7 @@
 // Everyone who is not staff gets 404 (the console never leaks that it exists).
 import { eventBody } from '@/lib/community/server/bodies';
 import { fail, route } from '@/lib/community/server/route';
-import { authLevel } from '@/lib/community/server/session';
+import { authLevel } from '@/lib/community/server/cm-session';
 
 export const dynamic = 'force-dynamic';
 

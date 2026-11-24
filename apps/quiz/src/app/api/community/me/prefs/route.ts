@@ -1,6 +1,6 @@
 // PATCH /api/community/me/prefs (correction 5): the alerts, the GIF autoplay switch, and the notification mode of one space.
 import { fail, route } from '@/lib/community/server/route';
-import { bool, int, obj, oneOf, opt } from '@/lib/community/server/shape';
+import { bool, int, obj, oneOf, opt } from '@/lib/community/server/cm-shape';
 
 export const dynamic = 'force-dynamic';
 

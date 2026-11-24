@@ -4,7 +4,7 @@ import { sha256Hex } from '@/lib/community/server/invite';
 import { fail, idParam, route } from '@/lib/community/server/route';
 import { applyEffects } from '@/lib/community/server/effects';
 import { ensureMembershipForWrite } from '@/lib/passport/membership';
-import { obj, opt, str } from '@/lib/community/server/shape';
+import { obj, opt, str } from '@/lib/community/server/cm-shape';
 
 import type { RpcClient } from '@/lib/passport/xp';
 import type { SiteId } from '@/lib/site/types';

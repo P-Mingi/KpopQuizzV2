@@ -20,6 +20,7 @@
 -- Verify: select count(*) from pg_policies where tablename = 'cm_gif_media';   expect 0
 -- Verify: select has_function_privilege('anon', 'public.cm_topic_ok(text)', 'execute'), has_function_privilege('authenticated', 'public.cm_topic_ok(text)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('authenticated', 'public.cm_send(uuid,bigint,text,uuid,text,jsonb,jsonb,bigint,text,text,jsonb)', 'execute');   expect f
+-- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cm_message_ctx', 'cm_message_out', 'cm_room_state');   expect t
 -- Verify: inside a rolled-back block an insert into cm_messages with gif = '{"p":"klipy","id":"a1","w":200,"h":200,"url":"https://x"}' raises cm_messages_gif_shape (tests/t05-gifs.sql).
 -- Undo:   C02-chat.rollback.sql (refused while a chat row, a reaction, a pin, a read marker, an event or a GIF row exists)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
@@ -882,6 +883,41 @@ begin
     end $$;
   $f$;
 
+  -- ---- R1 and R2 of lane B: the reads the routes need (service role only)
+  execute $f$
+    create or replace function public.cm_message_ctx(p_message bigint) returns jsonb language plpgsql stable security definer set search_path = public as $$
+    declare m public.cm_messages%rowtype;
+    begin
+      select * into m from public.cm_messages where id = p_message;
+      if not found then perform public.cm_raise('not_found'); end if;
+      return jsonb_build_object('channel_id', m.channel_id, 'space_id', m.space_id);
+    end $$;
+  $f$;
+
+  execute $f$
+    create or replace function public.cm_message_out(p_message bigint) returns jsonb language plpgsql stable security definer set search_path = public as $$
+    declare m public.cm_messages%rowtype;
+    begin
+      select * into m from public.cm_messages where id = p_message and status = 'visible';
+      if not found then return null; end if;
+      return public.cm_msg_out(m, null);
+    end $$;
+  $f$;
+
+  execute $f$
+    create or replace function public.cm_room_state(p_channel bigint) returns jsonb language plpgsql stable security definer set search_path = public as $$
+    declare c public.cm_channels%rowtype; eff text;
+    begin
+      select * into c from public.cm_channels where id = p_channel;
+      if not found then perform public.cm_raise('channel_not_found'); end if;
+      eff := public.cm_eff_status(c);
+      return jsonb_build_object('channel_id', c.id, 'status', eff, 'slow_mode_s', c.slow_mode_s,
+        'slow_temp_s', case when public.cm_slow_active(c) then c.slow_temp_s else null end,
+        'slow_temp_until', case when public.cm_slow_active(c) then public.cm_iso(c.slow_temp_until) else null end,
+        'locked_until', case when eff = 'locked' then public.cm_iso(c.locked_until) else null end);
+    end $$;
+  $f$;
+
   -- ---- grants: every function above to the role of its contract entry, internal helpers to nobody
   perform public.cm_grant_fn('cm_send', 'service');
   perform public.cm_grant_fn('cm_edit_message', 'service');
@@ -892,6 +928,9 @@ begin
   perform public.cm_grant_fn('cm_event_remind', 'service');
   perform public.cm_grant_fn('cm_gif_gate', 'service');
   perform public.cm_grant_fn('cm_gif_media_upsert', 'service');
+  perform public.cm_grant_fn('cm_message_ctx', 'service');
+  perform public.cm_grant_fn('cm_message_out', 'service');
+  perform public.cm_grant_fn('cm_room_state', 'service');
   perform public.cm_grant_fn('cm_mark_read', 'authenticated');
   perform public.cm_grant_fn('cm_history', 'authenticated');
   perform public.cm_grant_fn('cm_around', 'authenticated');
@@ -902,7 +941,7 @@ begin
   for v_fn in select unnest(array['cm_gif_shape_ok', 'cm_norm', 'cm_eff_status', 'cm_slow_active', 'cm_reactions_count_trg', 'cm_chat_raid_slow', 'cm_gif_stamps',
                                   'cm_gif_duplicate', 'cm_gif_check', 'cm_msg_out', 'cm_msg_view', 'cm_join_lines', 'cm_history_build', 'cm_event_json']) loop
     for v_oid in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = v_fn loop
-      execute format('revoke all on function %s from public, anon, authenticated', v_oid::regprocedure);
+      execute format('revoke all on function %s from public, anon, authenticated, service_role', v_oid::regprocedure);
     end loop;
   end loop;
 
@@ -916,4 +955,6 @@ begin
   if (select count(*) from pg_policies where tablename = 'cm_gif_media') <> 0 then raise exception 'C02 self-check: cm_gif_media must have no policy'; end if;
   if has_function_privilege('anon', 'public.cm_topic_ok(text)', 'execute') or not has_function_privilege('authenticated', 'public.cm_topic_ok(text)', 'execute') then raise exception 'C02 self-check: cm_topic_ok grants'; end if;
   if has_function_privilege('authenticated', 'public.cm_send(uuid,bigint,text,uuid,text,jsonb,jsonb,bigint,text,text,jsonb)', 'execute') then raise exception 'C02 self-check: cm_send must not be executable by authenticated'; end if;
+  if has_function_privilege('authenticated', 'public.cm_message_ctx(bigint)', 'execute') or has_function_privilege('authenticated', 'public.cm_message_out(bigint)', 'execute') or has_function_privilege('authenticated', 'public.cm_room_state(bigint)', 'execute')
+     or not has_function_privilege('service_role', 'public.cm_room_state(bigint)', 'execute') then raise exception 'C02 self-check: cm_message_ctx, cm_message_out and cm_room_state are service role only'; end if;
 end $cm02$;

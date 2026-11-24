@@ -60,7 +60,7 @@ Every lane cites `CONTRACT.md`, `naming.md`, `LANES.md` and `defaults.md`. `cont
 | CMA | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | CMB | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | CMC | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
-| CMD | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| CMD | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
 
 ## 2. What the files assign to each lane
 
@@ -109,7 +109,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | CMA | none | none | none | none | none | none | none |
 | CMB | none | none | none | none | none | none | none |
 | CMC | none | 23c, 23d, 23e, H-15, H-16, H-17, H-18, H-19 | none | none | none | none | none |
-| CMD | none | none | none | none | none | none | none |
+| CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4 | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
 the rows 8, 23 and 23b blocks built by a second lane (the owner cell's parenthesis: O5's This or that bonus on row
@@ -218,4 +218,4 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **CMA**: nothing beyond the four; COMMUNITY-1 lane A (data and contract), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/A.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMB**: nothing beyond the four; COMMUNITY-1 lane B (chat), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/B.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMC**: `TWINS.md` 1 (the rows 23c to 23e and H-15 to H-19 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
-- **CMD**: nothing beyond the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMD**: `TWINS.md` (rows CM-1 to CM-4 and H-CM-1 to H-CM-4, its public safety pages) and the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).

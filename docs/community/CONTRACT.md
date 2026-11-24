@@ -8,7 +8,7 @@ win over the plan text; the plan wins for rules, data and security everywhere el
 How to read it:
 
 - Section 1 lists the closed lists. Section 2 lists every table. Section 3 says who may read and execute what.
-- Section 4 is the RPC reference: 87 functions, each with its exact SQL signature, grant, checks in the order they run, effect
+- Section 4 is the RPC reference: 90 functions, each with its exact SQL signature, grant, checks in the order they run, effect
   and return shape. Section 5 maps every `cm:<code>` to an HTTP status and a JSON body. Section 6 lists every route.
 - Section 7 is Realtime, section 8 notifications, section 9 the constants (limits, floors, slugs, reasons, actions).
 - Section 10 walks the two flow boards step by step. Section 11 lists what this contract decided where the plan and the ten
@@ -250,6 +250,30 @@ Grant: authenticated
 Checks, in order: channel readable by `auth.uid()` and not a board (`not_member`).  
 Effect: upsert `cm_reads`, monotonic, capped at `last_seq`.  
 Returns: `{ last_read_seq }`.
+
+#### `cm_message_ctx`
+
+SQL: `cm_message_ctx(p_message bigint)`  
+Grant: service role  
+Checks, in order: message exists (`not_found`).  
+Effect: none.  
+Returns: `{ channel_id, space_id }`: the room and space of a message, so `PATCH /messages/[id]` filters with the room's own names and tier (lane B request R1).
+
+#### `cm_message_out`
+
+SQL: `cm_message_out(p_message bigint)`  
+Grant: service role  
+Checks, in order: none.  
+Effect: none.  
+Returns: `CmMessageOut | null`: the redacted row of a visible message with author flair and reply summary, null for any other status; the payload of `m` for `effects.restored` (R2).
+
+#### `cm_room_state`
+
+SQL: `cm_room_state(p_channel bigint)`  
+Grant: service role  
+Checks, in order: channel exists (`channel_not_found`).  
+Effect: none.  
+Returns: `RtRoomState`: status (a timed lockdown that ended reads open), slow mode, temporary slow mode, `locked_until`; the payload of `s` for `effects.room_state` (R2).
 
 ### Posts, comments, hearts, polls
 
@@ -873,7 +897,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `platform_banned` | 403 | none | see the entries of section 4 |
 | `forbidden` | 403 | `reason` | `cm_invite_create`, `cm_send`, `cm_edit_message`, `cm_pin`, `cm_post_create`, `cm_post_edit` and 32 more |
 | `permission_denied` | 403 | none | the route |
-| `not_found` | 404 | none | `cm_edit_message`, `cm_delete_message`, `cm_react`, `cm_pin`, `cm_post_edit`, `cm_post_delete` and 19 more |
+| `not_found` | 404 | none | `cm_edit_message`, `cm_delete_message`, `cm_react`, `cm_pin`, `cm_message_ctx`, `cm_post_edit` and 20 more |
 | `not_live` | 503 | none | the route |
 | `internal` | 500 | none | the route |
 | `not_onboarded` | 403 | none | `cm_accept_rules`, `cm_set_prefs`, `cm_join`, `cm_grant_role`, `cm_vote_request`, `cm_apply` |
@@ -892,7 +916,7 @@ SQL raises `cm:<code>`; the route answers `{ error: code, ...fields }` with the 
 | `muted` | 403 | `until`, `rule`, `notice` | `cm_send` |
 | `not_member` | 403 | none | `cm_set_prefs`, `cm_leave`, `cm_send`, `cm_react`, `cm_mark_read`, `cm_post_create` and 9 more |
 | `last_admin` | 409 | none | `cm_leave` |
-| `channel_not_found` | 404 | none | `cm_send`, `cm_event_upsert` |
+| `channel_not_found` | 404 | none | `cm_send`, `cm_room_state`, `cm_event_upsert` |
 | `channel_closed` | 409 | `reason` | `cm_send`, `cm_react`, `cm_post_create` |
 | `channel_not_chat` | 409 | none | `cm_send` |
 | `role_required` | 403 | none | `cm_send` |
@@ -1286,6 +1310,7 @@ The plan and the ten corrections fix most of the contract. These are the places 
 23. **Not in the contract on purpose**: the notice email text, the digest email text and the statement-of-reasons wording live in lane D's `notices.ts` and `email.ts`; the RPC returns structured parts (`CmNotice`), never prose.
 24. **SQL port (S2), differences from the fake store that the contract now states.** (a) A notification's ids (`space_id`, `channel_id`, `message_id`, `post_id`, `comment_id`, `bundle_id`, `appeal_id`) live inside each entry of `creator_notifications.sources` as `payload`, because that table has no payload column; lane C's renderers read `sources[].payload`. (b) JSON built from a whole row (`space`, `channel`, `member` in results) carries timestamps as `2026-11-24T12:00:00+00:00`, the others as `...000Z`: both parse with `Date.parse`. (c) SQL cannot tell an omitted argument from a null one: `cm_post_edit` takes a null `p_cover`, `p_spoiler_arc_ord` or `p_search_opt_in` as "unchanged", and `cm_comment_edit` a null `p_entities`. (d) The retention purge of `cm_daily` deletes an audit row only when no sanction, appeal or GIF block still points at it. (e) The raid guard constants are written in the functions (they equal `LIMITS.raid`).
 25. **Account deletion (C07) is a `BEFORE DELETE` trigger on `public.profiles`** (`cm_profiles_before_delete`, calling the internal `cm_erase_user`), not an edit of `passport_run_deletion`: the trigger covers the passport deletion and `admin_delete_account` with no change to the md5-guarded production functions, and it wipes the text before the foreign keys null the author. C07 refuses to run when one of the three deletion functions differs from its production md5 and its self-check raises when any `cm_*` foreign key to `profiles` or `auth.users` is `no action` or `restrict`. `cm_mod_actions`, `cm_sanctions.action_id` and `cm_reports.target_author` carry plain `uuid` or `bigint` columns with no foreign key. Deleting the owner's account is refused (`cm:forbidden`). A deleted post becomes a tombstone titled `[deleted]`.
+26. **Three service reads for routes (lane B requests R1 and R2).** `cm_message_ctx(p_message)` gives `{ channel_id, space_id }` so a route filters with the room's own names and tier; `cm_message_out(p_message)` gives the redacted `CmMessageOut` of a visible message (null otherwise), the payload of `m` for `effects.restored`; `cm_room_state(p_channel)` gives the `RtRoomState` payload of `s` for `effects.room_state`. All three are service role only, in C02.
 
 
 ## 12. Flags and env
@@ -1296,4 +1321,4 @@ Seven flags, all off by default, set per Vercel project (`O1_FLAGS`, `docs/o1/co
 
 `fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
 
-`contract-cases.ts` is the one list of "call, expected result or error" (63 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.
+`contract-cases.ts` is the one list of "call, expected result or error" (64 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.

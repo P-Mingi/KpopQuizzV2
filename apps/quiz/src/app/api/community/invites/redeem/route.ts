@@ -2,7 +2,7 @@
 import { sha256Hex } from '@/lib/community/server/invite';
 import { applyEffects } from '@/lib/community/server/effects';
 import { route } from '@/lib/community/server/route';
-import { obj, str } from '@/lib/community/server/shape';
+import { obj, str } from '@/lib/community/server/cm-shape';
 
 export const dynamic = 'force-dynamic';
 

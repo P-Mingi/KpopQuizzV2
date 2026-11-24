@@ -1579,6 +1579,82 @@
       "notes": "Owner 2026-11-09 (lot o1/next C): the Passport door of the OtakuQuiz chrome (account menu, streak popover). The twin of kpop's /profile: both redirect to /me, the personal passport. Noindex."
     },
     {
+      "id": "CM-1",
+      "site": "anime",
+      "route": "/community/rules",
+      "file": "apps/quiz/src/app/sites/[site]/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/rules/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Rules page: the 10 rules, the space rules and the monthly transparency block (plan 9.1, 9.8). Flag NET_COMMUNITY off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-2",
+      "site": "anime",
+      "route": "/community/report",
+      "file": "apps/quiz/src/app/sites/[site]/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/report/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Public notice form (DSA art. 16), no sign-in, honeypot and per-IP limit. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-3",
+      "site": "anime",
+      "route": "/community/notices/[id]",
+      "file": "apps/quiz/src/app/sites/[site]/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/notices/[id]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "The statement of reasons and the appeal form, for the fan it concerns only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-4",
+      "site": "anime",
+      "route": "/community/apply",
+      "file": "apps/quiz/src/app/sites/[site]/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/apply/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
       "id": "H-0",
       "site": "hub",
       "route": "shell: nav, tab bar, footer",
@@ -2521,6 +2597,82 @@
       "owner": "H1",
       "body": "local",
       "notes": "A player's page: showcase of three cards, badges, the wishlist for friends. noindex. A 404 with NET_CARDS off."
+    },
+    {
+      "id": "H-CM-1",
+      "site": "hub",
+      "route": "/community/rules",
+      "file": "apps/quiz/src/app/sites/[site]/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/rules/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Rules page: the 10 rules, the space rules and the monthly transparency block (plan 9.1, 9.8). Flag NET_COMMUNITY off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-2",
+      "site": "hub",
+      "route": "/community/report",
+      "file": "apps/quiz/src/app/sites/[site]/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/report/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Public notice form (DSA art. 16), no sign-in, honeypot and per-IP limit. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-3",
+      "site": "hub",
+      "route": "/community/notices/[id]",
+      "file": "apps/quiz/src/app/sites/[site]/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/notices/[id]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "The statement of reasons and the appeal form, for the fan it concerns only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-4",
+      "site": "hub",
+      "route": "/community/apply",
+      "file": "apps/quiz/src/app/sites/[site]/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/apply/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
     }
   ]
 }

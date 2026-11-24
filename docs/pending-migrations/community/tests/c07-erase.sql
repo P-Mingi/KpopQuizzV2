@@ -7,7 +7,7 @@ begin
   select id into v_space from public.cm_spaces order by id limit 1;
   select id into v_chan from public.cm_channels where space_id = v_space and kind = 'chat' order by id limit 1;
   if v_space is null or v_chan is null then raise exception 'c07-erase: no space with a chat room (apply LC01 and open a space on the dev branch first)'; end if;
-  insert into auth.users (id) values (v_user), (v_other);
+  insert into auth.users (id, email, raw_user_meta_data) values (v_user, 'c07-' || v_user || '@example.test', jsonb_build_object('preferred_username', 'c07_' || substr(v_user::text, 1, 8))), (v_other, 'c07-' || v_other || '@example.test', jsonb_build_object('preferred_username', 'c07_' || substr(v_other::text, 1, 8)));
   insert into public.profiles (id, username) values (v_user, 'c07_' || substr(v_user::text, 1, 8)), (v_other, 'c07_' || substr(v_other::text, 1, 8));
   insert into public.cm_members (space_id, user_id, role, status, joined_via) values (v_space, v_user, 'member', 'active', 'owner');
   update public.cm_channels set last_seq = last_seq + 1 where id = v_chan returning last_seq into n;

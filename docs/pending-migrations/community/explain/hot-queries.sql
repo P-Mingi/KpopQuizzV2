@@ -4,6 +4,8 @@
 -- the database at today's size, cm_history 50 rows p95 250 ms (the plan's 11.16). Read "Execution Time" at the end of each plan.
 -- The data is synthetic (fixture handles, no real person) and is rolled back. Needs: C01 to C06 applied.
 -- Each query is shown twice: the function as the route calls it, and the statement that does the work, so an index problem is visible.
+-- migrate-dev.sh prints only the last 30 lines, so the script ends with ONE summary table (label, Execution Time, first plan node). To read one full
+-- plan, put the line `set cm.show = '7';` (the number of the row) before `begin;` and run again: the last statement then prints that plan.
 -- o1-transaction: single
 
 begin;
@@ -17,10 +19,10 @@ begin
   perform set_config('lock_timeout', '5s', true);
   select user_id into owner from public.cm_staff where role = 'owner';
   if owner is null then
-    owner := gen_random_uuid(); insert into auth.users (id) values (owner); insert into public.profiles (id, username) values (owner, 'cmx_owner');
+    owner := gen_random_uuid(); insert into auth.users (id, email, raw_user_meta_data) values (owner, 'cmx-' || owner || '@example.test', jsonb_build_object('preferred_username', 'cmx_owner')); insert into public.profiles (id, username) values (owner, 'cmx_owner');
     insert into public.cm_staff (user_id, role) values (owner, 'owner');
   end if;
-  mo := gen_random_uuid(); insert into auth.users (id) values (mo); insert into public.profiles (id, username) values (mo, 'cmx_mo');
+  mo := gen_random_uuid(); insert into auth.users (id, email, raw_user_meta_data) values (mo, 'cmx-' || mo || '@example.test', jsonb_build_object('preferred_username', 'cmx_mo')); insert into public.profiles (id, username) values (mo, 'cmx_mo');
   insert into public.world_memberships (user_id, site_id) values (mo, 'kpop') on conflict do nothing;
   perform public.cm_onboard(p_actor => mo, p_birth_ym => '1990-01-01', p_rules_version => 1::smallint);
   insert into public.groups (name, slug, fandom_name, display_color, text_color, site_id) values ('Cm Explain Group', 'cm-explain-group', 'fans', '#7c3aed', '#ffffff', 'kpop') returning id into gid;
@@ -32,7 +34,7 @@ begin
   update public.cm_members set probation_until = null where space_id = sp and user_id = mo;
   for i in 1..200 loop
     v := gen_random_uuid(); u := u || v;
-    insert into auth.users (id) values (v); insert into public.profiles (id, username, created_at) values (v, 'cmx_' || i, now() - interval '100 days');
+    insert into auth.users (id, email, raw_user_meta_data) values (v, 'cmx-' || v || '@example.test', jsonb_build_object('preferred_username', 'cmx_' || i)); insert into public.profiles (id, username, created_at) values (v, 'cmx_' || i, now() - interval '100 days');
   end loop;
   insert into public.cm_profiles (user_id, rules_version, rules_accepted_at, age_band, onboarded_at) select x, 1, now(), '18p', now() - interval '60 days' from unnest(u) x;
   insert into public.cm_members (space_id, user_id, status, joined_via, visible_messages) select sp, x, 'active', 'join', 50 from unnest(u) x;
@@ -53,35 +55,42 @@ begin
 end $x$;
 analyze;
 
--- 1. cm_send: the serialising counter, the insert, and the rate window read (the function, then its three statements)
-explain (analyze, buffers) select public.cm_send(p_actor => (select v::uuid from cm_x where k = 'mo'), p_channel => (select v::bigint from cm_x where k = 'ch'), p_kind => 'text', p_body => 'explain line', p_nonce => gen_random_uuid());
-explain (analyze, buffers) update public.cm_channels set last_seq = last_seq + 1 where id = (select v::bigint from cm_x where k = 'ch') returning last_seq;
-explain (analyze, buffers) select created_at from public.cm_messages where author_id = (select v::uuid from cm_x where k = 'fan') and created_at > now() - interval '1 hour' order by created_at desc;
-explain (analyze, buffers) select 1 from public.cm_messages where author_id = (select v::uuid from cm_x where k = 'fan') and client_nonce = gen_random_uuid();
-
--- 2. cm_history: 50 rows by keyset on seq (the last page, and a page in the middle)
-explain (analyze, buffers) select * from public.cm_messages where channel_id = (select v::bigint from cm_x where k = 'ch') and (status <> 'held') order by seq desc limit 50;
-explain (analyze, buffers) select * from public.cm_messages where channel_id = (select v::bigint from cm_x where k = 'ch') and seq < 10000 and status <> 'held' order by seq desc limit 50;
+create temp table cm_plans (n serial primary key, label text, plan text, ms numeric);
+create function pg_temp.run_plan(p_label text, p_sql text) returns void language plpgsql as $f$
+declare l text; t text := ''; v numeric;
+begin
+  for l in execute 'explain (analyze, buffers, costs off) ' || p_sql loop
+    t := t || l || E'\n';
+    if l like 'Execution Time:%' then v := substring(l from '[0-9.]+')::numeric; end if;
+  end loop;
+  insert into cm_plans (label, plan, ms) values (p_label, t, v);
+end $f$;
 select set_config('request.jwt.claim.sub', (select v from cm_x where k = 'fan'), true);
-set local role authenticated;
-explain (analyze, buffers) select public.cm_history(p_channel => (select v::bigint from cm_x where k = 'ch'));
-reset role;
 
--- 3. the board lists: New, Hot, Top (week), with a flair filter
-explain (analyze, buffers) select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' order by created_at desc, id desc limit 20;
-explain (analyze, buffers) select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' order by hot_score desc, id desc limit 20;
-explain (analyze, buffers) select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' and created_at > now() - interval '7 days' order by heart_count desc, id desc limit 20;
-explain (analyze, buffers) select public.cm_board(p_space => (select v::bigint from cm_x where k = 'sp'), p_sort => 'hot');
+-- 1. cm_send: the function, the serialising counter, the rate window read, the nonce lookup
+select pg_temp.run_plan('1 cm_send (function)', $q$select public.cm_send(p_actor => (select v::uuid from cm_x where k = 'mo'), p_channel => (select v::bigint from cm_x where k = 'ch'), p_kind => 'text', p_body => 'explain line', p_nonce => gen_random_uuid())$q$);
+select pg_temp.run_plan('1 last_seq + 1', $q$update public.cm_channels set last_seq = last_seq + 1 where id = (select v::bigint from cm_x where k = 'ch') returning last_seq$q$);
+select pg_temp.run_plan('1 rate window', $q$select created_at from public.cm_messages where author_id = (select v::uuid from cm_x where k = 'fan') and created_at > now() - interval '1 hour' order by created_at desc$q$);
+select pg_temp.run_plan('1 nonce lookup', $q$select 1 from public.cm_messages where author_id = (select v::uuid from cm_x where k = 'fan') and client_nonce = gen_random_uuid()$q$);
+-- 2. cm_history: 50 rows by keyset on seq
+select pg_temp.run_plan('2 last page', $q$select * from public.cm_messages where channel_id = (select v::bigint from cm_x where k = 'ch') and status <> 'held' order by seq desc limit 50$q$);
+select pg_temp.run_plan('2 page in the middle', $q$select * from public.cm_messages where channel_id = (select v::bigint from cm_x where k = 'ch') and seq < 10000 and status <> 'held' order by seq desc limit 50$q$);
+select pg_temp.run_plan('2 cm_history (function)', $q$select public.cm_history(p_channel => (select v::bigint from cm_x where k = 'ch'))$q$);
+-- 3. the board lists: New, Hot, Top (week), and the function
+select pg_temp.run_plan('3 board New', $q$select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' order by created_at desc, id desc limit 20$q$);
+select pg_temp.run_plan('3 board Hot', $q$select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' order by hot_score desc, id desc limit 20$q$);
+select pg_temp.run_plan('3 board Top week', $q$select * from public.cm_posts where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'visible' and created_at > now() - interval '7 days' order by heart_count desc, id desc limit 20$q$);
+select pg_temp.run_plan('3 cm_board (function)', $q$select public.cm_board(p_space => (select v::bigint from cm_x where k = 'sp'), p_sort => 'hot')$q$);
+-- 4. cm_post_comments: the top-level page of 50
+select pg_temp.run_plan('4 top-level comments', $q$select * from public.cm_comments where post_id = (select v::bigint from cm_x where k = 'hot') and depth = 0 order by heart_count desc, created_at limit 50$q$);
+select pg_temp.run_plan('4 cm_post_comments (function)', $q$select public.cm_post_comments(p_post => (select v::bigint from cm_x where k = 'hot'))$q$);
+-- 5. cm_queue: open reports of a space by priority then age
+select pg_temp.run_plan('5 open reports', $q$select * from public.cm_reports where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'open' order by priority, created_at limit 50$q$);
+select pg_temp.run_plan('5 cm_queue (function)', $q$select public.cm_queue(p_actor => (select v::uuid from cm_x where k = 'mo'), p_space => (select v::bigint from cm_x where k = 'sp'))$q$);
+-- 6. cm_request_board: the votes of a site
+select pg_temp.run_plan('6 votes by target', $q$select target, count(*) from public.cm_space_requests where site_id = 'kpop' and withdrawn_at is null group by target$q$);
+select pg_temp.run_plan('6 cm_request_board (function)', $q$select public.cm_request_board(p_site => 'kpop')$q$);
 
--- 4. cm_post_comments: the top-level page of 50 with their children
-explain (analyze, buffers) select * from public.cm_comments where post_id = (select v::bigint from cm_x where k = 'hot') and depth = 0 order by heart_count desc, created_at limit 50;
-explain (analyze, buffers) select public.cm_post_comments(p_post => (select v::bigint from cm_x where k = 'hot'));
-
--- 5. cm_queue: open reports of a space by priority then age, and the function
-explain (analyze, buffers) select * from public.cm_reports where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'open' order by priority, created_at limit 50;
-explain (analyze, buffers) select public.cm_queue(p_actor => (select v::uuid from cm_x where k = 'mo'), p_space => (select v::bigint from cm_x where k = 'sp'));
-
--- 6. cm_request_board: the votes of a site, and the function
-explain (analyze, buffers) select target, count(*) from public.cm_space_requests where site_id = 'kpop' and withdrawn_at is null group by target;
-explain (analyze, buffers) select public.cm_request_board(p_site => 'kpop');
+select n, label, ms as execution_ms, split_part(plan, E'\n', 1) as top_node from cm_plans order by n;
+select plan from cm_plans where n = nullif(current_setting('cm.show', true), '')::int;
 rollback;

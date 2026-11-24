@@ -2,7 +2,7 @@
 // (`age_locked` on a second call). Under 13 starts the existing passport deletion (owner decision O-2).
 import { startUnder13Deletion } from '@/lib/community/server/deletion';
 import { route } from '@/lib/community/server/route';
-import { bool, int, obj, opt, str } from '@/lib/community/server/shape';
+import { bool, int, obj, opt, str } from '@/lib/community/server/cm-shape';
 
 export const dynamic = 'force-dynamic';
 

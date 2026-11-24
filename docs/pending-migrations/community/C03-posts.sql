@@ -1015,7 +1015,7 @@ begin
   -- ---------------------------------------------------------------------------------------------------------------------------
   -- Grants: the helpers to nobody, the write RPCs to the service role, the reads to anon and authenticated.
   for v_missing in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cm\_c03\_%' loop
-    execute format('revoke all on function %s from public, anon, authenticated', v_missing);
+    execute format('revoke all on function %s from public, anon, authenticated, service_role', v_missing);
   end loop;
   foreach v_missing in array array['cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote'] loop
     perform public.cm_grant_fn(v_missing, 'service');

@@ -14,7 +14,7 @@ import type { CaseDriver } from '@/lib/community/contract-cases';
 import type { FakeCommunity } from '@/lib/community/fake-store';
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; email: string | null; confirmed: boolean; lastSignInAt: string | null }, level: 'aal2' as 'aal1' | 'aal2' }));
-vi.mock('@/lib/community/server/session', () => ({
+vi.mock('@/lib/community/server/cm-session', () => ({
   verifiedUser: async () => session.user,
   authLevel: async () => session.level,
 }));

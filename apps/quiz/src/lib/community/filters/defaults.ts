@@ -30,7 +30,7 @@ const PRIVATE_LIFE = rows('private_life', 'hold', true, {
     'hospital', 'surgery', 'rehab', 'divorce', 'divorced', 'married', 'wife', 'husband', 'ex girlfriend', 'ex boyfriend',
     'sibling', 'siblings', 'brother', 'sister', 'mother', 'father', 'mom', 'dad', 'parents', 'secret relationship', 'cheating',
   ],
-  FR: ['sortir avec', 'copine', 'copain', 'petite amie', 'petit ami', 'rumeur', 'enceinte', 'hopital', 'chirurgie', 'divorce', 'mariage', 'scandale'],
+  FR: ['sortir avec', 'sort avec', 'sortent ensemble', 'en couple', 'copine', 'copain', 'petite amie', 'petit ami', 'rumeur', 'enceinte', 'hopital', 'chirurgie', 'divorce', 'mariage', 'scandale'],
   ES: ['novia', 'novio', 'embarazada', 'rumor', 'hospital', 'cirugia', 'divorcio', 'escandalo', 'saliendo con'],
   ID: ['pacaran', 'pacar', 'hamil', 'skandal', 'rumah sakit', 'cerai', 'operasi'],
   PT: ['namorada', 'namorado', 'gravida', 'escandalo', 'hospital', 'divorcio'],

@@ -1,31 +1,57 @@
-// COMMUNITY-1, lane C (CMC). The verified user of a community request (plan 11.14 `session.ts`).
-// `getUser()` asks the auth server, never `getSession()` alone. Server only; tests mock this module.
+// Who is calling (plan 6.2: "Every staff action requires an aal2 session"; 11.1 step 2). The verified user comes from
+// `supabase.auth.getUser()` (never `getSession` alone); the assurance level from the auth server's own answer on that token.
+// A staff route answers 404 to everyone who is not staff at aal2 (nothing tells a visitor the route exists).
+// Tests replace the whole thing with `useTestSession`. Lane D (CMD).
 
-export type AuthLevel = 'aal1' | 'aal2';
+import { cmUser } from './rpc';
 
-export interface CmUser { id: string; email: string | null; confirmed: boolean; lastSignInAt: string | null }
+import type { SiteId } from '../types';
 
-/** The signed-in user of the request, or null. A failure to reach auth is "not signed in" (fail closed). */
-export async function verifiedUser(): Promise<CmUser | null> {
+export interface VerifiedUser {
+  id: string;
+  aal: 'aal1' | 'aal2';
+}
+
+export type SessionReader = () => Promise<VerifiedUser | null>;
+
+let override: SessionReader | null = null;
+/** A test (or local development) supplies the session. Never used by production code. */
+export function useTestSession(reader: SessionReader | null): void {
+  override = reader;
+}
+
+async function readSupabaseSession(): Promise<VerifiedUser | null> {
+  const { createServerClient } = await import('@/lib/supabase/server');
+  const supabase = await createServerClient();
   try {
-    const { createServerClient } = await import('@/lib/supabase/server');
-    const supabase = await createServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return null;
-    return { id: user.id, email: user.email ?? null, confirmed: Boolean(user.email_confirmed_at), lastSignInAt: user.last_sign_in_at ?? null };
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    return { id: data.user.id, aal: aal?.currentLevel === 'aal2' ? 'aal2' : 'aal1' };
   } catch {
     return null;
   }
 }
 
-/** Staff routes need aal2 (lane D); kept here so the level is read in one place. */
-export async function authLevel(): Promise<AuthLevel> {
+/** The verified user of this request, or null (signed out, a forged cookie, an auth error). */
+export async function verifiedUser(): Promise<VerifiedUser | null> {
+  return override ? override() : readSupabaseSession();
+}
+
+export type StaffGate = { ok: true; userId: string } | { ok: false; reason: 'signed_out' | 'not_staff' | 'aal1' };
+
+/** Signed in, staff of at least one space of this site (or global staff), and at aal2. Not staff and aal1 are both refused as 404
+ *  by the route; the reason is for the page that offers "Turn on two-step sign-in" to a moderator without TOTP. */
+export async function staffGate(site: SiteId): Promise<StaffGate> {
+  const u = await verifiedUser();
+  if (!u) return { ok: false, reason: 'signed_out' };
+  let staff = false;
   try {
-    const { createServerClient } = await import('@/lib/supabase/server');
-    const supabase = await createServerClient();
-    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    return data?.currentLevel === 'aal2' ? 'aal2' : 'aal1';
+    staff = (await cmUser(u.id).call('cm_viewer_state', { p_site: site })).is_staff;
   } catch {
-    return 'aal1';
+    staff = false;
   }
+  if (!staff) return { ok: false, reason: 'not_staff' };
+  if (u.aal !== 'aal2') return { ok: false, reason: 'aal1' };
+  return { ok: true, userId: u.id };
 }

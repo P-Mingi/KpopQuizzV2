@@ -1,6 +1,6 @@
 // POST /api/community/rules/accept (correction 6): an onboarded fan accepts a new rules version (S13 "We updated the rules").
 import { route } from '@/lib/community/server/route';
-import { int, obj } from '@/lib/community/server/shape';
+import { int, obj } from '@/lib/community/server/cm-shape';
 
 export const dynamic = 'force-dynamic';
 

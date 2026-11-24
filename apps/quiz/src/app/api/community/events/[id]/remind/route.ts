@@ -1,6 +1,6 @@
 // POST /api/community/events/[id]/remind: a reminder 15 minutes before (a toggle). The count shows from 5 (floors.ts).
 import { fail, idParam, route } from '@/lib/community/server/route';
-import { bool, obj } from '@/lib/community/server/shape';
+import { bool, obj } from '@/lib/community/server/cm-shape';
 
 export const dynamic = 'force-dynamic';
 
