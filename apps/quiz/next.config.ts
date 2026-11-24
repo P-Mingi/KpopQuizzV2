@@ -144,11 +144,11 @@ const nextConfig: NextConfig = {
   // URLs 301 to / in the middleware and the Which member URLs keep their REFONTE 301.
   // A direct hit on /personality/<group> keeps its REFONTE 301 above.
   async rewrites() {
-    // COMMUNITY-1 (plan 11.11, lane CMC, asked by ORCH): the community pages live in folders no URL reaches (kpop app/sites/cm-k/community, anime and hub
-    // app/sites/cm-s/[site]/community). Only with NET_COMMUNITY on does /community/** go there; off, no rule exists and every community URL is today's, byte for byte.
-    // The internal paths are no route of any map: a direct request to /sites/... answers the unknown-URL 404 of the build.
+    // COMMUNITY-1 (plan 11.11, lane CMC, asked by ORCH): the community pages live in folders no URL reaches (kpop app/cm-k/community, anime and hub
+    // app/cm-s/[site]/community). Only with NET_COMMUNITY on does /community/** go there; off, no rule exists and every community URL is today's, byte for byte.
+    // The internal paths are no route of any map: a direct request to /cm-k/... or /cm-s/... answers the unknown-URL 404 of the build (routing.ts middlewareStep).
     const communityRewrites = !flagOn(process.env.NET_COMMUNITY) ? [] : [
-      { source: '/community/:path*', destination: SITE_ID === 'kpop' ? '/sites/cm-k/community/:path*' : `/sites/cm-s/${SITE_ID}/community/:path*` },
+      { source: '/community/:path*', destination: SITE_ID === 'kpop' ? '/cm-k/community/:path*' : `/cm-s/${SITE_ID}/community/:path*` },
     ];
     // Run O1 (contract routes.md): an anime or hub build sends every public path to its pages
     // under app/sites/<site>/ before the filesystem is read, and what no public file or handler

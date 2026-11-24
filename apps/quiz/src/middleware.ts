@@ -48,6 +48,9 @@ export async function middleware(request: NextRequest) {
   // the rewrites of next.config.ts; the site's own protected ones fall through to the session
   // branch below. On the kpop build a /sites path that the allowlist knows only for the build
   // guard gets the unknown-route answer of the kpop branch below; every other step is 'kpop'.
+  // COMMUNITY-1 (plan 11.11, asked by ORCH): the internal folders of the community pages (app/cm-k, app/cm-s) are reached only by the NET_COMMUNITY rewrite of
+  // next.config.ts, which never runs this middleware again. A request that arrives here for one of them is a direct request: the unknown-URL answer, flag on or off.
+  if (pathname.startsWith('/cm-k/') || pathname.startsWith('/cm-s/')) return NextResponse.rewrite(new URL(NOT_FOUND_REWRITE, request.url));
   const step = middlewareStep(SITE_ID, pathname);
   if (step === 'pass') return passthrough();
   if (step === 'not-found') return isFilePath(pathname) ? passthrough() : NextResponse.rewrite(new URL(NOT_FOUND_REWRITE, request.url));
