@@ -1047,44 +1047,57 @@ begin
 end $$;
   $f$;
 
-  execute $f$create or replace function public.cm_queue(p_actor uuid, p_space bigint default null, p_site text default null, p_filter text default 'all', p_cursor text default null, p_limit int default 50)
-returns jsonb language plpgsql security definer set search_path = public as $$
+  execute $f$create or replace function public.cm_c04_queue_group(p_tt text, p_tid text, p_global boolean, p_spaces bigint[])
+returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare
-  v_spaces bigint[]; v_global boolean; v_all jsonb := '[]'::jsonb; v_g record; v_ids bigint[]; v_prio int; v_created timestamptz; v_esc boolean; v_allf boolean; v_reasons text[];
-  v_head public.cm_reports%rowtype; v_tstatus text; v_tbody text; v_tch bigint; v_source text; v_assigned uuid; v_ap record; v_sid bigint; v_rows public.cm_mod_actions[];
-  v_sorted jsonb; v_total int; v_start int := coalesce(nullif(p_cursor, '')::int, 0); v_limit int := least(greatest(coalesce(p_limit, 50), 1), 100); v_page jsonb;
+  v_ids bigint[]; v_prio int; v_created timestamptz; v_esc boolean; v_allf boolean; v_reasons text[]; v_head public.cm_reports%rowtype; v_tstatus text; v_tbody text; v_tch bigint; v_source text; v_assigned uuid;
   v_sla constant int[] := array[3600, 43200, 86400, 259200];
 begin
-  v_spaces := public.cm_c04_staff_spaces(p_actor, p_space, p_site, 1);
-  v_global := public.cm_global_role(p_actor) is not null;
-  for v_g in
-    select r.target_type, r.target_id from public.cm_reports r
-     where r.status in ('open', 'escalated') and ((r.space_id is null and v_global) or r.space_id = any (v_spaces))
-     group by r.target_type, r.target_id
-  loop
     select array_agg(r.id order by r.id), min(r.priority), min(r.created_at), bool_or(r.status = 'escalated'), bool_and(r.source = 'filter')
       into v_ids, v_prio, v_created, v_esc, v_allf
-      from public.cm_reports r where r.status in ('open', 'escalated') and r.target_type = v_g.target_type and r.target_id = v_g.target_id
-       and ((r.space_id is null and v_global) or r.space_id = any (v_spaces));
+      from public.cm_reports r where r.status in ('open', 'escalated') and r.target_type = p_tt and r.target_id = p_tid
+       and ((r.space_id is null and p_global) or r.space_id = any (p_spaces));
     select * into v_head from public.cm_reports r where r.id = any (v_ids) order by r.priority, r.created_at, r.id limit 1;
     select array(select x.reason from (select r.reason, min(r.id) mid from public.cm_reports r where r.id = any (v_ids) group by r.reason) x order by x.mid) into v_reasons;
     select r.assigned_to into v_assigned from public.cm_reports r where r.id = any (v_ids) and r.assigned_to is not null order by r.id limit 1;
     v_tstatus := null; v_tbody := null; v_tch := null;
-    if v_g.target_type = 'message' then select status, body, channel_id into v_tstatus, v_tbody, v_tch from public.cm_messages where id = v_g.target_id::bigint;
-    elsif v_g.target_type = 'comment' then select status, body into v_tstatus, v_tbody from public.cm_comments where id = v_g.target_id::bigint;
-    elsif v_g.target_type = 'post' then select status into v_tstatus from public.cm_posts where id = v_g.target_id::bigint;
+    if p_tt = 'message' then select status, body, channel_id into v_tstatus, v_tbody, v_tch from public.cm_messages where id = p_tid::bigint;
+    elsif p_tt = 'comment' then select status, body into v_tstatus, v_tbody from public.cm_comments where id = p_tid::bigint;
+    elsif p_tt = 'post' then select status into v_tstatus from public.cm_posts where id = p_tid::bigint;
     end if;
     v_source := case when v_esc then 'escalations' when v_allf then case when v_tstatus = 'held' then 'held' else 'flags' end else 'reports' end;
-    v_all := v_all || jsonb_build_object(
-      'key', 't:' || v_g.target_type || ':' || v_g.target_id, 'source', v_source, 'priority', v_prio, 'created_at', public.cm_iso(v_created),
+    return jsonb_build_object(
+      'key', 't:' || p_tt || ':' || p_tid, 'source', v_source, 'priority', v_prio, 'created_at', public.cm_iso(v_created),
       'sla_due_at', public.cm_iso(v_created + make_interval(secs => v_sla[v_prio + 1])), 'space_id', v_head.space_id, 'channel_id', v_tch,
-      'target', jsonb_build_object('type', v_g.target_type, 'id', v_g.target_id),
+      'target', jsonb_build_object('type', p_tt, 'id', p_tid),
       'title', array_length(v_ids, 1) || case when array_length(v_ids, 1) = 1 then ' report' else ' reports' end || ' · ' || array_to_string(v_reasons, ', '),
       'reasons', to_jsonb(v_reasons), 'report_ids', to_jsonb(v_ids), 'report_count', array_length(v_ids, 1), 'appeal_id', null, 'hidden', v_tstatus = 'hidden',
       'assigned_to', case when v_assigned is null then null else jsonb_build_object('id', v_assigned, 'handle', coalesce((select username from public.profiles where id = v_assigned), '')) end,
       'author', case when v_head.target_author is null then null else jsonb_build_object('id', v_head.target_author, 'handle', coalesce((select username from public.profiles where id = v_head.target_author), '')) end,
-      'excerpt', case when v_g.target_type in ('message', 'comment') then to_jsonb(left(coalesce(v_tbody, ''), 120)) else null end);
-  end loop;
+      'excerpt', case when p_tt in ('message', 'comment') then to_jsonb(left(coalesce(v_tbody, ''), 120)) else null end);
+end $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_queue(p_actor uuid, p_space bigint default null, p_site text default null, p_filter text default 'all', p_cursor text default null, p_limit int default 50)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_spaces bigint[]; v_global boolean; v_all jsonb; v_app jsonb := '[]'::jsonb; v_ap record; v_sid bigint; v_rows public.cm_mod_actions[];
+  v_sorted jsonb; v_total int; v_start int := coalesce(nullif(p_cursor, '')::int, 0); v_limit int := least(greatest(coalesce(p_limit, 50), 1), 100); v_page jsonb;
+begin
+  v_spaces := public.cm_c04_staff_spaces(p_actor, p_space, p_site, 1);
+  v_global := public.cm_global_role(p_actor) is not null;
+  select coalesce(jsonb_agg(jsonb_build_object('key', 't:' || g.tt || ':' || g.tid, 'source',
+           case when g.esc then 'escalations' when g.allf then case when g.tstatus = 'held' then 'held' else 'flags' end else 'reports' end,
+           'priority', g.prio, 'created_at', public.cm_iso(g.cr), 'g', true, 'tt', g.tt, 'tid', g.tid)), '[]'::jsonb) into v_all
+    from (
+      select r.target_type tt, r.target_id tid, min(r.priority) prio, min(r.created_at) cr, bool_or(r.status = 'escalated') esc, bool_and(r.source = 'filter') allf,
+             case when bool_and(r.source = 'filter') and not bool_or(r.status = 'escalated') then
+               case r.target_type when 'message' then (select m.status from public.cm_messages m where m.id = r.target_id::bigint)
+                                  when 'comment' then (select c.status from public.cm_comments c where c.id = r.target_id::bigint)
+                                  when 'post' then (select p.status from public.cm_posts p where p.id = r.target_id::bigint) end end tstatus
+        from public.cm_reports r
+       where r.status in ('open', 'escalated') and ((r.space_id is null and v_global) or r.space_id = any (v_spaces))
+       group by r.target_type, r.target_id) g;
   for v_ap in select * from public.cm_appeals a where a.status = 'open' order by a.id loop
     select array_agg(a order by a.id) into v_rows from public.cm_mod_actions a where a.bundle_id = v_ap.bundle_id and not (a.detail ? 'undo_of');
     v_sid := (v_rows[1]).space_id;
@@ -1093,7 +1106,7 @@ begin
     elsif not (v_sid = any (v_spaces)) then continue;
     end if;
     if public.cm_rank(public.cm_role_in(v_sid, p_actor)) < 2 then continue; end if;
-    v_all := v_all || jsonb_build_object(
+    v_app := v_app || jsonb_build_object(
       'key', 'appeal:' || v_ap.id, 'source', 'appeals', 'priority', 2, 'created_at', public.cm_iso(v_ap.created_at), 'sla_due_at', public.cm_iso(v_ap.due_at), 'space_id', v_sid, 'channel_id', null,
       'target', jsonb_build_object('type', 'appeal', 'id', v_ap.id::text),
       'title', 'Appeal by @' || coalesce((select username from public.profiles where id = v_ap.user_id), '') || ' · ' || (select string_agg(x.action, ' + ' order by x.id) from unnest(v_rows) x),
@@ -1101,10 +1114,12 @@ begin
       'assigned_to', case when v_ap.assigned_to is null then null else jsonb_build_object('id', v_ap.assigned_to, 'handle', coalesce((select username from public.profiles where id = v_ap.assigned_to), '')) end,
       'author', jsonb_build_object('id', v_ap.user_id, 'handle', coalesce((select username from public.profiles where id = v_ap.user_id), '')), 'excerpt', left(v_ap.body, 120));
   end loop;
+  v_all := v_all || v_app;
   select coalesce(jsonb_agg(x.v order by (x.v ->> 'priority')::int, x.v ->> 'created_at', x.v ->> 'key'), '[]'::jsonb) into v_sorted
     from jsonb_array_elements(v_all) x(v) where coalesce(p_filter, 'all') = 'all' or x.v ->> 'source' = p_filter;
   v_total := jsonb_array_length(v_sorted);
-  select coalesce(jsonb_agg(z.v order by z.o), '[]'::jsonb) into v_page from (select t.v, t.o from jsonb_array_elements(v_sorted) with ordinality t(v, o) order by t.o offset v_start limit v_limit) z;
+  select coalesce(jsonb_agg(case when z.v ? 'g' then public.cm_c04_queue_group(z.v ->> 'tt', z.v ->> 'tid', v_global, v_spaces) else z.v end order by z.o), '[]'::jsonb) into v_page
+    from (select t.v, t.o from jsonb_array_elements(v_sorted) with ordinality t(v, o) order by t.o offset v_start limit v_limit) z;
   return jsonb_build_object('items', v_page, 'next_cursor', case when v_start + v_limit < v_total then to_jsonb((v_start + v_limit)::text) else null end);
 end $$;
   $f$;
@@ -1695,6 +1710,7 @@ end $$;
   perform public.cm_grant_fn('cm_c04_reliability', 'none');
   perform public.cm_grant_fn('cm_c04_staff_spaces', 'none');
   perform public.cm_grant_fn('cm_c04_staff_msg', 'none');
+  perform public.cm_grant_fn('cm_c04_queue_group', 'none');
   perform public.cm_grant_fn('cm_c04_pick_decider', 'none');
 
   -- Self-check.
@@ -1709,5 +1725,5 @@ end $$;
   if not has_function_privilege('service_role', 'public.cm_mod_act(uuid,text,text,jsonb,bigint,text,text,text,bigint)', 'execute') or not has_function_privilege('authenticated', 'public.cm_my_notice(bigint)', 'execute') then
     raise exception 'C04 self-check: a grant is missing';
   end if;
-  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 36 then raise exception 'C04 self-check: a function is missing'; end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_group', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 37 then raise exception 'C04 self-check: a function is missing'; end if;
 end $cm04$;

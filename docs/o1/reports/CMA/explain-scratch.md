@@ -30,6 +30,17 @@ Budget (plan 11.16): every RPC p95 20 ms in the database at today's size, `cm_hi
 
 **Finding.** `cm_queue` (row 15) takes 192.8 ms with 300 open reports: it builds every cluster and its detail before it pages. At today's size (a handful of reports) it is far under budget, but the queue should page in SQL before it builds details (a change in C04 `cm_queue`, to do before the first real queue). All other functions are between 12 and 19 ms; every statement under them is under 1 ms, and each one uses its index (`cm_messages_author_idx`, the channel and seq index, the board indexes).
 
+## Update: `cm_queue` paged in SQL (round COMMUNITY-1 D)
+
+C04 `cm_queue` now groups the open reports in one set-based statement, keeps only the sort keys (key, source, priority, created_at), filters and pages those, and builds the full item (`cm_c04_queue_group`) only for the page. Same 300 open reports, same fixture, rerun on o1-scratch the same day after reapplying C04.
+
+| # | Query | Before (ms) | After (ms) |
+|---|---|---|---|
+| 15 | 5 cm_queue (function) | 192.790 | 29.642 |
+| 14 | 5 open reports | 0.073 | 0.073 |
+
+The other 15 rows of the rerun stayed within noise of the first run (cm_send 24.6 ms, cm_history 19.0, cm_board 17.0, cm_post_comments 16.6, cm_request_board 15.8; every statement under 1 ms). The machine was busier than in the first run (cm_send went from 12.8 to 24.6 with no change in that function), so the 20 ms budget is not shown on an idle box: `cm_queue` is now 6.5 times faster and sits 13 ms above the trivial functions in the same run, which is the cost of expanding the 50 items of one page. The section "Summary" above is the first run; the full plans below are the first run too, except plan 15 which changed shape (one aggregate on `cm_reports_status_idx` instead of one loop pass per cluster).
+
 ## Plans
 
 ### 1. 1 cm_send (function)
