@@ -3,11 +3,13 @@
 // slow mode, the refused states, a held message for its author only, the polling fallback with the socket blocked, offline Retry,
 // keyboard-only send, light and dark at 390 and 1440, and the accessibility checks.
 
-import { a11y, as, expect, needs, openRoom, send, test, unique, WRITES } from './chat-helpers';
+import { a11y, as, composerBox, expect, needs, openRoom, send, test, unique, WRITES } from './chat-helpers';
 
 import type { Page } from '@playwright/test';
 
 const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: text });
+/** The message itself, not the reply that quotes it. */
+const msg = (page: Page, text: string) => row(page, text).first();
 
 test.describe('chat, two members', () => {
   needs(test, 'a', 'b');
@@ -32,17 +34,17 @@ test.describe('chat, two members', () => {
     const first = unique('first');
     await send(A.page, first);
     await expect(row(B.page, first)).toBeVisible({ timeout: 3000 });
-    await row(B.page, first).hover();
-    await row(B.page, first).getByRole('button', { name: 'Reply' }).click();
+    await msg(B.page, first).hover();
+    await msg(B.page, first).getByRole('button', { name: 'Reply' }).click();
     const reply = unique('reply');
     await send(B.page, `@hanbyul_skz ${reply}`);
     await expect(row(A.page, reply).locator('.cmc-rq')).toContainText('Replying to');
     await expect(row(A.page, reply)).toHaveClass(/is-hl/); // mentioned
-    await row(B.page, first).hover();
-    await row(B.page, first).getByRole('button', { name: 'React' }).click();
+    await msg(B.page, first).hover();
+    await msg(B.page, first).getByRole('button', { name: 'React' }).click();
     await B.page.getByRole('button', { name: 'Fire', exact: true }).click();
-    await expect(row(A.page, first).getByRole('button', { name: /Fire, 1/ })).toBeVisible({ timeout: 3000 });
-    await expect(row(B.page, first).getByRole('button', { name: /Fire, 1, you reacted/ })).toBeVisible();
+    await expect(msg(A.page, first).getByRole('button', { name: /Fire, 1/ })).toBeVisible({ timeout: 3000 });
+    await expect(msg(B.page, first).getByRole('button', { name: /Fire, 1, you reacted/ })).toBeVisible();
     await A.ctx.close(); await B.ctx.close();
   });
 
@@ -55,7 +57,7 @@ test.describe('chat, two members', () => {
     await row(A.page, text).hover();
     await row(A.page, text).getByRole('button', { name: 'More actions' }).click();
     await A.page.getByRole('menuitem', { name: /Edit/ }).click();
-    const box = A.page.getByTestId('composer').getByRole('textbox');
+    const box = composerBox(A.page);
     await expect(box).toHaveValue(text);
     const edited = `${text} fixed`;
     await box.fill(edited); await box.press('Enter');
@@ -90,9 +92,13 @@ test.describe('chat, two members', () => {
     await expect(A.page.getByText('You are offline. Your message will wait here.')).toBeVisible();
     await expect(row(A.page, text)).toContainText('Waiting to send');
     await A.ctx.setOffline(false);
-    await A.page.getByRole('button', { name: 'Retry' }).first().click();
+    // the browser coming back online retries the waiting message by itself; a Retry still on screen is clicked until the message is out
+    await expect(async () => {
+      const retry = A.page.getByRole('button', { name: 'Retry' }).first();
+      if (await retry.isVisible().catch(() => false)) await retry.click({ timeout: 1000 }).catch(() => {});
+      await expect(row(A.page, text)).not.toContainText('Waiting to send', { timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
     await expect(row(A.page, text)).toHaveCount(1);
-    await expect(row(A.page, text)).not.toContainText('Waiting to send');
     await A.ctx.close();
   });
 
@@ -100,7 +106,7 @@ test.describe('chat, two members', () => {
     const A = await as(browser, 'a');
     await openRoom(A.page);
     const text = unique('keys');
-    await A.page.getByTestId('composer').getByRole('textbox').focus();
+    await composerBox(A.page).focus();
     await A.page.keyboard.type(text);
     await A.page.keyboard.press('Enter');
     await expect(row(A.page, text)).toBeVisible();
@@ -120,7 +126,7 @@ test.describe('the refused states of the composer (S08)', () => {
   test('contact details, a link off the list and a blocked word: refused, the text stays, nothing sent', async ({ browser }) => {
     const A = await as(browser, 'a');
     await openRoom(A.page);
-    const box = A.page.getByTestId('composer').getByRole('textbox');
+    const box = composerBox(A.page);
     for (const [text, note] of [
       ['add me on insta, same name', 'Sharing contact details is not allowed here. Keep the chat on Bunnyverse.'],
       ['full stage here: https://stagez.example/maniac', 'This link is not on our list. Ask a moderator to add it.'],
@@ -138,7 +144,7 @@ test.describe('the refused states of the composer (S08)', () => {
   test('over 1,000 characters is refused with the counter, and the counter shows from 900', async ({ browser }) => {
     const A = await as(browser, 'a');
     await openRoom(A.page);
-    const box = A.page.getByTestId('composer').getByRole('textbox');
+    const box = composerBox(A.page);
     await box.fill(Array.from({ length: 150 }, (_, i) => `w${i}`).join(' ').padEnd(930, 'x'));
     await expect(A.page.locator('.cmc-count')).toBeVisible();
     await box.fill(Array.from({ length: 220 }, (_, i) => `word${i}`).join(' '));
@@ -150,7 +156,7 @@ test.describe('the refused states of the composer (S08)', () => {
   test('a held message (a sasaeng phrase) is the author\'s alone, with its note', async ({ browser }) => {
     const A = await as(browser, 'a'); const B = await as(browser, 'b');
     await openRoom(A.page); await openRoom(B.page);
-    const text = `Felix airport arrival ${Date.now().toString(36)}`;
+    const text = `Stray Kids airport arrival ${Date.now().toString(36)}`;
     await send(A.page, text);
     await expect(row(A.page, text)).toContainText('Waiting for a moderator. Only you can see this message.');
     await B.page.waitForTimeout(3000);

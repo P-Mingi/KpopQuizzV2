@@ -27,7 +27,7 @@ const fixtures = JSON.parse(fs.readFileSync(O1, 'utf8')) as { users: Array<{ key
 // who (key of the state file) -> fixture username, and whether the state must be aal2
 const CAST: Array<{ key: string; username: string; aal2?: boolean }> = [
   { key: 'a', username: 'o1_kpop_heavy' }, { key: 'b', username: 'o1_dual' }, { key: 'new', username: 'o1_kpop_only' },
-  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'owner', username: 'mingi', aal2: true },
+  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'fresh', username: 'o1_unconfirmed' }, { key: 'owner', username: 'mingi', aal2: true },
 ];
 
 const b32 = (s: string): Buffer => {
@@ -88,7 +88,7 @@ for (const c of CAST) {
     email = u.data.user.email; id = p.id as string;
   }
   const { cookies, access } = await session(email, c.username, !!c.aal2);
-  loadSessions.push({ cookie: cookies.map((k) => `${k.name}=${k.value}`).join('; '), access_token: access });
+  if (['a', 'b', 'new', 'staff', 'mod2'].includes(c.key)) loadSessions.push({ cookie: cookies.map((k) => `${k.name}=${k.value}`).join('; '), access_token: access });
   const expires = Math.floor(Date.now() / 1000) + 3600 * 24;
   const state = { cookies: cookies.map((k) => ({ name: k.name, value: k.value, domain: HOST, path: '/', expires, httpOnly: false, secure: false, sameSite: 'Lax' as const })), origins: [] };
   const file = path.join(AUTH_DIR, `cm-${c.key}.json`);
@@ -98,8 +98,8 @@ for (const c of CAST) {
 }
 // the sessions of the load test (scripts/community-load/chat-load.mts --sessions): a Cookie header and a JWT each, valid one hour
 fs.writeFileSync(path.join(AUTH_DIR, 'cm-load-sessions.json'), JSON.stringify(loadSessions), { mode: 0o600 });
-// the parity test user of the shared helpers is fan A
-fs.copyFileSync(path.join(AUTH_DIR, 'cm-a.json'), path.join(AUTH_DIR, 'test-user.json'));
+// the parity test user of lane C's specs (onboarding, join) is the FRESH fan: not onboarded until the first spec does it
+fs.copyFileSync(path.join(AUTH_DIR, 'cm-fresh.json'), path.join(AUTH_DIR, 'test-user.json'));
 
 // What the specs read: paths and ids of the seed (no secret in it).
 const one = async <T,>(q: PromiseLike<{ data: T | null }>): Promise<T | null> => (await q).data;

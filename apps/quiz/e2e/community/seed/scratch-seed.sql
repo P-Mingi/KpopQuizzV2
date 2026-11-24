@@ -10,6 +10,7 @@
 --   o1_anime_new       moderator of stray-kids and the Anime Lounge
 --   o1_kpop_heavy      fan A (member of stray-kids and the K-pop Lounge); moderator of the series space and bts
 --   o1_dual            fan B (the same), and moderator of the series space and bts
+--   o1_unconfirmed     the FRESH fan of the onboarding specs (stamped, not onboarded; single use: onboarding it once is the test)
 --   o1_kpop_only       NEW member (recently onboarded) and the FAN of the notice and appeal (a hidden and warned message)
 do $seed$
 declare
@@ -51,6 +52,10 @@ begin
   if exists (select 1 from public.editorial_accounts e where e.user_id = any (everyone)) then
     raise exception 'scratch-seed: a Team account is in the cast';
   end if;
+
+  -- The fresh fan of the onboarding specs (o1_unconfirmed): stamped, never onboarded here (its first session confirms the email).
+  insert into public.world_memberships (user_id, site_id)
+    select p.id, s from public.profiles p, unnest(array['kpop', 'anime']) as s where p.username = 'o1_unconfirmed' on conflict do nothing;
 
   -- 1. Stamps on both sites (the join needs the site stamp), then onboarding: adult band, rules accepted (RPC cm_onboard).
   insert into public.world_memberships (user_id, site_id)
@@ -161,6 +166,14 @@ begin
       perform public.cm_vote_request(u_a, 'kpop', v_target, true, false);
     exception when others then raise notice 'scratch-seed: request vote skipped (%)', sqlerrm;
     end;
+  end if;
+
+  -- 9. Work for the staff queue: one held line (a sasaeng phrase, held for staff) and one P0 report from a single fan (two reporters would hide it).
+  select id into v_ch from public.cm_channels where space_id = v_stay and kind = 'chat' order by sort, id limit 1;
+  if not exists (select 1 from public.cm_reports where space_id = v_stay) then
+    perform public.cm_send(u_a, v_ch, 'text', gen_random_uuid(), 'Stray Kids airport arrival this evening, who is going?', null, null, null, 'sasaeng');
+    select id into v_msg from public.cm_messages where channel_id = v_ch and author_id = u_b and status = 'visible' order by seq limit 1;
+    if v_msg is not null then perform public.cm_report(u_a, 'kpop', 'message', v_msg::text, 'sasaeng', v_stay, 'E2E seed: this line asks where they are.'); end if;
   end if;
 end
 $seed$;

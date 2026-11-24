@@ -178,8 +178,8 @@ export function Composer(p: ComposerProps): React.ReactElement {
     if (cooling && until?.kind === 'rate') return { tone: 'warn', icon: <IcClock size={18} />, text: CHAT.rateLimited(left), role: 'status' };
     if (cooling && until?.kind === 'slow') return { tone: 'info', icon: <IcClock size={18} />, text: `${CHAT.slowOn(until.seconds)} ${left > 0 ? CHAT.slowCountdown(mm, ss) : CHAT.slowReady}`, role: 'status' };
     if (p.channel && p.channel.slow_mode_s > 0 && p.tier !== 'staff') return { tone: 'info', icon: <IcClock size={18} />, text: CHAT.slowOn(p.channel.slow_mode_s), role: 'status' };
-    if (p.tier === 'new') return { tone: 'new', icon: <IcSprout size={18} />, text: newSeen ? CHAT.newMemberShort : CHAT.newMember, role: 'status' };
     if (gifNote) return { tone: 'info', icon: <IcSprout size={18} />, text: 'You are new here: GIFs unlock after your first days.', role: 'status' };
+    if (p.tier === 'new') return { tone: 'new', icon: <IcSprout size={18} />, text: newSeen ? CHAT.newMemberShort : CHAT.newMember, role: 'status' };
     return null;
   }, [waitingRow, tooLong, tooManyLines, stale, refusal, cooling, until, left, mm, ss, p.channel, p.tier, newSeen, gifNote, text.length]);
 
@@ -221,7 +221,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
           </button>
         </div>
       </div>
-      {!phone ? <p className="cmc-hint">{CHAT.enterHint} <a href="#cm-rules">{CHAT.rules}</a></p> : null}
+      <p className="cmc-hint">{CHAT.enterHint} <a href="#cm-rules">{CHAT.rules}</a></p>
     </div>
   );
 }

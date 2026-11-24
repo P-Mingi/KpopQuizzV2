@@ -2,7 +2,7 @@
 // NET_COMMUNITY_GIF_PROVIDER=fixture on the deployment under test. Lane C adds the comment and post parts to this file's sibling
 // (their own describe blocks) after the merge. Every request of the page goes to the site origin: no provider host, ever.
 
-import { a11y, as, expect, needs, openRoom, test, unique, WRITES } from './chat-helpers';
+import { a11y, as, composerBox, expect, needs, openRoom, test, unique, WRITES } from './chat-helpers';
 
 import type { Page } from '@playwright/test';
 
@@ -27,8 +27,8 @@ test.describe('GIFs in the chat', () => {
     await expect(A.page.getByTestId('gif-attachment')).toBeVisible();
     await expect(A.page.getByRole('button', { name: 'Add a GIF' })).toHaveAttribute('aria-disabled', 'true'); // one GIF per message
     const text = unique('gif');
-    await A.page.getByTestId('composer').getByRole('textbox').fill(text);
-    await A.page.getByTestId('composer').getByRole('textbox').press('Enter');
+    await composerBox(A.page).fill(text);
+    await composerBox(A.page).press('Enter');
     await expect(row(B.page, text).locator('.cmg-tile')).toBeVisible({ timeout: 2500 });
     expect(await row(B.page, text).locator('.cmg-img').getAttribute('src')).toMatch(/^\/api\/community\/gifs\/m\/fixture\/[A-Za-z0-9_-]+\/still$/);
     expect([...hosts].filter((h) => /klipy|giphy|tenor|fixture\.test/.test(h))).toEqual([]);
@@ -41,12 +41,12 @@ test.describe('GIFs in the chat', () => {
     await openRoom(A.page); await openRoom(B.page);
     await openPicker(A.page);
     await A.page.locator('.cmg-cell').first().click();
-    await A.page.getByTestId('composer').getByRole('textbox').press('Enter');
+    await composerBox(A.page).press('Enter');
     const gifRow = B.page.locator('.cmc-row', { has: B.page.locator('.cmg-tile') }).last();
     await expect(gifRow).toBeVisible({ timeout: 3000 });
     await gifRow.hover(); await gifRow.getByRole('button', { name: 'Reply' }).click();
     const reply = unique('same energy');
-    await B.page.getByTestId('composer').getByRole('textbox').fill(reply); await B.page.getByTestId('composer').getByRole('textbox').press('Enter');
+    await composerBox(B.page).fill(reply); await composerBox(B.page).press('Enter');
     await expect(row(A.page, reply).locator('.cmc-rq')).toContainText('GIF');
     await A.ctx.close(); await B.ctx.close();
   });
@@ -69,7 +69,7 @@ test.describe('GIFs in the chat', () => {
     const tile = A.page.locator('.cmg-tile[data-state]').first();
     test.skip((await tile.count()) === 0, 'no GIF in the room yet');
     const before = await tile.boundingBox();
-    await tile.getByRole('button', { name: /^Play GIF/ }).click().catch(() => {});
+    await tile.getByRole('button', { name: /^Play GIF/ }).click({ timeout: 2000 }).catch(() => {});
     const after = await tile.boundingBox();
     expect([Math.round(after!.width), Math.round(after!.height)]).toEqual([Math.round(before!.width), Math.round(before!.height)]);
     await A.ctx.close();
@@ -83,7 +83,7 @@ test.describe('GIFs in the chat', () => {
     await box.fill('nsfw');
     await expect(A.page.getByRole('alert').filter({ hasText: 'That search is not allowed here. Try another word.' })).toBeVisible({ timeout: 4000 });
     await box.fill('kill myself');
-    await expect(A.page.getByText('Only you can see this')).toBeVisible({ timeout: 4000 });
+    await expect(A.page.getByText('Only you can see this', { exact: true })).toBeVisible({ timeout: 4000 });
     await expect(A.page.getByRole('link', { name: 'Find a helpline' })).toBeVisible();
     expect(A.page.url()).not.toContain('nsfw');
     await A.ctx.close();
@@ -95,10 +95,10 @@ test.describe('GIFs in the chat', () => {
     await openPicker(A.page);
     const box = A.page.getByRole('searchbox', { name: 'Search GIFs' });
     await box.fill('zzqx');
-    await expect(A.page.getByText('No GIFs for that. Try another word.')).toBeVisible({ timeout: 4000 });
+    await expect(A.page.locator('.cmg-note', { hasText: 'No GIFs for that. Try another word.' })).toBeVisible({ timeout: 4000 });
     await A.page.route('**/api/community/gifs/search', (r) => r.fulfill({ status: 502, json: { error: 'provider_error' } }));
     await box.fill('dance');
-    await expect(A.page.getByText('GIFs did not load. Try again.')).toBeVisible({ timeout: 4000 });
+    await expect(A.page.locator('.cmg-note', { hasText: 'GIFs did not load. Try again.' })).toBeVisible({ timeout: 4000 });
     await A.page.unroute('**/api/community/gifs/search');
     await A.page.getByRole('button', { name: 'Try again' }).click();
     await expect(A.page.locator('.cmg-cell').first()).toBeVisible({ timeout: 4000 });
@@ -145,8 +145,12 @@ test.describe('staff: Block this GIF everywhere (S40 states 9 and 10)', () => {
     const tile = S.page.locator('.cmc-row', { has: S.page.locator('.cmg-tile[data-state]') }).last();
     await tile.hover(); await tile.getByRole('button', { name: 'More actions' }).click();
     await S.page.getByRole('menuitem', { name: 'Block this GIF everywhere' }).click();
-    await expect(S.page.getByRole('dialog', { name: 'Block this GIF everywhere?' })).toBeVisible();
-    await S.page.getByRole('button', { name: 'Block GIF' }).click();
+    await expect(S.page.getByTestId('block-gif-sheet').getByRole('heading', { name: 'Block this GIF everywhere?' })).toBeVisible();
+    // lane D's sheet asks for a rule and the reason shown to the fan before Block GIF is enabled
+    const sheet = S.page.getByTestId('block-gif-sheet');
+    await sheet.getByRole('button', { name: /^R5/ }).click();
+    await sheet.getByLabel('Reason shown to the fan').fill('E2E: this GIF is used to mock other fandoms.');
+    await sheet.getByRole('button', { name: 'Block GIF' }).click();
     await expect(S.page.getByText('GIF removed').first()).toBeVisible({ timeout: 4000 });
     await expect(B.page.getByText('GIF removed').first()).toBeVisible({ timeout: 4000 });
     await S.ctx.close(); await B.ctx.close();

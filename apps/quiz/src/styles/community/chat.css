@@ -24,16 +24,17 @@
 /* the chat */
 .cmc-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; background: var(--ux-raised); }
 .cmc-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--ux-line); min-height: 56px; }
+.cmc-only-phone { display: none !important; }
 .cmc-hd-t { display: flex; align-items: baseline; gap: 10px; min-width: 0; background: none; border: 0; padding: 0; text-align: left; }
 .cmc-hd-t.is-btn { align-items: center; flex-direction: row-reverse; justify-content: flex-end; min-height: 44px; }
 .cmc-hd h1 { font-size: 17px; margin: 0; font-weight: 700; } .cmc-hd small { color: var(--ux-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cmc-live { font-size: 12.5px; color: var(--ux-muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cmc-live { min-width: 128px; justify-content: flex-end; font-size: 12.5px; color: var(--ux-muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .cmc-live.is-on { color: var(--ux-ok); font-weight: 650; } .cmc-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ux-ok); }
 .cmc-conn { margin: 0; padding: 8px 18px; font-size: 13px; background: var(--ux-surface); border-bottom: 1px solid var(--ux-line); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cmc-conn small { color: var(--ux-muted); font-size: 12.5px; } .cmc-conn.is-poll i { width: 8px; height: 8px; border-radius: 50%; background: var(--ux-warn); }
 .cmc-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ux-line); border-top-color: var(--ux-pink-fill); animation: cmc-spin .9s linear infinite; }
 @keyframes cmc-spin { to { transform: rotate(360deg); } }
-.cmc-pinbar { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: 0; border-bottom: 1px solid var(--ux-line); background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); text-align: left; min-height: 40px; width: 100%; }
+.cmc-pinbar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: 0; border-bottom: 1px solid var(--ux-line); background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); text-align: left; min-height: 40px; width: 100%; }
 .cmc-pinbar-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; } .cmc-pinbar em { font-style: normal; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
 .cmc-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cmc-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 12px; scroll-behavior: auto; }
@@ -85,8 +86,8 @@
 .cmc-rp-lg .cmc-rpb { min-height: 64px; border-color: var(--ux-line); font-size: 13px; color: var(--ux-ink); } .cmc-rp-lg .cmc-rpb svg { color: var(--ux-pink-ink); }
 
 /* hover bar and menus */
-.cmc-hover { position: absolute; right: 10px; top: -14px; display: none; gap: 2px; padding: 2px; border: 1px solid var(--ux-line); border-radius: 10px; background: var(--ux-raised); box-shadow: var(--ux-shadow-card); z-index: 2; }
-.cmc-row:hover > .cmc-hover, .cmc-row:focus-within > .cmc-hover { display: flex; }
+.cmc-hover { position: absolute; right: 10px; top: -14px; display: flex; opacity: 0; pointer-events: none; gap: 2px; padding: 2px; border: 1px solid var(--ux-line); border-radius: 10px; background: var(--ux-raised); box-shadow: var(--ux-shadow-card); z-index: 2; }
+.cmc-row:hover > .cmc-hover, .cmc-row:focus-within > .cmc-hover { opacity: 1; pointer-events: auto; }
 .cmc-hover button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--ux-muted); } .cmc-hover button:hover { background: var(--ux-surface); color: var(--ux-ink); }
 .cmc-pickpop { position: absolute; right: 0; top: 40px; padding: 6px; border: 1px solid var(--ux-line); border-radius: 12px; background: var(--ux-raised); box-shadow: var(--ux-shadow-ov); }
 .cmc-menu-pos { position: absolute; z-index: 30; }
@@ -139,6 +140,7 @@
 /* details pane */
 .cmc-details { border-left: 1px solid var(--ux-line); padding: 16px; overflow-y: auto; background: var(--ux-surface); display: flex; flex-direction: column; gap: 18px; }
 .cmc-details h2 { font-size: 14px; margin: 0 0 6px; } .cmc-details p { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+.cmc-pins { min-height: 60px; }
 .cmc-pins, .cmc-mods, .cmc-reactors, .cmc-sw { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cmc-pins li { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; font-size: 13.5px; align-items: start; } .cmc-pins small { grid-column: 2; color: var(--ux-muted); } .cmc-pins button { text-align: left; background: none; border: 0; padding: 0; min-height: 40px; color: inherit; }
 .cmc-mods li { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
@@ -158,11 +160,15 @@
 
 /* phone */
 @media (max-width: 768px) {
+  .cmc-only-desk, .cmc-rooms, .cmc-details, .cmc-hint { display: none !important; }
+  .cmc-only-phone { display: flex !important; }
   .cmc-root { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 64px); min-height: 0; border-radius: 0; border-width: 1px 0; }
   .cmc-hd { padding: 6px 12px; }
   .cmc-row { grid-template-columns: 32px minmax(0, 1fr); } .cmc-av { width: 32px; height: 32px; } .cmc-av .ux-ava { width: 32px !important; height: 32px !important; }
-  .cmc-hover { display: none !important; }
+  .cmc-hover { display: none !important; } /* a phone has the swipe and the long press */
   .cmc-rxc { height: 36px; } .cmc-mi { min-height: 48px; } .cmc-send { width: 44px; height: 44px; } .cmc-comp { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
   .cmc-root button, .cmc-share-opt { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .cmc-spin { animation: none; } .cmc-row.is-flash { animation: none; background: var(--ux-pink-soft); } }
+
+.cmc-root-sk { background: var(--ux-surface); }

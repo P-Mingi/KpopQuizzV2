@@ -40,6 +40,9 @@ export async function as(browser: Browser, key: keyof typeof STATES, size: keyof
   return { ctx, page: await ctx.newPage() };
 }
 
+/** The message box (the attached GIF has its own text field, so `textbox` alone is ambiguous). */
+export const composerBox = (page: Page) => page.getByTestId('composer').locator('textarea');
+
 export async function openRoom(page: Page): Promise<void> {
   await page.goto(ROOM_URL);
   await expect(page.getByTestId('chat-room')).toBeVisible();
@@ -50,7 +53,7 @@ export async function openRoom(page: Page): Promise<void> {
 export const unique = (w = 'e2e'): string => `${w} ${Date.now().toString(36)} ${Math.random().toString(36).slice(2, 7)} about the stage`;
 
 export async function send(page: Page, text: string): Promise<void> {
-  const box = page.getByTestId('composer').getByRole('textbox');
+  const box = composerBox(page);
   await box.fill(text);
   await box.press('Enter');
 }

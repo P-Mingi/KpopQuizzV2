@@ -31,10 +31,11 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 const param = async (p: Params, k: string): Promise<string | undefined> => { const v = (await p)[k]; return Array.isArray(v) ? v[0] : v; };
 
 /** The first four steps of a write: flag, Origin, body, user. */
-async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
+async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number, shape?: (b: Record<string, unknown>) => boolean): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
   const off = flagGate(flag); if (off) return off;
   const bad = originGate(req); if (bad) return bad;
   const body = await readObject(req, maxBytes); if (!body) return badShape();
+  if (shape && !shape(body)) return badShape(); // contract section 6: the shape comes before the user
   const user = await needUser(); if (isResponse(user)) return user;
   return { body, user };
 }
@@ -104,7 +105,7 @@ function gifDeps(): GifServiceDeps | null {
 
 export function messagesPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, SEND_KEYS) && isUuid(b.client_nonce)); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     const channel = idOf(await param(ctx.params, 'id')); if (channel === null) return badShape();
     if (!onlyKeys(raw, SEND_KEYS)) return badShape();
@@ -180,7 +181,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
 
 export function messagePatch(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, ['body', 'remove_gif']) && typeof b.body === 'string'); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     if (!onlyKeys(raw, ['body', 'remove_gif']) || typeof raw.body !== 'string' || (raw.remove_gif !== undefined && typeof raw.remove_gif !== 'boolean')) return badShape();
@@ -227,7 +228,7 @@ export function reactionsGet(req: Request, ctx: { params: Params }): Promise<Nex
 
 export function reactionsPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, ['reaction', 'on'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     if (!onlyKeys(raw, ['reaction', 'on']) || typeof raw.reaction !== 'string' || !(REACTIONS as readonly string[]).includes(raw.reaction) || typeof raw.on !== 'boolean') return badShape();
@@ -242,7 +243,7 @@ export function reactionsPost(req: Request, ctx: { params: Params }): Promise<Ne
 
 export function pinPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, ['on'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     if (!onlyKeys(raw, ['on']) || typeof raw.on !== 'boolean') return badShape();
@@ -260,7 +261,7 @@ export function pinPost(req: Request, ctx: { params: Params }): Promise<NextResp
 
 export function readPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, ['seq'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     if (!onlyKeys(raw, ['seq']) || typeof raw.seq !== 'number' || !Number.isInteger(raw.seq) || raw.seq < 0) return badShape();
@@ -294,7 +295,7 @@ export function shareNonce(playId: string, space: Id): string {
 
 export function shareResultPost(req: Request): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'chat'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, ['play_id', 'space', 'line'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     if (!onlyKeys(raw, ['play_id', 'space', 'line']) || typeof raw.play_id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.play_id)) return badShape();
     if (typeof raw.space !== 'number' || !Number.isInteger(raw.space) || raw.space < 1) return badShape();
@@ -366,7 +367,7 @@ export function quizCardGet(req: Request): Promise<NextResponse> {
 
 export function gifSearchPost(req: Request): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'gifs'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'gifs', undefined, (b) => onlyKeys(b, ['space', 'q', 'cursor'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     if (!onlyKeys(raw, ['space', 'q', 'cursor'])) return badShape();
     if (typeof raw.space !== 'number' || !Number.isInteger(raw.space) || raw.space < 1) return badShape();
@@ -381,7 +382,7 @@ export function gifSearchPost(req: Request): Promise<NextResponse> {
 
 export function gifTrendingPost(req: Request): Promise<NextResponse> {
   return guarded(async () => {
-    const pre = await writePrelude(req, 'gifs'); if (isResponse(pre)) return pre;
+    const pre = await writePrelude(req, 'gifs', undefined, (b) => onlyKeys(b, ['space', 'cursor'])); if (isResponse(pre)) return pre;
     const { body: raw, user } = pre;
     if (!onlyKeys(raw, ['space', 'cursor'])) return badShape();
     if (typeof raw.space !== 'number' || !Number.isInteger(raw.space) || raw.space < 1) return badShape();
