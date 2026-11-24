@@ -108,7 +108,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | CARDS | none | none | none | none | none | none | none |
 | CMA | none | none | none | none | none | none | none |
 | CMB | none | none | none | none | none | none | none |
-| CMC | none | 23c, 23d, 23e, H-15, H-16, H-17, H-18, H-19 | none | none | none | none | none |
+| CMC | none | 23c, 23d, 23e, 23f, 23g, H-15, H-16, H-17, H-18, H-19, H-20, H-21 | none | none | none | none | none |
 | CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4 | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
@@ -217,5 +217,5 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **CARDS**: nothing beyond the four; its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
 - **CMA**: nothing beyond the four; COMMUNITY-1 lane A (data and contract), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/A.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMB**: nothing beyond the four; COMMUNITY-1 lane B (chat), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/B.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
-- **CMC**: `TWINS.md` 1 (the rows 23c to 23e and H-15 to H-19 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMC**: `TWINS.md` 1 (the rows 23c to 23g and H-15 to H-21 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMD**: `TWINS.md` (rows CM-1 to CM-4 and H-CM-1 to H-CM-4, its public safety pages) and the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).

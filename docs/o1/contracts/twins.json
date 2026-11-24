@@ -884,6 +884,52 @@
       "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row H-19."
     },
     {
+      "id": "23f",
+      "site": "anime",
+      "route": "/community/{space}/mod/{tab} (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/mod/[[...tab]]/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/mod-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/mod-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 (lane D staff screens S25 to S28 mounted by lane C): staff only, a 404 for everyone else, noindex and nofollow, force-dynamic; a moderator at aal1 gets the read-only banner. The file is shared with row H-20."
+    },
+    {
+      "id": "23g",
+      "site": "anime",
+      "route": "/community/two-step (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/two-step/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/people/two-step"
+      ],
+      "renders": [
+        "components/community/cm/people/two-step.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row H-21."
+    },
+    {
       "id": "24",
       "site": "anime",
       "route": "/about",
@@ -2049,6 +2095,44 @@
       "owner": "CMC",
       "body": "local",
       "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row 23e."
+    },
+    {
+      "id": "H-20",
+      "site": "hub",
+      "route": "/community/{space}/mod/{tab} (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/mod/[[...tab]]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/mod-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 (lane D staff screens S25 to S28 mounted by lane C): staff only, a 404 for everyone else, noindex and nofollow, force-dynamic; a moderator at aal1 gets the read-only banner. The file is shared with row 23f."
+    },
+    {
+      "id": "H-21",
+      "site": "hub",
+      "route": "/community/two-step (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/two-step/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/people/two-step.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row 23g."
     },
     {
       "id": "46",
