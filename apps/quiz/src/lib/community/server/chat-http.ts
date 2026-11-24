@@ -160,3 +160,17 @@ export async function screenText(user: VerifiedUser, text: string, ctx: FilterCo
 }
 
 export { CmError };
+
+/**
+ * Runs `fn` after the answer has gone (Next `after`), so a slow Realtime call does not make the sender wait: the write is already saved and
+ * the broadcast never fails it. Outside a request (a unit test) it simply runs now. Never throws.
+ */
+export async function afterAnswer(fn: () => Promise<unknown>): Promise<void> {
+  const safe = async (): Promise<void> => { try { await fn(); } catch { /* the client catches up by seq */ } };
+  try {
+    const { after } = await import('next/server');
+    after(safe);
+  } catch {
+    await safe();
+  }
+}

@@ -10,8 +10,8 @@
 --   o1_anime_new       moderator of stray-kids and the Anime Lounge
 --   o1_kpop_heavy      fan A (member of stray-kids and the K-pop Lounge); moderator of the series space and bts
 --   o1_dual            fan B (the same), and moderator of the series space and bts
---   o1_unconfirmed     the FRESH fan of the onboarding specs (stamped, not onboarded; single use: onboarding it once is the test)
---   o1_kpop_only       NEW member (recently onboarded) and the FAN of the notice and appeal (a hidden and warned message)
+--   o1_kpop_only       NEW member (recently onboarded), the FAN of the notice and appeal (a hidden and warned message), and the fresh fan of the
+--                      onboarding specs: scratch-reset-fresh.sql makes it "never onboarded", this file puts it back (idempotent)
 do $seed$
 declare
   u_owner uuid; u_a uuid; u_b uuid; u_new uuid; u_fan uuid;
@@ -52,10 +52,6 @@ begin
   if exists (select 1 from public.editorial_accounts e where e.user_id = any (everyone)) then
     raise exception 'scratch-seed: a Team account is in the cast';
   end if;
-
-  -- The fresh fan of the onboarding specs (o1_unconfirmed): stamped, never onboarded here (its first session confirms the email).
-  insert into public.world_memberships (user_id, site_id)
-    select p.id, s from public.profiles p, unnest(array['kpop', 'anime']) as s where p.username = 'o1_unconfirmed' on conflict do nothing;
 
   -- 1. Stamps on both sites (the join needs the site stamp), then onboarding: adult band, rules accepted (RPC cm_onboard).
   insert into public.world_memberships (user_id, site_id)
@@ -113,12 +109,18 @@ begin
     perform public.cm_send(u_b, v_ch, 'text', gen_random_uuid(), 'Hard mode next, who is in?');
     perform public.cm_send(u_a, v_ch, 'text', gen_random_uuid(), 'Hint for question 7: ||it is the MIROH era||');
     perform public.cm_send(u_b, v_ch, 'text', gen_random_uuid(), 'Quiz night is coming, bring your best era.');
-    perform public.cm_send(u_fan, v_ch, 'text', gen_random_uuid(), 'E2E seed: a heated line that a moderator hid.');
   end if;
   select id into v_first from public.cm_messages where channel_id = v_ch order by seq limit 1;
   if v_first is not null and not exists (select 1 from public.cm_pins where channel_id = v_ch) then perform public.cm_pin(s1, v_first, true); end if;
-  select id into v_msg from public.cm_messages where channel_id = v_ch and author_id = u_fan and status = 'visible' order by seq limit 1;
-  if v_msg is not null and not exists (select 1 from public.cm_mod_actions where target_user = u_fan and action in ('hide', 'warn')) then
+  -- A notice with no appeal yet for the FAN (an appeal is single use: a second pass needs a new decision).
+  if not exists (select 1 from public.cm_mod_actions a where a.target_user = u_fan and a.action = 'warn'
+                  and not exists (select 1 from public.cm_appeals p where p.bundle_id = a.bundle_id)) then
+    -- a line the fan already wrote and nobody actioned; only when there is none is one sent (a new member may send 20 an hour)
+    select id into v_msg from public.cm_messages where channel_id = v_ch and author_id = u_fan and status = 'visible' order by seq desc limit 1;
+    if v_msg is null then
+      perform public.cm_send(u_fan, v_ch, 'text', gen_random_uuid(), 'E2E seed: another heated line ' || to_char(now(), 'HH24MISS') || ' that a moderator hid.');
+      select id into v_msg from public.cm_messages where channel_id = v_ch and author_id = u_fan and status = 'visible' order by seq desc limit 1;
+    end if;
     perform public.cm_mod_act(s1, 'message', v_msg::text, '[{"action":"hide"},{"action":"warn"}]'::jsonb, v_stay, null, 'R5', 'E2E seed: this line was heated, please keep the room kind.');
   end if;
   -- the other rooms get one line each

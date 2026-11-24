@@ -40,7 +40,7 @@ const CFG = {
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const pct = (v: number[], p: number): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)] as number; };
 
-interface Report { sendP50Ms?: number; sendP95Ms?: number; mode: string; subscribers: number; senders: number; minutes: number; sent: number; refused: Record<string, number>; expectedDeliveries: number; delivered: number; lossPct: number; p50Ms: number; p95Ms: number; recovered: boolean; staleSubscribers: number; verdict: string[] }
+interface Report { stages?: Record<string, { p50: number; p95: number }>; sendP50Ms?: number; sendP95Ms?: number; mode: string; subscribers: number; senders: number; minutes: number; sent: number; refused: Record<string, number>; expectedDeliveries: number; delivered: number; lossPct: number; p50Ms: number; p95Ms: number; recovered: boolean; staleSubscribers: number; verdict: string[] }
 
 function finish(r: Report): void {
   r.verdict = [];
@@ -130,7 +130,7 @@ async function real(): Promise<void> {
   const sessions = JSON.parse(fs.readFileSync(CFG.sessions, 'utf8')) as Array<{ cookie: string; access_token: string }>;
   if (sessions.length < Math.max(CFG.senders, 1)) refuse('--sessions needs at least one session per sender');
   const { createClient } = await import('@supabase/supabase-js');
-  const lat: number[] = []; const sendLat: number[] = []; const sentAt = new Map<number, number>(); const seen: Array<Set<number>> = [];
+  const lat: number[] = []; const sendLat: number[] = []; const stageMs: Record<string, number[]> = {}; const sentAt = new Map<number, number>(); const seen: Array<Set<number>> = [];
   let delivered = 0; let sent = 0; const refused: Record<string, number> = {};
   const clients: Array<{ close: () => void }> = [];
   for (let i = 0; i < CFG.subscribers; i++) {
@@ -152,6 +152,8 @@ async function real(): Promise<void> {
       const t0 = performance.now();
       const body = { kind: 'text', body: `load ${Date.now().toString(36)}-${++n}-${i} about the stage`, client_nonce: crypto.randomUUID() };
       const r = await fetch(`${CFG.base}/api/community/channels/${CFG.channel}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: sessions[i]!.cookie, Origin: new URL(CFG.base).origin }, body: JSON.stringify(body) }).catch(() => null);
+      // Server-Timing of the send route (the app runs with NET_COMMUNITY_TIMING=1): stage names and milliseconds, nothing else
+      for (const part of (r?.headers.get('server-timing') ?? '').split(',')) { const m = /^\s*([a-z]+);dur=(\d+)/.exec(part); if (m) (stageMs[m[1]!] ??= []).push(Number(m[2])); }
       const j = (await r?.json().catch(() => ({}))) as { message?: { id: number }; error?: string } | undefined;
       if (j?.message) { sent += 1; sentAt.set(j.message.id, t0); ids.push(j.message.id); seqOf.set(j.message.id, (j.message as unknown as { seq: number }).seq); sendLat.push(performance.now() - t0); } else refused[j?.error ?? `http_${r?.status ?? 0}`] = (refused[j?.error ?? `http_${r?.status ?? 0}`] ?? 0) + 1;
       await sleep(CFG.perSenderS * 1000 * (0.7 + Math.random() * 0.6));
@@ -177,7 +179,7 @@ async function real(): Promise<void> {
     if (miss.some((id) => !found.has(id))) unrecovered += 1;
   }
   // A subscriber that missed a push recovers by gap fill (after_seq): the store tests prove it; here the loss is reported.
-  finish({ mode: 'real', subscribers: CFG.subscribers, senders: CFG.senders, minutes: CFG.minutes, sent, refused, expectedDeliveries: expected, delivered, lossPct: expected ? ((expected - delivered) / expected) * 100 : 0, p50Ms: Math.round(pct(lat, 50)), p95Ms: Math.round(pct(lat, 95)), sendP50Ms: Math.round(pct(sendLat, 50)), sendP95Ms: Math.round(pct(sendLat, 95)), recovered: unrecovered === 0, staleSubscribers: stale, verdict: [] });
+  finish({ mode: 'real', subscribers: CFG.subscribers, senders: CFG.senders, minutes: CFG.minutes, sent, refused, expectedDeliveries: expected, delivered, lossPct: expected ? ((expected - delivered) / expected) * 100 : 0, p50Ms: Math.round(pct(lat, 50)), p95Ms: Math.round(pct(lat, 95)), stages: Object.fromEntries(Object.entries(stageMs).map(([k, v]) => [k, { p50: Math.round(pct(v, 50)), p95: Math.round(pct(v, 95)) }])), sendP50Ms: Math.round(pct(sendLat, 50)), sendP95Ms: Math.round(pct(sendLat, 95)), recovered: unrecovered === 0, staleSubscribers: stale, verdict: [] });
 }
 
 void (CFG.real ? real() : dry()).catch((e) => { console.error(e instanceof Error ? e.message : String(e)); process.exit(1); });

@@ -313,6 +313,20 @@ describe('R-C-9, R-C-10, R-C-11 for the other lanes', () => {
   });
 });
 
+describe('the Server-Timing of the send path (NET_COMMUNITY_TIMING)', () => {
+  it('is off by default and carries only stage names and milliseconds when the flag is on', async () => {
+    const off = await messagesPost(post(`${U}/channels/${general}/messages`, { kind: 'text', client_nonce: freshNonce(), body: 'timing off line' }), ctx({ id: String(general) }));
+    expect(off.headers.get('server-timing')).toBeNull();
+    process.env.NET_COMMUNITY_TIMING = '1';
+    try {
+      const on = await messagesPost(post(`${U}/channels/${general}/messages`, { kind: 'text', client_nonce: freshNonce(), body: 'timing on line' }), ctx({ id: String(general) }));
+      const h = on.headers.get('server-timing')!;
+      expect(h).toMatch(/^auth;dur=\d+, ctx;dur=\d+, filter;dur=\d+, mention;dur=\d+, rpc;dur=\d+, total;dur=\d+$/);
+      expect(h).not.toMatch(/[a-f0-9]{8}-|@|http/);
+    } finally { delete process.env.NET_COMMUNITY_TIMING; }
+  });
+});
+
 describe('quiz cards and share result', () => {
   it('resolves a pasted quiz URL of the allowed site and refuses another host', async () => {
     const ok = await (await quizCardGet(get(`${U}/cards/quiz?url=${encodeURIComponent('https://kpopquiz.org/q/stray-kids-title-tracks')}`))).json();
