@@ -19,6 +19,8 @@ export interface ChatSpace {
   postsHref: string;
   rulesHref: string;
   noticeHref: (id: number) => string;
+  /** Approved space rules, S1 first (the action sheet and the GIF block sheet list them). */
+  rules: readonly string[];
   /** `Opened Nov 2026`. */
   openedLabel: string | null;
 }
@@ -29,12 +31,9 @@ export interface ChatViewer {
   name: string;
   avatar: string | null;
   tier: 'new' | 'member' | 'trusted' | 'staff';
-  /** Moderator or above (probation included): sees the staff menu. */
-  isStaff: boolean;
-  /** Moderator or above, not probation, at aal2: "Block this GIF everywhere". */
-  canBlockGif: boolean;
-  /** Staff of this space at aal2: Pin. */
-  canPin: boolean;
+  /** The staff rank of the viewer in this space (probation included), or null for a fan: the staff menu follows `staffMenuItems(role, 'message', hasGif)`. */
+  staffRole: 'owner' | 'global_admin' | 'space_admin' | 'moderator' | 'probation' | null;
+  signedIn?: boolean;
   gifAutoplay: boolean;
   /** `me.gifs.on` AND the provider (null: GIFs off). */
   gifs: { provider: 'klipy' | 'fixture' } | null;
@@ -45,7 +44,7 @@ export interface ChatMod { handle: string; flair: 'Owner' | 'Admin' | 'Mod' }
 
 /** Lane D's mod action sheet and report sheet are opened through these (the chat never builds them). */
 export interface ChatHooks {
-  onStaffAction?: (a: { action: 'hide' | 'warn' | 'mute' | 'ban'; messageId: number; channelId: number; authorId: string | null; authorHandle: string | null }) => void;
+  onStaffAction?: (a: { action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; /** The sheet picks of the menu item (`staffMenuItems`), e.g. ['mute_24h'] or ['mark_spoiler']. */ picks: string[]; messageId: number; channelId: number; authorId: string | null; authorHandle: string | null }) => void;
   onReport?: (a: { messageId: number; channelId: number }) => void;
   onBlockGif?: (a: { messageId: number; channelId: number; gif: { p: 'klipy' | 'fixture'; id: string; alt: string | null } }) => void;
   onAuthorClick?: (userId: string) => void;

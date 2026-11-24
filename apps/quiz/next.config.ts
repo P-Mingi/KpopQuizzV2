@@ -7,7 +7,7 @@ import type { NextConfig } from 'next';
 
 import { INDEXING_OPEN } from './src/lib/site/indexing';
 import { basePathOf } from './src/lib/site/base-path';
-import { SITE, SITE_ID } from './src/lib/site/registry';
+import { SITE, SITE_ID, flagOn } from './src/lib/site/registry';
 import { afterFilesFor, fallbackFor, keyFileBlocksFor, kpopIconRewrites, redirectsFor, rewritesFor } from './src/lib/site/routing';
 import { MFE_APPLICATIONS, cronPathsOf, cronProxyRewrites, deploymentHostNoindexHeaders } from './src/lib/site/zones';
 import { buildUxStylesheet, uxStylesheetVersion } from './src/lib/ux-v1/a0/stylesheet';
@@ -252,6 +252,16 @@ const nextConfig: NextConfig = {
         source: '/((?!embed/).*)',
         headers: frameSelfHeaders(),
       },
+      // COMMUNITY-1 (plan 17.10, lane CMC, committed by ORCH): the community pages keep the frame policy and forbid any video from another origin
+      // (GIFs are loaded through our own /api/community/gifs/m/ route, never from a provider). Listed after the general rule so these values win
+      // for their paths. On the anime build the base path is added by Next ('/anime/community'). No img-src change, nothing added for any GIF host.
+      // Only with NET_COMMUNITY on: off, the legacy /community pages and every header list are today's, value for value (zones.test.ts).
+      ...(flagOn(process.env.NET_COMMUNITY) ? [
+        { source: '/community', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'; media-src 'self'" }] },
+        { source: '/community/:path*', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'; media-src 'self'" }] },
+        // The media proxy answers a still or a loop, never a document: nothing may load or run from it.
+        { source: '/api/community/gifs/m/:path*', headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; sandbox" }] },
+      ] : []),
     ];
   },
 };

@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Icon } from '@/components/ux-v1/icon';
-import { activeTab, tabItemsFor } from '@/lib/ux-v1/a0/nav';
+import dynamic from 'next/dynamic';
+
+import { COMMUNITY_DOT, activeTab, tabItemsFor } from '@/lib/ux-v1/a0/nav';
+
+// COMMUNITY-1: the unread dot of Community (its own chunk, never loaded with NEXT_PUBLIC_NET_COMMUNITY off).
+const CommunityDot = dynamic(() => import('@/components/community/cm/nav-dot'), { ssr: false });
 
 /**
  * Mobile tab bar (16.5 / 17.1): Home, Quizzes, Blindtest, Community, You; 64px +
@@ -28,6 +33,7 @@ export function UxTabBar(): React.ReactElement {
           >
             <span className="ux-tpill"><Icon name={t.icon} /></span>
             {t.label}
+            {COMMUNITY_DOT && t.key === 'community' ? <CommunityDot /> : null}
           </Link>
         ))}
       </div>

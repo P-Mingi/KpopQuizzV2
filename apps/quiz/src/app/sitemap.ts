@@ -1,3 +1,4 @@
+import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { dailyHubOn } from '@/lib/daily-hub';
 import { createServiceRoleClient, createPublicReadClient } from '@/lib/supabase/server';
 import { STATIC_MODES } from '@/lib/blind-test-modes';
@@ -521,6 +522,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // O1 audit 03 P1-5: a list page the owner moved to noindex is not advertised (empty list today: nothing changes).
   const listed = staticPages.filter((p) => !isListNoindex(p.url.replace(SITE_URL, '')));
 
+  // COMMUNITY-1: featured, eligible community posts only, and only with NET_COMMUNITY_INDEXING on (lib/community/seo/sitemap.ts).
+  const communityPages: MetadataRoute.Sitemap = (await communitySitemapEntries('kpop')).map((e) => ({ url: `${SITE_URL}${e.path}`, lastModified: e.lastModified, changeFrequency: e.changeFrequency, priority: e.priority }));
+
   return [
     ...listed,
     ...articlePages,
@@ -533,5 +537,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...themePages,
     ...pulsePages,
     ...versePages,
+    ...communityPages,
   ];
 }

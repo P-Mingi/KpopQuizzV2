@@ -33,8 +33,13 @@ import { isUxV12 } from '@/lib/ux-v12';
 import { P4Comments } from './comments';
 import { DailyDone, DailyKeepRow } from './daily-done';
 import { QuizEndBridge, QuizEndCards } from './quiz-end-bridge';
+import dynamic from 'next/dynamic';
 import { P4ReportButton } from './report';
 import { ResultDebate } from './result-debate';
+
+// COMMUNITY-1 (board S35): the entry points of the quiz loop, loaded only when the quiz page gave `communityEntry` (NET_COMMUNITY on).
+const QuizTalkEntry = dynamic(() => import('@/components/community/cm/entry/quiz-talk-entry').then((m) => m.QuizTalkEntry), { ssr: false });
+const CommentsChatLine = dynamic(() => import('@/components/community/cm/entry/quiz-talk-entry').then((m) => m.CommentsChatLine), { ssr: false });
 
 import type { P4CommentResume } from '@/lib/ux-v1/p4/comments';
 import type { RunState } from '@/lib/ux-v1/p4/engine';
@@ -282,6 +287,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         {/* P5 (CR-025), links 2 and 13: the daily game, right under "Next quiz". Only when the quiz page gave it. */}
         {quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}
         {quiz.cardsBridge ? <div className="ux-rows"><QuizEndCards href={quiz.cardsBridge.href} /></div> : null}
+        {quiz.communityEntry ? <QuizTalkEntry entry={quiz.communityEntry} quizTitle={quiz.title} score={result.score} max={max} playId={extras.playId} returnTo={`/q/${quiz.slug}`} /> : null}
         <div className="ux-rows">
           {rest.map((q) => (
             <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
@@ -306,6 +312,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       <section className="ux-sec">
         <P4Comments quizId={quiz.id} isClues={result.quizType === 'guess_from_clues'} count={quiz.commentCount} chip={`Your score ${chipScore} is shown`} pending={pendingComment} />
+        {quiz.communityEntry ? <CommentsChatLine entry={quiz.communityEntry} /> : null}
         <div className="p4-report-c"><P4ReportButton quizId={quiz.id} /></div>
       </section>
     </div>

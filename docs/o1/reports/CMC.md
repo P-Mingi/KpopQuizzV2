@@ -1,0 +1,67 @@
+# Report of lane CMC (COMMUNITY-1, lane C: spaces, posts, IA, SEO)
+
+Branch `o1/cmc`, built on the fake store of lane A, then merged with the train `o1/cm` (71548f7: A's S2 SQL, B's chat and GIFs). Gaps: `CMC/GAPS.md`. Requests: `docs/o1/requests/CMC.md`.
+
+## What is built (boards)
+
+| Board | Built |
+|---|---|
+| S01 hub home | world switch, your spaces, both worlds, the planned Bunnyverse Lounge with its vote, featured and events of both worlds. Passport-jump interstitial (state 7) not built (a plain link) |
+| S02 kpop home, S03 anime home, S03b | open spaces, Today (daily debate panel, daily thread), featured, events, requests, labelled Team strip (kpop), every state (guest, not onboarded, loading, error, resting, floors, Lounge only, episode night empty) |
+| S04 overview, S12 join | header, tabs, welcome note, pinned, latest, next event, chat preview, moderators, About; banners (resting, invite beta, guest, muted, banned, under 15); JoinButton (sign-in sheet with returnTo, onboarding redirect, join, Joined menu with notifications and Leave) |
+| S05 board | New, Hot, Top with periods, flair chips, full text search, held, pinned, featured, locked, empty, no result, failed read, floors |
+| S09 post, S10 spoiler | PostBody (restricted TipTap doc, server HTML), summary, spoiler block, quiz card, poll (floor of 5, denominator), hearts, comment tree (3 levels, fold, N more replies, "replying to", tombstones, Top or New, GIFs through lane B's tiles and picker), author and staff menus, 410 screen; spoiler cover from `series_progress`, Reveal once per post, Set where you are sheet |
+| S11 editor | TipTap v3 restricted schema, toolbar, flair, title counter, Write or Preview, cover, summary, spoiler line, poll for trusted, quiz by URL, local draft, validation, filter and care messages, held and cap notes |
+| S13 to S16 onboarding | rules, neutral age step with the confirm line, look, spaces and alerts (corrections 4, 5, 6), locked 13 to 14, under 13 (passport deletion started by `/api/community/onboard`) |
+| S18, S19, S23, S33 to S36 | profile card (reduced, R-C-3), notification texts with the GIF excerpt, request board (all rows and floors), event card and editor, empty and cold-start states, entry points on results (talk, ShareScoreSheet), the comments line, group hub Fan space and From the fans, Burrow line, Settings Community (with Play GIFs automatically) |
+| Chat page | `/community/{space}/chat/{room}`: lane B's ChatRoom and GuestChatWall wired (R6) |
+| Routing, SEO | `[space]/[[...rest]]` (thread and blog redirect or gone, debate and challenge as today), hub 404 when off, robots per plan 10, canonical, JSON-LD only for featured eligible posts, sitemap rows only with NET_COMMUNITY_INDEXING, IndexNow outbox, nav dot |
+
+Routes of lane C: me, me/prefs, onboard, rules/accept, spaces/[id]/{join,leave,members,posts}, invites/redeem, posts/[id], posts/[id]/comments, comments/[id], hearts, polls/[id]/vote, blocks, requests, events, events/[id]/remind.
+
+## Commits (o1/cmc, newest first)
+
+See `git log o1/cmc`. Lane commits: CMC (libs and tests, routes, pages and components, dispatchers, chat page). Other owners, each alone: F0 (hub route map, TWINS rows 23 to 23e and H-15 to H-19, LANES.md and CONTRACT.md citations), ORCH (CSP rows, only with NET_COMMUNITY on so `zones.test.ts` stays green). The merge of the train is one commit made with `o1.agent` unset (the guard refuses a merge of other lanes' files).
+
+## Answers to ORCH
+
+- **Members route**: both lanes had `/api/community/spaces/[id]/members`; mine is kept at the merge, lane B's dropped.
+- **session.ts (R5)**: `lib/community/server/session.ts` exists: `verifiedUser()` (getUser, never getSession alone) and `authLevel()` (aal1 or aal2). Lane B's `defaultUser` in `server/chat-kit.ts` can call them.
+- **R8**: `cm_comment` effects go through `applyEffects`, which defaults to lane B's `dispatch` (pings, kicks).
+- **Route allowlist**: no entry needed: `/community` is in `UX_V11_ROUTES` and `/api/` in `KNOWN_ROUTES` (both prefixes); `check:routes` passes (575 routes). No lane C commit touches `lib/route-allowlist.ts`.
+- **TARGETS.md**: no lane or agent id may write it; the row is in R-C-17.
+- **Notification ids** (decision 24): my renderers do not read ids; the notice link comes from `CmViewerState.sanctions[].notice_id` and `CmCommentOut.notice_id`.
+
+## Tests and gates (real output)
+
+- New tests: slugs, age, spoilers, floors, doc-schema, indexability (each of the 7 conditions alone), notification texts, SEO meta (robots, JSON-LD, sitemap flags), request goals, server units (strict shapes, safe next, invite hash, filter verdict mapping), server HTML of the shared pieces, and `app/api/community/community.routes.test.ts`: 32 route tests on the fake store (flag off 404, Origin, shape, signed out 401, error codes, filters, under 13 deletion, comments and reply notification, hearts, blocks, requests, events). Playwright specs in `apps/quiz/e2e/community/` (guest, member; writes only with `COMMUNITY_E2E_WRITES=1`): written, not run (they need o1-dev).
+- `npx vitest run src/lib/community src/app/api/community src/components/community src/lib/site/contract.test.ts routing.test.ts zones.test.ts src/lib/ux-v1/p11`: 45 files passed, 2 failed before the last fixes; after them `routing`, `registry` and `contract` pass (278 tests). The remaining failure of that run is lane B's, see below.
+- `tsc --noEmit --incremental false`: clean before the merge (exit 0); after the merge only stale `.next/types` lines of an earlier failed build (the build below replaced them).
+- `npm run check:routes`: "Route allowlist guard passed: 575 page routes reachable."
+- twins check (`scripts/o1/twins.mts`): 1 violation, `components/blindtest/ux-v1/use-run.ts` shares 10 lines with `blindtest-game.tsx` (base had 9): not a file of this lane.
+- check-site-scope: my literals were taken from the registry; remaining findings are in `contract-cases.ts` and `filters/links.ts` (lanes A and D).
+- Dash scan of my files: nothing.
+- Builds with `build-lock.sh` and the UX flags on, offline database: kpop with NET_COMMUNITY, NEXT_PUBLIC_NET_COMMUNITY and NET_COMMUNITY_CHAT on: compiled and finished (exit 0). The first build caught two parallel pages (`(anime)` and `(hub)` resolving to the same path): fixed with one shared dispatcher per route under `app/sites/[site]/community/`. Anime and hub: see the end of this file.
+- `check:indexability`, `check:metadata-dupes`, `check:orphans`, `check:sitemap-hygiene` need a running server on :3021: not run.
+
+## Failures that are not mine (ORCH to route)
+
+1. `src/lib/site/base-path-sinks.test.ts`: lane B's `chat/cards.tsx`, `composer.tsx`, `mention-menu.tsx`, `share-score-sheet.tsx` and `gifs/gif-picker.tsx` fetch a bare `/api/community/...`; on the anime build that misses `/anime`. They need `apiUrl()` of `lib/community/client.ts`.
+2. The twins violation above.
+3. Several static-scan tests time out at 5 s when the machine is loaded (load average 40 to 90 during this run); they pass alone.
+
+## Left for S3
+
+Playwright against o1-dev (axe light and dark, 390 and 1440, two contexts for the share), flags-off parity of the 40 URLs (the dispatchers render today's code unchanged: `legacy-home.tsx`, `legacy-post.tsx`), the 204 slugs check against the database, `check:*` SEO gates on a running build, requests R-C-1 to R-C-17, the 410 status, real data for the profile card and "Live now".
+
+## Round 2 (the train 3b18edc: lanes B and D requests)
+
+Placed: the chat page (`[space]/chat/[[...channel]]`, ChatRoom with lane B's round 2 props; its mod hooks are mounted by ChatRoom), `ModSpace` at `/community/{space}/mod/[[...tab]]` (force-dynamic, noindex, 404 for non staff, aal1 read-only banner, `mfaHref` `/community/two-step`), the two-step TOTP page `/community/two-step`, `SpaceBanNotice` on the space page and `CommunityBanNotice` on the homes (`home/ban-note.tsx`), `ReportSheet` on post, comment and profile card (`people/report-button.tsx`), Settings Community with the `#community` anchor and "Your reports" (GET /api/community/reports), `/community/rules` in the sitemap of the three sites (only with NET_COMMUNITY_INDEXING; the IndexNow enqueue of it is not done: no call site is run once), `lib/community/floors.ts` exports `OWNER_FLOORS`, `STATS_FLOOR_SENTENCE` and `statsView()` (lane D's `KPI_FLOORS` can import `OWNER_FLOORS`; `StatsTab` can render `statsView`; the stats route is lane D's). Reserved slugs: the 22 words already hold `rules`, `report`, `notices`, `apply`, `requests`, `welcome`. TWINS rows 23f, 23g, H-20, H-21.
+
+Name clashes at the merge: lane D and I both wrote `server/shape.ts` and `server/session.ts`; lane D's kept those names, mine are `cm-shape.ts` and `cm-session.ts`. The members route is lane B's (mine dropped). `modApi.saveEvent` needs nothing from me: `POST /api/community/events` exists.
+
+## Blocker found by the last build (not a lane C file)
+
+After the merge of the train the anime build fails: `components/community/cm/chat/composer.tsx` (lane B) imports `@/lib/community/filters` (index), which now re-exports `filters/load.ts` (lane D), which imports `@/lib/supabase/server` (`next/headers`) into the client bundle. Fix for B or D: `composer.tsx` imports the engine files directly, or `index.ts` stops exporting `load.ts`. The builds before the merge (kpop, anime, hub flags on, kpop flags off) all finished with exit 0; the last tsc (after the merge) is clean (exit 0). Not rebuilt after the fix because it is not mine.
+
+Test failures after the merge, none in lane C files: lane D's "8: Staff: probation..." and lane B's chat files in `base-path-sinks.test.ts`.
