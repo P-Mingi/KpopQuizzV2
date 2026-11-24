@@ -79,7 +79,7 @@ export function NoticePreview({ draft, ctx }: { draft: DecisionDraft; ctx: Sheet
 export function UndoToast({ message, secondsLeft, heavyEmail, busy, onUndo, onClose }: { message: string; secondsLeft: number | null; heavyEmail?: boolean; busy?: boolean; onUndo?: () => void; onClose: () => void }): React.ReactElement {
   const canUndo = secondsLeft !== null && secondsLeft > 0;
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-50 mx-auto grid max-w-md gap-1 rounded-2xl border border-[var(--ux-edge)] bg-[var(--ux-ink)] p-3 text-[var(--ux-page)] shadow-[var(--ux-shadow-ov)]" data-testid="mod-toast">
+    <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-[100] mx-auto grid max-w-md gap-1 rounded-2xl border border-[var(--ux-edge)] bg-[var(--ux-ink)] p-3 text-[var(--ux-page)] shadow-[var(--ux-shadow-ov)]" data-testid="mod-toast">
       <div className="flex items-center justify-between gap-3">
         <span className="text-[15px] font-medium">{message}</span>
         {canUndo ? (
@@ -177,7 +177,7 @@ export function ActionSheet({ ctx, variant = 'panel', initialPicks, draft: draft
   };
 
   const frame = variant === 'sheet'
-    ? 'fixed inset-x-0 bottom-0 z-40 max-h-[92dvh] overflow-y-auto rounded-t-3xl border border-[var(--ux-edge)] bg-[var(--ux-page)] p-4 shadow-[var(--ux-shadow-ov)]'
+    ? 'fixed inset-x-0 bottom-0 z-[90] max-h-[92dvh] overflow-y-auto rounded-t-3xl border border-[var(--ux-edge)] bg-[var(--ux-page)] p-4 shadow-[var(--ux-shadow-ov)]'
     : 'max-h-[calc(100dvh-24px)] w-full overflow-y-auto rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-page)] p-5 shadow-[var(--ux-shadow-ov)]';
 
   return (
@@ -341,8 +341,8 @@ export function ModActionHost({ ctx, open, variant, initialPicks, bulk, moveTarg
     <>
       {open ? (
         <>
-          {kind === 'sheet' ? <div className="fixed inset-0 z-30 bg-[var(--ux-scrim)]" aria-hidden="true" onClick={onClose} /> : null}
-          <div className={kind === 'panel' ? 'fixed inset-y-0 right-0 z-40 w-full max-w-[460px] p-3' : undefined}>
+          {kind === 'sheet' ? <div className="fixed inset-0 z-[80] bg-[var(--ux-scrim)]" aria-hidden="true" onClick={onClose} /> : null}
+          <div className={kind === 'panel' ? 'fixed inset-y-0 right-0 z-[90] w-full max-w-[460px] p-3' : undefined}>
           <ActionSheet
             ctx={ctx}
             variant={kind}

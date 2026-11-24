@@ -9,7 +9,7 @@ import type { TabId } from '@/lib/community/console-view';
 
 export function ConsoleShell({ tab, gifsOn, children }: { tab: TabId; gifsOn: boolean; children: React.ReactNode }): React.ReactElement {
   return (
-    <main className="pb-16" aria-labelledby="cm-console-h">
+    <section className="pb-16" aria-labelledby="cm-console-h">
       <p className="mb-1 text-sm text-secondary">
         <Link href="/admin" className="hover:text-primary">Admin</Link> / Community
       </p>
@@ -30,6 +30,6 @@ export function ConsoleShell({ tab, gifsOn, children }: { tab: TabId; gifsOn: bo
         })}
       </nav>
       <div role="region" aria-label={visibleTabs(gifsOn).find((t) => t.id === tab)?.label ?? 'Community'}>{children}</div>
-    </main>
+    </section>
   );
 }

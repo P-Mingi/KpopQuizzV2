@@ -222,6 +222,8 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
     if (r.ok) afterAction(ok); else setError(errorText(r.error));
   };
 
+  // A new filter shows its own items at once; the fetch then replaces them (the list never lingers under the wrong filter).
+  const visible = filter === 'all' ? items : items.filter((q) => q.source === filter);
   const item = items.find((q) => q.key === openKey) ?? null;
   const sel = selected.map((k) => items.find((q) => q.key === k)).filter((q): q is CmQueueItem => !!q);
 
@@ -249,7 +251,7 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
     <div className="grid gap-3">
       <Live>{flash ?? ''}</Live>
       <ModQueueView
-        status={status} items={items} filter={filter} now={now} viewerId={viewer.id} spaceLabel={space.label} openKey={openKey} selected={selected} readOnly={readOnly}
+        status={status} items={visible} filter={filter} now={now} viewerId={viewer.id} spaceLabel={space.label} openKey={openKey} selected={selected} readOnly={readOnly}
         error={error} channelSlug={channelSlug} detail={detailNode}
         onFilter={setFilter} onOpen={(k) => void open(k)} onRetry={() => void load()}
         onToggle={(k) => setSelected((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))}

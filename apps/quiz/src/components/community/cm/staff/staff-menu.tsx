@@ -66,12 +66,12 @@ export function StaffMenuHost({ ctx, picks, open, gif, blockOpen = false, moveTa
     <>
       <ModActionHost ctx={ctx} open={open} initialPicks={picks} {...(moveTargets ? { moveTargets } : {})} {...(api ? { api } : {})} onClose={onClose} />
       {blockOpen && gif ? (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-[var(--ux-scrim)] p-4">
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-[var(--ux-scrim)] p-4">
           <BlockGifSheet gif={gif} spaceRules={ctx.spaceRules} reportId={ctx.target.reportId} {...(api ? { api } : {})} onClose={onClose} onDone={(m) => { setToast(m); onClose(); }} />
         </div>
       ) : null}
       {toast ? (
-        <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-[var(--ux-ink)] p-3 text-[var(--ux-page)]">
+        <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-[var(--ux-ink)] p-3 text-[var(--ux-page)]">
           <span>{toast}</span>
           <button type="button" onClick={() => setToast(null)} className={cx('rounded-full border border-current px-3', TOUCH, FOCUS)}>Close</button>
         </div>
