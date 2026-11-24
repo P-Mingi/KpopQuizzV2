@@ -4,6 +4,7 @@
 // Contract section 6: the verified user comes from `supabase.auth.getUser()` (never `getSession` alone). `session.ts` of the
 // plan (lane C or D) may replace `defaultUser` later: only this file would change.
 
+import { BASE_LINK_ALLOW } from '../filters/links';
 import { buildTermSet, compileNames } from '../filters';
 import { fixtureAdapter } from '../gifs/providers/fixture';
 import { klipyAdapter } from '../gifs/providers/klipy';
@@ -58,14 +59,18 @@ export async function loadFilterBase(db: { from: (t: string) => unknown }): Prom
     t.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999),
     t.from('cm_link_allow').select('domain, site_id').range(0, 499),
   ]);
-  if (abuse.error || !abuse.data) throw new CmError('not_live');
+  // The 238 starter terms live in cm_filter_terms: a failed read of it removes the core of the filter, so it fails closed like the abuse list.
+  if (abuse.error || !abuse.data || rows.error || !rows.data) throw new CmError('not_live');
   const abuseTerms = (abuse.data as Array<{ term: string | null; action: string | null }>)
     .filter((r) => r.term).map((r) => ({ term: String(r.term), action: r.action === 'flag' ? 'flag' as const : 'block' as const }));
   const termRows = ((rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean }>)
     .map((r) => ({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name })) as never[];
+  const fromDb = links.error || !links.data ? [] : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const }));
+  const linkAllow = fromDb.length > 0 ? fromDb : BASE_LINK_ALLOW.map((domain) => ({ domain, site: 'all' as const }));
   return {
     terms: termRows.length > 0 ? { abuse: abuseTerms, rows: termRows } : buildTermSet(abuseTerms),
-    linkAllow: links.error || !links.data ? undefined : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const })),
+    // A failed or empty read of the allowlist falls back to the strict base list, never to an empty list or "allow all".
+    linkAllow: linkAllow,
   };
 }
 export function resetFilterBaseCache(): void { baseCache = null; }
