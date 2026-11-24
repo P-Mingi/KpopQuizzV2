@@ -34,10 +34,9 @@ export interface ChatModViewer {
 
 type Open =
   | { kind: 'report'; messageId: number }
-  | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban'; handle: string | null }
+  | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null }
   | { kind: 'gif'; messageId: number; gif: Extract<GifStored, { w: number }> };
 
-const PICK: Record<'hide' | 'warn' | 'mute' | 'ban', ActionId> = { hide: 'hide', warn: 'warn', mute: 'mute', ban: 'ban' } as never;
 
 export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { hooks: ChatHooks; sheets: React.ReactElement } {
   const [open, setOpen] = useState<Open | null>(null);
@@ -46,7 +45,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
   const hooks = useMemo<ChatHooks>(
     () => ({
       onReport: ({ messageId }) => setOpen({ kind: 'report', messageId }),
-      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, handle: a.authorHandle }),
+      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, picks: a.picks, handle: a.authorHandle }),
       onBlockGif: ({ messageId, gif }) => setOpen({ kind: 'gif', messageId, gif: { p: gif.p, id: gif.id, w: 0, h: 0, ...(gif.alt ? { alt: gif.alt } : {}) } }),
     }),
     [],
@@ -68,7 +67,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
   const sheets = (
     <>
       <ReportSheet open={open?.kind === 'report'} onClose={close} targetType="message" targetId={String(open?.kind === 'report' ? open.messageId : '')} spaceId={space.id} signedIn={viewer.signedIn} onReported={close} />
-      {ctx && open?.kind === 'act' ? <ModActionHost ctx={ctx} open variant="sheet" initialPicks={[PICK[open.action]]} onClose={close} /> : null}
+      {ctx && open?.kind === 'act' ? <ModActionHost ctx={ctx} open variant="sheet" initialPicks={open.picks as ActionId[]} onClose={close} /> : null}
       {open?.kind === 'gif' && viewer.role ? <BlockGifSheet gif={open.gif} spaceRules={space.rules} onClose={close} onDone={close} /> : null}
     </>
   );

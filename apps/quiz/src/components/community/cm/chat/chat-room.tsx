@@ -206,7 +206,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 onDelete: () => setDel(menu.m),
                 onReport: hk.onReport ? () => hk.onReport!({ messageId: menu.m.id, channelId: room.id }) : undefined,
                 onMute: () => { const a = menu.m.author; if (a) { void muteFan(a.id, true); setMuted((s) => new Set(s).add(a.id)); } },
-                onStaff: hk.onStaffAction ? (action) => hk.onStaffAction!({ action, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
+                onStaff: hk.onStaffAction ? (action, picks) => hk.onStaffAction!({ action, picks, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
                 onPin: (on) => { void pinMessage(menu.m.id, on).then((r) => { if (!r.ok) toast(r.code === 'limit_reached' ? 'Five messages are pinned already.' : r.code === 'aal2_required' ? 'Confirm your second factor to pin.' : CHAT.errors.generic); }); },
                 onBlockGif: hk.onBlockGif && menu.m.gif && !('removed' in menu.m.gif) ? () => { const g = menu.m.gif as Exclude<CmMessageView['gif'], null | { removed: true }>; hk.onBlockGif!({ messageId: menu.m.id, channelId: room.id, gif: { p: g.p, id: g.id, alt: g.alt ?? null } }); } : undefined,
               }}
