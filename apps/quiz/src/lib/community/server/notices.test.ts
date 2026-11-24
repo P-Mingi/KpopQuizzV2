@@ -40,7 +40,7 @@ describe('the six parts of the statement of reasons (DSA art. 17(3)), one test p
       expect(s.parts[2].lines).toEqual([n.reason]);
       expect(s.parts[3].lines).toEqual(['A moderator decided.']);
       expect(s.parts[5].lines).toContain('You can also go to court in your country.');
-      expect(statementText(s)).not.toMatch(/[–—…]/);
+      expect(statementText(s)).not.toMatch(new RegExp('[' + String.fromCharCode(0x2013, 0x2014, 0x2026) + ']'));
     });
   }
 

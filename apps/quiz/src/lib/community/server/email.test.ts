@@ -72,6 +72,6 @@ describe('texts', () => {
   });
   it('no dash, ellipsis or emoji in any mail text', () => {
     const all = [ackMail('B', 'received', 'u'), ackMail('B', 'actioned', 'u'), ackMail('B', 'dismissed', 'u'), noticeMail(notice, 'https://x', 'B'), noticeLinkMail(1, notice.at, 'https://x', 'B'), p0AlertMail({ kind: 'raid', space_name: null, ref: 'r' }, 'https://x', 'B')];
-    for (const m of all) expect(m.subject + m.text + m.html).not.toMatch(/[–—…]|\p{Extended_Pictographic}/u);
+    for (const m of all) expect(m.subject + m.text + m.html).not.toMatch(new RegExp('[' + String.fromCharCode(0x2013, 0x2014, 0x2026) + ']|\\p{Extended_Pictographic}', 'u'));
   });
 });
