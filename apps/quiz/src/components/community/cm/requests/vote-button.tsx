@@ -33,7 +33,7 @@ export function VoteButton({ target, name, voted, disabled, wouldModerate }: { t
   }
 
   return (
-    <UxButton variant={on ? 'primary' : 'ghost'} size="sm" aria-pressed={on} aria-label={`${on ? 'Withdraw your vote for' : 'Vote for'} ${name}`} disabled={busy || (disabled && !on)} onClick={() => void toggle()}>
+    <UxButton variant={on ? 'primary' : 'ghost'} size="sm" aria-pressed={on} aria-label={`${on ? 'Withdraw your vote for' : 'Vote for'} ${name}`} disabled={busy || viewer.status === 'loading' || (disabled && !on)} aria-busy={viewer.status === 'loading' ? true : undefined} onClick={() => void toggle()}>
       {on ? 'Voted' : 'Vote'}
     </UxButton>
   );
