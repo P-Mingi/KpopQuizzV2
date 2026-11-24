@@ -1,0 +1,118 @@
+'use client';
+
+// COMMUNITY-1, lane C (CMC). Settings, Community (board S36, plan 8.11): notifications per space (Mentions and replies, or Nothing), the weekly digest,
+// "Play GIFs automatically" (default on), blocked and muted fans with Undo, "Your record" (rules accepted on, age declared on read only, your
+// reports), "Leave all spaces". Every switch and select saves at once, no Save button. Rendered only with NEXT_PUBLIC_NET_COMMUNITY on, and never
+// for a Team account (the RPCs refuse them).
+
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+
+import { UxButton } from '@/components/ux-v1/button';
+import { ConfirmSheet } from '@/components/ux-v1/confirm-sheet';
+import { useUxToast } from '@/components/ux-v1/toast';
+import { call, errorText } from '@/lib/community/client';
+import { REPORT_REASON_TEXT } from '@/lib/community/types';
+
+import { SpaceInitials } from '../ui';
+import { useCmRefresh, useCmViewer, CmViewerProvider } from '../viewer';
+
+import type { CmBlockView, CmReportSummary } from '@/lib/community/contract.types';
+
+function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }): React.ReactElement {
+  return (
+    <div className="cm-switch">
+      <span><b id={`cm-sw-${label}`}>{label}</b>{sub ? <small className="cm-muted" style={{ display: 'block' }}>{sub}</small> : null}</span>
+      <button type="button" role="switch" aria-checked={on} aria-labelledby={`cm-sw-${label}`} onClick={() => onChange(!on)}><i /></button>
+    </div>
+  );
+}
+
+function Inner(): React.ReactElement | null {
+  const v = useCmViewer();
+  const toast = useUxToast();
+  const refresh = useCmRefresh();
+  const [blocks, setBlocks] = useState<CmBlockView[] | null>(null);
+  const [leave, setLeave] = useState(false);
+  const [reports, setReports] = useState<CmReportSummary | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await call<{ blocks: CmBlockView[] }>('GET', '/api/community/blocks');
+    setBlocks(r.ok ? r.data.blocks : []);
+  }, []);
+  useEffect(() => {
+    if (v.status !== 'in') return;
+    void load();
+    void call<CmReportSummary>('GET', '/api/community/reports').then((r) => { if (r.ok) setReports(r.data); });
+  }, [v.status, load]);
+
+  if (v.status !== 'in') return null;
+  const me = v.me;
+  const save = async (body: Record<string, unknown>): Promise<void> => {
+    const r = await call('PATCH', '/api/community/me/prefs', body);
+    if (r.ok) { toast('Saved'); refresh(); } else toast(errorText(r.error));
+  };
+  const undo = async (b: CmBlockView): Promise<void> => {
+    const r = await call('POST', '/api/community/blocks', { other: b.user.id, kind: b.kind, on: false });
+    if (!r.ok) { toast(errorText(r.error)); return; }
+    setBlocks((x) => (x ?? []).filter((y) => y.user.id !== b.user.id));
+    toast(`@${b.user.handle} removed from the list`);
+  };
+  const leaveAll = async (): Promise<void> => {
+    setLeave(false);
+    for (const s of me.spaces) await call('POST', `/api/community/spaces/${s.space_id}/leave`);
+    refresh();
+    toast('You left all spaces.');
+  };
+  const blocked = (blocks ?? []).filter((b) => b.kind === 'block');
+  const muted = (blocks ?? []).filter((b) => b.kind === 'mute');
+
+  return (
+    <section className="ux-sec" id="community" aria-labelledby="cm-settings-h" data-testid="settings-community">
+      <h2 className="ux-h2" id="cm-settings-h">Community</h2>
+      <h3 className="cm-h3" style={{ margin: '12px 0 4px' }}>Notifications per space</h3>
+      {me.spaces.length === 0 ? (
+        <p className="cm-muted">You have not joined a space yet. <Link href="/community">See open spaces</Link></p>
+      ) : me.spaces.map((s) => (
+        <div key={s.space_id} className="cm-switch">
+          <span className="cm-row"><SpaceInitials space={{ name: s.name, kind: s.slug === 'lounge' ? 'lounge' : 'fandom', color: null, text_color: null }} size={32} /><b>{s.name}</b></span>
+          <label><span className="cm-sr">Notifications for {s.name}</span>
+            <select className="cm-select" value={s.notif} onChange={(e) => void save({ space: s.space_id, space_notif: e.target.value })}>
+              <option value="mentions">Mentions and replies</option>
+              <option value="none">Nothing</option>
+            </select></label>
+        </div>
+      ))}
+      <p className="cm-hint">Moderation notices always arrive. No &quot;every message&quot; option.</p>
+      <Switch label="Mentions and replies in the bell" on={me.prefs.bell_mentions} onChange={(on) => void save({ bell_mentions: on })} />
+      <Switch label="Weekly email digest" sub="Monday morning: your spaces' top 3 posts, replies you missed, events of the week. Skipped when empty." on={me.prefs.digest_weekly} onChange={(on) => void save({ digest_weekly: on })} />
+      {v.gifsOn ? <Switch label="Play GIFs automatically" sub="Off: GIFs show a still with a Play button." on={me.prefs.gif_autoplay} onChange={(on) => void save({ gif_autoplay: on })} /> : null}
+
+      <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Blocked fans</h3>
+      {blocked.length === 0 ? <p className="cm-muted">No blocked fans.</p> : blocked.map((b) => <div key={b.user.id} className="cm-switch"><span>@{b.user.handle}</span><UxButton size="sm" variant="ghost" onClick={() => void undo(b)}>Unblock</UxButton></div>)}
+      <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Muted fans</h3>
+      {muted.length === 0 ? <p className="cm-muted">No muted fans.</p> : muted.map((b) => <div key={b.user.id} className="cm-switch"><span>@{b.user.handle}</span><UxButton size="sm" variant="ghost" onClick={() => void undo(b)}>Unmute</UxButton></div>)}
+      <p className="cm-hint">Blocks and mutes work on every Bunnyverse site. They are never told.</p>
+
+      <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your record</h3>
+      <p className="cm-small">{me.rules.accepted_version !== null ? 'Rules accepted.' : 'Rules not accepted yet.'} <Link href="/community/rules">Read the rules</Link></p>
+      {reports && reports.total > 0 ? (
+        <div data-testid="my-reports">
+          <p className="cm-small">Your reports: {reports.total} this month, {reports.led_to_action} led to action</p>
+          <ul className="cm-list">{reports.items.map((r) => <li key={r.id} className="cm-small" style={{ padding: '6px 0' }}>{REPORT_REASON_TEXT[r.reason]} {'\u00B7'} {r.status === 'actioned' ? 'A moderator acted' : r.status === 'dismissed' ? 'No action needed' : 'Waiting for a moderator'}</li>)}</ul>
+        </div>
+      ) : null}
+      <p className="cm-small">Age declared. <Link href="/contact">Contact us to correct it</Link></p>
+
+      <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your data and spaces</h3>
+      <div className="cm-row-wrap">
+        <UxButton size="sm" variant="ghost" disabled={me.spaces.length === 0} onClick={() => setLeave(true)}>Leave all spaces</UxButton>
+      </div>
+      <ConfirmSheet open={leave} title="Leave all spaces?" body={`You leave ${me.spaces.map((s) => s.name).join(' and ')} on every site. Your posts and messages stay. You can join again any time.`} confirmLabel="Leave all" cancelLabel="Cancel" onConfirm={() => void leaveAll()} onCancel={() => setLeave(false)} />
+    </section>
+  );
+}
+
+export function CommunitySettings(): React.ReactElement {
+  return <CmViewerProvider><Inner /></CmViewerProvider>;
+}

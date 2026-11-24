@@ -60,6 +60,10 @@ import { jsonLdScript } from '@/lib/verse/jsonld';
 import { GenerationAnswer } from '../generation-answer';
 import { GroupAvatar } from './group-avatar';
 import { HubGrowth } from './hub-growth';
+import { CommunityHubBlocks } from '@/components/community/cm/entry/hub-blocks';
+import { communityOn } from '@/lib/community/flags';
+import { SITE_ID } from '@/lib/site/registry';
+
 import { HubPlusFacts, HubPlusTop } from './hub-plus';
 import { HubNotifyLoader, HubQuizzesLoader } from './loader';
 import { MemberTiles } from './member-tiles';
@@ -531,6 +535,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                 </div>
               </section>
             ) : null}
+
+            {/* COMMUNITY-1 (board S35, plan 3.3 and 10): the Fan space card and "From the fans". Rendered only with NET_COMMUNITY on: off, the hub is today's. */}
+            {communityOn() ? <CommunityHubBlocks site={SITE_ID} groupSlug={g.slug} groupName={g.name} /> : null}
 
             {articles.length > 0 ? (
               <section className="p3-side-sec" aria-labelledby="p3-read-h">

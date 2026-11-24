@@ -3,6 +3,7 @@
 import { IconMark } from '@/components/photos/icon-mark';
 import { cardsBridgesHubOn } from '@/lib/cards-bridge/flags';
 import { CARDS_PATH } from '@/lib/cards-bridge/links';
+import { communityBurrowHref } from '@/lib/community/server/burrow';
 import { siteHasCredits } from '@/lib/credits/site-credits';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { getLiveIcons } from '@/lib/photos/icons-read';
@@ -68,6 +69,8 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
   const g = dleGame(game);
   const w = gameCopy(game, locale);
   const world = worldOf(game);
+  // COMMUNITY-1 (board S35 crop 4): null unless NET_COMMUNITY is on, the game is the K-pop one and the K-pop Lounge is open.
+  const communityHref = world.universe === 'kpop' ? await communityBurrowHref() : null;
   const [day, pool, images, icons, pictures, slugs, blindSlugs, hasCredits, idolSet] = await Promise.all([getDleDay(game), getDlePool(game), getDleImages(), getLiveIcons(), getDlePictures(g.photoKind), world.universe === 'anime' ? getAnimeSeriesSlugs() : getKpopGroupSlugs(), world.universe === 'kpop' ? getBlindtestSlugs() : Promise.resolve({}), siteHasCredits(), game === 'kpopdle-idol' ? getKpopdleIdolPictures() : Promise.resolve(EMPTY_IDOL_PICTURES)]);
   // The credit link also shows when a KpopCards photo that needs a credit stands on a tile (it is listed on /credits).
   const showCredits = hasCredits || idolSet.credits.length > 0;
@@ -133,6 +136,7 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
           quizLinks={quizLinks} blindLinks={blindLinks} kpopName={REGISTRY[world.universe].brand.name} yesterday={yesterdayName(day)} icons={icons}
           seriesArt={seriesArt} ownerPreview={world.universe === 'anime' && previewConfigured()}
           {...(cardsBridgesHubOn() ? { cardsHref: CARDS_PATH } : {})}
+          {...(communityHref ? { communityHref } : {})}
         />
         {seriesGames.length ? (
           <nav aria-labelledby="dle-series-h" className="hub-dle-seriesnav">

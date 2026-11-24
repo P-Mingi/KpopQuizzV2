@@ -3,6 +3,7 @@
 // The pure parts (text of a robots file, XML of a sitemap) and the list of a site's URLs live here so they can be tested
 // without a server. Every URL is on the registry origin of the site (never another site's, never a hardcoded host).
 
+import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { builtGames } from '@/lib/dle/games';
 import { readDay } from '@/lib/dle/read';
 import { dleSitemapRows } from '@/lib/dle/seo';
@@ -159,9 +160,12 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     // Daily games step 4: the pages of the Terrier, only with the flag on (lib/dle/seo.ts): the read of the day is not even made with it off.
     const live = site.features.dailyGuess ? await liveDleGames(db) : null;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
+    // COMMUNITY-1: /community/rules is indexable on every site (nothing unless NET_COMMUNITY_INDEXING is on).
+    const community = await communitySitemapEntries('hub');
     return [
       home,
       ...dle,
+      ...community,
       { path: '/privacy', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/legal', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, indexable like /legal (components/hub/legal).
@@ -193,7 +197,9 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const plays = quizzes.slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
-  return [...home, ...hubs, ...characterQuizzes, ...plays];
+  // COMMUNITY-1: featured, eligible community posts of this site (nothing unless NET_COMMUNITY_INDEXING is on).
+  const community = await communitySitemapEntries(site.id);
+  return [...home, ...hubs, ...characterQuizzes, ...plays, ...community];
 }
 
 /**

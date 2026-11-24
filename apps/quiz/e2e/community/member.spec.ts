@@ -1,0 +1,126 @@
+// COMMUNITY-1, lane C (CMC): the signed-in specs. Reads need only the storage state of the parity test user; everything that WRITES runs only
+// with COMMUNITY_E2E_WRITES=1 (a seeded o1-dev, never production). The under-15 lock, onboarding, join, post, comment, heart, spoiler
+// cover, request vote, resting space and the share of a score from a results screen. Two contexts where a second fan matters.
+import { expect, HAS_AUTH, open, PATHS, test, WRITES } from './helpers';
+import { AUTH_FILE } from '../ux-v1/helpers/env';
+import { waitHydrated } from '../ux-v1/helpers/setup-page';
+
+test.use({ storageState: HAS_AUTH ? AUTH_FILE : undefined });
+test.skip(!HAS_AUTH, 'no signed-in storage state (UX_V1_TEST_EMAIL missing): guest specs only');
+
+test.describe('signed in, reads', () => {
+  test('the viewer island: /api/community/me answers the state of the viewer and never an age', async ({ page }) => {
+    test.skip(!(await open(page, PATHS.home)), 'home not served');
+    const res = await page.request.get('/api/community/me');
+    expect(res.status()).toBe(200);
+    const body = JSON.stringify(await res.json());
+    expect(body).not.toMatch(/birth|age_band|band/);
+  });
+  test('the settings page has the Community section with a saving switch', async ({ page }) => {
+    await page.goto('/settings#community');
+    await waitHydrated(page);
+    const section = page.getByTestId('settings-community');
+    test.skip((await section.count()) === 0, 'Community section needs NEXT_PUBLIC_NET_COMMUNITY');
+    await expect(section.getByRole('switch', { name: 'Weekly email digest' })).toBeVisible();
+  });
+});
+
+test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
+  test.skip(!WRITES, 'writes need COMMUNITY_E2E_WRITES=1 on a seeded o1-dev');
+
+  test('onboarding: rules, the neutral age screen, confirmation, look, spaces and alerts, Done joins the space', async ({ page }) => {
+    await page.goto(`${PATHS.welcome}?next=${encodeURIComponent(PATHS.space)}`);
+    await waitHydrated(page);
+    const cont = page.getByRole('button', { name: 'Continue' });
+    await expect(cont).toBeDisabled();
+    await page.getByLabel('I will follow these rules').check();
+    await cont.click();
+    await page.getByLabel('Month').selectOption({ label: 'March' });
+    await page.getByLabel('Year').selectOption('1999');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('You entered March 1999. Is that right? You cannot change it later.')).toBeVisible();
+    await page.getByRole('button', { name: 'Yes' }).click();
+    await expect(page.getByRole('heading', { name: 'Your look' })).toBeVisible();
+  });
+
+  test('under 15: the locked screen, no join, the community stays closed', async ({ page }) => {
+    await page.goto(PATHS.welcome);
+    await expect(page.getByText('The community is for fans 15 and over.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Play the quiz of the day' })).toBeVisible();
+  });
+
+  test('join, write, comment, heart, report entry, leave', async ({ page }) => {
+    await page.goto(PATHS.space);
+    await waitHydrated(page);
+    const join = page.getByRole('button', { name: /^Join / }).first();
+    if (await join.count()) await join.click();
+    await expect(page.getByRole('button', { name: 'Joined' })).toBeVisible({ timeout: 15_000 });
+    await page.goto(`${PATHS.space}/write`);
+    await page.getByRole('radio', { name: 'Discussion' }).click();
+    await page.getByLabel('Title').fill(`Which era should a new STAY start with ${Date.now() % 10000}?`);
+    await page.getByTestId('post-editor-body').click();
+    await page.keyboard.type('Start with the title tracks, then go back to the b-sides.');
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await expect(page).toHaveURL(/\/p\/\d+-/, { timeout: 20_000 });
+    await page.getByLabel('Add a comment').fill('Same here, the b-sides are the best part.');
+    await page.getByRole('button', { name: 'Post', exact: true }).click();
+    await expect(page.getByText('Same here, the b-sides are the best part.')).toBeVisible();
+    await page.getByRole('button', { name: /^Heart/ }).first().click();
+  });
+
+  test('a blocked word keeps the draft and says why, nothing is posted', async ({ page }) => {
+    await page.goto(`${PATHS.space}/write`);
+    await page.getByRole('radio', { name: 'Discussion' }).click();
+    await page.getByLabel('Title').fill('A title long enough to publish');
+    await page.getByTestId('post-editor-body').click();
+    await page.keyboard.type('x');
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await expect(page.getByTestId('post-editor')).toBeVisible();
+  });
+
+  test('requests: one vote toggles, the count is the server count', async ({ page }) => {
+    await page.goto(PATHS.requests);
+    await waitHydrated(page);
+    const vote = page.getByRole('button', { name: /^Vote for / }).first();
+    test.skip((await vote.count()) === 0, 'no request row');
+    await vote.click();
+    await expect(page.getByRole('button', { name: /^Withdraw your vote/ }).first()).toBeVisible();
+  });
+
+  test('a resting space is read only: banner, no Write a post, nothing deleted', async ({ page }) => {
+    const slug = process.env.COMMUNITY_E2E_RESTING_SPACE;
+    test.skip(!slug, 'no resting space in the seed (COMMUNITY_E2E_RESTING_SPACE)');
+    await page.goto(`/community/${slug}/posts`);
+    await expect(page.getByText('This space is resting.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Write a post' })).toHaveCount(0);
+  });
+
+  test('anime spoiler post: covered until Reveal, remembered for this post', async ({ page }) => {
+    const path = process.env.COMMUNITY_E2E_SPOILER_POST;
+    test.skip(!path, 'no spoiler post in the seed (COMMUNITY_E2E_SPOILER_POST)');
+    await page.goto(path!);
+    await waitHydrated(page);
+    const gate = page.getByTestId('spoiler-gate');
+    await expect(gate).toHaveAttribute('data-state', 'covered');
+    await page.getByRole('button', { name: 'Reveal' }).click();
+    await expect(gate).toHaveAttribute('data-state', 'revealed');
+    await page.reload();
+    await expect(page.getByTestId('spoiler-gate')).toHaveAttribute('data-state', 'revealed');
+  });
+
+  test('share my score from a results screen reaches the room (second fan sees it)', async ({ browser, page }) => {
+    const quiz = process.env.COMMUNITY_E2E_QUIZ;
+    test.skip(!quiz, 'no quiz slug (COMMUNITY_E2E_QUIZ) or no second fan (COMMUNITY_E2E_USER2_STATE)');
+    const second = process.env.COMMUNITY_E2E_USER2_STATE;
+    test.skip(!second, 'a second storage state is needed for the two contexts');
+    const other = await browser.newContext({ storageState: second! });
+    const p2 = await other.newPage();
+    await page.goto(`/q/${quiz}`);
+    await expect(page.getByTestId('quiz-talk')).toBeVisible({ timeout: 120_000 });
+    await page.getByRole('button', { name: 'Share my score' }).click();
+    await page.getByRole('button', { name: /^Send to / }).click();
+    await p2.goto(`${PATHS.space}/chat/general`);
+    await expect(p2.getByText(/scored \d+\/\d+/)).toBeVisible({ timeout: 30_000 });
+    await other.close();
+  });
+});

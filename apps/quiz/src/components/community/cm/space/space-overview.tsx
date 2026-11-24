@@ -1,0 +1,83 @@
+// COMMUNITY-1, lane C (CMC). SpaceOverview (board S04, S03b): the owner's welcome, the pinned Meta post, the latest posts, the next
+// event, the chat preview (only with NET_COMMUNITY_CHAT; a line, never message text: the page holds none), the moderators and a link
+// to About. Every count goes through floors.ts; nothing is seeded.
+
+import Link from 'next/link';
+
+import { UxAvatar } from '@/components/ux-v1/avatar';
+import { UxButton } from '@/components/ux-v1/button';
+import { postedTodayLine } from '@/lib/community/floors';
+
+import { EventCard } from '../events/event-card';
+import { PostCardView } from '../board/post-card';
+import { pulseOf } from '../home/space-card';
+import { LoadError } from '../ui';
+
+import type { CmBoardPage, CmEventOut, CmSpaceView } from '@/lib/community/contract.types';
+import type { Series } from '../post/post-view';
+
+interface Props {
+  space: CmSpaceView;
+  board: CmBoardPage | null;
+  events: CmEventOut[] | null;
+  chatOn: boolean;
+  chatPath: string;
+  nowMs: number;
+  series: Series | null;
+}
+
+export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, series }: Props): React.ReactElement {
+  const owner = space.staff.find((s) => s.role === 'Owner') ?? space.staff[0];
+  const pinned = board?.posts.find((p) => p.pinned) ?? null;
+  const latest = (board?.posts ?? []).filter((p) => !p.pinned).slice(0, 5);
+  const next = (events ?? []).filter((e) => e.status === 'scheduled' && Date.parse(e.ends_at) >= nowMs).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+  const pulse = pulseOf(space, nowMs);
+  const today = postedTodayLine(space.posted_today);
+  const mods = space.staff.filter((s) => s.role !== 'Owner');
+  return (
+    <div className="cm-cols" data-testid="space-overview">
+      <div>
+        {space.welcome && owner ? (
+          <div className="cm-welcome">
+            <UxAvatar name={owner.author.name || owner.author.handle} src={owner.author.avatar} size={40} />
+            <div>
+              <div className="cm-meta"><strong>{owner.author.name || owner.author.handle}</strong><span>@{owner.author.handle}</span><span className="cm-flair cm-flair-staff">{owner.role}</span></div>
+              <p style={{ margin: '6px 0 0' }}>{space.welcome}</p>
+            </div>
+          </div>
+        ) : null}
+        {pinned ? (
+          <section className="cm-section" aria-label="Pinned">
+            <p className="cm-meta" style={{ margin: 0 }}><span className="cm-pill">Pinned {'·'} {pinned.flair}</span></p>
+            <ul className="cm-list"><PostCardView post={pinned} spaceSlug={space.slug} nowMs={nowMs} series={series} /></ul>
+          </section>
+        ) : null}
+        <section className="cm-section" aria-labelledby="cm-latest">
+          <div className="cm-row"><h2 id="cm-latest" className="cm-h2" style={{ margin: 0 }}>Latest posts</h2><span className="cm-spacer" /><Link className="cm-link-btn" href={`/community/${space.slug}/posts`}>All posts</Link></div>
+          {board === null ? <LoadError message="We could not load this. Try again." href={`/community/${space.slug}`} /> : latest.length === 0 ? (
+            <div className="cm-empty"><b>{space.member_count < 10 ? 'New space. Be one of the first to post.' : 'No posts yet. Ask the first question.'}</b>{space.status === 'open' ? <UxButton href={`/community/${space.slug}/write`} variant="primary" size="sm" icon="pen">Write a post</UxButton> : null}</div>
+          ) : <ul className="cm-list">{latest.map((p) => <PostCardView key={p.id} post={p} spaceSlug={space.slug} nowMs={nowMs} series={series} />)}</ul>}
+        </section>
+      </div>
+      <aside className="cm-stack" aria-label="About this space">
+        {next ? (
+          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} /></section>
+        ) : null}
+        {chatOn && space.chat_channel_id !== null && space.status === 'open' ? (
+          <section className="cm-card" aria-labelledby="cm-chat">
+            <h2 id="cm-chat" className="cm-h3">#general</h2>
+            <div className="cm-meta">{pulse ? <span className={pulse.live ? 'cm-pill cm-pill-live' : undefined}>{pulse.text}</span> : null}{today ? <span>{today}</span> : null}</div>
+            <div><UxButton href={chatPath} variant="ghost" size="sm" icon="msg">Open chat</UxButton></div>
+          </section>
+        ) : null}
+        {mods.length > 0 ? (
+          <section aria-labelledby="cm-mods">
+            <h2 id="cm-mods" className="cm-h3" style={{ marginBottom: 8 }}>Moderators</h2>
+            <ul className="cm-list">{mods.map((m) => <li key={m.author.id} className="cm-row" style={{ padding: '8px 0' }}><UxAvatar name={m.author.name || m.author.handle} src={m.author.avatar} size={28} /><Link href={`/u/${encodeURIComponent(m.author.handle)}`}>@{m.author.handle}</Link><span className="cm-flair cm-flair-staff">{m.role}</span></li>)}</ul>
+          </section>
+        ) : null}
+        <Link className="cm-link-btn" href={`/community/${space.slug}/about`}>About this space</Link>
+      </aside>
+    </div>
+  );
+}

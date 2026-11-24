@@ -8,6 +8,7 @@ import { SITE_ID } from '@/lib/site/registry';
 import { averagePct } from '@/lib/ux-v1/p4/engine';
 import { parseResultLevels } from '@/lib/quiz/result-levels';
 import { cardsEndBridge } from '@/lib/cards-bridge/quiz-end';
+import { communityEntry } from '@/lib/community/server/entry';
 import { quizEndBridge } from '@/lib/passerelles/quiz-end';
 import {
   getP4Creator, getP4GroupPlaylist, getP4GroupQuizCount, getP4HallOfFame, relaxedRunsLive,
@@ -87,6 +88,8 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
   // P5 (CR-025): the daily game row of the results screen. Null while its switch is off: then the key is left out and the props are today's.
   const bridge = quizEndBridge();
   const cardsBridge = cardsEndBridge();
+  // COMMUNITY-1 (S35): the entry point of the group's space, or of the Lounge. Null with NET_COMMUNITY off: the props are today's.
+  const entry = await communityEntry(SITE_ID, quiz.group_slug, quiz.group_name);
   const run: P4RunQuiz = {
     id: quiz.id,
     slug: quiz.slug,
@@ -117,6 +120,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
     attempts: quiz.total_completions ?? 0,
     ...(bridge ? { bridge } : {}),
     ...(cardsBridge ? { cardsBridge } : {}),
+    ...(entry ? { communityEntry: entry } : {}),
   };
 
   const breadcrumbJsonLd = {

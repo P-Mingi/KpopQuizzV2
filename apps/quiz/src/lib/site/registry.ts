@@ -294,6 +294,18 @@ export const CARDS_PATHS: readonly string[] = [
   '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards', '/cards/**',
 ];
 
+/**
+ * COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 3.2): the hub pages of the community. They are in the map always; NET_COMMUNITY off, each page
+ * answers notFound() itself and the hub /community is a 404. The Bunnyverse Lounge lives at /community/lounge; rules, report, notices and apply are the hub
+ * copies of the shared pages (lane D). Spelled here, like CARDS_PATHS, so the kpop pages keep their module graph.
+ */
+export const COMMUNITY_PATHS: readonly string[] = [
+  '/community', '/community/lounge', '/community/lounge/**', '/community/requests', '/community/welcome', '/community/rules', '/community/report',
+  '/community/notices/{id}', '/community/apply',
+  // The one dispatcher file of the build serves any space slug; on the hub only `lounge` renders, every other one is a 404 of the page itself.
+  '/community/{space}', '/community/{space}/**',
+];
+
 /** Every page of the Terrier that exists, in both locales, the French credits with them. */
 export function dleLivePaths(): readonly string[] {
   const en = ['/daily', ...DLE_BUILT_GAMES.map((g) => g.path)];
@@ -314,6 +326,9 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
+    // COMMUNITY-1: the community pages are in the map always; with NET_COMMUNITY off each page file answers notFound() itself, so the hub
+    // /community is a 404 exactly like an unknown URL (routing.test.ts requires every page file of the hub to be a route of its map).
+    ...COMMUNITY_PATHS,
   ];
 }
 

@@ -65,6 +65,8 @@ export interface DleGameProps {
   readonly ownerPreview?: boolean;
   /** Bunnyverse bridges: the address of KpopCards, set by the page only with NET_CARDS and NET_CARDS_BRIDGES on; the result then ends with a link to it. */
   readonly cardsHref?: string;
+  /** COMMUNITY-1 (board S35 crop 4): the K-pop Lounge daily thread of kpopquiz.org, set by the page only with NET_COMMUNITY on and the Lounge open; the result then ends with a line to it. */
+  readonly communityHref?: string;
 }
 
 const CONFETTI: Readonly<Record<'k' | 'a', readonly string[]>> = {
@@ -213,7 +215,7 @@ export function DleGrid({ locale, game, pool, guesses, byId, wonId, fresh, words
   );
 }
 
-export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictures, thumbs, quizLinks, blindLinks, kpopName, yesterday = null, icons, seriesArt, ownerPreview = false, cardsHref }: DleGameProps): React.ReactElement {
+export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictures, thumbs, quizLinks, blindLinks, kpopName, yesterday = null, icons, seriesArt, ownerPreview = false, cardsHref, communityHref }: DleGameProps): React.ReactElement {
   const t = dleCopy(locale);
   const g = dleGame(game);
   const w = gameCopy(game, locale);
@@ -602,6 +604,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
               </div>
             </div>
             <DleAfter locale={locale} game={game} quizHref={quizHref} blindHref={blindHref} parentLabel={targetShown} kpopName={kpopName} allDone={allDone} clockText={clock(left)} />
+            {communityHref ? <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={communityHref}>{"Talk about today's Kpopdle in the K-pop Lounge"}</a></p> : null}
             {cardsHref ? <p style={{ marginTop: 12 }} data-testid="dle-cards-link"><a className="ux-lnk" href={cardsHref}>Open free card packs on KpopCards</a></p> : null}
           </div>
         </section>

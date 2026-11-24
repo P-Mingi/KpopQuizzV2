@@ -1,0 +1,89 @@
+// COMMUNITY-1, lane C (CMC). PostView (board S09, S10): flair, Featured badge, title, byline, the summary block first (the answer block),
+// the body, the poll, the fan-post line, hearts and share, comments. Server component: the text is in the HTML (the cover of an
+// anime spoiler post is CSS only). Held: "Waiting for a moderator. Usually under 12 hours. Only you can see it."
+
+import Link from 'next/link';
+
+import { UxAvatar } from '@/components/ux-v1/avatar';
+import { gifProvider } from '@/lib/community/flags';
+import { commentsLabel } from '@/lib/community/floors';
+import { postPath } from '@/lib/community/slugs';
+
+import { ProfileCard } from '../people/profile-card';
+import { ReportButton } from '../people/report-button';
+import { Banner, Crumbs } from '../ui';
+
+import { CommentTree } from './comment-tree';
+import { HeartButton } from './heart-button';
+import { PollBlock } from './poll-block';
+import { PostBody } from './post-body';
+import { PostMenu, ShareButton } from './post-menu';
+import { SpoilerGate } from './spoiler-gate';
+
+import type { CmCommentPage, CmPostFull, CmSpaceView } from '@/lib/community/contract.types';
+import type { GateArc } from './spoiler-gate';
+
+export interface Series { slug: string; groupId: number; arcs: readonly GateArc[] }
+
+interface Props {
+  post: CmPostFull;
+  space: Pick<CmSpaceView, 'id' | 'slug' | 'name' | 'kind'>;
+  comments: CmCommentPage | null;
+  commentsFailed: boolean;
+  nowMs: number;
+  /** The series of an anime post with a spoiler line (from the space's group, or the Lounge post's series). */
+  series: Series | null;
+  /** Reads time: "12 min read". */
+  readMinutes: number;
+  url: string;
+}
+
+const fmtDate = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
+
+export function PostView({ post, space, comments, commentsFailed, nowMs, series, readMinutes, url }: Props): React.ReactElement {
+  const here = postPath(space.slug, post.id, post.slug);
+  const a = post.author;
+  const arcName = series?.arcs.find((x) => x.ord === post.spoiler_arc_ord)?.name ?? null;
+  const gated = post.spoiler_arc_ord !== null;
+  const body = (
+    <>
+      {post.summary ? <div className="cm-summary"><b>Summary</b>{post.summary}</div> : null}
+      <PostBody doc={post.body} />
+      {post.poll ? <PollBlock poll={post.poll} returnTo={here} /> : null}
+    </>
+  );
+  return (
+    <article className="cm-post" data-testid="post-view">
+      <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
+      {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Usually under 12 hours. Only you can see it.</b></p></Banner> : null}
+      <div className="cm-row-wrap">
+        <span className="cm-flair">{post.flair}</span>
+        {post.featured ? <span className="cm-pill cm-pill-pink">Featured</span> : null}
+        {post.locked ? <span className="cm-pill">Locked</span> : null}
+      </div>
+      <h1>{post.title}</h1>
+      <div className="cm-byline">
+        {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={40} /> : null}
+        <div>
+          {a ? <ProfileCard author={a} spaceSlug={space.slug} spaceId={space.id}>@{a.handle}</ProfileCard> : <span className="cm-h3">{post.author_kind === 'system' ? 'Daily thread · Automatic' : 'Fan'}</span>}
+          {a?.flair ? <> <span className="cm-flair cm-flair-staff">{a.flair}</span></> : null}
+          <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{space.name} {'·'} {post.flair}</Link></div>
+        </div>
+        <span className="cm-spacer" />
+        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} />
+      </div>
+      {gated ? (
+        <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>
+      ) : body}
+      <p className="cm-fan-note">Fan post. Opinions are the author&apos;s.</p>
+      <div className="cm-actions">
+        <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={here} />
+        {commentsLabel(post.comment_count) ? <span className="cm-muted">{commentsLabel(post.comment_count)}</span> : null}
+        <span className="cm-spacer" />
+        <ShareButton url={url} title={post.title} />
+        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} />
+      </div>
+      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
+    </article>
+  );
+}

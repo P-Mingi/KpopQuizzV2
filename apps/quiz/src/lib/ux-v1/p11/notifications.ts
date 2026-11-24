@@ -74,6 +74,14 @@ const TYPE_ICON: Record<NotificationType, UxIconName> = {
   community_comment: 'msg',
   // a sourced correction to fix in one of your quizzes (lib/quiz-corrections): the editor pen
   quiz_correction: 'pen',
+  // COMMUNITY-1 (lib/community/notification-text.ts): mentions, replies and comments are speech, a space is a door, role and moderation are a shield
+  cm_mention: 'at',
+  cm_reply: 'msg',
+  cm_comment: 'msg',
+  cm_space: 'users',
+  cm_role: 'shield',
+  cm_mod: 'shield',
+  cm_appeal: 'shield',
 };
 
 export function iconOf(type: string): UxIconName {
