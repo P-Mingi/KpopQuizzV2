@@ -1,0 +1,51 @@
+'use client';
+
+// COMMUNITY-1, lane C (CMC). The viewer island (plan 11.7): the pages are static or ISR, everything personal comes from
+// `GET /api/community/me` once per page. `useCmViewer()` answers: loading, guest, or the viewer state.
+// NEXT_PUBLIC_NET_COMMUNITY gates the fetch: with it off the island never calls the route.
+
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+
+import { call } from '@/lib/community/client';
+import { communityPublicOn } from '@/lib/community/flags';
+
+import type { CmViewerState, MeResponse } from '@/lib/community/contract.types';
+
+export type CmViewer =
+  | { status: 'loading' }
+  | { status: 'guest'; gifsOn: boolean; chatOn: boolean }
+  | { status: 'in'; me: CmViewerState; gifsOn: boolean; chatOn: boolean };
+
+const Ctx = createContext<CmViewer>({ status: 'loading' });
+const Refresh = createContext<() => void>(() => {});
+
+export function CmViewerProvider({ children }: { children: React.ReactNode }): React.ReactElement {
+  const [viewer, setViewer] = useState<CmViewer>({ status: 'loading' });
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!communityPublicOn()) return;
+    let live = true;
+    void call<MeResponse & { signed_in: boolean }>('GET', '/api/community/me').then((r) => {
+      if (!live) return;
+      if (!r.ok) { setViewer({ status: 'guest', gifsOn: false, chatOn: false }); return; }
+      const d = r.data;
+      if (!d.signed_in) { setViewer({ status: 'guest', gifsOn: d.gifs?.on === true, chatOn: d.chat_on === true }); return; }
+      const { gifs, chat_on, ...me } = d;
+      setViewer({ status: 'in', me: me as CmViewerState, gifsOn: gifs?.on === true, chatOn: chat_on === true });
+    });
+    return () => { live = false; };
+  }, [tick]);
+  const refresh = useMemo(() => () => setTick((n) => n + 1), []);
+  return <Refresh.Provider value={refresh}><Ctx.Provider value={viewer}>{children}</Ctx.Provider></Refresh.Provider>;
+}
+
+export const useCmViewer = (): CmViewer => useContext(Ctx);
+export const useCmRefresh = (): (() => void) => useContext(Refresh);
+
+/** The viewer's membership row of a space, or null. */
+export function useMembership(spaceId: number): { member: boolean; role: string | null; tier: string | null; notif: 'mentions' | 'none' | null } {
+  const v = useCmViewer();
+  if (v.status !== 'in') return { member: false, role: null, tier: null, notif: null };
+  const s = v.me.spaces.find((x) => x.space_id === spaceId);
+  return s ? { member: true, role: s.role, tier: s.tier, notif: s.notif } : { member: false, role: null, tier: null, notif: null };
+}

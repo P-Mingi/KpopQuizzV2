@@ -28,6 +28,9 @@ export const NOTIFICATION_TYPES = [
   'streak_milestone', 'group_mastered', 'followed_new_quiz',
   'badge_earned', 'cheer', 'verse_watch', 'battle_beaten',
   'community_reply', 'community_comment', 'quiz_correction',
+  // COMMUNITY-1 (docs/community/CONTRACT.md section 8): the seven community types. Mentions, replies, comments and space news are category
+  // `community` and can be turned off; role, moderation and appeal notices are service: no category lists them, they always arrive.
+  'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -39,10 +42,15 @@ export interface NotificationCategory {
   description: string;
   types: NotificationType[];
 }
+// COMMUNITY-1: the category exists only in a build with NEXT_PUBLIC_NET_COMMUNITY on (inlined), so with the flag off the settings list is today's.
+const COMMUNITY_CATEGORY: NotificationCategory[] = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true')
+  ? [{ key: 'community', label: 'Community', description: 'Mentions, replies and news from your spaces. Moderation notices always arrive.', types: ['cm_mention', 'cm_reply', 'cm_comment', 'cm_space'] }]
+  : [];
 export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   { key: 'your_quizzes', label: 'Activity on your quizzes', description: 'Play milestones, reactions, and comments on quizzes you made.', types: ['milestone', 'rating', 'comment'] },
   { key: 'social', label: 'Social', description: 'New followers, cheers, and battle challenges.', types: ['new_follower', 'cheer', 'battle_beaten', 'verse_watch', 'community_reply', 'community_comment'] },
   { key: 'achievements', label: 'Achievements and streaks', description: 'Badges, mastered groups, and streak milestones.', types: ['badge_earned', 'group_mastered', 'streak_milestone'] },
   { key: 'following', label: 'From creators you follow', description: 'New quizzes from people you follow.', types: ['followed_new_quiz'] },
   { key: 'announcements', label: 'Announcements', description: 'Messages from the KpopQuiz team.', types: ['admin_dm'] },
+  ...COMMUNITY_CATEGORY,
 ];

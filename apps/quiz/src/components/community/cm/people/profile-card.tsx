@@ -1,0 +1,83 @@
+'use client';
+
+// COMMUNITY-1, lane C (CMC). ProfileCard (board S18, plan 8.7): opened from any name or avatar; a popover on desktop, a sheet on a phone (the ux-v1
+// popover and sheet). Avatar, display name, @handle, the staff flair (Owner, Admin, Mod). Actions: View passport, Follow (the existing follow
+// route), Mute, Block (confirm first, network-wide, the fan is not told), Report. A 15 to 17 year old's card has no bio and no links, and
+// nothing on the card shows an age band (it is not in the data this component receives). Staff viewers see "Mod tools" (lane D's console).
+// The level chip, "since" line, bias and badges need a read the contract does not have yet (request R-C-3 in docs/o1/requests/CMC.md).
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+import { UxAvatar } from '@/components/ux-v1/avatar';
+import { UxButton } from '@/components/ux-v1/button';
+import { ConfirmSheet } from '@/components/ux-v1/confirm-sheet';
+import { UxPopover } from '@/components/ux-v1/popover';
+import { useUxMe } from '@/components/ux-v1/use-ux-me';
+import { useUxToast } from '@/components/ux-v1/toast';
+import { appHref, call, errorText } from '@/lib/community/client';
+
+import { useCmViewer } from '../viewer';
+
+import type { CmAuthor } from '@/lib/community/contract.types';
+
+interface Props { author: CmAuthor; spaceSlug?: string; spaceId?: number; children: React.ReactNode }
+
+export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): React.ReactElement {
+  const me = useUxMe();
+  const v = useCmViewer();
+  const toast = useUxToast();
+  const [following, setFollowing] = useState<boolean | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const self = Boolean(me?.id && me.id === author.id);
+  const signedIn = v.status === 'in';
+  const staff = v.status === 'in' && (v.me.is_staff || (spaceId !== undefined && v.me.spaces.some((s) => s.space_id === spaceId && (s.role === 'moderator' || s.role === 'space_admin'))));
+
+  useEffect(() => {
+    if (!signedIn || self) return;
+    let live = true;
+    void fetch(appHref(`/api/follow?username=${encodeURIComponent(author.handle)}`), { credentials: 'same-origin' }).then((r) => r.json()).then((d: { following?: boolean }) => { if (live) setFollowing(Boolean(d.following)); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [signedIn, self, author.handle]);
+
+  async function follow(): Promise<void> {
+    const next = !following;
+    const r = await fetch(appHref('/api/follow'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: author.handle, action: next ? 'follow' : 'unfollow' }) });
+    if (r.ok) setFollowing(next); else toast('Something went wrong. Try again.');
+  }
+  async function setBlock(kind: 'mute' | 'block', on: boolean): Promise<void> {
+    const r = await call('POST', '/api/community/blocks', { other: author.id, kind, on });
+    if (!r.ok) { toast(errorText(r.error)); return; }
+    if (kind === 'mute') setMuted(on); else { setBlocked(on); if (on) setFollowing(false); }
+  }
+
+  return (
+    <>
+      <UxPopover label={`@${author.handle}`} wrap trigger={(p) => <button type="button" className="cm-link-btn" {...p}>{children}</button>}>
+        {() => (
+          <div className="cm-profile" data-testid="profile-card">
+            <div className="cm-row"><UxAvatar name={author.name || author.handle} src={author.avatar} size={60} />
+              <div><div className="cm-h3">{author.name || author.handle}{author.flair ? <> <span className="cm-flair cm-flair-staff">{author.flair}</span></> : null}</div><div className="cm-meta">@{author.handle}</div></div></div>
+            {blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You blocked this fan. <button type="button" className="cm-link-btn" onClick={() => void setBlock('block', false)}>Unblock</button></p> : null}
+            {muted && !blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You muted this fan. Their messages collapse for you. <button type="button" className="cm-link-btn" onClick={() => void setBlock('mute', false)}>Unmute</button></p> : null}
+            <div className="cm-profile-actions">
+              <Link className="ux-btn ux-btn-primary ux-btn-sm" href={`/u/${encodeURIComponent(author.handle)}`}>View passport</Link>
+              {signedIn && !self ? (
+                <>
+                  <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
+                  <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
+                  <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
+                  <Link className="ux-btn ux-btn-ghost ux-btn-sm" href={`/community/report?type=member&id=${author.id}`}>Report</Link>
+                </>
+              ) : null}
+              {staff && spaceSlug && !self ? <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?member=${author.id}`}>Mod tools</Link> : null}
+            </div>
+          </div>
+        )}
+      </UxPopover>
+      <ConfirmSheet open={confirm} title={`Block @${author.handle}?`} body="They will not be able to mention you, reply to you, react to your messages or follow you. They are not told. Posts in public spaces stay public." confirmLabel="Block" cancelLabel="Cancel" onConfirm={() => { setConfirm(false); void setBlock('block', true); }} onCancel={() => setConfirm(false)} />
+    </>
+  );
+}

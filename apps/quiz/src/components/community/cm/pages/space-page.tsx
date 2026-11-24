@@ -1,0 +1,146 @@
+// COMMUNITY-1, lane C (CMC). The space routes: `/community/{space}` and its sub-paths (plan 3.2), one dispatcher shared by the kpop route, its
+// anime twin and the hub (`/community/lounge`). rest = [] overview, ['posts'] board, ['p', '{id}-{slug}'] post, ['write'] editor,
+// ['about']. `chat` and `mod` are separate routes (lanes B and D) and never reach this file. Server components, the public parts only.
+
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+
+import { UxPage } from '@/components/ux-v1/page';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { chatOn } from '@/lib/community/flags';
+import { readArcs } from '@/lib/community/server/series';
+import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
+import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
+import { crossHref } from '@/lib/community/site';
+import { parsePostParam } from '@/lib/community/slugs';
+import { SITE } from '@/lib/site/registry';
+
+import { Board, FLAIRS_BY_KIND, parseBoardQuery } from '../board/board';
+import { EditLoader } from '../editor/edit-loader';
+import { PostEditor } from '../editor/post-editor';
+import { PostView } from '../post/post-view';
+import { SpaceAbout } from '../space/space-about';
+import { SpaceOverview } from '../space/space-overview';
+import { SpaceBanners, SpaceHeader, SpaceTabs } from '../space/space-parts';
+import { Crumbs, LoadError } from '../ui';
+import { CmViewerProvider } from '../viewer';
+
+import type { Metadata } from 'next';
+import type { CmSpaceView } from '@/lib/community/contract.types';
+import type { SiteId } from '@/lib/site/types';
+import type { Series } from '../post/post-view';
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+interface Args { site: SiteId; slug: string; rest: readonly string[]; searchParams: SearchParams }
+
+const kindOf = (s: CmSpaceView, site: SiteId): keyof typeof FLAIRS_BY_KIND => (site === 'hub' ? 'hub_lounge' : s.kind === 'lounge' ? 'lounge' : site === 'anime' ? 'anime_series' : 'kpop_fandom');
+const readMinutes = (words: number): number => Math.max(1, Math.round(words / 220));
+
+async function seriesOf(space: CmSpaceView, site: SiteId): Promise<Series | null> {
+  if (site !== 'anime' || space.kind !== 'fandom' || space.group_id === null) return null;
+  const arcs = await readArcs(space.group_id);
+  return arcs ? { slug: space.slug, groupId: space.group_id, arcs } : null;
+}
+
+export async function spaceMetadata({ site, slug, rest, searchParams }: Args): Promise<Metadata> {
+  void searchParams;
+  const found = await readSpace(site, slug);
+  if (!found) return { robots: { index: false, follow: false } };
+  const { space } = found;
+  const base = `/community/${slug}`;
+  if (rest.length === 0) return pageMetadata({ title: space.name, description: space.tagline ?? `${space.name} on the community of ${SITE.brand.name}.`, path: base, type: 'space' });
+  if (rest[0] === 'posts') return pageMetadata({ title: `${space.name} posts`, path: `${base}/posts`, type: 'board' });
+  if (rest[0] === 'about') return pageMetadata({ title: `About ${space.name}`, path: `${base}/about`, type: 'about' });
+  if (rest[0] === 'write') return pageMetadata({ title: `Write in ${space.name}`, path: `${base}/write`, type: 'write' });
+  if (rest[0] === 'p' && rest[1]) {
+    const p = parsePostParam(rest[1]);
+    const post = p ? await readPost(p.id) : null;
+    if (!post) return { robots: { index: false, follow: false } };
+    return postMetadata(post, space);
+  }
+  return { robots: { index: false, follow: false } };
+}
+
+export async function SpacePage({ site, slug, rest, searchParams }: Args): Promise<React.ReactElement> {
+  const found = await readSpace(site, slug);
+  if (found === null) notFound();
+  if (found === undefined) return <UxPage width="wide" className="cm-page"><LoadError message="We could not load this space. Try again." href={`/community/${slug}`} /></UxPage>;
+  const { space } = found;
+  const nowMs = Date.now();
+  const base = `/community/${slug}`;
+  const chat = chatOn() && space.chat_channel_id !== null && space.status !== 'planned';
+  const chatPath = `${base}/chat/general`;
+  const loungePath = site === 'hub' || space.kind === 'lounge' ? null : '/community/lounge';
+  const series = await seriesOf(space, site);
+  const crumbs = [{ label: 'Community', href: '/community' }, { label: space.name }];
+  const head = (tab: 'overview' | 'posts' | 'about'): React.ReactElement => (
+    <>
+      <Crumbs items={tab === 'overview' ? crumbs : [{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: tab === 'posts' ? 'Posts' : 'About' }]} />
+      <SpaceHeader space={space} chatLanding={chat ? chatPath : undefined} />
+      <SpaceBanners space={space} loungePath={loungePath} />
+      <SpaceTabs slug={slug} current={tab} chat={chat} chatPath={chatPath} />
+    </>
+  );
+
+  if (rest.length === 0) {
+    const [board, events] = await Promise.all([readBoard({ space: space.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }), readEvents({ space: space.id })]);
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('overview')}<SpaceOverview space={space} board={board} events={events} chatOn={chat} chatPath={chatPath} nowMs={nowMs} series={series} /></CmViewerProvider></UxPage>;
+  }
+  if (rest.length === 1 && rest[0] === 'posts') {
+    const q = parseBoardQuery(searchParams);
+    const page = await readBoard({ space: space.id, sort: q.sort, window: q.window, flair: q.flair, q: q.q, cursor: q.cursor });
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('posts')}<Board base={`${base}/posts`} query={q} page={page} flairs={FLAIRS_BY_KIND[kindOf(space, site)]} spaceSlug={slug} nowMs={nowMs} series={series} readOnly={space.status !== 'open'} /></CmViewerProvider></UxPage>;
+  }
+  if (rest.length === 1 && rest[0] === 'about') {
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('about')}<SpaceAbout space={space} /></CmViewerProvider></UxPage>;
+  }
+  if (rest.length === 1 && rest[0] === 'write') {
+    const sp = searchParams;
+    const edit = typeof sp.edit === 'string' && /^\d{1,12}$/.test(sp.edit) ? Number(sp.edit) : null;
+    const prompt = typeof sp.prompt === 'string' && sp.prompt.length <= 120 ? sp.prompt : null;
+    const arcs = series?.arcs ?? [];
+    const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
+    const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null }];
+    const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: false };
+    return (
+      <UxPage width="text" className="cm-page"><CmViewerProvider>
+        <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: edit ? 'Edit' : 'Write' }]} />
+        {space.status !== 'open' ? <LoadError message="This space is resting. Everything stays readable." href={base} /> : edit ? <EditLoader postId={edit} editorProps={props} /> : <PostEditor {...props} />}
+      </CmViewerProvider></UxPage>
+    );
+  }
+  if (rest.length === 2 && rest[0] === 'p') {
+    const p = parsePostParam(rest[1]!);
+    if (!p) notFound();
+    const post = await readPost(p.id);
+    if (post === undefined) return <UxPage width="text" className="cm-page"><LoadError message="We could not load this. Try again." href={`${base}/p/${rest[1]}`} /></UxPage>;
+    if (post === null || post.space_id !== space.id) notFound();
+    if (post.status === 'deleted' || (post.status === 'hidden' && !post.title)) return <PostGone slug={slug} name={space.name} />;
+    const comments = post.status === 'visible' || post.status === 'held' ? await readComments(post.id, 'top') : null;
+    const arcs = series ?? null;
+    const origin = SITE.url.replace(/\/+$/, '');
+    const ld = postJsonLd(post, space, origin);
+    const url = crossHref(site, site, `${base}/p/${post.id}-${post.slug}`);
+    return (
+      <UxPage width="text" className="cm-page"><CmViewerProvider>
+        {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} /> : null}
+        <PostView post={post} space={space} comments={comments} commentsFailed={comments === null && post.status === 'visible'} nowMs={nowMs} series={arcs} readMinutes={readMinutes(post.word_count)} url={`${origin}${url}`} />
+      </CmViewerProvider></UxPage>
+    );
+  }
+  notFound();
+}
+
+/** The 410 page of a deleted post (S09 state 5). The route sets the status through `PostGone` + `gone()` below. */
+export function PostGone({ slug, name }: { slug: string; name: string }): React.ReactElement {
+  return (
+    <UxPage width="text" className="cm-page">
+      <div className="cm-empty" role="status" data-testid="post-gone">
+        <b style={{ fontSize: 28 }}>410</b>
+        <h1 className="cm-h2">This post is gone</h1>
+        <p>Its author deleted it, or it was removed under the community rules. Nothing else from {name} was touched.</p>
+        <Link className="ux-btn ux-btn-ghost" href={`/community/${slug}`}>Back to {name}</Link>
+      </div>
+    </UxPage>
+  );
+}

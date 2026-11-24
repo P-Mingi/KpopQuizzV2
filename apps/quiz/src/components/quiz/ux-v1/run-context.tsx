@@ -48,6 +48,8 @@ export interface P4RunQuiz {
   bridge?: { kind: 'kpopdle' | 'otakudle'; href: string };
   /** Bunnyverse bridges: the row to KpopCards under a result. The key exists only with NET_CARDS_BRIDGES on (lib/cards-bridge/quiz-end.ts). */
   cardsBridge?: { href: string };
+  /** COMMUNITY-1 (board S35): the group's space (or the Lounge) and the request card. The key exists only with NET_COMMUNITY on (lib/community/server/entry.ts). */
+  communityEntry?: import('@/lib/community/server/entry').CommunityEntry;
 }
 
 export interface LoadedChallenge extends ChallengePublic {

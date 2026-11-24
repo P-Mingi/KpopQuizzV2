@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Fragment } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
-import { activeNav, navItemsFor } from '@/lib/ux-v1/a0/nav';
+import { COMMUNITY_DOT, activeNav, navItemsFor } from '@/lib/ux-v1/a0/nav';
 
 /**
  * Top-nav links (17.1): icon + label, Home first, the active item a filled pink
@@ -20,6 +20,8 @@ import { activeNav, navItemsFor } from '@/lib/ux-v1/a0/nav';
  */
 // The Daily games badge (hub only): its own chunk, never loaded by a site without that tab.
 const UxDailyBadge = dynamic(() => import('./ux-daily-badge'), { ssr: false });
+// COMMUNITY-1: the unread dot of Community (its own chunk, never loaded with NEXT_PUBLIC_NET_COMMUNITY off).
+const CommunityDot = dynamic(() => import('@/components/community/cm/nav-dot'), { ssr: false });
 
 export function UxNavLinks(): React.ReactElement {
   const active = activeNav(usePathname() || '/');
@@ -31,6 +33,7 @@ export function UxNavLinks(): React.ReactElement {
           <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
             <Icon name={it.icon} />{it.label}
             {it.key === 'daily' ? <UxDailyBadge /> : null}
+            {COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
           </Link>
         </Fragment>
       ))}

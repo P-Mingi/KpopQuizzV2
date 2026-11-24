@@ -1,4 +1,4 @@
-// Run O1 twin (rule 18) of apps/quiz/src/app/(site)/community/[kind]/[id]/page.tsx, rows 23b: copied by scripts/o1/twins-codemod.mjs; kpop modules imported, not copied.
+// Run O1 twin (rule 18) of apps/quiz/src/app/(site)/community/[space]/[[...rest]]/legacy-post.tsx, rows 23b: copied by scripts/o1/twins-codemod.mjs; kpop modules imported, not copied.
 import { notFound } from 'next/navigation';
 
 import { PostView } from '@/components/community/ux-v1/post-view';

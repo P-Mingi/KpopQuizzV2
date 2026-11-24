@@ -31,7 +31,7 @@ describe('reserved slugs', () => {
 describe('post slugs', () => {
   it('builds a slug of 1 to 80 characters of a to z, 0 to 9 and hyphens', () => {
     expect(postSlug("Why ODDINARY is the turning point of Stray Kids' discography")).toBe('why-oddinary-is-the-turning-point-of-stray-kids-discography');
-    expect(postSlug('Café — night!!')).toBe('cafe-night');
+    expect(postSlug(`Caf${String.fromCharCode(0xe9)} ${String.fromCharCode(0x2014)} night!!`)).toBe('cafe-night');
     expect(postSlug('!!!')).toBe('post');
     expect(postSlug('x'.repeat(200)).length).toBeLessThanOrEqual(80);
     expect(postSlug('word '.repeat(40))).toMatch(/^[a-z0-9-]{1,80}$/);

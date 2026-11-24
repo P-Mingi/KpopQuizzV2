@@ -1,0 +1,41 @@
+// COMMUNITY-1, lane C (CMC). The entry points of the quiz loop (plan 3.3, board S35): what a quiz result, the comments block, a group hub and
+// a series page say about the community. The group's own space when it is open, else the site's Lounge, plus the request card with the real
+// votes when the group has none. Server only, fails closed (null = show nothing), never for a Team account (the page passes `team`),
+// never with NET_COMMUNITY off: then the props of the page carry no key and the page is today's.
+
+import { communityOn } from '../flags';
+import { memberLabel } from '../floors';
+
+import { cmAnon } from './rpc';
+
+import type { SiteId } from '@/lib/site/types';
+
+export interface CommunityEntry {
+  /** The space a fan can go to: the group's own, else the Lounge. */
+  space: { id: number; slug: string; name: string; fandom: string | null; lounge: boolean; members: string };
+  /** The group has no open space: its request, with the real votes (shown from 5, else the plan's sentence). */
+  request: { target: string; name: string; votes: number; goal: number } | null;
+}
+
+export async function communityEntry(site: SiteId, groupSlug: string, groupName: string): Promise<CommunityEntry | null> {
+  if (!communityOn()) return null;
+  try {
+    const rpc = cmAnon();
+    const own = await rpc.call('cm_get_space', { p_site: site, p_slug: groupSlug });
+    if (own && own.space.status === 'open') {
+      const s = own.space;
+      return { space: { id: s.id, slug: s.slug, name: s.name, fandom: s.fandom_name, lounge: false, members: memberLabel(s.member_count) }, request: null };
+    }
+    const lounge = await rpc.call('cm_get_space', { p_site: site, p_slug: 'lounge' });
+    if (!lounge || lounge.space.status !== 'open') return null;
+    const board = await rpc.call('cm_request_board', { p_site: site });
+    const row = board.rows.find((r) => r.target === groupSlug && r.status !== 'open');
+    const { REQUEST_GOAL } = await import('../request-goals');
+    return {
+      space: { id: lounge.space.id, slug: 'lounge', name: lounge.space.name, fandom: null, lounge: true, members: memberLabel(lounge.space.member_count) },
+      request: row ? { target: row.target, name: groupName, votes: row.votes, goal: REQUEST_GOAL[site] } : null,
+    };
+  } catch {
+    return null;
+  }
+}

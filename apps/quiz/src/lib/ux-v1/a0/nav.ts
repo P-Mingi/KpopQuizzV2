@@ -205,5 +205,8 @@ export function isPlainClick(e: { button: number; metaKey: boolean; ctrlKey: boo
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.defaultPrevented;
 }
 
+/** COMMUNITY-1 (plan 3.3): the Community nav item and tab carry a dot for an unread mention or reply. Inlined at build; off, nothing is drawn or loaded. */
+export const COMMUNITY_DOT = flagOn(process.env.NEXT_PUBLIC_NET_COMMUNITY);
+
 /** Footer (prototype columns; every link is a real, existing route). */
 export interface FooterCol { title: string; links: { label: string; href: string; external?: boolean }[] }

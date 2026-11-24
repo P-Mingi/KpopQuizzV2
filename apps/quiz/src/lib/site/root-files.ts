@@ -3,6 +3,7 @@
 // The pure parts (text of a robots file, XML of a sitemap) and the list of a site's URLs live here so they can be tested
 // without a server. Every URL is on the registry origin of the site (never another site's, never a hardcoded host).
 
+import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { builtGames } from '@/lib/dle/games';
 import { readDay } from '@/lib/dle/read';
 import { dleSitemapRows } from '@/lib/dle/seo';
@@ -193,7 +194,9 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const plays = quizzes.slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
-  return [...home, ...hubs, ...characterQuizzes, ...plays];
+  // COMMUNITY-1: featured, eligible community posts of this site (nothing unless NET_COMMUNITY_INDEXING is on).
+  const community = await communitySitemapEntries(site.id);
+  return [...home, ...hubs, ...characterQuizzes, ...plays, ...community];
 }
 
 /**
