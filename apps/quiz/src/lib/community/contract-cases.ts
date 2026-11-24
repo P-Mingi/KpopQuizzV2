@@ -74,8 +74,10 @@ export interface CaseDriver {
   addSeries(group: keyof World['group']): Promise<void>;
   /** The account has a verified two-step factor. */
   setTwoStep(user: string, on: boolean): Promise<void>;
-  /** The card of a profile: bio, XP and bias. */
-  setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void>;
+  /** The card of a profile: bio, XP (of `site`, kpop by default), bias and the pinned badge. */
+  setProfile(user: string, p: { bio?: string; xp?: number; site?: 'kpop' | 'anime' | 'hub'; bias?: string; pinned?: string }): Promise<void>;
+  /** A published quiz the fan wrote, in the group. */
+  addQuiz(user: string, group: keyof World['group']): Promise<void>;
   addBadge(user: string, id: string, name: string): Promise<void>;
   /** ensure_membership: the site stamp of a fan. */
   stamp(user: string, site: 'kpop' | 'anime' | 'hub'): Promise<void>;
@@ -119,10 +121,15 @@ class FakeDriver implements CaseDriver {
   async addGroupPlays(group: keyof World['group'], n: number, daysAgo: number): Promise<void> { this.store.addGroupPlays(this.world.group[group], n, daysAgo); }
   async addSeries(group: keyof World['group']): Promise<void> { this.store.addSeries(this.world.group[group]); }
   async setTwoStep(user: string, on: boolean): Promise<void> { this.store.setTwoStep(this.world.user[user]!, on); }
-  async setProfile(user: string, p: { bio?: string; xp?: number; bias?: string }): Promise<void> {
+  async setProfile(user: string, p: { bio?: string; xp?: number; site?: 'kpop' | 'anime' | 'hub'; bias?: string; pinned?: string }): Promise<void> {
     const f = this.store.profiles.get(this.world.user[user]!);
-    if (f) { if (p.bio !== undefined) f.bio = p.bio; if (p.xp !== undefined) f.xp = p.xp; if (p.bias !== undefined) f.bias = p.bias; }
+    if (!f) return;
+    if (p.bio !== undefined) f.bio = p.bio;
+    if (p.xp !== undefined) { if (!p.site || p.site === 'kpop') f.xp = p.xp; else f.siteXp = { ...f.siteXp, [p.site]: p.xp }; }
+    if (p.bias !== undefined) f.bias = p.bias;
+    if (p.pinned !== undefined) f.pinnedBadge = p.pinned;
   }
+  async addQuiz(user: string, group: keyof World['group']): Promise<void> { this.store.addQuiz(this.world.user[user]!, this.world.group[group]); }
   async addBadge(user: string, id: string, name: string): Promise<void> {
     const f = this.store.profiles.get(this.world.user[user]!);
     if (f) f.badges = [...(f.badges ?? []), { id, name }];
@@ -1318,6 +1325,9 @@ export const CASES: ContractCase[] = [
       setup(async (c) => c.driver.setPlays('sol', 5)),
       st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; played?: number } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'plays', played: 5 })) as never }),
       st('service', 'cm_apply', (c) => ({ p_actor: c.u('sol'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), bad('not_eligible', () => ({ reason: 'plays', played: 5 }))),
+      setup(async (c) => c.driver.addQuiz('sol', 'stray-kids')),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean } }) => expect(r.eligibility).toEqual({ ok: true })) as never }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'anime' }), { check: ((r: { eligibility: { ok: boolean; reason?: string } }) => expect(r.eligibility).toEqual({ ok: false, reason: 'plays', played: 5 })) as never }),
       setup(async (c) => { await c.driver.setPlays('sol', 20); await c.driver.setAccountAge('sol', 10 * DAY); }),
       st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('sol'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; from?: string } }) => { expect(r.eligibility.reason).toBe('account_age'); expect(typeof r.eligibility.from).toBe('string'); }) as never }),
       setup(async (c) => c.driver.setAccountAge('sol', 400 * DAY)),
@@ -1335,6 +1345,9 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), { check: ((r: { application: { status: string; answer_by: string | null; reapply_from: string | null } | null }) => {
         expect(r.application?.status).toBe('declined'); expect(r.application?.answer_by).toBeNull(); expect(typeof r.application?.reapply_from).toBe('string');
       }) as never }),
+      st('service', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), { check: ((r: { eligibility: { ok: boolean; reason?: string; from?: string } }) => { expect(r.eligibility.reason).toBe('reapply'); expect(typeof r.eligibility.from).toBe('string'); }) as never }),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('noor'), p_space_target: 'bts', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), bad('not_eligible', () => ({ reason: 'reapply' }))),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('noor'), p_space_target: 'bts', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { advance: 91 * DAY }),
       st('anon', 'cm_apply_status', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop' }), bad('permission_denied')),
     ],
   },
@@ -1425,11 +1438,15 @@ export const CASES: ContractCase[] = [
     id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio for a 15 to 17 year old; the spaces row shows public staff and the viewer\'s own rows only',
     steps: [
       st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('yuna'), p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), {}),
-      setup(async (c) => { await c.driver.setProfile('hanbyul', { bio: 'ARMY and STAY', xp: 1200, bias: 'Stray Kids' }); await c.driver.setProfile('kai', { bio: 'Hello there' }); await c.driver.addBadge('hanbyul', 'first_steps', 'First steps'); }),
+      setup(async (c) => { await c.driver.setProfile('hanbyul', { bio: 'ARMY and STAY', xp: 1200, bias: 'Stray Kids' }); await c.driver.setProfile('emi', { xp: 300, site: 'anime' }); await c.driver.setProfile('kai', { bio: 'Hello there' }); await c.driver.addBadge('hanbyul', 'first_steps', 'First steps'); }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul'), p_space: c.w.space.stay }), { check: ((r: { author: { handle: string }; level: { xp: number } | null; since: string | null; bias: string | null; badges: unknown[]; bio: string | null }) => {
-        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200 }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], 'ARMY and STAY']);
+        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200, site_id: 'kpop' }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], 'ARMY and STAY']);
         expect(typeof r.since).toBe('string');
       }) as never }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('emi'), p_space: c.w.space.anime }), { check: ((r: { level: unknown }) => expect(r.level).toEqual({ xp: 300, site_id: 'anime' })) as never }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul') }), { check: ((r: { level: unknown }) => expect(r.level).toBeNull()) as never }),
+      setup(async (c) => { await c.driver.addBadge('hanbyul', 'second_wind', 'Second wind'); await c.driver.addBadge('hanbyul', 'third_try', 'Third try'); await c.driver.addBadge('hanbyul', 'fourth_one', 'Fourth one'); await c.driver.setProfile('hanbyul', { pinned: 'first_steps' }); }),
+      st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul') }), { check: ((r: { badges: Array<{ id: string }> }) => expect(r.badges.map((b) => b.id)).toEqual(['first_steps', 'fourth_one', 'third_try'])) as never }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('kai') }), { check: ((r: { bio: string | null; since: string | null }) => expect([r.bio, r.since]).toEqual([null, null])) as never }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('team') }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('banned') }), { check: ((r: unknown) => expect(r).toBeNull()) as never }),
