@@ -1,0 +1,148 @@
+'use client';
+
+// COMMUNITY-1 lane B (plan 8.1 and 11.5.9): the scrolling list. Keeps the reader at the bottom while they are there, loads 50 older
+// messages when they reach the top (the scroll position is kept), shows the unread divider, and above 200 rows renders only the
+// window around the viewport (a spacer above and below; heights measured, 76 px estimated). 500 rows is the most the store keeps.
+
+import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+
+import { VIRTUALISE_ABOVE } from '@/lib/community/chat-store';
+import { UxAvatar } from '@/components/ux-v1/avatar';
+import { GifTile } from '../gifs/gif-tile';
+import { CHAT } from './copy';
+import { MessageBody } from './message-body';
+import { MessageRow } from './message-row';
+import { JoinLine, UnreadDivider } from './small';
+import { QuizCard } from './cards';
+
+import type { PendingRow, Row } from '@/lib/community/chat-store';
+import type { RowCtx } from './message-row';
+
+export interface MessageListHandle { toBottom: (smooth?: boolean) => void; scrollToId: (id: number) => boolean }
+
+export interface MessageListProps {
+  rows: Row[];
+  ctx: RowCtx;
+  me: { name: string; avatar: string | null; handle: string };
+  unreadFromSeq: number | null;
+  hasMoreBefore: boolean;
+  onLoadOlder: () => void;
+  onAtBottom: (b: boolean) => void;
+  onRetry: (nonce: string) => void;
+  onDiscard: (nonce: string) => void;
+  label: string;
+}
+
+const EST = 76;
+const OVERSCAN = 700;
+
+export const MessageList = forwardRef<MessageListHandle, MessageListProps>(function MessageList({ rows, ctx, me, unreadFromSeq, hasMoreBefore, onLoadOlder, onAtBottom, onRetry, onDiscard, label }, ref) {
+  const box = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const prevHeight = useRef(0);
+  const heights = useRef(new Map<string, number>());
+  const [, tick] = useState(0);
+  const [range, setRange] = useState<[number, number]>([0, rows.length]);
+  const virtual = rows.length > VIRTUALISE_ABOVE;
+
+  const offsets = (): { top: number[]; total: number } => {
+    const top: number[] = []; let t = 0;
+    for (const r of rows) { top.push(t); t += heights.current.get(r.key) ?? EST; }
+    return { top, total: t };
+  };
+  const compute = useCallback((): void => {
+    const el = box.current;
+    if (!el || !virtual) { setRange((r) => (r[0] === 0 && r[1] === rows.length ? r : [0, rows.length])); return; }
+    const { top } = offsets();
+    const a = el.scrollTop - OVERSCAN; const b = el.scrollTop + el.clientHeight + OVERSCAN;
+    let s = 0; while (s < rows.length - 1 && top[s + 1]! < a) s++;
+    let e = s; while (e < rows.length && top[e]! < b) e++;
+    setRange((r) => (r[0] === s && r[1] === e ? r : [s, e]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, virtual]);
+
+  const toBottom = useCallback((smooth = false): void => {
+    const el = box.current; if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    stick.current = true;
+  }, []);
+  useImperativeHandle(ref, () => ({
+    toBottom,
+    scrollToId: (id: number): boolean => {
+      const el = box.current?.querySelector<HTMLElement>(`#m${id}`);
+      if (!el) return false;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.add('is-flash'); window.setTimeout(() => el.classList.remove('is-flash'), 1600);
+      return true;
+    },
+  }), [toBottom]);
+
+  // After every render: measure the visible rows, keep the bottom, keep the position after a prepend.
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    let changed = false;
+    for (const n of el.querySelectorAll<HTMLElement>('[data-rk]')) {
+      const k = n.dataset.rk!; const h = n.offsetHeight;
+      if (h > 0 && heights.current.get(k) !== h) { heights.current.set(k, h); changed = true; }
+    }
+    if (stick.current) el.scrollTop = el.scrollHeight;
+    else if (prevHeight.current && el.scrollHeight !== prevHeight.current && el.scrollTop < 200) el.scrollTop += el.scrollHeight - prevHeight.current;
+    prevHeight.current = el.scrollHeight;
+    if (changed && virtual) tick((n) => n + 1);
+  });
+  useLayoutEffect(() => { compute(); }, [compute]);
+
+  const onScroll = (): void => {
+    const el = box.current; if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (near !== stick.current) { stick.current = near; onAtBottom(near); }
+    if (el.scrollTop < 120 && hasMoreBefore) { prevHeight.current = el.scrollHeight; onLoadOlder(); }
+    compute();
+  };
+
+  const { top, total } = virtual ? offsets() : { top: [], total: 0 };
+  const [s, e] = virtual ? range : [0, rows.length];
+  const slice = rows.slice(s, e);
+  const spaceTop = virtual ? (top[s] ?? 0) : 0;
+  const spaceBottom = virtual ? Math.max(0, total - (top[e] ?? total)) : 0;
+  let dividerShown = false;
+
+  return (
+    <div ref={box} className="cmc-scroll" role="log" aria-label={label} aria-relevant="additions" tabIndex={0} onScroll={onScroll} data-virtual={virtual || undefined}>
+      {hasMoreBefore ? <p className="cmc-older">{CHAT.loadOlder}</p> : null}
+      <ol className="cmc-list">
+        {spaceTop > 0 ? <li aria-hidden="true" style={{ height: spaceTop }} /> : null}
+        {slice.map((r) => {
+          const wrap = (n: React.ReactNode): React.ReactNode => <div key={r.key} data-rk={r.key} className="cmc-rk">{n}</div>;
+          if (r.kind === 'join') return wrap(<JoinLine line={r.line} />);
+          if (r.kind === 'pending') return wrap(<PendingView p={r} me={me} onRetry={onRetry} onDiscard={onDiscard} />);
+          const showDiv = !dividerShown && unreadFromSeq !== null && r.m.seq === unreadFromSeq;
+          if (showDiv) dividerShown = true;
+          const mentioned = !!r.m.entities?.mentions.some((x) => x.user_id === ctx.me) || r.m.reply?.handle === ctx.meHandle;
+          return wrap(<>{showDiv ? <UnreadDivider /> : null}<ul className="cmc-one"><MessageRow m={r.m} ctx={ctx} mentioned={mentioned && r.m.author?.id !== ctx.me} /></ul></>);
+        })}
+        {spaceBottom > 0 ? <li aria-hidden="true" style={{ height: spaceBottom }} /> : null}
+      </ol>
+    </div>
+  );
+});
+
+function PendingView({ p, me, onRetry, onDiscard }: { p: PendingRow; me: { name: string; avatar: string | null; handle: string }; onRetry: (n: string) => void; onDiscard: (n: string) => void }): React.ReactElement {
+  const waiting = p.state === 'waiting';
+  return (
+    <ul className="cmc-one">
+      <li className="cmc-row is-pending" data-pending={p.state} aria-busy={!waiting}>
+        <span className="cmc-av"><UxAvatar name={me.name} src={me.avatar} size={36} /></span>
+        <div className="cmc-main">
+          <div className="cmc-head"><span className="cmc-who">@{me.handle}</span><span className="cmc-edited">{waiting ? CHAT.notSent : CHAT.sending}</span></div>
+          {p.body ? <MessageBody body={p.body} entities={null} /> : null}
+          {p.gif && p.gif.w && p.gif.h ? <GifTile gif={{ p: p.gif.p, id: p.gif.id, w: p.gif.w, h: p.gif.h, ...(p.gif.alt ? { alt: p.gif.alt } : {}) }} autoplay={false} /> : null}
+          {p.embed?.kind === 'quiz' ? <QuizCard embed={p.embed} /> : null}
+          {waiting ? (
+            <p className="cmc-wait" role="status">{CHAT.waitingToSend}<button type="button" onClick={() => onRetry(p.nonce)}>{CHAT.retry}</button><button type="button" onClick={() => onDiscard(p.nonce)}>{CHAT.cancel}</button></p>
+          ) : null}
+        </div>
+      </li>
+    </ul>
+  );
+}
