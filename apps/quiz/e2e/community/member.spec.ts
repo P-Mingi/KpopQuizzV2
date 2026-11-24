@@ -68,6 +68,8 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     if (await join.count()) await join.click();
     await expect(page.getByRole('button', { name: 'Joined' })).toBeVisible({ timeout: 15_000 });
     await page.goto(`${PATHS.space}/write`);
+    await waitHydrated(page);
+    await expect(page.locator('[contenteditable="true"]')).toBeVisible();
     await page.getByRole('radio', { name: 'Discussion' }).click();
     await page.getByLabel('Title').fill(`Which era should a new STAY start with ${Date.now() % 10000}?`);
     await page.getByTestId('post-editor-body').click();

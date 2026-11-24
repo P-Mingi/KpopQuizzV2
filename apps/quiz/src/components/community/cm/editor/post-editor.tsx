@@ -85,6 +85,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     extensions: postExtensions({ gifs: gifsOn && gifProvider !== null }),
     content: (edit?.body as object | null) ?? EMPTY,
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     editorProps: { attributes: { 'aria-label': 'Post body', 'data-testid': 'post-editor-body' } },
     onUpdate: () => { dirty.current = true; },
   });
@@ -113,6 +114,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
 
   function validate(): Errs {
     const e: Errs = {};
+    // Read from the editor itself: a render may not have run since the last key.
+    const wordCount = editor ? wordsOf(editor.getText()) : 0;
     const t = title.trim();
     if (t.length < SIZES.postTitleMin || t.length > SIZES.postTitleMax) e.title = `Titles need ${SIZES.postTitleMin} to ${SIZES.postTitleMax} characters.`;
     if (!edit && !flair) e.flair = 'Pick a flair.';
