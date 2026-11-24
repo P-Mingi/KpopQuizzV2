@@ -28,6 +28,7 @@ import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 
 import { applyEffects } from './notify';
+import { mailDecision, notifierOfReport } from './notifier';
 import { cmAnon, cmService } from './rpc';
 import { fail, json, notFound, query, sameSiteOrigin, toInt } from './route-kit';
 import { bool, int, lit, nullable, obj, opt, str } from './shape';
@@ -242,11 +243,14 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         if (!x) return bad();
         const detail = await svc.call('cm_queue_item', { p_actor: actor, p_key: x.key });
         const t = detail.item.target;
+        // F11: the notifier of a public notice gets the decision here too (read by report id before the report leaves the queue).
+        const notifier = detail.item.report_ids[0] ? await notifierOfReport(actor, detail.item.report_ids[0]) : null;
         const r = await svc.call('cm_mod_act', {
           p_actor: actor, p_space: detail.item.space_id, p_site: null, p_target_type: t.type === 'appeal' ? 'appeal' : t.type === 'url' ? 'report' : t.type === 'member' ? 'member' : (t.type as 'message'),
-          p_target_id: t.id, p_actions: [{ action: 'report_dismiss', detail: { outcome: x.outcome } }], p_report: detail.item.report_ids[0] ?? null, p_reason: `${OUTCOME_TEXT[x.outcome]}. ${x.note}`.slice(0, 500),
+          p_target_id: t.type === 'url' ? String(detail.item.report_ids[0] ?? '') : t.id, p_actions: [{ action: 'report_dismiss', detail: { outcome: x.outcome } }], p_report: detail.item.report_ids[0] ?? null, p_reason: `${OUTCOME_TEXT[x.outcome]}. ${x.note}`.slice(0, 500),
         });
         await applyEffects(r.effects);
+        mailDecision(notifier, x.outcome === 'no_action' ? 'dismissed' : 'actioned');
         return json({ ok: true, bundle_id: r.bundle_id });
       }
       case 'POST invites': {

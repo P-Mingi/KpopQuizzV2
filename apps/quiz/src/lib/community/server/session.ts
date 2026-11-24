@@ -3,6 +3,8 @@
 // A staff route answers 404 to everyone who is not staff at aal2 (nothing tells a visitor the route exists).
 // Tests replace the whole thing with `useTestSession`. Lane D (CMD).
 
+import { CmError } from '../types';
+
 import { cmUser } from './rpc';
 
 import type { SiteId } from '../types';
@@ -54,4 +56,32 @@ export async function staffGate(site: SiteId): Promise<StaffGate> {
   if (!staff) return { ok: false, reason: 'not_staff' };
   if (u.aal !== 'aal2') return { ok: false, reason: 'aal1' };
   return { ok: true, userId: u.id };
+}
+
+// F9 (security review): the Team refusal in TypeScript. SQL refuses a Team account in the preamble of every write RPC; the routes refuse it first, so no
+// RPC, filter hit or email is made on its behalf. `assertNotTeam(userId)` is called by `route-kit.run` for every write route of lane D; lanes B and C call
+// the same function at the top of their write handlers (or run their writes through `run`).
+
+export type TeamChecker = (userId: string) => Promise<boolean>;
+
+let teamOverride: TeamChecker | null = null;
+/** A test replaces the check (null restores `isEditorialUser`). */
+export function useTeamChecker(c: TeamChecker | null): void {
+  teamOverride = c;
+}
+
+async function defaultTeamChecker(userId: string): Promise<boolean> {
+  const { isEditorialUser } = await import('@/lib/editorial/accounts');
+  return isEditorialUser(userId);
+}
+
+/** Throws the `team_account` error (403) for an editorial account. A failed check never blocks a fan: SQL still refuses the Team. */
+export async function assertNotTeam(userId: string): Promise<void> {
+  let team = false;
+  try {
+    team = await (teamOverride ?? defaultTeamChecker)(userId);
+  } catch {
+    team = false;
+  }
+  if (team) throw new CmError('team_account');
 }

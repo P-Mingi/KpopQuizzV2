@@ -119,13 +119,15 @@ export function p0AlertMail(a: AlertInfo, origin: string, brand: string): Mail {
 }
 
 /** The public notice form (art. 16): the acknowledgement, and later the decision. */
-export function ackMail(brand: string, kind: 'received' | 'actioned' | 'dismissed', url: string): Mail {
+export function ackMail(brand: string, kind: 'received' | 'actioned' | 'dismissed', reference: string | null): Mail {
+  // Security review F4: nothing the sender typed (the URL, the explanation, the name) is ever put in an email. Only our own reference number is.
+  const ref = reference ? ` (reference ${reference})` : '';
   const body =
     kind === 'received'
-      ? `We received your notice about ${url}. A moderator will look at it. You will get the decision by email.`
+      ? `We received your notice${ref}. A moderator will look at it. You will get the decision by email.`
       : kind === 'actioned'
-        ? `We looked at your notice about ${url} and took action.`
-        : `We looked at your notice about ${url} and did not find a reason to act. If you disagree, you can send a new notice with more detail.`;
+        ? `We looked at your notice${ref} and took action.`
+        : `We looked at your notice${ref} and did not find a reason to act. If you disagree, you can send a new notice with more detail.`;
   const subject = kind === 'received' ? `We received your notice on ${brand}` : `Our decision on your notice on ${brand}`;
   return { subject, html: p(body), text: body, headers: {} };
 }

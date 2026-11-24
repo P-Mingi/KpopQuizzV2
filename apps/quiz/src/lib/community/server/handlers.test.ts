@@ -13,6 +13,7 @@ import {
 } from './handlers';
 import { useMailPort } from './email';
 import { useEffectSink } from './notify';
+import { useTeamChecker } from './session';
 import { useFakeCommunity } from './rpc';
 import { useTestSession } from './session';
 
@@ -62,6 +63,7 @@ afterEach(() => {
   useTestSession(null);
   useEffectSink(null);
   useMailPort(null);
+  useTeamChecker(null);
   vi.unstubAllEnvs();
 });
 
@@ -338,9 +340,9 @@ describe('contract items of round D', () => {
   });
 
   it('D8: a public notice that names no space is dismissed, then another escalated, by global staff', async () => {
-    const form = { url: 'https://example.org/somewhere', reason: 'illegal', explanation: 'This page copies our posts.', good_faith: true } as const;
+    const form = { url: 'https://kpopquiz.org/quizzes/somewhere', reason: 'illegal', explanation: 'This page copies our posts.', good_faith: true } as const;
     await postNotice(req('POST', '/api/community/notice', form));
-    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://example.org/elsewhere' }));
+    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://kpopquiz.org/quizzes/elsewhere' }));
     as('lucie');
     const none = await j(await getQueue(req('GET', '/api/community/mod/queue')));
     expect(none.items.filter((i: { target: { type: string } }) => i.target.type === 'url')).toHaveLength(0); // a space moderator does not see it
@@ -397,6 +399,53 @@ describe('contract items of round D', () => {
     expect(sent).toHaveLength(3);
     expect(sent[2]).toMatchObject({ to: 'notifier@example.test' });
     expect(sent[2]!.text).toContain('did not find a reason to act');
+  });
+});
+
+describe('security review: F4, F9, F11, F17', () => {
+  const form = { url: 'https://kpopquiz.org/community/stray-kids/posts/1', reason: 'illegal', explanation: 'A private photo of a member.', good_faith: true } as const;
+
+  it('F4: the URL of a notice must be an http(s) link to one of our sites', async () => {
+    for (const bad of ['https://evil.example/phish', 'javascript:alert(1)', 'ftp://kpopquiz.org/x', 'https://user:pw@kpopquiz.org/x', 'https://kpopquiz.org.evil.example/x', 'Visit my shop, a great deal', 'https://notkpopquiz.org/x']) {
+      const r = await postNotice(req('POST', '/api/community/notice', { ...form, url: bad }));
+      expect([bad, r.status]).toEqual([bad, 400]);
+    }
+    for (const ok of ['https://kpopquiz.org/quizzes/1', 'https://www.kpopquiz.org/x', 'https://bunnyverse.org/anime/community/lounge', 'http://kpopquiz.org/x']) {
+      expect([ok, (await postNotice(req('POST', '/api/community/notice', { ...form, url: ok }, { 'x-forwarded-for': `203.0.113.${ok.length}` }))).status]).toEqual([ok, 200]);
+    }
+  });
+
+  it('F4: nothing the sender typed is in the emails, only our reference', async () => {
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    const sent: Array<{ subject: string; text: string; html: string }> = [];
+    useMailPort({ emailOf: async () => null, staffEmails: async () => [], send: async (_to, m) => { sent.push(m); return true; } });
+    await postNotice(req('POST', '/api/community/notice', { ...form, explanation: 'BUY NOW http://spam.example', name: 'Spammer', email: 'victim@example.test' }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(sent).toHaveLength(1);
+    const all = sent[0]!.subject + sent[0]!.text + sent[0]!.html;
+    expect(all).toMatch(/reference N-\d{4}-\d{4}/);
+    for (const w of ['BUY NOW', 'spam.example', 'Spammer', 'kpopquiz.org/community']) expect(all).not.toContain(w);
+  });
+
+  it('F9: a Team account is refused before any RPC, on every write route', async () => {
+    useTeamChecker(async (id) => id === d.world.user.team);
+    as('team');
+    const before = d.store.reports.length;
+    const r = await postReport(req('POST', '/api/community/reports', { target_type: 'message', target_id: '1', reason: 'spam' }));
+    expect([r.status, (await j(r)).error]).toEqual([403, 'team_account']);
+    expect(d.store.reports.length).toBe(before);
+    const a = await postAppeal(req('POST', '/api/community/notices/1/appeals', { body: 'x' }), '1');
+    expect((await j(a)).error).toBe('team_account');
+    as('sol');
+    expect((await postReport(req('POST', '/api/community/reports', { target_type: 'message', target_id: '99999', reason: 'spam' }))).status).not.toBe(403);
+  });
+
+  it('F17: a write with no host header is refused', async () => {
+    as('sol');
+    const noHost = new NextRequest('http://localhost/api/community/reports', { method: 'POST', headers: { origin: 'http://localhost', 'content-type': 'application/json' }, body: JSON.stringify({ target_type: 'message', target_id: '1', reason: 'spam' }) });
+    noHost.headers.delete('host');
+    const r = await postReport(noHost);
+    expect([r.status, (await j(r)).error]).toEqual([403, 'bad_origin']);
   });
 });
 

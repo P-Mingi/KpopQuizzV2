@@ -202,6 +202,28 @@ describe('round D8: proposals and rest dismissal', () => {
   });
 });
 
+describe('F11: the console escalation resolve mails the notifier its decision', () => {
+  it('after a resolve of a public notice', async () => {
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    const { useMailPort } = await import('./email');
+    const sent: string[] = [];
+    useMailPort({ emailOf: async () => null, staffEmails: async () => [], send: async (to, m) => { sent.push(`${to}|${m.text}`); return true; } });
+    await d.call('service', 'cm_report', { p_actor: null, p_site: 'kpop', p_space: d.world.space.stay, p_target_type: 'url', p_target_id: 'https://kpopquiz.org/community/stray-kids/posts/9', p_reason: 'illegal', p_notifier: { email: 'notifier@example.test', explanation: 'x', good_faith: true }, p_ip_hash: 'abc' });
+    const q = (await d.call('service', 'cm_queue', { p_actor: d.world.user.lucie, p_space: d.world.space.stay })) as { items: Array<{ key: string; report_ids: number[]; target: { type: string } }> };
+    const it = q.items.find((i) => i.target.type === 'url')!;
+    await d.call('service', 'cm_mod_act', { p_actor: d.world.user.lucie, p_space: d.world.space.stay, p_target_type: 'report', p_target_id: String(it.report_ids[0]), p_actions: [{ action: 'escalate' }], p_report: it.report_ids[0] });
+    const esc = await go('GET', 'escalations?site=kpop');
+    expect(esc.body.items.length).toBe(1);
+    const r = await go('POST', 'escalations/resolve', { key: esc.body.items[0].key, outcome: 'no_action', note: 'Nothing illegal on this page.' });
+    expect(r.status).toBe(200);
+    await new Promise((x) => setTimeout(x, 20));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toContain('notifier@example.test|');
+    expect(sent[0]).toContain('did not find a reason to act');
+    useMailPort(null);
+  });
+});
+
 describe('the GIFs tab', () => {
   const row = { provider: 'fixture', gif_id: 'gif1', title: 'Happy dance', tags: ['happy'], rating: 'g', w: 480, h: 270, thumb_url: 'https://media.fixture.test/g/t.webp', thumb_loop_url: 'https://media.fixture.test/g/t.mp4', still_url: 'https://media.fixture.test/g/s.webp', loop_url: 'https://media.fixture.test/g/l.mp4', webm_url: 'https://media.fixture.test/g/l.webm', resolved_at: '' };
   const call = async (m: string, body?: unknown, who = 'mingi'): Promise<{ status: number; body: any }> => {
@@ -223,6 +245,24 @@ describe('the GIFs tab', () => {
     expect((await call('DELETE', { block: l.body.gifs[0].id })).status).toBe(200);
     expect((await call('GET')).body.gifs).toEqual([]);
     expect((await call('DELETE', {})).status).toBe(400);
+  });
+  it('F14: the owner still is webp, jpeg or png only, with nosniff and the sandbox CSP', async () => {
+    await d.call('service', 'cm_gif_media_upsert', { p_rows: [{ ...row, resolved_at: new Date(d.store.now()).toISOString() }] });
+    const b = (await d.call('service', 'cm_gif_block', { p_actor: d.world.user.lucie, p_provider: 'fixture', p_gif_id: 'gif1', p_rule: 'R4', p_reason: 'x' })) as { block_id: number };
+    const serve = (type: string): void => void vi.stubGlobal('fetch', async () => new Response('bytes', { status: 200, headers: { 'content-type': type } }));
+    serve('image/svg+xml');
+    expect((await adminGifStill(String(b.block_id), d.world.user.mingi!)).status).toBe(404);
+    serve('text/html');
+    expect((await adminGifStill(String(b.block_id), d.world.user.mingi!)).status).toBe(404);
+    for (const ok of ['image/webp', 'image/jpeg', 'image/png; charset=binary']) {
+      serve(ok);
+      const r = await adminGifStill(String(b.block_id), d.world.user.mingi!);
+      expect([ok, r.status]).toEqual([ok, 200]);
+      expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(r.headers.get('content-security-policy')).toBe("default-src 'none'; sandbox");
+      expect(r.headers.get('cache-control')).toBe('no-store');
+    }
+    vi.unstubAllGlobals();
   });
   it('a moderator cannot unblock; flag off is 404; the still of an unknown block is 404, never an unsafe host', async () => {
     await d.call('service', 'cm_gif_media_upsert', { p_rows: [{ ...row, resolved_at: new Date(d.store.now()).toISOString() }] });

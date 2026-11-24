@@ -15,6 +15,9 @@ import { bool, int, obj, opt, str } from './shape';
 
 import type { NextRequest } from 'next/server';
 
+/** The types of a still the owner may see (F14): never SVG. */
+const STILL_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
+
 const addWord = obj({ term: str(1, 50) });
 const lift = obj({ block: opt(int(1)), term: opt(str(1, 50)), on: opt(bool) });
 const testBody = obj({ q: str(1, 50), space: opt(int(1)) });
@@ -86,9 +89,10 @@ export async function adminGifStill(id: string, actor: string): Promise<NextResp
     // No cookie, no referer, no forwarded address: the provider learns nothing about the owner.
     const res = await fetch(u, { headers: {}, redirect: 'error', signal: AbortSignal.timeout(5000) });
     if (!res.ok || !res.body) return notFound();
-    const type = res.headers.get('content-type') ?? 'image/webp';
-    if (!/^image\//.test(type)) return notFound();
-    return new NextResponse(res.body, { status: 200, headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    // F14: webp, jpeg and png only (never SVG), nosniff, and the sandbox CSP of the media route.
+    const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
+    if (!STILL_TYPES.has(type)) return notFound();
+    return new NextResponse(res.body, { status: 200, headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" } });
   } catch {
     return notFound();
   }

@@ -150,3 +150,12 @@ Still open:
 - **U3 #7** proposals: `POST /api/community/mod/filters/propose` (space staff, `cm_filter_propose`), `GET` the pending list; the console strip lists `cm_filter_proposals` with Approve and Decline (`cm_filter_decide`, the filter cache is dropped). The "Propose a term or link" form is on the Rules tab of the space settings (moderator and space admin; states sent, already proposed, refused, rate limited).
 - **U3 #8** rest dismissal: `cm_rest_dismiss` through the admin route, `rest_dismissed_until` from `cm_admin_spaces`; the browser memory is gone.
 - **KPIs**: first reply, D7, quiz loop, report handling and removals come from the `kpi` jsonb of the whole-site rows (`extrasFromRows`, n-weighted medians). Only "Realtime headroom" reads "Not measured yet" (K-12, decision 29).
+
+## S4 security review (security-9833919.md): lane D items
+
+Done: F4 url validation and no free text in any email; F9 `assertNotTeam(userId)` in `server/session.ts`, called by `route-kit.run` for every write route (lanes B and C: call the same function at the top of a write handler that does not run through `run`); F14 the owner still serves webp, jpeg and png only, with nosniff and the media route's sandbox CSP; F17 route-kit refuses a write with no host header; F11 the console's escalation resolve mails the notifier its decision, and the real bug behind it is fixed (resolving an escalation of a URL notice sent the URL as the report id); F5 reads the notifier by report id (`notifierOfReport`).
+
+Waiting for lane A (the code is ready for each, with a safe fallback today):
+- **F4, shared limiter.** `cm_rate_take` needs an actor (`cm_rate_buckets.user_id` is a FK to a user), so it cannot count a public caller. Ask: `cm_notice_take(p_ip_hash text, p_window_s int, p_max int) returns { retry_after int }`, service only, on a table keyed by the hash. Until it lands the limiter is the in-memory one behind the `NoticeLimiter` port (`useNoticeLimiter`); switching is one line in `handlers.ts`.
+- **F5 and F11, `cm_report_notifier(p_actor, p_report)`** returning `{ email, reference }` (service only; `reference` is the `N-YYMM-NNNN` of the report). `notifierOfReport` calls it first and falls back to the queue item's `notifier_email` only while the RPC does not exist; delete the fallback when A drops `notifier_email`.
+- **F13, the new windows** (edits, hearts, join, leave) are not in the train yet (`LIMITS` of `types.ts` has none): when A adds them I mirror them in `limits.ts`, and `contract-compare.test.ts` keeps both equal.
