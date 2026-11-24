@@ -53,3 +53,15 @@ See `git log o1/cmc`. Lane commits: CMC (libs and tests, routes, pages and compo
 ## Left for S3
 
 Playwright against o1-dev (axe light and dark, 390 and 1440, two contexts for the share), flags-off parity of the 40 URLs (the dispatchers render today's code unchanged: `legacy-home.tsx`, `legacy-post.tsx`), the 204 slugs check against the database, `check:*` SEO gates on a running build, requests R-C-1 to R-C-17, the 410 status, real data for the profile card and "Live now".
+
+## Round 2 (the train 3b18edc: lanes B and D requests)
+
+Placed: the chat page (`[space]/chat/[[...channel]]`, ChatRoom with lane B's round 2 props; its mod hooks are mounted by ChatRoom), `ModSpace` at `/community/{space}/mod/[[...tab]]` (force-dynamic, noindex, 404 for non staff, aal1 read-only banner, `mfaHref` `/community/two-step`), the two-step TOTP page `/community/two-step`, `SpaceBanNotice` on the space page and `CommunityBanNotice` on the homes (`home/ban-note.tsx`), `ReportSheet` on post, comment and profile card (`people/report-button.tsx`), Settings Community with the `#community` anchor and "Your reports" (GET /api/community/reports), `/community/rules` in the sitemap of the three sites (only with NET_COMMUNITY_INDEXING; the IndexNow enqueue of it is not done: no call site is run once), `lib/community/floors.ts` exports `OWNER_FLOORS`, `STATS_FLOOR_SENTENCE` and `statsView()` (lane D's `KPI_FLOORS` can import `OWNER_FLOORS`; `StatsTab` can render `statsView`; the stats route is lane D's). Reserved slugs: the 22 words already hold `rules`, `report`, `notices`, `apply`, `requests`, `welcome`. TWINS rows 23f, 23g, H-20, H-21.
+
+Name clashes at the merge: lane D and I both wrote `server/shape.ts` and `server/session.ts`; lane D's kept those names, mine are `cm-shape.ts` and `cm-session.ts`. The members route is lane B's (mine dropped). `modApi.saveEvent` needs nothing from me: `POST /api/community/events` exists.
+
+## Blocker found by the last build (not a lane C file)
+
+After the merge of the train the anime build fails: `components/community/cm/chat/composer.tsx` (lane B) imports `@/lib/community/filters` (index), which now re-exports `filters/load.ts` (lane D), which imports `@/lib/supabase/server` (`next/headers`) into the client bundle. Fix for B or D: `composer.tsx` imports the engine files directly, or `index.ts` stops exporting `load.ts`. The builds before the merge (kpop, anime, hub flags on, kpop flags off) all finished with exit 0; the last tsc (after the merge) is clean (exit 0). Not rebuilt after the fix because it is not mine.
+
+Test failures after the merge, none in lane C files: lane D's "8: Staff: probation..." and lane B's chat files in `base-path-sinks.test.ts`.
