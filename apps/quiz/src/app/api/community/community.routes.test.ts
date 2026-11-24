@@ -8,16 +8,13 @@ import { docFromParagraphs } from '@/lib/community/doc-schema';
 import { RULES_VERSION } from '@/lib/community/types';
 import { useFilterLists } from '@/lib/community/server/guard';
 import { setEffectSender } from '@/lib/community/server/effects';
+import { useTestSession } from '@/lib/community/server/session';
 import { useFakeCommunity } from '@/lib/community/server/rpc';
 
 import type { CaseDriver } from '@/lib/community/contract-cases';
 import type { FakeCommunity } from '@/lib/community/fake-store';
 
-const session = vi.hoisted(() => ({ user: null as null | { id: string; email: string | null; confirmed: boolean; lastSignInAt: string | null }, level: 'aal2' as 'aal1' | 'aal2' }));
-vi.mock('@/lib/community/server/cm-session', () => ({
-  verifiedUser: async () => session.user,
-  authLevel: async () => session.level,
-}));
+const session = vi.hoisted(() => ({ user: null as null | { id: string; aal: 'aal1' | 'aal2' }, level: 'aal2' as 'aal1' | 'aal2' }));
 const deletion = vi.hoisted(() => ({ calls: [] as string[] }));
 vi.mock('@/lib/community/server/deletion', () => ({
   startUnder13Deletion: async (id: string) => { deletion.calls.push(id); return { runAfter: '2026-12-01T00:00:00.000Z' }; },
@@ -42,7 +39,7 @@ let d: CaseDriver & { store: FakeCommunity };
 const ORIGIN = 'https://kpopquiz.org';
 
 function as(key: string | null): void {
-  session.user = key ? { id: d.world.user[key]!, email: null, confirmed: true, lastSignInAt: null } : null;
+  session.user = key ? { id: d.world.user[key]!, aal: session.level } : null;
 }
 function req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): NextRequest {
   return new NextRequest(`http://localhost${path}`, {
@@ -61,6 +58,7 @@ beforeEach(async () => {
   await seedWorld(d);
   useFakeCommunity(d.store);
   setEffectSender(async () => undefined);
+  useTestSession(async () => (session.user ? { id: session.user.id, aal: session.level } : null));
   useFilterLists({ abuse: [{ term: 'idiot', action: 'block' }], linkAllow: [] });
   session.user = null;
   session.level = 'aal2';
@@ -69,6 +67,7 @@ beforeEach(async () => {
 afterEach(() => {
   delete process.env.NET_COMMUNITY;
   useFakeCommunity(null);
+  useTestSession(null);
   useFilterLists(null);
 });
 

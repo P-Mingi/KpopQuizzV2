@@ -2,7 +2,6 @@
 // Everyone who is not staff gets 404 (the console never leaks that it exists).
 import { eventBody } from '@/lib/community/server/bodies';
 import { fail, route } from '@/lib/community/server/route';
-import { authLevel } from '@/lib/community/server/cm-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +15,7 @@ export const GET = route({ auth: 'anyone' }, async (c) => {
 export const POST = route({ auth: 'user', body: eventBody }, async (c) => {
   const state = await c.read.call('cm_viewer_state', { p_site: c.site });
   if (!state.is_staff) return fail('not_found');
-  if ((await authLevel()) !== 'aal2') return fail('aal2_required');
+  if (c.user!.aal !== 'aal2') return fail('aal2_required');
   const b = c.body;
   return c.svc.call('cm_event_upsert', {
     p_actor: c.user!.id, p_space: b.space, p_event: b.id ?? null, p_kind: b.kind, p_title: b.title, p_body: b.body ?? null,

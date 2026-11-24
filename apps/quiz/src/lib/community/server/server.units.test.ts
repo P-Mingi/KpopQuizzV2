@@ -7,19 +7,26 @@ import { buildTermSet, DEFAULT_FILTER_ROWS, compileNames, filterText } from '../
 import { sha256Hex } from './invite';
 import { legacyRef } from './legacy';
 import { mapVerdict } from './guard';
-import { arr, bool, int, json, nullable, obj, oneOf, opt, parseBody, str } from './cm-shape';
+import { isoTime, parseJsonBody, pattern, uuid } from './body-checks';
+import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
 
-describe('strict body shapes', () => {
-  const s = obj({ a: str({ min: 1, max: 5 }), b: opt(int({ min: 0 })), c: opt(nullable(bool)), d: oneOf(['x', 'y'] as const), e: opt(arr(str(), { max: 2 })), f: opt(json) });
+describe('strict body shapes (lane D\'s shape.ts and the checks of body-checks.ts)', () => {
+  const s = obj({ a: str(1, 5), b: opt(int(0)), c: opt(nullable(bool)), d: lit('x', 'y'), e: opt(arr(str(), 0, 2)), f: opt(any), g: opt(pattern(/^[a-z]+$/, 2, 4)) });
   it('accepts exactly its keys', () => {
-    expect(parseBody('{"a":"ok","d":"x"}', s).ok).toBe(true);
-    expect(parseBody('{"a":"ok","d":"x","b":3,"c":null,"e":["q"],"f":{"any":1}}', s).ok).toBe(true);
+    expect(parseJsonBody('{"a":"ok","d":"x"}', s).ok).toBe(true);
+    expect(parseJsonBody('{"a":"ok","d":"x","b":3,"c":null,"e":["q"],"f":{"any":1},"g":"ab"}', s).ok).toBe(true);
   });
-  it('refuses an unknown key (a URL sent with a GIF is bad_shape, never ignored), a missing key, a wrong type, a bad enum, an oversized body, bad JSON', () => {
-    for (const bad of ['{"a":"ok","d":"x","url":"https://x"}', '{"d":"x"}', '{"a":1,"d":"x"}', '{"a":"ok","d":"z"}', '{"a":"toolong","d":"x"}', '{"a":"ok","d":"x","b":1.5}', '{"a":"ok","d":"x","e":["1","2","3"]}', '[]', 'null', 'nope']) {
-      expect(parseBody(bad, s).ok, bad).toBe(false);
+  it('refuses an unknown key (a URL sent with a GIF is bad_shape, never ignored), a missing key, a wrong type, a bad enum, a bad pattern, an oversized body, bad JSON', () => {
+    for (const bad of ['{"a":"ok","d":"x","url":"https://x"}', '{"d":"x"}', '{"a":1,"d":"x"}', '{"a":"ok","d":"z"}', '{"a":"toolong","d":"x"}', '{"a":"ok","d":"x","b":1.5}', '{"a":"ok","d":"x","e":["1","2","3"]}', '{"a":"ok","d":"x","g":"A1"}', '[]', 'null', 'nope']) {
+      expect(parseJsonBody(bad, s).ok, bad).toBe(false);
     }
-    expect(parseBody(JSON.stringify({ a: 'ok', d: 'x', f: 'y'.repeat(300) }), s, 100).ok).toBe(false);
+    expect(parseJsonBody(JSON.stringify({ a: 'ok', d: 'x', f: 'y'.repeat(300) }), s, 100).ok).toBe(false);
+  });
+  it('uuid and ISO time', () => {
+    expect(uuid('00000000-0000-4000-8000-000000000001')).toBe(true);
+    expect(uuid('nope')).toBe(false);
+    expect(isoTime('2026-11-24T12:00:00Z')).toBe(true);
+    expect(isoTime('tomorrow-ish')).toBe(false);
   });
 });
 

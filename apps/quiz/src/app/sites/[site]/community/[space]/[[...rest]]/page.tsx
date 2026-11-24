@@ -1,7 +1,7 @@
 // Run O1 twin (rule 18) of apps/quiz/src/app/(site)/community/[space]/[[...rest]]/page.tsx, rows 23b, H-16: the same dispatcher on OtakuQuiz and on the hub.
 import { notFound, permanentRedirect } from 'next/navigation';
 
-import { PostGone, SpacePage, spaceMetadata } from '@/components/community/cm/pages/space-page';
+import { SpacePage, spaceMetadata } from '@/components/community/cm/pages/space-page';
 import { communityOn } from '@/lib/community/flags';
 import { resolveLegacy } from '@/lib/community/server/legacy';
 import { isLegacyKind, isReservedSlug } from '@/lib/community/slugs';
@@ -42,7 +42,7 @@ export default async function CommunitySpaceRoute({ params, searchParams }: Prop
     if (communityOn() && (space === 'thread' || space === 'blog')) {
       const r = await resolveLegacy('anime', space, rest[0]!);
       if (r.kind === 'redirect') permanentRedirect(r.to);
-      if (r.kind === 'gone') return <PostGone slug={r.spaceSlug} name={r.spaceName} />;
+      if (r.kind === 'gone') notFound();
     }
     return LegacyPostPage({ params: Promise.resolve({ kind: space, id: rest[0]! }) });
   }

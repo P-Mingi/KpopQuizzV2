@@ -4,14 +4,13 @@ import { sha256Hex } from '@/lib/community/server/invite';
 import { fail, idParam, route } from '@/lib/community/server/route';
 import { applyEffects } from '@/lib/community/server/effects';
 import { ensureMembershipForWrite } from '@/lib/passport/membership';
-import { obj, opt, str } from '@/lib/community/server/cm-shape';
+import { joinBody } from '@/lib/community/server/bodies';
 
 import type { RpcClient } from '@/lib/passport/xp';
 import type { SiteId } from '@/lib/site/types';
 
 export const dynamic = 'force-dynamic';
 
-const body = obj({ invite_code: opt(str({ min: 4, max: 64, re: /^[A-Za-z0-9-]+$/ })) });
 
 async function stamp(site: SiteId): Promise<void> {
   if (site === 'kpop') return;
@@ -23,7 +22,7 @@ async function stamp(site: SiteId): Promise<void> {
   }
 }
 
-export const POST = route({ auth: 'user', body, optionalBody: true }, async (c) => {
+export const POST = route({ auth: 'user', body: joinBody, optionalBody: true }, async (c) => {
   const id = idParam(c.params.id);
   if (id === null) return fail('bad_shape');
   const spaceSite = c.site;

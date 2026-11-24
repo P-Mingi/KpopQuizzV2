@@ -31,7 +31,7 @@ export const POST = route({ auth: 'user', body: commentBody }, async (c) => {
   const g = b.body ? await guardText(c, { spaceId: post.space_id, text: [b.body, b.gif?.alt ?? ''].join('\n'), channel: 'comment' }) : { hold: null, flag: null, care: false };
   if ('response' in g) return g.response;
   const r = await c.svc.call('cm_comment', {
-    p_actor: c.user!.id, p_post: id, p_parent: b.parent_id ?? null, p_body: b.body ?? null, p_gif: b.gif ?? null, p_hold: g.hold, p_flag: g.flag,
+    p_actor: c.user!.id, p_post: id, p_parent: b.parent_id ?? null, p_body: b.body ?? null, p_gif: b.gif ? { p: b.gif.p, id: b.gif.id, ...(b.gif.alt !== undefined ? { alt: b.gif.alt } : {}), ...(b.gif.spoiler !== undefined ? { spoiler: b.gif.spoiler } : {}) } : null, p_hold: g.hold, p_flag: g.flag,
   });
   await applyEffects(r.effects);
   return { comment: r.comment, held: r.held, post_comment_count: r.post_comment_count, care: g.care };
