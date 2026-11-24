@@ -323,7 +323,7 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
-    // COMMUNITY-1: the community pages (their files are in app/sites/cm-s/[site]/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
+    // COMMUNITY-1: the community pages (their files are in app/cm-s/[site]/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
     // hub /community is the unknown-URL answer of main, byte for byte (plan 11.11).
     ...(flagOn(process.env.NET_COMMUNITY) ? COMMUNITY_PATHS : []),
   ];
