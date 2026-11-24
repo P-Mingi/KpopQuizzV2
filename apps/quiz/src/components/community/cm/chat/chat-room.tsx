@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import '@/styles/community/chat.css';
 import '@/styles/community/gifs.css';
 
+import { withBasePath } from '@/lib/site/base-path';
 import { ChatStore } from '@/lib/community/chat-store';
 import { openRoomSocket } from '@/lib/community/realtime-client';
 import { EDIT_WINDOW_MINUTES } from '@/lib/community/limits';
@@ -126,7 +127,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
 
   const ctx: RowCtx = useMemo(() => ({
     me: viewer.id, meHandle: viewer.handle, autoplay: viewer.gifAutoplay, canReact: space.status === 'open' && snap.channel?.status === 'open', muted,
-    noticeHref: space.noticeHref,
+    noticeHref: (id: number) => withBasePath(`/community/notices/${id}`),
     onReply: (m) => { setEditing(null); setReplyTo(m); setFocusKey((k) => k + 1); },
     onReact: (m, r, on) => { void store.react(m.id, r, on); },
     onReactors: (m, r) => { void loadReactors(m.id, r).then((res) => { if (res) setRx({ m, reaction: r, users: res.users, total: res.total }); }); },
@@ -137,7 +138,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
     onJump: (id) => { void jumpTo(id); },
     onUnmute: (uid) => { void muteFan(uid, false); setMuted((s) => { const n = new Set(s); n.delete(uid); return n; }); },
     onAuthorClick: props.onAuthorClick,
-  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, space.noticeHref, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick]);
+  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick]);
 
   // What closes the composer (reading always works): a lock, the end of an event, a resting space, a sanction.
   const now = Date.now();

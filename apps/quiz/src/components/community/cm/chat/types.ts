@@ -18,7 +18,8 @@ export interface ChatSpace {
   overviewHref: string;
   postsHref: string;
   rulesHref: string;
-  noticeHref: (id: number) => string;
+  /** Ignored. A function cannot cross the server to client boundary (a page that passes one gets a 500): the chat builds `/community/notices/{id}` itself. */
+  noticeHref?: unknown;
   /** Approved space rules, S1 first (the action sheet and the GIF block sheet list them). */
   rules: readonly string[];
   /** `Opened Nov 2026`. */
