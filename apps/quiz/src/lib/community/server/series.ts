@@ -2,6 +2,8 @@
 // (multisite/011, 015), read with the anon key, never in the client. Fails closed: no arcs means no spoiler picker and a post with a
 // line stays covered.
 
+import { forSite } from '@/lib/site/scope';
+
 import type { Series, SeriesMap } from '@/components/community/cm/post/series-of';
 import type { GateArc } from '@/components/community/cm/post/spoiler-gate';
 
@@ -20,7 +22,7 @@ export async function readArcs(groupId: number): Promise<GateArc[] | null> {
 export async function readSeriesOf(groupId: number): Promise<Series | null> {
   try {
     const { createPublicReadClient } = await import('@/lib/supabase/server');
-    const { data, error } = await createPublicReadClient().from('groups').select('slug').eq('id', groupId).maybeSingle();
+    const { data, error } = await forSite(createPublicReadClient().from('groups').select('slug'), 'anime').eq('id', groupId).maybeSingle();
     const slug = (data as { slug?: string } | null)?.slug;
     if (error || !slug) return null;
     const arcs = await readArcs(groupId);
@@ -50,7 +52,7 @@ export async function readSeriesChoices(): Promise<Array<{ groupId: number; name
     for (const r of (arcRows ?? []) as Array<{ group_id: number; ord: number; name: string }>) byGroup.set(r.group_id, [...(byGroup.get(r.group_id) ?? []), { ord: r.ord, name: r.name }]);
     const ids = [...byGroup.keys()].slice(0, 300);
     if (ids.length === 0) return [];
-    const { data: groups, error: ge } = await db.from('groups').select('id, name').in('id', ids);
+    const { data: groups, error: ge } = await forSite(db.from('groups').select('id, name'), 'anime').in('id', ids);
     if (ge) return null;
     return ((groups ?? []) as Array<{ id: number; name: string }>).map((g) => ({ groupId: g.id, name: g.name, arcs: byGroup.get(g.id) ?? [] })).sort((a, b) => a.name.localeCompare(b.name));
   } catch {
