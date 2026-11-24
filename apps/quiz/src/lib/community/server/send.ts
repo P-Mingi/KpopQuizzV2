@@ -106,6 +106,11 @@ export async function effectMessages(fx: CmEffects | undefined, loaders: EffectL
 export const gifRemovedMessages = (channels: readonly Id[] | undefined, g: RtGifRemoved): BroadcastMessage[] => [...new Set(channels ?? [])].slice(0, 50).map((c) => msgGifRemoved(c, g));
 
 /** Sends the effects of an RPC result and extra messages in one call. Never throws, never fails the write. */
-export async function dispatch(fx: CmEffects | undefined, extra: readonly BroadcastMessage[] = [], loaders: EffectLoaders = {}): Promise<void> {
-  try { await sendAll([...extra, ...(await effectMessages(fx, loaders))]); } catch { /* the client catches up by seq */ }
+export async function dispatch(fx: CmEffects | undefined, extra: readonly BroadcastMessage[] = [], loaders?: EffectLoaders): Promise<void> {
+  try {
+    // `n` pings, `k` kicks and `d` removals need no read; `m` (restored) and `s` (room state) use the contract's service reads by default.
+    if (!loaders) loaders = (await import('./chat-kit')).kit().loaders; await sendAll([...extra, ...(await effectMessages(fx, loaders))]); } catch { /* the client catches up by seq */ }
 }
+
+/** R-C-9: the sender lane C's `effects.ts` registers (`setEffectSender(sendEffects)`). */
+export const sendEffects = (fx: CmEffects): Promise<void> => dispatch(fx);

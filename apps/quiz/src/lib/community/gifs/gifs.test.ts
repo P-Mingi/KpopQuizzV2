@@ -154,3 +154,14 @@ describe('excerpts', () => {
     expect(pinText({ gif: { removed: true, p: 'klipy', id: 'a' } })).toBe('GIF removed');
   });
 });
+
+describe('the anime build (base path /anime)', () => {
+  it('our own media paths carry the base path, the kpop and hub builds do not', async () => {
+    const { vi } = await import('vitest');
+    vi.resetModules(); vi.stubEnv('__NEXT_ROUTER_BASEPATH', '/anime');
+    const anime = await import('./config');
+    expect(anime.mediaPath('klipy', 'abc', 'still')).toBe('/anime/api/community/gifs/m/klipy/abc/still');
+    vi.resetModules(); vi.unstubAllEnvs();
+    expect((await import('./config')).mediaPath('klipy', 'abc', 'still')).toBe('/api/community/gifs/m/klipy/abc/still');
+  });
+});

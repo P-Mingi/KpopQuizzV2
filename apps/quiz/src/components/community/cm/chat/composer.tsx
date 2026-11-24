@@ -8,6 +8,7 @@
 // 422 (`blocked_term`, `link_blocked`, `contact_blocked`, with `message` and `spans`) or from the length checks done here first.
 // Enter sends, Shift and Enter makes a new line. Edit mode (own message, 15 minutes) reuses the same box. Mentions: MentionMenu.
 
+import { withBasePath } from '@/lib/site/base-path';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
@@ -114,7 +115,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
     setBusy(true);
     try {
       if (p.editing) {
-        const r = await fetch(`/api/community/messages/${p.editing.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text }) });
+        const r = await fetch(withBasePath(`/api/community/messages/${p.editing.id}`), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text }) });
         const j = (await r.json().catch(() => ({}))) as { message?: CmMessageOut; error?: string; message_text?: string } & Record<string, unknown>;
         if (r.ok && j.message) { p.onEdited(j.message); setText(''); setRefusal(null); return; }
         showRefusal(new ChatError(String(j.error ?? 'internal'), r.status, j as never), text);

@@ -5,6 +5,7 @@
 // empty search shows Trending; the chips are our own words. States: loading, results, empty, blocked, care, error with retry,
 // rate limited with a countdown, offline. The footer carries the provider attribution in every state.
 
+import { withBasePath } from '@/lib/site/base-path';
 import '@/styles/community/gifs.css';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -37,7 +38,7 @@ type View =
   | { k: 'error' } | { k: 'rate'; left: number } | { k: 'offline' } | { k: 'locked' };
 
 async function call(path: 'search' | 'trending', body: Record<string, unknown>, signal: AbortSignal): Promise<{ ok: true; data: GifListResponse } | { ok: false; status: number; body: Record<string, unknown> }> {
-  const res = await fetch(`/api/community/gifs/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal, cache: 'no-store' });
+  const res = await fetch(withBasePath(`/api/community/gifs/${path}`), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal, cache: 'no-store' });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return res.ok ? { ok: true, data: json as unknown as GifListResponse } : { ok: false, status: res.status, body: json };
 }
