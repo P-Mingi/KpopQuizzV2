@@ -106,6 +106,8 @@ create table public.profiles (
   avatar_bg text not null default '#EEEDFE',
   avatar_text text not null default '#3C3489',
   bio text default '',
+  xp integer not null default 0,
+  bias text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   banned_at timestamptz
@@ -122,10 +124,17 @@ create table public.editorial_accounts (user_id uuid primary key references publ
 create function public.is_editorial(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.editorial_accounts where user_id = uid and active)
 $$;
+create table public.series (group_id integer primary key references public.groups(id) on delete cascade, title_en text not null default 'Series');
+create table public.quizzes (
+  id uuid primary key default gen_random_uuid(), creator_id uuid references public.profiles(id) on delete cascade, group_id integer not null references public.groups(id),
+  title text not null default 'A quiz', slug text unique not null default gen_random_uuid()::text, questions jsonb not null default '[]'::jsonb,
+  status text not null default 'published', created_at timestamptz not null default now()
+);
 create table public.plays (
-  id uuid primary key default gen_random_uuid(), player_id uuid references public.profiles(id) on delete set null,
+  id uuid primary key default gen_random_uuid(), player_id uuid references public.profiles(id) on delete set null, quiz_id uuid references public.quizzes(id) on delete set null,
   score integer not null default 0, total_questions integer not null default 10, created_at timestamptz not null default now()
 );
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, status text not null default 'unverified', factor_type text not null default 'totp');
 create table public.notification_prefs (
   user_id uuid primary key references auth.users(id) on delete cascade, categories jsonb not null default '{}'::jsonb,
   quiz_mutes uuid[] not null default '{}', updated_at timestamptz not null default now()
@@ -150,6 +159,10 @@ create trigger trg_gate_notification_prefs before insert on public.creator_notif
 create table public.badge_definitions (
   id text primary key, name text not null, description text not null, icon_type text not null, color_bg text not null, color_stroke text not null,
   color_text text not null, sort_order integer not null default 0
+);
+create table public.user_badges (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade,
+  badge_id text not null references public.badge_definitions(id), earned_at timestamptz not null default now(), unique (user_id, badge_id)
 );
 `;
 

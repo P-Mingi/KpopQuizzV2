@@ -32,14 +32,14 @@ Budget (plan 11.16): every RPC p95 20 ms in the database at today's size, `cm_hi
 
 ## Update: `cm_queue` paged in SQL (round COMMUNITY-1 D)
 
-C04 `cm_queue` now groups the open reports in one set-based statement, keeps only the sort keys (key, source, priority, created_at), filters and pages those, and builds the full item (`cm_c04_queue_group`) only for the page. Same 300 open reports, same fixture, rerun on o1-scratch the same day after reapplying C04.
+C04 `cm_queue` now groups the open reports in one set-based statement, keeps only the sort keys (key, source, priority, created_at), filters and pages those, and builds the full item (`cm_c04_queue_group`) only for the page. Same 300 open reports, same fixture, rerun on o1-scratch after reapplying C04 (twice: after the paging, and after the notifier email, the assignee name, the reporter tier and the plays of this round).
 
-| # | Query | Before (ms) | After (ms) |
-|---|---|---|---|
-| 15 | 5 cm_queue (function) | 192.790 | 29.642 |
-| 14 | 5 open reports | 0.073 | 0.073 |
+| # | Query | Before (ms) | After paging (ms) | After the whole round (ms) |
+|---|---|---|---|---|
+| 15 | 5 cm_queue (function) | 192.790 | 29.642 | 37.323 |
+| 14 | 5 open reports | 0.073 | 0.073 | 0.163 |
 
-The other 15 rows of the rerun stayed within noise of the first run (cm_send 24.6 ms, cm_history 19.0, cm_board 17.0, cm_post_comments 16.6, cm_request_board 15.8; every statement under 1 ms). The machine was busier than in the first run (cm_send went from 12.8 to 24.6 with no change in that function), so the 20 ms budget is not shown on an idle box: `cm_queue` is now 6.5 times faster and sits 13 ms above the trivial functions in the same run, which is the cost of expanding the 50 items of one page. The section "Summary" above is the first run; the full plans below are the first run too, except plan 15 which changed shape (one aggregate on `cm_reports_status_idx` instead of one loop pass per cluster).
+The 20 ms budget is not met at 300 open reports: the page of 50 items still builds each item with about eight small statements (about 0.5 ms each). In the same run a trivial function (`cm_send`) takes 13.8 ms, so the call overhead of this box is about 13 ms and `cm_queue` costs about 24 ms above it. It is 5 times faster than before and flat in the number of open reports (the cost is the page, not the backlog). Building the page with fewer statements per item (one join for the head report, the reasons and the assignee) is the next step if the owner wants the budget met; it was not done in this round. The "Summary" and "Plans" below are the first run, before this change.
 
 ## Plans
 

@@ -167,7 +167,7 @@ begin
     create table public.cm_rate_buckets (
       id bigint generated always as identity primary key,
       user_id uuid not null constraint cm_rate_buckets_user_id_fkey references public.profiles(id) on delete cascade,
-      bucket text not null constraint cm_rate_buckets_bucket_check check (bucket in ('gif_search', 'gif_search_day', 'gif_trending')),
+      bucket text not null constraint cm_rate_buckets_bucket_check check (bucket in ('gif_search', 'gif_search_day', 'gif_trending', 'export')),
       window_start timestamptz not null,
       hits integer not null default 0,
       constraint cm_rate_buckets_window_key unique (user_id, bucket, window_start)
@@ -444,6 +444,12 @@ begin
   where not exists (select 1 from public.cm_link_allow l where l.domain = d.domain and l.site_id is null);
 
   -- Functions.
+  -- A database that ran an earlier C04 of this lot (o1-scratch): the rate buckets gained 'export' (R-C-7).
+  if pg_get_constraintdef((select c.oid from pg_constraint c where c.conname = 'cm_rate_buckets_bucket_check' and c.conrelid = 'public.cm_rate_buckets'::regclass)) not like '%export%' then
+    alter table public.cm_rate_buckets drop constraint cm_rate_buckets_bucket_check;
+    alter table public.cm_rate_buckets add constraint cm_rate_buckets_bucket_check check (bucket in ('gif_search', 'gif_search_day', 'gif_trending', 'export'));
+  end if;
+
   execute $f$create or replace function public.cm_c04_audit(p_actor uuid, p_role text, p_site text, p_space bigint, p_action text, p_target_type text, p_target_id text, p_target_user uuid, p_rule text, p_reason text, p_automated boolean, p_duration_s int, p_report bigint, p_appeal bigint, p_bundle bigint, p_detail jsonb)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare v_id bigint;
@@ -689,7 +695,7 @@ declare
   v_dest public.cm_spaces%rowtype; v_rule text; v_extra int;
   v_fx jsonb := '{}'::jsonb; v_bundle bigint; v_role text; v_ids jsonb := '[]'::jsonb; v_first bigint; v_res jsonb;
   v_rep public.cm_reports%rowtype; v_status text; v_restr boolean := false; v_notice bigint; v_heavy boolean := false;
-  v_r record; v_have_rep boolean := false;
+  v_r record; v_have_rep boolean := false; v_ap public.cm_appeals%rowtype; v_aph public.cm_mod_actions; v_owner uuid;
 begin
   perform public.cm_pre(p_actor);
   if v_n < 1 or v_n > 4 then perform public.cm_raise('action_invalid'); end if;
@@ -726,12 +732,19 @@ begin
     if not found then perform public.cm_raise('not_found'); end if;
     if v_rep.space_id is not null then select * into v_space from public.cm_spaces where id = v_rep.space_id; v_has_space := true; end if;
     v_site := v_rep.site_id; v_user := v_rep.target_author;
+  elsif v_tt = 'appeal' then
+    select * into v_ap from public.cm_appeals where id = p_target_id::bigint;
+    if not found then perform public.cm_raise('not_found'); end if;
+    select * into v_aph from public.cm_mod_actions a where a.bundle_id = v_ap.bundle_id and not (a.detail ? 'undo_of') order by a.id limit 1;
+    if v_aph.space_id is not null then select * into v_space from public.cm_spaces where id = v_aph.space_id; v_has_space := true; end if;
+    v_site := coalesce(v_aph.site_id, 'kpop'); v_user := v_ap.user_id;
   else
     perform public.cm_raise('action_invalid');
   end if;
   v_arole := public.cm_role_in(case when v_has_space then v_space.id end, p_actor);
   v_rank := public.cm_rank(v_arole);
   if v_rank < 1 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'not_staff')); end if;
+  if v_tt = 'appeal' and (exists (select 1 from jsonb_array_elements(v_items) e where e.value ->> 'action' is distinct from 'escalate') or v_ap.status <> 'open') then perform public.cm_raise('action_invalid'); end if;
   -- every action, before any effect
   for v_it in select value from jsonb_array_elements(v_items) loop
     v_act := v_it ->> 'action';
@@ -747,7 +760,7 @@ begin
       or (v_act in ('slow_mode', 'lockdown') and (v_tt = 'channel' or (v_act = 'lockdown' and v_tt = 'space')))
       or v_act in ('report_dismiss', 'escalate')
     ) then perform public.cm_raise('action_invalid'); end if;
-    if v_act not in ('community_mute', 'community_ban', 'lift') and not v_has_space then perform public.cm_raise('action_invalid'); end if;
+    if v_act not in ('community_mute', 'community_ban', 'lift') and not v_has_space and v_tt <> 'appeal' then perform public.cm_raise('action_invalid'); end if;
     v_key := case when v_act = 'mute' then case when coalesce(v_dur, 0) > 86400 then 'mute_long' else 'mute_short' end
                   when v_act = 'ban' then case when v_dur is null then 'ban_permanent' else 'ban_timed' end
                   else v_act end;
@@ -776,7 +789,7 @@ begin
     if v_act = 'delete' and v_is_content and v_cstatus = 'deleted' then perform public.cm_raise('action_invalid'); end if;
     if v_act = 'restore' and v_is_content and v_cstatus <> 'hidden' then perform public.cm_raise('action_invalid'); end if;
     if v_act = 'approve' and v_is_content and v_cstatus <> 'held' then perform public.cm_raise('action_invalid'); end if;
-    if v_act in ('report_dismiss', 'escalate') and p_report is null then perform public.cm_raise('action_invalid'); end if;
+    if v_act in ('report_dismiss', 'escalate') and p_report is null and v_tt <> 'appeal' then perform public.cm_raise('action_invalid'); end if;
     if v_act = 'feature' and (not v_is_content or v_cstatus <> 'visible') then perform public.cm_raise('action_invalid'); end if;
     if v_act = any (v_user_sanc) or v_act in ('hide', 'delete') then v_user_acts := true; end if;
     if v_act = any (v_restricting) then v_restr := true; end if;
@@ -806,7 +819,7 @@ begin
   v_role := public.cm_c04_actor_role(case when v_has_space then v_space.id end, p_actor);
   for v_it in select value from jsonb_array_elements(v_items) loop
     v_res := public.cm_mod_apply(p_actor, v_role, v_site, case when v_has_space then v_space.id end, v_it ->> 'action', v_tt, p_target_id, v_user, p_rule, p_reason, false,
-                                 (v_it ->> 'duration_s')::int, p_report, null, v_bundle, coalesce(v_it -> 'detail', '{}'::jsonb), v_fx);
+                                 (v_it ->> 'duration_s')::int, p_report, case when v_tt = 'appeal' then p_target_id::bigint end, v_bundle, coalesce(v_it -> 'detail', '{}'::jsonb), v_fx);
     v_fx := v_res -> 'fx';
     v_ids := v_ids || to_jsonb((v_res ->> 'id')::bigint);
     if v_first is null then v_first := (v_res ->> 'id')::bigint; end if;
@@ -815,6 +828,14 @@ begin
   end loop;
   if v_has_space then
     update public.cm_members set last_staff_action_at = now() where space_id = v_space.id and user_id = p_actor;
+  end if;
+  -- an appeal sent to the owner: the owner decides it
+  if v_tt = 'appeal' then
+    select user_id into v_owner from public.cm_staff where role = 'owner' order by id limit 1;
+    if v_owner is not null then
+      update public.cm_appeals set assigned_to = v_owner where id = v_ap.id;
+      v_fx := public.cm_fx_add(v_fx, 'alerts', jsonb_build_object('kind', 'escalation', 'space_id', case when v_has_space then v_space.id end, 'ref', 'appeal:' || v_ap.id));
+    end if;
   end if;
   -- the reports of the target are resolved together
   if p_report is not null then
@@ -943,7 +964,7 @@ begin
       end if;
     end if;
   end if;
-  return jsonb_build_object('report_id', v_rep, 'hidden', v_bundle is not null, 'bundle_id', v_bundle, 'effects', v_fx);
+  return jsonb_build_object('report_id', v_rep, 'reference', 'N-' || to_char(now() at time zone 'UTC', 'YYMM') || '-' || lpad(v_rep::text, 4, '0'), 'hidden', v_bundle is not null, 'bundle_id', v_bundle, 'effects', v_fx);
 end $$;
   $f$;
 
@@ -1072,9 +1093,10 @@ begin
       'target', jsonb_build_object('type', p_tt, 'id', p_tid),
       'title', array_length(v_ids, 1) || case when array_length(v_ids, 1) = 1 then ' report' else ' reports' end || ' · ' || array_to_string(v_reasons, ', '),
       'reasons', to_jsonb(v_reasons), 'report_ids', to_jsonb(v_ids), 'report_count', array_length(v_ids, 1), 'appeal_id', null, 'hidden', v_tstatus = 'hidden',
-      'assigned_to', case when v_assigned is null then null else jsonb_build_object('id', v_assigned, 'handle', coalesce((select username from public.profiles where id = v_assigned), '')) end,
+      'assigned_to', case when v_assigned is null then null else jsonb_build_object('id', v_assigned, 'handle', coalesce((select username from public.profiles where id = v_assigned), ''), 'name', coalesce((select coalesce(display_name, username) from public.profiles where id = v_assigned), '')) end,
       'author', case when v_head.target_author is null then null else jsonb_build_object('id', v_head.target_author, 'handle', coalesce((select username from public.profiles where id = v_head.target_author), '')) end,
-      'excerpt', case when p_tt in ('message', 'comment') then to_jsonb(left(coalesce(v_tbody, ''), 120)) else null end);
+      'excerpt', case when p_tt in ('message', 'comment') then to_jsonb(left(coalesce(v_tbody, ''), 120)) else null end,
+      'notifier_email', (select r.notifier ->> 'email' from public.cm_reports r where r.id = any (v_ids) and r.is_notice and nullif(r.notifier ->> 'email', '') is not null order by r.id limit 1));
 end $$;
   $f$;
 
@@ -1111,8 +1133,8 @@ begin
       'target', jsonb_build_object('type', 'appeal', 'id', v_ap.id::text),
       'title', 'Appeal by @' || coalesce((select username from public.profiles where id = v_ap.user_id), '') || ' · ' || (select string_agg(x.action, ' + ' order by x.id) from unnest(v_rows) x),
       'reasons', '[]'::jsonb, 'report_ids', '[]'::jsonb, 'report_count', 0, 'appeal_id', v_ap.id, 'hidden', false,
-      'assigned_to', case when v_ap.assigned_to is null then null else jsonb_build_object('id', v_ap.assigned_to, 'handle', coalesce((select username from public.profiles where id = v_ap.assigned_to), '')) end,
-      'author', jsonb_build_object('id', v_ap.user_id, 'handle', coalesce((select username from public.profiles where id = v_ap.user_id), '')), 'excerpt', left(v_ap.body, 120));
+      'assigned_to', case when v_ap.assigned_to is null then null else jsonb_build_object('id', v_ap.assigned_to, 'handle', coalesce((select username from public.profiles where id = v_ap.assigned_to), ''), 'name', coalesce((select coalesce(display_name, username) from public.profiles where id = v_ap.assigned_to), '')) end,
+      'author', jsonb_build_object('id', v_ap.user_id, 'handle', coalesce((select username from public.profiles where id = v_ap.user_id), '')), 'excerpt', left(v_ap.body, 120), 'notifier_email', null);
   end loop;
   v_all := v_all || v_app;
   select coalesce(jsonb_agg(x.v order by (x.v ->> 'priority')::int, x.v ->> 'created_at', x.v ->> 'key'), '[]'::jsonb) into v_sorted
@@ -1131,11 +1153,12 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
   $f$;
 
-  execute $f$create or replace function public.cm_queue_item(p_actor uuid, p_key text)
+  drop function if exists public.cm_queue_item(uuid, text);
+  execute $f$create or replace function public.cm_queue_item(p_actor uuid, p_key text, p_radius int default 10)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_page jsonb; v_item jsonb; v_ids bigint[]; v_tt text; v_tid text; v_m public.cm_messages%rowtype; v_before jsonb := '[]'::jsonb; v_after jsonb := '[]'::jsonb; v_target jsonb := null;
-  v_author uuid; v_sp bigint; v_auth jsonb := null; v_reporters jsonb := '[]'::jsonb; v_r record; v_done int; v_led int; v_ap public.cm_appeals%rowtype; v_apj jsonb := null; v_snap jsonb;
+  v_author uuid; v_sp bigint; v_auth jsonb := null; v_reporters jsonb := '[]'::jsonb; v_r record; v_done int; v_led int; v_ap public.cm_appeals%rowtype; v_apj jsonb := null; v_snap jsonb; v_radius int := least(greatest(coalesce(p_radius, 10), 1), 50);
 begin
   v_page := public.cm_queue(p_actor => p_actor, p_limit => 100);
   select x.v into v_item from jsonb_array_elements(v_page -> 'items') x(v) where x.v ->> 'key' = p_key;
@@ -1146,8 +1169,8 @@ begin
   if v_tt = 'message' then
     select * into v_m from public.cm_messages where id = v_tid::bigint;
     if found then
-      select coalesce(jsonb_agg(public.cm_c04_staff_msg(b.id, false) order by b.seq), '[]'::jsonb) into v_before from (select id, seq from public.cm_messages where channel_id = v_m.channel_id and seq < v_m.seq order by seq desc limit 10) b;
-      select coalesce(jsonb_agg(public.cm_c04_staff_msg(b.id, false) order by b.seq), '[]'::jsonb) into v_after from (select id, seq from public.cm_messages where channel_id = v_m.channel_id and seq > v_m.seq order by seq limit 10) b;
+      select coalesce(jsonb_agg(public.cm_c04_staff_msg(b.id, false) order by b.seq), '[]'::jsonb) into v_before from (select id, seq from public.cm_messages where channel_id = v_m.channel_id and seq < v_m.seq order by seq desc limit v_radius) b;
+      select coalesce(jsonb_agg(public.cm_c04_staff_msg(b.id, false) order by b.seq), '[]'::jsonb) into v_after from (select id, seq from public.cm_messages where channel_id = v_m.channel_id and seq > v_m.seq order by seq limit v_radius) b;
       v_target := public.cm_c04_staff_msg(v_m.id, true);
     end if;
   end if;
@@ -1158,16 +1181,18 @@ begin
       'account_age_days', floor(extract(epoch from (now() - (select created_at from public.profiles where id = v_author))) / 86400)::int,
       'is_new_member', v_sp is not null and public.cm_tier(v_sp, v_author) = 'new',
       'sanctions_here', (select count(*) from public.cm_sanctions s where s.user_id = v_author and (v_sp is null or s.space_id = v_sp)),
-      'prior_upheld_reports', (select count(*) from public.cm_reports r where r.target_author = v_author and r.status = 'actioned'));
+      'prior_upheld_reports', (select count(*) from public.cm_reports r where r.target_author = v_author and r.status = 'actioned'),
+      'plays', (select count(*) from public.plays pl where pl.player_id = v_author));
   end if;
   for v_r in select * from public.cm_reports r where r.id = any (v_ids) order by r.id loop
     if v_r.reporter_id is not null then
       select count(*), count(*) filter (where d.status = 'actioned') into v_done, v_led from (
         select r2.status from public.cm_reports r2 where r2.reporter_id = v_r.reporter_id and r2.status in ('actioned', 'dismissed') order by r2.id desc limit 10) d;
       v_reporters := v_reporters || jsonb_build_object('id', v_r.reporter_id, 'handle', (select username from public.profiles where id = v_r.reporter_id),
+        'tier', case when v_sp is not null and exists (select 1 from public.cm_members m where m.space_id = v_sp and m.user_id = v_r.reporter_id and m.status = 'active') then to_jsonb(public.cm_tier(v_sp, v_r.reporter_id)) else null end,
         'reliability', case when v_done < 3 then 'new' when v_led::numeric / v_done >= 0.5 then 'reliable' else 'unreliable' end, 'led_to_action', v_led, 'of', v_done, 'reason', v_r.reason, 'at', public.cm_iso(v_r.created_at));
     else
-      v_reporters := v_reporters || jsonb_build_object('id', null, 'handle', null, 'reliability', 'new', 'led_to_action', 0, 'of', 0, 'reason', v_r.reason, 'at', public.cm_iso(v_r.created_at));
+      v_reporters := v_reporters || jsonb_build_object('id', null, 'handle', null, 'tier', null, 'reliability', 'new', 'led_to_action', 0, 'of', 0, 'reason', v_r.reason, 'at', public.cm_iso(v_r.created_at));
     end if;
   end loop;
   if (v_item ->> 'appeal_id') is not null then
@@ -1204,7 +1229,8 @@ begin
              'actor', case when a.actor_id is null then null else jsonb_build_object('id', a.actor_id, 'handle', coalesce((select username from public.profiles where id = a.actor_id), '')) end,
              'actor_role', a.actor_role, 'action', a.action, 'target_type', a.target_type, 'target_id', a.target_id,
              'target_user', case when a.target_user is null then null else jsonb_build_object('id', a.target_user, 'handle', coalesce((select username from public.profiles where id = a.target_user), '')) end,
-             'rule', a.rule, 'reason', a.reason, 'automated', a.automated, 'duration_s', a.duration_s, 'report_id', a.report_id, 'appeal_id', a.appeal_id) j
+             'rule', a.rule, 'reason', a.reason, 'automated', a.automated, 'duration_s', a.duration_s, 'report_id', a.report_id, 'appeal_id', a.appeal_id,
+             'undone', exists (select 1 from public.cm_mod_actions u where u.detail ->> 'undo_of' = a.bundle_id::text)) j
       from public.cm_mod_actions a
      where (p_site is null or a.site_id = p_site) and (p_space is null or a.space_id = p_space)
        and (v_global or (a.space_id is not null and (public.cm_rank(public.cm_role_in(a.space_id, p_actor)) >= 3
@@ -1262,7 +1288,7 @@ begin
       select count(*), count(*) filter (where p.status = 'reversed') into v_ap, v_rev from public.cm_appeals p where p.status <> 'open' and exists (select 1 from public.cm_mod_actions a where a.bundle_id = p.bundle_id and a.actor_id = v_r.user_id and not (a.detail ? 'undo_of'));
       select count(*) into v_dec from public.cm_appeals p where p.decided_by = v_r.user_id;
       v_out := v_out || jsonb_build_object('user', public.cm_author(v_r.user_id, null), 'role', v_r.role, 'space_id', null, 'probation_until', null, 'actions_30d', v_n30,
-                                           'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end, 'appeals_decided', v_dec, 'last_staff_action_at', null, 'away', false);
+                                           'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end, 'appeals_decided', v_dec, 'last_staff_action_at', null, 'away', false, 'two_step', public.cm_c04_two_step(v_r.user_id), 'probation_extended', false);
     end loop;
   end if;
   for v_r in select m.* from public.cm_members m where m.status = 'active' and m.role <> 'member' and (p_space is null or m.space_id = p_space)
@@ -1274,7 +1300,9 @@ begin
     v_out := v_out || jsonb_build_object('user', public.cm_author(v_r.user_id, v_r.space_id),
       'role', case when public.cm_role_in(v_r.space_id, v_r.user_id) = 'probation' then 'probation' when v_r.role = 'space_admin' then 'space_admin' else 'moderator' end,
       'space_id', v_r.space_id, 'probation_until', public.cm_iso(v_r.probation_until), 'actions_30d', v_n30, 'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end,
-      'appeals_decided', v_dec, 'last_staff_action_at', public.cm_iso(v_r.last_staff_action_at), 'away', now() - v_last > interval '30 days');
+      'appeals_decided', v_dec, 'last_staff_action_at', public.cm_iso(v_r.last_staff_action_at), 'away', now() - v_last > interval '30 days',
+      'two_step', public.cm_c04_two_step(v_r.user_id),
+      'probation_extended', exists (select 1 from public.cm_mod_actions a where a.action = 'role_grant' and a.space_id = v_r.space_id and a.target_user = v_r.user_id and a.detail ? 'probation_extended'));
   end loop;
   return jsonb_build_object('staff', v_out);
 end $$;
@@ -1408,14 +1436,13 @@ begin
 end $$;
   $f$;
 
-  execute $f$create or replace function public.cm_my_notice(p_id bigint)
+  execute $f$create or replace function public.cm_c04_notice(p_uid uuid, p_id bigint)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
-  v_uid uuid := auth.uid(); v_head public.cm_mod_actions; v_n int; v_space public.cm_spaces%rowtype; v_has_space boolean := false; v_content jsonb := null; v_channel jsonb := null;
+  v_uid uuid := p_uid; v_head public.cm_mod_actions; v_n int; v_space public.cm_spaces%rowtype; v_has_space boolean := false; v_content jsonb := null; v_channel jsonb := null;
   v_rep public.cm_reports%rowtype; v_ap public.cm_appeals%rowtype; v_has_ap boolean := false; v_expired boolean; v_what jsonb; v_active timestamptz; v_active_n int; v_any_null boolean; v_sanc_n int; v_lifted_n int;
   v_how text; v_gif boolean; v_m public.cm_messages%rowtype; v_c public.cm_comments%rowtype; v_p public.cm_posts%rowtype; v_ch public.cm_channels%rowtype; v_state text; v_rule text; v_auto boolean;
 begin
-  if v_uid is null then perform public.cm_raise('unauthorized'); end if;
   select count(*) into v_n from public.cm_mod_actions a
    where a.bundle_id = p_id and not (a.detail ? 'undo_of') and a.target_user = v_uid and a.action in ('hide', 'delete', 'warn', 'mute', 'ban', 'community_mute', 'community_ban', 'age_hold', 'gif_block');
   if v_n = 0 or exists (select 1 from public.cm_mod_actions a where a.detail ->> 'undo_of' = p_id::text) then perform public.cm_raise('not_your_notice'); end if;
@@ -1463,6 +1490,28 @@ begin
                                  'decided_at', case when v_has_ap then public.cm_iso(v_ap.decided_at) else null end, 'note', case when v_has_ap then v_ap.decision_note else null end),
     'active_until', case when v_active_n > 0 and not v_any_null then public.cm_iso(v_active) else null end,
     'lifted', v_sanc_n > 0 and v_sanc_n = v_lifted_n, 'automated', coalesce(v_auto, false));
+end $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_my_notice(p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then perform public.cm_raise('unauthorized'); end if;
+  return public.cm_c04_notice(auth.uid(), p_id);
+end $$;
+  $f$;
+
+  -- The statement of a notice for the staff side (the heavy-case email): the actor is staff of the space of the notice, or global staff.
+  execute $f$create or replace function public.cm_notice_of(p_actor uuid, p_user uuid, p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_head public.cm_mod_actions;
+begin
+  perform public.cm_pre(p_actor);
+  select * into v_head from public.cm_mod_actions a where a.bundle_id = p_id and not (a.detail ? 'undo_of') and a.target_user = p_user
+     and a.action in ('hide', 'delete', 'warn', 'mute', 'ban', 'community_mute', 'community_ban', 'age_hold', 'gif_block') order by a.id limit 1;
+  if not found or exists (select 1 from public.cm_mod_actions a where a.detail ->> 'undo_of' = p_id::text) then perform public.cm_raise('not_your_notice'); end if;
+  if public.cm_rank(public.cm_role_in(v_head.space_id, p_actor)) < 1 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'not_staff')); end if;
+  return public.cm_c04_notice(p_user, p_id);
 end $$;
   $f$;
 
@@ -1542,6 +1591,71 @@ returns jsonb language sql stable security definer set search_path = public as $
     'ids', coalesce((select jsonb_agg(b.provider || ':' || b.gif_id order by b.id) from public.cm_gif_blocks b where b.kind = 'gif' and b.lifted_at is null), '[]'::jsonb),
     'terms', coalesce((select jsonb_agg(b.term order by b.id) from public.cm_gif_blocks b where b.kind = 'term' and b.lifted_at is null), '[]'::jsonb))
 $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_c04_two_step(p_uid uuid)
+returns boolean language plpgsql stable security definer set search_path = public as $$
+declare v boolean;
+begin
+  if to_regclass('auth.mfa_factors') is null then return null; end if;
+  execute 'select exists (select 1 from auth.mfa_factors f where f.user_id = $1 and f.status = ''verified'')' into v using p_uid;
+  return v;
+end $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_gif_block_list(p_actor uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform public.cm_pre(p_actor);
+  perform public.cm_need_rank(p_actor, null, 'global_admin');
+  return jsonb_build_object('blocks', coalesce((
+    select jsonb_agg(jsonb_build_object('id', b.id, 'kind', b.kind, 'provider', b.provider, 'gif_id', b.gif_id, 'term', b.term, 'title', m.title, 'still_url', m.still_url, 'rule', b.rule,
+             'reason', b.reason, 'places_removed', b.places_removed,
+             'created_by', case when b.created_by is null then null else jsonb_build_object('id', b.created_by, 'handle', coalesce((select username from public.profiles where id = b.created_by), '')) end,
+             'created_at', public.cm_iso(b.created_at)) order by b.id)
+      from public.cm_gif_blocks b left join public.cm_gif_media m on b.kind = 'gif' and m.provider = b.provider and m.gif_id = b.gif_id where b.lifted_at is null), '[]'::jsonb));
+end $$;
+  $f$;
+
+  -- "Who moderates": the active staff of a site (never on probation, never away).
+  execute $f$create or replace function public.cm_public_staff(p_site text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_out jsonb := '[]'::jsonb; r record; v_a jsonb;
+begin
+  for r in select s.user_id from public.cm_staff s where not public.is_editorial(s.user_id) order by s.id loop
+    v_a := public.cm_author(r.user_id, null);
+    if v_a is not null and v_a ->> 'flair' is not null then v_out := v_out || jsonb_build_array(jsonb_build_object('handle', v_a ->> 'handle', 'flair', v_a ->> 'flair', 'where', 'All spaces')); end if;
+  end loop;
+  for r in select m.user_id, sp.id as space_id, sp.name from public.cm_members m join public.cm_spaces sp on sp.id = m.space_id
+            where sp.site_id = p_site and sp.status <> 'closed' and m.status = 'active' and m.role <> 'member' and not exists (select 1 from public.cm_staff s where s.user_id = m.user_id)
+              and not (m.probation_until is not null and m.probation_until > now())
+              and now() - greatest(coalesce(m.last_staff_action_at, 'epoch'::timestamptz), coalesce(m.last_seen_at, 'epoch'::timestamptz)) <= interval '30 days'
+            order by sp.id, (select username from public.profiles where id = m.user_id) collate "C" loop
+    v_a := public.cm_author(r.user_id, r.space_id);
+    if v_a ->> 'flair' is not null then v_out := v_out || jsonb_build_array(jsonb_build_object('handle', v_a ->> 'handle', 'flair', v_a ->> 'flair', 'where', r.name)); end if;
+  end loop;
+  return jsonb_build_object('staff', v_out);
+end $$;
+  $f$;
+
+  -- One audit line when a moderator reveals the blurred text of a queue item.
+  execute $f$create or replace function public.cm_queue_reveal(p_actor uuid, p_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_page jsonb; v_item jsonb; v_tt text; v_site text := 'kpop'; v_space bigint; v_role text;
+begin
+  v_page := public.cm_queue(p_actor => p_actor, p_limit => 100);
+  select x.v into v_item from jsonb_array_elements(v_page -> 'items') x(v) where x.v ->> 'key' = p_key;
+  if v_item is null then perform public.cm_raise('not_found'); end if;
+  v_tt := v_item -> 'target' ->> 'type';
+  if v_tt = 'appeal' then perform public.cm_raise('action_invalid'); end if;
+  v_space := nullif(v_item ->> 'space_id', '')::bigint;
+  if v_space is not null then select site_id into v_site from public.cm_spaces where id = v_space; end if;
+  v_role := public.cm_c04_actor_role(v_space, p_actor);
+  perform public.cm_c04_audit(p_actor, v_role, v_site, v_space, 'reveal', case when v_tt = 'url' then 'report' else v_tt end,
+                              case when v_tt = 'url' then (v_item -> 'report_ids' ->> 0) else v_item -> 'target' ->> 'id' end, nullif(v_item -> 'author' ->> 'id', '')::uuid,
+                              null, null, false, null, nullif(v_item -> 'report_ids' ->> 0, '')::bigint, null, nextval('public.cm_bundle_seq'), jsonb_build_object('key', p_key));
+  return jsonb_build_object('ok', true);
+end $$;
   $f$;
 
   execute $f$create or replace function public.cm_gif_block(p_actor uuid, p_provider text, p_gif_id text, p_rule text, p_reason text, p_report bigint default null)
@@ -1665,7 +1779,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_start timestamptz; v_hits int;
 begin
   perform public.cm_pre(p_actor);
-  if p_bucket is null or p_bucket not in ('gif_search', 'gif_search_day', 'gif_trending') or p_window_s < 1 or p_max < 1 then perform public.cm_raise('body_invalid'); end if;
+  if p_bucket is null or p_bucket not in ('gif_search', 'gif_search_day', 'gif_trending', 'export') or p_window_s < 1 or p_max < 1 then perform public.cm_raise('body_invalid'); end if;
   v_start := to_timestamp(floor(extract(epoch from now()) / p_window_s) * p_window_s);
   insert into public.cm_rate_buckets (user_id, bucket, window_start, hits) values (p_actor, p_bucket, v_start, 1)
   on conflict (user_id, bucket, window_start) do update set hits = public.cm_rate_buckets.hits + 1
@@ -1711,6 +1825,12 @@ end $$;
   perform public.cm_grant_fn('cm_c04_staff_spaces', 'none');
   perform public.cm_grant_fn('cm_c04_staff_msg', 'none');
   perform public.cm_grant_fn('cm_c04_queue_group', 'none');
+  perform public.cm_grant_fn('cm_c04_notice', 'none');
+  perform public.cm_grant_fn('cm_c04_two_step', 'none');
+  perform public.cm_grant_fn('cm_notice_of', 'service');
+  perform public.cm_grant_fn('cm_gif_block_list', 'service');
+  perform public.cm_grant_fn('cm_public_staff', 'public');
+  perform public.cm_grant_fn('cm_queue_reveal', 'service');
   perform public.cm_grant_fn('cm_c04_pick_decider', 'none');
 
   -- Self-check.
@@ -1725,5 +1845,5 @@ end $$;
   if not has_function_privilege('service_role', 'public.cm_mod_act(uuid,text,text,jsonb,bigint,text,text,text,bigint)', 'execute') or not has_function_privilege('authenticated', 'public.cm_my_notice(bigint)', 'execute') then
     raise exception 'C04 self-check: a grant is missing';
   end if;
-  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_group', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 37 then raise exception 'C04 self-check: a function is missing'; end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_group', 'cm_c04_notice', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 43 then raise exception 'C04 self-check: a function is missing'; end if;
 end $cm04$;

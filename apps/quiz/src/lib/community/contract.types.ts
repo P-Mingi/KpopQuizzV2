@@ -115,7 +115,8 @@ export interface CmDoc { type: 'doc'; content: Array<{ type: string; attrs?: Jso
 export interface CmPostRow {
   id: Id; space_id: Id; channel_id: Id; site_id: SiteId; author_id: Uuid | null; author_kind: AuthorKind; title: string; slug: string;
   body: CmDoc | null; body_text: string | null; word_count: number; summary: string | null; flair: string;
-  cover: { kind: 'library'; photo_id: number } | { kind: 'generated' } | null; spoiler_arc_ord: number | null; status: ContentStatus;
+  cover: { kind: 'library'; photo_id: number } | { kind: 'generated' } | null; spoiler_arc_ord: number | null;
+  /** The series a Lounge post talks about (R-C-1): required with a spoiler arc in the anime Lounge, null elsewhere. Optional in the type, always present in an answer. */ series_group_id?: number | null; status: ContentStatus;
   locked_at: Iso | null; pinned_at: Iso | null; featured_at: Iso | null; featured_by: Uuid | null; search_opt_in: boolean; indexable: boolean;
   heart_count: number; comment_count: number; hot_score: number; last_activity_at: Iso; edited_at: Iso | null; created_at: Iso;
   updated_at: Iso; legacy_ref: string | null; legal_hold: boolean;
@@ -162,7 +163,9 @@ export interface CmModApplicationRow {
 export interface CmInviteRow { id: Id; space_id: Id; code_hash: string; max_uses: number; uses: number; expires_at: Iso | null; created_by: Uuid; created_at: Iso }
 export interface CmStatsDailyRow {
   id: Id; site_id: SiteId; space_id: Id | null; day: string; messages: number; posts: number; comments: number; posters: number;
-  new_members: number; reports: number; actions: Record<string, number>; median_review_s: number | null;
+  new_members: number; reports: number;
+  /** A per-space row: the count of each action. A whole-site row (`space_id` null, one per site and day): `removed` (a map per rule code R1 to R10, S1 to S3, LAW), `mutes`, `space_bans`, `community_bans`, `appeals`, `reversed`. */
+  actions: Record<string, number | Record<string, number>>; /** Whole-site rows: median seconds from report to resolution of the reports resolved that day, null when none. */ median_review_s: number | null;
 }
 export interface CmDigestSendRow { id: Id; user_id: Uuid; week: string; sent_at: Iso }
 /** New in the contract (plan 6.5 names "notes" without a table). */
@@ -181,7 +184,7 @@ export interface CmRateBucketRow { id: Id; user_id: Uuid; bucket: GifBucket; win
 /** The stand-in of a `creator_notifications` row (C06). `sources` lists the actors of a grouped row, oldest first. */
 export interface CmNotificationRow {
   id: Id; user_id: Uuid; type: CmNotificationType; site_id: SiteId; group_key: string; sources: Array<{ actor: Uuid | null; ref: string; at: Iso }>;
-  payload: { space_id?: Id; channel_id?: Id; message_id?: Id; post_id?: Id; comment_id?: Id; bundle_id?: Id; appeal_id?: Id; role?: string; space_status?: string };
+  payload: { space_id?: Id; channel_id?: Id; message_id?: Id; post_id?: Id; comment_id?: Id; bundle_id?: Id; appeal_id?: Id; role?: string; space_status?: string; /** `away`: the owner's reminder to a moderator who has not been seen for 30 days. */ reminder?: 'away' };
   is_read: boolean; created_at: Iso;
 }
 
@@ -228,7 +231,7 @@ export interface CmCommentPage { comments: CmCommentOut[]; next_cursor: string |
 export interface CmPostCard {
   id: Id; space_id: Id; slug: string; title: string; flair: string; author: CmAuthor | null; author_kind: AuthorKind;
   excerpt: string; cover: CmPostRow['cover']; status: ContentStatus; held_for_viewer: boolean; locked: boolean; pinned: boolean; featured: boolean;
-  heart_count: number; comment_count: number; spoiler_arc_ord: number | null; created_at: Iso; last_activity_at: Iso; hearted: boolean;
+  heart_count: number; comment_count: number; spoiler_arc_ord: number | null; /** See `CmPostRow.series_group_id`. */ series_group_id?: number | null; created_at: Iso; last_activity_at: Iso; hearted: boolean;
 }
 export interface CmPostFull extends CmPostCard {
   body: CmDoc | null; summary: string | null; word_count: number; edited_at: Iso | null; indexable: boolean; search_opt_in: boolean;
@@ -245,6 +248,7 @@ export interface CmSpaceView extends CmSpaceRow {
   /** Exact counts the page applies floors to. */
   posted_today: number; last_message_at: Iso | null; board_channel_id: Id | null; chat_channel_id: Id | null;
   open_event_room: Id | null; staff: Array<{ author: CmAuthor; role: StaffFlair }>;
+  /** Distinct authors of visible messages in the last 10 minutes ("Live now" needs 2). Always present in an answer. */ recent_writers_10m?: number;
   /** Space and site rules for the screens. */ rules_extra: string[];
 }
 export interface CmEventOut extends CmEventRow { reminder_count: number; reminded: boolean; live: boolean }
@@ -284,7 +288,40 @@ export interface CmNotice {
 export interface CmRequestRow {
   target: string; group_id: number | null; name: string; status: 'none' | SpaceStatus; votes: number; active_voters: number; eligible_voters: number;
   moderators_ready: number; would_moderate: number; viewer_voted: boolean; viewer_votes_left: number | null; reopen_goal: number | null;
+  /** Plays of the group in the last 90 days (gate T), null for a row without a group (the Bunnyverse Lounge). */ plays90?: number | null;
 }
+
+/** The public card of a member (S18). Redacting: `bio` is null unless the account is 18+ and has one; a banned, Team or unknown account is no card (null). */
+export interface CmProfileCard {
+  author: CmAuthor; /** The account's XP; the screen turns it into the level chip. Null when the profile has no XP column. */ level: { xp: number } | null;
+  /** When the member joined the space asked for, else null. */ since: Iso | null; bias: string | null; /** The three newest earned badges. */ badges: Array<{ id: string; name: string }>; bio: string | null;
+}
+export interface CmUserSpace { slug: string; name: string; role: StaffFlair | null }
+/** The fan's own export (`GET /api/community/me/export`). Each list holds at most 2000 rows, newest first; `truncated` says one was cut. */
+export interface CmMyExport {
+  generated_at: Iso; truncated: boolean;
+  posts: Array<{ id: Id; space_slug: string; title: string; flair: string; body_text: string | null; status: ContentStatus; created_at: Iso }>;
+  comments: Array<{ id: Id; post_id: Id; body: string | null; status: ContentStatus; created_at: Iso }>;
+  messages: Array<{ id: Id; channel_id: Id; space_slug: string; body: string | null; status: ContentStatus; created_at: Iso }>;
+}
+/** One active GIF block or search word (the console's list). `title` and `still_url` come from `cm_gif_media`, null for a word or a GIF the provider no longer knows. */
+export interface CmGifBlockView {
+  id: Id; kind: 'gif' | 'term'; provider: GifProvider | null; gif_id: string | null; term: string | null; title: string | null; still_url: string | null;
+  rule: RuleCode | null; reason: string | null; places_removed: number; created_by: { id: Uuid; handle: string } | null; created_at: Iso;
+}
+/** The fan's own view of the moderator application (`/community/apply`). */
+export interface CmApplyStatus {
+  application: {
+    id: Id; target: string; space_label: string; status: CmModApplicationRow['status']; created_at: Iso;
+    /** Submitted and interview: created_at + 7 days; null once decided. */ answer_by: Iso | null; /** Declined: decision + 90 days; null otherwise. */ reapply_from: Iso | null;
+  } | null;
+  eligibility: {
+    ok: boolean; reason?: 'age' | 'account_age' | 'sanction' | 'plays' | 'max_spaces' | 'not_onboarded';
+    /** The day the reason ends (`account_age`, `sanction`). */ from?: Iso; /** `plays`: the plays so far. */ played?: number; /** `sanction`: the notice of the sanction. */ notice?: Id;
+  };
+}
+/** One active staff member of a site, for "Who moderates" (never probation, never away). `where` is the space name, or "All spaces" for global staff. */
+export interface CmPublicStaff { handle: string; flair: StaffFlair; where: string }
 
 export interface CmReportSummary { total: number; led_to_action: number; month: string; items: Array<{ id: Id; reason: ReportReason; status: ReportStatus; at: Iso }> }
 export interface CmBlockView { user: CmAuthor; kind: BlockKind; at: Iso }
@@ -294,21 +331,23 @@ export interface CmQueueItem {
   key: string; source: 'reports' | 'held' | 'flags' | 'appeals' | 'escalations'; priority: 0 | 1 | 2 | 3; created_at: Iso; sla_due_at: Iso;
   space_id: Id | null; channel_id: Id | null; target: { type: ReportTargetType | 'appeal'; id: string };
   title: string; reasons: ReportReason[]; report_ids: Id[]; report_count: number; appeal_id: Id | null;
-  hidden: boolean; assigned_to: { id: Uuid; handle: string } | null; author: { id: Uuid; handle: string } | null; excerpt: string | null;
+  hidden: boolean; assigned_to: { id: Uuid; handle: string; /** Display name, for "Lucie is looking at this". */ name?: string } | null; author: { id: Uuid; handle: string } | null; excerpt: string | null;
+  /** The email a public notice came with (art. 16 decision email): staff views only, null for every other report. Always present in an answer; optional in the type so earlier fixtures compile. */ notifier_email?: string | null;
 }
 export interface CmQueuePage { items: CmQueueItem[]; next_cursor: string | null }
 export interface CmStaffMessage { id: Id; seq: number; author: CmAuthor | null; body: string | null; gif: GifStored | null; status: ContentStatus; at: Iso; reported: boolean }
 export interface CmQueueDetail {
   item: CmQueueItem; snapshot: JsonObject;
   context: { before: CmStaffMessage[]; target: CmStaffMessage | null; after: CmStaffMessage[]; post_title?: string | null; parent?: string | null };
-  author: { id: Uuid; handle: string; account_age_days: number; is_new_member: boolean; sanctions_here: number; prior_upheld_reports: number } | null;
-  reporters: Array<{ id: Uuid | null; handle: string | null; reliability: 'reliable' | 'new' | 'unreliable'; led_to_action: number; of: number; reason: ReportReason; at: Iso }>;
+  author: { id: Uuid; handle: string; account_age_days: number; is_new_member: boolean; sanctions_here: number; prior_upheld_reports: number; /** Quiz plays of the account (always present in an answer). */ plays?: number } | null;
+  reporters: Array<{ id: Uuid | null; handle: string | null; /** Tier in the space of the item ("trusted, counts twice"), null for a public notice or an item without a space (always present in an answer). */ tier?: Tier | null; reliability: 'reliable' | 'new' | 'unreliable'; led_to_action: number; of: number; reason: ReportReason; at: Iso }>;
   appeal: (CmAppealRow & { action_rows: CmModActionRow[] }) | null;
 }
 export interface CmAuditRow {
   id: Id; at: Iso; bundle_id: Id; actor: { id: Uuid; handle: string } | null; actor_role: ActorRole; action: ModAction; target_type: AuditTargetType;
   target_id: string | null; target_user: { id: Uuid; handle: string } | null; rule: RuleCode | null; reason: string | null; automated: boolean;
   duration_s: number | null; report_id: Id | null; appeal_id: Id | null;
+  /** True when an undo row of this bundle exists (always present in an answer). */ undone?: boolean;
 }
 export interface CmAuditPage { rows: CmAuditRow[]; next_cursor: string | null }
 
@@ -336,7 +375,7 @@ export interface PostResult { post: CmPostFull; held: boolean; effects: CmEffect
 export interface CommentResult { comment: CmCommentOut; held: boolean; post_comment_count: number; effects: CmEffects }
 export interface HeartResult { target_type: HeartTarget; target_id: Id; count: number; hearted: boolean }
 export interface PollVoteResult { poll: CmPollOut }
-export interface ReportResult { report_id: Id; hidden: boolean; bundle_id: Id | null; effects: CmEffects }
+export interface ReportResult { report_id: Id; /** The reference of the public notice form: `N-YYMM-NNNN` (year and month of the report, its id padded to 4). */ reference: string; hidden: boolean; bundle_id: Id | null; effects: CmEffects }
 export interface ModActItem { action: ModActAction; duration_s?: number | null; detail?: JsonObject }
 export interface ModActResult {
   bundle_id: Id; action_ids: Id[]; /** Null when no action restricts anything. */ notice_id: Id | null;
@@ -356,9 +395,14 @@ export interface DigestUser { user_id: Uuid; site_ids: SiteId[]; top_posts: Arra
 /** Admin reads. */
 export interface CmAdminSpace { id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
 export interface CmSiteFacts { site_id: SiteId; open_fandom_spaces: number; wap_mean_2w: number; wap_last_week: number; lounge_wap: Array<{ space_id: Id; wap_w1: number; wap_w2: number }> }
-export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number; reversal_rate: number | null; appeals_decided: number; last_staff_action_at: Iso | null; away: boolean }
-export interface CmApplicationView extends CmModApplicationRow { applicant: CmAuthor; account_age_days: number }
-export interface CmStatsRow { site_id: SiteId; space_id: Id | null; day: string; messages: number; posts: number; comments: number; posters: number; new_members: number; reports: number }
+export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number; reversal_rate: number | null; appeals_decided: number; last_staff_action_at: Iso | null; away: boolean;
+  /** A verified `auth.mfa_factors` row exists (server side, never sent to the browser as a factor); null when the auth schema has no factor table (never in production; always present in an answer). */ two_step?: boolean | null;
+  /** The one 30 day probation extension has been used (always present in an answer). */ probation_extended?: boolean }
+export interface CmApplicationView extends CmModApplicationRow { applicant: CmAuthor; account_age_days: number; /** Quiz plays of the applicant. */ plays?: number; /** No sanction in the last 90 days. */ clean_90d?: boolean }
+export interface CmStatsRow {
+  site_id: SiteId; space_id: Id | null; day: string; messages: number; posts: number; comments: number; posters: number; new_members: number; reports: number;
+  /** As `CmStatsDailyRow.actions` and `.median_review_s` (always present in an answer; whole-site rows have `space_id` null). */ actions?: CmStatsDailyRow['actions']; median_review_s?: number | null;
+}
 
 type Svc<T> = T & ArgActor;
 
@@ -396,7 +440,7 @@ export interface CmRpcMap {
   cm_post_create: {
     args: Svc<{
       p_space: Id; p_flair: string; p_title: string; p_slug: string; p_body: CmDoc; p_body_text: string; p_summary?: string | null;
-      p_cover?: CmPostRow['cover']; p_spoiler_arc_ord?: number | null; p_search_opt_in?: boolean; p_poll?: { options: string[]; closes_at: Iso } | null;
+      p_cover?: CmPostRow['cover']; p_spoiler_arc_ord?: number | null; p_series_group_id?: number | null; p_search_opt_in?: boolean; p_poll?: { options: string[]; closes_at: Iso } | null;
       p_hold?: FilterCategory | null; p_flag?: FilterCategory | null;
     }>;
     result: PostResult;
@@ -454,6 +498,10 @@ export interface CmRpcMap {
   cm_vote_request: { args: Svc<{ p_site: SiteId; p_target: string; p_on: boolean; p_would_mod?: boolean }>; result: { votes_left: number; row: CmRequestRow } };
   cm_apply: { args: Svc<{ p_space_target: string; p_site: SiteId; p_answers: JsonObject; p_adult: boolean; p_code_accepted: boolean }>; result: { application_id: Id } };
   cm_apply_withdraw: { args: Svc<{ p_application: Id }>; result: { ok: true } };
+  cm_apply_status: { args: Svc<{ p_site: SiteId }>; result: CmApplyStatus };
+  cm_my_export: { args: ArgActor; result: CmMyExport };
+  cm_probation_review: { args: Svc<{ p_space: Id; p_user: Uuid; p_action: 'confirm' | 'extend' | 'remind' }>; result: { member: CmMemberRow; effects: CmEffects } };
+  cm_queue_reveal: { args: Svc<{ p_key: string }>; result: { ok: true } };
   // ---- owner only (called by /api/admin/community/* after requireAdmin('api'))
   cm_space_create: {
     args: Svc<{ p_site: SiteId; p_kind: SpaceKind; p_group_id?: number | null; p_slug: string; p_name: string; p_fandom_name?: string | null; p_tagline?: string | null; p_welcome?: string | null; p_color?: string | null; p_text_color?: string | null; p_access?: SpaceAccess }>;
@@ -461,6 +509,7 @@ export interface CmRpcMap {
   };
   cm_space_set_status: { args: Svc<{ p_space: Id; p_status: SpaceStatus; p_access?: SpaceAccess | null }>; result: { space: CmSpaceRow; effects: CmEffects } };
   cm_staff_set: { args: Svc<{ p_user: Uuid; p_role: StaffRole | null; p_note?: string | null }>; result: { ok: true } };
+  cm_user_by_handle: { args: Svc<{ p_handle: string }>; result: { user: CmAuthor } };
   cm_filter_upsert: { args: Svc<{ p_term: string; p_lang: CmFilterTermRow['lang']; p_category: FilterCategory; p_action: FilterAction; p_near_name?: boolean; p_note?: string | null; p_on: boolean }>; result: { ok: true } };
   cm_link_upsert: { args: Svc<{ p_domain: string; p_site?: SiteId | null; p_note?: string | null; p_on: boolean }>; result: { ok: true } };
   cm_rules_extra_approve: { args: Svc<{ p_space: Id; p_approve: boolean }>; result: { space: CmSpaceRow } };
@@ -472,6 +521,7 @@ export interface CmRpcMap {
   cm_gif_unblock: { args: Svc<{ p_block: Id }>; result: { ok: true } };
   cm_gif_term_upsert: { args: Svc<{ p_term: string; p_on: boolean }>; result: { ok: true } };
   cm_gif_blocklist: { args: Record<string, never>; result: { ids: string[]; terms: string[] } };
+  cm_gif_block_list: { args: ArgActor; result: { blocks: CmGifBlockView[] } };
   cm_rate_take: { args: Svc<{ p_bucket: GifBucket; p_window_s: number; p_max: number }>; result: { retry_after: number } };
   // ---- cron
   cm_daily: { args: { p_day: string }; result: DailyResult };
@@ -480,7 +530,8 @@ export interface CmRpcMap {
   cm_digest_mark: { args: { p_user: Uuid; p_week: string }; result: { ok: true } };
   // ---- staff reads (service role behind the staff check)
   cm_queue: { args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_filter?: CmQueueItem['source'] | 'all'; p_cursor?: string | null; p_limit?: number }>; result: CmQueuePage };
-  cm_queue_item: { args: Svc<{ p_key: string }>; result: CmQueueDetail };
+  cm_queue_item: { args: Svc<{ p_key: string; p_radius?: number }>; result: CmQueueDetail };
+  cm_notice_of: { args: Svc<{ p_user: Uuid; p_id: Id }>; result: CmNotice };
   cm_audit: { args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_staff?: Uuid | null; p_action?: ModAction | null; p_from?: Iso | null; p_cursor?: string | null; p_limit?: number }>; result: CmAuditPage };
   cm_member_list: { args: Svc<{ p_space: Id; p_q?: string | null; p_cursor?: string | null; p_limit?: number }>; result: { members: Array<{ user: CmAuthor; role: MemberRole; probation_until: Iso | null; joined_at: Iso; tier: Tier; sanctions: Array<{ kind: SanctionKind; ends_at: Iso | null; rule: RuleCode | null }>; notes: Array<{ id: Id; body: string; at: Iso }> }>; next_cursor: string | null } };
   cm_staff_list: { args: Svc<{ p_space?: Id | null }>; result: { staff: CmStaffRowView[] } };
@@ -505,6 +556,10 @@ export interface CmRpcMap {
   // ---- reads for everyone (anon and authenticated; RLS and redaction apply)
   cm_post_comments: { args: { p_post: Id; p_sort?: CommentSort; p_cursor?: string | null; p_limit?: number }; result: CmCommentPage };
   cm_request_board: { args: { p_site: SiteId }; result: { rows: CmRequestRow[]; votes_left: number | null } };
+  cm_public_staff: { args: { p_site: SiteId }; result: { staff: CmPublicStaff[] } };
+  cm_legacy_post: { args: { p_ref: string }; result: { space_slug: string; post_id: Id; slug: string; status: ContentStatus } | null };
+  cm_profile_card: { args: { p_user: Uuid; p_space?: Id | null }; result: CmProfileCard | null };
+  cm_user_spaces: { args: { p_user: Uuid; p_site: SiteId }; result: { spaces: CmUserSpace[] } };
   cm_list_spaces: { args: { p_site?: SiteId | null }; result: { spaces: CmSpaceView[] } };
   cm_get_space: { args: { p_site: SiteId; p_slug: string }; result: { space: CmSpaceView; channels: CmChannelRow[] } | null };
   cm_board: { args: { p_space: Id; p_sort?: PostSort; p_window?: TopWindow; p_flair?: string | null; p_q?: string | null; p_cursor?: string | null; p_limit?: number }; result: CmBoardPage };
@@ -528,16 +583,16 @@ export const CM_RPC_GRANTS = {
   cm_mod_undo: 'service', cm_queue_claim: 'service', cm_appeal: 'service', cm_appeal_decide: 'service', cm_member_note: 'service',
   cm_channel_create: 'service', cm_channel_update: 'service', cm_space_update: 'service', cm_grant_role: 'service',
   cm_revoke_role: 'service', cm_event_upsert: 'service', cm_event_remind: 'service', cm_vote_request: 'service', cm_apply: 'service',
-  cm_apply_withdraw: 'service', cm_space_create: 'service', cm_space_set_status: 'service', cm_staff_set: 'service',
+  cm_apply_withdraw: 'service', cm_apply_status: 'service', cm_my_export: 'service', cm_probation_review: 'service', cm_queue_reveal: 'service', cm_space_create: 'service', cm_space_set_status: 'service', cm_staff_set: 'service', cm_user_by_handle: 'service',
   cm_filter_upsert: 'service', cm_link_upsert: 'service', cm_rules_extra_approve: 'service', cm_application_decide: 'service',
   cm_gif_gate: 'service', cm_gif_media_upsert: 'service', cm_gif_block: 'service', cm_gif_unblock: 'service', cm_gif_term_upsert: 'service',
-  cm_gif_blocklist: 'service', cm_rate_take: 'service', cm_daily: 'service', cm_daily_thread: 'service', cm_digest_batch: 'service',
-  cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_audit: 'service', cm_member_list: 'service',
+  cm_gif_blocklist: 'service', cm_gif_block_list: 'service', cm_rate_take: 'service', cm_daily: 'service', cm_daily_thread: 'service', cm_digest_batch: 'service',
+  cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_notice_of: 'service', cm_audit: 'service', cm_member_list: 'service',
   cm_staff_list: 'service', cm_application_list: 'service', cm_admin_spaces: 'service', cm_site_facts: 'service', cm_stats: 'service',
   cm_sanction_list: 'service', cm_filter_list: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
   cm_around: 'authenticated', cm_member_search: 'authenticated', cm_reactors: 'authenticated', cm_my_notice: 'authenticated',
   cm_my_reports: 'authenticated', cm_my_blocks: 'authenticated', cm_comment_children: 'public', cm_post_comments: 'public',
-  cm_request_board: 'public', cm_list_spaces: 'public', cm_get_space: 'public', cm_board: 'public', cm_get_post: 'public',
+  cm_request_board: 'public', cm_public_staff: 'public', cm_legacy_post: 'public', cm_profile_card: 'public', cm_user_spaces: 'public', cm_list_spaces: 'public', cm_get_space: 'public', cm_board: 'public', cm_get_post: 'public',
   cm_list_events: 'public',
 } as const satisfies Record<RpcName, RpcGrant>;
 
@@ -559,7 +614,7 @@ export const CM_RPC_PARAMS = {
   cm_message_ctx: ['p_message'],
   cm_message_out: ['p_message'],
   cm_room_state: ['p_channel'],
-  cm_post_create: ['p_actor', 'p_space', 'p_flair', 'p_title', 'p_slug', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in', 'p_poll', 'p_hold', 'p_flag'],
+  cm_post_create: ['p_actor', 'p_space', 'p_flair', 'p_title', 'p_slug', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in', 'p_poll', 'p_hold', 'p_flag', 'p_series_group_id'],
   cm_post_edit: ['p_actor', 'p_post', 'p_title', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in'],
   cm_post_delete: ['p_actor', 'p_post'],
   cm_post_pin: ['p_actor', 'p_post', 'p_on'],
@@ -587,9 +642,14 @@ export const CM_RPC_PARAMS = {
   cm_vote_request: ['p_actor', 'p_site', 'p_target', 'p_on', 'p_would_mod'],
   cm_apply: ['p_actor', 'p_space_target', 'p_site', 'p_answers', 'p_adult', 'p_code_accepted'],
   cm_apply_withdraw: ['p_actor', 'p_application'],
+  cm_apply_status: ['p_actor', 'p_site'],
+  cm_my_export: ['p_actor'],
+  cm_probation_review: ['p_actor', 'p_space', 'p_user', 'p_action'],
+  cm_queue_reveal: ['p_actor', 'p_key'],
   cm_space_create: ['p_actor', 'p_site', 'p_kind', 'p_slug', 'p_name', 'p_group_id', 'p_fandom_name', 'p_tagline', 'p_welcome', 'p_color', 'p_text_color', 'p_access'],
   cm_space_set_status: ['p_actor', 'p_space', 'p_status', 'p_access'],
   cm_staff_set: ['p_actor', 'p_user', 'p_role', 'p_note'],
+  cm_user_by_handle: ['p_actor', 'p_handle'],
   cm_filter_upsert: ['p_actor', 'p_term', 'p_lang', 'p_category', 'p_action', 'p_on', 'p_near_name', 'p_note'],
   cm_link_upsert: ['p_actor', 'p_domain', 'p_on', 'p_site', 'p_note'],
   cm_rules_extra_approve: ['p_actor', 'p_space', 'p_approve'],
@@ -600,13 +660,15 @@ export const CM_RPC_PARAMS = {
   cm_gif_unblock: ['p_actor', 'p_block'],
   cm_gif_term_upsert: ['p_actor', 'p_term', 'p_on'],
   cm_gif_blocklist: [],
+  cm_gif_block_list: ['p_actor'],
   cm_rate_take: ['p_actor', 'p_bucket', 'p_window_s', 'p_max'],
   cm_daily: ['p_day'],
   cm_daily_thread: ['p_site', 'p_quiz', 'p_day'],
   cm_digest_batch: ['p_week', 'p_limit'],
   cm_digest_mark: ['p_user', 'p_week'],
   cm_queue: ['p_actor', 'p_space', 'p_site', 'p_filter', 'p_cursor', 'p_limit'],
-  cm_queue_item: ['p_actor', 'p_key'],
+  cm_queue_item: ['p_actor', 'p_key', 'p_radius'],
+  cm_notice_of: ['p_actor', 'p_user', 'p_id'],
   cm_audit: ['p_actor', 'p_space', 'p_site', 'p_staff', 'p_action', 'p_from', 'p_cursor', 'p_limit'],
   cm_member_list: ['p_actor', 'p_space', 'p_q', 'p_cursor', 'p_limit'],
   cm_staff_list: ['p_actor', 'p_space'],
@@ -628,6 +690,10 @@ export const CM_RPC_PARAMS = {
   cm_comment_children: ['p_parent', 'p_cursor', 'p_limit'],
   cm_post_comments: ['p_post', 'p_sort', 'p_cursor', 'p_limit'],
   cm_request_board: ['p_site'],
+  cm_public_staff: ['p_site'],
+  cm_legacy_post: ['p_ref'],
+  cm_profile_card: ['p_user', 'p_space'],
+  cm_user_spaces: ['p_user', 'p_site'],
   cm_list_spaces: ['p_site'],
   cm_get_space: ['p_site', 'p_slug'],
   cm_board: ['p_space', 'p_sort', 'p_window', 'p_flair', 'p_q', 'p_cursor', 'p_limit'],
@@ -666,7 +732,7 @@ export interface EditMessageBody { body: string; remove_gif?: boolean }
 export interface ReactBody { reaction: Reaction; on: boolean }
 export interface PinBody { on: boolean }
 export interface ReadBody { seq: number }
-export interface PostBodyIn { flair: string; title: string; body: CmDoc; summary?: string; cover?: CmPostRow['cover']; spoiler_arc_ord?: number | null; search_opt_in?: boolean; poll?: { options: string[]; closes_at: Iso } }
+export interface PostBodyIn { flair: string; title: string; body: CmDoc; summary?: string; cover?: CmPostRow['cover']; spoiler_arc_ord?: number | null; series_group_id?: number | null; search_opt_in?: boolean; poll?: { options: string[]; closes_at: Iso } }
 export interface CommentBodyIn { parent_id?: Id; body?: string; gif?: GifInput }
 export interface HeartBody { target_type: HeartTarget; target_id: Id; on: boolean }
 export interface PollVoteBody { option_id: number }
@@ -702,6 +768,8 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['GET', 'POST'], path: '/api/community/channels/[id]/messages', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_history', 'cm_around', 'cm_send', 'cm_filter_hit'], body: 'SendBody', note: 'GET: before, after, around, limit' },
   { method: ['PATCH', 'DELETE'], path: '/api/community/messages/[id]', who: 'author', lane: 'B', flag: 'chat', rpcs: ['cm_edit_message', 'cm_delete_message'], body: 'EditMessageBody' },
   { method: ['GET', 'POST'], path: '/api/community/messages/[id]/reactions', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_reactors', 'cm_react'], body: 'ReactBody' },
+  { method: ['POST'], path: '/api/community/posts/[id]/pin', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_post_pin'], body: 'PinBody', note: 'R-C-6: a post is pinned here, not through /api/community/mod/actions (pin is not a cm_mod_act action)' },
+  { method: ['GET'], path: '/api/community/me/export', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_my_export', 'cm_rate_take'], note: 'R-C-7: JSON download of the fan\'s own posts, comments and messages; bucket `export`, 3 an hour' },
   { method: ['POST'], path: '/api/community/messages/[id]/pin', who: 'staff_aal2', lane: 'B', flag: 'chat', rpcs: ['cm_pin'], body: 'PinBody' },
   { method: ['POST'], path: '/api/community/channels/[id]/read', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_mark_read'], body: 'ReadBody' },
   { method: ['GET'], path: '/api/community/spaces/[id]/members', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_member_search'], note: 'q= mention search' },
@@ -718,22 +786,23 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/notice', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_report'], body: 'NoticeFormBody', note: 'public form, IP-hash limiter, honeypot field `website`' },
   { method: ['GET', 'POST'], path: '/api/community/blocks', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_block', 'cm_my_blocks'], body: 'BlockBody' },
   { method: ['GET', 'POST'], path: '/api/community/requests', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_request_board', 'cm_vote_request'], body: 'RequestBody', note: 'POST: eligible voters' },
-  { method: ['POST'], path: '/api/community/apply', who: 'adult_18', lane: 'D', flag: 'community', rpcs: ['cm_apply', 'cm_apply_withdraw'], body: 'ApplyBody' },
+  { method: ['GET', 'POST'], path: '/api/community/apply', who: 'adult_18', lane: 'D', flag: 'community', rpcs: ['cm_apply', 'cm_apply_withdraw', 'cm_apply_status'], body: 'ApplyBody', note: 'GET: the fan\'s own application and eligibility (CmApplyStatus)' },
   { method: ['GET'], path: '/api/community/notices/[id]', who: 'notice_owner', lane: 'D', flag: 'community', rpcs: ['cm_my_notice'] },
   { method: ['POST'], path: '/api/community/notices/[id]/appeals', who: 'notice_owner', lane: 'D', flag: 'community', rpcs: ['cm_appeal'], body: 'AppealBody' },
   { method: ['POST'], path: '/api/community/events', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_event_upsert', 'cm_list_events'], body: 'EventBody' },
   { method: ['POST'], path: '/api/community/events/[id]/remind', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_event_remind'] },
-  { method: ['GET'], path: '/api/community/mod/queue', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_queue', 'cm_queue_item', 'cm_queue_claim'], note: '404 for everyone else' },
-  { method: ['POST'], path: '/api/community/mod/actions', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_mod_act', 'cm_mod_undo'], body: 'ModActBody' },
+  { method: ['GET', 'POST'], path: '/api/community/mod/queue', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_queue', 'cm_queue_item', 'cm_queue_claim', 'cm_queue_reveal'], note: '404 for everyone else; GET key= with radius= (10 to 50); POST { reveal: key } logs one audit line' },
+  { method: ['POST'], path: '/api/community/mod/actions', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_mod_act', 'cm_mod_undo', 'cm_notice_of'], body: 'ModActBody', note: 'cm_notice_of builds the statement of the heavy-case email' },
   { method: ['GET'], path: '/api/community/mod/log', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_audit'] },
   { method: ['GET', 'POST'], path: '/api/community/mod/appeals/[id]', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_appeal_decide'] },
   { method: ['GET', 'POST', 'PATCH'], path: '/api/community/mod/channels', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_channel_create', 'cm_channel_update'] },
   { method: ['GET', 'PATCH'], path: '/api/community/mod/spaces/[id]', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_space_update', 'cm_member_list', 'cm_member_note'] },
   { method: ['GET', 'POST'], path: '/api/community/mod/roles', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_grant_role', 'cm_revoke_role', 'cm_staff_list'] },
   { method: ['POST'], path: '/api/community/mod/gifs/block', who: 'staff_aal2', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_block'], body: 'ModGifBlockBody' },
-  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create'], note: 'requireAdmin(api) at aal2: spaces, status, staff, applications, requests, filters, links, sanctions, stats, invites' },
-  { method: ['GET', 'POST', 'DELETE'], path: '/api/admin/community/gifs', who: 'owner_admin', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_unblock', 'cm_gif_term_upsert', 'cm_gif_blocklist'], note: 'blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store' },
+  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
+  { method: ['GET', 'POST', 'DELETE'], path: '/api/admin/community/gifs', who: 'owner_admin', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_unblock', 'cm_gif_term_upsert', 'cm_gif_blocklist', 'cm_gif_block_list'], note: 'blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store' },
   { method: ['GET'], path: '/api/cron/community-daily-thread', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily_thread'], note: '20 0 * * * UTC, answers disabled when the flag is off' },
+  { method: ['GET', 'POST'], path: '/api/community/digest/unsubscribe', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_set_prefs'], note: 'one-click unsubscribe of the weekly digest (RFC 8058); account id and an HMAC of it in the query, no session' },
   { method: ['GET'], path: '/api/cron/community-daily', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily'], note: '35 3 * * * UTC' },
   { method: ['GET'], path: '/api/cron/community-digest', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_digest_batch', 'cm_digest_mark'], note: '17 8 * * 1 UTC, also needs NET_COMMUNITY_EMAIL' },
   { method: ['POST'], path: '/api/community/gifs/search', who: 'member', lane: 'B', flag: 'gifs', rpcs: ['cm_gif_gate', 'cm_rate_take', 'cm_gif_media_upsert', 'cm_gif_blocklist', 'cm_filter_hit'], body: 'GifSearchBody' },

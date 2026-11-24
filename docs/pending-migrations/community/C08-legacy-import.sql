@@ -4,7 +4,7 @@
 --         'community', visible threads and featured blogs) and their visible comments (verse_discussions) into cm_posts and cm_comments.
 --         A thread becomes a post with the flair Discussion (its text is the first visible top-level comment of its author, the others are
 --         comments); a blog becomes a post with the flair Blog (its TipTap document is kept). Each goes to the space of its group (the fandom
---         space whose group_id matches), else the Lounge of the site of the group. cm_posts.legacy_ref is 'thread:<id>' or 'essay:<id>', unique:
+--         space whose group_id matches), else the Lounge of the site of the group. cm_posts.legacy_ref is 'thread:<id>' or 'blog:<id>', unique:
 --         a post already imported is never imported again, and only the comments of a post imported by this run are copied (a second run
 --         changes nothing). Comments keep the 3 visible levels of the new system (a reply to a level-3 comment attaches to level 3).
 --         The legacy rows, their photos, hearts and reports are untouched. Photos are not carried over (plan D-12). A title under 8
@@ -19,10 +19,10 @@
 --              + (select count(*) from public.verse_essays where origin = 'community' and status = 'featured');   -- eligible posts
 --         select count(*) from public.verse_discussions d where d.status = 'visible' and (d.thread_id in (select id from public.verse_threads where origin = 'community' and status = 'visible')
 --                or (d.entity_type = 'essay' and d.entity_id in (select id::text from public.verse_essays where origin = 'community' and status = 'featured')));   -- comments, the first comment of a thread included
--- Verify: select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'essay:%';   expect the first dry-run number (minus the skipped ones of the notice)
+-- Verify: select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%';   expect the first dry-run number (minus the skipped ones of the notice)
 -- Verify: select count(*) from public.cm_posts where legacy_ref is not null and legacy_ref not like 'daily:%' and author_kind <> 'fan';   expect 0
 -- Verify: select count(*) from public.verse_threads where origin = 'community';   expect the same number as before the file
--- Undo:   C08-legacy-import.rollback.sql (deletes exactly the posts with a thread: or essay: legacy_ref, and their comments, hearts and polls with them)
+-- Undo:   C08-legacy-import.rollback.sql (deletes exactly the posts with a thread: or blog: legacy_ref, and their comments, hearts and polls with them)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
 do $cm08$
@@ -111,7 +111,7 @@ begin
     v_post := null;
     insert into public.cm_posts (space_id, channel_id, site_id, author_id, author_kind, title, slug, body, body_text, word_count, flair, status, created_at, updated_at, last_activity_at, legacy_ref)
     values (v_space, v_board, v_site, v_owner, 'fan', v_title, v_slug, v_doc, v_body, case when btrim(v_body) = '' then 0 else cardinality(regexp_split_to_array(btrim(v_body), '\s+')) end,
-            'Blog', 'visible', v_t.created_at, v_t.updated_at, v_t.created_at, 'essay:' || v_t.id)
+            'Blog', 'visible', v_t.created_at, v_t.updated_at, v_t.created_at, 'blog:' || v_t.id)
     on conflict (legacy_ref) do nothing returning id into v_post;
     if v_post is null then continue; end if;
     v_imported := v_imported + 1;
@@ -140,7 +140,7 @@ begin
   raise notice 'C08: % posts imported, % comments copied, % skipped (no space for their group)', v_imported, v_comments, v_skipped;
 
   -- Self-check: every eligible thread or blog is imported, or was counted as skipped.
-  if (select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'essay:%')
+  if (select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%')
        + v_skipped < (select count(*) from public.verse_threads where origin = 'community' and status = 'visible') + (select count(*) from public.verse_essays where origin = 'community' and status = 'featured') then
     raise exception 'C08: an eligible thread or blog is neither imported nor skipped';
   end if;
