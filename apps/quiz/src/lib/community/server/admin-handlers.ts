@@ -22,7 +22,8 @@ import { NextResponse } from 'next/server';
 
 import { SITE } from '@/lib/site/registry';
 
-import { dropFilterCache, filterText, loadFilterData, loadSpaceNames } from '../filters';
+import { filterText } from '../filters';
+import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
 import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 

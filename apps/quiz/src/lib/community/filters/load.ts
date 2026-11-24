@@ -1,3 +1,5 @@
+// SERVER ONLY: never import this from index.ts or from a client component (it reaches next/headers through supabase/server; Turbopack refuses it
+// in a client bundle). The `server-only` package is not a dependency of the repo, so the rule is this comment and the import lines.
 // Server-side loading of what the engine needs (plan 9.2: lists live in the database). One place, cached 60 s per server instance,
 // replaced by tests. Every write route of every lane builds its `FilterContext` from here:
 //
@@ -7,6 +9,8 @@
 //
 // Reads use the service role (the tables are closed to RLS) and page through every table (the 1000-row cap). Fails soft to the seed
 // lists plus the base link list, never to "nothing is filtered".
+
+import { forSite } from '@/lib/site/scope';
 
 import { DEFAULT_FILTER_ROWS } from './defaults';
 import { BASE_LINK_ALLOW } from './links';
@@ -116,7 +120,7 @@ async function readSpace(space: SpaceRef): Promise<{ names: string[]; titles: st
     groupIds = groups.map((g) => g.id);
     for (const g of groups) names.push(g.name, ...(g.fandom_name ? [g.fandom_name] : []));
   } else if (space.group_id) {
-    const { data } = await db.from('groups').select('name, fandom_name').eq('id', space.group_id).maybeSingle();
+    const { data } = await db.from('groups').select('name, fandom_name').eq('id', space.group_id).eq('site_id', space.site_id).maybeSingle();
     const g = data as { name: string; fandom_name: string | null } | null;
     if (g) names.push(g.name, ...(g.fandom_name ? [g.fandom_name] : []));
   }
@@ -130,7 +134,7 @@ async function readSpace(space: SpaceRef): Promise<{ names: string[]; titles: st
       for (const c of chars) if (c.name?.trim()) names.push(c.name.trim());
     }
     if (space.kind === 'fandom') {
-      const songs = await fetchAllRows<{ title: string | null }>(() => db.from('songs').select('title').in('group_id', groupIds).eq('status', 'active').order('id', { ascending: true }));
+      const songs = await fetchAllRows<{ title: string | null }>(() => forSite(db.from('songs').select('title'), space.site_id).in('group_id', groupIds).eq('status', 'active').order('id', { ascending: true }));
       for (const s of songs) if (s.title?.trim()) titles.push(s.title.trim());
     }
   }

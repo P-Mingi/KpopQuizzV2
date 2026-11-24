@@ -6,7 +6,8 @@
 import { NextResponse } from 'next/server';
 
 import { gifsOn } from '../flags';
-import { filterGifQuery, loadFilterData, loadSpaceNames } from '../filters';
+import { filterGifQuery } from '../filters';
+import { loadFilterData, loadSpaceNames } from '../filters/load';
 
 import { cmService } from './rpc';
 import { fail, json, notFound, sameSiteOrigin } from './route-kit';
