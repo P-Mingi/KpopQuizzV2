@@ -80,3 +80,8 @@ Test failures after the merge, none in lane C files: lane D's "8: Staff: probati
   - `check:metadata-dupes`: "passed: 63 checked URLs all have a unique title, a unique description"; the 11 `/…-name-all-members` URLs answered 500.
   - `check:orphans`: failed at the floor, "the non-verse sitemap has 75 URLs, below the floor of 600" (the sitemap collapsed without the database).
   - Community facts read from that server: `/community` answers 200 with `robots: noindex, follow`; `/sitemap.xml` holds no community URL while `NET_COMMUNITY_INDEXING` is off (as designed). The gates need o1-dev data: ORCH runs them in S3.
+
+## Round 4 (flags-off parity of the other pages)
+
+- Client components left with their own flags-off `null` child, because their JSX is not in the flight data: `results.tsx`, `settings.tsx`, `ux-nav-links.tsx`, `ux-tab-bar.tsx`, `dle-game.tsx` (all start with `'use client'`; a null child draws no HTML). `dle-game-page.tsx` and `ux-page.tsx` use conditional spreads, so no child is added when off.
+- The parity harness (`scripts/o1/parity.sh`) reads production through `kpop-parity.env`, so it was not used. Instead, an offline same-path comparison: kpop flags-off builds of `o1/cmc` and `origin/main` (d5d83cf), each served on one port, six URLs saved. Status codes identical (`/` 200, `/bts-quiz` 500, `/q/bts-army-level-test` 500, `/settings` 307, `/kpopdle` 500, `/community` 200; the 500s are the offline database). HTML of all six identical after masking asset paths, build id and generated ids.
