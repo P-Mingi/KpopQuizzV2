@@ -109,3 +109,13 @@ Run: kpop build with the community flags, `next start -p 3021` under `env.sh scr
 
 - The queue specs (`mod-queue`, `mod-action-sheet`, `mod-appeal`) find no `Queue items` list on `/community/stray-kids/mod` (with and without the `?as=` fixture parameters), although the seed holds a held line and a P0 report in stray-kids and the moderator state is aal2. Seen in both projects.
 - `console.spec.ts` (two tests) strict-mode ambiguities: the footer link "Stats" matches the tab "Stats"; `getByLabel('Sentence')` matches a section, the input and a list.
+
+
+## Second pass (4082073)
+
+### Lane C
+- **member.spec.ts:64:3 › join, write, comment, heart, report entry, leave** (desktop, mobile, only right after the onboarding spec)
+  - step: `68 |     if (await join.count()) await join.click();` then `69 | expect(getByRole('button', { name: 'Joined' })).toBeVisible()`
+  - expected: Joined after the click
+  - received: the page still shows "Join Stray Kids": count() is 0 when the page is hydrated but the viewer state has not arrived, so no click. With `waitForLoadState('networkidle')` before the click, POST /api/community/spaces/10/join answers 200 and the button turns to Joined. Fix: wait for the Join or Joined button (`join.or(joined).first().waitFor()`).
+- **member.spec.ts:95:3 › requests: one vote toggles** (mobile, once, same sequence): same race, `Withdraw your vote` not visible after the click.

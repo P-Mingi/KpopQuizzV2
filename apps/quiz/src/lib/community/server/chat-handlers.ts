@@ -13,9 +13,10 @@ import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
 import { gifFilterContext, kit } from './chat-kit';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
-import { badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText } from './chat-http';
+import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText } from './chat-http';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { dispatch, msgEdit, msgNew, msgPins, msgReactions, sendAll } from './send';
+import { startTimer, timingOn, withTiming } from './timing';
 
 import type { CmEmbed, CmEntities, GifInput, Id, Uuid } from '../contract.types';
 import type { GifServiceDeps } from '../gifs/service';
@@ -105,7 +106,9 @@ function gifDeps(): GifServiceDeps | null {
 
 export function messagesPost(req: Request, ctx: { params: Params }): Promise<NextResponse> {
   return guarded(async () => {
+    const T = startTimer();
     const pre = await writePrelude(req, 'chat', undefined, (b) => onlyKeys(b, SEND_KEYS) && isUuid(b.client_nonce)); if (isResponse(pre)) return pre;
+    T.mark('auth');
     const { body: raw, user } = pre;
     const channel = idOf(await param(ctx.params, 'id')); if (channel === null) return badShape();
     if (!onlyKeys(raw, SEND_KEYS)) return badShape();
@@ -121,6 +124,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     if (kind === 'result_card') return fail(new CmError('forbidden', { reason: 'result_card' }));
 
     const info = await channelInfo(user, channel);
+    T.mark('ctx');
     let embed: CmEmbed | null = null;
     if (kind === 'quiz_card') {
       embed = parseEmbed(raw.embed); if (!embed) return badShape();
@@ -158,21 +162,26 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       holdCat = s.hold; flagCat = s.flag; care = s.care;
     }
 
+    T.mark('filter');
     let entities: CmEntities | null = null;
     if (text !== undefined && text !== '') {
       const resolved = info ? await mentionMap(user, info.space.id, text) : new Map();
       entities = buildEntities(text, resolved, () => true, MENTION_CAP + 1);
     }
 
+    T.mark('mention');
     const r = await cmService().call('cm_send', {
       p_actor: user.id, p_channel: channel, p_kind: kind, p_nonce: raw.client_nonce as Uuid,
       ...(text !== undefined ? { p_body: text } : {}), ...(entities ? { p_entities: entities } : {}), ...(embed ? { p_embed: embed } : {}),
       ...(typeof raw.reply_to === 'number' ? { p_reply_to: raw.reply_to } : {}), ...(holdCat ? { p_hold: holdCat } : {}), ...(flagCat ? { p_flag: flagCat } : {}), ...(gif ? { p_gif: gif } : {}),
     });
-    // Realtime from what the RPC says (7): a held message is never sent as `m`; a replay (created = false) sends nothing.
-    if (r.created && !r.held && r.message.status === 'visible') await dispatch(r.effects, [msgNew(r.message)], kit().loaders);
-    else await dispatch(r.effects, [], kit().loaders);
-    return json(200, { message: r.message, created: r.created, held: r.held, ...(care ? { care: true } : {}) });
+    T.mark('rpc');
+    // Realtime from what the RPC says (7): a held message is never sent as `m`; a replay (created = false) sends nothing. The write is saved, so
+    // the sender does not wait for the broadcast (it runs after the answer and never fails the write).
+    const loaders = kit().loaders;
+    const send = r.created && !r.held && r.message.status === 'visible' ? dispatch(r.effects, [msgNew(r.message)], loaders) : dispatch(r.effects, [], loaders);
+    await afterAnswer(async () => { const t0 = performance.now(); await send; if (timingOn()) console.info(`community-timing bcast;dur=${Math.round(performance.now() - t0)}`); });
+    return withTiming(json(200, { message: r.message, created: r.created, held: r.held, ...(care ? { care: true } : {}) }), T);
   });
 }
 

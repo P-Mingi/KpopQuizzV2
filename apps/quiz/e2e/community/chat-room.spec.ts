@@ -154,6 +154,7 @@ test.describe('the refused states of the composer (S08)', () => {
   });
 
   test('a held message (a sasaeng phrase) is the author\'s alone, with its note', async ({ browser }) => {
+    test.skip((process.env.COMMUNITY_E2E_SPACE ?? '').startsWith('/anime'), 'the sasaeng hold is a K-pop filter rule: the anime site has no such phrase');
     const A = await as(browser, 'a'); const B = await as(browser, 'b');
     await openRoom(A.page); await openRoom(B.page);
     const text = `Stray Kids airport arrival ${Date.now().toString(36)}`;

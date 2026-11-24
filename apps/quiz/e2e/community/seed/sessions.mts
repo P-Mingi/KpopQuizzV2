@@ -27,7 +27,7 @@ const fixtures = JSON.parse(fs.readFileSync(O1, 'utf8')) as { users: Array<{ key
 // who (key of the state file) -> fixture username, and whether the state must be aal2
 const CAST: Array<{ key: string; username: string; aal2?: boolean }> = [
   { key: 'a', username: 'o1_kpop_heavy' }, { key: 'b', username: 'o1_dual' }, { key: 'new', username: 'o1_kpop_only' },
-  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'fresh', username: 'o1_unconfirmed' }, { key: 'owner', username: 'mingi', aal2: true },
+  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'owner', username: 'mingi', aal2: true },
 ];
 
 const b32 = (s: string): Buffer => {
@@ -98,8 +98,8 @@ for (const c of CAST) {
 }
 // the sessions of the load test (scripts/community-load/chat-load.mts --sessions): a Cookie header and a JWT each, valid one hour
 fs.writeFileSync(path.join(AUTH_DIR, 'cm-load-sessions.json'), JSON.stringify(loadSessions), { mode: 0o600 });
-// the parity test user of lane C's specs (onboarding, join) is the FRESH fan: not onboarded until the first spec does it
-fs.copyFileSync(path.join(AUTH_DIR, 'cm-fresh.json'), path.join(AUTH_DIR, 'test-user.json'));
+// the parity test user of lane C's specs (onboarding, join, under 15) is the fan the reset returns to "never onboarded" (o1_kpop_only)
+fs.copyFileSync(path.join(AUTH_DIR, 'cm-new.json'), path.join(AUTH_DIR, 'test-user.json'));
 
 // What the specs read: paths and ids of the seed (no secret in it).
 const one = async <T,>(q: PromiseLike<{ data: T | null }>): Promise<T | null> => (await q).data;
@@ -115,7 +115,7 @@ const abs = (k: string): string => path.join(AUTH_DIR, `cm-${k}.json`);
 const env: Record<string, string> = {
   COMMUNITY_E2E_WRITES: '1', COMMUNITY_E2E_SPACE: 'stray-kids', COMMUNITY_E2E_ROOM: 'general',
   COMMUNITY_E2E_STATE_A: abs('a'), COMMUNITY_E2E_STATE_B: abs('b'), COMMUNITY_E2E_STATE_NEW: abs('new'), COMMUNITY_E2E_STATE_STAFF: abs('staff'),
-  COMMUNITY_E2E_USER2_STATE: abs('b'), COMMUNITY_E2E_FAN_STATE: abs('new'), CM_OWNER_STORAGE: abs('owner'),
+  COMMUNITY_E2E_USER2_STATE: abs('b'), COMMUNITY_E2E_FAN_STATE: abs('new'), COMMUNITY_E2E_UNDER15_STATE: abs('new'), CM_OWNER_STORAGE: abs('owner'),
   ...(resting ? { COMMUNITY_E2E_RESTING_SPACE: resting.slug } : {}),
   ...(spoiler && series ? { COMMUNITY_E2E_SPOILER_POST: `/anime/community/${series.slug}/p/${spoiler.id}-${spoiler.slug}` } : {}),
   ...(notice ? { COMMUNITY_E2E_NOTICE_ID: String(notice.bundle_id) } : {}),
