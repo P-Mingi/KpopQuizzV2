@@ -294,6 +294,16 @@ export const CARDS_PATHS: readonly string[] = [
   '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards', '/cards/**',
 ];
 
+/**
+ * COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 3.2): the hub pages of the community, in the map only with NET_COMMUNITY on (off, they answer as
+ * any unknown URL and the hub /community is a 404). The Bunnyverse Lounge lives at /community/lounge; rules, report, notices and apply are the hub
+ * copies of the shared pages (lane D). Spelled here, like CARDS_PATHS, so the kpop pages keep their module graph.
+ */
+export const COMMUNITY_PATHS: readonly string[] = [
+  '/community', '/community/lounge', '/community/lounge/**', '/community/requests', '/community/welcome', '/community/rules', '/community/report',
+  '/community/notices/{id}', '/community/apply',
+];
+
 /** Every page of the Terrier that exists, in both locales, the French credits with them. */
 export function dleLivePaths(): readonly string[] {
   const en = ['/daily', ...DLE_BUILT_GAMES.map((g) => g.path)];
@@ -304,7 +314,7 @@ export function dleLivePaths(): readonly string[] {
  * The route map of the hub. Daily games step 2: /credits, the licensed photos of the site (the footer's Credits link appears where the
  * route exists). Daily games step 4: the pages of the Terrier join it only with the flag on; with it off, the map is the one it always was.
  */
-export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards: boolean = flagOn(process.env.NET_CARDS)): readonly RoutePattern[] {
+export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards: boolean = flagOn(process.env.NET_CARDS), community: boolean = flagOn(process.env.NET_COMMUNITY)): readonly RoutePattern[] {
   return [
     '/', '/privacy', '/legal', '/passport', '/u/{username}', '/settings/**', '/login', '/directory', '/credits',
     // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, twins of OtakuQuiz's (app/sites/[site]/terms|contact|dmca).
@@ -312,6 +322,8 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
+    // COMMUNITY-1: the community pages are in the map only with NET_COMMUNITY on; off, the hub /community is a 404.
+    ...(community ? COMMUNITY_PATHS : []),
   ];
 }
 

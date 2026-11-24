@@ -758,7 +758,8 @@
         "@/components/community/ux-v1/rail",
         "@/components/community/ux-v1/debate-panel",
         "@/components/community/ux-v1/editor",
-        "@/components/community/ux-v1/viewer"
+        "@/components/community/ux-v1/viewer",
+        "@/components/community/cm/pages/home-page"
       ],
       "renders": [
         "components/community/ux-v1/feed.tsx",
@@ -766,7 +767,8 @@
         "rail.tsx",
         "debate-panel.tsx",
         "editor.tsx",
-        "viewer.tsx"
+        "viewer.tsx",
+        "components/community/cm/pages/home-page.tsx (NET_COMMUNITY on)"
       ],
       "allowed": [
         "T",
@@ -779,23 +781,25 @@
       ],
       "owner": "O1 (O3: the spoiler flair)",
       "body": "shared",
-      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair."
+      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders _legacy/home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip."
     },
     {
       "id": "23b",
       "site": "anime",
-      "route": "/community/{kind}/{id}",
-      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/[kind]/[id]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[kind]/[id]/page.tsx",
+      "route": "/community/{space}/**",
+      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/[space]/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/page.tsx",
       "mustImport": [
         "@/components/ux-v1/page",
         "@/components/community/ux-v1/post-view",
-        "@/components/community/ux-v1/viewer"
+        "@/components/community/ux-v1/viewer",
+        "@/components/community/cm/pages/space-page"
       ],
       "renders": [
         "components/community/ux-v1/post-view.tsx",
         "replies.tsx",
-        "viewer.tsx"
+        "viewer.tsx",
+        "components/community/cm/pages/space-page.tsx (NET_COMMUNITY on)"
       ],
       "allowed": [
         "T",
@@ -808,7 +812,53 @@
       ],
       "owner": "O1 (O3: the spoiler flair)",
       "body": "shared",
-      "notes": "Row 23 of the draft (\"and its routes\")."
+      "notes": "Row 23 of the draft (\"and its routes\"). COMMUNITY-1: today's [kind]/[id] became [space]/[[...rest]] (Next forbids two dynamic names at one level); thread and blog redirect to the imported post, debate and challenge render legacy-post.tsx as today, anything else is a space (NET_COMMUNITY on, boards S04, S05, S09, S10, S11)."
+    },
+    {
+      "id": "23c",
+      "site": "anime",
+      "route": "/community/requests",
+      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/requests/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/requests-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/requests-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S23: ask for a series space, OtakuQuiz rows and thresholds. A 404 with NET_COMMUNITY off."
+    },
+    {
+      "id": "23d",
+      "site": "anime",
+      "route": "/community/welcome",
+      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/welcome/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/welcome-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/welcome-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 boards S13 to S16: onboarding once per person, noindex and nofollow. A 404 with NET_COMMUNITY off."
     },
     {
       "id": "24",
@@ -1805,6 +1855,82 @@
       "owner": "H1",
       "body": "local",
       "notes": "Launch polish (owner, 2026-11-20): the /dmca page of bunnyverse.org, twin of OtakuQuiz row 36, the same file (HubDmca)."
+    },
+    {
+      "id": "H-15",
+      "site": "hub",
+      "route": "/community (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/community/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/hub-home-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S01: both worlds, your spaces everywhere, the Bunnyverse Lounge (planned), featured posts and events of both worlds. A 404 with NET_COMMUNITY off. The page body is a shared community component with the hub copy."
+    },
+    {
+      "id": "H-16",
+      "site": "hub",
+      "route": "/community/lounge/** (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/community/lounge/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/space-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1: the Bunnyverse Lounge, same sub-paths as any space (overview, posts, post, write, about). Status planned until fans ask. A 404 with NET_COMMUNITY off."
+    },
+    {
+      "id": "H-17",
+      "site": "hub",
+      "route": "/community/requests (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/requests-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S23 crop 3: the Bunnyverse Lounge row only. A 404 with NET_COMMUNITY off."
+    },
+    {
+      "id": "H-18",
+      "site": "hub",
+      "route": "/community/welcome (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/welcome-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 boards S13 to S16: onboarding on the hub, once per person, noindex and nofollow. A 404 with NET_COMMUNITY off."
     },
     {
       "id": "46",
