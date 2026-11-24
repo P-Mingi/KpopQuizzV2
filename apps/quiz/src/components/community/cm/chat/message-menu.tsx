@@ -8,20 +8,22 @@
 import { useEffect, useRef } from 'react';
 
 import { Sheet } from '@/components/ux-v1/sheet';
+import { ModGifChip } from '../mod/mod-gif-chip';
+import { staffMenuItems } from '@/lib/community/action-sheet';
 import { CHAT } from './copy';
 import { IcBan, IcCopy, IcEdit, IcFlag, IcGif, IcHide, IcMute, IcPin, IcReply, IcShield, IcSmile, IcTrash, IcWarn } from './icons';
 import { ReactionPicker } from './reaction-bar';
 
 import type { CmMessageView } from '@/lib/community/contract.types';
+import type { StaffRole } from '@/lib/community/permissions';
 import type { Reaction } from '@/lib/community/types';
 
 export type StaffAction = 'hide' | 'warn' | 'mute' | 'ban';
 
 export interface MenuViewer {
   me: string;
-  isStaff: boolean;
-  /** Moderator or above, not probation: may block a GIF everywhere. */
-  canBlockGif: boolean;
+  /** The viewer's staff rank here, or null for a fan (lane D's `staffMenuItems` decides what each rank sees). */
+  role: StaffRole | null;
   canReact: boolean;
   editWindowMs: number;
   now: number;
@@ -41,7 +43,7 @@ export interface MenuHandlers {
   onBlockGif?: (() => void) | undefined;
 }
 
-interface Item { key: string; label: string; icon: React.ReactNode; note?: string; danger?: boolean; run: () => void }
+interface Item { key: string; label: string; icon: React.ReactNode; note?: string; danger?: boolean; disabled?: boolean; why?: string | null; run: () => void }
 
 export function menuItems(m: CmMessageView, v: MenuViewer, h: MenuHandlers): { main: Item[]; staff: Item[] } {
   const own = m.author?.id === v.me;
@@ -56,17 +58,20 @@ export function menuItems(m: CmMessageView, v: MenuViewer, h: MenuHandlers): { m
     main.push({ key: 'mute', label: CHAT.menuMute, icon: <IcMute size={18} />, run: h.onMute });
   }
   const staff: Item[] = [];
-  if (v.isStaff && !own && h.onStaff) {
-    const s = h.onStaff;
-    staff.push(
-      { key: 'hide', label: CHAT.menuHide, note: CHAT.removed, icon: <IcHide size={18} />, run: () => s('hide') },
-      { key: 'warn', label: CHAT.menuWarn, icon: <IcWarn size={18} />, run: () => s('warn') },
-      { key: 'smute', label: CHAT.menuMuteStaff, note: '1 h, 24 h, 7 d', icon: <IcMute size={18} />, run: () => s('mute') },
-      { key: 'ban', label: CHAT.menuBan, icon: <IcBan size={18} />, danger: true, run: () => s('ban') },
-    );
+  if (v.role && !own) {
+    const hasGif = !!m.gif && !('removed' in m.gif);
+    const icon: Record<string, React.ReactNode> = { hide: <IcHide size={18} />, warn: <IcWarn size={18} />, mute: <IcMute size={18} />, ban: <IcBan size={18} />, pin: <IcPin size={18} />, block_gif: <IcGif size={18} /> };
+    for (const it of staffMenuItems(v.role, 'message', hasGif)) {
+      if (!(it.id in icon)) continue; // the spoiler cover is a post and comment tool
+      const base = { key: it.id, label: it.label, icon: icon[it.id], disabled: it.disabled, why: it.why, danger: it.id === 'ban' || it.id === 'block_gif' };
+      if (it.id === 'pin') staff.push({ ...base, label: v.pinned ? CHAT.menuUnpin : CHAT.menuPin, note: `${v.pinCount} of 5`, run: () => h.onPin(!v.pinned) });
+      else if (it.id === 'block_gif') { if (h.onBlockGif) staff.push({ ...base, run: h.onBlockGif }); }
+      else if (h.onStaff) { const s = h.onStaff; staff.push({ ...base, run: () => s(it.id as StaffAction) }); }
+    }
+  } else if (v.role && own) {
+    const g = staffMenuItems(v.role, 'message').find((i) => i.id === 'pin');
+    if (g) staff.push({ key: 'pin', label: v.pinned ? CHAT.menuUnpin : CHAT.menuPin, note: `${v.pinCount} of 5`, icon: <IcPin size={18} />, disabled: g.disabled, why: g.why, run: () => h.onPin(!v.pinned) });
   }
-  if (v.isStaff) staff.push({ key: 'pin', label: v.pinned ? CHAT.menuUnpin : CHAT.menuPin, note: `${v.pinCount} of 5`, icon: <IcPin size={18} />, run: () => h.onPin(!v.pinned) });
-  if (v.canBlockGif && h.onBlockGif && m.gif && !('removed' in m.gif)) staff.push({ key: 'blockgif', label: CHAT.menuBlockGif, icon: <IcGif size={18} />, danger: true, run: h.onBlockGif });
   return { main, staff };
 }
 
@@ -103,7 +108,7 @@ export function MessageMenu({ m, viewer, handlers, mode, open, onClose }: Messag
     <div ref={ref} role="menu" aria-label={m.author?.id === viewer.me ? CHAT.yourMessage(new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })) : `@${m.author?.handle ?? ''}`} className={`cmc-menu cmc-menu-${mode}`}>
       {mode === 'sheet' && viewer.canReact ? <ReactionPicker size="lg" mine={m.mine_reactions} onPick={(r, on) => { handlers.onReact(r, on); onClose(); }} /> : null}
       {items.main.filter((i) => !(mode === 'sheet' && i.key === 'react')).map((i) => <MenuButton key={i.key} i={i} onClose={onClose} />)}
-      {items.staff.length ? <><p className="cmc-menu-h"><IcShield size={14} /> {CHAT.menuStaff}</p>{items.staff.map((i) => <MenuButton key={i.key} i={i} onClose={onClose} />)}</> : null}
+      {items.staff.length ? <><p className="cmc-menu-h"><IcShield size={14} /> {CHAT.menuStaff}</p>{m.gif ? <div className="cmc-menu-gif"><ModGifChip gif={m.gif} compact /><small>@{m.author?.handle ?? ''}</small></div> : null}{items.staff.map((i) => <MenuButton key={i.key} i={i} onClose={onClose} />)}</> : null}
     </div>
   );
   return mode === 'sheet' ? <Sheet open={open} onClose={onClose} title={CHAT.moreActions} width={420}>{list}</Sheet> : list;
@@ -111,8 +116,8 @@ export function MessageMenu({ m, viewer, handlers, mode, open, onClose }: Messag
 
 function MenuButton({ i, onClose }: { i: Item; onClose: () => void }): React.ReactElement {
   return (
-    <button type="button" role="menuitem" className={`cmc-mi${i.danger ? ' is-danger' : ''}`} onClick={() => { onClose(); i.run(); }}>
-      {i.icon}<span>{i.label}</span>{i.note ? <small>{i.note}</small> : null}
+    <button type="button" role="menuitem" disabled={i.disabled} title={i.why ?? undefined} className={`cmc-mi${i.danger ? ' is-danger' : ''}`} onClick={() => { onClose(); i.run(); }}>
+      {i.icon}<span>{i.label}</span>{i.disabled && i.why ? <small>{i.why}</small> : i.note ? <small>{i.note}</small> : null}
     </button>
   );
 }

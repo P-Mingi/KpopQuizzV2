@@ -261,6 +261,25 @@ describe('edit, delete, reactions, pins, read, members', () => {
   });
 });
 
+describe('the reads of the effects (R1, R2) and the room of an edit', () => {
+  it('a restored message and a room state come from cm_message_out and cm_room_state', async () => {
+    const { effectMessages } = await import('./send');
+    const { kit } = await import('./chat-kit');
+    const m = (await send('hanbyul', { body: 'back again please' })).json.message;
+    const out = await effectMessages({ restored: [{ channel_id: general, id: m.id }], room_state: [{ channel_id: general }] }, kit().loaders);
+    expect(out.map((x) => x.event)).toEqual(['m', 's']);
+    expect((out[0]!.payload as { id: number }).id).toBe(m.id);
+    expect(out[1]!.payload).toMatchObject({ channel_id: general, status: 'open' });
+  });
+  it('an edit is filtered with the names of its own room: a name of the anime room does not hold a stay edit', async () => {
+    const m = (await send('hanbyul', { body: 'plain words for the room' })).json.message;
+    w.as('hanbyul');
+    const r = await messagePatch(patch(`${U}/messages/${m.id}`, { body: 'plain words for the room again' }), ctx({ id: String(m.id) }));
+    expect(r.status).toBe(200);
+    expect((await messagePatch(patch(`${U}/messages/999999`, { body: 'x' }), ctx({ id: '999999' }))).status).toBe(404);
+  });
+});
+
 describe('quiz cards and share result', () => {
   it('resolves a pasted quiz URL of the allowed site and refuses another host', async () => {
     const ok = await (await quizCardGet(get(`${U}/cards/quiz?url=${encodeURIComponent('https://kpopquiz.org/q/stray-kids-title-tracks')}`))).json();

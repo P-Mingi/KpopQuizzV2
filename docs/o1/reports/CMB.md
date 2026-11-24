@@ -56,3 +56,12 @@ Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the r
 - Check the KLIPY adapter against a real test key and the brand-kit mark (K-G1, K-G2).
 - A Next build of kpop, anime and hub to see the route sizes (the lane did not run one).
 - Look at the boards next to the rendered room in a browser (light, dark, 390, 1440); the CSS was written from the board text and tokens, not tuned by eye.
+
+## Round 2 (train 2be470d merged)
+
+- R5: `defaultUser` is gone; `chat-kit` uses `verifiedUser` of `server/session.ts` (lane D).
+- R1, R2: PATCH `/messages/[id]` reads `cm_message_ctx` and filters with the room's own names and tier; `effects.restored` and `effects.room_state` use `cm_message_out` and `cm_room_state`; the table reads in `chat-kit` are removed.
+- Lane D parts in `ChatRoom`: `useChatModHooks` mounts ReportSheet, ModActionHost and BlockGifSheet (page hooks still win); the message menu's staff group is `staffMenuItems(role, 'message', hasGif)` with disabled items kept and their reason shown, `ModGifChip` heads the staff group of a GIF message; `MuteBanner` / `SanctionBanner` replace the composer, `KickNote` shows on `k`, `LiftedNote` on a lift.
+- `ChatViewer` now has `staffRole` and `signedIn` (replacing `isStaff`, `canBlockGif`, `canPin`); `ChatSpace` has `rules`.
+- Members route: lane C has none in this train, so mine stays.
+- Gates: full `tsc --noEmit` clean; chat vitest files green.

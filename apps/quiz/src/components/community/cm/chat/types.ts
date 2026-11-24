@@ -19,6 +19,8 @@ export interface ChatSpace {
   postsHref: string;
   rulesHref: string;
   noticeHref: (id: number) => string;
+  /** Approved space rules, S1 first (the action sheet and the GIF block sheet list them). */
+  rules: readonly string[];
   /** `Opened Nov 2026`. */
   openedLabel: string | null;
 }
@@ -29,12 +31,9 @@ export interface ChatViewer {
   name: string;
   avatar: string | null;
   tier: 'new' | 'member' | 'trusted' | 'staff';
-  /** Moderator or above (probation included): sees the staff menu. */
-  isStaff: boolean;
-  /** Moderator or above, not probation, at aal2: "Block this GIF everywhere". */
-  canBlockGif: boolean;
-  /** Staff of this space at aal2: Pin. */
-  canPin: boolean;
+  /** The staff rank of the viewer in this space (probation included), or null for a fan: the staff menu follows `staffMenuItems(role, 'message', hasGif)`. */
+  staffRole: 'owner' | 'global_admin' | 'space_admin' | 'moderator' | 'probation' | null;
+  signedIn?: boolean;
   gifAutoplay: boolean;
   /** `me.gifs.on` AND the provider (null: GIFs off). */
   gifs: { provider: 'klipy' | 'fixture' } | null;
