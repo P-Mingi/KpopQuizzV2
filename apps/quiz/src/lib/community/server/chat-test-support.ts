@@ -1,6 +1,7 @@
 // COMMUNITY-1 lane B: the world the route and handler tests run in (the fake store, the fixture provider, a spy on Realtime).
 // Not imported by any page or route. Tests only.
 
+import { netOrigin } from '@/lib/site/registry';
 import { fakeDriver, seedWorld } from '../contract-cases';
 import { buildTermSet } from '../filters';
 import { fakeMediaStore } from '../gifs/media-store';
@@ -18,7 +19,7 @@ import type { GifAdapter } from '../gifs/provider';
 import type { QuizCardData, PlayRow, QuizReader } from './cards';
 import type { VerifiedUser } from './chat-kit';
 
-export const ORIGIN = 'https://kpopquiz.org';
+export const ORIGIN = netOrigin('kpop', {});
 
 export interface ChatWorld {
   d: CaseDriver & { store: FakeCommunity };
@@ -46,13 +47,13 @@ export async function chatWorld(opts: { adapter?: GifAdapter } = {}): Promise<Ch
   let current: VerifiedUser | null = null;
   const adapter = opts.adapter ?? fixtureAdapter();
   const quizzes: QuizCardData[] = [
-    { id: 'q-titles', site: 'kpop', slug: 'stray-kids-title-tracks', title: 'Stray Kids title tracks', subject: 'Stray Kids', questions: 10, href: 'https://kpopquiz.org/q/stray-kids-title-tracks' },
-    { id: 'q-frieren', site: 'anime', slug: 'frieren-basics', title: "Journey's Beginning: Frieren Basics", subject: 'Frieren', questions: 10, href: 'https://bunnyverse.org/anime/q/frieren-basics' },
+    { id: 'q-titles', site: 'kpop', slug: 'stray-kids-title-tracks', title: 'Stray Kids title tracks', subject: 'Stray Kids', questions: 10, href: `${netOrigin('kpop', {})}/q/stray-kids-title-tracks` },
+    { id: 'q-frieren', site: 'anime', slug: 'frieren-basics', title: "Journey's Beginning: Frieren Basics", subject: 'Frieren', questions: 10, href: `${netOrigin('anime', {})}/q/frieren-basics` },
   ];
   const plays: PlayRow[] = [];
   const reader: QuizReader = {
     async bySlug(site, slug) { return quizzes.find((q) => q.site === site && q.slug === slug) ?? null; },
-    async byId(id) { return quizzes.find((q) => q.id === id) ?? null; },
+    async byId(id, sites) { return quizzes.find((q) => q.id === id && sites.includes(q.site)) ?? null; },
     async play(id) { return plays.find((p) => p.id === id) ?? null; },
   };
   useChatKit({

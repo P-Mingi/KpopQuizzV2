@@ -12,7 +12,7 @@ import { parseGifInput } from '../gifs/schema';
 import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
 import { gifFilterContext, kit } from './chat-kit';
-import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace } from './cards';
+import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
 import { badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText } from './chat-http';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { dispatch, msgEdit, msgNew, msgPins, msgReactions, sendAll } from './send';
@@ -123,7 +123,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     let embed: CmEmbed | null = null;
     if (kind === 'quiz_card') {
       embed = parseEmbed(raw.embed); if (!embed) return badShape();
-      const quiz = await (await kit().quizzes()).byId(embed.kind === 'quiz' ? embed.quiz_id : '');
+      const quiz = await (await kit().quizzes()).byId(embed.kind === 'quiz' ? embed.quiz_id : '', quizSitesFor(info?.space.site_id ?? kit().site));
       if (!quiz || (info && !quizAllowedInSpace(quiz.site, info.space.site_id)) || (embed.kind === 'quiz' && embed.site !== quiz.site)) return fail(new CmError('body_invalid'));
     } else if (raw.embed !== undefined) return badShape();
 
@@ -310,7 +310,7 @@ export function shareResultPost(req: Request): Promise<NextResponse> {
     const play = await reader.play(raw.play_id);
     // The play must be the sender's own: another fan's play is "not found", never "not yours".
     if (!play || play.player_id !== user.id) return fail(new CmError('not_found'));
-    const quiz = await reader.byId(play.quiz_id);
+    const quiz = await reader.byId(play.quiz_id, quizSitesFor(vs.site_id));
     if (!quiz) return fail(new CmError('not_found'));
     if (!quizAllowedInSpace(quiz.site, vs.site_id)) return fail(new CmError('forbidden', { reason: 'cross_site' }));
     let holdCat: Awaited<ReturnType<typeof screenText>>['hold'] = null; let flagCat: Awaited<ReturnType<typeof screenText>>['flag'] = null; let care = false;
@@ -345,7 +345,8 @@ export function quizCardGet(req: Request): Promise<NextResponse> {
     let card = null as Awaited<ReturnType<typeof reader.byId>>;
     if (id !== null && url === null) {
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return badShape();
-      card = await reader.byId(id);
+      const asked = q.get('site');
+      card = await reader.byId(id, asked === 'kpop' || asked === 'anime' ? [asked] : quizSitesFor(k.site));
     } else if (url !== null && id === null) {
       if (url.length > 300) return badShape();
       const found = parseQuizUrl(url, k.originEnv()) ?? firstQuizUrl(url, k.originEnv());

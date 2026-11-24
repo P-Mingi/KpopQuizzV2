@@ -319,7 +319,7 @@ describe('quiz cards and share result', () => {
     expect(ok.card).toMatchObject({ id: 'q-titles', title: 'Stray Kids title tracks', questions: 10 });
     expect((await quizCardGet(get(`${U}/cards/quiz?url=${encodeURIComponent('https://evil.example/q/stray-kids-title-tracks')}`))).status).toBe(404);
     expect((await quizCardGet(get(`${U}/cards/quiz`))).status).toBe(400);
-    expect((await quizCardGet(get(`${U}/cards/quiz?id=q-frieren`))).status).toBe(200);
+    expect((await quizCardGet(get(`${U}/cards/quiz?id=q-frieren&site=anime`))).status).toBe(200);
   });
   it('a quiz card of the wrong site for the space is refused, of the right one accepted', async () => {
     expect((await send('hanbyul', { kind: 'quiz_card', body: 'New one:', embed: { kind: 'quiz', site: 'anime', quiz_id: 'q-frieren' } })).json.error).toBe('body_invalid');
@@ -341,11 +341,12 @@ describe('quiz cards and share result', () => {
     expect((await shareResultPost(post(`${U}/share-result`, { play_id: 'play-1', space: stay, score: 10 }))).status).toBe(400);
     expect((await shareResultPost(post(`${U}/share-result`, { play_id: 'play-1', space: stay, line: 'add me on insta, same name' }))).status).toBe(422);
   });
-  it('a cross-site play is refused in a kpop space, and fine in the Lounge of the hub', async () => {
+  it('a cross-site play is not found in a kpop space (the read is scoped by site)', async () => {
     w.plays.push({ id: 'play-2', quiz_id: 'q-frieren', player_id: w.uid('hanbyul'), score: 7, total: 10 });
     w.as('hanbyul');
     const r = await shareResultPost(post(`${U}/share-result`, { play_id: 'play-2', space: stay }));
-    expect([r.status, (await r.json()).error]).toEqual([403, 'forbidden']);
+    // the quiz is read within the sites the space may show, so another site's quiz is simply not found
+    expect([r.status, (await r.json()).error]).toEqual([404, 'not_found']);
   });
 });
 
