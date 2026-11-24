@@ -141,3 +141,15 @@ describe('initials, never a logo', () => {
     expect(initialsOf('')).toBe('?');
   });
 });
+
+describe('the board chips are links with aria-current, never aria-pressed (axe: a link cannot be pressed)', () => {
+  it('sort, period and flair chips', () => {
+    const out = html(h(Board, { ...base, query: { ...q, sort: 'top', window: 'month', flair: 'Blog' }, page: empty }));
+    const chips = [...out.matchAll(/<a [^>]*class="ux-chip"[^>]*>/g)].map((m) => m[0]);
+    expect(chips.length).toBeGreaterThan(5);
+    expect(chips.some((c) => c.includes('aria-current="true"'))).toBe(true);
+    expect(chips.every((c) => !c.includes('aria-pressed'))).toBe(true);
+    const current = [...out.matchAll(/<a [^>]*aria-current="true"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(current).toEqual(expect.arrayContaining(['Top', 'This month', 'Blog']));
+  });
+});

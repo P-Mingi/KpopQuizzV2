@@ -23,6 +23,7 @@ import { useCmViewer } from '../viewer';
 
 import { GifBlockTool } from '../gifs/gif-block-tool';
 
+import { bodyProblem, dailyLimitText } from './post-checks';
 import { postExtensions } from './extensions';
 
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
@@ -119,8 +120,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     const t = title.trim();
     if (t.length < SIZES.postTitleMin || t.length > SIZES.postTitleMax) e.title = `Titles need ${SIZES.postTitleMin} to ${SIZES.postTitleMax} characters.`;
     if (!edit && !flair) e.flair = 'Pick a flair.';
-    if (flair === 'Blog' && wordCount < SIZES.blogMinWords) e.body = `Blog posts need ${SIZES.blogMinWords} words. ${wordCount} now.`;
-    if (wordCount === 0 && !(editor?.getJSON().content ?? []).some((n) => n.type !== 'paragraph')) e.body = e.body ?? 'Write something first.';
+    const problem = bodyProblem(flair, wordCount, (editor?.getJSON().content ?? []).some((n) => n.type !== 'paragraph'));
+    if (problem) e.body = problem;
     return e;
   }
 
@@ -153,7 +154,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     if (!r.ok) {
       if (r.error.error === 'blocked_term' || r.error.error === 'link_blocked' || r.error.error === 'contact_blocked') { setFilterMsg(r.error.message ?? errorText(r.error)); if (r.error.care) setCare(true); return; }
       const code = r.error.error;
-      const text = code === 'rate_limited' ? `You can write ${tier === 'new' ? '1 post' : `${tier === 'trusted' ? 6 : 3} posts`} a day. Try again tomorrow.` : errorText(r.error);
+      const text = code === 'rate_limited' ? dailyLimitText(tier === 'staff' ? 'staff' : tier) : errorText(r.error);
       setErrs({ submit: text });
       return;
     }

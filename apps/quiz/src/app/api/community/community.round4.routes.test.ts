@@ -92,3 +92,16 @@ describe('GET /api/community/people/[id]/card', () => {
     expect((await cardGET(req('GET', '/api/community/people/nope/card'), P('nope'))).status).toBe(400);
   });
 });
+
+describe('the link of a new post', () => {
+  it('a held post links with ?held=1, a visible one without', async () => {
+    as('mira');
+    const mk = async (title: string): Promise<Record<string, unknown>> => json(await postsPOST(req('POST', '/api/community/spaces/x/posts', { flair: 'Discussion', title, body: docFromParagraphs([uniqueText('b')]) }), P(d.world.space.stay)));
+    const seen = new Set<string>();
+    for (const t of ['A talk about eras one', 'A talk about eras two', 'A talk about eras three']) {
+      const o = await mk(`${t} ${uniqueText('x')}`);
+      if (o.post) seen.add(`${String(o.held)}:${String(o.href).includes('?held=1')}`);
+    }
+    for (const s of seen) { const [held, has] = s.split(':'); expect(has).toBe(held); }
+  });
+});
