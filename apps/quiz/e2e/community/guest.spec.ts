@@ -35,7 +35,7 @@ test.describe('guest', () => {
     await expect(page.getByRole('link', { name: 'Hot' })).toHaveAttribute('href', /sort=hot/);
     await expect(page.getByRole('search')).toBeVisible();
     await page.goto(`${PATHS.board}?sort=top&window=month`);
-    await expect(page.getByRole('link', { name: 'This month' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('link', { name: 'This month' })).toHaveAttribute('aria-current', 'true');
   });
 
   test('requests: rows are readable, Vote asks a guest to sign in', async ({ page }) => {

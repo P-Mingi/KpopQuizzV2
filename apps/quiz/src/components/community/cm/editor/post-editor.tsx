@@ -85,6 +85,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     extensions: postExtensions({ gifs: gifsOn && gifProvider !== null }),
     content: (edit?.body as object | null) ?? EMPTY,
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     editorProps: { attributes: { 'aria-label': 'Post body', 'data-testid': 'post-editor-body' } },
     onUpdate: () => { dirty.current = true; },
   });
@@ -113,6 +114,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
 
   function validate(): Errs {
     const e: Errs = {};
+    // Read from the editor itself: a render may not have run since the last key.
+    const wordCount = editor ? wordsOf(editor.getText()) : 0;
     const t = title.trim();
     if (t.length < SIZES.postTitleMin || t.length > SIZES.postTitleMax) e.title = `Titles need ${SIZES.postTitleMin} to ${SIZES.postTitleMax} characters.`;
     if (!edit && !flair) e.flair = 'Pick a flair.';
@@ -150,7 +153,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     if (!r.ok) {
       if (r.error.error === 'blocked_term' || r.error.error === 'link_blocked' || r.error.error === 'contact_blocked') { setFilterMsg(r.error.message ?? errorText(r.error)); if (r.error.care) setCare(true); return; }
       const code = r.error.error;
-      const text = code === 'rate_limited' ? `You can write ${tier === 'trusted' ? 6 : tier === 'new' ? 1 : 3} posts a day. Try again tomorrow.` : errorText(r.error);
+      const text = code === 'rate_limited' ? `You can write ${tier === 'new' ? '1 post' : `${tier === 'trusted' ? 6 : 3} posts`} a day. Try again tomorrow.` : errorText(r.error);
       setErrs({ submit: text });
       return;
     }

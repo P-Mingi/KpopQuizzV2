@@ -42,5 +42,5 @@ export const POST = route({ auth: 'user', body: postBody }, async (c) => {
   await applyEffects(r.effects);
   const spaces = await c.read.call('cm_list_spaces', { p_site: c.site });
   const space = spaces.spaces.find((s) => s.id === id);
-  return { post: r.post, held: r.held, care: g.care, href: space ? postPath(space.slug, r.post.id, r.post.slug) : null };
+  return { post: r.post, held: r.held, care: g.care, href: space ? `${postPath(space.slug, r.post.id, r.post.slug)}${r.held ? '?held=1' : ''}` : null };
 });

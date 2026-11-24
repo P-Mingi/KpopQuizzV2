@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation';
 import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
+import { cmUser } from '@/lib/community/server/rpc';
+import { verifiedUser } from '@/lib/community/server/session';
 import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/server/series';
 import { readBoard, readComments, readEvents, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
@@ -25,7 +27,7 @@ import { Crumbs, LoadError } from '../ui';
 import { CmViewerProvider } from '../viewer';
 
 import type { Metadata } from 'next';
-import type { CmSpaceView } from '@/lib/community/contract.types';
+import type { CmPostFull, CmSpaceView } from '@/lib/community/contract.types';
 import type { SiteId } from '@/lib/site/types';
 import type { Series, SeriesMap } from '../post/series-of';
 
@@ -36,6 +38,18 @@ const kindOf = (s: CmSpaceView, site: SiteId): keyof typeof FLAIRS_BY_KIND => (s
 const readMinutes = (words: number): number => Math.max(1, Math.round(words / 220));
 
 /** The series of the Lounge posts of a page (R-C-1); empty outside the anime Lounge. */
+/** The post of the signed-in fan (the author of a held post sees it); null for anyone else. */
+async function readOwnHeldPost(id: number): Promise<CmPostFull | null> {
+  try {
+    const u = await verifiedUser();
+    if (!u) return null;
+    const p = await cmUser(u.id).call('cm_get_post', { p_post: id });
+    return p && p.status === 'held' ? p : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loungeSeries(site: SiteId, posts: ReadonlyArray<{ series_group_id?: number | null; spoiler_arc_ord: number | null }>): Promise<SeriesMap> {
   return site === 'anime' ? readSeriesMap(posts) : {};
 }
@@ -120,7 +134,10 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
   if (rest.length === 2 && rest[0] === 'p') {
     const p = parsePostParam(rest[1]!);
     if (!p) notFound();
-    const post = await readPost(p.id);
+    let post = await readPost(p.id);
+    // A held post is visible to its author only: the anon read has nothing, so right after a post is held (the route adds ?held=1 to the link) it is
+    // read once more with the session of the fan. Anything else that the anon read cannot see is a 404.
+    if (post === null && searchParams.held === '1') post = await readOwnHeldPost(p.id);
     if (post === undefined) return <UxPage width="text" className="cm-page"><LoadError message="We could not load this. Try again." href={`${base}/p/${rest[1]}`} /></UxPage>;
     if (post === null || post.space_id !== space.id) notFound();
     // A deleted or removed post is a real 404 with noindex (rule 9.3: no 200 page that says "gone"); the segment's not-found keeps the S09 wording.
