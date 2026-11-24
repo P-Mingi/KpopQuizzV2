@@ -11,10 +11,10 @@
 -- Rows:   none. 5 new tables, empty. cm_daily writes cm_stats_daily and, as the only code allowed to, deletes audit rows older than 24 months.
 -- Needs:  C01 to C04 (the tables of spaces, members, messages, posts, comments, reports, appeals, GIFs), public.profiles, groups, sites, plays,
 --         creator_notifications, is_editorial.
--- Verify: select count(*) from pg_class where relname in ('cm_space_requests','cm_mod_applications','cm_invites','cm_stats_daily','cm_digest_sends') and relrowsecurity;   expect 5
+-- Verify: select count(*) from pg_class where relname in ('cm_space_requests','cm_mod_applications','cm_invites','cm_stats_daily','cm_digest_sends','cm_rest_dismissals') and relrowsecurity;   expect 6
 -- Verify: select count(*) from public.cm_space_requests;   expect 0
 -- Verify: select count(*) from pg_indexes where indexname = 'cm_stats_daily_day_key' and indexdef like '%NULLS NOT DISTINCT%';   expect 1
--- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 16
+-- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_rest_dismiss','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 17
 -- Verify: select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');   expect t
 -- Undo:   C05-growth.rollback.sql (refused while any of the 5 tables holds a row)
@@ -110,7 +110,20 @@ begin
       reports integer not null default 0,
       actions jsonb not null default '{}'::jsonb,
       median_review_s integer,
+      kpi jsonb,
       constraint cm_stats_daily_day_key unique nulls not distinct (site_id, space_id, day)
+    );
+  end if;
+
+  -- A database that ran an earlier C05 of this lot: the whole-site KPIs of plan 13.3.
+  alter table public.cm_stats_daily add column if not exists kpi jsonb;
+
+  if to_regclass('public.cm_rest_dismissals') is null then
+    create table public.cm_rest_dismissals (
+      space_id bigint primary key references public.cm_spaces(id) on delete cascade,
+      until timestamptz not null,
+      by_user uuid references public.profiles(id) on delete set null,
+      created_at timestamptz not null default now()
     );
   end if;
 
@@ -129,6 +142,8 @@ begin
   alter table public.cm_invites enable row level security;
   alter table public.cm_stats_daily enable row level security;
   alter table public.cm_digest_sends enable row level security;
+  alter table public.cm_rest_dismissals enable row level security;
+  revoke all on table public.cm_rest_dismissals from public, anon, authenticated;
   if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cm_space_requests' and policyname = 'cm_space_requests_own') then
     create policy cm_space_requests_own on public.cm_space_requests for select to authenticated using (user_id = (select auth.uid()));
   end if;
@@ -504,6 +519,56 @@ begin
 end $$;
   $f$;
 
+  -- The visible items (messages, posts, comments) of a site with their author and time.
+  execute $f$
+create or replace function public.cm_c05_items(p_site text) returns table (a uuid, t timestamptz)
+language sql stable security definer set search_path = public as $$
+  select m.author_id, m.created_at from public.cm_messages m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = p_site and m.status = 'visible' and m.author_id is not null
+  union all select m.author_id, m.created_at from public.cm_posts m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = p_site and m.status = 'visible' and m.author_id is not null
+  union all select m.author_id, m.created_at from public.cm_comments m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = p_site and m.status = 'visible' and m.author_id is not null
+$$;
+  $f$;
+
+  -- The KPIs of plan 13.3 that the rows already give, for one site and one day (whole-site rows of cm_stats_daily).
+  execute $f$
+create or replace function public.cm_c05_day_kpi(p_site text, p_from timestamptz, p_to timestamptz) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare v_fr_s integer; v_fr_n integer; v_j integer; v_a integer; v_wap integer; v_pl integer; v_closed integer; v_p0 integer; v_p0f integer;
+begin
+  select floor(percentile_cont(0.5) within group (order by extract(epoch from (z.fr - z.created_at))))::int, count(*)::int into v_fr_s, v_fr_n from (
+    select p.created_at, (select min(c.created_at) from public.cm_comments c where c.post_id = p.id and c.status = 'visible' and c.author_id is not null and c.author_id is distinct from p.author_id) as fr
+      from public.cm_posts p join public.cm_spaces sp on sp.id = p.space_id
+     where sp.site_id = p_site and p.status = 'visible' and p.created_at >= p_from and p.created_at < p_to) z where z.fr is not null;
+  with fst as (select i.a, min(i.t) as f from public.cm_c05_items(p_site) i group by i.a),
+       cohort as (select a, f from fst where f >= p_from - interval '7 days' and f < p_to - interval '7 days')
+  select count(*)::int, (count(*) filter (where exists (select 1 from public.cm_c05_items(p_site) i where i.a = cohort.a and i.t >= cohort.f + interval '2 days' and i.t <= cohort.f + interval '7 days')))::int
+    into v_j, v_a from cohort;
+  with w as (select distinct i.a from public.cm_c05_items(p_site) i where i.t >= p_to - interval '7 days' and i.t < p_to)
+  select count(*)::int, (count(*) filter (where exists (select 1 from public.plays pl join public.quizzes q on q.id = pl.quiz_id join public.groups g on g.id = q.group_id
+                                                         where pl.player_id = w.a and g.site_id = p_site and pl.created_at >= p_to - interval '7 days' and pl.created_at < p_to)))::int into v_wap, v_pl from w;
+  select count(*)::int, (count(*) filter (where priority = 0))::int, (count(*) filter (where priority = 0 and extract(epoch from (resolved_at - created_at)) <= 3600))::int into v_closed, v_p0, v_p0f
+    from public.cm_reports where site_id = p_site and status in ('actioned', 'dismissed') and resolved_at >= p_from and resolved_at < p_to;
+  return jsonb_build_object('first_reply_s', v_fr_s, 'first_reply_n', v_fr_n, 'd7_joiners', v_j, 'd7_again', v_a, 'wap_7d', v_wap, 'wap_players_7d', v_pl, 'reports_closed', v_closed, 'p0_closed', v_p0, 'p0_fast', v_p0f);
+end $$;
+  $f$;
+
+  -- The owner hides the "rest this space" proposal until the next quiet window (28 days), or brings it back.
+  execute $f$
+create or replace function public.cm_rest_dismiss(p_actor uuid, p_space bigint, p_on boolean default true) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_until timestamptz;
+begin
+  perform public.cm_pre(p_actor);
+  if public.cm_global_role(p_actor) is distinct from 'owner' then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'owner_only')); end if;
+  if not exists (select 1 from public.cm_spaces where id = p_space) then perform public.cm_raise('space_not_found'); end if;
+  delete from public.cm_rest_dismissals where space_id = p_space;
+  if p_on is false then return jsonb_build_object('until', null); end if;
+  v_until := now() + interval '28 days';
+  insert into public.cm_rest_dismissals (space_id, until, by_user) values (p_space, v_until, p_actor);
+  return jsonb_build_object('until', public.cm_iso(v_until));
+end $$;
+  $f$;
+
   execute $f$
 create or replace function public.cm_admin_spaces(p_actor uuid) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -513,6 +578,7 @@ begin
   if public.cm_rank(public.cm_global_role(p_actor)) < 4 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
   for v_s in select * from public.cm_spaces order by id loop
     v_out := v_out || jsonb_build_array(jsonb_build_object(
+      'rest_dismissed_until', (select public.cm_iso(d.until) from public.cm_rest_dismissals d where d.space_id = v_s.id and d.until > now()),
       'id', v_s.id, 'site_id', v_s.site_id, 'slug', v_s.slug, 'name', v_s.name, 'kind', v_s.kind, 'status', v_s.status, 'access', v_s.access, 'members', v_s.member_count,
       'wap', public.cm_posters(v_s.id, null, now() - interval '7 days', now() + interval '1 millisecond'),
       'quiet_windows', case when v_s.kind = 'fandom' and v_s.status = 'open' then public.cm_quiet_windows(v_s.id) else 0 end,
@@ -554,7 +620,7 @@ begin
     perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role'));
   end if;
   select coalesce(jsonb_agg(jsonb_build_object('site_id', s.site_id, 'space_id', s.space_id, 'day', s.day::text, 'messages', s.messages, 'posts', s.posts, 'comments', s.comments,
-           'posters', s.posters, 'new_members', s.new_members, 'reports', s.reports, 'actions', s.actions, 'median_review_s', s.median_review_s) order by s.id), '[]'::jsonb)
+           'posters', s.posters, 'new_members', s.new_members, 'reports', s.reports, 'actions', s.actions, 'kpi', s.kpi, 'median_review_s', s.median_review_s) order by s.id), '[]'::jsonb)
     into v_rows
     from public.cm_stats_daily s
    where s.site_id = p_site and (p_space is null or s.space_id = p_space) and s.day >= p_from and s.day <= p_to;
@@ -603,7 +669,7 @@ begin
            where a.site_id = v_site and a.at >= v_from and a.at < v_to and a.action = 'gif_block' and a.rule is not null and not (a.detail ? 'undo_of')
              and not exists (select 1 from public.cm_mod_actions x where x.detail ->> 'undo_of' = a.bundle_id::text)
            order by a.detail ->> 'block_id', a.id) b group by b.rule) u group by u.rule) z;
-    insert into public.cm_stats_daily (site_id, space_id, day, messages, posts, comments, posters, new_members, reports, actions, median_review_s)
+    insert into public.cm_stats_daily (site_id, space_id, day, messages, posts, comments, posters, new_members, reports, actions, median_review_s, kpi)
     values (v_site, null, p_day,
       (select count(*) from public.cm_messages m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.status = 'visible' and m.created_at >= v_from and m.created_at < v_to),
       (select count(*) from public.cm_posts m join public.cm_spaces sp on sp.id = m.space_id where sp.site_id = v_site and m.status = 'visible' and m.created_at >= v_from and m.created_at < v_to),
@@ -617,7 +683,8 @@ begin
         'reversed', (select count(*) from public.cm_appeals ap where ap.status = 'reversed' and ap.decided_at >= v_from and ap.decided_at < v_to
                       and (select a.site_id from public.cm_mod_actions a where a.bundle_id = ap.bundle_id and not (a.detail ? 'undo_of') order by a.id limit 1) = v_site)),
       (select floor(percentile_cont(0.5) within group (order by extract(epoch from (r.resolved_at - r.created_at))))::int from public.cm_reports r
-        where r.site_id = v_site and r.status in ('actioned', 'dismissed') and r.resolved_at >= v_from and r.resolved_at < v_to));
+        where r.site_id = v_site and r.status in ('actioned', 'dismissed') and r.resolved_at >= v_from and r.resolved_at < v_to),
+      public.cm_c05_day_kpi(v_site, v_from, v_to));
     v_stats := v_stats + 1;
   end loop;
   -- trusted (6.1)
@@ -764,6 +831,7 @@ end $$;
   perform public.cm_grant_fn('cm_apply', 'service');
   perform public.cm_grant_fn('cm_apply_withdraw', 'service');
   perform public.cm_grant_fn('cm_apply_status', 'service');
+  perform public.cm_grant_fn('cm_rest_dismiss', 'service');
   perform public.cm_grant_fn('cm_application_decide', 'service');
   perform public.cm_grant_fn('cm_application_list', 'service');
   perform public.cm_grant_fn('cm_admin_spaces', 'service');
@@ -776,17 +844,17 @@ end $$;
   -- Internal helpers: nobody.
   execute (select string_agg(format('revoke all on function %s from public, anon, authenticated, service_role', p.oid::regprocedure), '; ')
              from pg_proc p where p.pronamespace = 'public'::regnamespace
-              and p.proname in ('cm_voter_block', 'cm_posters', 'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json', 'cm_c05_apply_gate'));
+              and p.proname in ('cm_voter_block', 'cm_posters', 'cm_activity', 'cm_quiet_windows', 'cm_band_for_month', 'cm_request_row', 'cm_redeem_join', 'cm_application_json', 'cm_c05_apply_gate', 'cm_c05_items', 'cm_c05_day_kpi'));
   revoke all on table public.cm_space_requests, public.cm_mod_applications, public.cm_invites, public.cm_stats_daily, public.cm_digest_sends from anon;
   revoke insert, update, delete, truncate on table public.cm_space_requests, public.cm_mod_applications, public.cm_invites, public.cm_stats_daily, public.cm_digest_sends from authenticated;
 
   -- Self-check.
-  if (select count(*) from pg_class where relname in ('cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends') and relnamespace = 'public'::regnamespace and relrowsecurity) <> 5 then
-    raise exception 'C05: the five tables are not all there with row level security';
+  if (select count(*) from pg_class where relname in ('cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_rest_dismissals') and relnamespace = 'public'::regnamespace and relrowsecurity) <> 6 then
+    raise exception 'C05: the six tables are not all there with row level security';
   end if;
   if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create', 'cm_redeem_invite', 'cm_vote_request', 'cm_request_board', 'cm_apply',
-       'cm_apply_withdraw', 'cm_apply_status', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_daily', 'cm_daily_thread', 'cm_digest_batch', 'cm_digest_mark')) <> 16 then
-    raise exception 'C05: the sixteen functions are not all defined';
+       'cm_apply_withdraw', 'cm_apply_status', 'cm_rest_dismiss', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_daily', 'cm_daily_thread', 'cm_digest_batch', 'cm_digest_mark')) <> 17 then
+    raise exception 'C05: the seventeen functions are not all defined';
   end if;
   if has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute') or has_function_privilege('anon', 'public.cm_apply(uuid,text,text,jsonb,boolean,boolean)', 'execute') then
     raise exception 'C05: a write function is executable by a browser role';

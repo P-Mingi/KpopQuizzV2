@@ -152,6 +152,21 @@ export interface CmFilterTermRow {
   id: Id; term: string; lang: 'en' | 'fr' | 'es' | 'id' | 'pt' | 'ko'; category: FilterCategory; action: FilterAction; near_name: boolean;
   note: string | null; created_by: Uuid | null; created_at: Iso;
 }
+/** A staff proposal for the Filters tab: a term or a link, waiting for global staff. */
+export interface CmFilterProposalRow {
+  id: Id; kind: 'term' | 'link'; by_user: Uuid | null; term: string | null; lang: CmFilterTermRow['lang'] | null; category: FilterCategory | null; action: FilterAction | null; near_name: boolean;
+  domain: string | null; site_id: SiteId | null; note: string | null; status: 'pending' | 'approved' | 'rejected'; decided_by: Uuid | null; decided_at: Iso | null; created_at: Iso;
+}
+export interface CmFilterProposalView { id: Id; kind: 'term' | 'link'; by: string; term?: string; lang?: CmFilterTermRow['lang']; category?: FilterCategory; action?: FilterAction; near_name?: boolean; domain?: string; site?: SiteId; note?: string; status: CmFilterProposalRow['status']; at: Iso }
+/** The owner hid the "rest this space" proposal until `until` (the next quiet window). */
+export interface CmRestDismissalRow { space_id: Id; until: Iso; by_user: Uuid | null; created_at: Iso }
+/** The KPIs of plan 13.3 that `cm_daily` derives from rows it already has (whole-site rows only). */
+export interface CmDayKpi {
+  /** Posts of the day with a reply by another fan: median seconds to the first reply, and how many posts it covers. */ first_reply_s: number | null; first_reply_n: number;
+  /** Fans whose first item on the site was 7 days before the day: how many, and how many posted again 2 to 7 days after it. */ d7_joiners: number; d7_again: number;
+  /** Posters of the 7 days ending the day, and how many of them played a quiz of the site in the same 7 days. */ wap_7d: number; wap_players_7d: number;
+  /** Reports resolved that day (actioned or dismissed), the P0 ones, and the P0 ones resolved within an hour. */ reports_closed: number; p0_closed: number; p0_fast: number;
+}
 export interface CmFilterHitRow { id: Id; user_id: Uuid; category: HitCategory; channel_kind: HitChannel; at: Iso }
 export interface CmLinkAllowRow { id: Id; domain: string; site_id: SiteId | null; note: string | null; added_by: Uuid | null; added_at: Iso }
 export interface CmSpaceRequestRow { id: Id; site_id: SiteId; target: string; group_id: number | null; user_id: Uuid; would_moderate: boolean; created_at: Iso; withdrawn_at: Iso | null }
@@ -165,7 +180,7 @@ export interface CmStatsDailyRow {
   id: Id; site_id: SiteId; space_id: Id | null; day: string; messages: number; posts: number; comments: number; posters: number;
   new_members: number; reports: number;
   /** A per-space row: the count of each action. A whole-site row (`space_id` null, one per site and day): `removed` (a map per rule code R1 to R10, S1 to S3, LAW), `mutes`, `space_bans`, `community_bans`, `appeals`, `reversed`. */
-  actions: Record<string, number | Record<string, number>>; /** Whole-site rows: median seconds from report to resolution of the reports resolved that day, null when none. */ median_review_s: number | null;
+  actions: Record<string, number | Record<string, number>>; /** Whole-site rows only. */ kpi?: CmDayKpi | null; /** Whole-site rows: median seconds from report to resolution of the reports resolved that day, null when none. */ median_review_s: number | null;
 }
 export interface CmDigestSendRow { id: Id; user_id: Uuid; week: string; sent_at: Iso }
 /** New in the contract (plan 6.5 names "notes" without a table). */
@@ -393,7 +408,7 @@ export interface DailyResult {
 export interface DigestUser { user_id: Uuid; site_ids: SiteId[]; top_posts: Array<{ space_id: Id; post_id: Id; title: string }>; missed_replies: number; events: Array<{ id: Id; title: string; starts_at: Iso }> }
 
 /** Admin reads. */
-export interface CmAdminSpace { id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
+export interface CmAdminSpace { /** The owner hid the rest proposal until then (always present in an answer). */ rest_dismissed_until?: Iso | null; id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
 export interface CmSiteFacts { site_id: SiteId; open_fandom_spaces: number; wap_mean_2w: number; wap_last_week: number; lounge_wap: Array<{ space_id: Id; wap_w1: number; wap_w2: number }> }
 export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number; reversal_rate: number | null; appeals_decided: number; last_staff_action_at: Iso | null; away: boolean;
   /** A verified `auth.mfa_factors` row exists (server side, never sent to the browser as a factor); null when the auth schema has no factor table (never in production; always present in an answer). */ two_step?: boolean | null;
@@ -401,7 +416,7 @@ export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id 
 export interface CmApplicationView extends CmModApplicationRow { applicant: CmAuthor; account_age_days: number; /** Quiz plays of the applicant. */ plays?: number; /** No sanction in the last 90 days. */ clean_90d?: boolean }
 export interface CmStatsRow {
   site_id: SiteId; space_id: Id | null; day: string; messages: number; posts: number; comments: number; posters: number; new_members: number; reports: number;
-  /** As `CmStatsDailyRow.actions` and `.median_review_s` (always present in an answer; whole-site rows have `space_id` null). */ actions?: CmStatsDailyRow['actions']; median_review_s?: number | null;
+  /** As `CmStatsDailyRow.actions`, `.kpi` and `.median_review_s` (always present in an answer; whole-site rows have `space_id` null). */ actions?: CmStatsDailyRow['actions']; kpi?: CmStatsDailyRow['kpi']; median_review_s?: number | null;
 }
 
 type Svc<T> = T & ArgActor;
@@ -540,6 +555,10 @@ export interface CmRpcMap {
   cm_site_facts: { args: Svc<{ p_site: SiteId }>; result: CmSiteFacts };
   cm_stats: { args: Svc<{ p_site: SiteId; p_space?: Id | null; p_from: string; p_to: string }>; result: { rows: CmStatsRow[] } };
   cm_sanction_list: { args: Svc<{ p_space?: Id | null; p_active?: boolean }>; result: { sanctions: Array<CmSanctionRow & { user: CmAuthor }> } };
+  cm_filter_propose: { args: Svc<{ p_kind: 'term' | 'link'; p_term?: string | null; p_lang?: CmFilterTermRow['lang'] | null; p_category?: FilterCategory | null; p_action?: FilterAction | null; p_near_name?: boolean; p_domain?: string | null; p_site?: SiteId | null; p_note?: string | null }>; result: { proposal: CmFilterProposalView } };
+  cm_filter_proposals: { args: Svc<{ p_status?: CmFilterProposalRow['status'] }>; result: { proposals: CmFilterProposalView[] } };
+  cm_filter_decide: { args: Svc<{ p_id: Id; p_approve: boolean }>; result: { proposal: CmFilterProposalView } };
+  cm_rest_dismiss: { args: Svc<{ p_space: Id; p_on?: boolean }>; result: { until: Iso | null } };
   cm_filter_list: { args: ArgActor; result: { terms: CmFilterTermRow[]; links: CmLinkAllowRow[] } };
   // ---- reads for signed-in viewers (auth.uid(); the first argument of the typed caller is the viewer)
   cm_viewer_state: { args: { p_site: SiteId }; result: CmViewerState };
@@ -589,7 +608,7 @@ export const CM_RPC_GRANTS = {
   cm_gif_blocklist: 'service', cm_gif_block_list: 'service', cm_rate_take: 'service', cm_daily: 'service', cm_daily_thread: 'service', cm_digest_batch: 'service',
   cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_notice_of: 'service', cm_audit: 'service', cm_member_list: 'service',
   cm_staff_list: 'service', cm_application_list: 'service', cm_admin_spaces: 'service', cm_site_facts: 'service', cm_stats: 'service',
-  cm_sanction_list: 'service', cm_filter_list: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
+  cm_sanction_list: 'service', cm_filter_list: 'service', cm_filter_propose: 'service', cm_filter_proposals: 'service', cm_filter_decide: 'service', cm_rest_dismiss: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
   cm_around: 'authenticated', cm_member_search: 'authenticated', cm_reactors: 'authenticated', cm_my_notice: 'authenticated',
   cm_my_reports: 'authenticated', cm_my_blocks: 'authenticated', cm_comment_children: 'public', cm_post_comments: 'public',
   cm_request_board: 'public', cm_public_staff: 'public', cm_legacy_post: 'public', cm_profile_card: 'public', cm_user_spaces: 'public', cm_list_spaces: 'public', cm_get_space: 'public', cm_board: 'public', cm_get_post: 'public',
@@ -677,6 +696,10 @@ export const CM_RPC_PARAMS = {
   cm_site_facts: ['p_actor', 'p_site'],
   cm_stats: ['p_actor', 'p_site', 'p_from', 'p_to', 'p_space'],
   cm_sanction_list: ['p_actor', 'p_space', 'p_active'],
+  cm_filter_propose: ['p_actor', 'p_kind', 'p_term', 'p_lang', 'p_category', 'p_action', 'p_near_name', 'p_domain', 'p_site', 'p_note'],
+  cm_filter_proposals: ['p_actor', 'p_status'],
+  cm_filter_decide: ['p_actor', 'p_id', 'p_approve'],
+  cm_rest_dismiss: ['p_actor', 'p_space', 'p_on'],
   cm_filter_list: ['p_actor'],
   cm_viewer_state: ['p_site'],
   cm_topic_ok: ['p_topic'],
@@ -797,11 +820,13 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['GET', 'POST'], path: '/api/community/mod/appeals/[id]', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_appeal_decide'] },
   { method: ['GET', 'POST', 'PATCH'], path: '/api/community/mod/channels', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_channel_create', 'cm_channel_update'] },
   { method: ['GET', 'PATCH'], path: '/api/community/mod/spaces/[id]', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_space_update', 'cm_member_list', 'cm_member_note'] },
+  { method: ['GET', 'POST'], path: '/api/community/mod/filters/propose', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_filter_propose'], note: 'a space staff member proposes a term or a link; global staff decide in the console' },
   { method: ['GET', 'POST'], path: '/api/community/mod/roles', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_grant_role', 'cm_revoke_role', 'cm_staff_list'] },
   { method: ['POST'], path: '/api/community/mod/gifs/block', who: 'staff_aal2', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_block'], body: 'ModGifBlockBody' },
-  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
+  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
   { method: ['GET', 'POST', 'DELETE'], path: '/api/admin/community/gifs', who: 'owner_admin', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_unblock', 'cm_gif_term_upsert', 'cm_gif_blocklist', 'cm_gif_block_list'], note: 'blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store' },
   { method: ['GET'], path: '/api/cron/community-daily-thread', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily_thread'], note: '20 0 * * * UTC, answers disabled when the flag is off' },
+  { method: ['GET'], path: '/api/community/people/[id]/card', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_profile_card'], note: 'R-C-19: the public card of a member; `space` in the query gives the site XP, the join date and the staff flair' },
   { method: ['GET', 'POST'], path: '/api/community/digest/unsubscribe', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_set_prefs'], note: 'one-click unsubscribe of the weekly digest (RFC 8058); account id and an HMAC of it in the query, no session' },
   { method: ['GET'], path: '/api/cron/community-daily', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily'], note: '35 3 * * * UTC' },
   { method: ['GET'], path: '/api/cron/community-digest', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_digest_batch', 'cm_digest_mark'], note: '17 8 * * 1 UTC, also needs NET_COMMUNITY_EMAIL' },
@@ -844,5 +869,5 @@ export const CM_TABLES = [
   'cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders',
   'cm_posts', 'cm_post_edits', 'cm_comments', 'cm_hearts', 'cm_polls', 'cm_poll_votes',
   'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets',
-  'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends',
+  'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals',
 ] as const;
