@@ -13,6 +13,7 @@ import { SIZES } from '@/lib/community/types';
 
 import { CARD, cx, defaultApi, FIELD, FOCUS, Live, MUTED, PersonDot, Switch, TOUCH, ToggleChip, useNow } from '../mod/mod-ui';
 import { StatsTab } from '../mod/stats-tab';
+import { ProposeForm } from './propose-form';
 import {
   APPOINT_BODY, APPOINT_CONFIRM, EVENT_KIND_CHOICES, EVENT_LIMIT_TEXT, JOIN_PREVIEW, ROOM_THRESHOLD_LINE, RULE_MAX, SLOW_OPTIONS, belowThreshold, canAppoint, canRemove, eligibleForStaff,
   eventLimit, hasErrors, reorder, roomRows, ruleRows, slugify, staffNote, staffRoleWord, thresholdToday, validateEvent,
@@ -67,6 +68,8 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
 
   const mayRooms = !readOnly && can(viewer.role, 'manage_rooms').allowed;
   const mayTexts = !readOnly && can(viewer.role, 'edit_space_texts').allowed;
+  // Moderators and space admins propose filter terms and links; global staff edit them in the console (a probation moderator cannot).
+  const mayPropose = !readOnly && can(viewer.role, 'edit_filters').reason === 'propose_only';
   const failed = (r: { error: { error: string } }): void => { setErr(errorText(r.error)); setSaved(false); };
   const ok = (): void => { setErr(null); setSaved(true); };
 
@@ -294,6 +297,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
             </div>
           ))}
           <div><UxButton variant="primary" disabled={!mayTexts} onClick={() => void patchSpace({ rules_extra: ruleText.map((t) => t.trim()).filter(Boolean) })}>Save</UxButton></div>
+          {mayPropose ? <ProposeForm api={api} /> : null}
         </div>
       ) : null}
 
