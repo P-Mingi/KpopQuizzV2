@@ -1,3 +1,5 @@
+import { siteAddress } from '@/lib/site/brand';
+import { SITE } from '@/lib/site/registry';
 import { notFound } from 'next/navigation';
 
 import { EditorProvider } from '@/components/community/ux-v1/editor';
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!UX_V1) return {};
   return {
     title: 'Community',
-    description: 'Threads, blogs, debates and score challenges from every K-pop fandom, the daily debate and what fans are playing right now on kpopquiz.org.',
+    description: `Threads, blogs, debates and score challenges from every K-pop fandom, the daily debate and what fans are playing right now on ${siteAddress(SITE)}.`,
     alternates: { canonical: '/community' },
     robots: { index: false, follow: true },
   };

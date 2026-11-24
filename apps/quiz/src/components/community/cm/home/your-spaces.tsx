@@ -4,6 +4,7 @@
 // boards stay readable). Signed in, not onboarded: "Join a space to start". Joined: one row per space with a dot for an unread
 // mention or reply (a dot, never a count). Loading: skeleton cards, no spinner.
 
+import { REGISTRY } from '@/lib/site/registry';
 import Link from 'next/link';
 
 import { UxButton } from '@/components/ux-v1/button';
@@ -21,7 +22,7 @@ interface Props { site: SiteId; loungeName: string; loungePath: string }
 const GUEST: Record<SiteId, { title: string; text: string }> = {
   kpop: { title: 'Sign in to join a space', text: 'Read every board now. Chat opens once you join.' },
   anime: { title: 'Sign in to join', text: 'Join the Anime Lounge to chat, post and vote for series spaces. Anyone can read the posts.' },
-  hub: { title: 'Sign in to join', text: 'One passport for every space on kpopquiz.org, OtakuQuiz and Bunnyverse.' },
+  hub: { title: 'Sign in to join', text: `One passport for every space on ${REGISTRY.kpop.domain}, ${REGISTRY.anime.brand.name} and ${REGISTRY.hub.brand.name}.` },
 };
 const NOT_ONBOARDED: Record<SiteId, string> = {
   kpop: 'Pick a space below. We ask a few short questions once, the first time.',

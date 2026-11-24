@@ -6,6 +6,7 @@
 // A returning fan on an older rules version sees "We updated the rules" and accepts through /api/community/rules/accept.
 // Under 15 is the locked screen (S16); under 13 also starts the passport deletion (done by the route, owner decision O-2).
 
+import { REGISTRY } from '@/lib/site/registry';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -142,7 +143,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
 
   return (
     <div className="cm-onboard" data-testid="onboarding" data-screen={screen}>
-      <p className="cm-small cm-muted" style={{ margin: 0 }}>Joining once covers kpopquiz.org, OtakuQuiz and the hub</p>
+      <p className="cm-small cm-muted" style={{ margin: 0 }}>Joining once covers {REGISTRY.kpop.domain}, {REGISTRY.anime.brand.name} and the hub</p>
       {stepNo > 0 ? <p className="cm-steps">{stepNo} of 4</p> : null}
 
       {screen === 'rules' || screen === 'rules-updated' ? (

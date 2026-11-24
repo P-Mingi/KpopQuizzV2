@@ -3,6 +3,7 @@
 // Hub reads use the explicit multi-site scope of the RPCs (p_site null). Every card links to its canonical URL on its own site; a K-pop
 // card is a passport jump to kpopquiz.org, an anime card stays on bunnyverse.org (same origin).
 
+import { REGISTRY } from '@/lib/site/registry';
 import Link from 'next/link';
 
 import { UxPage } from '@/components/ux-v1/page';
@@ -36,7 +37,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
   const shown = (spaces ?? []).filter((s) => s.site_id !== 'hub' && (s.status === 'open' || s.status === 'resting'));
   const loungeRow = (requests?.rows ?? []).find((r) => r.target === 'lounge') ?? null;
   const hubLounge = (spaces ?? []).find((s) => s.site_id === 'hub' && s.kind === 'lounge') ?? null;
-  const worlds = [['kpop', 'K-pop on kpopquiz.org'], ['anime', 'Anime on OtakuQuiz']] as const;
+  const worlds = [['kpop', `K-pop on ${REGISTRY.kpop.domain}`], ['anime', `Anime on ${REGISTRY.anime.brand.name}`]] as const;
   const boards = await Promise.all(shown.slice(0, 8).map(async (s) => ({ s, b: await readBoard({ space: s.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }) })));
   const featured = boards.flatMap(({ s, b }) => (b?.posts ?? []).filter((p) => p.featured && p.status === 'visible').map((post) => ({ post, s }))).sort((a, b) => Date.parse(b.post.created_at) - Date.parse(a.post.created_at)).slice(0, 3);
   const upcoming = (events ?? []).filter((e) => e.status === 'scheduled').slice(0, 2);

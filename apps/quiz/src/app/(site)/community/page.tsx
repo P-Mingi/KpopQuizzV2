@@ -1,3 +1,5 @@
+import { siteAddress } from '@/lib/site/brand';
+import { SITE } from '@/lib/site/registry';
 import { CommunityHomePage } from '@/components/community/cm/pages/home-page';
 import { communityOn } from '@/lib/community/flags';
 import { pageMetadata } from '@/lib/community/seo/meta';
@@ -16,7 +18,7 @@ export const revalidate = 30;
 export async function generateMetadata(): Promise<Metadata> {
   if (!communityOn()) return legacyMetadata();
   if (!UX_V1) return {};
-  return pageMetadata({ title: 'Community', description: 'Fan spaces, live chat and posts for every K-pop fandom on kpopquiz.org.', path: '/community', type: 'home' });
+  return pageMetadata({ title: 'Community', description: `Fan spaces, live chat and posts for every K-pop fandom on ${siteAddress(SITE)}.`, path: '/community', type: 'home' });
 }
 
 export default async function CommunityPage(): Promise<React.ReactElement> {

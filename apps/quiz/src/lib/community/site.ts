@@ -2,6 +2,7 @@
 // bunnyverse.org/anime, the Bunnyverse Lounge on bunnyverse.org. A link to another site is an absolute URL (a passport jump
 // for kpop, no jump for anime from the hub: same origin); a link on the same site is a path.
 
+import { REGISTRY } from '@/lib/site/registry';
 import { siteUrl } from '@/lib/auth/site-base';
 
 import type { NetOriginEnv } from '@/lib/site/registry';
@@ -16,7 +17,7 @@ export function crossHref(from: SiteId, to: SiteId, path: string, env: NetOrigin
 export const spacePath = (slug: string): string => `/community/${slug}`;
 
 export const SITE_LABEL: Readonly<Record<SiteId, { name: string; on: string }>> = {
-  kpop: { name: 'KpopQuiz', on: 'on kpopquiz.org' },
-  anime: { name: 'OtakuQuiz', on: 'on OtakuQuiz' },
-  hub: { name: 'Bunnyverse', on: 'on bunnyverse.org' },
+  kpop: { name: REGISTRY.kpop.brand.name, on: `on ${REGISTRY.kpop.domain}` },
+  anime: { name: REGISTRY.anime.brand.name, on: `on ${REGISTRY.anime.brand.name}` },
+  hub: { name: REGISTRY.hub.brand.name, on: `on ${REGISTRY.hub.domain}` },
 };
