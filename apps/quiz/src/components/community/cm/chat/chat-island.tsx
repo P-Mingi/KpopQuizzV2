@@ -14,8 +14,6 @@ import { appHref, call, errorText } from '@/lib/community/client';
 import { useCmRefresh, useCmViewer } from '../viewer';
 import { Banner } from '../ui';
 
-import { useChatModHooks } from '../mod/chat-mod-sheets';
-
 import { ChatRoom } from './chat-room';
 import { GuestChatWall } from './guest-chat-wall';
 
@@ -33,11 +31,9 @@ interface Props {
   gifProvider: GifProvider | null;
   postedToday: number | null;
   inviteOnly: boolean;
-  /** Approved space rules, S1 first (the action sheet quotes them). */
-  rules: readonly string[];
 }
 
-export function ChatIsland({ space, room, rooms, mods, window: win, gifProvider, postedToday, inviteOnly, rules }: Props): React.ReactElement {
+export function ChatIsland({ space, room, rooms, mods, window: win, gifProvider, postedToday, inviteOnly }: Props): React.ReactElement {
   const v = useCmViewer();
   const signIn = useSignIn();
   const router = useRouter();
@@ -68,7 +64,7 @@ export function ChatIsland({ space, room, rooms, mods, window: win, gifProvider,
   if (v.me.age_lock !== 'none') return <Banner icon="shield"><p>The community is for fans 15 and over.</p></Banner>;
   if (!mine) return wall(inviteOnly ? 'invite' : 'not_joined');
   if (!v.chatOn) return <Banner icon="msg"><p>Chat is not open yet.</p></Banner>;
-  return <MemberRoom space={space} room={room} rooms={rooms} mods={mods} win={win} gifProvider={gifProvider} me={v.me} mine={mine} gifsOn={v.gifsOn} rules={rules} />;
+  return <MemberRoom space={space} room={room} rooms={rooms} mods={mods} win={win} gifProvider={gifProvider} me={v.me} mine={mine} gifsOn={v.gifsOn} />;
 }
 
 /** The staff rank of the viewer in this space (plan 6.1), or null for a fan. */
@@ -79,26 +75,22 @@ function staffRoleOf(me: CmViewerState, mine: CmViewerState['spaces'][number]): 
   return null;
 }
 
-function MemberRoom({ space, room, rooms, mods, win, gifProvider, me: state, mine, gifsOn, rules }: { space: ChatSpace; room: ChatRoomLink; rooms: ChatRoomLink[]; mods: ChatMod[]; win: Props['window']; gifProvider: GifProvider | null; me: CmViewerState; mine: CmViewerState['spaces'][number]; gifsOn: boolean; rules: readonly string[] }): React.ReactElement {
+function MemberRoom({ space, room, rooms, mods, win, gifProvider, me: state, mine, gifsOn }: { space: ChatSpace; room: ChatRoomLink; rooms: ChatRoomLink[]; mods: ChatMod[]; win: Props['window']; gifProvider: GifProvider | null; me: CmViewerState; mine: CmViewerState['spaces'][number]; gifsOn: boolean }): React.ReactElement {
   const me = useUxMe();
   const role = staffRoleOf(state, mine);
-  const { hooks, sheets } = useChatModHooks({ id: space.id, site: space.siteId, name: space.name, slug: space.slug, rules }, { signedIn: true, role });
   const sanction = state.sanctions.find((s) => s.scope === 'community' || s.space_id === space.id);
-  const staff = role !== null;
   return (
     <>
     <ChatRoom
       room={room} rooms={rooms} space={space} mods={mods} window={win}
       viewer={{
         id: me?.id ?? '', handle: me?.profile?.username ?? '', name: me?.profile?.display_name ?? me?.profile?.username ?? '', avatar: me?.profile?.avatar_url ?? null,
-        tier: mine.tier, isStaff: staff, canBlockGif: false, canPin: false, gifAutoplay: state.prefs.gif_autoplay,
+        tier: mine.tier, staffRole: role, signedIn: true, gifAutoplay: state.prefs.gif_autoplay,
         gifs: gifsOn && gifProvider ? { provider: gifProvider } : null, muted: [],
       }}
       sanction={sanction ? { kind: sanction.kind, until: sanction.ends_at, noticeId: sanction.notice_id } : null}
       notifLabel={mine.notif === 'none' ? 'Nothing' : 'Mentions and replies'}
-      {...hooks}
     />
-      {sheets}
     </>
   );
 }

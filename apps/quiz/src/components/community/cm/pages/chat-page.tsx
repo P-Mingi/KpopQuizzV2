@@ -40,7 +40,7 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
   const chatSpace = {
     id: space.id, name: space.name, displayName: space.kind === 'lounge' ? copy.loungeName : space.name, fandomName: space.fandom_name, slug, kind: space.kind, siteId: site,
     initials: initialsOf(space.name), color: space.color, textColor: space.text_color, status: space.status === 'resting' ? 'resting' as const : 'open' as const,
-    overviewHref: base, postsHref: `${base}/posts`, rulesHref: '/community/rules', noticeHref: (id: number) => `/community/notices/${id}`,
+    overviewHref: base, postsHref: `${base}/posts`, rulesHref: '/community/rules', rules: space.rules_extra, noticeHref: (id: number) => `/community/notices/${id}`,
     openedLabel: space.opened_at ? `Opened ${new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(space.opened_at))}` : null,
   };
   const mods = space.staff.map((s) => ({ handle: s.author.handle, flair: s.role }));
@@ -51,7 +51,7 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
         <ChatIsland
           space={chatSpace as never} room={room} rooms={rooms} mods={mods}
           window={ch && ch.kind === 'event' ? { startsAt: ch.starts_at, endsAt: ch.ends_at } : null}
-          gifProvider={gifProvider()} postedToday={space.posted_today} inviteOnly={space.access === 'invite'} rules={space.rules_extra}
+          gifProvider={gifProvider()} postedToday={space.posted_today} inviteOnly={space.access === 'invite'}
         />
       </CmViewerProvider>
     </UxPage>
