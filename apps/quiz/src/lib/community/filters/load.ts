@@ -32,6 +32,8 @@ export interface SpaceRef {
 
 export interface SpaceFilterData {
   names: CompiledNames;
+  /** The names as read: the group first, then the stage names (the console's tester picks one for `[member]`). */
+  rawNames: string[];
   titles: string[];
 }
 
@@ -144,5 +146,5 @@ async function readSpace(space: SpaceRef): Promise<{ names: string[]; titles: st
 /** The entity names (compiled) and the song titles of a space. */
 export async function loadSpaceNames(space: SpaceRef): Promise<SpaceFilterData> {
   const raw = override ? await override.space(space) : await cached(`space:${space.site_id}:${space.kind}:${space.group_id}`, () => readSpace(space)).catch(() => ({ names: [] as string[], titles: [] as string[] }));
-  return { names: compileNames(raw.names), titles: raw.titles };
+  return { names: compileNames(raw.names), rawNames: raw.names, titles: raw.titles };
 }

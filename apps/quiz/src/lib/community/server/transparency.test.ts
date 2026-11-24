@@ -71,3 +71,18 @@ describe('public space reads', () => {
     expect(await loadApplySpaces('kpop')).toEqual([]);
   });
 });
+
+describe('loadPublicStaff (U1): who moderates', () => {
+  it('lists active staff of the site through the public read, and fails soft to none', async () => {
+    const { fakeDriver, seedWorld } = await import('../contract-cases');
+    const { useFakeCommunity } = await import('./rpc');
+    const d = fakeDriver();
+    await seedWorld(d);
+    useFakeCommunity(d.store);
+    const { loadPublicStaff } = await import('./transparency');
+    const staff = await loadPublicStaff('kpop');
+    expect(staff.some((x) => x.handle === 'mingi')).toBe(true); // active global staff; moderators away for 30 days are never listed
+    expect(staff.some((x) => x.handle === 'teo_army')).toBe(false); // probation is never listed
+    useFakeCommunity(null);
+  });
+});

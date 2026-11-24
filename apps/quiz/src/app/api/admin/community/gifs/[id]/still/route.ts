@@ -11,7 +11,7 @@ interface P { params: Promise<{ id: string }> }
 export async function GET(_req: NextRequest, { params }: P): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminGifStill((await params).id);
+  return adminGifStill((await params).id, gate.user.id);
 }
 
 export async function POST(): Promise<Response> {

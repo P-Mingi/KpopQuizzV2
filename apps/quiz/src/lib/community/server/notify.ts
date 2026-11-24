@@ -8,7 +8,7 @@ import { SITE } from '@/lib/site/registry';
 import { emailOn } from '../flags';
 import { UNDO_WINDOW_SECONDS } from '../types';
 
-import { noticeLinkMail, sendAlert, sendTo } from './email';
+import { noticeLinkMail, noticeMail, sendAlert, sendTo } from './email';
 import { cmService } from './rpc';
 
 import type { CmEffects, ModActResult } from '../contract.types';
@@ -81,14 +81,12 @@ function siteOrigin(): string {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** Was the bundle undone? Looks for an inverse row of the same actor on the same target after the bundle (the audit view has no detail). */
-export async function bundleUndone(actor: string, space: number | null, bundle: number, target: { type: string; id: string }): Promise<boolean> {
+/** Was the bundle undone? The audit view says so (`undone`, request D2); a bundle with no row at all counts as gone. */
+export async function bundleUndone(actor: string, space: number | null, bundle: number, _target?: { type: string; id: string }): Promise<boolean> {
   const rows = (await cmService().call('cm_audit', { p_actor: actor, p_space: space, p_staff: actor, p_limit: 50 })).rows;
   const mine = rows.filter((r) => r.bundle_id === bundle);
   if (!mine.length) return true;
-  const at = Math.min(...mine.map((r) => Date.parse(r.at)));
-  const inverse = new Set(['restore', 'unmute', 'unban', 'lift', 'unlock']);
-  return rows.some((r) => r.bundle_id > bundle && Date.parse(r.at) >= at && inverse.has(r.action) && r.target_type === target.type && r.target_id === target.id);
+  return mine.some((r) => r.undone === true);
 }
 
 export interface NoticeEmailJob {
@@ -107,7 +105,13 @@ export async function sendNoticeEmailAfterUndo(job: NoticeEmailJob): Promise<boo
   await sleep(job.waitMs ?? (UNDO_WINDOW_SECONDS + 1) * 1000);
   try {
     if (await bundleUndone(job.actor, job.space, r.bundle_id, job.target)) return false;
-    return await sendTo(r.target_user, noticeLinkMail(r.notice_id, new Date().toISOString(), siteOrigin(), SITE.brand.name));
+    // D1: the service-level read of the notice, so the mail carries the six parts. The pointer mail is the fallback when the read fails.
+    try {
+      const notice = await cmService().call('cm_notice_of', { p_actor: job.actor, p_user: r.target_user, p_id: r.notice_id });
+      return await sendTo(r.target_user, noticeMail(notice, siteOrigin(), SITE.brand.name));
+    } catch {
+      return await sendTo(r.target_user, noticeLinkMail(r.notice_id, new Date().toISOString(), siteOrigin(), SITE.brand.name));
+    }
   } catch {
     return false;
   }

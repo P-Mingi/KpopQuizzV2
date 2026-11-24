@@ -14,6 +14,7 @@ import {
 } from './apply-model';
 import { MODERATOR_CODE, MODERATOR_CODE_TITLE } from './moderator-code';
 
+import { statusView } from './apply-model';
 import type { ApplyDraft, ApplyErrors, ApplyFacts, ApplyNoticeView, ApplySpaceOption } from './apply-model';
 
 const Err = ({ id, text }: { id: string; text: string | undefined }): React.ReactElement | null => (text ? <p id={id} className="ux-err" role="alert">{text}</p> : null);
@@ -171,10 +172,12 @@ export interface ModApplicationFormProps {
   facts?: ApplyFacts | undefined;
   apply?: typeof fanApi.apply | undefined;
   withdrawApplication?: typeof fanApi.withdrawApplication | undefined;
+  /** The status read (`cm_apply_status`), replaced in tests. */
+  status?: typeof fanApi.applyStatus | undefined;
 }
 
 /** S24: the moderator application. `fanApi.apply`, then the thanks or the one plain reason the fan cannot apply (never the age band). */
-export function ModApplicationForm({ spaces, defaultTarget, initial, facts = {}, apply = fanApi.apply, withdrawApplication = fanApi.withdrawApplication }: ModApplicationFormProps): React.ReactElement {
+export function ModApplicationForm({ spaces, defaultTarget, initial, facts = {}, apply = fanApi.apply, withdrawApplication = fanApi.withdrawApplication, status = fanApi.applyStatus }: ModApplicationFormProps): React.ReactElement {
   const prefix = `ma-${useId().replace(/:/g, '')}`;
   const client = useIsClient();
   const [draft, setDraft] = useState<ApplyDraft>(() => emptyDraft(spaces.some((s) => s.target === defaultTarget) ? (defaultTarget ?? '') : (spaces.length === 1 ? (spaces[0]?.target ?? '') : '')));
@@ -185,6 +188,21 @@ export function ModApplicationForm({ spaces, defaultTarget, initial, facts = {},
   const [appId, setAppId] = useState<number | undefined>(facts.applicationId);
   const [withdrawing, setWithdrawing] = useState(false);
   const [zones, setZones] = useState<string[]>([]);
+
+  useEffect(() => {
+    // U1: an open application, a declined one or a reason the fan cannot apply replaces the form.
+    if (initial) return;
+    let live = true;
+    void status().then((r) => {
+      if (!live || !r.ok) return;
+      const v = statusView(r.data);
+      if (v) {
+        setState(v.view);
+        if (v.applicationId) setAppId(v.applicationId);
+      }
+    });
+    return () => { live = false; };
+  }, [initial, status]);
 
   useEffect(() => {
     // The zone only the browser knows, and the list for the datalist.

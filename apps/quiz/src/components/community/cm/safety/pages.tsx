@@ -8,7 +8,7 @@ import { prefillUrl } from './public-notice-model';
 
 import { UxPage } from '@/components/ux-v1/page';
 import { RULES_VERSION } from '@/lib/community/types';
-import { loadApplySpaces, loadSpaceRules, loadTransparency } from '@/lib/community/server/transparency';
+import { loadApplySpaces, loadPublicStaff, loadSpaceRules, loadTransparency } from '@/lib/community/server/transparency';
 import { SITE } from '@/lib/site/registry';
 
 // The bodies of the safety pages (S21, S24, S37, S38), shared by the kpop pages, the anime twins and the hub copies (Twins rule 18): a page
@@ -16,10 +16,10 @@ import { SITE } from '@/lib/site/registry';
 
 /** /community/rules: the rules, the space rules, the transparency block. Server data fails soft (no data = the plan's sentence). */
 export async function RulesPageBody(): Promise<React.ReactElement> {
-  const [transparency, spaceRules] = await Promise.all([loadTransparency(new Date()), loadSpaceRules(SITE.id)]);
+  const [transparency, spaceRules, staff] = await Promise.all([loadTransparency(new Date()), loadSpaceRules(SITE.id), loadPublicStaff(SITE.id)]);
   return (
     <UxPage width="wide">
-      <RulesBody rulesVersion={RULES_VERSION} spaceRules={spaceRules} staff={[]} transparency={transparency} contactEmail={SITE.seo.organization.email} />
+      <RulesBody rulesVersion={RULES_VERSION} spaceRules={spaceRules} staff={staff} transparency={transparency} contactEmail={SITE.seo.organization.email} />
     </UxPage>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { ANIME_NAME, HUB_DOMAIN, KPOP_DOMAIN } from '@/lib/community/site-names';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
@@ -53,8 +54,8 @@ export function PublicNoticeFormView({ draft, errors, sending, rateLimited, erro
 
       <div className="ux-field" style={{ marginTop: 0 }}>
         <label htmlFor={id('url')}>Link to the content</label>
-        <input id={id('url')} className="ux-inp" type="url" inputMode="url" autoComplete="off" placeholder="https://kpopquiz.org/community/..." value={draft.url} onChange={(e) => onChange({ url: e.target.value })} aria-invalid={errors?.url ? true : undefined} aria-describedby={errors?.url ? id('url-e') : id('url-h')} />
-        {errors?.url ? <Err id={id('url-e')} text={errors.url} /> : <p id={id('url-h')} className="ux-help">A post, comment, message or profile on kpopquiz.org, OtakuQuiz or bunnyverse.org.</p>}
+        <input id={id('url')} className="ux-inp" type="url" inputMode="url" autoComplete="off" placeholder={`https://${KPOP_DOMAIN}/community/...`} value={draft.url} onChange={(e) => onChange({ url: e.target.value })} aria-invalid={errors?.url ? true : undefined} aria-describedby={errors?.url ? id('url-e') : id('url-h')} />
+        {errors?.url ? <Err id={id('url-e')} text={errors.url} /> : <p id={id('url-h')} className="ux-help">{`A post, comment, message or profile on ${KPOP_DOMAIN}, ${ANIME_NAME} or ${HUB_DOMAIN}.`}</p>}
       </div>
 
       <fieldset className="m-0 mt-5 border-0 p-0">

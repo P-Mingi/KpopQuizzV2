@@ -3,6 +3,7 @@
 // wording replaces it ("Shown from 20 joiners"), and a KPI whose source is not wired to the route yet reads "Not measured yet" instead of
 // a zero. Targets and floors are the plan's exact numbers. Lane D (CMD).
 
+import { OWNER_FLOORS } from './floors';
 import { formatCount } from './console-view';
 
 import type { CmAdminSpace, CmSiteFacts, CmStatsRow } from './contract.types';
@@ -33,13 +34,8 @@ export const KPI_TARGETS = {
   realtimePeak: 350,
 } as const;
 
-/** Plan 13.3 floors: under these the wording replaces the number. */
-export const KPI_FLOORS = {
-  /** New member D7 is shown from 20 joiners. */
-  d7Joiners: 20,
-  /** Appeal reversals are shown from 5 decided appeals (also the per-moderator rule of S30). */
-  reversalAppeals: 5,
-} as const;
+/** Plan 13.3 floors: under these the wording replaces the number (lane C's floors.ts holds the numbers). */
+export const KPI_FLOORS = OWNER_FLOORS;
 
 export const KPI_WORDING = {
   d7: `Shown from ${KPI_FLOORS.d7Joiners} joiners`,

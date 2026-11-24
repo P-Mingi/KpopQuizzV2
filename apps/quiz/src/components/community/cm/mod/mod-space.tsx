@@ -106,7 +106,7 @@ export function ModSpace({ space, channels, viewer, aal, tab = 'queue', basePath
         {tab === 'members' ? <MembersTab space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'log' ? <AuditLog space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'settings' ? <SpaceSettings space={space} channels={channels} viewer={viewer} readOnly={readOnly} roomThreshold={roomThreshold} {...common} /> : null}
-        {tab === 'stats' ? <StatsTab /> : null}
+        {tab === 'stats' ? <StatsTab spaceId={space.id} memberCount={space.member_count} postedToday={space.posted_today} lastMessageAt={space.last_message_at} /> : null}
       </main>
     </div>
   );

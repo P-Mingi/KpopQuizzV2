@@ -8,9 +8,10 @@ import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 import { RULES_VERSION } from '../types';
 
 import {
-  deleteApply, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, noticeUnderLimit, patchSpace, postAction, postAppeal,
+  deleteApply, getApplyStatus, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, noticeUnderLimit, patchSpace, postAction, postAppeal,
   postApply, postClaim, postDecide, postGifBlock, postNote, postNotice, postReport, postRole, resetNoticeLimit,
 } from './handlers';
+import { useMailPort } from './email';
 import { useEffectSink } from './notify';
 import { useFakeCommunity } from './rpc';
 import { useTestSession } from './session';
@@ -60,6 +61,7 @@ afterEach(() => {
   useFakeCommunity(null);
   useTestSession(null);
   useEffectSink(null);
+  useMailPort(null);
   vi.unstubAllEnvs();
 });
 
@@ -292,6 +294,90 @@ describe('apply to moderate', () => {
     as('kai');
     const r = await postApply(req('POST', '/api/community/apply', app));
     expect(r.status).toBe(403);
+  });
+});
+
+describe('contract items of round D', () => {
+  const form = { url: 'https://kpopquiz.org/community/stray-kids/posts/1', reason: 'illegal', explanation: 'This post shares a private photo.', good_faith: true } as const;
+
+  it('U1: the public notice answers its reference N-YYMM-NNNN', async () => {
+    const r = await j(await postNotice(req('POST', '/api/community/notice', form)));
+    expect(r.reference).toMatch(/^N-\d{4}-\d{4}$/);
+  });
+
+  it('U1: the application status page: none, then submitted with the answer date, then withdrawn', async () => {
+    as('mira');
+    const none = await j(await getApplyStatus(req('GET', '/api/community/apply')));
+    expect(none.application).toBeNull();
+    expect(none.eligibility).toBeDefined();
+    const app = { target: 'stray-kids', timezone: 'Europe/Paris', hours: 4, languages: ['English'], why: 'I like to help.', answers: ['a', 'b', 'c'], adult: true, code_accepted: true };
+    await postApply(req('POST', '/api/community/apply', app));
+    const st = await j(await getApplyStatus(req('GET', '/api/community/apply')));
+    expect(st.application.status).toBe('submitted');
+    expect(st.application.answer_by).toBeTruthy();
+  });
+
+  it('U2: the queue item takes a radius, and Show logs one audit line (a reveal)', async () => {
+    const id = await solMessage();
+    as('yuna');
+    await postReport(req('POST', '/api/community/reports', { target_type: 'message', target_id: String(id), reason: 'spam', space: d.world.space.stay }));
+    as('lucie');
+    const q = await j(await getQueue(req('GET', `/api/community/mod/queue?space=${d.world.space.stay}`)));
+    const key = encodeURIComponent(q.items[0].key);
+    const item = await j(await getQueue(req('GET', `/api/community/mod/queue?key=${key}&radius=20`)));
+    expect(item.context.target.id).toBe(id);
+    expect(item.reporters[0]).toHaveProperty('tier');
+    expect(item.author).toHaveProperty('plays');
+    expect(q.items[0].assigned_to).toBeNull();
+    const before = d.store.actions.length;
+    const rev = await postClaim(req('POST', '/api/community/mod/queue', { reveal: q.items[0].key }));
+    expect(rev.status).toBe(200);
+    expect(d.store.actions.length).toBeGreaterThan(before);
+    const bad = await postClaim(req('POST', '/api/community/mod/queue', { reveal: q.items[0].key, extra: 1 }));
+    expect(bad.status).toBe(400);
+  });
+
+  it('D6: a staff member can escalate an appeal to the owner', async () => {
+    const id = await solMessage();
+    as('lucie');
+    const done = await j(await postAction(req('POST', '/api/community/mod/actions', { space: d.world.space.stay, target_type: 'message', target_id: String(id), actions: [{ action: 'hide' }], rule: 'R9', reason: 'Spam.' })));
+    as('sol');
+    const ap = await j(await postAppeal(req('POST', `/api/community/notices/${done.notice_id}/appeals`, { body: 'Please look again.' }), String(done.notice_id)));
+    as('dawoon');
+    const esc = await postAction(req('POST', '/api/community/mod/actions', { space: d.world.space.stay, target_type: 'appeal', target_id: String(ap.appeal_id), actions: [{ action: 'escalate' }], reason: 'I know the fan.' }));
+    expect(esc.status).toBe(200);
+  });
+
+  it('D2: the audit view says a bundle was undone', async () => {
+    const id = await solMessage();
+    as('lucie');
+    const done = await j(await postAction(req('POST', '/api/community/mod/actions', { space: d.world.space.stay, target_type: 'message', target_id: String(id), actions: [{ action: 'hide' }], rule: 'R9', reason: 'Spam.' })));
+    const log1 = await j(await getLog(req('GET', `/api/community/mod/log?space=${d.world.space.stay}`)));
+    expect(log1.rows.find((r: { bundle_id: number }) => r.bundle_id === done.bundle_id).undone).toBe(false);
+    await postAction(req('POST', '/api/community/mod/actions', { undo: done.bundle_id }));
+    const log2 = await j(await getLog(req('GET', `/api/community/mod/log?space=${d.world.space.stay}`)));
+    expect(log2.rows.find((r: { bundle_id: number }) => r.bundle_id === done.bundle_id).undone).toBe(true);
+  });
+
+  it('D4: acting on a public notice mails the notifier its decision (art. 16), dismissed or actioned', async () => {
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    const sent: Array<{ to: string; subject: string; text: string }> = [];
+    useMailPort({ emailOf: async () => null, staffEmails: async () => [], send: async (to, m) => { sent.push({ to, subject: m.subject, text: m.text }); return true; } });
+    const form = { url: 'https://kpopquiz.org/community/stray-kids/posts/1', reason: 'illegal', explanation: 'This post shares a private photo.', good_faith: true, email: 'notifier@example.test' } as const;
+    await postNotice(req('POST', '/api/community/notice', form));
+    expect(sent.map((s) => s.subject)).toEqual(['We received your notice on KpopQuiz']);
+    // A notice whose URL names a space goes to that space's queue (a space-less one cannot be acted on today: request D8 to lane A).
+    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://kpopquiz.org/community/stray-kids/posts/2' }));
+    as('mingi');
+    const q = await j(await getQueue(req('GET', `/api/community/mod/queue?space=${d.world.space.stay}`)));
+    const item = q.items.find((i: { target: { type: string; id: string } }) => i.target.type === 'url' && i.target.id.endsWith('posts/2'));
+    expect(item).toBeTruthy();
+    const act = await postAction(req('POST', '/api/community/mod/actions', { space: d.world.space.stay, target_type: 'report', target_id: String(item.report_ids[0]), actions: [{ action: 'report_dismiss' }], report: item.report_ids[0] }));
+    expect(act.status).toBe(200);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(sent).toHaveLength(3);
+    expect(sent[2]).toMatchObject({ to: 'notifier@example.test' });
+    expect(sent[2]!.text).toContain('did not find a reason to act');
   });
 });
 

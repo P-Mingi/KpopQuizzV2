@@ -1,6 +1,7 @@
 // S37 public notice form (DSA art. 16): the pure part. What the fan fills, what is checked on the page, the body of `fanApi.notice` and
 // what each answer turns into. The server checks again (route `postNotice`); this file only keeps the fan from a wasted round trip.
 
+import { ANIME_NAME, HUB_DOMAIN, KPOP_DOMAIN } from '@/lib/community/site-names';
 import { errorText } from '@/lib/community/mod-errors';
 
 import type { ApiResult } from '@/lib/community/mod-client';
@@ -64,11 +65,12 @@ export interface NoticeDraft {
 export const emptyNotice = (url = ''): NoticeDraft => ({ url, kind: 'rules', rule: NOT_SURE, law: 'copyright', explanation: '', name: '', email: '', goodFaith: false, website: '' });
 
 /** A link to a page of kpopquiz.org, OtakuQuiz (bunnyverse.org/anime) or bunnyverse.org. */
-export const ALLOWED_LINK = /^https?:\/\/(www\.)?(kpopquiz\.org|bunnyverse\.org)([/?#]|$)/i;
+const escRe = (d: string): string => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const ALLOWED_LINK = new RegExp(`^https?:\\/\\/(www\\.)?(${escRe(KPOP_DOMAIN)}|${escRe(HUB_DOMAIN)})([/?#]|$)`, 'i');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const LINK_EMPTY = 'Paste the link to the content.';
-export const LINK_BAD = 'This link is not on kpopquiz.org, OtakuQuiz or bunnyverse.org.';
+export const LINK_BAD = `This link is not on ${KPOP_DOMAIN}, ${ANIME_NAME} or ${HUB_DOMAIN}.`;
 export const EXPLANATION_EMPTY = 'Tell us what is wrong in a few words.';
 export const GOOD_FAITH_EMPTY = 'Tick this box to send the notice.';
 export const EMAIL_BAD = 'Check the email address.';

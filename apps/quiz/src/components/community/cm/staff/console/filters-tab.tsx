@@ -7,7 +7,7 @@
 import { useState } from 'react';
 
 import {
-  CATEGORIES, LANGS, LANG_LABEL, QUICK_SENTENCES, SITE_CHOICE, TERM_ROWS_SHOWN, TEST_RESULT_TEXT, categoryMeta, fillMember, groupTerms, linkSiteLabel, maskTerm,
+  CATEGORIES, LANGS, LANG_LABEL, QUICK_SENTENCES, SITE_CHOICE, TERM_ROWS_SHOWN, TEST_RESULT_TEXT, categoryMeta, groupTerms, linkSiteLabel, maskTerm,
   removeTermBody, termFoot, testHead, testSpaceLabel,
 } from '@/lib/community/console-view';
 import { adminApi } from '@/lib/community/mod-client';
@@ -129,9 +129,9 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
     if (!space) return setTestErr('Pick a space first.');
     if (!s.trim()) return setTestErr('Type a sentence first.');
     setTestErr(null);
-    const filled = fillMember(s, space.name);
-    const r = await adminApi.testSentence(filled, space.id);
-    if (r.ok) setResult({ sentence: filled, result: r.data.result });
+    // `[member]` is replaced by a stage name of the space on the server (U3 #10).
+    const r = await adminApi.testSentence(s, space.id);
+    if (r.ok) setResult({ sentence: s, result: r.data.result });
     else setTestErr(failText(r));
   };
 

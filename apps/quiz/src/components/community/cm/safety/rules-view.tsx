@@ -1,3 +1,4 @@
+import { ANIME_NAME, HUB_DOMAIN, KPOP_DOMAIN } from '@/lib/community/site-names';
 import Link from 'next/link';
 
 import { COMMUNITY_RULES, HOW_WE_ENFORCE } from '@/lib/community/rules-text';
@@ -22,7 +23,7 @@ export interface RulesBodyProps {
   contactEmail: string | null;
 }
 
-export const RULES_INTRO = 'One set of rules for every space on kpopquiz.org, OtakuQuiz and bunnyverse.org. Short on purpose, so everyone can keep them. Each rule has a code we use in notices.';
+export const RULES_INTRO = `One set of rules for every space on ${KPOP_DOMAIN}, ${ANIME_NAME} and ${HUB_DOMAIN}. Short on purpose, so everyone can keep them. Each rule has a code we use in notices.`;
 export const SPACE_RULES_INTRO = "Each space can add up to 3 rules of its own (S1 to S3), approved by the owner. They show on the space's About tab.";
 export const NOTICE_PAGE_LINE = 'When we act, you get a notice page: what we did, why, the facts, how we decided, and your options.';
 export const MODERATORS_TEXT = 'Volunteer fans, 18 or older, trained, with two-step sign-in. They act only under these rules, never in their own dispute, and never reveal who reported. Mingi, the owner, reads their actions every week and decides the hardest cases.';

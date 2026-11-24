@@ -144,7 +144,7 @@ export function HubBlock({ hub }: { hub: HubInputs }): React.ReactElement {
 
 export interface UnlockTabProps { initial?: UnlockData; ask?: UnlockAsk; playsKnown?: boolean; nowMs?: number; showAll?: boolean }
 
-export function UnlockTab({ initial, ask: askIn = null, playsKnown = false, nowMs, showAll: showAllIn = false }: UnlockTabProps): React.ReactElement {
+export function UnlockTab({ initial, ask: askIn = null, playsKnown = true, nowMs, showAll: showAllIn = false }: UnlockTabProps): React.ReactElement {
   const load = useLoad(loadUnlock, initial);
   const [ask, setAsk] = useState<UnlockAsk>(askIn);
   const [showAll, setShowAll] = useState<Record<string, boolean>>(showAllIn ? { kpop: true, anime: true } : {});

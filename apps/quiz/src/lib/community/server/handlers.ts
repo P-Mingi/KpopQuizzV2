@@ -102,6 +102,19 @@ export function resetNoticeLimit(): void {
   buckets.clear();
 }
 
+/** The space a notified URL points at (`/community/{slug}/...` on this site), so staff of that space can act on the notice. Null when none. */
+async function spaceOfUrl(raw: string): Promise<number | null> {
+  try {
+    const u = new URL(raw);
+    const m = /^\/community\/([a-z0-9-]{2,60})(?:\/|$)/.exec(u.pathname);
+    if (!m) return null;
+    const all = await cmAnon().call('cm_list_spaces', { p_site: SITE_ID });
+    return all.spaces.find((s) => s.slug === m[1])?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** POST /api/community/notice */
@@ -125,9 +138,11 @@ export async function postNotice(req: NextRequest): Promise<NextResponse> {
     const hash = ipHash(clientIp(req.headers)) ?? ipHash('no-address') ?? 'no-salt';
     if (!noticeUnderLimit(hash, Date.now())) return json({ error: 'rate_limited', retry_after: 3600 }, 429);
     const email = body.email && body.email !== '' ? body.email : undefined;
+    const space = await spaceOfUrl(body.url.trim());
     const r = await cmService().call('cm_report', {
       p_actor: null,
       p_site: SITE_ID,
+      ...(space ? { p_space: space } : {}),
       p_target_type: 'url',
       p_target_id: body.url.trim().slice(0, 500),
       p_reason: body.reason,
@@ -136,7 +151,8 @@ export async function postNotice(req: NextRequest): Promise<NextResponse> {
     });
     await applyEffects(r.effects);
     if (email && emailOn()) defer(() => sendToAddress(email, ackMail(SITE.brand.name, 'received', body.url.trim())));
-    return json({ ok: true });
+    // U1: the reference of the notice (`N-YYMM-NNNN`), shown on the success screen.
+    return json({ ok: true, reference: r.reference });
   } catch (e) {
     return fail(e);
   }
@@ -191,6 +207,11 @@ export function postApply(req: NextRequest): Promise<NextResponse> {
   });
 }
 
+/** GET /api/community/apply: the fan's own application and whether they may apply (the status page of S24). */
+export function getApplyStatus(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...FAN, write: false }, async ({ userId }) => cmService().call('cm_apply_status', { p_actor: userId, p_site: SITE_ID }));
+}
+
 const withdrawBody = obj({ application: int(1) });
 /** DELETE /api/community/apply */
 export function deleteApply(req: NextRequest): Promise<NextResponse> {
@@ -209,7 +230,10 @@ const SOURCES = ['all', 'reports', 'held', 'flags', 'appeals', 'escalations'] as
 export function getQueue(req: NextRequest): Promise<NextResponse> {
   return run(req, STAFF_READ, async ({ userId }) => {
     const q = query(req);
-    if (q.key) return cmService().call('cm_queue_item', { p_actor: userId, p_key: q.key });
+    if (q.key) {
+      const radius = toInt(q.radius);
+      return cmService().call('cm_queue_item', { p_actor: userId, p_key: q.key, ...(radius !== undefined ? { p_radius: Math.min(50, Math.max(10, radius)) } : {}) });
+    }
     const filter = (SOURCES as readonly string[]).includes(q.filter ?? 'all') ? ((q.filter ?? 'all') as CmQueueItem['source'] | 'all') : 'all';
     return cmService().call('cm_queue', {
       p_actor: userId,
@@ -222,12 +246,15 @@ export function getQueue(req: NextRequest): Promise<NextResponse> {
   });
 }
 
-const claimBody = obj({ report_ids: arr(int(1), 1, 50), space: opt(int(1)) });
+const claimBody = (raw: unknown): ({ report_ids: number[]; space?: number | undefined } | { reveal: string }) | null =>
+  obj({ reveal: str(3, 80) })(raw) ?? obj({ report_ids: arr(int(1), 1, 50), space: opt(int(1)) })(raw);
 /** POST /api/community/mod/queue: "Lucie is looking at this" */
 export function postClaim(req: NextRequest): Promise<NextResponse> {
-  return run(req, { ...STAFF_WRITE, parse: claimBody }, async ({ userId, body }) =>
-    cmService().call('cm_queue_claim', { p_actor: userId, p_report_ids: body.report_ids, p_space: body.space ?? null }),
-  );
+  return run(req, { ...STAFF_WRITE, parse: claimBody }, async ({ userId, body }) => {
+    // U2: "Show" on a blurred text logs one audit line.
+    if ('reveal' in body) return cmService().call('cm_queue_reveal', { p_actor: userId, p_key: body.reveal });
+    return cmService().call('cm_queue_claim', { p_actor: userId, p_report_ids: body.report_ids, p_space: body.space ?? null });
+  });
 }
 
 const actItem = obj({ action: lit(...(['hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'report_dismiss', 'escalate'] as const)), duration_s: opt(nullable(int(0))), detail: opt(any) });
@@ -249,6 +276,20 @@ const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
   return b as unknown as ModActBody;
 };
 
+/** The address and the URL of the public notice a report came from, or null (a fan report, a missing address). */
+async function notifierOf(staff: string, report: number, space: number | null): Promise<{ email: string; url: string } | null> {
+  try {
+    const page = await cmService().call('cm_queue', { p_actor: staff, p_space: space, p_site: SITE_ID, p_filter: 'reports', p_limit: 100 });
+    const item = page.items.find((i) => i.report_ids.includes(report));
+    if (!item) return null;
+    const d = await cmService().call('cm_queue_item', { p_actor: staff, p_key: item.key });
+    const email = d.item.notifier_email;
+    return email ? { email, url: item.target.id } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** POST /api/community/mod/actions: a whole decision (several actions, one rule, one reason), or `{ undo: bundle }` within 10 seconds. */
 export function postAction(req: NextRequest): Promise<NextResponse> {
   return run(req, { ...STAFF_WRITE, parse: modActBody }, async ({ userId, body }) => {
@@ -258,6 +299,8 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
       return { ok: true, bundle_id: r.bundle_id };
     }
     const b = body as ModActBody;
+    // D4: the notifier of a public notice (art. 16) gets the decision by email. Read the address before the report leaves the queue.
+    const notifier = b.report && emailOn() ? await notifierOf(userId, b.report, b.space ?? null) : null;
     const r = await cmService().call('cm_mod_act', {
       p_actor: userId,
       p_space: b.space ?? null,
@@ -270,6 +313,10 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
       p_report: b.report ?? null,
     });
     await applyEffects(r.effects);
+    if (notifier && !b.actions.every((a) => a.action === 'escalate')) {
+      const kind = b.actions.every((a) => a.action === 'report_dismiss') ? 'dismissed' : 'actioned';
+      defer(() => sendToAddress(notifier.email, ackMail(SITE.brand.name, kind, notifier.url)));
+    }
     if (r.notify_email) defer(() => sendNoticeEmailAfterUndo({ actor: userId, space: b.space ?? null, target: { type: b.target_type, id: b.target_id }, result: r }));
     return {
       ok: true,
@@ -375,6 +422,12 @@ export function getSpaceMembers(req: NextRequest, id: string): Promise<NextRespo
     const sid = toInt(id);
     if (!sid) return notFound();
     const q = query(req);
+    if (q.stats === '1') {
+      // U2 #4: the space's own numbers for the Stats tab (the last 8 days, whole days only; the view applies the floors).
+      const to = new Date().toISOString().slice(0, 10);
+      const from = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10);
+      return cmService().call('cm_stats', { p_actor: userId, p_site: SITE_ID, p_space: sid, p_from: from, p_to: to });
+    }
     return cmService().call('cm_member_list', { p_actor: userId, p_space: sid, p_q: q.q ?? null, p_cursor: q.cursor ?? null, p_limit: toInt(q.limit) ?? 50 });
   });
 }

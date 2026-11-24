@@ -58,11 +58,14 @@ describe('the heavy-case email waits for the undo window, then sends unless undo
   }
   const job = (b: Awaited<ReturnType<typeof ban>>) => ({ actor: d.world.user.lucie!, space: d.world.space.stay!, target: { type: 'message', id: String(b.id) }, result: b.res as never, waitMs: 0 });
 
-  it('sends the pointer to the notice', async () => {
+  it('sends the six parts of the notice (D1)', async () => {
     const b = await ban();
     expect((b.res as { notify_email: boolean }).notify_email).toBe(true);
     expect(await sendNoticeEmailAfterUndo(job(b))).toBe(true);
-    expect(sent[0]!.mail.text).toContain(`/community/notices/${b.bundle}`);
+    const m = sent[0]!.mail;
+    expect(m.text).toContain(`/community/notices/${b.bundle}`);
+    for (const label of ['What we did', 'Why', 'The facts', 'How we decided', 'Your options']) expect(m.text).toContain(label);
+    expect(m.text).toContain('Rule R5: no fan wars.');
   });
   it('does not send when the decision was undone', async () => {
     const b = await ban();
