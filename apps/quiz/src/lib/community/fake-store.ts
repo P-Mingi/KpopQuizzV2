@@ -81,6 +81,9 @@ export class FakeCommunity {
   readonly twoStep = new Set<Uuid>();
   /** Published series (`series.group_id`), the groups a Lounge post may name. */
   readonly series = new Set<number>();
+  /** `badge_definitions` ids and the rows of `user_badges` the community awards (the Founding member badge, D-21). */
+  readonly badgeDefs = new Set<string>();
+  readonly userBadges: Array<{ user: Uuid; badge: string }> = [];
   /** Quizzes a fan wrote (the applicant bar accepts one published quiz in place of 20 plays). */
   readonly quizzes: Array<{ author: Uuid; group_id: number; published: boolean }> = [];
   readonly arcs = new Map<Id, number>();
@@ -162,6 +165,17 @@ export class FakeCommunity {
   addGroupPlays(groupId: number, n: number, daysAgo = 0): void { this.groupPlays.push({ group_id: groupId, n, at: this.iso(this.ms - daysAgo * DAY) }); }
   addPlayLog(user: Uuid, groupId: number, daysAgo = 0): void { this.playLog.push({ user, group_id: groupId, at: this.iso(this.ms - daysAgo * DAY) }); }
   addQuiz(author: Uuid, groupId: number, published = true): void { this.quizzes.push({ author, group_id: groupId, published }); }
+  defineBadge(id: string): void { this.badgeDefs.add(id); }
+  badgesOf(user: Uuid): string[] { return this.userBadges.filter((b) => b.user === user).map((b) => b.badge); }
+  setSpaceOpened(spaceId: Id, daysAgo: number): void { this.space(spaceId).opened_at = this.iso(this.ms - daysAgo * DAY); }
+  /** D-21 and O-6: joining a space within 30 days of its opening earns the site's Founding member badge, once, never for a Team account, no XP. */
+  private awardFounding(user: Uuid, spaceId: Id): void {
+    const sp = this.space(spaceId);
+    const m = this.memberRow(spaceId, user);
+    if (!sp.opened_at || !m || m.status !== 'active' || this.t(m.joined_at) > this.t(sp.opened_at) + 30 * DAY || this.profiles.get(user)?.team) return;
+    const badge = ({ kpop: 'founding_member', anime: 'anime_founding_member', hub: 'hub_founding_member' } as const)[sp.site_id];
+    if (this.badgeDefs.has(badge) && !this.userBadges.some((b) => b.user === user && b.badge === badge)) this.userBadges.push({ user, badge });
+  }
   addSeries(groupId: number): void { this.series.add(groupId); }
   setTwoStep(user: Uuid, on: boolean): void { if (on) this.twoStep.add(user); else this.twoStep.delete(user); }
   addGroup(g: { slug: string; name: string; site_id: SiteId; color?: string }): number {
@@ -417,6 +431,7 @@ export class FakeCommunity {
       this.members.push(m);
     }
     sp.member_count += 1;
+    this.awardFounding(actor, sp.id);
     // Raid guard (6.3): 10 joins in 10 minutes.
     const recent = this.members.filter((x) => x.space_id === sp.id && x.status === 'active' && this.ms - this.t(x.joined_at) < LIMITS.raid.joinWindow * MS).length;
     if (recent >= LIMITS.raid.joins) {
@@ -2039,7 +2054,7 @@ export class FakeCommunity {
     }
     sp.status = to; sp.updated_at = this.iso();
     if (a.p_access) sp.access = a.p_access;
-    if (to === 'open' && from === 'planned') sp.opened_at = this.iso();
+    if (to === 'open' && from === 'planned') { sp.opened_at = this.iso(); for (const mm of this.members.filter((x) => x.space_id === sp.id && x.status === 'active')) this.awardFounding(mm.user_id, sp.id); }
     if (to === 'resting') sp.rested_at = this.iso();
     if (to !== from) {
       const action: ModAction = to === 'open' ? (from === 'resting' ? 'space_reopen' : 'space_open') : to === 'resting' ? 'space_rest' : 'space_close';
@@ -2219,6 +2234,7 @@ export class FakeCommunity {
         this.members.push(m);
       }
       sp.member_count += 1;
+      this.awardFounding(a.p_target, sp.id);
     }
     if (!m) throw this.err('not_member');
     if (this.cmProfiles.get(a.p_target)?.age_band !== '18p') throw this.err('not_eligible', { reason: 'age' });

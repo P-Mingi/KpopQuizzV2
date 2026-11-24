@@ -156,6 +156,16 @@ export class SqlDriver implements CaseDriver {
     const q = await this.db.query<{ id: string }>('insert into public.quizzes (group_id, creator_id) values ($1, $2) returning id', [this.world.group[group], this.world.user.mingi]);
     await this.db.query(`insert into public.plays (quiz_id, player_id, created_at) values ($1, $2, now() - make_interval(days => $3::int))`, [q.rows[0]!.id, this.world.user[user], daysAgo]);
   }
+  async defineBadge(id: string): Promise<void> {
+    await this.db.query(`insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text) values ($1, 'Founding member', 'x', 'globe', '#fff', '#000', '#000') on conflict do nothing`, [id]);
+  }
+  async badgesOf(user: string): Promise<string[]> {
+    const r = await this.db.query<{ badge_id: string }>('select badge_id from public.user_badges where user_id = $1 order by earned_at, badge_id', [this.world.user[user]]);
+    return r.rows.map((x) => x.badge_id);
+  }
+  async setSpaceOpened(space: keyof World['space'], daysAgo: number): Promise<void> {
+    await this.db.query(`update public.cm_spaces set opened_at = now() - make_interval(days => $2::int) where id = $1`, [this.world.space[space], daysAgo]);
+  }
   async addQuiz(user: string, group: keyof World['group']): Promise<void> {
     await this.db.query(`insert into public.quizzes (creator_id, group_id, status) values ($1, $2, 'published')`, [this.world.user[user], this.world.group[group]]);
   }

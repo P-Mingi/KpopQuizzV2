@@ -14,6 +14,8 @@
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC; C01 to C07 in order, then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_staff','cm_spaces','cm_channels','cm_members','cm_profiles','cm_age','cm_mod_actions','cm_sanctions','cm_member_notes') and relrowsecurity;   expect 9
 -- Verify: select count(*) from public.cm_spaces;   expect 0
+-- Verify: select count(*) from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass;   expect 1
+-- Verify: inside a rolled-back block (tests/t02-identity-and-membership.sql does it): with the badge defined, a fan joining a space 29 days after its opening holds the site's founding badge once, a fan joining on day 31 does not; with no badge defined nothing is inserted.
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass;   expect 1
 -- Verify: select has_function_privilege('anon', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute'), has_function_privilege('authenticated', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute'), has_function_privilege('service_role', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute');   expect f, f, t
 -- Verify: select count(*) from pg_policies where schemaname = 'public' and tablename in ('cm_spaces','cm_channels','cm_members','cm_staff','cm_profiles','cm_sanctions');   expect 6
@@ -1407,6 +1409,10 @@ begin
          opened_at = case when p_status = 'open' and v_from = 'planned' then now() else opened_at end,
          rested_at = case when p_status = 'resting' then now() else rested_at end
    where id = p_space returning * into v_sp;
+  if p_status = 'open' and v_from = 'planned' then
+    -- the volunteers appointed before the space opened are founders too
+    for r in select user_id from public.cm_members where space_id = p_space and status = 'active' order by id loop perform public.cm_award_founding(r.user_id, p_space); end loop;
+  end if;
   if p_status <> v_from then
     v_action := case when p_status = 'open' then case when v_from = 'resting' then 'space_reopen' else 'space_open' end when p_status = 'resting' then 'space_rest' else 'space_close' end;
     perform public.cm_audit_write(p_actor => p_actor, p_role => 'owner', p_site => v_sp.site_id, p_space => p_space, p_action => v_action, p_target_type => 'space', p_target_id => p_space::text);
@@ -1427,6 +1433,37 @@ begin
   return jsonb_build_object('space', to_jsonb(v_sp), 'effects', v_fx);
 end $$;
   $f$;
+
+  -- D-21 and O-6: a fan who joins a space of a site within 30 days of its opening earns that site's Founding member badge. Nothing happens before
+  -- LC02 defines the badge, never for a Team account, and never any XP (a plain insert into user_badges, no award function).
+  execute $f$
+create or replace function public.cm_award_founding(p_user uuid, p_space bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare v_sp record; v_m record; v_badge text;
+begin
+  if to_regclass('public.user_badges') is null or to_regclass('public.badge_definitions') is null then return false; end if;
+  select site_id, opened_at into v_sp from public.cm_spaces where id = p_space;
+  select joined_at, status into v_m from public.cm_members where space_id = p_space and user_id = p_user;
+  if v_sp.opened_at is null or v_m.status is distinct from 'active' or v_m.joined_at > v_sp.opened_at + interval '30 days' then return false; end if;
+  if public.is_editorial(p_user) then return false; end if;
+  v_badge := case v_sp.site_id when 'kpop' then 'founding_member' when 'anime' then 'anime_founding_member' when 'hub' then 'hub_founding_member' end;
+  if v_badge is null then return false; end if;
+  execute 'insert into public.user_badges (user_id, badge_id) select $1, $2 where exists (select 1 from public.badge_definitions where id = $2) on conflict do nothing' using p_user, v_badge;
+  return true;
+end $$;
+  $f$;
+
+  execute $f$
+create or replace function public.cm_members_founding()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'active' and (tg_op = 'INSERT' or old.status is distinct from 'active') then perform public.cm_award_founding(new.user_id, new.space_id); end if;
+  return null;
+end $$;
+  $f$;
+  if not exists (select 1 from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass) then
+    create trigger cm_members_founding_trg after insert or update of status on public.cm_members for each row execute function public.cm_members_founding();
+  end if;
 
   execute $f$
 create or replace function public.cm_staff_set(p_actor uuid, p_user uuid, p_role text default null, p_note text default null)
@@ -1484,6 +1521,8 @@ end $$;
   perform public.cm_grant_fn('cm_grant_role', 'service');
   perform public.cm_grant_fn('cm_revoke_role', 'service');
   perform public.cm_grant_fn('cm_probation_review', 'service');
+  perform public.cm_grant_fn('cm_award_founding', 'none');
+  perform public.cm_grant_fn('cm_members_founding', 'none');
   perform public.cm_grant_fn('cm_user_by_handle', 'service');
   perform public.cm_grant_fn('cm_profile_card', 'public');
   perform public.cm_grant_fn('cm_user_spaces', 'public');
@@ -1533,7 +1572,7 @@ end $$;
         'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes') and relrowsecurity) <> 9 then
     raise exception 'C01: the nine tables must exist with row level security';
   end if;
-  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 54 then
+  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_award_founding', 'cm_members_founding', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 56 then
     raise exception 'C01: a function is missing';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass) then
