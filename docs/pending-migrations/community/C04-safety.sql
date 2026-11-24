@@ -1,6 +1,6 @@
 -- C04-safety.sql (COMMUNITY-1, lane A: reports, moderation, appeals, filters, GIF blocks)
 --
--- What:   creates the eight safety tables cm_reports, cm_appeals, cm_blocks, cm_filter_terms, cm_filter_hits, cm_link_allow, cm_gif_blocks and cm_rate_buckets (RLS on;
+-- What:   creates the nine safety tables cm_reports, cm_appeals, cm_blocks, cm_filter_terms, cm_filter_hits, cm_link_allow, cm_gif_blocks, cm_rate_buckets and cm_filter_proposals (RLS on;
 --         the fan reads only his own appeals and blocks, everyone reads the link allowlist), seeds the owner-reviewed starter filter terms of lane D
 --         (238 rows) and the 8 base domains of plan 9.2, and creates the functions of moderation: the internal cm_mod_apply (correction 1) and
 --         cm_filter_report, then cm_report (auto-hide), cm_filter_hit, cm_block, cm_mod_act (corrections 1 and 2: one decision, one bundle, one notice), cm_mod_undo,
@@ -13,7 +13,7 @@
 --         nothing else is inserted and no existing table or column is changed (cm_mod_actions already carries the 42 actions and the target types of C01).
 -- Needs:  C01, C02 (cm_messages, cm_gif_media), C03 (cm_posts, cm_comments); public.profiles, public.sites, public.creator_notifications.
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC, after C01 to C03; then the Verify lines.
--- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets') and relrowsecurity;   expect 8
+-- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets','cm_filter_proposals') and relrowsecurity;   expect 9
 -- Verify: select category, count(*) from public.cm_filter_terms group by category order by category;   expect contact 36, private_life 71, sasaeng 45, self_harm 45, sexual_idol 34, spam 7 (more when the owner added terms)
 -- Verify: select count(*) from public.cm_link_allow where site_id is null;   expect 8 (more when the owner added domains)
 -- Verify: select has_function_privilege('authenticated', 'public.cm_gif_block(uuid,text,text,text,text,bigint)', 'execute');   expect f
@@ -175,6 +175,28 @@ begin
   end if;
 
   -- Row level security (11.3): reads through redacting RPCs, except the fan's own appeals and blocks and the public link allowlist.
+  if to_regclass('public.cm_filter_proposals') is null then
+    create table public.cm_filter_proposals (
+      id bigint generated always as identity primary key,
+      kind text not null constraint cm_filter_proposals_kind_check check (kind in ('term', 'link')),
+      by_user uuid constraint cm_filter_proposals_by_user_fkey references public.profiles(id) on delete set null,
+      term text, lang text constraint cm_filter_proposals_lang_check check (lang in ('en', 'fr', 'es', 'id', 'pt', 'ko')),
+      category text constraint cm_filter_proposals_category_check check (category in ('abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam')),
+      action text constraint cm_filter_proposals_action_check check (action in ('block', 'hold', 'flag', 'care')),
+      near_name boolean not null default false,
+      domain text constraint cm_filter_proposals_domain_check check (domain ~ '^[a-z0-9.-]+$'),
+      site_id text constraint cm_filter_proposals_site_id_fkey references public.sites(id),
+      note text,
+      status text not null default 'pending' constraint cm_filter_proposals_status_check check (status in ('pending', 'approved', 'rejected')),
+      decided_by uuid constraint cm_filter_proposals_decided_by_fkey references public.profiles(id) on delete set null,
+      decided_at timestamptz,
+      created_at timestamptz not null default now(),
+      constraint cm_filter_proposals_shape_check check ((kind = 'term' and term is not null and lang is not null and category is not null and action is not null) or (kind = 'link' and domain is not null))
+    );
+    create index cm_filter_proposals_status_idx on public.cm_filter_proposals (status, id);
+  end if;
+  alter table public.cm_filter_proposals enable row level security;
+  revoke all on table public.cm_filter_proposals from public, anon, authenticated;
   alter table public.cm_reports enable row level security;
   alter table public.cm_appeals enable row level security;
   alter table public.cm_blocks enable row level security;
@@ -760,7 +782,7 @@ begin
       or (v_act in ('slow_mode', 'lockdown') and (v_tt = 'channel' or (v_act = 'lockdown' and v_tt = 'space')))
       or v_act in ('report_dismiss', 'escalate')
     ) then perform public.cm_raise('action_invalid'); end if;
-    if v_act not in ('community_mute', 'community_ban', 'lift') and not v_has_space and v_tt <> 'appeal' then perform public.cm_raise('action_invalid'); end if;
+    if v_act not in ('community_mute', 'community_ban', 'lift', 'report_dismiss', 'escalate') and not v_has_space then perform public.cm_raise('action_invalid'); end if;
     v_key := case when v_act = 'mute' then case when coalesce(v_dur, 0) > 86400 then 'mute_long' else 'mute_short' end
                   when v_act = 'ban' then case when v_dur is null then 'ban_permanent' else 'ban_timed' end
                   else v_act end;
@@ -1591,6 +1613,73 @@ begin
 end $$;
   $f$;
 
+  -- A space staff member proposes a term or a link for the Filters tab; global staff decide.
+  execute $f$create or replace function public.cm_c04_proposal_view(p_id bigint)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', r.id, 'kind', r.kind, 'by', coalesce((select username from public.profiles where id = r.by_user), ''), 'status', r.status, 'at', public.cm_iso(r.created_at))
+         || case when r.term is not null then jsonb_build_object('term', r.term) else '{}'::jsonb end || case when r.lang is not null then jsonb_build_object('lang', r.lang) else '{}'::jsonb end
+         || case when r.category is not null then jsonb_build_object('category', r.category) else '{}'::jsonb end || case when r.action is not null then jsonb_build_object('action', r.action) else '{}'::jsonb end
+         || case when r.kind = 'term' then jsonb_build_object('near_name', r.near_name) else '{}'::jsonb end || case when r.domain is not null then jsonb_build_object('domain', r.domain) else '{}'::jsonb end
+         || case when r.site_id is not null then jsonb_build_object('site', r.site_id) else '{}'::jsonb end || case when r.note is not null then jsonb_build_object('note', r.note) else '{}'::jsonb end
+    from public.cm_filter_proposals r where r.id = p_id
+$$;
+  $f$;
+
+  execute $f$create or replace function public.cm_filter_propose(p_actor uuid, p_kind text, p_term text default null, p_lang text default null, p_category text default null, p_action text default null, p_near_name boolean default false, p_domain text default null, p_site text default null, p_note text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_term text := btrim(regexp_replace(lower(normalize(coalesce(p_term, ''), NFKC)), '\s+', ' ', 'g')); v_id bigint;
+begin
+  perform public.cm_pre(p_actor);
+  if public.cm_rank(public.cm_global_role(p_actor)) < 1 and not exists (select 1 from public.cm_spaces s where public.cm_rank(public.cm_role_in(s.id, p_actor)) >= 2) then
+    perform public.cm_raise('forbidden', jsonb_build_object('reason', 'not_staff'));
+  end if;
+  if p_kind = 'term' then
+    if v_term = '' or p_lang is null or p_lang not in ('en', 'fr', 'es', 'id', 'pt', 'ko') or p_category is null or p_category not in ('abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam')
+       or p_action is null or p_action not in ('block', 'hold', 'flag', 'care') then perform public.cm_raise('body_invalid'); end if;
+    insert into public.cm_filter_proposals (kind, by_user, term, lang, category, action, near_name, note) values ('term', p_actor, v_term, p_lang, p_category, p_action, coalesce(p_near_name, false), p_note) returning id into v_id;
+  elsif p_kind = 'link' then
+    if p_domain is null or not (p_domain ~ '^[a-z0-9.-]+$') then perform public.cm_raise('body_invalid'); end if;
+    insert into public.cm_filter_proposals (kind, by_user, domain, site_id, note) values ('link', p_actor, p_domain, p_site, p_note) returning id into v_id;
+  else
+    perform public.cm_raise('body_invalid');
+  end if;
+  perform public.cm_c04_audit(p_actor, public.cm_c04_actor_role(null, p_actor), 'kpop', null, case when p_kind = 'term' then 'filter_update' else 'link_update' end, case when p_kind = 'term' then 'filter' else 'link' end,
+                              case when p_kind = 'term' then p_category || ':' || v_term else p_domain end, null, null, null, false, null, null, null, nextval('public.cm_bundle_seq'), jsonb_build_object('proposal', v_id, 'stage', 'proposed'));
+  return jsonb_build_object('proposal', public.cm_c04_proposal_view(v_id));
+end $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_filter_proposals(p_actor uuid, p_status text default 'pending')
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform public.cm_pre(p_actor);
+  if public.cm_rank(public.cm_role_in(null, p_actor)) < 4 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
+  return jsonb_build_object('proposals', coalesce((select jsonb_agg(public.cm_c04_proposal_view(r.id) order by r.id) from public.cm_filter_proposals r where r.status = coalesce(p_status, 'pending')), '[]'::jsonb));
+end $$;
+  $f$;
+
+  execute $f$create or replace function public.cm_filter_decide(p_actor uuid, p_id bigint, p_approve boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.cm_filter_proposals%rowtype;
+begin
+  perform public.cm_pre(p_actor);
+  if public.cm_rank(public.cm_role_in(null, p_actor)) < 4 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
+  select * into r from public.cm_filter_proposals where id = p_id;
+  if not found then perform public.cm_raise('not_found'); end if;
+  if r.status <> 'pending' then perform public.cm_raise('action_invalid'); end if;
+  if p_approve then
+    if r.kind = 'term' then perform public.cm_filter_upsert(p_actor => p_actor, p_term => r.term, p_lang => r.lang, p_category => r.category, p_action => r.action, p_on => true, p_near_name => r.near_name, p_note => r.note);
+    else perform public.cm_link_upsert(p_actor => p_actor, p_domain => r.domain, p_on => true, p_site => r.site_id, p_note => r.note);
+    end if;
+  end if;
+  update public.cm_filter_proposals set status = case when p_approve then 'approved' else 'rejected' end, decided_by = p_actor, decided_at = now() where id = p_id;
+  perform public.cm_c04_audit(p_actor, public.cm_c04_actor_role(null, p_actor), 'kpop', null, case when r.kind = 'term' then 'filter_update' else 'link_update' end, case when r.kind = 'term' then 'filter' else 'link' end,
+                              case when r.kind = 'term' then r.category || ':' || r.term else r.domain end, null, null, null, false, null, null, null, nextval('public.cm_bundle_seq'),
+                              jsonb_build_object('proposal', r.id, 'stage', case when p_approve then 'approved' else 'rejected' end));
+  return jsonb_build_object('proposal', public.cm_c04_proposal_view(p_id));
+end $$;
+  $f$;
+
   execute $f$create or replace function public.cm_gif_blocklist()
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
@@ -1832,6 +1921,10 @@ end $$;
   perform public.cm_grant_fn('cm_c04_staff_msg', 'none');
   perform public.cm_grant_fn('cm_c04_queue_groups', 'none');
   perform public.cm_grant_fn('cm_c04_notice', 'none');
+  perform public.cm_grant_fn('cm_c04_proposal_view', 'none');
+  perform public.cm_grant_fn('cm_filter_propose', 'service');
+  perform public.cm_grant_fn('cm_filter_proposals', 'service');
+  perform public.cm_grant_fn('cm_filter_decide', 'service');
   perform public.cm_grant_fn('cm_c04_two_step', 'none');
   perform public.cm_grant_fn('cm_notice_of', 'service');
   perform public.cm_grant_fn('cm_gif_block_list', 'service');
@@ -1840,8 +1933,8 @@ end $$;
   perform public.cm_grant_fn('cm_c04_pick_decider', 'none');
 
   -- Self-check.
-  if (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets') and relrowsecurity) <> 8 then
-    raise exception 'C04 self-check: the eight tables must have row level security';
+  if (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets','cm_filter_proposals') and relrowsecurity) <> 9 then
+    raise exception 'C04 self-check: the nine tables must have row level security';
   end if;
   if (select count(*) from public.cm_filter_terms where category in ('private_life','sasaeng','self_harm','contact','sexual_idol','spam')) < 238 then raise exception 'C04 self-check: the starter filter terms are missing'; end if;
   if (select count(*) from public.cm_link_allow where site_id is null) < 8 then raise exception 'C04 self-check: the base link domains are missing'; end if;
@@ -1851,5 +1944,5 @@ end $$;
   if not has_function_privilege('service_role', 'public.cm_mod_act(uuid,text,text,jsonb,bigint,text,text,text,bigint)', 'execute') or not has_function_privilege('authenticated', 'public.cm_my_notice(bigint)', 'execute') then
     raise exception 'C04 self-check: a grant is missing';
   end if;
-  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_groups', 'cm_c04_notice', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 43 then raise exception 'C04 self-check: a function is missing'; end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_groups', 'cm_c04_notice', 'cm_c04_proposal_view', 'cm_filter_propose', 'cm_filter_proposals', 'cm_filter_decide', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 47 then raise exception 'C04 self-check: a function is missing'; end if;
 end $cm04$;

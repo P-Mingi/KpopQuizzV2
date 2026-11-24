@@ -76,6 +76,8 @@ export interface CaseDriver {
   setTwoStep(user: string, on: boolean): Promise<void>;
   /** The card of a profile: bio, XP (of `site`, kpop by default), bias and the pinned badge. */
   setProfile(user: string, p: { bio?: string; xp?: number; site?: 'kpop' | 'anime' | 'hub'; bias?: string; pinned?: string }): Promise<void>;
+  /** A play of a quiz of the group by the fan, `daysAgo` days back. */
+  addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void>;
   /** A published quiz the fan wrote, in the group. */
   addQuiz(user: string, group: keyof World['group']): Promise<void>;
   addBadge(user: string, id: string, name: string): Promise<void>;
@@ -129,6 +131,7 @@ class FakeDriver implements CaseDriver {
     if (p.bias !== undefined) f.bias = p.bias;
     if (p.pinned !== undefined) f.pinnedBadge = p.pinned;
   }
+  async addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void> { this.store.addPlayLog(this.world.user[user]!, this.world.group[group], daysAgo); }
   async addQuiz(user: string, group: keyof World['group']): Promise<void> { this.store.addQuiz(this.world.user[user]!, this.world.group[group]); }
   async addBadge(user: string, id: string, name: string): Promise<void> {
     const f = this.store.profiles.get(this.world.user[user]!);
@@ -298,7 +301,7 @@ const WRITE_RPCS = [
   'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_event_upsert', 'cm_event_remind', 'cm_vote_request', 'cm_apply', 'cm_apply_withdraw', 'cm_space_create',
   'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_gif_gate', 'cm_gif_block', 'cm_gif_unblock',
   'cm_gif_term_upsert', 'cm_rate_take', 'cm_queue', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_staff_list', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts',
-  'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_apply_status', 'cm_probation_review', 'cm_queue_reveal', 'cm_user_by_handle', 'cm_notice_of', 'cm_gif_block_list', 'cm_my_export',
+  'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_apply_status', 'cm_probation_review', 'cm_queue_reveal', 'cm_user_by_handle', 'cm_notice_of', 'cm_gif_block_list', 'cm_my_export', 'cm_filter_propose', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss',
 ] as const satisfies readonly RpcName[];
 export const TEAM_REFUSED_RPCS: readonly RpcName[] = WRITE_RPCS;
 
@@ -1482,6 +1485,77 @@ export const CASES: ContractCase[] = [
       st('anon', 'cm_my_export', (c) => ({ p_actor: c.u('yuna') }), bad('permission_denied')),
       ...Array.from({ length: 3 }, () => st('service', 'cm_rate_take', (c) => ({ p_actor: c.u('yuna'), p_bucket: 'export', p_window_s: 3600, p_max: 3 }), { check: ((r: { retry_after: number }) => expect(r.retry_after).toBe(0)) as never })),
       st('service', 'cm_rate_take', (c) => ({ p_actor: c.u('yuna'), p_bucket: 'export', p_window_s: 3600, p_max: 3 }), { check: ((r: { retry_after: number }) => expect(r.retry_after).toBeGreaterThan(0)) as never }),
+    ],
+  },
+  // ---- COMMUNITY-1 round D8, U3 7 and 8, KPIs (CMD.md)
+  {
+    id: 'notice.space-less-report-is-closed-by-global-staff', title: 'a public notice with no space is dismissed or escalated by global staff only',
+    steps: [
+      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://example.org/a-page', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law.', good_faith: true }, p_ip_hash: 'a'.repeat(64) }), { save: 'r1' }),
+      st('service', 'cm_report', () => ({ p_actor: null, p_site: 'kpop', p_target_type: 'url', p_target_id: 'https://example.org/another-page', p_reason: 'illegal', p_notifier: { explanation: 'It breaks the law too.', good_faith: true }, p_ip_hash: 'b'.repeat(64) }), { save: 'r2' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_site: 'kpop', p_target_type: 'report', p_target_id: String((c.v.r1 as { report_id: number }).report_id), p_actions: [{ action: 'report_dismiss' }], p_report: (c.v.r1 as { report_id: number }).report_id }), bad('forbidden')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_target_type: 'report', p_target_id: String((c.v.r1 as { report_id: number }).report_id), p_actions: [{ action: 'hide' }], p_report: (c.v.r1 as { report_id: number }).report_id }), bad('action_invalid')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_target_type: 'report', p_target_id: String((c.v.r1 as { report_id: number }).report_id), p_actions: [{ action: 'report_dismiss' }], p_report: (c.v.r1 as { report_id: number }).report_id }), { check: ((r: { notice_id: number | null }) => expect(r.notice_id).toBeNull()) as never }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_target_type: 'report', p_target_id: String((c.v.r2 as { report_id: number }).report_id), p_actions: [{ action: 'escalate' }], p_report: (c.v.r2 as { report_id: number }).report_id }), { check: ((r: { effects: { alerts?: Array<{ kind: string; space_id: number | null }> } }) => expect(r.effects.alerts?.[0]).toMatchObject({ kind: 'escalation', space_id: null })) as never }),
+      st('service', 'cm_queue', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { items: Array<{ source: string; target: { type: string } }> }) => expect(r.items.map((i) => [i.source, i.target.type])).toEqual([['escalations', 'url']])) as never }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('mingi'), p_action: 'report_dismiss' }), { check: ((r: { rows: Array<{ target_type: string; space_id?: unknown; report_id: number | null }> }, c: Ctx) => expect(r.rows.map((x) => [x.target_type, x.report_id])).toEqual([['report', (c.v.r1 as { report_id: number }).report_id]])) as never }),
+    ],
+  },
+  {
+    id: 'filters.staff-proposals-and-the-decision', title: 'space staff propose a term or a link; global staff approve (the row is written) or reject; every step is in the audit log',
+    steps: [
+      st('service', 'cm_filter_propose', (c) => ({ p_actor: c.u('hanbyul'), p_kind: 'term', p_term: 'badword', p_lang: 'en', p_category: 'abuse', p_action: 'hold' }), bad('forbidden')),
+      st('service', 'cm_filter_propose', (c) => ({ p_actor: c.u('lucie'), p_kind: 'term', p_term: 'badword', p_lang: 'xx' as never, p_category: 'abuse', p_action: 'hold' }), bad('body_invalid')),
+      st('service', 'cm_filter_propose', (c) => ({ p_actor: c.u('lucie'), p_kind: 'link', p_domain: 'Not A Domain' }), bad('body_invalid')),
+      st('service', 'cm_filter_propose', (c) => ({ p_actor: c.u('lucie'), p_kind: 'term', p_term: '  Badword  ', p_lang: 'en', p_category: 'abuse', p_action: 'hold', p_note: 'seen twice' }), { save: 'pt', check: ((r: { proposal: { term: string; by: string; status: string; note: string } }) => expect([r.proposal.term, r.proposal.by, r.proposal.status, r.proposal.note]).toEqual(['badword', 'lucie_stay', 'pending', 'seen twice'])) as never }),
+      st('service', 'cm_filter_propose', (c) => ({ p_actor: c.u('lucie'), p_kind: 'link', p_domain: 'example.test', p_site: 'kpop' }), { save: 'pl' }),
+      st('service', 'cm_filter_proposals', (c) => ({ p_actor: c.u('lucie') }), bad('forbidden')),
+      st('service', 'cm_filter_proposals', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { proposals: Array<{ kind: string }> }) => expect(r.proposals.map((p) => p.kind)).toEqual(['term', 'link'])) as never }),
+      st('service', 'cm_filter_decide', (c) => ({ p_actor: c.u('lucie'), p_id: (c.v.pt as { proposal: { id: number } }).proposal.id, p_approve: true }), bad('forbidden')),
+      st('service', 'cm_filter_decide', (c) => ({ p_actor: c.u('mingi'), p_id: 99999, p_approve: true }), bad('not_found')),
+      st('service', 'cm_filter_decide', (c) => ({ p_actor: c.u('mingi'), p_id: (c.v.pt as { proposal: { id: number } }).proposal.id, p_approve: true }), { check: ((r: { proposal: { status: string } }) => expect(r.proposal.status).toBe('approved')) as never }),
+      st('service', 'cm_filter_decide', (c) => ({ p_actor: c.u('mingi'), p_id: (c.v.pt as { proposal: { id: number } }).proposal.id, p_approve: false }), bad('action_invalid')),
+      st('service', 'cm_filter_decide', (c) => ({ p_actor: c.u('mingi'), p_id: (c.v.pl as { proposal: { id: number } }).proposal.id, p_approve: false }), { check: ((r: { proposal: { status: string } }) => expect(r.proposal.status).toBe('rejected')) as never }),
+      st('service', 'cm_filter_list', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { terms: Array<{ term: string; action: string }>; links: Array<{ domain: string }> }) => { expect(r.terms.filter((t) => t.term === 'badword').map((t) => t.action)).toEqual(['hold']); expect(r.links.some((l) => l.domain === 'example.test')).toBe(false); }) as never }),
+      st('service', 'cm_filter_proposals', (c) => ({ p_actor: c.u('mingi'), p_status: 'approved' }), { check: ((r: { proposals: unknown[] }) => expect(r.proposals.length).toBe(1)) as never }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('mingi'), p_action: 'filter_update' }), { check: ((r: { rows: unknown[] }) => expect(r.rows.length).toBe(3)) as never }),
+      st('service', 'cm_audit', (c) => ({ p_actor: c.u('mingi'), p_action: 'link_update' }), { check: ((r: { rows: unknown[] }) => expect(r.rows.length).toBe(2)) as never }),
+    ],
+  },
+  {
+    id: 'spaces.rest-proposal-dismissal', title: 'the owner hides the rest proposal of a space for 28 days; the admin list says until when',
+    steps: [
+      st('service', 'cm_rest_dismiss', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay }), bad('forbidden')),
+      st('service', 'cm_rest_dismiss', (c) => ({ p_actor: c.u('mingi'), p_space: 99999 }), bad('space_not_found')),
+      st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { spaces: Array<{ rest_dismissed_until?: string | null }> }) => expect(r.spaces.every((s) => s.rest_dismissed_until === null)).toBe(true)) as never }),
+      st('service', 'cm_rest_dismiss', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay }), { check: ((r: { until: string }) => expect(typeof r.until).toBe('string')) as never }),
+      st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { spaces: Array<{ id: number; rest_dismissed_until?: string | null }> }, c: Ctx) => expect(r.spaces.filter((s) => s.rest_dismissed_until).map((s) => s.id)).toEqual([c.w.space.stay])) as never }),
+      st('service', 'cm_rest_dismiss', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_on: false }), { check: ((r: { until: string | null }) => expect(r.until).toBeNull()) as never }),
+      st('service', 'cm_rest_dismiss', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay }), {}),
+      st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { advance: 29 * DAY, check: ((r: { spaces: Array<{ rest_dismissed_until?: string | null }> }) => expect(r.spaces.every((s) => s.rest_dismissed_until === null)).toBe(true)) as never }),
+    ],
+  },
+  {
+    id: 'cron.daily-kpis-of-plan-13-3', title: 'cm_daily derives the first reply, the D7 return, the WAP who played and the report handling KPIs into the whole-site row',
+    steps: [
+      st('service', 'cm_send', SEND('teo', 'stay_general'), {}),
+      st('service', 'cm_send', SEND('lucie', 'stay_general'), {}),
+      st('service', 'cm_send', SEND('teo', 'stay_general'), { advance: 3 * DAY }),
+      setup(async (c) => { await c.driver.advance(4 * DAY); await c.driver.addUserPlay('yuna', 'stray-kids', 2); await c.driver.addUserPlay('teo', 'bts', 3); await c.driver.addUserPlay('mira', 'anime-mix', 1); }),
+      st('service', 'cm_post_create', (c) => POST('yuna', {})(c), { save: 'p1' }),
+      st('service', 'cm_post_create', (c) => POST('sol', {})(c), { save: 'p2' }),
+      st('service', 'cm_comment', (c) => ({ p_actor: c.u('mira'), p_post: postId(c, 'p1'), p_body: 'a reply' }), { advance: 120_000 }),
+      st('service', 'cm_comment', (c) => ({ p_actor: c.u('sol'), p_post: postId(c, 'p2'), p_body: 'my own comment' }), {}),
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_report', (c) => ({ p_actor: c.u('noor'), p_site: 'kpop', p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_reason: 'minor_risk' }), { save: 'r' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'report_dismiss' }], p_report: (c.v.r as { report_id: number }).report_id }), {}),
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now()).toISOString().slice(0, 10) }), {}),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: new Date(c.driver.now()).toISOString().slice(0, 10), p_to: new Date(c.driver.now()).toISOString().slice(0, 10) }), { check: ((r: { rows: Array<{ space_id: number | null; kpi?: { first_reply_s: number | null } & Record<string, unknown> | null }> }) => {
+        const k = r.rows.find((x) => x.space_id === null)?.kpi;
+        expect(typeof k?.first_reply_s).toBe('number');
+        expect({ ...k, first_reply_s: 0 }).toEqual({ first_reply_s: 0, first_reply_n: 1, d7_joiners: 2, d7_again: 1, wap_7d: 4, wap_players_7d: 2, reports_closed: 1, p0_closed: 1, p0_fast: 1 });
+        expect(r.rows.filter((x) => x.space_id !== null).every((x) => x.kpi === null || x.kpi === undefined)).toBe(true);
+      }) as never }),
     ],
   },
 ];
