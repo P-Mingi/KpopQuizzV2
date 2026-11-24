@@ -116,3 +116,43 @@ Left: re-run the load test on o1-dev; the anime build for the spoiler and Anime 
 - `e2e/community/seed/second-pass.sh`: one script, one step at a time (build, serve, sessions, specs, member with the reset before onboarding and again before under 15, anime, load, cls, stop).
 - Send path timing: `NET_COMMUNITY_TIMING=1` (server flag, off by default) puts `Server-Timing: auth, ctx, filter, mention, rpc, total` on the answer of the send route (stage names and milliseconds only; test: no id, text or URL in it). `chat-load.mts` reads it and prints p50 and p95 per stage.
 - Fix on the send path: the answer no longer waits for the Realtime broadcast (it starts at once and runs after the answer through Next `after`, never failing the write). Nothing else on the path is a read per send that could be cached: the channel context is cached 30 s per fan and room, the filter lists and the room names 5 minutes. What remains per send is the auth round trip, `cm_send` and a member search per mention; the stage numbers of the next run say which of these carries the 965 ms.
+
+## S3 second pass (train o1/cm at 4082073, o1-scratch)
+
+Kpop build with `NEXT_PUBLIC_NET_ORIGINS=kpop=http://localhost:3021`, anime build with the anime origin (:3022, basePath /anime). Servers started and stopped by me only, `.next` and `test-results` removed. Logs in `~/kpq-o1/cm-sp2`.
+
+pass/skip/fail per project (desktop | mobile):
+
+| group | desktop | mobile |
+|---|---|---|
+| every community spec but the member ones (kpop build) | 106/1/0 | 105/2/0 |
+| member: onboarding (after reset) | 1/0/0 | 1/0/0 |
+| member: the rest, run after onboarding | 4/3/1 | 3/3/2 |
+| member: under 15 (after reset and scratch-under15.sql) | 1/0/0 (first run 0/0/1 without the under-15 seed) | 1/0/0 |
+| member: the rest after the reset and seed | 5/3/0 | 4/3/1 (daily post limit, no reset between runs) |
+| anime build: Anime Lounge chat (chat-room, chat-guest) | 16/0/1 | 16/0/1 |
+| anime build: spoiler post | 1/0/0 | 1/0/0 |
+| chat-cls (both builds not needed, kpop) | 20/0/0 | 20/0/0 |
+
+The skips: flags-off chat-api (flags are on), the console Filters spec on mobile (D, skips by its own guard), settings Community switch, share-my-score (needs two quiz states), spoiler on the kpop build. The anime chat failure was my spec (the sasaeng hold is a K-pop rule); it now skips on `/anime` and was not re-run.
+
+Load (real mode, 200 subscribers, 5 senders, 10 minutes, limit 500; the go is the lot prompt, passed as "go chat load test"; app, runner on one laptop, idle): 163 sent, 18 refused as rate_limited (per user limit), 32,599 of 32,600 deliveries (1 stale subscriber, gap fill recovered).
+
+| stage | p50 | p95 |
+|---|---|---|
+| auth | 82 | 174 |
+| ctx | 0 | 279 |
+| filter | 1 | 3 |
+| mention | 0 | 0 |
+| rpc | 75 | 139 |
+| total on the server | 247 | 488 |
+| send as the client sees it | 257 | 499 (budget 400: over at p95, p50 within) |
+| delivery | 328 | 615 (budget 800: within) |
+
+The send p95 is above the 400 ms budget: the tail is auth (174) plus ctx (279, the channel info cache miss every 30 s) plus rpc. Not fixed in this pass.
+
+CLS (chat-cls, 390 and 1440, light and dark): worst 0.0043 desktop, 0.0034 mobile, all 40 pass against 0.05.
+
+Failures by owner (`S3-failures.md`): lane C: member join spec races the Join button (it counts the button before the viewer state arrives, so a first visit after onboarding skips the click; the product joins fine), under-15 spec needs a declared age under 15 (added scratch-under15.sql, mine). No lane B failures, no lane D failures in this pass.
+
+Scratch files added: `scratch-under15.sql` (declares the fan 14 through the real cm_onboard), reset also removes the fan's posts and comments of today, second-pass.sh runs reset before the final seed.
