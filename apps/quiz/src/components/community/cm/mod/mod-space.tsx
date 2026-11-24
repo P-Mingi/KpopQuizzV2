@@ -4,6 +4,7 @@
 // "Turn on two-step sign-in" banner. Lane C's dispatcher mounts it at /community/{space}/mod/[[...tab]] (props in docs/o1/requests/CMD-ui.md,
 // U2 request 1); it answers 404 to anyone who is not staff. Lane D (CMD), U2.
 
+import { labelOfSpace } from '@/lib/community/space-name';
 import Link from 'next/link';
 
 import { UxButton } from '@/components/ux-v1/button';
@@ -32,7 +33,7 @@ const ROLE_BADGE: Record<StaffRole, string> = { owner: 'Owner', global_admin: 'A
 export const roleBadge = (r: StaffRole): string => ROLE_BADGE[r];
 
 /** "STAY space" for a fandom space, the name itself for a Lounge. */
-export const spaceTitle = (s: Pick<CmSpaceView, 'kind' | 'name' | 'fandom_name'>): string => (s.kind === 'lounge' ? s.name : `${s.fandom_name ?? s.name} space`);
+export const spaceTitle = (s: Pick<CmSpaceView, 'kind' | 'name' | 'fandom_name'>): string => labelOfSpace(s);
 
 export interface ModSpaceProps {
   space: CmSpaceView;

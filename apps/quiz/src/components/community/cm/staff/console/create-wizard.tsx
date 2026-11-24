@@ -4,6 +4,7 @@
 // "Open" needs the checklist green. The slug is checked live against the pattern, the reserved word and taken cases come back from the
 // server as error codes. Staff are appointed after the space exists (the role needs a space). Lane D (CMD).
 
+import { labelOfSpace } from '@/lib/community/space-name';
 import { useEffect, useState } from 'react';
 
 import {
@@ -21,7 +22,7 @@ import type { SiteId } from '@/lib/community/types';
 
 export interface GroupPick { target: string; group_id: number | null; name: string; status: CmRequestRow['status'] }
 export type WizardResult =
-  | { kind: 'ok'; spaceId: number; name: string; opened: boolean; access: 'invite' | 'open'; notes: string[] }
+  | { kind: 'ok'; spaceId: number; name: string; fandomName?: string | null; opened: boolean; access: 'invite' | 'open'; notes: string[] }
   | { kind: 'err'; text: string; code: string };
 
 export interface WizardState {
@@ -153,7 +154,7 @@ export function CreateSpaceWizard({ init, groups: groupsIn, applicants: appsIn, 
       if (o.ok) opened = true;
       else notes.push(`The space was created as planned but did not open: ${failText(o)}`);
     }
-    set({ busy: false, result: { kind: 'ok', spaceId: space.id, name: w.name.trim(), opened, access: w.access, notes } });
+    set({ busy: false, result: { kind: 'ok', spaceId: space.id, name: w.name.trim(), fandomName: w.fandom.trim() || null, opened, access: w.access, notes } });
     onChanged();
   };
 
@@ -170,7 +171,7 @@ export function CreateSpaceWizard({ init, groups: groupsIn, applicants: appsIn, 
         {r.access === 'invite' ? (
           <div className="mt-4 border-t border-default pt-4">
             <p className="mb-2 font-semibold text-primary">Invite code</p>
-            <InviteBox spaceId={r.spaceId} spaceName={`${r.name} space`} />
+            <InviteBox spaceId={r.spaceId} spaceName={labelOfSpace({ name: r.name, fandom_name: r.fandomName ?? null })} />
           </div>
         ) : null}
         <div className="mt-4 flex justify-end"><Btn tone="primary" onClick={onClose}>Done</Btn></div>
@@ -271,7 +272,7 @@ export function CreateSpaceWizard({ init, groups: groupsIn, applicants: appsIn, 
               />
             )}
           </Field>
-          <Field label="Fandom name (40)">{(id) => <TextInput id={id} maxLength={40} value={w.fandom} onChange={(e) => set({ fandom: e.target.value })} />}</Field>
+          <Field label="Fandom label (40)" hint="The full label fans read, for example STAY space.">{(id) => <TextInput id={id} maxLength={40} value={w.fandom} onChange={(e) => set({ fandom: e.target.value })} />}</Field>
           <Field label="Tagline (120)">{(id) => <TextInput id={id} maxLength={120} value={w.tagline} onChange={(e) => set({ tagline: e.target.value })} />}</Field>
           <div className="col-span-2">
             <Field label="Welcome line (280)" hint="Open needs a welcome line.">{(id, d) => <textarea id={id} aria-describedby={d} maxLength={280} rows={2} className={textareaCls} value={w.welcome} onChange={(e) => set({ welcome: e.target.value })} />}</Field>

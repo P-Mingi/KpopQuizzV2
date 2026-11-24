@@ -1,6 +1,7 @@
 // S21: the view model of a notice and of the appeal text. Pure. The six parts come from `buildStatement` (lib/community/server/notices.ts,
 // never re-written here); this file only decides which of the board's eight states it is, where the links go and what the labels say.
 
+import { labelOfSpace } from '@/lib/community/space-name';
 import { ruleAnchor } from '@/lib/community/rules-text';
 import { RETENTION_LINE } from '@/lib/community/server/notices';
 
@@ -59,7 +60,7 @@ export function ruleHref(rule: RuleCode | null): string | null {
 function restoreOf(n: CmNotice): NoticeView['restore'] {
   if (n.appeal.state !== 'reversed' || !n.space) return null;
   if (n.channel && n.content?.kind === 'message') return { href: `/community/${n.space.slug}/chat/${n.channel.slug}`, label: `See your message in #${n.channel.slug}` };
-  return { href: `/community/${n.space.slug}`, label: `Go to ${n.space.name} space` };
+  return { href: `/community/${n.space.slug}`, label: `Go to ${labelOfSpace({ name: n.space.name })}` };
 }
 
 /** The page of a notice. `tz` only decides the day written under "Decided" (UTC on the server; `LocalTime` re-draws it in the browser). */
