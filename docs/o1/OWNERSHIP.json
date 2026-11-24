@@ -45,7 +45,11 @@
       "C2",
       "C3",
       "RPT",
-      "CARDS"
+      "CARDS",
+      "CMA",
+      "CMB",
+      "CMC",
+      "CMD"
     ]
   },
   "ORCH": [
@@ -527,5 +531,32 @@
       "Q0c",
       "scripts/o1/parity.sh and scripts/o1/parity/** pass from Q0a to Q0c: Q0c needs Q0a merged (D-033)"
     ]
+  ],
+  "CMA": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "docs/pending-migrations/community/**"
+  ],
+  "CMB": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "apps/quiz/scripts/community-load/**"
+  ],
+  "CMC": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "apps/quiz/public/robots.txt"
+  ],
+  "CMD": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**"
   ]
 }

@@ -81,6 +81,8 @@ docs/*
 !docs/PLAY-SEO-HANDOFF.md
 !docs/PLAY-SEO-LOG.md
 !docs/pending-migrations/
+# COMMUNITY-1 (2026-11-24): the community plan, contract, handbook and owner docs are tracked.
+!docs/community/
 # Run O1 bus and run folder (RUN-O1-PROMPT section 2): tracked on o1/* branches.
 !docs/o1/
 !docs/design/
