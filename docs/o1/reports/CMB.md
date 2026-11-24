@@ -1,0 +1,58 @@
+# Lane B (CMB), COMMUNITY-1: the chat
+
+Branch `o1/cmb` on the train `o1/cm` at 03e8708. Everything is built against the fake store; nothing was run on o1-dev.
+
+## What is built (plan 8.1, 8.6, 8.8, 11.1, 11.5, 11.7, 11.13 to 11.16, section 17)
+
+Library (`apps/quiz/src/lib/community/`)
+- `chat-format.ts`: the tokenizer (bold, italic, strike, spoiler, quote lines, mentions and links only from stored entities, http and https only), the server side `buildEntities`, `mentionCandidates`, `spoilerRanges`, `linkRanges`.
+- `chat-store.ts`: the store protocol of 11.5 (gap fill by seq, duplicates dropped, own nonce and optimistic row, edit or delete before the message waits 10 s, polling 4 s visible and 20 s hidden, socket retry 5, 15, 45 s then 2 min, unsubscribe after 2 min hidden, `k` kick, 500 kept, Live now from 2 writers in 10 min, unread divider, Retry with the same nonce).
+- `realtime-client.ts`: the lazy Supabase client, private topics, `cm:u:{me}` once per tab.
+- `server/send.ts`: REST broadcast (service key, 4 s timeout, never fails a write), builders for `m e d r p s gif_removed n k`, `effectMessages` from the RPC effects, and the correction 8 helper `pingMessages` / `sendPings` for lane C's comment route.
+- `server/cards.ts`: quiz URL parsing (allowed site only), the cross-site rule, the quiz and play reader.
+- `server/chat-kit.ts`, `chat-http.ts`, `chat-handlers.ts`: the steps every route shares (flag 404, Origin, strict body, `getUser`, lane D's filters, RPC, effects, answer), `useChatKit` for tests.
+- `gifs/`: `config`, `provider` interface, `providers/fixture` (24 items, traps, PNG bytes), `providers/klipy` (adapter, host allowlist), `alt`, `autoplay`, `excerpt`, `schema` (strict payload), `service` (gate, rate buckets, query filter, cached call, result filter, blocklist after the cache, upsert, 24 h refresh), `media-store`.
+
+Routes (`apps/quiz/src/app/api/community/`): channels messages GET and POST, channels read, messages PATCH and DELETE, reactions GET and POST, pin, spaces members, share-result, cards quiz, gifs search, gifs trending, gifs media proxy. Flags off: every one answers 404 (`flag_off`, or `gif_off` for GIFs).
+
+Components (`components/community/cm/chat/` and `gifs/`, styles in `styles/community/chat.css` and `gifs.css`): ChatRoom, ChannelList, DetailsPane, RoomSwitcher, MessageList (windowed above 200), MessageRow, MessageBody, ReplyQuote, ReactionBar, ReactionPicker, MessageMenu, MentionMenu, Composer, PinnedBar, UnreadDivider, JumpToLatest, LiveBadge, ConnectionState, SystemLine and JoinLine (correction 7), QuizCard, ResultCard, ShareScoreSheet, GuestChatWall, HeldMessageNote, CareCard; GifButton, GifPicker (lazy), GifGrid, GifAttachment, GifTile (with tombstone, spoiler, unavailable), GifAttribution, GifListProvider.
+
+Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the real handlers and the real client stores; real mode refuses above 60 % of the connection limit, needs the owner words and sessions from ORCH).
+
+## Board by board
+
+| Board | Built | Gap |
+|---|---|---|
+| S06 states 1 to 4 (Live now, last message, Reconnecting, Polling) | LiveBadge, ConnectionState | none |
+| S06 states 5 to 10 (loading, error, empty, not joined, locked, event ended) | skeleton, "We could not load messages. Try again.", empty room with "Share your best quiz score", GuestChatWall `not_joined`, closed composer (locked, ended, not open, resting, archived) | the empty chip prefills the box |
+| S06 callouts a to i | optimistic row, hover bar, reaction chip toggle, quote jump, name tap hook, Jump to latest, phone switcher, pin bar, 50 older on scroll | G2, G16 |
+| S07 crops 1 to 14 | picker (desktop popover, phone sheet), staff menu, mention menu with the cap line, edit mode and phone edit bar, reactors list, own and other menus, delete confirm, Edited, mute collapse | G2 |
+| S08 states 1 to 10 | all ten (slow mode countdown from `retry_after`, new member, link, contact, blocked term with marked spans, held note, care card, too long with counter from 900, rate limited countdown, offline with Retry) | G3, G4 |
+| S12/S17 chat wall | GuestChatWall: guest, not joined, invite beta; no message text; floor drops the number | the join call is lane C's |
+| S35 Share my score | ShareScoreSheet and `POST /share-result` (play row read on the server, one card per play and space, cross-site refusal) | the results screen button is lane C's |
+| S03b anime chat | same components, `ChatSpace.siteId`, orange through the token remap | none |
+| S39 picker states 1 to 8, 10, 12 | trending, results, loading, no result, blocked, care line, error with retry, rate limited countdown, offline, new member lock, one GIF per message | G5, G6, G7 |
+| S40 states 1 to 5, 9, 10, 13 | tile (autoplay rules, reduced motion Play, spoiler cover, removed line, unavailable), staff menu item, reply quote chip | block sheet and toast are lane D's (hook) |
+| flow-community steps 9 and 11 | send, reply, react, mention, report entry through `onReport` | report sheet is lane D's |
+
+## Tests and gates (real output)
+
+- `cd apps/quiz && npx tsc --noEmit --incremental false`: the full run reported errors only in `e2e/community` (the `needs(test)` typing, fixed since); `src` was clean. After the fix the e2e specs and the load script type check clean in a scoped tsconfig (`e2e/community/**`, `scripts/community-load`). The machine ran four lanes at once (load average 50 to 70), so a second full run was not finished before this report; ORCH should run the full gate once.
+- `npx vitest run src/lib/community src/components/community`: 1031 passed. My files: `chat-format.test.ts` (11), `chat-store.test.ts` (25), `gifs/gifs.test.ts` (15), `server/chat-handlers.test.ts` (50), `chat/chat-components.test.ts` (17): 118 tests, all green. Three tests of lane-foreign `feed-card.site.test.ts` timed out at 5 s while four lanes were compiling; the file passes alone.
+- Route tests cover: flag off 404 on every route, Origin, signed out 401, bad shape, every filter verdict (block with message and spans, hold not broadcast, care), the error codes `slow_mode`, `rate_limited`, `too_long`, `muted`, `duplicate`, `mention_limit`, `not_member`, `channel_not_chat`, `edit_window`, `gif_rate`, `gif_locked`, `gif_invalid`, `term_blocked` with `care`, `provider_error`, pins (404, `aal2_required`, ok), share-result, GIF strict payload, the media route (headers, no viewer header forwarded, host allowlist, 410, 4 MB cut), the fake key never in a body or log.
+- `npx playwright test --list e2e/community`: 58 tests in 4 files parse.
+- Load: `npx tsx scripts/community-load/chat-load.mts --dry --minutes 0.15 --subscribers 60 --per-sender-s 1 --drop 0.02`: 28 sent, loss 1.85 % (injected), p95 364 ms, every store recovered by gap fill.
+- Dash scan of `git diff 03e8708`: no added line has U+2013, U+2014 or U+2026 (checked with a script; the file test also scans the chat and GIF source).
+- Bundle (esbuild, minify, gzip, the Supabase client split lazily): chat island main chunk 27.6 KB + a shared chunk 6.1 KB, about 34 KB (budget 80 KB); the lazy Supabase client chunk is 55 KB and is not in the island; `GifPicker` 7.1 KB as one file (budget 14 KB); `GifTile` 2.1 KB (budget 3 KB). Measured with the esbuild of the repo's pnpm store, not a Next build.
+
+## Requests filed
+
+`docs/o1/requests/CMB.md` R1 to R8 (channel of a message, two service reads for effects, TWINS rows and allowlist, CSP, session module, page wiring for lane C, hooks for lane D, ping helper for lane C).
+
+## Left for S3
+
+- Run `e2e/community/chat-*.spec.ts` and `gifs.spec.ts` on o1-dev with the sessions of the test fans (`COMMUNITY_E2E_STATE_*`, `COMMUNITY_E2E_WRITES=1`), the chat page of lane C and the flags on.
+- Run the real load test (`--real`) with the dashboard connection limit.
+- Check the KLIPY adapter against a real test key and the brand-kit mark (K-G1, K-G2).
+- A Next build of kpop, anime and hub to see the route sizes (the lane did not run one).
+- Look at the boards next to the rendered room in a browser (light, dark, 390, 1440); the CSS was written from the board text and tokens, not tuned by eye.
