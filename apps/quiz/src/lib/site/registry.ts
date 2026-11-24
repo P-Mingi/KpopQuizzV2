@@ -302,6 +302,8 @@ export const CARDS_PATHS: readonly string[] = [
 export const COMMUNITY_PATHS: readonly string[] = [
   '/community', '/community/lounge', '/community/lounge/**', '/community/requests', '/community/welcome', '/community/rules', '/community/report',
   '/community/notices/{id}', '/community/apply',
+  // The one dispatcher file of the build serves any space slug; on the hub only `lounge` renders, every other one is a 404 of the page itself.
+  '/community/{space}', '/community/{space}/**',
 ];
 
 /** Every page of the Terrier that exists, in both locales, the French credits with them. */

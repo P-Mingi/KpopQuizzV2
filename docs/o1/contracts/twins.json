@@ -861,6 +861,29 @@
       "notes": "COMMUNITY-1 boards S13 to S16: onboarding once per person, noindex and nofollow. A 404 with NET_COMMUNITY off. The file is shared with row H-18."
     },
     {
+      "id": "23e",
+      "site": "anime",
+      "route": "/community/{space}/chat/{room} (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/chat/[[...channel]]/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/chat-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/chat-page.tsx (chat room, guest wall; lane B components)"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row H-19."
+    },
+    {
       "id": "24",
       "site": "anime",
       "route": "/about",
@@ -1931,6 +1954,25 @@
       "owner": "CMC",
       "body": "local",
       "notes": "COMMUNITY-1 boards S13 to S16: onboarding on the hub, once per person, noindex and nofollow. A 404 with NET_COMMUNITY off. The file is shared with row 23d (one file for OtakuQuiz and the hub: two parallel route groups cannot resolve to the same path)."
+    },
+    {
+      "id": "H-19",
+      "site": "hub",
+      "route": "/community/{space}/chat/{room} (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[space]/chat/[[...channel]]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/chat-page.tsx (chat room, guest wall; lane B components)"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row 23e."
     },
     {
       "id": "46",
