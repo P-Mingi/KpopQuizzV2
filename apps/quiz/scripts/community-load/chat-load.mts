@@ -37,7 +37,6 @@ const CFG = {
   drop: num('drop', 0.01), out: arg('out', ''), quiet: has('quiet'), base: arg('base', ''), channel: num('channel', 0), space: num('space', 0),
   limit: num('limit-connections', 0), sessions: arg('sessions', ''), go: arg('owner-go', ''),
 };
-const log = (...a: unknown[]): void => { if (!CFG.quiet) console.log(...a); };
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const pct = (v: number[], p: number): number => { if (!v.length) return 0; const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)] as number; };
 

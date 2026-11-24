@@ -37,7 +37,7 @@ Load test: `apps/quiz/scripts/community-load/chat-load.mts` (dry mode runs the r
 
 ## Tests and gates (real output)
 
-- `npx tsc --noEmit --incremental false`: see the line at the end of this file.
+- `cd apps/quiz && npx tsc --noEmit --incremental false`: the full run reported errors only in `e2e/community` (the `needs(test)` typing, fixed since); `src` was clean. After the fix the e2e specs and the load script type check clean in a scoped tsconfig (`e2e/community/**`, `scripts/community-load`). The machine ran four lanes at once (load average 50 to 70), so a second full run was not finished before this report; ORCH should run the full gate once.
 - `npx vitest run src/lib/community src/components/community`: 1031 passed. My files: `chat-format.test.ts` (11), `chat-store.test.ts` (25), `gifs/gifs.test.ts` (15), `server/chat-handlers.test.ts` (50), `chat/chat-components.test.ts` (17): 118 tests, all green. Three tests of lane-foreign `feed-card.site.test.ts` timed out at 5 s while four lanes were compiling; the file passes alone.
 - Route tests cover: flag off 404 on every route, Origin, signed out 401, bad shape, every filter verdict (block with message and spans, hold not broadcast, care), the error codes `slow_mode`, `rate_limited`, `too_long`, `muted`, `duplicate`, `mention_limit`, `not_member`, `channel_not_chat`, `edit_window`, `gif_rate`, `gif_locked`, `gif_invalid`, `term_blocked` with `care`, `provider_error`, pins (404, `aal2_required`, ok), share-result, GIF strict payload, the media route (headers, no viewer header forwarded, host allowlist, 410, 4 MB cut), the fake key never in a body or log.
 - `npx playwright test --list e2e/community`: 58 tests in 4 files parse.

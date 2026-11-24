@@ -12,7 +12,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import type { Browser, BrowserContext, Page, TestType } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 export const WRITES = process.env.COMMUNITY_E2E_WRITES === '1';
 export const FLAGS_OFF = process.env.COMMUNITY_E2E_FLAGS === 'off';
@@ -27,7 +27,7 @@ export const STATES = {
 export const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } } as const;
 
 /** Skips the file unless the flags are on and the needed sessions exist. */
-export function needs(t: TestType<never, never>, ...keys: Array<keyof typeof STATES>): void {
+export function needs(t: typeof test, ...keys: Array<keyof typeof STATES>): void {
   t.skip(FLAGS_OFF, 'flags are off in this run');
   for (const k of keys) t.skip(!STATES[k], `COMMUNITY_E2E_STATE_${k === 'fresh' ? 'NEW' : k.toUpperCase()} is not set`);
 }
@@ -55,10 +55,10 @@ export async function send(page: Page, text: string): Promise<void> {
 
 /** The same checks axe makes that matter here, when `@axe-core/playwright` is not installed; with it, axe runs in full. */
 export async function a11y(page: Page, scope = '[data-testid="chat-room"]'): Promise<void> {
-  let axe: ((p: Page) => { include: (s: string) => { analyze: () => Promise<{ violations: Array<{ id: string; nodes: unknown[] }> }> } }) | null = null;
-  try { axe = ((await import(/* webpackIgnore: true */ '@axe-core/playwright' as string)) as { default: never }).default as never; } catch { axe = null; }
-  if (axe) {
-    const r = await axe(page).include(scope).analyze();
+  const pkg = '@axe-core/playwright';
+  const mod = (await import(pkg).catch(() => null)) as { default: new (a: { page: Page }) => { include: (s: string) => { analyze: () => Promise<{ violations: Array<{ id: string; nodes: unknown[] }> }> } } } | null;
+  if (mod) {
+    const r = await new mod.default({ page }).include(scope).analyze();
     expect(r.violations.map((v) => `${v.id} x${v.nodes.length}`)).toEqual([]);
     return;
   }
