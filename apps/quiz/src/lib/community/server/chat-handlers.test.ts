@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nonce } from '../contract-cases';
 import { chatWorld, ctx, del, freshNonce, get, patch, post } from './chat-test-support';
 import { gifMediaGet, gifSearchPost, gifTrendingPost, membersGet, messageDelete, messagePatch, messagesGet, messagesPost, pinPost, quizCardGet, reactionsGet, reactionsPost, readPost, shareResultPost } from './chat-handlers';
+import { useTeamChecker } from './session';
 import { klipyAdapter } from '../gifs/providers/klipy';
 
 import type { ChatWorld } from './chat-test-support';
@@ -140,6 +141,30 @@ describe('send, history and Realtime', () => {
   it('refuses the text of a non member (403 not_member) and a room that is not a chat', async () => {
     expect((await send('hanbyul', { body: 'hello anime fans' }, w.d.world.channel.anime_general)).json.error).toBe('not_member');
     expect((await send('hanbyul', { body: 'hello board' }, w.d.world.channel.stay_board)).json.error).toBe('channel_not_chat');
+  });
+});
+
+describe('a Team account is refused on every write (F9)', () => {
+  afterEach(() => useTeamChecker(null));
+  it('answers 403 team_account before any RPC, on each write route', async () => {
+    useTeamChecker(async () => true);
+    const c = ctx({ id: '1' });
+    const calls = await Promise.all([
+      messagesPost(post(`${U}/channels/1/messages`, { kind: 'text', client_nonce: freshNonce(), body: 'hi' }), c),
+      messagePatch(patch(`${U}/messages/1`, { body: 'x' }), c),
+      messageDelete(del(`${U}/messages/1`), c),
+      reactionsPost(post(`${U}/messages/1/reactions`, { reaction: 'fire', on: true }), c),
+      pinPost(post(`${U}/messages/1/pin`, { on: true }), c),
+      readPost(post(`${U}/channels/1/read`, { seq: 1 }), c),
+      shareResultPost(post(`${U}/share-result`, { play_id: '00000000-0000-4000-8000-000000000000', space: 1, line: 'x' })),
+      gifSearchPost(post(`${U}/gifs/search`, { space: 1, q: 'happy' })),
+      gifTrendingPost(post(`${U}/gifs/trending`, { space: 1 })),
+    ]);
+    for (const a of calls) { expect(a.status).toBe(403); expect((await a.json()).error).toBe('team_account'); }
+  });
+  it('a fan who is not Team is not affected', async () => {
+    useTeamChecker(async () => false);
+    expect((await send('hanbyul', { body: 'hello team check' })).status).toBe(200);
   });
 });
 
