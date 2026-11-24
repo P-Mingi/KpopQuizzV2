@@ -252,6 +252,13 @@ const nextConfig: NextConfig = {
         source: '/((?!embed/).*)',
         headers: frameSelfHeaders(),
       },
+      // COMMUNITY-1 (plan 17.10, lane CMC, committed by ORCH): the community pages keep the frame policy and forbid any video from another origin
+      // (GIFs are loaded through our own /api/community/gifs/m/ route, never from a provider). Listed after the general rule so these values win
+      // for their paths. On the anime build the base path is added by Next ('/anime/community'). No img-src change, nothing added for any GIF host.
+      { source: '/community', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'; media-src 'self'" }] },
+      { source: '/community/:path*', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'; media-src 'self'" }] },
+      // The media proxy answers a still or a loop, never a document: nothing may load or run from it.
+      { source: '/api/community/gifs/m/:path*', headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; sandbox" }] },
     ];
   },
 };
