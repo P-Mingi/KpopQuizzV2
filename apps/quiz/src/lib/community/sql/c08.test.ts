@@ -64,7 +64,7 @@ describe('C08 legacy import', () => {
     const legacyBefore = JSON.stringify(await rows(d.db, `select * from public.verse_threads order by id`)) + JSON.stringify(await rows(d.db, `select * from public.verse_discussions order by id`));
     await d.db.exec(readSql(FILE));
     const posts = await rows<{ legacy_ref: string; flair: string; title: string; space_id: number; author_id: string | null; status: string; comment_count: number; word_count: number }>(d.db,
-      `select legacy_ref, flair, title, space_id, author_id, status, comment_count, word_count from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'essay:%' order by id`);
+      `select legacy_ref, flair, title, space_id, author_id, status, comment_count, word_count from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%' order by id`);
     expect(posts.length).toBe(4); // 3 threads (the stay one, the bts one that goes to the Lounge, the long-title one) and 1 blog; the anime blog is skipped, the hidden thread, the draft and the plain thread are never eligible
     expect(posts.filter((p) => p.flair === 'Blog').length).toBe(1);
     const T = d.world.space;
@@ -83,8 +83,8 @@ describe('C08 legacy import', () => {
       { body: 'noor answers yuna', depth: 2, parent: 'yuna answers sol' },
       { body: 'pablo answers noor (level four)', depth: 2, parent: 'yuna answers sol' }]);
     expect(await one(d.db, `select count(*) from public.cm_comments where body = 'comment on the blog'`)).toBe(1);
-    expect(await one(d.db, `select (body -> 'content' -> 0 -> 'content' -> 0 ->> 'text') from public.cm_posts where flair = 'Blog' and legacy_ref like 'essay:%'`)).toBe('Five words in the blog');
-    expect(await one(d.db, `select word_count from public.cm_posts where flair = 'Blog' and legacy_ref like 'essay:%'`)).toBe(5);
+    expect(await one(d.db, `select (body -> 'content' -> 0 -> 'content' -> 0 ->> 'text') from public.cm_posts where flair = 'Blog' and legacy_ref like 'blog:%'`)).toBe('Five words in the blog');
+    expect(await one(d.db, `select word_count from public.cm_posts where flair = 'Blog' and legacy_ref like 'blog:%'`)).toBe(5);
     expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'daily:%'`)).toBe(1);
     const snap = JSON.stringify(await rows(d.db, `select id, legacy_ref, comment_count from public.cm_posts order by id`)) + await one(d.db, `select count(*) from public.cm_comments`);
     await d.db.exec(readSql(FILE));
@@ -97,12 +97,12 @@ describe('C08 legacy import', () => {
 
   it('the rollback deletes exactly the imported posts', async () => {
     await d.db.exec(readSql(rollbackOf(FILE)));
-    expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'essay:%'`)).toBe(0);
+    expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%'`)).toBe(0);
     expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'daily:%'`)).toBe(1);
     expect(await one(d.db, `select count(*) from public.cm_comments`)).toBe(0);
     await d.db.exec(readSql(rollbackOf(FILE)));
     await d.db.exec(readSql(FILE));
-    expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'essay:%'`)).toBe(4);
+    expect(await one(d.db, `select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%'`)).toBe(4);
   });
 
   it('refuses without the legacy tables, the origin columns, or a space', async () => {

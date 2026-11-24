@@ -183,7 +183,7 @@ begin
       space_id bigint,
       actor_id uuid,
       actor_role text not null constraint cm_mod_actions_actor_role_check check (actor_role in ('owner', 'global_admin', 'space_admin', 'moderator', 'probation', 'system')),
-      action text not null constraint cm_mod_actions_action_check check (action in ('hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'pin', 'unpin', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'channel_create', 'channel_update', 'channel_archive', 'role_grant', 'role_revoke', 'space_create', 'space_open', 'space_rest', 'space_reopen', 'space_close', 'rules_update', 'filter_update', 'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock')),
+      action text not null constraint cm_mod_actions_action_check check (action in ('hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'pin', 'unpin', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'channel_create', 'channel_update', 'channel_archive', 'role_grant', 'role_revoke', 'space_create', 'space_open', 'space_rest', 'space_reopen', 'space_close', 'rules_update', 'filter_update', 'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock', 'reveal')),
       target_type text not null constraint cm_mod_actions_target_type_check check (target_type in ('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link')),
       target_id text,
       target_user uuid,
@@ -201,6 +201,11 @@ begin
     create index cm_mod_actions_target_idx on public.cm_mod_actions (target_user, at desc);
     create index cm_mod_actions_actor_idx on public.cm_mod_actions (actor_id, at desc);
     create index cm_mod_actions_bundle_idx on public.cm_mod_actions (bundle_id);
+  end if;
+  -- A database that ran an earlier C01 of this lot (o1-scratch): the action list gained 'reveal' (the logged reveal of a blurred P0 text).
+  if pg_get_constraintdef((select c.oid from pg_constraint c where c.conname = 'cm_mod_actions_action_check' and c.conrelid = 'public.cm_mod_actions'::regclass)) not like '%reveal%' then
+    alter table public.cm_mod_actions drop constraint cm_mod_actions_action_check;
+    alter table public.cm_mod_actions add constraint cm_mod_actions_action_check check (action in ('hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'pin', 'unpin', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'channel_create', 'channel_update', 'channel_archive', 'role_grant', 'role_revoke', 'space_create', 'space_open', 'space_rest', 'space_reopen', 'space_close', 'rules_update', 'filter_update', 'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock', 'reveal'));
   end if;
 
   if to_regclass('public.cm_sanctions') is null then
@@ -337,8 +342,11 @@ returns bigint language sql stable security definer set search_path = public as 
 $$;
   $f$;
 
+  -- Renamed in this lot: cm_notice_of is now the staff read of a notice (C04); a database that ran the earlier C01 still has the helper under the old name.
+  drop function if exists public.cm_notice_of(bigint);
+
   execute $f$
-create or replace function public.cm_notice_of(p_sanction bigint)
+create or replace function public.cm_sanction_notice(p_sanction bigint)
 returns bigint language sql stable security definer set search_path = public as $$
   select a.bundle_id from public.cm_sanctions s join public.cm_mod_actions a on a.id = s.action_id where s.id = p_sanction
 $$;
@@ -353,15 +361,15 @@ begin
   if v_id is null then return; end if;
   select * into v_s from public.cm_sanctions where id = v_id;
   if v_s.kind = 'age_hold' then
-    perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_id)));
+    perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_id)));
   end if;
   if v_s.kind = 'ban' then
     perform public.cm_raise(case when v_s.scope = 'community' then 'community_banned' else 'space_banned' end,
-      jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_id)));
+      jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_id)));
   end if;
   if not p_allow_mute then
     select a.rule into v_rule from public.cm_mod_actions a where a.id = v_s.action_id;
-    perform public.cm_raise('muted', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'rule', v_rule, 'notice', public.cm_notice_of(v_id)));
+    perform public.cm_raise('muted', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'rule', v_rule, 'notice', public.cm_sanction_notice(v_id)));
   end if;
 end $$;
   $f$;
@@ -661,6 +669,7 @@ returns int language sql immutable set search_path = public as $$
     when 'voterAccountDays' then 7
     when 'applicantAccountDays' then 30
     when 'applicantNoSanctionDays' then 90
+    when 'applicantPlays' then 20
     when 'maxActiveVotes' then 3
     when 'maxModeratorSpaces' then 2
     when 'probationDays' then 30
@@ -880,9 +889,9 @@ begin
   if v_sid is not null then
     select * into v_s from public.cm_sanctions where id = v_sid;
     if v_s.kind = 'age_hold' or (v_s.kind = 'ban' and v_s.scope = 'community') then
-      perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_sid)));
+      perform public.cm_raise('community_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_sid)));
     elsif v_s.kind = 'ban' then
-      perform public.cm_raise('space_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_notice_of(v_sid)));
+      perform public.cm_raise('space_banned', jsonb_build_object('until', public.cm_iso(v_s.ends_at), 'notice', public.cm_sanction_notice(v_sid)));
     end if;
   end if;
   v_global := public.cm_global_role(p_actor) is not null;
@@ -954,7 +963,7 @@ create or replace function public.cm_space_view(p_space bigint)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare
   v_sp public.cm_spaces%rowtype; v_chat_id bigint; v_chat_last timestamptz; v_board bigint; v_event bigint; v_q text := 'select null::uuid as a where false'; v_today int := 0;
-  v_staff jsonb := '[]'::jsonb; v_a jsonb; r record; v_day timestamptz;
+  v_staff jsonb := '[]'::jsonb; v_a jsonb; r record; v_day timestamptz; v_recent int := 0;
 begin
   select * into v_sp from public.cm_spaces where id = p_space;
   v_day := date_trunc('day', now() at time zone 'UTC') at time zone 'UTC';
@@ -962,6 +971,9 @@ begin
   if to_regclass('public.cm_posts') is not null then v_q := v_q || ' union all select author_id from public.cm_posts where space_id = $1 and status = ''visible'' and created_at >= $2'; end if;
   if to_regclass('public.cm_comments') is not null then v_q := v_q || ' union all select author_id from public.cm_comments where space_id = $1 and status = ''visible'' and created_at >= $2'; end if;
   execute 'select count(distinct a) from (' || v_q || ') q where a is not null' into v_today using p_space, v_day;
+  if to_regclass('public.cm_messages') is not null then
+    execute 'select count(distinct author_id) from public.cm_messages where space_id = $1 and status = ''visible'' and created_at >= now() - interval ''10 minutes''' into v_recent using p_space;
+  end if;
   select id, last_message_at into v_chat_id, v_chat_last from public.cm_channels where space_id = p_space and kind = 'chat' order by sort, id limit 1;
   select id into v_board from public.cm_channels where space_id = p_space and kind = 'board' limit 1;
   select id into v_event from public.cm_channels where space_id = p_space and kind = 'event' and status <> 'archived' and (ends_at is null or ends_at > now()) order by id limit 1;
@@ -974,7 +986,7 @@ begin
     v_a := public.cm_author(r.uid, p_space);
     if v_a->>'flair' is not null then v_staff := v_staff || jsonb_build_array(jsonb_build_object('author', v_a, 'role', v_a->>'flair')); end if;
   end loop;
-  return to_jsonb(v_sp) || jsonb_build_object('posted_today', v_today, 'last_message_at', v_chat_last, 'board_channel_id', v_board,
+  return to_jsonb(v_sp) || jsonb_build_object('recent_writers_10m', v_recent, 'posted_today', v_today, 'last_message_at', v_chat_last, 'board_channel_id', v_board,
     'chat_channel_id', v_chat_id, 'open_event_room', v_event, 'staff', v_staff);
 end $$;
   $f$;
@@ -1017,7 +1029,7 @@ begin
   v_has := found;
   for r in select s.* from public.cm_sanctions s where s.user_id = v and s.lifted_at is null and (s.ends_at is null or s.ends_at > now()) order by s.id loop
     v_sanc := v_sanc || jsonb_build_array(jsonb_build_object('scope', r.scope, 'space_id', r.space_id, 'kind', r.kind, 'ends_at', public.cm_iso(r.ends_at),
-      'notice_id', public.cm_notice_of(r.id), 'rule', (select a.rule from public.cm_mod_actions a where a.id = r.action_id)));
+      'notice_id', public.cm_sanction_notice(r.id), 'rule', (select a.rule from public.cm_mod_actions a where a.id = r.action_id)));
   end loop;
   for r in select m.*, sp.slug, sp.name, sp.site_id from public.cm_members m join public.cm_spaces sp on sp.id = m.space_id
             where m.user_id = v and m.status = 'active' and sp.site_id = p_site order by m.id loop
@@ -1235,6 +1247,94 @@ end $$;
   $f$;
 
   execute $f$
+create or replace function public.cm_probation_review(p_actor uuid, p_space bigint, p_user uuid, p_action text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_sp record; v_m public.cm_members%rowtype; v_fx jsonb := '{}'::jsonb;
+begin
+  perform public.cm_pre(p_actor);
+  select * into v_sp from public.cm_spaces where id = p_space;
+  if not found then perform public.cm_raise('space_not_found'); end if;
+  perform public.cm_need_rank(p_actor, p_space, 'space_admin');
+  select * into v_m from public.cm_members where space_id = p_space and user_id = p_user and status = 'active';
+  if not found then perform public.cm_raise('not_member'); end if;
+  if v_m.role = 'member' or p_action is null or p_action not in ('confirm', 'extend', 'remind') then perform public.cm_raise('action_invalid'); end if;
+  if p_action = 'remind' then
+    if now() - greatest(coalesce(v_m.last_staff_action_at, 'epoch'::timestamptz), coalesce(v_m.last_seen_at, 'epoch'::timestamptz)) <= interval '30 days' then
+      perform public.cm_raise('action_invalid', jsonb_build_object('reason', 'not_away'));
+    end if;
+    if public.cm_notify(p_user, 'cm_role', v_sp.site_id, 'role:' || p_space || ':away', p_actor, 'role:' || p_space || ':away', jsonb_build_object('space_id', p_space, 'role', v_m.role, 'reminder', 'away')) then
+      v_fx := public.cm_fx_add(v_fx, 'pings', jsonb_build_object('user_id', p_user, 'type', 'cm_role'));
+    end if;
+    return jsonb_build_object('member', to_jsonb(v_m), 'effects', v_fx);
+  end if;
+  if v_m.probation_until is null then perform public.cm_raise('action_invalid', jsonb_build_object('reason', 'not_on_probation')); end if;
+  if p_action = 'extend' then
+    if exists (select 1 from public.cm_mod_actions a where a.action = 'role_grant' and a.space_id = p_space and a.target_user = p_user and a.detail ? 'probation_extended') then
+      perform public.cm_raise('action_invalid', jsonb_build_object('reason', 'already_extended'));
+    end if;
+    update public.cm_members set probation_until = greatest(probation_until, now()) + make_interval(days => public.cm_const('probationDays')::int) where id = v_m.id returning * into v_m;
+  else
+    update public.cm_members set probation_until = null where id = v_m.id returning * into v_m;
+  end if;
+  perform public.cm_audit_write(p_actor => p_actor, p_role => public.cm_actor_role(p_space, p_actor), p_site => v_sp.site_id, p_space => p_space,
+    p_action => 'role_grant', p_target_type => 'member', p_target_id => p_user::text, p_target_user => p_user,
+    p_detail => jsonb_build_object('role', v_m.role) || case when p_action = 'extend' then jsonb_build_object('probation_extended', true) else jsonb_build_object('probation_confirmed', true) end);
+  return jsonb_build_object('member', to_jsonb(v_m), 'effects', v_fx);
+end $$;
+  $f$;
+
+  execute $f$
+create or replace function public.cm_user_by_handle(p_actor uuid, p_handle text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  perform public.cm_pre(p_actor);
+  perform public.cm_need_rank(p_actor, null, 'global_admin');
+  select id into v_id from public.profiles where lower(username) = lower(regexp_replace(btrim(coalesce(p_handle, '')), '^@', ''));
+  if v_id is null then perform public.cm_raise('not_found'); end if;
+  return jsonb_build_object('user', public.cm_author(v_id, null));
+end $$;
+  $f$;
+
+  -- R-C-3: the public card of a member. Redacting: the bio is for an 18+ account only; a banned or Team account is no card.
+  execute $f$
+create or replace function public.cm_profile_card(p_user uuid, p_space bigint default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_p record; v_xp integer := null; v_bias text := null; v_badges jsonb := '[]'::jsonb; v_since timestamptz := null; v_adult boolean; v_has_xp boolean; v_has_bias boolean;
+begin
+  select id, bio, banned_at into v_p from public.profiles where id = p_user;
+  if not found or v_p.banned_at is not null or public.is_editorial(p_user) then return null; end if;
+  select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'xp') into v_has_xp;
+  select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'bias') into v_has_bias;
+  if v_has_xp then execute 'select xp from public.profiles where id = $1' into v_xp using p_user; end if;
+  if v_has_bias then execute 'select bias from public.profiles where id = $1' into v_bias using p_user; end if;
+  if to_regclass('public.user_badges') is not null and to_regclass('public.badge_definitions') is not null then
+    execute 'select coalesce(jsonb_agg(jsonb_build_object(''id'', z.badge_id, ''name'', z.name) order by z.earned_at desc, z.badge_id), ''[]''::jsonb) from (
+               select ub.badge_id, bd.name, ub.earned_at from public.user_badges ub join public.badge_definitions bd on bd.id = ub.badge_id where ub.user_id = $1 order by ub.earned_at desc, ub.badge_id limit 3) z' into v_badges using p_user;
+  end if;
+  if p_space is not null then select joined_at into v_since from public.cm_members where space_id = p_space and user_id = p_user and status = 'active'; end if;
+  select coalesce(cp.age_band = '18p', false) into v_adult from public.cm_profiles cp where cp.user_id = p_user;
+  return jsonb_build_object('author', public.cm_author(p_user, p_space), 'level', case when v_has_xp then jsonb_build_object('xp', coalesce(v_xp, 0)) else null end,
+    'since', public.cm_iso(v_since), 'bias', v_bias, 'badges', v_badges, 'bio', case when coalesce(v_adult, false) and btrim(coalesce(v_p.bio, '')) <> '' then v_p.bio else null end);
+end $$;
+  $f$;
+
+  -- R-C-5: the spaces of a member on one site: public staff rows (active, not on probation, not away), and every row for the member themself.
+  execute $f$
+create or replace function public.cm_user_spaces(p_user uuid, p_site text)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  return jsonb_build_object('spaces', coalesce((
+    select jsonb_agg(jsonb_build_object('slug', s.slug, 'name', s.name, 'role', case m.role when 'space_admin' then 'Admin' when 'moderator' then 'Mod' else null end) order by s.id)
+      from public.cm_members m join public.cm_spaces s on s.id = m.space_id
+     where m.user_id = p_user and m.status = 'active' and s.site_id = p_site and s.status <> 'closed'
+       and (auth.uid() is not distinct from p_user
+            or (m.role <> 'member' and not (m.probation_until is not null and m.probation_until > now())
+                and now() - greatest(coalesce(m.last_staff_action_at, 'epoch'::timestamptz), coalesce(m.last_seen_at, 'epoch'::timestamptz)) <= interval '30 days'))), '[]'::jsonb));
+end $$;
+  $f$;
+
+  execute $f$
 create or replace function public.cm_space_create(p_actor uuid, p_site text, p_kind text, p_slug text, p_name text, p_group_id integer default null,
                                                   p_fandom_name text default null, p_tagline text default null, p_welcome text default null,
                                                   p_color text default null, p_text_color text default null, p_access text default 'invite')
@@ -1377,6 +1477,10 @@ end $$;
   perform public.cm_grant_fn('cm_space_update', 'service');
   perform public.cm_grant_fn('cm_grant_role', 'service');
   perform public.cm_grant_fn('cm_revoke_role', 'service');
+  perform public.cm_grant_fn('cm_probation_review', 'service');
+  perform public.cm_grant_fn('cm_user_by_handle', 'service');
+  perform public.cm_grant_fn('cm_profile_card', 'public');
+  perform public.cm_grant_fn('cm_user_spaces', 'public');
   perform public.cm_grant_fn('cm_space_create', 'service');
   perform public.cm_grant_fn('cm_space_set_status', 'service');
   perform public.cm_grant_fn('cm_staff_set', 'service');
@@ -1392,7 +1496,7 @@ end $$;
   perform public.cm_grant_fn('cm_pre', 'none');
   perform public.cm_grant_fn('cm_role_in', 'none');
   perform public.cm_grant_fn('cm_active_sanction', 'none');
-  perform public.cm_grant_fn('cm_notice_of', 'none');
+  perform public.cm_grant_fn('cm_sanction_notice', 'none');
   perform public.cm_grant_fn('cm_assert_not_restricted', 'none');
   perform public.cm_grant_fn('cm_tier', 'none');
   perform public.cm_grant_fn('cm_can_read_channel', 'none');
@@ -1423,7 +1527,7 @@ end $$;
         'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes') and relrowsecurity) <> 9 then
     raise exception 'C01: the nine tables must exist with row level security';
   end if;
-  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_notice_of', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 50 then
+  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 54 then
     raise exception 'C01: a function is missing';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass) then

@@ -48,6 +48,11 @@ begin
   perform pg_temp.must(pg_temp.err(format($q$select public.cm_vote_request(p_actor => %L, p_site => 'kpop', p_target => 'cm-test-group', p_on => true)$q$, fan)) = 'cm:has_open_space', 'a target with an open space takes no vote');
   -- applications: 18+ only, one open at a time
   perform pg_temp.must(pg_temp.err(format($q$select public.cm_apply(p_actor => %L, p_space_target => 'cm-test-group', p_site => 'kpop', p_answers => '{}'::jsonb, p_adult => true, p_code_accepted => true)$q$, kid)) = 'cm:not_eligible', 'a 13 year old cannot apply');
+  perform pg_temp.must(public.cm_apply_status(p_actor => fan, p_site => 'kpop') #>> '{eligibility,ok}' = 'false', 'a fan under 20 plays is not eligible yet');
+  insert into public.quizzes (creator_id, group_id, title, slug, questions) values (owner, gid, 'cm-test quiz', 'cm-test-quiz-' || fan, '[1,2,3]'::jsonb);
+  insert into public.plays (quiz_id, player_id, score, total_questions) select (select id from public.quizzes where slug = 'cm-test-quiz-' || fan), fan, 0, 10 from generate_series(1, 20);
+  perform pg_temp.must(public.cm_apply_status(p_actor => fan, p_site => 'kpop') #>> '{eligibility,ok}' = 'true', 'a fan with 20 plays is eligible');
+  perform pg_temp.must((select (x ->> 'plays90')::int from jsonb_array_elements(public.cm_request_board(p_site => 'kpop') -> 'rows') x where x ->> 'target' = 'cm-test-group') = 20, 'a request row counts the plays of its group in 90 days');
   r := public.cm_apply(p_actor => fan, p_space_target => 'cm-test-group', p_site => 'kpop', p_answers => '{}'::jsonb, p_adult => true, p_code_accepted => true);
   perform pg_temp.must(pg_temp.err(format($q$select public.cm_apply(p_actor => %L, p_space_target => 'cm-test-group', p_site => 'kpop', p_answers => '{}'::jsonb, p_adult => true, p_code_accepted => true)$q$, fan)) = 'cm:application_open', 'one open application');
   -- the daily job runs twice with the same stats, and a retention run never touches a pinned message

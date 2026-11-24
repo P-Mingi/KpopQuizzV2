@@ -119,3 +119,16 @@ No contract change was asked by lanes B, C or D during S2.
 
 In order, each through `scripts/o1/migrate-dev.sh`: `C01` to `C07`, then `tests/t01` to `t06`, `explain/hot-queries.sql` (attach the plans), then
 `launch/LC01-launch-spaces.sql`, `tests/c07-erase.sql` (needs LC01), `C08` after its dry run, `LC02`. The `Needs` lines of each header name what must exist.
+
+## Round D and C requests (CMD.md items 1 to 19, CMC.md R-C-1 to R-C-8)
+
+All 27 are done in the contract, the types, the fake store, the SQL (Verify lines, self-checks, rollbacks) and 16 new shared cases (80 in all, on the fake store and on PGlite). Decisions 27 (a to l) of CONTRACT.md section 12 list the choices.
+
+- D1 `cm_notice_of`; D2 `undone`; D3 `cm_gif_block_list`; D4 `notifier_email`; D5 and U1 whole-site daily rows with `removed`, `mutes`, `space_bans`, `community_bans`, `appeals`, `reversed` and `median_review_s` (`cm_stats` now returns `actions` and `median_review_s`); D6 `escalate` on an appeal; D7 the digest unsubscribe route.
+- U3: `cm_probation_review` (confirm, extend once, remind), `two_step`, set access alone (already worked: shared case added), `cm_user_by_handle`, `plays` and `clean_90d`, `plays90`. U1: `reference`, `cm_apply_status`, `cm_public_staff`. U2: `p_radius`, `cm_queue_reveal` (new audit action `reveal`), `assigned_to.name`, `reporters[].tier`, `author.plays`.
+- C: `series_group_id`, `cm_legacy_post` (C08 now writes `blog:<id>`, was `essay:<id>`), `cm_profile_card`, `recent_writers_10m`, `cm_user_spaces`, the pin route ruling, `cm_my_export` with the `export` bucket, the poll marker and quiz node confirmed.
+- New fields are optional in the TypeScript types and always present in an answer, so other lanes' fixtures compile.
+- Internal helper `cm_notice_of(bigint)` of C01 renamed `cm_sanction_notice`.
+- Not met: `cm_queue` takes 37 ms for a page of 50 at 300 open reports (192.8 ms before; budget 20 ms), see explain-scratch.md.
+- Gaps: per-site level and showcase badges (card returns account XP and the 3 newest badges); "or 1 published quiz" of the applicant bar; the 90 day wait after a decline is shown, not enforced; `plays90` uses plays joined to `quizzes.group_id`, not the rulebook 4.1 query (not in this clone).
+- Not mine, failing today: `staff.render.test.ts` test 8 counts away days against the real clock ("32 days" becomes 33); the CMD items for the admin layout, the lock counts, proposals, rest dismissal, KPI inputs, `[member]`, groups list and `floors.ts` are other owners'.

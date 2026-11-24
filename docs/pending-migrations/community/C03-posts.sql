@@ -14,8 +14,10 @@
 -- Verify: select count(*) from pg_class where relname in ('cm_posts','cm_post_edits','cm_comments','cm_hearts','cm_polls','cm_poll_votes') and relkind = 'r' and relrowsecurity;   expect 6
 -- Verify: select count(*) from pg_indexes where tablename = 'cm_posts' and indexdef ilike '%using gin%';   expect 1
 -- Verify: select count(*) from pg_constraint where conname in ('cm_comments_gif_shape','cm_comments_has_content');   expect 2
--- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_post_create','cm_post_edit','cm_post_delete','cm_post_pin','cm_comment','cm_comment_edit','cm_comment_delete','cm_heart','cm_poll_vote','cm_board','cm_get_post','cm_post_comments','cm_comment_children');   expect 13
--- Verify: select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text)', 'execute'), has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute');   expect f, t
+-- Verify: select count(*) from information_schema.columns where table_name = 'cm_posts' and column_name = 'series_group_id';   expect 1
+-- Verify: select has_function_privilege('anon', 'public.cm_legacy_post(text)', 'execute'), has_function_privilege('anon', 'public.cm_my_export(uuid)', 'execute');   expect t, f
+-- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_post_create','cm_post_edit','cm_post_delete','cm_post_pin','cm_comment','cm_comment_edit','cm_comment_delete','cm_heart','cm_poll_vote','cm_board','cm_get_post','cm_post_comments','cm_comment_children','cm_my_export','cm_legacy_post');   expect 15
+-- Verify: select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text,integer)', 'execute'), has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute');   expect f, t
 -- Verify: select count(*) from public.cm_posts;   expect 0
 -- Verify: inside a rolled-back block, cm_post_create with 4 top-level gif nodes raises cm:gif_limit, and an insert into cm_comments with gif = '{"p":"klipy","id":"a1","w":200,"h":200,"url":"https://x"}' raises cm_comments_gif_shape   (docs/pending-migrations/community/tests/t05-gifs.sql)
 -- Undo:   C03-posts.rollback.sql (refused while a post or a comment exists)
@@ -59,6 +61,7 @@ begin
       flair text not null,
       cover jsonb,
       spoiler_arc_ord smallint,
+      series_group_id integer,
       status text not null default 'visible' constraint cm_posts_status_check check (status in ('visible', 'held', 'hidden', 'deleted')),
       locked_at timestamptz,
       pinned_at timestamptz,
@@ -80,6 +83,11 @@ begin
       constraint cm_posts_title_check check (status = 'deleted' or char_length(title) between 8 and 120),
       constraint cm_posts_legacy_ref_key unique (legacy_ref)
     );
+  end if;
+  -- R-C-1: the series a Lounge post talks about (a database that ran an earlier C03 gets the column here).
+  alter table public.cm_posts add column if not exists series_group_id integer;
+  if to_regclass('public.series') is not null and not exists (select 1 from pg_constraint where conname = 'cm_posts_series_group_id_fkey' and conrelid = 'public.cm_posts'::regclass) then
+    alter table public.cm_posts add constraint cm_posts_series_group_id_fkey foreign key (series_group_id) references public.series(group_id) on delete set null;
   end if;
   create index if not exists cm_posts_space_status_idx on public.cm_posts (space_id, status, created_at desc);
   create index if not exists cm_posts_hot_idx on public.cm_posts (space_id, hot_score desc) where status = 'visible';
@@ -433,7 +441,7 @@ begin
       'excerpt', case when v_gone then '' else left(coalesce(p.body_text, ''), 160) end, 'cover', case when v_gone then null else p.cover end, 'status', p.status,
       'held_for_viewer', p.status = 'held' and p_viewer is not null and p.author_id is not distinct from p_viewer,
       'locked', p.locked_at is not null, 'pinned', p.pinned_at is not null, 'featured', p.featured_at is not null,
-      'heart_count', p.heart_count, 'comment_count', p.comment_count, 'spoiler_arc_ord', p.spoiler_arc_ord,
+      'heart_count', p.heart_count, 'comment_count', p.comment_count, 'spoiler_arc_ord', p.spoiler_arc_ord, 'series_group_id', p.series_group_id,
       'created_at', public.cm_iso(p.created_at), 'last_activity_at', public.cm_iso(p.last_activity_at),
       'hearted', p_viewer is not null and exists (select 1 from public.cm_hearts h where h.target_type = 'post' and h.target_id = p.id and h.user_id = p_viewer)
     );
@@ -515,12 +523,15 @@ begin
   -- ---------------------------------------------------------------------------------------------------------------------------
   -- Write RPCs (service role)
 
+  drop function if exists public.cm_post_create(uuid, bigint, text, text, text, jsonb, text, text, jsonb, smallint, boolean, jsonb, text, text);
+
   execute $f$
   create or replace function public.cm_post_create(p_actor uuid, p_space bigint, p_flair text, p_title text, p_slug text, p_body jsonb, p_body_text text,
     p_summary text default null, p_cover jsonb default null, p_spoiler_arc_ord smallint default null, p_search_opt_in boolean default false,
-    p_poll jsonb default null, p_hold text default null, p_flag text default null) returns jsonb
+    p_poll jsonb default null, p_hold text default null, p_flag text default null, p_series_group_id integer default null) returns jsonb
     language plpgsql security definer set search_path = public as $$
   declare
+    v_series boolean := false;
     sp public.cm_spaces%rowtype;
     v_board public.cm_channels%rowtype;
     v_pcreated timestamptz;
@@ -563,6 +574,12 @@ begin
     v_gifs := public.cm_c03_check_doc(p_body, v_tier);
     if char_length(coalesce(p_summary, '')) > public.cm_const('summary') then perform public.cm_raise('too_long', jsonb_build_object('limit', public.cm_const('summary'))); end if;
     if p_spoiler_arc_ord is not null and (sp.site_id <> 'anime' or p_spoiler_arc_ord < 1) then perform public.cm_raise('spoiler_invalid'); end if;
+    -- R-C-1: only the anime Lounge, only a published series; a spoiler line in a Lounge names its series.
+    if p_series_group_id is not null then
+      if to_regclass('public.series') is not null then execute 'select exists (select 1 from public.series where group_id = $1)' into v_series using p_series_group_id; end if;
+      if sp.site_id <> 'anime' or sp.kind <> 'lounge' or not v_series then perform public.cm_raise('spoiler_invalid'); end if;
+    end if;
+    if p_spoiler_arc_ord is not null and sp.kind = 'lounge' and p_series_group_id is null then perform public.cm_raise('spoiler_invalid'); end if;
     v_cover := public.cm_c03_check_cover(p_cover);
     if p_poll is not null and p_poll <> 'null'::jsonb then
       if v_tier <> 'trusted' and not v_staff then perform public.cm_raise('poll_locked'); end if;
@@ -594,8 +611,8 @@ begin
     v_played := exists (select 1 from public.plays where player_id = p_actor);
     v_held := p_hold is not null or (not v_staff and (now() - v_pcreated < make_interval(hours => public.cm_const('holdAccountHours')) or not v_played));
 
-    insert into public.cm_posts (space_id, channel_id, site_id, author_id, author_kind, title, slug, body, body_text, word_count, summary, flair, cover, spoiler_arc_ord, status, search_opt_in, hot_score)
-    values (sp.id, v_board.id, sp.site_id, p_actor, 'fan', p_title, p_slug, p_body, p_body_text, v_words, p_summary, p_flair, v_cover, p_spoiler_arc_ord,
+    insert into public.cm_posts (space_id, channel_id, site_id, author_id, author_kind, title, slug, body, body_text, word_count, summary, flair, cover, spoiler_arc_ord, series_group_id, status, search_opt_in, hot_score)
+    values (sp.id, v_board.id, sp.site_id, p_actor, 'fan', p_title, p_slug, p_body, p_body_text, v_words, p_summary, p_flair, v_cover, p_spoiler_arc_ord, p_series_group_id,
             case when v_held then 'held' else 'visible' end, coalesce(p_search_opt_in, false), public.cm_c03_hot(0, 0, now()))
     returning id into v_id;
     for v_g in select value from jsonb_array_elements(v_gifs) loop
@@ -1012,15 +1029,45 @@ begin
   end $$;
   $f$;
 
+  -- R-C-2: the post a legacy URL points at (imported posts carry legacy_ref 'thread:<id>' or 'blog:<id>', C08). A held post is not found.
+  execute $f$
+  create or replace function public.cm_legacy_post(p_ref text) returns jsonb
+    language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('space_slug', s.slug, 'post_id', p.id, 'slug', p.slug, 'status', p.status)
+      from public.cm_posts p join public.cm_spaces s on s.id = p.space_id where p.legacy_ref = p_ref and p.status <> 'held'
+  $$;
+  $f$;
+
+  -- R-C-7: the fan's own posts, comments and messages, newest first, at most 2000 of each (the route limits the calls: bucket export).
+  execute $f$
+  create or replace function public.cm_my_export(p_actor uuid) returns jsonb
+    language plpgsql security definer set search_path = public as $$
+  begin
+    perform public.cm_pre(p_actor);
+    return jsonb_build_object(
+      'generated_at', public.cm_iso(now()),
+      'truncated', (select count(*) from public.cm_posts where author_id = p_actor) > 2000 or (select count(*) from public.cm_comments where author_id = p_actor) > 2000
+                   or (select count(*) from public.cm_messages where author_id = p_actor) > 2000,
+      'posts', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'space_slug', z.slug, 'title', z.title, 'flair', z.flair, 'body_text', z.body_text, 'status', z.status, 'created_at', public.cm_iso(z.created_at)) order by z.id desc)
+                           from (select p.id, s.slug, p.title, p.flair, p.body_text, p.status, p.created_at from public.cm_posts p join public.cm_spaces s on s.id = p.space_id
+                                  where p.author_id = p_actor order by p.id desc limit 2000) z), '[]'::jsonb),
+      'comments', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'post_id', z.post_id, 'body', z.body, 'status', z.status, 'created_at', public.cm_iso(z.created_at)) order by z.id desc)
+                              from (select c.id, c.post_id, c.body, c.status, c.created_at from public.cm_comments c where c.author_id = p_actor order by c.id desc limit 2000) z), '[]'::jsonb),
+      'messages', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'channel_id', z.channel_id, 'space_slug', z.slug, 'body', z.body, 'status', z.status, 'created_at', public.cm_iso(z.created_at)) order by z.id desc)
+                              from (select m.id, m.channel_id, s.slug, m.body, m.status, m.created_at from public.cm_messages m join public.cm_spaces s on s.id = m.space_id
+                                     where m.author_id = p_actor order by m.id desc limit 2000) z), '[]'::jsonb));
+  end $$;
+  $f$;
+
   -- ---------------------------------------------------------------------------------------------------------------------------
   -- Grants: the helpers to nobody, the write RPCs to the service role, the reads to anon and authenticated.
   for v_missing in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cm\_c03\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_missing);
   end loop;
-  foreach v_missing in array array['cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote'] loop
+  foreach v_missing in array array['cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote', 'cm_my_export'] loop
     perform public.cm_grant_fn(v_missing, 'service');
   end loop;
-  foreach v_missing in array array['cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children'] loop
+  foreach v_missing in array array['cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children', 'cm_legacy_post'] loop
     perform public.cm_grant_fn(v_missing, 'public');
   end loop;
 
@@ -1034,9 +1081,9 @@ begin
   select count(*) into v_n from pg_indexes where schemaname = 'public' and tablename = 'cm_posts' and indexdef ilike '%using gin%';
   if v_n <> 1 then raise exception 'C03 self-check: the GIN index of cm_posts is missing'; end if;
   select count(*) into v_n from pg_proc where pronamespace = 'public'::regnamespace
-     and proname in ('cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote', 'cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children');
-  if v_n <> 13 then raise exception 'C03 self-check: % of 13 RPCs exist', v_n; end if;
-  if has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text)', 'execute')
+     and proname in ('cm_post_create', 'cm_post_edit', 'cm_post_delete', 'cm_post_pin', 'cm_comment', 'cm_comment_edit', 'cm_comment_delete', 'cm_heart', 'cm_poll_vote', 'cm_my_export', 'cm_legacy_post', 'cm_board', 'cm_get_post', 'cm_post_comments', 'cm_comment_children');
+  if v_n <> 15 then raise exception 'C03 self-check: % of 15 RPCs exist', v_n; end if;
+  if has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text,integer)', 'execute')
      or has_function_privilege('anon', 'public.cm_comment(uuid,bigint,bigint,text,jsonb,jsonb,text,text)', 'execute') then
     raise exception 'C03 self-check: a write RPC is executable by a browser role';
   end if;

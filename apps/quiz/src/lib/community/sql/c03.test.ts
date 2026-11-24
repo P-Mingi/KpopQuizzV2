@@ -67,7 +67,7 @@ describe('C03 file', () => {
     expect(await one(db, `select count(*)::int from pg_indexes where tablename = 'cm_posts' and indexdef ilike '%using gin%'`)).toBe(1);
     expect(await one(db, `select count(*)::int from pg_constraint where conname in ('cm_comments_gif_shape','cm_comments_has_content')`)).toBe(2);
     expect(await one(db, `select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_post_create','cm_post_edit','cm_post_delete','cm_post_pin','cm_comment','cm_comment_edit','cm_comment_delete','cm_heart','cm_poll_vote','cm_board','cm_get_post','cm_post_comments','cm_comment_children')`)).toBe(13);
-    expect(await rows(db, `select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text)', 'execute') as w, has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute') as r`)).toEqual([{ w: false, r: true }]);
+    expect(await rows(db, `select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text,integer)', 'execute') as w, has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute') as r`)).toEqual([{ w: false, r: true }]);
     expect(await rows(db, `select count(*)::int as n from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\\_c03\\_%' and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))`)).toEqual([{ n: 0 }]);
   });
 
