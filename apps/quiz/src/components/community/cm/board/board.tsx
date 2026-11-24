@@ -73,11 +73,11 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, ser
     <div data-testid="board">
       <div className="cm-controls">
         <div className="cm-row-wrap" role="group" aria-label="Sort posts">
-          {SORTS.map((s) => <Link key={s} className="ux-chip" aria-pressed={query.sort === s} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
+          {SORTS.map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
         </div>
         {query.sort === 'top' ? (
           <div className="cm-row-wrap" role="group" aria-label="Top period">
-            {TOP_WINDOWS.map((w) => <Link key={w} className="ux-chip" aria-pressed={query.window === w} href={href(base, { ...query, window: w, cursor: null })}>{WINDOW_LABEL[w]}</Link>)}
+            {TOP_WINDOWS.map((w) => <Link key={w} className="ux-chip" aria-current={query.window === w ? 'true' : undefined} href={href(base, { ...query, window: w, cursor: null })}>{WINDOW_LABEL[w]}</Link>)}
           </div>
         ) : null}
         <form className="cm-search" method="get" action={base} role="search">
@@ -90,8 +90,8 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, ser
         {readOnly ? null : <UxButton href={`/community/${spaceSlug}/write`} variant="primary" size="sm" icon="pen">Write a post</UxButton>}
       </div>
       <div className="cm-row-wrap" role="group" aria-label="Flair">
-        <Link className="ux-chip" aria-pressed={!query.flair} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>
-        {flairs.map((f) => <Link key={f} className="ux-chip" aria-pressed={query.flair === f} href={href(base, { ...query, flair: f, cursor: null })}>{f}</Link>)}
+        <Link className="ux-chip" aria-current={!query.flair ? 'true' : undefined} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>
+        {flairs.map((f) => <Link key={f} className="ux-chip" aria-current={query.flair === f ? 'true' : undefined} href={href(base, { ...query, flair: f, cursor: null })}>{f}</Link>)}
       </div>
       {page === null ? (
         <LoadError message="We could not load this. Try again." href={here} />

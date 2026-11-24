@@ -193,3 +193,4 @@ a.cm-card:hover { border-color: var(--ux-edge); box-shadow: var(--ux-shadow-card
 .cm-world button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ux-muted); font: inherit; font-weight: 500; cursor: pointer; }
 .cm-world button[aria-pressed='true'] { background: var(--ux-paper); color: var(--ux-ink); font-weight: 600; box-shadow: var(--ux-shadow-card); }
 .cm-actions-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.cm-controls a.ux-chip[aria-current="true"], [aria-label="Flair"] > a.ux-chip[aria-current="true"], [aria-label="Top period"] > a.ux-chip[aria-current="true"] { background: var(--ux-ink); color: var(--ux-paper); }
