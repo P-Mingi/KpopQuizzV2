@@ -1035,7 +1035,7 @@ What triggers each event: `m` after `cm_send` (visible), after an `approve` or a
 
 ## 8. Notifications
 
-Rows go to `creator_notifications` (C06) with `group_key` and `sources`. A reply or comment row is grouped while unread: the same `group_key` adds a source ("@sol_moa and 2 others replied"). None is made for yourself, for a Team account, for a fan who muted or blocked the actor, when the recipient's `bell_mentions` is false or their `cm_members.notif` is `none`, or for a held item.
+Rows go to `creator_notifications` (C06) with `group_key` and `sources`; the ids a renderer needs travel in each `sources` entry as `{actor, ref, at, payload}` (decision 24). A reply or comment row is grouped while unread: the same `group_key` adds a source ("@sol_moa and 2 others replied"). None is made for yourself, for a Team account, for a fan who muted or blocked the actor, when the recipient's `bell_mentions` is false or their `cm_members.notif` is `none`, or for a held item.
 
 | Type | Made by | Group key | Category |
 |---|---|---|---|
@@ -1284,6 +1284,8 @@ The plan and the ten corrections fix most of the contract. These are the places 
 21. **Realtime kick**: `k` is sent for every new mute, ban, age hold and for every lift; `payload.kind` tells which.
 22. **Time**: every instant is `timestamptz`; routes answer ISO UTC strings; the UI shows local time and the notice and email add a UTC line (correction 10). Month of birth is stored as the first of the month, in UTC.
 23. **Not in the contract on purpose**: the notice email text, the digest email text and the statement-of-reasons wording live in lane D's `notices.ts` and `email.ts`; the RPC returns structured parts (`CmNotice`), never prose.
+24. **SQL port (S2), differences from the fake store that the contract now states.** (a) A notification's ids (`space_id`, `channel_id`, `message_id`, `post_id`, `comment_id`, `bundle_id`, `appeal_id`) live inside each entry of `creator_notifications.sources` as `payload`, because that table has no payload column; lane C's renderers read `sources[].payload`. (b) JSON built from a whole row (`space`, `channel`, `member` in results) carries timestamps as `2026-11-24T12:00:00+00:00`, the others as `...000Z`: both parse with `Date.parse`. (c) SQL cannot tell an omitted argument from a null one: `cm_post_edit` takes a null `p_cover`, `p_spoiler_arc_ord` or `p_search_opt_in` as "unchanged", and `cm_comment_edit` a null `p_entities`. (d) The retention purge of `cm_daily` deletes an audit row only when no sanction, appeal or GIF block still points at it. (e) The raid guard constants are written in the functions (they equal `LIMITS.raid`).
+25. **Account deletion (C07) is a `BEFORE DELETE` trigger on `public.profiles`** (`cm_profiles_before_delete`, calling the internal `cm_erase_user`), not an edit of `passport_run_deletion`: the trigger covers the passport deletion and `admin_delete_account` with no change to the md5-guarded production functions, and it wipes the text before the foreign keys null the author. C07 refuses to run when one of the three deletion functions differs from its production md5 and its self-check raises when any `cm_*` foreign key to `profiles` or `auth.users` is `no action` or `restrict`. `cm_mod_actions`, `cm_sanctions.action_id` and `cm_reports.target_author` carry plain `uuid` or `bigint` columns with no foreign key. Deleting the owner's account is refused (`cm:forbidden`). A deleted post becomes a tombstone titled `[deleted]`.
 
 
 ## 12. Flags and env
