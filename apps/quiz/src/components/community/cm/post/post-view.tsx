@@ -5,6 +5,7 @@
 import Link from 'next/link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
+import { gifProvider } from '@/lib/community/flags';
 import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 
@@ -81,7 +82,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series,
         <ShareButton url={url} title={post.title} />
         <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/report?type=post&id=${post.id}`}>Report</Link>
       </div>
-      <CommentTree postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
+      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
     </article>
   );
 }

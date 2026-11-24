@@ -1,10 +1,11 @@
 // COMMUNITY-1, lane C (CMC). What a write RPC asks the route to do after the database write (CONTRACT.md section 4, "effects").
-// Realtime (`n` pings, `k` kicks, `m` and `d` for chat rooms) is lane B's `send.ts`. A route of this lane never fails because a
-// send failed, and never sends from a guess: only from the `effects` of the result. Until lane B's sender is wired the
-// dispatcher keeps what it was given in `lastEffects` (tests read it) and sends nothing: without NET_COMMUNITY_CHAT there is no
-// Realtime topic at all.
+// Realtime (`n` pings, `k` kicks, `m` and `d` for chat rooms) is lane B's `send.ts` (`dispatch`): the default sender. A route of this lane
+// never fails because a send failed, and never sends from a guess: only from the `effects` of the result (correction 8: the `n` ping of a
+// reply to a comment is in `effects.pings` of `cm_comment`). A test registers its own sender and reads `lastEffects`.
 
 import type { CmEffects } from '../contract.types';
+
+import { dispatch } from './send';
 
 export type EffectSender = (effects: CmEffects) => Promise<void>;
 
@@ -18,9 +19,8 @@ export function lastEffects(): CmEffects | null { return last; }
 export async function applyEffects(effects: CmEffects | undefined): Promise<void> {
   if (!effects) return;
   last = effects;
-  if (!sender) return;
   try {
-    await sender(effects);
+    await (sender ?? ((fx: CmEffects) => dispatch(fx)))(effects);
   } catch {
     // never fail the write
   }

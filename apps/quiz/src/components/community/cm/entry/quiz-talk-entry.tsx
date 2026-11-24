@@ -9,13 +9,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
-import { Sheet } from '@/components/ux-v1/sheet';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
-import { useUxToast } from '@/components/ux-v1/toast';
-import { appHref, call, errorText } from '@/lib/community/client';
+import { appHref } from '@/lib/community/client';
+import { ShareScoreSheet } from '../chat/share-score-sheet';
 import { CmViewerProvider, useCmViewer } from '../viewer';
-import { SpaceInitials } from '../ui';
+import { SpaceInitials, initialsOf } from '../ui';
 
 import type { CommunityEntry } from '@/lib/community/server/entry';
 
@@ -25,28 +24,17 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
   const me = useUxMe();
   const viewer = useCmViewer();
   const signIn = useSignIn();
-  const toast = useUxToast();
   const [open, setOpen] = useState(false);
-  const [line, setLine] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
   const isTeam = Boolean((me?.profile as { is_team?: boolean } | null | undefined)?.is_team);
   if (isTeam) return null;
   const s = entry.space;
-  const target = s.lounge ? s.name : s.name;
+  const target = s.name;
   const spaceHref = `/community/${s.slug}`;
   const chatHref = `${spaceHref}/chat/general`;
 
   function share(): void {
     if (viewer.status !== 'in') { signIn({ title: 'Sign in to share your score', sub: `Your ${score}/${max} is kept while you sign in.`, returnTo: appHref(returnTo) }); return; }
     setOpen(true);
-  }
-  async function send(): Promise<void> {
-    if (!playId) { toast('We could not find this run. Play again to share it.'); return; }
-    setBusy(true);
-    const r = await call('POST', '/api/community/share-result', { play_id: playId, space: s.id, ...(line.trim() ? { line: line.trim() } : {}) });
-    setBusy(false);
-    if (r.ok) setSent(true); else toast(errorText(r.error));
   }
 
   return (
@@ -64,19 +52,13 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
           <UxButton variant="ghost" size="sm" icon="share" onClick={share}>Share my score</UxButton>
         </div>
       </div>
-      <Sheet open={open} onClose={() => { setOpen(false); setSent(false); }} title="Share my score">
-        {sent ? (
-          <div className="cm-stack"><p role="status">Shared in {target} #general</p><Link className="ux-btn ux-btn-primary" href={chatHref}>Open chat</Link></div>
-        ) : (
-          <div className="cm-stack">
-            <p className="cm-small cm-muted">Where: <b>{target}</b> #general</p>
-            <label className="cm-stack" style={{ gap: 6 }}><span className="cm-h3">Add a line (optional)</span><input className="cm-input" value={line} maxLength={200} onChange={(e) => setLine(e.target.value)} /></label>
-            <div className="cm-card"><span className="cm-small cm-muted">Preview</span><span>@{me?.profile?.username ?? 'you'} scored {score}/{max} {'·'} {quizTitle}</span></div>
-            <p className="cm-hint">The score comes from your real play. It cannot be edited.</p>
-            <UxButton variant="primary" disabled={busy} onClick={() => void send()}>Send to {target}</UxButton>
-          </div>
-        )}
-      </Sheet>
+      {playId ? (
+        <ShareScoreSheet
+          open={open} onClose={() => setOpen(false)} playId={playId} quizTitle={quizTitle} score={score} total={max} handle={me?.profile?.username ?? ''}
+          targets={[{ space: { id: s.id, displayName: target, initials: initialsOf(s.name), color: null, textColor: null }, roomName: '#general', roomHref: chatHref }]}
+          defaultLine={s.lounge ? '' : `Your turn, ${s.fandom ?? s.name}`}
+        />
+      ) : null}
     </>
   );
 }

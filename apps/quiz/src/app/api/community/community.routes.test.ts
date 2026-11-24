@@ -7,6 +7,7 @@ import { CAST, fakeDriver, nonce, seedWorld, uniqueText } from '@/lib/community/
 import { docFromParagraphs } from '@/lib/community/doc-schema';
 import { RULES_VERSION } from '@/lib/community/types';
 import { useFilterLists } from '@/lib/community/server/guard';
+import { setEffectSender } from '@/lib/community/server/effects';
 import { useFakeCommunity } from '@/lib/community/server/rpc';
 
 import type { CaseDriver } from '@/lib/community/contract-cases';
@@ -59,6 +60,7 @@ beforeEach(async () => {
   d = fakeDriver() as CaseDriver & { store: FakeCommunity };
   await seedWorld(d);
   useFakeCommunity(d.store);
+  setEffectSender(async () => undefined);
   useFilterLists({ abuse: [{ term: 'idiot', action: 'block' }], linkAllow: [] });
   session.user = null;
   session.level = 'aal2';
