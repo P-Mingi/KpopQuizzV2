@@ -6,7 +6,7 @@
 import { useState } from 'react';
 
 import { SITE_NAME, reversalTotals } from '@/lib/community/console-view';
-import { KPI_FLOORS, buildKpis, windowLabel } from '@/lib/community/kpis';
+import { KPI_FLOORS, buildKpis, extrasFromRows, windowLabel } from '@/lib/community/kpis';
 import { adminApi } from '@/lib/community/mod-client';
 
 import { Btn, Chip, Heading, Loaded, Table, tdCls, trCls } from './ui';
@@ -44,7 +44,7 @@ async function loadStats(site: StatsSite, extras: KpiExtras | undefined): Promis
     ok: true,
     data: {
       site, from, to,
-      input: { scale: site === 'anime' ? 'anime' : 'kpop', week: 4, wapLastWeek: facts.reduce((n, f) => n + f.wap_last_week, 0), rows7, rows30, appeals: reversalTotals(staffRows), spaces, ...(extras ? { extras } : {}) },
+      input: { scale: site === 'anime' ? 'anime' : 'kpop', week: 4, wapLastWeek: facts.reduce((n, f) => n + f.wap_last_week, 0), rows7, rows30, appeals: reversalTotals(staffRows), spaces, extras: { ...extrasFromRows(rows7, rows30), ...(extras ?? {}) } },
     },
   };
 }

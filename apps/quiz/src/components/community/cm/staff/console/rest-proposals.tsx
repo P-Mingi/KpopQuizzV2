@@ -1,44 +1,33 @@
 'use client';
 
 // "Rest this space?" proposals (plan 5.3, boards S29 and S31): an open fandom space quiet for two 28-day windows in a row. One click Rest
-// (confirm first), or Dismiss. The server has no record of a dismissal, so it is kept in this browser for one window (28 days); a request
+// (confirm first), or Dismiss. The server records a dismissal (`cm_rest_dismiss`) until the next quiet window; a request
 // asks for a server record. Lane D (CMD).
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { QUIET, QUIET_SUGGESTIONS, REST_PROMPT } from '@/lib/community/quiet';
+import { adminApi } from '@/lib/community/mod-client';
+import { QUIET_SUGGESTIONS, REST_PROMPT } from '@/lib/community/quiet';
 import { QUIET_RULE_TEXT, quietWindowsText, restBanner, restProposals, spaceTitle } from '@/lib/community/console-view';
 
 import { Btn, Initials, Panel } from './ui';
 
 import type { CmAdminSpace } from '@/lib/community/contract.types';
 
-const KEY = 'cm:rest-dismissed';
-
-/** Dismissals kept in this browser: space id to the time it was dismissed. A dismissal lasts one quiet window. */
-export function useDismissed(): { isDismissed: (id: number) => boolean; dismiss: (id: number) => void } {
-  const [map, setMap] = useState<Record<string, number>>({});
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(KEY);
-      if (raw) setMap(JSON.parse(raw) as Record<string, number>);
-    } catch {
-      /* storage blocked: the proposal simply shows again */
-    }
-  }, []);
+/** Dismissals live on the server (`cm_rest_dismiss`, `rest_dismissed_until` of `cm_admin_spaces`): the proposal stays hidden until the next quiet window,
+ *  on every browser the owner uses. `spaces` carry the stored value; a click shows at once and then saves. */
+export function useDismissed(spaces: readonly CmAdminSpace[]): { isDismissed: (id: number) => boolean; dismiss: (id: number) => Promise<boolean> } {
+  const [local, setLocal] = useState<Record<number, string | null>>({});
+  const until = (id: number): string | null => (id in local ? local[id]! : (spaces.find((s) => s.id === id)?.rest_dismissed_until ?? null));
   return {
     isDismissed: (id) => {
-      const at = map[String(id)];
-      return typeof at === 'number' && Date.now() - at < QUIET.windowDays * 86_400_000;
+      const u = until(id);
+      return u !== null && Date.parse(u) > Date.now();
     },
-    dismiss: (id) => {
-      const next = { ...map, [String(id)]: Date.now() };
-      setMap(next);
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        /* storage blocked */
-      }
+    dismiss: async (id) => {
+      const r = await adminApi.dismissRest(id, true);
+      if (r.ok) setLocal((m) => ({ ...m, [id]: r.data.until }));
+      return r.ok;
     },
   };
 }

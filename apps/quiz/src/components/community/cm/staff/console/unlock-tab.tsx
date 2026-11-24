@@ -151,12 +151,12 @@ export function UnlockTab({ initial, ask: askIn = null, playsKnown = true, nowMs
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  const dismissed = useDismissed();
   const [now, setNow] = useState(nowMs ?? 0);
   useEffect(() => { if (nowMs === undefined) setNow(Date.now()); }, [nowMs]);
 
   const data = load.data;
   const allSpaces = data ? data.sites.flatMap((s) => s.spaces) : [];
+  const dismissed = useDismissed(allSpaces);
   const readyCount = data ? data.sites.reduce((n, s) => n + s.gates.map((g) => unlockRow(g, playsKnown)).filter((r) => r.ready).length, 0) : 0;
   const proposals = allSpaces.filter((s) => s.kind === 'fandom' && s.status === 'open' && s.quiet_windows === 2 && !dismissed.isDismissed(s.id));
 
@@ -205,7 +205,7 @@ export function UnlockTab({ initial, ask: askIn = null, playsKnown = true, nowMs
             <Panel label="Rest proposals">
               <h3 className="text-base font-bold text-primary">Rest proposals</h3>
               <p className="mb-3 text-xs text-secondary">Two quiet 28-day windows in a row. Lounges never rest.</p>
-              <RestProposals full spaces={allSpaces} nowMs={now} isDismissed={dismissed.isDismissed} onDismiss={(s) => { dismissed.dismiss(s.id); toast.say(toastText.dismissed); }} onRest={(s) => setAsk({ kind: 'rest', spaceId: s.id })} />
+              <RestProposals full spaces={allSpaces} nowMs={now} isDismissed={dismissed.isDismissed} onDismiss={(s) => { void dismissed.dismiss(s.id); toast.say(toastText.dismissed); }} onRest={(s) => setAsk({ kind: 'rest', spaceId: s.id })} />
             </Panel>
           </div>
         ) : null}

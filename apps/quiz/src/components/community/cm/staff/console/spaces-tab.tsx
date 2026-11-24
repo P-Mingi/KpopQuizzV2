@@ -45,8 +45,8 @@ export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null,
   const [busy, setBusy] = useState(false);
   const [access, setAccess] = useState<'invite' | 'open'>('invite');
   const toast = useToast();
-  const dismissed = useDismissed();
   const spaces = load.data?.spaces ?? [];
+  const dismissed = useDismissed(spaces);
   const now = nowMs ?? Date.now();
 
   // Space rules waiting for the owner (rules_extra_pending is on the space view, not on the admin list).
@@ -112,7 +112,7 @@ export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null,
       ) : null}
 
       <Loaded loading={load.loading} error={load.error}>
-        <div className="mb-4"><RestProposals spaces={spaces} nowMs={now} isDismissed={dismissed.isDismissed} onDismiss={(s) => { dismissed.dismiss(s.id); toast.say('Proposal dismissed. We ask again after the next quiet window.'); }} onRest={(s) => setAsk({ kind: 'rest', id: s.id })} /></div>
+        <div className="mb-4"><RestProposals spaces={spaces} nowMs={now} isDismissed={dismissed.isDismissed} onDismiss={(s) => { void dismissed.dismiss(s.id); toast.say('Proposal dismissed. We ask again after the next quiet window.'); }} onRest={(s) => setAsk({ kind: 'rest', id: s.id })} /></div>
 
         {pending.length ? (
           <section aria-label="Space rules waiting" className="mb-4 flex flex-col gap-3">

@@ -7,7 +7,7 @@
 import { useState } from 'react';
 
 import {
-  CATEGORIES, LANGS, LANG_LABEL, QUICK_SENTENCES, SITE_CHOICE, TERM_ROWS_SHOWN, TEST_RESULT_TEXT, categoryMeta, groupTerms, linkSiteLabel, maskTerm,
+  CATEGORIES, LANGS, LANG_LABEL, QUICK_SENTENCES, SITE_CHOICE, TERM_ROWS_SHOWN, TEST_RESULT_TEXT, categoryMeta, groupTerms, linkSiteLabel, proposalLine, maskTerm,
   removeTermBody, termFoot, testHead, testSpaceLabel,
 } from '@/lib/community/console-view';
 import { adminApi } from '@/lib/community/mod-client';
@@ -16,11 +16,12 @@ import { Btn, Chip, Dialog, DialogFoot, ErrorLine, Field, Heading, Loaded, Panel
 import { failText, useLoad } from './use-load';
 
 import type { CmAdminSpace, CmFilterTermRow, CmLinkAllowRow } from '@/lib/community/contract.types';
+import type { CmFilterProposalView } from '@/lib/community/contract.types';
 import type { ApiResult } from '@/lib/community/mod-client';
 import type { FilterTestResult } from '@/lib/community/mod-client';
 import type { FilterAction, FilterCategory, SiteId } from '@/lib/community/types';
 
-export interface FiltersData { terms: CmFilterTermRow[]; links: CmLinkAllowRow[]; spaces: CmAdminSpace[] }
+export interface FiltersData { terms: CmFilterTermRow[]; links: CmLinkAllowRow[]; spaces: CmAdminSpace[]; proposals?: CmFilterProposalView[] }
 export interface FiltersTabProps {
   initial?: FiltersData;
   cat?: FilterCategory;
@@ -35,9 +36,9 @@ export interface FiltersTabProps {
 }
 
 async function loadFilters(): Promise<ApiResult<FiltersData>> {
-  const [f, s] = await Promise.all([adminApi.filters(), adminApi.spaces()]);
+  const [f, s, p] = await Promise.all([adminApi.filters(), adminApi.spaces(), adminApi.proposals()]);
   if (!f.ok) return f;
-  return { ok: true, data: { terms: f.data.terms, links: f.data.links, spaces: s.ok ? s.data.spaces.filter((x) => x.status !== 'closed') : [] } };
+  return { ok: true, data: { terms: f.data.terms, links: f.data.links, spaces: s.ok ? s.data.spaces.filter((x) => x.status !== 'closed') : [], proposals: p.ok ? p.data.proposals : [] } };
 }
 
 const ACTIONS: readonly FilterAction[] = ['block', 'hold', 'flag', 'care'];
@@ -135,6 +136,14 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
     else setTestErr(failText(r));
   };
 
+  const decideProposal = async (id: number, approve: boolean): Promise<void> => {
+    setBusy(true);
+    const r = await adminApi.decideProposal(id, approve);
+    setBusy(false);
+    if (r.ok) load.reload();
+    else setErr(failText(r));
+  };
+
   const addLink = async (): Promise<void> => {
     const d = dom.trim().toLowerCase();
     if (d.length < 3) return setLinkErr('Type a domain such as namu.wiki.');
@@ -160,7 +169,21 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
       <Heading sub="Terms run in the write route after the normaliser (case, accents, leetspeak, repeated letters, zero-width and zalgo characters). Lists cover EN, FR, ES, ID, PT and KO (Hangul and romanised).">Filters</Heading>
       <Loaded loading={load.loading} error={load.error}>
         <div className="flex flex-col gap-6">
-          <p className="text-sm text-secondary">No staff proposals waiting.</p>
+          {load.data?.proposals?.length ? (
+            <ul className="flex flex-col gap-2" aria-label="Staff proposals">
+              {load.data.proposals.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface px-3 py-2 text-sm text-primary">
+                  <span>{proposalLine(p)}</span>
+                  <span className="flex gap-2">
+                    <Btn small tone="primary" disabled={busy} onClick={() => void decideProposal(p.id, true)}>Approve</Btn>
+                    <Btn small disabled={busy} onClick={() => void decideProposal(p.id, false)}>Decline</Btn>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-secondary">No staff proposals waiting.</p>
+          )}
 
           <div className="grid grid-cols-[220px_1fr] gap-4">
             <nav aria-label="Categories" className="flex flex-col gap-1">

@@ -169,6 +169,39 @@ describe('contract items of round D (U3)', () => {
   });
 });
 
+describe('round D8: proposals and rest dismissal', () => {
+  it('a space staff member proposes, global staff approve (the term goes live) or decline', async () => {
+    const { postPropose, getProposals } = await import('./handlers');
+    const { useTestSession } = await import('./session');
+    useTestSession(async () => ({ id: d.world.user.dawoon!, aal: 'aal2' }));
+    const mk = (body: unknown): NextRequest => new NextRequest('http://localhost/api/community/mod/filters/propose', { method: 'POST', headers: { host: 'localhost', origin: 'http://localhost', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const a = await postPropose(mk({ kind: 'term', term: 'airport photos', lang: 'en', category: 'sasaeng', action: 'hold', near_name: true }));
+    const b = await postPropose(mk({ kind: 'link', domain: 'Namu.wiki', site: 'kpop', note: 'Korean wiki for discography facts.' }));
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect((await postPropose(mk({ kind: 'term', extra: 1 }))).status).toBe(400);
+    const list = (await go('GET', 'proposals')).body.proposals;
+    expect(list).toHaveLength(2);
+    const { proposalLine } = await import('../console-view');
+    expect(list.map(proposalLine)).toEqual(['@dawoon proposes "airport photos" for Sasaeng, hold, only near a name', '@dawoon proposes namu.wiki for kpopquiz.org: "Korean wiki for discography facts."']);
+    expect((await go('POST', `proposals/${list[0].id}`, { approve: true })).status).toBe(200);
+    expect((await go('POST', `proposals/${list[1].id}`, { approve: false })).status).toBe(200);
+    expect((await go('GET', 'proposals')).body.proposals).toEqual([]);
+    expect((await go('GET', 'filters')).body.terms.some((x: { term: string }) => x.term === 'airport photos')).toBe(true);
+    useTestSession(async () => ({ id: d.world.user.sol!, aal: 'aal2' }));
+    expect((await getProposals(new NextRequest('http://localhost/x', { headers: { host: 'localhost' } }))).status).toBe(404);
+    useTestSession(null);
+  });
+  it('the rest proposal stays hidden until the next quiet window, from the server', async () => {
+    const r = await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: true });
+    expect(r.status).toBe(200);
+    expect(Date.parse(r.body.until)).toBeGreaterThan(d.store.now());
+    const list = (await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === d.world.space.stay);
+    expect(list.rest_dismissed_until).toBe(r.body.until);
+    expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: false })).body.until).toBeNull();
+    expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: true }, 'sol')).status).toBe(403);
+  });
+});
+
 describe('the GIFs tab', () => {
   const row = { provider: 'fixture', gif_id: 'gif1', title: 'Happy dance', tags: ['happy'], rating: 'g', w: 480, h: 270, thumb_url: 'https://media.fixture.test/g/t.webp', thumb_loop_url: 'https://media.fixture.test/g/t.mp4', still_url: 'https://media.fixture.test/g/s.webp', loop_url: 'https://media.fixture.test/g/l.mp4', webm_url: 'https://media.fixture.test/g/l.webm', resolved_at: '' };
   const call = async (m: string, body?: unknown, who = 'mingi'): Promise<{ status: number; body: any }> => {

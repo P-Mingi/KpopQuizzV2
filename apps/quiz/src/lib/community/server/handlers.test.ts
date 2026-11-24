@@ -337,6 +337,25 @@ describe('contract items of round D', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('D8: a public notice that names no space is dismissed, then another escalated, by global staff', async () => {
+    const form = { url: 'https://example.org/somewhere', reason: 'illegal', explanation: 'This page copies our posts.', good_faith: true } as const;
+    await postNotice(req('POST', '/api/community/notice', form));
+    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://example.org/elsewhere' }));
+    as('lucie');
+    const none = await j(await getQueue(req('GET', '/api/community/mod/queue')));
+    expect(none.items.filter((i: { target: { type: string } }) => i.target.type === 'url')).toHaveLength(0); // a space moderator does not see it
+    as('mingi');
+    const q = await j(await getQueue(req('GET', '/api/community/mod/queue')));
+    const items = q.items.filter((i: { target: { type: string } }) => i.target.type === 'url');
+    expect(items).toHaveLength(2);
+    expect(items[0].space_id).toBeNull();
+    const [a, b] = items;
+    const dismiss = await postAction(req('POST', '/api/community/mod/actions', { target_type: 'report', target_id: String(a.report_ids[0]), actions: [{ action: 'report_dismiss' }], report: a.report_ids[0] }));
+    expect(dismiss.status).toBe(200);
+    const esc = await postAction(req('POST', '/api/community/mod/actions', { target_type: 'report', target_id: String(b.report_ids[0]), actions: [{ action: 'escalate' }], reason: 'Looks like a copyright case.', report: b.report_ids[0] }));
+    expect(esc.status).toBe(200);
+  });
+
   it('D6: a staff member can escalate an appeal to the owner', async () => {
     const id = await solMessage();
     as('lucie');
@@ -366,7 +385,7 @@ describe('contract items of round D', () => {
     const form = { url: 'https://kpopquiz.org/community/stray-kids/posts/1', reason: 'illegal', explanation: 'This post shares a private photo.', good_faith: true, email: 'notifier@example.test' } as const;
     await postNotice(req('POST', '/api/community/notice', form));
     expect(sent.map((s) => s.subject)).toEqual(['We received your notice on KpopQuiz']);
-    // A notice whose URL names a space goes to that space's queue (a space-less one cannot be acted on today: request D8 to lane A).
+    // A notice whose URL names a space goes to that space's queue.
     await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://kpopquiz.org/community/stray-kids/posts/2' }));
     as('mingi');
     const q = await j(await getQueue(req('GET', `/api/community/mod/queue?space=${d.world.space.stay}`)));
