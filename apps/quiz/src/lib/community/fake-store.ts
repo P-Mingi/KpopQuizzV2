@@ -12,6 +12,8 @@ import {
   STAFF_FLAIRS, SYSTEM_FLAIRS, POST_SLUG_RE, UNDO_WINDOW_SECONDS, UNLOCK, spaceTypeOf, FILTER_ACTIONS, FILTER_CATEGORIES,
 } from './types';
 
+import { notificationTitle } from './notification-text';
+
 const FILTER_LANGS = ['en', 'fr', 'es', 'id', 'pt', 'ko'];
 import { CM_RPC_GRANTS } from './contract.types';
 
@@ -338,9 +340,20 @@ export class FakeCommunity {
     }
     const open = this.notifications.find((n) => n.user_id === to && n.group_key === groupKey && !n.is_read);
     const src = { actor, ref, at: this.iso() };
-    if (open && (type === 'cm_reply' || type === 'cm_comment')) open.sources.push(src);
-    else this.notifications.push({ id: this.next('notifications'), user_id: to, type, site_id: site, group_key: groupKey, sources: [src], payload, is_read: false, created_at: this.iso() });
+    if (open && (type === 'cm_reply' || type === 'cm_comment')) { open.sources.push(src); open.title = this.notifTitle(type, open.sources, payload); }
+    else this.notifications.push({ id: this.next('notifications'), user_id: to, type, site_id: site, group_key: groupKey, sources: [src], payload, title: this.notifTitle(type, [src], payload), is_read: false, created_at: this.iso() });
     (fx.pings ??= []).push({ user_id: to, type });
+  }
+
+  /** The title of a bell row: the words of plan 8.9 (the same function lane C's bell uses), never the type code. */
+  private notifTitle(type: NotifRow['type'], sources: NotifRow['sources'], payload: NotifRow['payload']): string {
+    const sp = payload.space_id != null ? this.spaces.find((x) => x.id === payload.space_id) : undefined;
+    const ch = payload.channel_id != null ? this.channels.find((x) => x.id === payload.channel_id) : undefined;
+    const role = payload.role === 'moderator' ? 'a moderator' : payload.role === 'space_admin' ? 'an admin' : undefined;
+    return notificationTitle(type, {
+      actors: sources.map((s) => this.handleOf(s.actor)).filter((h): h is string => !!h), space: sp ? sp.fandom_name ?? sp.name : undefined, channel: ch?.slug,
+      on: payload.comment_id != null ? 'comment' : 'message', spaceStatus: payload.space_status === 'resting' ? 'resting' : 'open', role,
+    });
   }
 
   // ---- audit (cm_mod_actions is append-only: this is the only writer)

@@ -78,6 +78,8 @@ export interface CaseDriver {
   setProfile(user: string, p: { bio?: string; xp?: number; site?: 'kpop' | 'anime' | 'hub'; bias?: string; pinned?: string }): Promise<void>;
   /** A play of a quiz of the group by the fan, `daysAgo` days back. */
   addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void>;
+  /** The titles of the fan's community notifications, in order (the words of the bell, never the type code). */
+  bellTitles(user: string): Promise<string[]>;
   /** The actors stored in the sources of the fan's community notifications, in order (a service notification stores none). */
   bellActors(user: string): Promise<Array<string | null>>;
   /** The rows of the two edit histories. */
@@ -144,6 +146,7 @@ class FakeDriver implements CaseDriver {
     if (p.pinned !== undefined) f.pinnedBadge = p.pinned;
   }
   async addUserPlay(user: string, group: keyof World['group'], daysAgo: number): Promise<void> { this.store.addPlayLog(this.world.user[user]!, this.world.group[group], daysAgo); }
+  async bellTitles(user: string): Promise<string[]> { return this.store.notificationsOf(this.world.user[user]!).map((n) => n.title ?? ''); }
   async bellActors(user: string): Promise<Array<string | null>> { return this.store.notificationsOf(this.world.user[user]!).flatMap((n) => n.sources.map((x) => x.actor)); }
   async editCounts(): Promise<{ messages: number; posts: number }> { return { messages: this.store.messageEdits.length, posts: this.store.postEdits.length }; }
   async setPlatformBan(user: string): Promise<void> { const p = this.store.profiles.get(this.world.user[user]!); if (p) p.banned = true; }
@@ -1720,6 +1723,25 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_gif_media_upsert', () => ({ p_rows: [gifRow('h3', { still_url: 'https://static.klipy.com/h3/s.webp' })] }), bad('gif_invalid')),
       st('service', 'cm_gif_media_upsert', () => ({ p_rows: [gifRow('h4', { provider: 'klipy', thumb_url: 'https://static.klipy.com/h4/t.webp', thumb_loop_url: 'https://media.klipy.com/h4/t.mp4', still_url: 'https://static.klipy.com/h4/s.webp', loop_url: 'https://media.klipy.com/h4/l.mp4', webm_url: 'https://cdn.klipy.com/h4/l.webm' })] }), { check: ((r: { upserted: number }) => expect(r.upserted).toBe(1)) as never }),
       st('service', 'cm_gif_media_upsert', () => ({ p_rows: [gifRow('h5')] }), { check: ((r: { upserted: number }) => expect(r.upserted).toBe(1)) as never }),
+    ],
+  },
+  {
+    id: 'bell.titles-are-the-words-not-the-type', title: 'every community notification carries the words of plan 8.9 as its title, and a grouped reply names its actors; the type code stays in the type',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_send', (c) => ({ ...SEND('mira', 'stay_general')(c), p_reply_to: msgId(c, 'm') }), {}),
+      setup(async (c) => expect(await c.driver.bellTitles('yuna')).toEqual(['@mira_reads replied to your message'])),
+      st('service', 'cm_send', (c) => ({ ...SEND('sol', 'stay_general')(c), p_reply_to: msgId(c, 'm') }), {}),
+      st('service', 'cm_send', (c) => ({ ...SEND('noor', 'stay_general')(c), p_reply_to: msgId(c, 'm') }), {}),
+      setup(async (c) => { expect(await c.driver.bellTitles('yuna')).toEqual(['@mira_reads and 2 others replied to your message']); expect(await c.driver.bell('yuna')).toEqual(['cm_reply']); }),
+      st('service', 'cm_post_create', (c) => POST('hanbyul', {})(c), { save: 'p' }),
+      st('service', 'cm_comment', (c) => ({ p_actor: c.u('mira'), p_post: postId(c, 'p'), p_body: 'a comment' }), {}),
+      setup(async (c) => expect(await c.driver.bellTitles('hanbyul')).toEqual(['@mira_reads commented on your post'])),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('yuna'), p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'It was a joke.' }), { save: 'ap' }),
+      st('service', 'cm_appeal_decide', (c) => ({ p_actor: c.u('mingi'), p_appeal: (c.v.ap as { appeal_id: number }).appeal_id, p_outcome: 'upheld', p_note: 'It stands.' }), {}),
+      setup(async (c) => expect((await c.driver.bellTitles('yuna')).slice(1)).toEqual(['A moderator removed your message. See why.', 'Your appeal was decided.'])),
+      setup(async (c) => expect(await c.driver.bellTitles('teo')).toContain('You are now a moderator of Stray Kids.')),
     ],
   },
 ];
