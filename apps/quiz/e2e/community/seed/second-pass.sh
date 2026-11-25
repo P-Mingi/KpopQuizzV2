@@ -16,7 +16,7 @@ APP="$(cd "$HERE/../../.." && pwd)"
 LANE="$(cd "$APP/../.." && pwd)"
 O1="${O1_WORKTREE:-/Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1}"
 OUT="${OUT:-${TMPDIR:-/tmp}/cm-second-pass}"; mkdir -p "$OUT"
-FLAGS=(NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1 NET_COMMUNITY=1 NEXT_PUBLIC_NET_COMMUNITY=1 NET_COMMUNITY_CHAT=1 NET_COMMUNITY_GIFS=1 NET_COMMUNITY_GIF_PROVIDER=fixture)
+FLAGS=(NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1 NET_COMMUNITY=1 NEXT_PUBLIC_NET_COMMUNITY=1 NET_COMMUNITY_CHAT=1 NET_COMMUNITY_GIFS=1 NET_COMMUNITY_GIF_PROVIDER=fixture NET_COMMUNITY_ALLOW_FIXTURE=1)
 site="${2:-kpop}"; port=3021; origin="kpop=http://localhost:3021"
 [ "$site" = anime ] && { port=3022; origin="anime=http://localhost:3022"; }
 envs() { grep -E '^ADMIN_USER_IDS=' "$APP/e2e/.auth/cm-e2e.env" 2>/dev/null; }
