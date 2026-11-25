@@ -43,6 +43,17 @@ Last round: the items of a page are now built in one statement for the whole pag
 
 The "Summary" and "Plans" below are the first run, before this change.
 
+## Update: `cm_request_board` and the plays of 90 days (security review F18)
+
+Fixture added to `explain/hot-queries.sql` (rolled back): 2 quizzes of 1,500 plays for every kpop group of o1-scratch (about 300,000 plays, four times the 73,000 of production), plays spread over the last 120 days. Run on o1-scratch, same day.
+
+| Query | Execution (ms) |
+|---|---|
+| `plays90` of one group (join `plays` to `quizzes`, 90 days, index `idx_plays_quiz`) | 5.4 for 3,000 plays |
+| `cm_request_board` (every group of the site, one count each) | 23.1 including about 13 of call overhead |
+
+The count is a range scan on `idx_plays_quiz (quiz_id, created_at desc)`: it reads only the 90 day plays of the quizzes of that group, so the board reads each play of the last 90 days once, in total. No index or cached count was added: at four times today's volume the board stays near the budget, and a cached count would only be needed beyond that. The board is public (anon) and cacheable by the route.
+
 ## Plans
 
 ### 1. 1 cm_send (function)

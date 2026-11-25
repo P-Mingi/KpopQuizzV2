@@ -34,9 +34,9 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
     for (const f of ORDER) await db.exec(await sqlFor(db, f));
   });
 
-  it('creates the 38 tables of the contract less the ones of C08, with RLS on', async () => {
+  it('creates the 40 tables of the contract less the ones of C08, with RLS on', async () => {
     const t = await rows<{ relname: string; relrowsecurity: boolean }>(db, `select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%' order by 1`);
-    expect(t.length).toBe(38);
+    expect(t.length).toBe(40);
     expect(t.every((x) => x.relrowsecurity)).toBe(true);
   });
 
@@ -86,6 +86,6 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
   it('and the files apply again after the rollbacks', async () => {
     await apply(db, []);
     for (const f of ORDER) await db.exec(await sqlFor(db, f));
-    expect(await one(db, `select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`)).toBe(38);
+    expect(await one(db, `select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`)).toBe(40);
   });
 });

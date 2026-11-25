@@ -26,11 +26,11 @@ describe('the o1-dev SQL tests on PGlite', () => {
       try { await db.exec(readSql(`tests/${f}`)); } finally { await db.exec('rollback').catch(() => undefined); }
     });
   }
-  it('explain/hot-queries.sql runs and ends with the summary of the 17 plans, and prints one full plan on request', async () => {
+  it('explain/hot-queries.sql runs and ends with the summary of the 18 plans, and prints one full plan on request', async () => {
     try {
       const res = await db.exec(readSql('explain/hot-queries.sql'));
       const summary = res.find((r) => r.fields.some((f) => f.name === 'execution_ms'));
-      expect(summary?.rows.length).toBe(17);
+      expect(summary?.rows.length).toBe(18);
       expect(summary?.rows.every((x) => Number((x as Record<string, unknown>).execution_ms) >= 0)).toBe(true);
     } finally { await db.exec('rollback').catch(() => undefined); }
     try {

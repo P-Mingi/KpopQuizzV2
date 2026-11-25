@@ -279,12 +279,10 @@ const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
 /** The address and the URL of the public notice a report came from, or null (a fan report, a missing address). */
 async function notifierOf(staff: string, report: number, space: number | null): Promise<{ email: string; url: string } | null> {
   try {
-    const page = await cmService().call('cm_queue', { p_actor: staff, p_space: space, p_site: SITE_ID, p_filter: 'reports', p_limit: 100 });
-    const item = page.items.find((i) => i.report_ids.includes(report));
-    if (!item) return null;
-    const d = await cmService().call('cm_queue_item', { p_actor: staff, p_key: item.key });
-    const email = d.item.notifier_email;
-    return email ? { email, url: item.target.id } : null;
+    // F5 and F11: the email is read by report id with the service role; it never travels in a queue item
+    void space;
+    const r = await cmService().call('cm_report_notifier', { p_actor: staff, p_report: report });
+    return r.email ? { email: r.email, url: r.reference } : null;
   } catch {
     return null;
   }

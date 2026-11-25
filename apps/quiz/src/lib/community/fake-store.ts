@@ -6,7 +6,7 @@
 
 import {
   ACTIONS, APPEAL_DECIDE_DAYS, APPEAL_WINDOW_DAYS, AUTOHIDE_RULE, BAN_SECONDS, CHANNEL_SLUG_RE, CONTACT_FLAG_HITS,
-  CONTACT_FLAG_WINDOW_S, CmError, FAST_HIDE_REASONS, FILTER_TO_REPORT, FLAIRS, GIF_BUCKET_LIMITS, GIF_ID_RE, JOIN_LINE,
+  CONTACT_FLAG_WINDOW_S, CmError, GIF_MEDIA_HOSTS, FAST_HIDE_REASONS, FILTER_TO_REPORT, FLAIRS, GIF_BUCKET_LIMITS, GIF_ID_RE, JOIN_LINE,
   LIMITS, LOCKDOWN_MAX_SECONDS, MUTE_SECONDS, REACTIONS, REPORT_PRIORITY, REPORT_REASONS, RESERVED_SLUGS, RESTRICTING_ACTIONS,
   MIN_ROLE, ROLE_RANK, RULES_VERSION, RULE_CODES, SIZES, SLA_SECONDS, SLOW_MODE_VALUES, SLOW_TEMP_MAX_SECONDS, SPACE_SLUG_RE,
   STAFF_FLAIRS, SYSTEM_FLAIRS, POST_SLUG_RE, UNDO_WINDOW_SECONDS, UNLOCK, spaceTypeOf, FILTER_ACTIONS, FILTER_CATEGORIES,
@@ -115,6 +115,10 @@ export class FakeCommunity {
   readonly blocks: CmBlockRow[] = [];
   readonly filterTerms: CmFilterTermRow[] = [];
   readonly filterProposals: CmFilterProposalRow[] = [];
+  /** `cm_notice_hits`: counts of the public notice form by HMAC key and window. */
+  readonly noticeHits = new Map<string, { hits: number; at: Iso }>();
+  /** `cm_rate_hits`: the stamps of edits, hearts, joins and leaves (security review F13). */
+  readonly rateHits: Array<{ user: Uuid; kind: string; at: Iso }> = [];
   readonly restDismissals: CmRestDismissalRow[] = [];
   /** Plays by user, group and time (the WAP who played a quiz in the same week). */
   readonly playLog: Array<{ user: Uuid; group_id: number; at: Iso }> = [];
@@ -310,6 +314,10 @@ export class FakeCommunity {
     }
     return retry;
   }
+  private rateHit(user: Uuid, kind: string, windows: readonly { seconds: number; max: number }[]): void {
+    this.limitOr(this.windowCheck(this.rateHits.filter((h) => h.user === user && h.kind === kind).map((h) => this.t(h.at)), windows));
+    this.rateHits.push({ user, kind, at: this.iso() });
+  }
   private limitOr(retry: number, code: CmErrorCode = 'rate_limited', extra: Partial<Record<CmErrorField, unknown>> = {}): void {
     if (retry > 0) throw this.err(code, { retry_after: retry, ...extra });
   }
@@ -418,6 +426,7 @@ export class FakeCommunity {
     const existing = this.memberRow(sp.id, actor);
     if (existing?.status === 'active') return { member: existing, joined: false };
     if (via === 'join' && sp.access === 'invite' && !global && existing?.joined_via !== 'invite' && existing?.joined_via !== 'owner') throw this.err('invite_required');
+    this.rateHit(actor, 'join', LIMITS.join);
     let m = existing;
     if (m) {
       m.status = 'active'; m.left_at = null; m.joined_at = this.iso(); m.role = 'member'; m.probation_until = null;
@@ -464,6 +473,7 @@ export class FakeCommunity {
       const others = this.members.filter((x) => x.space_id === sp.id && x.status === 'active' && x.role === 'space_admin' && x.user_id !== a.p_actor).length;
       if (others === 0) throw this.err('last_admin');
     }
+    this.rateHit(a.p_actor, 'leave', LIMITS.leave);
     m.status = 'left'; m.left_at = this.iso(); m.role = 'member'; m.probation_until = null;
     sp.member_count = Math.max(0, sp.member_count - 1);
     return { left: true };
@@ -496,6 +506,7 @@ export class FakeCommunity {
 
   /** `cm_can_read_channel`. */
   private canRead(c: CmChannelRow, uid: Uuid | null): boolean {
+    if (uid && this.profiles.get(uid)?.banned) return false;
     const sp = this.spaceOfChannel(c);
     if (c.read_role === 'public') return sp.status !== 'closed';
     if (!uid) return false;
@@ -507,7 +518,7 @@ export class FakeCommunity {
   }
 
   rpc_cm_topic_ok(a: { p_topic: string }, viewer: Uuid | null): boolean {
-    if (!viewer || !this.profiles.has(viewer)) return false;
+    if (!viewer || !this.profiles.has(viewer) || this.profiles.get(viewer)?.banned) return false;
     const m = /^cm:c:([0-9]{1,18})$/.exec(a.p_topic);
     if (m) { const c = this.channels.find((x) => x.id === Number(m[1])); return !!c && c.kind !== 'board' && this.canRead(c, viewer); }
     const u = /^cm:u:([0-9a-f-]{36})$/.exec(a.p_topic);
@@ -836,6 +847,7 @@ export class FakeCommunity {
     const body = this.validText(a.p_body, SIZES.chatBody, SIZES.chatLines);
     const keepGif = !a.p_remove_gif && m.gif !== null && !('removed' in m.gif);
     if (!body.trim() && !keepGif && m.kind === 'text') throw this.err('body_invalid');
+    this.rateHit(a.p_actor, 'edit_message', LIMITS.editMessage[this.tierOf(m.space_id, a.p_actor)]);
     this.messageEdits.push({ id: this.next('messageEdits'), message_id: m.id, old_body: m.body, edited_at: this.iso() });
     m.body = body;
     if (a.p_entities !== undefined) m.entities = a.p_entities;
@@ -850,6 +862,7 @@ export class FakeCommunity {
     if (m.author_id !== a.p_actor) throw this.err('not_author');
     if (m.status === 'deleted') throw this.err('not_found');
     m.status = 'deleted'; m.body = null; m.gif = null; m.entities = null; m.embed = null;
+    for (let i = this.messageEdits.length - 1; i >= 0; i--) if (this.messageEdits[i]!.message_id === m.id) this.messageEdits.splice(i, 1);
     for (let i = this.pins.length - 1; i >= 0; i--) if (this.pins[i]!.message_id === m.id) this.pins.splice(i, 1);
     return { id: m.id, channel_id: m.channel_id, effects: { removed: [{ channel_id: m.channel_id, id: m.id, status: 'deleted' }] } };
   }
@@ -862,6 +875,7 @@ export class FakeCommunity {
     const sp = this.spaceOfChannel(ch);
     this.assertNotRestricted(a.p_actor, sp.id);
     if (this.roleIn(sp.id, a.p_actor) === null) throw this.err('not_member');
+    if (ch.kind === 'mod' || !this.canRead(ch, a.p_actor)) throw this.err('not_member');
     if (sp.status === 'resting') throw this.err('space_resting');
     if (ch.status === 'archived') throw this.err('channel_closed', { reason: 'archived' });
     if (m.status !== 'visible') throw this.err('not_found');
@@ -1044,6 +1058,8 @@ export class FakeCommunity {
     if (p.status === 'deleted') throw this.err('not_found');
     if (p.status === 'hidden') throw this.err('forbidden', { reason: 'hidden' });
     this.assertNotRestricted(a.p_actor, p.space_id);
+    // F1: a filter hold is refused on an edit (nothing is queued, the text is not published); a flag files a report
+    if (a.p_hold) throw this.err('edit_held');
     const tier = this.tierOf(p.space_id, a.p_actor);
     if (a.p_title.length < SIZES.titleMin || a.p_title.length > SIZES.titleMax) throw this.err('title_invalid');
     if (a.p_body_text.length > SIZES.postBodyChars) throw this.err('too_long', { limit: SIZES.postBodyChars });
@@ -1052,13 +1068,16 @@ export class FakeCommunity {
     this.checkDoc(a.p_body, tier);
     if ((a.p_summary ?? '').length > SIZES.summary) throw this.err('too_long', { limit: SIZES.summary });
     if (a.p_spoiler_arc_ord != null && (p.site_id !== 'anime' || a.p_spoiler_arc_ord < 1)) throw this.err('spoiler_invalid');
+    this.rateHit(a.p_actor, 'edit_post', LIMITS.editPost[tier]);
     this.postEdits.push({ id: this.next('postEdits'), post_id: p.id, old_title: p.title, old_body: p.body, edited_at: this.iso() });
     p.title = a.p_title; p.body = a.p_body; p.body_text = a.p_body_text; p.word_count = words; p.summary = a.p_summary ?? null;
     if (a.p_cover !== undefined) p.cover = this.checkCover(a.p_cover);
     if (a.p_spoiler_arc_ord !== undefined) p.spoiler_arc_ord = a.p_spoiler_arc_ord;
     if (a.p_search_opt_in !== undefined) p.search_opt_in = a.p_search_opt_in;
     p.edited_at = this.iso(); p.updated_at = this.iso();
-    return { post: this.postFull(p, a.p_actor), held: p.status === 'held', effects: effectsEmpty() };
+    const fx = effectsEmpty();
+    if (a.p_flag) this.filterReport(p.site_id, p.space_id, 'post', String(p.id), a.p_actor, a.p_flag, { kind: 'post', title: p.title, body_text: clip(p.body_text ?? '', 2000), flair: p.flair }, fx);
+    return { post: this.postFull(p, a.p_actor), held: p.status === 'held', effects: fx };
   }
 
   rpc_cm_post_delete(a: RpcArgs<'cm_post_delete'>): RpcResult<'cm_post_delete'> {
@@ -1067,6 +1086,7 @@ export class FakeCommunity {
     if (p.author_id !== a.p_actor) throw this.err('not_author');
     if (p.status === 'deleted') throw this.err('not_found');
     p.status = 'deleted'; p.body = null; p.body_text = null; p.summary = null; p.indexable = false; p.pinned_at = null; p.featured_at = null;
+    for (let i = this.postEdits.length - 1; i >= 0; i--) if (this.postEdits[i]!.post_id === p.id) this.postEdits.splice(i, 1);
     p.updated_at = this.iso();
     return { id: p.id };
   }
@@ -1165,15 +1185,19 @@ export class FakeCommunity {
     if (c.status === 'deleted') throw this.err('not_found');
     if (c.status === 'hidden') throw this.err('forbidden', { reason: 'hidden' });
     this.assertNotRestricted(a.p_actor, c.space_id);
+    if (a.p_hold) throw this.err('edit_held');
     if (this.ms - this.t(c.created_at) > LIMITS.editWindowComment * MS) throw this.err('edit_window');
     const body = this.validText(a.p_body, SIZES.commentBody, null);
     const keepGif = !a.p_remove_gif && c.gif !== null && !('removed' in c.gif);
     if (!body.trim() && !keepGif) throw this.err('body_invalid');
+    this.rateHit(a.p_actor, 'edit_comment', LIMITS.editComment[this.tierOf(c.space_id, a.p_actor)]);
     c.body = body;
     if (a.p_entities !== undefined) c.entities = a.p_entities;
     if (a.p_remove_gif) c.gif = null;
     c.edited_at = this.iso();
-    return { comment: this.commentOut(c, a.p_actor, false) };
+    const fx = effectsEmpty();
+    if (a.p_flag) this.filterReport(c.site_id, c.space_id, 'comment', String(c.id), a.p_actor, a.p_flag, { kind: 'comment', body: clip(body, 2000), gif: (c.gif ?? null) as never, post_id: c.post_id }, fx);
+    return { comment: this.commentOut(c, a.p_actor, false), effects: fx };
   }
 
   rpc_cm_comment_delete(a: RpcArgs<'cm_comment_delete'>): RpcResult<'cm_comment_delete'> {
@@ -1196,6 +1220,7 @@ export class FakeCommunity {
     if (this.roleIn(t.space_id, a.p_actor) === null) throw this.err('not_member');
     if (t.author_id && this.hasBlocked(t.author_id, a.p_actor)) throw this.err('blocked');
     const idx = this.hearts.findIndex((h) => h.target_type === a.p_target_type && h.target_id === t.id && h.user_id === a.p_actor);
+    if (a.p_on && idx < 0) this.rateHit(a.p_actor, 'heart', LIMITS.heart[this.tierOf(t.space_id, a.p_actor)]);
     if (a.p_on && idx < 0) this.hearts.push({ id: this.next('hearts'), target_type: a.p_target_type, target_id: t.id, user_id: a.p_actor, created_at: this.iso() });
     if (!a.p_on && idx >= 0) this.hearts.splice(idx, 1);
     t.heart_count = this.hearts.filter((h) => h.target_type === a.p_target_type && h.target_id === t.id).length;
@@ -1338,6 +1363,10 @@ export class FakeCommunity {
     if (actor) {
       if (author === actor) throw this.err('cannot_report_self');
       const prof = this.cmProfiles.get(actor);
+      // F3: the reporter is onboarded, 15 or more, and can read what they report (a members-only room is not theirs to report)
+      if (!prof?.onboarded_at) throw this.err('not_onboarded');
+      if (prof.age_band !== '15_17' && prof.age_band !== '18p') throw this.err('under_age');
+      if (a.p_target_type === 'message' && !this.canRead(this.channel((this.contentRow('message', a.p_target_id) as CmMessageRow).channel_id), actor)) throw this.err('not_found');
       if (prof?.reports_paused_until && this.t(prof.reports_paused_until) > this.ms) throw this.err('report_paused', { until: prof.reports_paused_until });
       if (this.reports.some((r) => r.reporter_id === actor && r.target_type === a.p_target_type && r.target_id === a.p_target_id)) throw this.err('already_reported');
       const tier: Tier = space && this.activeMember(space.id, actor) ? this.tierOf(space.id, actor) : 'member';
@@ -1358,7 +1387,7 @@ export class FakeCommunity {
     const target = actor ? this.contentRow(a.p_target_type, a.p_target_id) : undefined;
     if (target && space && target.status === 'visible') {
       const live = this.reports.filter((r) => r.source === 'fan' && r.target_type === a.p_target_type && r.target_id === a.p_target_id && this.ms - this.t(r.created_at) < LIMITS.autoHide.windowHours * 3600 * MS && r.reporter_id);
-      const reporters = uniq(live.map((r) => r.reporter_id!)).filter((u) => this.ms - this.t(this.profiles.get(u)?.created_at ?? null) >= LIMITS.autoHide.reporterAccountDays * DAY);
+      const reporters = uniq(live.map((r) => r.reporter_id!)).filter((u) => this.ms - this.t(this.profiles.get(u)?.created_at ?? null) >= LIMITS.autoHide.reporterAccountDays * DAY && !!this.activeMember(space!.id, u));
       const weight = reporters.reduce((s, u) => s + (this.tierOf(space!.id, u) === 'trusted' ? 2 : 1), 0);
       const trusted = reporters.filter((u) => this.tierOf(space!.id, u) === 'trusted').length;
       const fast = FAST_HIDE_REASONS.includes(a.p_reason) && (trusted >= 1 || reporters.length >= 2);
@@ -1640,7 +1669,7 @@ export class FakeCommunity {
     let noticeId: Id | null = null;
     if (restricting.length && user) {
       noticeId = bundle;
-      this.notify(user, 'cm_mod', site, `mod:bundle:${bundle}`, a.p_actor, `bundle:${bundle}`, { bundle_id: bundle, ...(space ? { space_id: space.id } : {}) }, fx);
+      this.notify(user, 'cm_mod', site, `mod:bundle:${bundle}`, null, `bundle:${bundle}`, { bundle_id: bundle, ...(space ? { space_id: space.id } : {}) }, fx);
     }
     const heavy = items.some((i) => (i.action === 'mute' && (i.duration_s ?? 0) >= 86400) || i.action === 'community_mute' && (i.duration_s ?? 0) >= 86400 || i.action === 'ban' || i.action === 'community_ban' || (i.action === 'delete' && tt === 'post') || (i.action === 'hide' && tt === 'post'));
     return { bundle_id: bundle, action_ids: ids, notice_id: noticeId, notify_email: noticeId !== null && heavy, target_user: user, effects: fx };
@@ -1787,7 +1816,7 @@ export class FakeCommunity {
         }
       }
     }
-    this.notify(ap.user_id, 'cm_appeal', site, `appeal:${ap.id}`, a.p_actor, `appeal:${ap.id}`, { appeal_id: ap.id, bundle_id: ap.bundle_id, ...(space ? { space_id: space } : {}) }, fx);
+    this.notify(ap.user_id, 'cm_appeal', site, `appeal:${ap.id}`, null, `appeal:${ap.id}`, { appeal_id: ap.id, bundle_id: ap.bundle_id, ...(space ? { space_id: space } : {}) }, fx);
     return { appeal_id: ap.id, status: a.p_outcome, restored, bundle_id: bundle, target_user: ap.user_id, effects: fx };
   }
 
@@ -1873,7 +1902,7 @@ export class FakeCommunity {
     for (const r of a.p_rows) {
       const urls = [r.thumb_url, r.thumb_loop_url, r.still_url, r.loop_url, ...(r.webm_url ? [r.webm_url] : [])];
       if (!GIF_ID_RE.test(r.gif_id) || (r.provider !== 'klipy' && r.provider !== 'fixture') || r.w < 16 || r.w > 4000 || r.h < 16 || r.h > 4000
-        || urls.some((u) => !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]+)?\//.test(u) || /^https:\/\/[0-9.]+\//.test(u)) || (r.title ?? '').length > 200 || r.tags.length > 20) throw this.err('gif_invalid');
+        || urls.some((u) => !new RegExp(`^https://(${GIF_MEDIA_HOSTS[r.provider].map((h) => h.replace(/\./g, '\\.')).join('|')})/`).test(u)) || (r.title ?? '').length > 200 || r.tags.length > 20) throw this.err('gif_invalid');
     }
     for (const r of a.p_rows) {
       const ex = this.gifMedia.find((g) => g.provider === r.provider && g.gif_id === r.gif_id);
@@ -1929,7 +1958,7 @@ export class FakeCommunity {
         targetUser: authors.size ? uid : null, rule: a.p_rule, reason: a.p_reason, report: a.p_report ?? null, bundle, detail: { block_id: block.id, alt: media.title ?? '', places },
       });
       block.action_id ??= row.id;
-      if (authors.size) this.notify(uid, 'cm_mod', row.site_id, `mod:bundle:${bundle}`, a.p_actor, `bundle:${bundle}`, { bundle_id: bundle, ...(sp ? { space_id: sp.id } : {}) }, fx);
+      if (authors.size) this.notify(uid, 'cm_mod', row.site_id, `mod:bundle:${bundle}`, null, `bundle:${bundle}`, { bundle_id: bundle, ...(sp ? { space_id: sp.id } : {}) }, fx);
     }
     if (a.p_report != null) {
       const rep = this.reports.find((r) => r.id === a.p_report);
@@ -2667,7 +2696,6 @@ export class FakeCommunity {
         target: { type: head.target_type, id: head.target_id }, title: `${rs.length} ${rs.length === 1 ? 'report' : 'reports'} · ${reasons.map((x) => x).join(', ')}`, reasons, report_ids: rs.map((r) => r.id),
         report_count: rs.length, appeal_id: null, hidden: target?.status === 'hidden', assigned_to: rs.find((r) => r.assigned_to) ? this.assignee(rs.find((r) => r.assigned_to)!.assigned_to!) : null,
         author: head.target_author ? { id: head.target_author, handle: this.handleOf(head.target_author) ?? '' } : null, excerpt: target && 'body' in target ? clip((target as CmMessageRow).body ?? '', 120) : null,
-        notifier_email: rs.find((r) => r.is_notice && r.notifier?.email)?.notifier?.email ?? null,
       });
     }
     for (const ap of this.appeals.filter((p) => p.status === 'open')) {
@@ -2678,7 +2706,7 @@ export class FakeCommunity {
       items.push({
         key: `appeal:${ap.id}`, source: 'appeals', priority: 2, created_at: ap.created_at, sla_due_at: ap.due_at, space_id: sid, channel_id: null, target: { type: 'appeal', id: String(ap.id) },
         title: `Appeal by @${this.handleOf(ap.user_id) ?? ''} · ${rows.map((r) => r.action).join(' + ')}`, reasons: [], report_ids: [], report_count: 0, appeal_id: ap.id, hidden: false,
-        assigned_to: ap.assigned_to ? this.assignee(ap.assigned_to) : null, author: { id: ap.user_id, handle: this.handleOf(ap.user_id) ?? '' }, excerpt: clip(ap.body, 120), notifier_email: null,
+        assigned_to: ap.assigned_to ? this.assignee(ap.assigned_to) : null, author: { id: ap.user_id, handle: this.handleOf(ap.user_id) ?? '' }, excerpt: clip(ap.body, 120),
       });
     }
     const f = a.p_filter ?? 'all';
@@ -2686,6 +2714,25 @@ export class FakeCommunity {
     const start = Number(a.p_cursor ?? 0) || 0;
     const limit = Math.min(Math.max(a.p_limit ?? 50, 1), SIZES.historyMax);
     return { items: list.slice(start, start + limit), next_cursor: start + limit < list.length ? String(start + limit) : null };
+  }
+
+  /** F5 and F11: the email of a public notice never reaches a client; the route that mails the art. 16 decision reads it here, with the service role. */
+  rpc_cm_report_notifier(a: RpcArgs<'cm_report_notifier'>): RpcResult<'cm_report_notifier'> {
+    this.pre(a.p_actor);
+    const r = this.must(this.reports.find((x) => x.id === a.p_report), 'not_found');
+    if (this.staffRank(a.p_actor, r.space_id) < ROLE_RANK.probation) throw this.err('forbidden', { reason: 'not_staff' });
+    return { email: r.is_notice ? r.notifier?.email ?? null : null, reference: `N-${r.created_at.slice(2, 4)}${r.created_at.slice(5, 7)}-${String(r.id).padStart(4, '0')}` };
+  }
+
+  /** A shared limiter for the public notice form, where no user exists: the key is an HMAC of the caller and the day, made by the route. Fixed windows, the key is never returned. */
+  rpc_cm_notice_take(a: RpcArgs<'cm_notice_take'>): RpcResult<'cm_notice_take'> {
+    if (!a.p_key || a.p_key.length < 16 || a.p_key.length > 128 || a.p_window_s < 1 || a.p_max < 1) throw this.err('body_invalid');
+    const start = Math.floor(this.ms / (a.p_window_s * MS)) * a.p_window_s * MS;
+    const k = `${a.p_key}:${a.p_window_s}:${start}`;
+    const row = this.noticeHits.get(k) ?? { hits: 0, at: this.iso(start) };
+    if (row.hits >= a.p_max) return { retry_after: Math.max(1, Math.ceil((start + a.p_window_s * MS - this.ms) / MS)) };
+    row.hits += 1; this.noticeHits.set(k, row);
+    return { retry_after: 0 };
   }
 
   rpc_cm_queue_item(a: RpcArgs<'cm_queue_item'>): RpcResult<'cm_queue_item'> {
@@ -3028,7 +3075,9 @@ export class FakeCommunity {
     const pinned = new Set(this.pins.map((p) => p.message_id));
     res.purged.messages = drop(this.messages, (m) => age(m.created_at, 365) && !pinned.has(m.id) && !m.legal_hold);
     for (const m of this.messages) if (m.status === 'hidden' && m.wipe_at && this.t(m.wipe_at) <= this.ms && m.body !== null) { m.body = null; m.gif = null; m.entities = null; res.purged.hidden_text += 1; }
-    res.purged.edits = drop(this.messageEdits, (e) => age(e.edited_at, 30));
+    res.purged.edits = drop(this.messageEdits, (e) => age(e.edited_at, 30)) + drop(this.postEdits, (e) => age(e.edited_at, 30));
+    drop(this.rateHits, (h) => age(h.at, 1));
+    for (const [k, v] of [...this.noticeHits]) if (age(v.at, 2)) this.noticeHits.delete(k);
     for (const r of this.reports) if (r.status !== 'open' && !r.legal_hold && age(r.resolved_at, 365) && Object.keys(r.snapshot).length) { r.snapshot = {}; res.purged.reports += 1; }
     this.purging = true;
     res.purged.actions = drop(this.actions, (x) => age(x.at, 730));
@@ -3102,6 +3151,9 @@ export class FakeCommunity {
     for (const m of this.messages) if (m.author_id === uid) { m.status = 'deleted'; m.body = null; m.gif = null; m.entities = null; m.embed = null; m.author_id = null; }
     for (const c of this.comments) if (c.author_id === uid) { c.status = 'deleted'; c.body = null; c.gif = null; c.entities = null; c.author_id = null; }
     for (const p of this.posts) if (p.author_id === uid) { p.status = 'deleted'; p.body = null; p.body_text = null; p.summary = null; p.author_id = null; p.indexable = false; }
+    for (let i = this.messageEdits.length - 1; i >= 0; i--) if (!this.messages.some((m) => m.id === this.messageEdits[i]!.message_id) || this.messages.find((m) => m.id === this.messageEdits[i]!.message_id)!.status === 'deleted') this.messageEdits.splice(i, 1);
+    for (let i = this.postEdits.length - 1; i >= 0; i--) if (this.posts.find((p) => p.id === this.postEdits[i]!.post_id)?.status === 'deleted') this.postEdits.splice(i, 1);
+    for (let i = this.rateHits.length - 1; i >= 0; i--) if (this.rateHits[i]!.user === uid) this.rateHits.splice(i, 1);
     const gone = <T extends { user_id: Uuid }>(arr: T[]): void => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i]!.user_id === uid) arr.splice(i, 1); };
     gone(this.members); gone(this.sanctions); gone(this.reactions); gone(this.reads); gone(this.hearts); gone(this.pollVotes); gone(this.reminders); gone(this.requests); gone(this.applications);
     gone(this.appeals); gone(this.blocks); gone(this.filterHits); gone(this.rateBuckets); gone(this.digestSends); gone(this.notes); gone(this.notifications);

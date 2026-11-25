@@ -189,7 +189,7 @@ describe('C04 SQL cases (plan 11.15)', () => {
     const d = await SqlDriver.create(db);
     await seedWorld(d);
     const U = d.world.user;
-    await call(d, 'service', 'cm_gif_media_upsert', { p_rows: [{ provider: 'fixture', gif_id: 'a1', title: 'Happy dance', tags: [], rating: 'g', w: 480, h: 270, thumb_url: 'https://m.fixture.test/a/t.webp', thumb_loop_url: 'https://m.fixture.test/a/t.mp4', still_url: 'https://m.fixture.test/a/s.webp', loop_url: 'https://m.fixture.test/a/l.mp4', webm_url: null, resolved_at: new Date().toISOString() }] });
+    await call(d, 'service', 'cm_gif_media_upsert', { p_rows: [{ provider: 'fixture', gif_id: 'a1', title: 'Happy dance', tags: [], rating: 'g', w: 480, h: 270, thumb_url: 'https://media.fixture.test/a/t.webp', thumb_loop_url: 'https://media.fixture.test/a/t.mp4', still_url: 'https://media.fixture.test/a/s.webp', loop_url: 'https://media.fixture.test/a/l.mp4', webm_url: null, resolved_at: new Date().toISOString() }] });
     await call(d, 'service', 'cm_send', { p_actor: U.mira, p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: 'one', p_nonce: nonce(), p_gif: { p: 'fixture', id: 'a1' } });
     const t = uniqueText('post');
     const post = await call(d, 'service', 'cm_post_create', { p_actor: U.sol, p_space: d.world.space.stay, p_flair: 'Discussion', p_title: 'A fine title here', p_slug: 'a-fine-title-here', p_body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }, { type: 'gif', attrs: { p: 'fixture', id: 'a1', w: 480, h: 270 } }] }, p_body_text: t });

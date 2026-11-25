@@ -639,14 +639,16 @@ begin
   $f$;
 
   execute $f$
+  drop function if exists public.cm_post_edit(uuid, bigint, text, jsonb, text, text, jsonb, smallint, boolean);
   create or replace function public.cm_post_edit(p_actor uuid, p_post bigint, p_title text, p_body jsonb, p_body_text text, p_summary text default null,
-    p_cover jsonb default null, p_spoiler_arc_ord smallint default null, p_search_opt_in boolean default null) returns jsonb
+    p_cover jsonb default null, p_spoiler_arc_ord smallint default null, p_search_opt_in boolean default null, p_hold text default null, p_flag text default null) returns jsonb
     language plpgsql security definer set search_path = public as $$
   declare
     p public.cm_posts%rowtype;
     v_tier text;
     v_words integer;
     v_cover jsonb;
+    v_fx jsonb := '{}'::jsonb;
   begin
     perform public.cm_pre(p_actor);
     select * into p from public.cm_posts where id = p_post;
@@ -655,6 +657,8 @@ begin
     if p.status = 'deleted' then perform public.cm_raise('not_found'); end if;
     if p.status = 'hidden' then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'hidden')); end if;
     perform public.cm_assert_not_restricted(p_actor, p.space_id);
+    -- F1: a filter hold is refused on an edit (nothing is published, nothing is queued); a flag files a report
+    if p_hold is not null then perform public.cm_raise('edit_held'); end if;
     v_tier := public.cm_tier(p.space_id, p_actor);
     if p_title is null or char_length(p_title) < public.cm_const('titleMin') or char_length(p_title) > public.cm_const('titleMax') then perform public.cm_raise('title_invalid'); end if;
     if char_length(coalesce(p_body_text, '')) > public.cm_const('postBodyChars') then perform public.cm_raise('too_long', jsonb_build_object('limit', public.cm_const('postBodyChars'))); end if;
@@ -664,6 +668,7 @@ begin
     if char_length(coalesce(p_summary, '')) > public.cm_const('summary') then perform public.cm_raise('too_long', jsonb_build_object('limit', public.cm_const('summary'))); end if;
     if p_spoiler_arc_ord is not null and (p.site_id <> 'anime' or p_spoiler_arc_ord < 1) then perform public.cm_raise('spoiler_invalid'); end if;
     if p_cover is not null then v_cover := public.cm_c03_check_cover(p_cover); end if;
+    perform public.cm_rate_hit(p_actor, 'edit_post', v_tier);
     insert into public.cm_post_edits (post_id, old_title, old_body) values (p.id, p.title, p.body);
     update public.cm_posts set
       title = p_title, body = p_body, body_text = p_body_text, word_count = v_words, summary = p_summary,
@@ -672,7 +677,10 @@ begin
       search_opt_in = coalesce(p_search_opt_in, search_opt_in),
       edited_at = now(), updated_at = now()
     where id = p.id;
-    return jsonb_build_object('post', public.cm_c03_post_full(p.id, p_actor), 'held', p.status = 'held', 'effects', '{}'::jsonb);
+    if p_flag is not null then
+      v_fx := public.cm_c03_filter_row(p.site_id, p.space_id, 'post', p.id::text, p_actor, p_flag, jsonb_build_object('kind', 'post', 'title', p_title, 'body_text', left(coalesce(p_body_text, ''), 2000), 'flair', p.flair), v_fx);
+    end if;
+    return jsonb_build_object('post', public.cm_c03_post_full(p.id, p_actor), 'held', p.status = 'held', 'effects', v_fx);
   end $$;
   $f$;
 
@@ -688,6 +696,7 @@ begin
     if p.author_id is distinct from p_actor then perform public.cm_raise('not_author'); end if;
     if p.status = 'deleted' then perform public.cm_raise('not_found'); end if;
     update public.cm_posts set status = 'deleted', body = null, body_text = null, summary = null, indexable = false, pinned_at = null, featured_at = null, updated_at = now() where id = p.id;
+    delete from public.cm_post_edits where post_id = p.id;
     return jsonb_build_object('id', p.id);
   end $$;
   $f$;
@@ -837,12 +846,14 @@ begin
   $f$;
 
   execute $f$
-  create or replace function public.cm_comment_edit(p_actor uuid, p_comment bigint, p_body text, p_entities jsonb default null, p_remove_gif boolean default false) returns jsonb
+  drop function if exists public.cm_comment_edit(uuid, bigint, text, jsonb, boolean);
+  create or replace function public.cm_comment_edit(p_actor uuid, p_comment bigint, p_body text, p_entities jsonb default null, p_remove_gif boolean default false, p_hold text default null, p_flag text default null) returns jsonb
     language plpgsql security definer set search_path = public as $$
   declare
     c public.cm_comments%rowtype;
     v_body text := coalesce(p_body, '');
     v_keep boolean;
+    v_fx jsonb := '{}'::jsonb;
   begin
     perform public.cm_pre(p_actor);
     select * into c from public.cm_comments where id = p_comment;
@@ -851,14 +862,19 @@ begin
     if c.status = 'deleted' then perform public.cm_raise('not_found'); end if;
     if c.status = 'hidden' then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'hidden')); end if;
     perform public.cm_assert_not_restricted(p_actor, c.space_id);
+    if p_hold is not null then perform public.cm_raise('edit_held'); end if;
     if now() - c.created_at > make_interval(secs => public.cm_const('editWindowComment')) then perform public.cm_raise('edit_window'); end if;
     if char_length(v_body) > public.cm_const('commentBody') then perform public.cm_raise('too_long', jsonb_build_object('limit', public.cm_const('commentBody'))); end if;
     v_keep := not coalesce(p_remove_gif, false) and c.gif is not null and c.gif->>'removed' is null;
     if v_body ~ '^\s*$' and not v_keep then perform public.cm_raise('body_invalid'); end if;
+    perform public.cm_rate_hit(p_actor, 'edit_comment', public.cm_tier(c.space_id, p_actor));
     update public.cm_comments set
       body = v_body, entities = coalesce(p_entities, entities), gif = case when coalesce(p_remove_gif, false) then null else gif end, edited_at = now()
-    where id = c.id;
-    return jsonb_build_object('comment', public.cm_c03_comment_out(c.id, p_actor, false));
+    where id = c.id returning * into c;
+    if p_flag is not null then
+      v_fx := public.cm_c03_filter_row(c.site_id, c.space_id, 'comment', c.id::text, p_actor, p_flag, jsonb_build_object('kind', 'comment', 'body', nullif(v_body, ''), 'gif', c.gif, 'post_id', c.post_id), v_fx);
+    end if;
+    return jsonb_build_object('comment', public.cm_c03_comment_out(c.id, p_actor, false), 'effects', v_fx);
   end $$;
   $f$;
 
@@ -898,6 +914,9 @@ begin
     if public.cm_role_in(v_space, p_actor) is null then perform public.cm_raise('not_member'); end if;
     if v_author is not null and public.cm_blocked(v_author, p_actor) then perform public.cm_raise('blocked'); end if;
     if p_on then
+      if not exists (select 1 from public.cm_hearts where target_type = p_target_type and target_id = p_target_id and user_id = p_actor) then
+        perform public.cm_rate_hit(p_actor, 'heart', public.cm_tier(v_space, p_actor));
+      end if;
       insert into public.cm_hearts (target_type, target_id, user_id) values (p_target_type, p_target_id, p_actor) on conflict (target_type, target_id, user_id) do nothing;
     else
       delete from public.cm_hearts where target_type = p_target_type and target_id = p_target_id and user_id = p_actor;

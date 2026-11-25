@@ -87,7 +87,13 @@ select pg_temp.run_plan('4 cm_post_comments (function)', $q$select public.cm_pos
 -- 5. cm_queue: open reports of a space by priority then age
 select pg_temp.run_plan('5 open reports', $q$select * from public.cm_reports where space_id = (select v::bigint from cm_x where k = 'sp') and status = 'open' order by priority, created_at limit 50$q$);
 select pg_temp.run_plan('5 cm_queue (function)', $q$select public.cm_queue(p_actor => (select v::uuid from cm_x where k = 'mo'), p_space => (select v::bigint from cm_x where k = 'sp'))$q$);
--- 6. cm_request_board: the votes of a site
+-- 6. cm_request_board: the votes of a site, and the plays of the last 90 days of each group (security review F18: 2 quizzes of 1,500 plays for every kpop group)
+insert into public.quizzes (creator_id, group_id, title, slug, questions)
+  select (select id from public.profiles limit 1), g.id, 'explain ' || g.id, 'explain-q-' || g.id || '-' || n, '[1,2,3]'::jsonb from public.groups g, generate_series(1, 2) n where g.site_id = 'kpop';
+insert into public.plays (quiz_id, score, total_questions, created_at)
+  select q.id, 0, 10, now() - (random() * 120 || ' days')::interval from public.quizzes q, generate_series(1, 1500) where q.slug like 'explain-q-%';
+analyze public.plays;
+select pg_temp.run_plan('6 plays90 of one group', $q$select count(*) from public.plays pl join public.quizzes q on q.id = pl.quiz_id where q.group_id = (select min(id) from public.groups where site_id = 'kpop') and pl.created_at >= now() - interval '90 days'$q$);
 select pg_temp.run_plan('6 votes by target', $q$select target, count(*) from public.cm_space_requests where site_id = 'kpop' and withdrawn_at is null group by target$q$);
 select pg_temp.run_plan('6 cm_request_board (function)', $q$select public.cm_request_board(p_site => 'kpop')$q$);
 

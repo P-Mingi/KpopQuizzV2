@@ -533,4 +533,12 @@ describe('C01-core: identity, membership, roles, spaces', () => {
     expect(await one(db, `select public.cm_is_staff_of_site('anime', $1)`, [U.mod])).toBe(false);
     expect(await one(db, `select public.cm_global_role($1)`, [U.owner])).toBe('owner');
   });
+
+  it('public reads of staff and member rows leave out the private columns (security review F2)', async () => {
+    const r = await as(db, 'anon', 'select role from public.cm_staff');
+    expect(r.err).toBeUndefined();
+    for (const col of ['note', 'granted_by']) expect((await as(db, 'anon', `select ${col} from public.cm_staff`)).err, col).toMatch(/permission denied/);
+    for (const col of ['last_seen_at', 'probation_until', 'last_staff_action_at']) expect((await as(db, 'authenticated', `select ${col} from public.cm_members`)).err, col).toMatch(/permission denied/);
+    expect((await as(db, 'authenticated', 'select role, joined_at from public.cm_members')).err).toBeUndefined();
+  });
 });

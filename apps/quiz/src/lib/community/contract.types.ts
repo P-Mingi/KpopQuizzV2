@@ -347,7 +347,6 @@ export interface CmQueueItem {
   space_id: Id | null; channel_id: Id | null; target: { type: ReportTargetType | 'appeal'; id: string };
   title: string; reasons: ReportReason[]; report_ids: Id[]; report_count: number; appeal_id: Id | null;
   hidden: boolean; assigned_to: { id: Uuid; handle: string; /** Display name, for "Lucie is looking at this". */ name?: string } | null; author: { id: Uuid; handle: string } | null; excerpt: string | null;
-  /** The email a public notice came with (art. 16 decision email): staff views only, null for every other report. Always present in an answer; optional in the type so earlier fixtures compile. */ notifier_email?: string | null;
 }
 export interface CmQueuePage { items: CmQueueItem[]; next_cursor: string | null }
 export interface CmStaffMessage { id: Id; seq: number; author: CmAuthor | null; body: string | null; gif: GifStored | null; status: ContentStatus; at: Iso; reported: boolean }
@@ -461,7 +460,7 @@ export interface CmRpcMap {
     result: PostResult;
   };
   cm_post_edit: {
-    args: Svc<{ p_post: Id; p_title: string; p_body: CmDoc; p_body_text: string; p_summary?: string | null; p_cover?: CmPostRow['cover']; p_spoiler_arc_ord?: number | null; p_search_opt_in?: boolean }>;
+    args: Svc<{ p_post: Id; p_title: string; p_body: CmDoc; p_body_text: string; p_summary?: string | null; p_cover?: CmPostRow['cover']; p_spoiler_arc_ord?: number | null; p_search_opt_in?: boolean; p_hold?: FilterCategory | null; p_flag?: FilterCategory | null }>;
     result: PostResult;
   };
   cm_post_delete: { args: Svc<{ p_post: Id }>; result: { id: Id } };
@@ -470,7 +469,7 @@ export interface CmRpcMap {
     args: Svc<{ p_post: Id; p_parent?: Id | null; p_body?: string | null; p_entities?: CmEntities | null; p_gif?: GifInput | null; p_hold?: FilterCategory | null; p_flag?: FilterCategory | null }>;
     result: CommentResult;
   };
-  cm_comment_edit: { args: Svc<{ p_comment: Id; p_body: string; p_entities?: CmEntities | null; p_remove_gif?: boolean }>; result: { comment: CmCommentOut } };
+  cm_comment_edit: { args: Svc<{ p_comment: Id; p_body: string; p_entities?: CmEntities | null; p_remove_gif?: boolean; p_hold?: FilterCategory | null; p_flag?: FilterCategory | null }>; result: { comment: CmCommentOut; effects?: CmEffects } };
   cm_comment_delete: { args: Svc<{ p_comment: Id }>; result: { id: Id; post_id: Id } };
   cm_heart: { args: Svc<{ p_target_type: HeartTarget; p_target_id: Id; p_on: boolean }>; result: HeartResult };
   cm_poll_vote: { args: Svc<{ p_poll: Id; p_option_id: number }>; result: PollVoteResult };
@@ -546,6 +545,8 @@ export interface CmRpcMap {
   // ---- staff reads (service role behind the staff check)
   cm_queue: { args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_filter?: CmQueueItem['source'] | 'all'; p_cursor?: string | null; p_limit?: number }>; result: CmQueuePage };
   cm_queue_item: { args: Svc<{ p_key: string; p_radius?: number }>; result: CmQueueDetail };
+  cm_report_notifier: { args: Svc<{ p_report: Id }>; result: { email: string | null; reference: string } };
+  cm_notice_take: { args: { p_key: string; p_window_s: number; p_max: number }; result: { retry_after: number } };
   cm_notice_of: { args: Svc<{ p_user: Uuid; p_id: Id }>; result: CmNotice };
   cm_audit: { args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_staff?: Uuid | null; p_action?: ModAction | null; p_from?: Iso | null; p_cursor?: string | null; p_limit?: number }>; result: CmAuditPage };
   cm_member_list: { args: Svc<{ p_space: Id; p_q?: string | null; p_cursor?: string | null; p_limit?: number }>; result: { members: Array<{ user: CmAuthor; role: MemberRole; probation_until: Iso | null; joined_at: Iso; tier: Tier; sanctions: Array<{ kind: SanctionKind; ends_at: Iso | null; rule: RuleCode | null }>; notes: Array<{ id: Id; body: string; at: Iso }> }>; next_cursor: string | null } };
@@ -606,7 +607,7 @@ export const CM_RPC_GRANTS = {
   cm_filter_upsert: 'service', cm_link_upsert: 'service', cm_rules_extra_approve: 'service', cm_application_decide: 'service',
   cm_gif_gate: 'service', cm_gif_media_upsert: 'service', cm_gif_block: 'service', cm_gif_unblock: 'service', cm_gif_term_upsert: 'service',
   cm_gif_blocklist: 'service', cm_gif_block_list: 'service', cm_rate_take: 'service', cm_daily: 'service', cm_daily_thread: 'service', cm_digest_batch: 'service',
-  cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_notice_of: 'service', cm_audit: 'service', cm_member_list: 'service',
+  cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_notice_of: 'service', cm_report_notifier: 'service', cm_notice_take: 'service', cm_audit: 'service', cm_member_list: 'service',
   cm_staff_list: 'service', cm_application_list: 'service', cm_admin_spaces: 'service', cm_site_facts: 'service', cm_stats: 'service',
   cm_sanction_list: 'service', cm_filter_list: 'service', cm_filter_propose: 'service', cm_filter_proposals: 'service', cm_filter_decide: 'service', cm_rest_dismiss: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
   cm_around: 'authenticated', cm_member_search: 'authenticated', cm_reactors: 'authenticated', cm_my_notice: 'authenticated',
@@ -634,11 +635,11 @@ export const CM_RPC_PARAMS = {
   cm_message_out: ['p_message'],
   cm_room_state: ['p_channel'],
   cm_post_create: ['p_actor', 'p_space', 'p_flair', 'p_title', 'p_slug', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in', 'p_poll', 'p_hold', 'p_flag', 'p_series_group_id'],
-  cm_post_edit: ['p_actor', 'p_post', 'p_title', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in'],
+  cm_post_edit: ['p_actor', 'p_post', 'p_title', 'p_body', 'p_body_text', 'p_summary', 'p_cover', 'p_spoiler_arc_ord', 'p_search_opt_in', 'p_hold', 'p_flag'],
   cm_post_delete: ['p_actor', 'p_post'],
   cm_post_pin: ['p_actor', 'p_post', 'p_on'],
   cm_comment: ['p_actor', 'p_post', 'p_parent', 'p_body', 'p_entities', 'p_gif', 'p_hold', 'p_flag'],
-  cm_comment_edit: ['p_actor', 'p_comment', 'p_body', 'p_entities', 'p_remove_gif'],
+  cm_comment_edit: ['p_actor', 'p_comment', 'p_body', 'p_entities', 'p_remove_gif', 'p_hold', 'p_flag'],
   cm_comment_delete: ['p_actor', 'p_comment'],
   cm_heart: ['p_actor', 'p_target_type', 'p_target_id', 'p_on'],
   cm_poll_vote: ['p_actor', 'p_poll', 'p_option_id'],
@@ -688,6 +689,8 @@ export const CM_RPC_PARAMS = {
   cm_queue: ['p_actor', 'p_space', 'p_site', 'p_filter', 'p_cursor', 'p_limit'],
   cm_queue_item: ['p_actor', 'p_key', 'p_radius'],
   cm_notice_of: ['p_actor', 'p_user', 'p_id'],
+  cm_report_notifier: ['p_actor', 'p_report'],
+  cm_notice_take: ['p_key', 'p_window_s', 'p_max'],
   cm_audit: ['p_actor', 'p_space', 'p_site', 'p_staff', 'p_action', 'p_from', 'p_cursor', 'p_limit'],
   cm_member_list: ['p_actor', 'p_space', 'p_q', 'p_cursor', 'p_limit'],
   cm_staff_list: ['p_actor', 'p_space'],
@@ -806,7 +809,7 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['GET'], path: '/api/community/cards/quiz', who: 'anyone', lane: 'B', flag: 'chat', rpcs: [], note: 'resolves a pasted quiz URL of the allowed site' },
   { method: ['POST'], path: '/api/community/reports', who: 'signed_in', lane: 'D', flag: 'community', rpcs: ['cm_report'], body: 'ReportBody' },
   { method: ['GET'], path: '/api/community/reports', who: 'signed_in', lane: 'D', flag: 'community', rpcs: ['cm_my_reports'], note: 'Settings: your reports' },
-  { method: ['POST'], path: '/api/community/notice', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_report'], body: 'NoticeFormBody', note: 'public form, IP-hash limiter, honeypot field `website`' },
+  { method: ['POST'], path: '/api/community/notice', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_report', 'cm_notice_take'], body: 'NoticeFormBody', note: 'public form, IP-hash limiter, honeypot field `website`' },
   { method: ['GET', 'POST'], path: '/api/community/blocks', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_block', 'cm_my_blocks'], body: 'BlockBody' },
   { method: ['GET', 'POST'], path: '/api/community/requests', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_request_board', 'cm_vote_request'], body: 'RequestBody', note: 'POST: eligible voters' },
   { method: ['GET', 'POST'], path: '/api/community/apply', who: 'adult_18', lane: 'D', flag: 'community', rpcs: ['cm_apply', 'cm_apply_withdraw', 'cm_apply_status'], body: 'ApplyBody', note: 'GET: the fan\'s own application and eligibility (CmApplyStatus)' },
@@ -815,7 +818,7 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/events', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_event_upsert', 'cm_list_events'], body: 'EventBody' },
   { method: ['POST'], path: '/api/community/events/[id]/remind', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_event_remind'] },
   { method: ['GET', 'POST'], path: '/api/community/mod/queue', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_queue', 'cm_queue_item', 'cm_queue_claim', 'cm_queue_reveal'], note: '404 for everyone else; GET key= with radius= (10 to 50); POST { reveal: key } logs one audit line' },
-  { method: ['POST'], path: '/api/community/mod/actions', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_mod_act', 'cm_mod_undo', 'cm_notice_of'], body: 'ModActBody', note: 'cm_notice_of builds the statement of the heavy-case email' },
+  { method: ['POST'], path: '/api/community/mod/actions', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_mod_act', 'cm_mod_undo', 'cm_notice_of', 'cm_report_notifier'], body: 'ModActBody', note: 'cm_notice_of builds the statement of the heavy-case email' },
   { method: ['GET'], path: '/api/community/mod/log', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_audit'] },
   { method: ['GET', 'POST'], path: '/api/community/mod/appeals/[id]', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_appeal_decide'] },
   { method: ['GET', 'POST', 'PATCH'], path: '/api/community/mod/channels', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_channel_create', 'cm_channel_update'] },
@@ -869,5 +872,5 @@ export const CM_TABLES = [
   'cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders',
   'cm_posts', 'cm_post_edits', 'cm_comments', 'cm_hearts', 'cm_polls', 'cm_poll_votes',
   'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets',
-  'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals',
+  'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals', 'cm_rate_hits', 'cm_notice_hits',
 ] as const;
