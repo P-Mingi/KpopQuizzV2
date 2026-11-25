@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     return spaceMetadata({ site: 'hub', slug: 'lounge', rest, searchParams: await searchParams });
   }
   if (isLegacyKind(space)) return legacyMetadata({ params: Promise.resolve({ kind: space, id: rest[0] ?? '' }) });
-  if (!communityOn() || isReservedSlug(space)) return {};
+  if (!communityOn() || (isReservedSlug(space) && space !== 'lounge')) return {};
   return spaceMetadata({ site: 'anime', slug: space, rest, searchParams: await searchParams });
 }
 
@@ -46,6 +46,6 @@ export default async function CommunitySpaceRoute({ params, searchParams }: Prop
     }
     return LegacyPostPage({ params: Promise.resolve({ kind: space, id: rest[0]! }) });
   }
-  if (!communityOn() || isReservedSlug(space)) notFound();
+  if (!communityOn() || (isReservedSlug(space) && space !== 'lounge')) notFound();
   return SpacePage({ site: 'anime', slug: space, rest, searchParams: await searchParams });
 }

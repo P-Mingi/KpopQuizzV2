@@ -217,7 +217,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
           </div>
           <h2 className="cm-h3" style={{ marginTop: 20 }}>Alerts</h2>
           {([['Mentions and replies in the bell', mentions, setMentions], ['Weekly email digest', digest, setDigest]] as const).map(([label, on, set]) => (
-            <div key={label} className="cm-switch"><span id={`sw-${label}`}>{label}</span><button type="button" role="switch" aria-checked={on} aria-labelledby={`sw-${label}`} onClick={() => set(!on)}><i /></button></div>
+            <div key={label} className="cm-switch"><span id={`sw-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{label}</span><button type="button" role="switch" aria-checked={on} aria-labelledby={`sw-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} onClick={() => set(!on)}><i /></button></div>
           ))}
           {err ? <Banner tone="no" role="alert"><p>{err}</p></Banner> : null}
           <div className="cm-actions-row"><UxButton variant="primary" disabled={busy} onClick={() => void finish()}>Done</UxButton></div>

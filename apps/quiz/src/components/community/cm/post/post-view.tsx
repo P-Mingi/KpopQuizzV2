@@ -8,6 +8,7 @@ import { UxAvatar } from '@/components/ux-v1/avatar';
 import { gifProvider } from '@/lib/community/flags';
 import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
+import { spaceLabel } from '@/lib/community/space-label';
 
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
@@ -28,7 +29,7 @@ export type { Series, SeriesMap } from './series-of';
 
 interface Props {
   post: CmPostFull;
-  space: Pick<CmSpaceView, 'id' | 'slug' | 'name' | 'kind'>;
+  space: Pick<CmSpaceView, 'id' | 'slug' | 'name' | 'kind' | 'fandom_name'>;
   comments: CmCommentPage | null;
   commentsFailed: boolean;
   nowMs: number;
@@ -58,7 +59,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
   );
   return (
     <article className="cm-post" data-testid="post-view">
-      <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
+      <Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
       {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Usually under 12 hours. Only you can see it.</b></p></Banner> : null}
       <div className="cm-row-wrap">
         <span className="cm-flair">{post.flair}</span>
@@ -71,7 +72,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
         <div>
           {a ? <ProfileCard author={a} spaceSlug={space.slug} spaceId={space.id}>@{a.handle}</ProfileCard> : <span className="cm-h3">{post.author_kind === 'system' ? 'Daily thread · Automatic' : 'Fan'}</span>}
           {a?.flair ? <> <span className="cm-flair cm-flair-staff">{a.flair}</span></> : null}
-          <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{space.name} {'·'} {post.flair}</Link></div>
+          <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{spaceLabel(space)} {'·'} {post.flair}</Link></div>
         </div>
         <span className="cm-spacer" />
         <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} />

@@ -3,6 +3,7 @@
 
 import { UxPage } from '@/components/ux-v1/page';
 import { readSpaces } from '@/lib/community/server/reads';
+import { fandomWord, spaceLabel } from '@/lib/community/space-label';
 import { SITE } from '@/lib/site/registry';
 
 import { OnboardingFlow } from '../onboarding/onboarding-flow';
@@ -24,11 +25,11 @@ export async function WelcomePage({ site, searchParams }: { site: SiteId; search
   const joinId = /^\d{1,12}$/.test(one('join') ?? '') ? Number(one('join')) : null;
   const spaces = ((await readSpaces(site)) ?? []).filter((s) => s.status === 'open');
   const joining = joinId ? spaces.find((s) => s.id === joinId) ?? null : null;
-  const suggestions: Suggestion[] = spaces.slice(0, 4).map((s) => ({ id: s.id, slug: s.slug, name: s.name, kind: s.kind, why: s.kind === 'lounge' ? 'The room for every fan' : `Because you play ${s.fandom_name ?? s.name} quizzes:` }));
+  const suggestions: Suggestion[] = spaces.slice(0, 4).map((s) => ({ id: s.id, slug: s.slug, name: spaceLabel(s), kind: s.kind, why: s.kind === 'lounge' ? 'The room for every fan' : `Because you play ${fandomWord(s)} quizzes:` }));
   return (
     <UxPage width="text" className="cm-page">
       <CmViewerProvider>
-        <OnboardingFlow siteName={SITE.brand.name} next={next} joinSpaceId={joining?.id ?? null} joinSpaceName={joining?.name ?? null} suggestions={suggestions} changed={[]} />
+        <OnboardingFlow siteName={SITE.brand.name} next={next} joinSpaceId={joining?.id ?? null} joinSpaceName={joining ? spaceLabel(joining) : null} suggestions={suggestions} changed={[]} />
       </CmViewerProvider>
     </UxPage>
   );

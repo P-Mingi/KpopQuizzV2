@@ -203,3 +203,9 @@ a.cm-card:hover { border-color: var(--ux-edge); box-shadow: var(--ux-shadow-card
 .cm-your { min-height: 168px; }
 .cm-your-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .cm-your-chips a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 999px; background: var(--ux-surface); color: var(--ux-ink); text-decoration: none; font-weight: 600; }
+
+/* The header button reads "Join STAY space" (board S04); on a phone the name goes (the accessible name keeps it) so the header never wraps (CLS). */
+@media (max-width: 639px) { .cm-join-name { display: none; } }
+
+/* Chips that are radios (role=radio, aria-checked) look like the pressed chips of a0.css; aria-pressed is not allowed on a radio (axe critical). */
+button.ux-chip[role="radio"][aria-checked="true"] { background: var(--ux-ink); color: var(--ux-paper); }

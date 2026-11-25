@@ -30,7 +30,7 @@ export function SpaceHeader({ space, chatLanding }: { space: CmSpaceView; chatLa
           {opened ? <span>opened {opened}</span> : null}
         </div>
       </div>
-      {space.status === 'open' ? <JoinButton spaceId={space.id} slug={space.slug} name={space.name} {...(chatLanding ? { landing: chatLanding } : {})} inviteOnly={space.access === 'invite'} /> : null}
+      {space.status === 'open' ? <JoinButton spaceId={space.id} slug={space.slug} name={spaceLabel(space)} {...(chatLanding ? { landing: chatLanding } : {})} inviteOnly={space.access === 'invite'} /> : null}
     </header>
   );
 }
@@ -65,7 +65,7 @@ export function SpaceBanners({ space, loungePath }: { space: CmSpaceView; lounge
       ) : null}
       {space.status === 'open' && space.access === 'invite' ? <Banner icon="shield"><p>This space is in beta. Have an invite code?</p></Banner> : null}
       <BanNote spaceId={space.id} spaceLabel={spaceLabel(space)} />
-      <SanctionBanner spaceId={space.id} spaceName={space.name} />
+      <SanctionBanner spaceId={space.id} spaceName={spaceLabel(space)} />
     </>
   );
 }

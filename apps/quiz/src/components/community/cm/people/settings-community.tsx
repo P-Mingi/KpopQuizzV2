@@ -20,10 +20,12 @@ import { useCmRefresh, useCmViewer, CmViewerProvider } from '../viewer';
 import type { CmBlockView, CmReportSummary } from '@/lib/community/contract.types';
 
 function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }): React.ReactElement {
+  // An id with a space cannot be named by aria-labelledby (axe critical): a slug.
+  const id = `cm-sw-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
     <div className="cm-switch">
-      <span><b id={`cm-sw-${label}`}>{label}</b>{sub ? <small className="cm-muted" style={{ display: 'block' }}>{sub}</small> : null}</span>
-      <button type="button" role="switch" aria-checked={on} aria-labelledby={`cm-sw-${label}`} onClick={() => onChange(!on)}><i /></button>
+      <span><b id={id}>{label}</b>{sub ? <small className="cm-muted" style={{ display: 'block' }}>{sub}</small> : null}</span>
+      <button type="button" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => onChange(!on)}><i /></button>
     </div>
   );
 }

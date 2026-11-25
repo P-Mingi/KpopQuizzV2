@@ -8,3 +8,9 @@ export function spaceLabel(s: Pick<CmSpaceView, 'kind' | 'name' | 'fandom_name'>
   if (f && /\bspace$/i.test(f)) return f;
   return `${f || s.name} space`;
 }
+
+/** The fandom word without the label's "space": "STAY space" gives "STAY", a fandom space without one gives its name. For "Because you play STAY quizzes". */
+export function fandomWord(s: Pick<CmSpaceView, 'name' | 'fandom_name'>): string {
+  const f = s.fandom_name?.trim();
+  return f ? f.replace(/\s+space$/i, '') || s.name : s.name;
+}

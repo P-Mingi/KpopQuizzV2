@@ -11,6 +11,7 @@ import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/serv
 import { readBoard, readComments, readEvents, readOwnHeldPost, readPost, readSpace } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
 import { crossHref } from '@/lib/community/site';
+import { spaceLabel } from '@/lib/community/space-label';
 import { parsePostParam } from '@/lib/community/slugs';
 import { SITE } from '@/lib/site/registry';
 
@@ -76,10 +77,10 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
   const chatPath = `${base}/chat/general`;
   const loungePath = site === 'hub' || space.kind === 'lounge' ? null : '/community/lounge';
   const series = await seriesOf(space, site);
-  const crumbs = [{ label: 'Community', href: '/community' }, { label: space.name }];
+  const crumbs = [{ label: 'Community', href: '/community' }, { label: spaceLabel(space) }];
   const head = (tab: 'overview' | 'posts' | 'about'): React.ReactElement => (
     <>
-      <Crumbs items={tab === 'overview' ? crumbs : [{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: tab === 'posts' ? 'Posts' : 'About' }]} />
+      <Crumbs items={tab === 'overview' ? crumbs : [{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: base }, { label: tab === 'posts' ? 'Posts' : 'About' }]} />
       <SpaceHeader space={space} chatLanding={chat ? chatPath : undefined} />
       <SpaceBanners space={space} loungePath={loungePath} />
       <SpaceTabs slug={slug} current={tab} chat={chat} chatPath={chatPath} />
@@ -108,11 +109,11 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
     const isLounge = site === 'anime' && space.kind === 'lounge';
     const seriesChoices = isLounge ? (await readSeriesChoices()) ?? [] : [];
-    const editorSpaces = [{ id: space.id, slug: space.slug, name: space.name, flairs, anime: site === 'anime' && series !== null, lounge: isLounge && seriesChoices.length > 0 }];
+    const editorSpaces = [{ id: space.id, slug: space.slug, name: spaceLabel(space), flairs, anime: site === 'anime' && series !== null, lounge: isLounge && seriesChoices.length > 0 }];
     const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, seriesChoices, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
-        <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: edit ? 'Edit' : 'Write' }]} />
+        <Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: base }, { label: edit ? 'Edit' : 'Write' }]} />
         {space.status !== 'open' ? <LoadError message="This space is resting. Everything stays readable." href={base} /> : edit ? <EditLoader postId={edit} editorProps={props} /> : <PostEditor {...props} />}
       </CmViewerProvider></UxPage>
     );

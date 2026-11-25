@@ -10,10 +10,9 @@ import { UxButton } from '@/components/ux-v1/button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { appHref } from '@/lib/community/client';
 
+import { sanctionBanner } from '../safety/sanction-model';
 import { Banner } from '../ui';
 import { useCmViewer } from '../viewer';
-
-const fmt = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 export function SanctionBanner({ spaceId, spaceName }: { spaceId: number; spaceName: string }): React.ReactElement | null {
   const v = useCmViewer();
@@ -33,12 +32,10 @@ export function SanctionBanner({ spaceId, spaceName }: { spaceId: number; spaceN
   // A ban and an age hold are drawn by lane D's SpaceBanNotice and CommunityBanNotice (home/ban-note.tsx); only a mute stays here.
   if (s.kind !== 'mute') return null;
   const notice = s.notice_id !== null ? `/community/notices/${s.notice_id}` : null;
-  const until = s.ends_at ? fmt(s.ends_at) : null;
-  const text = s.kind === 'mute'
-    ? `You are muted in ${spaceName}${until ? ` until ${until}` : ''}.${s.rule ? ` Rule ${s.rule.replace(/^R/, '')}.` : ''}`
-    : `You cannot take part in ${spaceName}${until ? ` until ${until}` : ''}. You can still read posts.`;
+  // Lane D's model writes the sentence with the rule line ("Rule R5: no fan wars."), in the same words as every other banner.
+  const text = sanctionBanner(s, { spaceLabel: spaceName }).text;
   return (
-    <Banner icon={s.kind === 'mute' ? 'mute' : 'shield'} tone="warn">
+    <Banner icon="mute" tone="warn">
       <p suppressHydrationWarning>{text}</p>
       {notice ? <div className="cm-row-wrap"><Link className="ux-btn ux-btn-ghost ux-btn-sm" href={notice}>See the notice</Link><Link className="ux-btn ux-btn-ghost ux-btn-sm" href={notice}>Appeal</Link></div> : null}
     </Banner>
