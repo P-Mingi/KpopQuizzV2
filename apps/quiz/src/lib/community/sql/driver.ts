@@ -156,6 +156,15 @@ export class SqlDriver implements CaseDriver {
     const q = await this.db.query<{ id: string }>('insert into public.quizzes (group_id, creator_id) values ($1, $2) returning id', [this.world.group[group], this.world.user.mingi]);
     await this.db.query(`insert into public.plays (quiz_id, player_id, created_at) values ($1, $2, now() - make_interval(days => $3::int))`, [q.rows[0]!.id, this.world.user[user], daysAgo]);
   }
+  async bellActors(user: string): Promise<Array<string | null>> {
+    const r = await this.db.query<{ a: string | null }>(`select e ->> 'actor' as a from public.creator_notifications n, jsonb_array_elements(coalesce(n.sources, '[]'::jsonb)) e where n.user_id = $1 and n.type like 'cm\\_%' order by n.created_at, n.id`, [this.world.user[user]]);
+    return r.rows.map((x) => x.a);
+  }
+  async editCounts(): Promise<{ messages: number; posts: number }> {
+    const r = await this.db.query<{ m: number; p: number }>('select (select count(*) from public.cm_message_edits)::int as m, (select count(*) from public.cm_post_edits)::int as p');
+    return { messages: r.rows[0]!.m, posts: r.rows[0]!.p };
+  }
+  async setPlatformBan(user: string): Promise<void> { await this.db.query('update public.profiles set banned_at = now() where id = $1', [this.world.user[user]]); }
   async defineBadge(id: string): Promise<void> {
     await this.db.query(`insert into public.badge_definitions (id, name, description, icon_type, color_bg, color_stroke, color_text) values ($1, 'Founding member', 'x', 'globe', '#fff', '#000', '#000') on conflict do nothing`, [id]);
   }

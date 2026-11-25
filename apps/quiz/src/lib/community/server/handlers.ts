@@ -2,7 +2,9 @@
 // route tests against the fake store. Order of every handler: lib/community/server/route-kit.ts `run`. Staff handlers answer 404 to
 // everyone who is not staff at aal2. The admin handlers live in admin-handlers.ts (they need requireAdmin first).
 
-import { clientIp, ipHash } from '@/lib/passport/ticket';
+import { createHmac } from 'node:crypto';
+
+import { clientIp } from '@/lib/passport/ticket';
 import { SITE, siteConfig } from '@/lib/site/registry';
 
 import { emailOn } from '../flags';
@@ -75,24 +77,6 @@ const noticeBody = obj({
   website: opt(str(0, 200)),
 });
 
-const buckets = new Map<string, { start: number; n: number }>();
-const HOUR = 3_600_000;
-
-/** True while this hash may still send a notice at `now` (5 an hour). */
-export function noticeUnderLimit(hash: string, now: number): boolean {
-  if (buckets.size > 5000) for (const [k, v] of buckets) if (now - v.start >= HOUR) buckets.delete(k);
-  const b = buckets.get(hash);
-  if (!b || now - b.start >= HOUR) {
-    buckets.set(hash, { start: now, n: 1 });
-    return true;
-  }
-  b.n += 1;
-  return b.n <= MODERATION.publicNoticePerHour;
-}
-export function resetNoticeLimit(): void {
-  buckets.clear();
-}
-
 /** F4: the URL of a public notice is an http(s) link to one of our three sites, with no credentials and no fragment games; anything else is refused. */
 export function noticeUrl(raw: string): string | null {
   const t = raw.trim();
@@ -110,12 +94,19 @@ export function noticeUrl(raw: string): string | null {
   return ours.some((d) => host === d || host.endsWith(`.${d}`)) ? u.toString() : null;
 }
 
-/** The limiter of the public form (5 an hour per hashed address). In memory per instance until lane A gives a shared RPC (`cm_notice_take`, request F4): the port is
- *  `NoticeLimiter`, replaced by that call without touching the route. */
-export type NoticeLimiter = (hash: string, now: number) => Promise<boolean> | boolean;
-let limiter: NoticeLimiter = noticeUnderLimit;
+/** The key of the public form's limiter (F4): an HMAC of the caller's address and the UTC day with the server secret that already hashes addresses
+ *  (`NET_IP_HASH_SALT`), never the raw address, no new variable. If it is unset the key falls back to another server-only secret (the service role key), so the limiter neither lets everyone through nor refuses everyone. */
+export function noticeKey(ip: string | null, now: Date): string {
+  const secret = process.env.NET_IP_HASH_SALT?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || 'no-secret';
+  return createHmac('sha256', secret).update(`${ip ?? 'no-address'}|${now.toISOString().slice(0, 10)}`).digest('hex');
+}
+
+/** 5 an hour per key, counted in the database (`cm_notice_take`) so every serverless instance shares it. Returns the seconds to wait, 0 when allowed. */
+export type NoticeLimiter = (key: string) => Promise<number>;
+const dbLimiter: NoticeLimiter = async (key) => (await cmService().call('cm_notice_take', { p_key: key, p_window_s: 3600, p_max: MODERATION.publicNoticePerHour })).retry_after;
+let limiter: NoticeLimiter = dbLimiter;
 export function useNoticeLimiter(l: NoticeLimiter | null): void {
-  limiter = l ?? noticeUnderLimit;
+  limiter = l ?? dbLimiter;
 }
 
 /** The space a notified URL points at (`/community/{slug}/...` on this site), so staff of that space can act on the notice. Null when none. */
@@ -152,9 +143,9 @@ export async function postNotice(req: NextRequest): Promise<NextResponse> {
     // The honeypot: a bot fills it. Answer like a success, store nothing.
     if (body.website && body.website.trim() !== '') return json({ ok: true });
     if (body.email && body.email !== '' && !EMAIL.test(body.email)) return json({ error: 'bad_shape' }, 400);
-    // Without NET_IP_HASH_SALT every caller shares one bucket, so the form stays closed to floods.
-    const hash = ipHash(clientIp(req.headers)) ?? ipHash('no-address') ?? 'no-salt';
-    if (!(await limiter(hash, Date.now()))) return json({ error: 'rate_limited', retry_after: 3600 }, 429);
+    const key = noticeKey(clientIp(req.headers), new Date());
+    const wait = await limiter(key);
+    if (wait > 0) return json({ error: 'rate_limited', retry_after: wait }, 429);
     const email = body.email && body.email !== '' ? body.email : undefined;
     const space = await spaceOfUrl(url);
     const r = await cmService().call('cm_report', {
@@ -165,7 +156,7 @@ export async function postNotice(req: NextRequest): Promise<NextResponse> {
       p_target_id: url.slice(0, 500),
       p_reason: body.reason,
       p_notifier: { explanation: body.explanation.trim(), good_faith: true, ...(body.name ? { name: body.name } : {}), ...(email ? { email } : {}) },
-      p_ip_hash: hash,
+      p_ip_hash: key,
     });
     await applyEffects(r.effects);
     if (email && emailOn()) defer(() => sendToAddress(email, ackMail(SITE.brand.name, 'received', r.reference)));
@@ -304,7 +295,7 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
     }
     const b = body as ModActBody;
     // D4: the notifier of a public notice (art. 16) gets the decision by email. Read the address before the report leaves the queue.
-    const notifier = b.report ? await notifierOfReport(userId, b.report, b.space ?? null) : null;
+    const notifier = b.report ? await notifierOfReport(userId, b.report) : null;
     const r = await cmService().call('cm_mod_act', {
       p_actor: userId,
       p_space: b.space ?? null,

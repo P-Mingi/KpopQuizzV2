@@ -43,6 +43,9 @@ async function seedLegacy(): Promise<void> {
   await t(G['stray-kids'], 'Not from the community', U.mira!, 'visible', null);
   await t(G.bts, 'Hi', U.sol!); // no BTS space: the Lounge; title padded
   await t(G['stray-kids'], 'x'.repeat(150), '99999999-0000-4000-8000-000000000099'); // a deleted author, a long title
+  await t(G['stray-kids'], 'Thread by the Team', U.team!); // security review F9: a Team author, a platform-banned author and an under-15 author are not imported
+  await t(G['stray-kids'], 'Thread by a banned one', U.banned!);
+  await t(G['stray-kids'], 'Thread by a child', U.bean!);
   const e = await one<number>(d.db, `insert into public.verse_essays (group_id, author, title, slug, content, status, origin, featured_at, created_at) values ($1, $2, 'A blog about the stage', 'a-blog', $3::jsonb, 'featured', 'community', now(), now() - interval '10 days') returning id`,
     [G['stray-kids'], U.mira, JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Five words in the blog' }] }] })]);
   await d.db.query(`insert into public.verse_discussions (entity_type, entity_id, author, body, status) values ('essay', $1, $2, 'comment on the blog', 'visible')`, [String(e), U.sol]);
@@ -92,7 +95,7 @@ describe('C08 legacy import', () => {
     expect(JSON.stringify(await rows(d.db, `select * from public.verse_threads order by id`)) + JSON.stringify(await rows(d.db, `select * from public.verse_discussions order by id`))).toEqual(legacyBefore);
     // the dry-run number of the header against what was imported (minus the skipped one)
     const eligible = await one<number>(d.db, `select (select count(*) from public.verse_threads where origin = 'community' and status = 'visible') + (select count(*) from public.verse_essays where origin = 'community' and status = 'featured')`);
-    expect(eligible).toBe(5); // 4 imported + 1 skipped (the anime blog)
+    expect(eligible).toBe(8); // 4 imported + 1 skipped (the anime blog) + 3 refused authors (Team, banned, under 15)
   });
 
   it('the rollback deletes exactly the imported posts', async () => {
@@ -113,5 +116,12 @@ describe('C08 legacy import', () => {
     const d3 = await freshDb(FILES);
     await d3.exec(LEGACY.replaceAll(', origin text', '').replace(', cover jsonb', ''));
     expect(await failure(d3, readSql(FILE))).toMatch(/origin is missing/);
+  });
+
+  it('skips the threads of a Team, a platform-banned and an under-15 author', async () => {
+    await d.db.exec(readSql(FILE));
+    for (const title of ['Thread by the Team', 'Thread by a banned one', 'Thread by a child']) {
+      expect(await one(d.db, `select count(*) from public.cm_posts where title like $1`, [`${title}%`]), title).toBe(0);
+    }
   });
 });

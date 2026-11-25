@@ -61,6 +61,9 @@ begin
   -- the member count of each space they were in
   update public.cm_spaces s set member_count = greatest(0, s.member_count - 1)
    where s.id in (select m.space_id from public.cm_members m where m.user_id = p_user and m.status = 'active');
+  -- the edit histories keep the old words: they go with the person (security review F7)
+  delete from public.cm_message_edits where message_id in (select id from public.cm_messages where author_id = p_user);
+  delete from public.cm_post_edits where post_id in (select id from public.cm_posts where author_id = p_user);
   -- tombstones: the row stays, the person and the words go
   delete from public.cm_pins where message_id in (select id from public.cm_messages where author_id = p_user);
   update public.cm_messages set status = 'deleted', body = null, gif = null, entities = null, embed = null, author_id = null where author_id = p_user;

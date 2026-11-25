@@ -8,8 +8,8 @@ import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 import { RULES_VERSION } from '../types';
 
 import {
-  deleteApply, getApplyStatus, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, noticeUnderLimit, patchSpace, postAction, postAppeal,
-  postApply, postClaim, postDecide, postGifBlock, postNote, postNotice, postReport, postRole, resetNoticeLimit,
+  deleteApply, getApplyStatus, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, patchSpace, postAction, postAppeal,
+  postApply, postClaim, postDecide, postGifBlock, postNote, postNotice, postReport, postRole,
 } from './handlers';
 import { useMailPort } from './email';
 import { useEffectSink } from './notify';
@@ -56,7 +56,6 @@ beforeEach(async () => {
   useEffectSink(sink);
   events.length = 0;
   me = null;
-  resetNoticeLimit();
 });
 afterEach(() => {
   useFakeCommunity(null);
@@ -267,11 +266,40 @@ describe('the public notice form (S37)', () => {
     expect([sixth.status, (await j(sixth)).error]).toEqual([429, 'rate_limited']);
     expect((await postNotice(req('POST', '/api/community/notice', form, { 'x-forwarded-for': '203.0.113.10' }))).status).toBe(200);
   });
-  it('the limiter window resets after an hour', () => {
-    resetNoticeLimit();
-    for (let i = 0; i < 5; i++) expect(noticeUnderLimit('h', 0)).toBe(true);
-    expect(noticeUnderLimit('h', 1000)).toBe(false);
-    expect(noticeUnderLimit('h', 3_600_001)).toBe(true);
+  it('without NET_IP_HASH_SALT the key falls back to the service role key: still per address, never one shared bucket', async () => {
+    const { noticeKey } = await import('./handlers');
+    const salt = process.env.NET_IP_HASH_SALT;
+    const role = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      delete process.env.NET_IP_HASH_SALT;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-role-key-a';
+      const now = new Date(d.store.now());
+      const a = noticeKey('203.0.113.9', now);
+      expect(a).toMatch(/^[0-9a-f]{64}$/);
+      expect(noticeKey('203.0.113.10', now)).not.toBe(a);
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-role-key-b';
+      expect(noticeKey('203.0.113.9', now)).not.toBe(a);
+      const hdr = { 'x-forwarded-for': '203.0.113.201' };
+      for (let i = 0; i < 5; i++) expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
+      expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(429);
+      expect((await postNotice(req('POST', '/api/community/notice', form, { 'x-forwarded-for': '203.0.113.202' }))).status).toBe(200);
+    } finally {
+      if (salt === undefined) delete process.env.NET_IP_HASH_SALT; else process.env.NET_IP_HASH_SALT = salt;
+      if (role === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = role;
+    }
+  });
+  it('the limit is counted in the database, keyed by an HMAC of the address and the day, and resets after the hour', async () => {
+    const { noticeKey } = await import('./handlers');
+    const k = noticeKey('203.0.113.9', new Date(d.store.now()));
+    expect(k).toMatch(/^[0-9a-f]{64}$/);
+    expect(k).not.toContain('203');
+    expect(noticeKey('203.0.113.9', new Date(d.store.now() + 86_400_000))).not.toBe(k);
+    expect(noticeKey('203.0.113.10', new Date(d.store.now()))).not.toBe(k);
+    const hdr = { 'x-forwarded-for': '203.0.113.77' };
+    for (let i = 0; i < 5; i++) expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
+    expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(429);
+    d.store.advance(3_700_000);
+    expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
   });
 });
 

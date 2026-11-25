@@ -20,6 +20,7 @@
 --         select count(*) from public.verse_discussions d where d.status = 'visible' and (d.thread_id in (select id from public.verse_threads where origin = 'community' and status = 'visible')
 --                or (d.entity_type = 'essay' and d.entity_id in (select id::text from public.verse_essays where origin = 'community' and status = 'featured')));   -- comments, the first comment of a thread included
 -- Verify: select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%';   expect the first dry-run number (minus the skipped ones of the notice)
+-- Verify: select count(*) from public.cm_posts p where p.legacy_ref like 'thread:%' and p.author_id is not null and (public.is_editorial(p.author_id) or exists (select 1 from public.profiles x where x.id = p.author_id and x.banned_at is not null));   expect 0
 -- Verify: select count(*) from public.cm_posts where legacy_ref is not null and legacy_ref not like 'daily:%' and author_kind <> 'fan';   expect 0
 -- Verify: select count(*) from public.verse_threads where origin = 'community';   expect the same number as before the file
 -- Undo:   C08-legacy-import.rollback.sql (deletes exactly the posts with a thread: or blog: legacy_ref, and their comments, hearts and polls with them)
@@ -42,10 +43,22 @@ begin
   if to_regclass('public.cm_posts') is null or to_regclass('public.cm_comments') is null or to_regclass('public.cm_spaces') is null then raise exception 'C08: apply C01 to C05 first'; end if;
   if not exists (select 1 from public.cm_spaces) then raise exception 'C08: no space exists yet (apply launch/LC01-launch-spaces.sql first)'; end if;
 
+  -- A legacy author is imported only if the account may be in the community: not Team, not banned from the platform, not known to be under 15 (security review F9).
+  -- An author with no age on file is imported as before: the age is asked at onboarding, not before.
+  execute $f$
+create or replace function public.cm_c08_author_ok(p_uid uuid) returns boolean
+language sql stable set search_path = public as $$
+  select not public.is_editorial(p_uid)
+     and not exists (select 1 from public.profiles where id = p_uid and banned_at is not null)
+     and not exists (select 1 from public.cm_profiles where user_id = p_uid and age_band in ('u13', '13_14'))
+$$;
+  $f$;
+
   -- Threads.
   for v_t in select t.id, t.group_id, t.slug, t.title, t.created_by, t.created_at, t.updated_at, g.site_id
                from public.verse_threads t join public.groups g on g.id = t.group_id
               where t.origin = 'community' and t.status = 'visible' order by t.id loop
+    if v_t.created_by is not null and not public.cm_c08_author_ok(v_t.created_by) then v_skipped := v_skipped + 1; continue; end if;
     select s.id, s.site_id into v_space, v_site from public.cm_spaces s where s.kind = 'fandom' and s.group_id = v_t.group_id and s.status <> 'closed' order by s.id limit 1;
     if v_space is null then
       select s.id, s.site_id into v_space, v_site from public.cm_spaces s where s.kind = 'lounge' and s.site_id = v_t.site_id and s.status <> 'closed' order by s.id limit 1;
@@ -72,6 +85,7 @@ begin
     v_map := '{}'::jsonb;
     for v_c in select d.id, d.body, d.parent_id, d.author, d.created_at from public.verse_discussions d
                 where d.thread_id = v_t.id and d.status = 'visible' and d.id is distinct from v_first order by d.id loop
+      if v_c.author is not null and not public.cm_c08_author_ok(v_c.author) then continue; end if;
       v_parent := case when v_c.parent_id is not null then v_map -> v_c.parent_id::text else null end;
       v_depth := 0; v_pid := null;
       if v_parent is not null then
@@ -95,6 +109,7 @@ begin
   for v_t in select e.id, e.group_id, e.author, e.title, e.slug, e.content, e.created_at, e.updated_at, g.site_id
                from public.verse_essays e join public.groups g on g.id = e.group_id
               where e.origin = 'community' and e.status = 'featured' order by e.id loop
+    if v_t.author is not null and not public.cm_c08_author_ok(v_t.author) then v_skipped := v_skipped + 1; continue; end if;
     select s.id, s.site_id into v_space, v_site from public.cm_spaces s where s.kind = 'fandom' and s.group_id = v_t.group_id and s.status <> 'closed' order by s.id limit 1;
     if v_space is null then
       select s.id, s.site_id into v_space, v_site from public.cm_spaces s where s.kind = 'lounge' and s.site_id = v_t.site_id and s.status <> 'closed' order by s.id limit 1;
@@ -118,6 +133,7 @@ begin
     v_map := '{}'::jsonb;
     for v_c in select d.id, d.body, d.parent_id, d.author, d.created_at from public.verse_discussions d
                 where d.entity_type = 'essay' and d.entity_id = v_t.id::text and d.status = 'visible' order by d.id loop
+      if v_c.author is not null and not public.cm_c08_author_ok(v_c.author) then continue; end if;
       v_parent := case when v_c.parent_id is not null then v_map -> v_c.parent_id::text else null end;
       v_depth := 0; v_pid := null;
       if v_parent is not null then
@@ -144,4 +160,5 @@ begin
        + v_skipped < (select count(*) from public.verse_threads where origin = 'community' and status = 'visible') + (select count(*) from public.verse_essays where origin = 'community' and status = 'featured') then
     raise exception 'C08: an eligible thread or blog is neither imported nor skipped';
   end if;
+  drop function if exists public.cm_c08_author_ok(uuid);
 end $cm08$;

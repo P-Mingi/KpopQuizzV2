@@ -283,6 +283,26 @@ export const LIMITS = {
     trusted: [{ seconds: 5, max: 1 }],
     staff: [],
   } as TierLimits<readonly LimitWindow[]>,
+  /** Edits and light actions (security review F13), by the tier of the author in the space. Kept in `cm_rate_hits`; join and leave use the member row. */
+  editMessage: {
+    new: [{ seconds: 10, max: 2 }, { seconds: 600, max: 10 }], member: [{ seconds: 10, max: 5 }, { seconds: 600, max: 30 }],
+    trusted: [{ seconds: 10, max: 8 }, { seconds: 600, max: 60 }], staff: [{ seconds: 10, max: 10 }],
+  } as TierLimits<readonly LimitWindow[]>,
+  editPost: {
+    new: [{ seconds: 60, max: 2 }, { seconds: 86400, max: 10 }], member: [{ seconds: 60, max: 5 }, { seconds: 86400, max: 40 }],
+    trusted: [{ seconds: 60, max: 10 }, { seconds: 86400, max: 100 }], staff: [],
+  } as TierLimits<readonly LimitWindow[]>,
+  editComment: {
+    new: [{ seconds: 30, max: 2 }, { seconds: 3600, max: 20 }], member: [{ seconds: 10, max: 3 }, { seconds: 3600, max: 60 }],
+    trusted: [{ seconds: 10, max: 6 }, { seconds: 3600, max: 120 }], staff: [],
+  } as TierLimits<readonly LimitWindow[]>,
+  heart: {
+    new: [{ seconds: 10, max: 10 }, { seconds: 3600, max: 100 }], member: [{ seconds: 10, max: 20 }, { seconds: 3600, max: 300 }],
+    trusted: [{ seconds: 10, max: 30 }, { seconds: 3600, max: 600 }], staff: [{ seconds: 10, max: 60 }],
+  } as TierLimits<readonly LimitWindow[]>,
+  /** Joins and leaves by one account, over every space (the same for each tier). */
+  join: [{ seconds: 60, max: 5 }, { seconds: 3600, max: 30 }] as readonly LimitWindow[],
+  leave: [{ seconds: 60, max: 5 }, { seconds: 3600, max: 30 }] as readonly LimitWindow[],
   /** Messages and comments that carry a GIF (17.3). */
   gif: {
     new: [],
@@ -392,6 +412,11 @@ export function spaceTypeOf(site: SiteId, kind: SpaceKind): SpaceType {
 
 export const GIF_PROVIDERS = ['klipy', 'fixture'] as const;
 export type GifProvider = (typeof GIF_PROVIDERS)[number];
+/** The hosts a media URL of each provider may have (security review F15; the adapters keep the same lists, a test compares them). */
+export const GIF_MEDIA_HOSTS: Readonly<Record<GifProvider, readonly string[]>> = {
+  klipy: ['static.klipy.com', 'media.klipy.com', 'cdn.klipy.com', 'static.klipy.co', 'media.klipy.co'],
+  fixture: ['media.fixture.test'],
+};
 export const GIF_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 /** `export` is the limiter of `GET /api/community/me/export` (R-C-7). */
 export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export'] as const;
@@ -462,6 +487,7 @@ export const CM_ERRORS = {
   body_invalid: E(422),
   too_long: E(422, 'limit'),
   edit_window: E(403),
+  edit_held: E(422),
   not_author: E(403),
   blocked: E(403),
   // posts and comments
