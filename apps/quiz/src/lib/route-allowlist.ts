@@ -66,9 +66,9 @@ export const KNOWN_ROUTES = [
   // (the sites/[site] layout calls notFound() unless the param is the build's own site, and
   // anime and hub builds rewrite every public path under /sites/<site>).
   '/sites/',
-  // COMMUNITY-1 (plan 11.11, asked by ORCH): the folders of the community pages (app/cm-k, app/cm-s). Known so the build guard passes; every request to them
+  // COMMUNITY-1 (plan 11.11, asked by ORCH): the folder of the kpop community pages (app/cm-k). Known so the build guard passes; every request to them
   // answers the unknown-URL 404 (routing.ts middlewareStep 'not-found'): they are reached only through the NET_COMMUNITY rewrite of next.config.ts.
-  '/cm-k/', '/cm-s/',
+  '/cm-k/',
   // SEO Mission 3, part F.2: the press kit.
   '/press',
   // CR-021 (owner decision of 2026-11-02): the photo credits of idols and groups. The page answers 404 like any unknown URL while no picture
