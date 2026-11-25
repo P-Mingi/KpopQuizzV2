@@ -14,7 +14,7 @@ export const FILTER_MESSAGES = {
   heldPost: 'Waiting for a moderator. Usually under 12 hours. Only you can see it.',
   spam: 'This looks like spam. Edit it and try again. Nothing was sent.',
   duplicate: 'You already sent that a moment ago. Try something new.',
-  mentions: (max: number): string => `You can mention up to ${max} ${max === 1 ? 'person' : 'people'} in one message.`,
+  mentions: (max: number): string => `You can mention up to ${max} ${max === 1 ? 'fan' : 'fans'} in one message.`,
   gifAltNoLinkOrMention: 'A GIF description cannot hold a link or a mention.',
   /** GIF search (17.13 gif.term_blocked) */
   gifTermBlocked: 'That search is not allowed here. Try another word.',
