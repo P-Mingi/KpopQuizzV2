@@ -159,3 +159,10 @@ Waiting for lane A (the code is ready for each, with a safe fallback today):
 - **F4, shared limiter.** `cm_rate_take` needs an actor (`cm_rate_buckets.user_id` is a FK to a user), so it cannot count a public caller. Ask: `cm_notice_take(p_ip_hash text, p_window_s int, p_max int) returns { retry_after int }`, service only, on a table keyed by the hash. Until it lands the limiter is the in-memory one behind the `NoticeLimiter` port (`useNoticeLimiter`); switching is one line in `handlers.ts`.
 - **F5 and F11, `cm_report_notifier(p_actor, p_report)`** returning `{ email, reference }` (service only; `reference` is the `N-YYMM-NNNN` of the report). `notifierOfReport` calls it first and falls back to the queue item's `notifier_email` only while the RPC does not exist; delete the fallback when A drops `notifier_email`.
 - **F13, the new windows** (edits, hearts, join, leave) are not in the train yet (`LIMITS` of `types.ts` has none): when A adds them I mirror them in `limits.ts`, and `contract-compare.test.ts` keeps both equal.
+
+### S4 follow-up: lane A's pieces are wired (nothing waits any more)
+
+- **F4:** the public form's limiter is `cm_notice_take(p_key, 5 an hour)`, keyed by an HMAC of the caller's address and the UTC day with `NET_IP_HASH_SALT` (no new variable, never the raw address). The same key is stored as the report's `ip_hash`. The in-memory limiter is gone.
+- **F5 and F11:** one notifier read by report id (`cm_report_notifier`, `notifierOfReport`), no fallback; the console's escalation resolve is proved to mail the notifier by a test.
+- **F13:** edit, heart, join and leave windows are in `limits.ts` and compared with `LIMITS` by `contract-compare.test.ts`.
+- **F8:** a production build with the fixture GIF provider needs `NET_COMMUNITY_ALLOW_FIXTURE=1`: add it next to `NET_COMMUNITY_GIF_PROVIDER=fixture` in the e2e build command.

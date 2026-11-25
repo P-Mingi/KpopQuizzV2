@@ -176,6 +176,19 @@ begin
   end if;
 
   -- Row level security (11.3): reads through redacting RPCs, except the fan's own appeals and blocks and the public link allowlist.
+  if to_regclass('public.cm_notice_hits') is null then
+    create table public.cm_notice_hits (
+      key text not null constraint cm_notice_hits_key_check check (char_length(key) between 16 and 128),
+      window_s integer not null,
+      window_start timestamptz not null,
+      hits integer not null default 0,
+      primary key (key, window_s, window_start)
+    );
+    create index cm_notice_hits_start_idx on public.cm_notice_hits (window_start);
+  end if;
+  alter table public.cm_notice_hits enable row level security;
+  revoke all on table public.cm_notice_hits from public, anon, authenticated;
+
   if to_regclass('public.cm_filter_proposals') is null then
     create table public.cm_filter_proposals (
       id bigint generated always as identity primary key,
@@ -207,7 +220,9 @@ begin
   alter table public.cm_gif_blocks enable row level security;
   alter table public.cm_rate_buckets enable row level security;
   revoke all on table public.cm_reports, public.cm_appeals, public.cm_blocks, public.cm_filter_terms, public.cm_filter_hits, public.cm_link_allow, public.cm_gif_blocks, public.cm_rate_buckets from public, anon, authenticated;
-  grant select on table public.cm_appeals, public.cm_blocks, public.cm_link_allow to authenticated;
+  grant select on table public.cm_blocks, public.cm_link_allow to authenticated;
+  -- a fan reads their own appeal without the staff behind it (security review F2): no assigned_to, no decided_by
+  grant select (id, bundle_id, action_id, user_id, body, status, due_at, decided_at, decision_note, created_at) on public.cm_appeals to authenticated;
   grant select on table public.cm_link_allow to anon;
   if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cm_appeals' and policyname = 'cm_appeals_select_own') then
     create policy cm_appeals_select_own on public.cm_appeals for select to authenticated using (user_id = (select auth.uid()));
@@ -876,7 +891,7 @@ begin
   end if;
   if v_restr and v_user is not null then
     v_notice := v_bundle;
-    if public.cm_notify(v_user, 'cm_mod', v_site, 'mod:bundle:' || v_bundle, p_actor, 'bundle:' || v_bundle,
+    if public.cm_notify(v_user, 'cm_mod', v_site, 'mod:bundle:' || v_bundle, null, 'bundle:' || v_bundle,
                         jsonb_build_object('bundle_id', v_bundle) || case when v_has_space then jsonb_build_object('space_id', v_space.id) else '{}'::jsonb end, false, null) then
       v_fx := public.cm_fx_add(v_fx, 'pings', jsonb_build_object('user_id', v_user, 'type', 'cm_mod'));
     end if;
@@ -893,7 +908,7 @@ declare
   v_space public.cm_spaces%rowtype; v_has_space boolean := false; v_author uuid; v_snap jsonb := '{}'::jsonb; v_site text;
   v_tstatus text; v_tbody text; v_tgif jsonb; v_ttitle text; v_tflair text; v_ttext text; v_content boolean := false; v_csp bigint;
   v_prio int; v_tier text; v_cap int; v_retry int; v_rep bigint; v_paused timestamptz;
-  v_reporters uuid[]; v_u uuid; v_weight int := 0; v_trusted int := 0; v_rule text; v_fast boolean; v_bundle bigint; v_res jsonb; v_cnt int; v_act_id bigint;
+  v_pband text; v_ponb timestamptz; v_reporters uuid[]; v_u uuid; v_weight int := 0; v_trusted int := 0; v_rule text; v_fast boolean; v_bundle bigint; v_res jsonb; v_cnt int; v_act_id bigint;
 begin
   if p_actor is not null then perform public.cm_pre(p_actor); end if;
   if p_reason is null or not (p_reason = any (array['insult','hate','sexual','minor_risk','private_life','sasaeng','spam','spoiler','lyrics','self_harm','illegal','impersonation','other'])) then
@@ -935,6 +950,11 @@ begin
   v_site := coalesce(case when v_has_space then v_space.site_id end, p_site);
   if p_actor is not null then
     if v_author is not distinct from p_actor then perform public.cm_raise('cannot_report_self'); end if;
+    -- F3: the reporter is onboarded, 15 or more, and can read what they report
+    select age_band, onboarded_at into v_pband, v_ponb from public.cm_profiles where user_id = p_actor;
+    if v_ponb is null then perform public.cm_raise('not_onboarded'); end if;
+    if v_pband not in ('15_17', '18p') then perform public.cm_raise('under_age'); end if;
+    if p_target_type = 'message' and not public.cm_can_read_channel((select channel_id from public.cm_messages where id = p_target_id::bigint), p_actor) then perform public.cm_raise('not_found'); end if;
     select reports_paused_until into v_paused from public.cm_profiles where user_id = p_actor;
     if v_paused is not null and v_paused > now() then perform public.cm_raise('report_paused', jsonb_build_object('until', public.cm_iso(v_paused))); end if;
     if exists (select 1 from public.cm_reports r where r.reporter_id = p_actor and r.target_type = p_target_type and r.target_id = p_target_id) then perform public.cm_raise('already_reported'); end if;
@@ -959,7 +979,8 @@ begin
     select array_agg(distinct r.reporter_id) into v_reporters from public.cm_reports r
      join public.profiles pr on pr.id = r.reporter_id
      where r.source = 'fan' and r.target_type = p_target_type and r.target_id = p_target_id and r.reporter_id is not null
-       and r.created_at > now() - interval '24 hours' and pr.created_at <= now() - interval '7 days';
+       and r.created_at > now() - interval '24 hours' and pr.created_at <= now() - interval '7 days'
+       and exists (select 1 from public.cm_members mm where mm.space_id = v_space.id and mm.user_id = r.reporter_id and mm.status = 'active');
     v_cnt := coalesce(array_length(v_reporters, 1), 0);
     foreach v_u in array coalesce(v_reporters, '{}'::uuid[]) loop
       if public.cm_tier(v_space.id, v_u) = 'trusted' then v_weight := v_weight + 2; v_trusted := v_trusted + 1; else v_weight := v_weight + 1; end if;
@@ -1102,8 +1123,7 @@ returns jsonb language sql stable security definer set search_path = public as $
                                                         and ((r.space_id is null and p_global) or r.space_id = any (p_spaces))),
   a as (
     select o, array_agg(id order by id) as ids, min(priority) as prio, min(created_at) as cr, bool_or(status = 'escalated') as esc, bool_and(source = 'filter') as allf,
-           (array_agg(assigned_to order by id) filter (where assigned_to is not null))[1] as assigned,
-           (array_agg(notifier ->> 'email' order by id) filter (where is_notice and nullif(notifier ->> 'email', '') is not null))[1] as email
+           (array_agg(assigned_to order by id) filter (where assigned_to is not null))[1] as assigned
       from rs group by o),
   h as (select distinct on (o) o, space_id, target_author from rs order by o, priority, created_at, id),
   rn as (select o, array_agg(reason order by mid) as reasons from (select o, reason, min(id) as mid from rs group by o, reason) x group by o),
@@ -1122,8 +1142,7 @@ returns jsonb language sql stable security definer set search_path = public as $
       'reasons', to_jsonb(rn.reasons), 'report_ids', to_jsonb(a.ids), 'report_count', array_length(a.ids, 1), 'appeal_id', null, 'hidden', coalesce(t.status = 'hidden', false),
       'assigned_to', case when a.assigned is null then null else jsonb_build_object('id', a.assigned, 'handle', coalesce(ua.username, ''), 'name', coalesce(ua.name, '')) end,
       'author', case when h.target_author is null then null else jsonb_build_object('id', h.target_author, 'handle', coalesce(uh.username, '')) end,
-      'excerpt', case when kg.tt in ('message', 'comment') then to_jsonb(left(coalesce(t.body, ''), 120)) else null end,
-      'notifier_email', a.email) as item
+      'excerpt', case when kg.tt in ('message', 'comment') then to_jsonb(left(coalesce(t.body, ''), 120)) else null end) as item
       from a join kg on kg.o = a.o join rn on rn.o = a.o left join h on h.o = a.o left join t on t.o = a.o left join u ua on ua.id = a.assigned left join u uh on uh.id = h.target_author)
   select coalesce(jsonb_agg(coalesce(i.item, k.v) order by k.o), '[]'::jsonb) from k left join items i on i.o = k.o
 $$;
@@ -1163,7 +1182,7 @@ begin
       'title', 'Appeal by @' || coalesce((select username from public.profiles where id = v_ap.user_id), '') || ' · ' || (select string_agg(x.action, ' + ' order by x.id) from unnest(v_rows) x),
       'reasons', '[]'::jsonb, 'report_ids', '[]'::jsonb, 'report_count', 0, 'appeal_id', v_ap.id, 'hidden', false,
       'assigned_to', case when v_ap.assigned_to is null then null else jsonb_build_object('id', v_ap.assigned_to, 'handle', coalesce((select username from public.profiles where id = v_ap.assigned_to), ''), 'name', coalesce((select coalesce(display_name, username) from public.profiles where id = v_ap.assigned_to), '')) end,
-      'author', jsonb_build_object('id', v_ap.user_id, 'handle', coalesce((select username from public.profiles where id = v_ap.user_id), '')), 'excerpt', left(v_ap.body, 120), 'notifier_email', null);
+      'author', jsonb_build_object('id', v_ap.user_id, 'handle', coalesce((select username from public.profiles where id = v_ap.user_id), '')), 'excerpt', left(v_ap.body, 120));
   end loop;
   v_all := v_all || v_app;
   select coalesce(jsonb_agg(x.v order by (x.v ->> 'priority')::int, x.v ->> 'created_at', x.v ->> 'key'), '[]'::jsonb) into v_sorted
@@ -1457,7 +1476,7 @@ begin
       end if;
     end loop;
   end if;
-  if public.cm_notify(v_ap.user_id, 'cm_appeal', v_site, 'appeal:' || v_ap.id, p_actor, 'appeal:' || v_ap.id,
+  if public.cm_notify(v_ap.user_id, 'cm_appeal', v_site, 'appeal:' || v_ap.id, null, 'appeal:' || v_ap.id,
                       jsonb_build_object('appeal_id', v_ap.id, 'bundle_id', v_ap.bundle_id) || case when v_space is not null then jsonb_build_object('space_id', v_space) else '{}'::jsonb end, false, null) then
     v_fx := public.cm_fx_add(v_fx, 'pings', jsonb_build_object('user_id', v_ap.user_id, 'type', 'cm_appeal'));
   end if;
@@ -1683,6 +1702,35 @@ begin
 end $$;
   $f$;
 
+  -- F5 and F11: the email of a public notice never travels in a queue item; the route that mails the art. 16 decision reads it here, by report id.
+  execute $f$create or replace function public.cm_report_notifier(p_actor uuid, p_report bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.cm_reports%rowtype;
+begin
+  perform public.cm_pre(p_actor);
+  select * into r from public.cm_reports where id = p_report;
+  if not found then perform public.cm_raise('not_found'); end if;
+  if public.cm_rank(public.cm_role_in(r.space_id, p_actor)) < 1 then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'not_staff')); end if;
+  return jsonb_build_object('email', case when r.is_notice then nullif(r.notifier ->> 'email', '') end,
+                            'reference', 'N-' || to_char(r.created_at at time zone 'UTC', 'YYMM') || '-' || lpad(r.id::text, 4, '0'));
+end $$;
+  $f$;
+
+  -- A shared limiter for the public notice form, where no user exists: the key is an HMAC of the caller and the day made by the route (never the raw IP).
+  execute $f$create or replace function public.cm_notice_take(p_key text, p_window_s integer, p_max integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_start timestamptz; v_hits integer;
+begin
+  if p_key is null or char_length(p_key) not between 16 and 128 or p_window_s is null or p_window_s < 1 or p_max is null or p_max < 1 then perform public.cm_raise('body_invalid'); end if;
+  v_start := to_timestamp(floor(extract(epoch from now()) / p_window_s) * p_window_s);
+  select hits into v_hits from public.cm_notice_hits where key = p_key and window_s = p_window_s and window_start = v_start;
+  if coalesce(v_hits, 0) >= p_max then return jsonb_build_object('retry_after', greatest(1, ceil(extract(epoch from (v_start + make_interval(secs => p_window_s) - now())))::int)); end if;
+  insert into public.cm_notice_hits (key, window_s, window_start, hits) values (p_key, p_window_s, v_start, 1)
+    on conflict (key, window_s, window_start) do update set hits = public.cm_notice_hits.hits + 1;
+  return jsonb_build_object('retry_after', 0);
+end $$;
+  $f$;
+
   execute $f$create or replace function public.cm_gif_blocklist()
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
@@ -1822,7 +1870,7 @@ begin
                                  p_rule, p_reason, false, null, p_report, null, v_bundle, jsonb_build_object('block_id', v_block.id, 'alt', coalesce(v_media.title, ''), 'places', v_places));
     update public.cm_gif_blocks set action_id = v_aid where id = v_block.id and action_id is null;
     if v_authors ->> v_k is not null then
-      if public.cm_notify(v_k::uuid, 'cm_mod', v_site, 'mod:bundle:' || v_bundle, p_actor, 'bundle:' || v_bundle, jsonb_build_object('bundle_id', v_bundle) || case when v_space is not null then jsonb_build_object('space_id', v_space) else '{}'::jsonb end, false, null) then
+      if public.cm_notify(v_k::uuid, 'cm_mod', v_site, 'mod:bundle:' || v_bundle, null, 'bundle:' || v_bundle, jsonb_build_object('bundle_id', v_bundle) || case when v_space is not null then jsonb_build_object('space_id', v_space) else '{}'::jsonb end, false, null) then
         v_fx := public.cm_fx_add(v_fx, 'pings', jsonb_build_object('user_id', v_k::uuid, 'type', 'cm_mod'));
       end if;
     end if;
@@ -1924,6 +1972,8 @@ end $$;
   perform public.cm_grant_fn('cm_c04_staff_msg', 'none');
   perform public.cm_grant_fn('cm_c04_queue_groups', 'none');
   perform public.cm_grant_fn('cm_c04_notice', 'none');
+  perform public.cm_grant_fn('cm_report_notifier', 'service');
+  perform public.cm_grant_fn('cm_notice_take', 'service');
   perform public.cm_grant_fn('cm_c04_proposal_view', 'none');
   perform public.cm_grant_fn('cm_filter_propose', 'service');
   perform public.cm_grant_fn('cm_filter_proposals', 'service');
@@ -1947,5 +1997,5 @@ end $$;
   if not has_function_privilege('service_role', 'public.cm_mod_act(uuid,text,text,jsonb,bigint,text,text,text,bigint)', 'execute') or not has_function_privilege('authenticated', 'public.cm_my_notice(bigint)', 'execute') then
     raise exception 'C04 self-check: a grant is missing';
   end if;
-  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_groups', 'cm_c04_notice', 'cm_c04_proposal_view', 'cm_filter_propose', 'cm_filter_proposals', 'cm_filter_decide', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 47 then raise exception 'C04 self-check: a function is missing'; end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = any (array['cm_c04_audit', 'cm_c04_actor_role', 'cm_c04_touch', 'cm_c04_flairs', 'cm_filter_report', 'cm_mod_apply', 'cm_c04_reliability', 'cm_mod_act', 'cm_report', 'cm_filter_hit', 'cm_block', 'cm_mod_undo', 'cm_queue_claim', 'cm_c04_staff_spaces', 'cm_queue', 'cm_c04_staff_msg', 'cm_c04_queue_groups', 'cm_c04_notice', 'cm_report_notifier', 'cm_notice_take', 'cm_c04_proposal_view', 'cm_filter_propose', 'cm_filter_proposals', 'cm_filter_decide', 'cm_c04_two_step', 'cm_notice_of', 'cm_gif_block_list', 'cm_public_staff', 'cm_queue_reveal', 'cm_queue_item', 'cm_audit', 'cm_member_list', 'cm_member_note', 'cm_staff_list', 'cm_sanction_list', 'cm_c04_pick_decider', 'cm_appeal', 'cm_appeal_decide', 'cm_my_notice', 'cm_my_reports', 'cm_my_blocks', 'cm_filter_upsert', 'cm_filter_list', 'cm_link_upsert', 'cm_gif_blocklist', 'cm_gif_block', 'cm_gif_unblock', 'cm_gif_term_upsert', 'cm_rate_take'])) < 49 then raise exception 'C04 self-check: a function is missing'; end if;
 end $cm04$;

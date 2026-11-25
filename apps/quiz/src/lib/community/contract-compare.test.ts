@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { AUTO_SLOW_MODE, CHAT_RATE, COMMENT_RATE, DUPLICATE_WINDOW_SECONDS, EARNING, EDIT_WINDOW_MINUTES, GIF, MENTIONS_PER_MESSAGE, MODERATION, POSTS_PER_DAY, REACTIONS_PER_MINUTE, REPORTS_PER_DAY, SLOW_MODE_SECONDS } from './limits';
+import { AUTO_SLOW_MODE, CHAT_RATE, COMMENT_RATE, DUPLICATE_WINDOW_SECONDS, EARNING, EDIT_COMMENT_RATE, EDIT_MESSAGE_RATE, EDIT_POST_RATE, EDIT_WINDOW_MINUTES, GIF, HEART_RATE, JOIN_RATE, LEAVE_RATE, MENTIONS_PER_MESSAGE, MODERATION, POSTS_PER_DAY, REACTIONS_PER_MINUTE, REPORTS_PER_DAY, SLOW_MODE_SECONDS } from './limits';
 import { APPEAL_DECIDE_DAYS, CONTACT_FLAG_HITS, CONTACT_FLAG_WINDOW_S, LIMITS, LOCKDOWN_MAX_SECONDS, MIN_ROLE, SLA_SECONDS, SLOW_MODE_VALUES, UNDO_WINDOW_SECONDS } from './types';
 
 import { can } from './permissions';
@@ -73,6 +73,16 @@ describe('LIMITS (SQL) equals limits.ts (TypeScript)', () => {
       expect(win(LIMITS.comment[t]), `comment ${t}`).toEqual(win(COMMENT_RATE[t] ?? []));
       expect(win(LIMITS.gif[t]), `gif ${t}`).toEqual(win(GIF.rate[t] ?? []));
     }
+  });
+  it('edits, hearts, joins and leaves (security review F13)', () => {
+    for (const t of tiers) {
+      expect(win(LIMITS.editMessage[t]), `editMessage ${t}`).toEqual(win(EDIT_MESSAGE_RATE[t]));
+      expect(win(LIMITS.editPost[t]), `editPost ${t}`).toEqual(win(EDIT_POST_RATE[t]));
+      expect(win(LIMITS.editComment[t]), `editComment ${t}`).toEqual(win(EDIT_COMMENT_RATE[t]));
+      expect(win(LIMITS.heart[t]), `heart ${t}`).toEqual(win(HEART_RATE[t]));
+    }
+    expect(win(LIMITS.join)).toEqual(win(JOIN_RATE));
+    expect(win(LIMITS.leave)).toEqual(win(LEAVE_RATE));
   });
   it('posts, reactions, reports, mentions', () => {
     for (const t of tiers) {

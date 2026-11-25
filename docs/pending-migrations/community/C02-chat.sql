@@ -561,6 +561,7 @@ begin
       if cardinality(string_to_array(v_body, E'\n')) > public.cm_const('chatLines') then perform public.cm_raise('too_long', jsonb_build_object('limit', public.cm_const('chatLines'))); end if;
       v_keep := not coalesce(p_remove_gif, false) and m.gif is not null and not jsonb_exists(m.gif, 'removed');
       if btrim(v_body) = '' and not v_keep and m.kind = 'text' then perform public.cm_raise('body_invalid'); end if;
+      perform public.cm_rate_hit(p_actor, 'edit_message', public.cm_tier(m.space_id, p_actor));
       insert into public.cm_message_edits (message_id, old_body) values (m.id, m.body);
       update public.cm_messages set body = v_body, entities = coalesce(p_entities, entities), gif = case when coalesce(p_remove_gif, false) then null else gif end, edited_at = now()
        where id = m.id returning * into m;
@@ -578,6 +579,7 @@ begin
       if m.author_id is distinct from p_actor then perform public.cm_raise('not_author'); end if;
       if m.status = 'deleted' then perform public.cm_raise('not_found'); end if;
       update public.cm_messages set status = 'deleted', body = null, gif = null, entities = null, embed = null where id = m.id;
+      delete from public.cm_message_edits where message_id = m.id;
       delete from public.cm_pins where message_id = m.id;
       return jsonb_build_object('id', m.id, 'channel_id', m.channel_id,
         'effects', jsonb_build_object('removed', jsonb_build_array(jsonb_build_object('channel_id', m.channel_id, 'id', m.id, 'status', 'deleted'))));
@@ -596,6 +598,8 @@ begin
       select * into sp from public.cm_spaces where id = ch.space_id;
       perform public.cm_assert_not_restricted(p_actor, sp.id);
       if public.cm_role_in(sp.id, p_actor) is null then perform public.cm_raise('not_member'); end if;
+      -- F10: a staff room is not reacted to, and a room the fan cannot read is not either
+      if ch.kind = 'mod' or not public.cm_can_read_channel(ch.id, p_actor) then perform public.cm_raise('not_member'); end if;
       if sp.status = 'resting' then perform public.cm_raise('space_resting'); end if;
       if ch.status = 'archived' then perform public.cm_raise('channel_closed', jsonb_build_object('reason', 'archived')); end if;
       if m.status <> 'visible' then perform public.cm_raise('not_found'); end if;
@@ -738,7 +742,7 @@ begin
     create or replace function public.cm_topic_ok(p_topic text) returns boolean language plpgsql stable security definer set search_path = public as $$
     declare v uuid := auth.uid(); ch public.cm_channels%rowtype;
     begin
-      if v is null or not exists (select 1 from public.profiles where id = v) then return false; end if;
+      if v is null or not exists (select 1 from public.profiles where id = v and banned_at is null) then return false; end if;
       if p_topic ~ '^cm:c:[0-9]{1,18}$' then
         select * into ch from public.cm_channels where id = substring(p_topic from 6)::bigint;
         return found and ch.kind <> 'board' and public.cm_can_read_channel(ch.id, v);
@@ -865,7 +869,9 @@ begin
         end if;
         foreach u in array urls loop
           -- https only, a host name with a dot, never an IP literal
-          if u is null or u !~ '^https://[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]+)?/' or u ~ '^https://[0-9.]+(:[0-9]+)?/' then perform public.cm_raise('gif_invalid'); end if;
+          if u is null or u !~ '^https://[a-z0-9-]+(\.[a-z0-9-]+)+/' or u ~ '^https://[0-9.]+/' then perform public.cm_raise('gif_invalid'); end if;
+          -- F15: the host is one of the provider's own (the adapters of lib/community/gifs keep the same lists)
+          if substring(u from '^https://([^/]+)/') <> all (case r ->> 'provider' when 'klipy' then array['static.klipy.com', 'media.klipy.com', 'cdn.klipy.com', 'static.klipy.co', 'media.klipy.co'] else array['media.fixture.test'] end) then perform public.cm_raise('gif_invalid'); end if;
         end loop;
       end loop;
       for r in select * from jsonb_array_elements(p_rows) loop

@@ -27,6 +27,10 @@ interface Env {
   readonly NET_COMMUNITY_INDEXING?: string | undefined;
   readonly NET_COMMUNITY_GIFS?: string | undefined;
   readonly NET_COMMUNITY_GIF_PROVIDER?: string | undefined;
+  /** Not a feature flag: the guards of the `fixture` provider (security review F8). */
+  readonly VERCEL_ENV?: string | undefined;
+  readonly NODE_ENV?: string | undefined;
+  readonly NET_COMMUNITY_ALLOW_FIXTURE?: string | undefined;
 }
 
 /** The pieces a test replaces. Defaults read the build's site and `process.env` (written out in full so Next inlines the public flag). */
@@ -44,6 +48,9 @@ function envOf(ctx: CommunityFlagCtx | undefined): Env {
       NET_COMMUNITY_INDEXING: process.env.NET_COMMUNITY_INDEXING,
       NET_COMMUNITY_GIFS: process.env.NET_COMMUNITY_GIFS,
       NET_COMMUNITY_GIF_PROVIDER: process.env.NET_COMMUNITY_GIF_PROVIDER,
+      VERCEL_ENV: process.env.VERCEL_ENV,
+      NODE_ENV: process.env.NODE_ENV,
+      NET_COMMUNITY_ALLOW_FIXTURE: process.env.NET_COMMUNITY_ALLOW_FIXTURE,
     }
   );
 }
@@ -73,10 +80,14 @@ export function indexingOn(ctx?: CommunityFlagCtx): boolean {
   return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_INDEXING);
 }
 
-/** The configured GIF adapter: `klipy`, `fixture`, or null (unset or any other value: GIFs act as off). */
+/** The configured GIF adapter: `klipy`, `fixture` (refused on VERCEL_ENV production, and in a NODE_ENV production build without NET_COMMUNITY_ALLOW_FIXTURE), or null (unset or any other value: GIFs act as off). */
 export function gifProvider(ctx?: CommunityFlagCtx): GifProvider | null {
-  const v = envOf(ctx).NET_COMMUNITY_GIF_PROVIDER?.trim();
-  return v === 'klipy' || v === 'fixture' ? v : null;
+  const e = envOf(ctx);
+  const v = e.NET_COMMUNITY_GIF_PROVIDER?.trim();
+  if (v === 'klipy') return v;
+  // The fixture provider serves made-up media: never on a production deployment, and never in a production build unless a test switch says so.
+  if (v === 'fixture' && e.VERCEL_ENV !== 'production' && (e.NODE_ENV !== 'production' || flagOn(e.NET_COMMUNITY_ALLOW_FIXTURE))) return v;
+  return null;
 }
 
 /** GIFs: the button, the picker, the three routes and GIF writes. Needs NET_COMMUNITY, NET_COMMUNITY_GIFS and a valid provider. */

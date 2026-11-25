@@ -132,3 +132,7 @@ All 27 are done in the contract, the types, the fake store, the SQL (Verify line
 - Not met: `cm_queue` takes 37 ms for a page of 50 at 300 open reports (192.8 ms before; budget 20 ms), see explain-scratch.md.
 - Gaps: per-site level and showcase badges (card returns account XP and the 3 newest badges); "or 1 published quiz" of the applicant bar; the 90 day wait after a decline is shown, not enforced; `plays90` uses plays joined to `quizzes.group_id`, not the rulebook 4.1 query (not in this clone).
 - Not mine, failing today: `staff.render.test.ts` test 8 counts away days against the real clock ("32 days" becomes 33); the CMD items for the admin layout, the lock counts, proposals, rest dismissal, KPI inputs, `[member]`, groups list and `floors.ts` are other owners'.
+
+## Security review round (docs/o1/reviews/COMMUNITY-1/security-9833919.md), items F1 to F18 and lane D asks
+
+See decisions 32 of CONTRACT.md. F1 hold refused with `edit_held` (422), flag files a report; F2 null actor, column grants on `cm_appeals`, `cm_staff`, `cm_members`; F3 reporter checks and members-only auto-hide; F5 and F11 `cm_report_notifier(p_actor, p_report)` returns `{ email, reference }`, no `notifier_email` in a queue item; `cm_notice_take` for the notice form; F7 edit histories deleted and post edits purged; F8 fixture provider guard in `flags.ts`; F9 C08; F10 and F16; F13 rate windows (`LIMITS.editMessage`, `editPost`, `editComment`, `heart`, `join`, `leave`, stamps in `cm_rate_hits`); F15 provider hosts; F18 measured, no change.
