@@ -29,6 +29,8 @@ export interface DocOk {
   text: string;
   wordCount: number;
   gifs: Array<{ p: GifProvider; id: string; w: number; h: number }>;
+  /** The `alt` text of every GIF node: filtered with the post (security review F1). */
+  gifAlts: string[];
   links: string[];
   quiz: Array<{ site: string; quiz_id: string }>;
 }
@@ -84,6 +86,7 @@ export function validateDoc(doc: unknown, opts: { maxChars?: number } = {}): Doc
   if (!isObj(doc) || doc.type !== 'doc' || !Array.isArray(doc.content)) return { ok: false, code: 'body_invalid' };
   if (Object.keys(doc).some((k) => k !== 'type' && k !== 'content')) return { ok: false, code: 'body_invalid' };
   const gifs: DocOk['gifs'] = [];
+  const gifAlts: string[] = [];
   const links: string[] = [];
   const quiz: DocOk['quiz'] = [];
   const lines: string[] = [];
@@ -174,7 +177,11 @@ export function validateDoc(doc: unknown, opts: { maxChars?: number } = {}): Doc
         if (n.content !== undefined) { gifBad = true; return false; }
         const g = gifAttrs(n.attrs);
         if (g === 'gif_invalid') { gifBad = true; return false; }
-        if (g !== 'tomb') gifs.push(g);
+        if (g !== 'tomb') {
+          gifs.push(g);
+          const alt = (n.attrs as { alt?: unknown }).alt;
+          if (typeof alt === 'string' && alt.trim()) gifAlts.push(alt);
+        }
         return true;
       }
       default: return false;
@@ -187,7 +194,7 @@ export function validateDoc(doc: unknown, opts: { maxChars?: number } = {}): Doc
   const text = lines.join('\n').trim();
   if (text.length > maxChars) return { ok: false, code: 'too_long' };
   if (gifs.length > MAX_GIFS_PER_POST) return { ok: false, code: 'gif_limit' };
-  return { ok: true, text, wordCount: wordsOf(text), gifs, links, quiz };
+  return { ok: true, text, wordCount: wordsOf(text), gifs, gifAlts, links, quiz };
 }
 
 /** An empty document (one empty paragraph). */

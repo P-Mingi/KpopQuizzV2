@@ -32,7 +32,7 @@ export const POST = route({ auth: 'user', body: postBody }, async (c) => {
   const b = c.body;
   const doc = validateDoc(b.body);
   if (!doc.ok) return fail(doc.code, doc.code === 'too_long' ? { limit: 20000 } : {});
-  const g = await guardText(c, { spaceId: id, text: [b.title, doc.text, b.summary ?? '', ...doc.links].join('\n'), channel: 'board' });
+  const g = await guardText(c, { spaceId: id, text: [b.title, doc.text, b.summary ?? '', ...doc.links, ...doc.gifAlts, ...(b.poll?.options ?? [])].join('\n'), channel: 'board' });
   if ('response' in g) return g.response;
   const r = await withFreshGifs(doc.gifs, () => c.svc.call('cm_post_create', {
     p_actor: c.user!.id, p_space: id, p_flair: b.flair, p_title: b.title, p_slug: postSlug(b.title), p_body: b.body as CmDoc, p_body_text: doc.text,

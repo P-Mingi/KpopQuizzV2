@@ -28,7 +28,7 @@ export const postEditBody = obj({
 export const gifInput = obj({ p: lit('klipy', 'fixture'), id: pattern(/^[A-Za-z0-9_-]+$/, 1, 64), alt: opt(str(0, 100)), spoiler: opt(bool) });
 
 export const commentBody = obj({ parent_id: opt(int(1)), body: opt(str(1, 4000)), gif: opt(nested(gifInput)) });
-export const editBody = obj({ body: str(0, 4000), remove_gif: opt(bool) });
+export const editBody = obj({ body: str(0, 4000), remove_gif: opt(bool), post_id: opt(int(1)) });
 export const heartBody = obj({ target_type: lit('post', 'comment'), target_id: int(1), on: bool });
 export const voteBody = obj({ option_id: int(0, 100) });
 export const blocksBody = obj({ other: uuid, kind: lit('mute', 'block'), on: bool });
@@ -42,7 +42,9 @@ export const eventBody = obj({
 export const onboardBody = obj({ birth_ym: pattern(/^\d{4}-\d{2}-01$/), rules_version: int(1), bell_mentions: opt(bool), digest_weekly: opt(bool) });
 export const prefsBody = obj({ bell_mentions: opt(bool), digest_weekly: opt(bool), gif_autoplay: opt(bool), space: opt(int(1)), space_notif: opt(lit('mentions', 'none')) });
 export const rulesBody = obj({ version: int(1) });
-export const joinBody = obj({ invite_code: opt(pattern(/^[A-Za-z0-9-]+$/, 4, 64)) });
-export const redeemBody = obj({ code: pattern(/^[A-Za-z0-9-]+$/, 4, 64) });
+// Invite codes are base64url (admin-handlers.ts): letters, digits, '-' and '_' (security review F19).
+export const INVITE_CODE = /^[A-Za-z0-9_-]+$/;
+export const joinBody = obj({ invite_code: opt(pattern(INVITE_CODE, 4, 64)) });
+export const redeemBody = obj({ code: pattern(INVITE_CODE, 4, 64) });
 export const remindBody = obj({ on: bool });
 export const pinBody = obj({ on: bool });
