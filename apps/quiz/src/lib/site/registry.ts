@@ -323,9 +323,12 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
-    // COMMUNITY-1: the community pages (their files are in app/cm-s/[site]/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
+    // COMMUNITY-1: the community pages (their files are in app/sites/[site]/cm/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
     // hub /community is the unknown-URL answer of main, byte for byte (plan 11.11).
     ...(flagOn(process.env.NET_COMMUNITY) ? COMMUNITY_PATHS : []),
+    // The internal folder of those pages (app/sites/[site]/cm). In the map so every page file of the hub is a route of it (routing.test.ts); never a public address:
+    // middleware.ts answers a direct request to /cm/... with the unknown-URL 404, flag on or off.
+    '/cm/community', '/cm/community/**',
   ];
 }
 

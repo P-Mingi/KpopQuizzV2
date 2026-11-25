@@ -782,6 +782,37 @@
       "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair."
     },
     {
+      "id": "23i",
+      "site": "anime",
+      "route": "/community",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/home-page"
+      ],
+      "renders": [
+        "components/community/ux-v1/feed.tsx",
+        "feed-card.tsx",
+        "rail.tsx",
+        "debate-panel.tsx",
+        "editor.tsx",
+        "viewer.tsx",
+        "components/community/cm/pages/home-page.tsx (NET_COMMUNITY on)"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "F",
+        "N",
+        "A5"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders legacy-home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip. The file is shared with row H-15."
+    },
+    {
       "id": "23b",
       "site": "anime",
       "route": "/community/{kind}/{id}",
@@ -809,6 +840,172 @@
       "owner": "O1 (O3: the spoiler flair)",
       "body": "shared",
       "notes": "Row 23 of the draft (\"and its routes\")."
+    },
+    {
+      "id": "23j",
+      "site": "anime",
+      "route": "/community/{space}/**",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/space-page"
+      ],
+      "renders": [
+        "components/community/ux-v1/post-view.tsx",
+        "replies.tsx",
+        "viewer.tsx",
+        "components/community/cm/pages/space-page.tsx (NET_COMMUNITY on)"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "F",
+        "N",
+        "A5"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "Row 23 of the draft (\"and its routes\"). COMMUNITY-1: today's [kind]/[id] became [space]/[[...rest]] (Next forbids two dynamic names at one level); thread and blog redirect to the imported post, debate and challenge render legacy-post.tsx as today, anything else is a space (NET_COMMUNITY on, boards S04, S05, S09, S10, S11). The file is shared with row H-16."
+    },
+    {
+      "id": "23c",
+      "site": "anime",
+      "route": "/community/requests",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/requests/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/requests-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/requests-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S23: ask for a series space, OtakuQuiz rows and thresholds. A 404 with NET_COMMUNITY off. The file is shared with row H-17."
+    },
+    {
+      "id": "23d",
+      "site": "anime",
+      "route": "/community/welcome",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/welcome/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/welcome-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/welcome-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 boards S13 to S16: onboarding once per person, noindex and nofollow. A 404 with NET_COMMUNITY off. The file is shared with row H-18."
+    },
+    {
+      "id": "23e",
+      "site": "anime",
+      "route": "/community/{space}/chat/{room} (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/chat/[[...channel]]/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/chat-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/chat-page.tsx (chat room, guest wall; lane B components)"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row H-19."
+    },
+    {
+      "id": "23f",
+      "site": "anime",
+      "route": "/community/{space}/mod/{tab} (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/mod/[[...tab]]/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/mod-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/mod-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 (lane D staff screens S25 to S28 mounted by lane C): staff only, a 404 for everyone else, noindex and nofollow, force-dynamic; a moderator at aal1 gets the read-only banner. The file is shared with row H-20."
+    },
+    {
+      "id": "23g",
+      "site": "anime",
+      "route": "/community/two-step (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/two-step/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/people/two-step"
+      ],
+      "renders": [
+        "components/community/cm/people/two-step.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row H-21."
+    },
+    {
+      "id": "23h",
+      "site": "anime",
+      "route": "/community/{space}/** (not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/not-found.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/post-gone"
+      ],
+      "renders": [
+        "components/community/cm/pages/post-gone.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row H-22."
     },
     {
       "id": "24",
@@ -1506,6 +1703,82 @@
       "notes": "Owner 2026-11-09 (lot o1/next C): the Passport door of the OtakuQuiz chrome (account menu, streak popover). The twin of kpop's /profile: both redirect to /me, the personal passport. Noindex."
     },
     {
+      "id": "CM-1",
+      "site": "anime",
+      "route": "/community/rules",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/rules/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Rules page: the 10 rules, the space rules and the monthly transparency block (plan 9.1, 9.8). Flag NET_COMMUNITY off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-2",
+      "site": "anime",
+      "route": "/community/report",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/report/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Public notice form (DSA art. 16), no sign-in, honeypot and per-IP limit. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-3",
+      "site": "anime",
+      "route": "/community/notices/[id]",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/notices/[id]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "The statement of reasons and the appeal form, for the fan it concerns only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "CM-4",
+      "site": "anime",
+      "route": "/community/apply",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/apply/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
       "id": "H-0",
       "site": "hub",
       "route": "shell: nav, tab bar, footer",
@@ -1805,6 +2078,158 @@
       "owner": "H1",
       "body": "local",
       "notes": "Launch polish (owner, 2026-11-20): the /dmca page of bunnyverse.org, twin of OtakuQuiz row 36, the same file (HubDmca)."
+    },
+    {
+      "id": "H-15",
+      "site": "hub",
+      "route": "/community (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/hub-home-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S01: both worlds, your spaces everywhere, the Bunnyverse Lounge (planned), featured posts and events of both worlds. A 404 with NET_COMMUNITY off. The file is shared with row 23 (one file for OtakuQuiz and the hub: two parallel route groups cannot resolve to the same path)."
+    },
+    {
+      "id": "H-16",
+      "site": "hub",
+      "route": "/community/lounge/** (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/space-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1: the Bunnyverse Lounge, same sub-paths as any space (overview, posts, post, write, about). Status planned until fans ask. A 404 with NET_COMMUNITY off. The file is shared with row 23b (one file for OtakuQuiz and the hub: two parallel route groups cannot resolve to the same path)."
+    },
+    {
+      "id": "H-17",
+      "site": "hub",
+      "route": "/community/requests (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/requests/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/requests-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S23 crop 3: the Bunnyverse Lounge row only. A 404 with NET_COMMUNITY off. The file is shared with row 23c (one file for OtakuQuiz and the hub: two parallel route groups cannot resolve to the same path)."
+    },
+    {
+      "id": "H-18",
+      "site": "hub",
+      "route": "/community/welcome (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/welcome/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/welcome-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 boards S13 to S16: onboarding on the hub, once per person, noindex and nofollow. A 404 with NET_COMMUNITY off. The file is shared with row 23d (one file for OtakuQuiz and the hub: two parallel route groups cannot resolve to the same path)."
+    },
+    {
+      "id": "H-19",
+      "site": "hub",
+      "route": "/community/{space}/chat/{room} (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/chat/[[...channel]]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/chat-page.tsx (chat room, guest wall; lane B components)"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 boards S06, S17: lane B's chat wired by lane C (members only, noindex and nofollow, a 404 with NET_COMMUNITY_CHAT off). One file for OtakuQuiz and the hub (the hub has only /community/lounge/chat/{room}), shared with row 23e."
+    },
+    {
+      "id": "H-20",
+      "site": "hub",
+      "route": "/community/{space}/mod/{tab} (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/mod/[[...tab]]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/mod-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 (lane D staff screens S25 to S28 mounted by lane C): staff only, a 404 for everyone else, noindex and nofollow, force-dynamic; a moderator at aal1 gets the read-only banner. The file is shared with row 23f."
+    },
+    {
+      "id": "H-21",
+      "site": "hub",
+      "route": "/community/two-step (with the flag)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/two-step/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/people/two-step.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1: a moderator turns on two-step sign-in (TOTP, aal2). noindex, nofollow, a 404 with NET_COMMUNITY off. The file is shared with row 23g."
+    },
+    {
+      "id": "H-22",
+      "site": "hub",
+      "route": "/community/lounge/** (not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/not-found.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/post-gone.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row 23h."
     },
     {
       "id": "46",
@@ -2353,6 +2778,82 @@
       "owner": "H1",
       "body": "local",
       "notes": "A player's page: showcase of three cards, badges, the wishlist for friends. noindex. A 404 with NET_CARDS off."
+    },
+    {
+      "id": "H-CM-1",
+      "site": "hub",
+      "route": "/community/rules",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/rules/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Rules page: the 10 rules, the space rules and the monthly transparency block (plan 9.1, 9.8). Flag NET_COMMUNITY off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-2",
+      "site": "hub",
+      "route": "/community/report",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/report/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Public notice form (DSA art. 16), no sign-in, honeypot and per-IP limit. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-3",
+      "site": "hub",
+      "route": "/community/notices/[id]",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/notices/[id]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "The statement of reasons and the appeal form, for the fan it concerns only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-4",
+      "site": "hub",
+      "route": "/community/apply",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/apply/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/safety/pages.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
     }
   ]
 }
