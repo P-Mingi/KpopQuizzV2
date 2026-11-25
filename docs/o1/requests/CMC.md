@@ -89,3 +89,5 @@ R-C-1 to R-C-8 are answered and used (CONTRACT.md 27). One new request:
 **R-C-19. A row for the profile card route.** `GET /api/community/people/{id}/card?space={id}` (anyone, flag community, lane C, `cm_profile_card`) is in
 the code and not in the route table of CONTRACT.md section 6 (`CM_ROUTES`); the card read needs a route because the card opens in the browser.
 Please print the row. Nothing else is needed: the middleware already lets `/api/community/*` through.
+
+**R-C-20. The card says whether the fan is an adult.** `GET /api/community/people/{id}/card` is built on `cm_profile_card`, which has no band. The "View passport" link of the card is shown only when the card proves 18+ (a bio, which is never returned under 18, or `adult: true`). Please add `adult: boolean` to `CmProfileCard` so an adult without a bio keeps the link. (The passport page itself shows the bio of any fan to everyone, so a link to a 15 to 17 fan's passport is not offered.)
