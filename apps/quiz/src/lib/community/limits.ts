@@ -46,6 +46,35 @@ export const COMMENT_RATE: Record<Tier, readonly RateRule[] | null> = {
 /** 6.3, reports per day. */
 export const REPORTS_PER_DAY: Record<Tier, number | null> = { new: 10, member: 20, trusted: 30, staff: null };
 
+/** Edits and light actions (security review F13), by the tier of the author in the space; `[]` = no cap (staff, for posts and comments). Mirrored in SQL (`cm_rate_hits`). */
+export const EDIT_MESSAGE_RATE: Record<Tier, readonly RateRule[]> = {
+  new: [{ max: 2, seconds: 10 }, { max: 10, seconds: 600 }],
+  member: [{ max: 5, seconds: 10 }, { max: 30, seconds: 600 }],
+  trusted: [{ max: 8, seconds: 10 }, { max: 60, seconds: 600 }],
+  staff: [{ max: 10, seconds: 10 }],
+};
+export const EDIT_POST_RATE: Record<Tier, readonly RateRule[]> = {
+  new: [{ max: 2, seconds: 60 }, { max: 10, seconds: DAY }],
+  member: [{ max: 5, seconds: 60 }, { max: 40, seconds: DAY }],
+  trusted: [{ max: 10, seconds: 60 }, { max: 100, seconds: DAY }],
+  staff: [],
+};
+export const EDIT_COMMENT_RATE: Record<Tier, readonly RateRule[]> = {
+  new: [{ max: 2, seconds: 30 }, { max: 20, seconds: HOUR }],
+  member: [{ max: 3, seconds: 10 }, { max: 60, seconds: HOUR }],
+  trusted: [{ max: 6, seconds: 10 }, { max: 120, seconds: HOUR }],
+  staff: [],
+};
+export const HEART_RATE: Record<Tier, readonly RateRule[]> = {
+  new: [{ max: 10, seconds: 10 }, { max: 100, seconds: HOUR }],
+  member: [{ max: 20, seconds: 10 }, { max: 300, seconds: HOUR }],
+  trusted: [{ max: 30, seconds: 10 }, { max: 600, seconds: HOUR }],
+  staff: [{ max: 60, seconds: 10 }],
+};
+/** Joins and leaves by one account over every space (the same for each tier). */
+export const JOIN_RATE: readonly RateRule[] = [{ max: 5, seconds: 60 }, { max: 30, seconds: HOUR }];
+export const LEAVE_RATE: readonly RateRule[] = [{ max: 5, seconds: 60 }, { max: 30, seconds: HOUR }];
+
 /** 6.3, edits. Posts can be edited any time (history kept). */
 export const EDIT_WINDOW_MINUTES = { chat: 15, comment: 60 } as const;
 

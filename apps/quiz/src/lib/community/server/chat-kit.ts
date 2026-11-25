@@ -4,6 +4,7 @@
 // Contract section 6: the verified user comes from `supabase.auth.getUser()` (never `getSession` alone). `session.ts` of the
 // plan (lane C or D) may replace `defaultUser` later: only this file would change.
 
+import { BASE_LINK_ALLOW } from '../filters/links';
 import { buildTermSet, compileNames } from '../filters';
 import { fixtureAdapter } from '../gifs/providers/fixture';
 import { klipyAdapter } from '../gifs/providers/klipy';
@@ -12,6 +13,7 @@ import { gifProvider } from '../flags';
 import { supabaseMediaStore } from '../gifs/media-store';
 import { supabaseQuizReader } from './cards';
 import { SITE_ID } from '@/lib/site/registry';
+import { CmError } from '../types';
 import { cmService } from './rpc';
 import { verifiedUser } from './session';
 import type { VerifiedUser } from './session';
@@ -48,26 +50,38 @@ export interface ChatKit {
 const TERMS_TTL_MS = 5 * 60 * 1000;
 let baseCache: { at: number; base: FilterBase } | null = null;
 
+/** The abuse list is read with the service role; a failed read is `not_live` (503) and nothing is cached: the chat never runs without it (as guard.ts does). */
+export async function loadFilterBase(db: { from: (t: string) => unknown }): Promise<FilterBase> {
+  type Q<T> = PromiseLike<{ data: T | null; error: unknown }>;
+  const t = db as unknown as { from: (t: string) => { select: (c: string) => { range: (a: number, b: number) => Q<unknown[]> } } };
+  const [abuse, rows, links] = await Promise.all([
+    t.from('verse_banned_terms').select('term, action').range(0, 999),
+    t.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999),
+    t.from('cm_link_allow').select('domain, site_id').range(0, 499),
+  ]);
+  // The 238 starter terms live in cm_filter_terms: a failed read of it removes the core of the filter, so it fails closed like the abuse list.
+  if (abuse.error || !abuse.data || rows.error || !rows.data) throw new CmError('not_live');
+  const abuseTerms = (abuse.data as Array<{ term: string | null; action: string | null }>)
+    .filter((r) => r.term).map((r) => ({ term: String(r.term), action: r.action === 'flag' ? 'flag' as const : 'block' as const }));
+  const termRows = ((rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean }>)
+    .map((r) => ({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name })) as never[];
+  const fromDb = links.error || !links.data ? [] : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const }));
+  const linkAllow = fromDb.length > 0 ? fromDb : BASE_LINK_ALLOW.map((domain) => ({ domain, site: 'all' as const }));
+  return {
+    terms: termRows.length > 0 ? { abuse: abuseTerms, rows: termRows } : buildTermSet(abuseTerms),
+    // A failed or empty read of the allowlist falls back to the strict base list, never to an empty list or "allow all".
+    linkAllow: linkAllow,
+  };
+}
+export function resetFilterBaseCache(): void { baseCache = null; }
+
 async function defaultFilterBase(): Promise<FilterBase> {
   if (baseCache && Date.now() - baseCache.at < TERMS_TTL_MS) return baseCache.base;
-  let base: FilterBase = { terms: buildTermSet([]), linkAllow: undefined };
+  let base: FilterBase;
   try {
     const { createServiceRoleClient } = await import('@/lib/supabase/server');
-    const db = createServiceRoleClient();
-    const [abuse, rows, links] = await Promise.all([
-      db.from('verse_banned_terms').select('term, action').range(0, 999),
-      db.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999),
-      db.from('cm_link_allow').select('domain, site_id').range(0, 499),
-    ]);
-    const abuseTerms = ((abuse.data ?? []) as Array<{ term: string | null; action: string | null }>)
-      .filter((r) => r.term).map((r) => ({ term: String(r.term), action: r.action === 'flag' ? 'flag' as const : 'block' as const }));
-    const termRows = ((rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean }>)
-      .map((r) => ({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name })) as never[];
-    base = {
-      terms: termRows.length > 0 ? { abuse: abuseTerms, rows: termRows } : buildTermSet(abuseTerms),
-      linkAllow: links.error || !links.data ? undefined : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const })),
-    };
-  } catch { /* the seed lists still run: the filter never goes quiet */ }
+    base = await loadFilterBase(createServiceRoleClient());
+  } catch (e) { throw e instanceof CmError ? e : new CmError('not_live'); }
   baseCache = { at: Date.now(), base };
   return base;
 }

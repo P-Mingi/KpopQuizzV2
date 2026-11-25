@@ -738,7 +738,12 @@ begin
                and not exists (select 1 from public.cm_pins pn where pn.message_id = m.id) returning 1) select count(*) into v_pm from d;
   update public.cm_messages set body = null, gif = null, entities = null where status = 'hidden' and wipe_at is not null and wipe_at <= now() and body is not null;
   get diagnostics v_ph = row_count;
-  with d as (delete from public.cm_message_edits where edited_at < now() - interval '30 days' returning 1) select count(*) into v_pe from d;
+  -- the edit histories of messages and of posts: 30 days (security review F7); the stamps of the light actions: 1 day; the counts of the notice form: 2 days
+  with d as (delete from public.cm_message_edits where edited_at < now() - interval '30 days' returning 1),
+       d2 as (delete from public.cm_post_edits where edited_at < now() - interval '30 days' returning 1)
+  select (select count(*) from d) + (select count(*) from d2) into v_pe;
+  delete from public.cm_rate_hits where at < now() - interval '1 day';
+  delete from public.cm_notice_hits where window_start < now() - interval '2 days';
   update public.cm_reports set snapshot = '{}'::jsonb where status <> 'open' and not legal_hold and resolved_at is not null and now() - resolved_at > interval '365 days' and snapshot <> '{}'::jsonb;
   get diagnostics v_pr = row_count;
   with d as (delete from public.cm_sanctions where ends_at is not null and now() - ends_at > interval '730 days' returning 1) select count(*) into v_psn from d;

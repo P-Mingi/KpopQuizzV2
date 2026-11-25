@@ -2,17 +2,18 @@
 // route tests against the fake store. Order of every handler: lib/community/server/route-kit.ts `run`. Staff handlers answer 404 to
 // everyone who is not staff at aal2. The admin handlers live in admin-handlers.ts (they need requireAdmin first).
 
-import { after } from 'next/server';
+import { createHmac } from 'node:crypto';
 
-import { clientIp, ipHash } from '@/lib/passport/ticket';
-import { SITE } from '@/lib/site/registry';
+import { clientIp } from '@/lib/passport/ticket';
+import { SITE, siteConfig } from '@/lib/site/registry';
 
 import { emailOn } from '../flags';
 import { MODERATION } from '../limits';
 import { FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
 
 import { ackMail, sendToAddress } from './email';
-import { applyEffects, sendNoticeEmailAfterUndo } from './notify';
+import { applyEffects, defer, sendNoticeEmailAfterUndo } from './notify';
+import { mailDecision, notifierOfReport } from './notifier';
 import { buildStatement } from './notices';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { fail, flagOff, json, notFound, query, run, sameSiteOrigin, toInt } from './route-kit';
@@ -27,15 +28,7 @@ const FAN = { write: true, who: 'signed_in', site: SITE_ID, flag: 'community' } 
 const STAFF_WRITE = { write: true, who: 'staff', site: SITE_ID, flag: 'community' } as const;
 const STAFF_READ = { write: false, who: 'staff', site: SITE_ID, flag: 'community' } as const;
 
-/** Run after the response when Next allows it (`after`), else right away (tests, scripts). Never throws. */
-export function defer(fn: () => Promise<unknown>): void {
-  const go = (): Promise<void> => fn().then(() => undefined, () => undefined);
-  try {
-    after(go);
-  } catch {
-    void go();
-  }
-}
+export { defer };
 
 const reason = lit(...REPORT_REASONS);
 const ruleCode = lit(...RULE_CODES);
@@ -84,22 +77,36 @@ const noticeBody = obj({
   website: opt(str(0, 200)),
 });
 
-const buckets = new Map<string, { start: number; n: number }>();
-const HOUR = 3_600_000;
-
-/** True while this hash may still send a notice at `now` (5 an hour). */
-export function noticeUnderLimit(hash: string, now: number): boolean {
-  if (buckets.size > 5000) for (const [k, v] of buckets) if (now - v.start >= HOUR) buckets.delete(k);
-  const b = buckets.get(hash);
-  if (!b || now - b.start >= HOUR) {
-    buckets.set(hash, { start: now, n: 1 });
-    return true;
+/** F4: the URL of a public notice is an http(s) link to one of our three sites, with no credentials and no fragment games; anything else is refused. */
+export function noticeUrl(raw: string): string | null {
+  const t = raw.trim();
+  if (t.length < 8 || t.length > 500) return null;
+  let u: URL;
+  try {
+    u = new URL(t);
+  } catch {
+    return null;
   }
-  b.n += 1;
-  return b.n <= MODERATION.publicNoticePerHour;
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  const ours = (['kpop', 'anime', 'hub'] as const).map((s) => siteConfig(s).domain.toLowerCase());
+  return ours.some((d) => host === d || host.endsWith(`.${d}`)) ? u.toString() : null;
 }
-export function resetNoticeLimit(): void {
-  buckets.clear();
+
+/** The key of the public form's limiter (F4): an HMAC of the caller's address and the UTC day with the server secret that already hashes addresses
+ *  (`NET_IP_HASH_SALT`), never the raw address, no new variable. If it is unset the key falls back to another server-only secret (the service role key), so the limiter neither lets everyone through nor refuses everyone. */
+export function noticeKey(ip: string | null, now: Date): string {
+  const secret = process.env.NET_IP_HASH_SALT?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || 'no-secret';
+  return createHmac('sha256', secret).update(`${ip ?? 'no-address'}|${now.toISOString().slice(0, 10)}`).digest('hex');
+}
+
+/** 5 an hour per key, counted in the database (`cm_notice_take`) so every serverless instance shares it. Returns the seconds to wait, 0 when allowed. */
+export type NoticeLimiter = (key: string) => Promise<number>;
+const dbLimiter: NoticeLimiter = async (key) => (await cmService().call('cm_notice_take', { p_key: key, p_window_s: 3600, p_max: MODERATION.publicNoticePerHour })).retry_after;
+let limiter: NoticeLimiter = dbLimiter;
+export function useNoticeLimiter(l: NoticeLimiter | null): void {
+  limiter = l ?? dbLimiter;
 }
 
 /** The space a notified URL points at (`/community/{slug}/...` on this site), so staff of that space can act on the notice. Null when none. */
@@ -131,26 +138,28 @@ export async function postNotice(req: NextRequest): Promise<NextResponse> {
     }
     const body = noticeBody(raw);
     if (!body) return json({ error: 'bad_shape' }, 400);
+    const url = noticeUrl(body.url);
+    if (!url) return json({ error: 'bad_shape' }, 400);
     // The honeypot: a bot fills it. Answer like a success, store nothing.
     if (body.website && body.website.trim() !== '') return json({ ok: true });
     if (body.email && body.email !== '' && !EMAIL.test(body.email)) return json({ error: 'bad_shape' }, 400);
-    // Without NET_IP_HASH_SALT every caller shares one bucket, so the form stays closed to floods.
-    const hash = ipHash(clientIp(req.headers)) ?? ipHash('no-address') ?? 'no-salt';
-    if (!noticeUnderLimit(hash, Date.now())) return json({ error: 'rate_limited', retry_after: 3600 }, 429);
+    const key = noticeKey(clientIp(req.headers), new Date());
+    const wait = await limiter(key);
+    if (wait > 0) return json({ error: 'rate_limited', retry_after: wait }, 429);
     const email = body.email && body.email !== '' ? body.email : undefined;
-    const space = await spaceOfUrl(body.url.trim());
+    const space = await spaceOfUrl(url);
     const r = await cmService().call('cm_report', {
       p_actor: null,
       p_site: SITE_ID,
       ...(space ? { p_space: space } : {}),
       p_target_type: 'url',
-      p_target_id: body.url.trim().slice(0, 500),
+      p_target_id: url.slice(0, 500),
       p_reason: body.reason,
       p_notifier: { explanation: body.explanation.trim(), good_faith: true, ...(body.name ? { name: body.name } : {}), ...(email ? { email } : {}) },
-      p_ip_hash: hash,
+      p_ip_hash: key,
     });
     await applyEffects(r.effects);
-    if (email && emailOn()) defer(() => sendToAddress(email, ackMail(SITE.brand.name, 'received', body.url.trim())));
+    if (email && emailOn()) defer(() => sendToAddress(email, ackMail(SITE.brand.name, 'received', r.reference)));
     // U1: the reference of the notice (`N-YYMM-NNNN`), shown on the success screen.
     return json({ ok: true, reference: r.reference });
   } catch (e) {
@@ -276,20 +285,6 @@ const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
   return b as unknown as ModActBody;
 };
 
-/** The address and the URL of the public notice a report came from, or null (a fan report, a missing address). */
-async function notifierOf(staff: string, report: number, space: number | null): Promise<{ email: string; url: string } | null> {
-  try {
-    const page = await cmService().call('cm_queue', { p_actor: staff, p_space: space, p_site: SITE_ID, p_filter: 'reports', p_limit: 100 });
-    const item = page.items.find((i) => i.report_ids.includes(report));
-    if (!item) return null;
-    const d = await cmService().call('cm_queue_item', { p_actor: staff, p_key: item.key });
-    const email = d.item.notifier_email;
-    return email ? { email, url: item.target.id } : null;
-  } catch {
-    return null;
-  }
-}
-
 /** POST /api/community/mod/actions: a whole decision (several actions, one rule, one reason), or `{ undo: bundle }` within 10 seconds. */
 export function postAction(req: NextRequest): Promise<NextResponse> {
   return run(req, { ...STAFF_WRITE, parse: modActBody }, async ({ userId, body }) => {
@@ -300,7 +295,7 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
     }
     const b = body as ModActBody;
     // D4: the notifier of a public notice (art. 16) gets the decision by email. Read the address before the report leaves the queue.
-    const notifier = b.report && emailOn() ? await notifierOf(userId, b.report, b.space ?? null) : null;
+    const notifier = b.report ? await notifierOfReport(userId, b.report) : null;
     const r = await cmService().call('cm_mod_act', {
       p_actor: userId,
       p_space: b.space ?? null,
@@ -313,10 +308,7 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
       p_report: b.report ?? null,
     });
     await applyEffects(r.effects);
-    if (notifier && !b.actions.every((a) => a.action === 'escalate')) {
-      const kind = b.actions.every((a) => a.action === 'report_dismiss') ? 'dismissed' : 'actioned';
-      defer(() => sendToAddress(notifier.email, ackMail(SITE.brand.name, kind, notifier.url)));
-    }
+    if (notifier && !b.actions.every((a) => a.action === 'escalate')) mailDecision(notifier, b.actions.every((a) => a.action === 'report_dismiss') ? 'dismissed' : 'actioned');
     if (r.notify_email) defer(() => sendNoticeEmailAfterUndo({ actor: userId, space: b.space ?? null, target: { type: b.target_type, id: b.target_id }, result: r }));
     return {
       ok: true,

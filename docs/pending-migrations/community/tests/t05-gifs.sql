@@ -42,8 +42,8 @@ begin
   select id into ch from public.cm_channels where space_id = sp and kind = 'chat';
 
   perform public.cm_gif_media_upsert(p_rows => (select jsonb_agg(jsonb_build_object('provider', 'fixture', 'gif_id', g, 'title', 'Happy dance', 'tags', '[]'::jsonb, 'rating', 'g', 'w', 480, 'h', 270,
-    'thumb_url', 'https://media.example.test/' || g || '/t.webp', 'thumb_loop_url', 'https://media.example.test/' || g || '/t.mp4', 'still_url', 'https://media.example.test/' || g || '/s.webp',
-    'loop_url', 'https://media.example.test/' || g || '/l.mp4', 'webm_url', null, 'resolved_at', now())) from unnest(array['a1', 'a2', 'a3', 'a4']) g));
+    'thumb_url', 'https://media.fixture.test/' || g || '/t.webp', 'thumb_loop_url', 'https://media.fixture.test/' || g || '/t.mp4', 'still_url', 'https://media.fixture.test/' || g || '/s.webp',
+    'loop_url', 'https://media.fixture.test/' || g || '/l.mp4', 'webm_url', null, 'resolved_at', now())) from unnest(array['a1', 'a2', 'a3', 'a4']) g));
   -- the table refuses a URL key (the constraint, even through a direct insert)
   perform pg_temp.must(pg_temp.err(format($q$insert into public.cm_messages (channel_id, space_id, site_id, seq, author_id, kind, gif) values (%s, %s, 'kpop', 999999, %L, 'text', '{"p":"fixture","id":"a1","w":200,"h":200,"url":"https://x"}'::jsonb)$q$, ch, sp, mo)) like '%cm_messages_gif_shape%', 'a gif with a url violates cm_messages_gif_shape');
   -- a new member is locked, a mod room is no place for a GIF

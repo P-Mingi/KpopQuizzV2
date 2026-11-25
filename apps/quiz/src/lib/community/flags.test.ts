@@ -41,4 +41,15 @@ describe('community flags', () => {
     expect(communityPublicOn({ env: { NEXT_PUBLIC_NET_COMMUNITY: '1' } })).toBe(true);
     expect(communityOn({ env: { NEXT_PUBLIC_NET_COMMUNITY: '1' } })).toBe(false);
   });
+
+  it('the fixture provider is refused on a production deployment and in a production build without the test switch', () => {
+    const fx = { NET_COMMUNITY: '1', NET_COMMUNITY_GIFS: '1', NET_COMMUNITY_GIF_PROVIDER: 'fixture' };
+    expect(gifProvider({ env: { ...fx, VERCEL_ENV: 'preview', NODE_ENV: 'production' } })).toBeNull();
+    expect(gifProvider({ env: { ...fx, VERCEL_ENV: 'production' } })).toBeNull();
+    expect(gifProvider({ env: { ...fx, VERCEL_ENV: 'production', NODE_ENV: 'production', NET_COMMUNITY_ALLOW_FIXTURE: '1' } })).toBeNull();
+    expect(gifsOn({ env: { ...fx, VERCEL_ENV: 'production' } })).toBe(false);
+    expect(gifProvider({ env: { ...fx, NODE_ENV: 'production', NET_COMMUNITY_ALLOW_FIXTURE: '1' } })).toBe('fixture');
+    expect(gifProvider({ env: { ...fx, VERCEL_ENV: 'preview', NODE_ENV: 'development' } })).toBe('fixture');
+    expect(gifProvider({ env: { NET_COMMUNITY_GIF_PROVIDER: 'klipy', VERCEL_ENV: 'production', NODE_ENV: 'production' } })).toBe('klipy');
+  });
 });

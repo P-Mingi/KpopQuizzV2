@@ -3,6 +3,8 @@
 // every effect goes through that one sender. The sender never fails the write; every call here is wrapped as well.
 // The heavy-case email waits for the 10 second undo window (`UNDO_WINDOW_SECONDS`), then sends unless the decision was undone.
 
+import { after } from 'next/server';
+
 import { SITE } from '@/lib/site/registry';
 
 import { emailOn } from '../flags';
@@ -13,6 +15,16 @@ import { cmService } from './rpc';
 
 import type { CmEffects, ModActResult } from '../contract.types';
 import type { AlertInfo } from './email';
+
+/** Run after the response when Next allows it (`after`), else right away (tests, scripts). Never throws. */
+export function defer(fn: () => Promise<unknown>): void {
+  const go = (): Promise<void> => fn().then(() => undefined, () => undefined);
+  try {
+    after(go);
+  } catch {
+    void go();
+  }
+}
 
 /** What lane B's `send.ts` implements: one method per effect list. Every method is optional. */
 export interface EffectSink {

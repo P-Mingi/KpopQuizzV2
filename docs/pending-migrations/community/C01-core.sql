@@ -14,6 +14,8 @@
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC; C01 to C07 in order, then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_staff','cm_spaces','cm_channels','cm_members','cm_profiles','cm_age','cm_mod_actions','cm_sanctions','cm_member_notes') and relrowsecurity;   expect 9
 -- Verify: select count(*) from public.cm_spaces;   expect 0
+-- Verify: select count(*) from pg_class where relname = 'cm_rate_hits' and relrowsecurity;   expect 1
+-- Verify: select count(*) from information_schema.column_privileges where grantee = 'anon' and table_name in ('cm_staff', 'cm_members') and column_name in ('note', 'granted_by', 'last_seen_at', 'probation_until', 'last_staff_action_at');   expect 0
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass;   expect 1
 -- Verify: inside a rolled-back block (tests/t02-identity-and-membership.sql does it): with the badge defined, a fan joining a space 29 days after its opening holds the site's founding badge once, a fan joining on day 31 does not; with no badge defined nothing is inserted.
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass;   expect 1
@@ -210,6 +212,19 @@ begin
     alter table public.cm_mod_actions add constraint cm_mod_actions_action_check check (action in ('hide', 'restore', 'approve', 'delete', 'warn', 'mute', 'unmute', 'ban', 'unban', 'community_mute', 'community_ban', 'lift', 'lock', 'unlock', 'pin', 'unpin', 'feature', 'unfeature', 'move', 'mark_spoiler', 'flair', 'slow_mode', 'lockdown', 'age_hold', 'channel_create', 'channel_update', 'channel_archive', 'role_grant', 'role_revoke', 'space_create', 'space_open', 'space_rest', 'space_reopen', 'space_close', 'rules_update', 'filter_update', 'link_update', 'report_dismiss', 'appeal_decide', 'escalate', 'gif_block', 'gif_unblock', 'reveal'));
   end if;
 
+  -- The stamps of edits, hearts, joins and leaves (security review F13): one row per action, purged by cm_daily after a day.
+  if to_regclass('public.cm_rate_hits') is null then
+    create table public.cm_rate_hits (
+      id bigint generated always as identity primary key,
+      user_id uuid not null constraint cm_rate_hits_user_id_fkey references public.profiles(id) on delete cascade,
+      kind text not null constraint cm_rate_hits_kind_check check (kind in ('edit_message', 'edit_post', 'edit_comment', 'heart', 'join', 'leave')),
+      at timestamptz not null default now()
+    );
+    create index cm_rate_hits_user_kind_idx on public.cm_rate_hits (user_id, kind, at desc);
+  end if;
+  alter table public.cm_rate_hits enable row level security;
+  revoke all on table public.cm_rate_hits from public, anon, authenticated;
+
   if to_regclass('public.cm_sanctions') is null then
     create table public.cm_sanctions (
       id bigint generated always as identity primary key,
@@ -399,6 +414,8 @@ declare v_c record; v_sp record; v_s bigint; v_kind text;
 begin
   select * into v_c from public.cm_channels where id = p_channel;
   if not found then return false; end if;
+  -- a platform-banned account reads nothing (security review F16)
+  if p_uid is not null and exists (select 1 from public.profiles where id = p_uid and banned_at is not null) then return false; end if;
   select * into v_sp from public.cm_spaces where id = v_c.space_id;
   if v_c.read_role = 'public' then return v_sp.status <> 'closed'; end if;
   if p_uid is null then return false; end if;
@@ -740,6 +757,19 @@ returns int language sql immutable set search_path = public as $$
 $$;
   $f$;
 
+  -- Takes one stamp for a kind of action, or raises rate_limited with the seconds to wait.
+  execute $f$
+create or replace function public.cm_rate_hit(p_user uuid, p_kind text, p_tier text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_retry int;
+begin
+  v_retry := public.cm_window_retry(coalesce((select array_agg(h.at) from public.cm_rate_hits h where h.user_id = p_user and h.kind = p_kind and h.at > now() - interval '1 day'), '{}'::timestamptz[]),
+                                    public.cm_limit_windows(p_kind, p_tier));
+  if v_retry > 0 then perform public.cm_raise('rate_limited', jsonb_build_object('retry_after', v_retry)); end if;
+  insert into public.cm_rate_hits (user_id, kind) values (p_user, p_kind);
+end $$;
+  $f$;
+
   execute $f$
 create or replace function public.cm_limit_windows(p_kind text, p_tier text)
 returns jsonb language sql immutable set search_path = public as $$
@@ -752,6 +782,24 @@ returns jsonb language sql immutable set search_path = public as $$
     when 'comment:member' then '[{"seconds": 10, "max": 1}, {"seconds": 86400, "max": 200}]'::jsonb
     when 'comment:trusted' then '[{"seconds": 5, "max": 1}]'::jsonb
     when 'comment:staff' then '[]'::jsonb
+    when 'edit_message:new' then '[{"seconds": 10, "max": 2}, {"seconds": 600, "max": 10}]'::jsonb
+    when 'edit_message:member' then '[{"seconds": 10, "max": 5}, {"seconds": 600, "max": 30}]'::jsonb
+    when 'edit_message:trusted' then '[{"seconds": 10, "max": 8}, {"seconds": 600, "max": 60}]'::jsonb
+    when 'edit_message:staff' then '[{"seconds": 10, "max": 10}]'::jsonb
+    when 'edit_post:new' then '[{"seconds": 60, "max": 2}, {"seconds": 86400, "max": 10}]'::jsonb
+    when 'edit_post:member' then '[{"seconds": 60, "max": 5}, {"seconds": 86400, "max": 40}]'::jsonb
+    when 'edit_post:trusted' then '[{"seconds": 60, "max": 10}, {"seconds": 86400, "max": 100}]'::jsonb
+    when 'edit_post:staff' then '[]'::jsonb
+    when 'edit_comment:new' then '[{"seconds": 30, "max": 2}, {"seconds": 3600, "max": 20}]'::jsonb
+    when 'edit_comment:member' then '[{"seconds": 10, "max": 3}, {"seconds": 3600, "max": 60}]'::jsonb
+    when 'edit_comment:trusted' then '[{"seconds": 10, "max": 6}, {"seconds": 3600, "max": 120}]'::jsonb
+    when 'edit_comment:staff' then '[]'::jsonb
+    when 'heart:new' then '[{"seconds": 10, "max": 10}, {"seconds": 3600, "max": 100}]'::jsonb
+    when 'heart:member' then '[{"seconds": 10, "max": 20}, {"seconds": 3600, "max": 300}]'::jsonb
+    when 'heart:trusted' then '[{"seconds": 10, "max": 30}, {"seconds": 3600, "max": 600}]'::jsonb
+    when 'heart:staff' then '[{"seconds": 10, "max": 60}]'::jsonb
+    when 'join:any' then '[{"seconds": 60, "max": 5}, {"seconds": 3600, "max": 30}]'::jsonb
+    when 'leave:any' then '[{"seconds": 60, "max": 5}, {"seconds": 3600, "max": 30}]'::jsonb
     when 'gif:new' then '[]'::jsonb
     when 'gif:member' then '[{"seconds": 30, "max": 1}, {"seconds": 3600, "max": 20}]'::jsonb
     when 'gif:trusted' then '[{"seconds": 15, "max": 1}, {"seconds": 3600, "max": 40}]'::jsonb
@@ -798,6 +846,10 @@ $$;
     public.cm_mod_actions, public.cm_sanctions, public.cm_member_notes from anon, authenticated;
   revoke all on public.cm_age, public.cm_mod_actions, public.cm_member_notes from anon, authenticated;
   revoke usage, select, update on sequence public.cm_bundle_seq from anon, authenticated;
+  -- Public reads of staff and member rows: no note, granter, last visit, probation date or last staff action (security review F2).
+  revoke select on public.cm_staff, public.cm_members from anon, authenticated;
+  grant select (id, user_id, role, granted_at) on public.cm_staff to anon, authenticated;
+  grant select (id, space_id, user_id, role, status, trusted_at, notif, joined_via, joined_at, left_at, visible_messages, visible_posts, active_days) on public.cm_members to anon, authenticated;
 
   if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'cm_spaces' and policyname = 'cm_spaces_select') then
     create policy cm_spaces_select on public.cm_spaces for select to anon, authenticated using (status <> 'closed');
@@ -910,6 +962,7 @@ begin
   if p_via = 'join' and v_sp.access = 'invite' and not v_global and (not v_has or v_ex.joined_via not in ('invite', 'owner')) then
     perform public.cm_raise('invite_required');
   end if;
+  perform public.cm_rate_hit(p_actor, 'join', 'any');
   if v_has then
     update public.cm_members set status = 'active', left_at = null, joined_at = now(), role = 'member', probation_until = null,
            joined_via = case when p_via = 'invite' then 'invite' else joined_via end
@@ -954,6 +1007,7 @@ begin
     select count(*) into v_others from public.cm_members where space_id = p_space and status = 'active' and role = 'space_admin' and user_id <> p_actor;
     if v_others = 0 then perform public.cm_raise('last_admin'); end if;
   end if;
+  perform public.cm_rate_hit(p_actor, 'leave', 'any');
   update public.cm_members set status = 'left', left_at = now(), role = 'member', probation_until = null where space_id = p_space and user_id = p_actor;
   update public.cm_spaces set member_count = greatest(0, member_count - 1) where id = p_space;
   return jsonb_build_object('left', true);
@@ -1561,6 +1615,7 @@ end $$;
   perform public.cm_grant_fn('cm_const', 'none');
   perform public.cm_grant_fn('cm_min_rank', 'none');
   perform public.cm_grant_fn('cm_limit_windows', 'none');
+  perform public.cm_grant_fn('cm_rate_hit', 'none');
   perform public.cm_grant_fn('cm_limit_num', 'none');
   perform public.cm_grant_fn('cm_join_core', 'none');
   perform public.cm_grant_fn('cm_space_view', 'none');
@@ -1572,7 +1627,7 @@ end $$;
         'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes') and relrowsecurity) <> 9 then
     raise exception 'C01: the nine tables must exist with row level security';
   end if;
-  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_award_founding', 'cm_members_founding', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 56 then
+  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_rate_hit', 'cm_award_founding', 'cm_members_founding', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 57 then
     raise exception 'C01: a function is missing';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass) then

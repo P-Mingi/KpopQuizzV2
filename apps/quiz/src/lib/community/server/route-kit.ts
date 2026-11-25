@@ -9,7 +9,7 @@ import { communityOn, gifsOn } from '../flags';
 import { CmError } from '../types';
 
 import { errorAnswer } from './rpc';
-import { staffGate, verifiedUser } from './session';
+import { assertNotTeam, staffGate, verifiedUser } from './session';
 
 import type { NextRequest } from 'next/server';
 import type { SiteId } from '../types';
@@ -25,11 +25,13 @@ export const notFound = (): NextResponse => json({ error: 'not_found' }, 404);
 
 /** The Origin header must name the request's own host; without it, the browser's Sec-Fetch-Site must say same-origin. */
 export function sameSiteOrigin(req: NextRequest): boolean {
+  // F17: a request with no host header is refused (an Origin cannot be compared with nothing).
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
+  if (!host) return false;
   const origin = req.headers.get('origin');
   if (!origin) return req.headers.get('sec-fetch-site') === 'same-origin';
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host');
   try {
-    return !host || new URL(origin).host === host;
+    return new URL(origin).host === host;
   } catch {
     return false;
   }
@@ -83,6 +85,8 @@ export async function run<B = undefined>(req: NextRequest, spec: RouteSpec<B>, f
       if (!u) return json({ error: 'unauthenticated' }, 401);
       userId = u.id;
     }
+    // F9: an editorial (Team) account never writes, before any RPC (SQL refuses it too).
+    if (spec.write) await assertNotTeam(userId);
     const out = await fn({ req, userId, body });
     return out instanceof NextResponse ? out : json(out);
   } catch (e) {

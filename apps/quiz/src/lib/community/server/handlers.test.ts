@@ -8,11 +8,12 @@ import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 import { RULES_VERSION } from '../types';
 
 import {
-  deleteApply, getApplyStatus, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, noticeUnderLimit, patchSpace, postAction, postAppeal,
-  postApply, postClaim, postDecide, postGifBlock, postNote, postNotice, postReport, postRole, resetNoticeLimit,
+  deleteApply, getApplyStatus, getAppeal, getLog, getMyReports, getNotice, getQueue, getRoles, getSpaceMembers, patchSpace, postAction, postAppeal,
+  postApply, postClaim, postDecide, postGifBlock, postNote, postNotice, postReport, postRole,
 } from './handlers';
 import { useMailPort } from './email';
 import { useEffectSink } from './notify';
+import { useTeamChecker } from './session';
 import { useFakeCommunity } from './rpc';
 import { useTestSession } from './session';
 
@@ -55,13 +56,13 @@ beforeEach(async () => {
   useEffectSink(sink);
   events.length = 0;
   me = null;
-  resetNoticeLimit();
 });
 afterEach(() => {
   useFakeCommunity(null);
   useTestSession(null);
   useEffectSink(null);
   useMailPort(null);
+  useTeamChecker(null);
   vi.unstubAllEnvs();
 });
 
@@ -265,11 +266,40 @@ describe('the public notice form (S37)', () => {
     expect([sixth.status, (await j(sixth)).error]).toEqual([429, 'rate_limited']);
     expect((await postNotice(req('POST', '/api/community/notice', form, { 'x-forwarded-for': '203.0.113.10' }))).status).toBe(200);
   });
-  it('the limiter window resets after an hour', () => {
-    resetNoticeLimit();
-    for (let i = 0; i < 5; i++) expect(noticeUnderLimit('h', 0)).toBe(true);
-    expect(noticeUnderLimit('h', 1000)).toBe(false);
-    expect(noticeUnderLimit('h', 3_600_001)).toBe(true);
+  it('without NET_IP_HASH_SALT the key falls back to the service role key: still per address, never one shared bucket', async () => {
+    const { noticeKey } = await import('./handlers');
+    const salt = process.env.NET_IP_HASH_SALT;
+    const role = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      delete process.env.NET_IP_HASH_SALT;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-role-key-a';
+      const now = new Date(d.store.now());
+      const a = noticeKey('203.0.113.9', now);
+      expect(a).toMatch(/^[0-9a-f]{64}$/);
+      expect(noticeKey('203.0.113.10', now)).not.toBe(a);
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-role-key-b';
+      expect(noticeKey('203.0.113.9', now)).not.toBe(a);
+      const hdr = { 'x-forwarded-for': '203.0.113.201' };
+      for (let i = 0; i < 5; i++) expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
+      expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(429);
+      expect((await postNotice(req('POST', '/api/community/notice', form, { 'x-forwarded-for': '203.0.113.202' }))).status).toBe(200);
+    } finally {
+      if (salt === undefined) delete process.env.NET_IP_HASH_SALT; else process.env.NET_IP_HASH_SALT = salt;
+      if (role === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = role;
+    }
+  });
+  it('the limit is counted in the database, keyed by an HMAC of the address and the day, and resets after the hour', async () => {
+    const { noticeKey } = await import('./handlers');
+    const k = noticeKey('203.0.113.9', new Date(d.store.now()));
+    expect(k).toMatch(/^[0-9a-f]{64}$/);
+    expect(k).not.toContain('203');
+    expect(noticeKey('203.0.113.9', new Date(d.store.now() + 86_400_000))).not.toBe(k);
+    expect(noticeKey('203.0.113.10', new Date(d.store.now()))).not.toBe(k);
+    const hdr = { 'x-forwarded-for': '203.0.113.77' };
+    for (let i = 0; i < 5; i++) expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
+    expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(429);
+    d.store.advance(3_700_000);
+    expect((await postNotice(req('POST', '/api/community/notice', form, hdr))).status).toBe(200);
   });
 });
 
@@ -338,9 +368,9 @@ describe('contract items of round D', () => {
   });
 
   it('D8: a public notice that names no space is dismissed, then another escalated, by global staff', async () => {
-    const form = { url: 'https://example.org/somewhere', reason: 'illegal', explanation: 'This page copies our posts.', good_faith: true } as const;
+    const form = { url: 'https://kpopquiz.org/quizzes/somewhere', reason: 'illegal', explanation: 'This page copies our posts.', good_faith: true } as const;
     await postNotice(req('POST', '/api/community/notice', form));
-    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://example.org/elsewhere' }));
+    await postNotice(req('POST', '/api/community/notice', { ...form, url: 'https://kpopquiz.org/quizzes/elsewhere' }));
     as('lucie');
     const none = await j(await getQueue(req('GET', '/api/community/mod/queue')));
     expect(none.items.filter((i: { target: { type: string } }) => i.target.type === 'url')).toHaveLength(0); // a space moderator does not see it
@@ -397,6 +427,53 @@ describe('contract items of round D', () => {
     expect(sent).toHaveLength(3);
     expect(sent[2]).toMatchObject({ to: 'notifier@example.test' });
     expect(sent[2]!.text).toContain('did not find a reason to act');
+  });
+});
+
+describe('security review: F4, F9, F11, F17', () => {
+  const form = { url: 'https://kpopquiz.org/community/stray-kids/posts/1', reason: 'illegal', explanation: 'A private photo of a member.', good_faith: true } as const;
+
+  it('F4: the URL of a notice must be an http(s) link to one of our sites', async () => {
+    for (const bad of ['https://evil.example/phish', 'javascript:alert(1)', 'ftp://kpopquiz.org/x', 'https://user:pw@kpopquiz.org/x', 'https://kpopquiz.org.evil.example/x', 'Visit my shop, a great deal', 'https://notkpopquiz.org/x']) {
+      const r = await postNotice(req('POST', '/api/community/notice', { ...form, url: bad }));
+      expect([bad, r.status]).toEqual([bad, 400]);
+    }
+    for (const ok of ['https://kpopquiz.org/quizzes/1', 'https://www.kpopquiz.org/x', 'https://bunnyverse.org/anime/community/lounge', 'http://kpopquiz.org/x']) {
+      expect([ok, (await postNotice(req('POST', '/api/community/notice', { ...form, url: ok }, { 'x-forwarded-for': `203.0.113.${ok.length}` }))).status]).toEqual([ok, 200]);
+    }
+  });
+
+  it('F4: nothing the sender typed is in the emails, only our reference', async () => {
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    const sent: Array<{ subject: string; text: string; html: string }> = [];
+    useMailPort({ emailOf: async () => null, staffEmails: async () => [], send: async (_to, m) => { sent.push(m); return true; } });
+    await postNotice(req('POST', '/api/community/notice', { ...form, explanation: 'BUY NOW http://spam.example', name: 'Spammer', email: 'victim@example.test' }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(sent).toHaveLength(1);
+    const all = sent[0]!.subject + sent[0]!.text + sent[0]!.html;
+    expect(all).toMatch(/reference N-\d{4}-\d{4}/);
+    for (const w of ['BUY NOW', 'spam.example', 'Spammer', 'kpopquiz.org/community']) expect(all).not.toContain(w);
+  });
+
+  it('F9: a Team account is refused before any RPC, on every write route', async () => {
+    useTeamChecker(async (id) => id === d.world.user.team);
+    as('team');
+    const before = d.store.reports.length;
+    const r = await postReport(req('POST', '/api/community/reports', { target_type: 'message', target_id: '1', reason: 'spam' }));
+    expect([r.status, (await j(r)).error]).toEqual([403, 'team_account']);
+    expect(d.store.reports.length).toBe(before);
+    const a = await postAppeal(req('POST', '/api/community/notices/1/appeals', { body: 'x' }), '1');
+    expect((await j(a)).error).toBe('team_account');
+    as('sol');
+    expect((await postReport(req('POST', '/api/community/reports', { target_type: 'message', target_id: '99999', reason: 'spam' }))).status).not.toBe(403);
+  });
+
+  it('F17: a write with no host header is refused', async () => {
+    as('sol');
+    const noHost = new NextRequest('http://localhost/api/community/reports', { method: 'POST', headers: { origin: 'http://localhost', 'content-type': 'application/json' }, body: JSON.stringify({ target_type: 'message', target_id: '1', reason: 'spam' }) });
+    noHost.headers.delete('host');
+    const r = await postReport(noHost);
+    expect([r.status, (await j(r)).error]).toEqual([403, 'bad_origin']);
   });
 });
 

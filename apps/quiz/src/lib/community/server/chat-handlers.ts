@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 
 import { buildEntities, mentionCandidates } from '../chat-format';
 import { CmError, MESSAGE_KINDS, REACTIONS, SIZES } from '../types';
+import { assertNotTeam } from './session';
 import { cleanAlt } from '../gifs/alt';
 import { isRendition, MEDIA_CONTENT_TYPES, MEDIA_MAX_BYTES, MEDIA_TIMEOUT_MS } from '../gifs/config';
 import { parseGifInput } from '../gifs/schema';
@@ -38,6 +39,7 @@ async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: numb
   const body = await readObject(req, maxBytes); if (!body) return badShape();
   if (shape && !shape(body)) return badShape(); // contract section 6: the shape comes before the user
   const user = await needUser(); if (isResponse(user)) return user;
+  await assertNotTeam(user.id); // F9: a Team account never reaches an RPC, a filter hit or the provider (403 team_account)
   return { body, user };
 }
 
@@ -219,6 +221,7 @@ export function messageDelete(req: Request, ctx: { params: Params }): Promise<Ne
     const bad = originGate(req); if (bad) return bad;
     const id = idOf(await param(ctx.params, 'id')); if (id === null) return badShape();
     const user = await needUser(); if (isResponse(user)) return user;
+    await assertNotTeam(user.id);
     const r = await cmService().call('cm_delete_message', { p_actor: user.id, p_message: id });
     await dispatch(r.effects, [], kit().loaders);
     return json(200, { id: r.id, channel_id: r.channel_id });
