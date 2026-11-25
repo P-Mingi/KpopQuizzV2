@@ -13,6 +13,8 @@ export const CHAT = {
   enterHint: 'Enter to send · Shift and Enter for a new line ·',
   rules: 'Rules',
   emptyTitle: (space: string): string => `Quiet in here. Say hi to ${space}.`,
+  startSomething: 'Start something.',
+  prompts: ['Introduce yourself', 'Share your best quiz score', 'Ask a question'] as readonly string[],
   emptyHint: (space: string): string => `Say hi to ${space}. Your bias era, your best quiz score, anything.`,
   emptyShare: 'Share your best quiz score',
   historyError: 'We could not load messages. Try again.',
@@ -70,7 +72,7 @@ export const CHAT = {
   resting: 'This space is resting. The chat is read only.',
   mentionHelp: 'Active members of this space. Fans who blocked you are skipped.',
   mentionKeys: 'Up and Down move, Enter or Tab picks, Esc closes.',
-  mentionLimit: (n: number): string => `You can mention ${n} fans per message.`,
+  mentionLimit: (n: number): string => `You can mention up to ${n} fans per message.`,
   editing: 'Editing',
   editingEsc: 'Editing · Esc to cancel',
   editTitle: 'Edit message',
@@ -134,7 +136,7 @@ export function refusalText(e: ChatError, ctx: { limit?: number; length?: number
     case 'contact_blocked': return msg ?? FILTER_MESSAGES.contact;
     case 'link_blocked': return msg ?? FILTER_MESSAGES.linkNotListed;
     case 'too_long': return CHAT.tooLong(typeof b.limit === 'number' ? b.limit : 1000, ctx.length ?? 0);
-    case 'mention_limit': return msg ?? CHAT.mentionLimit(typeof b.limit === 'number' ? b.limit : 3);
+    case 'mention_limit': return CHAT.mentionLimit(typeof b.limit === 'number' ? b.limit : 3);
     case 'slow_mode': return CHAT.slowOn(ra || 30);
     case 'rate_limited': return CHAT.rateLimited(ra || 10);
     case 'duplicate': return FILTER_MESSAGES.duplicate;

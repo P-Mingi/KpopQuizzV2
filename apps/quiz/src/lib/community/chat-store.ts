@@ -73,6 +73,8 @@ export interface Snapshot {
   rows: Row[];
   connection: Connection;
   pins: Id[];
+  /** The pinned messages older than the loaded rows (text, author, date), loaded with the pins. */
+  pinnedRows: ReadonlyMap<Id, CmMessageView>;
   channel: CmHistory['channel'] | null;
   hasMoreBefore: boolean;
   /** The seq of the first message the reader has not seen, for the divider. Null: none. */
@@ -130,6 +132,7 @@ export class ChatStore {
   private status: Snapshot['status'] = 'loading';
   private connection: Connection = 'connecting';
   private pins: Id[] = [];
+  private pinnedRows = new Map<Id, CmMessageView>();
   private channel: CmHistory['channel'] | null = null;
   private hasMoreBefore = false;
   private unreadFromSeq: number | null = null;
@@ -168,7 +171,7 @@ export class ChatStore {
     const writers = new Set(recent.map((m) => m.author!.id)).size;
     const last = [...this.messages.values()].filter((m) => m.status === 'visible' && m.kind !== 'system').sort((a, b) => b.seq - a.seq)[0] ?? null;
     this.snap = {
-      status: this.status, rows, connection: this.connection, pins: this.pins, channel: this.channel, hasMoreBefore: this.hasMoreBefore,
+      status: this.status, rows, connection: this.connection, pins: this.pins, pinnedRows: this.pinnedRows, channel: this.channel, hasMoreBefore: this.hasMoreBefore,
       unreadFromSeq: this.unreadFromSeq, lastSeq: this.lastSeq, kicked: this.kicked, writers, lastMessageAt: last ? last.at : this.channel?.last_message_at ?? null,
       live: writers >= LIVE_WRITERS, newBelow: this.newBelow, atBottom: this.atBottom,
     };
@@ -200,6 +203,7 @@ export class ChatStore {
       this.lastSeq = Math.max(this.lastSeq, h.last_seq, ...[...this.messages.keys()].map((id) => this.messages.get(id)!.seq));
       this.pins = h.pins;
       this.channel = h.channel;
+      this.takePinned((h as CmHistory & { pinned?: CmMessageOut[] }).pinned);
     }
     if (mode === 'replace' || mode === 'older') this.hasMoreBefore = h.has_more_before;
     this.trim();
@@ -225,6 +229,25 @@ export class ChatStore {
     if (!w) return m;
     this.waitingEvents.delete(m.id);
     return w.reduce((acc, e) => e.apply(acc), m);
+  }
+
+  /** Keeps the pinned rows the history sent along (the ones not in the loaded page) and drops the ones no longer pinned. */
+  private takePinned(rows: CmMessageOut[] | undefined): void {
+    const next = new Map<Id, CmMessageView>();
+    for (const r of rows ?? []) if (this.pins.includes(r.id)) next.set(r.id, { ...r, mine_reactions: [], notice_id: null, rule: null, pinned: true });
+    for (const [id, m] of this.pinnedRows) if (this.pins.includes(id) && !next.has(id) && rows === undefined) next.set(id, m);
+    this.pinnedRows = next;
+  }
+  /** A pin came on the room topic: when it is older than the loaded rows its text is asked for once (the history answer carries the pinned rows). */
+  private pullPinned(): void {
+    this.pinnedRows = new Map([...this.pinnedRows].filter(([id]) => this.pins.includes(id)));
+    if (!this.pins.some((id) => !this.messages.has(id) && !this.pinnedRows.has(id))) return;
+    void this.t.history({ limit: 1 }).then((h) => {
+      if (this.disposed) return;
+      const keep = new Map(this.pinnedRows);
+      for (const r of (h as CmHistory & { pinned?: CmMessageOut[] }).pinned ?? []) if (this.pins.includes(r.id)) keep.set(r.id, { ...r, mine_reactions: [], notice_id: null, rule: null, pinned: true });
+      this.pinnedRows = keep; this.emit();
+    }).catch(() => { /* the bar shows the pin without its text until the next load */ });
   }
 
   private trim(): void {
@@ -351,7 +374,7 @@ export class ChatStore {
       case 'e': { const p = payload as RtEvents['e']; this.change(p.id, (m) => ({ ...m, body: p.body, entities: p.entities, gif: p.gif, edited_at: p.edited_at })); break; }
       case 'd': { const p = payload as RtEvents['d']; this.change(p.id, (m) => ({ ...m, status: p.status, body: null, entities: null, embed: null, gif: null, author: null })); break; }
       case 'r': { const p = payload as RtEvents['r']; this.change(p.id, (m) => ({ ...m, reaction_counts: p.counts })); break; }
-      case 'p': { this.pins = (payload as RtEvents['p']).pins; break; }
+      case 'p': { this.pins = (payload as RtEvents['p']).pins; this.pullPinned(); break; }
       case 's': {
         const p = payload as RtEvents['s'];
         if (this.channel) this.channel = { ...this.channel, status: p.status, slow_mode_s: p.slow_mode_s, slow_temp_s: p.slow_temp_s, slow_temp_until: p.slow_temp_until };

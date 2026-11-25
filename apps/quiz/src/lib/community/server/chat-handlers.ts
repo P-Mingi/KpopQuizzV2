@@ -61,7 +61,14 @@ export function messagesGet(req: Request, ctx: { params: Params }): Promise<Next
     const out = around !== undefined
       ? await me.call('cm_around', { p_channel: id, p_seq: around, p_radius: Math.min(SIZES.aroundRadiusMax, Math.max(1, Math.floor(limit / 2))) })
       : await me.call('cm_history', { p_channel: id, ...(before !== undefined ? { p_before_seq: before } : {}), ...(after !== undefined ? { p_after_seq: after } : {}), p_limit: limit });
-    return json(200, out);
+    // The pinned rows older than the page (text, author, date): the viewer is a member (the RPC above answered), so the public rows of the pins are safe.
+    let pinned: unknown[] = [];
+    if (before === undefined && out.pins.length > 0) {
+      const have = new Set(out.items.flatMap((it) => ('id' in it && typeof it.id === 'number' ? [it.id] : [])));
+      const rows = await Promise.all(out.pins.filter((p) => !have.has(p)).slice(0, 5).map((p) => cmService().call('cm_message_out', { p_message: p }).catch(() => null)));
+      pinned = rows.filter((r) => r && r.status === 'visible' && r.channel_id === id);
+    }
+    return json(200, pinned.length > 0 ? { ...out, pinned } : out);
   });
 }
 

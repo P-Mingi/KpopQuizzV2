@@ -56,7 +56,7 @@ export function DetailsPane({ room, space, slow, pins, messages, mods, notifLabe
           <ul className="cmc-pins">
             {pins.map((id) => {
               const m = messages.get(id);
-              return <li key={id}><IcPin size={14} /><span>{m ? pinText({ text: m.body, gif: m.gif, alt: m.gif && !('removed' in m.gif) ? m.gif.alt ?? null : null, max: 120 }) : '...'}</span>{m?.author ? <small>@{m.author.handle}</small> : null}</li>;
+              return <li key={id}><IcPin size={14} /><span>{m ? pinText({ text: m.body, gif: m.gif, alt: m.gif && !('removed' in m.gif) ? m.gif.alt ?? null : null, max: 120 }) : '...'}</span>{m?.author ? <small>@{m.author.handle} · {new Date(m.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small> : null}</li>;
             })}
           </ul>
         )}
