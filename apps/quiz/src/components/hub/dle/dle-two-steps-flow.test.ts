@@ -519,7 +519,24 @@ describe('review of OTK3 (ORCH, 2026-11-27): the phone layout keeps the chip tex
   });
   it('the placeholder of step 1 is the words of the owner, and its size follows the width of the phone', () => {
     expect(stepCopy('fr').placeholder1).toBe('Un personnage d’anime, n’importe lequel');
-    expect(css).toMatch(/hub-dle-in2::placeholder \{ font-size: min\(13\.5px, 3\.2vw\); \}/);
+    expect(css).toMatch(/hub-dle-in2::placeholder \{ font-size: clamp\(12px, calc\(\(100vw - 124px\) \/ 18\.9\), 13\.5px\); \}/);
+  });
+  it('OTK3 fit at 360 (owner request 2026-11-27): tight phone paddings and gap, Valider keeps its 58 px height, the font floor is 12 px, no ellipsis in the phone block', () => {
+    const phone = css.slice(css.indexOf('hub-dle-inputrow:has(input.hub-dle-in2) { gap: 6px; }') - 80);
+    const block = phone.slice(0, phone.indexOf('hub-dle-badge2 { left: 14px; top: 0;'));
+    expect(block).toContain('hub-dle-inputrow:has(input.hub-dle-in2) { gap: 6px; }');
+    expect(block).toContain('input.hub-dle-in2 { padding: 0 4px 0 8px; font-size: 15px; }');
+    expect(block).toContain('.hub-dle-go { padding: 0 6px; }');
+    expect(block).not.toMatch(/ellipsis|height: [0-9]{1,2}px|min-height: [0-9]{1,2}px/);
+    // the placeholder size at 360: (360 - 124) / 18.9 = 12.49 px, between the 12 px floor and the 13.5 px cap; the French words are 18.86 times the font size wide.
+    const px = (vw: number) => Math.min(13.5, Math.max(12, (vw - 124) / 18.9));
+    expect(px(320)).toBe(12);
+    expect(px(360)).toBeGreaterThan(12.4);
+    expect(px(390)).toBe(13.5);
+    // room of the content box: viewport - 32 (page) - 3 (border) - 12 (field padding) - 6 (gap) - 67 (Valider, measured) = vw - 120; the words must keep 3 px of it.
+    for (const vw of [350, 360, 375, 390, 430]) expect(18.86 * px(vw) + 3).toBeLessThanOrEqual(vw - 120);
+    // the 58 px of the row (height of the input and of Valider) comes from the base rules: the tap target stays above 44 px.
+    expect(css).toMatch(/\.hub-dle-go \{ flex: none; height: 58px;/);
   });
 });
 

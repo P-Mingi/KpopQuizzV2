@@ -578,10 +578,11 @@ html.ux-v1[data-site="hub"] .hub-dle-widehint-gone { opacity: 0; visibility: hid
   html.ux-v1[data-site="hub"] .hub-dle-chipbtn { margin-left: auto; min-height: 36px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
   html.ux-v1[data-site="hub"] .hub-dle-stack { gap: 8px; }
   html.ux-v1[data-site="hub"] .hub-dle-found { padding: 10px 12px; }
-  /* On a phone the badge sits on the top edge of the field (a tab on the border) and the field gets all it can (a narrower Valider, tighter padding) so the placeholder shows whole: "Un personnage d'anime, n'importe lequel" is 254 px at 13.5 px, so its size follows the screen width (12.5 px at 390). */
-  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2 { padding: 0 8px 0 12px; font-size: 15px; }
-  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2::placeholder { font-size: min(13.5px, 3.2vw); }
-  html.ux-v1[data-site="hub"] .hub-dle-inputrow:has(input.hub-dle-in2) .hub-dle-go { padding: 0 12px; }
+  /* On a phone the badge sits on the top edge of the field (a tab on the border) and the field gets all it can so the placeholder shows whole, never cut and never an ellipsis: the padding of the field (8 px left, 4 px right), the gap (6 px) and the padding of Valider (6 px each side, still 58 px high) are tight, and the placeholder takes the size the room allows, between 12 px and 13.5 px: 100vw minus 124 px, over 18.9 (the French step 1 words are 18.86 times the font size wide). That is 12 px from 350 px up (226 px of 230), 12.5 px at 360, 13.5 px from 390. Under 346 px even 12 px is cut. */
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow:has(input.hub-dle-in2) { gap: 6px; }
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2 { padding: 0 4px 0 8px; font-size: 15px; }
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2::placeholder { font-size: clamp(12px, calc((100vw - 124px) / 18.9), 13.5px); }
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow:has(input.hub-dle-in2) .hub-dle-go { padding: 0 6px; }
   html.ux-v1[data-site="hub"] .hub-dle-badge2 { left: 14px; top: 0; padding: 2px 8px; font-size: 10px; border: 1px solid var(--hub-dle-line-2); }
 }
 @media (prefers-reduced-motion: reduce) {
