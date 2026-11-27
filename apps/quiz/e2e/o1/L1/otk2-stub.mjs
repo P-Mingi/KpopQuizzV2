@@ -5,7 +5,10 @@
 import http from 'node:http';
 
 const PORT = Number(process.env.STUB_PORT || 4599);
-const PLAYERS = Number(process.env.STUB_PLAYERS || 37);
+let PLAYERS = Number(process.env.STUB_PLAYERS || 37);
+// DLE4: the rank a win gets (solve_rank), the players today and the one board games (kpopdle-idol, otakudle-one-piece, otakudle-dragon-ball) for the live numbers.
+// GET /__live?players=3&rank=2 sets both for the next calls (the rank is given to a play when it wins); STUB_RANK sets the first rank.
+let RANK = Number(process.env.STUB_RANK || 5);
 const today = new Date().toISOString().slice(0, 10);
 const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
@@ -66,6 +69,59 @@ function setMode(op) {
   TARGET = POOL.find((e) => e.id === (process.env.STUB_TARGET || 'zoro'));
 }
 const plays = new Map();
+
+/** The one board games of DLE4: an invented pool each, the attributes in the order of the page columns, the target and the keys of the compare. */
+const O = (id, name, a) => ({ id, name, thumb: null, search: [name.toLowerCase()], a });
+const ONE_BOARD = {
+  'kpopdle-idol': {
+    attrs: [['gender', 'single'], ['group', 'single'], ['agency', 'single'], ['nationality', 'single'], ['birth', 'number', 2], ['debut', 'number', 1], ['generation', 'number'], ['role', 'single']],
+    pool: [
+      O('i-hana', 'Hana Seo', ['female', 'Starlit', 'Northstar Ent', 'Korea', 2001, 2020, 4, 'leader']),
+      O('i-yuri', 'Yuri Han', ['female', 'Starlit', 'Northstar Ent', 'Japan', 2003, 2020, 4, 'maknae']),
+      O('i-mingi', 'Mingi', ['male', 'Moonbeam', 'Harbor Music', 'Korea', 2000, 2018, 3, 'leader']),
+      O('i-jiho', 'Jiho Park', ['male', 'Moonbeam', 'Harbor Music', 'Korea', 2002, 2018, 3, 'none']),
+      O('i-sora', 'Sora Lim', ['female', 'Paper Kites', 'Lantern Co', 'Thailand', 1999, 2016, 3, 'none']),
+      O('i-dara', 'Dara Kwon', ['female', 'Paper Kites', 'Lantern Co', 'Korea', 1998, 2016, 3, 'leader']),
+    ],
+    target: 'i-yuri',
+  },
+  'otakudle-one-piece': {
+    attrs: [['gender', 'single'], ['affiliation', 'single'], ['devil_fruit_type', 'single'], ['haki', 'multi'], ['bounty', 'number', 0], ['height_cm', 'number', 0], ['sea_of_origin', 'single'], ['debut_arc', 'number', 0]],
+    pool: [
+      O('luffy', 'Monkey D. Luffy', ['male', 'Straw Hat Pirates', 'Paramecia', ['armament', 'conqueror'], 3000000000, 174, 'East Blue', 1]),
+      O('zoro', 'Roronoa Zoro', ['male', 'Straw Hat Pirates', 'none', ['armament', 'conqueror'], 1111000000, 181, 'East Blue', 1]),
+      O('nami', 'Nami', ['female', 'Straw Hat Pirates', 'none', ['none'], 366000000, 170, 'East Blue', 1]),
+      O('sanji', 'Sanji', ['male', 'Straw Hat Pirates', 'none', ['armament'], 1032000000, 180, 'North Blue', 2]),
+      O('ace', 'Portgas D. Ace', ['male', 'Whitebeard Pirates', 'Logia', ['armament', 'conqueror'], 550000000, 185, 'South Blue', 5]),
+    ],
+    target: 'zoro',
+  },
+  'otakudle-dragon-ball': {
+    attrs: [['gender', 'single'], ['race', 'single'], ['affiliation', 'multi'], ['home_planet', 'single'], ['universe', 'number', 0], ['debut_series', 'number', 0], ['debut_saga', 'number', 0], ['alignment_at_debut', 'single']],
+    pool: [
+      O('goku', 'Son Goku', ['male', 'Saiyan', ['Z Fighters'], 'Vegeta', 7, 1, 1, 'good']),
+      O('vegeta', 'Vegeta', ['male', 'Saiyan', ['Z Fighters', 'Saiyan Army'], 'Vegeta', 7, 2, 2, 'evil']),
+      O('piccolo', 'Piccolo', ['male', 'Namekian', ['Z Fighters'], 'Namek', 7, 1, 1, 'evil']),
+      O('bulma', 'Bulma', ['female', 'Human', ['Capsule Corporation'], 'Earth', 7, 1, 1, 'good']),
+      O('frieza', 'Frieza', ['male', 'Frieza Race', ['Frieza Force'], 'Unknown', 7, 2, 3, 'evil']),
+    ],
+    target: 'bulma',
+  },
+};
+const oneState = (game, p) => {
+  const G = ONE_BOARD[game];
+  const target = G.pool.find((e) => e.id === G.target);
+  const over = p.status !== 'playing';
+  const guesses = p.guesses.map((id) => {
+    const g = G.pool.find((e) => e.id === id);
+    return { id, result: G.attrs.map(([key, kind, near], i) => ({ key, ...compare(kind === 'number' ? 'number' : kind, near ?? 0, g.a[i], target.a[i]) })) };
+  });
+  const attrsOf = (e) => Object.fromEntries(G.attrs.map(([key], i) => [key, { v: e.a[i] }]));
+  return {
+    date: today, game_no: 7, status: p.status, guesses, hints: [],
+    target: over ? { id: target.id, name: target.name, attrs: attrsOf(target), thumb: null } : null, stats: null, solve_rank: p.rank ?? null, players_today: PLAYERS,
+  };
+};
 setMode(process.env.STUB_SERIES === 'one-piece');
 
 const arr = (v) => (Array.isArray(v) ? v : [v]);
@@ -111,11 +167,39 @@ http.createServer((req, res) => {
   req.on('data', (c) => { body += c; });
   req.on('end', () => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/__live') {
+      if (url.searchParams.has('players')) PLAYERS = Number(url.searchParams.get('players'));
+      if (url.searchParams.has('rank')) RANK = Number(url.searchParams.get('rank'));
+      plays.clear();
+      return send(res, 200, { players: PLAYERS, rank: RANK });
+    }
     if (url.pathname === '/__mode') { setMode(url.searchParams.get('series') === 'one-piece'); return send(res, 200, { series: SERIES_SLUG }); }
     const m = /\/rest\/v1\/rpc\/(\w+)/.exec(url.pathname);
     if (!m) return send(res, 200, url.pathname.includes('/auth/') ? {} : []);
     const a = body ? JSON.parse(body) : {};
-    const key = a.p_token ?? 'anon';
+    const key = `${a.p_game ?? 'otakudle'}:${a.p_token ?? 'anon'}`;
+    const one = ONE_BOARD[a.p_game];
+    if (one) {
+      const G = one;
+      const target = G.pool.find((e) => e.id === G.target);
+      const attrsOf = (e) => Object.fromEntries(G.attrs.map(([k], i) => [k, { v: e.a[i] }]));
+      if (m[1] === 'dle_pool') return send(res, 200, { game: a.p_game, universe: a.p_game === 'kpopdle-idol' ? 'kpop' : 'anime', attributes: G.attrs.map(([k, kind, near]) => ({ key: k, kind, near: near ?? null })), entities: G.pool.map((e) => ({ id: e.id, name: e.name, search: e.search, attrs: attrsOf(e), thumb: null })) });
+      if (m[1] === 'dle_day') {
+        const p = plays.get(key);
+        return send(res, 200, { game: a.p_game, now: new Date().toISOString(), date: today, game_no: 7, seconds_left: 39000, yesterday: { date: yesterday, game_no: 6, answer: { id: target.id, name: target.name, attrs: attrsOf(target), thumb: null } }, stats: null, players_today: PLAYERS, play: p ? oneState(a.p_game, p) : null });
+      }
+      if (m[1] === 'dle_guess') {
+        const p = plays.get(key) ?? { guesses: [], status: 'playing', rank: null };
+        if (p.status === 'playing' && !p.guesses.includes(a.p_entity)) {
+          p.guesses.push(a.p_entity);
+          if (a.p_entity === G.target) { p.status = 'won'; p.rank = RANK; }
+        }
+        plays.set(key, p);
+        return send(res, 200, oneState(a.p_game, p));
+      }
+      if (m[1] === 'dle_give_up') { const p = plays.get(key); p.status = 'given_up'; return send(res, 200, oneState(a.p_game, p)); }
+      return send(res, 200, null);
+    }
     if (m[1] === 'dle_pool') return send(res, 200, { game: 'otakudle', universe: 'anime', attributes: ATTRS, entities: POOL.map(({ id, name, search, attrs, thumb }) => ({ id, name, search, attrs, thumb })) });
     if (m[1] === 'dle_day') {
       const p = plays.get(key);
@@ -129,7 +213,7 @@ http.createServer((req, res) => {
       const p = plays.get(key) ?? { guesses: [], status: 'playing', rank: null };
       if (p.status === 'playing' && !p.guesses.includes(a.p_entity)) {
         p.guesses.push(a.p_entity);
-        if (a.p_entity === TARGET.id) { p.status = 'won'; p.rank = 5; }
+        if (a.p_entity === TARGET.id) { p.status = 'won'; p.rank = RANK; }
       }
       plays.set(key, p);
       return send(res, 200, state(p));

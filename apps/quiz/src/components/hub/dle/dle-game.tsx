@@ -368,6 +368,28 @@ export function DleStepBoards({ locale, view, seriesShown, open, onToggle, legen
 }
 
 /** Reduced motion, from the browser or from the hub's own "still" setting: no transition, no animation, instant swaps. */
+/** DLE4 (owner, 2026-11-27): the meta line of every daily game, "Game no 19 · 3 players today · next in 12:03". The count shows from the 1st player and only when it exists (absent before L40). */
+export function DleMetaLine({ locale, gameNo, players, clockText }: { readonly locale: DleLocale; readonly gameNo: string | null; readonly players: number | null | undefined; readonly clockText: string }): React.ReactElement {
+  const words = liveCopy(locale);
+  const shown = shownPlayers(players);
+  return (
+    <p className="hub-dle-meta hub-dle-num">
+      {gameNo !== null ? <span>{gameNo}</span> : null}
+      {shown !== null ? <span>{words.playersToday(shown)}</span> : null}
+      <span>{words.nextShort} {clockText}</span>
+    </p>
+  );
+}
+
+/** DLE4: under the answer of a win, how many players found it before this one, then out of how many. Nothing for a play that gave up, or when the rank or the count is absent (L40 not applied). */
+export function DleRankLine({ locale, won, name, rank, players }: { readonly locale: DleLocale; readonly won: boolean; readonly name: string; readonly rank: number | null | undefined; readonly players: number | null | undefined }): React.ReactElement | null {
+  const words = liveCopy(locale);
+  const shown = shownRank(rank, players);
+  const total = shownPlayers(players);
+  if (!won || shown === null || total === null) return null;
+  return <p className="hub-dle-rank">{words.rankLine(name, shown)}<span> {words.outOf(total)}</span></p>;
+}
+
 export function stillMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.hub-dle-still');
 }
@@ -626,8 +648,6 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   };
 
   const words2 = liveCopy(locale);
-  const livePlayers = shownPlayers(players);
-  const rank = won ? shownRank(play?.solve_rank, players) : null;
   const target: DlePublicEntity | null = over ? play?.target ?? null : null;
   // What stands next to the name: the series of a game of one series, else the group (the first value of the sub column).
   const targetGroup = target ? (g.series ? g.series.name : firstValue(target.attrs[w.subKey]?.v)) : '';
@@ -720,11 +740,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
           </ol>
         </nav>
 
-        <p className="hub-dle-meta hub-dle-num">
-          {no !== null ? <span>{t.gameNo(w.noLabel ?? `${g.brand} ${world.modes.find((m) => m.game === game)!.step[locale]}`, no)}</span> : null}
-          {livePlayers !== null ? <span>{words2.playersToday(livePlayers)}</span> : null}
-          <span>{words2.nextShort} {clock(left)}</span>
-        </p>
+        <DleMetaLine locale={locale} gameNo={no !== null ? t.gameNo(w.noLabel ?? `${g.brand} ${world.modes.find((m) => m.game === game)!.step[locale]}`, no) : null} players={players} clockText={clock(left)} />
         <h1 id="dle-h1">{w.h1}</h1>
       </section>
 
@@ -830,7 +846,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
               <p className="hub-dle-eyebrow">{won ? w.found ?? t.found : sv.two ? (sv.found ? sc.gaveUpStart2(sv.anime) : sc.gaveUpStart1) : t.answerWas}</p>
               <h2 id="dle-win">{target.name}{targetGroup ? <span> {g.series ? targetGroup : valueLabel(w.subKey, targetGroup, locale)}</span> : null}</h2>
               <p>{won ? (sv.found ? `${sc.wonLine(guesses.length, sv.anime, sv.character)}${stats ? ` ${t.fansLine(formatCount(stats.wins, locale))}.` : ''}` : t.wonLine(guesses.length, stats ? formatCount(stats.wins, locale) : null)) : sv.two ? '' : t.gaveUpLine(guesses.length, label)}</p>
-              {rank !== null && livePlayers !== null ? <p className="hub-dle-rank">{words2.rankLine(target.name, rank)}<span> {words2.outOf(livePlayers)}</span></p> : null}
+              <DleRankLine locale={locale} won={won} name={target.name} rank={play?.solve_rank} players={players} />
               {BonusPackLine && won && world.id === 'kpopdle' ? <BonusPackLine /> : null}
             </div>
             {streak > 0 ? (
