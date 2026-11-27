@@ -22,7 +22,7 @@ const PUBLIC = join(QUIZ, 'public');
 const og = (name) => import(pathToFileURL(join(QUIZ, 'src', 'lib', 'og', name)).href);
 const { bigMarkTree } = await og('big-mark.ts');
 const { ogFamily } = await og('families.ts');
-const { ogFonts, rabbitDataUri } = await og('assets.ts');
+const { ogFontsAt, rabbitDataUriAt } = await og('assets.ts');
 
 const SITES = {
   hub: {
@@ -40,6 +40,8 @@ for (const [site, family] of [['hub', 'hub'], ['anime', 'anime']]) {
   const s = SITES[site];
   const [first] = ogFamily(family).title.lines;
   if (first[0].text !== s.head || first[1].text !== s.tail || ogFamily(family).sub.text !== s.line) throw new Error(`families.ts drifted from the wordmark of ${site}`);
+  // The hub's accent is its tail ink (the pink of "verse"): the literal of the table above is checked against what is drawn (final review gap 3). OtakuQuiz's accent is its ground, not its tail.
+  if (site === 'hub' && first[1].ink.toUpperCase() !== s.accent.toUpperCase()) throw new Error(`families.ts draws the tail of ${site} in ${first[1].ink}, the table says ${s.accent}`);
 }
 
 const FILES = [
@@ -50,8 +52,8 @@ const FILES = [
 ];
 
 async function render(family) {
-  const node = bigMarkTree(ogFamily(family), { rabbit: rabbitDataUri(QUIZ) });
-  const fonts = ogFonts(QUIZ).map((f) => ({ ...f }));
+  const node = bigMarkTree(ogFamily(family), { rabbit: rabbitDataUriAt(QUIZ) });
+  const fonts = ogFontsAt(QUIZ).map((f) => ({ ...f }));
   return Buffer.from(await new ImageResponse(node, { width: 1200, height: 630, fonts }).arrayBuffer());
 }
 
