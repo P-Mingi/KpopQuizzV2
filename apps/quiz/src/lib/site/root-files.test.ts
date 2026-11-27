@@ -76,12 +76,46 @@ describe('sitemapEntriesFor', () => {
     const db = animeDb();
     const paths = (await sitemapEntriesFor(REGISTRY.anime, db)).map((e) => e.path);
     // spy-x-family has 1 published quiz: under the floor of 3, so its hub is not listed; its quiz is.
-    expect(paths).toEqual(['/', '/series', '/death-note-quiz', '/q/dn-1', '/q/dn-2', '/q/dn-3', '/q/sxf-1&x']);
+    // SEO-2 A7-13 adds /faq and /editorial-policy (indexable, self canonical) before the quizzes; no series has 9 facts here, so no /trivia and no -trivia page.
+    expect(paths).toEqual(['/', '/series', '/death-note-quiz', '/faq', '/editorial-policy', '/q/dn-1', '/q/dn-2', '/q/dn-3', '/q/sxf-1&x']);
     for (const table of ['groups', 'quizzes']) {
       const eqs = db.calls(table, 'eq').filter((a) => a[0] === 'site_id').map((a) => a[1]);
       expect(eqs.length, `${table} is read for site anime`).toBeGreaterThan(0);
       expect(new Set(eqs)).toEqual(new Set(['anime']));
     }
+  });
+
+  // SEO-2 A7-13: the series trivia pages that clear the floor of the page itself, dated by their newest fact; /trivia only when one exists.
+  it('A7-13: a series with SERIES_TRIVIA_MIN unique facts gets its -trivia page and /trivia; one under the floor, or with duplicate facts, does not', async () => {
+    const { REGISTRY } = await import('./registry');
+    const { sitemapEntriesFor } = await import('./root-files');
+    const { SERIES_TRIVIA_MIN } = await import('@/lib/anime/series-model');
+    const select = (rec: RecordedQuery): string => String(rec.ops.find(([m]) => m === 'select')?.[1][0] ?? '');
+    const facts = [
+      ...Array.from({ length: SERIES_TRIVIA_MIN }, (_, i) => ({ group_id: 1, fact: `Death Note fact number ${i}`, updated_at: i === 2 ? '2026-11-20T10:00:00Z' : '2026-11-01T10:00:00Z' })),
+      // Spy x Family: SERIES_TRIVIA_MIN rows, but only 3 different facts.
+      ...Array.from({ length: SERIES_TRIVIA_MIN }, (_, i) => ({ group_id: 2, fact: `Same fact ${i % 3}`, updated_at: '2026-11-05T10:00:00Z' })),
+    ];
+    const db = recordingDb({
+      series: [{ group_id: 1 }, { group_id: 2 }],
+      groups: [{ id: 1, slug: 'death-note', name: 'Death Note' }, { id: 2, slug: 'spy-x-family', name: 'Spy x Family' }],
+      trivia: facts,
+      quizzes: (rec: RecordedQuery) => (select(rec).includes('slug') ? [{ slug: 'dn-1', created_at: '2026-10-04T00:00:00Z' }] : [{ group_id: 1 }, { group_id: 2 }]),
+    });
+    const out = await sitemapEntriesFor(REGISTRY.anime, db);
+    const paths = out.map((e) => e.path);
+    expect(paths).toContain('/death-note-trivia');
+    expect(paths).not.toContain('/spy-x-family-trivia');
+    expect(paths).toContain('/trivia');
+    expect(out.find((e) => e.path === '/death-note-trivia')!.lastModified?.toISOString()).toBe('2026-11-20T10:00:00.000Z');
+    expect(paths).not.toContain('/blindtest');
+    expect(new Set(db.calls('trivia', 'eq').filter((a) => a[0] === 'site_id').map((a) => a[1]))).toEqual(new Set(['anime']));
+  });
+
+  it('A7-11: only kpopquiz.org robots.txt names the segment index (the hub and anime builds have no such route)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'hub');
+    vi.resetModules();
+    expect((await import('@/app/robots')).default().sitemap).toBe('https://bunnyverse.org/sitemap.xml');
   });
 
   it('kpop has app/sitemap.ts: asking for it here is an error', async () => {
@@ -142,7 +176,8 @@ describe('the route handlers', () => {
     const locs = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
     expect(res.status).toBe(200);
     expect(locs.slice(0, 3)).toEqual(['https://bunnyverse.org/anime', 'https://bunnyverse.org/anime/series', 'https://bunnyverse.org/anime/death-note-quiz']);
-    expect(locs.length).toBe(7);
+    // SEO-2 A7-13: the 7 URLs of before, plus /faq and /editorial-policy.
+    expect(locs.length).toBe(9);
     expect(locs.every((l) => l === 'https://bunnyverse.org/anime' || l.startsWith('https://bunnyverse.org/anime/'))).toBe(true);
   });
 

@@ -12,6 +12,7 @@ import { HUB_ABOUT_PATH, HUB_ABOUT_UPDATED } from '@/lib/site/hub/about';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
+import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
 import { listSeriesSets } from '@/lib/personality/sets';
 
@@ -184,9 +185,15 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     { path: '/series', changeFrequency: 'weekly', priority: 0.8 },
   ];
 
-  const [series, sets, quizzes] = await Promise.all([
+  const [series, sets, facts, quizzes] = await Promise.all([
     loadSeriesDirectory(db),
     listSeriesSets(db),
+    // SEO-2 A7-13: the stored, sourced facts of every series (what /{series}-trivia is built from, lib/anime/series.ts), with their real edit date.
+    fetchAllRows<{ group_id: number | null; fact: string; updated_at: string | null }>(
+      () => forSite(db.from('trivia').select('group_id, fact, updated_at'), site.id)
+        .eq('entity_kind', 'series').eq('status', 'published')
+        .order('id', { ascending: true }),
+    ),
     fetchAllRows<{ slug: string; created_at: string }>(
       () => forSite(db.from('quizzes').select('slug, created_at'), site.id)
         .eq('status', 'published')
@@ -201,7 +208,25 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const plays = quizzes.slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
-  return [...home, ...hubs, ...characterQuizzes, ...plays];
+  // SEO-2 A7-13 (rule 9.6, the sitemap lists what is indexable): the /{series}-trivia pages that clear the floor of the page itself (SERIES_TRIVIA_MIN unique facts: below it
+  // the page is a 404), dated by their newest fact; /trivia, the list of those pages, only when there is one; /faq and /editorial-policy, indexable with a self canonical, no date of their own.
+  // OtakuQuiz has no blind test (owner, 2026-10-26): none is listed.
+  const factsOf = new Map<number, { fact: string; updated_at: string | null }[]>();
+  for (const f of facts) if (f.group_id !== null) factsOf.set(f.group_id, [...(factsOf.get(f.group_id) ?? []), { fact: f.fact, updated_at: f.updated_at }]);
+  const trivia = series.flatMap((row): SitemapEntry[] => {
+    const rows = factsOf.get(row.group.id) ?? [];
+    const unique = uniqueFacts(rows.map((r) => ({ fact: r.fact, category: 'fun' as const, source: '', source_url: null })));
+    if (unique.length < SERIES_TRIVIA_MIN) return [];
+    const dates = rows.flatMap((r) => (r.updated_at ? [r.updated_at] : [])).sort();
+    const newest = dates[dates.length - 1];
+    return [{ path: `/${row.group.slug}-trivia`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: 'monthly', priority: 0.6 }];
+  });
+  const statics: SitemapEntry[] = [
+    ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
+    { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
+    { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
+  ];
+  return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays];
 }
 
 /**
