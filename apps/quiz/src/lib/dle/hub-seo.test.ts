@@ -13,7 +13,7 @@ import { compileRoutePattern } from '@/lib/site/routing';
 import { gameCopy } from './copy';
 import { DAILY_PATH, builtGames, dleGame, localePath } from './games';
 import { BURROW_SEO, DLE_FR_REVIEWED, GAME_SEO, dleRobots, dleSitemapRows, gameAnswerBlock } from './seo';
-import { gameQuestions } from './seo-text';
+import { gameIntro, gameQuestions } from './seo-text';
 
 import type { DleGameId } from './games';
 import type { DleDay, DleLocale, DlePool } from './types';
@@ -315,11 +315,20 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
         expect(block, p.path).toMatch(/2026/);
         expect(block, p.path).not.toMatch(/[\u2013\u2014]/);
       }
-      // The owner removed the block from the game page on 2026-11-26 ("too much"): the function keeps its words and numbers (above), the page no longer shows it.
+      // The owner removed the block from the game page on 2026-11-26 ("too much"). SEO-2 G1: it comes back as the first paragraph inside the CLOSED How to play fold (server HTML, no visual change):
+      // after the H1 and the game, inside a <details> that has no `open` attribute, before the intro of the guide.
       const html = await render(p);
       const whole = gameAnswerBlock(p.game!, p.locale, NAMES.length, DATE);
       const head = whole.slice(0, whole.indexOf(String(NAMES.length)));
-      expect(html, p.path).not.toContain(head);
+      expect(html, p.path).toContain(head);
+      // The same text is also the description of the JSON-LD node (S1), so look for the visible one: the first paragraph of the fold, after the game.
+      const guide = html.indexOf('<details class="hub-dle-howto"');
+      expect(guide, p.path).toBeGreaterThan(html.indexOf('<h1'));
+      const at = html.indexOf(head, guide);
+      expect(at, p.path).toBeGreaterThan(guide);
+      expect(html.slice(guide, html.indexOf('>', guide)), p.path).not.toContain(' open');
+      expect(html.slice(guide, at), p.path).not.toContain('<details class="hub-dle-q"');
+      expect(at, p.path).toBeLessThan(html.indexOf(gameIntro(p.game!, p.locale).slice(0, 40), guide));
     }
   });
 
@@ -348,6 +357,31 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
     }
   });
 
+  // SEO-2 S1, S10, G1 (A5 section 6.4): the game node has a stable @id and its description IS the text the page prints in the closed How to play fold; no ItemList of the pool is printed any more.
+  it('S1, S10: the game node has an @id, isPartOf the hub WebSite, a description equal to the visible answer block, and no ItemList of every name of the pool', async () => {
+    gate.open = true;
+    gate.live = new Set(ALL_GAMES);
+    for (const p of GAME_PAGES) {
+      const html = await render(p);
+      const blocks = jsonLd(html);
+      const app = blocks.find((b) => Array.isArray(b['@type'])) as Record<string, unknown>;
+      expect(app['@id'], p.path).toBe(`${ORIGIN}${p.path}#game`);
+      expect(app.isPartOf, p.path).toEqual({ '@id': `${ORIGIN}/#website` });
+      expect(app.publisher, p.path).toEqual({ '@id': `${ORIGIN}/#organization` });
+      expect(app.browserRequirements, p.path).toBe('Requires JavaScript');
+      expect(app.gamePlatform, p.path).toBe('Web browser');
+      expect(app.playMode, p.path).toBe('SinglePlayer');
+      expect(JSON.stringify(app), p.path).not.toMatch(/offers|aggregateRating|review/i);
+      const block = gameAnswerBlock(p.game!, p.locale, NAMES.length, DATE);
+      const seriesLess = app.description as string;
+      // The value of the node and the text of the page are the same string (the page text is HTML-escaped: compare through the escape).
+      const escaped = seriesLess.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;');
+      expect(html.slice(html.indexOf('<details class="hub-dle-howto"')), p.path).toContain(escaped);
+      expect(seriesLess.startsWith(block.slice(0, block.indexOf(String(NAMES.length)) - 20)), p.path).toBe(true);
+      expect(blocks.some((b) => b['@type'] === 'ItemList'), p.path).toBe(false);
+    }
+  });
+
   it('the JSON-LD parses, says what the page shows, and never claims a rating, an FAQ or a Flashcard', async () => {
     gate.open = true;
     gate.live = new Set(ALL_GAMES);
@@ -367,11 +401,9 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
         expect(app.url, p.path).toBe(`${ORIGIN}${p.path}`);
         expect(app.inLanguage, p.path).toBe(p.locale);
         expect(app.isAccessibleForFree, p.path).toBe(true);
-        // the pool: every name of the list is in the table the page shows, and the count is the table's
-        const pool = blocks.find((b) => b['@type'] === 'ItemList') as { numberOfItems: number; itemListElement: { name: string }[] };
-        expect(pool.numberOfItems, p.path).toBe(NAMES.length);
-        expect(pool.itemListElement, p.path).toHaveLength(NAMES.length);
-        for (const item of pool.itemListElement) expect(html, `${p.path} ${item.name}`).toContain(item.name);
+        // SEO-2 S10 (changes the old pool assertions): no ItemList of every name of the pool (no URLs, it only repeated the closed table); the table itself stays on the page.
+        expect(blocks.some((b) => b['@type'] === 'ItemList'), p.path).toBe(false);
+        for (const name of NAMES) expect(html, `${p.path} ${name}`).toContain(name);
       } else {
         // the Burrow: its list holds the built games, each at the address of its page in the language of the page
         const list = blocks.find((b) => b['@type'] === 'ItemList') as { numberOfItems: number; itemListElement: { url: string }[] };

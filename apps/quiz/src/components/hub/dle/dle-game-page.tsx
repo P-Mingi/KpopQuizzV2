@@ -8,6 +8,7 @@ import { jsonLdString } from '@/lib/seo/json-ld';
 import { getLiveIcons } from '@/lib/photos/icons-read';
 import { getLiveStickers } from '@/lib/photos/public-read';
 import { pageStickers } from '@/lib/photos/stickers';
+import { BANNER_SIZES, bannerSrcSet } from '@/lib/dle/banner-srcset';
 import { seriesArtOf } from '@/lib/dle/card-art';
 import { previewConfigured } from '@/lib/dle/preview';
 import { blindLinksOf, getAnimeSeriesSlugs, getBlindtestSlugs, getDleCharacterPictures, getDleDay, getDleImages, getDlePictures, getDlePool, getKpopGroupSlugs, quizLinksOf } from '@/lib/dle/read';
@@ -15,7 +16,7 @@ import { EMPTY_IDOL_PICTURES } from '@/lib/dle/idol-pictures';
 import { getKpopdleIdolPictures } from '@/lib/dle/idol-pictures-read';
 import { dleCopy, gameCopy, valueLabel } from '@/lib/dle/copy';
 import { DAILY_PATH, builtGames, dleGame, localePath } from '@/lib/dle/games';
-import { breadcrumbJsonLd, gameJsonLd, itemListJsonLd } from '@/lib/dle/seo';
+import { breadcrumbJsonLd, gameAnswerBlock, gameJsonLd } from '@/lib/dle/seo';
 import { gameIntro, gameQuestions } from '@/lib/dle/seo-text';
 import { burrowHref, otherWorld, worldHref, worldOf } from '@/lib/dle/worlds';
 import { yesterdayName } from '@/lib/dle/yesterday';
@@ -101,7 +102,9 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
   const rules = Object.entries(w.columns).filter(([k, c]) => c.near && c.source && (game !== 'otakudle' || !pool || k === 'gender' || pool.attributes.some((a) => a.key === k)));
   // The owner's stickers of the world's page (admin Photos, Stickers): read fresh at each build of the page (lib/photos/public-read.ts getLiveStickers), so a saved size is not held back by the cache of the banners.
   const stickers = pageStickers(await getLiveStickers(), world.id);
-  // The answer block of SEO-LAUNCH-1 is no longer shown under the H1 (owner, 2026-11-26: "too much"). The How to play guide keeps the intro of the game in the server HTML.
+  // The answer block of SEO-LAUNCH-1 is not shown under the H1 (owner, 2026-11-26: "too much"). SEO-2 G1: it is the first paragraph inside the closed How to play fold, in the server HTML, so
+  // the sentence that ties the name to the brand ("Kpopdle by Bunnyverse") and a dated count is quotable again with no visual change. Its numbers come from dle_pool and dle_day: the pool, the series of the pool, the date.
+  const intro = pool && day ? gameAnswerBlock(game, locale, pool.entities.length, day.date, g.series ? undefined : groupNames.length || undefined) : null;
   const questions = gameQuestions(game, locale);
   return (
     <DleChrome
@@ -109,20 +112,21 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
       tools={<DleGameTools locale={locale} enPath={g.path} game={game} universeGames={universeGames} />}
     >
       <DleJsonLd data={[
-        gameJsonLd(game, locale),
+        // SEO-2 S1: the description of the node is the text the fold prints (the answer block, else the intro of the guide).
+        gameJsonLd(game, locale, intro ?? gameIntro(game, locale)),
         breadcrumbJsonLd([
           { name: t.navBurrow, path: localePath(DAILY_PATH, locale) },
           ...(g.series ? [{ name: g.brand, path: localePath(dleGame('otakudle').path, locale) }] : []),
           { name: `${g.brand} ${g.guess[locale]}`, path: localePath(g.path, locale) },
         ]),
-        ...(pool ? [itemListJsonLd(w.poolTitle, pool.entities.map((e) => ({ name: e.name })))] : []),
+        // SEO-2 S10: no ItemList of every name of the pool (no URLs, it only repeated the closed table below).
       ]} />
       <figure className={`hub-dle-banner${banner ? ' hub-dle-banner-img' : ''}`}>
         {banner ? (
           <>
             {/* The largest element of the page: the WebP made at upload, at the right width, loaded first (v2 sections 6 and 11.12). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={banner.src} srcSet={banner.mid ? `${banner.mid} 400w, ${banner.src} 1920w` : undefined} sizes="100vw" alt="" fetchPriority="high" decoding="async" style={{ objectPosition: banner.position }} />
+            <img src={banner.src} srcSet={bannerSrcSet(banner)} sizes={BANNER_SIZES} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: banner.position }} />
             <span aria-hidden="true" className="hub-dle-banner-fade" />
           </>
         ) : <span aria-hidden="true" className="hub-dle-banner-empty" />}
@@ -178,6 +182,7 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
               <Ic d={D.chev} size={20} className="hub-dle-chev" />
             </summary>
             <div>
+              {intro ? <p>{intro}</p> : null}
               <p>{gameIntro(game, locale)}</p>
               <p>{w.how1}</p>
               <p>{w.how2}</p>
