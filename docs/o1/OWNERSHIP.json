@@ -46,6 +46,10 @@
       "C3",
       "RPT",
       "CARDS"
+    ],
+    "5": [
+      "BOG1",
+      "BOG2"
     ]
   },
   "ORCH": [
@@ -521,6 +525,22 @@
     "docs/o1/evidence/cards/**",
     "docs/o1/reports/CARDS/**",
     ".github/workflows/cards-publish.yml"
+  ],
+  "BOG1": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/brand/**",
+    "apps/quiz/public/fonts/og/**",
+    "apps/quiz/scripts/gen-kpop-icons.mjs",
+    "apps/quiz/scripts/gen-og-rabbit.mjs",
+    "apps/quiz/e2e/o1/H1/H2a/brand-marks.mjs",
+    "apps/quiz/e2e/o1/BOG/**",
+    ".github/workflows/seo-gates.yml",
+    "docs/o1/reports/BRAND-OG/**"
+  ],
+  "BOG2": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/o1/BOG/**",
+    "docs/o1/reports/BRAND-OG/**"
   ],
   "_sequenced": [
     [
