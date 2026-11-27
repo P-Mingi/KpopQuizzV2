@@ -34,7 +34,8 @@ const ORDER: readonly SiteId[] = ['kpop', 'anime', 'hub'];
 function hrefTo(dst: SiteId): string {
   if (SITE_ID === 'kpop') return dst === 'hub' ? cardsHref('/') : bridgeHref(dst, '/', 'pp');
   // Bunnyverse: OtakuQuiz is on the same origin (one session, a plain address); kpopquiz.org takes the signed-in jump, the one OtakuQuiz uses.
-  if (SITE_ID === 'hub') return dst === 'anime' ? `${REGISTRY.anime.url}/` : bridgeHref(dst, '/', 'pp');
+  // SEO-2 A3-08: the canonical address of OtakuQuiz has no trailing slash (the basePath answers /anime/ with a 308), so every internal link points at it.
+  if (SITE_ID === 'hub') return dst === 'anime' ? REGISTRY.anime.url : bridgeHref(dst, '/', 'pp');
   // OtakuQuiz: the hub is on the same origin (one session, a plain address); kpopquiz.org takes the signed-in jump.
   return dst === 'hub' ? `${REGISTRY.hub.url}/` : bridgeHref(dst, '/', 'pp');
 }
