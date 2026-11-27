@@ -2336,22 +2336,47 @@ export class FakeCommunity {
     this.needRank(a.p_actor, sp.id, 'moderator');
     if (!a.p_title.trim() || a.p_title.length > SIZES.eventTitle || (a.p_body ?? '').length > SIZES.eventBody) throw this.err('body_invalid');
     if (this.t(a.p_ends_at) <= this.t(a.p_starts_at)) throw this.err('duration_invalid');
+    const note = a.p_cancel_note?.trim() || null;
+    if ((note ?? '').length > SIZES.eventCancelNote) throw this.err('body_invalid');
     if (a.p_channel != null) {
       const c = this.channel(a.p_channel);
       if (c.space_id !== sp.id || c.kind !== 'event') throw this.err('channel_not_found');
       this.needRank(a.p_actor, sp.id, 'space_admin');
     }
+    let e: CmEventRow;
+    let room: Id | null;
     if (a.p_event != null) {
-      const e = this.must(this.events.find((x) => x.id === a.p_event && x.space_id === sp.id), 'not_found');
-      Object.assign(e, { kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at, channel_id: a.p_channel ?? e.channel_id, live_room_code: a.p_live_room_code ?? null, status: a.p_status ?? e.status });
-      return { event: e };
+      e = this.must(this.events.find((x) => x.id === a.p_event && x.space_id === sp.id), 'not_found');
+      const was = e.status;
+      const status = a.p_status ?? was;
+      room = a.p_channel ?? e.channel_id;
+      // The cancel path: the first cancel records who and the note; a later save keeps the canceller and changes the note only when one is sent; any other status clears both.
+      const by = status !== 'cancelled' ? null : was !== 'cancelled' ? a.p_actor : e.cancelled_by ?? null;
+      const text = status !== 'cancelled' ? null : was !== 'cancelled' ? note : note ?? e.cancel_note ?? null;
+      Object.assign(e, { kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at, channel_id: a.p_channel ?? e.channel_id, live_room_code: a.p_live_room_code ?? null, status, cancelled_by: by, cancel_note: text });
+    } else {
+      const status = a.p_status ?? 'scheduled';
+      room = a.p_channel ?? null;
+      e = {
+        id: this.next('events'), space_id: sp.id, channel_id: a.p_channel ?? null, kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at,
+        live_room_code: a.p_live_room_code ?? null, status, created_by: a.p_actor, created_at: this.iso(),
+        cancelled_by: status === 'cancelled' ? a.p_actor : null, cancel_note: status === 'cancelled' ? note : null,
+      };
+      this.events.push(e);
     }
-    const e: CmEventRow = {
-      id: this.next('events'), space_id: sp.id, channel_id: a.p_channel ?? null, kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at,
-      live_room_code: a.p_live_room_code ?? null, status: a.p_status ?? 'scheduled', created_by: a.p_actor, created_at: this.iso(),
-    };
-    this.events.push(e);
-    return { event: e };
+    // The spoiler option belongs to the event room: it is set on the room this event opens, by a space admin. An event held in #general has no room to mark.
+    if (a.p_spoiler_room != null && room !== null) {
+      this.needRank(a.p_actor, sp.id, 'space_admin');
+      const c = this.channels.find((x) => x.id === room && x.space_id === sp.id && x.kind === 'event');
+      if (c) { c.spoiler_room = a.p_spoiler_room; c.updated_at = this.iso(); }
+    }
+    return { event: this.eventOut(e) };
+  }
+
+  /** The public shape of an event row (cm_event_json): the room's spoiler option, and the canceller as a handle, never the user id. */
+  private eventOut(e: CmEventRow): CmEventRow {
+    const room = e.channel_id !== null ? this.channels.find((c) => c.id === e.channel_id) : undefined;
+    return { ...e, spoiler_room: room?.spoiler_room ?? false, cancelled_by: e.cancelled_by ? this.handleOf(e.cancelled_by) : null, cancel_note: e.cancel_note ?? null };
   }
 
   rpc_cm_event_remind(a: RpcArgs<'cm_event_remind'>): RpcResult<'cm_event_remind'> {
@@ -2615,6 +2640,7 @@ export class FakeCommunity {
       onboarded: !!prof?.onboarded_at,
       age_lock: band === 'u13' ? 'under_13' : band === '13_14' ? 'under_15' : 'none',
       rules: { version: RULES_VERSION, accepted_version: prof?.rules_version ?? null, current: prof?.rules_version === RULES_VERSION },
+      rules_accepted_at: prof?.rules_accepted_at ?? null, age_declared_at: this.ages.get(v)?.declared_at ?? null,
       sanctions: sanctions.map((s) => ({ scope: s.scope, space_id: s.space_id, kind: s.kind, ends_at: s.ends_at, notice_id: this.noticeOf(s), rule: this.ruleOf(s) })),
       prefs: { bell_mentions: prof?.bell_mentions ?? true, digest_weekly: prof?.digest_weekly ?? false, gif_autoplay: prof?.gif_autoplay ?? true },
       spaces, unread_notifications: this.notifications.filter((n) => n.user_id === v && !n.is_read && n.site_id === a.p_site).length,
@@ -2656,11 +2682,15 @@ export class FakeCommunity {
   }
 
   rpc_cm_list_events(a: RpcArgs<'cm_list_events'>, viewer: Uuid | null): RpcResult<'cm_list_events'> {
-    const rows = this.events.filter((e) => e.status === 'scheduled' && this.t(e.ends_at) > this.ms && (a.p_space == null || e.space_id === a.p_space) && (!a.p_site || this.space(e.space_id).site_id === a.p_site));
+    // Upcoming and live ones, the ones that ended in the last 24 hours ("Read the room"), and cancelled ones until their end.
+    const ended = (e: CmEventRow): number => this.ms - this.t(e.ends_at);
+    const shown = (e: CmEventRow): boolean =>
+      (e.status === 'scheduled' && ended(e) < DAY) || (e.status === 'done' && ended(e) >= 0 && ended(e) < DAY) || (e.status === 'cancelled' && ended(e) < 0);
+    const rows = this.events.filter((e) => shown(e) && (a.p_space == null || e.space_id === a.p_space) && (!a.p_site || this.space(e.space_id).site_id === a.p_site));
     return {
-      events: rows.sort((x, y) => this.t(x.starts_at) - this.t(y.starts_at)).map((e) => ({
-        ...e, reminder_count: this.reminders.filter((r) => r.event_id === e.id).length, reminded: !!viewer && this.reminders.some((r) => r.event_id === e.id && r.user_id === viewer),
-        live: this.t(e.starts_at) <= this.ms,
+      events: rows.sort((x, y) => this.t(x.starts_at) - this.t(y.starts_at) || x.id - y.id).map((e) => ({
+        ...this.eventOut(e), reminder_count: this.reminders.filter((r) => r.event_id === e.id).length, reminded: !!viewer && this.reminders.some((r) => r.event_id === e.id && r.user_id === viewer),
+        live: e.status === 'scheduled' && this.t(e.starts_at) <= this.ms && ended(e) < 0,
       } satisfies CmEventOut)),
     };
   }

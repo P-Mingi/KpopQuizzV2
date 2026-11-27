@@ -106,6 +106,9 @@ export interface CmReadRow { id: Id; user_id: Uuid; channel_id: Id; last_read_se
 export interface CmEventRow {
   id: Id; space_id: Id; channel_id: Id | null; kind: EventKind; title: string; body: string | null; starts_at: Iso; ends_at: Iso;
   live_room_code: string | null; status: EventStatus; created_by: Uuid; created_at: Iso;
+  /** The spoiler option of the room the event opens (`cm_channels.spoiler_room`); false for an event held in #general. Optional in the type, always present in an answer. */ spoiler_room?: boolean;
+  /** Who cancelled the event, as a HANDLE read through the profile (the table keeps a user id that no public output carries); null when not cancelled. Optional in the type, always present in an answer. */ cancelled_by?: string | null;
+  /** The note the canceller left (140 characters at most), null when none. Optional in the type, always present in an answer. */ cancel_note?: string | null;
 }
 export interface CmEventReminderRow { id: Id; event_id: Id; user_id: Uuid; created_at: Iso }
 
@@ -279,6 +282,8 @@ export interface CmViewerState {
   /** Only the viewer ever sees this: `under_13` also starts the deletion, `under_15` is 13 and 14. */
   age_lock: 'none' | 'under_13' | 'under_15';
   rules: { version: number; accepted_version: number | null; current: boolean };
+  /** When the viewer accepted the rules (`cm_profiles.rules_accepted_at`), null before onboarding. Optional in the type, always present in an answer. */ rules_accepted_at?: Iso | null;
+  /** When the viewer declared their age (`cm_age.declared_at`), null before onboarding. Optional in the type, always present in an answer. */ age_declared_at?: Iso | null;
   sanctions: CmSanctionView[];
   prefs: { bell_mentions: boolean; digest_weekly: boolean; gif_autoplay: boolean };
   spaces: CmViewerSpace[];
@@ -506,7 +511,7 @@ export interface CmRpcMap {
   cm_grant_role: { args: Svc<{ p_space: Id; p_target: Uuid; p_role: Exclude<MemberRole, 'member'> }>; result: { member: CmMemberRow; effects: CmEffects } };
   cm_revoke_role: { args: Svc<{ p_space: Id; p_target: Uuid }>; result: { member: CmMemberRow; effects: CmEffects } };
   cm_event_upsert: {
-    args: Svc<{ p_space: Id; p_event?: Id | null; p_kind: EventKind; p_title: string; p_body?: string | null; p_starts_at: Iso; p_ends_at: Iso; p_channel?: Id | null; p_live_room_code?: string | null; p_status?: EventStatus }>;
+    args: Svc<{ p_space: Id; p_event?: Id | null; p_kind: EventKind; p_title: string; p_body?: string | null; p_starts_at: Iso; p_ends_at: Iso; p_channel?: Id | null; p_live_room_code?: string | null; p_status?: EventStatus; p_spoiler_room?: boolean | null; p_cancel_note?: string | null }>;
     result: { event: CmEventRow };
   };
   cm_event_remind: { args: Svc<{ p_event: Id; p_on: boolean }>; result: { reminder_count: number; reminded: boolean } };
@@ -658,7 +663,7 @@ export const CM_RPC_PARAMS = {
   cm_space_update: ['p_actor', 'p_space', 'p_patch'],
   cm_grant_role: ['p_actor', 'p_space', 'p_target', 'p_role'],
   cm_revoke_role: ['p_actor', 'p_space', 'p_target'],
-  cm_event_upsert: ['p_actor', 'p_space', 'p_kind', 'p_title', 'p_starts_at', 'p_ends_at', 'p_event', 'p_body', 'p_channel', 'p_live_room_code', 'p_status'],
+  cm_event_upsert: ['p_actor', 'p_space', 'p_kind', 'p_title', 'p_starts_at', 'p_ends_at', 'p_event', 'p_body', 'p_channel', 'p_live_room_code', 'p_status', 'p_spoiler_room', 'p_cancel_note'],
   cm_event_remind: ['p_actor', 'p_event', 'p_on'],
   cm_vote_request: ['p_actor', 'p_site', 'p_target', 'p_on', 'p_would_mod'],
   cm_apply: ['p_actor', 'p_space_target', 'p_site', 'p_answers', 'p_adult', 'p_code_accepted'],
