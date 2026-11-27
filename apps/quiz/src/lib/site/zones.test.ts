@@ -250,7 +250,9 @@ async function headersAt(c: NextConfig, paths: readonly string[], host = 'bunnyv
   }));
 }
 
-const FRAME_SELF = { 'Content-Security-Policy': "frame-ancestors 'self'", 'X-Frame-Options': 'SAMEORIGIN' };
+// SEO-2 T-10 (test change required by it): frameSelfHeaders() also sends nosniff and a strict-origin-when-cross-origin referrer policy.
+const HYGIENE = [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }];
+const FRAME_SELF = { 'Content-Security-Policy': "frame-ancestors 'self'", 'X-Frame-Options': 'SAMEORIGIN', ...Object.fromEntries(HYGIENE.map((h) => [h.key, h.value])) };
 const CLOSED = { 'X-Robots-Tag': 'noindex, nofollow' };
 
 describe('the home of a build gets the security headers and the noindex of every other page', () => {
@@ -259,7 +261,7 @@ describe('the home of a build gets the security headers and the noindex of every
     expect(await c.headers!()).toEqual([
       { source: '/embed/:path*', headers: [{ key: 'Content-Security-Policy', value: 'frame-ancestors *' }] },
       ...ADMIN_RULES,
-      { source: '/((?!embed/).*)', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      { source: '/((?!embed/).*)', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, ...HYGIENE] },
     ]);
     const at = await headersAt(c, ['/', '/q/x', '/embed/x', '/admin', '/admin/quiz-bank', '/admin/k7q2m/code', '/api/admin/stats', '/administrator'], 'kpopquiz.org');
     expect(at['/']).toEqual(FRAME_SELF);
@@ -443,6 +445,26 @@ describe('the cron proxies of the anime build', () => {
     } finally {
       front.closeAllConnections(); front.close();
       target.closeAllConnections(); target.close();
+    }
+  });
+});
+
+// SEO-2 A3-09: the five French pages of bunnyverse.org answer with Content-Language: fr. The hub build holds the rule once, with no other header.
+describe('Content-Language fr on /fr/:path* (A3-09)', () => {
+  const frRules = (h: Headers) => h.filter((x) => x.headers.some((y) => y.key === 'Content-Language'));
+  it('hub: the rule is there once, alone, and the French pages get the header', async () => {
+    const c = await loadConfig('hub', { fandomVerse: true, indexing: '1' });
+    const h = (await c.headers!()) as Headers;
+    expect(frRules(h)).toEqual([{ source: '/fr/:path*', headers: [{ key: 'Content-Language', value: 'fr' }] }]);
+    const at = await headersAt(c, ['/fr/daily', '/fr/otakudle/one-piece', '/daily']);
+    expect(at['/fr/daily']!['Content-Language']).toBe('fr');
+    expect(at['/fr/otakudle/one-piece']!['Content-Language']).toBe('fr');
+    expect(at['/daily']!['Content-Language']).toBeUndefined();
+  });
+  it('anime and kpop never get it', async () => {
+    for (const site of ['anime', 'kpop'] as const) {
+      const c = await loadConfig(site, { fandomVerse: true, indexing: '1' });
+      expect(frRules((await c.headers!()) as Headers), site).toEqual([]);
     }
   });
 });
