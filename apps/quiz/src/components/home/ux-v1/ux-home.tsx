@@ -97,7 +97,7 @@ export async function UxHome({ head, afterHeader }: {
       ) : null}
 
       {lists.trending.length > 0 ? (
-        <section className="ux-sec ux-sec-lg" aria-labelledby="p1-trend-h">
+        <section className="ux-sec ux-sec-lg p1-trend-sec" aria-labelledby="p1-trend-h">
           <SectionHeader id="p1-trend-h" icon="flame" title="Trending this week" action={{ href: '/quizzes/popular-this-week', label: 'See all' }} />
           {/* Six cards as the live home (four in view at 1440 as the prototype, the
               rest in the same scrolling row, like the groups rail). v12: eight, in two

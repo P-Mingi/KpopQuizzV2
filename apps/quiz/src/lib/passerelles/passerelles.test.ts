@@ -285,8 +285,10 @@ describe('link 3, kpopquiz.org side: the Kpopdle card of a group page (lib/passe
   });
   it('flag off, the group page keeps its two children: the card takes a branch of its own', () => {
     const hub = app('components/group/ux-v1/hub.tsx');
-    expect(hub).toContain('const kpopdleCard = slots || category ? null : await loadKpopdleGroup(g, memberCount);');
-    expect(hub).toMatch(/\) : kpopdleCard \? \(\s*\/\/[^\n]*\n\s*<div className="p3-low-main">\s*\{aboutSection\}\s*\{kpopdleCard\}\s*\{faqSection\}\s*<\/div>\s*\) : \(\s*<div className="p3-low-main">\s*\{aboutSection\}\s*\{faqSection\}\s*<\/div>\s*\)\}/);
+    // SEO-2 T-02 changes the first line (the card is loaded with the hub reads, then awaited here) and T-01 the order of the second (the card after the About and the FAQ).
+    expect(hub).toContain('const kpopdleCard = promos ? await promos.kpopdle : null;');
+    expect(hub).toContain('kpopdle: loadKpopdleGroup(g, roster)');
+    expect(hub).toMatch(/\) : kpopdleCard \? \(\s*\/\/[^\n]*\n\s*<div className="p3-low-main">\s*\{aboutSection\}\s*\{faqSection\}\s*\{kpopdleCard\}\s*<\/div>\s*\) : \(\s*<div className="p3-low-main">\s*\{aboutSection\}\s*\{faqSection\}\s*<\/div>\s*\)\}/);
     const gate = app('lib/passerelles/group-line.ts');
     expect(gate.match(/^import .*$/gm)).toEqual(["import { flagOn, SITE_ID } from '@/lib/site/registry';"]);
     expect(gate).toMatch(/await import\('@\/components\/group\/ux-v1\/kpopdle-group'\)/);

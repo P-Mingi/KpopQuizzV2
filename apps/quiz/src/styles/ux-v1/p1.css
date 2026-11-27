@@ -236,3 +236,16 @@
   .p1-today .p1-qd-main { flex: 1 1 auto; width: 100%; }
   .p1-today .p1-qd-go { height: 44px; }
 }
+
+/* SEO-2 T-03 and A4-01 (phones only): the two sister-site promos (the Kpopdle card, the KpopCards banner) come after the quiz lists. One copy in the HTML, moved by CSS:
+   under 761px the page is a column and the promos take order 1, after "Trending this week" (p1-trend-sec, order 0 like everything before it) and before what follows it (order 2).
+   From 761px nothing here applies: the owner's side-by-side row stays. The promos carry data-nosnippet in the markup. */
+@media (max-width: 760px) {
+  /* Only a home that has a promo is turned into a column (OtakuQuiz's home has none of these three blocks and stays as it is). */
+  .p1-home.ux-pg:has(> :is(.p1-today, .p1-kd, .p1-cards)) { display: flex; flex-direction: column; }
+  .p1-home.ux-pg:has(> :is(.p1-today, .p1-kd, .p1-cards)) > * { width: 100%; min-width: 0; }
+  .p1-home.ux-pg > .p1-today, .p1-home.ux-pg > .p1-kd, .p1-home.ux-pg > .p1-cards { order: 1; }
+  .p1-home.ux-pg > .p1-today, .p1-home.ux-pg > .p1-kd, .p1-home.ux-pg > .p1-cards { margin-top: 48px; }
+  .p1-home.ux-pg > :is(.p1-today, .p1-kd) + .p1-cards { margin-top: 24px; }
+  .p1-home.ux-pg > .p1-trend-sec ~ * { order: 2; }
+}

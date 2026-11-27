@@ -129,7 +129,15 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     playable: () => read(slots ? Promise.resolve({} as Record<string, number>) : getPlayableSongs(), '[group-hub v11] getPlayableSongs'),
     comments: () => read(getGroupCommentsWithTeam(g.id), '[group-hub v11] getGroupComments'),
   };
-  const got = await readAll(r);
+  // SEO-2 T-02: the launch blocks (the Kpopdle card, the Cards block) start with the hub reads and are awaited together with them, instead of one after the other behind them.
+  // Neither is a health read: a card that is down is no card, never a lost page (the loaders catch their own errors). The Kpopdle line needs the member count the hub reads
+  // (name-all game): it is given as a promise, settled below, and awaited only after the card's own pool read.
+  const promos = slots || isCategoryGroup(g.slug) ? null : (() => {
+    let settle: (n: number | null) => void = () => undefined;
+    const roster = new Promise<number | null>((resolve) => { settle = resolve; });
+    return { settle, kpopdle: loadKpopdleGroup(g, roster), cards: loadCardsGroup(g) };
+  })();
+  const got = await readAll(r).catch((err: unknown) => { promos?.settle(null); throw err; });
   await failClosed(`/${g.slug}-quiz`, failedReads(got));
   // A read that still failed after its retry: the block is left out (the fallbacks
   // below), and failClosed() has set the 60 s revalidate.
@@ -154,10 +162,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const comments = ok(got.comments, []);
 
   const memberCount = nameAllGame?.count ?? null;
+  promos?.settle(memberCount);
   // P5 (CR-025), link 3: the Kpopdle card of the group (kpopquiz.org only, NET_KPOPDLE_GROUP, off by default). Not a health read: a Kpopdle that is down hides the card, never costs the page.
-  const kpopdleCard = slots || category ? null : await loadKpopdleGroup(g, memberCount);
+  const kpopdleCard = promos ? await promos.kpopdle : null;
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): "<group> cards". Null while off: the tree below is today's.
-  const cardsCard = slots || category ? null : await loadCardsGroup(g);
+  const cardsCard = promos ? await promos.cards : null;
   // The full published list (read fail-closed): its length is the real count.
   const published = quizzes.length;
   // SEO phase 1 (PR 15): the category hub links its 10 theme pages, each with its count of listed quizzes.
@@ -432,18 +441,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
             </div>
           ) : cardsCard ? (
             // With the Cards block (lane B, off by default) it sits after the Kpopdle card; a page without it keeps the branches below.
+            // SEO-2 T-01: both sister-site promos come after the About and the FAQ (real answers about the group), which stay together and first.
             <div className="p3-low-main">
               {aboutSection}
+              {faqSection}
               {kpopdleCard}
               {cardsCard}
-              {faqSection}
             </div>
           ) : kpopdleCard ? (
             // With the Kpopdle card (P5, off by default) the three share this one place of the tree, so a page without it keeps the two children it always had.
             <div className="p3-low-main">
               {aboutSection}
-              {kpopdleCard}
               {faqSection}
+              {kpopdleCard}
             </div>
           ) : (
             <div className="p3-low-main">
@@ -462,6 +472,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                       <UxRow
                         key={c.id}
                         href={`/q/${c.quizSlug}`}
+                        prefetch={false}
                         lead={<UxAvatar name={c.author?.username ?? 'K'} src={c.author?.avatarUrl ?? null} size={40} team={c.author?.team} />}
                         title={`“${commentLine(c.text)}”`}
                         sub={(
@@ -519,6 +530,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                     <UxRow
                       key={q.id}
                       href={`/q/${q.slug}`}
+                      prefetch={false}
                       lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
                       title={q.title}
                       end={(

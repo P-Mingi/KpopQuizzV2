@@ -6,5 +6,5 @@ import { cardsHref, CARDS_PATH } from '@/lib/cards-bridge/links';
 import { CardsBanner } from './cards-banner';
 
 export function packsHome(): React.ReactElement {
-  return <CardsBanner href={cardsHref(CARDS_PATH)} />;
+  return <CardsBanner href={cardsHref(CARDS_PATH)} nosnippet />;
 }

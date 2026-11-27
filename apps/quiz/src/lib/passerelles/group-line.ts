@@ -12,7 +12,7 @@ export function kpopdleGroupFlagOn(): boolean {
  * The card of one group, ready to place in the page, or null: then the hub renders exactly the tree it renders without this file.
  * `memberCount` is the roster the page already shows (the name-all game), or null when it shows none.
  */
-export async function loadKpopdleGroup(group: { readonly name: string }, memberCount: number | null): Promise<React.ReactElement | null> {
+export async function loadKpopdleGroup(group: { readonly name: string }, memberCount: number | null | PromiseLike<number | null>): Promise<React.ReactElement | null> {
   if (!kpopdleGroupFlagOn()) return null;
   try {
     const { kpopdleGroup } = await import('@/components/group/ux-v1/kpopdle-group');

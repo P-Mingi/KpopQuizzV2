@@ -114,7 +114,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const cls = ['ux-qcard', preview ? 'is-preview' : '', className ?? ''].filter(Boolean).join(' ');
   const card = preview
     ? <div className={cls} role="img" aria-label={previewLabel ?? `Preview: ${quiz.title}, ${quiz.group_name}, ${level.label}`}>{body}</div>
-    : <Link href={`/q/${quiz.slug}`} className={cls}>{body}</Link>;
+    : <Link href={`/q/${quiz.slug}`} className={cls} prefetch={false}>{body}</Link>;
   // Run O1, lane O2: on the anime build the slot dresses a card with no picture of its own (empty on kpop: lib/ux-v1/a0/group-photos.ts).
   return SERIES_ART.dress ? SERIES_ART.dress(card, quiz) : card;
 }

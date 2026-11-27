@@ -20,6 +20,7 @@ export function BestRows({ quizzes }: { quizzes: QuizCardData[] }): React.ReactE
         <UxRow
           key={q.id}
           href={`/q/${q.slug}`}
+          prefetch={false}
           lead={<span className={`ux-rn${i < 3 ? ' is-top' : ''}`} aria-hidden="true">{i + 1}</span>}
           title={q.title}
           sub={<span className="ux-num">{q.group_name} · {comma(q.play_count)} {q.play_count === 1 ? 'play' : 'plays'}</span>}
@@ -52,6 +53,7 @@ export function NewRows({ quizzes, now }: { quizzes: QuizCardData[]; now: Date }
         <UxRow
           key={q.id}
           href={`/q/${q.slug}`}
+          prefetch={false}
           lead={SERIES_ART.avatar && newThumbCandidates(q).length === 0
             ? <span className="anime-o2-art-thumb" aria-hidden="true">{SERIES_ART.avatar(q.group_slug, q.group_name)}</span>
             : <NewThumb candidates={newThumbCandidates(q)} icon={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} />}

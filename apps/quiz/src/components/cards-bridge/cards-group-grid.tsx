@@ -2,6 +2,7 @@
 
 // Bunnyverse Cards, lane B, bridge 2: the grid of a group page. The server markup is what a guest sees (every card as a back); after hydration a
 // signed-in fan gets the cards they own in colour and the rest as backs. The count follows.
+// SEO-2 T-01: the server markup is empty. The list of bare card codes (BV1-0508 ...) was the guest HTML of every hub; it now exists only for a signed-in fan, after hydration.
 import { groupCardsCount } from '@/lib/cards-bridge/copy';
 import { partLabel, partWord } from '@/lib/cards/ui-model';
 
@@ -13,6 +14,7 @@ export function CardsGroupGrid({ cards }: { cards: readonly GroupCard[] }): Reac
   const me = useCardsMe(true);
   const owned = me?.signedIn && me.owned ? new Set(me.owned) : null;
   const have = owned ? cards.filter((c) => owned.has(c.n)).length : null;
+  if (!me?.signedIn) return <></>;
   return (
     <>
       <p data-testid="cards-group-count">{groupCardsCount(have, cards.length)}</p>
