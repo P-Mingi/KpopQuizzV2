@@ -11,6 +11,7 @@ import { BlockGifSheet } from './block-gif-sheet';
 import { APPEAL, CHANNELS, CLUSTER, DETAIL_APPEAL, DETAIL_CLUSTER, DETAIL_P0, FLAG, LOUNGE, N1, N2, NOW, P0, SPACE, ctx, item } from './fixtures';
 import { ModGifChip } from './mod-gif-chip';
 import { ModQueueView } from './mod-queue';
+import { generalChannelOf, openRoomOf } from './events-tab';
 import { ModSpace } from './mod-space';
 import { QueueItemView } from './queue-item-view';
 import { StatsTab } from './stats-tab';
@@ -83,6 +84,22 @@ describe('S25 moderator queue', () => {
     expect((v.match(/disabled=""/g) ?? []).length).toBeGreaterThanOrEqual(5);
     expect(html(q({ readOnly: true, items: [N1, N2] }))).not.toContain('type="checkbox"');
     expect(h.replace(/<[^>]+>/g, ' ')).toMatch(/P0 · /);
+  });
+  it('S33: the Events tab mounts the event editor at aal2 and says two-step is needed at aal1', () => {
+    const base = { space: LOUNGE, channels: CHANNELS, viewer: { id: 'me', handle: 'dawoon', role: 'space_admin' as const }, tab: 'events' as const, basePath: '/community/lounge/mod', mfaHref: '/x' };
+    const on = html(createElement(ModSpace, { ...base, aal: 2 }));
+    const t = on.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const s of ['K-pop Lounge · Staff', 'Signed in with two-step sign-in', 'New event', 'Save event', 'Cancel', 'Events']) expect(t).toContain(s);
+    expect(on).toContain('aria-current="page"');
+    const off = html(createElement(ModSpace, { ...base, aal: 1 })).replace(/<[^>]+>/g, ' ');
+    expect(off).toContain('Two-step sign-in is needed to schedule events.');
+    expect(off).not.toContain('Save event');
+  });
+  it('S33: the open event room and the general room are read from the data', () => {
+    const open = { ...LOUNGE, open_event_room: 4 };
+    expect(openRoomOf(open, CHANNELS)).toEqual({ slug: 'comeback-week', endsAt: '2026-12-07T23:59:00.000Z' });
+    expect(openRoomOf(LOUNGE, CHANNELS)).toBeNull();
+    expect(generalChannelOf(CHANNELS)).toBe(2);
   });
   it('5: at aal2 the banner is absent and the tabs are Queue, Members, Log, Settings, Stats', () => {
     const h = html(createElement(ModSpace, { space: SPACE, channels: CHANNELS, viewer: { id: 'me', handle: 'lucie_stay', role: 'moderator' }, aal: 2, basePath: '/community/stray-kids/mod', mfaHref: '/setup', initialQueue: [] }));

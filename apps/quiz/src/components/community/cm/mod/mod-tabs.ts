@@ -6,6 +6,7 @@ export const MOD_TABS = [
   { id: 'log', label: 'Log' },
   { id: 'settings', label: 'Settings' },
   { id: 'stats', label: 'Stats' },
+  { id: 'events', label: 'Events' },
 ] as const;
 export type ModTab = (typeof MOD_TABS)[number]['id'];
 export const isModTab = (s: string | undefined): s is ModTab => MOD_TABS.some((t) => t.id === s);

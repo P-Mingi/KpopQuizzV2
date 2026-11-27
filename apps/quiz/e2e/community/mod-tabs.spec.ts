@@ -11,7 +11,7 @@ test.describe('staff tabs', () => {
   test.skip(!STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
   test.use({ storageState: STAFF || undefined });
 
-  for (const tab of ['members', 'log', 'settings', 'stats']) {
+  for (const tab of ['members', 'log', 'settings', 'stats', 'events']) {
     test(`${tab} answers 200 and keeps the tab bar`, async ({ page }) => {
       const res = await page.goto(`${SPACE_MOD}/${tab}`);
       expect(res?.status()).toBe(200);
@@ -39,7 +39,7 @@ test.describe('staff tabs', () => {
 
   // Boards S27 (Settings) and S28 (Log): texts, then axe in both themes, no sideways scroll, keyboard.
   for (const theme of THEMES) {
-    for (const tab of ['', '/members', '/log', '/settings', '/stats']) {
+    for (const tab of ['', '/members', '/log', '/settings', '/stats', '/events']) {
       test(`axe and no sideways scroll, ${theme}: mod${tab || ' queue'}`, async ({ page }) => {
         await setTheme(page, theme);
         await page.goto(`${SPACE_MOD}${tab}`);
@@ -80,6 +80,34 @@ test.describe('staff tabs', () => {
 test.describe('settings as the owner (aal2)', () => {
   test.skip(!OWNER, 'needs CM_OWNER_STORAGE (seed/sessions.mts)');
   test.use({ storageState: OWNER || undefined });
+
+  // Board S33: the editor lives in the staff container, tab Events, at /mod?tab=events as the board draws it and at /mod/events like the other tabs.
+  for (const url of [`${SPACE_MOD}?tab=events`, `${SPACE_MOD}/events`]) {
+    test(`S33 the event editor is in the staff container (${url.replace(SPACE_MOD, '')})`, async ({ page }) => {
+      const res = await page.goto(url);
+      expect(res?.status()).toBe(200);
+      await waitHydrated(page);
+      const main = page.getByRole('main');
+      await expect(main.getByRole('heading', { name: /· Staff$/ })).toBeVisible();
+      await expect(main).toContainText('Signed in with two-step sign-in');
+      await expect(page.getByRole('navigation', { name: 'Staff tabs' }).getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'page');
+      await expect(main.getByRole('heading', { name: 'New event' })).toBeVisible();
+      await expect(main.getByRole('button', { name: 'Save event' })).toBeVisible();
+      await expect(main.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    });
+  }
+
+  test('S33 keyboard: the kind choices are reachable and Cancel returns to the settings', async ({ page }) => {
+    await page.goto(`${SPACE_MOD}/events`);
+    await waitHydrated(page);
+    const main = page.getByRole('main');
+    await main.getByLabel('Title').focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.closest('main') !== null), 'focus stays in the page').toBe(true);
+    await main.getByRole('button', { name: 'Cancel' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/mod\/settings$/);
+  });
 
   test('S27 Rooms: the board rows, the actions column and the mod room line', async ({ page }) => {
     await page.goto(`${SPACE_MOD}/settings`);
@@ -153,6 +181,9 @@ test.describe('settings as the owner (aal2)', () => {
       await page.goto(`${SPACE_MOD}/log`);
       await waitHydrated(page);
       await check('log');
+      await page.goto(`${SPACE_MOD}/events`);
+      await waitHydrated(page);
+      await check('events editor');
     });
   }
 });

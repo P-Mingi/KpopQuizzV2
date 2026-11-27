@@ -1,19 +1,21 @@
 'use client';
 
-// The staff container of a space (plan 6.5): header, tabs Queue, Members, Log, Settings, Stats, and for a moderator at aal1 the read-only
+// The staff container of a space (plan 6.5): header, tabs Queue, Members, Log, Settings, Stats, Events (lane C's EventEditor, board S33), and for a moderator at aal1 the read-only
 // "Turn on two-step sign-in" banner. Lane C's dispatcher mounts it at /community/{space}/mod/[[...tab]] (props in docs/o1/requests/CMD-ui.md,
 // U2 request 1); it answers 404 to anyone who is not staff. Lane D (CMD), U2.
 
 import { labelOfSpace } from '@/lib/community/space-name';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 import { UxButton } from '@/components/ux-v1/button';
 import { AuditLog } from '../staff/audit-log';
 import { MembersTab } from '../staff/members-tab';
 import { SpaceSettings } from '../staff/space-settings';
 import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
+import { EventsTab } from './events-tab';
 import { StatsTab } from './stats-tab';
-import { MOD_TABS } from './mod-tabs';
+import { MOD_TABS, isModTab } from './mod-tabs';
 import { CARD, cx, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
 
 import type { ModTab } from './mod-tabs';
@@ -59,7 +61,10 @@ export function TwoStepBanner({ href }: { href: string }): React.ReactElement {
   );
 }
 
-export function ModSpace({ space, channels, viewer, aal, tab = 'queue', basePath, mfaHref, initialQueue, roomThreshold = null, timeZone, api }: ModSpaceProps): React.ReactElement {
+export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', basePath, mfaHref, initialQueue, roomThreshold = null, timeZone, api }: ModSpaceProps): React.ReactElement {
+  // Board S33 gives the editor the address /mod?tab=events; the other tabs are path segments (/mod/events). Both open the tab.
+  const asked = useSearchParams()?.get('tab') ?? undefined;
+  const tab = tab0 === 'queue' && isModTab(asked) ? asked : tab0;
   const readOnly = aal !== 2;
   const title = spaceTitle(space);
   const facts = { id: space.id, slug: space.slug, name: space.fandom_name ?? space.name, site: space.site_id, label: title };
@@ -73,7 +78,7 @@ export function ModSpace({ space, channels, viewer, aal, tab = 'queue', basePath
         <Initials name={space.name} color={space.color} textColor={space.text_color} />
         <div className="min-w-0">
           <h1 className="text-[20px] font-semibold">{title} · Staff</h1>
-          <p className={cx('text-[14px]', MUTED)}>@{viewer.handle} · {roleBadge(viewer.role)} · {readOnly ? 'two-step sign-in off' : 'two-step sign-in on'}</p>
+          <p className={cx('text-[14px]', MUTED)}>{tab === 'events' && !readOnly ? 'Signed in with two-step sign-in' : `@${viewer.handle} · ${roleBadge(viewer.role)} · ${readOnly ? 'two-step sign-in off' : 'two-step sign-in on'}`}</p>
         </div>
       </header>
 
@@ -100,6 +105,7 @@ export function ModSpace({ space, channels, viewer, aal, tab = 'queue', basePath
         {tab === 'members' ? <MembersTab space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'log' ? <AuditLog space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'settings' ? <SpaceSettings space={space} channels={channels} viewer={viewer} readOnly={readOnly} roomThreshold={roomThreshold} {...common} /> : null}
+        {tab === 'events' ? <EventsTab space={space} channels={channels} aal={aal} hostHandle={viewer.handle} basePath={basePath} mfaHref={mfaHref} /> : null}
         {tab === 'stats' ? <StatsTab spaceId={space.id} memberCount={space.member_count} postedToday={space.posted_today} lastMessageAt={space.last_message_at} /> : null}
       </div>
     </div>
