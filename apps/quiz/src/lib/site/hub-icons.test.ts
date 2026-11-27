@@ -124,6 +124,9 @@ describe('the icon files of bunnyverse.org (D-133)', () => {
     expect(readFileSync(join(PUBLIC, org)).equals(readFileSync(join(PUBLIC, 'logo-512.png')))).toBe(false);
     expect(readFileSync(join(PUBLIC, org)).equals(readFileSync(join(HUB, 'logo-512.png')))).toBe(true);
     expect(REGISTRY.hub.brand.logo).toBe(org);
+    // and it is the value the JSON-LD of every hub page prints (organizationJsonLdFor reads the registry, not a constant of its own)
+    const { organizationJsonLdFor } = await import('./jsonld');
+    expect(organizationJsonLdFor(REGISTRY.hub).logo).toBe('https://bunnyverse.org/brand/hub/logo-512.png');
   });
 
   it('the manifest names the hub app icons, each an existing pink square of its size', async () => {

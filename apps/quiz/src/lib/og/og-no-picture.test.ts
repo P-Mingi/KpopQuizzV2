@@ -1,7 +1,7 @@
 // Lot BRAND-OG-1 (BRAND-OG.md 4.4 point 3): the proof that no og:image uses an unverified picture.
 //  - Every family spec draws exactly one `img` node, and its `src` is the rabbit (rabbitDataUri()); no background is a url().
-//  - On an anime build whose rows carry `cover_image_url` and `logo_url` of https://unverified.test/x.webp, the quiz route and the series route never call `fetch`,
-//    and the tree they hand to ImageResponse holds no URL of unverified.test (fixes B and C of BRAND-OG.md 3.3).
+//  - On an anime build whose rows carry `cover_image_url` and `logo_url` of a configured image host (proj.supabase.co), the quiz route and the series route never call `fetch`,
+//    and the tree they hand to ImageResponse holds no URL of that host (fixes B and C of BRAND-OG.md 3.3).
 //  - The Daily games route draws the same: the rabbit alone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,8 @@ import { rabbitDataUri } from './assets';
 
 import type { FamilyData, FamilyId } from './families';
 
-const UNVERIFIED = 'https://unverified.test/x.webp';
+// On a configured image host (*.supabase.co), so that a kpop-style route WOULD prefetch it: the assertions below can fail when a fix is reverted.
+const UNVERIFIED = 'https://proj.supabase.co/storage/v1/object/public/x.webp';
 
 const DATA: Readonly<Record<FamilyId, FamilyData>> = {
   hub: {}, anime: {}, 'anime-series': { name: 'Mingi Saga', quizCount: 12 }, 'anime-quiz': { title: 'First quiz', questionCount: 10 },
@@ -96,7 +97,7 @@ describe('the routes on an anime build', () => {
     expect(res.status === undefined || res.status === 200).toBe(true);
     expect(treeFind(element, 'img')).toHaveLength(1);
     expect(treeFind(element, 'img')[0]!.props.src).toBe(rabbitDataUri());
-    expect(dump(element)).not.toContain('unverified.test');
+    expect(dump(element)).not.toContain('proj.supabase.co');
     expect(dump(element)).not.toMatch(/url\(/);
     expect(fetchSpy).not.toHaveBeenCalled();
   };
@@ -109,6 +110,13 @@ describe('the routes on an anime build', () => {
   it('GET /api/og/group/<slug> (a series with a logo_url): no fetch, no unverified address in the tree', async () => {
     const { GET } = await import('@/app/api/og/group/[slug]/route');
     check((await GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) })) as Response);
+  });
+
+  it('GET /api/og/verse/<slug> (a series with a logo_url): 404 on an anime or hub build, no select of a logo, no fetch', async () => {
+    const { GET } = await import('@/app/api/og/verse/[slug]/route');
+    const res = (await GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) })) as Response;
+    expect(res.status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('the quiz route does not even select the cover, and the series route does not select the logo', async () => {

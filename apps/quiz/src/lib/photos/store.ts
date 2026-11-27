@@ -218,7 +218,8 @@ interface AssetFileRow { path: string | null; mid_path: string | null; thumb_pat
 const GAME_PAGE = /^(?:daily|home|kpopdle|otakudle(?:\/[a-z0-9-]+)?)$/;
 /** The hosts of a wiki: the picture of a film or a character found there is the studio's, never ours. Parsed with the host reader of non-free.ts. */
 const WIKI_HOSTS: readonly string[] = ['fandom.com', 'wikia.nocookie.net', 'wikipedia.org', 'wikimedia.org'];
-const isWikiHost = (host: string): boolean => WIKI_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+// One trailing dot is the same host in DNS (onepiece.fandom.com. is onepiece.fandom.com): it is taken off before the comparison.
+const isWikiHost = (host: string): boolean => { const h = host.replace(/\.$/, ''); return WIKI_HOSTS.some((w) => h === w || h.endsWith(`.${w}`)); };
 
 /**
  * BRAND-OG-1 fix D (owner, 2026-11-27): "own photo" and "CC0" on a banner or a card image of the daily, home or game pages need a source
@@ -331,11 +332,14 @@ export async function retireAsset(db: Db, key: string): Promise<{ readonly retir
 
 /** Puts an older version back on the site: its published_at becomes now, so it is the latest one again (the history's "remettre"). */
 export async function restoreAsset(db: Db, id: number): Promise<void> {
-  const { data: row, error: readError } = await db.from('site_assets').select('id, path, license_verified, retired_at').eq('id', id).maybeSingle();
+  const { data: row, error: readError } = await db.from('site_assets').select('id, path, key, type, page, license, source_url, license_verified, retired_at').eq('id', id).maybeSingle();
   if (readError) throw DB_FAILED();
   if (!row) throw new ImageError('no_image', 404, 'Cette version n\'existe plus.');
   if (row.retired_at) throw new ImageError('no_image', 422, 'Cette version a été retirée.');
   if (row.path && !row.license_verified) throw new ImageError('bad_meta', 422, 'Cette version n\'a pas de licence vérifiée : elle ne peut pas être remise.');
+  // Fix D holds for a version put back too: an older own_photo or CC0 saved before the rule, with no source or a wiki source, does not go live again.
+  const refusal = row.path ? sourceRefusal({ key: String(row.key ?? ''), type: row.type as AssetType, page: String(row.page ?? '') }, { license: (row.license ?? null) as ImageMeta['license'], source_url: (row.source_url ?? null) as ImageMeta['source_url'] }) : null;
+  if (refusal) throw new ImageError('bad_meta', 422, refusal);
   const { error } = await db.from('site_assets').update({ published_at: new Date().toISOString() }).eq('id', id);
   if (error) throw DB_FAILED();
 }

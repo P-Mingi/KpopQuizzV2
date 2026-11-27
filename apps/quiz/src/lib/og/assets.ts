@@ -10,6 +10,7 @@ export interface OgFontFile { readonly name: string; readonly data: ArrayBuffer;
 const FACES: readonly { name: string; weight: 700 | 800; file: readonly string[] }[] = [
   { name: 'DM Sans', weight: 800, file: ['fonts', 'dm-sans-800.ttf'] },
   { name: 'Inter', weight: 700, file: ['fonts', 'og', 'inter-latin-700-normal.woff'] },
+  { name: 'Inter', weight: 800, file: ['fonts', 'og', 'inter-latin-800-normal.woff'] },
   { name: 'M PLUS Rounded 1c', weight: 800, file: ['fonts', 'og', 'm-plus-rounded-1c-latin-800-normal.woff'] },
   { name: 'Unbounded', weight: 700, file: ['fonts', 'og', 'unbounded-latin-700-normal.woff'] },
 ];

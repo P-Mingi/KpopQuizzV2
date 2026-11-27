@@ -158,6 +158,19 @@ describe('og:image of the hub families', () => {
     expect(String(Array.isArray(tw) ? (typeof tw[0] === 'object' ? (tw[0] as { url: unknown }).url : tw[0]) : tw)).toContain('/brand/hub/og-kpopcards.png');
   });
 
+  // cardsMetadata() of the three indexable pages replaces the layout's openGraph and twitter, so the pages themselves are read
+  const cardsPages: [string, () => Promise<Parameters<typeof metaOf>[0]>][] = [
+    ['landing', () => import('@/app/sites/[site]/(hub)/kpopcards/page')],
+    ['odds', () => import('@/app/sites/[site]/(hub)/kpopcards/odds/page')],
+    ['help', () => import('@/app/sites/[site]/(hub)/kpopcards/help/page')],
+  ];
+  it.each(cardsPages)('KpopCards %s: its own image in openGraph and twitter, not the hub default', async (_name, load) => {
+    const meta = await metaOf(await load());
+    expect(firstOgImage(meta).path).toBe('/brand/hub/og-kpopcards.png');
+    const tw = meta.twitter?.images;
+    expect(String(Array.isArray(tw) ? (typeof tw[0] === 'object' ? (tw[0] as { url: unknown }).url : tw[0]) : tw)).toContain('/brand/hub/og-kpopcards.png');
+  });
+
   it('the hub home sets the twitter image too', async () => {
     const meta = await metaOf(await import('@/app/sites/[site]/home-hub'));
     expect(meta.twitter?.images, 'twitter.images').toBeTruthy();

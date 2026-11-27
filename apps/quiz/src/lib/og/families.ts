@@ -168,12 +168,20 @@ function dle(brandHead: string, brandTail: string, ground: Ground, tail: string,
   };
 }
 
-/** The title of a series hub or a quiz on the orange ground: one line when it is short, two balanced lines (white, then the tail ink) otherwise. */
+/** The centre square of the 120 px crop of Google is 560 px wide: a title stays inside it (BRAND-OG.md 2.3, the 560 x 560 rule, over the size table when they conflict). */
+const CENTRE = 560;
+/** The width of a character of M PLUS Rounded 1c 800 at -2 to -3 letter spacing, in em, as measured on the validated renders. */
+const EM_ROUNDED = 0.5;
+const fitSize = (max: number, longest: number, floor: number, em: number = EM_ROUNDED): number => Math.max(floor, Math.min(max, Math.floor(CENTRE / (em * Math.max(1, longest)))));
+/** A series name is wider per character (capitals, 0.52 em on 'Demon Slayer' at 100 px). */
+const EM_SERIES = 0.52;
+
+/** The title of a series hub or a quiz on the orange ground: one line when it is short, two balanced lines (white, then the tail ink) otherwise; the size is capped so the longest line fits the centre square. */
 function orangeTitle(text: string, big: number, lh: number, spacing: number, gap: number, oneLine: number): BigMarkSpec['title'] {
   const t = ogText(text, 64);
   const lines = t.length <= oneLine ? [t] : halves(t);
   return {
-    face: 'M PLUS Rounded 1c', size: big, spacing, lineHeight: lh, gap,
+    face: 'M PLUS Rounded 1c', size: fitSize(big, Math.max(...lines.map((l) => l.length)), 44), spacing, lineHeight: lh, gap,
     lines: lines.length === 1 ? [parts([lines[0]!, WHITE])] : [parts([lines[0]!, WHITE]), parts([lines[1]!, ANIME_TAIL])],
   };
 }
@@ -196,10 +204,16 @@ export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
       };
     case 'anime-series': {
       const name = ogText(data.name ?? '', 40) || 'OtakuQuiz';
-      const size = name.length <= 18 ? 100 : Math.max(60, Math.floor((100 * 18) / name.length));
+      // one line while it stays at 64 px or more inside the centre square, else two balanced lines (white, then the tail ink) as the quiz family does
+      const oneLine = fitSize(100, name.length, 0, EM_SERIES) >= 64;
+      const lines = oneLine ? [name] : halves(name);
+      const size = fitSize(100, Math.max(...lines.map((l) => l.length)), 44, EM_SERIES);
       return {
         id, ground: GROUNDS.anime, motif: { kind: 'dots' }, mark: { kind: 'rabbit', width: 147, height: 170 },
-        title: { face: 'M PLUS Rounded 1c', size, spacing: -3, lineHeight: 1, gap: 22, lines: [parts([name, WHITE])] },
+        title: {
+          face: 'M PLUS Rounded 1c', size, spacing: -3, lineHeight: lines.length === 1 ? 1 : 1.06, gap: 22,
+          lines: lines.length === 1 ? [parts([lines[0]!, WHITE])] : [parts([lines[0]!, WHITE]), parts([lines[1]!, ANIME_TAIL])],
+        },
         sub: { kind: 'line', text: 'Quizzes on OtakuQuiz', size: 38, ink: white92, gap: 22 },
         address: WINGS_WHITE, chip: data.quizCount != null && data.quizCount > 0 ? chip(`${data.quizCount} ${data.quizCount === 1 ? 'quiz' : 'quizzes'}`) : null, shift: 0,
       };
