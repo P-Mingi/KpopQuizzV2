@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
-import { siteConfig } from '@/lib/site/registry';
+import { siteLabel } from '@/lib/community/site-names';
 import { errorText } from '@/lib/community/mod-errors';
 import { can } from '@/lib/community/permissions';
 import { SIZES } from '@/lib/community/types';
@@ -83,7 +83,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   const ok = (): void => { setErr(null); setSaved(true); };
 
   // ---- rooms
-  const rows = roomRows(channels, now, timeZone, siteConfig(space.site_id).domain);
+  const rows = roomRows(channels, now, timeZone, siteLabel(space.site_id));
   const limit = eventLimit(space, channels);
   const [editor, setEditor] = useState(props.initialEditor ?? false);
   const [limitOpen, setLimitOpen] = useState(false);

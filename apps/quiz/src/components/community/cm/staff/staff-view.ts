@@ -50,7 +50,7 @@ export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?
       }
       default:
         return {
-          ...base, name: `#${c.slug}`, sub: `Chat · members · ${SIZES.chatBody.toLocaleString('en-US')} characters, ${SIZES.chatLines} lines`,
+          ...base, name: `#${c.name || c.slug}`, sub: `Chat · members · ${SIZES.chatBody.toLocaleString('en-US')} characters, ${SIZES.chatLines} lines`,
           status: c.status === 'archived' ? 'Archived' : c.status === 'locked' ? 'Locked' : 'Open', movable: true, slowable: true, slowNote: null, lockable: c.status !== 'archived',
         };
     }
@@ -69,8 +69,9 @@ export function reorder(rows: readonly RoomRow[], id: number, dir: -1 | 1): numb
 }
 
 export const ROOM_THRESHOLD_LINE = `#new-fans and #quiz-talk open when #general averages ${SIZES.extraRoomMessagesPerDay} messages and ${SIZES.extraRoomPostersPerDay} posters a day for ${SIZES.extraRoomWindowDays} days.`;
+/** The figures ModPage passes are averages over the whole days of the window ending yesterday (the rule is a window average), so the line says so; the board's "Today:" would label an average as a day. */
 export function thresholdToday(t: { messages: number; posters: number }): string {
-  return `Today: ${t.messages} messages, ${t.posters} posters a day.`;
+  return `Last ${SIZES.extraRoomWindowDays} days: ${t.messages} messages, ${t.posters} posters a day on average.`;
 }
 export const belowThreshold = (t: { messages: number; posters: number }): boolean => t.messages < SIZES.extraRoomMessagesPerDay || t.posters < SIZES.extraRoomPostersPerDay;
 

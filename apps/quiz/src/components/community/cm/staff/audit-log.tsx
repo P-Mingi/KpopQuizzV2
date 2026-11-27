@@ -162,15 +162,17 @@ export interface AuditLogProps {
   basePath?: string;
   api?: ModApi;
   timeZone?: string;
+  /** Rows already read (server render and tests): the first page is not fetched. */
+  initialRows?: readonly CmAuditRow[];
 }
 
 const PAGE = 50;
 
-export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }: AuditLogProps): React.ReactElement {
+export function AuditLog({ space, viewer, readOnly, basePath, api = defaultApi, timeZone, initialRows }: AuditLogProps): React.ReactElement {
   const [filters, setFilters] = useState<AuditFilters>(DEFAULT_FILTERS);
-  const [rows, setRows] = useState<CmAuditRow[]>([]);
+  const [rows, setRows] = useState<CmAuditRow[]>(initialRows ? [...initialRows] : []);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [status, setStatus] = useState<AuditLogViewProps['status']>(readOnly ? 'forbidden' : 'loading');
+  const [status, setStatus] = useState<AuditLogViewProps['status']>(readOnly ? 'forbidden' : initialRows ? 'ready' : 'loading');
   const [error, setError] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffOption[]>(staffOptions([]));
   const [ended, setEnded] = useState(false);
@@ -203,7 +205,7 @@ export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }
     setEnded(r.data.next_cursor === null);
     setStatus('ready');
   }, [api, filters, readOnly, space.id]);
-  useEffect(() => { void fetchPage(null); }, [fetchPage]);
+  useEffect(() => { if (!initialRows) void fetchPage(null); }, [fetchPage, initialRows]);
 
   const shown = useMemo(() => applyLocalFilters(rows, filters), [rows, filters]);
   const exportCsv = (): void => {
@@ -217,7 +219,7 @@ export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }
 
   return (
     <AuditLogView
-      status={status} rows={shown} role={viewer.role} filters={filters} staff={staff} hasMore={cursor !== null} ended={ended} error={error} {...(timeZone ? { timeZone } : {})}
+      status={status} rows={shown} role={viewer.role} filters={filters} staff={staff} hasMore={cursor !== null} ended={ended} error={error} {...(timeZone ? { timeZone } : {})} {...(basePath ? { basePath } : {})}
       onFilters={setFilters} onMore={() => void fetchPage(cursor)} {...(canExportCsv(viewer.role) ? { onExport: exportCsv } : {})}
     />
   );

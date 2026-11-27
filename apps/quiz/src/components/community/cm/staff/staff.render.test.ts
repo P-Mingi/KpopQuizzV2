@@ -6,8 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { AUDIT, CHANNELS, LOUNGE, MEMBER, NOW, SPACE, STAFF } from '../mod/fixtures';
+import { siteLabel } from '@/lib/community/site-names';
 import { DEFAULT_FILTERS, staffOptions } from '@/lib/community/audit-view';
-import { AuditLogView } from './audit-log';
+import { AuditLog, AuditLogView } from './audit-log';
 import { MembersTab } from './members-tab';
 import { SpaceSettings } from './space-settings';
 import { StaffMenu } from './staff-menu';
@@ -42,11 +43,17 @@ describe('S27 space settings', () => {
     expect(t).toContain('A lock makes the room read-only for members and notifies the owner.');
     expect(h).toContain('draggable="true"');
   });
-  it('1: with numbers below the threshold, Create room is off and Today shows them', () => {
+  it('1: with numbers below the threshold, Create room is off and the 14-day averages show', () => {
     const h = html(settings({ roomThreshold: { messages: 46, posters: 9 } }));
-    expect(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).toContain('Today: 46 messages, 9 posters a day.');
+    expect(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).toContain('Last 14 days: 46 messages, 9 posters a day on average.');
     expect(h).toMatch(/<button[^>]*disabled=""[^>]*>Create room<\/button>/);
     expect(html(settings({ roomThreshold: { messages: 300, posters: 30 } }))).not.toMatch(/<button[^>]*disabled=""[^>]*>Create room<\/button>/);
+  });
+  it('1: without numbers the line prints no figure', () => {
+    const t = text(settings({ roomThreshold: null }));
+    expect(t).toContain(ROOM_THRESHOLD_LINE);
+    expect(t).not.toContain('Last 14 days');
+    expect(t).not.toContain('Today:');
   });
   it('2: the event room editor', () => {
     const t = text(settings({ initialEditor: true }));
@@ -130,6 +137,13 @@ describe('S27 space settings', () => {
 });
 
 describe('staff-view helpers', () => {
+  it('a renamed chat room shows its current name, not its slug', () => {
+    const renamed = CHANNELS.map((c) => (c.id === 2 ? { ...c, name: 'bias talk' } : c));
+    expect(roomRows(renamed, NOW, 'UTC').map((r) => r.name)).toContain('#bias talk');
+    const h = html(settings({ channels: renamed }));
+    expect(h).toContain('aria-label="Rename #bias talk"');
+    expect(h).not.toContain('aria-label="Rename #general"');
+  });
   it('slow labels follow the closed list', () => expect([0, 5, 10, 30, 60, 300, 900].map(slowLabel)).toEqual(['Off', '5 s', '10 s', '30 s', '1 min', '5 min', '15 min']));
   it('rooms: the board first, the mod room last, fixed rooms do not move', () => {
     const rows = roomRows(CHANNELS, NOW, 'UTC');
@@ -139,6 +153,7 @@ describe('staff-view helpers', () => {
     expect(roomRows(CHANNELS, NOW, 'UTC', 'kpopquiz.org')[3]!.sub).toBe('Staff of every kpopquiz.org space · hidden from members · logged');
     expect(rows[3]!.sub).toBe('Staff of every space · hidden from members · logged');
     expect(roomRows(CHANNELS, NOW, 'UTC', 'bunnyverse.org')[3]!.sub).toContain('every bunnyverse.org space');
+    expect(roomRows(CHANNELS, NOW, 'UTC', siteLabel('anime'))[3]!.sub).toBe('Staff of every OtakuQuiz space · hidden from members · logged');
     expect(reorder(rows, 2, 1)).toEqual([4, 2]);
     expect(reorder(rows, 2, -1)).toBeNull();
     expect(reorder(rows, 1, 1)).toBeNull();
@@ -146,7 +161,7 @@ describe('staff-view helpers', () => {
   it('threshold', () => {
     expect(belowThreshold({ messages: 46, posters: 9 })).toBe(true);
     expect(belowThreshold({ messages: 200, posters: 25 })).toBe(false);
-    expect(thresholdToday({ messages: 46, posters: 9 })).toBe('Today: 46 messages, 9 posters a day.');
+    expect(thresholdToday({ messages: 46, posters: 9 })).toBe('Last 14 days: 46 messages, 9 posters a day on average.');
   });
   it('staff rows: who can be removed and appointed', () => {
     const [mingi, dawoon, teo, lucie] = STAFF as [typeof STAFF[0], typeof STAFF[0], typeof STAFF[0], typeof STAFF[0]];
@@ -245,6 +260,17 @@ describe('the inline staff menu', () => {
     expect(h).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*?Ban/);
     expect(text(e)).toContain('Probation: ask a space admin');
     expect(text(e)).not.toContain('Block this GIF everywhere');
+  });
+});
+
+describe('S28 audit log target links', () => {
+  const POST = { ...AUDIT[0]!, id: 9, target_type: 'post' as const, target_id: '9', target_user: { id: 'u-yuna_dive', handle: 'yuna_dive' } };
+  it('the container passes its basePath: members and posts stay inside the space', () => {
+    const h = html(createElement(AuditLog, { space: SPACE, viewer: admin, basePath: '/community/k-pop-lounge/mod', initialRows: [AUDIT[1]!, POST], timeZone: 'UTC' }));
+    expect(h).toContain('href="/community/k-pop-lounge/mod/members?q=yuna_dive"');
+    expect(h).toContain('href="/community/k-pop-lounge/p/9"');
+    expect(h).not.toContain('href="/members?q=');
+    expect(h).not.toContain('href="/p/9"');
   });
 });
 
