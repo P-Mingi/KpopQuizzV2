@@ -62,7 +62,8 @@ const NEWEST_QUIZ_PATHS = new Set<string>(['', '/quizzes', '/new'].map((p) => `$
 const UNDATED_PATHS = new Set<string>([
   '/groups', '/quizzes/popular-today', '/quizzes/popular-this-week', '/quizzes/popular-this-month',
   '/trending', '/most-liked', '/trivia', '/leaderboard', '/easy-kpop-quizzes', '/hard-kpop-quizzes', '/kpop-quiz-2026',
-  '/guess-the-kpop-idol', '/kpop-true-or-false', '/blindtest', '/stats',
+  // SEO-2 T-07: /guess-the-kpop-idol is not here any more: its entry carries the real date of its 23 Nov change (a list above would delete it).
+  '/kpop-true-or-false', '/blindtest', '/stats',
 ].map((p) => `${SITE_URL}${p}`));
 
 /**
@@ -522,6 +523,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // O1 audit 03 P1-5: a list page the owner moved to noindex is not advertised (empty list today: nothing changes).
   const listed = staticPages.filter((p) => !isListNoindex(p.url.replace(SITE_URL, '')));
 
+  // SEO-2 A7-15 (rule 9.6): STATIC_DATE is a stable placeholder, not the content date of the 25 pages that carried it (the blind test modes, /articles, /about,
+  // /faq, /contact, /data/pulse, the landing, the Verse covenant). A lastmod that is not a real edit date is left out, so Google keeps trusting the others.
+  const honest = (e: MetadataRoute.Sitemap[number]): MetadataRoute.Sitemap[number] => {
+    if (!(e.lastModified instanceof Date) || e.lastModified.getTime() !== STATIC_DATE.getTime()) return e;
+    const { lastModified: _placeholder, ...rest } = e;
+    return rest;
+  };
+
   return [
     ...listed,
     ...articlePages,
@@ -534,5 +543,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...themePages,
     ...pulsePages,
     ...versePages,
-  ];
+  ].map(honest);
 }
