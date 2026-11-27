@@ -9,6 +9,7 @@ import { bigMarkTree } from '@/lib/og/big-mark';
 import { ogFamily } from '@/lib/og/families';
 import { ogFonts, rabbitDataUri } from '@/lib/og/assets';
 import { SITE } from '@/lib/site/registry';
+import { getSeriesHub, seriesCard } from '@/lib/anime/series';
 
 import type { NextRequest } from 'next/server';
 
@@ -57,15 +58,14 @@ export async function GET(
 ): Promise<Response> {
   const { slug } = await params;
 
-  const supabase = await createServerClient();
-
   // anime and hub (lot BRAND-OG-1, BRAND-OG.md 3.3 fix C): the family "Big mark". The name of the series and its quiz count, the rabbit, and no picture: groups.logo_url (a series logo or a
-  // studio's key art, never verified) is not selected and never fetched. the kpop build keeps the card below as it is.
+  // studio's key art, never verified) is not read and never fetched. The count is the page's (gap 2): the published quizzes of the cached series hub read, not groups.quiz_count, which counts
+  // drafts. A slug that is not a published series answers 404, as its page does. the kpop build keeps the card below as it is.
   if (SITE.id !== 'kpop') {
-    const { data: series } = await supabase.from('groups').select('name, quiz_count').eq('slug', slug).single();
-    if (!series) return new Response('Not found', { status: 404 });
-    const s = series as { name: string; quiz_count: number | null };
-    const spec = ogFamily('anime-series', { name: s.name, quizCount: s.quiz_count ?? 0 });
+    const hub = await getSeriesHub(slug);
+    if (!hub) return new Response('Not found', { status: 404 });
+    const card = seriesCard(hub);
+    const spec = ogFamily('anime-series', { name: card.name, quizCount: card.quizCount });
     return new ImageResponse(bigMarkTree(spec, { rabbit: rabbitDataUri() }) as never, {
       width: 1200,
       height: 630,
@@ -73,6 +73,8 @@ export async function GET(
       headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
     });
   }
+
+  const supabase = await createServerClient();
 
   const { data: group } = await supabase
     .from('groups')

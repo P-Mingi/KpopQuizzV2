@@ -167,6 +167,15 @@ export const getSeriesHub = unstable_cache(
   { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes', 'series'] },
 );
 
+/**
+ * What the share card of a series prints (app/api/og/group/[slug], lot BRAND-OG-1 gap 2): the name and the number of PUBLISHED quizzes, the very
+ * number the page prints (hub.quizzes.length: the title, og:description, eyebrow and FAQ of series-model.ts). groups.quiz_count is not used: it counts
+ * drafts and never goes down (092_activity_emit.sql). One read for the page and the card (getSeriesHub), one count.
+ */
+export function seriesCard(hub: SeriesHub): { readonly name: string; readonly quizCount: number } {
+  return { name: hub.group.name, quizCount: hub.quizzes.length };
+}
+
 /** Other published series for "Related series": most quizzes first, the current one left out. [] on any error. */
 export async function loadRelatedSeries(db: SeriesDb, groupId: number, limit = 4): Promise<RelatedSeries[]> {
   try {
