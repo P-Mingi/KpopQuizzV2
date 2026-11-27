@@ -522,8 +522,10 @@ html.ux-v1[data-site="hub"] .hub-dle-stp { list-style: none; margin: 0; padding:
 html.ux-v1[data-site="hub"] .hub-dle-stp-pill { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 42px; padding: 4px 12px 4px 8px; border-radius: 999px; border: 1.5px solid var(--hub-dle-line-2); background: var(--hub-dle-card); color: var(--hub-dle-muted); font-size: 13px; font-weight: 700; line-height: 1.15; }
 html.ux-v1[data-site="hub"] .hub-dle-stp-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hub-dle-line); color: var(--hub-dle-text); font-size: 12px; font-weight: 800; }
 html.ux-v1[data-site="hub"] .hub-dle-stp-current { background: var(--hub-dle-c); border-color: var(--hub-dle-c); color: #FFFFFF; }
-html.ux-v1[data-site="hub"] .hub-dle-stp-current .hub-dle-stp-mark { background: rgba(255, 255, 255, .24); color: #FFFFFF; }
+/* The number of the current pill: a solid white disc with the fill of the pill as the digit (5.2:1 and more on the fill, in both themes), not a white wash on the fill (3.4:1). */
+html.ux-v1[data-site="hub"] .hub-dle-stp-current .hub-dle-stp-mark { background: #FFFFFF; color: var(--hub-dle-c); }
 html.ux-v1[data-site="hub"] .hub-dle-stp-pill:nth-child(2).hub-dle-stp-current { background: var(--hub-dle-s2-fill); border-color: var(--hub-dle-s2-fill); }
+html.ux-v1[data-site="hub"] .hub-dle-stp-pill:nth-child(2).hub-dle-stp-current .hub-dle-stp-mark { color: var(--hub-dle-s2-fill); }
 html.ux-v1[data-site="hub"] .hub-dle-stp-done { background: var(--hub-dle-right-soft); border-color: var(--hub-dle-right); color: var(--hub-dle-text); }
 html.ux-v1[data-site="hub"] .hub-dle-stp-done .hub-dle-stp-mark { background: var(--hub-dle-right); color: #FFFFFF; }
 html.ux-v1[data-site="hub"] .hub-dle-stp-stopped { border-color: var(--hub-dle-wrong); color: var(--hub-dle-text); }
@@ -539,13 +541,13 @@ html.ux-v1[data-site="hub"] .hub-dle-found-title { font-size: 16px; font-weight:
 html.ux-v1[data-site="hub"] .hub-dle-found-body { margin-top: 2px; font-size: 14px; line-height: 1.4; }
 html.ux-v1[data-site="hub"] .hub-dle-found-in { animation: hub-dle-found-in .25s ease-out both; }
 @keyframes hub-dle-found-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-/* The input: a badge inside the field, and in step 2 the border and the focus ring in the second accent. */
+/* The input: a badge inside the field, and in step 2 the border and the focus ring in the second accent (a solid ring: 6.5:1 on the light page, 7.1:1 on the dark one; a faint ring was 2:1). */
 html.ux-v1[data-site="hub"] .hub-dle-inputrow { position: relative; }
 html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2 { padding-left: 88px; text-align: left; }
 html.ux-v1[data-site="hub"] .hub-dle-badge2 { position: absolute; left: 14px; top: 29px; transform: translateY(-50%); padding: 3px 9px; border-radius: 999px; background: var(--hub-dle-soft); color: var(--hub-dle-ink); font-size: 11px; font-weight: 800; line-height: 1.2; pointer-events: none; white-space: nowrap; }
 html.ux-v1[data-site="hub"] .hub-dle-badge2-s2 { background: var(--hub-dle-s2-soft); color: var(--hub-dle-s2-ink); }
 html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in-s2 { border-color: var(--hub-dle-s2); }
-html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in-s2:focus, html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in-s2:focus-visible { outline: 3px solid color-mix(in srgb, var(--hub-dle-s2) 45%, transparent); outline-offset: 1px; }
+html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in-s2:focus, html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in-s2:focus-visible { outline: 3px solid var(--hub-dle-s2); outline-offset: 2px; }
 html.ux-v1[data-site="hub"] .hub-dle-count2 { margin: 0; font-size: 12px; color: var(--hub-dle-muted); text-align: center; }
 /* The chip and the boards of step 2: the active board first, the board of step 1 folded below it until it is opened. */
 html.ux-v1[data-site="hub"] .hub-dle-stack { width: 100%; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -563,23 +565,27 @@ html.ux-v1[data-site="hub"] .hub-dle-stp, html.ux-v1[data-site="hub"] .hub-dle-f
 html.ux-v1[data-site="hub"] .hub-dle-grid-step2 thead th { color: var(--hub-dle-ink); }
 /* One Piece and Dragon Ball: a wide board. The hint and the fade of the right edge are for the phone only. */
 html.ux-v1[data-site="hub"] .hub-dle-fade { position: relative; }
-html.ux-v1[data-site="hub"] .hub-dle-widehint { display: none; margin: 0 0 6px; font-size: 12px; color: var(--hub-dle-muted); text-align: center; }
+html.ux-v1[data-site="hub"] .hub-dle-widehint { display: none; margin: 0 0 6px; font-size: 12px; color: var(--hub-dle-muted); text-align: center; transition: opacity .25s ease, visibility 0s; }
+/* After the first sideways scroll the hint fades out in place and keeps its room, so the board does not move under the finger. */
+html.ux-v1[data-site="hub"] .hub-dle-widehint-gone { opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
 @media (max-width: 640px) {
   html.ux-v1[data-site="hub"] .hub-dle-widehint { display: block; }
   html.ux-v1[data-site="hub"] .hub-dle-fade-on::after { content: ""; position: absolute; top: 0; right: 0; bottom: 6px; width: 32px; pointer-events: none; background: linear-gradient(to right, transparent, var(--ux-page)); }
   html.ux-v1[data-site="hub"] .hub-dle-stp-pill { padding-right: 8px; font-size: 12px; gap: 6px; }
-  /* The chip stays on one row (text and button) so the board of step 2 comes up as far as it can. */
-  html.ux-v1[data-site="hub"] .hub-dle-chipbar { padding: 5px 6px 5px 14px; flex-wrap: nowrap; }
-  html.ux-v1[data-site="hub"] .hub-dle-chiptxt { font-size: 13px; line-height: 1.25; }
-  html.ux-v1[data-site="hub"] .hub-dle-chipbtn { min-height: 36px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+  /* The words of the chip stay on one line, whole: the text takes the width it needs, and the button shares the row only when both fit (else it drops under the text, to the right). Never an ellipsis, never a wrapped sentence. */
+  html.ux-v1[data-site="hub"] .hub-dle-chipbar { padding: 6px 8px 6px 14px; gap: 2px 8px; flex-wrap: wrap; }
+  html.ux-v1[data-site="hub"] .hub-dle-chiptxt { flex: 0 1 auto; max-width: 100%; font-size: 13px; line-height: 1.25; }
+  html.ux-v1[data-site="hub"] .hub-dle-chipbtn { margin-left: auto; min-height: 36px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
   html.ux-v1[data-site="hub"] .hub-dle-stack { gap: 8px; }
   html.ux-v1[data-site="hub"] .hub-dle-found { padding: 10px 12px; }
-  /* On a phone the badge sits on the top edge of the field (a tab on the border) so the placeholder keeps the whole width. */
-  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2 { padding-left: 14px; font-size: 15px; }
-  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2::placeholder { font-size: 13.5px; }
+  /* On a phone the badge sits on the top edge of the field (a tab on the border) and the field gets all it can (a narrower Valider, tighter padding) so the placeholder shows whole: "Un personnage d'anime, n'importe lequel" is 254 px at 13.5 px, so its size follows the screen width (12.5 px at 390). */
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2 { padding: 0 8px 0 12px; font-size: 15px; }
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow input.hub-dle-in2::placeholder { font-size: min(13.5px, 3.2vw); }
+  html.ux-v1[data-site="hub"] .hub-dle-inputrow:has(input.hub-dle-in2) .hub-dle-go { padding: 0 12px; }
   html.ux-v1[data-site="hub"] .hub-dle-badge2 { left: 14px; top: 0; padding: 2px 8px; font-size: 10px; border: 1px solid var(--hub-dle-line-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   html.ux-v1[data-site="hub"] .hub-dle-fold, html.ux-v1[data-site="hub"] .hub-dle-fold-in { transition: none; }
   html.ux-v1[data-site="hub"] .hub-dle-stp-pop, html.ux-v1[data-site="hub"] .hub-dle-found-in { animation: none; }
+  html.ux-v1[data-site="hub"] .hub-dle-widehint, html.ux-v1[data-site="hub"] .hub-dle-widehint-gone { transition: none; }
 }

@@ -7,13 +7,14 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { dleCopy } from '@/lib/dle/copy';
 import { dleGame } from '@/lib/dle/games';
 import { shareTextSteps } from '@/lib/dle/share';
 import { board1, board2, pills, stepCopy, stepStage, stepsReady, stepView, wrongAnime } from '@/lib/dle/steps';
 import type { StepStage } from '@/lib/dle/steps';
 import type { DleCell, DleGuess, DleLocale, DlePlayState, DlePool, DlePoolEntity, DleStepColumn } from '@/lib/dle/types';
 
-import { DleGrid, DleStepBoards, DleStepGrid, DleStepNote, DleStepper } from './dle-game';
+import { DleGrid, DleStepBoards, DleStepGrid, DleStepNote, DleStepper, foldOpensOnFind, foundAnnouncement } from './dle-game';
 
 const NO_DASH = new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}]`);
 const cell = (key: string, status: 'correct' | 'near' | 'wrong'): DleCell => ({ key, status, arrow: null });
@@ -144,8 +145,11 @@ describe('state C, the anime just found', () => {
     expect(html).toContain('data-testid="dle-found"');
     expect(html).toContain('Bien joué, c’est Naruto !');
     expect(html).toContain('Anime trouvé en 3 essais. Étape 2 : trouve le personnage parmi ses 12.');
-    expect(html).toMatch(/role="status"[^>]*data-testid="dle-found"|data-testid="dle-found"[^>]*role="status"/);
-    expect(html).toContain('Anime trouvé en 3 essais : Naruto. L’étape 2 est ouverte.');
+    // The card is plain text a screen reader can read (no live region of its own, nothing hidden from it); the find is announced by the polite region of the game.
+    expect(html).not.toMatch(/data-testid="dle-found"[^>]*role=|role="status"[^>]*data-testid="dle-found"/);
+    const card = html.slice(html.indexOf('data-testid="dle-found"'), html.indexOf('</div>', html.indexOf('data-testid="dle-found"')));
+    expect(card).not.toContain('aria-hidden');
+    expect(card).not.toContain('hub-dle-sr');
     expect(html).not.toContain('Propose n’importe quel personnage');
     expect(html).not.toContain('Dès que la case Série');
   });
@@ -393,11 +397,36 @@ describe('the words of the design, in both languages, with no dash and no ellips
 });
 
 describe('the wide board of One Piece and Dragon Ball', () => {
+  it('review of OTK3 (ORCH, 2026-11-27): the hint counts the attribute columns of the toast, without the name column, in both languages', () => {
+    const cells = Array.from({ length: 8 }, (_, i) => cell(`c${i}`, i < 4 ? 'correct' : 'wrong'));
+    const wide = (id: string): DlePlayState => found([{ id, result: right1(), step2: cells.map((c) => ({ ...c, value: { v: 'x' } })) }], 1);
+    const cols8: DleStepColumn[] = cells.map((c) => ({ key: c.key, kind: 'single' as const }));
+    const view8 = stepView({ ...wide('b'), series: 'one-piece', step2_columns: cols8 });
+    // The toast of the same guess: "4 cases justes sur 8" (the cells of the guess), the hint says the same 8.
+    const toast = wide('b').guesses[0]!.step2!;
+    expect(toast.filter((c) => c.status === 'correct').length).toBe(4);
+    expect(toast.length).toBe(8);
+    const draw = (locale: DleLocale): string => renderToStaticMarkup(createElement(DleStepGrid, { locale, game: 'otakudle', view: view8, guesses: [], byId: BY_ID, wonId: null, fresh: null, words: WORDS, initialHintSeen: false }));
+    expect(dleCopy('fr').close4(4, toast.length)).toContain('4 cases justes sur 8');
+    expect(draw('fr')).toContain('Fais glisser pour voir les 8 colonnes');
+    expect(draw('fr')).not.toContain('9 colonnes');
+    expect(draw('en')).toContain('Swipe to see all 8 columns');
+    expect(draw('en')).not.toContain('9 columns');
+  });
+  it('the hint keeps its room when it goes away: it fades in place, it is never taken out of the flow', () => {
+    const css = readFileSync(join(__dirname, '../../../styles/sites/hub/dle.css'), 'utf8');
+    const src = readFileSync(join(__dirname, 'dle-game.tsx'), 'utf8');
+    expect(css).toMatch(/\.hub-dle-widehint-gone \{ opacity: 0; visibility: hidden;/);
+    expect(css).not.toMatch(/\.hub-dle-widehint-gone \{[^}]*display: none/);
+    expect(src).toContain("seen === false || hadHint");
+    expect(src).toContain("hub-dle-widehint-gone");
+  });
   const cols: DleStepColumn[] = Array.from({ length: 8 }, (_, i) => ({ key: `c${i}`, kind: 'single' as const, label: { en: `C${i}`, fr: `C${i}` } }));
   const view = stepView({ ...C, series: 'one-piece', step2_columns: cols });
   const draw = (seen: boolean | undefined, columns = view): string => renderToStaticMarkup(createElement(DleStepGrid, { locale: 'fr', game: 'otakudle', view: columns, guesses: [], byId: BY_ID, wonId: null, fresh: null, words: WORDS, initialHintSeen: seen }));
   it('shows the hint with the column count until the first sideways scroll has been remembered', () => {
-    expect(draw(false)).toContain('Fais glisser pour voir les 9 colonnes');
+    // 8 attribute columns (ORCH review of 2026-11-27: the count of the toast, not the name column too).
+    expect(draw(false)).toContain('Fais glisser pour voir les 8 colonnes');
     expect(draw(true)).not.toContain('dle-wide-hint');
     expect(draw(undefined)).not.toContain('dle-wide-hint');
   });
@@ -413,6 +442,87 @@ describe('the wide board of One Piece and Dragon Ball', () => {
   });
 });
 
+describe('review of OTK3 (ORCH, 2026-11-27): the find is announced by the polite region, a return visit says nothing', () => {
+  const sc = stepCopy('fr');
+  it('on the guess that finds the anime the polite region gets the announceFound words, in both languages', () => {
+    const v = stepView(C);
+    expect(foundAnnouncement(sc, v, 3, 'Naruto', true)).toBe('Anime trouvé en 3 essais : Naruto. L’étape 2 est ouverte.');
+    expect(foundAnnouncement(stepCopy('en'), v, 3, 'Naruto', true)).toBe('Anime found in 3 guesses: Naruto. Step 2 is open.');
+    expect(foundAnnouncement(sc, stepView(FIRST), 1, 'Naruto', true)).toBe('Anime trouvé en 1 essai : Naruto. L’étape 2 est ouverte.');
+  });
+  it('nothing on a return visit (no find in this visit), on a later guess, and before the anime is found', () => {
+    expect(foundAnnouncement(sc, stepView(C), 3, 'Naruto', false)).toBe('');
+    expect(foundAnnouncement(sc, stepView(D), 4, 'Naruto', true)).toBe('');
+    expect(foundAnnouncement(sc, stepView(B), 2, '', true)).toBe('');
+  });
+  it('the polite region is always in the DOM, filled only by what the player did in this visit; the found card is not a live region', () => {
+    const src = readFileSync(join(__dirname, 'dle-game.tsx'), 'utf8');
+    expect(src).toContain('<p aria-live="polite" className="hub-dle-sr">{announce}</p>');
+    expect(src).not.toMatch(/\{error \? [^\n]*\n[^\n]*\n[^\n]*aria-live[^\n]*stage/);
+    expect(src).toContain("const announce = !spoken ? '' :");
+    expect(src).toContain('if (live) setSpoken(true);');
+    expect(src).not.toContain('role="status" className={`hub-dle-found');
+  });
+});
+
+describe('review of OTK3 (ORCH, 2026-11-27): with reduced motion the fold starts closed on a find', () => {
+  it('the board of step 1 opens for the fold transition only when motion is on', () => {
+    expect(foldOpensOnFind(true, false)).toBe(true);
+    expect(foldOpensOnFind(true, true)).toBe(false);
+    expect(foldOpensOnFind(false, false)).toBe(false);
+  });
+  it('send() asks the same helper as the effect (the browser setting and the still setting of the hub), before it opens anything', () => {
+    const src = readFileSync(join(__dirname, 'dle-game.tsx'), 'utf8');
+    expect(src).toContain('if (foldOpensOnFind(finds, stillMotion())) setStep1Open(true);');
+    expect(src).toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.hub-dle-still')");
+    expect(src).not.toContain('if (finds) setStep1Open(true);');
+  });
+});
+
+describe('review of OTK3 (ORCH, 2026-11-27): contrast of the step 2 ring and of the number in the current pill', () => {
+  const css = readFileSync(join(__dirname, '../../../styles/sites/hub/dle.css'), 'utf8');
+  const ux = readFileSync(join(__dirname, '../../../styles/ux-v1/a0.css'), 'utf8');
+  const lum = (hex: string): number => {
+    const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+  };
+  const ratio = (a: string, b: string): number => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi! + 0.05) / (lo! + 0.05); };
+  const token = (src: string, re: RegExp): string => { const m = src.match(re); expect(m).not.toBeNull(); return m![1]!; };
+  const pageLight = token(ux, /--ux-page: (#[0-9A-F]{6})/);
+  const pageDark = token(ux.slice(ux.indexOf('--ux-page: #141312') - 40), /--ux-page: (#[0-9A-F]{6})/);
+  const s2Light = token(css, /html\.ux-v1\[data-site="hub"\] \{ --hub-dle-s2: (#[0-9A-F]{6});/);
+  const s2Dark = token(css, /html\.ux-v1\.dark\[data-site="hub"\] \{ --hub-dle-s2: (#[0-9A-F]{6});/);
+  const fillDark = token(css, /html\.ux-v1\.dark\[data-site="hub"\] \{[^}]*--hub-dle-s2-fill: (#[0-9A-F]{6})/);
+  const fillLight = token(css, /html\.ux-v1\[data-site="hub"\] \{[^}]*--hub-dle-s2-fill: (#[0-9A-F]{6})/);
+  it('the ring is solid, in the accent, and 3:1 or more against the page in light and dark', () => {
+    expect(css).toMatch(/hub-dle-in-s2:focus-visible \{ outline: 3px solid var\(--hub-dle-s2\);/);
+    expect(ratio(s2Light, pageLight)).toBeGreaterThanOrEqual(3);
+    expect(ratio(s2Dark, pageDark)).toBeGreaterThanOrEqual(3);
+  });
+  it('the number of the current pill is the colour of its fill on a solid white disc: 4.5:1 or more, step 1 and step 2, both themes', () => {
+    expect(css).toMatch(/\.hub-dle-stp-current \.hub-dle-stp-mark \{ background: #FFFFFF; color: var\(--hub-dle-c\); \}/);
+    expect(css).toMatch(/\.hub-dle-stp-pill:nth-child\(2\)\.hub-dle-stp-current \.hub-dle-stp-mark \{ color: var\(--hub-dle-s2-fill\); \}/);
+    expect(css).not.toContain('rgba(255, 255, 255, .24)');
+    expect(ratio('#C2410C', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(fillLight, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(fillDark, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('review of OTK3 (ORCH, 2026-11-27): the phone layout keeps the chip text on one line and the French placeholder whole', () => {
+  const css = readFileSync(join(__dirname, '../../../styles/sites/hub/dle.css'), 'utf8');
+  it('the chip text is never cut by CSS: no ellipsis, no clamp; the button drops under it when both do not fit', () => {
+    const chip = css.split('\n').filter((l) => /hub-dle-chip(bar|txt|btn)/.test(l)).join('\n');
+    expect(chip).not.toMatch(/ellipsis|line-clamp|overflow: hidden/);
+    expect(css).toMatch(/hub-dle-chipbar \{ padding: 6px 8px 6px 14px; gap: 2px 8px; flex-wrap: wrap; \}/);
+    expect(css).toMatch(/hub-dle-chiptxt \{ flex: 0 1 auto; max-width: 100%;/);
+  });
+  it('the placeholder of step 1 is the words of the owner, and its size follows the width of the phone', () => {
+    expect(stepCopy('fr').placeholder1).toBe('Un personnage d’anime, n’importe lequel');
+    expect(css).toMatch(/hub-dle-in2::placeholder \{ font-size: min\(13\.5px, 3\.2vw\); \}/);
+  });
+});
+
 describe('the input of each step', () => {
   const src = readFileSync(join(__dirname, 'dle-game.tsx'), 'utf8');
   it('a badge per step, the placeholder per step, the accent class from step 2', () => {
@@ -421,10 +531,11 @@ describe('the input of each step', () => {
     expect(src).toContain('sv.found ? sc.badge2 : sc.badge1');
     expect(stepCopy('fr').placeholder('Naruto')).toBe('Un personnage de Naruto');
   });
-  it('the second accent is neither the green, the yellow nor the red of the cells, and the focus ring uses it', () => {
+  it('the second accent is neither the green, the yellow nor the red of the cells, and the focus ring uses it, solid', () => {
     const css = readFileSync(join(__dirname, '../../../styles/sites/hub/dle.css'), 'utf8');
     expect(css).toContain('--hub-dle-s2: #534AB7');
-    expect(css).toMatch(/hub-dle-in-s2:focus[^{]*\{ outline: 3px solid color-mix\(in srgb, var\(--hub-dle-s2\)/);
+    // Review of OTK3 (ORCH, 2026-11-27), item 4: a 45% ring was 2:1; a solid ring of the accent is 3:1 and more against the page in both themes.
+    expect(css).toMatch(/hub-dle-in-s2:focus[^{]*\{ outline: 3px solid var\(--hub-dle-s2\); outline-offset: 2px; \}/);
     expect(css).toContain('grid-template-rows: 0fr');
     expect(css).toContain('grid-template-rows: 1fr');
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^}]*hub-dle-fold[^}]*transition: none/);

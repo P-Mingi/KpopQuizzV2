@@ -85,6 +85,13 @@ async function main(browser, vp, scheme, locale) {
   await page.click('.hub-dle-chipbtn');
   await guess(page, 'Gaara');
   await shot('D-step2-two-guesses', { check: true });
+  // The focus ring of the step 2 field (a keyboard focus), at 390 only.
+  if (vp === '390') {
+    await page.focus('#dle-guess');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await shot('D-step2-input-focused');
+  }
   await guess(page, 'Kakashi');
   await page.waitForSelector('#dle-win', { timeout: 15000 });
   await shot('E-won');
@@ -124,9 +131,12 @@ async function onePiece(browser, scheme, locale) {
   const shot = shooter(page, tag, '390');
   await guess(page, 'Nami');
   await shot('OP-step2-wide-hint', { check: true });
+  const rowY = () => page.evaluate(() => Math.round(document.querySelector('[data-testid=dle-step2] tbody tr').getBoundingClientRect().top + window.scrollY));
+  const before = await rowY();
   await page.evaluate(() => { const w = document.querySelector('[data-testid=dle-step2] .hub-dle-gridwrap'); w.scrollLeft = 120; });
-  await page.waitForTimeout(300);
-  report.push(`${tag}-OP: hint after the first sideways scroll: ${(await page.locator('[data-testid=dle-wide-hint]').count()) === 0 ? 'GONE' : 'STILL THERE'}; stored: ${await page.evaluate(() => localStorage.getItem('bunnyverse:dle:wide-hint'))}`);
+  await page.waitForTimeout(500);
+  report.push(`${tag}-OP: first row at page y ${before} before the sideways scroll, ${await rowY()} after (the board must not move)`);
+  report.push(`${tag}-OP: hint after the first sideways scroll: ${(await page.locator('[data-testid=dle-wide-hint]').count()) === 0 ? 'GONE' : (await page.locator('[data-testid=dle-wide-hint].hub-dle-widehint-gone').evaluate((e) => `faded in place (opacity ${getComputedStyle(e).opacity}, visibility ${getComputedStyle(e).visibility}, ${e.textContent})`))}; stored: ${await page.evaluate(() => localStorage.getItem('bunnyverse:dle:wide-hint'))}`);
   await shot('OP-step2-after-scroll');
   await context.close();
 }

@@ -32,7 +32,7 @@ import type { LocalHistory } from '@/lib/dle/local';
 import type { DlePicture } from '@/lib/dle/read';
 import type { DleGameCopy } from '@/lib/dle/copy';
 import type { DleGameDef, DleGameId, DleHintDef } from '@/lib/dle/games';
-import type { StepStage, StepView } from '@/lib/dle/steps';
+import type { StepCopy, StepStage, StepView } from '@/lib/dle/steps';
 import type { DleCell, DleGuess, DleLocale, DlePlayState, DlePool, DlePoolEntity, DlePublicEntity, DleStats, DleStepColumn } from '@/lib/dle/types';
 import dynamic from 'next/dynamic';
 
@@ -233,11 +233,14 @@ export function DleStepGrid({ locale, game, view, guesses, byId, wonId, fresh, w
   const columns: readonly DleStepColumn[] = view.columns;
   const own = (id: DleGameId): Readonly<Record<string, { label: string; help: string }>> => gameCopy(id, locale).columns;
   const word = (c: DleStepColumn): { label: string; help: string } => columnWords(c, view.series, locale, own);
-  // One Piece and Dragon Ball (9 columns): on a phone the board scrolls sideways under its sticky name column. A hint says so until the first sideways scroll, remembered on this device; the right edge fades while there is more.
+  // One Piece and Dragon Ball (a wide board): on a phone the board scrolls sideways under its sticky name column. A hint says so until the first sideways scroll, remembered on this device; the right edge fades while there is more.
   const wide = columns.length > 7;
   const [seen, setSeen] = useState<boolean | null>(initialHintSeen ?? null);
   const [atEnd, setAtEnd] = useState(false);
+  // The hint keeps its place after the first sideways scroll (it only fades out): taking it out of the flow would move the board up under the player's finger.
+  const [hadHint, setHadHint] = useState(false);
   useEffect(() => { if (seen === null) setSeen(hintSeen()); }, [seen]);
+  useEffect(() => { if (seen === false) setHadHint(true); }, [seen]);
   const onScroll = (e: React.UIEvent<HTMLDivElement>): void => {
     const el = e.currentTarget;
     if (el.scrollLeft > 0 && seen !== true) { setSeen(true); rememberHint(); }
@@ -245,7 +248,7 @@ export function DleStepGrid({ locale, game, view, guesses, byId, wonId, fresh, w
   };
   return (
     <>
-    {wide && seen === false ? <p className="hub-dle-widehint" data-testid="dle-wide-hint">{sc.wideHint(columns.length + 1)}</p> : null}
+    {wide && (seen === false || hadHint) ? <p className={`hub-dle-widehint${seen === false ? '' : ' hub-dle-widehint-gone'}`} data-testid="dle-wide-hint">{sc.wideHint(columns.length)}</p> : null}
     <div className={`hub-dle-fade${wide && !atEnd ? ' hub-dle-fade-on' : ''}`}>
     <div className="hub-dle-gridwrap" onScroll={wide ? onScroll : undefined}>
       <table className={`hub-dle-grid hub-dle-grid-step2${columns.length > 7 ? ' hub-dle-grid-wide' : ''}`}>
@@ -312,7 +315,7 @@ export function DleStepper({ locale, stage, animate = false, listRef }: { readon
   );
 }
 
-/** The line under the stepper: the helper of step 1 (before and after a miss), or the found card of step 2 until the first guess beyond the founding row. */
+/** The line under the stepper: the helper of step 1 (before and after a miss), or the found card of step 2 until the first guess beyond the founding row. The card is plain text any screen reader can read, the first-try explanation included; it is not a live region (a region inserted with its text is not announced reliably): the find is announced by the polite region at the bottom of the game, which stays in the DOM. */
 export function DleStepNote({ locale, stage, view, seriesShown, animate = false }: { readonly locale: DleLocale; readonly stage: StepStage; readonly view: StepView; readonly seriesShown: string; readonly animate?: boolean }): React.ReactElement | null {
   const sc = stepCopy(locale);
   if (stage === 'A') return <p className="hub-dle-helper" data-testid="dle-helper">{sc.helper1Zero}</p>;
@@ -320,10 +323,9 @@ export function DleStepNote({ locale, stage, view, seriesShown, animate = false 
   if (stage !== 'C') return null;
   const first = view.anime === 1;
   return (
-    <div role="status" className={`hub-dle-found${animate ? ' hub-dle-found-in' : ''}`} data-testid="dle-found" data-first={first ? 'true' : 'false'}>
-      <span className="hub-dle-sr">{sc.announceFound(view.anime, seriesShown)}</span>
-      <p aria-hidden="true" className="hub-dle-found-title">{first ? sc.foundTitleFirst(seriesShown) : sc.foundTitle(seriesShown)}</p>
-      <p aria-hidden="true" className="hub-dle-found-body">{first ? sc.foundBodyFirst : sc.foundBody(view.anime, view.total)}</p>
+    <div className={`hub-dle-found${animate ? ' hub-dle-found-in' : ''}`} data-testid="dle-found" data-first={first ? 'true' : 'false'}>
+      <p className="hub-dle-found-title">{first ? sc.foundTitleFirst(seriesShown) : sc.foundTitle(seriesShown)}</p>
+      <p className="hub-dle-found-body">{first ? sc.foundBodyFirst : sc.foundBody(view.anime, view.total)}</p>
     </div>
   );
 }
@@ -363,6 +365,21 @@ export function DleStepBoards({ locale, view, seriesShown, open, onToggle, legen
       </div>
     </div>
   );
+}
+
+/** Reduced motion, from the browser or from the hub's own "still" setting: no transition, no animation, instant swaps. */
+export function stillMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.hub-dle-still');
+}
+
+/** The board of step 1 opens under the board of step 2 for a moment only to fold with a transition. With reduced motion it starts closed: it is never opened and then closed. */
+export function foldOpensOnFind(finds: boolean, still: boolean): boolean {
+  return finds && !still;
+}
+
+/** The words the polite region says on the guess that finds the anime. Empty on every other guess and on a return visit (nothing is announced when the page opens). */
+export function foundAnnouncement(sc: StepCopy, view: StepView, guesses: number, seriesShown: string, foundNow: boolean): string {
+  return foundNow && view.found && guesses === view.anime ? sc.announceFound(view.anime, seriesShown) : '';
 }
 
 export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictures, thumbs, quizLinks, blindLinks, kpopName, yesterday = null, icons, seriesArt, ownerPreview = false, cardsHref }: DleGameProps): React.ReactElement {
@@ -406,6 +423,8 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   // OTK3: the guess that just found the anime (motion, scroll and the fold only then, never on a return visit), and whether the board of step 1 is open under the board of step 2.
   const [foundNow, setFoundNow] = useState(false);
   const [step1Open, setStep1Open] = useState(false);
+  // The polite region speaks only for what the player does in this visit, never when the page opens on a play already made.
+  const [spoken, setSpoken] = useState(false);
 
   const byId = useMemo(() => new Map((pool?.entities ?? []).map((e) => [e.id, e])), [pool]);
   const guesses = play?.guesses ?? [];
@@ -434,6 +453,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   /** A new state of the play: the clock of the server wins, a finished play is remembered on this device. */
   const applyPlay = (next: DlePlayState, live: boolean): void => {
     setPlay(next);
+    if (live) setSpoken(true);
     setDate(next.date);
     setNo(next.game_no);
     if (next.stats) setStats(next.stats);
@@ -477,7 +497,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   // OTK3: the anime has just been found. The step 1 board was open a moment ago: it folds into its chip (the fold is a transition), and the page scrolls to the stepper only when its top is hidden above the viewport.
   useEffect(() => {
     if (!foundNow) return undefined;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.hub-dle-still');
+    const still = stillMotion();
     const el = stepperRef.current;
     if (el) {
       const head = document.querySelector('.hub-dle-head');
@@ -531,7 +551,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
       setFresh(e.id);
       const finds = sv.two && !sv.found && stepView(next).found;
       setFoundNow(finds);
-      if (finds) setStep1Open(true);
+      if (foldOpensOnFind(finds, stillMotion())) setStep1Open(true);
       applyPlay(next, true);
       setQuery('');
       setOpen(false);
@@ -582,9 +602,10 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const nameOf = (id: string): string => byId.get(id)?.name ?? '';
   const last = guesses[guesses.length - 1];
   const columnLabel = (key: string): string => { const col = sv.columns.find((x) => x.key === key); return col ? columnWords(col, sv.series, locale, (id) => gameCopy(id, locale).columns).label : key; };
-  const announce = won && play?.target
+  const foundSays = foundAnnouncement(sc, sv, guesses.length, seriesShown, foundNow);
+  const announce = !spoken ? '' : won && play?.target
     ? t.announceWon(play.target.name, guesses.length)
-    : last ? `${t.announceGuess(guesses.length, nameOf(last.id))} ${(last.step2 && sv.found ? last.step2 : last.result).map((c) => `${last.step2 && sv.found ? columnLabel(c.key) : w.columns[c.key]?.label ?? c.key}: ${c.status === 'correct' ? t.right : c.status === 'near' ? t.near : c.status === 'wrong' ? t.wrong : t.unknownCell}`).join(', ')}.` : '';
+    : last ? `${t.announceGuess(guesses.length, nameOf(last.id))} ${(last.step2 && sv.found ? last.step2 : last.result).map((c) => `${last.step2 && sv.found ? columnLabel(c.key) : w.columns[c.key]?.label ?? c.key}: ${c.status === 'correct' ? t.right : c.status === 'near' ? t.near : c.status === 'wrong' ? t.wrong : t.unknownCell}`).join(', ')}.${foundSays ? ` ${foundSays}` : ''}` : '';
   const hintServed = (h: DleHintDef): { readonly key: string; readonly value: string } | null => servedHint(h, play?.hints ?? [], locale);
   const words = { right: t.right, near: t.near, wrong: t.wrong, unknown: t.unknownCell, up: t.answerUp, down: t.answerDown };
   const shareUrl = (): string => {
