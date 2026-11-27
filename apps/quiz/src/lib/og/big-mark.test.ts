@@ -111,6 +111,15 @@ describe('the colours', () => {
     expect(HUB_PINK).toBe(HUB_WORDMARK_TAIL);
   });
 
+  // Final review gap 3: the hub card draws its wordmark from families.ts, so the accent literal of SITES.hub in brand-marks.mjs drives nothing; the ink of the drawn "verse" is pinned here.
+  it('ogFamily("hub") draws "Bunny" in the cream head ink and "verse" in HUB_WORDMARK_TAIL', () => {
+    const [first] = ogFamily('hub').title.lines;
+    expect(first!.map((p) => p.text)).toEqual(['Bunny', 'verse']);
+    expect(first![1]!.ink).toBe(HUB_WORDMARK_TAIL);
+    expect(first![0]!.ink).toBe('#FAF8F5');
+    expect(first![0]!.ink).not.toBe(HUB_WORDMARK_TAIL);
+  });
+
   it('accentStops gives the stops of the validated mockups for their accents, and a rule for a new one', () => {
     expect(accentStops('#4F46E5')).toEqual({ ground: { lift: '#6D63F0', base: '#4F46E5', deep: '#2A2380' }, tail: '#C7C2FF' });
     expect(accentStops('#0F766E').ground).toEqual({ lift: '#14A39A', base: '#0F766E', deep: '#063F3B' });
