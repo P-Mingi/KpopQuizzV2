@@ -98,17 +98,21 @@ describe('step 2', () => {
     const t = shareTextSteps(dleGame('otakudle'), 5, G, true, 'https://x/otakudle', 'en', v);
     expect(t.split('\n')).toEqual([
       'Otakudle by Bunnyverse #5 · Character of the day · found in 4 guesses (anime in 2, character in 2)',
-      'Anime 1/4 · 4/4 · 0/4',
-      'Character 1/4 · 4/4',
+      '1 Anime: 2 guesses',
+      '1/4 · 4/4 · 0/4',
+      '2 Character: 2 guesses',
+      '1/4 · 4/4',
       'https://x/otakudle',
     ]);
     const fr = shareTextSteps(dleGame('otakudle'), 5, G, true, 'https://x/otakudle', 'fr', v);
     expect(fr.split('\n')[0]).toBe('Otakudle by Bunnyverse #5 · Personnage du jour · trouvé en 4 essais (anime en 2, personnage en 2)');
-    expect(fr.split('\n')[2]).toBe('Personnage 1/4 · 4/4');
+    expect(fr.split('\n')[1]).toBe('1 Anime : 2 essais');
+    expect(fr.split('\n')[3]).toBe('2 Personnage : 2 essais');
+    expect(fr.split('\n')[4]).toBe('1/4 · 4/4');
   });
   it('a play given up before the anime was found shares one board', () => {
     const t = shareTextSteps(dleGame('otakudle'), 5, [G[0]!, G[2]!], false, 'https://x/o', 'en', stepView({ date: FOUND.date, game_no: 5, status: 'given_up', guesses: [], hints: [], target: null, stats: null, step: 1 }));
-    expect(t.split('\n')).toEqual(['Otakudle by Bunnyverse #5 · Character of the day · gave up', 'Anime 1/4 · 0/4', 'https://x/o']);
+    expect(t.split('\n')).toEqual(['Otakudle by Bunnyverse #5 · Character of the day · gave up', '1 Anime: gave up', '1/4 · 0/4', 'https://x/o']);
   });
   it('only Otakudle across all series has two steps', () => {
     expect(hasSteps('otakudle')).toBe(true);
@@ -142,15 +146,15 @@ describe('the words and the page', () => {
   it('every string of both steps exists in both locales, with no dash and no ellipsis', () => {
     for (const l of ['en', 'fr'] as const) {
       const c = stepCopy(l);
-      const strings = [c.bannerTitle(1, 'Naruto'), c.bannerTitle(3, 'Naruto'), c.bannerText(12), c.bannerText(null), c.board1Title, c.board2Title, c.board1Caption, c.board2Caption, c.placeholder('Naruto'), c.proposeLabel('Naruto'),
-        c.wonLine(5, 2, 4), c.wonLine(1, 1, 1), c.gaveUpLine(3, null), c.gaveUpLine(3, 2), c.shareOutcome(5, 2, 4), c.shareLine1, c.shareLine2, c.emptyStep2, c.rowHead2, c.announceFound(2, 'Naruto'), c.stepSr(1), c.stepSr(2),
+      const strings = [c.board1Title, c.board2Title, c.board1Caption, c.board2Caption, c.placeholder('Naruto'), c.proposeLabel('Naruto'),
+        c.wonLine(5, 2, 4), c.wonLine(1, 1, 1), c.gaveUpStart1, c.gaveUpStart2(3), c.shareOutcome(5, 2, 4), c.shareLine1, c.shareLine2, c.emptyStep2, c.rowHead2, c.announceFound(2, 'Naruto'), c.stepSr(1), c.stepSr(2),
         dleCopy(l).emptyCells];
       for (const s of strings) { expect(s.length).toBeGreaterThan(2); expect(s).not.toMatch(new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}]`)); }
     }
   });
   it('the sentences of the owner', () => {
-    expect(stepCopy('fr').bannerTitle(2, 'Naruto') + ' ' + stepCopy('fr').bannerText(12)).toBe('Anime trouvé en 2 essais : Naruto. Trouve maintenant le personnage parmi ses 12.');
-    expect(stepCopy('en').bannerTitle(2, 'Naruto') + ' ' + stepCopy('en').bannerText(12)).toBe('Anime found in 2 guesses: Naruto. Now find the character among its 12.');
+    expect(stepCopy('fr').foundTitle('Naruto') + ' ' + stepCopy('fr').foundBody(2, 12)).toBe('Bien joué, c’est Naruto ! Anime trouvé en 2 essais. Étape 2 : trouve le personnage parmi ses 12.');
+    expect(stepCopy('en').foundTitle('Naruto') + ' ' + stepCopy('en').foundBody(2, 12)).toBe('Nice, it’s Naruto! Anime found in 2 guesses. Step 2: find the character among its 12.');
     expect(stepCopy('fr').placeholder('Naruto')).toBe('Un personnage de Naruto');
     expect(stepCopy('fr').wonLine(6, 2, 4)).toBe('Trouvé en 6 essais : anime en 2, personnage en 4.');
     expect(stepCopy('en').wonLine(6, 2, 4)).toBe('Found in 6 guesses: anime in 2, character in 4.');
@@ -167,10 +171,10 @@ describe('the words and the page', () => {
   });
   it('the game component hides every new element without the step fields, and keeps the solid yellow of the close cell', () => {
     const src = readFileSync(join(__dirname, 'dle-game.tsx'), 'utf8');
-    expect(src).toContain('{sv.found ? (');
-    expect(src).toContain('sv.two ? sc.board1Title : t.tries');
+    expect(src).toContain('{sv.two && stage ? (');
+    expect(src).toContain('<h2 id="dle-grid">{t.tries}');
     const css = readFileSync(join(__dirname, '../../../styles/sites/hub/dle.css'), 'utf8');
     expect(css).toContain('--hub-dle-near: #EFC94C');
-    expect(css).toContain('.hub-dle-stepbanner');
+    expect(css).toContain('.hub-dle-stp-pill');
   });
 });
