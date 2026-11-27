@@ -46,6 +46,9 @@
       "C3",
       "RPT",
       "CARDS"
+    ],
+    "5": [
+      "SEO2"
     ]
   },
   "ORCH": [
@@ -528,5 +531,15 @@
       "Q0c",
       "scripts/o1/parity.sh and scripts/o1/parity/** pass from Q0a to Q0c: Q0c needs Q0a merged (D-033)"
     ]
+  ],
+  "SEO2": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/*.txt",
+    "apps/quiz/public/idols/**",
+    "docs/seo/**",
+    "apps/quiz/e2e/o1/SEO2/**",
+    "docs/o1/reports/SEO2/**",
+    "docs/pending-migrations/multisite/launch/L*-seo2-*",
+    "docs/o1/requests/SEO2.md"
   ]
 }
