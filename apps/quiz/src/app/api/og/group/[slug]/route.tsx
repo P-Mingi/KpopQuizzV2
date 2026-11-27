@@ -9,7 +9,9 @@ import { bigMarkTree } from '@/lib/og/big-mark';
 import { ogFamily } from '@/lib/og/families';
 import { ogFonts, rabbitDataUri } from '@/lib/og/assets';
 import { SITE } from '@/lib/site/registry';
-import { getSeriesHub, seriesCard } from '@/lib/anime/series';
+import { getSeriesHub, seriesCard, groupCard } from '@/lib/anime/series';
+import { getGroupBySlug } from '@/lib/db/queries/groups';
+import { ANIME_MIX_SLUG } from '@/lib/anime/types';
 
 import type { NextRequest } from 'next/server';
 
@@ -59,12 +61,18 @@ export async function GET(
   const { slug } = await params;
 
   // anime and hub (lot BRAND-OG-1, BRAND-OG.md 3.3 fix C): the family "Big mark". The name of the series and its quiz count, the rabbit, and no picture: groups.logo_url (a series logo or a
-  // studio's key art, never verified) is not read and never fetched. The count is the page's (gap 2): the published quizzes of the cached series hub read, not groups.quiz_count, which counts
-  // drafts. A slug that is not a published series answers 404, as its page does. the kpop build keeps the card below as it is.
+  // studio's key art, never verified) is not drawn and never fetched. The count is the page's (gap 2), read through the page's own source, never groups.quiz_count (it counts drafts):
+  // a series: the published quizzes of the cached series hub read (getSeriesHub, as /{series}-quiz); the catalog hub anime-mix and any group that is not a published series (the
+  // which-character and name-all pages emit this card for those): the cached group read (getGroupBySlug, as /anime-mix-quiz), whose quiz_count is the published count. Only a slug
+  // with no group at all answers 404. the kpop build keeps the card below as it is.
   if (SITE.id !== 'kpop') {
-    const hub = await getSeriesHub(slug);
-    if (!hub) return new Response('Not found', { status: 404 });
-    const card = seriesCard(hub);
+    const hub = slug === ANIME_MIX_SLUG ? null : await getSeriesHub(slug);
+    let card: { readonly name: string; readonly quizCount: number } | null = hub ? seriesCard(hub) : null;
+    if (!card) {
+      const group = await getGroupBySlug(slug);
+      if (group) card = groupCard(group);
+    }
+    if (!card) return new Response('Not found', { status: 404 });
     const spec = ogFamily('anime-series', { name: card.name, quizCount: card.quizCount });
     return new ImageResponse(bigMarkTree(spec, { rabbit: rabbitDataUri() }) as never, {
       width: 1200,
