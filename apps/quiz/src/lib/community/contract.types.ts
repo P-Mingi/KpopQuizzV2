@@ -201,6 +201,7 @@ export interface CmNotificationRow {
   id: Id; user_id: Uuid; type: CmNotificationType; site_id: SiteId; group_key: string; sources: Array<{ actor: Uuid | null; ref: string; at: Iso }>;
   payload: { space_id?: Id; channel_id?: Id; message_id?: Id; post_id?: Id; comment_id?: Id; bundle_id?: Id; appeal_id?: Id; role?: string; space_status?: string; /** `away`: the owner's reminder to a moderator who has not been seen for 30 days. */ reminder?: 'away' };
   is_read: boolean; created_at: Iso;
+  /** The words of the bell (plan 8.9, `notificationTitle`), never the type code; the type stays in `type`. Always present in an answer. */ title?: string;
 }
 
 // ---------------------------------------------------------------------------------------------

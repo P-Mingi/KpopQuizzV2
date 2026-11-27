@@ -106,6 +106,18 @@ describe('events in order, gap, duplicate', () => {
     r.store.onEvent('m', msg(4));
     expect((r.store.getSnapshot().rows.find((x) => x.kind === 'message' && x.m.seq === 4) as { m: CmMessageView }).m.body).toBe('message 4');
   });
+  it('keeps the pinned rows older than the loaded page (text, author, date) and asks for a new pin once', async () => {
+    const r = rig();
+    const old = msg(0, { id: 900, body: 'the old pinned line' });
+    await r.store.load({ ...history([1, 2, 3]), pins: [900], ...({ pinned: [old] } as object) } as CmHistory);
+    expect(r.store.getSnapshot().pinnedRows.get(900)?.body).toBe('the old pinned line');
+    expect(r.store.getSnapshot().pinnedRows.get(900)?.author?.handle).toBeTruthy();
+    const before = r.calls.length;
+    r.store.onEvent('p', { channel_id: CH, pins: [900] });
+    expect(r.calls.length).toBe(before); // known: no new request
+    r.store.onEvent('p', { channel_id: CH, pins: [] });
+    expect(r.store.getSnapshot().pinnedRows.size).toBe(0);
+  });
   it('applies reactions, pins, room state and a removed GIF', async () => {
     const r = rig();
     await r.store.load(history([1, 2, 3]));

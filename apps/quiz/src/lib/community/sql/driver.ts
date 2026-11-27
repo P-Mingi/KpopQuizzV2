@@ -156,6 +156,10 @@ export class SqlDriver implements CaseDriver {
     const q = await this.db.query<{ id: string }>('insert into public.quizzes (group_id, creator_id) values ($1, $2) returning id', [this.world.group[group], this.world.user.mingi]);
     await this.db.query(`insert into public.plays (quiz_id, player_id, created_at) values ($1, $2, now() - make_interval(days => $3::int))`, [q.rows[0]!.id, this.world.user[user], daysAgo]);
   }
+  async bellTitles(user: string): Promise<string[]> {
+    const r = await this.db.query<{ title: string }>(`select title from public.creator_notifications where user_id = $1 and type like 'cm\\_%' order by created_at, id`, [this.world.user[user]]);
+    return r.rows.map((x) => x.title);
+  }
   async bellActors(user: string): Promise<Array<string | null>> {
     const r = await this.db.query<{ a: string | null }>(`select e ->> 'actor' as a from public.creator_notifications n, jsonb_array_elements(coalesce(n.sources, '[]'::jsonb)) e where n.user_id = $1 and n.type like 'cm\\_%' order by n.created_at, n.id`, [this.world.user[user]]);
     return r.rows.map((x) => x.a);

@@ -13,6 +13,7 @@ import { appHref, call, errorText } from '@/lib/community/client';
 
 import { useCmRefresh, useCmViewer } from '../viewer';
 import { Banner } from '../ui';
+import { ProfileCard } from '../people/profile-card';
 
 import { ChatRoom } from './chat-room';
 import { GuestChatWall } from './guest-chat-wall';
@@ -89,7 +90,8 @@ function MemberRoom({ space, room, rooms, mods, win, gifProvider, me: state, min
         tier: mine.tier, staffRole: role, signedIn: true, gifAutoplay: state.prefs.gif_autoplay,
         gifs: gifsOn && gifProvider ? { provider: gifProvider } : null, muted: [],
       }}
-      sanction={sanction ? { kind: sanction.kind, until: sanction.ends_at, noticeId: sanction.notice_id } : null}
+      sanction={sanction ? { kind: sanction.kind, until: sanction.ends_at, noticeId: sanction.notice_id, rule: sanction.rule } : null}
+      renderAuthor={(a, trigger) => <ProfileCard author={a} spaceSlug={space.slug} spaceId={space.id}>{trigger}</ProfileCard>}
       notifLabel={mine.notif === 'none' ? 'Nothing' : 'Mentions and replies'}
     />
     </>

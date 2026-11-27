@@ -1,5 +1,7 @@
 // COMMUNITY-1 lane B: what a page (lane C) gives the chat island. Plain data, no component.
 
+import type { CmAuthor } from '@/lib/community/contract.types';
+
 export interface ChatRoomLink { id: number; slug: string; name: string; kind: 'chat' | 'event' | 'mod'; /** "Event room · until 7 Dec". */ sub?: string | null; /** Unread dot (never a count). */ dot?: boolean; href: string; topic?: string | null }
 
 export interface ChatSpace {
@@ -49,4 +51,6 @@ export interface ChatHooks {
   onReport?: (a: { messageId: number; channelId: number }) => void;
   onBlockGif?: (a: { messageId: number; channelId: number; gif: { p: 'klipy' | 'fixture'; id: string; alt: string | null } }) => void;
   onAuthorClick?: (userId: string) => void;
+  /** Wraps the name or the avatar of a row (lane C's ProfileCard opens from it). When absent the name is a plain button. */
+  renderAuthor?: (author: CmAuthor, trigger: React.ReactNode) => React.ReactNode;
 }
