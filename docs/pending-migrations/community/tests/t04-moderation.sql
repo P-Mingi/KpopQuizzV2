@@ -75,6 +75,9 @@ begin
   perform pg_temp.must(pg_temp.err(format($q$select public.cm_appeal(p_actor => %L, p_bundle => %s, p_body => 'again')$q$, fan, r->>'bundle_id')) = 'cm:appeal_exists', 'one appeal per bundle');
   r2 := public.cm_appeal_decide(p_actor => (r2->>'assigned_to')::uuid, p_appeal => (r2->>'appeal_id')::bigint, p_outcome => 'reversed', p_note => 'reversed in test');
   perform pg_temp.must((r2->>'status') = 'reversed' and not exists (select 1 from public.cm_sanctions where user_id = fan and kind = 'mute' and lifted_at is null), 'a reversal lifts the mute');
+  -- the bell shows words, never the type code (fidelity review item 3)
+  perform pg_temp.must(not exists (select 1 from public.creator_notifications where type like 'cm\_%' and title = type), 'no community notification carries its type as its title');
+  perform pg_temp.must(exists (select 1 from public.creator_notifications where type = 'cm_mod' and title = 'A moderator removed your message. See why.'), 'a decision notifies with the plan 8.9 words');
   raise notice 'PASS t04-moderation';
 end $t$;
 rollback;

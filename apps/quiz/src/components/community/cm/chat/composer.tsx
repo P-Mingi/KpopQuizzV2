@@ -53,6 +53,8 @@ export interface ComposerProps {
   focusKey: number;
   /** A suggestion put in the box (the empty room's chip). */
   prefill?: { text: string; key: number };
+  /** A prompt chip of the quiet room: the box takes this as its placeholder and gets the focus. Never a prefilled text. */
+  hint?: { text: string; key: number };
 }
 
 type Refusal = { text: string; spans: Array<{ start: number; end: number }>; at: string; kind: 'term' | 'link' | 'contact' | 'long' | 'other' };
@@ -85,6 +87,8 @@ export function Composer(p: ComposerProps): React.ReactElement {
     if (p.editing) { setText(p.editing.body ?? ''); setRefusal(null); setGif(null); window.setTimeout(() => ta.current?.focus(), 0); } else setText((t) => (p.editing === null && t && editedRef.current ? '' : t));
     editedRef.current = p.editing !== null;
   }, [p.editing]);
+  const [hintText, setHintText] = useState<string | null>(null);
+  useEffect(() => { if (p.hint && p.hint.key > 0) { setHintText(p.hint.text); window.setTimeout(() => ta.current?.focus(), 0); } }, [p.hint?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (p.focusKey > 0) ta.current?.focus(); }, [p.focusKey]);
   useEffect(() => { if (p.prefill && p.prefill.key > 0) { setText(p.prefill.text); setCaret(p.prefill.text.length); window.setTimeout(() => ta.current?.focus(), 0); } }, [p.prefill?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (p.tier === 'new') { const t = window.setTimeout(() => setNewSeen(true), 8000); return () => window.clearTimeout(t); } return undefined; }, [p.tier]);
@@ -203,7 +207,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
             ref={ta} value={text} rows={1} maxLength={MAX * 2} autoComplete="off" enterKeyHint="send"
             aria-label={CHAT.placeholder(p.roomName)} aria-describedby={note ? `${id}-note` : undefined} aria-invalid={stale && refusal!.kind !== 'other' ? true : undefined}
             aria-autocomplete="list" aria-controls={mentionQuery !== null ? `${id}-men` : undefined}
-            placeholder={p.empty ? CHAT.emptyHint(p.spaceName) : CHAT.placeholder(p.roomName)}
+            placeholder={hintText ?? (p.empty ? CHAT.emptyHint(p.spaceName) : CHAT.placeholder(p.roomName))}
             onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart); setMentionClosed(false); clearRefusalOnEdit(e.target.value); }}
             onSelect={(e) => setCaret(e.currentTarget.selectionStart)} onKeyDown={onKey}
           />

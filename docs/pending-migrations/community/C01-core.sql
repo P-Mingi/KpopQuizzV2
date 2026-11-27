@@ -14,6 +14,9 @@
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC; C01 to C07 in order, then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_staff','cm_spaces','cm_channels','cm_members','cm_profiles','cm_age','cm_mod_actions','cm_sanctions','cm_member_notes') and relrowsecurity;   expect 9
 -- Verify: select count(*) from public.cm_spaces;   expect 0
+-- Verify: select public.cm_notif_title('cm_mod', '[]'::jsonb);   expect A moderator removed your message. See why.
+-- Verify: select public.cm_notif_title('cm_appeal', '[]'::jsonb);   expect Your appeal was decided.
+-- Verify: select count(*) from public.creator_notifications where type like 'cm\_%' and title = type;   expect 0
 -- Verify: select count(*) from pg_class where relname = 'cm_rate_hits' and relrowsecurity;   expect 1
 -- Verify: select count(*) from information_schema.column_privileges where grantee = 'anon' and table_name in ('cm_staff', 'cm_members') and column_name in ('note', 'granted_by', 'last_seen_at', 'probation_until', 'last_staff_action_at');   expect 0
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass;   expect 1
@@ -488,6 +491,34 @@ begin
 end $$;
   $f$;
 
+  -- The words of the bell (plan 8.9): the same texts as lib/community/notification-text.ts `notificationTitle`. The type code stays in `type`.
+  execute $f$
+create or replace function public.cm_notif_title(p_type text, p_sources jsonb)
+returns text language plpgsql stable security definer set search_path = public as $$
+declare
+  v_p jsonb := coalesce(p_sources -> (jsonb_array_length(p_sources) - 1) -> 'payload', '{}'::jsonb);
+  v_names text[]; v_who text; v_space text; v_chan text;
+begin
+  select array_agg(pr.username order by s.ord) into v_names
+    from jsonb_array_elements(p_sources) with ordinality s(e, ord) join public.profiles pr on pr.id = nullif(s.e ->> 'actor', '')::uuid;
+  v_who := case when coalesce(array_length(v_names, 1), 0) = 0 then 'A fan' when array_length(v_names, 1) = 1 then '@' || v_names[1]
+                when array_length(v_names, 1) = 2 then '@' || v_names[1] || ' and @' || v_names[2] else '@' || v_names[1] || ' and ' || (array_length(v_names, 1) - 1) || ' others' end;
+  select coalesce(fandom_name, name) into v_space from public.cm_spaces where id = nullif(v_p ->> 'space_id', '')::bigint;
+  select slug into v_chan from public.cm_channels where id = nullif(v_p ->> 'channel_id', '')::bigint;
+  return case p_type
+    when 'cm_mention' then v_who || ' mentioned you' || case when v_chan is not null then ' in #' || v_chan else '' end
+    when 'cm_reply' then v_who || ' replied to your ' || case when v_p ? 'comment_id' then 'comment' else 'message' end
+    when 'cm_comment' then v_who || ' commented on your post'
+    when 'cm_space' then coalesce(v_space, 'Your space') || case when v_p ->> 'space_status' = 'resting' then ' is resting. Everything stays readable.' else ' is open. You asked for it.' end
+    when 'cm_role' then case when v_p ->> 'role' in ('moderator', 'space_admin')
+                             then 'You are now ' || case v_p ->> 'role' when 'moderator' then 'a moderator' else 'an admin' end || ' of ' || coalesce(v_space, 'a space') || '.'
+                             else 'Your role in ' || coalesce(v_space, 'a space') || ' changed.' end
+    when 'cm_mod' then 'A moderator removed your message. See why.'
+    when 'cm_appeal' then 'Your appeal was decided.'
+    else p_type end;
+end $$;
+  $f$;
+
   execute $f$
 create or replace function public.cm_notify(p_to uuid, p_type text, p_site text, p_group_key text, p_actor uuid, p_ref text, p_payload jsonb,
                                             p_community boolean default false, p_space bigint default null)
@@ -508,10 +539,11 @@ begin
   v_src := jsonb_build_object('actor', p_actor, 'ref', p_ref, 'at', public.cm_iso(now()), 'payload', coalesce(p_payload, '{}'::jsonb));
   select id into v_open from public.creator_notifications where user_id = p_to and group_key = p_group_key and not is_read order by created_at desc limit 1;
   if v_open is not null and p_type in ('cm_reply', 'cm_comment') then
-    update public.creator_notifications set sources = coalesce(sources, '[]'::jsonb) || jsonb_build_array(v_src) where id = v_open;
+    update public.creator_notifications set sources = coalesce(sources, '[]'::jsonb) || jsonb_build_array(v_src),
+           title = public.cm_notif_title(p_type, coalesce(sources, '[]'::jsonb) || jsonb_build_array(v_src)) where id = v_open;
   else
     insert into public.creator_notifications (user_id, type, title, site_id, group_key, sources)
-    values (p_to, p_type, p_type, p_site, p_group_key, jsonb_build_array(v_src));
+    values (p_to, p_type, public.cm_notif_title(p_type, jsonb_build_array(v_src)), p_site, p_group_key, jsonb_build_array(v_src));
   end if;
   return true;
 end $$;
@@ -1616,6 +1648,11 @@ end $$;
   perform public.cm_grant_fn('cm_min_rank', 'none');
   perform public.cm_grant_fn('cm_limit_windows', 'none');
   perform public.cm_grant_fn('cm_rate_hit', 'none');
+  perform public.cm_grant_fn('cm_notif_title', 'none');
+  -- rows written by an earlier C01 carried the type as the title
+  if to_regclass('public.creator_notifications') is not null then
+    update public.creator_notifications set title = public.cm_notif_title(type, coalesce(sources, '[]'::jsonb)) where type like 'cm\_%' and title = type;
+  end if;
   perform public.cm_grant_fn('cm_limit_num', 'none');
   perform public.cm_grant_fn('cm_join_core', 'none');
   perform public.cm_grant_fn('cm_space_view', 'none');
@@ -1627,7 +1664,7 @@ end $$;
         'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes') and relrowsecurity) <> 9 then
     raise exception 'C01: the nine tables must exist with row level security';
   end if;
-  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_rate_hit', 'cm_award_founding', 'cm_members_founding', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 57 then
+  if (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_onboard', 'cm_accept_rules', 'cm_set_prefs', 'cm_join', 'cm_leave', 'cm_channel_create', 'cm_channel_update', 'cm_space_update', 'cm_grant_role', 'cm_revoke_role', 'cm_probation_review', 'cm_rate_hit', 'cm_notif_title', 'cm_award_founding', 'cm_members_founding', 'cm_user_by_handle', 'cm_profile_card', 'cm_user_spaces', 'cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_rules_extra_approve', 'cm_list_spaces', 'cm_get_space', 'cm_is_staff_of_site', 'cm_viewer_state', 'cm_raise', 'cm_iso', 'cm_rank', 'cm_global_role', 'cm_pre', 'cm_role_in', 'cm_active_sanction', 'cm_sanction_notice', 'cm_assert_not_restricted', 'cm_tier', 'cm_can_read_channel', 'cm_blocked', 'cm_muted_or_blocked', 'cm_author', 'cm_window_retry', 'cm_notify', 'cm_audit_write', 'cm_fx_add', 'cm_grant_fn', 'cm_has_played', 'cm_eligible_voter', 'cm_band_of', 'cm_need_rank', 'cm_actor_role', 'cm_raid_slow', 'cm_const', 'cm_min_rank', 'cm_limit_windows', 'cm_limit_num', 'cm_join_core', 'cm_space_view', 'cm_mod_actions_append_only')) <> 58 then
     raise exception 'C01: a function is missing';
   end if;
   if not exists (select 1 from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass) then

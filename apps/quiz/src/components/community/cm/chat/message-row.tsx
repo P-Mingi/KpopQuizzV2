@@ -17,7 +17,7 @@ import { ReactionBar, ReactionPicker } from './reaction-bar';
 import { ReplyQuote } from './reply-quote';
 import { HeldMessageNote } from './small';
 
-import type { CmMessageView } from '@/lib/community/contract.types';
+import type { CmAuthor, CmMessageView } from '@/lib/community/contract.types';
 import type { Reaction } from '@/lib/community/types';
 
 export interface RowCtx {
@@ -35,6 +35,8 @@ export interface RowCtx {
   onJump: (id: number) => void;
   onUnmute: (userId: string) => void;
   onAuthorClick?: ((userId: string) => void) | undefined;
+  /** Lane C's ProfileCard wraps the name and the avatar (a popover on desktop, a sheet on a phone). */
+  renderAuthor?: ((author: CmAuthor, trigger: React.ReactNode) => React.ReactNode) | undefined;
 }
 
 const time = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -85,12 +87,14 @@ export const MessageRow = memo(function MessageRow({ m, ctx, mentioned }: { m: C
       className={`cmc-row${mentioned ? ' is-hl' : ''}${m.status === 'held' ? ' is-held' : ''}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => { if ((e.nativeEvent as PointerEvent).pointerType === 'touch') e.preventDefault(); }}
     >
-      <button type="button" className="cmc-av" onClick={() => a && ctx.onAuthorClick?.(a.id)} aria-label={a ? `${a.handle} profile` : 'Profile'} tabIndex={ctx.onAuthorClick ? 0 : -1}>
-        <UxAvatar name={a?.name ?? '?'} src={a?.avatar ?? null} size={36} />
-      </button>
+      {a && ctx.renderAuthor ? <span className="cmc-av">{ctx.renderAuthor(a, <UxAvatar name={a.name} src={a.avatar} size={36} />)}</span> : (
+        <button type="button" className="cmc-av" onClick={() => a && ctx.onAuthorClick?.(a.id)} aria-label={a ? `${a.handle} profile` : 'Profile'} tabIndex={ctx.onAuthorClick ? 0 : -1}>
+          <UxAvatar name={a?.name ?? '?'} src={a?.avatar ?? null} size={36} />
+        </button>
+      )}
       <div className="cmc-main">
         <div className="cmc-head">
-          <button type="button" className="cmc-who" onClick={() => a && ctx.onAuthorClick?.(a.id)}>@{a?.handle ?? 'unknown'}</button>
+          {a && ctx.renderAuthor ? <span className="cmc-who">{ctx.renderAuthor(a, `@${a.handle}`)}</span> : <button type="button" className="cmc-who" onClick={() => a && ctx.onAuthorClick?.(a.id)}>@{a?.handle ?? 'unknown'}</button>}
           {a?.flair ? <span className={`cmc-flair cmc-flair-${a.flair.toLowerCase()}`}>{a.flair}</span> : null}
           <time dateTime={m.at}>{time(m.at)}</time>
           {m.edited_at ? <span className="cmc-edited">· {CHAT.edited}</span> : null}

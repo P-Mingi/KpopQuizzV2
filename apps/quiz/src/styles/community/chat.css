@@ -1,6 +1,6 @@
 /* COMMUNITY-1 lane B: the chat room (boards S06, S07, S08, S12/S17 wall, S35 sheet). Tokens only (--ux-*), so light, dark and the
    anime orange (tokens.css remaps --ux-pink*) come for free. No colour literal but the white of an on-accent text. */
-.cmc-root { display: grid; grid-template-columns: 248px minmax(0, 1fr) 288px; gap: 0; height: min(calc(100dvh - 132px), 820px); min-height: 520px; background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 16px; overflow: hidden; font-family: var(--ux-font); color: var(--ux-ink); position: relative; }
+.cmc-root { display: grid; grid-template-columns: 248px minmax(0, 1fr) 288px; gap: 0; height: min(calc(100dvh - 176px), 820px); min-height: 520px; background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 16px; overflow: hidden; font-family: var(--ux-font); color: var(--ux-ink); position: relative; }
 .cmc-root *, .cmc-root *::before, .cmc-root *::after { box-sizing: border-box; }
 .cmc-root button { font: inherit; color: inherit; cursor: pointer; }
 .cmc-root :focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; border-radius: 6px; }
@@ -27,7 +27,7 @@
 .cmc-only-phone { display: none !important; }
 .cmc-hd-t { display: flex; align-items: baseline; gap: 10px; min-width: 0; background: none; border: 0; padding: 0; text-align: left; }
 .cmc-hd-t.is-btn { align-items: center; flex-direction: row-reverse; justify-content: flex-end; min-height: 44px; }
-.cmc-hd h1 { font-size: 17px; margin: 0; font-weight: 700; } .cmc-hd small { color: var(--ux-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmc-hd-l { display: flex; align-items: baseline; gap: 10px; min-width: 0; } .cmc-hd h1 { font-size: 17px; margin: 0; font-weight: 700; min-width: 0; } .cmc-hd small { color: var(--ux-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmc-live { min-width: 128px; justify-content: flex-end; font-size: 12.5px; color: var(--ux-muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .cmc-live.is-on { color: var(--ux-ok); font-weight: 650; } .cmc-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ux-ok); }
 .cmc-conn { margin: 0; padding: 8px 18px; font-size: 13px; background: var(--ux-surface); border-bottom: 1px solid var(--ux-line); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -50,7 +50,7 @@
 .cmc-row { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 6px 10px; border-radius: 10px; list-style: none; touch-action: pan-y; }
 .cmc-row:hover, .cmc-row:focus-within { background: var(--ux-surface); } .cmc-row.is-hl { background: var(--ux-pink-soft); } .cmc-row.is-flash { animation: cmc-flash 1.6s ease-out; }
 @keyframes cmc-flash { 0%, 60% { background: var(--ux-pink-soft); } 100% { background: transparent; } }
-.cmc-row.is-pending { opacity: .6; } .cmc-row.is-held { background: var(--ux-surface); }
+.cmc-row.is-pending .cmc-av, .cmc-row.is-pending .cmc-main > :not(.cmc-head):not(.cmc-wait) { opacity: .6; } /* the row itself stays opaque: the words of the wait line keep their contrast (AA) */ .cmc-row.is-held { background: var(--ux-surface); }
 .cmc-av { background: none; border: 0; padding: 0; width: 36px; height: 36px; border-radius: 50%; }
 .cmc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .cmc-head time, .cmc-edited { color: var(--ux-muted); font-size: 12.5px; }
 .cmc-who { background: none; border: 0; padding: 0; font-weight: 700; font-size: 14.5px; color: var(--ux-ink); }
@@ -117,7 +117,7 @@
 .cmc-send { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ux-surface-2); color: var(--ux-muted); } .cmc-send.is-on { background: var(--ux-pink-fill); color: var(--ux-on-accent); }
 .cmc-send[aria-disabled="true"] { cursor: not-allowed; } .cmc-send span { padding: 0 10px; font-weight: 700; font-size: 13px; }
 .cmc-count { font-size: 12px; color: var(--ux-muted); } .cmc-count.is-over { color: var(--ux-no); font-weight: 700; }
-.cmc-hint { margin: 0; color: var(--ux-muted); font-size: 12px; } .cmc-hint a { color: var(--ux-pink-ink); }
+.cmc-hint { margin: 0; color: var(--ux-muted); font-size: 12px; } .cmc-hint a { color: var(--ux-pink-ink); text-decoration: underline; text-underline-offset: 2px; }
 .cmc-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; }
 .cmc-note-warn { background: var(--ux-surface); color: var(--ux-warn); } .cmc-note-no { background: var(--ux-no-soft); color: var(--ux-no); border-left: 3px solid var(--ux-no); }
 .cmc-note-info { background: var(--ux-surface); color: var(--ux-ink); } .cmc-note-new { background: var(--ux-ok-soft); color: var(--ux-ok); }
@@ -162,7 +162,11 @@
 @media (max-width: 768px) {
   .cmc-only-desk, .cmc-rooms, .cmc-details, .cmc-hint { display: none !important; }
   .cmc-only-phone { display: flex !important; }
-  .cmc-root { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 64px); min-height: 0; border-radius: 0; border-width: 1px 0; }
+  /* the chat room is full screen on a phone: the tab bar and the breadcrumb go, the room takes what the site header leaves */
+  body:has(.cmc-root) .ux-tabbar, body:has(.cmc-root) .cm-crumbs { display: none; }
+  .ux-app:has(.cmc-root) { padding-bottom: 0; }
+  .cm-page:has(.cmc-root) { padding-top: 0; padding-bottom: 0; }
+  .cmc-root { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 65px); min-height: 0; border-radius: 0; border-width: 1px 0; }
   .cmc-hd { padding: 6px 12px; }
   .cmc-row { grid-template-columns: 32px minmax(0, 1fr); } .cmc-av { width: 32px; height: 32px; } .cmc-av .ux-ava { width: 32px !important; height: 32px !important; }
   .cmc-hover { display: none !important; } /* a phone has the swipe and the long press */
@@ -172,3 +176,5 @@
 @media (prefers-reduced-motion: reduce) { .cmc-spin { animation: none; } .cmc-row.is-flash { animation: none; background: var(--ux-pink-soft); } }
 
 .cmc-root-sk { background: var(--ux-surface); }
+.cmc-rk { list-style: none; }
+.cmc-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: auto; } .cmc-empty p { margin: 0; }
