@@ -68,7 +68,7 @@ export function ModSpace({ space, channels, viewer, aal, tab = 'queue', basePath
   const common = { ...(api ? { api } : {}), ...(timeZone ? { timeZone } : {}) };
 
   return (
-    <div className="mx-auto grid w-full max-w-[1120px] gap-4 px-4 py-4 md:px-8" data-testid="mod-space">
+    <div className="mx-auto grid w-full max-w-[1120px] gap-4 px-4 py-4 md:px-8 [&>*]:min-w-0" data-testid="mod-space">
       <header className="flex flex-wrap items-center gap-3">
         <Initials name={space.name} color={space.color} textColor={space.text_color} />
         <div className="min-w-0">

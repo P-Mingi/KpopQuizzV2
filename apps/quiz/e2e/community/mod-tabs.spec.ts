@@ -2,7 +2,10 @@
 // a value from a client file), the header carries the viewer's handle, and each tab shows its own content. Staff at aal2 only; reads only.
 import { expect, test } from '@playwright/test';
 
-import { SPACE_MOD, STAFF } from './mod-helpers';
+import { runAxe } from '../ux-v1/helpers/a11y';
+import { horizontalOverflow, waitHydrated } from '../ux-v1/helpers/setup-page';
+import { THEMES, setTheme } from './helpers';
+import { OWNER, SPACE_MOD, STAFF } from './mod-helpers';
 
 test.describe('staff tabs', () => {
   test.skip(!STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
@@ -33,4 +36,123 @@ test.describe('staff tabs', () => {
     await page.goto(`${SPACE_MOD}/log`);
     await expect(page.getByRole('main')).toContainText(/log|action/i);
   });
+
+  // Boards S27 (Settings) and S28 (Log): texts, then axe in both themes, no sideways scroll, keyboard.
+  for (const theme of THEMES) {
+    for (const tab of ['', '/members', '/log', '/settings', '/stats']) {
+      test(`axe and no sideways scroll, ${theme}: mod${tab || ' queue'}`, async ({ page }) => {
+        await setTheme(page, theme);
+        await page.goto(`${SPACE_MOD}${tab}`);
+        await waitHydrated(page);
+        const found = await runAxe(page);
+        test.skip(found === null, 'axe is not installed on this machine');
+        expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), JSON.stringify(found)).toEqual([]);
+        const over = await horizontalOverflow(page);
+        expect(over, 'a table scrolls inside its own box, the page does not').toBeFalsy();
+      });
+    }
+  }
+
+  test('keyboard: the settings sub-tabs and the log filters are reachable in order, and Escape returns focus to Act', async ({ page }) => {
+    await page.goto(`${SPACE_MOD}/settings`);
+    await waitHydrated(page);
+    const first = page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: 'Rooms' });
+    await first.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: 'Welcome' })).toBeFocused();
+    await page.goto(SPACE_MOD);
+    await waitHydrated(page);
+    const item = page.getByRole('list', { name: 'Queue items' }).getByRole('button').first();
+    test.skip((await item.count()) === 0, 'no queue item in the seed');
+    await item.click();
+    const act = page.getByRole('button', { name: 'Act', exact: true });
+    await act.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')), 'focus stays inside the sheet').toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(act).toBeFocused();
+  });
+});
+
+test.describe('settings as the owner (aal2)', () => {
+  test.skip(!OWNER, 'needs CM_OWNER_STORAGE (seed/sessions.mts)');
+  test.use({ storageState: OWNER || undefined });
+
+  test('S27 Rooms: the board rows, the actions column and the mod room line', async ({ page }) => {
+    await page.goto(`${SPACE_MOD}/settings`);
+    await waitHydrated(page);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { name: 'Rooms' })).toBeVisible();
+    await expect(main).toContainText('Drag to reorder. The board and #general are always there.');
+    await expect(main).toContainText('Board · public read · always first');
+    // The seed space may have no mod room; the line is proved by the unit test of roomRows too.
+    if (await main.getByText('Mod room', { exact: true }).count()) await expect(main).toContainText(/Staff of every \S+ space · hidden from members · logged/);
+    await expect(main).toContainText('A lock makes the room read-only for members and notifies the owner.');
+    await expect(main.getByRole('columnheader', { name: 'Slow mode' })).toBeVisible();
+    await expect(main.getByRole('button', { name: /^Rename #/ }).first()).toBeVisible();
+  });
+
+  test('S27 sub-tabs: Welcome has the pinned post picker, Staff the appoint search, Notices the preview', async ({ page }) => {
+    await page.goto(`${SPACE_MOD}/settings`);
+    await waitHydrated(page);
+    const nav = page.getByRole('navigation', { name: 'Settings sections' });
+    await nav.getByRole('button', { name: 'Welcome' }).click();
+    await expect(page.getByLabel(/^Welcome line \(280\)/)).toBeVisible();
+    await nav.getByRole('button', { name: 'Rules' }).click();
+    await expect(page.getByText('Up to 3, on top of R1 to R10. A change waits for the owner.')).toBeVisible();
+    await nav.getByRole('button', { name: 'Staff' }).click();
+    await expect(page.getByLabel('Appoint from members')).toBeVisible();
+    await nav.getByRole('button', { name: 'Notices' }).click();
+    await expect(page.getByText('One line a day in #general when fans join')).toBeVisible();
+    await expect(page.getByText('Real joins only, never padded. At most one line per day.')).toBeVisible();
+    await nav.getByRole('button', { name: 'Stats' }).click();
+    await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
+  });
+
+  test('S28 Log: the three filters, Export CSV, the nine columns', async ({ page }) => {
+    await page.goto(`${SPACE_MOD}/log`);
+    await waitHydrated(page);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('combobox', { name: /^Staff/ })).toBeVisible();
+    await expect(main.getByRole('combobox', { name: /^Action/ })).toBeVisible();
+    await expect(main.getByRole('combobox', { name: /^Date/ })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'Export CSV' })).toBeVisible();
+    const rows = await main.getByRole('row').count();
+    if (rows > 1) {
+      for (const c of ['Time', 'Staff', 'Action', 'Target', 'Rule', 'Reason shown to the fan', 'Automated', 'Duration', 'Linked']) await expect(main.getByRole('columnheader', { name: c })).toBeVisible();
+    } else {
+      await expect(main).toContainText(/No actions match these filters|This is the start of the log/);
+    }
+  });
+
+
+  for (const theme of THEMES) {
+    test(`axe and no sideways scroll, ${theme}: every settings sub-tab, the log and the event room editor`, async ({ page }) => {
+      await setTheme(page, theme);
+      await page.goto(`${SPACE_MOD}/settings`);
+      await waitHydrated(page);
+      const nav = page.getByRole('navigation', { name: 'Settings sections' });
+      const check = async (label: string): Promise<void> => {
+        const found = await runAxe(page);
+        test.skip(found === null, 'axe is not installed on this machine');
+        expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), `${label}: ${JSON.stringify(found)}`).toEqual([]);
+        expect(await horizontalOverflow(page), label).toBeFalsy();
+      };
+      for (const name of ['Rooms', 'Welcome', 'Rules', 'Staff', 'Notices', 'Stats']) {
+        await nav.getByRole('button', { name }).click();
+        await check(name);
+      }
+      await nav.getByRole('button', { name: 'Rooms' }).click();
+      await page.getByRole('button', { name: 'Create event room' }).click();
+      const editor = page.getByTestId('event-editor').or(page.getByTestId('event-limit'));
+      await expect(editor).toBeVisible();
+      await check('event room editor');
+      await page.goto(`${SPACE_MOD}/log`);
+      await waitHydrated(page);
+      await check('log');
+    });
+  }
 });

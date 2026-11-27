@@ -36,7 +36,7 @@ export interface ChatModViewer {
 
 type Open =
   | { kind: 'report'; messageId: number; context: ReportContext | undefined }
-  | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null }
+  | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null; excerpt: string | null }
   | { kind: 'gif'; messageId: number; gif: Extract<GifStored, { w: number }> };
 
 
@@ -53,6 +53,16 @@ function reportContext(messageId: number): ReportContext | undefined {
   }
 }
 
+/** The words of the message the staff member acts on (the content bar of board S26), read from the row they already see. */
+function rowExcerpt(messageId: number): string | null {
+  try {
+    const t = document.getElementById(`m${messageId}`)?.querySelector('.cmc-body')?.textContent?.replace(/\s+/g, ' ').trim();
+    return t ? t.slice(0, 200) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { hooks: ChatHooks; sheets: React.ReactElement } {
   const [open, setOpen] = useState<Open | null>(null);
   const close = (): void => setOpen(null);
@@ -60,7 +70,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
   const hooks = useMemo<ChatHooks>(
     () => ({
       onReport: ({ messageId }) => setOpen({ kind: 'report', messageId, context: reportContext(messageId) }),
-      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, picks: a.picks, handle: a.authorHandle }),
+      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, picks: a.picks, handle: a.authorHandle, excerpt: rowExcerpt(a.messageId) }),
       onBlockGif: ({ messageId, gif }) => setOpen({ kind: 'gif', messageId, gif: { p: gif.p, id: gif.id, w: 0, h: 0, ...(gif.alt ? { alt: gif.alt } : {}) } }),
     }),
     [],
@@ -74,7 +84,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
           now: new Date(),
           target: {
             type: 'message', id: String(open.messageId), spaceId: space.id, site: space.site, spaceName: space.name, spaceSlug: space.slug,
-            channel: { id: open.channelId, slug: 'general' }, authorHandle: open.handle, noun: 'message', excerpt: null, reasons: [], reportCount: 0, reportId: null, status: 'visible',
+            channel: { id: open.channelId, slug: 'general' }, authorHandle: open.handle, noun: 'message', excerpt: open.excerpt, reasons: [], reportCount: 0, reportId: null, status: 'visible',
           } as SheetContext['target'],
         }
       : null;
