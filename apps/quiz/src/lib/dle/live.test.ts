@@ -49,28 +49,28 @@ describe('the words', () => {
   it('French: the players who found it before you (K = rank - 1)', () => {
     const c = liveCopy('fr');
     expect(c.rankLine('Mikasa Ackerman', 1)).toBe('Tu es le premier à trouver Mikasa Ackerman aujourd’hui');
-    expect(c.rankLine('Mikasa Ackerman', 2)).toBe('1 joueur a trouvé Mikasa Ackerman avant toi aujourd’hui');
-    expect(c.rankLine('Mikasa Ackerman', 5)).toBe('4 joueurs ont trouvé Mikasa Ackerman avant toi aujourd’hui');
-    expect(c.rankLine('Mikasa Ackerman', 1235)).toMatch(/^1.234 joueurs ont trouvé Mikasa Ackerman avant toi aujourd’hui$/);
-    expect(c.outOf(1234)).toMatch(/^sur 1.234 joueurs$/);
-    expect(c.outOf(1)).toBe('sur 1 joueur');
-    expect(c.playersToday(1)).toBe('1 joueur aujourd’hui');
-    expect(c.playersToday(3)).toBe('3 joueurs aujourd’hui');
-    expect(c.playersToday(12)).toBe('12 joueurs aujourd’hui');
+    expect(c.rankLine('Mikasa Ackerman', 2)).toBe('1\u00a0joueur a trouvé Mikasa Ackerman avant toi aujourd’hui');
+    expect(c.rankLine('Mikasa Ackerman', 5)).toBe('4\u00a0joueurs ont trouvé Mikasa Ackerman avant toi aujourd’hui');
+    expect(c.rankLine('Mikasa Ackerman', 1235)).toMatch(/^1.234\u00a0joueurs ont trouvé Mikasa Ackerman avant toi aujourd’hui$/);
+    expect(c.outOf(1234)).toMatch(/^sur\u00a01.234\u00a0joueurs$/);
+    expect(c.outOf(1)).toBe('sur\u00a01\u00a0joueur');
+    expect(c.playersToday(1)).toBe('1\u00a0joueur aujourd’hui');
+    expect(c.playersToday(3)).toBe('3\u00a0joueurs aujourd’hui');
+    expect(c.playersToday(12)).toBe('12\u00a0joueurs aujourd’hui');
     expect(c.nextShort).toBe('prochain dans');
     expect(c.yesterdayShort).toBe('Hier : ');
   });
   it('English', () => {
     const c = liveCopy('en');
     expect(c.rankLine('Karina', 1)).toBe('You are the first to find Karina today');
-    expect(c.rankLine('Karina', 2)).toBe('1 player found Karina before you today');
-    expect(c.rankLine('Karina', 5)).toBe('4 players found Karina before you today');
-    expect(c.rankLine('Karina', 1235)).toBe('1,234 players found Karina before you today');
-    expect(c.outOf(1234)).toBe('out of 1,234 players');
-    expect(c.outOf(1)).toBe('out of 1 player');
-    expect(c.playersToday(1)).toBe('1 player today');
-    expect(c.playersToday(3)).toBe('3 players today');
-    expect(c.playersToday(12)).toBe('12 players today');
+    expect(c.rankLine('Karina', 2)).toBe('1\u00a0player found Karina before you today');
+    expect(c.rankLine('Karina', 5)).toBe('4\u00a0players found Karina before you today');
+    expect(c.rankLine('Karina', 1235)).toBe('1,234\u00a0players found Karina before you today');
+    expect(c.outOf(1234)).toBe('out\u00a0of\u00a01,234\u00a0players');
+    expect(c.outOf(1)).toBe('out\u00a0of\u00a01\u00a0player');
+    expect(c.playersToday(1)).toBe('1\u00a0player today');
+    expect(c.playersToday(3)).toBe('3\u00a0players today');
+    expect(c.playersToday(12)).toBe('12\u00a0players today');
     expect(c.nextShort).toBe('next in');
   });
   it('has no dash', () => {

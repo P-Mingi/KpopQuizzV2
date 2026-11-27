@@ -367,7 +367,6 @@ export function DleStepBoards({ locale, view, seriesShown, open, onToggle, legen
   );
 }
 
-/** Reduced motion, from the browser or from the hub's own "still" setting: no transition, no animation, instant swaps. */
 /** DLE4 (owner, 2026-11-27): the meta line of every daily game, "Game no 19 · 3 players today · next in 12:03". The count shows from the 1st player and only when it exists (absent before L40). */
 export function DleMetaLine({ locale, gameNo, players, clockText }: { readonly locale: DleLocale; readonly gameNo: string | null; readonly players: number | null | undefined; readonly clockText: string }): React.ReactElement {
   const words = liveCopy(locale);
@@ -390,6 +389,7 @@ export function DleRankLine({ locale, won, name, rank, players }: { readonly loc
   return <p className="hub-dle-rank">{words.rankLine(name, shown)}<span> {words.outOf(total)}</span></p>;
 }
 
+/** Reduced motion, from the browser or from the hub's own "still" setting: no transition, no animation, instant swaps. */
 export function stillMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.hub-dle-still');
 }
@@ -433,7 +433,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const [error, setError] = useState('');
   const [fresh, setFresh] = useState<string | null>(null);
   const [justOver, setJustOver] = useState(false);
-  // L40: the plays of the day as the server counts them (null until the browser has read them, and while the server does not send them); the page shows them from 10.
+  // L40: the plays of the day as the server counts them (null until the browser has read them, and while the server does not send them); the page shows them from the 1st player (owner rule of 2026-11-27).
   const [players, setPlayers] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);

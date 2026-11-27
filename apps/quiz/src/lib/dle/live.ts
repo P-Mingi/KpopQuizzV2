@@ -45,26 +45,26 @@ export interface LiveCopy {
 
 const WORDS: Readonly<Record<DleLocale, LiveCopy>> = {
   en: {
-    playersToday: (n) => `${formatCount(n, 'en')} ${n === 1 ? 'player' : 'players'} today`,
+    playersToday: (n) => `${formatCount(n, 'en')}\u00A0${n === 1 ? 'player' : 'players'} today`,
     nextShort: 'next in',
     yesterdayShort: 'Yesterday: ',
     rankLine: (name, rank) => {
       const k = rank - 1;
       if (k <= 0) return `You are the first to find ${name} today`;
-      return k === 1 ? `1 player found ${name} before you today` : `${formatCount(k, 'en')} players found ${name} before you today`;
+      return k === 1 ? `1\u00A0player found ${name} before you today` : `${formatCount(k, 'en')}\u00A0players found ${name} before you today`;
     },
-    outOf: (n) => `out of ${formatCount(n, 'en')} ${n === 1 ? 'player' : 'players'}`,
+    outOf: (n) => `out\u00A0of\u00A0${formatCount(n, 'en')}\u00A0${n === 1 ? 'player' : 'players'}`,
   },
   fr: {
-    playersToday: (n) => `${formatCount(n, 'fr')} ${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
+    playersToday: (n) => `${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
     nextShort: 'prochain dans',
     yesterdayShort: 'Hier : ',
     rankLine: (name, rank) => {
       const k = rank - 1;
       if (k <= 0) return `Tu es le premier à trouver ${name} aujourd’hui`;
-      return k === 1 ? `1 joueur a trouvé ${name} avant toi aujourd’hui` : `${formatCount(k, 'fr')} joueurs ont trouvé ${name} avant toi aujourd’hui`;
+      return k === 1 ? `1\u00A0joueur a trouvé ${name} avant toi aujourd’hui` : `${formatCount(k, 'fr')}\u00A0joueurs ont trouvé ${name} avant toi aujourd’hui`;
     },
-    outOf: (n) => `sur ${formatCount(n, 'fr')} ${n === 1 ? 'joueur' : 'joueurs'}`,
+    outOf: (n) => `sur\u00A0${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'}`,
   },
 };
 

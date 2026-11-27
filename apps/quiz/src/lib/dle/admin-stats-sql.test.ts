@@ -28,7 +28,7 @@ interface Game {
   dist: number[]; signed_in: number; guests: number; median_solve_seconds: number | null; hints: { key: string; after: number; unlocked: number; wins: number; share: number | null }[];
   steps?: { players: number; anime_found: number; anime_found_rate: number | null; avg_step1: number | null; avg_step2: number | null; give_ups_step1: number; give_ups_step2: number };
 }
-interface Day { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number; avg_guesses: number | null; first_try: number }
+interface Day { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number; avg_guesses: number | null; median_guesses: number | null; first_try: number; signed_in: number; guests: number; median_solve_seconds: number | null }
 interface Totals { players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; signed_in: number; guests: number }
 interface Answer { from: string | null; to: string | null; game: string | null; games: Game[]; days: Day[]; totals: Totals }
 
@@ -140,10 +140,10 @@ describe('after L43', () => {
     const a = await stats(null, null);
     expect(a.totals).toEqual({ players: 16, wins: 10, give_ups: 4, unfinished: 2, win_rate: 62.5, signed_in: 3, guests: 13 });
     expect(a.days.map((d) => `${d.date} ${d.game}`)).toEqual([`${D3} kpopdle-idol`, `${D2} kpopdle-idol`, `${D2} otakudle`, `${D1} kpopdle-idol`, `${D1} otakudle`]);
-    expect(a.days.find((d) => d.date === D1 && d.game === 'kpopdle-idol')).toEqual({ date: D1, game: 'kpopdle-idol', players: 5, wins: 3, give_ups: 1, unfinished: 1, win_rate: 60, avg_guesses: 3.7, first_try: 1 });
-    expect(a.days.find((d) => d.date === D2 && d.game === 'kpopdle-idol')).toEqual({ date: D2, game: 'kpopdle-idol', players: 3, wins: 2, give_ups: 1, unfinished: 0, win_rate: 66.7, avg_guesses: 7, first_try: 0 });
-    expect(a.days.find((d) => d.date === D3)).toMatchObject({ players: 1, wins: 1, win_rate: 100, avg_guesses: 5 });
-    expect(a.days.find((d) => d.date === D2 && d.game === 'otakudle')).toMatchObject({ players: 1, wins: 1, avg_guesses: 2 });
+    expect(a.days.find((d) => d.date === D1 && d.game === 'kpopdle-idol')).toEqual({ date: D1, game: 'kpopdle-idol', players: 5, wins: 3, give_ups: 1, unfinished: 1, win_rate: 60, avg_guesses: 3.7, median_guesses: 3, first_try: 1, signed_in: 1, guests: 4, median_solve_seconds: 100 });
+    expect(a.days.find((d) => d.date === D2 && d.game === 'kpopdle-idol')).toEqual({ date: D2, game: 'kpopdle-idol', players: 3, wins: 2, give_ups: 1, unfinished: 0, win_rate: 66.7, avg_guesses: 7, median_guesses: 7, first_try: 0, signed_in: 1, guests: 2, median_solve_seconds: 310 });
+    expect(a.days.find((d) => d.date === D3)).toMatchObject({ players: 1, wins: 1, win_rate: 100, avg_guesses: 5, median_guesses: 5, signed_in: 0, guests: 1, median_solve_seconds: 60 });
+    expect(a.days.find((d) => d.date === D2 && d.game === 'otakudle')).toMatchObject({ players: 1, wins: 1, avg_guesses: 2, median_guesses: 2, guests: 1, median_solve_seconds: 30 });
   });
 
   it('the period and the game filters (both bounds inclusive)', async () => {

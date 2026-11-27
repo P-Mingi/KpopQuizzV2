@@ -84,7 +84,7 @@ describe('the view model', () => {
   const v = buildDleView(FIXTURE_DLE_ANSWER);
   it('the totals, French formatted', () => {
     expect(v.totals.map((s) => [s.label, s.value])).toEqual([
-      ['Joueurs', '1 250'], ['Victoires', '905'], ['Abandons', '210'], ['Non terminées', '135'], ['Taux de victoire', '72,4 %'], ['Connectés', '310'], ['Invités', '940'],
+      ['Joueurs', '1 290'], ['Victoires', '934'], ['Abandons', '217'], ['Non terminées', '139'], ['Taux de victoire', '72,4 %'], ['Connectés', '318'], ['Invités', '972'],
     ]);
     expect(v.scope).toBe('Du 04/03/2026 au 10/03/2026');
     expect(buildDleView({ ...FIXTURE_DLE_ANSWER, from: null, to: null }).scope).toBe('Depuis le début');
@@ -105,7 +105,7 @@ describe('the view model', () => {
     expect(k.bars[4]).toEqual({ label: '5', count: 62, width: 100 });
     expect(k.bars[0]).toEqual({ label: '1', count: 12, width: 19 });
     expect(Math.max(...k.bars.map((b) => b.width))).toBe(100);
-    const empty = v.games[3]!;
+    const empty = buildDleView({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[3]!, players: 0, wins: 0, give_ups: 0, unfinished: 0, win_rate: null, avg_guesses: null, median_guesses: null, first_try: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], signed_in: 0, guests: 0, median_solve_seconds: null }] }).games[0]!;
     expect(empty.empty).toBe(true);
     expect(empty.bars.every((b) => b.width === 0)).toBe(true);
     expect(empty.stats.find((s) => s.label === 'Taux de victoire')?.value).toBe('-');
@@ -115,7 +115,7 @@ describe('the view model', () => {
       { label: 'Nom du fandom', text: 'dès 5 erreurs : 162 sur 361 victoires (44,9 %)' },
       { label: 'Initiale', text: 'dès 10 erreurs : 38 sur 361 victoires (10,5 %)' },
     ]);
-    expect(v.games[3]!.hints[0]!.text).toBe('dès 10 erreurs, aucune victoire');
+    expect(buildDleView({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[3]!, wins: 0, hints: [{ key: 'initial', after: 10, unlocked: 0, wins: 0, share: null }] }] }).games[0]!.hints[0]!.text).toBe('dès 10 erreurs, aucune victoire');
   });
   it('the two steps are for Otakudle only', () => {
     const o = v.games[1]!;
@@ -126,7 +126,14 @@ describe('the view model', () => {
   });
   it('the day rows keep the order of the answer', () => {
     expect(v.days).toHaveLength(5);
-    expect(v.days[0]!.cells).toEqual(['10/03/2026', 'Kpopdle', '70', '52', '10', '8', '74,3 %', '5,2', '2']);
+    expect(v.days[0]!.cells).toEqual(['10/03/2026', 'Kpopdle', '70', '52', '10', '8', '74,3 %', '5,2', '5,0', '2', '20', '50', '3 min 25 s']);
+  });
+  it('no hint of any game is drawn under its raw snake_case key (Dragon Ball has signature_technique)', () => {
+    const hints = v.games.flatMap((g) => g.hints);
+    expect(hints.length).toBeGreaterThan(0);
+    for (const h of hints) expect(h.label, h.label).not.toMatch(/_/);
+    expect(v.games[3]!.hints.map((h) => h.label)).toEqual(['Technique signature', 'Doubleur japonais', 'Initiale']);
+    expect(v.games[3]!.hints[0]!.text).toContain('dès 5 erreurs : 11 sur 29 victoires');
   });
   it('an unknown game id is drawn under its id', () => {
     const w = buildDleView({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[0]!, game: 'future-game' }] });

@@ -8,7 +8,7 @@ import { DLE_GAME_IDS, DLE_PERIODS, buildDleView, dleGameLabel, dleHref } from '
 
 import type { DleQuery, DleResult, ViewStat } from '@/lib/dle/admin-stats';
 
-const DAY_COLS = ['Jour', 'Jeu', 'Joueurs', 'Victoires', 'Abandons', 'Non terminées', 'Taux de victoire', 'Essais, moyenne', 'Du premier coup'] as const;
+const DAY_COLS = ['Jour', 'Jeu', 'Joueurs', 'Victoires', 'Abandons', 'Non terminées', 'Taux de victoire', 'Essais, moyenne', 'Essais, médiane', 'Du premier coup', 'Connectés', 'Invités', 'Temps médian'] as const;
 
 function Stats({ items, testId, className }: { items: readonly ViewStat[]; testId?: string; className: string }): React.ReactElement {
   return (

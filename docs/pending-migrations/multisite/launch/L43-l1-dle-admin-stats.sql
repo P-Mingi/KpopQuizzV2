@@ -8,7 +8,9 @@
 --                     wins, started_at being the first guess), hints (per hint of the game: its key, its threshold, the wins that had it unlocked and their share), and for the game
 --                     otakudle only "steps": players, anime_found (plays with a guess of the target's series) and its rate, avg_step1 (the position of the guess that found the anime),
 --                     avg_step2 (the guesses of that series, the finding one included), give_ups_step1 and give_ups_step2.
---           "days"    one object per game and play date (newest first): players, wins, give_ups, unfinished, win_rate, avg_guesses, first_try.
+--           "days"    one object per game and play date (newest first): players, wins, give_ups, unfinished, win_rate, avg_guesses, median_guesses, first_try, signed_in, guests,
+--                     median_solve_seconds. Left out of the days ON PURPOSE (kept for the period per game only): the distribution of the winning guesses, the hint shares and the
+--                     two-step figures of otakudle.
 --           "totals"  the same counts over every game in scope: players, wins, give_ups, unfinished, win_rate, signed_in, guests.
 --         Days are the UTC dle days (dle_plays.play_date, the day of dle_day). p_from and p_to are inclusive and null means no bound; p_game null means every game.
 --         No user id, handle, e-mail, token or address leaves the function. Not asked from the schema, so never estimated: the time between opening the page and the first guess,
@@ -122,7 +124,11 @@ begin
       count(*) filter (where pl.status = 'given_up') as give_ups,
       count(*) filter (where pl.status = 'playing') as unfinished,
       round(avg(pl.n) filter (where pl.status = 'won'), 1) as avg_guesses,
-      count(*) filter (where pl.status = 'won' and pl.n = 1) as first_try
+      round((percentile_cont(0.5) within group (order by pl.n) filter (where pl.status = 'won'))::numeric, 1) as median_guesses,
+      count(*) filter (where pl.status = 'won' and pl.n = 1) as first_try,
+      count(*) filter (where pl.signed) as signed_in,
+      count(*) filter (where not pl.signed) as guests,
+      round((percentile_cont(0.5) within group (order by pl.secs) filter (where pl.status = 'won'))::numeric, 0) as median_solve_seconds
     from pl where pl.game_id in (select id from gs) group by pl.game_id, pl.play_date
   )
   select jsonb_build_object(
@@ -148,7 +154,8 @@ begin
     ), '[]'::jsonb),
     'days', coalesce((
       select jsonb_agg(jsonb_build_object('date', d.play_date, 'game', d.game_id, 'players', d.players, 'wins', d.wins, 'give_ups', d.give_ups, 'unfinished', d.unfinished,
-        'win_rate', round(100.0 * d.wins / d.players, 1), 'avg_guesses', d.avg_guesses, 'first_try', d.first_try) order by d.play_date desc, d.game_id)
+        'win_rate', round(100.0 * d.wins / d.players, 1), 'avg_guesses', d.avg_guesses, 'median_guesses', d.median_guesses, 'first_try', d.first_try,
+        'signed_in', d.signed_in, 'guests', d.guests, 'median_solve_seconds', d.median_solve_seconds) order by d.play_date desc, d.game_id)
       from per_day d
     ), '[]'::jsonb),
     'totals', (

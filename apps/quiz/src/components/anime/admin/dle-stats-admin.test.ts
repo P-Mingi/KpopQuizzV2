@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_DLE_QUERY } from '@/lib/dle/admin-stats';
-import { FIXTURE_DLE_ANSWER } from '@/lib/dle/admin-stats-fixture';
+import { FIXTURE_DLE_ANSWER, fixtureForQuery } from '@/lib/dle/admin-stats-fixture';
 
 import { DleStatsView } from './dle-stats-admin';
 
@@ -40,14 +40,22 @@ describe('the Jeux du jour tab', () => {
   it('draws the bars as widths, and the two steps for Otakudle only', () => {
     const out = ready();
     expect(out).toContain('style="width:100%"');
-    expect(out.match(/anime-adm-dle-bar-track/g)).toHaveLength(30);
+    expect(out.match(/anime-adm-dle-bar-track/g)).toHaveLength(40);
     expect(out.match(/data-testid="dle-steps"/g)).toHaveLength(1);
     expect(out).toContain('Anime trouvé');
     expect(out).toContain("Abandons à l&#x27;étape 1");
     expect(out).toContain('Nom du fandom');
   });
-  it('an empty game says so and draws no bars', () => {
+  it('no card shows a raw snake_case hint key, and the per-day table has the median, the split and the time', () => {
     const out = ready();
+    const hints = [...out.matchAll(/<ul class="anime-adm-dle-hints">(.*?)<\/ul>/g)].map((m) => m[1]!).join('');
+    expect(hints).toContain('Technique signature');
+    expect(hints).not.toMatch(/[a-z]+_[a-z]+/);
+    for (const c of ['Essais, médiane', 'Connectés', 'Invités', 'Temps médian']) expect(out.slice(out.indexOf('data-testid="dle-days"'))).toContain(`>${c}<`);
+  });
+  it('an empty game says so and draws no bars', () => {
+    const empty = { ...FIXTURE_DLE_ANSWER.games[3]!, players: 0, wins: 0, give_ups: 0, unfinished: 0, win_rate: null, avg_guesses: null, median_guesses: null, first_try: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], signed_in: 0, guests: 0, median_solve_seconds: null };
+    const out = view({ state: 'ready', data: { ...FIXTURE_DLE_ANSWER, games: [...FIXTURE_DLE_ANSWER.games.slice(0, 3), empty] } });
     const card = out.slice(out.indexOf('data-testid="dle-game-otakudle-dragon-ball"'));
     expect(card).toContain('Aucune partie sur cette période.');
     expect(card.slice(0, card.indexOf('</article>'))).not.toContain('anime-adm-dle-bars');
@@ -60,6 +68,16 @@ describe('the Jeux du jour tab', () => {
     expect(out).toMatch(/href="\/admin\?tab=dle-stats&amp;p=today&amp;g=otakudle-one-piece"/);
     expect(out).toMatch(/aria-current="true" href="[^"]*">Otakudle<\/a>/);
     expect(out.match(/aria-current="true"/g)).toHaveLength(2);
+  });
+  it('a one-game view has that game only: its card, its days and its own totals', () => {
+    const data = fixtureForQuery(FIXTURE_DLE_ANSWER, 'otakudle');
+    const out = view({ state: 'ready', data }, { period: '7d', game: 'otakudle' });
+    expect(out.match(/<article/g)).toHaveLength(1);
+    expect(out).toContain('data-testid="dle-game-otakudle"');
+    expect(data.days.every((d) => d.game === 'otakudle')).toBe(true);
+    expect(data.totals).toEqual({ players: 520, wins: 360, give_ups: 100, unfinished: 60, win_rate: 69.2, signed_in: 120, guests: 400 });
+    expect(out).not.toContain('Kpopdle</td>');
+    expect(fixtureForQuery(FIXTURE_DLE_ANSWER, null)).toBe(FIXTURE_DLE_ANSWER);
   });
   it('a period with no play at all says so in the table', () => {
     const out = view({ state: 'ready', data: { ...FIXTURE_DLE_ANSWER, days: [] } });

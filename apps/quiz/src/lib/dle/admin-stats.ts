@@ -61,7 +61,7 @@ export interface DleGame {
   game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number;
   dist: number[]; signed_in: number; guests: number; median_solve_seconds: number | null; hints: DleHint[]; steps?: DleSteps;
 }
-export interface DleDay { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; first_try: number }
+export interface DleDay { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number; signed_in: number; guests: number; median_solve_seconds: number | null }
 export interface DleTotals { players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; signed_in: number; guests: number }
 export interface DleAnswer { from: string | null; to: string | null; game: string | null; games: DleGame[]; days: DleDay[]; totals: DleTotals }
 
@@ -80,7 +80,7 @@ export function isDleAnswer(v: unknown): v is DleAnswer {
   if (!Array.isArray(v.games) || !Array.isArray(v.days)) return false;
   const gameOk = (g: unknown): boolean => isObj(g) && typeof g.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'].every((k) => isNum(g[k]))
     && Array.isArray(g.dist) && g.dist.length === 10 && g.dist.every(isNum) && Array.isArray(g.hints);
-  const dayOk = (d: unknown): boolean => isObj(d) && typeof d.date === 'string' && typeof d.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try'].every((k) => isNum(d[k]));
+  const dayOk = (d: unknown): boolean => isObj(d) && typeof d.date === 'string' && typeof d.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'].every((k) => isNum(d[k]));
   return v.games.every(gameOk) && v.days.every(dayOk);
 }
 
@@ -119,7 +119,7 @@ export function fmtDay(iso: string): string {
 }
 
 export const DIST_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10 ou plus'] as const;
-export const HINT_LABELS: Readonly<Record<string, string>> = { fandom: 'Nom du fandom', initial: 'Initiale', voice_actor_ja: 'Doubleur japonais', devil_fruit_name: 'Nom du fruit du démon' };
+export const HINT_LABELS: Readonly<Record<string, string>> = { fandom: 'Nom du fandom', initial: 'Initiale', voice_actor_ja: 'Doubleur japonais', devil_fruit_name: 'Nom du fruit du démon', signature_technique: 'Technique signature' };
 
 export interface ViewStat { label: string; value: string; hint?: string }
 export interface ViewBar { label: string; count: number; width: number }
@@ -179,7 +179,7 @@ export function buildDleView(data: DleAnswer): DleView {
   });
   const days: ViewDay[] = data.days.map((d) => ({
     date: d.date, game: d.game,
-    cells: [fmtDay(d.date), dleGameLabel(d.game), fmtInt(d.players), fmtInt(d.wins), fmtInt(d.give_ups), fmtInt(d.unfinished), fmtPct(d.win_rate), fmtNum(d.avg_guesses), fmtInt(d.first_try)],
+    cells: [fmtDay(d.date), dleGameLabel(d.game), fmtInt(d.players), fmtInt(d.wins), fmtInt(d.give_ups), fmtInt(d.unfinished), fmtPct(d.win_rate), fmtNum(d.avg_guesses), fmtNum(d.median_guesses), fmtInt(d.first_try), fmtInt(d.signed_in), fmtInt(d.guests), fmtDuration(d.median_solve_seconds)],
   }));
   const scope = data.from === null && data.to === null ? 'Depuis le début' : data.from === data.to ? `Le ${fmtDay(data.to ?? '')}` : `Du ${fmtDay(data.from ?? '')} au ${fmtDay(data.to ?? '')}`;
   return { totals, games, days, scope };

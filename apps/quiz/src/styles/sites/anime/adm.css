@@ -4,6 +4,10 @@
    dark theme follow without a rule of their own. The shared kit (UxButton, Panel, UxField, Segmented) draws its own parts. */
 
 html.ux-v1[data-site="anime"] .anime-adm-tabs { margin: 0 0 20px; overflow-x: auto; }
+/* On a phone five tabs do not fit in one row and the strip would hide the open one: let them wrap onto two rows instead. */
+@media (max-width: 640px) {
+  html.ux-v1[data-site="anime"] .anime-adm-tabs .ux-seg { flex-wrap: wrap; overflow-x: visible; border-radius: 24px; }
+}
 html.ux-v1[data-site="anime"] .anime-adm-counts { margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--ux-ink); }
 html.ux-v1[data-site="anime"] .anime-adm-cols { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
 html.ux-v1[data-site="anime"] .anime-adm-list-box { position: sticky; top: 72px; }

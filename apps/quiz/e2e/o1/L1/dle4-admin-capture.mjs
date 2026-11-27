@@ -18,7 +18,7 @@ const SHOTS = [
   ['admin-dle-stats-1440-light', '1440', 'light', '?p=7d'],
   ['admin-dle-stats-390-light', '390', 'light', '?p=7d'],
   ['admin-dle-stats-1440-dark', '1440', 'dark', '?p=7d'],
-  ['admin-dle-stats-1440-light-one-game', '1440', 'light', '?p=today&g=otakudle'],
+  ['admin-dle-stats-1440-light-one-game', '1440', 'light', '?p=7d&g=otakudle'],
   ['admin-dle-stats-missing-1440-light', '1440', 'light', '?state=missing'],
   ['admin-dle-stats-missing-390-light', '390', 'light', '?state=missing'],
 ];
