@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { UxPage } from '@/components/ux-v1/page';
 import { chatOn, gifProvider } from '@/lib/community/flags';
 import { readSpace } from '@/lib/community/server/reads';
+import { pageSocial } from '@/lib/community/seo/og';
 import { fandomWord, spaceLabel } from '@/lib/community/space-label';
 
 import { ChatIsland } from '../chat/chat-island';
@@ -20,7 +21,8 @@ import type { ChatRoomLink } from '../chat/types';
 
 export async function chatMetadata(site: SiteId, slug: string): Promise<Metadata> {
   const found = await readSpace(site, slug);
-  return { title: found ? `${found.space.name} chat` : 'Chat', robots: { index: false, follow: false } };
+  const title = found ? `${found.space.name} chat` : 'Chat';
+  return { title, robots: { index: false, follow: false }, ...pageSocial({ title, path: `/community/${slug}` }) };
 }
 
 export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: string; channel: string }): Promise<React.ReactElement> {

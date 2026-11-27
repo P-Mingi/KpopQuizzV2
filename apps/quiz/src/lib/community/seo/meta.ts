@@ -52,7 +52,8 @@ export function postMetadata(post: CmPostFull, space: { slug: string; name: stri
   const path = postPath(space.slug, post.id, post.slug);
   const indexable = isPostIndexable(post);
   if (!indexable) {
-    return { title: post.status === 'visible' ? post.title : 'Post', alternates: { canonical: path }, robots: { index: false, follow: true } };
+    const title = post.status === 'visible' ? post.title : 'Post';
+    return { title, alternates: { canonical: path }, robots: { index: false, follow: true }, ...pageSocial({ title, path, type: 'article' }) };
   }
   const title = seoTitle(post.title, titleIsCluster(post.title), space.name, post.flair, titleSuffixLength());
   const description = descriptionFrom(post.summary);

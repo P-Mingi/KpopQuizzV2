@@ -15,7 +15,7 @@ import { spaceLabel } from '@/lib/community/space-label';
 import { SITE_LABEL } from '@/lib/community/site';
 
 import { copyFor, SPACES_ERROR } from '../copy';
-import { EventCard } from '../events/event-card';
+import { EventCard, cancelInfo } from '../events/event-card';
 import { SpaceCard } from '../home/space-card';
 import { VoteButton } from '../requests/vote-button';
 import { GoalMeter } from '../requests/goal-meter';
@@ -97,7 +97,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
 
         {upcoming.length > 0 ? (
           <section className="cm-section" aria-labelledby="cm-ev"><h2 id="cm-ev" className="cm-h2">Coming up</h2>
-            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} />)}</div></section>
+            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === cancelInfo(e).by)?.author.handle ?? null} cancelNote={cancelInfo(e).note} />)}</div></section>
         ) : null}
 
         <div className="cm-row-wrap" style={{ marginTop: 32 }}>

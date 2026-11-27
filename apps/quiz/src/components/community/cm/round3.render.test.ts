@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { copyFor } from './copy';
 import { askArticle } from './entry/hub-blocks';
 import { CommentsChatLine } from './entry/quiz-talk-entry';
-import { EventCard, eventMeta, eventRoomHref } from './events/event-card';
+import { EventCard, cancelInfo, cancelledLine, eventMeta, eventRoomHref } from './events/event-card';
 import { EventEditor, limitMessage } from './events/event-editor';
+import { overviewEvent } from './space/space-overview';
 import { GoneProvider, PostGone } from './pages/post-gone';
 import { POST_STAFF_ORDER } from './post/post-menu';
 
@@ -66,9 +67,26 @@ describe('Event cards (S33, S04, S02, S01)', () => {
     expect(ended).toContain('Ended');
     expect(ended).toContain('Read the room');
     expect(ended).toContain('href="/community/stray-kids/chat/general"');
-    const off = html(h(EventCard, { event: ev({ status: 'cancelled', body: 'See you next Friday.' }), nowMs: NOW, hostHandle: 'dawoon' }));
-    expect(off).toContain('Cancelled by @dawoon. See you next Friday.');
-    expect(html(h(EventCard, { event: ev({ status: 'cancelled' }), nowMs: NOW, hostHandle: 'dawoon' }))).toContain('Cancelled by @dawoon.<');
+    const off = html(h(EventCard, { event: ev({ status: 'cancelled', body: 'Ten questions, live.' }), nowMs: NOW, hostHandle: 'dawoon', cancelledByHandle: 'lucie_stay', cancelNote: 'See you next Friday.' }));
+    expect(off).toContain('Cancelled by @lucie_stay. See you next Friday.');
+    // the description is never the note, and an unknown canceller is never invented
+    const bare = html(h(EventCard, { event: ev({ status: 'cancelled', body: 'Ten questions, live.' }), nowMs: NOW, hostHandle: 'dawoon' }));
+    expect(bare).not.toContain('Ten questions');
+    expect(bare).not.toContain('@dawoon.');
+    expect(bare).toContain('>Cancelled.<');
+    expect(cancelledLine('lucie_stay', null)).toBe('Cancelled by @lucie_stay.');
+    expect(cancelInfo({ ...ev(), cancelled_by: 'x', cancel_note: 'n' } as CmEventOut)).toEqual({ by: 'x', note: 'n' });
+    expect(cancelInfo(ev())).toEqual({ by: null, note: null });
+  });
+  it('the overview keeps an event that ended in the last 24 hours and a cancelled one not yet past its end', () => {
+    const up = ev({ id: 1 });
+    const ended = ev({ id: 2, starts_at: new Date(NOW - 3 * 3600_000).toISOString(), ends_at: new Date(NOW - 3600_000).toISOString() });
+    const old = ev({ id: 3, starts_at: new Date(NOW - 50 * 3600_000).toISOString(), ends_at: new Date(NOW - 48 * 3600_000).toISOString() });
+    const off = ev({ id: 4, status: 'cancelled' });
+    expect(overviewEvent([ended, up], NOW)?.id).toBe(1);
+    expect(overviewEvent([ended, old], NOW)?.id).toBe(2);
+    expect(overviewEvent([old], NOW)).toBeUndefined();
+    expect(overviewEvent([off, old], NOW)?.id).toBe(4);
   });
   it('the room of an event: its channel, else #general for the kinds that happen there, else none', () => {
     expect(eventRoomHref(ev({ kind: 'comeback', channel_id: 9 }), 'stray-kids', [{ id: 9, slug: 'comeback-week' }])).toBe('/community/stray-kids/chat/comeback-week');

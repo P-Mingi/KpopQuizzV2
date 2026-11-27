@@ -5,6 +5,7 @@
 import { notFound } from 'next/navigation';
 
 import { UxPage } from '@/components/ux-v1/page';
+import { SIZES } from '@/lib/community/types';
 import { cmService, cmUser } from '@/lib/community/server/rpc';
 import { verifiedUser } from '@/lib/community/server/session';
 
@@ -14,16 +15,20 @@ import type { StaffRole } from '@/lib/community/permissions';
 import type { SiteId } from '@/lib/site/types';
 
 /**
- * The numbers behind "Create room" (S27 state 1): the space's latest day of `cm_stats` (the last 8 whole days), read with the service client for the signed-in staff member
- * (the RPC checks the role: a moderator it refuses gets null and the button stays as it was). Null when the read fails, `{0, 0}` when the space has no stats row yet.
+ * The numbers behind "Create room" (S27 state 1): the rule it gates is an average over the window (SIZES.extraRoomWindowDays whole days), so this passes the average of
+ * those days, rounded: the sum of the `cm_stats` rows of the space over the window divided by the window length (a day without a row counts as 0). The window ends
+ * yesterday, the last whole day. Read with the service client for the signed-in staff member (the RPC checks the role: a moderator it refuses gets null and the button
+ * stays as it was). Null when the read fails.
  */
 async function roomThresholdOf(userId: string, site: SiteId, spaceId: number): Promise<{ messages: number; posters: number } | null> {
   try {
-    const to = new Date().toISOString().slice(0, 10);
-    const from = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10);
+    const days = SIZES.extraRoomWindowDays;
+    const to = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
     const r = await cmService().call('cm_stats', { p_actor: userId, p_site: site, p_space: spaceId, p_from: from, p_to: to });
-    const latest = r.rows.filter((x) => x.space_id === spaceId).sort((a, b) => (a.day < b.day ? 1 : -1))[0];
-    return { messages: latest?.messages ?? 0, posters: latest?.posters ?? 0 };
+    const rows = r.rows.filter((x) => x.space_id === spaceId && x.day >= from && x.day <= to);
+    const sum = (k: 'messages' | 'posters'): number => rows.reduce((n, x) => n + (x[k] ?? 0), 0);
+    return { messages: Math.round(sum('messages') / days), posters: Math.round(sum('posters') / days) };
   } catch {
     return null;
   }

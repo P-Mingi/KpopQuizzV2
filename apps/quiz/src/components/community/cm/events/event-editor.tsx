@@ -14,7 +14,9 @@ import { call, errorText } from '@/lib/community/client';
 
 import { Banner } from '../ui';
 
-import type { CmEventRow } from '@/lib/community/contract.types';
+import { EventCard } from './event-card';
+
+import type { CmEventOut, CmEventRow } from '@/lib/community/contract.types';
 
 export const EVENT_KINDS = [
   { id: 'office_hours', label: 'Office hours', room: false, live: false },
@@ -44,13 +46,15 @@ interface Props {
   aal: 1 | 2;
   /** The open event room of the space, when there is one (names it in the limit error). */
   openRoom?: OpenEventRoom | null;
+  /** The staff member's handle: the host on the preview card ("with @dawoon"). */
+  hostHandle?: string | null;
   /** Where two-step sign-in is set up (shown at aal1). */
   mfaHref?: string;
   onSaved?: (e: CmEventRow) => void;
   onCancel?: () => void;
 }
 
-export function EventEditor({ spaceId, generalChannelId, aal, openRoom = null, mfaHref = '/community/two-step', onSaved, onCancel }: Props): React.ReactElement {
+export function EventEditor({ spaceId, generalChannelId, aal, openRoom = null, hostHandle = null, mfaHref = '/community/two-step', onSaved, onCancel }: Props): React.ReactElement {
   const toast = useUxToast();
   const [kind, setKind] = useState<KindId>('quiz_night');
   const [title, setTitle] = useState('');
@@ -73,6 +77,14 @@ export function EventEditor({ spaceId, generalChannelId, aal, openRoom = null, m
       </div>
     );
   }
+
+  const startMs = Date.parse(starts);
+  const endMs = Date.parse(ends);
+  /** The card as the community home will draw it (S33 "Preview on the community home"): only once the form has a title and times. */
+  const preview: CmEventOut | null = title.trim() && !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs ? {
+    id: 0, space_id: spaceId, channel_id: null, kind, title: title.trim(), body: null, starts_at: new Date(startMs).toISOString(), ends_at: new Date(endMs).toISOString(),
+    live_room_code: k.live && code.trim() ? code.trim().toUpperCase() : null, status: 'scheduled', created_by: '', created_at: new Date(startMs).toISOString(), reminder_count: 0, reminded: false, live: false,
+  } : null;
 
   function reset(): void {
     setTitle(''); setStarts(''); setEnds(''); setCode(''); setBody(''); setSpoilerRoom(false); setErr(null); setKind('quiz_night');
@@ -139,6 +151,12 @@ export function EventEditor({ spaceId, generalChannelId, aal, openRoom = null, m
         <UxButton type="submit" variant="primary" disabled={busy}>Save event</UxButton>
         <UxButton type="button" variant="ghost" onClick={() => { reset(); onCancel?.(); }}>Cancel</UxButton>
       </div>
+      {preview ? (
+        <section className="cm-stack" style={{ gap: 6 }} aria-label="Preview on the community home" data-testid="event-preview">
+          <span className="cm-h3">Preview on the community home</span>
+          <div inert><EventCard event={preview} nowMs={Math.min(Date.now(), startMs - 1)} context="editor" hostHandle={hostHandle} /></div>
+        </section>
+      ) : null}
       <p className="cm-hint">No countdown, no &quot;going&quot; count. Reminders show from 5, as a real number.</p>
     </form>
   );

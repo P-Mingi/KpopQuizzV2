@@ -47,6 +47,18 @@ export function eventMeta(
   return [...parts, ctx.countText ?? null].filter((x): x is string => Boolean(x));
 }
 
+/** The cancelled line of S33 crop 6: "Cancelled by @handle." and the note when one exists; without a handle in the data, "Cancelled.". */
+export function cancelledLine(handle: string | null | undefined, note: string | null | undefined): string {
+  const n = note?.trim();
+  return `${handle ? `Cancelled by @${handle}.` : 'Cancelled.'}${n ? ` ${n}` : ''}`;
+}
+
+/** The fields R-C-23 adds to an event row (`cancelled_by`, `cancel_note`), read defensively until the contract carries them. */
+export function cancelInfo(event: CmEventOut): { by: string | null; note: string | null } {
+  const x = event as CmEventOut & { cancelled_by?: string | null; cancel_note?: string | null };
+  return { by: x.cancelled_by ?? null, note: x.cancel_note ?? null };
+}
+
 /** The chat room of an event: its channel when the page knows the channels, else #general for the kinds that happen there. Null when unknown. */
 export function eventRoomHref(event: Pick<CmEventOut, 'kind' | 'channel_id'>, spaceSlug: string, channels?: ReadonlyArray<{ id: number; slug: string }>): string | null {
   const ch = event.channel_id !== null ? channels?.find((c) => c.id === event.channel_id) : undefined;
@@ -63,12 +75,16 @@ interface CardProps {
   /** "on kpopquiz.org" (hub cards). */
   siteOn?: string | undefined;
   context?: EventContext;
+  /** Who cancelled it (handle, from `cancelled_by`; R-C-23). Null while the data does not say: the line then reads "Cancelled." */
+  cancelledByHandle?: string | null | undefined;
+  /** The canceller's note when one exists (`cancel_note`, R-C-23). Never the event description. */
+  cancelNote?: string | null | undefined;
   /** The chat room of the event, for "Read the room" on an ended card. */
   roomHref?: string | null | undefined;
   nowMs: number;
 }
 
-export function EventCard({ event, hostHandle, spaceName, siteOn, context = 'editor', roomHref = null, nowMs }: CardProps): React.ReactElement | null {
+export function EventCard({ event, hostHandle, spaceName, siteOn, context = 'editor', roomHref = null, cancelledByHandle = null, cancelNote = null, nowMs }: CardProps): React.ReactElement | null {
   const viewer = useCmViewer();
   const signIn = useSignIn();
   const toast = useUxToast();
@@ -96,7 +112,7 @@ export function EventCard({ event, hostHandle, spaceName, siteOn, context = 'edi
       <div className="cm-spacer" style={{ minWidth: 200 }}>
         <div className="cm-meta"><strong suppressHydrationWarning>{whenLabel(event.starts_at)}</strong>{live ? <span className="cm-pill cm-pill-live">Happening now</span> : null}{ended ? <span className="cm-pill">Ended</span> : null}{cancelled ? <span className="cm-pill cm-pill-warn">Cancelled</span> : null}</div>
         <div className="cm-h3 cm-event-title">{event.title}</div>
-        <div className="cm-meta">{cancelled ? `Cancelled by @${hostHandle ?? 'staff'}.${event.body?.trim() ? ` ${event.body.trim()}` : ''}` : eventMeta(event, { context, hostHandle, spaceName, siteOn, countText }).join(' \u00b7 ')}</div>
+        <div className="cm-meta">{cancelled ? cancelledLine(cancelledByHandle, cancelNote) : eventMeta(event, { context, hostHandle, spaceName, siteOn, countText }).join(' \u00b7 ')}</div>
       </div>
       {cancelled ? null : ended ? (roomHref ? <UxButton variant="ghost" size="sm" icon="book" href={roomHref}>Read the room</UxButton> : null) : live && event.live_room_code ? (
         <UxButton variant="primary" size="sm" href={`/join/${encodeURIComponent(event.live_room_code)}`}>Open the Live room</UxButton>
