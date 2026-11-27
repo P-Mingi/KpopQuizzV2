@@ -144,7 +144,7 @@ describe('the route handlers', () => {
     expect(await res.text()).toContain('Sitemap: https://bunnyverse.org/sitemap.xml');
   });
 
-  it('hub open: sitemap.xml is the index of bunnyverse.org (the hub sitemap and the anime sitemap) and reads nothing', async () => {
+  it('hub open: sitemap.xml is the index of bunnyverse.org (the hub sitemap and the anime sitemap); its only reads are the ones that date its children (SEO-2 A3-07), and a child with nothing to date prints no lastmod', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'hub');
     vi.stubEnv('NET_INDEXING', '1');
     state.db = recordingDb();
@@ -154,7 +154,10 @@ describe('the route handlers', () => {
     expect(res.headers.get('content-type')).toMatch(/xml/);
     expect(body).toContain('<sitemapindex');
     expect([...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(['https://bunnyverse.org/sitemap-hub.xml', 'https://bunnyverse.org/anime/sitemap.xml']);
-    expect((state.db as ReturnType<typeof recordingDb>).queries).toHaveLength(0);
+    // SEO-2 A3-07 (the id requires this change of the old "reads nothing"): the index dates each child by the newest page inside it, so it reads the anime tables (scoped to anime); an empty answer prints no lastmod.
+    expect(body).toContain('<sitemap><loc>https://bunnyverse.org/anime/sitemap.xml</loc></sitemap>');
+    const tables = new Set((state.db as ReturnType<typeof recordingDb>).queries.map((q) => q.table));
+    expect([...tables].every((t) => ['series', 'groups', 'quizzes', 'trivia', 'personality_profiles'].includes(t))).toBe(true);
   });
 
   it('hub closed: sitemap.xml is the index of bunnyverse.org with the hub sitemap only (no /anime) and reads nothing', async () => {

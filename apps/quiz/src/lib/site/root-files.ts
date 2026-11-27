@@ -116,10 +116,26 @@ export function zoneRobots(robots: MetadataRoute.Robots, children: readonly Site
   };
 }
 
-/** A sitemap index as XML: one `<sitemap><loc>` per absolute URL, in the order given. */
-export function sitemapIndexXml(locs: readonly string[]): string {
-  const items = locs.map((l) => `<sitemap><loc>${xmlEscape(l)}</loc></sitemap>`);
+/** One child of a sitemap index: its absolute URL and, when known, the newest date of a page inside it (A3-07). */
+export interface SitemapIndexRow {
+  readonly loc: string;
+  readonly lastmod?: Date | undefined;
+}
+
+/** A sitemap index as XML: one `<sitemap><loc>` per absolute URL (a string, or a row with its `lastmod`), in the order given. */
+export function sitemapIndexXml(locs: readonly (string | SitemapIndexRow)[]): string {
+  const items = locs.map((l) => {
+    const row: SitemapIndexRow = typeof l === 'string' ? { loc: l } : l;
+    return `<sitemap><loc>${xmlEscape(row.loc)}</loc>${row.lastmod ? `<lastmod>${row.lastmod.toISOString()}</lastmod>` : ''}</sitemap>`;
+  });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</sitemapindex>\n`;
+}
+
+/** The newest `lastModified` of a list of entries, or undefined when none carries one (A3-07: the lastmod of an index child is the newest date inside it). */
+export function newestLastModified(entries: readonly SitemapEntry[]): Date | undefined {
+  let newest: Date | undefined;
+  for (const e of entries) if (e.lastModified && (!newest || e.lastModified > newest)) newest = e.lastModified;
+  return newest;
 }
 
 /**
@@ -135,6 +151,27 @@ export function openZoneChildren(children: readonly SiteConfig[], raw: string | 
 /** The sitemaps the index of `site`'s domain lists: its own pages, then the sitemap of each open site in a sub-folder. */
 export function zoneSitemaps(site: SiteConfig, children: readonly SiteConfig[], raw: string | undefined = process.env.NET_INDEXING): string[] {
   return [joinSiteUrl(site.url, HUB_PAGES_SITEMAP), ...openZoneChildren(children, raw).map((c) => `${c.url}/sitemap.xml`)];
+}
+
+/**
+ * A3-07: the same children as zoneSitemaps, each with the newest lastmod of the pages inside it (what a crawler needs to skip an unchanged child). The date is read from
+ * the child's own entries, so it is the date of a real page; a child whose read fails (or has no dated page) is listed without a lastmod, never dropped: the index stays up.
+ */
+export async function zoneSitemapRows(
+  site: SiteConfig, children: readonly SiteConfig[], raw: string | undefined = process.env.NET_INDEXING, db: SeriesDb = createPublicReadClient(),
+): Promise<SitemapIndexRow[]> {
+  const owners: SiteConfig[] = [site, ...openZoneChildren(children, raw)];
+  const locs = zoneSitemaps(site, children, raw);
+  return Promise.all(locs.map(async (loc, i) => {
+    const owner = owners[i];
+    try {
+      const lastmod = owner ? newestLastModified(await sitemapEntriesFor(owner, db)) : undefined;
+      return lastmod ? { loc, lastmod } : { loc };
+    } catch (err) {
+      console.error('[sitemap] index lastmod read failed:', (err as Error)?.message ?? err);
+      return { loc };
+    }
+  }));
 }
 
 /**
@@ -161,11 +198,13 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   if (site.id === 'hub') {
     // /privacy is the network policy. While the network is closed it is a noindex draft (app/sites/[site]/privacy/page.tsx), and a
     // noindex URL stays out of the sitemap; once NET_INDEXING opens the site it is indexable, dated NET_LAUNCH_DATE, and listed.
-    const home: SitemapEntry = { path: '/', changeFrequency: 'weekly', priority: 1 };
-    if (!indexingOpenFor(site.id)) return [home];
+    const homeRow: SitemapEntry = { path: '/', changeFrequency: 'weekly', priority: 1 };
+    if (!indexingOpenFor(site.id)) return [homeRow];
     const launch = parseLaunchDate(process.env.NET_LAUNCH_DATE);
     // Daily games step 4: the pages of the Terrier, only with the flag on (lib/dle/seo.ts): the read of the day is not even made with it off.
     const live = site.features.dailyGuess ? await liveDleGames(db) : null;
+    // SEO-2 A3-07: the home shows the daily games of the day, so it changes with them: its lastmod is the date of the games (the same date as their own rows), none when no game answers.
+    const home: SitemapEntry = live?.date ? { ...homeRow, lastModified: new Date(`${live.date}T00:05:00Z`) } : homeRow;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
     return [
       home,
@@ -181,11 +220,6 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     ];
   }
   if (site.id !== 'anime') throw new Error('sitemapEntriesFor: kpop has app/sitemap.ts');
-  const home: SitemapEntry[] = [
-    { path: '/', changeFrequency: 'daily', priority: 1 },
-    { path: '/series', changeFrequency: 'weekly', priority: 0.8 },
-  ];
-
   const [series, sets, facts, quizzes] = await Promise.all([
     loadSeriesDirectory(db),
     listSeriesSets(db),
@@ -195,16 +229,30 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
         .eq('entity_kind', 'series').eq('status', 'published')
         .order('id', { ascending: true }),
     ),
-    fetchAllRows<{ slug: string; created_at: string; question_count: number | null }>(
-      () => forSite(db.from('quizzes').select('slug, created_at, question_count'), site.id)
+    fetchAllRows<{ slug: string; created_at: string; question_count: number | null; group_id?: number | null }>(
+      () => forSite(db.from('quizzes').select('slug, created_at, question_count, group_id'), site.id)
         .eq('status', 'published')
         .order('created_at', { ascending: false })
         .order('slug', { ascending: true }),
     ),
   ]);
+  // SEO-2 A3-06: a series hub changes when one of its quizzes is added, so its lastmod is the newest created_at of its published quizzes (created_at, never updated_at:
+  // record_play bumps that on every play, owner decision of 2026-10-13); the home and /series list every series, so theirs is the newest created_at of all of them.
+  // The Which character pages have no true date and stay without one.
+  const newestOf = new Map<number, Date>();
+  let newestAll: Date | undefined;
+  for (const q of quizzes) {
+    const at = new Date(q.created_at);
+    if (Number.isNaN(at.getTime())) continue;
+    if (!newestAll || at > newestAll) newestAll = at;
+    if (q.group_id != null && (!newestOf.get(q.group_id) || at > newestOf.get(q.group_id)!)) newestOf.set(q.group_id, at);
+  }
   const hubs = series
     .filter((row) => row.quizzes >= site.seo.minPublishedForIndexableHub)
-    .map((row): SitemapEntry => ({ path: `/${row.group.slug}-quiz`, changeFrequency: 'weekly', priority: 0.8 }));
+    .map((row): SitemapEntry => {
+      const at = newestOf.get(row.group.id);
+      return { path: `/${row.group.slug}-quiz`, ...(at ? { lastModified: at } : {}), changeFrequency: 'weekly', priority: 0.8 };
+    });
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));
   const plays = quizzes.filter((q) => !belowQuizFloor(q.question_count ?? QUIZ_MIN_QUESTIONS))
     .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
@@ -227,6 +275,10 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
     { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
+  ];
+  const home: SitemapEntry[] = [
+    { path: '/', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'daily', priority: 1 },
+    { path: '/series', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'weekly', priority: 0.8 },
   ];
   return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays];
 }
