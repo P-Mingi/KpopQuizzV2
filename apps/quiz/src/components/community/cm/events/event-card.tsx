@@ -24,7 +24,51 @@ export function whenLabel(startIso: string): string {
   return `${day} ${time}`;
 }
 
-export function EventCard({ event, hostHandle, spaceName, nowMs }: { event: CmEventOut; hostHandle?: string | null; spaceName?: string; nowMs: number }): React.ReactElement | null {
+/** Where the card is drawn: the meta line differs per board (S33 editor preview, S04 overview, S02 home, S01 hub). */
+export type EventContext = 'editor' | 'space' | 'home' | 'hub';
+
+const KIND_LABEL: Readonly<Record<string, string>> = { office_hours: 'Office hours', quiz_night: 'Quiz night', comeback: 'Comeback week room', episode: 'Episode night room', other: 'Event' };
+const isRoomKind = (kind: string): boolean => kind === 'comeback' || kind === 'episode';
+
+/** The meta line of a card, by board. It never repeats the space label that the title carries. */
+export function eventMeta(
+  event: Pick<CmEventOut, 'kind' | 'live_room_code'>,
+  ctx: { context: EventContext; hostHandle?: string | null | undefined; spaceName?: string | undefined; siteOn?: string | undefined; countText?: string | null | undefined },
+): string[] {
+  const host = ctx.hostHandle ? `with @${ctx.hostHandle}` : null;
+  const live = event.kind === 'quiz_night' && event.live_room_code ? 'Live room' : null;
+  const room = isRoomKind(event.kind) ? 'Event room' : '#general';
+  const kind = KIND_LABEL[event.kind] ?? 'Event';
+  let parts: Array<string | null>;
+  if (ctx.context === 'space') parts = [isRoomKind(event.kind) ? null : '#general', kind, live];
+  else if (ctx.context === 'hub') parts = [host, ctx.siteOn ?? null];
+  else if (ctx.context === 'home') parts = event.kind === 'quiz_night' ? [host, live] : [ctx.spaceName || null, room];
+  else parts = [host, kind, live];
+  return [...parts, ctx.countText ?? null].filter((x): x is string => Boolean(x));
+}
+
+/** The chat room of an event: its channel when the page knows the channels, else #general for the kinds that happen there. Null when unknown. */
+export function eventRoomHref(event: Pick<CmEventOut, 'kind' | 'channel_id'>, spaceSlug: string, channels?: ReadonlyArray<{ id: number; slug: string }>): string | null {
+  const ch = event.channel_id !== null ? channels?.find((c) => c.id === event.channel_id) : undefined;
+  if (ch) return `/community/${spaceSlug}/chat/${ch.slug}`;
+  return isRoomKind(event.kind) ? null : `/community/${spaceSlug}/chat/general`;
+}
+
+interface CardProps {
+  event: CmEventOut;
+  /** The host: the staff member who created the event. */
+  hostHandle?: string | null | undefined;
+  /** The space label fans read ("STAY space"). */
+  spaceName?: string | undefined;
+  /** "on kpopquiz.org" (hub cards). */
+  siteOn?: string | undefined;
+  context?: EventContext;
+  /** The chat room of the event, for "Read the room" on an ended card. */
+  roomHref?: string | null | undefined;
+  nowMs: number;
+}
+
+export function EventCard({ event, hostHandle, spaceName, siteOn, context = 'editor', roomHref = null, nowMs }: CardProps): React.ReactElement | null {
   const viewer = useCmViewer();
   const signIn = useSignIn();
   const toast = useUxToast();
@@ -52,9 +96,9 @@ export function EventCard({ event, hostHandle, spaceName, nowMs }: { event: CmEv
       <div className="cm-spacer" style={{ minWidth: 200 }}>
         <div className="cm-meta"><strong suppressHydrationWarning>{whenLabel(event.starts_at)}</strong>{live ? <span className="cm-pill cm-pill-live">Happening now</span> : null}{ended ? <span className="cm-pill">Ended</span> : null}{cancelled ? <span className="cm-pill cm-pill-warn">Cancelled</span> : null}</div>
         <div className="cm-h3 cm-event-title">{event.title}</div>
-        <div className="cm-meta">{[hostHandle ? `with @${hostHandle}` : null, spaceName || null, event.kind === 'quiz_night' && event.live_room_code ? 'Live room' : null, countText || null].filter(Boolean).join(' \u00b7 ')}</div>
+        <div className="cm-meta">{cancelled ? `Cancelled by @${hostHandle ?? 'staff'}.${event.body?.trim() ? ` ${event.body.trim()}` : ''}` : eventMeta(event, { context, hostHandle, spaceName, siteOn, countText }).join(' \u00b7 ')}</div>
       </div>
-      {cancelled ? null : ended ? null : live && event.live_room_code ? (
+      {cancelled ? null : ended ? (roomHref ? <UxButton variant="ghost" size="sm" icon="book" href={roomHref}>Read the room</UxButton> : null) : live && event.live_room_code ? (
         <UxButton variant="primary" size="sm" href={`/join/${encodeURIComponent(event.live_room_code)}`}>Open the Live room</UxButton>
       ) : (
         <UxButton variant={on ? 'primary' : 'ghost'} size="sm" icon={on ? 'check' : 'bell'} aria-pressed={on} onClick={() => void toggle()}>{on ? 'Reminder set' : 'Remind me'}</UxButton>

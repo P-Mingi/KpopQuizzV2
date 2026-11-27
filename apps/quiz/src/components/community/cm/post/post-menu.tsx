@@ -28,8 +28,10 @@ interface Props {
   space?: Pick<CmSpaceView, 'site_id' | 'name' | 'fandom_name' | 'kind' | 'rules_extra'>; moveTargets?: ReadonlyArray<{ id: number; name: string }>;
 }
 
+/** The staff menu of a post, exactly the six items of board S09 crop 9, in its order. Warn, Mute and Ban belong to the fan's sheet, not to the post menu. */
+export const POST_STAFF_ORDER = ['hide', 'lock', 'pin', 'feature', 'move', 'spoiler'] as const;
 /** The board's wording of the staff items (S09 crop 9). */
-const STAFF_LABEL: Record<string, string> = { lock: 'Lock comments', spoiler: 'Mark spoiler', move: 'Move to another space' };
+const STAFF_LABEL: Record<(typeof POST_STAFF_ORDER)[number], string> = { hide: 'Hide', lock: 'Lock comments', pin: 'Pin', feature: 'Feature', move: 'Move to another space', spoiler: 'Mark spoiler' };
 
 export function ShareButton({ url, title }: { url: string; title: string }): React.ReactElement {
   const toast = useUxToast();
@@ -56,7 +58,8 @@ export function PostMenu({ postId, authorId, spaceId, spaceSlug, held, pinned = 
   if (!mine && !staff) return null;
   const mineSpace = v.status === 'in' ? v.me.spaces.find((s) => s.space_id === spaceId) : undefined;
   const staffRole: StaffRole | null = v.status !== 'in' ? null : v.me.staff_role ?? (mineSpace?.role === 'space_admin' ? 'space_admin' : mineSpace?.role === 'moderator' ? (mineSpace.probation ? 'probation' : 'moderator') : null);
-  const items = staffRole ? staffMenuItems(staffRole, 'post').filter((i) => i.id !== 'pin' && i.id !== 'block_gif') : [];
+  const items = staffRole ? staffMenuItems(staffRole, 'post') : [];
+  const itemOf = (id: string): (typeof items)[number] | undefined => items.find((i) => i.id === id);
   const ctx: SheetContext | null = staffRole && space ? { role: staffRole, spaceRules: space.rules_extra, now: new Date(), target: { type: 'post', id: String(postId), spaceId, site: space.site_id, spaceName: spaceLabel(space), spaceSlug, channel: null, authorHandle, noun: 'post', excerpt: null, reasons: [], reportCount: 0, reportId: null, status: held ? 'held' : 'visible' } as SheetContext['target'] } : null;
 
   async function feature(): Promise<void> {
@@ -82,12 +85,18 @@ export function PostMenu({ postId, authorId, spaceId, spaceSlug, held, pinned = 
           <div className="cm-profile" role="menu">
             {mine ? <Link role="menuitem" className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/write?edit=${postId}`} onClick={close}>Edit</Link> : null}
             {mine ? <button role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" onClick={() => { close(); setConfirm(true); }}>Delete</button> : null}
-            {staff && !held ? <button role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" onClick={() => { close(); void pin(); }}>{pinned ? 'Unpin' : 'Pin'}</button> : null}
-            {items.map((i) => (
-              <button key={i.id} role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" disabled={i.disabled || !ctx} title={i.why ?? undefined} onClick={() => { close(); setSheet(i.id === 'lock' && locked ? ['unlock'] : i.picks); }}>{i.id === 'lock' && locked ? 'Unlock comments' : STAFF_LABEL[i.id] ?? i.label}</button>
-            ))}
-            {staff && !held ? <button role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" onClick={() => { close(); void feature(); }}>{featured ? 'Unfeature' : 'Feature'}</button> : null}
-            {staff ? <Link role="menuitem" className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?target=post:${postId}`} onClick={close}>Mod tools</Link> : null}
+            {staff ? POST_STAFF_ORDER.map((id) => {
+              const i = itemOf(id);
+              const label = id === 'lock' && locked ? 'Unlock comments' : id === 'pin' && pinned ? 'Unpin' : id === 'feature' && featured ? 'Unfeature' : STAFF_LABEL[id];
+              const off = id === 'pin' || id === 'feature' ? held || Boolean(i?.disabled) : !i || i.disabled || !ctx;
+              const run = (): void => {
+                close();
+                if (id === 'pin') void pin();
+                else if (id === 'feature') void feature();
+                else if (i) setSheet(id === 'lock' && locked ? ['unlock'] : i.picks);
+              };
+              return <button key={id} role="menuitem" type="button" className="ux-btn ux-btn-quiet ux-btn-sm" disabled={off} {...(i?.why ? { title: i.why } : {})} onClick={run}>{label}</button>;
+            }) : null}
           </div>
         )}
       </UxPopover>

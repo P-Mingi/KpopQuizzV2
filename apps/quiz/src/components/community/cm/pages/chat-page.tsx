@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { UxPage } from '@/components/ux-v1/page';
 import { chatOn, gifProvider } from '@/lib/community/flags';
 import { readSpace } from '@/lib/community/server/reads';
+import { fandomWord, spaceLabel } from '@/lib/community/space-label';
 
 import { ChatIsland } from '../chat/chat-island';
 import { copyFor } from '../copy';
@@ -38,7 +39,7 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
   const ch = channels.find((c) => c.id === room.id);
   const copy = copyFor(site);
   const chatSpace = {
-    id: space.id, name: space.name, displayName: space.kind === 'lounge' ? copy.loungeName : space.name, fandomName: space.fandom_name, slug, kind: space.kind, siteId: site,
+    id: space.id, name: space.name, displayName: space.kind === 'lounge' ? copy.loungeName : spaceLabel(space), word: space.kind === 'lounge' ? copy.loungeName : fandomWord(space), fandomName: space.fandom_name, slug, kind: space.kind, siteId: site,
     initials: initialsOf(space.name), color: space.color, textColor: space.text_color, status: space.status === 'resting' ? 'resting' as const : 'open' as const,
     overviewHref: base, postsHref: `${base}/posts`, rulesHref: '/community/rules', rules: space.rules_extra,
     openedLabel: space.opened_at ? `Opened ${new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(space.opened_at))}` : null,
@@ -47,7 +48,7 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
   return (
     <UxPage width="full" className="cm-page">
       <CmViewerProvider>
-        <div className="cm-page-pad" style={{ padding: '0 16px' }}><Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: base }, { label: `#${room.slug}` }]} /></div>
+        <div className="cm-page-pad" style={{ padding: '0 16px' }}><Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: base }, { label: `#${room.slug}` }]} /></div>
         <ChatIsland
           space={chatSpace as never} room={room} rooms={rooms} mods={mods}
           window={ch && ch.kind === 'event' ? { startsAt: ch.starts_at, endsAt: ch.ends_at } : null}

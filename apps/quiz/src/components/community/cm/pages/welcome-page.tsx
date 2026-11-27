@@ -3,10 +3,11 @@
 
 import { UxPage } from '@/components/ux-v1/page';
 import { readSpaces } from '@/lib/community/server/reads';
-import { fandomWord, spaceLabel } from '@/lib/community/space-label';
+import { spaceLabel } from '@/lib/community/space-label';
 import { SITE } from '@/lib/site/registry';
 
 import { OnboardingFlow } from '../onboarding/onboarding-flow';
+import { copyFor } from '../copy';
 import { CmViewerProvider } from '../viewer';
 
 import type { Suggestion } from '../onboarding/onboarding-flow';
@@ -25,7 +26,7 @@ export async function WelcomePage({ site, searchParams }: { site: SiteId; search
   const joinId = /^\d{1,12}$/.test(one('join') ?? '') ? Number(one('join')) : null;
   const spaces = ((await readSpaces(site)) ?? []).filter((s) => s.status === 'open');
   const joining = joinId ? spaces.find((s) => s.id === joinId) ?? null : null;
-  const suggestions: Suggestion[] = spaces.slice(0, 4).map((s) => ({ id: s.id, slug: s.slug, name: spaceLabel(s), kind: s.kind, why: s.kind === 'lounge' ? 'The room for every fan' : `Because you play ${fandomWord(s)} quizzes:` }));
+  const suggestions: Suggestion[] = spaces.slice(0, 4).map((s) => ({ id: s.id, slug: s.slug, name: spaceLabel(s), kind: s.kind, why: s.kind === 'lounge' ? `The room for every ${copyFor(site).fanNoun}` : `Because you play ${s.name} quizzes:` }));
   return (
     <UxPage width="text" className="cm-page">
       <CmViewerProvider>

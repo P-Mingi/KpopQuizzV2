@@ -38,9 +38,9 @@ import type { AttachedGif } from '../gifs/gif-attachment';
 // Lane B's picker: loaded on the first open only (the same way chat/composer.tsx does).
 const GifPicker = dynamic(() => import('../gifs/gif-picker'), { ssr: false });
 
-interface TreeProps { spaceId: number; gifProvider: GifProvider | null; postId: number; initial: CmCommentPage | null; locked: boolean; returnTo: string; nowMs: number; loadFailed?: boolean }
+interface TreeProps { spaceId: number; gifProvider: GifProvider | null; postId: number; initial: CmCommentPage | null; locked: boolean; returnTo: string; nowMs: number; loadFailed?: boolean; /** "STAY space": the where of the report sheet. */ spaceName?: string }
 
-export function CommentTree({ spaceId, gifProvider, postId, initial, locked, returnTo, nowMs, loadFailed }: TreeProps): React.ReactElement {
+export function CommentTree({ spaceId, gifProvider, postId, initial, locked, returnTo, nowMs, loadFailed, spaceName }: TreeProps): React.ReactElement {
   const [page, setPage] = useState<CmCommentPage | null>(initial);
   const [sort, setSort] = useState<'top' | 'new'>('top');
   const [failed, setFailed] = useState(Boolean(loadFailed));
@@ -86,7 +86,7 @@ export function CommentTree({ spaceId, gifProvider, postId, initial, locked, ret
         <EmptyState title="Be the first to comment." />
       ) : (
         <GifListProvider>
-          {page.comments.map((c) => <CommentNode key={c.id} c={c} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={added} />)}
+          {page.comments.map((c) => <CommentNode key={c.id} c={c} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={added} {...(spaceName ? { spaceName } : {})} />)}
           {page.next_cursor ? <MoreTop postId={postId} cursor={page.next_cursor} sort={sort} onMore={(more) => setPage((p) => (p ? { ...p, comments: [...p.comments, ...more.comments], next_cursor: more.next_cursor } : more))} /> : null}
         </GifListProvider>
       )}
@@ -98,7 +98,7 @@ function MoreTop({ postId, cursor, sort, onMore }: { postId: number; cursor: str
   return <UxButton variant="ghost" size="sm" onClick={() => { void call<CmCommentPage>('GET', `/api/community/posts/${postId}/comments?sort=${sort}&cursor=${encodeURIComponent(cursor)}`).then((r) => { if (r.ok) onMore(r.data); }); }}>Show more comments</UxButton>;
 }
 
-function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs, onAdded }: { c: CmCommentOut; spaceId: number; gifProvider: GifProvider | null; postId: number; locked: boolean; returnTo: string; nowMs: number; onAdded: (c: CmCommentOut) => void }): React.ReactElement {
+function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs, onAdded, spaceName }: { spaceName?: string; c: CmCommentOut; spaceId: number; gifProvider: GifProvider | null; postId: number; locked: boolean; returnTo: string; nowMs: number; onAdded: (c: CmCommentOut) => void }): React.ReactElement {
   const [folded, setFolded] = useState(false);
   const [replying, setReplying] = useState(false);
   const [kids, setKids] = useState(c.children);
@@ -115,7 +115,7 @@ function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs,
 
   return (
     <div>
-      <CommentRow c={c} locked={locked} returnTo={returnTo} nowMs={nowMs} onReply={() => setReplying((r) => !r)} />
+      <CommentRow c={c} locked={locked} returnTo={returnTo} nowMs={nowMs} {...(spaceName ? { spaceName } : {})} onReply={() => setReplying((r) => !r)} />
       {replying && !locked ? (
         <div style={{ marginLeft: c.depth >= 2 ? 72 : (c.depth + 1) * 36 }}>
           <CommentComposer spaceId={spaceId} gifProvider={gifProvider} postId={postId} parentId={c.id} returnTo={returnTo} replyTo={c.author?.handle ?? null} onAdded={(n) => { onAdded(n); setKids((k) => [...k, n]); setReplying(false); }} />
@@ -124,7 +124,7 @@ function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs,
       {known > 0 || more > 0 ? (
         <div>
           {known > 2 ? <button type="button" className="cm-link-btn" style={{ marginLeft: (c.depth + 1) * 36 }} aria-expanded={!folded} onClick={() => setFolded((f) => !f)}>{folded ? `${known} replies hidden · Show` : 'Hide replies'}</button> : null}
-          {folded ? null : kids.map((k) => <CommentNode key={k.id} c={k} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={onAdded} />)}
+          {folded ? null : kids.map((k) => <CommentNode key={k.id} c={k} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={onAdded} {...(spaceName ? { spaceName } : {})} />)}
           {!folded && more > 0 ? <button type="button" className="cm-link-btn" style={{ marginLeft: (c.depth + 1) * 36 }} onClick={() => void loadMore()}>{`${more} more ${more === 1 ? 'reply' : 'replies'}`}</button> : null}
         </div>
       ) : null}
@@ -132,7 +132,7 @@ function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs,
   );
 }
 
-export function CommentRow({ c, locked, returnTo, nowMs, onReply }: { c: CmCommentOut; locked: boolean; returnTo: string; nowMs: number; onReply: () => void }): React.ReactElement {
+export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: { spaceName?: string; c: CmCommentOut; locked: boolean; returnTo: string; nowMs: number; onReply: () => void }): React.ReactElement {
   const viewer = useCmViewer();
   const autoplay = viewer.status === 'in' ? viewer.me.prefs.gif_autoplay : true;
   if (c.status === 'hidden' || c.status === 'deleted') {
@@ -163,7 +163,7 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply }: { c: CmComme
         <div className="cm-row-wrap">
           <HeartButton type="comment" id={c.id} count={c.heart_count} hearted={c.hearted} returnTo={returnTo} />
           {locked ? null : <button type="button" className="cm-link-btn" onClick={onReply}>Reply</button>}
-          <ReportButton targetType="comment" targetId={c.id} />
+          <ReportButton targetType="comment" targetId={c.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
         </div>
       </div>
     </div>

@@ -108,7 +108,7 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
           <EmptyState title="No posts yet. Ask the first question.">
             {readOnly ? null : <div className="cm-row-wrap" style={{ justifyContent: 'center', marginTop: 12 }}>
               {['Which era got you into this space?', 'What is your best score on a quiz here?', 'Which one should a new fan start with?'].map((p) => (
-                <Link key={p} className="ux-chip" href={`/community/${spaceSlug}/write?prompt=${encodeURIComponent(p)}`}>{p}</Link>
+                <WriteButton key={p} chip spaceSlug={spaceSlug} spaceName={spaceName} label={p} prompt={p} />
               ))}
             </div>}
           </EmptyState>

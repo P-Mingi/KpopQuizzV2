@@ -19,13 +19,16 @@ export type CmViewer =
 const Ctx = createContext<CmViewer>({ status: 'loading' });
 const Refresh = createContext<() => void>(() => {});
 
-export function CmViewerProvider({ children }: { children: React.ReactNode }): React.ReactElement {
+/** A space of the viewer state with the label fans read, present when the provider asked for `labels` (Settings). */
+export type CmViewerSpaceLabelled = CmViewerState['spaces'][number] & { label?: string };
+
+export function CmViewerProvider({ children, labels = false }: { children: React.ReactNode; labels?: boolean }): React.ReactElement {
   const [viewer, setViewer] = useState<CmViewer>({ status: 'loading' });
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!communityPublicOn()) return;
     let live = true;
-    void call<MeResponse & { signed_in: boolean }>('GET', '/api/community/me').then((r) => {
+    void call<MeResponse & { signed_in: boolean }>('GET', labels ? '/api/community/me?labels=1' : '/api/community/me').then((r) => {
       if (!live) return;
       if (!r.ok) { setViewer({ status: 'guest', gifsOn: false, chatOn: false }); return; }
       const d = r.data;
@@ -34,7 +37,7 @@ export function CmViewerProvider({ children }: { children: React.ReactNode }): R
       setViewer({ status: 'in', me: me as CmViewerState, gifsOn: gifs?.on === true, chatOn: chat_on === true });
     });
     return () => { live = false; };
-  }, [tick]);
+  }, [tick, labels]);
   const refresh = useMemo(() => () => setTick((n) => n + 1), []);
   return <Refresh.Provider value={refresh}><Ctx.Provider value={viewer}>{children}</Ctx.Provider></Refresh.Provider>;
 }

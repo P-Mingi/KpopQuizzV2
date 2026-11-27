@@ -11,7 +11,7 @@ import { cmAnon } from '@/lib/community/server/rpc';
 import { readBoard, readRequests } from '@/lib/community/server/reads';
 import { REQUEST_FLOOR_TEXT, requestShowsMeters } from '@/lib/community/floors';
 import { REQUEST_GOAL } from '@/lib/community/request-goals';
-import { spaceLabel, spaceLabelOf } from '@/lib/community/space-label';
+import { spaceLabel } from '@/lib/community/space-label';
 import { SITE_LABEL } from '@/lib/community/site';
 
 import { copyFor, SPACES_ERROR } from '../copy';
@@ -97,7 +97,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
 
         {upcoming.length > 0 ? (
           <section className="cm-section" aria-labelledby="cm-ev"><h2 id="cm-ev" className="cm-h2">Coming up</h2>
-            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} spaceName={spaceLabelOf((spaces ?? []).find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} />)}</div></section>
+            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} />)}</div></section>
         ) : null}
 
         <div className="cm-row-wrap" style={{ marginTop: 32 }}>

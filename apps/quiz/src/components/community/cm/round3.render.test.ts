@@ -1,0 +1,105 @@
+// COMMUNITY-1, lane C (CMC): the fidelity round after review 520261d. Event editor and cards (S33), the staff menu of a post (S09), the entry points (S35), the gone page label (S09).
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { copyFor } from './copy';
+import { askArticle } from './entry/hub-blocks';
+import { CommentsChatLine } from './entry/quiz-talk-entry';
+import { EventCard, eventMeta, eventRoomHref } from './events/event-card';
+import { EventEditor, limitMessage } from './events/event-editor';
+import { GoneProvider, PostGone } from './pages/post-gone';
+import { POST_STAFF_ORDER } from './post/post-menu';
+
+import type { ReactElement } from 'react';
+import type { CmEventOut } from '@/lib/community/contract.types';
+import type { CommunityEntry } from '@/lib/community/server/entry';
+
+const html = (el: ReactElement): string => renderToStaticMarkup(el);
+const NOW = Date.parse('2026-11-27T12:00:00Z');
+const ev = (o: Partial<CmEventOut> = {}): CmEventOut => ({
+  id: 1, space_id: 1, channel_id: null, kind: 'quiz_night', title: 'Quiz night in the K-pop Lounge', body: null, starts_at: new Date(NOW + 86_400_000).toISOString(), ends_at: new Date(NOW + 2 * 86_400_000).toISOString(),
+  live_room_code: 'KQ7F2', status: 'scheduled', created_by: 'u1', created_at: new Date(NOW).toISOString(), reminder_count: 12, reminded: false, live: false, ...o,
+});
+
+describe('EventEditor (S33)', () => {
+  const form = html(h(EventEditor, { spaceId: 1, generalChannelId: 5, aal: 2 }));
+  it('the kinds are a radio group with aria-checked and no aria-pressed (axe critical)', () => {
+    expect((form.match(/role="radio"/g) ?? []).length).toBe(4);
+    expect(form).toContain('role="radiogroup"');
+    expect(form).toContain('aria-checked="true"');
+    expect(form).not.toContain('aria-pressed');
+  });
+  it('Save event with Cancel beside it, the spoiler option only for a room kind', () => {
+    expect(form).toContain('>Save event<');
+    expect(form).toContain('>Cancel<');
+    expect(form).not.toContain('Spoiler room');
+  });
+  it('at aal1 the form is not drawn: two-step sign-in is needed', () => {
+    const out = html(h(EventEditor, { spaceId: 1, generalChannelId: 5, aal: 1 }));
+    expect(out).toContain('Two-step sign-in is needed');
+    expect(out).not.toContain('Save event');
+    expect(out).not.toContain('<form');
+  });
+  it('the limit error names the open room from data', () => {
+    const iso = '2026-12-07T12:00:00Z';
+    const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(iso));
+    const m = limitMessage({ slug: 'comeback-week', endsAt: iso });
+    expect(m.title).toBe('A space can have 1 open event room.');
+    expect(m.detail).toBe(`#comeback-week is open until ${day}. Pick #general, or end that room first. Event rooms last 7 days at most.`);
+    expect(limitMessage(null).detail).toBe('Pick #general, or end that room first. Event rooms last 7 days at most.');
+  });
+});
+
+describe('Event cards (S33, S04, S02, S01)', () => {
+  const quiz = ev();
+  it('the meta line follows each board and never repeats the space label of the title', () => {
+    expect(eventMeta(quiz, { context: 'editor', hostHandle: 'dawoon' })).toEqual(['with @dawoon', 'Quiz night', 'Live room']);
+    const office = ev({ kind: 'office_hours', live_room_code: null, title: 'Office hours with @lucie_stay' });
+    expect(eventMeta(office, { context: 'space' })).toEqual(['#general', 'Office hours']);
+    expect(eventMeta(office, { context: 'home', spaceName: 'STAY space', hostHandle: 'lucie_stay' })).toEqual(['STAY space', '#general']);
+    expect(eventMeta(quiz, { context: 'home', spaceName: 'K-pop Lounge', hostHandle: 'dawoon', countText: '12 reminders' })).toEqual(['with @dawoon', 'Live room', '12 reminders']);
+    expect(eventMeta(quiz, { context: 'hub', hostHandle: 'dawoon', siteOn: 'on kpopquiz.org' })).toEqual(['with @dawoon', 'on kpopquiz.org']);
+  });
+  it('an ended event has Read the room, a cancelled one says by whom and why', () => {
+    const ended = html(h(EventCard, { event: ev({ starts_at: new Date(NOW - 3 * 3600_000).toISOString(), ends_at: new Date(NOW - 3600_000).toISOString() }), nowMs: NOW, hostHandle: 'dawoon', roomHref: '/community/stray-kids/chat/general' }));
+    expect(ended).toContain('Ended');
+    expect(ended).toContain('Read the room');
+    expect(ended).toContain('href="/community/stray-kids/chat/general"');
+    const off = html(h(EventCard, { event: ev({ status: 'cancelled', body: 'See you next Friday.' }), nowMs: NOW, hostHandle: 'dawoon' }));
+    expect(off).toContain('Cancelled by @dawoon. See you next Friday.');
+    expect(html(h(EventCard, { event: ev({ status: 'cancelled' }), nowMs: NOW, hostHandle: 'dawoon' }))).toContain('Cancelled by @dawoon.<');
+  });
+  it('the room of an event: its channel, else #general for the kinds that happen there, else none', () => {
+    expect(eventRoomHref(ev({ kind: 'comeback', channel_id: 9 }), 'stray-kids', [{ id: 9, slug: 'comeback-week' }])).toBe('/community/stray-kids/chat/comeback-week');
+    expect(eventRoomHref(ev({ kind: 'office_hours', channel_id: null }), 'stray-kids')).toBe('/community/stray-kids/chat/general');
+    expect(eventRoomHref(ev({ kind: 'episode', channel_id: null }), 'stray-kids')).toBeNull();
+  });
+});
+
+describe('the space label, not the group name (S35, S17, S09)', () => {
+  const entry = (lounge: boolean): CommunityEntry => ({ space: { id: 1, slug: lounge ? 'lounge' : 'stray-kids', name: lounge ? 'K-pop Lounge' : 'Stray Kids', label: lounge ? 'K-pop Lounge' : 'STAY space', word: lounge ? null : 'STAY', lounge, members: '1,240 members' }, request: null });
+  it('the comments line says Join the STAY space, or the K-pop Lounge', () => {
+    expect(html(h(CommentsChatLine, { entry: entry(false) }))).toContain('>Join the STAY space</a>');
+    expect(html(h(CommentsChatLine, { entry: entry(true) }))).toContain('>Join the K-pop Lounge</a>');
+  });
+  it('the request card reads Ask for a BLACKPINK space, an ATEEZ space', () => {
+    expect(askArticle('BLACKPINK')).toBe('a');
+    expect(askArticle('ATEEZ')).toBe('an');
+    expect(askArticle('One Piece')).toBe('a');
+  });
+  it('the Lounge line of onboarding uses the site fan noun', () => {
+    expect(copyFor('kpop').fanNoun).toBe('K-pop fan');
+    expect(copyFor('anime').fanNoun).toBe('anime fan');
+  });
+  it('the gone page renders inside the label provider', () => {
+    // usePathname is empty outside the router, so the plain 404 shows here: the label shows on a post address only (e2e fidelity.spec).
+    expect(html(h(GoneProvider, { label: 'STAY space', children: h(PostGone) }))).toContain('Page not found');
+  });
+});
+
+describe('the staff menu of a post (S09 crop 9)', () => {
+  it('six items, in the board order: no Warn, Mute or Ban, no Mod tools', () => {
+    expect([...POST_STAFF_ORDER]).toEqual(['hide', 'lock', 'pin', 'feature', 'move', 'spoiler']);
+  });
+});

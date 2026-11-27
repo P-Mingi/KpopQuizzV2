@@ -23,7 +23,7 @@ export function ChannelList({ space, rooms, currentId }: { space: ChatSpace; roo
     <nav className="cmc-rooms" aria-label={CHAT.rooms}>
       <Link href={space.overviewHref} className="cmc-sp-h">
         <SpaceBadge space={space} />
-        <span><b>{space.displayName}</b><small>{space.fandomName ?? space.name} · Overview</small></span>
+        <span><b>{space.displayName}</b><small>{space.name} · Overview</small></span>
       </Link>
       <ul className="cmc-nav-tabs"><li><Link href={space.postsHref}>Posts</Link></li><li><span aria-current="page">Chat</span></li></ul>
       <h2 className="cmc-rooms-h">{CHAT.rooms}</h2>

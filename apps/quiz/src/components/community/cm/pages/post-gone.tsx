@@ -5,10 +5,18 @@
 // Any other unknown address under /community gets the plain 404 (fidelity review 14). The robots meta is noindex by the 404 itself.
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { createContext, useContext } from 'react';
 
 import { UxPage } from '@/components/ux-v1/page';
 
+// The space label ("STAY space") comes from the segment layout (gone-layout.tsx): a not-found file receives no params, a layout does.
+const GoneLabel = createContext<string | null>(null);
+export function GoneProvider({ label, children }: { label: string | null; children: React.ReactNode }): React.ReactElement {
+  return <GoneLabel.Provider value={label}>{children}</GoneLabel.Provider>;
+}
+
 export function PostGone(): React.ReactElement {
+  const label = useContext(GoneLabel);
   const path = usePathname() ?? '';
   const post = /^\/community\/([^/]+)\/p\/\d+/.exec(path);
   if (!post) {
@@ -28,8 +36,8 @@ export function PostGone(): React.ReactElement {
       <div className="cm-empty" role="status" data-testid="post-gone">
         <b style={{ fontSize: 28 }}>404</b>
         <h1 className="cm-h2">This post is gone</h1>
-        <p>Its author deleted it, or it was removed under the community rules. Nothing else from the space was touched.</p>
-        <Link className="ux-btn ux-btn-ghost" href={`/community/${post[1]}`}>Back to the space</Link>
+        <p>Its author deleted it, or it was removed under the community rules. Nothing else from {label ?? 'the space'} was touched.</p>
+        <Link className="ux-btn ux-btn-ghost" href={`/community/${post[1]}`}>Back to {label ?? 'the space'}</Link>
       </div>
     </UxPage>
   );

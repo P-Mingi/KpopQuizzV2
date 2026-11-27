@@ -7,10 +7,11 @@ import Link from 'next/link';
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { UxButton } from '@/components/ux-v1/button';
 import { postedTodayLine } from '@/lib/community/floors';
+import { spaceLabel } from '@/lib/community/space-label';
 
-import { EventCard } from '../events/event-card';
-import { StaffEvents } from './staff-events';
+import { EventCard, eventRoomHref } from '../events/event-card';
 import { PostCardView } from '../board/post-card';
+import { WriteButton } from '../board/write-button';
 import { pulseOf } from '../home/space-card';
 import { LoadError } from '../ui';
 
@@ -26,9 +27,11 @@ interface Props {
   nowMs: number;
   series: Series | null;
   seriesMap?: SeriesMap;
+  /** The channels of the space (the room of an event card). */
+  channels?: ReadonlyArray<{ id: number; slug: string }>;
 }
 
-export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, series, seriesMap }: Props): React.ReactElement {
+export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, series, seriesMap, channels }: Props): React.ReactElement {
   const owner = space.staff.find((s) => s.role === 'Owner') ?? space.staff[0];
   const pinned = board?.posts.find((p) => p.pinned) ?? null;
   const latest = (board?.posts ?? []).filter((p) => !p.pinned).slice(0, 5);
@@ -57,15 +60,14 @@ export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, s
         <section className="cm-section" aria-labelledby="cm-latest">
           <div className="cm-row"><h2 id="cm-latest" className="cm-h2" style={{ margin: 0 }}>Latest posts</h2><span className="cm-spacer" /><Link className="cm-link-btn" href={`/community/${space.slug}/posts`}>All posts</Link></div>
           {board === null ? <LoadError message="We could not load this. Try again." href={`/community/${space.slug}`} /> : latest.length === 0 ? (
-            <div className="cm-empty"><b>{space.member_count < 10 ? 'New space. Be one of the first to post.' : 'No posts yet. Ask the first question.'}</b>{space.status === 'open' ? <UxButton href={`/community/${space.slug}/write`} variant="primary" size="sm" icon="pen">Write a post</UxButton> : null}</div>
+            <div className="cm-empty"><b>{space.member_count < 10 ? 'New space. Be one of the first to post.' : 'No posts yet. Ask the first question.'}</b>{space.status === 'open' ? <WriteButton spaceSlug={space.slug} spaceName={spaceLabel(space)} /> : null}</div>
           ) : <ul className="cm-list">{latest.map((p) => <PostCardView key={p.id} post={p} spaceSlug={space.slug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} />)}</ul>}
         </section>
       </div>
       <aside className="cm-stack" aria-label="About this space">
         {next ? (
-          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} /></section>
+          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} context="space" roomHref={eventRoomHref(next, space.slug, channels)} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} /></section>
         ) : null}
-        {space.status === 'open' ? <StaffEvents spaceId={space.id} generalChannelId={space.chat_channel_id} /> : null}
         {chatOn && space.chat_channel_id !== null && space.status === 'open' ? (
           <section className="cm-card" aria-labelledby="cm-chat">
             <h2 id="cm-chat" className="cm-h3">#general</h2>

@@ -44,6 +44,7 @@ interface Props {
   url: string;
 }
 
+const fmtDay = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 const fmtDate = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
 export function PostView({ post, space, comments, commentsFailed, nowMs, moveTargets, series: spaceSeries, seriesMap, readMinutes, url }: Props): React.ReactElement {
@@ -69,7 +70,6 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
         {post.locked ? <span className="cm-pill">Locked</span> : null}
       </div>
       <h1>{post.title}</h1>
-      {post.cover?.kind === 'generated' ? <div className="cm-cover-gen" data-testid="post-cover" aria-hidden="true" style={{ ...(space.color ? { background: space.color } : {}), ...(space.text_color ? { color: space.text_color } : {}) }}><span>{post.title}</span></div> : null}
       <div className="cm-byline">
         {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={40} /> : null}
         <div>
@@ -80,6 +80,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
         <span className="cm-spacer" />
         <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} locked={post.locked} featured={post.featured} authorHandle={a?.handle ?? null} space={space} {...(moveTargets ? { moveTargets } : {})} />
       </div>
+      {post.cover?.kind === 'generated' ? <div className="cm-cover-gen" data-testid="post-cover" aria-hidden="true" style={{ ...(space.color ? { backgroundColor: space.color } : {}), ...(space.text_color ? { color: space.text_color } : {}) }}><span>{post.title}</span></div> : null}
       {gated ? (
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>
       ) : body}
@@ -89,9 +90,9 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
         {commentsLabel(post.comment_count) ? <span className="cm-muted">{commentsLabel(post.comment_count)}</span> : null}
         <span className="cm-spacer" />
         <ShareButton url={url} title={post.title} />
-        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} />
+        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />
       </div>
-      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
+      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} spaceName={spaceLabel(space)} />
     </article>
   );
 }

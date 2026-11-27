@@ -98,3 +98,23 @@ Please print the row. Nothing else is needed: the middleware already lets `/api/
 cannot print "Rules accepted on 23 Nov 2026" and "Age declared on 23 Nov 2026". Please add `rules_accepted_at: Iso | null` (`cm_profiles.rules_accepted_at`) and
 `age_declared_at: Iso | null` (`cm_ages.declared_at`) to `CmViewerState` and to `cm_viewer_state`. Settings reads both when present and prints the date; until
 they arrive it prints the sentence without a date (no invented date).
+
+## Round 6: fidelity review items (520261d)
+
+**R-C-22. The spoiler option of an event room (board S33).** The editor sends `spoiler_room` in `POST /api/community/events` (the body now accepts it), but
+`cm_event_upsert` has no `p_spoiler_room`, so the route cannot store it. Please add `p_spoiler_room boolean default null` to `cm_event_upsert` (it sets
+`cm_channels.spoiler_room` of the room the event opens) and to the contract; the route then forwards it.
+
+**R-C-23. Ended and cancelled events, and who cancelled (board S33 crops 5 and 6).** `cm_list_events` returns only scheduled events that have not ended, so the
+Ended card ("Read the room", 24 hours) and the Cancelled card never reach a page. Please return, for each space, events ended in the last 24 hours and
+cancelled ones not yet past their end, and add `cancelled_by` (uuid) to the event row. Until then the cards are built and tested, the canceller is the event host
+(`created_by`) and the note is the event description.
+
+**R-C-24 (to F0). TWINS rows for the new layouts (board S09 state 5).** The 404 of a removed post must name the space ("Nothing else from STAY space was touched."). A not-found file gets no params, so `app/cm-k/community/[space]/[[...rest]]/layout.tsx` and `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx` hand the label to it. `contract.test.ts` (F0) wants every screen file under `app/sites` in `twins.json`: please add rows 23k (anime, shared, mustImport `@/components/community/cm/pages/gone-layout`) and H-23 (hub, local), file `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx`, twin `app/cm-k/community/[space]/[[...rest]]/layout.tsx`, renders `components/community/cm/pages/gone-layout.tsx` and `post-gone.tsx`, owner CMC, in `TWINS.md` and `twins.json`, copied from rows 23h and H-22. The two TWINS.md rows are in R-C-24 below. Until it lands, that one F0 test names the layout file.
+
+TWINS.md rows for R-C-24 (insert 23k after 23h, H-23 after H-22; twins.json entries are the same fields as 23h and H-22 with `file` and `twin` ending in layout.tsx, `renders` the two files, `mustImport` as said):
+
+```
+| 23k | /community/{space}/** (layout of the not found) | `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx` | `app/cm-k/community/[space]/[[...rest]]/layout.tsx` | `@/components/community/cm/pages/gone-layout` | components/community/cm/pages/gone-layout.tsx, post-gone.tsx | T B V C N | CMC | shared | COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label ("Nothing else from STAY space was touched."). A not-found file gets no params, a layout does. The file is shared with row H-23. |
+| H-23 | /community/lounge/** (layout of the not found) | `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx` | `app/cm-k/community/[space]/[[...rest]]/layout.tsx` | (none) | components/community/cm/pages/gone-layout.tsx, post-gone.tsx | Tn Bf C | CMC | local | COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label ("Nothing else from STAY space was touched."). A not-found file gets no params, a layout does. The file is shared with row 23k. |
+```

@@ -90,7 +90,7 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
   if (rest.length === 0) {
     const [board, events] = await Promise.all([readBoard({ space: space.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }), readEvents({ space: space.id })]);
     const seriesMap = await loungeSeries(site, board?.posts ?? []);
-    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('overview')}<SpaceOverview space={space} board={board} events={events} chatOn={chat} chatPath={chatPath} nowMs={nowMs} series={series} seriesMap={seriesMap} /></CmViewerProvider></UxPage>;
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('overview')}<SpaceOverview space={space} board={board} events={events} chatOn={chat} chatPath={chatPath} nowMs={nowMs} series={series} seriesMap={seriesMap} channels={found.channels} /></CmViewerProvider></UxPage>;
   }
   if (rest.length === 1 && rest[0] === 'posts') {
     const q = parseBoardQuery(searchParams);

@@ -36,7 +36,7 @@ export const requestBody = obj({ target: pattern(/^[a-z0-9-]+$/, 1, 80), on: boo
 export const eventBody = obj({
   space: int(1), id: opt(int(1)), kind: lit('office_hours', 'quiz_night', 'comeback', 'episode', 'other'),
   title: str(1, 120), body: opt(str(0, 700)), starts_at: isoTime, ends_at: isoTime, channel: opt(int(1)),
-  live_room_code: opt(pattern(/^[A-Z0-9]+$/, 1, 12)), status: opt(lit('scheduled', 'cancelled', 'done')),
+  live_room_code: opt(pattern(/^[A-Z0-9]+$/, 1, 12)), status: opt(lit('scheduled', 'cancelled', 'done')), spoiler_room: opt(bool),
 });
 
 export const onboardBody = obj({ birth_ym: pattern(/^\d{4}-\d{2}-01$/), rules_version: int(1), bell_mentions: opt(bool), digest_weekly: opt(bool) });

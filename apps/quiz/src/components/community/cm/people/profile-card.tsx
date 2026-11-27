@@ -124,7 +124,7 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
                   <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
                   <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
                   <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
-                  <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} />
+                  <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} context={{ name: author.name || author.handle, handle: author.handle }} />
                 </>
               ) : null}
               {staff && spaceSlug && !self ? <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?member=${author.id}`}>Mod tools</Link> : null}

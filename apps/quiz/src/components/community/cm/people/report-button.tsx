@@ -8,15 +8,17 @@ import { UxButton } from '@/components/ux-v1/button';
 import { ReportSheet } from '../safety/report-sheet';
 import { useCmViewer } from '../viewer';
 
+import type { ReportContext } from '../safety/report-sheet';
 import type { ReportTarget } from '../safety/report-model';
 
-export function ReportButton({ targetType, targetId, spaceId, className }: { targetType: ReportTarget; targetId: string | number; spaceId?: number; className?: string }): React.ReactElement {
+/** `context` is the line of the sheet (S20): the author's name, handle and where the content is ("in STAY space"). */
+export function ReportButton({ targetType, targetId, spaceId, className, context }: { targetType: ReportTarget; targetId: string | number; spaceId?: number; className?: string; context?: ReportContext }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const v = useCmViewer();
   return (
     <>
       <UxButton variant="quiet" size="sm" className={className} onClick={() => setOpen(true)}>Report</UxButton>
-      <ReportSheet open={open} onClose={() => setOpen(false)} targetType={targetType} targetId={String(targetId)} {...(spaceId !== undefined ? { spaceId } : {})} signedIn={v.status === 'in'} />
+      <ReportSheet open={open} onClose={() => setOpen(false)} targetType={targetType} targetId={String(targetId)} {...(spaceId !== undefined ? { spaceId } : {})} {...(context ? { context } : {})} signedIn={v.status === 'in'} />
     </>
   );
 }
