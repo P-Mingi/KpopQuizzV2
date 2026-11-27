@@ -57,6 +57,7 @@ Every lane cites `CONTRACT.md`, `naming.md`, `LANES.md` and `defaults.md`. `cont
 | C3 | 4 | code (checker) | n/a | `CONTRACT.md`, `naming.md`, `registry.md`, `routes.md`, `flags-env.md`, `link-allowlist.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
 | RPT | 4 | docs | n/a | `CONTRACT.md`, `naming.md`, `manifest.md`, `LANES.md`, `defaults.md` |
 | CARDS | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| SEO2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 
 ## 2. What the files assign to each lane
 
@@ -102,6 +103,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | C3 | none | none | none | none | none | none | none |
 | RPT | none | none | none | none | none | none | none |
 | CARDS | none | none | none | none | none | none | none |
+| SEO2 | none | none | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
 the rows 8, 23 and 23b blocks built by a second lane (the owner cell's parenthesis: O5's This or that bonus on row
@@ -207,3 +209,4 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
   `link-allowlist.md`, `TWINS.md` 1.
 - **RPT**: `manifest.md` 2 (the exact SQL order for the owner).
 - **CARDS**: nothing beyond the four; its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
+- **SEO2**: nothing beyond the four; lot SEO-2 (the SEO of kpopquiz.org and bunnyverse.org after the November 2026 Google update, PRs SEO-2A and SEO-2B), spec `Claude outputs/seo2/SEO-2-prompt.txt` and its audits A1 to A7 (owner request of 2026-11-27).
