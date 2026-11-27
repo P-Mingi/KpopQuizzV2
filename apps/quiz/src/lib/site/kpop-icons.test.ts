@@ -154,7 +154,7 @@ describe('the addresses', () => {
   });
 });
 
-describe('anime and hub keep their icons, byte for byte', () => {
+describe('the anime icons are pinned here byte for byte; the hub icons are pinned by hub-icons.test.ts (D-133)', () => {
   // sha256 of the files on origin/main (3c10df8) before this change. The root files are what the copies of anime and hub equal (routing.test.ts, D-099).
   const BEFORE: Readonly<Record<string, string>> = {
     '/favicon.ico': '673bdd5159c3f99943291562c0b30cde692c4112a91b0597b89850739c0b497b',
