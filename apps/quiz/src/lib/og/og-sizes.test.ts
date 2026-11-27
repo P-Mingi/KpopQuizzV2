@@ -96,9 +96,17 @@ describe('/api/og/group/[slug] and /api/og/[slug] on an anime build', () => {
         }),
       };
     });
+    // Final review gap 2: the series image reads the cached series hub (the page's own read).
+    vi.doMock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
+    vi.doMock('@/lib/anime/series', async () => {
+      const actual = await vi.importActual<typeof import('@/lib/anime/series')>('@/lib/anime/series');
+      return { ...actual, getSeriesHub: async () => ({ group: { name: 'One Piece', quiz_count: 12 }, quizzes: Array.from({ length: 5 }, (_, i) => ({ slug: `q${i}` })) }) };
+    });
   });
   afterEach(() => {
     vi.doUnmock('@/lib/supabase/server');
+    vi.doUnmock('@/lib/anime/series');
+    vi.doUnmock('next/cache');
     vi.unstubAllEnvs();
   });
 

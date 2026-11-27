@@ -47,6 +47,8 @@ describe('every family tree draws one picture, the rabbit', () => {
 
 type Captured = { element: unknown; options: unknown };
 
+const logoReads = { n: 0 };
+
 describe('the routes on an anime build', () => {
   let fetchSpy: ReturnType<typeof vi.fn>;
 
@@ -84,10 +86,22 @@ describe('the routes on an anime build', () => {
       };
       return { createServerClient: async () => ({ from: (t: string) => chain(rows[t]) }) };
     });
+    // Final review gap 2: the series route reads the cached series hub (the page's own read), no longer the groups table. The hub's group row carries the unverified logo_url, as the
+    // real `select('*')` does, and counts its reads: the route must never touch it. groups.quiz_count (12, drafts included) differs from the 7 published quizzes on purpose.
+    logoReads.n = 0;
+    vi.doMock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
+    vi.doMock('@/lib/anime/series', async () => {
+      const actual = await vi.importActual<typeof import('@/lib/anime/series')>('@/lib/anime/series');
+      const group = { name: 'Mingi Saga', slug: 'mingi-saga', quiz_count: 12, get logo_url() { logoReads.n += 1; return UNVERIFIED; } };
+      const hub = { group, quizzes: Array.from({ length: 7 }, (_, i) => ({ slug: `q${i}` })) };
+      return { ...actual, getSeriesHub: async (slug: string) => (slug === 'mingi-saga' ? hub : null) };
+    });
   });
   afterEach(() => {
     vi.doUnmock('next/og');
     vi.doUnmock('@/lib/supabase/server');
+    vi.doUnmock('@/lib/anime/series');
+    vi.doUnmock('next/cache');
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -110,6 +124,7 @@ describe('the routes on an anime build', () => {
   it('GET /api/og/group/<slug> (a series with a logo_url): no fetch, no unverified address in the tree', async () => {
     const { GET } = await import('@/app/api/og/group/[slug]/route');
     check((await GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) })) as Response);
+    expect(logoReads.n).toBe(0);
   });
 
   it('GET /api/og/verse/<slug> (a series with a logo_url): 404 on an anime or hub build, no select of a logo, no fetch', async () => {
@@ -134,10 +149,14 @@ describe('the routes on an anime build', () => {
     }));
     const quiz = await import('@/app/api/og/[slug]/route');
     await quiz.GET(new Request('https://bunnyverse.org/anime/api/og/first-quiz') as never, { params: Promise.resolve({ slug: 'first-quiz' }) });
-    const group = await import('@/app/api/og/group/[slug]/route');
-    await group.GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) });
     expect(selects.length).toBeGreaterThan(0);
     expect(selects.join(' ')).not.toMatch(/cover_image_url|logo_url/);
+    // the series route selects nothing itself (it reads the cached hub) and never reads the logo of the row it is given
+    const before = selects.length;
+    const group = await import('@/app/api/og/group/[slug]/route');
+    await group.GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) });
+    expect(selects.length).toBe(before);
+    expect(logoReads.n).toBe(0);
   });
 });
 
