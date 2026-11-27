@@ -6,12 +6,14 @@
 // session, listed id, aal2); an admin at aal1 is sent to the TOTP code or setup page first.
 import AdminPage from '@/app/(site)/admin/page';
 import { CardsStatsView } from '@/components/anime/admin/cards-stats-admin';
+import { DleStatsView } from '@/components/anime/admin/dle-stats-admin';
 import { ImagesAdmin } from '@/components/anime/admin/images-admin';
 import { Segmented } from '@/components/ux-v1/segmented';
 import { UxPage } from '@/components/ux-v1/page';
 import { requireAdmin } from '@/lib/admin/guard';
 import { ADMIN_TABS, adminTabOf } from '@/lib/anime/admin-tabs';
 import { loadCardsStats, parseStatsQuery } from '@/lib/cards/admin-stats';
+import { loadDleStats, parseDleQuery } from '@/lib/dle/admin-stats';
 import { withBasePath } from '@/lib/site/base-path';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
@@ -39,6 +41,10 @@ export default async function AnimeAdminPage({ searchParams }: AdminProps): Prom
   // Owner, 2026-11-23: the KpopCards tab reads cards_admin_stats (SQL 128) with the service role, after the gate above; the filters are the URL.
   const cardsStats = tab === 'cards-stats' ? { query: parseStatsQuery(params) } : null;
   const cardsResult = cardsStats ? await loadCardsStats(createServiceRoleClient, cardsStats.query) : null;
+  // Owner, 2026-11-27: the Jeux du jour tab reads dle_admin_stats (SQL L43) with the service role, after the gate above; the period and the game are the URL.
+  // The day is the UTC dle day.
+  const dleQuery = tab === 'dle-stats' ? parseDleQuery(params) : null;
+  const dleResult = dleQuery ? await loadDleStats(createServiceRoleClient, dleQuery, new Date().toISOString().slice(0, 10)) : null;
   return (
     <UxPage width="wide" className="anime-adm-page">
       <h1 className="ux-h1">Admin</h1>
@@ -49,7 +55,7 @@ export default async function AnimeAdminPage({ searchParams }: AdminProps): Prom
           options={ADMIN_TABS.map((t) => ({ value: t.id, label: t.label, href: `/admin?tab=${t.id}` }))}
         />
       </div>
-      {tab === 'images' ? <ImagesAdmin /> : cardsStats && cardsResult ? <CardsStatsView result={cardsResult} query={cardsStats.query} /> : <AdminPage />}
+      {tab === 'images' ? <ImagesAdmin /> : dleQuery && dleResult ? <DleStatsView result={dleResult} query={dleQuery} /> : cardsStats && cardsResult ? <CardsStatsView result={cardsResult} query={cardsStats.query} /> : <AdminPage />}
     </UxPage>
   );
 }

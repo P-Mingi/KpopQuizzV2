@@ -1,0 +1,143 @@
+// DLE4 (owner, 2026-11-27): the pure part of the tab "Jeux du jour": the filters of the URL, the arguments of the call (the day is injected), the three states
+// of the answer and the view model. Nothing here reads the clock or a database.
+import { describe, expect, it } from 'vitest';
+
+import {
+  DEFAULT_DLE_QUERY, buildDleView, dleHref, dleStatsArgs, fmtDay, fmtDuration, isDleAnswer, loadDleStats, parseDleQuery,
+} from './admin-stats';
+import { FIXTURE_DLE_ANSWER } from './admin-stats-fixture';
+
+const TODAY = '2026-03-10';
+const rpcOf = (r: { data?: unknown; error?: { code?: string; message?: string } | null }) => () => ({ rpc: () => Promise.resolve({ data: r.data ?? null, error: r.error ?? null }) });
+
+describe('the filters of the URL', () => {
+  it('default to 7 days and every game, and ignore anything unknown or repeated', () => {
+    expect(parseDleQuery(undefined)).toEqual(DEFAULT_DLE_QUERY);
+    expect(parseDleQuery({ p: 'forever', g: 'drop table' })).toEqual(DEFAULT_DLE_QUERY);
+    expect(parseDleQuery({ p: ['today', '30d'], g: ['otakudle'] })).toEqual(DEFAULT_DLE_QUERY);
+  });
+  it('read a period and a known game', () => {
+    expect(parseDleQuery({ p: 'today', g: 'otakudle-one-piece' })).toEqual({ period: 'today', game: 'otakudle-one-piece' });
+    expect(parseDleQuery({ p: 'all' })).toEqual({ period: 'all', game: null });
+    expect(parseDleQuery({ p: '30d', g: 'kpopdle-idol' })).toEqual({ period: '30d', game: 'kpopdle-idol' });
+  });
+  it('make links that keep the other filter and leave the default out', () => {
+    expect(dleHref(DEFAULT_DLE_QUERY)).toBe('/admin?tab=dle-stats');
+    expect(dleHref(DEFAULT_DLE_QUERY, { period: 'all' })).toBe('/admin?tab=dle-stats&p=all');
+    expect(dleHref({ period: 'today', game: 'otakudle' }, { period: '7d' })).toBe('/admin?tab=dle-stats&g=otakudle');
+    expect(dleHref({ period: 'today', game: 'otakudle' }, { game: null })).toBe('/admin?tab=dle-stats&p=today');
+  });
+});
+
+describe('the arguments of the call', () => {
+  it('turn a period into inclusive UTC days from the injected day', () => {
+    expect(dleStatsArgs({ period: 'today', game: null }, TODAY)).toEqual({ p_from: TODAY, p_to: TODAY, p_game: null });
+    expect(dleStatsArgs({ period: '7d', game: null }, TODAY)).toEqual({ p_from: '2026-03-04', p_to: TODAY, p_game: null });
+    expect(dleStatsArgs({ period: '30d', game: 'otakudle' }, TODAY)).toEqual({ p_from: '2026-02-09', p_to: TODAY, p_game: 'otakudle' });
+    expect(dleStatsArgs({ period: 'all', game: null }, TODAY)).toEqual({ p_from: null, p_to: null, p_game: null });
+  });
+  it('cross a month and a year', () => {
+    expect(dleStatsArgs({ period: '7d', game: null }, '2027-01-03').p_from).toBe('2026-12-28');
+    expect(dleStatsArgs({ period: '30d', game: null }, '2028-03-01').p_from).toBe('2028-02-01');
+  });
+  it('refuse a day that is not YYYY-MM-DD', () => {
+    expect(() => dleStatsArgs(DEFAULT_DLE_QUERY, 'yesterday')).toThrow();
+  });
+});
+
+describe('the answer states', () => {
+  it('ready for a good answer, with the function called by its name and the arguments', async () => {
+    const calls: unknown[] = [];
+    const res = await loadDleStats(() => ({ rpc: (fn, args) => { calls.push([fn, args]); return Promise.resolve({ data: FIXTURE_DLE_ANSWER, error: null }); } }), DEFAULT_DLE_QUERY, TODAY);
+    expect(res).toEqual({ state: 'ready', data: FIXTURE_DLE_ANSWER });
+    expect(calls).toEqual([['dle_admin_stats', { p_from: '2026-03-04', p_to: TODAY, p_game: null }]]);
+  });
+  it('missing when L43 is not applied (PostgREST PGRST202 or Postgres 42883)', async () => {
+    expect(await loadDleStats(rpcOf({ error: { code: 'PGRST202', message: 'Could not find the function public.dle_admin_stats' } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'missing' });
+    expect(await loadDleStats(rpcOf({ error: { code: '42883', message: 'function dle_admin_stats does not exist' } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'missing' });
+  });
+  it('error for any other database error, an answer of the wrong shape and a call that throws', async () => {
+    expect(await loadDleStats(rpcOf({ error: { code: '57014', message: 'timeout' } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'error' });
+    expect(await loadDleStats(rpcOf({ data: { totals: {} } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'error' });
+    expect(await loadDleStats(() => { throw new Error('no network'); }, DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'error' });
+  });
+  it('the shape check wants ten bars and numbers', () => {
+    expect(isDleAnswer(FIXTURE_DLE_ANSWER)).toBe(true);
+    expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[0]!, dist: [1, 2] }] })).toBe(false);
+    expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, totals: { ...FIXTURE_DLE_ANSWER.totals, players: 'x' } })).toBe(false);
+    expect(isDleAnswer(null)).toBe(false);
+  });
+});
+
+describe('the formats', () => {
+  it('durations and days', () => {
+    expect(fmtDuration(null)).toBe('-');
+    expect(fmtDuration(45)).toBe('45 s');
+    expect(fmtDuration(80)).toBe('1 min 20 s');
+    expect(fmtDuration(120)).toBe('2 min');
+    expect(fmtDuration(3900)).toBe('1 h 5 min');
+    expect(fmtDay('2026-03-10')).toBe('10/03/2026');
+  });
+});
+
+describe('the view model', () => {
+  const v = buildDleView(FIXTURE_DLE_ANSWER);
+  it('the totals, French formatted', () => {
+    expect(v.totals.map((s) => [s.label, s.value])).toEqual([
+      ['Joueurs', '1 250'], ['Victoires', '905'], ['Abandons', '210'], ['Non terminées', '135'], ['Taux de victoire', '72,4 %'], ['Connectés', '310'], ['Invités', '940'],
+    ]);
+    expect(v.scope).toBe('Du 04/03/2026 au 10/03/2026');
+    expect(buildDleView({ ...FIXTURE_DLE_ANSWER, from: null, to: null }).scope).toBe('Depuis le début');
+    expect(buildDleView({ ...FIXTURE_DLE_ANSWER, from: TODAY, to: TODAY }).scope).toBe('Le 10/03/2026');
+  });
+  it('a card per game, in the order of the answer, with its label', () => {
+    expect(v.games.map((g) => g.label)).toEqual(['Kpopdle', 'Otakudle', 'Otakudle One Piece', 'Otakudle Dragon Ball']);
+    const k = v.games[0]!;
+    expect(k.stats.find((s) => s.label === 'Essais, médiane')?.value).toBe('5,0');
+    expect(k.stats.find((s) => s.label === 'Temps médian')?.value).toBe('3 min 35 s');
+    expect(k.empty).toBe(false);
+    expect(k.steps).toBeNull();
+  });
+  it('the bars: ten of them, the largest at 100, the others in proportion, all zero for an empty game', () => {
+    const k = v.games[0]!;
+    expect(k.bars).toHaveLength(10);
+    expect(k.bars.map((b) => b.label).slice(-2)).toEqual(['9', '10 ou plus']);
+    expect(k.bars[4]).toEqual({ label: '5', count: 62, width: 100 });
+    expect(k.bars[0]).toEqual({ label: '1', count: 12, width: 19 });
+    expect(Math.max(...k.bars.map((b) => b.width))).toBe(100);
+    const empty = v.games[3]!;
+    expect(empty.empty).toBe(true);
+    expect(empty.bars.every((b) => b.width === 0)).toBe(true);
+    expect(empty.stats.find((s) => s.label === 'Taux de victoire')?.value).toBe('-');
+  });
+  it('the hints, with the share, and a game with no win says so', () => {
+    expect(v.games[0]!.hints).toEqual([
+      { label: 'Nom du fandom', text: 'dès 5 erreurs : 162 sur 361 victoires (44,9 %)' },
+      { label: 'Initiale', text: 'dès 10 erreurs : 38 sur 361 victoires (10,5 %)' },
+    ]);
+    expect(v.games[3]!.hints[0]!.text).toBe('dès 10 erreurs, aucune victoire');
+  });
+  it('the two steps are for Otakudle only', () => {
+    const o = v.games[1]!;
+    expect(o.steps?.map((s) => [s.label, s.value])).toEqual([
+      ['Anime trouvé', '430'], ['Taux anime trouvé', '82,7 %'], ['Étape 1, essais', '2,8'], ['Étape 2, essais', '4,6'], ["Abandons à l'étape 1", '55'], ["Abandons à l'étape 2", '45'],
+    ]);
+    expect(v.games.filter((g) => g.steps).map((g) => g.id)).toEqual(['otakudle']);
+  });
+  it('the day rows keep the order of the answer', () => {
+    expect(v.days).toHaveLength(5);
+    expect(v.days[0]!.cells).toEqual(['10/03/2026', 'Kpopdle', '70', '52', '10', '8', '74,3 %', '5,2', '2']);
+  });
+  it('an unknown game id is drawn under its id', () => {
+    const w = buildDleView({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[0]!, game: 'future-game' }] });
+    expect(w.games[0]!.label).toBe('future-game');
+  });
+});
+
+describe('no dash', () => {
+  it('the module and the fixture hold no en dash, em dash or ellipsis character', async () => {
+    const { readFileSync } = await import('node:fs');
+    const re = new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}]`);
+    for (const f of ['admin-stats.ts', 'admin-stats-fixture.ts', '../../components/anime/admin/dle-stats-admin.tsx']) expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(re);
+  });
+});
