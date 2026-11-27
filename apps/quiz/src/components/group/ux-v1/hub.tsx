@@ -179,7 +179,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // everywhere on the page (rulebook 4.2): the published quizzes read here, not the
   // groups.quiz_count counter, and the playable songs, not the blindtest info read.
   const plus = category || slots ? null : hubPlus(g.slug);
-  const gc: GroupRow = plus ? { ...g, quiz_count: published } : g;
+  // SEO-2 S5 (rulebook 4.2, one number per page): every hub, not only the strengthened ones, counts what the page lists (the published quizzes read above), never the groups.quiz_count
+  // counter: the facts line, the visible FAQ answer, the FAQPage text and the numberOfItems of the CollectionPage then read one value.
+  const gc: GroupRow = { ...g, quiz_count: published };
   const asOf = new Date().toISOString();
   const scored = plus ? rankByMeasuredScore(quizzes) : null;
   const pooled = plus ? pooledScore(quizzes) : null;
@@ -327,6 +329,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         </ThemeTopics>
       ) : null;
 
+  // The second crumb: the same label and address as the visible link of the trail (SEO-2 S4).
+  const hubCrumb = slots
+    ? { name: slots.crumb.label, item: `${origin}${slots.crumb.href}` }
+    : category ? { name: 'Quizzes', item: `${origin}/quizzes` } : { name: 'Groups', item: `${origin}/groups` };
+
   const faqSection = faqItems.length > 0 ? (
     <section className="p3-faq" aria-labelledby="group-faq">
       <h2 id="group-faq" className="ux-h2">{slots?.labels.faq ?? 'Questions fans ask'}</h2>
@@ -343,14 +350,14 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   return (
     <UxPage width="wide" className="p3 p3-hub">
-      {/* Today's BreadcrumbList (Home > Quizzes > <Group> Quiz), unchanged. */}
+      {/* SEO-2 S4: the BreadcrumbList is the visible trail below (Groups / <Group>; Quizzes / General K-pop on the category hub; the series list on an anime hub), with the same labels. */}
       {jsonLdScript({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: joinSiteUrl(origin, '/') },
-          { '@type': 'ListItem', position: 2, name: 'Quizzes', item: `${origin}/quizzes` },
-          { '@type': 'ListItem', position: 3, name: `${g.name} Quiz` },
+          { '@type': 'ListItem', position: 2, ...hubCrumb },
+          { '@type': 'ListItem', position: 3, name: g.name },
         ],
       })}
 
@@ -614,8 +621,12 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         name: plus ? plus.h1 : `${g.name} Quizzes`,
         description: intro,
         url: `${origin}/${g.slug}-quiz`,
+        // SEO-2 S2 (A5 section 6.3): a stable @id and the WebSite it belongs to; `about` is the MusicGroup of every kpopquiz.org hub that has a fetched Wikidata item (the BTS file, else the ids the generations
+        // file holds, written by a script and never typed). The category hub and the series hubs of OtakuQuiz name no group.
+        '@id': `${origin}/${g.slug}-quiz#page`,
+        isPartOf: { '@id': `${origin.replace(/\/+$/, '')}/#website` },
         ...(contentDate ? { dateModified: contentDate.slice(0, 10) } : {}),
-        ...(plus ? (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })() : {}),
+        ...(category || slots ? {} : (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })()),
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: gc.quiz_count,
