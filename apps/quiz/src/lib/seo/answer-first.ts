@@ -18,6 +18,8 @@ export interface GroupFacts {
   memberCount: number | null;
   /** Playable blindtest songs for this group. */
   songCount: number;
+  /** False when the quiz list could not be read: the lead then prints no quiz count (no read, no number). Omitted means read. */
+  quizzesRead?: boolean;
 }
 
 /** The columns this module reads that `Group` does not declare yet. */
@@ -102,11 +104,14 @@ export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
   if (genLead) parts.push(genLead);
   if (g.origin_country) parts.push(`The group is from ${g.origin_country}.`);
 
-  parts.push(
-    g.quiz_count === 1
-      ? `On kpopquiz.org you can play 1 free fan-made ${g.name} quiz.`
-      : `On kpopquiz.org you can play ${g.quiz_count} free fan-made ${g.name} quizzes.`,
-  );
+  // No count when the quiz list could not be read: never a false "0 free quizzes" (a group that truly has none keeps its sentence).
+  if (facts.quizzesRead !== false) {
+    parts.push(
+      g.quiz_count === 1
+        ? `On kpopquiz.org you can play 1 free fan-made ${g.name} quiz.`
+        : `On kpopquiz.org you can play ${g.quiz_count} free fan-made ${g.name} quizzes.`,
+    );
+  }
   if (facts.songCount > 0) parts.push(`${facts.songCount} of their songs are playable in the blind test.`);
 
   // Trim from the tail if we overshot the window. Never pad to reach it.

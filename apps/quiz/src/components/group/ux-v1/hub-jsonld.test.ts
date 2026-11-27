@@ -11,6 +11,7 @@ import type { FlightValue } from '@/lib/o1-flight-tree';
 import type { Group } from '@/lib/db/types';
 
 const SRC = fileURLToPath(new URL('../../..', import.meta.url));
+const hubRead = vi.hoisted(() => ({ fails: false }));
 const flags = globalThis as { __v12?: boolean };
 
 const group = (over: Partial<Group>): Group => ({
@@ -43,20 +44,24 @@ vi.mock('@/lib/db/queries/group-hub', () => ({
 }));
 vi.mock('@/lib/db/queries/group-freshness', async (orig) => ({ ...(await orig<object>()), getGroupContentDate: async () => '2026-10-01T00:00:00Z' }));
 vi.mock('@/lib/ux-v1/p3/data', () => ({
-  getHubQuizzes: async () => HUB_QUIZZES,
+  getHubQuizzes: async () => { if (hubRead.fails) throw new Error('read failed'); return HUB_QUIZZES; },
   getGroupsIndex: async () => [],
   getPlayableSongs: async () => ({}),
   getGroupCommentsWithTeam: async () => [],
 }));
 vi.mock('@/lib/ux-v1/p3/growth-data', () => ({ getHubGrowth: async () => null }));
+// failClosed() shortens the page revalidate through unstable_cache, which needs the Next runtime; the test keeps its read-failure path and nothing else.
+vi.mock('@/lib/ux-v1/p3/reads', async (orig) => ({ ...(await orig<object>()), failClosed: async () => {} }));
 vi.mock('@/lib/ux-v12', () => ({ isUxV12: () => false }));
 
 let refs: Map<unknown, string>;
+// The first import of hub.tsx is slow; it is paid here (the hook budget), not inside the first test.
 beforeAll(async () => {
+  await import('@/components/group/ux-v1/hub');
   const found = await clientRefsOf(['components/group/ux-v1/hub.tsx'].map((f) => `${SRC}${f}`));
   expect(found.unloaded).toEqual([]);
   refs = found.refs;
-});
+}, 60_000);
 
 async function render(g: Group): Promise<FlightValue> {
   flags.__v12 = false;
@@ -150,5 +155,26 @@ describe('a kpopquiz.org group hub (ILLIT: not a strengthened hub)', () => {
     const crumb = catBlocks.find((b) => b['@type'] === 'BreadcrumbList') as { itemListElement: { name: string; item?: string }[] };
     expect(crumb.itemListElement[1]).toMatchObject({ name: 'Quizzes', item: 'https://kpopquiz.org/quizzes' });
     expect(textOf(cat, 'p3-crumb')).toContain('Quizzes');
+  });
+
+  it('S2/S3: a soloist is a Person (the Wikidata item of IU is a human item), never a MusicGroup', async () => {
+    const gen = groupGeneration('iu')!;
+    expect(gen.unlabelled).toBe('solo');
+    const page = ldBlocks(await render(group({ id: 21, name: 'IU', slug: 'iu', fandom_name: 'UAENA' }))).find((b) => b['@type'] === 'CollectionPage') as { about: Record<string, unknown> };
+    expect(page.about).toEqual({ '@type': 'Person', name: 'IU', sameAs: [`https://www.wikidata.org/wiki/${gen.wikidata}`, gen.wikipedia] });
+  });
+
+  it('S5: no read, no number. A failed quiz read prints no "0 free" lead and no numberOfItems', async () => {
+    hubRead.fails = true;
+    try {
+      const tree = await render(group({}));
+      const blocks = ldBlocks(tree);
+      const page = blocks.find((b) => b['@type'] === 'CollectionPage') as { mainEntity: Record<string, unknown> };
+      expect(page.mainEntity).not.toHaveProperty('numberOfItems');
+      expect(JSON.stringify(tree)).not.toContain('0 free fan-made');
+      expect(JSON.stringify(blocks)).not.toContain('0 free fan-made');
+    } finally {
+      hubRead.fails = false;
+    }
   });
 });

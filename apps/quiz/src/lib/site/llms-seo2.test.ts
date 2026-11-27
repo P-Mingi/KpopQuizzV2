@@ -28,6 +28,7 @@ describe('G2: the hub llms.txt', () => {
     expect(hubOpen).toContain(`It is run by ${FOUNDER.name}, the founder of kpopquiz.org, its sister site.`);
     expect(hubOpen).toContain('## Names');
     expect(hubOpen).toContain('- Our games are written "Kpopdle by Bunnyverse" and "Otakudle by Bunnyverse". Other games online also use the name Kpopdle; this file covers only ours, at https://bunnyverse.org/kpopdle.');
+    expect(hubOpen).toContain('- The anime quiz site is OtakuQuiz, at https://bunnyverse.org/anime.\n');
     expect(hubOpen).toContain('[About Bunnyverse](https://bunnyverse.org/about): who runs the site and how the games are made');
     expect(hubOpen).toContain('in two steps (the anime, then the character), spoiler-free');
   });

@@ -64,7 +64,7 @@ describe('llmsText', () => {
     expect(on).not.toContain('holds no quiz');
     expect(on).toContain('Kpopdle by Bunnyverse');
     expect(on).toContain('Otakudle by Bunnyverse');
-    // SEO-2 G2: every route is an absolute markdown link ([label](https://bunnyverse.org/path): ...), no longer a bare path.
+    // SEO-2 G2: every route is an absolute markdown link ([label](https://bunnyverse.org/path): text), no longer a bare path.
     for (const g of builtGames()) expect(on, g.path).toContain(`](${REGISTRY.hub.url}${g.path}):`);
     expect(on).toContain(`](${REGISTRY.hub.url}/daily):`);
     expect(on).toContain(`](${REGISTRY.hub.url}/kpopcards/odds):`);

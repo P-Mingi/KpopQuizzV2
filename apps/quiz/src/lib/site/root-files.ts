@@ -334,6 +334,8 @@ export function llmsText(
       kpopdle || otakudle
         ? `- Our games are written ${[kpopdle ? `"Kpopdle by ${name}"` : '', otakudle ? `"Otakudle by ${name}"` : ''].filter(Boolean).join(' and ')}.${kpopdle ? ` Other games online also use the name Kpopdle; this file covers only ours, at ${at(kpopdle.path)}.` : ''}\n`
         : '',
+      // A5 7.2 second line: with its zone open, the anime site is named the way the zone bullet names it.
+      ...openZoneChildren(children, raw).map((c) => `- The anime quiz site is ${c.brand.name}, at ${c.url}.\n`),
     ].join('');
     const offers = [burrow ? 'daily guessing games' : '', cards ? 'a free photocard game' : '', 'anime quizzes'].filter(Boolean);
     const here = [burrow ? 'The daily games' : '', cards ? 'KpopCards' : ''].filter(Boolean);

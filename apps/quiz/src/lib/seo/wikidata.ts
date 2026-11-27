@@ -39,5 +39,11 @@ export function musicGroupEntity(slug: string, name: string): Record<string, unk
   }
   const gen = groupGeneration(slug);
   if (!gen || !/^Q\d+$/.test(gen.wikidata)) return null;
-  return { '@type': 'MusicGroup', name, sameAs: [`https://www.wikidata.org/wiki/${gen.wikidata}`, gen.wikipedia] };
+  // A soloist is a person, not a MusicGroup: the Wikidata item of IU or Jennie is a human item.
+  return { '@type': gen.unlabelled === 'solo' ? 'Person' : 'MusicGroup', name, sameAs: [`https://www.wikidata.org/wiki/${gen.wikidata}`, gen.wikipedia] };
+}
+
+/** True when the act is a soloist in lib/generations (its entity is a Person). */
+export function isSoloist(slug: string): boolean {
+  return groupGeneration(slug)?.unlabelled === 'solo';
 }

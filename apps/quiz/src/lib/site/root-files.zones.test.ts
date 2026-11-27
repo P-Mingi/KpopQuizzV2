@@ -94,7 +94,8 @@ describe('the pure parts', () => {
       const text = llmsText(hub, [anime], closed);
       expect(text, String(closed)).not.toContain('/anime');
       expect(text, String(closed)).toContain('- [Privacy](https://bunnyverse.org/privacy): what one account shares between the sites\n');
-      expect(open.replace('- [OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: https://bunnyverse.org/anime/llms.txt)\n', '')).toBe(text);
+      // SEO-2 G2: the zone adds two lines when open, its bullet and its Names line.
+      expect(open.replace('- [OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: https://bunnyverse.org/anime/llms.txt)\n', '').replace('- The anime quiz site is OtakuQuiz, at https://bunnyverse.org/anime.\n', '')).toBe(text);
     }
   });
 

@@ -211,7 +211,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // Today's locked texts, from today's builders.
   // The category hub has its own lead and FAQ (the same array feeds the FAQPage JSON-LD).
   const groupFaqs = slots ? slots.faqs : cat ? cat.faqs : buildGroupFaqs(gc, memberCount, blindtest.qualifies);
-  const answerFacts = { memberCount, songCount: plus ? songs : blindtest.songs };
+  const answerFacts = { memberCount, songCount: plus ? songs : blindtest.songs, quizzesRead: got.quizzes !== READ_FAILED };
   const chunks = cat || slots ? [] : buildAnswerChunks(gc, answerFacts);
   const answerLead = cat ? cat.about : chunks.length > 0 ? buildAnswerFirst(gc, answerFacts) : '';
   // The generation answer shows its sources as links (the chunk text stays the plain version).
@@ -330,9 +330,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       ) : null;
 
   // The second crumb: the same label and address as the visible link of the trail (SEO-2 S4).
-  const hubCrumb = slots
-    ? { name: slots.crumb.label, item: `${origin}${slots.crumb.href}` }
-    : category ? { name: 'Quizzes', item: `${origin}/quizzes` } : { name: 'Groups', item: `${origin}/groups` };
+  // One object feeds the visible link and the BreadcrumbList item.
+  const crumb = slots ? slots.crumb : category ? { href: '/quizzes', label: 'Quizzes' } : { href: '/groups', label: 'Groups' };
+  const hubCrumb = { name: crumb.label, item: `${origin}${crumb.href}` };
 
   const faqSection = faqItems.length > 0 ? (
     <section className="p3-faq" aria-labelledby="group-faq">
@@ -362,7 +362,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       })}
 
       <nav className="ux-crumb p3-crumb" aria-label="Breadcrumb">
-        {slots ? <Link href={slots.crumb.href}>{slots.crumb.label}</Link> : category ? <Link href="/quizzes">Quizzes</Link> : <Link href="/groups">Groups</Link>}
+        <Link href={crumb.href}>{crumb.label}</Link>
         <span className="p3-sep" aria-hidden="true">/</span>
         <span aria-current="page">{g.name}</span>
       </nav>
@@ -629,7 +629,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         ...(category || slots ? {} : (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })()),
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: gc.quiz_count,
+          // A failed read prints no count (no read, no number).
+          ...(got.quizzes === READ_FAILED ? {} : { numberOfItems: gc.quiz_count }),
           itemListElement: initialQuizzes.slice(0, 10).map((q, i) => ({
             '@type': 'ListItem',
             position: i + 1,
