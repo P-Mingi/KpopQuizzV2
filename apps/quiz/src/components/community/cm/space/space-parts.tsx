@@ -11,6 +11,8 @@ import { JoinButton } from '../home/join-button';
 import { Banner, SpaceInitials } from '../ui';
 
 import { BanNote } from '../home/ban-note';
+import { copyFor } from '../copy';
+import { SITE } from '@/lib/site/registry';
 
 import { SanctionBanner } from './sanction-banner';
 
@@ -56,9 +58,10 @@ export function SpaceBanners({ space, loungePath }: { space: CmSpaceView; lounge
     <>
       {space.status === 'resting' ? (
         <Banner icon="moon">
-          <p><b>This space is resting.</b> Everything stays readable, nothing was deleted. {loungePath ? 'The talk goes on in the Lounge.' : ''}</p>
+          <p><b>This space is resting.</b></p>
+          <p>It was quiet for two months. Everything stays readable and nothing was deleted. It reopens when fans ask again.</p>
           <div className="cm-row-wrap">
-            {loungePath ? <Link className="ux-btn ux-btn-ghost ux-btn-sm" href={loungePath}>Go to the Lounge</Link> : null}
+            {loungePath ? <Link className="ux-btn ux-btn-ghost ux-btn-sm" href={loungePath}>Go to the {copyFor(SITE.id).loungeName}</Link> : null}
             <Link className="ux-btn ux-btn-ghost ux-btn-sm" href="/community/requests">Ask to reopen it</Link>
           </div>
         </Banner>

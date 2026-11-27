@@ -25,12 +25,16 @@ export interface P11Notification {
 
 /** Filters of the page (16.7 + prototype: All / Your quizzes / Social / Achievements).
  *  The two other categories (following, announcements) are listed under All. */
-export type P11Filter = 'all' | 'your_quizzes' | 'social' | 'achievements';
+export type P11Filter = 'all' | 'your_quizzes' | 'social' | 'achievements' | 'community';
+
+/** COMMUNITY-1 (board S19): the Community filter, only in a build with NEXT_PUBLIC_NET_COMMUNITY on (inlined); off, the list is today's. */
+const COMMUNITY_ON = process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true';
 export const P11_FILTERS: { value: P11Filter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'your_quizzes', label: 'Your quizzes' },
   { value: 'social', label: 'Social' },
   { value: 'achievements', label: 'Achievements' },
+  ...(COMMUNITY_ON ? [{ value: 'community' as const, label: 'Community' }] : []),
 ];
 
 const CATEGORY_OF_TYPE: Record<string, string> = Object.fromEntries(
@@ -50,6 +54,7 @@ const FILTER_ONLY: Partial<Record<P11Filter, readonly NotificationType[]>> = {
 
 export function matchesFilter(n: Pick<P11Notification, 'type'>, filter: P11Filter): boolean {
   if (filter === 'all') return true;
+  if (filter === 'community') return n.type.startsWith('cm_');
   return categoryOf(n.type) === filter || (FILTER_ONLY[filter] ?? []).includes(n.type as NotificationType);
 }
 

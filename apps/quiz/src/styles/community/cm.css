@@ -67,7 +67,8 @@ a.cm-card:hover { border-color: var(--ux-edge); box-shadow: var(--ux-shadow-card
 .cm-post-row { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; color: var(--ux-ink); text-decoration: none; }
 .cm-post-row:hover .cm-post-title { text-decoration: underline; }
 .cm-post-title { font-size: 17px; font-weight: 600; line-height: 1.35; }
-.cm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: var(--ux-muted); }
+.cm-meta > :is(span, time, a, strong):not([class]) + :is(span, time, a):not([class])::before { content: '\00b7' / ''; margin-right: 8px; }
+.cm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--ux-muted); }
 .cm-excerpt { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ux-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cm-count { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -138,6 +139,8 @@ a.cm-card:hover { border-color: var(--ux-edge); box-shadow: var(--ux-shadow-card
 
 /* editor */
 .cm-editor { display: flex; flex-direction: column; gap: 20px; }
+.cm-editor-cols { gap: 32px; }
+.cm-editor-cols > .cm-editor { min-width: 0; }
 .cm-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border: 1px solid var(--ux-line); border-radius: 12px; background: var(--ux-surface); }
 .cm-tool { min-width: 40px; min-height: 40px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ux-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .cm-tool[aria-pressed='true'] { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); }

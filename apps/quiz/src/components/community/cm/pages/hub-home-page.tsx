@@ -52,7 +52,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
           <p className="cm-lead">{copy.lead}</p>
         </header>
         <BanNote spaceId={null} />
-        <YourSpaces site="hub" loungeName={copy.loungeName} loungePath="/community/lounge" />
+        <YourSpaces site="hub" loungeName={copy.loungeName} loungePath="/community/lounge" labels={Object.fromEntries((spaces ?? []).map((x) => [x.id, spaceLabel(x)]))} />
         <WorldSwitch>
           <div className="cm-grid-2" style={{ marginTop: 24 }}>
             {worlds.map(([w, label]) => (

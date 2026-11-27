@@ -108,11 +108,16 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const arcs = series?.arcs ?? [];
     const flairs = FLAIRS_BY_KIND[kindOf(space, site)];
     const isLounge = site === 'anime' && space.kind === 'lounge';
-    const seriesChoices = isLounge ? (await readSeriesChoices()) ?? [] : [];
-    const editorSpaces = [{ id: space.id, slug: space.slug, name: spaceLabel(space), flairs, anime: site === 'anime' && series !== null, lounge: isLounge && seriesChoices.length > 0 }];
+    // The Space select of S11: this space and the Lounge of the site (the page lists the ones the fan belongs to).
+    const siteLounge = ((await readSpaces(site)) ?? []).find((x) => x.kind === 'lounge' && x.status === 'open' && x.id !== space.id) ?? null;
+    const seriesChoices = isLounge || (site === 'anime' && siteLounge) ? (await readSeriesChoices()) ?? [] : [];
+    const editorSpaces = [
+      { id: space.id, slug: space.slug, name: spaceLabel(space), flairs, anime: site === 'anime' && series !== null, lounge: isLounge && seriesChoices.length > 0 },
+      ...(siteLounge ? [{ id: siteLounge.id, slug: siteLounge.slug, name: spaceLabel(siteLounge), flairs: FLAIRS_BY_KIND[kindOf(siteLounge, site)], anime: false, lounge: site === 'anime' && seriesChoices.length > 0 }] : []),
+    ];
     const props = { spaces: editorSpaces, initialSpaceId: space.id, prompt, arcs, seriesChoices, photos: [], groupName: space.fandom_name ?? space.name, gifsOn: gifsOn(), gifProvider: gifProvider() };
     return (
-      <UxPage width="text" className="cm-page"><CmViewerProvider>
+      <UxPage width="wide" className="cm-page"><CmViewerProvider>
         <Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: base }, { label: edit ? 'Edit' : 'Write' }]} />
         {space.status !== 'open' ? <LoadError message="This space is resting. Everything stays readable." href={base} /> : edit ? <EditLoader postId={edit} editorProps={props} /> : <PostEditor {...props} />}
       </CmViewerProvider></UxPage>

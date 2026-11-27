@@ -74,7 +74,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
           <div className="cm-cols" style={{ marginTop: 8 }}>
             <div>
               <BanNote spaceId={null} />
-              <YourSpaces site={site} loungeName={copy.loungeName} loungePath={loungePath} />
+              <YourSpaces site={site} loungeName={copy.loungeName} loungePath={loungePath} labels={Object.fromEntries((spaces ?? []).map((x) => [x.id, spaceLabelOf(x)]))} />
               <section className="cm-section" id="cm-open" aria-labelledby="cm-open-h">
                 <h2 id="cm-open-h" className="cm-h2">Open spaces</h2>
                 {spaces === null ? <LoadError message={SPACES_ERROR} href="/community" /> : visible.length === 0 ? <p className="cm-muted">No space is open yet. Ask for the first one below.</p> : (
