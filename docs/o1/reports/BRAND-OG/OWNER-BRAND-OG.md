@@ -82,8 +82,9 @@ mettent à jour seuls.
    remontrer les couvertures. Le créateur coche "J'ai le droit d'utiliser cette image" avant de publier. Aucune série d'OtakuQuiz n'a
    de logo dans les données de départ. À décider plus tard si tu veux les fermer aussi.
 3. **La taille du texte.** Le tableau de BRAND-OG.md 2.3 (78 ou 60 px pour un titre de quiz, 100 px pour un nom de série) contredit la
-   règle du carré central de 560 px pour les textes longs. La règle du carré a gagné : la taille baisse jusqu'à 44 px au plus bas. Les
-   planches validées gardent leur taille exacte.
+   règle du carré central de 560 px pour les textes longs. La règle du carré a gagné. Un titre trop long baisse de taille et passe sur
+   trois lignes au plus, calculées sur la vraie largeur des lettres de la police. Il reste ainsi dans le recadrage de Google. Les planches
+   validées gardent leur taille et leurs lignes exactes.
 4. **GamersQuiz.** L'accent violet #6D28D9 suit la règle de couleur calculée. Les trois accents des planches (indigo, sarcelle, citron)
    sont reproduits tels quels, mais le violet n'a pas encore été validé par toi.
 5. **L'image d'un résultat partagé** (adresse avec `r`). Elle dessine les quatre derniers essais du joueur en rangées de cases. Les
