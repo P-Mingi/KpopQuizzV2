@@ -14,3 +14,8 @@ export function fandomWord(s: Pick<CmSpaceView, 'name' | 'fandom_name'>): string
   const f = s.fandom_name?.trim();
   return f ? f.replace(/\s+space$/i, '') || s.name : s.name;
 }
+
+/** The label of a space that may be missing (an event whose space is not in the list): '' then. */
+export function spaceLabelOf(s: Pick<CmSpaceView, 'kind' | 'name' | 'fandom_name'> | undefined): string {
+  return s ? spaceLabel(s) : '';
+}

@@ -51,8 +51,8 @@ export function EventCard({ event, hostHandle, spaceName, nowMs }: { event: CmEv
     <div className="cm-event" data-status={event.status} data-testid="event-card">
       <div className="cm-spacer" style={{ minWidth: 200 }}>
         <div className="cm-meta"><strong suppressHydrationWarning>{whenLabel(event.starts_at)}</strong>{live ? <span className="cm-pill cm-pill-live">Happening now</span> : null}{ended ? <span className="cm-pill">Ended</span> : null}{cancelled ? <span className="cm-pill cm-pill-warn">Cancelled</span> : null}</div>
-        <div className="cm-h3 cm-event-title">{event.title}{spaceName ? ` in ${spaceName}` : ''}</div>
-        <div className="cm-meta">{hostHandle ? <span>with @{hostHandle}</span> : null}{countText ? <span>{countText}</span> : null}</div>
+        <div className="cm-h3 cm-event-title">{event.title}</div>
+        <div className="cm-meta">{[hostHandle ? `with @${hostHandle}` : null, spaceName || null, event.kind === 'quiz_night' && event.live_room_code ? 'Live room' : null, countText || null].filter(Boolean).join(' \u00b7 ')}</div>
       </div>
       {cancelled ? null : ended ? null : live && event.live_room_code ? (
         <UxButton variant="primary" size="sm" href={`/join/${encodeURIComponent(event.live_room_code)}`}>Open the Live room</UxButton>

@@ -9,6 +9,7 @@ import { UxButton } from '@/components/ux-v1/button';
 import { postedTodayLine } from '@/lib/community/floors';
 
 import { EventCard } from '../events/event-card';
+import { StaffEvents } from './staff-events';
 import { PostCardView } from '../board/post-card';
 import { pulseOf } from '../home/space-card';
 import { LoadError } from '../ui';
@@ -64,6 +65,7 @@ export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, s
         {next ? (
           <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} /></section>
         ) : null}
+        {space.status === 'open' ? <StaffEvents spaceId={space.id} generalChannelId={space.chat_channel_id} /> : null}
         {chatOn && space.chat_channel_id !== null && space.status === 'open' ? (
           <section className="cm-card" aria-labelledby="cm-chat">
             <h2 id="cm-chat" className="cm-h3">#general</h2>

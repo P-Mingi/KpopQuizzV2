@@ -11,6 +11,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { UxButton } from '@/components/ux-v1/button';
 import { safeFetch } from '@/lib/error-handling';
 import { crossHref } from '@/lib/community/site';
+import { spaceLabelOf } from '@/lib/community/space-label';
 import { readBoard, readEvents, readRequests, readSpaces } from '@/lib/community/server/reads';
 import { getTodayDebate } from '@/lib/ux-v1/p8/rail';
 import { utcDate } from '@/lib/ux-v1/p8/format';
@@ -112,7 +113,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
                 {events === null ? <LoadError message="We could not load this. Try again." href="/community" /> : events.filter((e) => e.status !== 'done').length === 0 ? (
                   <p className="cm-muted">{site === 'anime' ? 'Episode night: not scheduled. Moderators post it here when one is planned.' : 'No event is scheduled. Moderators post them here.'}</p>
                 ) : (
-                  <div className="cm-stack">{events.filter((e) => e.status !== 'done').slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} spaceName={spaces?.find((s) => s.id === e.space_id)?.name ?? ''} />)}</div>
+                  <div className="cm-stack">{events.filter((e) => e.status !== 'done').slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} />)}</div>
                 )}
               </section>
 
