@@ -179,9 +179,9 @@ const fitSize = (max: number, longest: number, floor: number, em: number = EM_RO
 const EM_SERIES = 0.52;
 /** The widest a title line may draw, ink included: the centre square (560) less 10 px: the centred line sits about 3 px right of the middle (its last letter spacing is negative) and a run of wide capitals draws 5 px over its advances. */
 const LINE_MAX = 550;
-/** Below this size a two-line title becomes three lines; the last resort floor of the size is 24. */
+/** Below this size a two-line title becomes three lines; the last resort floor of the size is 14 (a 64 character title of the widest fallback glyphs needs about 17 px in three lines, and the square matters more than the size). */
 const READABLE = 44;
-const HARD_FLOOR = 24;
+const HARD_FLOOR = 14;
 
 /** The width of the ink of a line in em at size 1, without the letter spacing: the real advance of each glyph (lib/og/advances.ts) less the space left of the first and right of the last. */
 function lineEm(line: string): number {

@@ -55,6 +55,8 @@ describe('the centre square of the 120 px crop (x 285 to 915)', () => {
     'Guess the One Piece character from their silhouette',
     'WHO WANTS MORE MEGUMI MOMENTS WITH WHOLE WORLD WONDER MAGIC WARS',
     'WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWW',
+    'ŴŴŴŴŴŴŴŴŴŴŴŴŴŴ',
+    'Ŵŵ Ŵŵ ŴŴŴŴŴŴŴŴŴŴŴŴ ŴŴŴŴŴŴŴŴŴŴŴŴŴ ŴŴŴŴŴŴŴŴŴŴŴŴŴŴ ŴŴŴŴŴŴŴŴŴŴŴŴ',
   ])('long quiz title "%s" sits inside x 320 to 880 and the square', async (title) => {
     const { x, y } = await extents('anime-quiz', { title, questionCount: 10 });
     expect(x[0]).toBeGreaterThanOrEqual(320);
@@ -68,6 +70,7 @@ describe('the centre square of the 120 px crop (x 285 to 915)', () => {
     'WHO WANTS MORE MEGUMI MOMENTS WITH WHOLE WORLD WONDER MAGIC WARS',
     'Mobile Suit Gundam The Witch from Mercury Season Two',
     'Kaguya-sama: Love Is War - The First Kiss That Never Ends',
+    'ŴŴŴŴŴŴŴŴŴŴ',
   ])('long series name "%s" sits inside x 320 to 880 and the square', async (name) => {
     const { x, y } = await extents('anime-series', { name, quizCount: 12 });
     expect(x[0]).toBeGreaterThanOrEqual(320);
