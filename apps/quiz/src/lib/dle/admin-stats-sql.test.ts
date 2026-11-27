@@ -25,10 +25,15 @@ const U3 = '00000000-0000-4000-8000-0000000000a3';
 
 interface Game {
   game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number;
-  dist: number[]; signed_in: number; guests: number; median_solve_seconds: number | null; hints: { key: string; after: number; unlocked: number; wins: number; share: number | null }[];
-  steps?: { players: number; anime_found: number; anime_found_rate: number | null; avg_step1: number | null; avg_step2: number | null; give_ups_step1: number; give_ups_step2: number };
+  dist: number[]; signed_in: number; guests: number; median_solve_seconds: number | null; hints: Hint[];
+  steps?: Steps;
 }
-interface Day { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number; avg_guesses: number | null; median_guesses: number | null; first_try: number; signed_in: number; guests: number; median_solve_seconds: number | null }
+interface Hint { key: string; after: number; unlocked: number; wins: number; share: number | null }
+interface Steps { players: number; anime_found: number; anime_found_rate: number | null; avg_step1: number | null; avg_step2: number | null; give_ups_step1: number; give_ups_step2: number }
+interface Day {
+  date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number; avg_guesses: number | null; median_guesses: number | null; first_try: number;
+  signed_in: number; guests: number; median_solve_seconds: number | null; dist: number[]; hints: Hint[]; steps?: Steps;
+}
 interface Totals { players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; signed_in: number; guests: number }
 interface Answer { from: string | null; to: string | null; game: string | null; games: Game[]; days: Day[]; totals: Totals }
 
@@ -49,6 +54,7 @@ const gameOf = (a: Answer, id: string): Game => a.games.find((g) => g.game === i
 async function verify(file: string): Promise<void> {
   const lines = read(file).split('\n').filter((l) => l.startsWith('-- Verify:'));
   expect(lines.length).toBeGreaterThanOrEqual(2);
+  if (file === UP) expect(lines.length).toBeGreaterThanOrEqual(12);
   for (const line of lines) {
     const m = /^-- Verify: (select .*;)   expect (.*)$/.exec(line);
     expect(m, line).not.toBeNull();
@@ -140,10 +146,64 @@ describe('after L43', () => {
     const a = await stats(null, null);
     expect(a.totals).toEqual({ players: 16, wins: 10, give_ups: 4, unfinished: 2, win_rate: 62.5, signed_in: 3, guests: 13 });
     expect(a.days.map((d) => `${d.date} ${d.game}`)).toEqual([`${D3} kpopdle-idol`, `${D2} kpopdle-idol`, `${D2} otakudle`, `${D1} kpopdle-idol`, `${D1} otakudle`]);
-    expect(a.days.find((d) => d.date === D1 && d.game === 'kpopdle-idol')).toEqual({ date: D1, game: 'kpopdle-idol', players: 5, wins: 3, give_ups: 1, unfinished: 1, win_rate: 60, avg_guesses: 3.7, median_guesses: 3, first_try: 1, signed_in: 1, guests: 4, median_solve_seconds: 100 });
-    expect(a.days.find((d) => d.date === D2 && d.game === 'kpopdle-idol')).toEqual({ date: D2, game: 'kpopdle-idol', players: 3, wins: 2, give_ups: 1, unfinished: 0, win_rate: 66.7, avg_guesses: 7, median_guesses: 7, first_try: 0, signed_in: 1, guests: 2, median_solve_seconds: 310 });
+    expect(a.days.find((d) => d.date === D1 && d.game === 'kpopdle-idol')).toMatchObject({ date: D1, game: 'kpopdle-idol', players: 5, wins: 3, give_ups: 1, unfinished: 1, win_rate: 60, avg_guesses: 3.7, median_guesses: 3, first_try: 1, signed_in: 1, guests: 4, median_solve_seconds: 100 });
+    expect(a.days.find((d) => d.date === D2 && d.game === 'kpopdle-idol')).toMatchObject({ date: D2, game: 'kpopdle-idol', players: 3, wins: 2, give_ups: 1, unfinished: 0, win_rate: 66.7, avg_guesses: 7, median_guesses: 7, first_try: 0, signed_in: 1, guests: 2, median_solve_seconds: 310 });
     expect(a.days.find((d) => d.date === D3)).toMatchObject({ players: 1, wins: 1, win_rate: 100, avg_guesses: 5, median_guesses: 5, signed_in: 0, guests: 1, median_solve_seconds: 60 });
     expect(a.days.find((d) => d.date === D2 && d.game === 'otakudle')).toMatchObject({ players: 1, wins: 1, avg_guesses: 2, median_guesses: 2, guests: 1, median_solve_seconds: 30 });
+  });
+
+  it('every day carries its own distribution, hint shares and (otakudle only) two-step figures, exact on the seeded plays', async () => {
+    const a = await stats(null, null);
+    const day = (d: string, g: string): Day => a.days.find((x) => x.date === d && x.game === g)!;
+    // kpopdle-idol D1: wins in 1, 3 and 7 guesses; fandom (from 5 errors) opened by the 7 guesses win only; initial (from 10) by none
+    expect(day(D1, 'kpopdle-idol').dist).toEqual([1, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
+    expect(day(D1, 'kpopdle-idol').hints).toEqual([{ key: 'fandom', after: 5, unlocked: 1, wins: 3, share: 33.3 }, { key: 'initial', after: 10, unlocked: 0, wins: 3, share: 0 }]);
+    // D2: wins in 12 and 2 guesses (the 12 guesses win opens both hints)
+    expect(day(D2, 'kpopdle-idol').dist).toEqual([0, 1, 0, 0, 0, 0, 0, 0, 0, 1]);
+    expect(day(D2, 'kpopdle-idol').hints).toEqual([{ key: 'fandom', after: 5, unlocked: 1, wins: 2, share: 50 }, { key: 'initial', after: 10, unlocked: 1, wins: 2, share: 50 }]);
+    // D3: one win in 5 guesses, 4 errors: no hint
+    expect(day(D3, 'kpopdle-idol').dist).toEqual([0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+    expect(day(D3, 'kpopdle-idol').hints).toEqual([{ key: 'fandom', after: 5, unlocked: 0, wins: 1, share: 0 }, { key: 'initial', after: 10, unlocked: 0, wins: 1, share: 0 }]);
+    expect(day(D1, 'kpopdle-idol').steps).toBeUndefined();
+    // otakudle D1 (target alpha, with a voice actor): wins in 3, 1 and 6 guesses; only the 6 guesses win has 5 errors
+    expect(day(D1, 'otakudle').dist).toEqual([1, 0, 1, 0, 0, 1, 0, 0, 0, 0]);
+    expect(day(D1, 'otakudle').hints).toEqual([{ key: 'voice_actor_ja', after: 5, unlocked: 1, wins: 3, share: 33.3 }, { key: 'initial', after: 10, unlocked: 0, wins: 3, share: 0 }]);
+    // found the anime in 4 of 6 plays, first right guess at 2, 1, 2 (given up) and 4; guesses of the series 2, 1, 1 and 3; one give up before the anime, one after
+    expect(day(D1, 'otakudle').steps).toEqual({ players: 6, anime_found: 4, anime_found_rate: 66.7, avg_step1: 2.3, avg_step2: 1.8, give_ups_step1: 1, give_ups_step2: 1 });
+    // otakudle D2 (target beta, no hint): one win in 2 guesses, the anime found at the second guess
+    expect(day(D2, 'otakudle').dist).toEqual([0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(day(D2, 'otakudle').hints).toEqual([{ key: 'voice_actor_ja', after: 5, unlocked: 0, wins: 1, share: 0 }, { key: 'initial', after: 10, unlocked: 0, wins: 1, share: 0 }]);
+    expect(day(D2, 'otakudle').steps).toEqual({ players: 1, anime_found: 1, anime_found_rate: 100, avg_step1: 2, avg_step2: 1, give_ups_step1: 0, give_ups_step2: 0 });
+    // steps on the days of otakudle only
+    expect(a.days.map((d) => 'steps' in d)).toEqual(a.days.map((d) => d.game === 'otakudle'));
+  });
+
+  it('the days add up to the period: buckets to wins, then counts, buckets, hints and steps to the game figures', async () => {
+    const a = await stats(null, null);
+    const sum = (x: number[]): number => x.reduce((p, q) => p + q, 0);
+    for (const d of a.days) {
+      expect(sum(d.dist), `${d.date} ${d.game}`).toBe(d.wins);
+      expect(d.wins + d.give_ups + d.unfinished).toBe(d.players);
+      for (const h of d.hints) expect(h.wins).toBe(d.wins);
+    }
+    for (const g of a.games) {
+      const days = a.days.filter((d) => d.game === g.game);
+      for (const k of ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'] as const) expect(sum(days.map((d) => d[k])), `${g.game} ${k}`).toBe(g[k]);
+      expect(g.dist.map((_, i) => sum(days.map((d) => d.dist[i]!)))).toEqual(g.dist);
+      g.hints.forEach((h, i) => {
+        expect(days.every((d) => d.hints[i]!.key === h.key && d.hints[i]!.after === h.after), `${g.game} ${h.key}`).toBe(true);
+        expect(sum(days.map((d) => d.hints[i]!.unlocked))).toBe(h.unlocked);
+      });
+      if (g.steps) {
+        for (const k of ['players', 'anime_found', 'give_ups_step1', 'give_ups_step2'] as const) expect(sum(days.map((d) => d.steps![k])), `${g.game} ${k}`).toBe(g.steps[k]);
+      }
+    }
+    // a one-day window gives the day's figures, and a game filter keeps only that game's days with their detail
+    const one = await stats(D1, D1, 'otakudle');
+    expect(one.days).toHaveLength(1);
+    expect(one.days[0]!.dist).toEqual(one.games[0]!.dist);
+    expect(one.days[0]!.steps).toEqual(one.games[0]!.steps);
+    expect(one.days[0]!.hints).toEqual(one.games[0]!.hints);
   });
 
   it('the period and the game filters (both bounds inclusive)', async () => {

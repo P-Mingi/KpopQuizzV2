@@ -161,3 +161,8 @@ html.ux-v1[data-site="anime"] .anime-adm-dle-bar { display: block; height: 100%;
 html.ux-v1[data-site="anime"] .anime-adm-dle-bar-count { text-align: right; font-weight: 600; }
 html.ux-v1[data-site="anime"] .anime-adm-dle-hints { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ux-ink); }
 html.ux-v1[data-site="anime"] .anime-adm-dle-table th:nth-child(2), html.ux-v1[data-site="anime"] .anime-adm-dle-table td:nth-child(2) { text-align: left; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-table td.anime-adm-dle-detail-cell { position: static; padding: 0; white-space: normal; text-align: left; background: var(--ux-raised); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail { position: sticky; left: 0; box-sizing: border-box; width: min(560px, calc(100vw - 56px)); padding: 4px 10px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail > summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; color: var(--ux-pink-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail > summary:focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; border-radius: 4px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail-body { padding: 4px 0 12px; }

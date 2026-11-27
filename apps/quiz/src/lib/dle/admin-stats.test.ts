@@ -65,6 +65,8 @@ describe('the answer states', () => {
     expect(isDleAnswer(FIXTURE_DLE_ANSWER)).toBe(true);
     expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, games: [{ ...FIXTURE_DLE_ANSWER.games[0]!, dist: [1, 2] }] })).toBe(false);
     expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, totals: { ...FIXTURE_DLE_ANSWER.totals, players: 'x' } })).toBe(false);
+    expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, days: [{ ...FIXTURE_DLE_ANSWER.days[0]!, dist: [1] }] })).toBe(false);
+    expect(isDleAnswer({ ...FIXTURE_DLE_ANSWER, days: [{ ...FIXTURE_DLE_ANSWER.days[0]!, hints: undefined }] })).toBe(false);
     expect(isDleAnswer(null)).toBe(false);
   });
 });
@@ -125,8 +127,61 @@ describe('the view model', () => {
     expect(v.games.filter((g) => g.steps).map((g) => g.id)).toEqual(['otakudle']);
   });
   it('the day rows keep the order of the answer', () => {
-    expect(v.days).toHaveLength(5);
-    expect(v.days[0]!.cells).toEqual(['10/03/2026', 'Kpopdle', '70', '52', '10', '8', '74,3 %', '5,2', '5,0', '2', '20', '50', '3 min 25 s']);
+    expect(v.days).toHaveLength(8);
+    expect(v.days[0]!.cells).toEqual(['10/03/2026', 'Kpopdle', '211', '158', '31', '22', '74,9 %', '5,3', '5,0', '5', '61', '150', '3 min 25 s']);
+    expect(v.days.map((d) => `${d.date} ${d.game}`).slice(3, 5)).toEqual(['2026-03-10 otakudle-dragon-ball', '2026-03-09 kpopdle-idol']);
+  });
+  it('each day has its own bars (largest at 100, ten of them), hint shares and, for Otakudle only, its two steps', () => {
+    const k = v.days[0]!.detail;
+    expect(k.empty).toBe(false);
+    expect(k.bars).toHaveLength(10);
+    expect(k.bars[4]).toEqual({ label: '5', count: 27, width: 100 });
+    expect(k.bars[0]).toEqual({ label: '1', count: 5, width: 19 });
+    expect(k.bars[9]!.label).toBe('10 ou plus');
+    expect(k.hints).toEqual([
+      { label: 'Nom du fandom', text: 'dès 5 erreurs : 70 sur 158 victoires (44,3 %)' },
+      { label: 'Initiale', text: 'dès 10 erreurs : 16 sur 158 victoires (10,1 %)' },
+    ]);
+    expect(k.steps).toBeNull();
+    const o = v.days[1]!;
+    expect(o.game).toBe('otakudle');
+    expect(o.detail.steps?.map((s) => [s.label, s.value])).toEqual([
+      ['Anime trouvé', '193'], ['Taux anime trouvé', '84,3 %'], ['Étape 1, essais', '2,7'], ['Étape 2, essais', '4,5'], ["Abandons à l'étape 1", '24'], ["Abandons à l'étape 2", '20'],
+    ]);
+    expect(v.days.filter((d) => d.detail.steps).map((d) => d.game)).toEqual(['otakudle', 'otakudle']);
+    expect(v.days[3]!.detail.hints[0]!.label).toBe('Technique signature');
+  });
+  it('a day with no win says so and draws flat bars; a hint with no win says so', () => {
+    const day = { ...FIXTURE_DLE_ANSWER.days[3]!, wins: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hints: [{ key: 'initial', after: 10, unlocked: 0, wins: 0, share: null }] };
+    const d = buildDleView({ ...FIXTURE_DLE_ANSWER, days: [day] }).days[0]!;
+    expect(d.detail.empty).toBe(true);
+    expect(d.detail.bars.every((b) => b.width === 0)).toBe(true);
+    expect(d.detail.hints[0]!.text).toBe('dès 10 erreurs, aucune victoire');
+  });
+  it('the fixture is consistent: a day\'s buckets add up to its wins, and the days add up to the period figures of their game', () => {
+    const sum = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0);
+    for (const d of FIXTURE_DLE_ANSWER.days) {
+      expect(sum(d.dist), `${d.date} ${d.game}`).toBe(d.wins);
+      expect(d.wins + d.give_ups + d.unfinished).toBe(d.players);
+      expect(d.signed_in + d.guests).toBe(d.players);
+      for (const h of d.hints) expect(h.wins).toBe(d.wins);
+    }
+    for (const g of FIXTURE_DLE_ANSWER.games) {
+      const days = FIXTURE_DLE_ANSWER.days.filter((d) => d.game === g.game);
+      for (const k of ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'] as const) expect(sum(days.map((d) => d[k])), `${g.game} ${k}`).toBe(g[k]);
+      expect(g.dist.map((_, i) => sum(days.map((d) => d.dist[i]!))), g.game).toEqual(g.dist);
+      g.hints.forEach((h, i) => expect(sum(days.map((d) => d.hints[i]!.unlocked)), `${g.game} ${h.key}`).toBe(h.unlocked));
+      if (g.steps) {
+        expect(sum(days.map((d) => d.steps!.anime_found))).toBe(g.steps.anime_found);
+        expect(sum(days.map((d) => d.steps!.give_ups_step1))).toBe(g.steps.give_ups_step1);
+        expect(sum(days.map((d) => d.steps!.give_ups_step2))).toBe(g.steps.give_ups_step2);
+      } else {
+        expect(days.every((d) => d.steps === undefined)).toBe(true);
+      }
+    }
+    const t = FIXTURE_DLE_ANSWER.totals;
+    expect(sum(FIXTURE_DLE_ANSWER.days.map((d) => d.players))).toBe(t.players);
+    expect(sum(FIXTURE_DLE_ANSWER.days.map((d) => d.wins))).toBe(t.wins);
   });
   it('no hint of any game is drawn under its raw snake_case key (Dragon Ball has signature_technique)', () => {
     const hints = v.games.flatMap((g) => g.hints);

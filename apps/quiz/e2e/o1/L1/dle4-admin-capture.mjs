@@ -22,14 +22,22 @@ const SHOTS = [
   ['admin-dle-stats-missing-1440-light', '1440', 'light', '?state=missing'],
   ['admin-dle-stats-missing-390-light', '390', 'light', '?state=missing'],
 ];
+// The two main light shots open one day's disclosure (Otakudle, so the two steps show too). ONLY=tag1,tag2 retakes just those.
+const OPEN = new Set(['admin-dle-stats-1440-light', 'admin-dle-stats-390-light']);
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 try {
   for (const [tag, vp, scheme, qs] of SHOTS) {
+    if (ONLY && !ONLY.includes(tag)) continue;
     const context = await browser.newContext({ ...VIEWPORTS[vp], colorScheme: scheme, reducedMotion: 'reduce', locale: 'fr-FR' });
     const page = await context.newPage();
     await page.goto(`${BASE}/anime/zz-dle4-preview${qs}`, { waitUntil: 'networkidle', timeout: 120000 });
     await page.addStyleTag({ content: HIDE });
     await page.waitForSelector('[data-testid^="dle-stats"]', { timeout: 60000 });
+    if (OPEN.has(tag)) {
+      await page.click('[data-testid="dle-day-2026-03-10-otakudle"] > summary');
+      await page.locator('[data-testid="dle-day-2026-03-10-otakudle"]').scrollIntoViewIfNeeded();
+    }
     await page.waitForTimeout(500);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.screenshot({ path: path.join(OUT, `${tag}.png`), fullPage: true });

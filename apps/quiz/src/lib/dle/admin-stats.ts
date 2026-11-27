@@ -61,7 +61,10 @@ export interface DleGame {
   game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number;
   dist: number[]; signed_in: number; guests: number; median_solve_seconds: number | null; hints: DleHint[]; steps?: DleSteps;
 }
-export interface DleDay { date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number; signed_in: number; guests: number; median_solve_seconds: number | null }
+export interface DleDay {
+  date: string; game: string; players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; avg_guesses: number | null; median_guesses: number | null; first_try: number;
+  signed_in: number; guests: number; median_solve_seconds: number | null; dist: number[]; hints: DleHint[]; steps?: DleSteps;
+}
 export interface DleTotals { players: number; wins: number; give_ups: number; unfinished: number; win_rate: number | null; signed_in: number; guests: number }
 export interface DleAnswer { from: string | null; to: string | null; game: string | null; games: DleGame[]; days: DleDay[]; totals: DleTotals }
 
@@ -80,7 +83,8 @@ export function isDleAnswer(v: unknown): v is DleAnswer {
   if (!Array.isArray(v.games) || !Array.isArray(v.days)) return false;
   const gameOk = (g: unknown): boolean => isObj(g) && typeof g.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'].every((k) => isNum(g[k]))
     && Array.isArray(g.dist) && g.dist.length === 10 && g.dist.every(isNum) && Array.isArray(g.hints);
-  const dayOk = (d: unknown): boolean => isObj(d) && typeof d.date === 'string' && typeof d.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'].every((k) => isNum(d[k]));
+  const dayOk = (d: unknown): boolean => isObj(d) && typeof d.date === 'string' && typeof d.game === 'string' && ['players', 'wins', 'give_ups', 'unfinished', 'first_try', 'signed_in', 'guests'].every((k) => isNum(d[k]))
+    && Array.isArray(d.dist) && d.dist.length === 10 && d.dist.every(isNum) && Array.isArray(d.hints);
   return v.games.every(gameOk) && v.days.every(dayOk);
 }
 
@@ -127,10 +131,33 @@ export interface ViewGame {
   id: string; label: string; empty: boolean; stats: ViewStat[]; bars: ViewBar[];
   hints: { label: string; text: string }[]; steps: ViewStat[] | null;
 }
-export interface ViewDay { date: string; game: string; cells: string[] }
+export interface ViewDetail { empty: boolean; bars: ViewBar[]; hints: { label: string; text: string }[]; steps: ViewStat[] | null }
+export interface ViewDay { date: string; game: string; cells: string[]; detail: ViewDetail }
 export interface DleView { totals: ViewStat[]; games: ViewGame[]; days: ViewDay[]; scope: string }
 
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
+
+function buildBars(dist: readonly number[]): ViewBar[] {
+  const max = Math.max(0, ...dist);
+  return dist.map((count, i) => ({ label: DIST_LABELS[i] ?? String(i + 1), count, width: max === 0 ? 0 : Math.round((100 * count) / max) }));
+}
+function buildHints(hints: readonly DleHint[]): { label: string; text: string }[] {
+  return hints.map((h) => ({
+    label: HINT_LABELS[h.key] ?? h.key,
+    text: h.share === null ? `dès ${h.after} ${plural(h.after, 'erreur', 'erreurs')}, aucune victoire` : `dès ${h.after} ${plural(h.after, 'erreur', 'erreurs')} : ${fmtInt(h.unlocked)} sur ${fmtInt(h.wins)} ${plural(h.wins, 'victoire', 'victoires')} (${fmtPct(h.share)})`,
+  }));
+}
+function buildSteps(s: DleSteps | undefined): ViewStat[] | null {
+  if (!s) return null;
+  return [
+    { label: 'Anime trouvé', value: fmtInt(s.anime_found), hint: `Sur ${fmtInt(s.players)} ${plural(s.players, 'partie', 'parties')}` },
+    { label: 'Taux anime trouvé', value: fmtPct(s.anime_found_rate) },
+    { label: 'Étape 1, essais', value: fmtNum(s.avg_step1), hint: "Rang de l'essai qui trouve l'anime, moyenne" },
+    { label: 'Étape 2, essais', value: fmtNum(s.avg_step2), hint: "Essais sur l'anime du jour, celui qui le trouve compris, moyenne" },
+    { label: 'Abandons à l\'étape 1', value: fmtInt(s.give_ups_step1) },
+    { label: 'Abandons à l\'étape 2', value: fmtInt(s.give_ups_step2) },
+  ];
+}
 
 /** What the tab draws for an answer: every figure formatted, the bars as widths (the largest bar of a game is 100). */
 export function buildDleView(data: DleAnswer): DleView {
@@ -145,7 +172,6 @@ export function buildDleView(data: DleAnswer): DleView {
     { label: 'Invités', value: fmtInt(t.guests), hint: 'Parties sans compte' },
   ];
   const games: ViewGame[] = data.games.map((g) => {
-    const max = Math.max(0, ...g.dist);
     const stats: ViewStat[] = [
       { label: 'Joueurs', value: fmtInt(g.players) },
       { label: 'Victoires', value: fmtInt(g.wins) },
@@ -159,27 +185,15 @@ export function buildDleView(data: DleAnswer): DleView {
       { label: 'Invités', value: fmtInt(g.guests) },
       { label: 'Temps médian', value: fmtDuration(g.median_solve_seconds), hint: 'Du premier essai à la victoire' },
     ];
-    const bars: ViewBar[] = g.dist.map((count, i) => ({ label: DIST_LABELS[i] ?? String(i + 1), count, width: max === 0 ? 0 : Math.round((100 * count) / max) }));
-    const hints = g.hints.map((h) => ({
-      label: HINT_LABELS[h.key] ?? h.key,
-      text: h.share === null ? `dès ${h.after} ${plural(h.after, 'erreur', 'erreurs')}, aucune victoire` : `dès ${h.after} ${plural(h.after, 'erreur', 'erreurs')} : ${fmtInt(h.unlocked)} sur ${fmtInt(h.wins)} ${plural(h.wins, 'victoire', 'victoires')} (${fmtPct(h.share)})`,
-    }));
-    const s = g.steps;
-    const steps: ViewStat[] | null = s
-      ? [
-        { label: 'Anime trouvé', value: fmtInt(s.anime_found), hint: `Sur ${fmtInt(s.players)} ${plural(s.players, 'partie', 'parties')}` },
-        { label: 'Taux anime trouvé', value: fmtPct(s.anime_found_rate) },
-        { label: 'Étape 1, essais', value: fmtNum(s.avg_step1), hint: "Rang de l'essai qui trouve l'anime, moyenne" },
-        { label: 'Étape 2, essais', value: fmtNum(s.avg_step2), hint: "Essais sur l'anime du jour, celui qui le trouve compris, moyenne" },
-        { label: 'Abandons à l\'étape 1', value: fmtInt(s.give_ups_step1) },
-        { label: 'Abandons à l\'étape 2', value: fmtInt(s.give_ups_step2) },
-      ]
-      : null;
+    const bars = buildBars(g.dist);
+    const hints = buildHints(g.hints);
+    const steps = buildSteps(g.steps);
     return { id: g.game, label: dleGameLabel(g.game), empty: g.players === 0, stats, bars, hints, steps };
   });
   const days: ViewDay[] = data.days.map((d) => ({
     date: d.date, game: d.game,
     cells: [fmtDay(d.date), dleGameLabel(d.game), fmtInt(d.players), fmtInt(d.wins), fmtInt(d.give_ups), fmtInt(d.unfinished), fmtPct(d.win_rate), fmtNum(d.avg_guesses), fmtNum(d.median_guesses), fmtInt(d.first_try), fmtInt(d.signed_in), fmtInt(d.guests), fmtDuration(d.median_solve_seconds)],
+    detail: { empty: d.wins === 0, bars: buildBars(d.dist), hints: buildHints(d.hints), steps: buildSteps(d.steps) },
   }));
   const scope = data.from === null && data.to === null ? 'Depuis le début' : data.from === data.to ? `Le ${fmtDay(data.to ?? '')}` : `Du ${fmtDay(data.from ?? '')} au ${fmtDay(data.to ?? '')}`;
   return { totals, games, days, scope };

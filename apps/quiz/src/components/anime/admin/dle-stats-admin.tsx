@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 import { DLE_GAME_IDS, DLE_PERIODS, buildDleView, dleGameLabel, dleHref } from '@/lib/dle/admin-stats';
 
-import type { DleQuery, DleResult, ViewStat } from '@/lib/dle/admin-stats';
+import type { DleQuery, DleResult, ViewBar, ViewStat } from '@/lib/dle/admin-stats';
 
 const DAY_COLS = ['Jour', 'Jeu', 'Joueurs', 'Victoires', 'Abandons', 'Non terminées', 'Taux de victoire', 'Essais, moyenne', 'Essais, médiane', 'Du premier coup', 'Connectés', 'Invités', 'Temps médian'] as const;
 
@@ -16,6 +16,24 @@ function Stats({ items, testId, className }: { items: readonly ViewStat[]; testI
       {items.map((s) => <div key={s.label} title={s.hint}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
     </dl>
   );
+}
+
+function Bars({ bars, label }: { bars: readonly ViewBar[]; label: string }): React.ReactElement {
+  return (
+    <ol className="anime-adm-dle-bars" aria-label={label}>
+      {bars.map((b) => (
+        <li key={b.label}>
+          <span className="anime-adm-dle-bar-label">{b.label}</span>
+          <span className="anime-adm-dle-bar-track" aria-hidden="true"><span className="anime-adm-dle-bar" style={{ width: `${b.width}%` }} /></span>
+          <span className="anime-adm-dle-bar-count">{b.count.toLocaleString('fr-FR')}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Hints({ hints }: { hints: readonly { label: string; text: string }[] }): React.ReactElement {
+  return <ul className="anime-adm-dle-hints">{hints.map((h) => <li key={h.label}><strong>{h.label}</strong> {h.text}</li>)}</ul>;
 }
 
 function Filters({ query }: { query: DleQuery }): React.ReactElement {
@@ -63,19 +81,11 @@ export function DleStatsView({ result, query }: { result: DleResult; query: DleQ
             ) : (
               <>
                 <h4 className="anime-adm-dle-h4">Essais des victoires</h4>
-                <ol className="anime-adm-dle-bars" aria-label={`Victoires par nombre d'essais, ${g.label}`}>
-                  {g.bars.map((b) => (
-                    <li key={b.label}>
-                      <span className="anime-adm-dle-bar-label">{b.label}</span>
-                      <span className="anime-adm-dle-bar-track" aria-hidden="true"><span className="anime-adm-dle-bar" style={{ width: `${b.width}%` }} /></span>
-                      <span className="anime-adm-dle-bar-count">{b.count.toLocaleString('fr-FR')}</span>
-                    </li>
-                  ))}
-                </ol>
+                <Bars bars={g.bars} label={`Victoires par nombre d'essais, ${g.label}`} />
                 {g.hints.length > 0 ? (
                   <>
                     <h4 className="anime-adm-dle-h4">Indices ouverts par les victoires</h4>
-                    <ul className="anime-adm-dle-hints">{g.hints.map((h) => <li key={h.label}><strong>{h.label}</strong> {h.text}</li>)}</ul>
+                    <Hints hints={g.hints} />
                   </>
                 ) : null}
                 {g.steps ? (
@@ -96,13 +106,42 @@ export function DleStatsView({ result, query }: { result: DleResult; query: DleQ
         <div className="anime-adm-kc-scroll" tabIndex={0} role="region" aria-label="Statistiques jour par jour">
           <table className="anime-adm-kc-table anime-adm-dle-table" data-testid="dle-days">
             <thead><tr>{DAY_COLS.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-            <tbody>
-              {view.days.map((d) => (
-                <tr key={`${d.date}-${d.game}`}>
+            {view.days.map((d) => (
+              <tbody key={`${d.date}-${d.game}`}>
+                <tr>
                   {d.cells.map((c, i) => (i === 0 ? <th key={DAY_COLS[i]} scope="row">{c}</th> : <td key={DAY_COLS[i]}>{c}</td>))}
                 </tr>
-              ))}
-            </tbody>
+                <tr className="anime-adm-dle-detail-row">
+                  <td colSpan={DAY_COLS.length} className="anime-adm-dle-detail-cell">
+                    <details className="anime-adm-dle-detail" data-testid={`dle-day-${d.date}-${d.game}`}>
+                      <summary aria-label={`Détails du ${d.cells[0]}, ${d.cells[1]}`}>Détails</summary>
+                      <div className="anime-adm-dle-detail-body">
+                        {d.detail.empty ? (
+                          <p className="anime-adm-state">Aucune victoire ce jour-là.</p>
+                        ) : (
+                          <>
+                            <h4 className="anime-adm-dle-h4">Essais des victoires</h4>
+                            <Bars bars={d.detail.bars} label={`Victoires par nombre d'essais, ${d.cells[1]}, ${d.cells[0]}`} />
+                            {d.detail.hints.length > 0 ? (
+                              <>
+                                <h4 className="anime-adm-dle-h4">Indices ouverts par les victoires</h4>
+                                <Hints hints={d.detail.hints} />
+                              </>
+                            ) : null}
+                          </>
+                        )}
+                        {d.detail.steps ? (
+                          <>
+                            <h4 className="anime-adm-dle-h4">Les deux étapes</h4>
+                            <Stats items={d.detail.steps} className="anime-adm-dle-stats" />
+                          </>
+                        ) : null}
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+              </tbody>
+            ))}
           </table>
         </div>
       )}

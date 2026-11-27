@@ -34,17 +34,45 @@ describe('the Jeux du jour tab', () => {
     for (const id of ['kpopdle-idol', 'otakudle', 'otakudle-one-piece', 'otakudle-dragon-ball']) expect(out).toContain(`data-testid="dle-game-${id}"`);
     expect(out.match(/<article/g)).toHaveLength(4);
     expect(out).toContain('data-testid="dle-days"');
-    expect(out.match(/<tr/g)).toHaveLength(6);
+    expect(out.match(/<tr/g)).toHaveLength(17);
     expect(out).toContain('>10/03/2026<');
   });
   it('draws the bars as widths, and the two steps for Otakudle only', () => {
     const out = ready();
     expect(out).toContain('style="width:100%"');
-    expect(out.match(/anime-adm-dle-bar-track/g)).toHaveLength(40);
+    expect(out.match(/anime-adm-dle-bar-track/g)).toHaveLength(40 + 80);
     expect(out.match(/data-testid="dle-steps"/g)).toHaveLength(1);
     expect(out).toContain('Anime trouvé');
     expect(out).toContain("Abandons à l&#x27;étape 1");
     expect(out).toContain('Nom du fandom');
+  });
+  it('each day has a Détails disclosure with no script: details and summary, closed, its bars, its hints, and the steps for Otakudle only', () => {
+    const out = ready();
+    expect(out.match(/<details/g)).toHaveLength(8);
+    expect(out.match(/<summary[^>]*>Détails<\/summary>/g)).toHaveLength(8);
+    expect(out).not.toMatch(/<details[^>]* open/);
+    expect(out).not.toContain('<script');
+    expect(out).toContain('<summary aria-label="Détails du 10/03/2026, Kpopdle">Détails</summary>');
+    const day = (id: string): string => { const at = out.indexOf(`data-testid="dle-day-${id}"`); return out.slice(at, out.indexOf('</details>', at)); };
+    const k = day('2026-03-10-kpopdle-idol');
+    expect(k.match(/anime-adm-dle-bar-track/g)).toHaveLength(10);
+    expect(k).toContain('dès 5 erreurs : 70 sur 158 victoires (44,3');
+    expect(k).toContain('Nom du fandom');
+    expect(k).not.toContain('Les deux étapes');
+    const o = day('2026-03-10-otakudle');
+    expect(o).toContain('Les deux étapes');
+    expect(o).toContain('Anime trouvé');
+    expect(o).toContain('193');
+    expect(out.match(/Les deux étapes/g)).toHaveLength(3);
+    expect(day('2026-03-09-otakudle-dragon-ball')).toContain('Technique signature');
+    expect(out).not.toMatch(/<details[^>]*>(?:(?!<\/details>)[\s\S])*?[a-z]+_[a-z]+/);
+  });
+  it('a day without a win says so in its disclosure and draws no bars', () => {
+    const day = { ...FIXTURE_DLE_ANSWER.days[0]!, wins: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+    const out = view({ state: 'ready', data: { ...FIXTURE_DLE_ANSWER, days: [day] } });
+    const d = out.slice(out.indexOf('<details'), out.indexOf('</details>'));
+    expect(d).toContain('Aucune victoire ce jour-là.');
+    expect(d).not.toContain('anime-adm-dle-bars');
   });
   it('no card shows a raw snake_case hint key, and the per-day table has the median, the split and the time', () => {
     const out = ready();

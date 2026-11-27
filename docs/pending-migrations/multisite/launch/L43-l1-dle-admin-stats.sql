@@ -8,9 +8,9 @@
 --                     wins, started_at being the first guess), hints (per hint of the game: its key, its threshold, the wins that had it unlocked and their share), and for the game
 --                     otakudle only "steps": players, anime_found (plays with a guess of the target's series) and its rate, avg_step1 (the position of the guess that found the anime),
 --                     avg_step2 (the guesses of that series, the finding one included), give_ups_step1 and give_ups_step2.
---           "days"    one object per game and play date (newest first): players, wins, give_ups, unfinished, win_rate, avg_guesses, median_guesses, first_try, signed_in, guests,
---                     median_solve_seconds. Left out of the days ON PURPOSE (kept for the period per game only): the distribution of the winning guesses, the hint shares and the
---                     two-step figures of otakudle.
+--           "days"    one object per game and play date (newest first): the same figures as the period, for that one day: players, wins, give_ups, unfinished, win_rate, avg_guesses,
+--                     median_guesses, first_try, signed_in, guests, median_solve_seconds, dist (the wins of the day by guesses, ten numbers, their sum is the day's wins), hints (the
+--                     same keys and thresholds as the period ones, over the wins of the day) and, for otakudle only, steps (the same seven figures as the period ones, over the day).
 --           "totals"  the same counts over every game in scope: players, wins, give_ups, unfinished, win_rate, signed_in, guests.
 --         Days are the UTC dle days (dle_plays.play_date, the day of dle_day). p_from and p_to are inclusive and null means no bound; p_game null means every game.
 --         No user id, handle, e-mail, token or address leaves the function. Not asked from the schema, so never estimated: the time between opening the page and the first guess,
@@ -29,6 +29,12 @@
 -- Verify: select (public.dle_admin_stats(null, null, null) -> 'totals' ->> 'players')::int = (select count(*) from public.dle_plays);   expect true
 -- Verify: select (select coalesce(sum((g ->> 'players')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g) = (select count(*) from public.dle_plays);   expect true
 -- Verify: select (select coalesce(sum((g ->> 'wins')::int + (g ->> 'give_ups')::int + (g ->> 'unfinished')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g) = (select count(*) from public.dle_plays);   expect true
+-- Verify: select (select bool_and((select sum(v::int) from jsonb_array_elements_text(d -> 'dist') v) = (d ->> 'wins')::int) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d);   expect true
+-- Verify: select (select coalesce(sum((d ->> 'players')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d) = (select count(*) from public.dle_plays);   expect true
+-- Verify: select (select coalesce(sum(v::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d, jsonb_array_elements_text(d -> 'dist') v where d ->> 'game' = 'otakudle') = (select coalesce(sum(v::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g, jsonb_array_elements_text(g -> 'dist') v where g ->> 'game' = 'otakudle');   expect true
+-- Verify: select (select coalesce(sum((h ->> 'unlocked')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d, jsonb_array_elements(d -> 'hints') h) = (select coalesce(sum((h ->> 'unlocked')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g, jsonb_array_elements(g -> 'hints') h);   expect true
+-- Verify: select (select coalesce(sum((d -> 'steps' ->> 'anime_found')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d where d ->> 'game' = 'otakudle') = (select coalesce(sum((g -> 'steps' ->> 'anime_found')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g where g ->> 'game' = 'otakudle');   expect true
+-- Verify: select bool_and((d ? 'steps') = (d ->> 'game' = 'otakudle')) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d;   expect true
 -- Verify: select public.dle_admin_stats(null, null, null)::text !~ '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}';   expect true
 -- Undo:   L43-l1-dle-admin-stats.rollback.sql (drops the function; no data to undo)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
@@ -128,8 +134,32 @@ begin
       count(*) filter (where pl.status = 'won' and pl.n = 1) as first_try,
       count(*) filter (where pl.signed) as signed_in,
       count(*) filter (where not pl.signed) as guests,
-      round((percentile_cont(0.5) within group (order by pl.secs) filter (where pl.status = 'won'))::numeric, 0) as median_solve_seconds
+      round((percentile_cont(0.5) within group (order by pl.secs) filter (where pl.status = 'won'))::numeric, 0) as median_solve_seconds,
+      count(*) filter (where pl.series is not null) as s_players,
+      count(*) filter (where pl.first_n is not null) as s_found,
+      round(avg(pl.first_n) filter (where pl.first_n is not null), 1) as s_avg1,
+      round(avg(pl.n2) filter (where pl.first_n is not null), 1) as s_avg2,
+      count(*) filter (where pl.status = 'given_up' and pl.series is not null and pl.first_n is null) as s_gu1,
+      count(*) filter (where pl.status = 'given_up' and pl.first_n is not null) as s_gu2
     from pl where pl.game_id in (select id from gs) group by pl.game_id, pl.play_date
+  ),
+  day_dist as (
+    select d.game_id, d.play_date,
+      (select jsonb_agg((select count(*) from pl where pl.game_id = d.game_id and pl.play_date = d.play_date and pl.status = 'won' and least(pl.n, 10) = b.b) order by b.b) from generate_series(1, 10) as b(b)) as dist
+    from per_day d
+  ),
+  day_hint as (
+    select d.game_id, d.play_date,
+      coalesce(jsonb_agg(jsonb_build_object('key', k.hkey, 'after', k.thr, 'unlocked', h.unlocked, 'wins', h.wins,
+        'share', case when h.wins > 0 then round(100.0 * h.unlocked / h.wins, 1) end) order by k.i), '[]'::jsonb) as hints
+    from per_day d
+    join gs on gs.id = d.game_id
+    cross join lateral unnest(gs.hint_keys, gs.hint_after) with ordinality as k(hkey, thr, i)
+    cross join lateral (
+      select count(*) as wins, count(*) filter (where pl.n - 1 >= k.thr and pl.thints ? k.hkey) as unlocked
+      from pl where pl.game_id = d.game_id and pl.play_date = d.play_date and pl.status = 'won'
+    ) h
+    group by d.game_id, d.play_date
   )
   select jsonb_build_object(
     'from', p_from, 'to', p_to, 'game', p_game,
@@ -155,8 +185,17 @@ begin
     'days', coalesce((
       select jsonb_agg(jsonb_build_object('date', d.play_date, 'game', d.game_id, 'players', d.players, 'wins', d.wins, 'give_ups', d.give_ups, 'unfinished', d.unfinished,
         'win_rate', round(100.0 * d.wins / d.players, 1), 'avg_guesses', d.avg_guesses, 'median_guesses', d.median_guesses, 'first_try', d.first_try,
-        'signed_in', d.signed_in, 'guests', d.guests, 'median_solve_seconds', d.median_solve_seconds) order by d.play_date desc, d.game_id)
+        'signed_in', d.signed_in, 'guests', d.guests, 'median_solve_seconds', d.median_solve_seconds,
+        'dist', dd.dist, 'hints', coalesce(dh.hints, '[]'::jsonb))
+        || case when d.game_id = 'otakudle' then jsonb_build_object('steps', jsonb_build_object(
+          'players', d.s_players, 'anime_found', d.s_found,
+          'anime_found_rate', case when d.s_players > 0 then round(100.0 * d.s_found / d.s_players, 1) end,
+          'avg_step1', d.s_avg1, 'avg_step2', d.s_avg2,
+          'give_ups_step1', d.s_gu1, 'give_ups_step2', d.s_gu2)) else '{}'::jsonb end
+        order by d.play_date desc, d.game_id)
       from per_day d
+      left join day_dist dd on dd.game_id = d.game_id and dd.play_date = d.play_date
+      left join day_hint dh on dh.game_id = d.game_id and dh.play_date = d.play_date
     ), '[]'::jsonb),
     'totals', (
       select jsonb_build_object('players', coalesce(sum(pg.players), 0), 'wins', coalesce(sum(pg.wins), 0), 'give_ups', coalesce(sum(pg.give_ups), 0),
