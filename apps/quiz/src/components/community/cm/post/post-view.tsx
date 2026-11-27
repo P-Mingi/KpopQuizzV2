@@ -8,6 +8,7 @@ import { UxAvatar } from '@/components/ux-v1/avatar';
 import { gifProvider } from '@/lib/community/flags';
 import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
+import { spaceLabel } from '@/lib/community/space-label';
 
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
@@ -28,7 +29,9 @@ export type { Series, SeriesMap } from './series-of';
 
 interface Props {
   post: CmPostFull;
-  space: Pick<CmSpaceView, 'id' | 'slug' | 'name' | 'kind'>;
+  space: Pick<CmSpaceView, 'id' | 'slug' | 'name' | 'kind' | 'fandom_name' | 'color' | 'text_color' | 'site_id' | 'rules_extra'>;
+  /** The other open spaces of the site, for the staff menu "Move to another space". */
+  moveTargets?: ReadonlyArray<{ id: number; name: string }>;
   comments: CmCommentPage | null;
   commentsFailed: boolean;
   nowMs: number;
@@ -41,9 +44,10 @@ interface Props {
   url: string;
 }
 
+const fmtDay = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 const fmtDate = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
-export function PostView({ post, space, comments, commentsFailed, nowMs, series: spaceSeries, seriesMap, readMinutes, url }: Props): React.ReactElement {
+export function PostView({ post, space, comments, commentsFailed, nowMs, moveTargets, series: spaceSeries, seriesMap, readMinutes, url }: Props): React.ReactElement {
   const series = seriesFor(post, spaceSeries, seriesMap);
   const here = postPath(space.slug, post.id, post.slug);
   const a = post.author;
@@ -58,7 +62,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
   );
   return (
     <article className="cm-post" data-testid="post-view">
-      <Crumbs items={[{ label: 'Community', href: '/community' }, { label: space.name, href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
+      <Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
       {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Usually under 12 hours. Only you can see it.</b></p></Banner> : null}
       <div className="cm-row-wrap">
         <span className="cm-flair">{post.flair}</span>
@@ -71,11 +75,12 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
         <div>
           {a ? <ProfileCard author={a} spaceSlug={space.slug} spaceId={space.id}>@{a.handle}</ProfileCard> : <span className="cm-h3">{post.author_kind === 'system' ? 'Daily thread · Automatic' : 'Fan'}</span>}
           {a?.flair ? <> <span className="cm-flair cm-flair-staff">{a.flair}</span></> : null}
-          <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{space.name} {'·'} {post.flair}</Link></div>
+          <div className="cm-meta"><time dateTime={post.created_at}>{fmtDate(post.created_at)}</time><span>{readMinutes} min read</span>{post.edited_at ? <span>edited</span> : null}<Link href={`/community/${space.slug}`}>{spaceLabel(space)} {'·'} {post.flair}</Link></div>
         </div>
         <span className="cm-spacer" />
-        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} />
+        <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} locked={post.locked} featured={post.featured} authorHandle={a?.handle ?? null} space={space} {...(moveTargets ? { moveTargets } : {})} />
       </div>
+      {post.cover?.kind === 'generated' ? <div className="cm-cover-gen" data-testid="post-cover" aria-hidden="true" style={{ ...(space.color ? { backgroundColor: space.color } : {}), ...(space.text_color ? { color: space.text_color } : {}) }}><span>{post.title}</span></div> : null}
       {gated ? (
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>
       ) : body}
@@ -85,9 +90,9 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, series:
         {commentsLabel(post.comment_count) ? <span className="cm-muted">{commentsLabel(post.comment_count)}</span> : null}
         <span className="cm-spacer" />
         <ShareButton url={url} title={post.title} />
-        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} />
+        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />
       </div>
-      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} />
+      <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} spaceName={spaceLabel(space)} />
     </article>
   );
 }

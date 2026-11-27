@@ -37,3 +37,8 @@ One line each: screen or section, what differs, what I built, why. "Request R-C-
 - The `/api/community/me` answer carries `signed_in: true` for a signed-in fan (the contract types only list `signed_in: false` for a guest).
 - Every route is built on a strict hand-written body validator (`server/shape.ts`): the repo has no zod and no dependency may be added.
 - Tests of the pages run as server HTML (`renderToStaticMarkup`) because vitest only collects `*.test.ts`; the Playwright specs are in `e2e/community/` and need o1-dev.
+- S09 state 5, gone page: a not-found file gets no params, so a segment layout (`pages/gone-layout.tsx`, twin rows 23k and H-23) reads the space label and hands it to `PostGone`. Built that way to name "STAY space" without a new route.
+- S36 labels: the viewer state has no space label; `GET /api/community/me?labels=1` (Settings only) adds `label` per space, one public read per site, on request.
+- S33 cancelled card: no canceller or note column exists; the card prints the host as "Cancelled by @handle." and the event description as the note (R-C-23).
+- S33 spoiler room: sent in the POST body; the RPC cannot store it yet (R-C-22).
+- Join landing: member.spec expects the chat room after Join (board S12 crop 4, plan 7.1); the board wins over the old expectation.

@@ -295,8 +295,7 @@ export const CARDS_PATHS: readonly string[] = [
 ];
 
 /**
- * COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 3.2): the hub pages of the community. They are in the map always; NET_COMMUNITY off, each page
- * answers notFound() itself and the hub /community is a 404. The Bunnyverse Lounge lives at /community/lounge; rules, report, notices and apply are the hub
+ * COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 3.2): the hub pages of the community. They are in the map only with NET_COMMUNITY on. The Bunnyverse Lounge lives at /community/lounge; rules, report, notices and apply are the hub
  * copies of the shared pages (lane D). Spelled here, like CARDS_PATHS, so the kpop pages keep their module graph.
  */
 export const COMMUNITY_PATHS: readonly string[] = [
@@ -321,14 +320,15 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     '/', '/privacy', '/legal', '/passport', '/u/{username}', '/settings/**', '/login', '/directory', '/credits',
     // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, twins of OtakuQuiz's (app/sites/[site]/terms|contact|dmca).
     '/terms', '/contact', '/dmca',
-    // COMMUNITY-1 (lane D, asked by CMD): the safety pages of the community on the hub (rules, public notice form, a fan's notice, moderator application); each 404s with NET_COMMUNITY off.
-    '/community/rules', '/community/report', '/community/notices/{id}', '/community/apply',
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
-    // COMMUNITY-1: the community pages are in the map always; with NET_COMMUNITY off each page file answers notFound() itself, so the hub
-    // /community is a 404 exactly like an unknown URL (routing.test.ts requires every page file of the hub to be a route of its map).
-    ...COMMUNITY_PATHS,
+    // COMMUNITY-1: the community pages (their files are in app/sites/[site]/cm/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
+    // hub /community is the unknown-URL answer of main, byte for byte (plan 11.11).
+    ...(flagOn(process.env.NET_COMMUNITY) ? COMMUNITY_PATHS : []),
+    // The internal folder of those pages (app/sites/[site]/cm). In the map so every page file of the hub is a route of it (routing.test.ts); never a public address:
+    // middleware.ts answers a direct request to /cm/... with the unknown-URL 404, flag on or off.
+    '/cm/community', '/cm/community/**',
   ];
 }
 

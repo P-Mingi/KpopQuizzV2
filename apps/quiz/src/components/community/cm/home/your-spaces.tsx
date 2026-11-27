@@ -17,7 +17,8 @@ import { useCmViewer } from '../viewer';
 
 import type { SiteId } from '@/lib/site/types';
 
-interface Props { site: SiteId; loungeName: string; loungePath: string }
+/** `labels`: the label fans read for a space id ("STAY space"); the viewer state only carries the group name. */
+interface Props { site: SiteId; loungeName: string; loungePath: string; labels?: Readonly<Record<number, string>> }
 
 const GUEST: Record<SiteId, { title: string; text: string }> = {
   kpop: { title: 'Sign in to join a space', text: 'Read every board now. Chat opens once you join.' },
@@ -30,7 +31,7 @@ const NOT_ONBOARDED: Record<SiteId, string> = {
   hub: 'Pick a space below. We ask a few short questions once, the first time.',
 };
 
-export function YourSpaces({ site, loungeName, loungePath }: Props): React.ReactElement | null {
+export function YourSpaces({ site, loungeName, loungePath, labels }: Props): React.ReactElement | null {
   const v = useCmViewer();
   const signIn = useSignIn();
   if (v.status === 'loading') return <section className="cm-section cm-your" aria-busy="true"><div className="cm-skel" style={{ height: 168 }} /></section>;
@@ -68,7 +69,7 @@ export function YourSpaces({ site, loungeName, loungePath }: Props): React.React
           <li key={s.space_id}>
             <Link href={crossHref(site, s.site_id, `/community/${s.slug}`)}>
               <SpaceInitials space={{ name: s.name, kind: s.slug === 'lounge' ? 'lounge' : 'fandom', color: null, text_color: null }} size={32} />
-              <span>{s.name}</span>
+              <span>{labels?.[s.space_id] ?? s.name}</span>
               {s.unread_dot ? <span className="cm-dot" role="img" aria-label="New replies" /> : null}
             </Link>
           </li>

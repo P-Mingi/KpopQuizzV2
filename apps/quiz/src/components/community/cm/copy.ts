@@ -14,6 +14,8 @@ export interface CommunityCopy {
   seeRequests: string;
   fandomWord: string;
   joinedNoun: string;
+  /** "K-pop fan", "anime fan": the site's fan, for "The room for every K-pop fan" (S15). */
+  fanNoun: string;
 }
 
 export const COPY: Readonly<Record<SiteId, CommunityCopy>> = {
@@ -28,6 +30,7 @@ export const COPY: Readonly<Record<SiteId, CommunityCopy>> = {
     seeRequests: 'See all requests',
     fandomWord: 'group',
     joinedNoun: 'space',
+    fanNoun: 'K-pop fan',
   },
   anime: {
     siteName: 'OtakuQuiz',
@@ -40,6 +43,7 @@ export const COPY: Readonly<Record<SiteId, CommunityCopy>> = {
     seeRequests: 'See all requests',
     fandomWord: 'series',
     joinedNoun: 'space',
+    fanNoun: 'anime fan',
   },
   hub: {
     siteName: 'Bunnyverse',
@@ -52,6 +56,7 @@ export const COPY: Readonly<Record<SiteId, CommunityCopy>> = {
     seeRequests: 'See all requests',
     fandomWord: 'fandom',
     joinedNoun: 'space',
+    fanNoun: 'fan',
   },
 };
 

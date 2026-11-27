@@ -17,7 +17,8 @@ export async function guardText(c: RouteCtx<unknown>, o: { spaceId: number | nul
   const state = o.spaceId === null ? null : await c.read.call('cm_viewer_state', { p_site: c.site });
   const tier = (state?.spaces.find((s) => s.space_id === o.spaceId)?.tier ?? 'member') as Tier;
   const spaces = await c.read.call('cm_list_spaces', { p_site: c.site });
-  const setup = await loadFilterContext({ site: c.site, tier, names: namesOfSpaces(spaces.spaces) });
+  const sp = o.spaceId === null ? undefined : spaces.spaces.find((x) => x.id === o.spaceId);
+  const setup = await loadFilterContext({ site: c.site, tier, names: namesOfSpaces(spaces.spaces), ...(sp ? { space: { site_id: sp.site_id, kind: sp.kind, group_id: sp.group_id } } : {}) });
   const v = runFilters(o.text, o.channel, setup);
   if (v.kind === 'block') {
     await recordHit(c.svc, c.user!.id, v, o.channel, o.spaceId);

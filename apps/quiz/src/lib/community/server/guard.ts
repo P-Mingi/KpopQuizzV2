@@ -7,8 +7,10 @@
 // `cm_link_allow`, the entity names of the space. A failed read of the abuse list is `not_live` (never an unfiltered write).
 
 import { CARE_CARD, buildTermSet, compileNames, filterText } from '../filters';
+import { loadFilterData, loadSpaceNames } from '../filters/load';
 
 import type { FilterContext, FilterResult, Tier } from '../filters';
+import type { SpaceRef } from '../filters/load';
 import type { CmClient, CmSpaceView } from '../contract.types';
 import type { FilterCategory, HitChannel } from '../types';
 import type { SiteId } from '@/lib/site/types';
@@ -57,11 +59,17 @@ export function namesOfSpaces(spaces: readonly Pick<CmSpaceView, 'name' | 'fando
 
 export interface FilterSetup { ctx: Omit<FilterContext, 'channel'> }
 
-/** Loads the lists once for a request. Tests pass `lists` to skip the database. */
-export async function loadFilterContext(o: { site: SiteId; tier: Tier; names: readonly string[]; lists?: { abuse: Lists['abuse']; linkAllow?: Array<{ domain: string; site: 'all' | SiteId }> } }): Promise<FilterSetup> {
-  const abuse = o.lists ? o.lists.abuse : await abuseTerms();
-  const allow = o.lists ? o.lists.linkAllow : await linkAllow(o.site);
-  return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), ...(allow && allow.length ? { linkAllow: allow } : {}) } };
+/** Loads the lists once for a request. In production the lists, the owner's terms (`cm_filter_terms`) and the names of the space come from lane D's
+ *  `filters/load.ts` (cached 60 s, fails soft to the seed lists), the same data chat uses (security review F1). Tests fix the lists (`useFilterLists`) or pass `lists`. */
+export async function loadFilterContext(o: { site: SiteId; tier: Tier; names: readonly string[]; space?: SpaceRef; lists?: { abuse: Lists['abuse']; linkAllow?: Array<{ domain: string; site: 'all' | SiteId }> } }): Promise<FilterSetup> {
+  if (o.lists || fixed) {
+    const abuse = o.lists ? o.lists.abuse : await abuseTerms();
+    const allow = o.lists ? o.lists.linkAllow : await linkAllow(o.site);
+    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), ...(allow && allow.length ? { linkAllow: allow } : {}) } };
+  }
+  const data = await loadFilterData();
+  const sp = o.space ? await loadSpaceNames(o.space) : null;
+  return { ctx: { site: o.site, tier: o.tier, terms: data.terms, names: compileNames([...new Set([...o.names, ...(sp?.rawNames ?? [])])]), ...(sp && sp.titles.length ? { titles: sp.titles } : {}), linkAllow: data.linkAllow } };
 }
 
 const BLOCK_ERROR = (r: FilterResult): 'blocked_term' | 'link_blocked' | 'contact_blocked' =>

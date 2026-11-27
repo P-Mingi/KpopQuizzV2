@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { memberLabel, postedTodayLine, pulseLabel } from '@/lib/community/floors';
 import { crossHref } from '@/lib/community/site';
+import { spaceLabel } from '@/lib/community/space-label';
 
 import { JoinButton } from './join-button';
 import { JumpLink } from './jump-link';
@@ -57,7 +58,7 @@ export function SpaceCard({ space, site, nowMs, showJoin = true, landing }: { sp
           </div>
           {space.status === 'open' && showJoin ? (
             <div className="cm-row-wrap">
-              <JoinButton spaceId={space.id} slug={space.slug} name={space.name} {...(landing ? { landing } : {})} inviteOnly={false} compact />
+              <JoinButton spaceId={space.id} slug={space.slug} name={spaceLabel(space)} {...(landing ? { landing } : {})} inviteOnly={false} compact />
               <Link href={href} className="ux-btn ux-btn-quiet ux-btn-sm">Open</Link>
             </div>
           ) : null}

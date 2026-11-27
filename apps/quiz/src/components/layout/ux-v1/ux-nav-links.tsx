@@ -21,7 +21,8 @@ import { COMMUNITY_DOT, activeNav, navItemsFor } from '@/lib/ux-v1/a0/nav';
 // The Daily games badge (hub only): its own chunk, never loaded by a site without that tab.
 const UxDailyBadge = dynamic(() => import('./ux-daily-badge'), { ssr: false });
 // COMMUNITY-1: the unread dot of Community (its own chunk, never loaded with NEXT_PUBLIC_NET_COMMUNITY off).
-const CommunityDot = dynamic(() => import('@/components/community/cm/nav-dot'), { ssr: false });
+// The condition is the inlined env itself, so the build drops the import() with the flag off.
+const CommunityDot = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true') ? dynamic(() => import('@/components/community/cm/nav-dot'), { ssr: false }) : null;
 
 export function UxNavLinks(): React.ReactElement {
   const active = activeNav(usePathname() || '/');
@@ -33,7 +34,7 @@ export function UxNavLinks(): React.ReactElement {
           <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
             <Icon name={it.icon} />{it.label}
             {it.key === 'daily' ? <UxDailyBadge /> : null}
-            {COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
+            {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
           </Link>
         </Fragment>
       ))}

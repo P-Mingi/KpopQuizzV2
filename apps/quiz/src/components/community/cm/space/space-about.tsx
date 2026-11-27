@@ -4,6 +4,7 @@
 import Link from 'next/link';
 
 import { memberLabel } from '@/lib/community/floors';
+import { spaceLabel } from '@/lib/community/space-label';
 
 import { RULES_SHORT } from '../copy';
 
@@ -14,7 +15,7 @@ export function SpaceAbout({ space }: { space: CmSpaceView }): React.ReactElemen
   return (
     <div className="cm-stack" data-testid="space-about">
       <section>
-        <h2 className="cm-h2">About {space.name}</h2>
+        <h2 className="cm-h2">About {spaceLabel(space)}</h2>
         <p className="cm-lead" style={{ marginTop: 0 }}>{space.welcome ?? space.tagline ?? ''}</p>
         <p className="cm-meta"><span>{memberLabel(space.member_count)}</span>{opened ? <span>Opened {opened}</span> : null}</p>
       </section>

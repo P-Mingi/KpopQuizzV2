@@ -82,13 +82,15 @@ export function rowIndexable(p: { indexable: boolean; featured: boolean; status:
   return indexingOn && p.indexable && p.featured && p.status === 'visible' && !p.locked && p.searchOptIn && p.authorKind === 'fan';
 }
 
-/** The SEO title: at most 60 characters, cut at a word, with a flair and space qualifier when the title names a cluster. */
-export function seoTitle(title: string, qualify: boolean, spaceName: string, flair: string): string {
+/** The SEO title, cut at a word, with a flair and space qualifier when the title names a cluster. The page title and the suffix the site adds
+ *  (" | KpopQuiz") stay within 60 characters together: pass the suffix length, the cut is 60 minus it. */
+export function seoTitle(title: string, qualify: boolean, spaceName: string, flair: string, suffixLength = 0): string {
+  const max = 60 - suffixLength;
   const raw = qualify ? `${spaceName} ${flair.toLowerCase()}: ${title}` : title;
-  if (raw.length <= 60) return raw;
-  const cut = raw.slice(0, 60);
+  if (raw.length <= max) return raw;
+  const cut = raw.slice(0, max);
   const at = cut.lastIndexOf(' ');
-  return (at > 30 ? cut.slice(0, at) : cut).replace(/[\s:,;-]+$/, '');
+  return (at > 30 - suffixLength ? cut.slice(0, at) : cut).replace(/[\s:,;-]+$/, '');
 }
 
 /** The Schema.org type of a featured post by flair (plan 10): Blog is a BlogPosting, the talk flairs a DiscussionForumPosting. */

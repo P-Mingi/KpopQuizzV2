@@ -70,7 +70,7 @@ export function JoinButton({ spaceId, slug, name, landing, inviteOnly, compact }
         </label>
       ) : null}
       <UxButton variant="primary" size={size} disabled={busy || viewer.status === 'loading'} aria-busy={viewer.status === 'loading' ? true : undefined} aria-label={inviteOnly || viewer.status === 'loading' ? undefined : `Join ${name}`} onClick={() => void join()}>
-        Join
+        Join<span className="cm-join-name"> {name}</span>
       </UxButton>
       {err ? <p className="cm-field-error" role="alert">{err}</p> : null}
     </div>

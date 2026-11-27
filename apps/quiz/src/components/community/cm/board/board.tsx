@@ -10,6 +10,7 @@ import { SORTS, TOP_WINDOWS } from '@/lib/community/types';
 import { EmptyState, LoadError } from '../ui';
 
 import { PostCardView } from './post-card';
+import { WriteButton } from './write-button';
 
 import type { CmBoardPage } from '@/lib/community/contract.types';
 import type { PostSort, TopWindow } from '@/lib/community/types';
@@ -59,6 +60,8 @@ interface Props {
   page: CmBoardPage | null;
   flairs: readonly string[];
   spaceSlug: string;
+  /** The label fans read ("STAY space"). */
+  spaceName?: string;
   nowMs: number;
   series: Series | null;
   seriesMap?: SeriesMap;
@@ -66,11 +69,12 @@ interface Props {
   readOnly: boolean;
 }
 
-export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, seriesMap, readOnly }: Props): React.ReactElement {
+export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this space', nowMs, series, seriesMap, readOnly }: Props): React.ReactElement {
   const here = href(base, query);
   const filtered = Boolean(query.q || query.flair);
   return (
-    <div data-testid="board">
+    <div className={readOnly ? undefined : "cm-cols"} data-testid="board">
+      <div>
       <div className="cm-controls">
         <div className="cm-row-wrap" role="group" aria-label="Sort posts">
           {SORTS.map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
@@ -87,7 +91,7 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, ser
           {query.flair ? <input type="hidden" name="flair" value={query.flair} /> : null}
           <UxButton type="submit" variant="ghost" size="sm" icon="search">Search</UxButton>
         </form>
-        {readOnly ? null : <UxButton href={`/community/${spaceSlug}/write`} variant="primary" size="sm" icon="pen">Write a post</UxButton>}
+        {readOnly ? null : <WriteButton spaceSlug={spaceSlug} spaceName={spaceName} />}
       </div>
       <div className="cm-row-wrap" role="group" aria-label="Flair">
         <Link className="ux-chip" aria-current={!query.flair ? 'true' : undefined} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>
@@ -97,14 +101,14 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, ser
         <LoadError message="We could not load this. Try again." href={here} />
       ) : page.posts.length === 0 ? (
         query.q ? (
-          <div className="cm-empty"><b>No posts match this search.</b><p>Try fewer words, or ask it as a new post.</p><div className="cm-row-wrap" style={{ justifyContent: 'center' }}><Link className="ux-btn ux-btn-ghost ux-btn-sm" href={base}>Clear search</Link>{readOnly ? null : <Link className="ux-btn ux-btn-primary ux-btn-sm" href={`/community/${spaceSlug}/write`}>Write a post</Link>}</div></div>
+          <div className="cm-empty"><b>No posts match this search.</b><p>Try fewer words, or ask it as a new post.</p><div className="cm-row-wrap" style={{ justifyContent: 'center' }}><Link className="ux-btn ux-btn-ghost ux-btn-sm" href={base}>Clear search</Link>{readOnly ? null : <WriteButton spaceSlug={spaceSlug} spaceName={spaceName} />}</div></div>
         ) : filtered ? (
           <EmptyState title="No posts with this flair yet." />
         ) : (
           <EmptyState title="No posts yet. Ask the first question.">
             {readOnly ? null : <div className="cm-row-wrap" style={{ justifyContent: 'center', marginTop: 12 }}>
               {['Which era got you into this space?', 'What is your best score on a quiz here?', 'Which one should a new fan start with?'].map((p) => (
-                <Link key={p} className="ux-chip" href={`/community/${spaceSlug}/write?prompt=${encodeURIComponent(p)}`}>{p}</Link>
+                <WriteButton key={p} chip spaceSlug={spaceSlug} spaceName={spaceName} label={p} prompt={p} />
               ))}
             </div>}
           </EmptyState>
@@ -116,6 +120,15 @@ export function Board({ base, query, page, flairs, spaceSlug, nowMs, series, ser
           </ul>
           {page.next_cursor ? <div style={{ textAlign: 'center', marginTop: 24 }}><Link className="ux-btn ux-btn-ghost" href={href(base, { ...query, cursor: page.next_cursor })}>Show more posts</Link></div> : null}
         </>
+      )}
+      </div>
+      {readOnly ? null : (
+        <aside className="cm-card" aria-labelledby="cm-posting" data-testid="posting-panel">
+          <h2 id="cm-posting" className="cm-h3">Posting in {spaceName}</h2>
+          <p className="cm-muted">Pick one flair. Blog posts need 150 words. Talk about the work, not the private life.</p>
+          <p><Link href="/community/rules">Read the rules</Link></p>
+          <p className="cm-small cm-muted"><b>Your first post may wait for a moderator.</b> New accounts and accounts with no quiz played yet. Usually under 12 hours.</p>
+        </aside>
       )}
     </div>
   );

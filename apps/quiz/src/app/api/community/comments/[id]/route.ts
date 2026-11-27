@@ -9,9 +9,12 @@ export const dynamic = 'force-dynamic';
 export const PATCH = route({ auth: 'user', body: editBody }, async (c) => {
   const id = idParam(c.params.id);
   if (id === null) return fail('bad_shape');
-  const g = c.body.body ? await guardText(c, { spaceId: null, text: c.body.body, channel: 'comment' }) : { hold: null, flag: null, care: false };
+  // The space of the comment (for the tier and the names of the filter) comes from its post when the client names it; the text is filtered either way.
+  const post = c.body.post_id !== undefined ? await c.read.call('cm_get_post', { p_post: c.body.post_id }).catch(() => null) : null;
+  const g = c.body.body ? await guardText(c, { spaceId: post?.space_id ?? null, text: c.body.body, channel: 'comment' }) : { hold: null, flag: null, care: false };
   if ('response' in g) return g.response;
-  const r = await c.svc.call('cm_comment_edit', { p_actor: c.user!.id, p_comment: id, p_body: c.body.body, p_remove_gif: c.body.remove_gif ?? false });
+  // A hold is refused by the RPC (422 edit_held), a flag files a filter report (CONTRACT.md decision 32).
+  const r = await c.svc.call('cm_comment_edit', { p_actor: c.user!.id, p_comment: id, p_body: c.body.body, p_remove_gif: c.body.remove_gif ?? false, p_hold: g.hold, p_flag: g.flag });
   return { comment: r.comment, care: g.care };
 });
 

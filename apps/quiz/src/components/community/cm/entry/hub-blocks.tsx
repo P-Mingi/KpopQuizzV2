@@ -16,6 +16,11 @@ import { CmViewerProvider } from '../viewer';
 
 import type { SiteId } from '@/lib/site/types';
 
+/** "a BLACKPINK space", "an ATEEZ space" (board S35 crops 3 and 7). */
+export function askArticle(name: string): string {
+  return /^(?!one\b|uni|use|eu)[aeiou]/i.test(name.trim()) ? 'an' : 'a';
+}
+
 export async function CommunityHubBlocks({ site, groupSlug, groupName }: { site: SiteId; groupSlug: string; groupName: string }): Promise<React.ReactElement | null> {
   const entry = await communityEntry(site, groupSlug, groupName);
   if (!entry) return null;
@@ -28,18 +33,18 @@ export async function CommunityHubBlocks({ site, groupSlug, groupName }: { site:
         {own ? (
           <Link className="cm-card" href={`/community/${entry.space.slug}`} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <SpaceInitials space={{ name: entry.space.name, kind: 'fandom', color: null, text_color: null }} size={40} />
-            <span><span className="cm-h3">{entry.space.name}</span><br /><span className="cm-small cm-muted">{entry.space.members} {'·'} Open</span></span>
+            <span className="cm-h3">{entry.space.label}<span className="cm-muted" style={{ fontWeight: 400 }}> {'·'} {entry.space.members} {'·'} Open</span></span>
           </Link>
         ) : entry.request ? (
           <CmViewerProvider>
             <div className="cm-card">
-              <span className="cm-h3">Ask for {site === 'anime' ? `a ${groupName} space` : `${groupName} space`}</span>
+              <span className="cm-h3">Ask for {askArticle(groupName)} {groupName} space</span>
               <span className="cm-small cm-muted">{requestShowsMeters(entry.request.votes) ? `${entry.request.votes} of ${entry.request.goal} fans asked` : REQUEST_FLOOR_TEXT}</span>
               <div><VoteButton target={entry.request.target} name={groupName} voted={false} /></div>
             </div>
           </CmViewerProvider>
         ) : (
-          <Link className="cm-card" href={`/community/${entry.space.slug}`}><span className="cm-h3">Talk about {groupName} in the {entry.space.name}</span></Link>
+          <Link className="cm-card" href={`/community/${entry.space.slug}`}><span className="cm-h3">Talk about {groupName} in the {entry.space.label}</span></Link>
         )}
       </section>
       {fans.length > 0 ? (
