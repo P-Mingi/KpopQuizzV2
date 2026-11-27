@@ -44,7 +44,7 @@ const ProtoControls = process.env.NODE_ENV !== 'production' ? lazy(() => import(
 
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 
-/** The aside of "On kpopquiz.org" when only Kpopdle grants packs (an older server answer: the prototype's "+1 pack each" would promise a pack for the quiz of the day too).
+/** The aside of "On Bunnyverse" (the Kpopdle row, A3-03). Kpopdle grants packs (an older server answer: the prototype's "+1 pack each" would promise a pack for the quiz of the day too).
  *  A win is a Kpopdle win (a quiz of the day is finished, never won). At most the width of "+1 pack each" (78.6 px at 12.5 px), or the heading wraps. */
 const QUIZ_ASIDE_DLE = 'Win: +1 pack';
 
@@ -74,7 +74,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   // The box shows only what the server grants: the quiz of the day gives a pack (inside the daily bonus cap, once a Paris day) while bridges.quizOfDay.enabled is true.
   const quizOn = w?.bridges?.quizOfDay?.enabled === true;
   const dleOn = w?.bridges?.kpopdle.enabled !== false;
-  const quizAside = dleOn && quizOn ? '+1 pack each' : dleOn ? QUIZ_ASIDE_DLE : quizOn ? '+1 pack a quiz' : null;
+  // A3-03: Kpopdle left the "On kpopquiz.org" box, so each box names its own pack source.
+  const quizAside = quizOn ? '+1 pack a quiz' : null;
+  const dleAside = dleOn ? QUIZ_ASIDE_DLE : null;
   const router = useRouter();
   const signIn = useSignIn();
   const ready = status === 'ready' && w !== null;
@@ -392,9 +394,13 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               (bridges.quizOfDay.enabled); with the bridges off the rows promise nothing and the aside names the source of packs that is on. */}
           <div className="mx m-quiz">
             <div className="mx-head"><span className="mx-ico"><Ico name="help" /></span><h2 className="h2">On kpopquiz.org</h2>{quizAside ? <span className="mx-aside">{quizAside}</span> : null}</div>
-            <a className="qrow" href="https://kpopquiz.org/kpopdle" target="_blank" rel="noopener"><b>Kpopdle</b><span>{dleOn ? <>Guess today&apos;s idol. A win gives a pack.</> : <>Guess today&apos;s idol.</>}</span></a>
             <a className="qrow" href="https://kpopquiz.org/daily" target="_blank" rel="noopener"><b>Quiz of the day</b><span>{quizOn ? 'Finish it for a pack, opened here.' : "Today's quiz, on kpopquiz.org."}</span></a>
             <a className="qrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><b>Your passport</b><span>One account for kpopquiz.org and KpopCards.</span></a>
+          </div>
+          {/* A3-03: Kpopdle lives on bunnyverse.org/kpopdle (kpopquiz.org has no /kpopdle: that link was a dead end), so it is a same-site link in its own box. */}
+          <div className="mx m-quiz m-bv">
+            <div className="mx-head"><span className="mx-ico"><Ico name="help" /></span><h2 className="h2">On Bunnyverse</h2>{dleAside ? <span className="mx-aside">{dleAside}</span> : null}</div>
+            <Link className="qrow" href="/kpopdle"><b>Kpopdle</b><span>{dleOn ? <>Guess today&apos;s idol. A win gives a pack.</> : <>Guess today&apos;s idol.</>}</span></Link>
           </div>
           <div className="mx m-odds" id="odds-box">
             <div className="mx-head"><span className="mx-ico"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-L" /></svg></span><h2 className="h2">Drop rates</h2><span className="mx-aside">The same for everyone</span></div>
