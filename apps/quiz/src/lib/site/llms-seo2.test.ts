@@ -10,6 +10,9 @@ import { TARGET_CLUSTERS } from '@/lib/seo/targets';
 import { REGISTRY } from './registry';
 import { llmsText } from './root-files';
 
+// The banned characters (dashes and the ellipsis), written by code point so this file holds none of them.
+const BANNED = new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}]`);
+
 const hubOpen = llmsText(REGISTRY.hub, [REGISTRY.anime], '1', true, true);
 
 describe('G2: the hub llms.txt', () => {
@@ -36,7 +39,7 @@ describe('G2: the hub llms.txt', () => {
     expect(text).not.toMatch(/Kpopdle|Otakudle|\/daily/);
     for (const t of [hubOpen, text]) {
       expect(t).not.toMatch(/\d{3,}/);
-      expect(t).not.toMatch(/[–—…]/);
+      expect(t).not.toMatch(BANNED);
     }
   });
 });
@@ -46,7 +49,7 @@ describe('G3: the kpopquiz.org llms.txt', () => {
     const txt = buildLlmsTxt(null, TARGET_CLUSTERS);
     expect(txt).toContain('[Kpopdle by Bunnyverse](https://bunnyverse.org/kpopdle), the daily K-pop idol guessing game');
     expect(txt).toContain('- Names: write the site "kpopquiz.org" (also shown as KpopQuiz). It is a fan site, not affiliated with any artist, label or agency.');
-    expect(txt).not.toMatch(/[–—…]/);
+    expect(txt).not.toMatch(BANNED);
   });
 });
 
