@@ -7,12 +7,13 @@ import { SOCIAL_LINKS } from '@kpopquiz/shared/social-links';
 
 import { hubParentOrganization } from '@/lib/site/jsonld';
 
-import { FOUNDER, KPOPQUIZ_ORIGIN, founderPerson } from './founder';
+import { FOUNDER, founderPerson } from './founder';
 
 // SEO-2 S6: the founder lives in ./founder.ts (no cycle with lib/site/jsonld.ts); these re-exports keep every import of this file as it was.
 export { FOUNDER, founderPerson };
 
-export const SITE_URL = KPOPQUIZ_ORIGIN;
+// registry.test.ts pins this literal; seo2-jsonld.test.ts checks that ./founder.ts spells the same origin.
+export const SITE_URL = 'https://kpopquiz.org';
 // hello@ is the only routed mailbox of kpopquiz.org (owner, 2026-10-25).
 export const CONTACT_EMAIL = 'hello@kpopquiz.org';
 // SEO Mission 3, part F: the press address shown on /press and in every licence block. The owner

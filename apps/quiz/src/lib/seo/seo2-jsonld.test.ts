@@ -29,6 +29,12 @@ describe('G4: robots.txt names the newer assistant user agents with the rules of
 });
 
 describe('S6: one Person node joins the two organizations', () => {
+  it('founder.ts spells the same origin as org.ts SITE_URL', async () => {
+    const { KPOPQUIZ_ORIGIN } = await import('@/lib/seo/founder');
+    const { SITE_URL } = await import('@/lib/seo/org');
+    expect(KPOPQUIZ_ORIGIN).toBe(SITE_URL);
+  });
+
   it('the founder has the stable @id of kpopquiz.org/about, and the Organization of kpopquiz.org and the one of Bunnyverse print the same Person', async () => {
     const { FOUNDER, founderPerson, organizationJsonLd } = await import('@/lib/seo/org');
     expect(founderPerson()).toEqual({ '@type': 'Person', '@id': 'https://kpopquiz.org/about#founder', name: FOUNDER.name, jobTitle: FOUNDER.role, url: 'https://kpopquiz.org/about' });
