@@ -23,14 +23,14 @@ const BANNED = [
   'pokemon', 'nintendo', 'zelda', 'mario', 'minecraft', 'fortnite', 'valorant', 'league of legends', 'genshin', 'elden ring', 'sony', 'playstation', 'xbox', 'steam', 'riot', 'blizzard', 'ubisoft',
   'ghibli', 'toei', 'mappa', 'madhouse', 'bones', 'shueisha', 'crunchyroll', 'naruto', 'dragon ball', 'bleach', 'demon slayer', 'attack on titan', 'one piece', 'kpop demon hunters', 'hybe', 'sm entertainment', 'jyp', 'yg',
 ];
-const EMOJI = /[\p{Extended_Pictographic}‍️]/u;
+const EMOJI = /[\p{Extended_Pictographic}\u200D\uFE0F]/u;
 
 const textOf = (spec: ReturnType<typeof ogFamily>): string => treeText(bigMarkTree(spec, { rabbit: RABBIT })).join(' | ');
 
 describe('the text of every family spec', () => {
   it.each(FAMILY_IDS)('%s: no U+2014, U+2013 or U+2026, no emoji', (id) => {
     const text = textOf(ogFamily(id, DATA[id]));
-    expect(text).not.toMatch(/[—–…]/);
+    expect(text).not.toMatch(/[\u2014\u2013\u2026]/);
     expect(text).not.toMatch(EMOJI);
     expect(text.length).toBeGreaterThan(0);
   });
@@ -54,7 +54,7 @@ describe('the text of every family spec', () => {
       for (const locale of ['en', 'fr'] as const) {
         for (const counts of [[], [2, 5, 8]]) {
           const text = textOf(dleFamily(g, locale, 214, counts));
-          expect(text).not.toMatch(/[—–…]/);
+          expect(text).not.toMatch(/[\u2014\u2013\u2026]/);
           expect(text).not.toMatch(EMOJI);
         }
       }
@@ -62,10 +62,10 @@ describe('the text of every family spec', () => {
   });
 
   it('ogText keeps what the faces draw: no emoji, no dash of the three, spaces collapsed, cut at a word, nothing for a title of kana', () => {
-    expect(ogText('Who  said — it? \u{1F525}', 40)).toBe('Who said - it?');
-    expect(ogText('a–b…', 40)).toBe('a-b...');
+    expect(ogText('Who  said \u2014 it? \u{1F525}', 40)).toBe('Who said - it?');
+    expect(ogText('a\u2013b\u2026', 40)).toBe('a-b...');
     expect(ogText('One Piece quiz of the whole crew', 20)).toBe('One Piece quiz of');
-    expect(ogText('ワンピース', 40)).toBe('');
+    expect(ogText('\u30EF\u30F3\u30D4\u30FC\u30B9', 40)).toBe('');
   });
 });
 

@@ -99,9 +99,9 @@ export function accentStops(accent: string): { readonly ground: Ground; readonly
 export function ogText(raw: string, max: number): string {
   const kept = raw
     .normalize('NFC')
-    .replace(/[–—]/g, '-')
-    .replace(/…/g, '...')
-    .replace(/[^ -~ -ſ‘’“”·]/g, '')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[^ -~\u00A0-\u017F\u2018\u2019\u201C\u201D\u00B7]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (kept.length <= max) return kept;
@@ -210,7 +210,7 @@ export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
       return {
         id, ground: GROUNDS.anime, motif: { kind: 'dots' }, mark: { kind: 'rabbit', width: 130, height: 150 },
         title: orangeTitle(t, t.length > 28 ? 60 : 78, 1.06, -2, 22, 14),
-        sub: { kind: 'line', text: n > 0 ? `${n} ${n === 1 ? 'question' : 'questions'} · OtakuQuiz` : 'OtakuQuiz', size: 36, ink: white92, gap: 22 },
+        sub: { kind: 'line', text: n > 0 ? `${n} ${n === 1 ? 'question' : 'questions'} \u00B7 OtakuQuiz` : 'OtakuQuiz', size: 36, ink: white92, gap: 22 },
         address: WINGS_WHITE, chip: null, shift: 0,
       };
     }
@@ -224,7 +224,7 @@ export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
       return {
         id, ground: GROUNDS.hub, motif: { kind: 'glows', left: '209,58,110', right: '194,65,12' }, mark: { kind: 'rabbit', width: 145, height: 168 },
         title: { face: 'Unbounded', size: 92, spacing: -3, lineHeight: 1, gap: 22, lines: [parts(['Daily', CREAM]), parts(['games', CREAM])] },
-        sub: { kind: 'line', text: 'Kpopdle · Otakudle', size: 38, ink: cream86, gap: 22 },
+        sub: { kind: 'line', text: 'Kpopdle \u00B7 Otakudle', size: 38, ink: cream86, gap: 22 },
         address: WINGS_CREAM, chip: null, shift: 0,
       };
     case 'kpopcards':
