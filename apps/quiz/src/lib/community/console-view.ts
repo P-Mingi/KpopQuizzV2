@@ -410,6 +410,13 @@ export function probationGroups(rows: readonly CmStaffRowView[]): Array<{ user: 
   });
 }
 export const probationLine = (s: CmStaffRowView): string => `Probation review due: @${s.user.handle}, day 30 on ${formatDay(s.probation_until ?? '')}.`;
+/** The banner of board S30 state 1: the line, then (when the fan is on probation in several spaces) the count, then the three choices. */
+export const probationBannerText = (s: CmStaffRowView, spaces: number): string => `${probationLine(s)}${spaces > 1 ? ` In ${spaces} spaces.` : ''} Confirm, extend 30 days once, or end.`;
+/** The counts of the review panel (board S30 state 3), summed over every space the fan is on probation in: actions, appeals decided and appeals reversed. */
+export function probationCounts(rows: readonly CmStaffRowView[]): { actions: number; decided: number; reversed: number } {
+  const { decided, reversed } = reversalTotals(rows);
+  return { actions: rows.reduce((n, r) => n + r.actions_30d, 0), decided, reversed };
+}
 
 export const APPLICATION_STATUS_LABEL = { submitted: 'Submitted', interview: 'Interview', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' } as const;
 

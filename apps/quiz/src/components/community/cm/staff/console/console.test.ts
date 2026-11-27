@@ -225,6 +225,21 @@ describe('S30 roles', () => {
     expect(t).toContain('Probation review due: @teo_army, day 30 on 27 Nov. In 3 spaces.');
     expect(t).toContain('18 actions in 30 days, 3 appeals decided');
   });
+  it('state 3 reads like the board: the banner line, the panel line, End, and the extend note', () => {
+    const t = text(R(h(RolesTab, { initial: data, nowMs: NOW })));
+    expect(t).toContain('Probation review due: @teo_army, day 30 on 28 Nov. Confirm, extend 30 days once, or end.');
+    expect(t).toContain('12 actions in 30 days, 2 appeals decided, 0 reversed.');
+    expect(t).toContain('Extend is possible once.');
+    expect(R(h(RolesTab, { initial: data, nowMs: NOW }))).toMatch(/<button[^>]*>End<\/button>/);
+  });
+  it('the reversed count adds up every space of the fan, not the first row only', () => {
+    const rows = [
+      S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-27T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+      S('teo_army', 'probation', 3, { actions_30d: 5, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 4, reversal_rate: 0.5 }),
+    ];
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
+    expect(t).toContain('17 actions in 30 days, 6 appeals decided, 2 reversed.');
+  });
   it('state 4: decline with a message', () => {
     const html = R(h(RolesTab, { initial: data, ask: { kind: 'decline', application: 3 }, nowMs: NOW }));
     expect(text(html)).toContain('Decline @emi_frieren?');

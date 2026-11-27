@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 
 import {
-  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationDue, probationGroups, probationLine,
+  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
   reversalView, sortApplications, spaceForTarget, spaceTitle,
 } from '@/lib/community/console-view';
 import { adminApi, modApi } from '@/lib/community/mod-client';
@@ -107,21 +107,28 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                 {probationGroups(due).map((g) => {
                   const s = g.rows[0]!;
                   const many = g.rows.length > 1;
-                  const sum = (f: (r: CmStaffRowView) => number): number => g.rows.reduce((n, r) => n + f(r), 0);
+                  const c = probationCounts(g.rows);
                   const open = g.rows.filter((r) => !r.probation_extended);
                   return (
-                    <Panel key={g.user.id} label="Probation review">
-                      <p className="font-semibold text-primary">{probationLine(s)}{many ? ` In ${g.rows.length} spaces.` : ''}</p>
-                      <p className="text-sm text-secondary">{sum((r) => r.actions_30d)} actions in 30 days, {sum((r) => r.appeals_decided)} appeals decided, {reversalView(s.reversal_rate, s.appeals_decided).text}. You read the actions in the log every week.</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                    <div key={g.user.id} className="flex flex-col gap-2">
+                      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-default bg-surface px-4 py-3 text-sm font-bold text-primary">
+                        <span>{probationBannerText(s, g.rows.length)}</span>
+                        <span className="flex-1" />
                         <a href="#cm-staff" className="inline-flex h-8 items-center rounded-full border border-default px-3 text-xs font-semibold text-primary">Review</a>
-                        <Btn small tone="primary" onClick={() => void reviewAll(g.rows, 'confirm', `@${g.user.handle} is confirmed.`)}>Confirm</Btn>
-                        {open.length ? <Btn small onClick={() => void reviewAll(open, 'extend', 'Probation extended by 30 days.')}>Extend 30 days</Btn> : null}
-                        {g.rows.filter(canRevoke).map((r) => (
-                          <Btn key={r.space_id} small onClick={() => setAsk({ kind: 'revoke', user: r.user.id, space: r.space_id! })}>{many ? `End probation in ${nameOf(r.space_id)}` : 'End probation'}</Btn>
-                        ))}
                       </div>
-                    </Panel>
+                      <Panel label="Probation review (day 30)">
+                        <p className="text-base font-bold text-primary">@{g.user.handle} {'·'} {g.rows.map((r) => nameOf(r.space_id)).join(', ')} {'·'} day 30 on {formatDay(s.probation_until ?? '')}</p>
+                        <p className="text-sm text-secondary">{c.actions} actions in 30 days, {c.decided} appeals decided, {c.reversed} reversed. You read the actions in the log every week.</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Btn small tone="primary" onClick={() => void reviewAll(g.rows, 'confirm', `@${g.user.handle} is confirmed.`)}>Confirm</Btn>
+                          {open.length ? <Btn small onClick={() => void reviewAll(open, 'extend', 'Probation extended by 30 days.')}>Extend 30 days</Btn> : null}
+                          {g.rows.filter(canRevoke).map((r) => (
+                            <Btn key={r.space_id} small aria-label={many ? `End probation in ${nameOf(r.space_id)}` : 'End probation'} onClick={() => setAsk({ kind: 'revoke', user: r.user.id, space: r.space_id! })}>{many ? `End in ${nameOf(r.space_id)}` : 'End'}</Btn>
+                          ))}
+                        </div>
+                        <p className="mt-1 text-xs text-secondary">{open.length ? 'Extend is possible once.' : 'Probation was already extended once.'}</p>
+                      </Panel>
+                    </div>
                   );
                 })}
               </div>
