@@ -1,4 +1,7 @@
 // SEO-2 A3-10: a phone at DPR 3 gets a file near 1200 px, not the 1920 one; a banner the optimizer would refuse keeps its two stored files.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import { BANNER_WIDTHS, bannerSrcSet } from './banner-srcset';
@@ -26,5 +29,12 @@ describe('bannerSrcSet', () => {
     expect(bannerSrcSet({ src: off, mid: 'https://cdn.example.test/a-400.webp' })).toBe('https://cdn.example.test/a-400.webp 400w, https://cdn.example.test/a-1920.webp 1920w');
     expect(bannerSrcSet({ src: off, mid: null })).toBeUndefined();
     expect(bannerSrcSet({ src: '/local.webp', mid: null })).toBeUndefined();
+  });
+
+  it('every width asked of the optimizer is one of images.deviceSizes of next.config.ts (any other width is a 400 answer)', () => {
+    const config = readFileSync(fileURLToPath(new URL('../../../next.config.ts', import.meta.url)), 'utf8');
+    const sizes = (/deviceSizes:\s*\[([^\]]+)\]/.exec(config)?.[1] ?? '').split(',').map((x) => Number(x.trim()));
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const w of BANNER_WIDTHS) expect(sizes, String(w)).toContain(w);
   });
 });
