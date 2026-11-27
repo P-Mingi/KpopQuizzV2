@@ -6,6 +6,7 @@
 import { indexingOn } from '../flags';
 import { postSchemaType, rowIndexable, seoTitle, titleIsCluster } from '../indexability';
 import { postPath } from '../slugs';
+import { pageSocial } from './og';
 import { SITE } from '@/lib/site/registry';
 
 import type { CmPostFull } from '../contract.types';
@@ -34,8 +35,8 @@ export function descriptionFrom(summary: string | null): string | null {
 
 export function pageMetadata(o: { title: string; description?: string; path: string; type: CommunityPageType }): Metadata {
   const r = robotsFor(o.type);
-  // og:title is the page title (never the site default); the same words as <title>, before the site suffix.
-  return { title: o.title, ...(o.description ? { description: o.description } : {}), alternates: { canonical: o.path }, robots: { index: r.index, follow: r.follow }, openGraph: { title: o.title, ...(o.description ? { description: o.description } : {}) } };
+  // og:title is the page title (never the site default); the same words as <title>, before the site suffix. The social tags keep the root's image, site name, type and locale (og.ts).
+  return { title: o.title, ...(o.description ? { description: o.description } : {}), alternates: { canonical: o.path }, robots: { index: r.index, follow: r.follow }, ...pageSocial({ title: o.title, description: o.description, path: o.path }) };
 }
 
 /** The characters the site adds to a title (" | KpopQuiz"): the title and the suffix together stay within 60. */
@@ -55,7 +56,7 @@ export function postMetadata(post: CmPostFull, space: { slug: string; name: stri
   }
   const title = seoTitle(post.title, titleIsCluster(post.title), space.name, post.flair, titleSuffixLength());
   const description = descriptionFrom(post.summary);
-  return { title, ...(description ? { description } : {}), alternates: { canonical: path }, robots: { index: true, follow: true }, openGraph: { type: 'article', title, ...(description ? { description } : {}) } };
+  return { title, ...(description ? { description } : {}), alternates: { canonical: path }, robots: { index: true, follow: true }, ...pageSocial({ title, description: description ?? undefined, path, type: 'article' }) };
 }
 
 /** JSON-LD of an eligible post. Never an `image` or `associatedMedia` (GIFs are not ours), counts are the real ones. */
