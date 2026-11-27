@@ -50,6 +50,7 @@ export default async function AnimeAdminPage({ searchParams }: AdminProps): Prom
       <h1 className="ux-h1">Admin</h1>
       <div className="anime-adm-tabs">
         <Segmented
+          className="anime-adm-seg"
           label="Admin sections"
           value={tab}
           options={ADMIN_TABS.map((t) => ({ value: t.id, label: t.label, href: `/admin?tab=${t.id}` }))}
