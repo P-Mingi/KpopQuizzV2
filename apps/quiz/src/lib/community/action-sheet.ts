@@ -111,7 +111,8 @@ export interface SheetTarget {
   /** "Stray Kids" and its slug. */
   spaceName: string;
   spaceSlug: string;
-  channel: { id: number; slug: string } | null;
+  /** `name` is the room's current name (rooms can be renamed); the heading shows it, the notice keeps the slug. */
+  channel: { id: number; slug: string; name?: string } | null;
   /** The fan the sanctions land on, without the @. */
   authorHandle: string | null;
   /** "message", "post", "comment", "member". */

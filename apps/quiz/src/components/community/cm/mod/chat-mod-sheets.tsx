@@ -26,6 +26,8 @@ export interface ChatModSpace {
   slug: string;
   /** Approved space rules, S1 first. */
   rules: readonly string[];
+  /** The rooms of the space (id and current name): the sheets name the real room. Without it the name is read from the room header on screen. */
+  rooms?: readonly { id: number; slug: string; name: string }[];
 }
 
 export interface ChatModViewer {
@@ -36,18 +38,31 @@ export interface ChatModViewer {
 
 type Open =
   | { kind: 'report'; messageId: number; context: ReportContext | undefined }
-  | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null; excerpt: string | null }
+  | { kind: 'act'; messageId: number; channelId: number; room: { slug: string; name: string } | null; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null; excerpt: string | null }
   | { kind: 'gif'; messageId: number; gif: Extract<GifStored, { w: number }> };
 
 
-/** "@author in #general · 18:40" of the message being reported (board S20), read from its row so the sheet needs nothing from the room. The text is never read. */
-function reportContext(messageId: number): ReportContext | undefined {
+/** The current name of a room: from the space's room list, else from the header of the room on screen (the chat shows the live name there). Null when neither is known. */
+export function roomNameOf(channelId: number, rooms?: readonly { id: number; slug?: string; name: string }[]): { slug: string; name: string } | null {
+  const known = rooms?.find((r) => r.id === channelId);
+  if (known) return { slug: known.slug ?? known.name, name: known.name };
+  try {
+    const t = document.querySelector(`[data-testid="chat-room"][data-room="${channelId}"] .cmc-hd-t.cmc-only-desk`)?.textContent?.replace(/^#/, '').trim();
+    return t ? { slug: t, name: t } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "Name" in bold, then "@author in #room · 18:40" of the message being reported (board S20), read from its row so the sheet needs nothing from the room. The text is never read. */
+export function reportContext(messageId: number, room: { name: string } | null, name?: string | null): ReportContext | undefined {
   try {
     const row = document.getElementById(`m${messageId}`);
     const handle = row?.querySelector('.cmc-who')?.textContent?.replace(/^@/, '').trim();
     if (!handle) return undefined;
     const at = row?.querySelector('time')?.getAttribute('datetime');
-    return { handle, where: `in #general${at ? ` \u00b7 ${formatTime(at)}` : ''}` };
+    const parts = [room ? `in #${room.name}` : '', at ? formatTime(at) : ''].filter(Boolean).join(' \u00b7 ');
+    return { ...(name ? { name } : {}), handle, ...(parts ? { where: parts } : {}) };
   } catch {
     return undefined;
   }
@@ -65,15 +80,17 @@ function rowExcerpt(messageId: number): string | null {
 
 export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { hooks: ChatHooks; sheets: React.ReactElement } {
   const [open, setOpen] = useState<Open | null>(null);
+  const rooms = space.rooms;
   const close = (): void => setOpen(null);
 
   const hooks = useMemo<ChatHooks>(
     () => ({
-      onReport: ({ messageId }) => setOpen({ kind: 'report', messageId, context: reportContext(messageId) }),
-      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, picks: a.picks, handle: a.authorHandle, excerpt: rowExcerpt(a.messageId) }),
+      onReport: ({ messageId, channelId, authorName }: { messageId: number; channelId: number; authorName?: string | null }) =>
+        setOpen({ kind: 'report', messageId, context: reportContext(messageId, roomNameOf(channelId, rooms), authorName) }),
+      onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, room: roomNameOf(a.channelId, rooms), action: a.action, picks: a.picks, handle: a.authorHandle, excerpt: rowExcerpt(a.messageId) }),
       onBlockGif: ({ messageId, gif }) => setOpen({ kind: 'gif', messageId, gif: { p: gif.p, id: gif.id, w: 0, h: 0, ...(gif.alt ? { alt: gif.alt } : {}) } }),
     }),
-    [],
+    [rooms],
   );
 
   const ctx: SheetContext | null =
@@ -84,7 +101,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
           now: new Date(),
           target: {
             type: 'message', id: String(open.messageId), spaceId: space.id, site: space.site, spaceName: space.name, spaceSlug: space.slug,
-            channel: { id: open.channelId, slug: 'general' }, authorHandle: open.handle, noun: 'message', excerpt: open.excerpt, reasons: [], reportCount: 0, reportId: null, status: 'visible',
+            channel: open.room ? { id: open.channelId, slug: open.room.slug, name: open.room.name } : null, authorHandle: open.handle, noun: 'message', excerpt: open.excerpt, reasons: [], reportCount: 0, reportId: null, status: 'visible',
           } as SheetContext['target'],
         }
       : null;

@@ -44,7 +44,7 @@ const reasonsLine = (rs: readonly ReportReason[]): string => rs.map((r) => REPOR
 
 function heading(ctx: SheetContext): { title: string; sub: string } {
   const t = ctx.target;
-  const place = t.channel ? ` in #${t.channel.slug}` : '';
+  const place = t.channel ? ` in #${t.channel.name ?? t.channel.slug}` : '';
   const who = t.authorHandle ? `@${t.authorHandle}${place}` : `${t.spaceName}${place}`;
   const reports = t.reportCount > 0 ? ` · ${t.reportCount} ${t.reportCount === 1 ? 'report' : 'reports'}${t.reasons.length ? `: ${reasonsLine(t.reasons)}` : ''}` : '';
   return { title: `Act on this ${t.noun}`, sub: `${who}${reports}` };
