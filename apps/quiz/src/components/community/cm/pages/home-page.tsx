@@ -16,7 +16,8 @@ import { readBoard, readEvents, readRequests, readSpaces } from '@/lib/community
 import { getTodayDebate } from '@/lib/ux-v1/p8/rail';
 import { utcDate } from '@/lib/ux-v1/p8/format';
 
-import { EventCard, cancelInfo, eventRoomHref, orderEvents } from '../events/event-card';
+import { EventCard } from '../events/event-card';
+import { cancelInfo, eventRoomHref, orderEvents } from '../events/event-model';
 import { copyFor, SPACES_ERROR } from '../copy';
 import { SpaceCard } from '../home/space-card';
 import { BanNote } from '../home/ban-note';

@@ -15,7 +15,8 @@ import { spaceLabel } from '@/lib/community/space-label';
 import { SITE_LABEL } from '@/lib/community/site';
 
 import { copyFor, SPACES_ERROR } from '../copy';
-import { EventCard, cancelInfo } from '../events/event-card';
+import { EventCard } from '../events/event-card';
+import { cancelInfo } from '../events/event-model';
 import { SpaceCard } from '../home/space-card';
 import { VoteButton } from '../requests/vote-button';
 import { GoalMeter } from '../requests/goal-meter';

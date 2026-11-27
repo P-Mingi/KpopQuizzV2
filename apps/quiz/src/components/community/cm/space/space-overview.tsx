@@ -9,7 +9,8 @@ import { UxButton } from '@/components/ux-v1/button';
 import { postedTodayLine } from '@/lib/community/floors';
 import { spaceLabel } from '@/lib/community/space-label';
 
-import { EventCard, cancelInfo, eventRoomHref } from '../events/event-card';
+import { EventCard } from '../events/event-card';
+import { cancelInfo, eventRoomHref } from '../events/event-model';
 import { PostCardView } from '../board/post-card';
 import { WriteButton } from '../board/write-button';
 import { pulseOf } from '../home/space-card';
