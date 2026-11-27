@@ -200,7 +200,7 @@ describe('the top bar', () => {
     expect(nav).toContain('data-testid="site-switch"');
     expect(nav).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="hub">.*data-end="check"/);
     expect(nav).toMatch(/<a class="ux-sw-i" href="[^"]+" rel="nofollow" data-site="kpop">/);
-    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime\/" rel="nofollow" data-site="anime">/);
+    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
     expect(nav).not.toContain('class="hub-h2-brand"');
     for (const [href, label] of [['#hot', 'Quizzes'], ['#community', 'Community']] as const) {
       expect(nav).toContain(`<a href="${href}" class="hub-h2-tab">${label}</a>`);
