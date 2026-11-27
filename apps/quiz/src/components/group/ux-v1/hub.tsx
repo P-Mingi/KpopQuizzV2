@@ -507,7 +507,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         <Link href={`/${f.slug}-quiz`} className="ux-rt p3-fan-name">{f.name}</Link>
                         <span className="ux-rs">
                           {quizzesLabel(f.quizzes)}
-                          {f.top ? <> · <Link href={`/q/${f.top.slug}`} className="p3-fan-top">{f.top.title}</Link></> : null}
+                          {f.top ? <> · <Link href={`/q/${f.top.slug}`} prefetch={false} className="p3-fan-top">{f.top.title}</Link></> : null}
                         </span>
                       </span>
                     </div>

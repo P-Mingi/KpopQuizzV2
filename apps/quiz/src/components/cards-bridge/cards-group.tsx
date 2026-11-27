@@ -4,7 +4,7 @@ import { groupCardsSentence, groupCardsTitle, groupCollectionLink } from '@/lib/
 import { readGroupCards, readGroupCollection } from '@/lib/cards-bridge/group';
 import { BINDER_PATH, cardsHref, CREDITS_PATH } from '@/lib/cards-bridge/links';
 
-import { CardsGroupGrid } from './cards-group-grid';
+import { CardsGroupLoader } from './cards-group-loader';
 import { CARDS_BRIDGE_CSS } from './styles';
 
 export async function cardsGroup(name: string, slug: string): Promise<React.ReactElement | null> {
@@ -17,8 +17,8 @@ export async function cardsGroup(name: string, slug: string): Promise<React.Reac
       <style dangerouslySetInnerHTML={{ __html: CARDS_BRIDGE_CSS }} />
       <h2 id="cb-group-h">{groupCardsTitle(name)}</h2>
       <p>{groupCardsSentence(name)}</p>
-      {/* The grid of card codes is an island for signed-in fans: a guest and a crawler get the sentence above and no list of codes (SEO-2 T-01). */}
-      <CardsGroupGrid cards={cards} />
+      {/* The grid of card codes is an island for signed-in fans that gets only the slug: a guest and a crawler get the sentence above, and neither the HTML nor the Flight payload holds a card code (SEO-2 T-01). */}
+      <CardsGroupLoader slug={slug} />
       <div className="cb-links">
         {section ? <a className="ux-lnk" href={cardsHref(`${BINDER_PATH}/${section}`)} rel="nofollow">{groupCollectionLink(name)}</a> : null}
         <a className="ux-lnk" href={cardsHref(BINDER_PATH)}>Open your binder on Bunnyverse</a>

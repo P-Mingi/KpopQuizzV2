@@ -11,6 +11,7 @@ import { hubBurrowOpen, hubGameOpen } from '@/lib/passerelles/open';
 import { HUB_ABOUT_PATH, HUB_ABOUT_UPDATED } from '@/lib/site/hub/about';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
+import { belowQuizFloor, QUIZ_MIN_QUESTIONS } from '@/lib/seo/quiz-floor';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
 import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
@@ -194,8 +195,8 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
         .eq('entity_kind', 'series').eq('status', 'published')
         .order('id', { ascending: true }),
     ),
-    fetchAllRows<{ slug: string; created_at: string }>(
-      () => forSite(db.from('quizzes').select('slug, created_at'), site.id)
+    fetchAllRows<{ slug: string; created_at: string; question_count: number | null }>(
+      () => forSite(db.from('quizzes').select('slug, created_at, question_count'), site.id)
         .eq('status', 'published')
         .order('created_at', { ascending: false })
         .order('slug', { ascending: true }),
@@ -205,7 +206,8 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     .filter((row) => row.quizzes >= site.seo.minPublishedForIndexableHub)
     .map((row): SitemapEntry => ({ path: `/${row.group.slug}-quiz`, changeFrequency: 'weekly', priority: 0.8 }));
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));
-  const plays = quizzes.slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
+  const plays = quizzes.filter((q) => !belowQuizFloor(q.question_count ?? QUIZ_MIN_QUESTIONS))
+    .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
   // SEO-2 A7-13 (rule 9.6, the sitemap lists what is indexable): the /{series}-trivia pages that clear the floor of the page itself (SERIES_TRIVIA_MIN unique facts: below it

@@ -4,6 +4,8 @@ import { forSite } from '@/lib/site/scope';
 import { notFound } from 'next/navigation';
 
 import { jsonLdScript } from '@/lib/verse/jsonld';
+import { belowQuizFloor } from '@/lib/seo/quiz-floor';
+import { robotsFor } from '@/lib/site/indexing';
 import Link from 'next/link';
 
 import { getQuizBySlug, getQuizzesByGroup, getBrowseQuizzes, getQuizCardsBySlugs } from '@/lib/db/queries/quizzes';
@@ -160,6 +162,8 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
       images: [ogImageUrl],
     },
     alternates: { canonical: `/q/${slug}` },
+    // SEO-2 A7-12: a thin quiz (under the floor, NET_QUIZ_FLOOR on) stays playable but out of the index; the sitemap leaves it out too (lib/seo/quiz-floor.ts).
+    ...(belowQuizFloor(questionLen) ? { robots: robotsFor(false, true) } : {}),
   };
 }
 

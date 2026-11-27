@@ -2,16 +2,19 @@
 
 // Bunnyverse Cards, lane B, bridge 2: the grid of a group page. The server markup is what a guest sees (every card as a back); after hydration a
 // signed-in fan gets the cards they own in colour and the rest as backs. The count follows.
-// SEO-2 T-01: the server markup is empty. The list of bare card codes (BV1-0508 ...) was the guest HTML of every hub; it now exists only for a signed-in fan, after hydration.
+// SEO-2 T-01: the server markup is empty. The list of bare card codes (BV1-0508 and the rest) was the guest HTML of every hub; it now exists only for a signed-in fan, after hydration.
 import { groupCardsCount } from '@/lib/cards-bridge/copy';
 import { partLabel, partWord } from '@/lib/cards/ui-model';
 
 import { useCardsMe } from './use-cards-me';
 
 import type { GroupCard } from '@/lib/cards-bridge/group';
+import type { BridgeMe } from '@/lib/cards-bridge/me';
 
-export function CardsGroupGrid({ cards }: { cards: readonly GroupCard[] }): React.ReactElement {
-  const me = useCardsMe(true);
+export function CardsGroupGrid({ cards, me: given }: { cards: readonly GroupCard[]; me?: BridgeMe | null }): React.ReactElement {
+  // With a `me` from the loader the island makes no second request.
+  const own = useCardsMe(true, given === undefined);
+  const me = given === undefined ? own : given;
   const owned = me?.signedIn && me.owned ? new Set(me.owned) : null;
   const have = owned ? cards.filter((c) => owned.has(c.n)).length : null;
   if (!me?.signedIn) return <></>;

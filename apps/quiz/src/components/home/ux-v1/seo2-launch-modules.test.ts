@@ -68,7 +68,7 @@ describe('T-02: the launch loaders start with the hub reads', () => {
 });
 
 describe('T-04: the links of the long lists of quiz cards do not prefetch', () => {
-  it.each(['../../ux-v1/quiz-card.tsx', '../../ux-v1/text-card.tsx', './quiz-rows.tsx'])('%s', (f) => {
+  it.each(['../../ux-v1/quiz-card.tsx', '../../ux-v1/text-card.tsx', './quiz-rows.tsx', '../../group/ux-v1/hub-plus.tsx'])('%s', (f) => {
     expect(src(f)).toContain('prefetch={false}');
   });
   it('the quiz card link renders without a prefetch of its own (next/link prefetch=false)', async () => {
@@ -81,5 +81,54 @@ describe('T-04: the links of the long lists of quiz cards do not prefetch', () =
     expect(linkProps.length).toBeGreaterThan(0);
     vi.doUnmock('next/link');
     vi.doUnmock('@/lib/ux-v1/a0/group-photos');
+  });
+});
+
+describe('T-04: every /q/ link of the BTS hub lists and the fan rows is without prefetch', () => {
+  it.each(['../../group/ux-v1/hub-plus.tsx', '../../group/ux-v1/hub.tsx'])('%s: no /q/ Link without prefetch={false}', (f) => {
+    const links = src(f).match(/<Link href=\{`\/q\/[^>]*>/g) ?? [];
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) expect(l).toContain('prefetch={false}');
+  });
+});
+
+describe('T-02: the home starts the Kpopdle module with the health reads', () => {
+  it('loadKpopdleHome is started before the Promise.all of the health reads and awaited after settleRender', () => {
+    const home = src('./ux-home.tsx');
+    const start = home.indexOf('const kpopdlePromise = loadKpopdleHome()');
+    expect(start).toBeGreaterThan(-1);
+    expect(start).toBeLessThan(home.indexOf("health.read('qotd'"));
+    expect(home.indexOf('await kpopdlePromise')).toBeGreaterThan(home.indexOf('await settleRender(health)'));
+    expect(home).not.toContain('await loadKpopdleHome()');
+  });
+});
+
+describe('T-01: the card codes are not in the server output of a group page, Flight payload included', () => {
+  it('the section passes the island its slug only, never the card list', () => {
+    const section = src('../../cards-bridge/cards-group.tsx');
+    expect(section).toContain('<CardsGroupLoader slug={slug} />');
+    expect(section).not.toMatch(/<CardsGroupGrid/);
+    expect(section).not.toMatch(/cards=\{/);
+  });
+  it('the loader island renders nothing for a guest and no card code is in its props', async () => {
+    vi.doMock('@/components/cards-bridge/use-cards-me', () => ({ useCardsMe: () => null }));
+    const { CardsGroupLoader } = await import('@/components/cards-bridge/cards-group-loader');
+    const el = h(CardsGroupLoader, { slug: 'blackpink' });
+    expect(JSON.stringify(el.props)).toBe('{"slug":"blackpink"}');
+    expect(renderToStaticMarkup(el)).toBe('');
+    vi.doUnmock('@/components/cards-bridge/use-cards-me');
+  });
+  it('the group API answers 404 while the bridges are off, 400 for a bad slug, the cards otherwise', async () => {
+    const { handleGroupCards } = await import('@/lib/cards-bridge/group-api');
+    const flags = await import('@/lib/cards-bridge/flags');
+    const spy = vi.spyOn(flags, 'cardsBridgesOn');
+    spy.mockReturnValue(false);
+    expect((await handleGroupCards(new Request('http://x/api/cards-bridge/group?slug=blackpink'), async () => [])).status).toBe(404);
+    spy.mockReturnValue(true);
+    expect((await handleGroupCards(new Request('http://x/api/cards-bridge/group?slug=Bad%20Slug'), async () => [])).status).toBe(400);
+    const res = await handleGroupCards(new Request('http://x/api/cards-bridge/group?slug=blackpink'), async (s) => [{ n: 1, num: 'BV1-0001', name: s, rarity: 'C', photoUrl: null, focalX: 50, focalY: 50 }]);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { cards: Array<{ num: string }> }).cards[0]?.num).toBe('BV1-0001');
+    spy.mockRestore();
   });
 });

@@ -9,18 +9,19 @@ import { withBasePath } from '@/lib/site/base-path';
 
 import type { BridgeMe } from '@/lib/cards-bridge/me';
 
-export function useCardsMe(owned = false): BridgeMe | null {
+export function useCardsMe(owned = false, enabled = true): BridgeMe | null {
   const [me, setMe] = useState<BridgeMe | null>(null);
   useEffect(() => {
     let live = true;
     // SEO-2 T-09: a visitor with no sign-in cookie can only be answered `{ signedIn: false }`: no request, no function call (the island keeps its guest markup).
+    if (!enabled) return undefined;
     if (!hasAuthCookie(typeof document === 'undefined' ? null : safeCookie())) return undefined;
     fetch(withBasePath(`/api/cards-bridge/me${owned ? '?owned=1' : ''}`), { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<BridgeMe>) : null))
       .then((j) => { if (live) setMe(j); })
       .catch(() => { if (live) setMe(null); });
     return () => { live = false; };
-  }, [owned]);
+  }, [owned, enabled]);
   return me;
 }
 
