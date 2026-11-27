@@ -174,7 +174,8 @@ describe('anime and hub keep their icons, byte for byte', () => {
   it.each(['anime', 'hub'] as const)('%s', (site) => {
     expect(Object.keys(BEFORE).sort()).toEqual([...KPOP_ICON_FILES].sort());
     for (const [file, hash] of Object.entries(BEFORE)) {
-      expect(sha(join(PUBLIC, 'brand', site, file)), file).toBe(hash);
+      // D-133 (owner, 2026-11-27): the hub's own icons are the pink rabbit now (hub-icons.test.ts); the root files and anime's copies do not move.
+      if (site === 'anime') expect(sha(join(PUBLIC, 'brand', site, file)), file).toBe(hash);
       expect(sha(join(PUBLIC, file)), `root ${file}`).toBe(hash);
     }
     expect(sha(join(PUBLIC, 'brand', site, 'site.webmanifest'))).toBe(MANIFESTS[site]);
