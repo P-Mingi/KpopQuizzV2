@@ -34,7 +34,10 @@ const cachedAccounts = unstable_cache(readAccounts, ['v12:editorial:accounts:v1'
 export async function getEditorialAccounts(): Promise<EditorialAccount[]> {
   if (!isUxV12()) return [];
   try {
-    return await cachedAccounts();
+    // SEO-2 T-11: a cache layer that answers null, undefined or an error value (a timeout, a cold entry) is "nobody", never a non-array:
+    // getTeamMap, getTeamIds and teamUsernames iterate this result, and a spread or for-of of a non-array is the 500 "(intermediate value) is not iterable".
+    const rows: unknown = await cachedAccounts();
+    return Array.isArray(rows) ? rows : [];
   } catch (err) {
     console.error('[editorial] accounts read failed:', err instanceof Error ? err.message : err);
     return [];
