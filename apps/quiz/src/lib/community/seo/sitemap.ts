@@ -3,7 +3,7 @@
 // posts) with the anon key; the stored `indexable` column is the cm_daily answer for conditions 1 to 4 and 6, `rowIndexable` adds the rest.
 // A failed read returns nothing (a sitemap without community rows reads as "no featured post yet", never as an error).
 
-import { indexingOn } from '../flags';
+import { communityOn, indexingOn } from '../flags';
 import { rowIndexable } from '../indexability';
 import { postPath } from '../slugs';
 
@@ -12,9 +12,11 @@ import type { SiteId } from '@/lib/site/types';
 export interface CommunitySitemapRow { path: string; lastModified: Date; changeFrequency: 'weekly'; priority: number }
 
 export async function communitySitemapEntries(site: SiteId): Promise<CommunitySitemapRow[]> {
-  if (!indexingOn()) return [];
-  // /community/rules is a trust page: indexable, on the three sites, listed with the flag (plan 10, request O2 of lane D).
+  // /community/rules is a trust page: index, follow on the three sites whatever NET_COMMUNITY_INDEXING says, so it is listed whenever the community is on
+  // (plan 10, request O2 of lane D). Posts are listed only with NET_COMMUNITY_INDEXING.
+  if (!communityOn()) return [];
   const rules: CommunitySitemapRow[] = [{ path: '/community/rules', lastModified: new Date('2026-11-24T00:00:00Z'), changeFrequency: 'weekly', priority: 0.4 }];
+  if (!indexingOn()) return rules;
   try {
     const { createPublicReadClient } = await import('@/lib/supabase/server');
     const db = createPublicReadClient();

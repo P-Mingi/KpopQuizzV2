@@ -17,7 +17,7 @@ import { REPORT_REASON_TEXT } from '@/lib/community/types';
 import { SpaceInitials } from '../ui';
 import { useCmRefresh, useCmViewer, CmViewerProvider } from '../viewer';
 
-import type { CmBlockView, CmReportSummary } from '@/lib/community/contract.types';
+import type { CmBlockView, CmReportSummary, CmViewerState } from '@/lib/community/contract.types';
 
 function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on: boolean; onChange: (v: boolean) => void }): React.ReactElement {
   // An id with a space cannot be named by aria-labelledby (axe critical): a slug.
@@ -28,6 +28,14 @@ function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on:
       <button type="button" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => onChange(!on)}><i /></button>
     </div>
   );
+}
+
+const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** " on 23 Nov 2026" when the viewer state carries the date (R-C-21), "" until then. */
+function recordDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? '' : ` on ${DATE_FMT.format(new Date(t))}`;
 }
 
 function Inner(): React.ReactElement | null {
@@ -49,7 +57,7 @@ function Inner(): React.ReactElement | null {
   }, [v.status, load]);
 
   if (v.status !== 'in') return null;
-  const me = v.me;
+  const me = v.me as CmViewerState & { rules_accepted_at?: string | null; age_declared_at?: string | null };
   const save = async (body: Record<string, unknown>): Promise<void> => {
     const r = await call('PATCH', '/api/community/me/prefs', body);
     if (r.ok) { toast('Saved'); refresh(); } else toast(errorText(r.error));
@@ -96,7 +104,7 @@ function Inner(): React.ReactElement | null {
       <p className="cm-hint">Moderation notices always arrive. No &quot;every message&quot; option.</p>
       <Switch label="Mentions and replies in the bell" on={me.prefs.bell_mentions} onChange={(on) => void save({ bell_mentions: on })} />
       <Switch label="Weekly email digest" sub="Monday morning: your spaces' top 3 posts, replies you missed, events of the week. Skipped when empty." on={me.prefs.digest_weekly} onChange={(on) => void save({ digest_weekly: on })} />
-      {v.gifsOn ? <Switch label="Play GIFs automatically" sub="Off: GIFs show a still with a Play button." on={me.prefs.gif_autoplay} onChange={(on) => void save({ gif_autoplay: on })} /> : null}
+      {v.gifsOn ? <Switch label="Play GIFs automatically" sub="When off, GIFs show a still image until you tap them. They never play by themselves when your device asks for less motion or to save data." on={me.prefs.gif_autoplay} onChange={(on) => void save({ gif_autoplay: on })} /> : null}
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Blocked fans</h3>
       {blocked.length === 0 ? <p className="cm-muted">No blocked fans.</p> : blocked.map((b) => <div key={b.user.id} className="cm-switch"><span>@{b.user.handle}</span><UxButton size="sm" variant="ghost" onClick={() => void undo(b)}>Unblock</UxButton></div>)}
@@ -105,14 +113,14 @@ function Inner(): React.ReactElement | null {
       <p className="cm-hint">Blocks and mutes work on every Bunnyverse site. They are never told.</p>
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your record</h3>
-      <p className="cm-small">{me.rules.accepted_version !== null ? 'Rules accepted.' : 'Rules not accepted yet.'} <Link href="/community/rules">Read the rules</Link></p>
+      <p className="cm-small">{me.rules.accepted_version !== null ? `Rules accepted${recordDate(me.rules_accepted_at)}.` : 'Rules not accepted yet.'} <Link href="/community/rules">Read the rules</Link></p>
       {reports && reports.total > 0 ? (
         <div data-testid="my-reports">
           <p className="cm-small">Your reports: {reports.total} this month, {reports.led_to_action} led to action</p>
           <ul className="cm-list">{reports.items.map((r) => <li key={r.id} className="cm-small" style={{ padding: '6px 0' }}>{REPORT_REASON_TEXT[r.reason]} {'\u00B7'} {r.status === 'actioned' ? 'A moderator acted' : r.status === 'dismissed' ? 'No action needed' : 'Waiting for a moderator'}</li>)}</ul>
         </div>
       ) : null}
-      <p className="cm-small">Age declared. <Link href="/contact">Contact us to correct it</Link></p>
+      <p className="cm-small">{`Age declared${recordDate(me.age_declared_at)}.`} <Link href="/contact">Contact us to correct it</Link></p>
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your data and spaces</h3>
       <div className="cm-row-wrap">

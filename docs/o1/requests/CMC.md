@@ -91,3 +91,10 @@ the code and not in the route table of CONTRACT.md section 6 (`CM_ROUTES`); the 
 Please print the row. Nothing else is needed: the middleware already lets `/api/community/*` through.
 
 **R-C-20. The card says whether the fan is an adult.** `GET /api/community/people/{id}/card` is built on `cm_profile_card`, which has no band. The "View passport" link of the card is shown only when the card proves 18+ (a bio, which is never returned under 18, or `adult: true`). Please add `adult: boolean` to `CmProfileCard` so an adult without a bio keeps the link. (The passport page itself shows the bio of any fan to everyone, so a link to a 15 to 17 fan's passport is not offered.)
+
+## Round 5: fidelity review items
+
+**R-C-21. The dates of "Your record" (board S36, fidelity item 22).** `cm_viewer_state` has no date for the rules acceptance or the age declaration, so Settings
+cannot print "Rules accepted on 23 Nov 2026" and "Age declared on 23 Nov 2026". Please add `rules_accepted_at: Iso | null` (`cm_profiles.rules_accepted_at`) and
+`age_declared_at: Iso | null` (`cm_ages.declared_at`) to `CmViewerState` and to `cm_viewer_state`. Settings reads both when present and prints the date; until
+they arrive it prints the sentence without a date (no invented date).

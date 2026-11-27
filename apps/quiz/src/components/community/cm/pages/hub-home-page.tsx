@@ -11,7 +11,7 @@ import { cmAnon } from '@/lib/community/server/rpc';
 import { readBoard, readRequests } from '@/lib/community/server/reads';
 import { REQUEST_FLOOR_TEXT, requestShowsMeters } from '@/lib/community/floors';
 import { REQUEST_GOAL } from '@/lib/community/request-goals';
-import { spaceLabelOf } from '@/lib/community/space-label';
+import { spaceLabel, spaceLabelOf } from '@/lib/community/space-label';
 import { SITE_LABEL } from '@/lib/community/site';
 
 import { copyFor, SPACES_ERROR } from '../copy';
@@ -89,8 +89,8 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
           <h2 id="cm-feat" className="cm-h2">Featured posts from both worlds</h2>
           {featured.length === 0 ? <div className="cm-empty"><b>No featured posts yet.</b><p>Staff feature the best posts of each space here.</p></div> : (
             <ul className="cm-list">{featured.map(({ post, s }) => (
-              <li key={post.id}><span className="cm-meta" style={{ padding: '8px 0 0', display: 'flex' }}><span className="cm-pill">{SITE_LABEL[s.site_id].on}</span><span>{s.name}</span></span>
-                <ul className="cm-list"><PostCardView post={post} spaceSlug={s.slug} nowMs={nowMs} series={null} /></ul></li>
+              <li key={post.id}><span className="cm-meta" style={{ padding: '8px 0 0', display: 'flex' }}><span className="cm-pill">{SITE_LABEL[s.site_id].on}</span><span>{spaceLabel(s)}</span></span>
+                <ul className="cm-list"><PostCardView post={post} spaceSlug={s.slug} nowMs={nowMs} series={null} sites={{ from: 'hub', to: s.site_id }} /></ul></li>
             ))}</ul>
           )}
         </section>

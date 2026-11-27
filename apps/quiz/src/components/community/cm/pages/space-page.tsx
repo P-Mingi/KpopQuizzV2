@@ -8,7 +8,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { chatOn, gifProvider, gifsOn } from '@/lib/community/flags';
 import { readArcs, readSeriesChoices, readSeriesMap } from '@/lib/community/server/series';
-import { readBoard, readComments, readEvents, readOwnHeldPost, readPost, readSpace } from '@/lib/community/server/reads';
+import { readBoard, readComments, readEvents, readOwnHeldPost, readPost, readSpace, readSpaces } from '@/lib/community/server/reads';
 import { pageMetadata, postJsonLd, postMetadata } from '@/lib/community/seo/meta';
 import { crossHref } from '@/lib/community/site';
 import { spaceLabel } from '@/lib/community/space-label';
@@ -96,7 +96,7 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const q = parseBoardQuery(searchParams);
     const page = await readBoard({ space: space.id, sort: q.sort, window: q.window, flair: q.flair, q: q.q, cursor: q.cursor });
     const seriesMap = await loungeSeries(site, page?.posts ?? []);
-    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('posts')}<Board base={`${base}/posts`} query={q} page={page} flairs={FLAIRS_BY_KIND[kindOf(space, site)]} spaceSlug={slug} nowMs={nowMs} series={series} seriesMap={seriesMap} readOnly={space.status !== 'open'} /></CmViewerProvider></UxPage>;
+    return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('posts')}<Board base={`${base}/posts`} query={q} page={page} flairs={FLAIRS_BY_KIND[kindOf(space, site)]} spaceSlug={slug} spaceName={spaceLabel(space)} nowMs={nowMs} series={series} seriesMap={seriesMap} readOnly={space.status !== 'open'} /></CmViewerProvider></UxPage>;
   }
   if (rest.length === 1 && rest[0] === 'about') {
     return <UxPage width="wide" className="cm-page"><CmViewerProvider>{head('about')}<SpaceAbout space={space} /></CmViewerProvider></UxPage>;
@@ -132,13 +132,14 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     const comments = post.status === 'visible' || post.status === 'held' ? await readComments(post.id, 'top') : null;
     const arcs = series ?? null;
     const seriesMap = await loungeSeries(site, [post]);
+    const moveTargets = ((await readSpaces(site)) ?? []).filter((x) => x.status === 'open' && x.id !== space.id).map((x) => ({ id: x.id, name: spaceLabel(x) }));
     const origin = SITE.url.replace(/\/+$/, '');
     const ld = postJsonLd(post, space, origin);
     const url = crossHref(site, site, `${base}/p/${post.id}-${post.slug}`);
     return (
       <UxPage width="text" className="cm-page"><CmViewerProvider>
         {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(ld) }} /> : null}
-        <PostView post={post} space={space} comments={comments} commentsFailed={comments === null && post.status === 'visible'} nowMs={nowMs} series={arcs} seriesMap={seriesMap} readMinutes={readMinutes(post.word_count)} url={`${origin}${url}`} />
+        <PostView post={post} space={space} comments={comments} commentsFailed={comments === null && post.status === 'visible'} nowMs={nowMs} series={arcs} seriesMap={seriesMap} moveTargets={moveTargets} readMinutes={readMinutes(post.word_count)} url={`${origin}${url}`} />
       </CmViewerProvider></UxPage>
     );
   }
