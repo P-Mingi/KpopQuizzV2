@@ -133,7 +133,7 @@ export function dleMetadata(enPath: string, locale: DleLocale, seo: { readonly t
   const alternates = dleAlternates(enPath, locale, hasContent && DLE_FR_REVIEWED);
   return {
     title, description, alternates, robots: dleRobots(locale, hasContent),
-    openGraph: { type: 'website', siteName: 'Bunnyverse', title: `${title} | Bunnyverse`, description, url: `${NETWORK.url}${String(alternates.canonical)}`, images: [{ url: image, width: 1200, height: 630, alt: 'Bunnyverse' }], locale: locale === 'fr' ? 'fr_FR' : 'en_US' },
+    openGraph: { type: 'website', siteName: 'Bunnyverse', title: `${title} | Bunnyverse`, description, url: `${NETWORK.url}${String(alternates.canonical)}`, images: [{ url: image, width: 1200, height: 630, alt: title }], locale: locale === 'fr' ? 'fr_FR' : 'en_US' },
     twitter: { card: 'summary_large_image', title: `${title} | Bunnyverse`, description, images: [image] },
   };
 }

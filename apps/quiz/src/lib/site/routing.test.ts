@@ -525,11 +525,17 @@ describe('brand files of anime and hub (lane L1, owner decision D-099)', () => {
     }
   });
 
-  it.each(['anime', 'hub'] as const)('%s: the icons, logos and favicons are kpopquiz\'s bytes, the share image and manifest are not', (site) => {
+  // D-133 (owner, 2026-11-27): D-099 no longer applies to the icons and logos of public/brand/hub (the pink rabbit; hub-icons.test.ts holds them to more).
+  it('anime: the icons, logos and favicons are kpopquiz\'s bytes, the share image and manifest are not', () => {
+    const site = 'anime';
     for (const f of PER_SITE_BRAND_FILES.filter((x) => !KPOP_ART.includes(x) && !OWN.includes(x))) {
       expect(readFileSync(join(folder(site), f)).equals(readFileSync(join(PUBLIC_DIR, f))), `${site} ${f}`).toBe(true);
     }
     expect(readFileSync(join(folder(site), 'og-default.png')).equals(readFileSync(join(PUBLIC_DIR, 'og-default.png')))).toBe(false);
+  });
+
+  it('hub: the share image is not kpopquiz\'s (its icons and logos are held by hub-icons.test.ts, D-133)', () => {
+    expect(readFileSync(join(folder('hub'), 'og-default.png')).equals(readFileSync(join(PUBLIC_DIR, 'og-default.png')))).toBe(false);
   });
 
   it.each(['anime', 'hub'] as const)('%s: og-default.png is 1200 by 630 and the manifest names the site and points at existing icons', (site) => {

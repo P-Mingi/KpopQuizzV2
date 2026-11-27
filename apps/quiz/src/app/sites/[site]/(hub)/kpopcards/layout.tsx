@@ -20,6 +20,15 @@ import { buildSlim } from '@/lib/cards/ui-model';
 import { siteSwitchCards } from '@/lib/site-switch/model';
 import { UxPage } from '@/components/ux-v1/page';
 
+import type { Metadata } from 'next';
+
+// The share image of every KpopCards page that sets none of its own (the [site] layout closes openGraph and twitter): the family "Big mark" (BRAND-OG.md 2.3, lot BRAND-OG-1), 1200 x 630.
+const KPOPCARDS_OG = '/brand/hub/og-kpopcards.png';
+export const metadata: Metadata = {
+  openGraph: { images: [{ url: KPOPCARDS_OG, width: 1200, height: 630, alt: 'KpopCards' }] },
+  twitter: { card: 'summary_large_image', images: [KPOPCARDS_OG] },
+};
+
 export default async function KpopCardsLayout({ children }: { children: React.ReactNode }): Promise<React.ReactElement> {
   if (!cardsOn()) notFound();
   const cat = await loadCatalog();

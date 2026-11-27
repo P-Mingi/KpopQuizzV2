@@ -5,6 +5,10 @@ import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { UX_V1 } from '@/lib/ux-v1';
 import { knowSubject } from '@/lib/ux-v1/p3/model';
 import { siteAddress } from '@/lib/site/brand';
+import { bigMarkTree } from '@/lib/og/big-mark';
+import { ogFamily } from '@/lib/og/families';
+import { ogFonts, rabbitDataUri } from '@/lib/og/assets';
+import { SITE } from '@/lib/site/registry';
 
 import type { NextRequest } from 'next/server';
 
@@ -54,6 +58,21 @@ export async function GET(
   const { slug } = await params;
 
   const supabase = await createServerClient();
+
+  // anime and hub (lot BRAND-OG-1, BRAND-OG.md 3.3 fix C): the family "Big mark". The name of the series and its quiz count, the rabbit, and no picture: groups.logo_url (a series logo or a
+  // studio's key art, never verified) is not selected and never fetched. the kpop build keeps the card below as it is.
+  if (SITE.id !== 'kpop') {
+    const { data: series } = await supabase.from('groups').select('name, quiz_count').eq('slug', slug).single();
+    if (!series) return new Response('Not found', { status: 404 });
+    const s = series as { name: string; quiz_count: number | null };
+    const spec = ogFamily('anime-series', { name: s.name, quizCount: s.quiz_count ?? 0 });
+    return new ImageResponse(bigMarkTree(spec, { rabbit: rabbitDataUri() }) as never, {
+      width: 1200,
+      height: 630,
+      fonts: ogFonts().map((f) => ({ ...f })),
+      headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
+    });
+  }
 
   const { data: group } = await supabase
     .from('groups')

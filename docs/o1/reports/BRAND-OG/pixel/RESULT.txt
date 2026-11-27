@@ -1,0 +1,13 @@
+hub                  differ>24: 1.248%  (9435 px)  bbox x 45-902, y 54-527  mean 2.066
+otakuquiz-home       differ>24: 1.563%  (11818 px)  bbox x 45-859, y 54-510  mean 2.669
+otakuquiz-series     differ>24: 1.061%  (8020 px)  bbox x 45-1135, y 43-488  mean 2.076
+otakuquiz-quiz       differ>24: 1.598%  (12081 px)  bbox x 45-873, y 54-515  mean 2.795
+otakudle             differ>24: 1.151%  (8703 px)  bbox x 41-1158, y 54-503  mean 1.805
+otakudle-one-piece   differ>24: 1.338%  (10118 px)  bbox x 41-1158, y 54-518  mean 2.268
+kpopdle              differ>24: 0.716%  (5410 px)  bbox x 41-1158, y 54-503  mean 1.184
+daily                differ>24: 1.111%  (8399 px)  bbox x 45-791, y 54-534  mean 2.029
+kpopcards            differ>24: 2.025%  (15311 px)  bbox x 20-1184, y 54-629  mean 2.714
+gamers-indigo        differ>24: 1.138%  (8602 px)  bbox x 45-891, y 54-505  mean 1.921
+gamers-teal          differ>24: 1.219%  (9218 px)  bbox x 45-891, y 54-505  mean 2.205
+gamers-lime          differ>24: 1.210%  (9150 px)  bbox x 45-891, y 54-505  mean 2.163
+renderer next; families over 3 %: 0
