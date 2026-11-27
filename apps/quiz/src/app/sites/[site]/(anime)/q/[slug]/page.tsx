@@ -441,11 +441,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
           ]
         : []),
     ],
-    about: {
-      '@type': 'TVSeries',
-      name: quiz.group_name,
-      url: `${SITE.url}/${quiz.group_slug}-quiz`,
-    },
+    // SEO-2 S3: the series itself, no url (the old value was our own hub page, which said that the address of the series is a page of ours).
+    about: { '@type': 'TVSeries', name: quiz.group_name },
     hasPart: seoQuestions
       .map((q) => q.question)
       .filter((text): text is string => typeof text === 'string' && text.length > 0)

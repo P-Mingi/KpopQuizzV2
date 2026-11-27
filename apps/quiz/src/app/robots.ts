@@ -74,6 +74,23 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
       },
       {
+        // SEO-2 G4: the newer assistant user agents, named like the others (they fall under * and are allowed there; the groups make that explicit and independent of how a reader merges *).
+        // Same rules as *: Claude-SearchBot (Anthropic search), Claude-User (a visitor's own request through Claude), Perplexity-User (a visitor's own request through Perplexity).
+        userAgent: 'Claude-SearchBot',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
+        userAgent: 'Claude-User',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
+        userAgent: 'Perplexity-User',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
         userAgent: 'Bytespider',
         allow: ['/', ...API_RENDER_ALLOW],
         disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],

@@ -33,8 +33,19 @@ describe('quizDateModified', () => {
 });
 
 describe('quizAbout', () => {
-  it('a group quiz is about the MusicGroup of its hub', () => {
-    expect(quizAbout('twice', 'TWICE')).toEqual({ about: { '@type': 'MusicGroup', name: 'TWICE', url: 'https://kpopquiz.org/twice-quiz' } });
+  // SEO-2 S3 (A5 section 6.5): the about of a group quiz is the group itself, not a page of ours (the old test pinned url: https://kpopquiz.org/twice-quiz).
+  it('a group quiz is about the MusicGroup, with its Wikidata and Wikipedia items from the fetched files and no url of ours', () => {
+    const { about } = quizAbout('twice', 'TWICE');
+    expect(about).toMatchObject({ '@type': 'MusicGroup', name: 'TWICE' });
+    expect(about).not.toHaveProperty('url');
+    const sameAs = about!.sameAs as string[];
+    expect(sameAs[0]).toMatch(/^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/);
+    expect(sameAs[1]).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+    expect(JSON.stringify(about)).not.toContain('kpopquiz.org');
+  });
+
+  it('a group with no fetched item is its name alone', () => {
+    expect(quizAbout('not-a-fetched-group', 'Someone')).toEqual({ about: { '@type': 'MusicGroup', name: 'Someone' } });
   });
 
   it('a General K-pop quiz has no about (the category is not a music group)', () => {

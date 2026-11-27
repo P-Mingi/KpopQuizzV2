@@ -14,6 +14,7 @@ import { stableIndex } from '@/lib/trivia/pick-fact';
 import { getQuizHallOfFame } from '@/lib/db/queries/community';
 import { getQuizSocialCounts } from '@/lib/db/queries/quiz-social';
 import { getQuizExplanations, getQuizExplainedAt } from '@/lib/db/queries/quiz-explanations';
+import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo/org';
 import { quizAbout, quizDateModified } from '@/lib/seo/quiz-jsonld';
 import { buildAnswerRows, noStatedAnswer, questionsJsonLd } from '@/lib/quiz/answers';
 import { AboutQuizDrawer, QuizPlayer, EmbedQuizToggle } from '@/components/quiz/legacy-islands';
@@ -456,6 +457,9 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     '@type': 'Quiz',
     // The H1 (the qualified title for a generic "{group} quiz", else the creator's title).
     name: heading,
+    // SEO-2 S11 (A5 section 6.5): the quiz belongs to the site graph (the stable @ids of lib/seo/org.ts).
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     description: `A ${quiz.group_name} quiz created by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username} on KpopQuiz`,
     educationalAlignment: {
       '@type': 'AlignmentObject',

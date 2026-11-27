@@ -14,7 +14,7 @@ import { oddsView } from '@/lib/cards/ui-model';
 import { KC as CONTRACT } from '@/lib/kpopcards/contract';
 import { dupBiasBrief } from '@/lib/kpopcards/dup-text';
 import { indexingOpenFor, robotsFor } from '@/lib/site/indexing';
-import { HUB_ORGANIZATION_ID } from '@/lib/site/jsonld';
+import { HUB_ORGANIZATION_ID, websiteId } from '@/lib/site/jsonld';
 import { NETWORK, REGISTRY } from '@/lib/site/registry';
 import { atLeast } from '@/lib/stats/site-stats';
 
@@ -241,6 +241,9 @@ export function cardsGameJsonLd(stats: CardsStats | null): Record<string, unknow
     alternateName: `${CARDS_BRAND} by Bunnyverse`,
     description: landingAnswer(stats),
     url: cardsUrl('landing'),
+    // SEO-2 S1 (A5 section 6.4, the same shape as the daily games): a stable @id for "KpopCards by Bunnyverse" and the WebSite it is part of.
+    '@id': `${cardsUrl('landing')}#game`,
+    isPartOf: { '@id': websiteId(REGISTRY.hub) },
     inLanguage: 'en',
     applicationCategory: 'GameApplication',
     operatingSystem: 'Any',

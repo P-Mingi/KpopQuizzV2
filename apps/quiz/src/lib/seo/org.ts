@@ -7,7 +7,12 @@ import { SOCIAL_LINKS } from '@kpopquiz/shared/social-links';
 
 import { hubParentOrganization } from '@/lib/site/jsonld';
 
-export const SITE_URL = 'https://kpopquiz.org';
+import { FOUNDER, KPOPQUIZ_ORIGIN, founderPerson } from './founder';
+
+// SEO-2 S6: the founder lives in ./founder.ts (no cycle with lib/site/jsonld.ts); these re-exports keep every import of this file as it was.
+export { FOUNDER, founderPerson };
+
+export const SITE_URL = KPOPQUIZ_ORIGIN;
 // hello@ is the only routed mailbox of kpopquiz.org (owner, 2026-10-25).
 export const CONTACT_EMAIL = 'hello@kpopquiz.org';
 // SEO Mission 3, part F: the press address shown on /press and in every licence block. The owner
@@ -17,17 +22,6 @@ export const PRESS_EMAIL = CONTACT_EMAIL;
 /** Our numbers, charts and reports (never the fan-written quizzes, which stay their creators'). */
 export const DATA_LICENCE = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' } as const;
 export const LINK_NOTE = 'A link is appreciated; nofollow is fine.';
-
-export const FOUNDER = {
-  name: 'Louis',
-  role: 'Founder of kpopquiz.org',
-  url: `${SITE_URL}/about`,
-} as const;
-
-/** The author of articles and data pages: a Person that links to /about. */
-export function founderPerson(): Record<string, unknown> {
-  return { '@type': 'Person', name: FOUNDER.name, jobTitle: FOUNDER.role, url: FOUNDER.url };
-}
 
 /** The live public profiles of the site (owner-confirmed). */
 export const ORG_SAME_AS: readonly string[] = [SOCIAL_LINKS.discord.invite, SOCIAL_LINKS.reddit.url];

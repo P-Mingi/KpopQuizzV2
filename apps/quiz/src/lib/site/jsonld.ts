@@ -1,5 +1,7 @@
 // Run O1, lane B1. The site-wide JSON-LD that the chrome layout renders, by site.
 
+import { founderPerson } from '@/lib/seo/founder';
+
 import { joinSiteUrl } from './base-path';
 import { NETWORK, SITE } from './registry';
 
@@ -70,7 +72,7 @@ export function websiteJsonLdFor(description: string, site: SiteConfig = SITE): 
 /**
  * The Organization of the chrome layout of an anime or hub site: its own @id, name, host, logo and, once the owner names
  * one, contact mailbox. The hub is the parent of the network and names no child (the hub's JSON-LD never prints kpopquiz.org); the anime site names it as its
- * parentOrganization. No founder and no profile links: those are kpopquiz.org's (lib/seo/org.ts organizationJsonLd(), which the
+ * parentOrganization. The hub names the founder (SEO-2 S6, the same Person @id as kpopquiz.org); no profile links: those are kpopquiz.org's (lib/seo/org.ts organizationJsonLd(), which the
  * kpop layout keeps calling), and no sameAs between the sites.
  */
 export function organizationJsonLdFor(site: SiteConfig = SITE): Record<string, unknown> {
@@ -84,6 +86,9 @@ export function organizationJsonLdFor(site: SiteConfig = SITE): Record<string, u
     url: site.url,
     logo: `${site.url}${site.kind === 'hub' ? HUB_ORGANIZATION_LOGO : org.logo}`,
     ...(org.email ? { email: org.email } : {}),
+    // SEO-2 S6: the hub names the founder as its visible /about page does ("Louis, the founder of kpopquiz.org, runs Bunnyverse"), with the same Person @id as kpopquiz.org: one person joins the two
+    // organizations. Still no sameAs between the sites and no child named by the hub.
+    ...(site.kind === 'hub' ? { founder: founderPerson() } : {}),
     ...(site.kind === 'hub' ? {} : { parentOrganization: hubParentOrganization() }),
   };
 }

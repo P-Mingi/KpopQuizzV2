@@ -11,6 +11,7 @@
 // "easy quiz", is not a description); else a sentence built from the quiz's real data.
 
 import { TEAM_AUTHOR_NAME, TEAM_BYLINE } from './team-byline';
+import { organizationId } from '@/lib/site/jsonld';
 import { SITE } from '@/lib/site/registry';
 import { contentTopics, TOPIC_QUALIFIER } from '@/lib/hubs/topics';
 
@@ -143,7 +144,8 @@ export { TEAM_AUTHOR_NAME, TEAM_BYLINE };
 /** The JSON-LD author of a quiz: the Team as an Organization (link to /about), else the fan creator as a Person. */
 export function quizAuthorJsonLd(creator: string, creatorIsTeam: boolean): Record<string, unknown> {
   return creatorIsTeam
-    ? { '@type': 'Organization', name: TEAM_AUTHOR_NAME, url: `${SITE.url}/about` }
+    // SEO-2 S11: the Team is the editorial team of the site (its Organization by @id), so it is read as that and never as a fan.
+    ? { '@type': 'Organization', name: TEAM_AUTHOR_NAME, url: `${SITE.url}/about`, parentOrganization: { '@id': organizationId(SITE) } }
     : { '@type': 'Person', name: creator, url: `${SITE.url}/u/${creator}` };
 }
 
