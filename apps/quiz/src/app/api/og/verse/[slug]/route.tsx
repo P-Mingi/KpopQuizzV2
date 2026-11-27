@@ -39,7 +39,7 @@ function abbreviate(name: string): string {
 
 /** GET /api/og/verse/[slug] - per-space KpopVerse OG card (1200x630). */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
-  // KpopVerse is kpopquiz.org only (lot BRAND-OG-1, fix C): /api/ is shared by every build, so the anime and hub builds draw no group logo here.
+  // KpopVerse runs on the kpop build only (lot BRAND-OG-1, fix C): /api/ is shared by every build, so the anime and hub builds draw no group logo here.
   if (SITE.id !== 'kpop') return new Response('Not found', { status: 404 });
   const { slug } = await params;
   const supabase = await createServerClient();

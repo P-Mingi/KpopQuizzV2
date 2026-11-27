@@ -1,6 +1,8 @@
 // Lot BRAND-OG-1 (BRAND-OG.md 2.3 and 4.1): the spec of every family of the share images "Big mark". ogFamily(id, data) returns what bigMarkTree draws;
 // the values are those of the owner-validated renders (Claude outputs/brand-og/mockups/new-*.html). A new site needs only its accent: accentStops(hex).
 // Pure: no Next import, no read of the database. The words are the families' own; the only name of a series is the page's (the series hub, the quiz).
+import { roundedAdvance, roundedBearings } from './advances';
+
 import type { BigMarkSpec, CellGrid, Ground, TitlePart } from './big-mark';
 
 export type FamilyId = 'hub' | 'anime' | 'anime-series' | 'anime-quiz' | 'otakudle' | 'otakudle-series' | 'kpopdle' | 'daily' | 'kpopcards' | 'gamers';
@@ -175,15 +177,95 @@ const EM_ROUNDED = 0.5;
 const fitSize = (max: number, longest: number, floor: number, em: number = EM_ROUNDED): number => Math.max(floor, Math.min(max, Math.floor(CENTRE / (em * Math.max(1, longest)))));
 /** A series name is wider per character (capitals, 0.52 em on 'Demon Slayer' at 100 px). */
 const EM_SERIES = 0.52;
+/** The widest a title line may draw, ink included: the centre square (560) less 10 px: the centred line sits about 3 px right of the middle (its last letter spacing is negative) and a run of wide capitals draws 5 px over its advances. */
+const LINE_MAX = 550;
+/** Below this size a two-line title becomes three lines; the last resort floor of the size is 24. */
+const READABLE = 44;
+const HARD_FLOOR = 24;
 
-/** The title of a series hub or a quiz on the orange ground: one line when it is short, two balanced lines (white, then the tail ink) otherwise; the size is capped so the longest line fits the centre square. */
+/** The width of the ink of a line in em at size 1, without the letter spacing: the real advance of each glyph (lib/og/advances.ts) less the space left of the first and right of the last. */
+function lineEm(line: string): number {
+  const chars = [...line];
+  if (chars.length === 0) return 0;
+  return chars.reduce((sum, ch) => sum + roundedAdvance(ch), 0) - roundedBearings(chars[0]!)[0] - roundedBearings(chars[chars.length - 1]!)[1];
+}
+
+/** The largest whole size at which every line is at most LINE_MAX wide, letter spacing included (satori adds it after every character). */
+function realSize(lines: readonly string[], spacing: number): number {
+  let size = Infinity;
+  for (const l of lines) size = Math.min(size, Math.floor((LINE_MAX - spacing * ([...l].length - 1)) / Math.max(0.01, lineEm(l))));
+  return size;
+}
+
+/** The words of a title; a word too wide for a line at 36 px is cut into pieces that fit (a 64 character word with no space still stays in the square). */
+function wordsOf(text: string, spacing: number): string[] {
+  const out: string[] = [];
+  for (const w of text.split(' ')) {
+    let piece = '';
+    for (const ch of w) {
+      if (piece !== '' && realSize([piece + ch], spacing) < 36) { out.push(piece); piece = ''; }
+      piece += ch;
+    }
+    out.push(piece);
+  }
+  return out;
+}
+
+/** The split of the words in `k` lines (in order) whose widest line is the narrowest, measured at a reference size of 50 px. */
+function balanced(words: readonly string[], k: number, spacing: number): string[] {
+  const n = words.length;
+  const width = (i: number, j: number): number => { const l = words.slice(i, j).join(' '); return lineEm(l) * 50 + spacing * ([...l].length - 1); };
+  const memo = new Map<string, { cost: number; cuts: number[] }>();
+  const solve = (i: number, parts: number): { cost: number; cuts: number[] } => {
+    const key = `${i}:${parts}`;
+    const hit = memo.get(key);
+    if (hit) return hit;
+    let best = { cost: Infinity, cuts: [] as number[] };
+    if (parts === 1) best = { cost: width(i, n), cuts: [n] };
+    else for (let j = i + 1; j <= n - parts + 1; j++) {
+      const rest = solve(j, parts - 1);
+      const cost = Math.max(width(i, j), rest.cost);
+      if (cost < best.cost) best = { cost, cuts: [j, ...rest.cuts] };
+    }
+    memo.set(key, best);
+    return best;
+  };
+  const { cuts } = solve(0, Math.min(k, n));
+  const lines: string[] = [];
+  let from = 0;
+  for (const c of cuts) { lines.push(words.slice(from, c).join(' ')); from = c; }
+  return lines;
+}
+
+/**
+ * The lines and the size of a free title on the orange ground. `start` is how many lines the family draws first (1, or 2 cut at the space nearest the middle); `max` is its
+ * validated size and `em` its character width, which still cap the size so the validated texts keep their exact size and lines. The real glyph widths then lower the size,
+ * and a size under READABLE gives the title a line more (three balanced lines at most), so no line leaves the centre square whatever the text.
+ */
+function fitTitle(text: string, start: 1 | 2, max: number, em: number, spacing: number): { lines: string[]; size: number } {
+  const sizeOf = (ls: readonly string[]): number => Math.min(max, fitSize(max, Math.max(...ls.map((l) => l.length)), 0, em), realSize(ls, spacing));
+  const first = start === 1 ? [text] : halves(text);
+  const firstSize = sizeOf(first);
+  if (firstSize >= READABLE) return { lines: first, size: firstSize };
+  const words = wordsOf(text, spacing);
+  let best = { lines: first, size: firstSize };
+  for (const k of [2, 3]) {
+    const lines = balanced(words, k, spacing);
+    const size = sizeOf(lines);
+    if (size > best.size) best = { lines, size };
+    if (best.size >= READABLE) break;
+  }
+  return { lines: best.lines, size: Math.max(HARD_FLOOR, best.size) };
+}
+
+/** The ink of each line: white, then the tail ink for the rest. */
+const titleLines = (lines: readonly string[]): TitlePart[][] => lines.map((l, i) => parts([l, i === 0 ? WHITE : ANIME_TAIL]));
+
+/** The title of a series hub or a quiz on the orange ground: one line when it is short, two balanced lines (white, then the tail ink) otherwise, three when two would be small; every line fits the centre square. */
 function orangeTitle(text: string, big: number, lh: number, spacing: number, gap: number, oneLine: number): BigMarkSpec['title'] {
   const t = ogText(text, 64);
-  const lines = t.length <= oneLine ? [t] : halves(t);
-  return {
-    face: 'M PLUS Rounded 1c', size: fitSize(big, Math.max(...lines.map((l) => l.length)), 44), spacing, lineHeight: lh, gap,
-    lines: lines.length === 1 ? [parts([lines[0]!, WHITE])] : [parts([lines[0]!, WHITE]), parts([lines[1]!, ANIME_TAIL])],
-  };
+  const { lines, size } = fitTitle(t, t.length <= oneLine ? 1 : 2, big, EM_ROUNDED, spacing);
+  return { face: 'M PLUS Rounded 1c', size, spacing, lineHeight: lh, gap, lines: titleLines(lines) };
 }
 
 export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
@@ -204,16 +286,12 @@ export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
       };
     case 'anime-series': {
       const name = ogText(data.name ?? '', 40) || 'OtakuQuiz';
-      // one line while it stays at 64 px or more inside the centre square, else two balanced lines (white, then the tail ink) as the quiz family does
+      // one line while it stays at 64 px or more inside the centre square, else two balanced lines (white, then the tail ink) as the quiz family does, three when two would be small
       const oneLine = fitSize(100, name.length, 0, EM_SERIES) >= 64;
-      const lines = oneLine ? [name] : halves(name);
-      const size = fitSize(100, Math.max(...lines.map((l) => l.length)), 44, EM_SERIES);
+      const { lines, size } = fitTitle(name, oneLine ? 1 : 2, 100, EM_SERIES, -3);
       return {
         id, ground: GROUNDS.anime, motif: { kind: 'dots' }, mark: { kind: 'rabbit', width: 147, height: 170 },
-        title: {
-          face: 'M PLUS Rounded 1c', size, spacing: -3, lineHeight: lines.length === 1 ? 1 : 1.06, gap: 22,
-          lines: lines.length === 1 ? [parts([lines[0]!, WHITE])] : [parts([lines[0]!, WHITE]), parts([lines[1]!, ANIME_TAIL])],
-        },
+        title: { face: 'M PLUS Rounded 1c', size, spacing: -3, lineHeight: lines.length === 1 ? 1 : 1.06, gap: 22, lines: titleLines(lines) },
         sub: { kind: 'line', text: 'Quizzes on OtakuQuiz', size: 38, ink: white92, gap: 22 },
         address: WINGS_WHITE, chip: data.quizCount != null && data.quizCount > 0 ? chip(`${data.quizCount} ${data.quizCount === 1 ? 'quiz' : 'quizzes'}`) : null, shift: 0,
       };

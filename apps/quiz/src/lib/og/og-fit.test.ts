@@ -14,17 +14,25 @@ import type { FamilyData, FamilyId } from './families';
 const ROOT = process.cwd();
 const require = createRequire(join(ROOT, 'package.json'));
 
-async function titleSpan(id: FamilyId, data: FamilyData): Promise<[number, number]> {
+/** Bright pixels of a real render: the x extent of the title band, and the y extent of the whole centre column (x 285 to 915, so the wings' address and chip stay out). */
+async function extents(id: FamilyId, data: FamilyData): Promise<{ x: [number, number]; y: [number, number] }> {
   const sharp = require('sharp');
   const { ImageResponse } = await import(/* @vite-ignore */ require.resolve('next/og'));
   const res = new ImageResponse(bigMarkTree(ogFamily(id, data), { rabbit: rabbitDataUri(ROOT) }), { width: 1200, height: 630, fonts: ogFonts(ROOT).map((f) => ({ ...f })) });
   const { data: px } = await sharp(Buffer.from(await res.arrayBuffer())).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let lo = 1e9, hi = -1;
+  let lo = 1e9, hi = -1, top = 1e9, bottom = -1;
+  const bright = (i: number): boolean => px[i] > 235 && px[i + 1] > 200 && px[i + 2] > 170;
   for (let y = 250; y < 520; y++) for (let x = 0; x < 1200; x++) {
-    const i = (y * 1200 + x) * 4;
-    if (px[i] > 235 && px[i + 1] > 200 && px[i + 2] > 170) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    if (bright((y * 1200 + x) * 4)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
   }
-  return [lo, hi];
+  for (let y = 0; y < 630; y++) for (let x = 285; x < 915; x++) {
+    if (bright((y * 1200 + x) * 4)) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
+  }
+  return { x: [lo, hi], y: [top, bottom] };
+}
+
+async function titleSpan(id: FamilyId, data: FamilyData): Promise<[number, number]> {
+  return (await extents(id, data)).x;
 }
 
 describe('the centre square of the 120 px crop (x 285 to 915)', () => {
@@ -38,6 +46,34 @@ describe('the centre square of the 120 px crop (x 285 to 915)', () => {
     const [lo, hi] = await titleSpan('anime-quiz', { title, questionCount: 10 });
     expect(lo).toBeGreaterThanOrEqual(285);
     expect(hi).toBeLessThanOrEqual(915);
+  }, 30000);
+
+  it.each([
+    'Match every Jujutsu Kaisen sorcerer with their cursed technique',
+    'Name every Attack on Titan character who appeared in Season One',
+    'Which Demon Slayer Hashira would you be based on your zodiac sign',
+    'Guess the One Piece character from their silhouette',
+    'WHO WANTS MORE MEGUMI MOMENTS WITH WHOLE WORLD WONDER MAGIC WARS',
+    'WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWWW WWWWWWWWWWWWWWW',
+  ])('long quiz title "%s" sits inside x 320 to 880 and the square', async (title) => {
+    const { x, y } = await extents('anime-quiz', { title, questionCount: 10 });
+    expect(x[0]).toBeGreaterThanOrEqual(320);
+    expect(x[1]).toBeLessThanOrEqual(880);
+    expect(y[0]).toBeGreaterThanOrEqual(35);
+    expect(y[1]).toBeLessThanOrEqual(595);
+  }, 30000);
+
+  it.each([
+    'Fullmetal Alchemist: Brotherhood and friends of the long road',
+    'WHO WANTS MORE MEGUMI MOMENTS WITH WHOLE WORLD WONDER MAGIC WARS',
+    'Mobile Suit Gundam The Witch from Mercury Season Two',
+    'Kaguya-sama: Love Is War - The First Kiss That Never Ends',
+  ])('long series name "%s" sits inside x 320 to 880 and the square', async (name) => {
+    const { x, y } = await extents('anime-series', { name, quizCount: 12 });
+    expect(x[0]).toBeGreaterThanOrEqual(320);
+    expect(x[1]).toBeLessThanOrEqual(880);
+    expect(y[0]).toBeGreaterThanOrEqual(35);
+    expect(y[1]).toBeLessThanOrEqual(595);
   }, 30000);
 
   it('the validated examples keep their sizes', () => {
