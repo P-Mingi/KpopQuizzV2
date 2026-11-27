@@ -51,7 +51,7 @@ export interface ChatRoomProps extends ChatHooks {
   /** `starts_at`, `ends_at` of an event room. */
   window?: { startsAt: string | null; endsAt: string | null } | null;
   /** A sanction in force when the page loaded (the composer is replaced, reading still works). */
-  sanction?: { kind: SanctionKind; until: string | null; noticeId: number | null } | null;
+  sanction?: { kind: SanctionKind; until: string | null; noticeId: number | null; rule?: CmSanctionView['rule'] } | null;
   /** `cm_members.notif` label ("Mentions and replies" or "Nothing"). */
   notifLabel?: string;
   onNotification?: (type: string) => void;
@@ -83,7 +83,8 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
   const [pinsOpen, setPinsOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const markTimer = useRef<number | null>(null);
-  const [prefill, setPrefill] = useState<{ text: string; key: number }>({ text: '', key: 0 });
+  const [prefill] = useState<{ text: string; key: number }>({ text: '', key: 0 });
+  const [hint, setHint] = useState<{ text: string; key: number }>({ text: '', key: 0 });
 
   // History, the socket and the tab's visibility.
   useEffect(() => {
@@ -107,7 +108,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
     return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('online', online); sock?.close(); store.dispose(); };
   }, [store]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const messages = useMemo(() => new Map(snap.rows.flatMap((r) => (r.kind === 'message' ? [[r.m.id, r.m] as const] : []))), [snap.rows]);
+  const messages = useMemo(() => new Map([...snap.pinnedRows, ...snap.rows.flatMap((r) => (r.kind === 'message' ? [[r.m.id, r.m] as const] : []))]), [snap.rows, snap.pinnedRows]);
   const waiting = useMemo(() => snap.rows.flatMap((r) => (r.kind === 'pending' && r.state === 'waiting' ? [r] : [])), [snap.rows]);
   const empty = snap.status === 'ready' && snap.rows.every((r) => r.kind !== 'message');
 
@@ -138,7 +139,8 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
     onJump: (id) => { void jumpTo(id); },
     onUnmute: (uid) => { void muteFan(uid, false); setMuted((s) => { const n = new Set(s); n.delete(uid); return n; }); },
     onAuthorClick: props.onAuthorClick,
-  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick]);
+    renderAuthor: props.renderAuthor,
+  }), [viewer.id, viewer.handle, viewer.gifAutoplay, space.status, snap.channel?.status, muted, store, jumpTo, props.onAuthorClick, props.renderAuthor]);
 
   // What closes the composer (reading always works): a lock, the end of an event, a resting space, a sanction.
   const now = Date.now();
@@ -154,16 +156,21 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
   else if (endsAt !== null && now > endsAt) closed = { icon: <IcLock size={18} />, title: CHAT.eventEnded(localDate(props.window!.endsAt!)) };
   else if (startsAt !== null && now < startsAt && viewer.tier !== 'staff') closed = { icon: <IcLock size={18} />, title: CHAT.eventNotOpen(localDate(props.window!.startsAt!)) };
 
-  const sanctionView: CmSanctionView | null = sanction ? { scope: kick && kick.space_id === null ? 'community' : 'space', space_id: space.id, kind: sanction.kind, ends_at: sanction.until, notice_id: sanction.noticeId, rule: null } : null;
+  const sanctionView: CmSanctionView | null = sanction ? { scope: kick && kick.space_id === null ? 'community' : 'space', space_id: space.id, kind: sanction.kind, ends_at: sanction.until, notice_id: sanction.noticeId, rule: ('rule' in sanction ? sanction.rule : null) ?? null } : null;
   const bannerProps = { view: sanctionView!, spaceLabel: space.displayName };
   const onEdited = (m: CmMessageOut): void => { store.applyEdit(m); setEditing(null); };
 
   const roomHeader = (
     <header className="cmc-hd">
-      {/* both headers are in the HTML; the CSS shows one (no switch after hydration: no layout shift) */}
-      <button type="button" className="cmc-hd-t is-btn cmc-only-phone" aria-haspopup="dialog" aria-label={`#${room.name}. ${CHAT.switchRoom}`} onClick={() => setSwitcher(true)}><h1><span aria-hidden="true">#</span>{room.name}</h1><small>{space.displayName} ·</small></button>
-      <div className="cmc-hd-t cmc-only-desk"><h1><span aria-hidden="true">#</span>{room.name}</h1>{room.topic ? <small>{room.topic}</small> : null}</div>
-      <LiveBadge live={snap.live} lastAt={snap.lastMessageAt} />
+      {/* One H1; both variants are in the HTML and the CSS shows one (no switch after hydration: no layout shift) */}
+      <div className="cmc-hd-l">
+        <h1>
+          <button type="button" className="cmc-hd-t is-btn cmc-only-phone" aria-haspopup="dialog" aria-label={`#${room.name}. ${CHAT.switchRoom}`} onClick={() => setSwitcher(true)}><span><span aria-hidden="true">#</span>{room.name}</span><small>{space.displayName} ·</small></button>
+          <span className="cmc-hd-t cmc-only-desk"><span aria-hidden="true">#</span>{room.name}</span>
+        </h1>
+        {room.topic ? <small className="cmc-only-desk">{room.topic}</small> : null}
+      </div>
+      {snap.status === 'error' ? null : <LiveBadge live={snap.live} lastAt={snap.lastMessageAt} />}
     </header>
   );
 
@@ -181,7 +188,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             {snap.status === 'ready' ? (
               <>
                 {empty && snap.rows.length === 0 ? (
-                  <div className="cmc-empty"><p><b>{CHAT.emptyTitle(space.displayName)}</b></p><button type="button" className="ux-btn ux-btn-ghost ux-btn-sm" onClick={() => setPrefill((p) => ({ text: 'My best quiz score is ', key: p.key + 1 }))}>{CHAT.emptyShare}</button></div>
+                  <div className="cmc-empty"><p><b>{CHAT.emptyTitle(space.displayName)}</b> {CHAT.startSomething}</p><div className="cmc-chips">{CHAT.prompts.map((t) => <button key={t} type="button" className="ux-btn ux-btn-ghost ux-btn-sm" onClick={() => setHint((h) => ({ text: t, key: h.key + 1 }))}>{t}</button>)}</div></div>
                 ) : null}
                 <MessageList
                   ref={list} rows={snap.rows} ctx={ctx} me={{ name: viewer.name, avatar: viewer.avatar, handle: viewer.handle }} unreadFromSeq={snap.unreadFromSeq} hasMoreBefore={snap.hasMoreBefore}
@@ -223,7 +230,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             store={store} roomName={room.name} spaceId={space.id} spaceName={space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
-            prefill={prefill}
+            prefill={prefill} hint={hint}
           />
         )}
       </section>

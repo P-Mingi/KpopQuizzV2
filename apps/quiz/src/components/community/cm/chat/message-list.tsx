@@ -113,7 +113,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
       <ol className="cmc-list">
         {spaceTop > 0 ? <li aria-hidden="true" style={{ height: spaceTop }} /> : null}
         {slice.map((r) => {
-          const wrap = (n: React.ReactNode): React.ReactNode => <div key={r.key} data-rk={r.key} className="cmc-rk">{n}</div>;
+          const wrap = (n: React.ReactNode): React.ReactNode => <li key={r.key} data-rk={r.key} className="cmc-rk">{n}</li>;
           if (r.kind === 'join') return wrap(<JoinLine line={r.line} />);
           if (r.kind === 'pending') return wrap(<PendingView p={r} me={me} onRetry={onRetry} onDiscard={onDiscard} />);
           const showDiv = !dividerShown && unreadFromSeq !== null && r.m.seq === unreadFromSeq;
