@@ -108,7 +108,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | CARDS | none | none | none | none | none | none | none |
 | CMA | none | none | none | none | none | none | none |
 | CMB | none | none | none | none | none | none | none |
-| CMC | none | 23i, 23j, 23c, 23d, 23e, 23f, 23g, 23h, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22 | none | none | none | none | none |
+| CMC | none | 23i, 23j, 23c, 23d, 23e, 23f, 23g, 23h, 23k, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23 | none | none | none | none | none |
 | CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4 | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),

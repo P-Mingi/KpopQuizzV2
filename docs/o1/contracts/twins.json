@@ -1008,6 +1008,30 @@
       "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row H-22."
     },
     {
+      "id": "23k",
+      "site": "anime",
+      "route": "/community/{space}/** (layout of the not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/layout.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/gone-layout"
+      ],
+      "renders": [
+        "components/community/cm/pages/gone-layout.tsx",
+        "post-gone.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label (\"Nothing else from STAY space was touched.\"). A not-found file gets no params, a layout does. The file is shared with row H-23."
+    },
+    {
       "id": "24",
       "site": "anime",
       "route": "/about",
@@ -2230,6 +2254,26 @@
       "owner": "CMC",
       "body": "local",
       "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row 23h."
+    },
+    {
+      "id": "H-23",
+      "site": "hub",
+      "route": "/community/lounge/** (layout of the not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/layout.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/gone-layout.tsx",
+        "post-gone.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label (\"Nothing else from STAY space was touched.\"). A not-found file gets no params, a layout does. The file is shared with row 23k."
     },
     {
       "id": "46",
