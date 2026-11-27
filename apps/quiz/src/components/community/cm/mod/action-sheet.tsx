@@ -115,10 +115,15 @@ export function ActionSheet({ ctx, variant = 'panel', initialPicks, draft: draft
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; });
   useEffect(() => {
+    // Focus returns to what opened the sheet (the Act button) on close and on Esc, when that element is still on the page.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     root.current?.querySelector<HTMLElement>('button, textarea')?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') onCloseRef.current(); };
     document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
+    return () => {
+      document.removeEventListener('keydown', k);
+      if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
 
   const h = heading(ctx);

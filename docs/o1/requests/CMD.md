@@ -166,3 +166,9 @@ Waiting for lane A (the code is ready for each, with a safe fallback today):
 - **F5 and F11:** one notifier read by report id (`cm_report_notifier`, `notifierOfReport`), no fallback; the console's escalation resolve is proved to mail the notifier by a test.
 - **F13:** edit, heart, join and leave windows are in `limits.ts` and compared with `LIMITS` by `contract-compare.test.ts`.
 - **F8:** a production build with the fixture GIF provider needs `NET_COMMUNITY_ALLOW_FIXTURE=1`: add it next to `NET_COMMUNITY_GIF_PROVIDER=fixture` in the e2e build command.
+
+### S4 fidelity round (review of 1162143), items 5, 17, 24 to 27 and S30
+
+- **5 and 17:** `MOD_TABS` and `isModTab` moved to `mod/mod-tabs.ts` (a plain module); `pages/mod-page.tsx` (lane C) imports `isModTab` from it, and passes the viewer's handle, read with the public `cm_profile_card`. Both are proved on the build (`e2e/community/mod-tabs.spec.ts`: the four tabs answer 200, the header reads `@handle`).
+- **24, for lane B and lane C (no edit of their files):** the report sheet takes a `context` (`@author in #general · time`). In the chat it is filled by `useChatModHooks` from the message row. Ask lane B: pass `authorHandle`, `at` and `channelSlug` in the `onReport` argument of `ChatHooks` (`chat/types.ts`, `chat-room.tsx:206`) so the sheet need not read the row. Ask lane C: pass `context={{ handle, where: 'in {space or post title} · {time}' }}` from `ReportButton` (`people/report-button.tsx`) at its three call sites (post, comment, profile card). Until then the post, comment and card sheets show the redacted bar without the line.
+- **27, the rules lead** is now 40 to 60 words. TARGETS.md has no community row: that file is not mine (ORCH).

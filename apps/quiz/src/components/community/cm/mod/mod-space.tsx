@@ -13,21 +13,14 @@ import { MembersTab } from '../staff/members-tab';
 import { SpaceSettings } from '../staff/space-settings';
 import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
 import { StatsTab } from './stats-tab';
+import { MOD_TABS } from './mod-tabs';
 import { CARD, cx, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
+
+import type { ModTab } from './mod-tabs';
 
 import type { CmChannelRow, CmQueueItem, CmSpaceView } from '@/lib/community/contract.types';
 import type { StaffRole } from '@/lib/community/permissions';
 import type { ModApi } from './mod-ui';
-
-export const MOD_TABS = [
-  { id: 'queue', label: 'Queue' },
-  { id: 'members', label: 'Members' },
-  { id: 'log', label: 'Log' },
-  { id: 'settings', label: 'Settings' },
-  { id: 'stats', label: 'Stats' },
-] as const;
-export type ModTab = (typeof MOD_TABS)[number]['id'];
-export const isModTab = (s: string | undefined): s is ModTab => MOD_TABS.some((t) => t.id === s);
 
 const ROLE_BADGE: Record<StaffRole, string> = { owner: 'Owner', global_admin: 'Admin', space_admin: 'Space admin', moderator: 'Mod', probation: 'Mod' };
 export const roleBadge = (r: StaffRole): string => ROLE_BADGE[r];

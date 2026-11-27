@@ -160,14 +160,17 @@ function optionsLines(n: CmNotice): string[] {
   return out;
 }
 
+/** Nothing to show: a warning (or a notice with no text) has no content, only a notice whose appeal window really closed had its text wiped (fidelity review 25). */
+const noContentLine = (n: CmNotice): string => (n.appeal.state === 'expired' ? 'The content was wiped after the appeal window.' : 'There is no content attached to this notice.');
+
 function contentLines(n: CmNotice): string[] {
   const c = n.content;
-  if (!c) return ['The content was wiped after the appeal window.'];
+  if (!c) return [noContentLine(n)];
   const lines: string[] = [];
   if (c.title) lines.push(c.title);
   if (c.gif) lines.push(`GIF removed${'alt' in c.gif && c.gif.alt ? `: ${c.gif.alt}` : ''}`);
   if (c.text) lines.push(c.text);
-  if (!lines.length) lines.push('The content was wiped after the appeal window.');
+  if (!lines.length) lines.push(noContentLine(n));
   lines.push(RETENTION_LINE);
   return lines;
 }

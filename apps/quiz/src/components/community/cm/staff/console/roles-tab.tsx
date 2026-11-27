@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 
 import {
-  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationDue, probationLine,
+  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationDue, probationGroups, probationLine,
   reversalView, sortApplications, spaceForTarget, spaceTitle,
 } from '@/lib/community/console-view';
 import { adminApi, modApi } from '@/lib/community/mod-client';
@@ -76,9 +76,18 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
   };
   const decide = (id: number, status: 'interview' | 'accepted' | 'declined', text: string): Promise<string | null> => adminApi.decideApplication(id, status, text.trim() || undefined).then((r) => (r.ok ? null : failText(r)));
 
-  // U3: a probation review: confirm (the moderator stays), extend 30 days (once), or remind a moderator who is away.
+  // U3: a probation review: confirm (the moderator stays), extend 30 days (once) or end it, for every space of the member at once (one banner each).
   const review = (s: { user: { id: string }; space_id: number | null }, action: 'confirm' | 'extend' | 'remind', done: string): Promise<void> =>
     act(() => adminApi.probation(s.space_id!, s.user.id, action).then((r) => (r.ok ? null : failText(r))), done);
+  const reviewAll = async (rows: readonly CmStaffRowView[], action: 'confirm' | 'extend', done: string): Promise<void> => {
+    await act(async () => {
+      for (const r of rows) {
+        const res = await adminApi.probation(r.space_id!, r.user.id, action);
+        if (!res.ok) return failText(res);
+      }
+      return null;
+    }, done);
+  };
 
   const appSpaceName = (a: CmApplicationView): string => {
     const sp = spaceForTarget(spaces, a.site_id, a.target);
@@ -95,18 +104,26 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
           <div className="flex flex-col gap-6">
             {due.length ? (
               <div className="flex flex-col gap-2" aria-label="Probation reviews">
-                {due.map((s) => (
-                  <Panel key={`${s.user.id}-${s.space_id}`} label="Probation review">
-                    <p className="font-semibold text-primary">{probationLine(s)}</p>
-                    <p className="text-sm text-secondary">{s.actions_30d} actions in 30 days, {s.appeals_decided} appeals decided, {reversalView(s.reversal_rate, s.appeals_decided).text}. You read the actions in the log every week.</p>
-                    <div className="mt-2 flex gap-2">
-                      <a href="#cm-staff" className="inline-flex h-8 items-center rounded-full border border-default px-3 text-xs font-semibold text-primary">Review</a>
-                      <Btn small tone="primary" onClick={() => void review(s, 'confirm', `@${s.user.handle} is confirmed.`)}>Confirm</Btn>
-                      {s.probation_extended ? null : <Btn small onClick={() => void review(s, 'extend', 'Probation extended by 30 days.')}>Extend 30 days</Btn>}
-                      {canRevoke(s) ? <Btn small onClick={() => setAsk({ kind: 'revoke', user: s.user.id, space: s.space_id! })}>End probation</Btn> : null}
-                    </div>
-                  </Panel>
-                ))}
+                {probationGroups(due).map((g) => {
+                  const s = g.rows[0]!;
+                  const many = g.rows.length > 1;
+                  const sum = (f: (r: CmStaffRowView) => number): number => g.rows.reduce((n, r) => n + f(r), 0);
+                  const open = g.rows.filter((r) => !r.probation_extended);
+                  return (
+                    <Panel key={g.user.id} label="Probation review">
+                      <p className="font-semibold text-primary">{probationLine(s)}{many ? ` In ${g.rows.length} spaces.` : ''}</p>
+                      <p className="text-sm text-secondary">{sum((r) => r.actions_30d)} actions in 30 days, {sum((r) => r.appeals_decided)} appeals decided, {reversalView(s.reversal_rate, s.appeals_decided).text}. You read the actions in the log every week.</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <a href="#cm-staff" className="inline-flex h-8 items-center rounded-full border border-default px-3 text-xs font-semibold text-primary">Review</a>
+                        <Btn small tone="primary" onClick={() => void reviewAll(g.rows, 'confirm', `@${g.user.handle} is confirmed.`)}>Confirm</Btn>
+                        {open.length ? <Btn small onClick={() => void reviewAll(open, 'extend', 'Probation extended by 30 days.')}>Extend 30 days</Btn> : null}
+                        {g.rows.filter(canRevoke).map((r) => (
+                          <Btn key={r.space_id} small onClick={() => setAsk({ kind: 'revoke', user: r.user.id, space: r.space_id! })}>{many ? `End probation in ${nameOf(r.space_id)}` : 'End probation'}</Btn>
+                        ))}
+                      </div>
+                    </Panel>
+                  );
+                })}
               </div>
             ) : null}
 

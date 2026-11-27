@@ -19,7 +19,7 @@ export function Btn({ tone = 'ghost', small, type = 'button', disabled, title, c
   const base = `inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap ${small ? 'h-8 px-3 text-xs' : 'h-9 px-4 text-sm'} ${FOCUS}`;
   const look =
     tone === 'primary'
-      ? 'bg-accent text-white hover:bg-accent-hover'
+      ? 'bg-[var(--ux-pink-fill)] text-[var(--ux-on-accent)] hover:bg-[var(--ux-pink-fill-h)]'
       : tone === 'danger'
         ? 'border border-default text-primary hover:bg-surface underline decoration-dotted'
         : 'border border-default text-primary hover:bg-surface';

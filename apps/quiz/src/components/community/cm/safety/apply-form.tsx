@@ -153,6 +153,7 @@ export function ApplyAside(): React.ReactElement {
       <section className="ux-panel">
         <h2 className="ux-panel-h">What you need</h2>
         <ul className="mt-2 grid gap-1 text-[15px]">{CRITERIA.map((c) => <li key={c}>{c}</li>)}</ul>
+        <p className="mt-3 text-[15px]">{'Moderators act only under the '}<Link href="/community/rules" className="underline">community rules</Link>{'. Read them first.'}</p>
       </section>
       <section className="ux-panel">
         <h2 className="ux-panel-h">What happens next</h2>

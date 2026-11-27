@@ -400,6 +400,15 @@ export const canRevoke = (s: Pick<CmStaffRowView, 'role' | 'space_id'>): boolean
 export function probationDue(staff: readonly CmStaffRowView[], nowMs: number): CmStaffRowView[] {
   return staff.filter((s) => s.probation_until !== null && Date.parse(s.probation_until) - nowMs <= 7 * 86_400_000);
 }
+/** One banner per staff member (fidelity review S30): the rows of one fan on probation in several spaces are one group, the earliest day 30 first. */
+export function probationGroups(rows: readonly CmStaffRowView[]): Array<{ user: CmStaffRowView['user']; rows: CmStaffRowView[] }> {
+  const by = new Map<string, CmStaffRowView[]>();
+  for (const r of rows) by.set(r.user.id, [...(by.get(r.user.id) ?? []), r]);
+  return [...by.values()].map((g) => {
+    const sorted = [...g].sort((a, b) => Date.parse(a.probation_until ?? '') - Date.parse(b.probation_until ?? ''));
+    return { user: sorted[0]!.user, rows: sorted };
+  });
+}
 export const probationLine = (s: CmStaffRowView): string => `Probation review due: @${s.user.handle}, day 30 on ${formatDay(s.probation_until ?? '')}.`;
 
 export const APPLICATION_STATUS_LABEL = { submitted: 'Submitted', interview: 'Interview', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' } as const;

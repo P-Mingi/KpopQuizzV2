@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { formatTime } from '@/components/community/cm/safety/time';
 import { ReportSheet } from '@/components/community/cm/safety/report-sheet';
 import type { ActionId, SheetContext } from '@/lib/community/action-sheet';
 import type { GifStored } from '@/lib/community/contract.types';
@@ -15,6 +16,7 @@ import type { SiteId } from '@/lib/community/types';
 import { BlockGifSheet } from './block-gif-sheet';
 import { ModActionHost } from './action-sheet';
 
+import type { ReportContext } from '@/components/community/cm/safety/report-sheet';
 import type { ChatHooks } from '@/components/community/cm/chat/types';
 
 export interface ChatModSpace {
@@ -33,10 +35,23 @@ export interface ChatModViewer {
 }
 
 type Open =
-  | { kind: 'report'; messageId: number }
+  | { kind: 'report'; messageId: number; context: ReportContext | undefined }
   | { kind: 'act'; messageId: number; channelId: number; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null }
   | { kind: 'gif'; messageId: number; gif: Extract<GifStored, { w: number }> };
 
+
+/** "@author in #general · 18:40" of the message being reported (board S20), read from its row so the sheet needs nothing from the room. The text is never read. */
+function reportContext(messageId: number): ReportContext | undefined {
+  try {
+    const row = document.getElementById(`m${messageId}`);
+    const handle = row?.querySelector('.cmc-who')?.textContent?.replace(/^@/, '').trim();
+    if (!handle) return undefined;
+    const at = row?.querySelector('time')?.getAttribute('datetime');
+    return { handle, where: `in #general${at ? ` \u00b7 ${formatTime(at)}` : ''}` };
+  } catch {
+    return undefined;
+  }
+}
 
 export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { hooks: ChatHooks; sheets: React.ReactElement } {
   const [open, setOpen] = useState<Open | null>(null);
@@ -44,7 +59,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
 
   const hooks = useMemo<ChatHooks>(
     () => ({
-      onReport: ({ messageId }) => setOpen({ kind: 'report', messageId }),
+      onReport: ({ messageId }) => setOpen({ kind: 'report', messageId, context: reportContext(messageId) }),
       onStaffAction: (a) => setOpen({ kind: 'act', messageId: a.messageId, channelId: a.channelId, action: a.action, picks: a.picks, handle: a.authorHandle }),
       onBlockGif: ({ messageId, gif }) => setOpen({ kind: 'gif', messageId, gif: { p: gif.p, id: gif.id, w: 0, h: 0, ...(gif.alt ? { alt: gif.alt } : {}) } }),
     }),
@@ -66,7 +81,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
 
   const sheets = (
     <>
-      <ReportSheet open={open?.kind === 'report'} onClose={close} targetType="message" targetId={String(open?.kind === 'report' ? open.messageId : '')} spaceId={space.id} signedIn={viewer.signedIn} onReported={close} />
+      <ReportSheet open={open?.kind === 'report'} onClose={close} targetType="message" targetId={String(open?.kind === 'report' ? open.messageId : '')} spaceId={space.id} signedIn={viewer.signedIn} onReported={close} context={open?.kind === 'report' ? open.context : undefined} />
       {ctx && open?.kind === 'act' ? <ModActionHost ctx={ctx} open variant="sheet" initialPicks={open.picks as ActionId[]} onClose={close} /> : null}
       {open?.kind === 'gif' && viewer.role ? <BlockGifSheet gif={open.gif} spaceRules={space.rules} onClose={close} onDone={close} /> : null}
     </>

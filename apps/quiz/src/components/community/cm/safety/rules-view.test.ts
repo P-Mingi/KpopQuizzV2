@@ -7,7 +7,7 @@ import { monthBlock } from '@/lib/community/transparency';
 
 import { applyMetadata, noticeMetadata, reportMetadata, rulesDescription, rulesMetadata } from './page-meta';
 import { RULE_EXAMPLES, RULES_SECTIONS } from './rule-examples';
-import { enforceParagraphs, RulesBody, TransparencySite } from './rules-view';
+import { enforceParagraphs, RULES_INTRO, RulesBody, TransparencySite } from './rules-view';
 import { BANNED_CHARS, html, textOf } from './safety-fixtures';
 
 import type { StatsDayRow, SiteTransparency } from '@/lib/community/transparency';
@@ -32,7 +32,7 @@ describe('S38 rules page', () => {
     const t = textOf(m);
     expect((m.match(/<h1/g) ?? []).length).toBe(1);
     expect(t).toContain('Community rules');
-    expect(t).toContain('One set of rules for every space on kpopquiz.org, OtakuQuiz and bunnyverse.org. Short on purpose, so everyone can keep them. Each rule has a code we use in notices.');
+    expect(t).toContain(RULES_INTRO);
     expect(t).toContain('On this page');
     for (const s of RULES_SECTIONS) { expect(t).toContain(s.label); expect(m).toContain(`href="#${s.id}"`); expect(m).toContain(`id="${s.id}"`); }
     expect(t).toContain('Rules version 1 · updated 23 Nov 2026');
@@ -145,5 +145,14 @@ describe('the files of the safety screens', () => {
     const files = readdirSync(dir).filter((f) => /\.(ts|tsx)$/.test(f));
     expect(files.length).toBeGreaterThan(15);
     for (const f of files) expect(readFileSync(new URL(f, dir), 'utf8'), f).not.toMatch(BANNED_CHARS);
+  });
+});
+
+describe('S38 the lead of the rules page (rule 3.1)', () => {
+  it('is an answer block of 40 to 60 words that starts with the answer', () => {
+    const words = RULES_INTRO.trim().split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(40);
+    expect(words).toBeLessThanOrEqual(60);
+    expect(RULES_INTRO.startsWith('The community rules are')).toBe(true);
   });
 });

@@ -214,6 +214,17 @@ describe('S30 roles', () => {
     expect(t).toContain('12 actions in 30 days, 2 appeals decided');
     expect(t).toContain('Review');
   });
+  it('one probation banner per staff member, even in several spaces (fidelity review S30)', () => {
+    const rows = [
+      S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+      S('teo_army', 'probation', 3, { actions_30d: 5, probation_until: '2026-11-27T00:00:00Z', appeals_decided: 1, reversal_rate: 0 }),
+      S('teo_army', 'probation', 4, { actions_30d: 1, probation_until: '2026-11-29T00:00:00Z' }),
+    ];
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
+    expect(t.split('Probation review due:').length - 1).toBe(1);
+    expect(t).toContain('Probation review due: @teo_army, day 30 on 27 Nov. In 3 spaces.');
+    expect(t).toContain('18 actions in 30 days, 3 appeals decided');
+  });
   it('state 4: decline with a message', () => {
     const html = R(h(RolesTab, { initial: data, ask: { kind: 'decline', application: 3 }, nowMs: NOW }));
     expect(text(html)).toContain('Decline @emi_frieren?');

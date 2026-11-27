@@ -8,7 +8,8 @@ import { UxPage } from '@/components/ux-v1/page';
 import { cmUser } from '@/lib/community/server/rpc';
 import { verifiedUser } from '@/lib/community/server/session';
 
-import { ModSpace, isModTab } from '../mod/mod-space';
+import { ModSpace } from '../mod/mod-space';
+import { isModTab } from '../mod/mod-tabs';
 
 import type { StaffRole } from '@/lib/community/permissions';
 import type { SiteId } from '@/lib/site/types';
@@ -29,10 +30,17 @@ export async function ModPage({ site, slug, tab }: { site: SiteId; slug: string;
   const mine = state.spaces.find((s) => s.space_id === found.space.id);
   const role: StaffRole | null = state.staff_role ?? (mine?.role === 'space_admin' ? 'space_admin' : mine?.role === 'moderator' ? (mine.probation ? 'probation' : 'moderator') : null);
   if (!role) notFound();
+  // The viewer's own handle for the header ("@name · Mod"); the public card of the member answers it.
+  let handle = '';
+  try {
+    handle = (await client.call('cm_profile_card', { p_user: u.id }))?.author.handle ?? '';
+  } catch {
+    handle = '';
+  }
   return (
     <UxPage width="wide" className="cm-page">
       <ModSpace
-        space={found.space} channels={found.channels} viewer={{ id: u.id, handle: '', role }} aal={u.aal === 'aal2' ? 2 : 1}
+        space={found.space} channels={found.channels} viewer={{ id: u.id, handle, role }} aal={u.aal === 'aal2' ? 2 : 1}
         {...(tab[0] && isModTab(tab[0]) ? { tab: tab[0] } : {})} basePath={`/community/${slug}/mod`} mfaHref="/community/two-step"
       />
     </UxPage>
