@@ -153,6 +153,16 @@ describe('POST /api/admin/photos/assets', () => {
     expect((await assetsModule.POST(multipart('/api/admin/photos/assets', { action: 'retire', key: 'sticker:home:abcdef12' }))).status).toBe(200);
   });
 
+  it('answers 422 with the French ask for a source (the message the admin form shows) for an own photo with no source on a banner of /daily', async () => {
+    const files = { large: await webpOf(1920, 600), mid: await webpOf(400, 125), thumb: await webpOf(96, 30) };
+    const res = await assetsModule.POST(multipart('/api/admin/photos/assets', {
+      action: 'save', key: 'banner:daily', settings: '{}', meta: JSON.stringify({ source_url: '', author: 'Bunnyverse', license: 'own_photo', license_note: '' }), verified: '1', publish: 'now', ...files,
+    }));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toMatchObject({ code: 'bad_meta', error: expect.stringMatching(/^Indique la source/) });
+    expect(dbOf().files.size).toBe(0);
+  });
+
   it('refuses a sticker or an icon PNG under a Creative Commons licence, takes our own illustration', async () => {
     const small = { large: await webpOf(300, 300, 'alpha'), thumb: await webpOf(96, 96, 'alpha') };
     const settings = JSON.stringify({ side: 'left', x: 10, y: 200, w: 140, r: 0, o: 100, mirror: false, anim: true });

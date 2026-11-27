@@ -6,7 +6,7 @@ import { cropToBox, fitWidth, tooSmall } from './crop';
 import {
   ICON_SLOTS, IMAGE_SLOTS, HOME_SLOT_KEY, PHOTO_BOX, isPhotoSlug, parseFocal, parseIconSettings, parseStickerSettings, photoFolder, tabOf,
 } from './slots';
-import { UPLOAD_RETRY_PAUSE_MS, assertPhotoEntity, checkAssetFiles, checkPhotoFiles, removePhoto, restoreAsset, retireAsset, saveAsset, savePhoto } from './store';
+import { UPLOAD_RETRY_PAUSE_MS, assertPhotoEntity, checkAssetFiles, checkPhotoFiles, removePhoto, restoreAsset, retireAsset, saveAsset, savePhoto, sourceRefusal } from './store';
 import { META, photoFiles, photosFakeDb, webpOf } from './test-support';
 import { parseAssetMeta, parseAssetSettings, parseAssetSlot, parseFocalFields, parsePhotoTarget, parsePublish } from './validate';
 import { webpInfo } from './webp';
@@ -256,6 +256,42 @@ describe('store: site assets', () => {
     const banner = photosFakeDb({ site_assets: [] });
     await saveAsset(banner, { slot: { key: 'banner:daily', type: 'banner', page: 'daily' }, files: { large: await webpOf(1920, 600), mid: await webpOf(400, 125), thumb: await webpOf(96, 30) }, noFile: false, settings: { focal: { x: 50, y: 50 } }, meta: { ...META, license: 'cc_by' }, verified: true, publishAt: 'now', userId: 'u-1' });
     expect(banner.tables.site_assets).toHaveLength(1);
+  });
+
+  // BRAND-OG-1 fix D (owner, 2026-11-27): own_photo and cc0 on a game page need a source that is not a wiki.
+  it('a banner or card image of the daily, home or a game page refuses own_photo and cc0 with no source or a wiki source (422, French message)', async () => {
+    const made = { large: await webpOf(1920, 600), mid: await webpOf(400, 125), thumb: await webpOf(96, 30) };
+    const files = async (): Promise<typeof made> => made;
+    const slots = [
+      { key: 'card:home', type: 'card_image' as const, page: 'home' },
+      { key: 'banner:daily', type: 'banner' as const, page: 'daily' },
+      { key: 'banner:otakudle', type: 'banner' as const, page: 'otakudle' },
+      { key: 'banner:otakudle-one-piece', type: 'banner' as const, page: 'otakudle/one-piece' },
+    ];
+    const bad = ['', 'https://onepiece.fandom.com/wiki/Luffy', 'https://static.wikia.nocookie.net/x/a.png', 'https://en.wikipedia.org/wiki/File:A.png', 'https://upload.wikimedia.org/a.png', 'https://commons.wikimedia.org/wiki/File:A.jpg'];
+    for (const slot of slots) {
+      for (const license of ['own_photo', 'cc0'] as const) {
+        for (const source_url of bad) {
+          if (license === 'cc0' && source_url === '') continue; // the form never sends a CC0 with no source (parseAssetMeta); the store refuses it all the same
+          const db = photosFakeDb({ site_assets: [] });
+          const meta = { source_url, author: 'Jane Doe', license, license_note: null };
+          const err = await saveAsset(db, { slot, files: await files(), noFile: false, settings: { focal: { x: 50, y: 50 } }, meta, verified: true, publishAt: 'now', userId: 'u-1' }).catch((e: unknown) => e);
+          expect(err, `${slot.page} ${license} ${source_url}`).toMatchObject({ status: 422, code: 'bad_meta' });
+          expect((err as Error).message).toMatch(/Indique la source/);
+          expect(db.files.size).toBe(0);
+          expect(db.tables.site_assets).toEqual([]);
+        }
+      }
+    }
+    // the same slot and licence with a real source page that is not a wiki, and the CC BY and CC BY-SA of Commons, are accepted
+    for (const [license, source_url] of [['own_photo', 'https://www.flickr.com/photos/jane/1'], ['cc0', 'https://unsplash.com/photos/abc'], ['cc_by', 'https://commons.wikimedia.org/wiki/File:A.jpg'], ['cc_by_sa', 'https://commons.wikimedia.org/wiki/File:A.jpg']] as const) {
+      const db = photosFakeDb({ site_assets: [] });
+      await saveAsset(db, { slot: slots[1]!, files: await files(), noFile: false, settings: { focal: { x: 50, y: 50 } }, meta: { source_url, author: 'Jane Doe', license, license_note: null }, verified: true, publishAt: 'now', userId: 'u-1' });
+      expect(db.tables.site_assets, license).toHaveLength(1);
+    }
+    // a sticker of our own illustration keeps its own rule (no source needed)
+    expect(sourceRefusal({ key: 'sticker:daily:ab12cd34', type: 'sticker', page: 'daily' }, { source_url: '', license: 'own_photo' })).toBeNull();
+    expect(sourceRefusal({ key: 'banner:daily', type: 'banner', page: 'daily' }, null)).toBeNull();
   });
 
   it('an icon of the library has no file and no credit', async () => {

@@ -38,12 +38,13 @@ afterEach(() => { setOwnerSeriesPictures({}); vi.restoreAllMocks(); });
 describe('loadEntityImageRows', () => {
   it('reads only the display columns, scoped to the anime site', async () => {
     const seen = { filters: [] as string[], selects: [] as string[], ranges: [] as Array<[number, number]> };
-    const rows = await loadEntityImageRows(fakeDb({ entity_images: [row(), row({ kind: 'character', slug: 'death-note/light' })], [VERIFIED_VIEW]: [{ slug: 'death-note/light' }] }, seen));
+    const rows = await loadEntityImageRows(fakeDb({ entity_images: [row(), row({ kind: 'character', slug: 'death-note/light' })], [VERIFIED_VIEW]: [{ slug: 'death-note/light' }, { slug: 'death-note' }] }, seen));
     expect(rows).toHaveLength(2);
-    expect(seen.selects).toEqual([`entity_images:${ENTITY_IMAGE_COLUMNS}`, `${VERIFIED_VIEW}:slug`]);
+    expect(seen.selects).toEqual([`entity_images:${ENTITY_IMAGE_COLUMNS}`, `${VERIFIED_VIEW}:slug`, `${VERIFIED_VIEW}:slug`]);
     expect(seen.filters).toContain('entity_images.site_id=anime');
     expect(seen.filters).toContain(`${VERIFIED_VIEW}.site_id=anime`);
     expect(seen.filters).toContain(`${VERIFIED_VIEW}.kind=character`);
+    expect(seen.filters).toContain(`${VERIFIED_VIEW}.kind=series`);
     expect(ENTITY_IMAGE_COLUMNS.split(', ').sort()).toEqual(['author', 'focal_x', 'focal_y', 'height', 'kind', 'license', 'license_note', 'path', 'slug', 'source_url', 'updated_at', 'width']);
   });
 
@@ -56,7 +57,7 @@ describe('loadEntityImageRows', () => {
   });
 
   it('drops a row it does not understand', async () => {
-    const rows = await loadEntityImageRows(fakeDb({ entity_images: [row(), row({ license: 'gpl' as never }), row({ kind: 'poster' as never }), row({ path: '' })] }));
+    const rows = await loadEntityImageRows(fakeDb({ entity_images: [row(), row({ license: 'gpl' as never }), row({ kind: 'poster' as never }), row({ path: '' })], [VERIFIED_VIEW]: [{ slug: 'death-note' }] }));
     expect(rows).toHaveLength(1);
   });
 
@@ -68,25 +69,37 @@ describe('loadEntityImageRows', () => {
 });
 
 // Owner, 2026-11-20: OtakuQuiz shows only license_verified character pictures (prod holds unverified fandom.com ones).
+// BRAND-OG-1 fix A (owner, 2026-11-27): the same for the series pictures, which were kept with no check.
 describe('the verified safety net', () => {
   const chars = [row({ kind: 'character', slug: 'death-note/light' }), row({ kind: 'character', slug: 'death-note/ryuk', license: 'other' })];
   const series = row({ slug: 'death-note' });
   it('returns a verified character picture and never an unverified one', async () => {
-    const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, ...chars], [VERIFIED_VIEW]: [{ slug: 'death-note/light' }] }));
+    const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, ...chars], [VERIFIED_VIEW]: [{ slug: 'death-note/light' }, { slug: 'death-note' }] }));
     expect(rows.map((r) => r.slug).sort()).toEqual(['death-note', 'death-note/light']);
     expect(Object.keys(characterPictures(rows, 'death-note'))).toEqual(['light']);
   });
-  it('shows no character picture (the page draws its fallback) when none is verified, and keeps the series picture', async () => {
+  it('shows no picture (the pages draw their fallback) when none is verified', async () => {
     const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, ...chars], [VERIFIED_VIEW]: [] }));
-    expect(rows.map((r) => r.slug)).toEqual(['death-note']);
+    expect(rows).toEqual([]);
     expect(characterPictures(rows, 'death-note')).toEqual({});
+    expect(seriesPictures(rows)).toEqual({});
   });
-  it('fails closed: when the verified list cannot be read no character picture shows', async () => {
+  // Test 4 of BRAND-OG-1 (fix A): a series row absent from entity_images_public is dropped, a verified one is kept.
+  it('drops a series row that entity_images_public does not list, and keeps a verified one', async () => {
+    const other = row({ slug: 'bleach' });
+    const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, other], [VERIFIED_VIEW]: [{ slug: 'bleach' }] }));
+    expect(rows.map((r) => r.slug)).toEqual(['bleach']);
+    expect(Object.keys(seriesPictures(rows))).toEqual(['bleach']);
+    setOwnerSeriesPictures(seriesPictures(rows));
+    expect(ownerSeriesPicture('death-note')).toBeNull();
+    expect(ownerSeriesPicture('bleach')).not.toBeNull();
+  });
+  it('fails closed: when the verified list cannot be read no picture shows, series included', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const base = fakeDb({ entity_images: [series, ...chars] });
     const db: ImagesDb = { from: (t: string) => (t === VERIFIED_VIEW ? { select() { throw new Error('view missing'); } } : base.from(t)) };
     const rows = await loadEntityImageRows(db);
-    expect(rows.map((r) => r.slug)).toEqual(['death-note']);
+    expect(rows).toEqual([]);
   });
 });
 

@@ -1,0 +1,162 @@
+// Lot BRAND-OG-1 (BRAND-OG.md 4.4 point 3): the proof that no og:image uses an unverified picture.
+//  - Every family spec draws exactly one `img` node, and its `src` is the rabbit (rabbitDataUri()); no background is a url().
+//  - On an anime build whose rows carry `cover_image_url` and `logo_url` of https://unverified.test/x.webp, the quiz route and the series route never call `fetch`,
+//    and the tree they hand to ImageResponse holds no URL of unverified.test (fixes B and C of BRAND-OG.md 3.3).
+//  - The Daily games route draws the same: the rabbit alone.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { bigMarkTree, treeFind } from './big-mark';
+import { FAMILY_IDS, ogFamily } from './families';
+import { rabbitDataUri } from './assets';
+
+import type { FamilyData, FamilyId } from './families';
+
+const UNVERIFIED = 'https://unverified.test/x.webp';
+
+const DATA: Readonly<Record<FamilyId, FamilyData>> = {
+  hub: {}, anime: {}, 'anime-series': { name: 'Mingi Saga', quizCount: 12 }, 'anime-quiz': { title: 'First quiz', questionCount: 10 },
+  otakudle: { gameNo: 214 }, 'otakudle-series': { name: 'Mingi Saga', gameNo: 214 }, kpopdle: { gameNo: 214, counts: [3, 6, 9] }, daily: {}, kpopcards: {}, gamers: { accent: '#6D28D9' },
+};
+
+/** Every style value and prop of a tree, as one string: where a url( or an address of a picture would show. */
+const dump = (tree: unknown): string => JSON.stringify(tree);
+
+describe('every family tree draws one picture, the rabbit', () => {
+  const rabbit = rabbitDataUri();
+
+  it('the rabbit is a PNG data URI', () => {
+    expect(rabbit).toMatch(/^data:image\/png;base64,.{100,}/);
+  });
+
+  it.each(FAMILY_IDS)('%s: exactly one img node, its src is the rabbit, no url() background', (id) => {
+    const tree = bigMarkTree(ogFamily(id, DATA[id]), { rabbit });
+    const imgs = treeFind(tree, 'img');
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]!.props.src).toBe(rabbit);
+    expect(dump(tree)).not.toMatch(/url\(/);
+    expect(dump(tree)).not.toMatch(/https?:\/\//);
+  });
+
+  it('the data of a page can not smuggle a picture in: a title that looks like an address is text, never an img', () => {
+    const tree = bigMarkTree(ogFamily('anime-quiz', { title: UNVERIFIED, questionCount: 3 }), { rabbit });
+    expect(treeFind(tree, 'img')).toHaveLength(1);
+    expect(dump(tree)).not.toMatch(/url\(/);
+  });
+});
+
+type Captured = { element: unknown; options: unknown };
+
+describe('the routes on an anime build', () => {
+  let fetchSpy: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'anime');
+    vi.stubEnv('SITE_ID', '');
+    fetchSpy = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'image/webp' } }));
+    vi.stubGlobal('fetch', fetchSpy);
+    vi.doMock('next/og', () => ({
+      ImageResponse: class {
+        element: unknown;
+        options: unknown;
+        constructor(element: unknown, options: unknown) {
+          this.element = element;
+          this.options = options;
+        }
+      },
+    }));
+    // Every column the real rows could carry, the two pictures set to an unverified address: whatever a route selects, the rows hold them.
+    vi.doMock('@/lib/supabase/server', () => {
+      const rows: Record<string, unknown> = {
+        groups: { name: 'Mingi Saga', slug: 'mingi-saga', quiz_count: 12, total_plays: 3400, logo_url: UNVERIFIED, display_color: '#C2410C', text_color: '#FFFFFF', fandom_name: 'x' },
+        quizzes: {
+          title: 'First quiz', question_count: 10, quiz_type: 'multiple_choice', cover_image_url: UNVERIFIED, share_card: null,
+          groups: { name: 'Mingi Saga', display_color: '#C2410C', text_color: '#FFFFFF' }, profiles: { username: 'mingi' },
+        },
+      };
+      const chain = (data: unknown): Record<string, unknown> => {
+        const q: Record<string, unknown> = {};
+        for (const m of ['select', 'eq']) q[m] = () => q;
+        q.single = async () => ({ data });
+        q.maybeSingle = async () => ({ data: null, error: null });
+        return q;
+      };
+      return { createServerClient: async () => ({ from: (t: string) => chain(rows[t]) }) };
+    });
+  });
+  afterEach(() => {
+    vi.doUnmock('next/og');
+    vi.doUnmock('@/lib/supabase/server');
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  const check = (res: Response): void => {
+    const { element } = res as unknown as Captured;
+    expect(res.status === undefined || res.status === 200).toBe(true);
+    expect(treeFind(element, 'img')).toHaveLength(1);
+    expect(treeFind(element, 'img')[0]!.props.src).toBe(rabbitDataUri());
+    expect(dump(element)).not.toContain('unverified.test');
+    expect(dump(element)).not.toMatch(/url\(/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  };
+
+  it('GET /api/og/<slug> (a quiz with a cover_image_url): no fetch, no unverified address in the tree', async () => {
+    const { GET } = await import('@/app/api/og/[slug]/route');
+    check((await GET(new Request('https://bunnyverse.org/anime/api/og/first-quiz') as never, { params: Promise.resolve({ slug: 'first-quiz' }) })) as Response);
+  });
+
+  it('GET /api/og/group/<slug> (a series with a logo_url): no fetch, no unverified address in the tree', async () => {
+    const { GET } = await import('@/app/api/og/group/[slug]/route');
+    check((await GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) })) as Response);
+  });
+
+  it('the quiz route does not even select the cover, and the series route does not select the logo', async () => {
+    const selects: string[] = [];
+    vi.doMock('@/lib/supabase/server', () => ({
+      createServerClient: async () => ({
+        from: () => {
+          const q: Record<string, unknown> = {};
+          q.select = (cols: string) => { selects.push(cols); return q; };
+          q.eq = () => q;
+          q.single = async () => ({ data: { name: 'Mingi Saga', quiz_count: 1, title: 'First quiz', question_count: 1 } });
+          return q;
+        },
+      }),
+    }));
+    const quiz = await import('@/app/api/og/[slug]/route');
+    await quiz.GET(new Request('https://bunnyverse.org/anime/api/og/first-quiz') as never, { params: Promise.resolve({ slug: 'first-quiz' }) });
+    const group = await import('@/app/api/og/group/[slug]/route');
+    await group.GET({} as never, { params: Promise.resolve({ slug: 'mingi-saga' }) });
+    expect(selects.length).toBeGreaterThan(0);
+    expect(selects.join(' ')).not.toMatch(/cover_image_url|logo_url/);
+  });
+});
+
+describe('the Daily games route on the hub', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'hub');
+    vi.stubEnv('SITE_ID', '');
+    vi.stubGlobal('fetch', vi.fn());
+    vi.doMock('next/og', () => ({ ImageResponse: class { constructor(public element: unknown, public options: unknown) {} } }));
+    vi.doMock('@/lib/dle/read', () => ({ getDleDay: async () => ({ game_no: 214 }) }));
+  });
+  afterEach(() => {
+    vi.doUnmock('next/og');
+    vi.doUnmock('@/lib/dle/read');
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('draws the rabbit alone, with and without a shared result, and never calls fetch', async () => {
+    const { GET } = await import('@/app/api/og/dle/route');
+    for (const q of ['game=otakudle&locale=en', 'game=kpopdle-idol&locale=fr&r=2-5-8']) {
+      const res = (await GET(new Request(`https://bunnyverse.org/api/og/dle?${q}`) as never)) as unknown as Captured;
+      expect(treeFind(res.element, 'img')).toHaveLength(1);
+      expect(treeFind(res.element, 'img')[0]!.props.src).toBe(rabbitDataUri());
+      expect(dump(res.element)).not.toMatch(/url\(/);
+    }
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+});
