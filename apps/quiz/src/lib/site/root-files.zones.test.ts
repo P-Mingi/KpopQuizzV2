@@ -89,12 +89,12 @@ describe('the pure parts', () => {
     const hub = { ...REGISTRY.hub, url: 'https://bunnyverse.org', domain: 'bunnyverse.org' };
     const anime = { ...REGISTRY.anime, url: 'https://bunnyverse.org/anime', domain: 'bunnyverse.org' };
     const open = llmsText(hub, [anime], '1');
-    expect(open).toContain('- /anime: OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: /anime/llms.txt)\n- https://kpopquiz.org:');
+    expect(open).toContain('- [OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: https://bunnyverse.org/anime/llms.txt)\n- [kpopquiz.org](https://kpopquiz.org):'); // SEO-2 G2: markdown links, absolute
     for (const closed of [undefined, '', '0']) {
       const text = llmsText(hub, [anime], closed);
       expect(text, String(closed)).not.toContain('/anime');
-      expect(text, String(closed)).toContain('- /privacy: what one account shares between the sites\n');
-      expect(open.replace('- /anime: OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: /anime/llms.txt)\n', '')).toBe(text);
+      expect(text, String(closed)).toContain('- [Privacy](https://bunnyverse.org/privacy): what one account shares between the sites\n');
+      expect(open.replace('- [OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: https://bunnyverse.org/anime/llms.txt)\n', '')).toBe(text);
     }
   });
 
@@ -160,7 +160,7 @@ describe('the route handlers on bunnyverse.org', () => {
     expect(index.status).toBe(200);
     expect(locs(await index.text())).toEqual(['https://bunnyverse.org/sitemap-hub.xml', 'https://bunnyverse.org/anime/sitemap.xml']);
     const llms = await (await llmsRoute()).GET(req, ctx('hub'));
-    expect(await llms.text()).toContain('- /anime: OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: /anime/llms.txt)\n');
+    expect(await llms.text()).toContain('- [OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime, the anime quiz site of the network (its own llms.txt: https://bunnyverse.org/anime/llms.txt)\n');
   });
 
   it('hub closed: llms.txt names no site in a sub-folder', async () => {

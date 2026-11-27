@@ -18,6 +18,7 @@ import { whichCharacterPath } from '@/lib/personality/series';
 import { listSeriesSets } from '@/lib/personality/sets';
 
 import { cardsOn } from '@/lib/cards/ui-flag';
+import { FOUNDER } from '@/lib/seo/org';
 
 import { basePathOf, joinSiteUrl, zoneChildrenOf } from './base-path';
 import { indexingOpenFor, parseLaunchDate } from './indexing';
@@ -311,44 +312,60 @@ export function llmsText(
     const otakudle = built.find((g) => g.brand === 'Otakudle' && !g.series);
     const seriesGames = built.filter((g) => g.series !== undefined);
     const kpopquiz = REGISTRY.kpop.url;
-    const daily = burrow ? `- ${DAILY_PATH}: the daily games of the day, in one place\n` : '';
+    // SEO-2 G2 (A5 section 7.2): absolute markdown links (an assistant that reads the file alone can follow them), the names written the way the owner writes them, the founder named as /about names him
+    // (FOUNDER, never typed). Every line keeps its own condition: a sentence about a game, KpopCards, a credits page or a site in a sub-folder is written only when that page answers.
+    const at = (path: string): string => `${site.url}${path}`;
+    const link = (label: string, path: string): string => `[${label}](${at(path)})`;
+    const daily = burrow ? `- ${link('Daily games', DAILY_PATH)}: the daily games of the day, in one place\n` : '';
     const games = [
-      kpopdle ? `- ${kpopdle.path}: Kpopdle by ${name}, the daily K-pop idol game. Guess the idol of the day from clues that compare each guess with the idol. Unlimited guesses, a new idol at midnight UTC, the same for everyone\n` : '',
-      otakudle ? `- ${otakudle.path}: Otakudle by ${name}, the daily anime character game, spoiler-free\n` : '',
-      ...seriesGames.map((g) => `- ${g.path}: Otakudle by ${name} for ${g.series?.name ?? ''} only, one character of the series a day\n`),
+      kpopdle ? `- ${link(`Kpopdle by ${name}`, kpopdle.path)}: the daily K-pop idol game. Guess the idol of the day from clues that compare each guess with the idol. Unlimited guesses, a new idol at midnight UTC, the same for everyone\n` : '',
+      otakudle ? `- ${link(`Otakudle by ${name}`, otakudle.path)}: the daily anime character game, in two steps (the anime, then the character), spoiler-free\n` : '',
+      ...seriesGames.map((g) => `- ${link(`Otakudle ${g.series?.name ?? ''}`, g.path)}: Otakudle by ${name} for ${g.series?.name ?? ''} only, one character of the series a day\n`),
     ].join('');
     const cardsLines = cards
-      ? `- /kpopcards: KpopCards, a free K-pop photocard game with free packs on a timer, no money and no market
-- /kpopcards/odds: the published drop rates of every pack
-- /kpopcards/help: how packs, shards and crafting work
+      ? `- ${link('KpopCards', '/kpopcards')}: a free K-pop photocard game with free packs on a timer, no money and no market
+- ${link('KpopCards drop rates', '/kpopcards/odds')}: the published drop rates of every pack
+- ${link('KpopCards help', '/kpopcards/help')}: how packs, shards and crafting work
 `
       : '';
-    const zones = openZoneChildren(children, raw).map((c) => `- ${basePathOf(c.url)}: ${c.brand.name} at ${c.url.replace(/^https?:\/\//, '')}, the anime quiz site of the network (its own llms.txt: ${basePathOf(c.url)}/llms.txt)\n`).join('');
+    const zones = openZoneChildren(children, raw).map((c) => `- ${link(c.brand.name, basePathOf(c.url))}: ${c.brand.name} at ${c.url.replace(/^https?:\/\//, '')}, the anime quiz site of the network (its own llms.txt: ${c.url}/llms.txt)\n`).join('');
+    // The names: only the games that are on. Other games online use the name Kpopdle, so the file says which one is ours.
+    const names = [
+      kpopdle || otakudle
+        ? `- Our games are written ${[kpopdle ? `"Kpopdle by ${name}"` : '', otakudle ? `"Otakudle by ${name}"` : ''].filter(Boolean).join(' and ')}.${kpopdle ? ` Other games online also use the name Kpopdle; this file covers only ours, at ${at(kpopdle.path)}.` : ''}\n`
+        : '',
+    ].join('');
     const offers = [burrow ? 'daily guessing games' : '', cards ? 'a free photocard game' : '', 'anime quizzes'].filter(Boolean);
     const here = [burrow ? 'The daily games' : '', cards ? 'KpopCards' : ''].filter(Boolean);
+    const credit = credits ? `- ${link('Credits', '/credits')}: the licensed photos of the games, with their authors and licences\n` : '';
     return `# ${title}
 
-> ${name} is a K-pop and anime fan site${offers.length ? `: ${offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0]}` : ''}. It is run by the founder of kpopquiz.org, its sister site.
+> ${name} is a K-pop and anime fan site${offers.length ? `: ${offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0]}` : ''}. It is run by ${FOUNDER.name}, the founder of kpopquiz.org, its sister site.
 
 ## What this site is
 ${name} is an independent fan project. It is not affiliated with the artists, their agencies or the studios of the series it features.
 ${here.length ? `${here.join(' and ')} ${here.length > 1 || here[0] === 'The daily games' ? 'live' : 'lives'} here. ` : ''}The K-pop quizzes live on the sister site ${kpopquiz.replace(/^https?:\/\//, '')}, run by the same founder.
 One ${name} account is shared by these sites; each keeps its own scores and community.
-
+${names ? `\n## Names\n${names}` : ''}
 ## Games and sites
-${daily}${games}${cardsLines}${zones}- ${kpopquiz}: kpopquiz.org, the K-pop quiz site, sister site of ${name}
+${daily}${games}${cardsLines}${zones}- [kpopquiz.org](${kpopquiz}): the K-pop quiz site, sister site of ${name}
 
-## Sources and policies
-${credits ? '- /credits: the licensed photos of the games, with their authors and licences\n' : ''}- /privacy: what one account shares between the sites
-- /terms, /legal, /contact, /dmca: terms, legal notice, contact and takedown requests
+## About and policies
+- ${link(`About ${name}`, HUB_ABOUT_PATH)}: who runs the site and how the games are made
+${credit}- ${link('Privacy', '/privacy')}: what one account shares between the sites
+- ${link('Terms', '/terms')}, ${link('Legal notice', '/legal')}, ${link('Contact', '/contact')}, ${link('DMCA', '/dmca')}: terms, legal notice, contact and takedown requests
 ${kpopdle ? '- Kpopdle clues come from Wikidata, MusicBrainz and official sites\n' : ''}
 ## What we do not publish
 We do not publish simulated scores, invented play counts, or fabricated opponents.
 `;
   }
+  // SEO-2 G8 and A5 section 7.3: the summary names the site and its host; Otakudle by Bunnyverse, the daily anime game of the network, is a best entry point when its page answers on the hub; the
+  // /community line is gone until the feed holds threads (live on 2026-11-27 it said "No posts yet": an assistant that followed it learned nothing).
+  const otakudleHere = builtGames().find((g) => g.brand === 'Otakudle' && !g.series);
+  const hubGame = otakudleHere && hubGameOpen(otakudleHere.id) ? `- ${REGISTRY.hub.url}${otakudleHere.path}: Otakudle by ${REGISTRY.hub.brand.name}, the daily anime character game of the network\n` : '';
   return `# ${title}
 
-> Free anime quizzes written by fans, with a spoiler shield. Every statistic on the site comes from real plays, never simulated.
+> ${name} is a free anime quiz site on ${new URL(site.url).host}, with quizzes written by fans and a spoiler shield. Every statistic on the site comes from real plays, never simulated.
 
 ## What this site is
 ${address} is an independent anime quiz site. Visitors play quizzes about anime series, with a spoiler shield that keeps
@@ -360,8 +377,7 @@ accounts labelled Team publish through an editorial review. Reported quizzes are
 - ${b}/series: every series with quizzes, A to Z
 - ${b}/{series}-quiz: a series hub with its quizzes, e.g. ${b}/attack-on-titan-quiz
 - ${b}/trivia: sourced trivia and fun facts by series
-- ${b}/community: threads, blogs and debates from the fandoms
-
+${hubGame}
 ## What we do not publish
 We do not publish simulated scores, invented play counts, or fabricated opponents. If a number appears on this site, a person produced it.
 `;

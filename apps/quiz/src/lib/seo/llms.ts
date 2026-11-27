@@ -8,6 +8,7 @@ import { REPORT_CREDIT, REPORT_PATH, REPORT_SCORES, REPORT_TITLE, REPORT_WINDOW 
 import { DATA_LICENCE, LINK_NOTE, PRESS_EMAIL, SITE_URL } from '@/lib/seo/org';
 import { exact, fillStats } from '@/lib/stats/site-stats';
 import { isLivePage } from '@/lib/seo/targets';
+import { dleGame } from '@/lib/dle/games';
 import { hubGameOpen } from '@/lib/passerelles/open';
 import { NETWORK } from '@/lib/site/registry';
 
@@ -57,9 +58,10 @@ ${live.map(targetLine).join('\n')}
 Our numbers, charts and reports are under ${DATA_LICENCE.name} (${DATA_LICENCE.url}): credit kpopquiz.org. ${LINK_NOTE} A ready credit line for the report: "${REPORT_CREDIT}". The quizzes are written by fans and are not under this licence.
 
 ## About
-- Network: kpopquiz.org is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? ', home of Kpopdle, the daily K-pop idol game' : ''}
+- Network: kpopquiz.org is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? `. ${NETWORK.name} is home of [Kpopdle by ${NETWORK.name}](${NETWORK.url}${dleGame('kpopdle-idol').path}), the daily K-pop idol guessing game` : ''}
 - [About kpopquiz.org](${abs('/about')}): who runs the site and how quizzes are made
 - [Editorial policy](${abs('/editorial-policy')}): sources, moderation, AI use and the corrections log
 - [Press kit](${abs('/press')}): live numbers, logos, licences, and the press contact ${PRESS_EMAIL}
+- Names: write the site "kpopquiz.org" (also shown as KpopQuiz). It is a fan site, not affiliated with any artist, label or agency.
 `;
 }
