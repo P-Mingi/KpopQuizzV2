@@ -6,16 +6,19 @@ import Link from 'next/link';
 
 import { agoShort, commentsLabel, heartsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
+import { crossHref } from '@/lib/community/site';
 
 import { seriesFor } from '../post/series-of';
 import { SpoilerGate } from '../post/spoiler-gate';
 
 import type { CmPostCard } from '@/lib/community/contract.types';
 import type { Series, SeriesMap } from '../post/series-of';
+import type { SiteId } from '@/lib/site/types';
 
-export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seriesMap }: { post: CmPostCard; spaceSlug: string; nowMs: number; series: Series | null; seriesMap?: SeriesMap }): React.ReactElement {
+export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seriesMap, sites }: { post: CmPostCard; spaceSlug: string; nowMs: number; series: Series | null; seriesMap?: SeriesMap; /** The site the page is on and the site of the post, when they differ (the hub lists posts of both worlds): the link then leaves the site. */ sites?: { from: SiteId; to: SiteId } }): React.ReactElement {
   const series = seriesFor(post, spaceSeries, seriesMap);
-  const href = postPath(spaceSlug, post.id, post.slug);
+  const path = postPath(spaceSlug, post.id, post.slug);
+  const href = sites ? crossHref(sites.from, sites.to, path) : path;
   const hearts = heartsLabel(post.heart_count);
   const comments = commentsLabel(post.comment_count);
   const arcName = series?.arcs.find((a) => a.ord === post.spoiler_arc_ord)?.name ?? null;
@@ -33,7 +36,7 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
         <span className="cm-post-title">{post.title}</span>
         {post.held_for_viewer ? <p className="cm-small cm-muted" style={{ margin: 0 }}>Waiting for a moderator. Only you can see it.</p> : null}
         {post.spoiler_arc_ord !== null ? (
-          <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? spaceSlug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord} arcName={arcName} arcs={series?.arcs ?? []} returnTo={href} compact>{excerpt}</SpoilerGate>
+          <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? spaceSlug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord} arcName={arcName} arcs={series?.arcs ?? []} returnTo={path} compact>{excerpt}</SpoilerGate>
         ) : excerpt}
         <div className="cm-meta">
           {post.author ? <span>@{post.author.handle}</span> : null}

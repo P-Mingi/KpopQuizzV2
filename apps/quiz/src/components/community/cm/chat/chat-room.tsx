@@ -188,7 +188,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             {snap.status === 'ready' ? (
               <>
                 {empty && snap.rows.length === 0 ? (
-                  <div className="cmc-empty"><p><b>{CHAT.emptyTitle(space.displayName)}</b> {CHAT.startSomething}</p><div className="cmc-chips">{CHAT.prompts.map((t) => <button key={t} type="button" className="ux-btn ux-btn-ghost ux-btn-sm" onClick={() => setHint((h) => ({ text: t, key: h.key + 1 }))}>{t}</button>)}</div></div>
+                  <div className="cmc-empty"><p><b>{CHAT.emptyTitle(space.word ?? space.displayName)}</b> {CHAT.startSomething}</p><div className="cmc-chips">{CHAT.prompts.map((t) => <button key={t} type="button" className="ux-btn ux-btn-ghost ux-btn-sm" onClick={() => setHint((h) => ({ text: t, key: h.key + 1 }))}>{t}</button>)}</div></div>
                 ) : null}
                 <MessageList
                   ref={list} rows={snap.rows} ctx={ctx} me={{ name: viewer.name, avatar: viewer.avatar, handle: viewer.handle }} unreadFromSeq={snap.unreadFromSeq} hasMoreBefore={snap.hasMoreBefore}
@@ -227,7 +227,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
           <div className="cmc-closed" role="status" data-testid="composer-closed">{closed.icon}<div><b>{closed.title}</b>{closed.note ? <small>{closed.note}</small> : null}</div>{closed.href ? <a href={closed.href}>{closed.hrefLabel}</a> : null}</div>
         ) : (
           <Composer
-            store={store} roomName={room.name} spaceId={space.id} spaceName={space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
+            store={store} roomName={room.name} spaceId={space.id} spaceName={space.word ?? space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
             prefill={prefill} hint={hint}

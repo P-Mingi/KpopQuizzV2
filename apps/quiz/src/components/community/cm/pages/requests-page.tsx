@@ -9,8 +9,7 @@ import { readRequests } from '@/lib/community/server/reads';
 import { VOTES_PER_FAN } from '@/lib/community/request-goals';
 
 import { copyFor } from '../copy';
-import { RequestRow } from '../requests/request-row';
-import { WouldModerateToggle } from '../requests/would-moderate';
+import { RequestList } from '../requests/request-list';
 import { Crumbs, LoadError } from '../ui';
 import { CmViewerProvider } from '../viewer';
 
@@ -20,7 +19,6 @@ export async function RequestsPage({ site }: { site: SiteId }): Promise<React.Re
   const copy = copyFor(site);
   const data = await readRequests(site);
   const rows = (data?.rows ?? []).filter((r) => (site === 'hub' ? r.target === 'lounge' : r.status !== 'open')).sort((a, b) => b.votes - a.votes);
-  const used = data?.votes_left === null || data?.votes_left === undefined ? null : VOTES_PER_FAN - data.votes_left;
   return (
     <UxPage width="text" className="cm-page">
       <CmViewerProvider>
@@ -33,11 +31,11 @@ export async function RequestsPage({ site }: { site: SiteId }): Promise<React.Re
           ) : (
             <>
               {data.votes_left !== null ? (
-                <p className="cm-small cm-muted" role="status">
+                <p className="cm-small cm-muted" role="status" data-testid="votes-left">
                   {data.votes_left === 0 ? `You have 0 votes left. Withdraw one of your ${VOTES_PER_FAN} votes to vote for another space.` : `You have ${data.votes_left} ${data.votes_left === 1 ? 'vote' : 'votes'} left${site === 'anime' ? ' on OtakuQuiz' : ''}.`}
                 </p>
-              ) : null}
-              <div>{rows.map((r) => <div key={r.target}><RequestRow row={r} site={site} full disabled={used !== null && data.votes_left === 0} /><WouldModerateToggle target={r.target} voted={r.viewer_voted} /></div>)}</div>
+              ) : <p className="cm-small cm-muted" role="status" data-testid="votes-left">Sign in to vote for a space.</p>}
+              <RequestList rows={rows} site={site} votesLeft={data.votes_left} searchable={site !== 'hub'} listedLine={site === 'anime' ? 'Every series is listed. Votes started at zero.' : 'Every K-pop group is listed. Votes started at zero.'} />
             </>
           )}
         </div>

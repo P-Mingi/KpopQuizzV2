@@ -67,7 +67,13 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     // The viewer state arrives after the page is hydrated; until then the Join button is disabled and has no space name (data-viewer=loading).
     await expect(page.locator('.cm-join-slot[data-viewer="ready"]').or(page.getByRole('button', { name: 'Joined' })).first()).toBeVisible({ timeout: 15_000 });
     const join = page.getByRole('button', { name: /^Join / }).first();
-    if (await join.count()) await join.click();
+    // Board S12 crop 4 and plan 7.1: an onboarded fan who joins lands in #general (the chat is on in the harness build), so the space page shows "Joined" when she comes back.
+    if (await join.count()) {
+      await join.click();
+      await expect(page).toHaveURL(/\/chat\/general/, { timeout: 20_000 });
+      await page.goto(PATHS.space);
+      await waitHydrated(page);
+    }
     await expect(page.getByRole('button', { name: 'Joined' })).toBeVisible({ timeout: 15_000 });
     await page.goto(`${PATHS.space}/write`);
     await waitHydrated(page);

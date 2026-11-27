@@ -5,13 +5,34 @@
 import { notFound } from 'next/navigation';
 
 import { UxPage } from '@/components/ux-v1/page';
-import { cmUser } from '@/lib/community/server/rpc';
+import { SIZES } from '@/lib/community/types';
+import { cmService, cmUser } from '@/lib/community/server/rpc';
 import { verifiedUser } from '@/lib/community/server/session';
 
 import { ModSpace, isModTab } from '../mod/mod-space';
 
 import type { StaffRole } from '@/lib/community/permissions';
 import type { SiteId } from '@/lib/site/types';
+
+/**
+ * The numbers behind "Create room" (S27 state 1): the rule it gates is an average over the window (SIZES.extraRoomWindowDays whole days), so this passes the average of
+ * those days, rounded: the sum of the `cm_stats` rows of the space over the window divided by the window length (a day without a row counts as 0). The window ends
+ * yesterday, the last whole day. Read with the service client for the signed-in staff member (the RPC checks the role: a moderator it refuses gets null and the button
+ * stays as it was). Null when the read fails.
+ */
+async function roomThresholdOf(userId: string, site: SiteId, spaceId: number): Promise<{ messages: number; posters: number } | null> {
+  try {
+    const days = SIZES.extraRoomWindowDays;
+    const to = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+    const r = await cmService().call('cm_stats', { p_actor: userId, p_site: site, p_space: spaceId, p_from: from, p_to: to });
+    const rows = r.rows.filter((x) => x.space_id === spaceId && x.day >= from && x.day <= to);
+    const sum = (k: 'messages' | 'posters'): number => rows.reduce((n, x) => n + (x[k] ?? 0), 0);
+    return { messages: Math.round(sum('messages') / days), posters: Math.round(sum('posters') / days) };
+  } catch {
+    return null;
+  }
+}
 
 export async function ModPage({ site, slug, tab }: { site: SiteId; slug: string; tab: readonly string[] }): Promise<React.ReactElement> {
   const u = await verifiedUser();
@@ -29,11 +50,12 @@ export async function ModPage({ site, slug, tab }: { site: SiteId; slug: string;
   const mine = state.spaces.find((s) => s.space_id === found.space.id);
   const role: StaffRole | null = state.staff_role ?? (mine?.role === 'space_admin' ? 'space_admin' : mine?.role === 'moderator' ? (mine.probation ? 'probation' : 'moderator') : null);
   if (!role) notFound();
+  const roomThreshold = tab[0] === 'settings' && u.aal === 'aal2' ? await roomThresholdOf(u.id, site, found.space.id) : null;
   return (
     <UxPage width="wide" className="cm-page">
       <ModSpace
         space={found.space} channels={found.channels} viewer={{ id: u.id, handle: '', role }} aal={u.aal === 'aal2' ? 2 : 1}
-        {...(tab[0] && isModTab(tab[0]) ? { tab: tab[0] } : {})} basePath={`/community/${slug}/mod`} mfaHref="/community/two-step"
+        {...(tab[0] && isModTab(tab[0]) ? { tab: tab[0] } : {})} basePath={`/community/${slug}/mod`} mfaHref="/community/two-step" roomThreshold={roomThreshold}
       />
     </UxPage>
   );

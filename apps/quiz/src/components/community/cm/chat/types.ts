@@ -9,6 +9,8 @@ export interface ChatSpace {
   name: string;
   /** "STAY space", "K-pop Lounge": the words of the site (copy keys). */
   displayName: string;
+  /** "STAY": the fandom word of the empty-room lines ("Say hi to STAY."). Falls back to `displayName`. */
+  word?: string;
   fandomName: string | null;
   slug: string;
   kind: 'fandom' | 'lounge';

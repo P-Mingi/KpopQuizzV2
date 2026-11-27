@@ -57,6 +57,9 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
   const viewer = useCmViewer();
   const [spaceId, setSpaceId] = useState(initialSpaceId);
   const space = spaces.find((s) => s.id === spaceId) ?? spaces[0]!;
+  // The Space select (S11): the space the page is for, and the other spaces of this site the fan belongs to.
+  const memberOf = viewer.status === 'in' ? viewer.me.spaces.map((x) => x.space_id) : [];
+  const choices = spaces.filter((s) => s.id === initialSpaceId || s.id === spaceId || memberOf.includes(s.id));
   const [flair, setFlair] = useState(edit?.flair ?? '');
   const [title, setTitle] = useState(edit?.title ?? '');
   const [summary, setSummary] = useState(edit?.summary ?? '');
@@ -87,7 +90,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     content: (edit?.body as object | null) ?? EMPTY,
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
-    editorProps: { attributes: { 'aria-label': 'Post body', 'data-testid': 'post-editor-body' } },
+    editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Post body', 'data-testid': 'post-editor-body' } },
     onUpdate: () => { dirty.current = true; },
   });
 
@@ -182,16 +185,18 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
       {care ? <Banner icon="heart" tone="ok"><p><b>{CARE_CARD.text}</b></p><p className="cm-small cm-muted">{CARE_CARD.note} {CARE_CARD.visibility}.</p></Banner> : null}
       {errs.submit ? <Banner icon="alert" tone="no" role="alert"><p>{errs.submit}</p></Banner> : null}
 
-      {!edit && spaces.length > 1 ? (
+      {!edit && choices.length > 1 ? (
         <label className="cm-stack" style={{ gap: 6 }}><span className="cm-h3">Space</span>
-          <select className="cm-select" value={spaceId} onChange={(e) => { setSpaceId(Number(e.target.value)); setFlair(''); }}>{spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+          <select className="cm-select" value={spaceId} onChange={(e) => { setSpaceId(Number(e.target.value)); setFlair(''); }}>{choices.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
         </label>
       ) : null}
 
+      <div className="cm-cols cm-editor-cols">
+      <div className="cm-editor cm-editor-main">
       <fieldset className="cm-stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
         <legend className="cm-h3">Flair (pick one)</legend>
         <div className="cm-choice" role="radiogroup" aria-label="Flair">
-          {space.flairs.map((f) => <button key={f} type="button" role="radio" aria-checked={flair === f} className="ux-chip" aria-pressed={flair === f} disabled={Boolean(edit)} onClick={() => setFlair(f)}>{f}</button>)}
+          {space.flairs.map((f) => <button key={f} type="button" role="radio" aria-checked={flair === f} className="ux-chip" disabled={Boolean(edit)} onClick={() => setFlair(f)}>{f}</button>)}
         </div>
         {errs.flair ? <p className="cm-field-error" role="alert">{errs.flair}</p> : null}
       </fieldset>
@@ -250,6 +255,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
         </div>
       )}
 
+      </div>
+      <aside className="cm-editor cm-editor-side" aria-label="Post details">
       <section className="cm-stack" style={{ gap: 8 }}>
         <h2 className="cm-h3">Cover <span className="cm-muted">optional</span></h2>
         <div className="cm-cover-pick">
@@ -263,8 +270,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
         <section className="cm-stack" style={{ gap: 8 }}>
           <h2 className="cm-h3">Spoiler line</h2>
           <div className="cm-choice" role="radiogroup" aria-label="Spoiler line">
-            <button type="button" role="radio" aria-checked={arc === null} className="ux-chip" aria-pressed={arc === null} onClick={() => setArc(null)}>No spoilers</button>
-            {arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" aria-pressed={arc === a.ord} onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
+            <button type="button" role="radio" aria-checked={arc === null} className="ux-chip" onClick={() => setArc(null)}>No spoilers</button>
+            {arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
           </div>
           <p className="cm-hint">Arcs from the series. Readers behind it see a cover.</p>
         </section>
@@ -282,8 +289,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
           </label>
           {pickedSeries ? (
             <div className="cm-choice" role="radiogroup" aria-label="Spoiler line">
-              <button type="button" role="radio" aria-checked={arc === null} className="ux-chip" aria-pressed={arc === null} onClick={() => setArc(null)}>No spoilers</button>
-              {pickedSeries.arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" aria-pressed={arc === a.ord} onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
+              <button type="button" role="radio" aria-checked={arc === null} className="ux-chip" onClick={() => setArc(null)}>No spoilers</button>
+              {pickedSeries.arcs.map((a) => <button key={a.ord} type="button" role="radio" aria-checked={arc === a.ord} className="ux-chip" onClick={() => setArc(a.ord)}>Spoilers up to: {a.name}</button>)}
             </div>
           ) : null}
           <p className="cm-hint">Readers who are behind this arc of the series see a cover.</p>
@@ -297,6 +304,8 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
       </label>
       <label className="cm-check"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Let search engines show this post if it is featured (adults only)</label>
       <p className="cm-hint">Before you publish: talk about the work, not the private life. No lyrics. Links only from the allowed list. <Link href="/community/rules">Rules</Link></p>
+      </aside>
+      </div>
     </div>
   );
 }

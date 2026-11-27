@@ -28,7 +28,7 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
   const isTeam = Boolean((me?.profile as { is_team?: boolean } | null | undefined)?.is_team);
   if (isTeam) return null;
   const s = entry.space;
-  const target = s.name;
+  const target = s.label;
   const spaceHref = `/community/${s.slug}`;
   const chatHref = `${spaceHref}/chat/general`;
 
@@ -43,12 +43,12 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
         <div className="cm-card-head">
           <SpaceInitials space={{ name: s.name, kind: s.lounge ? 'lounge' : 'fandom', color: null, text_color: null }} size={40} />
           <div>
-            <div className="cm-h3">{s.lounge ? 'The K-pop talk is open' : `${s.name} is open`}</div>
-            <div className="cm-meta">Live chat and posts for fans.</div>
+            <div className="cm-h3">{`${s.label} is open`}</div>
+            <div className="cm-meta">{s.lounge ? 'Live chat and posts for fans.' : `Live chat and posts for ${s.name} fans.`}</div>
           </div>
         </div>
         <div className="cm-row-wrap">
-          <Link className="ux-btn ux-btn-primary ux-btn-sm" href={chatHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.fandom ?? s.name}`}</Link>
+          <Link className="ux-btn ux-btn-primary ux-btn-sm" href={chatHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.word ?? s.name}`}</Link>
           <UxButton variant="ghost" size="sm" icon="share" onClick={share}>Share my score</UxButton>
         </div>
       </div>
@@ -56,7 +56,7 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
         <ShareScoreSheet
           open={open} onClose={() => setOpen(false)} playId={playId} quizTitle={quizTitle} score={score} total={max} handle={me?.profile?.username ?? ''}
           targets={[{ space: { id: s.id, displayName: target, initials: initialsOf(s.name), color: null, textColor: null }, roomName: '#general', roomHref: chatHref }]}
-          defaultLine={s.lounge ? '' : `Your turn, ${s.fandom ?? s.name}`}
+          defaultLine={s.lounge ? '' : `Your turn, ${s.word ?? s.name}`}
         />
       ) : null}
     </>
@@ -71,7 +71,7 @@ export function QuizTalkEntry(props: Props): React.ReactElement {
 export function CommentsChatLine({ entry }: { entry: CommunityEntry }): React.ReactElement {
   return (
     <p className="cm-small" data-testid="comments-chat-line" style={{ margin: '12px 0 0' }}>
-      Longer chat? <Link href={`/community/${entry.space.slug}`}>{entry.space.lounge ? `Join the ${entry.space.name}` : `Join the ${entry.space.name}`}</Link>
+      Longer chat? <Link href={`/community/${entry.space.slug}`}>{`Join the ${entry.space.label}`}</Link>
     </p>
   );
 }

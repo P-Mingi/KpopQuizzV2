@@ -750,7 +750,7 @@
       "id": "23",
       "site": "anime",
       "route": "/community",
-      "file": "apps/quiz/src/app/sites/[site]/community/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/page.tsx",
       "twin": "apps/quiz/src/app/(site)/community/page.tsx",
       "mustImport": [
         "@/components/ux-v1/page",
@@ -758,7 +758,36 @@
         "@/components/community/ux-v1/rail",
         "@/components/community/ux-v1/debate-panel",
         "@/components/community/ux-v1/editor",
-        "@/components/community/ux-v1/viewer",
+        "@/components/community/ux-v1/viewer"
+      ],
+      "renders": [
+        "components/community/ux-v1/feed.tsx",
+        "feed-card.tsx",
+        "rail.tsx",
+        "debate-panel.tsx",
+        "editor.tsx",
+        "viewer.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "F",
+        "N",
+        "A5"
+      ],
+      "owner": "O1 (O3: the spoiler flair)",
+      "body": "shared",
+      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair."
+    },
+    {
+      "id": "23i",
+      "site": "anime",
+      "route": "/community",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/page.tsx",
+      "mustImport": [
         "@/components/community/cm/pages/home-page"
       ],
       "renders": [
@@ -779,20 +808,46 @@
         "N",
         "A5"
       ],
-      "owner": "O1 (O3: the spoiler flair)",
+      "owner": "CMC",
       "body": "shared",
       "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders legacy-home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip. The file is shared with row H-15."
     },
     {
       "id": "23b",
       "site": "anime",
-      "route": "/community/{space}/**",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/page.tsx",
+      "route": "/community/{kind}/{id}",
+      "file": "apps/quiz/src/app/sites/[site]/(anime)/community/[kind]/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/community/[kind]/[id]/page.tsx",
       "mustImport": [
         "@/components/ux-v1/page",
         "@/components/community/ux-v1/post-view",
-        "@/components/community/ux-v1/viewer",
+        "@/components/community/ux-v1/viewer"
+      ],
+      "renders": [
+        "components/community/ux-v1/post-view.tsx",
+        "replies.tsx",
+        "viewer.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "F",
+        "N",
+        "A5"
+      ],
+      "owner": "O1 (O3: the spoiler flair)",
+      "body": "shared",
+      "notes": "Row 23 of the draft (\"and its routes\")."
+    },
+    {
+      "id": "23j",
+      "site": "anime",
+      "route": "/community/{space}/**",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/page.tsx",
+      "mustImport": [
         "@/components/community/cm/pages/space-page"
       ],
       "renders": [
@@ -810,7 +865,7 @@
         "N",
         "A5"
       ],
-      "owner": "O1 (O3: the spoiler flair)",
+      "owner": "CMC",
       "body": "shared",
       "notes": "Row 23 of the draft (\"and its routes\"). COMMUNITY-1: today's [kind]/[id] became [space]/[[...rest]] (Next forbids two dynamic names at one level); thread and blog redirect to the imported post, debate and challenge render legacy-post.tsx as today, anything else is a space (NET_COMMUNITY on, boards S04, S05, S09, S10, S11). The file is shared with row H-16."
     },
@@ -818,8 +873,8 @@
       "id": "23c",
       "site": "anime",
       "route": "/community/requests",
-      "file": "apps/quiz/src/app/sites/[site]/community/requests/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/requests/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/requests/page.tsx",
       "mustImport": [
         "@/components/community/cm/pages/requests-page"
       ],
@@ -841,8 +896,8 @@
       "id": "23d",
       "site": "anime",
       "route": "/community/welcome",
-      "file": "apps/quiz/src/app/sites/[site]/community/welcome/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/welcome/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/welcome/page.tsx",
       "mustImport": [
         "@/components/community/cm/pages/welcome-page"
       ],
@@ -864,8 +919,8 @@
       "id": "23e",
       "site": "anime",
       "route": "/community/{space}/chat/{room} (with the flags)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/chat/[[...channel]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/chat/[[...channel]]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/chat/[[...channel]]/page.tsx",
       "mustImport": [
         "@/components/community/cm/pages/chat-page"
       ],
@@ -887,8 +942,8 @@
       "id": "23f",
       "site": "anime",
       "route": "/community/{space}/mod/{tab} (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/mod/[[...tab]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/mod/[[...tab]]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/mod/[[...tab]]/page.tsx",
       "mustImport": [
         "@/components/community/cm/pages/mod-page"
       ],
@@ -910,8 +965,8 @@
       "id": "23g",
       "site": "anime",
       "route": "/community/two-step (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/two-step/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/two-step/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/two-step/page.tsx",
       "mustImport": [
         "@/components/community/cm/people/two-step"
       ],
@@ -933,8 +988,8 @@
       "id": "23h",
       "site": "anime",
       "route": "/community/{space}/** (not found)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/not-found.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/not-found.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/not-found.tsx",
       "mustImport": [
         "@/components/community/cm/pages/post-gone"
       ],
@@ -951,6 +1006,30 @@
       "owner": "CMC",
       "body": "shared",
       "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row H-22."
+    },
+    {
+      "id": "23k",
+      "site": "anime",
+      "route": "/community/{space}/** (layout of the not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/layout.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/gone-layout"
+      ],
+      "renders": [
+        "components/community/cm/pages/gone-layout.tsx",
+        "post-gone.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "V",
+        "C",
+        "N"
+      ],
+      "owner": "CMC",
+      "body": "shared",
+      "notes": "COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label (\"Nothing else from STAY space was touched.\"). A not-found file gets no params, a layout does. The file is shared with row H-23."
     },
     {
       "id": "24",
@@ -1651,8 +1730,8 @@
       "id": "CM-1",
       "site": "anime",
       "route": "/community/rules",
-      "file": "apps/quiz/src/app/sites/[site]/community/rules/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/rules/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/rules/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -1670,8 +1749,8 @@
       "id": "CM-2",
       "site": "anime",
       "route": "/community/report",
-      "file": "apps/quiz/src/app/sites/[site]/community/report/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/report/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/report/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -1689,8 +1768,8 @@
       "id": "CM-3",
       "site": "anime",
       "route": "/community/notices/[id]",
-      "file": "apps/quiz/src/app/sites/[site]/community/notices/[id]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/notices/[id]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/notices/[id]/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -1708,8 +1787,8 @@
       "id": "CM-4",
       "site": "anime",
       "route": "/community/apply",
-      "file": "apps/quiz/src/app/sites/[site]/community/apply/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/apply/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/apply/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -2028,8 +2107,8 @@
       "id": "H-15",
       "site": "hub",
       "route": "/community (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/hub-home-page.tsx"
@@ -2047,8 +2126,8 @@
       "id": "H-16",
       "site": "hub",
       "route": "/community/lounge/** (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/space-page.tsx"
@@ -2066,8 +2145,8 @@
       "id": "H-17",
       "site": "hub",
       "route": "/community/requests (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/requests/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/requests/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/requests/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/requests/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/requests-page.tsx"
@@ -2085,8 +2164,8 @@
       "id": "H-18",
       "site": "hub",
       "route": "/community/welcome (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/welcome/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/welcome/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/welcome/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/welcome/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/welcome-page.tsx"
@@ -2104,8 +2183,8 @@
       "id": "H-19",
       "site": "hub",
       "route": "/community/{space}/chat/{room} (with the flags)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/chat/[[...channel]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/chat/[[...channel]]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/chat/[[...channel]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/chat/[[...channel]]/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/chat-page.tsx (chat room, guest wall; lane B components)"
@@ -2123,8 +2202,8 @@
       "id": "H-20",
       "site": "hub",
       "route": "/community/{space}/mod/{tab} (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/mod/[[...tab]]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/mod/[[...tab]]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/mod/[[...tab]]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/mod/[[...tab]]/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/mod-page.tsx"
@@ -2142,8 +2221,8 @@
       "id": "H-21",
       "site": "hub",
       "route": "/community/two-step (with the flag)",
-      "file": "apps/quiz/src/app/sites/[site]/community/two-step/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/two-step/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/two-step/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/two-step/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/people/two-step.tsx"
@@ -2161,8 +2240,8 @@
       "id": "H-22",
       "site": "hub",
       "route": "/community/lounge/** (not found)",
-      "file": "apps/quiz/src/app/sites/[site]/community/[space]/[[...rest]]/not-found.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/[space]/[[...rest]]/not-found.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/not-found.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/not-found.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/pages/post-gone.tsx"
@@ -2175,6 +2254,26 @@
       "owner": "CMC",
       "body": "local",
       "notes": "COMMUNITY-1 board S09 state 5: the 404 of a deleted or removed post (rule 9.3: a real 404, noindex). A page cannot answer 410. The file is shared with row 23h."
+    },
+    {
+      "id": "H-23",
+      "site": "hub",
+      "route": "/community/lounge/** (layout of the not found)",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/[space]/[[...rest]]/layout.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/gone-layout.tsx",
+        "post-gone.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMC",
+      "body": "local",
+      "notes": "COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label (\"Nothing else from STAY space was touched.\"). A not-found file gets no params, a layout does. The file is shared with row 23k."
     },
     {
       "id": "46",
@@ -2728,8 +2827,8 @@
       "id": "H-CM-1",
       "site": "hub",
       "route": "/community/rules",
-      "file": "apps/quiz/src/app/sites/[site]/community/rules/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/rules/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/rules/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/rules/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -2747,8 +2846,8 @@
       "id": "H-CM-2",
       "site": "hub",
       "route": "/community/report",
-      "file": "apps/quiz/src/app/sites/[site]/community/report/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/report/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/report/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/report/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -2766,8 +2865,8 @@
       "id": "H-CM-3",
       "site": "hub",
       "route": "/community/notices/[id]",
-      "file": "apps/quiz/src/app/sites/[site]/community/notices/[id]/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/notices/[id]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/notices/[id]/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/notices/[id]/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"
@@ -2785,8 +2884,8 @@
       "id": "H-CM-4",
       "site": "hub",
       "route": "/community/apply",
-      "file": "apps/quiz/src/app/sites/[site]/community/apply/page.tsx",
-      "twin": "apps/quiz/src/app/(site)/community/apply/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/apply/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/apply/page.tsx",
       "mustImport": [],
       "renders": [
         "components/community/cm/safety/pages.tsx"

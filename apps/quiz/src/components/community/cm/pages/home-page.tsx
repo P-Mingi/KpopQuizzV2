@@ -11,11 +11,12 @@ import { UxPage } from '@/components/ux-v1/page';
 import { UxButton } from '@/components/ux-v1/button';
 import { safeFetch } from '@/lib/error-handling';
 import { crossHref } from '@/lib/community/site';
+import { spaceLabelOf } from '@/lib/community/space-label';
 import { readBoard, readEvents, readRequests, readSpaces } from '@/lib/community/server/reads';
 import { getTodayDebate } from '@/lib/ux-v1/p8/rail';
 import { utcDate } from '@/lib/ux-v1/p8/format';
 
-import { EventCard } from '../events/event-card';
+import { EventCard, cancelInfo, eventRoomHref } from '../events/event-card';
 import { copyFor, SPACES_ERROR } from '../copy';
 import { SpaceCard } from '../home/space-card';
 import { BanNote } from '../home/ban-note';
@@ -73,7 +74,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
           <div className="cm-cols" style={{ marginTop: 8 }}>
             <div>
               <BanNote spaceId={null} />
-              <YourSpaces site={site} loungeName={copy.loungeName} loungePath={loungePath} />
+              <YourSpaces site={site} loungeName={copy.loungeName} loungePath={loungePath} labels={Object.fromEntries((spaces ?? []).map((x) => [x.id, spaceLabelOf(x)]))} />
               <section className="cm-section" id="cm-open" aria-labelledby="cm-open-h">
                 <h2 id="cm-open-h" className="cm-h2">Open spaces</h2>
                 {spaces === null ? <LoadError message={SPACES_ERROR} href="/community" /> : visible.length === 0 ? <p className="cm-muted">No space is open yet. Ask for the first one below.</p> : (
@@ -112,7 +113,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
                 {events === null ? <LoadError message="We could not load this. Try again." href="/community" /> : events.filter((e) => e.status !== 'done').length === 0 ? (
                   <p className="cm-muted">{site === 'anime' ? 'Episode night: not scheduled. Moderators post it here when one is planned.' : 'No event is scheduled. Moderators post them here.'}</p>
                 ) : (
-                  <div className="cm-stack">{events.filter((e) => e.status !== 'done').slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} spaceName={spaces?.find((s) => s.id === e.space_id)?.name ?? ''} />)}</div>
+                  <div className="cm-stack">{events.filter((e) => e.status !== 'done').slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="home" roomHref={eventRoomHref(e, spaces?.find((s) => s.id === e.space_id)?.slug ?? '')} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === cancelInfo(e).by)?.author.handle ?? null} cancelNote={cancelInfo(e).note} />)}</div>
                 )}
               </section>
 

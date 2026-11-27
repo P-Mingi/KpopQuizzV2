@@ -6,7 +6,8 @@
 // A returning fan on an older rules version sees "We updated the rules" and accepts through /api/community/rules/accept.
 // Under 15 is the locked screen (S16); under 13 also starts the passport deletion (done by the route, owner decision O-2).
 
-import { REGISTRY } from '@/lib/site/registry';
+import { getLevelInfo } from '@/lib/constants';
+import { REGISTRY, SITE } from '@/lib/site/registry';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -192,7 +193,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
           <p className="cm-muted">This is how other fans see you in every space.</p>
           <div className="cm-card-head" style={{ margin: '16px 0' }}>
             <UxAvatar name={me?.profile?.display_name ?? me?.profile?.username ?? '?'} src={me?.profile?.avatar_url ?? null} size={56} />
-            <div><div className="cm-h3">{me?.profile?.display_name ?? me?.profile?.username ?? ''}</div><div className="cm-meta">@{me?.profile?.username ?? ''}</div></div>
+            <div><div className="cm-h3">{me?.profile?.display_name ?? me?.profile?.username ?? ''}</div><div className="cm-meta">@{me?.profile?.username ?? ''}</div>{typeof me?.profile?.xp === 'number' ? <div className="cm-meta" data-testid="look-level">{`Lv ${getLevelInfo(me.profile.xp, SITE.id).level} · ${getLevelInfo(me.profile.xp, SITE.id).name}`}</div> : null}</div>
           </div>
           <Link className="cm-link-btn" href="/settings">Edit in your passport</Link>
           <div className="cm-actions-row"><UxButton variant="primary" onClick={() => setScreen('spaces')}>Continue</UxButton></div>
@@ -217,7 +218,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
           </div>
           <h2 className="cm-h3" style={{ marginTop: 20 }}>Alerts</h2>
           {([['Mentions and replies in the bell', mentions, setMentions], ['Weekly email digest', digest, setDigest]] as const).map(([label, on, set]) => (
-            <div key={label} className="cm-switch"><span id={`sw-${label}`}>{label}</span><button type="button" role="switch" aria-checked={on} aria-labelledby={`sw-${label}`} onClick={() => set(!on)}><i /></button></div>
+            <div key={label} className="cm-switch"><span id={`sw-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{label}</span><button type="button" role="switch" aria-checked={on} aria-labelledby={`sw-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} onClick={() => set(!on)}><i /></button></div>
           ))}
           {err ? <Banner tone="no" role="alert"><p>{err}</p></Banner> : null}
           <div className="cm-actions-row"><UxButton variant="primary" disabled={busy} onClick={() => void finish()}>Done</UxButton></div>

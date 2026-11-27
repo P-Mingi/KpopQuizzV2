@@ -28,14 +28,40 @@ interface Props { author: CmAuthor; spaceSlug?: string; spaceId?: number; childr
 
 const SINCE = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-/** The rest of the card (R-C-3): level chip, "since", bias, up to 3 badges, bio. Read when the card opens; a failed read leaves the basic card. */
-function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number }): React.ReactElement | null {
+const cards = new Map<string, Promise<CmProfileCard | null>>();
+/** The card of a member, read once per (member, space) and shared by the parts of the popover. null while it loads or when the read failed. */
+function useProfileCard(authorId: string, spaceId?: number): CmProfileCard | null {
   const [card, setCard] = useState<CmProfileCard | null>(null);
   useEffect(() => {
     let live = true;
-    void call<{ card: CmProfileCard }>('GET', `/api/community/people/${authorId}/card${spaceId !== undefined ? `?space=${spaceId}` : ''}`).then((r) => { if (live && r.ok) setCard(r.data.card); });
+    const key = `${authorId}:${spaceId ?? ''}`;
+    let p = cards.get(key);
+    if (!p) {
+      p = call<{ card: CmProfileCard }>('GET', `/api/community/people/${authorId}/card${spaceId !== undefined ? `?space=${spaceId}` : ''}`).then((r) => (r.ok ? r.data.card : null));
+      cards.set(key, p);
+      void p.then((v) => { if (v === null) cards.delete(key); });
+    }
+    void p.then((v) => { if (live) setCard(v); });
     return () => { live = false; };
   }, [authorId, spaceId]);
+  return card;
+}
+
+/** The passport page shows the bio of a fan to everyone, so the link is offered only when the card proves the fan is 18 or over: a bio (never returned under 18)
+ *  or `adult: true` (requested from lane A, R-C-20). A fan aged 15 to 17 never gets the link from the card. */
+export function showsPassportLink(card: (CmProfileCard & { adult?: boolean }) | null): boolean {
+  return card !== null && (card.adult === true || (card.bio !== null && card.bio !== undefined));
+}
+
+function PassportLink({ author, spaceId }: { author: CmAuthor; spaceId?: number }): React.ReactElement | null {
+  const card = useProfileCard(author.id, spaceId);
+  if (!showsPassportLink(card)) return null;
+  return <Link className="ux-btn ux-btn-primary ux-btn-sm" href={`/u/${encodeURIComponent(author.handle)}`}>View passport</Link>;
+}
+
+/** The rest of the card (R-C-3): level chip, "since", bias, up to 3 badges, bio. Read when the card opens; a failed read leaves the basic card. */
+function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number }): React.ReactElement | null {
+  const card = useProfileCard(authorId, spaceId);
   if (!card) return null;
   const lv = card.level ? getLevelInfo(card.level.xp, card.level.site_id) : null;
   return (
@@ -92,13 +118,13 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
             {blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You blocked this fan. <button type="button" className="cm-link-btn" onClick={() => void setBlock('block', false)}>Unblock</button></p> : null}
             {muted && !blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You muted this fan. Their messages collapse for you. <button type="button" className="cm-link-btn" onClick={() => void setBlock('mute', false)}>Unmute</button></p> : null}
             <div className="cm-profile-actions">
-              <Link className="ux-btn ux-btn-primary ux-btn-sm" href={`/u/${encodeURIComponent(author.handle)}`}>View passport</Link>
+              <PassportLink author={author} {...(spaceId !== undefined ? { spaceId } : {})} />
               {signedIn && !self ? (
                 <>
                   <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
                   <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
                   <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
-                  <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} />
+                  <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} context={{ name: author.name || author.handle, handle: author.handle }} />
                 </>
               ) : null}
               {staff && spaceSlug && !self ? <Link className="ux-btn ux-btn-quiet ux-btn-sm" href={`/community/${spaceSlug}/mod?member=${author.id}`}>Mod tools</Link> : null}

@@ -144,13 +144,23 @@ const nextConfig: NextConfig = {
   // URLs 301 to / in the middleware and the Which member URLs keep their REFONTE 301.
   // A direct hit on /personality/<group> keeps its REFONTE 301 above.
   async rewrites() {
+    // COMMUNITY-1 (plan 11.11, lane CMC, asked by ORCH): the community pages live in folders no URL reaches (kpop app/cm-k/community, anime and hub
+    // app/sites/[site]/cm/community). Only with NET_COMMUNITY on does /community/** go there; off, no rule exists and every community URL is today's, byte for byte.
+    // The internal paths are no route of any map: a direct request to /cm-k/..., /cm/... or /sites/<site>/cm/... answers the unknown-URL 404 of the build (routing.ts middlewareStep).
+    const communityRewrites = !flagOn(process.env.NET_COMMUNITY) ? [] : [
+      // kpop: no catch-all, the public path is rewritten directly. anime and hub: beforeFiles rules run in sequence, so this one comes AFTER the catch-all of rewritesFor and
+      // matches the path it left (/sites/<site>/community/**, never a direct /sites/<site>/sites/...).
+      SITE_ID === 'kpop'
+        ? { source: '/community/:path*', destination: '/cm-k/community/:path*' }
+        : { source: `/sites/${SITE_ID}/community/:path*`, destination: `/sites/${SITE_ID}/cm/community/:path*` },
+    ];
     // Run O1 (contract routes.md): an anime or hub build sends every public path to its pages
     // under app/sites/<site>/ before the filesystem is read, and what no public file or handler
     // serves to the same pages after it, so no kpop page can answer.
     if (SITE_ID !== 'kpop') {
       // The private launch rules come last: they match the paths the site's own rules leave (empty with the gate off).
       return {
-        beforeFiles: [...rewritesFor(SITE_ID), ...privateLaunchRewrites(SITE_ID, PRIVATE_LAUNCH)],
+        beforeFiles: [...rewritesFor(SITE_ID), ...communityRewrites, ...privateLaunchRewrites(SITE_ID, PRIVATE_LAUNCH)],
         afterFiles: [...afterFilesFor(SITE_ID)],
         fallback: [...fallbackFor(SITE_ID)],
       };
@@ -167,7 +177,7 @@ const nextConfig: NextConfig = {
     ];
     // Its icons are its own (public/brand/kpop/), at the same addresses; the root files stay the bytes anime and hub copy.
     // O1 audit 03 P2-4: a quiz removed with no successor answers 410 (lib/seo/quiz-redirects.ts; empty until the owner lists one).
-    return { beforeFiles: [...indexNowBlocks, ...kpopIconRewrites(), ...quizGoneRewrites()], afterFiles: v12Rewrites };
+    return { beforeFiles: [...communityRewrites, ...indexNowBlocks, ...kpopIconRewrites(), ...quizGoneRewrites()], afterFiles: v12Rewrites };
   },
   images: {
     formats: ['image/avif', 'image/webp'],

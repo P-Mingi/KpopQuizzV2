@@ -25,12 +25,16 @@ export interface P11Notification {
 
 /** Filters of the page (16.7 + prototype: All / Your quizzes / Social / Achievements).
  *  The two other categories (following, announcements) are listed under All. */
-export type P11Filter = 'all' | 'your_quizzes' | 'social' | 'achievements';
+export type P11Filter = 'all' | 'your_quizzes' | 'social' | 'achievements' | 'community';
+
+/** COMMUNITY-1 (board S19): the Community filter, only in a build with NEXT_PUBLIC_NET_COMMUNITY on (inlined); off, the list is today's. */
+const COMMUNITY_ON = process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true';
 export const P11_FILTERS: { value: P11Filter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'your_quizzes', label: 'Your quizzes' },
   { value: 'social', label: 'Social' },
   { value: 'achievements', label: 'Achievements' },
+  ...(COMMUNITY_ON ? [{ value: 'community' as const, label: 'Community' }] : []),
 ];
 
 const CATEGORY_OF_TYPE: Record<string, string> = Object.fromEntries(
@@ -50,13 +54,14 @@ const FILTER_ONLY: Partial<Record<P11Filter, readonly NotificationType[]>> = {
 
 export function matchesFilter(n: Pick<P11Notification, 'type'>, filter: P11Filter): boolean {
   if (filter === 'all') return true;
+  if (filter === 'community') return n.type.startsWith('cm_');
   return categoryOf(n.type) === filter || (FILTER_ONLY[filter] ?? []).includes(n.type as NotificationType);
 }
 
 /** Row icon per type (prototype NF: play, msg, trophy, star, user, heart, flame,
  *  layers, target, mail). The types the prototype does not draw: rating (a
  *  "banger" reaction) = zap, verse_watch (a watched Verse page) = eye. */
-const TYPE_ICON: Record<NotificationType, UxIconName> = {
+const TYPE_ICON: Partial<Record<NotificationType, UxIconName>> = {
   milestone: 'play',
   rating: 'zap',
   comment: 'msg',
@@ -74,14 +79,11 @@ const TYPE_ICON: Record<NotificationType, UxIconName> = {
   community_comment: 'msg',
   // a sourced correction to fix in one of your quizzes (lib/quiz-corrections): the editor pen
   quiz_correction: 'pen',
-  // COMMUNITY-1 (lib/community/notification-text.ts): mentions, replies and comments are speech, a space is a door, role and moderation are a shield
-  cm_mention: 'at',
-  cm_reply: 'msg',
-  cm_comment: 'msg',
-  cm_space: 'users',
-  cm_role: 'shield',
-  cm_mod: 'shield',
-  cm_appeal: 'shield',
+  // COMMUNITY-1 (lib/community/notification-text.ts): mentions, replies and comments are speech, a space is a door, role and moderation are a shield.
+  // Only in a build with NEXT_PUBLIC_NET_COMMUNITY on (inlined); off, the map is today's.
+  ...(process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true'
+    ? { cm_mention: 'at', cm_reply: 'msg', cm_comment: 'msg', cm_space: 'users', cm_role: 'shield', cm_mod: 'shield', cm_appeal: 'shield' } as const
+    : {}),
 };
 
 export function iconOf(type: string): UxIconName {

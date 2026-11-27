@@ -28,11 +28,11 @@ export const NOTIFICATION_TYPES = [
   'streak_milestone', 'group_mastered', 'followed_new_quiz',
   'badge_earned', 'cheer', 'verse_watch', 'battle_beaten',
   'community_reply', 'community_comment', 'quiz_correction',
-  // COMMUNITY-1 (docs/community/CONTRACT.md section 8): the seven community types. Mentions, replies, comments and space news are category
-  // `community` and can be turned off; role, moderation and appeal notices are service: no category lists them, they always arrive.
-  'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal',
 ] as const;
-export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+// COMMUNITY-1 (docs/community/CONTRACT.md section 8): the seven community types (lib/community/types.ts CM_NOTIFICATION_TYPES). A type only, so the runtime
+// list above is today's bytes with the community off; mentions, replies, comments and space news are category `community` below, role, moderation and appeal
+// notices are service: no category lists them, they always arrive.
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number] | import('./community/types').CmNotificationType;
 
 // Settings categories. Mirrors the type -> category map ENFORCED by the mig-122
 // gate trigger (the trigger enforces; this drives the settings UI grouping).

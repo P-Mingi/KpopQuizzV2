@@ -24,12 +24,13 @@ export async function startUnder13Deletion(userId: string, site: SiteId): Promis
     return null;
   }
   const runAfter = new Date(data).toISOString();
+  // The address is read BEFORE the sign-out: a global sign-out clears the session that `getUser` reads (security review F6), the same order as the passport flow.
+  const email = (await (await createServerClient()).auth.getUser().catch(() => null))?.data.user?.email ?? null;
   try {
     await signOut(await createServerClient(), 'global', site);
   } catch {
     console.info(`[community] under13 signout failed ${site}`);
   }
-  const email = (await (await createServerClient()).auth.getUser().catch(() => null))?.data.user?.email ?? null;
   if (email) defer(() => sendDeletionNotice(email, runAfter, undefined, undefined, site));
   console.info(`[community] under13 deletion started ${site}`);
   return { runAfter };

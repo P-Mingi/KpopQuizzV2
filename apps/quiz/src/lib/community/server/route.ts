@@ -13,6 +13,8 @@ import { CmError } from '../types';
 import { cmAnon, cmService, cmUser, errorAnswer } from './rpc';
 import { parseJsonBody } from './body-checks';
 
+import { assertNotTeam } from './session';
+
 import type { NextRequest } from 'next/server';
 import type { NetOriginEnv } from '@/lib/site/registry';
 import type { SiteId } from '@/lib/site/types';
@@ -66,7 +68,8 @@ export function route<B = undefined>(opts: RouteOpts<B>, fn: Handler<B>): RouteF
     const method = req.method.toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') {
       const env = opts.env ?? (process.env as NetOriginEnv);
-      if (!originOk(req, site, env)) return fail('bad_origin');
+      // A missing Origin is refused too (security review F17): a browser always sends one on a write, only a script or a stripped request does not.
+      if (!req.headers.get('origin') || !originOk(req, site, env)) return fail('bad_origin');
     }
     let body = undefined as B;
     if (opts.body) {
@@ -82,6 +85,10 @@ export function route<B = undefined>(opts: RouteOpts<B>, fn: Handler<B>): RouteF
     }
     const user = await (opts.getUser ?? (await import('./session')).verifiedUser)();
     if (opts.auth === 'user' && !user) return fail('unauthenticated');
+    // F9: a Team account never writes; refused before any RPC, filter hit or email (lane D's helper).
+    if (user && method !== 'GET' && method !== 'HEAD') {
+      try { await assertNotTeam(user.id); } catch (e) { const a = errorAnswer(e); return answer(a.status, a.body); }
+    }
     const params = ctx ? await ctx.params : {};
     try {
       const out = await fn({ req, site, user, body, params, svc: cmService(), read: user ? cmUser(user.id) : cmAnon() });

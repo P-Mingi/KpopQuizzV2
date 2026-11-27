@@ -11,10 +11,11 @@ import { cmAnon } from '@/lib/community/server/rpc';
 import { readBoard, readRequests } from '@/lib/community/server/reads';
 import { REQUEST_FLOOR_TEXT, requestShowsMeters } from '@/lib/community/floors';
 import { REQUEST_GOAL } from '@/lib/community/request-goals';
+import { spaceLabel } from '@/lib/community/space-label';
 import { SITE_LABEL } from '@/lib/community/site';
 
 import { copyFor, SPACES_ERROR } from '../copy';
-import { EventCard } from '../events/event-card';
+import { EventCard, cancelInfo } from '../events/event-card';
 import { SpaceCard } from '../home/space-card';
 import { VoteButton } from '../requests/vote-button';
 import { GoalMeter } from '../requests/goal-meter';
@@ -51,7 +52,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
           <p className="cm-lead">{copy.lead}</p>
         </header>
         <BanNote spaceId={null} />
-        <YourSpaces site="hub" loungeName={copy.loungeName} loungePath="/community/lounge" />
+        <YourSpaces site="hub" loungeName={copy.loungeName} loungePath="/community/lounge" labels={Object.fromEntries((spaces ?? []).map((x) => [x.id, spaceLabel(x)]))} />
         <WorldSwitch>
           <div className="cm-grid-2" style={{ marginTop: 24 }}>
             {worlds.map(([w, label]) => (
@@ -88,15 +89,15 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
           <h2 id="cm-feat" className="cm-h2">Featured posts from both worlds</h2>
           {featured.length === 0 ? <div className="cm-empty"><b>No featured posts yet.</b><p>Staff feature the best posts of each space here.</p></div> : (
             <ul className="cm-list">{featured.map(({ post, s }) => (
-              <li key={post.id}><span className="cm-meta" style={{ padding: '8px 0 0', display: 'flex' }}><span className="cm-pill">{SITE_LABEL[s.site_id].on}</span><span>{s.name}</span></span>
-                <ul className="cm-list"><PostCardView post={post} spaceSlug={s.slug} nowMs={nowMs} series={null} /></ul></li>
+              <li key={post.id}><span className="cm-meta" style={{ padding: '8px 0 0', display: 'flex' }}><span className="cm-pill">{SITE_LABEL[s.site_id].on}</span><span>{spaceLabel(s)}</span></span>
+                <ul className="cm-list"><PostCardView post={post} spaceSlug={s.slug} nowMs={nowMs} series={null} sites={{ from: 'hub', to: s.site_id }} /></ul></li>
             ))}</ul>
           )}
         </section>
 
         {upcoming.length > 0 ? (
           <section className="cm-section" aria-labelledby="cm-ev"><h2 id="cm-ev" className="cm-h2">Coming up</h2>
-            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} spaceName={(spaces ?? []).find((s) => s.id === e.space_id)?.name ?? ''} />)}</div></section>
+            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === cancelInfo(e).by)?.author.handle ?? null} cancelNote={cancelInfo(e).note} />)}</div></section>
         ) : null}
 
         <div className="cm-row-wrap" style={{ marginTop: 32 }}>
