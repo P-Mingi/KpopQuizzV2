@@ -19,9 +19,9 @@ describe('mod-page', () => {
   it('mod-tabs.ts is not a client module', () => {
     expect(fs.readFileSync(path.join(here, '../mod/mod-tabs.ts'), 'utf8')).not.toMatch(/^['"]use client['"]/m);
   });
-  it('the five tabs are known and an unknown one is not', () => {
-    expect(MOD_TABS.map((t) => t.id)).toEqual(['queue', 'members', 'log', 'settings', 'stats']);
-    expect(['queue', 'members', 'log', 'settings', 'stats'].every((t) => isModTab(t))).toBe(true);
+  it('the six tabs are known and an unknown one is not', () => {
+    expect(MOD_TABS.map((t) => t.id)).toEqual(['queue', 'members', 'log', 'settings', 'stats', 'events']);
+    expect(['queue', 'members', 'log', 'settings', 'stats', 'events'].every((t) => isModTab(t))).toBe(true);
     expect(isModTab('nope')).toBe(false);
   });
   it('passes the viewer handle to the header', () => {
