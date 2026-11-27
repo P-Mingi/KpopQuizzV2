@@ -34,7 +34,7 @@ export interface RoomRow {
   slow: number;
 }
 
-export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?: string): RoomRow[] {
+export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?: string, host = ''): RoomRow[] {
   const order = [...channels].sort((a, b) => (a.kind === 'board' ? -1 : b.kind === 'board' ? 1 : a.kind === 'mod' ? 1 : b.kind === 'mod' ? -1 : a.sort - b.sort || a.id - b.id));
   return order.map((c): RoomRow => {
     const base = { id: c.id, kind: c.kind, slow: c.slow_mode_s, locked: c.status === 'locked' };
@@ -42,7 +42,7 @@ export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?
       case 'board':
         return { ...base, name: 'Posts', sub: 'Board · public read · always first', status: 'Open', movable: false, slowable: false, slowNote: 'Not for boards', lockable: false };
       case 'mod':
-        return { ...base, name: 'Mod room', sub: 'Staff only · hidden from members · logged', status: 'Staff only', movable: false, slowable: false, slowNote: 'Staff are exempt', lockable: false };
+        return { ...base, name: 'Mod room', sub: host ? `Staff of every ${host} space · hidden from members · logged` : 'Staff of every space · hidden from members · logged', status: 'Staff only', movable: false, slowable: false, slowNote: 'Staff are exempt', lockable: false };
       case 'event': {
         const planned = c.starts_at !== null && Date.parse(c.starts_at) > now.getTime();
         const sub = c.starts_at && c.ends_at ? `Event room · opens ${dayText(c.starts_at, timeZone, true)}, read-only after ${dayText(c.ends_at, timeZone)}` : 'Event room';

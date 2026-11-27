@@ -60,6 +60,14 @@ describe('rows', () => {
   });
 });
 
+describe('target links (board S28: a target opens the content or the fan\'s sanctions)', () => {
+  it('a fan opens the Members tab, a post opens the post, a message has no page', () => {
+    expect(auditLine(row(), 'UTC').targetPath).toBe('members?q=yuna_dive');
+    expect(auditLine(row({ target_type: 'post', target_id: '9' }), 'UTC').targetPath).toBe('p/9');
+    expect(auditLine(row({ target_type: 'message', target_id: '88' }), 'UTC').targetPath).toBeNull();
+  });
+});
+
 describe('CSV', () => {
   it('header, quoting and formula guard', () => {
     const csv = auditCsv([row({ reason: 'He said "no", then left' }), row({ id: 2, reason: '=SUM(A1)' })]);

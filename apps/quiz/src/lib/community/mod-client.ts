@@ -4,7 +4,7 @@
 // A staff or admin route answers 404 to anyone who is not staff at aal2: `status === 404` means "this screen is not for you".
 
 import type {
-  AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
+  AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmBoardPage, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
   CmAdminSpace, CmSiteFacts, CmStatsRow, CmFilterTermRow, CmLinkAllowRow, CmNotice, ModActBody, ModGifBlockBody, NoticeFormBody, ReportBody, Id,
   CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject, CmApplyStatus, CmFilterProposalView,
 } from './contract.types';
@@ -101,6 +101,10 @@ export const modApi = {
   proposeTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action']; near_name?: boolean; note?: string | null }) =>
     call<{ proposal: CmFilterProposalView }>('POST', '/api/community/mod/filters/propose', { kind: 'term', ...b }),
   proposeLink: (b: { domain: string; site?: SiteId | null; note?: string | null }) => call<{ proposal: CmFilterProposalView }>('POST', '/api/community/mod/filters/propose', { kind: 'link', ...b }),
+  /** The newest posts of a space (the pinned post picker of Settings, Welcome). */
+  posts: (space: Id) => call<CmBoardPage>('GET', `/api/community/spaces/${space}/posts`),
+  /** Pin or unpin a post on the overview (staff at aal2). */
+  pinPost: (post: Id, on: boolean) => call<{ pinned: Id[] }>('POST', `/api/community/posts/${post}/pin`, { on }),
   blockGif: (b: ModGifBlockBody) => call<{ ok: true; places: number; authors: number; block_id: Id }>('POST', '/api/community/mod/gifs/block', b),
 };
 

@@ -136,6 +136,9 @@ describe('staff-view helpers', () => {
     expect(rows.map((r) => r.name)).toEqual(['Posts', '#general', 'Comeback week: 1 to 7 Dec', 'Mod room']);
     expect(rows.map((r) => r.movable)).toEqual([false, true, true, false]);
     expect(rows[2]!.sub).toBe('Event room · opens 1 Dec 00:00, read-only after 7 Dec');
+    expect(roomRows(CHANNELS, NOW, 'UTC', 'kpopquiz.org')[3]!.sub).toBe('Staff of every kpopquiz.org space · hidden from members · logged');
+    expect(rows[3]!.sub).toBe('Staff of every space · hidden from members · logged');
+    expect(roomRows(CHANNELS, NOW, 'UTC', 'bunnyverse.org')[3]!.sub).toContain('every bunnyverse.org space');
     expect(reorder(rows, 2, 1)).toEqual([4, 2]);
     expect(reorder(rows, 2, -1)).toBeNull();
     expect(reorder(rows, 1, 1)).toBeNull();

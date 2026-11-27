@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
+import { siteConfig } from '@/lib/site/registry';
 import { errorText } from '@/lib/community/mod-errors';
 import { can } from '@/lib/community/permissions';
 import { SIZES } from '@/lib/community/types';
@@ -53,6 +54,14 @@ export interface SpaceSettingsProps {
   initialSaved?: boolean;
 }
 
+/** The value of a datetime-local input for an ISO time, in the reader's zone. */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const z = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+
 const EMPTY_FORM: EventForm = { title: '', kind: 'comeback', name: '', starts: '', ends: '', spoiler: false };
 
 export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
@@ -74,7 +83,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   const ok = (): void => { setErr(null); setSaved(true); };
 
   // ---- rooms
-  const rows = roomRows(channels, now, timeZone);
+  const rows = roomRows(channels, now, timeZone, siteConfig(space.site_id).domain);
   const limit = eventLimit(space, channels);
   const [editor, setEditor] = useState(props.initialEditor ?? false);
   const [limitOpen, setLimitOpen] = useState(false);
@@ -82,6 +91,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   const [form, setForm] = useState<EventForm>({ ...EMPTY_FORM, ...props.initialForm });
   const [errors, setErrors] = useState<EventErrors>(props.initialErrors ?? {});
   const [dragId, setDragId] = useState<number | null>(null);
+  const [rowEdit, setRowEdit] = useState<{ id: number; name: string; starts: string; ends: string } | null>(null);
   const belowRooms = roomThreshold ? belowThreshold(roomThreshold) : false;
 
   const patchChannel = async (id: number, patch: Parameters<ModApi['patchChannel']>[1]): Promise<void> => {
@@ -118,6 +128,20 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
     setForm(EMPTY_FORM);
     ok();
   };
+  const archiveEvent = async (id: number): Promise<void> => {
+    await patchChannel(id, { status: 'archived' });
+    setSpace((s) => (s.open_event_room === id ? { ...s, open_event_room: null } : s));
+  };
+  const saveRow = async (): Promise<void> => {
+    if (!rowEdit) return;
+    const c = channels.find((x) => x.id === rowEdit.id);
+    const name = rowEdit.name.trim();
+    if (!c || !name) return;
+    const patch: Parameters<ModApi['patchChannel']>[1] = { name };
+    if (c.kind === 'event' && rowEdit.starts && rowEdit.ends) { patch.starts_at = new Date(rowEdit.starts).toISOString(); patch.ends_at = new Date(rowEdit.ends).toISOString(); }
+    await patchChannel(rowEdit.id, patch);
+    setRowEdit(null);
+  };
   const createRoom = async (): Promise<void> => {
     if (!roomForm) return;
     const slug = slugify(roomForm.name);
@@ -131,12 +155,34 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   // ---- welcome and rules
   const [welcome, setWelcome] = useState(space0.welcome ?? '');
   const [tagline, setTagline] = useState(space0.tagline ?? '');
+  const [posts, setPosts] = useState<readonly { id: number; title: string; pinned: boolean }[]>([]);
+  const [pinId, setPinId] = useState<number | null>(null);
+  useEffect(() => {
+    if (tab !== 'Welcome' || readOnly) return;
+    void api.posts(space0.id).then((r) => {
+      if (!alive.current || !r.ok) return;
+      const l = r.data.posts.slice(0, 5).map((p) => ({ id: p.id, title: p.title, pinned: p.pinned }));
+      setPosts(l);
+      setPinId(l.find((p) => p.pinned)?.id ?? null);
+    });
+  }, [tab, readOnly, api, space0.id]);
   const [ruleText, setRuleText] = useState<string[]>(() => ruleRows(space0).map((r) => r.text));
   const patchSpace = async (patch: Parameters<ModApi['patchSpace']>[1]): Promise<void> => {
     const r = await api.patchSpace(space.id, patch);
     if (!r.ok) return failed(r);
     setSpace((s) => ({ ...s, ...r.data.space }));
     ok();
+  };
+
+  const saveWelcome = async (): Promise<void> => {
+    await patchSpace({ welcome: welcome.trim() || null, tagline: tagline.trim() || null });
+    const was = posts.find((p) => p.pinned)?.id ?? null;
+    if (pinId !== null && pinId !== was) {
+      if (was !== null) await api.pinPost(was, false);
+      const r = await api.pinPost(pinId, true);
+      if (!r.ok) return failed(r);
+      setPosts((l) => l.map((p) => ({ ...p, pinned: p.id === pinId })));
+    }
   };
 
   // ---- staff
@@ -171,7 +217,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
   const h = (t: string): React.ReactElement => <h3 className="text-[18px] font-semibold">{t}</h3>;
 
   return (
-    <section aria-labelledby="set-h" className="grid gap-4" data-testid="space-settings">
+    <section aria-labelledby="set-h" className="grid min-w-0 gap-4 [&>*]:min-w-0" data-testid="space-settings">
       <h2 id="set-h" className="ux-sr">Settings</h2>
       <nav aria-label="Settings sections" className="flex flex-wrap gap-2">
         {SETTINGS_TABS.map((t) => (
@@ -184,7 +230,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
       {!mayRooms && !readOnly ? <p className={cx('text-[14px]', MUTED)}>Space admins change these settings.</p> : null}
 
       {tab === 'Rooms' ? (
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4 [&>*]:min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>{h('Rooms')}<p className={cx('text-[14px]', MUTED)}>Drag to reorder. The board and #general are always there.</p></div>
             <div className="flex flex-wrap gap-2">
@@ -203,10 +249,25 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
             </div>
           ) : null}
 
-          <div className={cx(CARD, 'overflow-x-auto')}>
+          {rowEdit ? (
+            <form className={cx(CARD, 'grid gap-2 p-4')} aria-label="Edit room" onSubmit={(e) => { e.preventDefault(); void saveRow(); }}>
+              <label className="grid gap-1 text-[14px] font-semibold">Room name ({SIZES.channelName})
+                <input className={FIELD} maxLength={SIZES.channelName} value={rowEdit.name} onChange={(e) => setRowEdit({ ...rowEdit, name: e.target.value })} />
+              </label>
+              {channels.find((x) => x.id === rowEdit.id)?.kind === 'event' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1 text-[14px] font-semibold">Starts<input type="datetime-local" className={FIELD} value={rowEdit.starts} onChange={(e) => setRowEdit({ ...rowEdit, starts: e.target.value })} /></label>
+                  <label className="grid gap-1 text-[14px] font-semibold">Ends ({SIZES.eventRoomMaxDays} days at most)<input type="datetime-local" className={FIELD} value={rowEdit.ends} onChange={(e) => setRowEdit({ ...rowEdit, ends: e.target.value })} /></label>
+                </div>
+              ) : null}
+              <div className="flex justify-end gap-2"><UxButton variant="ghost" onClick={() => setRowEdit(null)}>Cancel</UxButton><UxButton variant="primary" type="submit" disabled={!rowEdit.name.trim()}>Save</UxButton></div>
+            </form>
+          ) : null}
+
+          <div className={cx(CARD, 'overflow-x-auto', FOCUS)} role="region" aria-label="Rooms of the space, scrolls sideways" tabIndex={0}>
             <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
               <caption className="ux-sr">Rooms of the space</caption>
-              <thead><tr className="border-b border-[var(--ux-line)] text-[13px]"><th scope="col" className="px-3 py-2">Room</th><th scope="col" className="px-3 py-2">Status</th><th scope="col" className="px-3 py-2">Slow mode</th><th scope="col" className="px-3 py-2">Lock</th></tr></thead>
+              <thead><tr className="border-b border-[var(--ux-line)] text-[13px]"><th scope="col" className="px-3 py-2">Room</th><th scope="col" className="px-3 py-2">Status</th><th scope="col" className="px-3 py-2">Slow mode</th><th scope="col" className="px-3 py-2">Lock</th><th scope="col" className="relative px-3 py-2"><span className="ux-sr">Actions</span></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} draggable={r.movable && mayRooms} onDragStart={() => setDragId(r.id)} onDragOver={(e) => { if (dragId !== null && r.movable) e.preventDefault(); }}
@@ -215,7 +276,8 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
                     <td className="px-3 py-2">
                       <div className="flex items-start gap-2">
                         {r.movable && mayRooms ? (
-                          <span className="flex flex-col">
+                          <span className="flex items-center gap-1">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={MUTED}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></svg>
                             <button type="button" aria-label={`Move up ${r.name}`} className={cx('px-1', FOCUS)} onClick={() => void move(r.id, -1)}>Up</button>
                             <button type="button" aria-label={`Move down ${r.name}`} className={cx('px-1', FOCUS)} onClick={() => void move(r.id, 1)}>Down</button>
                           </span>
@@ -233,6 +295,17 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
                     </td>
                     <td className="px-3 py-2">
                       {r.lockable ? <Switch on={r.locked} label={`Lock ${r.name}`} disabled={!mayRooms} onChange={(v) => void patchChannel(r.id, { status: v ? 'locked' : 'open' })} /> : <span className={MUTED}>-</span>}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className="flex justify-end gap-2">
+                        {mayRooms && r.kind === 'chat' ? <UxButton variant="ghost" size="sm" aria-label={`Rename ${r.name}`} onClick={() => setRowEdit({ id: r.id, name: r.name.replace(/^#/, ''), starts: '', ends: '' })}>Rename</UxButton> : null}
+                        {mayRooms && r.kind === 'event' && r.status !== 'Archived' ? (
+                          <>
+                            <UxButton variant="ghost" size="sm" aria-label={`Edit ${r.name}`} onClick={() => { const c = channels.find((x) => x.id === r.id); setRowEdit({ id: r.id, name: r.name, starts: toLocalInput(c?.starts_at ?? null), ends: toLocalInput(c?.ends_at ?? null) }); }}>Edit</UxButton>
+                            <UxButton variant="ghost" size="sm" aria-label={`Archive ${r.name}`} onClick={() => void archiveEvent(r.id)}>Archive</UxButton>
+                          </>
+                        ) : null}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -281,7 +354,17 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
             <input className={FIELD} maxLength={SIZES.tagline} value={tagline} disabled={!mayTexts} onChange={(e) => setTagline(e.target.value)} />
             <span className={cx('text-right text-[13px]', MUTED)}>{tagline.length} / {SIZES.tagline}</span>
           </Field>
-          <div><UxButton variant="primary" disabled={!mayTexts} onClick={() => void patchSpace({ welcome: welcome.trim() || null, tagline: tagline.trim() || null })}>Save</UxButton></div>
+          {posts.length > 0 ? (
+            <fieldset className="grid gap-2 border-0 p-0" disabled={!mayTexts}>
+              <legend className="mb-1 text-[14px] font-semibold">Pinned post on the overview</legend>
+              {posts.map((p) => (
+                <label key={p.id} className={cx(CARD, 'flex min-h-[44px] items-center gap-2 px-3 py-2 text-[14px]', pinId === p.id ? 'border-[var(--ux-ink)]' : '')}>
+                  <input type="radio" name="pin-post" className="h-5 w-5" checked={pinId === p.id} onChange={() => setPinId(p.id)} />{p.title}
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+          <div><UxButton variant="primary" disabled={!mayTexts} onClick={() => void saveWelcome()}>Save</UxButton></div>
         </div>
       ) : null}
 
@@ -318,9 +401,10 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
           </ul>
           {canAppoint(viewer.role) ? (
             <div className="grid gap-2">
-              <h4 className="text-[15px] font-semibold">Appoint from members</h4>
-              <form className="flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); void search(); }}>
-                <input className={FIELD} aria-label="Search members" placeholder="Search by handle" value={q} onChange={(e) => setQ(e.target.value)} disabled={readOnly} />
+              <form className="flex flex-wrap items-end gap-2" role="search" onSubmit={(e) => { e.preventDefault(); void search(); }}>
+                <label className="grid min-w-0 flex-1 gap-1 text-[14px] font-semibold">Appoint from members
+                  <input type="search" className={FIELD} placeholder="Search by handle" value={q} onChange={(e) => setQ(e.target.value)} disabled={readOnly} />
+                </label>
                 <UxButton variant="ghost" type="submit" disabled={readOnly}>Search</UxButton>
               </form>
               <ul className="grid gap-2">
