@@ -16,7 +16,7 @@ import { readBoard, readEvents, readRequests, readSpaces } from '@/lib/community
 import { getTodayDebate } from '@/lib/ux-v1/p8/rail';
 import { utcDate } from '@/lib/ux-v1/p8/format';
 
-import { EventCard, cancelInfo, eventRoomHref } from '../events/event-card';
+import { EventCard, cancelInfo, eventRoomHref, orderEvents } from '../events/event-card';
 import { copyFor, SPACES_ERROR } from '../copy';
 import { SpaceCard } from '../home/space-card';
 import { BanNote } from '../home/ban-note';
@@ -110,10 +110,10 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
 
               <section className="cm-section" aria-labelledby="cm-events">
                 <h2 id="cm-events" className="cm-h2">Events</h2>
-                {events === null ? <LoadError message="We could not load this. Try again." href="/community" /> : events.filter((e) => e.status !== 'done').length === 0 ? (
+                {events === null ? <LoadError message="We could not load this. Try again." href="/community" /> : orderEvents(events, nowMs).length === 0 ? (
                   <p className="cm-muted">{site === 'anime' ? 'Episode night: not scheduled. Moderators post it here when one is planned.' : 'No event is scheduled. Moderators post them here.'}</p>
                 ) : (
-                  <div className="cm-stack">{events.filter((e) => e.status !== 'done').slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="home" roomHref={eventRoomHref(e, spaces?.find((s) => s.id === e.space_id)?.slug ?? '')} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === cancelInfo(e).by)?.author.handle ?? null} cancelNote={cancelInfo(e).note} />)}</div>
+                  <div className="cm-stack">{orderEvents(events, nowMs).slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="home" roomHref={eventRoomHref(e, spaces?.find((s) => s.id === e.space_id)?.slug ?? '')} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(e).by} cancelNote={cancelInfo(e).note} />)}</div>
                 )}
               </section>
 

@@ -64,7 +64,7 @@ function Inner(): React.ReactElement | null {
   }, [v.status, load]);
 
   if (v.status !== 'in') return null;
-  const me = v.me as CmViewerState & { rules_accepted_at?: string | null; age_declared_at?: string | null };
+  const me = v.me as CmViewerState;
   const save = async (body: Record<string, unknown>): Promise<void> => {
     const r = await call('PATCH', '/api/community/me/prefs', body);
     if (r.ok) { toast('Saved'); refresh(); } else toast(errorText(r.error));

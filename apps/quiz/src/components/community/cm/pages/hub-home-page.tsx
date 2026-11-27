@@ -42,7 +42,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
   const worlds = [['kpop', `K-pop on ${REGISTRY.kpop.domain}`], ['anime', `Anime on ${REGISTRY.anime.brand.name}`]] as const;
   const boards = await Promise.all(shown.slice(0, 8).map(async (s) => ({ s, b: await readBoard({ space: s.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }) })));
   const featured = boards.flatMap(({ s, b }) => (b?.posts ?? []).filter((p) => p.featured && p.status === 'visible').map((post) => ({ post, s }))).sort((a, b) => Date.parse(b.post.created_at) - Date.parse(a.post.created_at)).slice(0, 3);
-  const upcoming = (events ?? []).filter((e) => e.status === 'scheduled').slice(0, 2);
+  const upcoming = (events ?? []).filter((e) => (e.status === 'scheduled' && Date.parse(e.ends_at) > nowMs) || e.status === 'cancelled').slice(0, 2);
 
   return (
     <UxPage width="wide" className="cm-page">
@@ -97,7 +97,7 @@ export async function HubCommunityHome(): Promise<React.ReactElement> {
 
         {upcoming.length > 0 ? (
           <section className="cm-section" aria-labelledby="cm-ev"><h2 id="cm-ev" className="cm-h2">Coming up</h2>
-            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === cancelInfo(e).by)?.author.handle ?? null} cancelNote={cancelInfo(e).note} />)}</div></section>
+            <div className="cm-stack">{upcoming.map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="hub" siteOn={SITE_LABEL[(spaces ?? []).find((s) => s.id === e.space_id)?.site_id ?? 'hub'].on} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(e).by} cancelNote={cancelInfo(e).note} />)}</div></section>
         ) : null}
 
         <div className="cm-row-wrap" style={{ marginTop: 32 }}>
