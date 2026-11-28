@@ -38,7 +38,8 @@ rm -f apps/quiz/.env.local apps/quiz/.env
 git config extensions.worktreeConfig true
 git config --worktree core.excludesFile "$O1/scripts/o1/lane.exclude"
 sh scripts/o1-hooks/install.sh "$lane" >/dev/null 2>&1 || sh "$O1/scripts/o1-hooks/install.sh" "$lane" >/dev/null
-# Port triple (kpop, anime, hub): reuse the lane's line, else the first free triple from 3100.
+# Port triple (kpop, anime, hub): reuse the lane's line, else the first free triple from 3100. Column 6 (games) is set by
+# ORCH for the GamersQuiz lanes (GAMERS-1); a new triple never takes a port listed there.
 PORTS="$O1/docs/o1/ports.tsv"
 [ -f "$PORTS" ] || printf 'lane\tkpop\tanime\thub\tsince\n' > "$PORTS"
 line="$(awk -F'\t' -v l="$lane" '$1==l' "$PORTS")"
@@ -48,7 +49,7 @@ if [ -z "$line" ]; then
     taken=0
     for q in $p $((p+1)) $((p+2)); do
       lsof -iTCP:$q -sTCP:LISTEN >/dev/null 2>&1 && taken=1
-      awk -F'\t' -v q=$q 'NR>1 && ($2==q||$3==q||$4==q){f=1} END{exit !f}' "$PORTS" && taken=1
+      awk -F'\t' -v q=$q 'NR>1 && ($2==q||$3==q||$4==q||$6==q){f=1} END{exit !f}' "$PORTS" && taken=1
     done
     [ $taken = 0 ] && break
     p=$((p+3))
