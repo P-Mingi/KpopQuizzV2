@@ -2,6 +2,10 @@
 // Every call returns `{ ok: true, data }` or `{ ok: false, status, error }` (the `CmErrorBody` of CONTRACT.md section 5), never throws, so a
 // component renders the error code it got (the words of each code are in lib/community/mod-errors.ts). Writes are same-origin JSON.
 // A staff or admin route answers 404 to anyone who is not staff at aal2: `status === 404` means "this screen is not for you".
+// Every address goes through withClientBase: on the anime build the routes live under /anime, and a bare '/api/community/...' would reach the root of
+// bunnyverse.org (the hub), which is not this site (found by gifs.spec on the anime build: Block this GIF everywhere got the 404 page of the root).
+
+import { withClientBase } from '@/lib/site/client-base-path';
 
 import type {
   AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmBoardPage, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
@@ -20,7 +24,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<Ap
       init.headers = { 'Content-Type': 'application/json' };
       init.body = JSON.stringify(body);
     }
-    const res = await fetch(path, init);
+    const res = await fetch(withClientBase(path), init);
     const text = await res.text();
     let data: unknown = null;
     try {
