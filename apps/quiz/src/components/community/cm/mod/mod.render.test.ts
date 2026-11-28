@@ -11,7 +11,7 @@ import { BlockGifSheet } from './block-gif-sheet';
 import { APPEAL, CHANNELS, CLUSTER, DETAIL_APPEAL, DETAIL_CLUSTER, DETAIL_P0, FLAG, LOUNGE, N1, N2, NOW, P0, SPACE, ctx, item } from './fixtures';
 import { ModGifChip } from './mod-gif-chip';
 import { ModQueueView } from './mod-queue';
-import { generalChannelOf, openRoomOf } from './events-tab';
+import { generalChannelOf, mayPlanEvents, openRoomOf } from './events-tab';
 import { ModSpace } from './mod-space';
 import { QueueItemView } from './queue-item-view';
 import { StatsTab } from './stats-tab';
@@ -100,6 +100,12 @@ describe('S25 moderator queue', () => {
     expect(openRoomOf(open, CHANNELS)).toEqual({ slug: 'comeback-week', endsAt: '2026-12-07T23:59:00.000Z' });
     expect(openRoomOf(LOUNGE, CHANNELS)).toBeNull();
     expect(generalChannelOf(CHANNELS)).toBe(2);
+  });
+  it('S33: a moderator on probation cannot plan events (cm_event_upsert needs moderator), the other ranks can', () => {
+    expect(['probation', 'moderator', 'space_admin', 'global_admin', 'owner'].map((r) => mayPlanEvents(r as never))).toEqual([false, true, true, true, true]);
+    const h = html(createElement(ModSpace, { space: SPACE, channels: CHANNELS, viewer: { id: 'me', handle: 'lucie_stay', role: 'probation' }, aal: 2, tab: 'events', basePath: '/community/stray-kids/mod', mfaHref: '/setup', initialQueue: [] }));
+    expect(h).toContain('events-no-rank');
+    expect(h).not.toContain('Save event');
   });
   it('5: at aal2 the banner is absent and the tabs are Queue, Members, Log, Settings, Stats', () => {
     const h = html(createElement(ModSpace, { space: SPACE, channels: CHANNELS, viewer: { id: 'me', handle: 'lucie_stay', role: 'moderator' }, aal: 2, basePath: '/community/stray-kids/mod', mfaHref: '/setup', initialQueue: [] }));
