@@ -11,6 +11,9 @@ const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: te
 /** The message itself, not the reply that quotes it. */
 const msg = (page: Page, text: string) => row(page, text).first();
 
+// A browser launch plus two contexts took 25 s each at load 27 and the config gives a test 30 s: the flows of this file get 90 s (the assertions keep their own budgets).
+test.describe.configure({ timeout: 90_000 });
+
 test.describe('chat, two members', () => {
   needs(test, 'a', 'b');
   test.skip(!WRITES, 'COMMUNITY_E2E_WRITES is not 1');

@@ -7,7 +7,20 @@ import { a11y, as, composerBox, expect, needs, openRoom, test, unique, WRITES } 
 import type { Page } from '@playwright/test';
 
 const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: text });
-const openPicker = async (page: Page): Promise<void> => { await page.getByRole('button', { name: 'Add a GIF' }).click(); await expect(page.getByRole('dialog', { name: 'GIFs' }).or(page.getByTestId('gif-picker'))).toBeVisible(); };
+// The click flips aria-expanded at once (React state); the picker itself is a lazy chunk and may take longer than a plain expect on a loaded machine. So:
+// click until the button says it is expanded (a click that landed before its handler existed is lost and is repeated, never a second toggle), then wait for the chunk.
+const openPicker = async (page: Page): Promise<void> => {
+  const btn = page.getByRole('button', { name: 'Add a GIF' });
+  await expect(async () => {
+    if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click({ timeout: 5000 });
+    await expect(btn).toHaveAttribute('aria-expanded', 'true', { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.getByRole('dialog', { name: 'GIFs' }).or(page.getByTestId('gif-picker'))).toBeVisible({ timeout: 30_000 });
+};
+
+// Two browser contexts, a lazy chunk and a Realtime round trip do not fit the 30 s of the config on a machine that builds at the same time (a context alone took
+// 25 s at load 27): the flows of this file get 90 s. The assertions keep their own, tighter, delivery budgets.
+test.describe.configure({ timeout: 90_000 });
 
 test.describe('GIFs in the chat', () => {
   needs(test, 'a', 'b');
@@ -114,7 +127,7 @@ test.describe('GIFs in the chat', () => {
   test('phone: the picker is a sheet; the attachment keeps its alt field', async ({ browser }) => {
     const A = await as(browser, 'a', 'phone');
     await openRoom(A.page);
-    await A.page.getByRole('button', { name: 'Add a GIF' }).click();
+    await openPicker(A.page);
     await expect(A.page.getByRole('dialog')).toBeVisible();
     await A.page.locator('.cmg-cell').first().click();
     await expect(A.page.getByLabel('Describe this GIF')).toBeVisible();

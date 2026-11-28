@@ -2,14 +2,17 @@
 # The second pass of the community e2e on o1-scratch (S3). Scratch only, settings only through scripts/o1/env.sh, builds only inside the build lock.
 # Run it on an idle machine, one step at a time, from anywhere:
 #   second-pass.sh build kpop|anime      next build with the community flags (NEXT_PUBLIC_NET_ORIGINS points at the local server)
-#   second-pass.sh serve kpop|anime      next start in the background (kpop :3021, anime :3022 under /anime), NET_COMMUNITY_TIMING=1
+#   second-pass.sh serve kpop|anime|hub  next start in the background (kpop :3021, anime :3022 under /anime, hub :3023), NET_COMMUNITY_TIMING=1.
+#                                        Ports: env KPOP_PORT, ANIME_PORT, HUB_PORT (a lane runs on its own, docs/o1/ports.tsv). Refuses a port that is already taken.
+#                                        The PIDs it starts are written to $OUT/pids/serve-<site>.pid, and only those are stopped by "stop"
 #   second-pass.sh sessions              the storage states (valid a few hours; run before each pass)
 #   second-pass.sh specs                 every community spec but the member ones, desktop then mobile (log in $OUT)
 #   second-pass.sh member                the member specs: reset the fresh fan, onboarding; the rest; reset, under 15; then the seed again
 #   second-pass.sh anime                 the spoiler post and the Anime Lounge chat against the anime server
 #   second-pass.sh load                  the load test with the stage timings (10 minutes)
 #   second-pass.sh cls                   the CLS spec, both projects
-#   second-pass.sh stop                  stops the servers and removes .next and test-results
+#   second-pass.sh stop                  stops the servers THIS run started (the PIDs of $OUT/pids, never a pattern) and removes .next and test-results
+# $OUT (default $TMPDIR/cm-second-pass) is the run folder: logs and pids. Give each lane its own OUT as well as its own ports.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="$(cd "$HERE/../../.." && pwd)"
@@ -17,11 +20,16 @@ LANE="$(cd "$APP/../.." && pwd)"
 O1="${O1_WORKTREE:-/Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1}"
 OUT="${OUT:-${TMPDIR:-/tmp}/cm-second-pass}"; mkdir -p "$OUT"
 FLAGS=(NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1 NET_COMMUNITY=1 NEXT_PUBLIC_NET_COMMUNITY=1 NET_COMMUNITY_CHAT=1 NET_COMMUNITY_GIFS=1 NET_COMMUNITY_GIF_PROVIDER=fixture NET_COMMUNITY_ALLOW_FIXTURE=1)
-site="${2:-kpop}"; port=3021; origin="kpop=http://localhost:3021"
-[ "$site" = anime ] && { port=3022; origin="anime=http://localhost:3022"; }
+KPOP_PORT="${KPOP_PORT:-3021}"; ANIME_PORT="${ANIME_PORT:-3022}"; HUB_PORT="${HUB_PORT:-3023}"
+site="${2:-kpop}"; port="$KPOP_PORT"
+case "$site" in anime) port="$ANIME_PORT" ;; hub) port="$HUB_PORT" ;; esac
+origin="$site=http://localhost:$port"
+PIDS="$OUT/pids"; mkdir -p "$PIDS"
+# Every descendant of a pid, then the pid itself: a PID this script started and its children, never a name match.
+killtree() { local p="$1" c; for c in $(pgrep -P "$p" 2>/dev/null); do killtree "$c"; done; kill "$p" 2>/dev/null || true; }
 envs() { grep -E '^ADMIN_USER_IDS=' "$APP/e2e/.auth/cm-e2e.env" 2>/dev/null; }
 sql() { "$O1/scripts/o1/migrate-dev.sh" --branch scratch "$HERE/$1"; }
-specs_env() { set -a; . "$APP/e2e/.auth/cm-e2e.env"; set +a; export PLAYWRIGHT_BASE_URL="${BASE:-http://localhost:3021}"; }
+specs_env() { set -a; . "$APP/e2e/.auth/cm-e2e.env"; set +a; export PLAYWRIGHT_BASE_URL="${BASE:-http://localhost:$KPOP_PORT}"; }
 pw() { (cd "$APP" && npx playwright test --retries=0 --reporter=list "$@"); }
 
 case "${1:-}" in
@@ -29,9 +37,14 @@ case "${1:-}" in
     cd "$LANE" && "$O1/scripts/o1/build-lock.sh" run cmb-s3 -- "$O1/scripts/o1/env.sh" scratch -- env "NEXT_PUBLIC_SITE_ID=$site" "NEXT_PUBLIC_NET_ORIGINS=$origin" "${FLAGS[@]}" bash -c 'cd apps/quiz && npm run build' > "$OUT/build-$site.log" 2>&1
     echo "build $site exit $?"; tail -1 "$OUT/build-$site.log" ;;
   serve)
+    if lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then echo "port $port is already taken: set KPOP_PORT, ANIME_PORT or HUB_PORT" >&2; exit 3; fi
     ADMIN="$(envs)"
     cd "$APP" && nohup "$O1/scripts/o1/env.sh" scratch -- env "NEXT_PUBLIC_SITE_ID=$site" "NEXT_PUBLIC_NET_ORIGINS=$origin" "${FLAGS[@]}" NET_COMMUNITY_TIMING=1 ${ADMIN:+"$ADMIN"} npx next start -p "$port" > "$OUT/serve-$site.log" 2>&1 &
-    sleep 8; echo "serving $site on :$port" ;;
+    echo $! > "$PIDS/serve-$site.pid"
+    # The wrapper chain hands the port to a child: wait for it (90 s at most), then record whoever listens on the port we just checked was free.
+    for _ in $(seq 1 45); do lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1 && break; sleep 2; done
+    lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null >> "$PIDS/serve-$site.pid" || true
+    echo "serving $site on :$port (pids $(tr '\n' ' ' < "$PIDS/serve-$site.pid"))" ;;
   sessions) cd "$APP" && "$O1/scripts/o1/env.sh" scratch -- npx tsx e2e/community/seed/sessions.mts | grep -c '^state' ;;
   specs)
     specs_env
@@ -48,7 +61,7 @@ case "${1:-}" in
     sql scratch-reset-fresh.sql >/dev/null; sql scratch-seed.sql | tail -1   # puts the fan back as a new member of stray-kids
     ;;
   anime)
-    specs_env; export BASE_ANIME="http://localhost:3022"
+    specs_env; export BASE_ANIME="http://localhost:$ANIME_PORT"
     for p in desktop mobile; do
       PLAYWRIGHT_BASE_URL=$BASE_ANIME COMMUNITY_E2E_SPACE=/anime/community/lounge COMMUNITY_E2E_STATE_A="$APP/e2e/.auth/cm-b.json" COMMUNITY_E2E_STATE_B="$APP/e2e/.auth/cm-mod2.json" \
         pw --project=$p e2e/community/chat-room.spec.ts e2e/community/chat-guest.spec.ts > "$OUT/anime-chat-$p.log" 2>&1; echo "anime chat $p exit $?"
@@ -56,10 +69,16 @@ case "${1:-}" in
     done ;;
   load)
     cd "$APP" && "$O1/scripts/o1/env.sh" scratch -- npx tsx e2e/community/seed/sessions.mts >/dev/null &&
-    "$O1/scripts/o1/env.sh" scratch -- npx tsx scripts/community-load/chat-load.mts --real --base http://localhost:3021 --channel "${CHANNEL:-21}" --space "${SPACE_ID:-10}" --limit-connections 500 \
+    "$O1/scripts/o1/env.sh" scratch -- npx tsx scripts/community-load/chat-load.mts --real --base "http://localhost:$KPOP_PORT" --channel "${CHANNEL:-21}" --space "${SPACE_ID:-10}" --limit-connections 500 \
       --sessions e2e/.auth/cm-load-sessions.json --owner-go "${OWNER_GO:?set OWNER_GO to the words of the go}" --subscribers 200 --senders 5 --minutes 10 --per-sender-s 17 --out "$OUT/load-result.json"
     echo "load exit $?" ;;
   cls) specs_env; for p in desktop mobile; do pw --project=$p e2e/community/chat-cls.spec.ts > "$OUT/cls-$p.log" 2>&1; echo "cls $p exit $?"; done ;;
-  stop) pkill -f 'next start -p 302' ; rm -rf "$APP/.next" "$APP/test-results" "$APP/playwright-report"; echo stopped ;;
-  *) sed -n 2,16p "$0" ;;
+  stop)
+    for f in "$PIDS"/serve-*.pid; do
+      [ -f "$f" ] || continue
+      for p in $(cat "$f"); do killtree "$p"; done
+      rm -f "$f"
+    done
+    rm -rf "$APP/.next" "$APP/test-results" "$APP/playwright-report"; echo stopped ;;
+  *) sed -n 2,15p "$0" ;;
 esac
