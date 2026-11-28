@@ -56,5 +56,10 @@ describe('the CORTIS hub head, before and after the rename of the row', () => {
     const page = readFileSync(fileURLToPath(new URL('../../app/(site)/[slug]/page.tsx', import.meta.url)), 'utf8');
     expect(page).toContain('GroupHubV11({ group: withOfficialName(group) })');
     expect(page).toContain('GroupQuizPage({ group: withOfficialName(group) })');
+    // The share card of the hub (og:image) and the related-groups label of the flag-off page write it too.
+    const og = readFileSync(fileURLToPath(new URL('../../app/api/og/group/[slug]/route.tsx', import.meta.url)), 'utf8');
+    expect(og).toContain('const row = withOfficialName(');
+    const related = readFileSync(fileURLToPath(new URL('../related-groups.ts', import.meta.url)), 'utf8');
+    expect(related).toContain("'cortis': 'CORTIS'");
   });
 });
