@@ -37,9 +37,17 @@ const wikiSources = (wikipedia: string, wikidata: string): IntroSource[] => [
 
 /**
  * The five drafts of audit A4 section 6, each fact checked on 2026-11-28 (Wikipedia read through its API with the lane User-Agent, the
- * Wikidata item of the generations file): the debut dates against the Wikidata inception (P571), the agencies against its record labels
- * (P264), BABYMONSTER's seven members against its member count (P2124), "SKZ" against its English alias. Where the two did not agree
- * (Stray Kids' official debut in 2018: Wikidata dates the group from its 2017 formation), the sentence keeps what both say.
+ * Wikidata item of the generations file): the debut dates of ILLIT, CORTIS and SEVENTEEN against the Wikidata inception (P571), the
+ * agencies against its record labels (P264), "SKZ" against its English alias. Where the two did not agree, the sentence keeps only what
+ * both say (rulebook 5.4, a vaguer true sentence):
+ *   - Stray Kids: the official debut is 2018 on Wikipedia, Wikidata dates the group from its 2017 formation, so the sentence says
+ *     "formed in 2017" and claims no debut date;
+ *   - BABYMONSTER: the Wikidata item has no inception (P571) and starts the work period (P2031) in 2023, like the generations file
+ *     (debutYear 2023, "full group from 2024"), while Wikipedia dates the full debut April 1, 2024. The sentence claims no debut date: it
+ *     says what both sides give, the label (P264 YG Entertainment) and the EP Babymons7er of the full lineup on April 1, 2024 (Wikipedia, and
+ *     the publication date P577 of the EP's own Wikidata item, read 2026-11-28). So the hub never states a debut the About section (the
+ *     groups row) could contradict (rulebook 5.6).
+ * No member count is typed: the hub prints the members figure of its Name them all roster in the facts strip (rulebook 4.1).
  * The audit's fandom words ("made by GLLIT", "fans are called MONSTIEZ") are not here: a fandom name is a load-bearing fact (rulebook 5.4)
  * and the hub already prints the stored one in its eyebrow and FAQ.
  */
@@ -53,9 +61,10 @@ const CURATED: Readonly<Record<string, (name: string) => string>> = {
   // Wikipedia: "(often abbreviated to SKZ) is a South Korean boy band formed by JYP Entertainment in 2017 ... before filming the eponymous 2017
   // reality television show ... the main production team is 3Racha"; Wikidata: inception 2017, record label JYP Entertainment, alias SKZ.
   'stray-kids': (name) => `${name}, often shortened to SKZ, is a boy band formed by JYP Entertainment in 2017 through a reality show of the same name, with its own production team, 3Racha.`,
-  // Wikipedia: "a South Korean girl group formed by YG Entertainment. The group is composed of seven members ... debuted as a full ensemble on
-  // April 1, 2024, with their eponymous extended play (EP) Babymons7er"; Wikidata: record label YG Entertainment, member count 7.
-  babymonster: (name) => `${name} is a seven-member girl group formed by YG Entertainment that debuted as a full group on April 1, 2024 with the EP Babymons7er.`,
+  // Wikipedia: "a South Korean girl group formed by YG Entertainment ... debuted as a full ensemble on April 1, 2024, with their eponymous
+  // extended play (EP) Babymons7er"; Wikidata: record label YG Entertainment, no inception, work period from 2023; the EP item Babymons7er:
+  // publication date 2024-04-01, performer BABYMONSTER. No debut date (the two disagree) and no member count.
+  babymonster: (name) => `${name} is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.`,
   // Wikipedia: "Formed by Pledis Entertainment ... debuted on May 26, 2015, with the extended play (EP) 17 Carat ... divided into three
   // units: hip-hop, vocal, and performance"; Wikidata: inception 2015-05-26, record label Pledis Entertainment.
   seventeen: (name) => `${name} is a Pledis Entertainment boy band that debuted on May 26, 2015 with the EP 17 Carat and also performs as three units: hip-hop, vocal and performance.`,

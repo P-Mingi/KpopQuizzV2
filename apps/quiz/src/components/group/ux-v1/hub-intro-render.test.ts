@@ -145,6 +145,18 @@ describe('the opening paragraph of a hub with no curated seo_intro (A4-04)', () 
     expect(JSON.stringify(tree)).not.toMatch(/impossible deep cuts|plays and counting/);
   });
 
+  it('BABYMONSTER: the rendered lead states no debut date and types no member count (check S2B-G1), its two sources linked', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'));
+    const tree = await render(group({ id: 8, name: 'BABYMONSTER', slug: 'babymonster', fandom_name: 'MONSTIEZ' }));
+    const [lead] = elements(tree, 'p3-lead');
+    const text = strings(lead!.children!);
+    expect(text.startsWith('BABYMONSTER is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.')).toBe(true);
+    expect(text).not.toMatch(/debut/i);
+    expect(text).not.toMatch(/\bseven\b|\b\d+[- ]members?\b/i);
+    expect(links(lead!.children!).map((l) => l.text)).toEqual(['Wikipedia', 'Wikidata']);
+  });
+
   it('a curated seo_intro still wins, with no source line', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2027-02-01T12:00:00Z'));

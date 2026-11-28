@@ -57,7 +57,7 @@ describe('the opening sentence of each act', () => {
       illit: 'ILLIT is a Belift Lab girl group, formed through the survival show R U Next?, that debuted on March 25, 2024 with the EP Super Real Me and the single Magnetic.',
       cortis: 'CORTIS is a BigHit Music boy band, the label\'s third group after BTS and TOMORROW X TOGETHER, that debuted on August 18, 2025 with the single What You Want.',
       'stray-kids': 'Stray Kids, often shortened to SKZ, is a boy band formed by JYP Entertainment in 2017 through a reality show of the same name, with its own production team, 3Racha.',
-      babymonster: 'BABYMONSTER is a seven-member girl group formed by YG Entertainment that debuted as a full group on April 1, 2024 with the EP Babymons7er.',
+      babymonster: 'BABYMONSTER is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.',
       seventeen: 'SEVENTEEN is a Pledis Entertainment boy band that debuted on May 26, 2015 with the EP 17 Carat and also performs as three units: hip-hop, vocal and performance.',
     };
     const names: Record<string, string> = { illit: 'ILLIT', cortis: 'CORTIS', 'stray-kids': 'Stray Kids', babymonster: 'BABYMONSTER', seventeen: 'SEVENTEEN' };
@@ -67,6 +67,20 @@ describe('the opening sentence of each act', () => {
       expect(a?.sources.map((s) => s.label), slug).toEqual(['Wikipedia', 'Wikidata']);
       expect(a?.sources[1]!.url, slug).toBe(`https://www.wikidata.org/wiki/${GEN[slug]!.wikidata}`);
     }
+  });
+
+  it('no curated sentence types a member count, and a debut date only where Wikipedia and the Wikidata inception agree (check S2B-G1)', () => {
+    const MEMBER_COUNT = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|\d+)[- ]members?\b/i;
+    for (const slug of ['illit', 'cortis', 'stray-kids', 'babymonster', 'seventeen']) {
+      expect(actSentence(slug, 'NAME')!.sentence, slug).not.toMatch(MEMBER_COUNT);
+    }
+    // BABYMONSTER: Wikidata has no inception and starts the work period in 2023 (so do the generations file and hub-intro-facts.json),
+    // Wikipedia dates the full debut 2024: the sentence states no debut, only the label and the EP release both sides give.
+    const bm = actSentence('babymonster', 'BABYMONSTER')!.sentence;
+    expect(bm).not.toMatch(/debut/i);
+    expect(bm).toContain('YG Entertainment');
+    expect(FACTS.babymonster!.debutYear).toBe(2023);
+    expect((gen as { groups: Record<string, { debutYear: number }> }).groups.babymonster!.debutYear).toBe(2023);
   });
 
   it('every other act says only what both sources agree on, and differs from the next act by more than its name', () => {
