@@ -120,6 +120,22 @@ test.describe('settings as the owner (aal2)', () => {
     await expect(page).toHaveURL(/\/mod\/settings$/);
   });
 
+  test('S27 Create room: /mod?tab=settings and /mod/settings give the same line and the same button state', async ({ page }) => {
+    const read = async (url: string): Promise<{ line: string; disabled: boolean }> => {
+      await page.goto(url);
+      await waitHydrated(page);
+      const main = page.getByRole('main');
+      const line = (await main.getByText(/open when #general averages/).textContent()) ?? '';
+      return { line, disabled: await main.getByRole('button', { name: 'Create room' }).isDisabled() };
+    };
+    const byPath = await read(`${SPACE_MOD}/settings`);
+    const byQuery = await read(`${SPACE_MOD}?tab=settings`);
+    expect(byQuery).toEqual(byPath);
+    // A figure is printed only when the space has stats in the window, and then it is the 14-day average; without it the button is off.
+    if (!/Last 14 days: \d+ messages, \d+ posters a day on average\./.test(byPath.line)) expect(byPath.disabled).toBe(true);
+    expect(byPath.line).not.toContain('Today:');
+  });
+
   test('S27 Rooms: the board rows, the actions column and the mod room line', async ({ page }) => {
     await page.goto(`${SPACE_MOD}/settings`);
     await waitHydrated(page);
