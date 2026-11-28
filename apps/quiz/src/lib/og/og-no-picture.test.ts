@@ -158,6 +158,25 @@ describe('the routes on an anime build', () => {
     expect(selects.length).toBe(before);
     expect(logoReads.n).toBe(0);
   });
+
+  it('the quiz route reads a quiz of its own site only: a kpop quiz of the same slug is never drawn on the anime card (check-site-scope)', async () => {
+    const eqs: [string, unknown][] = [];
+    vi.doMock('@/lib/supabase/server', () => ({
+      createServerClient: async () => ({
+        from: () => {
+          const q: Record<string, unknown> = {};
+          q.select = () => q;
+          q.eq = (col: string, val: unknown) => { eqs.push([col, val]); return q; };
+          q.single = async () => ({ data: eqs.some(([c, v]) => c === 'site_id' && v === 'anime') ? { title: 'First quiz', question_count: 1 } : null });
+          return q;
+        },
+      }),
+    }));
+    const quiz = await import('@/app/api/og/[slug]/route');
+    const res = await quiz.GET(new Request('https://bunnyverse.org/anime/api/og/first-quiz') as never, { params: Promise.resolve({ slug: 'first-quiz' }) });
+    expect(eqs).toContainEqual(['site_id', 'anime']);
+    expect((res as unknown as { status?: number }).status ?? 200).toBe(200);
+  });
 });
 
 describe('the Daily games route on the hub', () => {

@@ -3,6 +3,7 @@ import { ImageResponse } from 'next/og';
 import { createServerClient } from '@/lib/supabase/server';
 import { withBasePath } from '@/lib/site/base-path';
 import { SITE } from '@/lib/site/registry';
+import { forSite } from '@/lib/site/scope';
 import { bigMarkTree } from '@/lib/og/big-mark';
 import { ogFamily } from '@/lib/og/families';
 import { ogFonts, rabbitDataUri } from '@/lib/og/assets';
@@ -53,7 +54,8 @@ export async function GET(
   // anime and hub (lot BRAND-OG-1, BRAND-OG.md 3.3 fix B): the family "Big mark", the title and the number of questions on the ground of the site. quizzes.cover_image_url (set by a
   // creator, never verified) is not selected, so it can never be drawn. the kpop build keeps the card below as it is.
   if (SITE.id !== 'kpop') {
-    const { data: row } = await supabase.from('quizzes').select('title, question_count').eq('slug', slug).eq('status', 'published').single();
+    // The quiz of this site only (check-site-scope): an anime card never draws a kpop quiz of the same slug, and the hub, which has no quiz, answers 404.
+    const { data: row } = await forSite(supabase.from('quizzes').select('title, question_count').eq('slug', slug).eq('status', 'published')).single();
     if (!row) return new Response('Not found', { status: 404 });
     const q = row as { title: string; question_count: number | null };
     const spec = ogFamily('anime-quiz', { title: q.title, questionCount: q.question_count ?? 0 });
