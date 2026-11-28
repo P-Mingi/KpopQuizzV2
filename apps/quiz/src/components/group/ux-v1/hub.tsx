@@ -33,7 +33,7 @@ import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
-import { cardAnchorOf } from '@/lib/seo/card-title';
+import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
@@ -632,11 +632,13 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
           '@type': 'ItemList',
           // A failed read prints no count (no read, no number).
           ...(got.quizzes === READ_FAILED ? {} : { numberOfItems: gc.quiz_count }),
+          // SEO-2 R1-G1 (rulebook 7, A7-02): each name is the anchor the quiz list of the page shows for that quiz (HubQuizzesLoader: cardAnchorTitle
+          // with the hub's group name, slug and fandom), never the raw creator title.
           itemListElement: initialQuizzes.slice(0, 10).map((q, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             url: `${origin}/q/${q.slug}`,
-            name: q.title,
+            name: cardAnchorTitle({ title: q.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: q.quiz_type, difficulty: q.difficulty }),
           })),
         },
       })}

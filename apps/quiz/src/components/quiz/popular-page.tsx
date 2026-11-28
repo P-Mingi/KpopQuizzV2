@@ -102,7 +102,8 @@ export async function PopularPage({ window }: { window: PopularWindow }): Promis
     '@type': 'ItemList',
     name: c.title,
     numberOfItems: rows.length,
-    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/q/${r.card.slug}`, name: r.card.title })),
+    // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the table and the cards show (cardAnchorOf), never the raw creator title.
+    itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/q/${r.card.slug}`, name: cardAnchorOf(r.card) })),
   };
   const breadcrumbLd = {
     '@context': 'https://schema.org',

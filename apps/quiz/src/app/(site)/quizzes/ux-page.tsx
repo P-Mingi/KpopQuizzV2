@@ -14,6 +14,7 @@ import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 import { GENRE, titleCase } from '@/lib/site/genre';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { SITE } from '@/lib/site/registry';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 import { quizzesFaqJsonLd, quizzesFaqs } from './faq';
 
 import type { P2ChipData, P2Empty } from '@/components/quizzes/ux-v1/quizzes-page';
@@ -140,7 +141,8 @@ export async function renderP2Quizzes(sp: P2SearchParams): Promise<React.ReactEl
       '@type': 'ListItem',
       position: i + 1,
       url: `${SITE_ORIGIN}/q/${q.slug}`,
-      name: q.title,
+      // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the card of the grid shows (UxQuizCard, cardAnchorTitle), never the raw creator title.
+      name: cardAnchorOf(q),
     })),
   } : null;
   const showFaq = !group && f.page === 1;

@@ -24,6 +24,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo/org';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this block belongs to this page (CR-015).
 import '@/styles/kpop/home-surprise.css';
@@ -254,7 +255,8 @@ async function HomeFeaturedJsonLd(): Promise<React.ReactElement | null> {
             '@type': 'ListItem',
             position: i + 1,
             url: `https://kpopquiz.org/q/${q.slug}`,
-            name: q.title,
+            // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the Trending cards show (cardAnchorOf), never the raw creator title.
+            name: cardAnchorOf(q),
           })),
         }),
       }}

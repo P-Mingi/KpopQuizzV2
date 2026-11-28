@@ -111,7 +111,8 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: v.listed,
-          itemListElement: itemList.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/q/${q.slug}`, name: q.title })),
+          // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the TextCard and the UxRow below show, never the raw creator title.
+          itemListElement: itemList.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/q/${q.slug}`, name: cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty }) })),
         },
       })}
       {jsonLdScript({
