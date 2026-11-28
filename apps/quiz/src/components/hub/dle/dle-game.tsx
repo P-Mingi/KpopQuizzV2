@@ -145,6 +145,12 @@ export function DleAfter({ locale, game, quizHref, blindHref, parentLabel, kpopN
   );
 }
 
+/** COMMUNITY-1 (board S35 crop 4): the K-pop Lounge line under a solved Kpopdle, in the page's language. Nothing without the href, which the page sets only with NET_COMMUNITY on and the Lounge open. */
+export function DleLoungeLine({ locale, href }: { readonly locale: DleLocale; readonly href: string | null | undefined }): React.ReactElement | null {
+  if (!href) return null;
+  return <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={href}>{locale === 'fr' ? 'Parle du Kpopdle du jour dans le K-pop Lounge' : "Talk about today's Kpopdle in the K-pop Lounge"}</a></p>;
+}
+
 /** One value of a column in the words of the game: the columns of a game of one series read through the table of value-i18n.ts (and the `l` of a stored value), the others keep their own rules. */
 export function cellText(g: DleGameDef, e: DlePoolEntity, key: string, locale: DleLocale): string {
   const l = e.attrs[key]?.l;
@@ -674,7 +680,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
               </div>
             </div>
             <DleAfter locale={locale} game={game} quizHref={quizHref} blindHref={blindHref} parentLabel={targetShown} kpopName={kpopName} allDone={allDone} clockText={clock(left)} />
-            {communityHref ? <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={communityHref}>{locale === 'fr' ? 'Parle du Kpopdle du jour dans le K-pop Lounge' : "Talk about today's Kpopdle in the K-pop Lounge"}</a></p> : null}
+            <DleLoungeLine locale={locale} href={communityHref} />
             {cardsHref ? <p style={{ marginTop: 12 }} data-testid="dle-cards-link"><a className="ux-lnk" href={cardsHref}>{locale === 'fr' ? 'Ouvre des paquets de cartes gratuits sur KpopCards' : 'Open free card packs on KpopCards'}</a></p> : null}
           </div>
         </section>
