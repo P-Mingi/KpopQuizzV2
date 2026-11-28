@@ -151,7 +151,10 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
           <BtLiveCountLoader initial={today.value} />
           {/* Audit 04 P1-3: on kpopquiz.org the H1 is the primary phrase of the title and description ("K-pop blind test"); the other sites keep "Name that ...". Same tree, only the two strings differ. */}
           <h1 id="p6-h1" className="p6-display">{IS_KPOP ? 'K-pop' : 'Name that'}<br /><span>{IS_KPOP ? 'blind test' : `${GENRE} ${SITE.vocabulary.song}`}</span></h1>
-          <p className="p6-lead">10 songs. 10 seconds each. Guess the song or the artist from a clip.</p>
+          {/* SEO-2 A6-03: with V12 on (the landing exists) kpopquiz.org links the landing that owns "guess the kpop song" in the lead; every other build renders the lead it had, same tree. */}
+          {IS_KPOP && v12
+            ? <p className="p6-lead">10 songs. 10 seconds each. Guess the song or the artist from a clip. Just want the song game? <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p>
+            : <p className="p6-lead">10 songs. 10 seconds each. Guess the song or the artist from a clip.</p>}
           <BtSetupLoader />
         </section>
 

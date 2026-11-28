@@ -16,9 +16,10 @@ const HEAD: React.CSSProperties = {
 // The high-impression rookies (cortis 3410i, illit 2347i, babymonster) are surfaced
 // near the front - they were the biggest hubs missing from the home rail.
 const ORDER = [
-  'general-kpop', 'bts', 'blackpink', 'cortis', 'illit', 'stray-kids', 'twice',
-  'aespa', 'seventeen', 'newjeans', 'babymonster', 'exo', 'ive', 'enhypen',
-  'txt', 'le-sserafim', 'itzy',
+  'general-kpop', 'illit', 'cortis', 'stray-kids', 'bts', 'babymonster', 'seventeen',
+  'newjeans', 'ateez', 'enhypen', 'twice', 'blackpink', 'aespa', 'ive',
+  'lngshot', 'le-sserafim', 'katseye', 'hearts2hearts', 'tuide', 'exo', 'red-velvet',
+  'bigbang', 'loona', 'tws', 'txt', 'itzy', 'kickflip',
 ];
 
 /** §2e + §10f - circle group coins (logo only, no label) in a horizontal scroll rail.

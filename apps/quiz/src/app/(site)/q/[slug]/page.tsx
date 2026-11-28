@@ -36,10 +36,13 @@ import { getGroupEntities } from '@/lib/db/queries/quiz-entities';
 import { buildInThisQuiz } from '@/lib/quiz/in-this-quiz';
 import { sanitizeCreatorNote } from '@/lib/quiz/creator-note';
 import { UX_V1 } from '@/lib/ux-v1';
+import { SITE_ID } from '@/lib/site/registry';
 import { renderUxQuizPage } from './ux-page';
 
 import { playedText, qualifiedQuizTitle, quizAuthorJsonLd, quizDescription, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
-import { quizPageTitle } from '@/lib/seo/quiz-title-overrides';
+import { belowUgcFloor, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
+import { isQuizHeadFrozen, quizPageTitle } from '@/lib/seo/quiz-title-overrides';
 import { isTeamQuizCreator } from '@/lib/editorial/accounts';
 
 import type { Metadata } from 'next';
@@ -103,8 +106,10 @@ function shownTitle(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>
     .map((q) => (q && typeof q.question === 'string' ? q.question : ''))
     .filter(Boolean);
   return qualifiedQuizTitle({
-    title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug,
+    title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name,
     quizType: quiz.quiz_type, difficulty: quiz.difficulty, prompts,
+    // SEO-2 A7-01: the widened test never touches a page of the freeze list (its title and H1 stay main's until the owner lifts it).
+    frozen: isQuizHeadFrozen(quiz.slug),
   });
 }
 
@@ -177,9 +182,16 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   const title = quizPageTitle(slug, shown, questionLen, { name: quiz.group_name, slug: quiz.group_slug });
   const ogImageUrl = `/api/og/${slug}`;
 
+  // SEO-2 A7-06: the quality floor of the fan quizzes, behind NET_UGC_FLOOR (off: nothing here runs and the head is today's). A page of the freeze list is never floored.
+  const underFloor = ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor({
+    slug, questionCount: questionLen, createdAt: quiz.created_at, completedPlays: quiz.total_completions ?? 0, team: await isTeamQuiz(quiz),
+    verifiedExplanation: (await safeFetch(getQuizExplainedAt(quiz.id), undefined, '[q/[slug]] floor explained at')) !== undefined,
+  });
+
   return {
     title,
     description,
+    ...(underFloor ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${title} | KpopQuiz`,
       description,
@@ -574,6 +586,10 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
 
       {/* SEO Fix 2 - unique server-rendered intro paragraph (crawlable lead text). */}
       <p className="quiz-about-lead mt-6">{intro}</p>
+      {/* SEO-2 A7-03 (rulebook 8.2): one in-body link to the hub, right under the intro, with the hub's own words. */}
+      {SITE_ID === 'kpop' ? (
+        <p className="quiz-about-hub mt-2">Every {quiz.group_name} fan quiz in one place: <Link href={`/${quiz.group_slug}-quiz`}>{quiz.group_name} quiz</Link>.</p>
+      ) : null}
 
       {/* SEO indexguard PART 3 - cold-start "In this quiz" block. Crawlable, unique by
           construction (derived only from THIS quiz's data), spoiler-safe (prompts only).
@@ -730,7 +746,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
             {related.map((rq) => (
               <li key={rq.id}>
                 <a href={`/q/${rq.slug}`} className="related-quiz-link">
-                  <span className="related-quiz-name">{rq.title}</span>
+                  <span className="related-quiz-name">{cardAnchorTitle({ title: rq.title, groupName: rq.group_name, groupSlug: rq.group_slug, fandomName: rq.fandom_name, quizType: rq.quiz_type, difficulty: rq.difficulty })}</span>
                   <span className="related-quiz-meta">
                     {rq.group_name} · {rq.play_count.toLocaleString('en-US')} plays
                   </span>

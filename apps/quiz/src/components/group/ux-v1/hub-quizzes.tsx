@@ -8,6 +8,7 @@ import { UxDropdown } from '@/components/ux-v1/dropdown';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { Segmented } from '@/components/ux-v1/segmented';
 import { TextCard, TextCardGrid } from '@/components/ux-v1/text-card';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { useAnnounce } from '@/components/ux-v1/toast';
 import { useIsClient } from '@/components/ux-v1/use-is-client';
 import {
@@ -34,11 +35,11 @@ interface HubQuizzesProps {
 
 const ALL = 'all';
 
-function Card({ q, note }: { q: HubQuiz; note?: React.ReactNode }): React.ReactElement {
+function Card({ q, groupName, note }: { q: HubQuiz; groupName: string; note?: React.ReactNode }): React.ReactElement {
   return (
     <TextCard
       href={`/q/${q.slug}`}
-      title={q.title}
+      title={cardAnchorTitle({ title: q.title, groupName, quizType: q.quiz_type, difficulty: q.difficulty })}
       quizType={q.quiz_type}
       difficulty={q.difficulty}
       plays={q.play_count}
@@ -49,7 +50,7 @@ function Card({ q, note }: { q: HubQuiz; note?: React.ReactNode }): React.ReactE
 }
 
 /** The quizzes in the sections of `grouping` (the order inside a section is the chosen sort), every card a real link. */
-function GroupedCards({ grouping, list, uid }: { grouping: HubQuizGrouping; list: HubQuiz[]; uid: string }): React.ReactElement {
+function GroupedCards({ grouping, list, uid, groupName }: { grouping: HubQuizGrouping; list: HubQuiz[]; uid: string; groupName: string }): React.ReactElement {
   const bySection = new Map<number, HubQuiz[]>();
   for (const q of list) {
     const ord = grouping.levels[q.slug]?.arc ?? 0;
@@ -70,6 +71,7 @@ function GroupedCards({ grouping, list, uid }: { grouping: HubQuizGrouping; list
                   <Card
                     key={q.slug}
                     q={q}
+                    groupName={groupName}
                     note={lv ? <ArcNote seriesSlug={grouping.seriesSlug} groupId={grouping.groupId} level={lv} labels={grouping.labels} /> : undefined}
                   />
                 );
@@ -191,9 +193,9 @@ export function HubQuizzes({ groupName, quizzes, grouping }: HubQuizzesProps): R
         </div>
       ) : (
         <div id={`${uid}-grid`}>
-          {grouping ? <GroupedCards grouping={grouping} list={list} uid={uid} /> : (
+          {grouping ? <GroupedCards grouping={grouping} list={list} uid={uid} groupName={groupName} /> : (
             <TextCardGrid>
-              {first.map((q) => <Card key={q.slug} q={q} />)}
+              {first.map((q) => <Card key={q.slug} q={q} groupName={groupName} />)}
             </TextCardGrid>
           )}
           {!grouping && rest.length > 0 ? (
@@ -201,7 +203,7 @@ export function HubQuizzes({ groupName, quizzes, grouping }: HubQuizzesProps): R
               <summary className="ux-btn ux-btn-ghost">Show all {list.length.toLocaleString('en-US')}</summary>
               <div ref={restRef}>
                 <TextCardGrid>
-                  {rest.map((q) => <Card key={q.slug} q={q} />)}
+                  {rest.map((q) => <Card key={q.slug} q={q} groupName={groupName} />)}
                 </TextCardGrid>
               </div>
             </details>

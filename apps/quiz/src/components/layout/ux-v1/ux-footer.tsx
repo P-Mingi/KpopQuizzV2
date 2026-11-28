@@ -88,16 +88,16 @@ function columns(showFandoms: boolean): FooterCol[] {
   ].filter((c) => c.links.length > 0);
 }
 
-// Top groups row: the group hubs (real /{slug}-quiz pages), prototype order.
+// Top groups row: the group hubs (real /{slug}-quiz pages). SEO-2 A7-07: ordered by 90 day impressions (ILLIT and CORTIS first, ATEEZ linked).
 const TOP_GROUPS: { name: string; slug: string }[] = [
-  { name: 'BTS', slug: 'bts' },
-  { name: 'BLACKPINK', slug: 'blackpink' },
+  { name: 'ILLIT', slug: 'illit' },
+  { name: 'CORTIS', slug: 'cortis' },
   { name: 'Stray Kids', slug: 'stray-kids' },
-  { name: 'ATEEZ', slug: 'ateez' },
-  { name: 'TWICE', slug: 'twice' },
-  { name: 'aespa', slug: 'aespa' },
-  { name: 'NewJeans', slug: 'newjeans' },
+  { name: 'BTS', slug: 'bts' },
+  { name: 'BABYMONSTER', slug: 'babymonster' },
   { name: 'SEVENTEEN', slug: 'seventeen' },
+  { name: 'ATEEZ', slug: 'ateez' },
+  { name: 'NewJeans', slug: 'newjeans' },
 ];
 
 // The two lines that carry the brand. Each is ONE string (one text node in the served HTML, as the literal it

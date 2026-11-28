@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 import { formatCount } from '@/lib/utils';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { generalKpopFallbackCover } from '@/lib/ux-v1/a0/general-kpop-cover';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
@@ -38,7 +39,7 @@ export function levelOf(difficulty: string | null | undefined): { n: 1 | 2 | 3; 
 }
 
 export type UxQuizCardData = Pick<QuizCardData,
-  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'>;
+  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined };
 
 interface UxQuizCardProps {
   quiz: UxQuizCardData;
@@ -103,7 +104,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
       </div>
       <div className="ux-qb">
         <span className="ux-qg">{quiz.group_name}</span>
-        <T className="ux-qt">{quiz.title}</T>
+        <T className="ux-qt">{preview ? quiz.title : cardAnchorTitle({ title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name, quizType: quiz.quiz_type, difficulty: quiz.difficulty })}</T>
         <div className="ux-qf">
           <span className="ux-qlv"><LevelBars level={level.n} />{level.label}</span>
           <span className="ux-qpl">{plays}</span>

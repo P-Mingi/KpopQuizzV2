@@ -14,6 +14,7 @@ import { TEAM_AUTHOR_NAME, TEAM_BYLINE } from './team-byline';
 import { organizationId } from '@/lib/site/jsonld';
 import { SITE } from '@/lib/site/registry';
 import { contentTopics, TOPIC_QUALIFIER } from '@/lib/hubs/topics';
+import { TYPE_QUALIFIER, isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle } from './generic-title';
 
 export const TITLE_MAX = 49;
 export const DESCRIPTION_MAX = 158;
@@ -190,36 +191,21 @@ export function quizDescription(q: QuizDescriptionInput): string {
 // the page as the subtitle. Nothing is stored or rewritten: the slug and the stored title stay.
 // ---------------------------------------------------------------------------
 
-/** Lowercase, accents folded, every run of non-alphanumerics one space. */
-export function normalizeTitle(s: string): string {
-  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
+export { isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle };
 
-/** True when the title is only "{group} quiz", "{group} test" or "quiz {group}". */
-export function isGenericGroupTitle(title: string, groupName: string, groupSlug?: string | null): boolean {
-  const t = normalizeTitle(title);
-  const names = new Set([normalizeTitle(groupName), groupSlug ? normalizeTitle(groupSlug) : ''].filter(Boolean));
-  for (const n of names) {
-    if (t === `${n} quiz` || t === `${n} test` || t === `quiz ${n}`) return true;
-  }
-  return false;
-}
-
-const TYPE_QUALIFIER: Record<string, string> = {
-  true_false: 'true or false',
-  guess_from_clues: 'guess from clues',
-  image: 'picture',
-  intruder: 'odd one out',
-};
 
 export interface QualifierInput {
   title: string;
   groupName: string;
   groupSlug?: string | null;
+  /** The fandom name of the group (groups.fandom_name): "eyekon quiz" is the hub's words too (SEO-2 A7-01). */
+  fandomName?: string | null;
   quizType: string;
   difficulty: string;
   /** The question prompts (the quiz's own content). */
   prompts: readonly string[];
+  /** True for a page whose head is frozen (top-clicks-freeze.ts): it keeps the narrow test of audit 04, so its title and H1 do not change in SEO-2A. */
+  frozen?: boolean;
 }
 
 /**
@@ -232,7 +218,8 @@ export interface QualifierInput {
  */
 export function qualifiedQuizTitle(q: QualifierInput): string {
   const own = clean(q.title);
-  if (!isGenericGroupTitle(own, q.groupName, q.groupSlug)) return own;
+  const generic = q.frozen ? isGenericGroupTitleNarrow(own, q.groupName, q.groupSlug) : isGenericGroupTitle(own, q.groupName, q.groupSlug, q.fandomName);
+  if (!generic) return own;
   const topics = contentTopics(q.prompts);
   const qualifier = topics.length > 0
     ? topics.map((t) => TOPIC_QUALIFIER[t]).join(' and ')
