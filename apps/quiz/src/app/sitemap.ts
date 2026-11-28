@@ -25,6 +25,7 @@ import { QUIZ_GONE, QUIZ_MERGES } from '@/lib/seo/quiz-redirects';
 import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
 import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
 import { getTeamIds } from '@/lib/editorial/accounts';
+import { renderedQuizTitle, type TitleGroupRow } from '@/lib/seo/rendered-quiz-title';
 
 import type { MetadataRoute } from 'next';
 
@@ -223,7 +224,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     type Row = { data: Array<Record<string, unknown>> | null };
     // SEO-2 A7-06: a failed read of the explanation dates is not 'no explanation' for the floor (lib/seo/ugc-quality-floor.ts).
     let explainedFailed = false;
-    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; question_count: number | null; play_count: number | null; like_count: number | null; total_completions: number | null; creator_id: string | null };
+    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; quiz_type?: string | null; difficulty?: string | null; question_count: number | null; play_count: number | null; like_count: number | null; total_completions: number | null; creator_id: string | null };
     const SITEMAP_BATCH_TIMEOUT_MS = 15000;
     const timeoutSentinel = Symbol('sitemap-batch-timeout');
     const raced = await Promise.race([
@@ -232,9 +233,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // silently stopped at 1000 published quizzes. Ordered by a unique key so
         // pages never overlap.
         fetchAllRows<QuizRow>(
-          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, question_count, play_count, like_count, total_completions, creator_id')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
+          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, quiz_type, difficulty, question_count, play_count, like_count, total_completions, creator_id')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
         ).then((rows) => ({ data: rows.slice(0, QUIZZES_LIMIT) })),
-        forSite(supabase.from('groups').select('id, slug')),
+        // SEO-2 R1-G5: the name and fandom name too, for the shown title of each quiz (the duplicate-title guard below).
+        forSite(supabase.from('groups').select('id, slug, name, fandom_name')),
         // W7c: the advertisable playlist set (clip-ready AND able to fill a round),
         // the same one the /blindtest index links.
         getAdvertisablePlaylists(),
@@ -326,12 +328,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // it just leaves the sitemap. This runs in the periodically generated sitemap, so
     // it adds no per-request cost.
     const bestByTitle = new Map<string, (typeof quizRows)[number]>();
+    const groupById = new Map(((groupsResult.data ?? []) as TitleGroupRow[]).map((g) => [g.id, g] as const));
     // O1 audit 03 P1-9 (owner, 2026-11-09): a quiz merged into another (301) or removed (410) is never listed, even while its row is
     // still published (before L28 runs): the sitemap lists final URLs only (lib/seo/quiz-redirects.ts).
     const redirectedQuiz = new Set<string>([...Object.keys(QUIZ_MERGES), ...QUIZ_GONE]);
     for (const q of quizRows) {
       if (redirectedQuiz.has(q.slug)) continue;
-      const key = `${q.title}\u0000${q.question_count ?? ''}`;
+      // SEO-2 R1-G5: the key is the <title> the page renders (its shown title, then its question count), not the raw creator title: the widened
+      // generic-title test (A7-01) gives two un-numbered generic titles of one group ('Katseye', 'KATSEYE quiz') the same shown title.
+      const key = renderedQuizTitle(q, groupById.get(q.group_id ?? -1));
       const cur = bestByTitle.get(key);
       const better =
         !cur
