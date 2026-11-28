@@ -412,10 +412,15 @@ export function probationGroups(rows: readonly CmStaffRowView[]): Array<{ user: 
 export const probationLine = (s: CmStaffRowView): string => `Probation review due: @${s.user.handle}, day 30 on ${formatDay(s.probation_until ?? '')}.`;
 /** The banner of board S30 state 1: the line, then (when the fan is on probation in several spaces) the count, then the three choices. */
 export const probationBannerText = (s: CmStaffRowView, spaces: number): string => `${probationLine(s)}${spaces > 1 ? ` In ${spaces} spaces.` : ''} Confirm, extend 30 days once, or end.`;
-/** The counts of the review panel (board S30 state 3), summed over every space the fan is on probation in: actions, appeals decided and appeals reversed. */
+/**
+ * The counts of the review panel (board S30 state 3): actions, appeals decided and appeals reversed. cm_staff_list counts these per USER (no space filter), so the rows of a fan
+ * on probation in several spaces carry the same three numbers: they are read from one row, never added up. Reversed is the Roles table's own figure (rate x decided, as
+ * reversalView writes it); the rate counts the appeals against the fan's actions and decided the appeals the fan decided, which the row cannot tell apart (request R-D-31).
+ */
 export function probationCounts(rows: readonly CmStaffRowView[]): { actions: number; decided: number; reversed: number } {
-  const { decided, reversed } = reversalTotals(rows);
-  return { actions: rows.reduce((n, r) => n + r.actions_30d, 0), decided, reversed };
+  const r = rows[0];
+  if (!r) return { actions: 0, decided: 0, reversed: 0 };
+  return { actions: r.actions_30d, decided: r.appeals_decided, reversed: reversalTotals([r]).reversed };
 }
 
 export const APPLICATION_STATUS_LABEL = { submitted: 'Submitted', interview: 'Interview', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' } as const;
