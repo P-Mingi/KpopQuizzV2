@@ -301,12 +301,12 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       <SectionHeader id="p3-songs-h" title={songsSec.title} icon="music" />
       <p>
         {`${songsSec.total} ${g.name} ${songsSec.total === 1 ? 'quiz is' : 'quizzes are'} about songs, albums and music videos. Start with the `}
-        <Link href={`/q/${songsSec.discography.slug}`}>{discographyAnchor(g.name)}</Link>.
+        <Link href={`/q/${songsSec.discography.slug}`} prefetch={false}>{discographyAnchor(g.name)}</Link>.
       </p>
       <ul className="p3-songs-list">
         {songsSec.quizzes.map((q) => (
           <li key={q.slug}>
-            <Link href={`/q/${q.slug}`}>{cardAnchorTitle({ title: q.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: q.quiz_type, difficulty: q.difficulty })}</Link>
+            <Link href={`/q/${q.slug}`} prefetch={false}>{cardAnchorTitle({ title: q.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: q.quiz_type, difficulty: q.difficulty })}</Link>
           </li>
         ))}
       </ul>
