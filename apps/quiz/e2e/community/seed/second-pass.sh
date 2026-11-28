@@ -4,7 +4,10 @@
 #   second-pass.sh build kpop|anime      next build with the community flags (NEXT_PUBLIC_NET_ORIGINS points at the local server)
 #   second-pass.sh serve kpop|anime|hub  next start in the background (kpop :3021, anime :3022 under /anime, hub :3023), NET_COMMUNITY_TIMING=1.
 #                                        Ports: env KPOP_PORT, ANIME_PORT, HUB_PORT (a lane runs on its own, docs/o1/ports.tsv). Refuses a port that is already taken.
-#                                        The PIDs it starts are written to $OUT/pids/serve-<site>.pid, and only those are stopped by "stop"
+#                                        The PIDs it starts are written to $OUT/pids/serve-<site>.pid with their start time, and only those are stopped by "stop"
+#                                        (a PID whose start time no longer matches is a reused one and is left alone)
+#   second-pass.sh gifs                  lifts the fixture GIF blocks (scratch-reset-gifs.sql), then gifs.spec, desktop then mobile, lifting again between the two:
+#                                        the staff spec blocks a GIF everywhere and nothing lifts it, so every run took one GIF out of the catalog
 #   second-pass.sh sessions              the storage states (valid a few hours; run before each pass)
 #   second-pass.sh specs                 every community spec but the member ones, desktop then mobile (log in $OUT)
 #   second-pass.sh member                the member specs: reset the fresh fan, onboarding; the rest; reset, under 15; then the seed again
@@ -12,19 +15,25 @@
 #   second-pass.sh load                  the load test with the stage timings (10 minutes)
 #   second-pass.sh cls                   the CLS spec, both projects
 #   second-pass.sh stop                  stops the servers THIS run started (the PIDs of $OUT/pids, never a pattern) and removes .next and test-results
-# $OUT (default $TMPDIR/cm-second-pass) is the run folder: logs and pids. Give each lane its own OUT as well as its own ports.
+# $OUT is the run folder: logs and pids. Its default carries the name of the worktree ($TMPDIR/cm-second-pass-<worktree>), so two lanes never share a pid file;
+# give each lane its own ports as well.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="$(cd "$HERE/../../.." && pwd)"
 LANE="$(cd "$APP/../.." && pwd)"
 O1="${O1_WORKTREE:-/Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1}"
-OUT="${OUT:-${TMPDIR:-/tmp}/cm-second-pass}"; mkdir -p "$OUT"
+OUT="${OUT:-${TMPDIR:-/tmp}/cm-second-pass-$(basename "$LANE")}"; mkdir -p "$OUT"
 FLAGS=(NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1 NET_COMMUNITY=1 NEXT_PUBLIC_NET_COMMUNITY=1 NET_COMMUNITY_CHAT=1 NET_COMMUNITY_GIFS=1 NET_COMMUNITY_GIF_PROVIDER=fixture NET_COMMUNITY_ALLOW_FIXTURE=1)
 KPOP_PORT="${KPOP_PORT:-3021}"; ANIME_PORT="${ANIME_PORT:-3022}"; HUB_PORT="${HUB_PORT:-3023}"
 site="${2:-kpop}"; port="$KPOP_PORT"
 case "$site" in anime) port="$ANIME_PORT" ;; hub) port="$HUB_PORT" ;; esac
 origin="$site=http://localhost:$port"
 PIDS="$OUT/pids"; mkdir -p "$PIDS"
+# One pid file line: "<pid> <start time>". The start time is what tells a reused pid from the one this script started.
+started_at() { ps -o lstart= -p "$1" 2>/dev/null | tr -s ' ' | sed 's/^ //; s/ $//'; }
+pidline() { echo "$1 $(started_at "$1")"; }
+# A listener is ours when its working directory is this app (next start runs from $APP).
+ours() { lsof -a -p "$1" -d cwd -Fn 2>/dev/null | grep -qx "n$APP"; }
 # Every descendant of a pid, then the pid itself: a PID this script started and its children, never a name match.
 killtree() { local p="$1" c; for c in $(pgrep -P "$p" 2>/dev/null); do killtree "$c"; done; kill "$p" 2>/dev/null || true; }
 envs() { grep -E '^ADMIN_USER_IDS=' "$APP/e2e/.auth/cm-e2e.env" 2>/dev/null; }
@@ -38,19 +47,29 @@ case "${1:-}" in
     echo "build $site exit $?"; tail -1 "$OUT/build-$site.log" ;;
   serve)
     if lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then echo "port $port is already taken: set KPOP_PORT, ANIME_PORT or HUB_PORT" >&2; exit 3; fi
+    if [ -s "$PIDS/serve-$site.pid" ]; then echo "$PIDS/serve-$site.pid exists: run stop first (it holds the servers of this run)" >&2; exit 4; fi
     ADMIN="$(envs)"
     cd "$APP" && nohup "$O1/scripts/o1/env.sh" scratch -- env "NEXT_PUBLIC_SITE_ID=$site" "NEXT_PUBLIC_NET_ORIGINS=$origin" "${FLAGS[@]}" NET_COMMUNITY_TIMING=1 ${ADMIN:+"$ADMIN"} npx next start -p "$port" > "$OUT/serve-$site.log" 2>&1 &
-    echo $! > "$PIDS/serve-$site.pid"
+    pidline "$!" > "$PIDS/serve-$site.pid"
     # The wrapper chain hands the port to a child: wait for it (90 s at most), then record whoever listens on the port we just checked was free.
     for _ in $(seq 1 45); do lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1 && break; sleep 2; done
-    lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null >> "$PIDS/serve-$site.pid" || true
-    echo "serving $site on :$port (pids $(tr '\n' ' ' < "$PIDS/serve-$site.pid"))" ;;
+    for l in $(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null); do ours "$l" && pidline "$l" >> "$PIDS/serve-$site.pid"; done
+    # A cold server needs 100 s or more for its first page (the database, the ISR render): the first specs of a pass must not pay for it.
+    if [ "$site" = kpop ]; then for u in /community /community/stray-kids /community/stray-kids/chat/general; do curl -s -o /dev/null -m 200 "http://localhost:$port$u" || true; done; fi
+    echo "serving $site on :$port (pids $(cut -d' ' -f1 "$PIDS/serve-$site.pid" | tr '\n' ' '))" ;;
   sessions) cd "$APP" && "$O1/scripts/o1/env.sh" scratch -- npx tsx e2e/community/seed/sessions.mts | grep -c '^state' ;;
   specs)
     specs_env
     for p in desktop mobile; do
       pw --project=$p e2e/community --grep-invert 'signed in, writes|signed in, reads' > "$OUT/specs-$p.log" 2>&1; echo "specs $p exit $?"
     done ;;
+  gifs)
+    specs_env
+    for p in desktop mobile; do
+      sql scratch-reset-gifs.sql 2>&1 | grep -i "notice\|failed" | sed 's/.*NOTICE: *//'
+      pw --project=$p e2e/community/gifs.spec.ts > "$OUT/gifs-$p.log" 2>&1; echo "gifs $p exit $?"
+    done
+    sql scratch-reset-gifs.sql >/dev/null ;;
   member)
     specs_env
     for p in desktop mobile; do
@@ -76,7 +95,10 @@ case "${1:-}" in
   stop)
     for f in "$PIDS"/serve-*.pid; do
       [ -f "$f" ] || continue
-      for p in $(cat "$f"); do killtree "$p"; done
+      while read -r p started; do
+        [ -n "$p" ] || continue
+        [ -n "$started" ] && [ "$(started_at "$p")" = "$started" ] && killtree "$p"
+      done < "$f"
       rm -f "$f"
     done
     rm -rf "$APP/.next" "$APP/test-results" "$APP/playwright-report"; echo stopped ;;

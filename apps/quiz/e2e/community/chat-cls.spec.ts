@@ -14,9 +14,6 @@ const BUDGET = 0.05;
 test.use({ storageState: STATES.a || undefined });
 test.skip(FLAGS_OFF || !STATES.a, 'needs the flags on and COMMUNITY_E2E_STATE_A');
 
-// A browser launch plus two contexts took 25 s each at load 27 and the config gives a test 30 s: the flows of this file get 90 s (the assertions keep their own budgets).
-test.describe.configure({ timeout: 90_000 });
-
 async function measure(page: Page, go: () => Promise<void>): Promise<number> {
   await page.addInitScript(() => {
     const w = window as unknown as { __cls: number };
