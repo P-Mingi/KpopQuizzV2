@@ -28,3 +28,5 @@
 2026-11-28T16:05:59Z https://www.koreaherald.com/article/10640396 -> fetch/herald-yearend.html (  102362 bytes)
 2026-11-28T16:06:08Z https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content|ids|timestamp&rvslots=main&titles=KBS_Song_Festival&format=json&redirects=1 -> fetch/wp-KBS_Song_Festival.json (   40187 bytes)
 2026-11-28T16:06:10Z https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content|ids|timestamp&rvslots=main&titles=MBC_Gayo_Daejejeon&format=json&redirects=1 -> fetch/wp-MBC_Gayo_Daejejeon.json (   75508 bytes)
+2026-11-28T17:21:26Z wbsearchentities Babymons7er -> wd-search-babymons7er.json
+2026-11-28T17:21:33Z https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q125130952&props=labels|claims&languages=en&format=json -> wd-Q125130952.json
