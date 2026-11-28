@@ -1,9 +1,16 @@
 // Item 2 of the COMMUNITY-1 round: the report sheet's context line carries the display name, the handle and the real room (never a fixed "#general").
 // There is no DOM in this suite: a small stand-in for `document` answers the four lookups the helpers make.
 
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { reportArgs } from '../chat/chat-room';
+import { INITIAL_REPORT } from '../safety/report-model';
+import { ReportPanel } from '../safety/report-sheet';
 import { reportContext, roomNameOf } from './chat-mod-sheets';
+
+import type { ReportContext } from '../safety/report-sheet';
 
 const el = (text: string | null, attr?: string): { textContent: string | null; getAttribute: () => string | null } => ({ textContent: text, getAttribute: () => attr ?? null });
 
@@ -42,5 +49,34 @@ describe('chat report context', () => {
     expect(roomNameOf(5, undefined, '/community/stray-kids/chat/quiz-talk')).toEqual({ slug: 'quiz-talk', name: 'Quiz Talk' });
     // no /chat/{slug} in the address: the slug stays unknown, not 'Quiz Talk'
     expect(roomNameOf(5, undefined, '/community/stray-kids/chat')).toEqual({ slug: null, name: 'Quiz Talk' });
+  });
+});
+
+describe('R-D-30: the heading of the S20 report sheet opened from the chat', () => {
+  const noop = (): void => {};
+  const heading = (context: ReportContext | undefined): string => {
+    const m = renderToStaticMarkup(createElement(ReportPanel, { state: INITIAL_REPORT, target: 'message', context, idPrefix: 'rp', onReason: noop, onDetails: noop, onSend: noop, onClose: noop }));
+    return m.slice(0, m.indexOf('data-redacted'));
+  };
+  const yuna = { id: 'u-9', handle: 'yuna_dive', name: 'Yuna', avatar: null, flair: null };
+  // what useChatModHooks does with the arguments of onReport: the room from the space's room list, the name the chat passed
+  const open = (a: ReturnType<typeof reportArgs>, rooms: { id: number; slug: string; name: string }[]): ReportContext | undefined => reportContext(a.messageId, roomNameOf(a.channelId, rooms), a.authorName);
+
+  it('chat-room passes the author display name, and the sheet heading shows it in bold before the handle and the real room', () => {
+    stubDocument(null);
+    const a = reportArgs({ id: 88412, author: yuna }, 5);
+    expect(a).toEqual({ messageId: 88412, channelId: 5, authorName: 'Yuna' });
+    const h = heading(open(a, [{ id: 5, slug: 'bias-talk', name: 'Bias talk' }]));
+    expect(h).toContain('<b class="font-semibold">Yuna</b>');
+    expect(h).toMatch(/<b class="font-semibold">Yuna<\/b> <span[^>]*>@yuna_dive in #Bias talk · /);
+    expect(h).not.toContain('#general');
+  });
+  it('when chat-room has no display name to pass (null), no bold name is invented: the heading is the handle and the room', () => {
+    stubDocument(null);
+    const a = reportArgs({ id: 88412, author: null }, 5);
+    expect(a.authorName).toBeNull();
+    const h = heading(open(a, [{ id: 5, slug: 'bias-talk', name: 'Bias talk' }]));
+    expect(h).not.toContain('<b');
+    expect(h).toContain('@yuna_dive in #Bias talk');
   });
 });
