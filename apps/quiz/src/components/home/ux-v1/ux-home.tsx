@@ -33,8 +33,10 @@ const TOPICS_HREF = IS_KPOP ? '/groups' : '/series';
  * fail-soft (safeFetch): a failing read hides its section (min-gate), never the page,
  * and such a render is never kept in the page cache (render-health.ts, C3-003).
  */
-export async function UxHome({ head, afterHeader }: {
+export async function UxHome({ head, afterHeader, foot }: {
   head?: React.ReactNode;
+  /** SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (before the generations link on kpop). Absent: the tree as it was. */
+  foot?: React.ReactNode;
   /** A block right under the header, before the quiz of the day: the OtakuQuiz home passes its Surprise me there (TWINS row 1, A8),
    *  the kpopquiz.org home its own (CR-015). */
   afterHeader?: React.ReactNode;
@@ -65,6 +67,14 @@ export async function UxHome({ head, afterHeader }: {
   const qotdOnly = qotd ? <QotdRow qotd={qotd} /> : null;
   const today = qotdOnly && kpopdle ? <div className="p1-today">{qotdOnly}{kpopdle}</div> : (qotdOnly ?? kpopdle);
   const qotdRow = cardsHome ? <>{today}<div className="p1-cards">{cardsHome}</div></> : today;
+
+  // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
+  const generationsNote = (
+    <p className="p1-note p1-gen">
+      <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name="arrow" size="sm" /></Link>{' '}
+      Which era each group belongs to, with sources.
+    </p>
+  );
 
   return (
     <UxPage width="wide" className="p1-home">
@@ -143,12 +153,7 @@ export async function UxHome({ head, afterHeader }: {
       {/* SEO Mission 2, part C: the generations hub, linked with its cluster anchor "K-pop generations" (Run O1: a kpop page, so
           kpop only). Owner, 2026-11-09: no longer a muted note under the groups, a real link at the foot of the home, right before the
           footer, in the link colour of "All N groups" (ux-lnk). Always rendered, like the community section above it. */}
-      {IS_KPOP ? (
-        <p className="p1-note p1-gen">
-          <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name="arrow" size="sm" /></Link>{' '}
-          Which era each group belongs to, with sources.
-        </p>
-      ) : null}
+      {IS_KPOP ? (foot ? <>{foot}{generationsNote}</> : generationsNote) : (foot ?? null)}
     </UxPage>
   );
 }
