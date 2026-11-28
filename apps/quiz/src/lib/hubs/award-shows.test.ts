@@ -9,7 +9,7 @@ import { themeBySlug } from './general-themes';
 // "Updated" month and dateModified agreeing.
 
 const LEADS = /soompi|allkpop|topstarnews|koreaboo|kprofiles/i;
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
 
 const HUB = vi.hoisted(() => ['k-pop-awards-and-records-true-or-false', 'k-pop-music-shows-true-or-false', 'k-pop-albums-that-sold-millions'].map((slug, i) => ({

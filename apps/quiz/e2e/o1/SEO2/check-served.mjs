@@ -18,7 +18,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.html')).sort()) {
   const ld = [];
   for (const b of blocks) { try { ld.push(JSON.parse(b)); parsed++; } catch (e) { bad.push(String(e).slice(0, 80)); } }
   const vis = text(body.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' '));
-  const dashes = (vis.match(/[–—…]/g) ?? []).length;
+  const dashes = (vis.match(/[\u2013\u2014\u2026]/g) ?? []).length;
   const row = { page: f, ldBlocks: blocks.length, ldParsed: parsed, ldBad: bad, visibleDashes: dashes };
   const pick = (re) => { const m = re.exec(body); return m ? text(m[1]) : null; };
   // the hub lead and its description

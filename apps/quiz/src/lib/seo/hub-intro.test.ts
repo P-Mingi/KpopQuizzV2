@@ -12,7 +12,7 @@ import type { IntroFacts } from './hub-intro-facts';
 // template where only the name changed; its facts are the ones Wikipedia and Wikidata agree on, linked next to them; no superlative, no
 // play count, no typed number, no dash.
 
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 const FACTS = (factsFile as { groups: Record<string, IntroFacts> }).groups;
 const GEN = (gen as { groups: Record<string, { wikidata: string; wikipedia: string }> }).groups;
 

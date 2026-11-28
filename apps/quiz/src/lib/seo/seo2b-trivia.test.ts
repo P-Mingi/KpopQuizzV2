@@ -24,7 +24,7 @@ vi.mock('@/lib/db/queries/trivia', () => ({
 vi.mock('@/lib/db/queries/group-hub', () => ({ getGroupBlindtestInfo: async () => ({ qualifies: false, songs: 0 }) }));
 
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 
 function ld(html: string): Array<Record<string, unknown>> {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!) as Record<string, unknown>);

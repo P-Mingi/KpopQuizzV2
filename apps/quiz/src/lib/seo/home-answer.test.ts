@@ -8,7 +8,7 @@ import { animeHomeAnswer, kpopHomeAnswer } from './home-answer';
 // published quizzes through atLeast (the value of the head) and the rail's directory count with their month, says nothing typed, no dash.
 
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 
 const rail = vi.hoisted(() => ({ value: { groups: [] as Array<{ name: string; quizzes: number }>, visibleGroups: 101 } as { groups: Array<{ name: string; quizzes: number }>; visibleGroups: number } | null }));
 vi.mock('@/lib/ux-v1/p1/home-data', () => ({ getHomeGroups: async () => { if (!rail.value) throw new Error('read failed'); return rail.value; } }));

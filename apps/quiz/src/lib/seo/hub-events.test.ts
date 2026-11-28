@@ -6,7 +6,7 @@ import { HUB_EVENTS, activeHubEvents } from './hub-events';
 // lead site (Soompi, allkpop, TopStarNews: rulebook 5.2) among them; no dash; nothing but the show, its date and its place.
 
 const LEADS = /soompi|allkpop|topstarnews|koreaboo|kprofiles|fandom\.com/i;
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 
 describe('hub event lines', () => {
   it('each line is dated, sourced and plain', () => {

@@ -12,7 +12,7 @@ import { ARTICLES } from './registry';
 // the change logged in the corrections, no dash.
 
 const SUFFIX = ' | KpopQuiz';
-const DASHES = /[–—…]/;
+const DASHES = /[\u2013\u2014\u2026]/;
 const article = (slug: string) => ARTICLES.find((a) => a.slug === slug)!;
 
 describe('the generations article head (A1-03, A4-10)', () => {
