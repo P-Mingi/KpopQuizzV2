@@ -86,8 +86,14 @@ describe('group hubs: a frozen hub equals main', () => {
 });
 
 describe('/quizzes and /blindtest', () => {
-  it('/quizzes frozen head equals main, with and without stats', () => {
-    expect(isTopClicksFrozen('/quizzes')).toBe(true);
+  it('/quizzes: lifted on 2026-11-27 (A4-11), it gets the audit 04 browse head; main\'s builder stays for a page put back on the list', () => {
+    expect(isTopClicksFrozen('/quizzes')).toBe(false);
+    expect(LIFTED_2026_11_27).toContain('/quizzes');
+    expect(quizzesIndexMeta('620+')).toEqual({
+      title: 'Browse 620+ K-pop Quizzes by Group and Level',
+      description: 'Find your next K-pop quiz: filter 620+ free fan-made quizzes by group, type and level, then sort by trending, newest or most played. No sign-up needed.',
+    });
+    expect(quizzesIndexMeta(null).title).toBe('Browse K-pop Quizzes by Group and Level');
     expect(legacyQuizzesMeta('450+ ')).toEqual({
       title: 'K-pop Quizzes: 450+ Free Fan-Made Tests',
       description: 'Browse 450+ free K-pop quizzes made by fans. Filter by group or type, sort by trending, newest, or most played, and test your bias knowledge now.',

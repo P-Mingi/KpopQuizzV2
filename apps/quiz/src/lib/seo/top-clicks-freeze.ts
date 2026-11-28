@@ -9,7 +9,8 @@
 // Sunday 20 December 2026), with the heads of audits A4 and A1 (lib/seo/hub-heads.ts and the audit 04 builders):
 //   '/illit-quiz' 2 (A4-02, A4-05, A1-06), '/cortis-quiz' 3 (A1-04, A4-03),
 //   '/seventeen-quiz' 5 (A4-09), '/stray-kids-quiz' 6 (A4-06), '/bts-quiz' 8 (A4-07), '/aespa-quiz' 12 (A4-02, A1-06),
-//   '/twice-quiz' 17 (A4-02, A1-06), '/enhypen-quiz' 19 (A4-14: the discography wording of the builder).
+//   '/twice-quiz' 17 (A4-02, A1-06), '/enhypen-quiz' 19 (A4-14: the discography wording of the builder),
+//   '/quizzes' 15 (A4-11: the audit 04 browse head, so the page stops being a weaker twin of the home for "kpop quizzes").
 // Still frozen: /babymonster-quiz and /q/babymonster-quiz wait for the owner's Search Console export E5 (A1-05, A4-08).
 
 export const TOP_CLICKS_FROZEN: readonly string[] = [
@@ -21,7 +22,6 @@ export const TOP_CLICKS_FROZEN: readonly string[] = [
   '/babymonster-quiz', // 11
   '/newjeans-quiz', // 13
   '/q/illit-quiz', // 14
-  '/quizzes', // 15
   '/ateez-quiz', // 16
   '/ive-quiz', // 18
   '/q/cortis-quiz', // 20
@@ -29,7 +29,7 @@ export const TOP_CLICKS_FROZEN: readonly string[] = [
 
 /** The pages lifted by the owner's decision of 2026-11-27 (SEO-2B), for the tests and the IndexNow list of the deploy. */
 export const LIFTED_2026_11_27: readonly string[] = [
-  '/illit-quiz', '/cortis-quiz', '/seventeen-quiz', '/stray-kids-quiz', '/bts-quiz', '/aespa-quiz', '/twice-quiz', '/enhypen-quiz',
+  '/illit-quiz', '/cortis-quiz', '/seventeen-quiz', '/stray-kids-quiz', '/bts-quiz', '/aespa-quiz', '/twice-quiz', '/enhypen-quiz', '/quizzes',
 ];
 
 /** True when the path (no query, no trailing slash except "/") is on the list above. */
