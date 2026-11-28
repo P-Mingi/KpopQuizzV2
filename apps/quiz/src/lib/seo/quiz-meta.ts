@@ -14,7 +14,7 @@ import { TEAM_AUTHOR_NAME, TEAM_BYLINE } from './team-byline';
 import { organizationId } from '@/lib/site/jsonld';
 import { SITE } from '@/lib/site/registry';
 import { contentTopics, TOPIC_QUALIFIER } from '@/lib/hubs/topics';
-import { TYPE_QUALIFIER, isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle } from './generic-title';
+import { TYPE_QUALIFIER, genericTitleNumber, isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle } from './generic-title';
 
 export const TITLE_MAX = 49;
 export const DESCRIPTION_MAX = 158;
@@ -224,5 +224,5 @@ export function qualifiedQuizTitle(q: QualifierInput): string {
   const qualifier = topics.length > 0
     ? topics.map((t) => TOPIC_QUALIFIER[t]).join(' and ')
     : TYPE_QUALIFIER[q.quizType] ?? (q.difficulty === 'easy' || q.difficulty === 'hard' ? `${q.difficulty} trivia` : 'fan trivia');
-  return `${clean(q.groupName)} ${qualifier} quiz`;
+  return `${clean(q.groupName)} ${qualifier} quiz${genericTitleNumber(own, q.groupName, q.groupSlug, q.fandomName)}`;
 }

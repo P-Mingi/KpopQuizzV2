@@ -9,7 +9,7 @@
 
 import { SITE_ID } from '@/lib/site/registry';
 
-import { TYPE_QUALIFIER, isGenericGroupTitle } from './generic-title';
+import { TYPE_QUALIFIER, genericTitleNumber, isGenericGroupTitle } from './generic-title';
 
 export interface CardTitleInput {
   title: string;
@@ -17,7 +17,7 @@ export interface CardTitleInput {
   groupSlug?: string | null | undefined;
   fandomName?: string | null | undefined;
   quizType: string;
-  difficulty: string;
+  difficulty?: string | undefined;
 }
 
 const clean = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -28,5 +28,10 @@ export function cardAnchorTitle(q: CardTitleInput): string {
   const own = clean(q.title);
   if (!isGenericGroupTitle(own, q.groupName, q.groupSlug, q.fandomName)) return q.title;
   const qualifier = TYPE_QUALIFIER[q.quizType] ?? (q.difficulty === 'easy' || q.difficulty === 'hard' ? `${q.difficulty} trivia` : 'fan trivia');
-  return `${clean(q.groupName)} ${qualifier} quiz`;
+  return `${clean(q.groupName)} ${qualifier} quiz${genericTitleNumber(own, q.groupName, q.groupSlug, q.fandomName)}`;
+}
+
+/** The same for a row that carries the whole card (QuizCardData: home rows, related lists, the weekly table). */
+export function cardAnchorOf(q: { title: string; group_name: string; group_slug?: string | null | undefined; fandom_name?: string | null | undefined; quiz_type: string; difficulty?: string | undefined }): string {
+  return cardAnchorTitle({ title: q.title, groupName: q.group_name, groupSlug: q.group_slug, fandomName: q.fandom_name, quizType: q.quiz_type, difficulty: q.difficulty });
 }

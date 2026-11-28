@@ -12,7 +12,8 @@
 //   - no verified explanation,
 //   - it is not a Team quiz.
 // It leaves (b) as soon as it gets 1 click or UGC_FLOOR_PLAYS_UNDER completed plays. Without a loaded export (UGC_SEARCH_EXPORT null) rule (b) never
-// applies: an unknown number of clicks is never read as zero.
+// applies: an unknown number of clicks is never read as zero. The same for a failed read of the explanations or of the Team accounts: unknown
+// (null) is never read as 'no explanation' or 'not Team', on the page and in the sitemap alike.
 
 import { UGC_SEARCH_90D, UGC_SEARCH_EXPORT } from './ugc-floor-search';
 
@@ -40,8 +41,10 @@ export interface UgcFloorInput {
   questionCount: number | null;
   createdAt: string;
   completedPlays: number;
-  verifiedExplanation: boolean;
-  team: boolean;
+  /** Null when the read failed or timed out: unknown is never read as 'none' (ISR fail-closed law), so rule (b) does not apply. */
+  verifiedExplanation: boolean | null;
+  /** Null when the Team accounts could not be read (a failed read, or an empty list): rule (b) does not apply. */
+  team: boolean | null;
 }
 
 export interface SearchStats { clicks: number; impressions: number }
@@ -57,6 +60,8 @@ export function searchStatsOf(slug: string, exported: string | null = UGC_SEARCH
 export function belowUgcFloor(q: UgcFloorInput, now: Date = new Date(), stats: SearchStats | null = searchStatsOf(q.slug)): boolean {
   if (q.questionCount !== null && q.questionCount < UGC_FLOOR_MIN_QUESTIONS) return true;
   if (stats === null) return false;
+  // Rule (b) needs every input known: a failed read of the explanations or of the Team accounts never pushes a quiz below the floor.
+  if (q.verifiedExplanation === null || q.team === null) return false;
   const created = Date.parse(q.createdAt);
   if (!Number.isFinite(created)) return false;
   const oldEnough = now.getTime() - created > UGC_FLOOR_MIN_AGE_DAYS * DAY_MS;
@@ -71,4 +76,12 @@ export function belowUgcFloor(q: UgcFloorInput, now: Date = new Date(), stats: S
 /** What the page and the sitemap ask: the floor, only while the switch is on. */
 export function ugcFloorApplies(q: UgcFloorInput, now: Date = new Date()): boolean {
   return ugcFloorOn() && belowUgcFloor(q, now);
+}
+
+/**
+ * The question count the floor reads, the same on the page and in the sitemap: the length of the questions column, which the edit route keeps
+ * up to date, and only without it the question_count column, which it does not (a quiz edited from 4 to 8 questions keeps 4 there).
+ */
+export function floorQuestionCount(questions: unknown, countColumn: number | null): number | null {
+  return Array.isArray(questions) ? questions.length : countColumn;
 }

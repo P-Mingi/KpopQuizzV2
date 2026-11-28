@@ -40,15 +40,16 @@ import { SITE_ID } from '@/lib/site/registry';
 import { renderUxQuizPage } from './ux-page';
 
 import { playedText, qualifiedQuizTitle, quizAuthorJsonLd, quizDescription, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
-import { belowUgcFloor, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
 import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { isQuizHeadFrozen, quizPageTitle } from '@/lib/seo/quiz-title-overrides';
-import { isTeamQuizCreator } from '@/lib/editorial/accounts';
+import { getTeamIds, isTeamQuizCreator } from '@/lib/editorial/accounts';
 
 import type { Metadata } from 'next';
 import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import type { GroupEntities } from '@/lib/quiz/quiz-about';
 import type { QuizCardData } from '@/lib/db/types';
+import type { UgcFloorInput } from '@/lib/seo/ugc-quality-floor';
 
 // The About sentence without entities (no group, or the read failed): today's plain sentence.
 const NO_ENTITIES: GroupEntities = { members: [], songs: [], albums: [] };
@@ -165,6 +166,19 @@ async function quizOr404(slug: string): Promise<NonNullable<Awaited<ReturnType<t
   throw new Error(`[q/[slug]] getQuizBySlug failed twice for ${slug}`);
 }
 
+/** What the floor reads of a quiz (SEO-2 A7-06). A failed or slow read gives null (unknown), never 'no explanation' or 'not Team': ISR must not cache a noindex made of a read that failed. */
+async function floorInput(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>, slug: string): Promise<UgcFloorInput> {
+  const unknown = Symbol('unknown');
+  const explained = await safeFetch<number | undefined | typeof unknown>(getQuizExplainedAt(quiz.id), unknown, '[q/[slug]] floor explained at');
+  const team = await getTeamIds().catch(() => null);
+  const creator = (quiz as { creator_id?: string }).creator_id ?? null;
+  return {
+    slug, questionCount: floorQuestionCount(quiz.questions, null), createdAt: quiz.created_at, completedPlays: quiz.total_completions ?? 0,
+    team: team === null || team.size === 0 ? null : creator !== null && team.has(creator),
+    verifiedExplanation: explained === unknown ? null : explained !== undefined,
+  };
+}
+
 export async function generateMetadata({ params }: QuizPageProps): Promise<Metadata> {
   const { slug } = await params;
   const quiz = await quizOr404(slug);
@@ -183,10 +197,7 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   const ogImageUrl = `/api/og/${slug}`;
 
   // SEO-2 A7-06: the quality floor of the fan quizzes, behind NET_UGC_FLOOR (off: nothing here runs and the head is today's). A page of the freeze list is never floored.
-  const underFloor = ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor({
-    slug, questionCount: questionLen, createdAt: quiz.created_at, completedPlays: quiz.total_completions ?? 0, team: await isTeamQuiz(quiz),
-    verifiedExplanation: (await safeFetch(getQuizExplainedAt(quiz.id), undefined, '[q/[slug]] floor explained at')) !== undefined,
-  });
+  const underFloor = ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor(await floorInput(quiz, slug));
 
   return {
     title,

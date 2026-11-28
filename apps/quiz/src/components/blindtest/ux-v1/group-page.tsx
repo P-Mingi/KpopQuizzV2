@@ -7,6 +7,7 @@ import { SectionHeader } from '@/components/ux-v1/section-header';
 import { getGroupTracks, groupBlindtestCopy, groupPages } from '@/lib/growth/bt-group';
 import { SITE } from '@/lib/growth/bt-landing';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
+import { SITE_ID } from '@/lib/site/registry';
 import { modeRun } from '@/lib/ux-v1/p6/modes';
 import { jsonLdScript } from '@/lib/verse/jsonld';
 import { groupOgImage } from '@/lib/seo/og';
@@ -77,7 +78,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
           <h1 id="g3-h1">{copy.h1}</h1>
           <p className="g3-lead">{copy.lead}</p>
           {/* SEO-2 A6-03: every group page links the landing that owns "guess the kpop song" (docs/seo/TARGETS.md), with its own anchor. */}
-          <p className="g3-lead">More songs to guess: <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p>
+          {SITE_ID === 'kpop' ? <p className="g3-lead">More songs to guess: <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p> : null}
           <div className="g3-actions">
             {preset ? <BtThemePlayLoader label="Play this blindtest" /> : null}
             <UxButton href="/live" variant="ghost" size="lg" icon="users" prefetch={false}>Play it live</UxButton>

@@ -89,6 +89,60 @@ describe('A7-02: a card says the qualified title, never the bare "{group} quiz" 
     expect(read('app/(site)/q/[slug]/page.tsx')).toContain('related-quiz-name">{cardAnchorTitle({');
   });
 
+  it('a number that ends the creator title is kept, so two quizzes of one group never share a page title or a card anchor (A7-01-dup)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
+    const { cardAnchorTitle } = await import('./card-title');
+    const { qualifiedQuizTitle } = await import('./quiz-meta');
+    const { genericTitleNumber } = await import('./generic-title');
+    expect(cardAnchorTitle({ ...card, title: 'KATSEYE quiz' })).toBe('KATSEYE guess from clues quiz');
+    expect(cardAnchorTitle({ ...card, title: 'KATSEYE quiz 2' })).toBe('KATSEYE guess from clues quiz 2');
+    const page = { groupName: 'ILLIT', groupSlug: 'illit', quizType: 'multiple_choice', difficulty: 'medium', prompts: [] as string[] };
+    const a = qualifiedQuizTitle({ ...page, title: 'ILLIT quiz' });
+    const b = qualifiedQuizTitle({ ...page, title: 'ILLIT quiz 2' });
+    expect(b).toBe(`${a} 2`);
+    expect(a).not.toBe(b);
+    const anchorA = cardAnchorTitle({ title: 'ILLIT quiz', groupName: 'ILLIT', quizType: 'multiple_choice', difficulty: 'medium' });
+    const anchorB = cardAnchorTitle({ title: 'ILLIT quiz 2', groupName: 'ILLIT', quizType: 'multiple_choice', difficulty: 'medium' });
+    expect(anchorA).not.toBe(anchorB);
+    // a number that is part of the name is not a counter
+    expect(genericTitleNumber('NCT 127', 'NCT 127', 'nct-127')).toBe('');
+    expect(genericTitleNumber('NCT 127 quiz 3', 'NCT 127', 'nct-127')).toBe(' 3');
+    expect(genericTitleNumber('Katseye test 3', 'KATSEYE')).toBe(' 3');
+  });
+
+  it('the home rows, the hub side lists and the weekly table say the qualified anchor too (A7-02)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
+    const { BestRows, NewRows } = await import('@/components/home/ux-v1/quiz-rows');
+    const quiz = {
+      id: 'q1', title: 'KATSEYE quiz', slug: 'katseye-quiz', quiz_type: 'true_false', difficulty: 'easy', language: 'en', play_count: 12, total_score_sum: 0, total_completions: 0,
+      like_count: 0, created_at: '2026-10-01T00:00:00Z', group_name: 'KATSEYE', group_slug: 'katseye', display_color: '#000', text_color: '#fff', logo_url: null, fandom_name: 'EYEKON',
+      creator_username: 'mingi', creator_avatar_url: null, creator_avatar_bg: '#222', creator_avatar_text: '#fff', question_count: 7, cover_image_url: null,
+    };
+    const best = renderToStaticMarkup(h(BestRows, { quizzes: [quiz as never] }));
+    expect(best).toContain('KATSEYE true or false quiz');
+    expect(best).not.toContain('>KATSEYE quiz<');
+    const fresh = renderToStaticMarkup(h(NewRows, { quizzes: [{ ...quiz, title: 'EYEKON quiz' } as never], now: new Date('2026-10-02T00:00:00Z') }));
+    expect(fresh).toContain('KATSEYE true or false quiz');
+    expect(fresh).not.toContain('>EYEKON quiz<');
+    const hub = read('components/group/ux-v1/hub.tsx');
+    expect(hub).toContain('title={cardAnchorOf(q)}');
+    expect(hub).toContain('{cardAnchorOf(f.top)}');
+    expect(hub).toContain('groupSlug={g.slug} fandomName={g.fandom_name ?? undefined}');
+    expect(read('components/group/ux-v1/hub-plus.tsx')).not.toMatch(/\{(?:q|r\.quiz|easiest\.quiz|hardest\.quiz)\.title\}/);
+    expect(read('components/group/ux-v1/theme-page.tsx')).not.toContain('title={q.title}');
+    expect(read('components/quiz/popular-page.tsx')).toContain('title: cardAnchorOf(r.card)');
+  }, 30000);
+
+  it('a hub list shows the qualified anchor for a title that is only the fandom name plus a quiz word', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
+    vi.doMock('@/components/ux-v1/text-card', () => ({ TextCard: (p: { title: string }) => h('a', null, p.title), TextCardGrid: (p: { children: never }) => h('div', null, p.children) }));
+    const src = read('components/group/ux-v1/hub-quizzes.tsx');
+    expect(src).toContain('cardAnchorTitle({ title: q.title, groupName, groupSlug, fandomName, quizType');
+    const { cardAnchorTitle } = await import('./card-title');
+    expect(cardAnchorTitle({ title: 'EYEKON quiz', groupName: 'KATSEYE', groupSlug: 'katseye', fandomName: 'EYEKON', quizType: 'true_false', difficulty: 'easy' })).toBe('KATSEYE true or false quiz');
+    expect(cardAnchorTitle({ title: 'EYEKON quiz', groupName: 'KATSEYE', quizType: 'true_false', difficulty: 'easy' })).toBe('EYEKON quiz');
+  });
+
   it('renders the qualified anchor in a server card', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
@@ -200,13 +254,48 @@ describe('A7-06: the quality floor of the fan quizzes, behind a switch that is o
 
   it('the page and the sitemap read the same floor, only behind the switch, and never on a frozen page', () => {
     const page = read('app/(site)/q/[slug]/page.tsx');
-    expect(page).toContain('ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor({');
+    expect(page).toContain('ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor(await floorInput(quiz, slug))');
     expect(page).toContain('...(underFloor ? { robots: { index: false, follow: true } } : {}),');
     const sitemap = read('app/sitemap.ts');
     expect(sitemap).toContain('const floorTeam = ugcFloorOn() ?');
     expect(sitemap).toContain('.filter((q) => !floored(q)).map(');
+    expect(sitemap).toContain('const floored = (q: QuizRow): boolean => ugcFloorOn() && !isTopClicksFrozen(');
     // the kpop page imports a module whose name the anime floor test (quiz-floor.test.ts) does not match
     expect(page).not.toContain("seo/quiz-floor'");
+  });
+
+  it('the page and the sitemap count the questions the same way: the questions column wins over question_count (A7-06-count)', async () => {
+    const { belowUgcFloor, floorQuestionCount } = await import('./ugc-quality-floor');
+    const six = Array.from({ length: 6 }, () => ({}));
+    const three = Array.from({ length: 3 }, () => ({}));
+    // edited from 3 to 6 questions: the column still says 3, the questions say 6
+    expect(floorQuestionCount(six, 3)).toBe(6);
+    expect(belowUgcFloor({ ...base, questionCount: floorQuestionCount(six, 3) }, NOW, null)).toBe(false);
+    // edited from 6 to 3: the column still says 6, the questions say 3
+    expect(belowUgcFloor({ ...base, questionCount: floorQuestionCount(three, 6) }, NOW, null)).toBe(true);
+    expect(floorQuestionCount(undefined, 7)).toBe(7);
+    expect(floorQuestionCount(undefined, null)).toBeNull();
+    expect(read('app/sitemap.ts')).toContain('floorQuestionCount(q.questions, q.question_count)');
+    expect(read('app/(site)/q/[slug]/page.tsx')).toContain('floorQuestionCount(quiz.questions, null)');
+  });
+
+  it('an unknown explanation read or an unknown Team read never pushes a quiz below the floor by rule (b) (A7-06-failopen)', async () => {
+    const { belowUgcFloor } = await import('./ugc-quality-floor');
+    const zero = { clicks: 0, impressions: 9 };
+    expect(belowUgcFloor(base, NOW, zero)).toBe(true);
+    expect(belowUgcFloor({ ...base, verifiedExplanation: null }, NOW, zero)).toBe(false);
+    expect(belowUgcFloor({ ...base, team: null }, NOW, zero)).toBe(false);
+    // rule (a) needs neither read
+    expect(belowUgcFloor({ ...base, questionCount: 4, verifiedExplanation: null, team: null }, NOW, zero)).toBe(true);
+  });
+
+  it('the page and the sitemap pass null for a failed read', () => {
+    const page = read('app/(site)/q/[slug]/page.tsx');
+    expect(page).toContain('verifiedExplanation: explained === unknown ? null : explained !== undefined');
+    expect(page).toContain('team: team === null || team.size === 0 ? null :');
+    const sitemap = read('app/sitemap.ts');
+    expect(sitemap).toContain('verifiedExplanation: explainedFailed ? null : explainedAt.has(q.id)');
+    expect(sitemap).toContain('team: floorTeam === null || floorTeam.size === 0 ? null :');
   });
 });
 
@@ -275,6 +364,18 @@ describe('A3-05, A6-02: one owner per intent for the guess-the-idol theme', () =
     expect(TARGET_CLUSTERS.find((t) => t.url === '/guess-the-kpop-idol')?.status).toBe('live');
   });
 
+  it('the two intents differ in targets.ts too: only the article one mentions a photo (llms.txt prints it)', () => {
+    const article = TARGET_CLUSTERS.find((t) => t.url === '/articles/guess-the-kpop-idol-guide')!;
+    const quiz = TARGET_CLUSTERS.find((t) => t.url === '/guess-the-kpop-idol')!;
+    expect(article.intent).not.toBe(quiz.intent);
+    expect(article.intent).toMatch(/photo/);
+    expect(quiz.intent).not.toMatch(/photo|picture|face/);
+    expect(quiz.intent).toContain('clue quizzes');
+    const row = docs('docs/seo/TARGETS.md').split('\n').find((l) => l.startsWith('| kpop idol quiz |')) ?? '';
+    expect(row).toContain('belongs to /articles/guess-the-kpop-idol-guide');
+    expect(row).not.toContain('...');
+  });
+
   it('the article carries one line above its first H2 with the quiz link and, while the hub serves Kpopdle, the one followed Kpopdle link', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
     vi.doMock('@/lib/passerelles/open', () => ({ hubGameOpen: () => true }));
@@ -302,7 +403,10 @@ describe('A6-03: the landing that owns "guess the kpop song" is linked in contex
     const hub = read('components/blindtest/ux-v1/hub.tsx');
     expect(hub).toContain('Guess the song or the artist from a clip. Just want the song game? <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p>');
     expect(read('components/home/ux-v1/blindtest-band.tsx')).toContain('{isUxV12() ? <UxLink href="/guess-the-kpop-song" icon="arrow">Guess the K-pop song</UxLink> : null}');
-    expect(read('components/blindtest/ux-v1/group-page.tsx')).toContain('<Link href="/guess-the-kpop-song">Guess the K-pop song</Link>');
+    const group = read('components/blindtest/ux-v1/group-page.tsx');
+    expect(group).toContain('<Link href="/guess-the-kpop-song">Guess the K-pop song</Link>');
+    // the anime route renders the same component: the K-pop anchor and its URL are for kpopquiz.org only (A6-03-site)
+    expect(group).toContain("{SITE_ID === 'kpop' ? <p className=\"g3-lead\">More songs to guess:");
   });
 
   it('TARGETS keeps the owner split of 9 November and names the three places', () => {

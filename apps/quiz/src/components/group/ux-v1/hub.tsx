@@ -33,6 +33,7 @@ import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
@@ -279,9 +280,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
     <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp}>
-      {hasQuizzes ? <HubQuizzesLoader groupName={g.name} quizzes={quizzes} {...groupingProp} /> : null}
+      {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
-  ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} quizzes={quizzes} {...groupingProp} /> : null;
+  ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
   const hasFk = showMastered || showAccuracy || showFans;
   // "From the community" is a group-with-quizzes block (the prototype's empty hub
   // hides the lower band; what stays there on an empty hub is today's SEO text and
@@ -427,7 +428,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       </section>
 
       {plus && scored ? (
-        <HubPlusTop name={g.name} slug={g.slug} quizzes={quizzes} ranked={scored.ranked} belowFloor={scored.belowFloor} songs={songs} />
+        <HubPlusTop name={g.name} slug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} ranked={scored.ranked} belowFloor={scored.belowFloor} songs={songs} />
       ) : null}
 
       {/* Every quiz of the group is a real, server-rendered <a href> (12 cards, the
@@ -514,7 +515,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         <Link href={`/${f.slug}-quiz`} className="ux-rt p3-fan-name">{f.name}</Link>
                         <span className="ux-rs">
                           {quizzesLabel(f.quizzes)}
-                          {f.top ? <> · <Link href={`/q/${f.top.slug}`} prefetch={false} className="p3-fan-top">{f.top.title}</Link></> : null}
+                          {f.top ? <> · <Link href={`/q/${f.top.slug}`} prefetch={false} className="p3-fan-top">{cardAnchorOf(f.top)}</Link></> : null}
                         </span>
                       </span>
                     </div>
@@ -539,7 +540,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                       href={`/q/${q.slug}`}
                       prefetch={false}
                       lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
-                      title={q.title}
+                      title={cardAnchorOf(q)}
                       end={(
                         <time dateTime={q.created_at.slice(0, 10)}>
                           {new Date(q.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}

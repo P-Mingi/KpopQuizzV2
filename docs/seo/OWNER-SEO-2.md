@@ -24,3 +24,5 @@ SEO-2A demoted the 39 variant pages with 0 clicks (noindex,follow, out of the si
 ## A7-06: the quality floor of the fan quizzes (a switch, off)
 
 Coded in `apps/quiz/src/lib/seo/ugc-quality-floor.ts`, behind `NET_UGC_FLOOR=1` on the kpop project (Vercel, Production). Order: 1. run the two commands of `docs/o1/reports/SEO2/low-demand-lists.md`, section 2, and read the list; 2. change a threshold in the constants if wanted; 3. load the Search Console export (`--write-data`, one commit), without it only the question count (under 5) can apply; 4. set `NET_UGC_FLOOR=1` and redeploy. To turn it off, remove the variable. The pages leave the index (noindex,follow) and the sitemap together.
+
+Duplicates (A7-06, owner decision): exact duplicate fan quizzes (same group, 80 percent of the prompts equal) are merged with a 301 through `QUIZ_MERGES`, not floored. Steps: `docs/o1/reports/SEO2/low-demand-lists.md`, section 3. Nothing was merged by an agent: a merge removes a URL for good and needs production data.

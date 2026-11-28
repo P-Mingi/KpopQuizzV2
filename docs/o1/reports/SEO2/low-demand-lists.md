@@ -42,3 +42,13 @@ npx tsx src/lib/seo/ugc-floor-list.cli.ts --quizzes quizzes.csv --perf Performan
 The first prints the pages the floor would touch (slug, questions, clicks, impressions, plays) with the count. The second prints the body of `src/lib/seo/ugc-floor-search.ts` for that export: until that file holds an export (UGC_SEARCH_EXPORT is null today) rule (b) is dormant, because an unknown number of clicks is never read as zero, and only rule (a), the question count, can act when the switch is on. Rule (a) needs no export: the quizzes under 5 questions are the first rows of annex B's query (`order by n_questions asc`).
 
 The owner's order: read the list, change a threshold in the constants if he wants, load the export (one commit), then set `NET_UGC_FLOOR=1`.
+
+## 3. A7-06, exact duplicates (an owner decision, nothing done in code)
+
+The audit also asks that exact duplicate fan quizzes (same group, 80 percent or more of the prompts equal) are merged by a 301, not floored. This is left to the owner because a merge deletes a URL for good and needs the data of production, which an agent of this lot cannot read. How to find the pairs:
+
+1. Run the query of audit A7 annex B (the published `/q/` quizzes of one group with their question counts and plays) and keep the groups with two or more quizzes.
+2. For each pair of one group, compare the prompts (`questions[].question`) after `normalizeTitle`-style folding (lowercase, no accents, no punctuation); a pair with 80 percent or more equal prompts is a duplicate.
+3. For each pair, keep the quiz with more plays (then more likes, then the older slug) as the target; the other is one entry in `QUIZ_MERGES` (`apps/quiz/src/lib/seo/quiz-redirects.ts`), which gives the 301 and drops the URL from the sitemap (the sitemap already skips a merged slug). One entry per merge, one reviewed commit; a slug change always ships with its 301 (rule 9.4).
+
+Until then the sitemap already lists only one quiz per (title, question count) (duplicate-title guard in `app/sitemap.ts`).

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { UxLink } from '@/components/ux-v1/button';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { generationLabel, renderableRows, resolveSource } from '@/lib/hubs/hub-plus';
 import { GROUP_MIN_ATTEMPTS, LEVEL_BANDS, LEVEL_LABEL, LEVEL_MIN_ATTEMPTS, monthYear } from '@/lib/hubs/hub-scores';
 import { groupByTopic } from '@/lib/hubs/topics';
@@ -32,15 +33,19 @@ function Sources({ sources }: { sources: ResolvedSource[] }): React.ReactElement
 interface TopProps {
   name: string;
   slug: string;
-  quizzes: Array<ScoredQuizRow & { slug: string; title: string }>;
+  /** groups.fandom_name: a title that is only the fandom name plus a quiz word gets the qualified anchor too (SEO-2 A7-02). */
+  fandomName?: string | undefined;
+  quizzes: Array<ScoredQuizRow & { slug: string; title: string; difficulty?: string }>;
   ranked: RankedQuiz[];
   belowFloor: number;
   songs: number;
 }
 
 /** "Pick a {Group} quiz by level", "{Group} quizzes by topic", "Guess the {Group} song", "Newest {Group} quizzes". */
-export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: TopProps): React.ReactElement | null {
+export function HubPlusTop({ name, slug, fandomName, quizzes, ranked, belowFloor, songs }: TopProps): React.ReactElement | null {
   if (quizzes.length === 0) return null;
+  const anchor = (q: ScoredQuizRow & { title: string; difficulty?: string }): string => cardAnchorTitle({ title: q.title, groupName: name, groupSlug: slug, fandomName, quizType: q.quiz_type, difficulty: q.difficulty });
+  const bySlugRow = new Map(quizzes.map((q) => [q.slug, q]));
   const rankedBySlug = new Map(ranked.map((r) => [r.quiz.slug, r]));
   const topics = groupByTopic(quizzes);
   const easiest = ranked[0] ?? null;
@@ -54,7 +59,7 @@ export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: T
         <h2 id="p3x-level-h" className="ux-h2">Pick a {name} quiz by level</h2>
         {easiest && hardest ? (
           <p className="p3x-lede">
-            By fan scores, the easiest {name} quiz is <Link href={`/q/${easiest.quiz.slug}`} prefetch={false}>{easiest.quiz.title}</Link> ({easiest.avg}% average over {num(easiest.attempts)} attempts) and the hardest is <Link href={`/q/${hardest.quiz.slug}`} prefetch={false}>{hardest.quiz.title}</Link> ({hardest.avg}% over {num(hardest.attempts)} attempts).
+            By fan scores, the easiest {name} quiz is <Link href={`/q/${easiest.quiz.slug}`} prefetch={false}>{anchor(bySlugRow.get(easiest.quiz.slug) ?? easiest.quiz)}</Link> ({easiest.avg}% average over {num(easiest.attempts)} attempts) and the hardest is <Link href={`/q/${hardest.quiz.slug}`} prefetch={false}>{anchor(bySlugRow.get(hardest.quiz.slug) ?? hardest.quiz)}</Link> ({hardest.avg}% over {num(hardest.attempts)} attempts).
           </p>
         ) : null}
         <p className="p3x-note">
@@ -71,7 +76,7 @@ export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: T
                 {ranked.map((r) => (
                   <tr key={r.quiz.slug}>
                     <td><span className={`p3x-lvl is-${r.level}`}>{LEVEL_LABEL[r.level]}</span></td>
-                    <td><Link href={`/q/${r.quiz.slug}`} prefetch={false}>{r.quiz.title}</Link></td>
+                    <td><Link href={`/q/${r.quiz.slug}`} prefetch={false}>{anchor(bySlugRow.get(r.quiz.slug) ?? r.quiz)}</Link></td>
                     <td className="is-num">{r.avg}%</td>
                     <td className="is-num">{num(r.attempts)}</td>
                   </tr>
@@ -100,7 +105,7 @@ export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: T
                     const r = rankedBySlug.get(q.slug);
                     return (
                       <li key={q.slug}>
-                        <Link href={`/q/${q.slug}`} prefetch={false}>{q.title}</Link>
+                        <Link href={`/q/${q.slug}`} prefetch={false}>{anchor(q)}</Link>
                         {r ? <span className="p3x-meta"> · {LEVEL_LABEL[r.level]}, {r.avg}% average</span> : null}
                       </li>
                     );
@@ -122,7 +127,7 @@ export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: T
           ) : null}
           {guessQuizzes.length > 0 ? (
             <ul className="p3x-list">
-              {guessQuizzes.map((q) => <li key={q.slug}><Link href={`/q/${q.slug}`} prefetch={false}>{q.title}</Link></li>)}
+              {guessQuizzes.map((q) => <li key={q.slug}><Link href={`/q/${q.slug}`} prefetch={false}>{anchor(q)}</Link></li>)}
             </ul>
           ) : null}
           <p className="p3x-note">More artists: <UxLink href="/guess-the-kpop-song">Guess the K-pop song</UxLink></p>
@@ -134,7 +139,7 @@ export function HubPlusTop({ name, slug, quizzes, ranked, belowFloor, songs }: T
         <ul className="p3x-list p3x-dated">
           {newest.map((q) => (
             <li key={q.slug}>
-              <Link href={`/q/${q.slug}`} prefetch={false}>{q.title}</Link>
+              <Link href={`/q/${q.slug}`} prefetch={false}>{anchor(q)}</Link>
               <time dateTime={q.created_at.slice(0, 10)}>{new Date(q.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time>
             </li>
           ))}

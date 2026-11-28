@@ -11,6 +11,7 @@ import { GENRE, IS_KPOP, titleCase } from '@/lib/site/genre';
 import { SITE } from '@/lib/site/registry';
 
 import type { PopularWindow, PopularResult } from '@/lib/db/queries/popular';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 import { listRobots } from '@/lib/seo/list-noindex';
 
 import type { Metadata } from 'next';
@@ -81,7 +82,7 @@ export function weeklyAnswer(result: PopularResult, asOf: string): { text: strin
   const plays = (n: number): string => n.toLocaleString('en-US');
   return {
     text: `${top.card.title} is the most played ${GENRE} quiz this week, with ${plays(top.windowPlays)} plays in the last 7 days. The table below ranks the ${rows.length} quizzes with the most plays, counted from real plays on ${SITE.url.replace(/^https?:\/\//, '')} and refreshed every hour. Figures are as of ${asOf}.`,
-    table: rows.map((r, i) => ({ rank: i + 1, title: r.card.title, slug: r.card.slug, group: r.card.group_name ?? null, plays: plays(r.windowPlays) })),
+    table: rows.map((r, i) => ({ rank: i + 1, title: cardAnchorOf(r.card), slug: r.card.slug, group: r.card.group_name ?? null, plays: plays(r.windowPlays) })),
   };
 }
 

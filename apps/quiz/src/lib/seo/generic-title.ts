@@ -55,3 +55,19 @@ export const TYPE_QUALIFIER: Record<string, string> = {
   image: 'picture',
   intruder: 'odd one out',
 };
+
+/**
+ * The number that ends a generic title ("ILLIT quiz 2" gives " 2", "ILLIT quiz" gives ""). A qualified title keeps it, so two quizzes of one
+ * group with the same format and topic still get two different titles and two different card anchors (SEO-2 A7-01). A number that belongs to
+ * the name ("NCT 127") is not counted: the name is taken out first.
+ */
+export function genericTitleNumber(title: string, groupName: string, groupSlug?: string | null, fandomName?: string | null): string {
+  let t = ' ' + normalizeTitle(title);
+  const names = [groupName, groupSlug ?? '', fandomName ?? ''].map(normalizeTitle).filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const n of names) {
+    const at = t.indexOf(' ' + n);
+    if (at >= 0) { t = t.slice(0, at) + t.slice(at + 1 + n.length); break; }
+  }
+  const m = /(?:^| )(\d{1,3})$/.exec(t.trim());
+  return m ? ` ${m[1]}` : '';
+}

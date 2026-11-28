@@ -23,7 +23,7 @@ import { isListNoindex } from '@/lib/seo/list-noindex';
 import { isDemotedPath } from '@/lib/seo/demand-gate';
 import { QUIZ_GONE, QUIZ_MERGES } from '@/lib/seo/quiz-redirects';
 import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
-import { belowUgcFloor, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
 import { getTeamIds } from '@/lib/editorial/accounts';
 
 import type { MetadataRoute } from 'next';
@@ -221,6 +221,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 15s is generous (sitemap usually finishes <5s) and well under Vercel's
     // 60s per-page build cap. On timeout we emit just the static URLs below.
     type Row = { data: Array<Record<string, unknown>> | null };
+    // SEO-2 A7-06: a failed read of the explanation dates is not 'no explanation' for the floor (lib/seo/ugc-quality-floor.ts).
+    let explainedFailed = false;
     type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; question_count: number | null; play_count: number | null; like_count: number | null; total_completions: number | null; creator_id: string | null };
     const SITEMAP_BATCH_TIMEOUT_MS = 15000;
     const timeoutSentinel = Symbol('sitemap-batch-timeout');
@@ -239,6 +241,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // SEO phase 1: a quiz's lastmod moves when it gets a verified explanation (a material change).
         // A failed read keeps created_at for every quiz, never fails the sitemap.
         readExplanationDates(supabase).catch((err: unknown) => {
+          explainedFailed = true;
           console.warn('[sitemap] explanation dates failed, created_at only:', err instanceof Error ? err.message : err);
           return new Map<string, number>();
         }),
@@ -347,11 +350,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return { url: `${SITE_URL}/${t.slug}`, lastModified: new Date(newest), changeFrequency: 'weekly' as const, priority: 0.7 };
     });
     // SEO-2 A7-06: the quality floor of the fan quizzes leaves the sitemap with the page's noindex (lib/seo/ugc-quality-floor.ts), behind NET_UGC_FLOOR (off:
-    // this is the same list as before). A quiz of top-clicks-freeze.ts is never floored. A failed read of the Team accounts keeps the quiz listed.
+    // this is the same list as before). A quiz of top-clicks-freeze.ts is never floored. A failed read of the Team accounts or of the explanation dates leaves rule (b) off for every quiz (rule (a) needs neither).
     const floorTeam = ugcFloorOn() ? await getTeamIds().catch(() => null) : null;
-    const floored = (q: QuizRow): boolean => floorTeam !== null && !isTopClicksFrozen(`/q/${q.slug}`) && belowUgcFloor({
-      slug: q.slug, questionCount: q.question_count, createdAt: q.created_at, completedPlays: q.total_completions ?? 0,
-      team: q.creator_id !== null && floorTeam.has(q.creator_id), verifiedExplanation: explainedAt.has(q.id),
+    const floored = (q: QuizRow): boolean => ugcFloorOn() && !isTopClicksFrozen(`/q/${q.slug}`) && belowUgcFloor({
+      // The same count as the page (its questions column), not the question_count column, which the edit route does not keep up to date.
+      slug: q.slug, questionCount: floorQuestionCount(q.questions, q.question_count), createdAt: q.created_at, completedPlays: q.total_completions ?? 0,
+      team: floorTeam === null || floorTeam.size === 0 ? null : q.creator_id !== null && floorTeam.has(q.creator_id),
+      verifiedExplanation: explainedFailed ? null : explainedAt.has(q.id),
     });
     quizPages = [...bestByTitle.values()].filter((q) => !floored(q)).map((q) => ({
       url: `${SITE_URL}/q/${q.slug}`,
