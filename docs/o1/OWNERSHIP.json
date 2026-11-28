@@ -552,7 +552,8 @@
     "apps/quiz/e2e/community/**",
     "apps/quiz/e2e/fixtures/gifs/**",
     "docs/community/**",
-    "apps/quiz/public/robots.txt"
+    "apps/quiz/public/robots.txt",
+    "docs/seo/TARGETS.md"
   ],
   "CMD": [
     "apps/quiz/src/**",
