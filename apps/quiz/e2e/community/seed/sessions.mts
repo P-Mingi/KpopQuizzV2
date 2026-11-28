@@ -27,9 +27,11 @@ const fixtures = JSON.parse(fs.readFileSync(O1, 'utf8')) as { users: Array<{ key
 // who (key of the state file) -> fixture username, and whether the state must be aal2
 const CAST: Array<{ key: string; username: string; aal2?: boolean }> = [
   { key: 'a', username: 'o1_kpop_heavy' }, { key: 'b', username: 'o1_dual' }, { key: 'new', username: 'o1_kpop_only' },
-  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'owner', username: 'mingi', aal2: true },
-  // the moderator of the Anime Lounge at aal2: the staff session of gifs.spec on the anime build (mod2 stays the aal1 moderator of mod-queue.spec)
-  { key: 'anime-staff', username: 'o1_anime_new', aal2: true },
+  { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'owner', username: 'mingi', aal2: true },
+  // o1_anime_new twice: the moderator of the Anime Lounge at aal2 (the staff session of gifs.spec on the anime build) and the same fan at aal1 (mod2, the moderator
+  // without two-step sign-in of mod-queue.spec). The aal2 one comes first and mod2 last: a TOTP verify (mfa.verify) deletes every other session of the user, so
+  // an aal1 session minted before it is gone (the page then shows the signed-out header and the spec fails).
+  { key: 'anime-staff', username: 'o1_anime_new', aal2: true }, { key: 'mod2', username: 'o1_anime_new' },
 ];
 
 const b32 = (s: string): Buffer => {
