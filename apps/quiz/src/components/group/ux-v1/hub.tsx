@@ -34,7 +34,10 @@ import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
+import { activeHubEvents } from '@/lib/seo/hub-events';
+import { buildHubIntro } from '@/lib/seo/hub-intro';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
+import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
@@ -186,6 +189,12 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const asOf = new Date().toISOString();
   const scored = plus ? rankByMeasuredScore(quizzes) : null;
   const pooled = plus ? pooledScore(quizzes) : null;
+  // SEO-2B, A4-04 (rulebook 1.4, 5.4): a group hub with no curated seo_intro opens with its own paragraph (lib/seo/hub-intro.ts): what the act is,
+  // in a sentence its Wikipedia article and its Wikidata item agree on, with both linked; what its published quizzes cover; where to start.
+  // Read only when the published list was read (a failed read keeps today's default sentence on the counter).
+  const hubIntro = slots || cat || plus || g.seo_intro || got.quizzes === READ_FAILED
+    ? null
+    : buildHubIntro({ slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null });
   const intro = slots
     ? slots.intro
     : cat
@@ -193,7 +202,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     : plus && pooled
       ? hubPlusAnswer({ name: g.name, scope: plus.scope, published, pooledAvg: pooled.avg, attempts: pooled.attempts, songs, asOfMonth: monthYear(asOf) })
       // SEO-2 R1-G3 (rule 4.2): the default intro of a hub with no curated one counts the published list too (gc), like the lead and the FAQ; only a failed read keeps the counter.
-      : g.seo_intro || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
+      : g.seo_intro || hubIntro?.text || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
+  // The sources of the opening sentence, linked right after it (rulebook 3.8); none for a curated or default intro.
+  const introSources = hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
+  // SEO-2B, A6-06: the dated, sourced lines of the year-end shows the group is announced for (lib/seo/hub-events.ts), until each show's day.
+  const events = slots || cat ? [] : activeHubEvents(g.slug, new Date());
   const hasQuizzes = published > 0;
   const isEmptyGroup = !hasQuizzes;
   const mostPlayedSlug = initialQuizzes[0]?.slug ?? quizzes[0]?.slug ?? null;
@@ -296,7 +309,18 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const aboutSection = hasAbout ? (
     <section aria-labelledby="p3-about-h">
       <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2>
-      {answerLead ? (
+      {answerLead && events.length > 0 ? (
+        <div className="p3-prose">
+          <p>{answerLead}</p>
+          {g.seo_intro && !category ? <p>{g.seo_intro}</p> : null}
+          {events.map((e) => (
+            <p key={e.until} className="p3-event">
+              {e.line(g.name)}{' '}
+              <SourceLinks sources={e.sources} />
+            </p>
+          ))}
+        </div>
+      ) : answerLead ? (
         <div className="p3-prose">
           <p>{answerLead}</p>
           {g.seo_intro && !category ? <p>{g.seo_intro}</p> : null}
@@ -397,7 +421,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               {slots?.h1 ? <span className="p3-h1-tail">{slots.h1.tail}</span> : <span className="p3-h1-tail">Test How Well You Know {knowSubject(g.slug, g.name)}</span>}
             </h1>
           )}
-          <p className="p3-lead">{intro}</p>
+          {introSources.length > 0 ? (
+            <p className="p3-lead">{intro}{' '}<SourceLinks sources={introSources} /></p>
+          ) : <p className="p3-lead">{intro}</p>}
           <div className="p3-actions" id="ghub-play">
             {isEmptyGroup ? (
               <>
@@ -655,6 +681,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         })),
       })}
     </UxPage>
+  );
+}
+
+/** SEO-2B (rulebook 3.8): the sources of a fact, linked right after it, as the sourced trivia pages print them. */
+function SourceLinks({ sources }: { sources: ReadonlyArray<{ label: string; url: string }> }): React.ReactElement {
+  return (
+    <span className="p3-src">
+      {sources.length > 1 ? 'Sources: ' : 'Source: '}
+      {sources.map((s, i) => (
+        <span key={s.url}>{i > 0 ? ', ' : null}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></span>
+      ))}
+      .
+    </span>
   );
 }
 

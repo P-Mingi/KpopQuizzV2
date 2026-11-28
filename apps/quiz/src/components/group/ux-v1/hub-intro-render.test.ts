@@ -1,0 +1,167 @@
+// SEO-2B, A4-04 and A6-06: the opening paragraph and the dated event line of a kpopquiz.org group hub, as the page renders them. The hub is walked
+// like the Flight serializer writes it (the method of hub-jsonld.test.ts, whose fixture this file copies with no curated seo_intro): the lead is
+// the sourced sentence of lib/seo/hub-intro.ts with its two sources linked, the CollectionPage description is the same text, the event line
+// shows with its sources until the show day and is gone the day after, and a curated seo_intro still wins.
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { clientRefsOf, flightTree } from '@/lib/o1-flight-tree';
+import { buildHubIntro } from '@/lib/seo/hub-intro';
+
+import type { FlightValue } from '@/lib/o1-flight-tree';
+import type { Group } from '@/lib/db/types';
+
+const SRC = fileURLToPath(new URL('../../..', import.meta.url));
+const hubRead = vi.hoisted(() => ({ fails: false }));
+const flags = globalThis as { __v12?: boolean };
+
+const group = (over: Partial<Group>): Group => ({
+  id: 7, name: 'ILLIT', slug: 'illit', fandom_name: 'GLLIT', display_color: '#7c3aed', text_color: '#ffffff', logo_url: null,
+  quiz_count: 99, // the denormalised counter, deliberately WRONG: the page must never print it
+  total_plays: 100, seo_intro: null, is_custom: false, needs_review: false, created_by_user: false, created_at: '2025-03-05T10:00:00Z', generation: null, ...over,
+});
+
+const row = (i: number): Record<string, unknown> => ({
+  slug: `illit-quiz-number-${i}`, title: ['ILLIT members quiz', 'Guess the ILLIT song', 'ILLIT debut era quiz'][i - 1]!, quiz_type: 'multiple_choice', difficulty: ['easy', 'medium', 'hard'][i - 1]!, play_count: 100 - i, like_count: 1,
+  total_score_sum: 100, total_completions: 10, question_count: 10, created_at: `2026-10-0${i}T12:00:00Z`,
+});
+const HUB_QUIZZES = [1, 2, 3].map(row);
+const CARDS = HUB_QUIZZES.map((q, i) => ({
+  id: `q-${i}`, title: q.title, slug: q.slug, quiz_type: 'multiple_choice', difficulty: 'easy', language: 'en', play_count: 10, total_score_sum: 1, total_completions: 1, like_count: 0,
+  created_at: q.created_at, group_name: 'ILLIT', group_slug: 'illit', display_color: '#7c3aed', text_color: '#fff', logo_url: null, fandom_name: 'GLLIT',
+  creator_username: 'fan', creator_avatar_url: null, creator_avatar_bg: '#222', creator_avatar_text: '#fff', creator_xp: 1, question_count: 10, cover_image_url: null,
+}));
+
+vi.mock('@/lib/db/queries/quizzes', () => ({ getQuizzesByGroup: async () => CARDS }));
+vi.mock('@/lib/db/queries/related-quizzes', () => ({ getRelatedQuizzes: async () => [] }));
+vi.mock('@/lib/db/queries/trivia', () => ({ hasTriviaPage: async () => false, TRIVIA_MIN_FACTS: 9 }));
+vi.mock('@/lib/db/queries/group-hub', () => ({
+  getGroupNameAllGame: async () => ({ slug: 'illit-name-all', members: [{ name: 'Yunah', photoUrl: null }], count: 5 }),
+  getGroupBlindtestInfo: async () => ({ qualifies: false, songs: 0 }),
+  getGroupWarRank: async () => null,
+  getGroupActiveComeback: async () => null,
+  getGroupMvPulse: async () => null,
+  getGroupFanKnowledge: async () => ({ masteredCount: 0, avgAccuracy: null, trackedPlays: 0, topFans: [] }),
+}));
+vi.mock('@/lib/db/queries/group-freshness', async (orig) => ({ ...(await orig<object>()), getGroupContentDate: async () => '2026-10-01T00:00:00Z' }));
+vi.mock('@/lib/ux-v1/p3/data', () => ({
+  getHubQuizzes: async () => { if (hubRead.fails) throw new Error('read failed'); return HUB_QUIZZES; },
+  getGroupsIndex: async () => [],
+  getPlayableSongs: async () => ({}),
+  getGroupCommentsWithTeam: async () => [],
+}));
+vi.mock('@/lib/ux-v1/p3/growth-data', () => ({ getHubGrowth: async () => null }));
+// failClosed() shortens the page revalidate through unstable_cache, which needs the Next runtime; the test keeps its read-failure path and nothing else.
+vi.mock('@/lib/ux-v1/p3/reads', async (orig) => ({ ...(await orig<object>()), failClosed: async () => {} }));
+vi.mock('@/lib/ux-v12', () => ({ isUxV12: () => false }));
+
+let refs: Map<unknown, string>;
+// The first import of hub.tsx is slow; it is paid here (the hook budget), not inside the first test.
+beforeAll(async () => {
+  await import('@/components/group/ux-v1/hub');
+  const found = await clientRefsOf(['components/group/ux-v1/hub.tsx'].map((f) => `${SRC}${f}`));
+  expect(found.unloaded).toEqual([]);
+  refs = found.refs;
+}, 60_000);
+
+async function render(g: Group): Promise<FlightValue> {
+  flags.__v12 = false;
+  const { GroupHubV11 } = await import('@/components/group/ux-v1/hub');
+  return flightTree(await GroupHubV11({ group: g }), { client: refs });
+}
+
+/** Every ld+json script of a Flight tree, parsed. */
+function ldBlocks(tree: FlightValue): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) {
+      if (v[0] === '$' && v[1] === 'script' && typeof v[3] === 'object' && v[3] !== null && !Array.isArray(v[3]) && v[3].type === 'application/ld+json') {
+        out.push(JSON.parse(((v[3].dangerouslySetInnerHTML as { __html: string }).__html)) as Record<string, unknown>);
+        return;
+      }
+      for (const x of v) walk(x);
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
+  };
+  walk(tree);
+  return out;
+}
+
+/** Every element [tag, props] of the tree whose className holds `cls`. */
+function elements(tree: FlightValue, cls: string): Array<Record<string, FlightValue>> {
+  const out: Array<Record<string, FlightValue>> = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) {
+      if (v[0] === '$' && typeof v[3] === 'object' && v[3] !== null && !Array.isArray(v[3]) && typeof v[3].className === 'string' && v[3].className.split(' ').includes(cls)) out.push(v[3] as Record<string, FlightValue>);
+      for (const x of v) walk(x);
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
+  };
+  walk(tree);
+  return out;
+}
+
+/** The links (href and text) inside an element's props. */
+function links(props: FlightValue): Array<{ href: string; text: string }> {
+  const out: Array<{ href: string; text: string }> = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) {
+      if (v[0] === '$' && v[1] === 'a' && typeof v[3] === 'object' && v[3] !== null && !Array.isArray(v[3])) out.push({ href: String(v[3].href), text: String(v[3].children) });
+      for (const x of v) walk(x);
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
+  };
+  walk(props);
+  return out;
+}
+
+const strings = (v: FlightValue): string => {
+  const s: string[] = [];
+  const walk = (x: FlightValue): void => {
+    if (typeof x === 'string') s.push(x);
+    else if (Array.isArray(x)) for (const y of x) walk(y);
+    else if (x && typeof x === 'object') for (const y of Object.values(x)) walk(y);
+  };
+  walk(v);
+  return s.join('');
+};
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe('the opening paragraph of a hub with no curated seo_intro (A4-04)', () => {
+  it('is the sourced ILLIT paragraph, its sources linked after it, and the CollectionPage description is the same text', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'));
+    const tree = await render(group({}));
+    const want = buildHubIntro({ slug: 'illit', name: 'ILLIT', quizzes: HUB_QUIZZES.map((q) => ({ title: String(q.title), difficulty: String(q.difficulty) })), blindtest: false, sourcedTrivia: false })!;
+    expect(want.text.startsWith('ILLIT is a Belift Lab girl group')).toBe(true);
+    const [lead] = elements(tree, 'p3-lead');
+    expect(strings(lead!.children!).startsWith(want.text)).toBe(true);
+    expect(links(lead!.children!)).toEqual([
+      { href: 'https://en.wikipedia.org/wiki/Illit', text: 'Wikipedia' },
+      { href: `https://www.wikidata.org/wiki/${want.sources[1]!.url.split('/').pop()}`, text: 'Wikidata' },
+    ]);
+    const page = ldBlocks(tree).find((b) => b['@type'] === 'CollectionPage') as { description: string };
+    expect(page.description).toBe(want.text);
+    expect(JSON.stringify(tree)).not.toMatch(/impossible deep cuts|plays and counting/);
+  });
+
+  it('a curated seo_intro still wins, with no source line', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'));
+    const tree = await render(group({ seo_intro: 'Test your ILLIT knowledge.' }));
+    const [lead] = elements(tree, 'p3-lead');
+    expect(strings(lead!.children!)).toBe('Test your ILLIT knowledge.');
+    expect(elements(tree, 'p3-src')).toHaveLength(0);
+  });
+});
+
+describe('the dated event line of the About section (A6-06)', () => {
+  it('shows the Kohaku line with its sources before the show, and nothing the day after', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-03T12:00:00Z'));
+    const before = await render(group({}));
+    const [line] = elements(before, 'p3-event');
+    expect(strings(line!.children!)).toContain('ILLIT is in the lineup of the 77th NHK Kohaku Uta Gassen on December 31, 2026, its third Kohaku in a row.');
+    expect(links(line!.children!).map((l) => l.text)).toEqual(['Sports Kyunghyang', 'Wikipedia', 'NHK']);
+    vi.setSystemTime(new Date('2027-01-01T00:30:00Z'));
+    expect(elements(await render(group({})), 'p3-event')).toHaveLength(0);
+  });
+});

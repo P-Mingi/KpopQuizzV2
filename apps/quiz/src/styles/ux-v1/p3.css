@@ -98,6 +98,9 @@
 .p3-members li > span:last-child { display: block; font-size: 14px; font-weight: 500; line-height: 1.6; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p3-member-face { display: grid; place-items: center; width: 80px; height: 80px; margin: 0 auto; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--ux-surface-2); box-shadow: var(--ux-photo-edge); font-size: 20px; font-weight: 700; color: var(--ux-muted); }
 .p3-updated { font-size: 13px; line-height: 1.6; color: var(--ux-muted); margin-top: 16px; }
+/* SEO-2B (A4-04, A6-06): the sources linked right after a fact of the hub lead or of an event line. */
+.p3-src { font-size: 13px; color: var(--ux-muted); white-space: normal; }
+.p3-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .p3-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 20px; }
 .p3-faq { margin-top: 56px; }
 .p3-faq > h2 { margin-bottom: 8px; }

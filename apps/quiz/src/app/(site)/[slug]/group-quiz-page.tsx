@@ -38,7 +38,9 @@ export function generateDefaultIntro(group: Group): string {
   // W3: lead with the exact "{group} quizzes" anchor (body-copy keyword prominence).
   // Only used when a group has no curated seo_intro, so the high-value hubs that
   // carry their own intro are untouched.
-  return `${group.name} quizzes, made by fans who actually know ${group.name}: play ${atLeast(group.quiz_count)} free tests, from easy trivia to impossible deep cuts, and prove you're a real ${group.fandom_name}. ${group.total_plays.toLocaleString('en-US')} plays and counting.`;
+  // SEO-2B, A4-04 step 2 (rulebook 3.7, 4.2): no unanchored superlative ("impossible deep cuts") and no exact play count outside the helper
+  // ("N plays and counting"). The UX hub opens with lib/seo/hub-intro.ts and keeps this sentence only when its quiz list could not be read.
+  return `${group.name} quizzes made by fans: ${atLeast(group.quiz_count)} free tests about ${group.name}. Start with the most played one.`;
 }
 
 // W2: hub FAQ built from REAL group facts only, reusing the hero's gates so a
