@@ -1,7 +1,8 @@
 -- scratch-events.sql: an ended event and a cancelled event in STAY space, for the card states of board S33 (crops 5 and 6) on o1-scratch.
 -- SCRATCH ONLY: never production, never o1-dev. Every write goes through cm_event_upsert as the fixture `mingi` (LC01 owner), so the cancel path is the real one.
 -- Run after scratch-seed.sql. One DO block, no temp table, every UPDATE and DELETE has a WHERE (there is none). The dates are refreshed on every run (the ended
--- event is always 2 hours old, so it stays inside the 24 hours of "Read the room"); nothing else changes on a second run.
+-- event is always 2 hours old, so it stays inside the 24 hours of "Read the room", and its status is reset to 'scheduled' each run, so a daily pass that made it
+-- 'done' does not break the self-check); nothing else changes on a second run.
 --   'Office hours with Mingi'      scheduled, ended 2 hours ago: the Ended card with "Read the room" (the daily pass would make it 'done' after the end)
 --   'Quiz night, second round'     cancelled by @mingi in 3 days with the note "See you next Friday." : the Cancelled card
 -- Verify: the list of the space holds both with the cancelled one carrying the handle `mingi` and the note.
@@ -20,7 +21,7 @@ begin
   -- The ended event.
   select id into v_e from public.cm_events where space_id = v_stay and title = 'Office hours with Mingi' order by id limit 1;
   perform public.cm_event_upsert(p_actor => u_owner, p_space => v_stay, p_kind => 'office_hours', p_title => 'Office hours with Mingi',
-    p_starts_at => now() - interval '3 hours', p_ends_at => now() - interval '2 hours', p_event => v_e, p_body => 'Ask anything about the space.');
+    p_starts_at => now() - interval '3 hours', p_ends_at => now() - interval '2 hours', p_event => v_e, p_body => 'Ask anything about the space.', p_status => 'scheduled');
 
   -- The cancelled event: created, then cancelled with its note (the first cancel records who and the note).
   select id into v_e from public.cm_events where space_id = v_stay and title = 'Quiz night, second round' order by id limit 1;

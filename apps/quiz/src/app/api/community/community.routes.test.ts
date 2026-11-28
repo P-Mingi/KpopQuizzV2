@@ -400,6 +400,18 @@ describe('requests and events', () => {
     expect(ok.status).toBe(200);
     expect(CAST.lucie!.handle).toBe('lucie_stay');
   });
+  it('events: what the editor sends for a room kind (no channel, spoiler_room) opens the room with the option; a moderator is refused; a second room is limit_reached', async () => {
+    const at = (ms: number): string => new Date(d.store.now() + ms).toISOString();
+    const body = { space: d.world.space.stay, kind: 'episode', title: 'Episode night', starts_at: at(3600_000), ends_at: at(2 * 86400_000), spoiler_room: true };
+    as('lucie');
+    expect((await eventsPOST(req('POST', '/api/community/events', body))).status).toBe(403);
+    as('dawoon');
+    const made = (await (await eventsPOST(req('POST', '/api/community/events', body))).json()) as { event: { channel_id: number | null; spoiler_room: boolean; status: string } };
+    expect(made.event.channel_id).not.toBeNull();
+    expect([made.event.spoiler_room, made.event.status]).toEqual([true, 'scheduled']);
+    expect(d.store.channels.find((c: { id: number }) => c.id === made.event.channel_id)).toMatchObject({ kind: 'event', slug: 'episode-night', spoiler_room: true });
+    expect((await eventsPOST(req('POST', '/api/community/events', { ...body, kind: 'comeback', title: 'Comeback week' }))).status).toBe(409);
+  });
   it('events: the spoiler option reaches the room, a cancel keeps its note, the list gives the canceller as a handle and keeps an ended event', async () => {
     const at = (ms: number): string => new Date(d.store.now() + ms).toISOString();
     type Ev = { id: number; title: string; status: string; live: boolean; cancelled_by: string | null; spoiler_room: boolean };

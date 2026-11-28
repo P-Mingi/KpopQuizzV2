@@ -32,18 +32,36 @@ function Switch({ label, sub, on, onChange }: { label: string; sub?: string; on:
   );
 }
 
-const DATE_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-/** " on 23 Nov 2026" when the viewer state carries the date (R-C-21), "" until then: the line is then printed without a date, never an invented one. */
-function recordDate(iso: string | null | undefined): string {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+/** " on 23 Nov 2026" when the viewer state carries the date (R-C-21), "" until then: the line is then printed without a date, never an invented one. Three-letter months, as on board S36 (en-GB would print "Sept"). */
+export function recordDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const t = Date.parse(iso);
-  return Number.isNaN(t) ? '' : ` on ${DATE_FMT.format(new Date(t))}`;
+  if (Number.isNaN(t)) return '';
+  const d = new Date(t);
+  return ` on ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /** "A", "A and B", "A, B and C". */
 const joinAnd = (xs: readonly string[]): string => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 /** The label fans read ("STAY space"): the one the labelled viewer state carries, else the group name. */
 const labelOf = (s: CmViewerSpaceLabelled): string => s.label ?? s.name;
+
+/** "Your record" (board S36): the rules date, the age date, then the reports, in that order. A date is printed only when the viewer state carries it. */
+export function RecordLines({ me, reports }: { me: CmViewerState; reports: CmReportSummary | null }): React.ReactElement {
+  return (
+    <>
+      <p className="cm-small">{me.rules.accepted_version !== null ? `Rules accepted${recordDate(me.rules_accepted_at)}` : 'Rules not accepted yet'} <Link href="/community/rules">Read the rules</Link></p>
+      <p className="cm-small">{`Age declared${recordDate(me.age_declared_at)} \u00B7`} <Link href="/contact">Contact us to correct it</Link></p>
+      {reports && reports.total > 0 ? (
+        <div data-testid="my-reports">
+          <p className="cm-small">Your reports: {reports.total} this month, {reports.led_to_action} led to action</p>
+          <ul className="cm-list">{reports.items.map((r) => <li key={r.id} className="cm-small" style={{ padding: '6px 0' }}>{REPORT_REASON_TEXT[r.reason]} {'\u00B7'} {r.status === 'actioned' ? 'A moderator acted' : r.status === 'dismissed' ? 'No action needed' : 'Waiting for a moderator'}</li>)}</ul>
+        </div>
+      ) : null}
+    </>
+  );
+}
 
 function Inner(): React.ReactElement | null {
   const v = useCmViewer();
@@ -120,14 +138,7 @@ function Inner(): React.ReactElement | null {
       <p className="cm-hint">Blocks and mutes work on every Bunnyverse site. They are never told.</p>
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your record</h3>
-      <p className="cm-small">{me.rules.accepted_version !== null ? `Rules accepted${recordDate(me.rules_accepted_at)}` : 'Rules not accepted yet'} <Link href="/community/rules">Read the rules</Link></p>
-      {reports && reports.total > 0 ? (
-        <div data-testid="my-reports">
-          <p className="cm-small">Your reports: {reports.total} this month, {reports.led_to_action} led to action</p>
-          <ul className="cm-list">{reports.items.map((r) => <li key={r.id} className="cm-small" style={{ padding: '6px 0' }}>{REPORT_REASON_TEXT[r.reason]} {'\u00B7'} {r.status === 'actioned' ? 'A moderator acted' : r.status === 'dismissed' ? 'No action needed' : 'Waiting for a moderator'}</li>)}</ul>
-        </div>
-      ) : null}
-      <p className="cm-small">{`Age declared${recordDate(me.age_declared_at)} \u00B7`} <Link href="/contact">Contact us to correct it</Link></p>
+      <RecordLines me={me} reports={reports} />
 
       <h3 className="cm-h3" style={{ margin: '20px 0 4px' }}>Your data and spaces</h3>
       <div className="cm-row-wrap">
