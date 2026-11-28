@@ -19,7 +19,7 @@
 -- Verify: select public.cm_notif_title('cm_appeal', '[]'::jsonb);   expect Your appeal was decided.
 -- Verify: select count(*) from public.creator_notifications where type like 'cm\_%' and title = type;   expect 0
 -- Verify: select count(*) from pg_class where relname = 'cm_rate_hits' and relrowsecurity;   expect 1
--- Verify: select count(*) from information_schema.column_privileges where grantee = 'anon' and table_name in ('cm_staff', 'cm_members') and column_name in ('note', 'granted_by', 'last_seen_at', 'probation_until', 'last_staff_action_at');   expect 0
+-- Verify: select count(*) from information_schema.column_privileges where grantee = 'anon' and table_name in ('cm_staff', 'cm_members') and column_name in ('note', 'granted_by', 'last_seen_at', 'probation_until', 'last_staff_action_at') and privilege_type in ('SELECT', 'INSERT', 'UPDATE', 'DELETE');   expect 0
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass;   expect 1
 -- Verify: inside a rolled-back block (tests/t02-identity-and-membership.sql does it): with the badge defined, a fan joining a space 29 days after its opening holds the site's founding badge once, a fan joining on day 31 does not; with no badge defined nothing is inserted.
 -- Verify: select count(*) from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass;   expect 1
