@@ -57,6 +57,9 @@ export interface ChatRoomProps extends ChatHooks {
   onNotification?: (type: string) => void;
 }
 
+/** What the message menu's Report hands to lane D's report sheet (R-D-30): the message, its room and the author's display name, null on a tombstone. */
+export const reportArgs = (m: Pick<CmMessageView, 'id' | 'author'>, channelId: Id): Parameters<NonNullable<ChatHooks['onReport']>>[0] => ({ messageId: m.id, channelId, authorName: m.author?.name ?? null });
+
 const localDate = (iso: string): string => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
 
 export function ChatRoom(props: ChatRoomProps): React.ReactElement {
@@ -212,7 +215,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 onCopy: () => { void navigator.clipboard?.writeText(menu.m.body ?? '').then(() => toast(CHAT.copied)).catch(() => {}); },
                 onEdit: () => { setReplyTo(null); setEditing(menu.m); },
                 onDelete: () => setDel(menu.m),
-                onReport: hk.onReport ? () => hk.onReport!({ messageId: menu.m.id, channelId: room.id, authorName: menu.m.author?.name ?? null }) : undefined,
+                onReport: hk.onReport ? () => hk.onReport!(reportArgs(menu.m, room.id)) : undefined,
                 onMute: () => { const a = menu.m.author; if (a) { void muteFan(a.id, true); setMuted((s) => new Set(s).add(a.id)); } },
                 onStaff: hk.onStaffAction ? (action, picks) => hk.onStaffAction!({ action, picks, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
                 onPin: (on) => { void pinMessage(menu.m.id, on).then((r) => { if (!r.ok) toast(r.code === 'limit_reached' ? 'Five messages are pinned already.' : r.code === 'aal2_required' ? 'Confirm your second factor to pin.' : CHAT.errors.generic); }); },
