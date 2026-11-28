@@ -1,12 +1,17 @@
 // COMMUNITY-1 lane B (plan 17.14, boards S39 and S40): the chat parts of the GIF e2e. NET_COMMUNITY_GIFS=1 and
 // NET_COMMUNITY_GIF_PROVIDER=fixture on the deployment under test. Lane C adds the comment and post parts to this file's sibling
 // (their own describe blocks) after the merge. Every request of the page goes to the site origin: no provider host, ever.
+// Site-aware: the stills are served under the build's base path (/anime/api/community/gifs/m/ on the anime build, BASE_PATH of chat-helpers), and the
+// staff spec runs with the staff session of the space under test (COMMUNITY_E2E_STATE_STAFF: the moderator of stray-kids on kpop, of the Anime
+// Lounge on anime; second-pass.sh gifs kpop|anime passes the cast of each).
 
-import { a11y, as, composerBox, expect, needs, openRoom, test, unique, WRITES } from './chat-helpers';
+import { a11y, as, BASE_PATH, composerBox, expect, needs, openRoom, STATES, test, unique, WRITES } from './chat-helpers';
 
 import type { Page } from '@playwright/test';
 
 const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: text });
+/** The still of a fixture GIF, served by our own media route under the build's base path ('' on kpop: the same pattern as before). */
+const STILL = new RegExp(`^${BASE_PATH.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/api/community/gifs/m/fixture/[A-Za-z0-9_-]+/still$`);
 const openPicker = async (page: Page): Promise<void> => { await page.getByRole('button', { name: 'Add a GIF' }).click(); await expect(page.getByRole('dialog', { name: 'GIFs' }).or(page.getByTestId('gif-picker'))).toBeVisible(); };
 
 test.describe('GIFs in the chat', () => {
@@ -30,7 +35,7 @@ test.describe('GIFs in the chat', () => {
     await composerBox(A.page).fill(text);
     await composerBox(A.page).press('Enter');
     await expect(row(B.page, text).locator('.cmg-tile')).toBeVisible({ timeout: 2500 });
-    expect(await row(B.page, text).locator('.cmg-img').getAttribute('src')).toMatch(/^\/api\/community\/gifs\/m\/fixture\/[A-Za-z0-9_-]+\/still$/);
+    expect(await row(B.page, text).locator('.cmg-img').getAttribute('src')).toMatch(STILL);
     expect([...hosts].filter((h) => /klipy|giphy|tenor|fixture\.test/.test(h))).toEqual([]);
     await A.ctx.close(); await B.ctx.close();
   });
@@ -142,9 +147,13 @@ test.describe('staff: Block this GIF everywhere (S40 states 9 and 10)', () => {
   needs(test, 'staff', 'b');
   test.skip(!WRITES, 'COMMUNITY_E2E_WRITES is not 1');
   test('the menu item opens the confirm sheet of lane D and both members then see "GIF removed"', async ({ browser }) => {
+    // two fans: the staff member of this space and another member (a misconfigured cast would make it one fan in two windows)
+    expect(STATES.staff).not.toBe(STATES.b);
     const S = await as(browser, 'staff'); const B = await as(browser, 'b');
     await openRoom(S.page); await openRoom(B.page);
     const tile = S.page.locator('.cmc-row', { has: S.page.locator('.cmg-tile[data-state]') }).last();
+    const id = await tile.getAttribute('data-id'); // the row this spec blocks (the locator moves to another row once it is removed)
+    expect(id).toMatch(/^\d+$/);
     await tile.hover(); await tile.getByRole('button', { name: 'More actions' }).click();
     await S.page.getByRole('menuitem', { name: 'Block this GIF everywhere' }).click();
     await expect(S.page.getByTestId('block-gif-sheet').getByRole('heading', { name: 'Block this GIF everywhere?' })).toBeVisible();
@@ -152,9 +161,15 @@ test.describe('staff: Block this GIF everywhere (S40 states 9 and 10)', () => {
     const sheet = S.page.getByTestId('block-gif-sheet');
     await sheet.getByRole('button', { name: /^R5/ }).click();
     await sheet.getByLabel('Reason shown to the fan').fill('E2E: this GIF is used to mock other fandoms.');
+    // the block reaches the route of this build (under its base path) and is accepted
+    const answer = S.page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/api/community/mod/gifs/block'));
     await sheet.getByRole('button', { name: 'Block GIF' }).click();
+    expect([new URL((await answer).url()).pathname, (await answer).status()]).toEqual([`${BASE_PATH}/api/community/mod/gifs/block`, 200]);
     await expect(S.page.getByText('GIF removed').first()).toBeVisible({ timeout: 4000 });
     await expect(B.page.getByText('GIF removed').first()).toBeVisible({ timeout: 4000 });
+    // the blocked row itself is the removed line in both windows (an older "GIF removed" in the room proves nothing)
+    await expect(S.page.locator(`.cmc-row[data-id="${id}"] .cmg-removed`)).toHaveText('GIF removed', { timeout: 4000 });
+    await expect(B.page.locator(`.cmc-row[data-id="${id}"] .cmg-removed`)).toHaveText('GIF removed', { timeout: 4000 });
     await S.ctx.close(); await B.ctx.close();
   });
 });

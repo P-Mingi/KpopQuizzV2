@@ -7,7 +7,8 @@
 //   COMMUNITY_E2E_ROOM=general
 //   COMMUNITY_E2E_STATE_A, _B       storage-state files of two members (hanbyul_skz, sol_moa)
 //   COMMUNITY_E2E_STATE_NEW         a fan inside the 72 hours of the new-member window (jae_newbie)
-//   COMMUNITY_E2E_STATE_STAFF       a moderator at aal2 (lucie_stay)
+//   COMMUNITY_E2E_STATE_STAFF       a moderator at aal2 (lucie_stay) of the space under test (the Anime Lounge has its own: second-pass.sh gifs anime)
+//   COMMUNITY_E2E_BASE_PATH         the build's base path ('' on kpop and the hub, /anime on the anime build); by default the part of the space path before /community/
 //   COMMUNITY_E2E_FLAGS=off         run the flag-off checks (every route 404) instead
 
 import { expect, test } from '@playwright/test';
@@ -21,6 +22,8 @@ const RAW_SPACE = process.env.COMMUNITY_E2E_SPACE ?? 'stray-kids';
 export const SPACE = RAW_SPACE.startsWith('/') ? RAW_SPACE : `/community/${RAW_SPACE}`;
 export const ROOM = process.env.COMMUNITY_E2E_ROOM ?? 'general';
 export const ROOM_URL = `${SPACE}/chat/${ROOM}`;
+/** The base path of the build under test: every URL the app writes (the GIF stills and loops of /api/community/gifs/m/) starts with it. */
+export const BASE_PATH = process.env.COMMUNITY_E2E_BASE_PATH ?? SPACE.slice(0, Math.max(0, SPACE.indexOf('/community/')));
 export const STATES = {
   a: process.env.COMMUNITY_E2E_STATE_A, b: process.env.COMMUNITY_E2E_STATE_B,
   fresh: process.env.COMMUNITY_E2E_STATE_NEW, staff: process.env.COMMUNITY_E2E_STATE_STAFF,

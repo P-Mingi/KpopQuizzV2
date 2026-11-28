@@ -2,7 +2,7 @@
 // Pattern of e2e/ux-v1/auth.setup.ts: the service role MINTS a one-time magic link for a fixture account (generateLink, no email is
 // sent), the app's own SSR client verifies it, and the cookies it writes are saved as a Playwright storage state in apps/quiz/e2e/.auth/
 // (gitignored). Creates NO auth user: only the fixture accounts of docs/o1/fixtures-scratch.json and the fixture `mingi`.
-// aal2 (the moderator and the owner): a TOTP factor is enrolled through the MFA API of that session; its secret is kept in
+// aal2 (the two moderators of the staff specs and the owner): a TOTP factor is enrolled through the MFA API of that session; its secret is kept in
 // ~/kpq-o1/secrets/cm-e2e-totp.json (mode 600) and never printed. Prints only file names and ids of fixtures, never a value.
 import { createHmac } from 'node:crypto';
 import fs from 'node:fs';
@@ -28,6 +28,8 @@ const fixtures = JSON.parse(fs.readFileSync(O1, 'utf8')) as { users: Array<{ key
 const CAST: Array<{ key: string; username: string; aal2?: boolean }> = [
   { key: 'a', username: 'o1_kpop_heavy' }, { key: 'b', username: 'o1_dual' }, { key: 'new', username: 'o1_kpop_only' },
   { key: 'staff', username: 'o1_admin_reviewer', aal2: true }, { key: 'mod2', username: 'o1_anime_new' }, { key: 'owner', username: 'mingi', aal2: true },
+  // the moderator of the Anime Lounge at aal2: the staff session of gifs.spec on the anime build (mod2 stays the aal1 moderator of mod-queue.spec)
+  { key: 'anime-staff', username: 'o1_anime_new', aal2: true },
 ];
 
 const b32 = (s: string): Buffer => {

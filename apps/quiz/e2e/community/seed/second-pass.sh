@@ -6,9 +6,10 @@
 #                                        Ports: env KPOP_PORT, ANIME_PORT, HUB_PORT (a lane runs on its own, docs/o1/ports.tsv). Refuses a port that is already taken.
 #                                        The PIDs it starts are written to $OUT/pids/serve-<site>.pid with their start time, and only those are stopped by "stop"
 #                                        (a PID whose start time no longer matches is a reused one and is left alone)
-#   second-pass.sh gifs                  lifts the fixture GIF blocks (scratch-reset-gifs.sql), then gifs.spec, desktop then mobile, lifting again between the two:
+#   second-pass.sh gifs [kpop|anime]     lifts the fixture GIF blocks (scratch-reset-gifs.sql), then gifs.spec, desktop then mobile, lifting again between the two:
 #                                        the staff spec blocks a GIF everywhere and nothing lifts it, so every run took one GIF out of the catalog; each project waits 65 s
-#                                        first (the same GIF by the same fan inside 60 s is refused as a duplicate, which is right)
+#                                        first (the same GIF by the same fan inside 60 s is refused as a duplicate, which is right). anime: the Anime Lounge of the anime
+#                                        server (base path /anime), A = o1_dual, B = o1_admin_reviewer (a member there), STAFF = its moderator o1_anime_new at aal2
 #   second-pass.sh sessions              the storage states (valid a few hours; run before each pass)
 #   second-pass.sh specs                 every community spec but the member ones, desktop then mobile (log in $OUT)
 #   second-pass.sh member                the member specs: reset the fresh fan, onboarding; the rest; reset, under 15; then the seed again
@@ -68,12 +69,16 @@ case "${1:-}" in
     done ;;
   gifs)
     specs_env
+    if [ "$site" = anime ]; then
+      export PLAYWRIGHT_BASE_URL="http://localhost:$ANIME_PORT" COMMUNITY_E2E_SPACE=/anime/community/lounge \
+        COMMUNITY_E2E_STATE_A="$APP/e2e/.auth/cm-b.json" COMMUNITY_E2E_STATE_B="$APP/e2e/.auth/cm-staff.json" COMMUNITY_E2E_STATE_STAFF="$APP/e2e/.auth/cm-anime-staff.json"
+    fi
     for p in desktop mobile; do
       # The first spec sends the first GIF of its search and fan A already sent that GIF in the project before (or in the last pass): the server refuses the same GIF
       # by the same author inside duplicateWindow (60 s, the rule works), so a project starts 65 s after the last GIF was sent. This was the second cause of the mobile failures.
       sleep "${GIF_WINDOW_S:-65}"
       sql scratch-reset-gifs.sql 2>&1 | grep -i "notice\|failed" | sed 's/.*NOTICE: *//'
-      pw --project=$p e2e/community/gifs.spec.ts > "$OUT/gifs-$p.log" 2>&1; echo "gifs $p exit $?"
+      pw --project=$p e2e/community/gifs.spec.ts > "$OUT/gifs-$site-$p.log" 2>&1; echo "gifs $site $p exit $?"
     done
     sql scratch-reset-gifs.sql >/dev/null ;;
   member)
