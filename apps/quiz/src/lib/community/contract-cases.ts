@@ -914,6 +914,27 @@ export const CASES: ContractCase[] = [
     ],
   },
   {
+    id: 'appeals.staff-rows-count-the-appeals-against-the-fan', title: 'R-D-31: a staff row counts the decided appeals against the fan\'s own decisions and the reversed ones, apart from the appeals the fan decided; an open appeal is not counted',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }, { action: 'mute', duration_s: 86400 }], p_rule: 'R2', p_reason: REASON }), { save: 'act' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('yuna'), p_bundle: bundle(c, 'act'), p_body: 'Please look again.' }), { save: 'ap' }),
+      st('service', 'cm_appeal_decide', (c) => ({ p_actor: c.u('dawoon'), p_appeal: (c.v.ap as { appeal_id: number }).appeal_id, p_outcome: 'reversed', p_note: 'We looked again and reversed it.' }), {}),
+      st('service', 'cm_send', SEND('sol', 'stay_general'), { save: 'm2', advance: 20_000 }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm2')), p_actions: [{ action: 'mute', duration_s: 3600 }], p_rule: 'R5', p_reason: 'Fan wars.' }), { save: 'act2' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('sol'), p_bundle: bundle(c, 'act2'), p_body: 'Please.' }), { save: 'ap2' }),
+      st('service', 'cm_appeal_decide', (c) => ({ p_actor: c.u('dawoon'), p_appeal: (c.v.ap2 as { appeal_id: number }).appeal_id, p_outcome: 'upheld', p_note: 'We kept the decision.' }), {}),
+      st('service', 'cm_send', SEND('mira', 'stay_general'), { save: 'm3', advance: 20_000 }),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm3')), p_actions: [{ action: 'hide' }], p_rule: 'R2', p_reason: REASON }), { save: 'act3' }),
+      st('service', 'cm_appeal', (c) => ({ p_actor: c.u('mira'), p_bundle: bundle(c, 'act3'), p_body: 'Still open.' }), {}),
+      st('service', 'cm_staff_list', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay }), { check: ((r: { staff: Array<{ user: { handle: string }; appeals_against?: number; appeals_reversed?: number; appeals_decided: number; reversal_rate: number | null }> }) => {
+        const by = Object.fromEntries(r.staff.map((x) => [x.user.handle, [x.appeals_against, x.appeals_reversed, x.appeals_decided, x.reversal_rate === null ? null : Number(x.reversal_rate)]]));
+        // lucie_stay took the three decisions: 2 appeals decided against them, 1 reversed, the third still open; dawoon decided both and took none
+        expect(by).toEqual({ dawoon: [0, 0, 2, null], lucie_stay: [2, 1, 0, 0.5], teo_army: [0, 0, 0, null] });
+      }) as never }),
+    ],
+  },
+  {
     id: 'appeals.permanent-ban-goes-up-and-the-window-closes', title: 'a permanent ban by a space admin is appealed to a global admin or the owner; after 6 months no appeal',
     steps: [
       st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('noor'), p_actions: [{ action: 'ban' }], p_rule: 'R4', p_reason: 'A permanent ban.' }), { save: 'ban' }),

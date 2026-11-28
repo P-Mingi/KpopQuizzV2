@@ -50,6 +50,13 @@ describe('C04 file', () => {
     expect(await one(db, `select count(*) from pg_indexes where schemaname = 'public' and indexname in ('cm_reports_one_per_reporter_idx', 'cm_appeals_bundle_user_key', 'cm_gif_blocks_gif_active_idx', 'cm_gif_blocks_term_active_idx')`)).toBe(4);
   });
 
+  it('R-D-31: the Verify line of cm_staff_list finds the two counts in the function (expect t)', async () => {
+    const line = readSql(FILE).split('\n').find((l) => l.startsWith('-- Verify:') && l.includes('cm_staff_list'));
+    expect(line).toBeDefined();
+    const sql = line!.replace(/^-- Verify:\s*/, '').replace(/;\s+expect t\b.*$/, '');
+    expect(await one(db, sql)).toBe(true);
+  });
+
   it('every foreign key to profiles is cascade or set null', async () => {
     const bad = await rows(db, `select conrelid::regclass::text t, conname from pg_constraint where contype = 'f' and confrelid in ('public.profiles'::regclass, 'auth.users'::regclass) and confdeltype not in ('c', 'n') and conrelid::regclass::text like 'cm\\_%'`);
     expect(bad).toEqual([]);

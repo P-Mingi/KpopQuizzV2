@@ -21,6 +21,7 @@
 -- Verify: select has_function_privilege('authenticated', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute'), has_function_privilege('service_role', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute');   expect f, f
 -- Verify: select pg_get_constraintdef(oid) like '%gif_block%' from pg_constraint where conname = 'cm_mod_actions_action_check';   expect t
 -- Verify: select count(*) from pg_indexes where schemaname = 'public' and indexname in ('cm_reports_one_per_reporter_idx', 'cm_appeals_bundle_user_key', 'cm_gif_blocks_gif_active_idx', 'cm_gif_blocks_term_active_idx');   expect 4
+-- Verify: select pg_get_functiondef('public.cm_staff_list(uuid,bigint)'::regprocedure) like '%''appeals_against'', v_ap, ''appeals_reversed'', v_rev%';   expect t (R-D-31: each staff row carries the decided appeals against the fan's own actions and how many were reversed)
 -- Verify: inside a rolled-back block (tests/t05-gifs.sql does it): cm_gif_block on a fixture GIF used by 1 message, 1 comment and 1 post returns places = 3 and leaves 0 rows whose gif->>'id' is that id without removed.
 -- Undo:   C04-safety.rollback.sql (refused while cm_reports, cm_appeals, cm_blocks or cm_gif_blocks holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
@@ -1336,7 +1337,7 @@ begin
       select count(*), count(*) filter (where p.status = 'reversed') into v_ap, v_rev from public.cm_appeals p where p.status <> 'open' and exists (select 1 from public.cm_mod_actions a where a.bundle_id = p.bundle_id and a.actor_id = v_r.user_id and not (a.detail ? 'undo_of'));
       select count(*) into v_dec from public.cm_appeals p where p.decided_by = v_r.user_id;
       v_out := v_out || jsonb_build_object('user', public.cm_author(v_r.user_id, null), 'role', v_r.role, 'space_id', null, 'probation_until', null, 'actions_30d', v_n30,
-                                           'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end, 'appeals_decided', v_dec, 'last_staff_action_at', null, 'away', false, 'two_step', public.cm_c04_two_step(v_r.user_id), 'probation_extended', false);
+                                           'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end, 'appeals_decided', v_dec, 'appeals_against', v_ap, 'appeals_reversed', v_rev, 'last_staff_action_at', null, 'away', false, 'two_step', public.cm_c04_two_step(v_r.user_id), 'probation_extended', false);
     end loop;
   end if;
   for v_r in select m.* from public.cm_members m where m.status = 'active' and m.role <> 'member' and (p_space is null or m.space_id = p_space)
@@ -1348,7 +1349,7 @@ begin
     v_out := v_out || jsonb_build_object('user', public.cm_author(v_r.user_id, v_r.space_id),
       'role', case when public.cm_role_in(v_r.space_id, v_r.user_id) = 'probation' then 'probation' when v_r.role = 'space_admin' then 'space_admin' else 'moderator' end,
       'space_id', v_r.space_id, 'probation_until', public.cm_iso(v_r.probation_until), 'actions_30d', v_n30, 'reversal_rate', case when v_ap = 0 then null else v_rev::numeric / v_ap end,
-      'appeals_decided', v_dec, 'last_staff_action_at', public.cm_iso(v_r.last_staff_action_at), 'away', now() - v_last > interval '30 days',
+      'appeals_decided', v_dec, 'appeals_against', v_ap, 'appeals_reversed', v_rev, 'last_staff_action_at', public.cm_iso(v_r.last_staff_action_at), 'away', now() - v_last > interval '30 days',
       'two_step', public.cm_c04_two_step(v_r.user_id),
       'probation_extended', exists (select 1 from public.cm_mod_actions a where a.action = 'role_grant' and a.space_id = v_r.space_id and a.target_user = v_r.user_id and a.detail ? 'probation_extended'));
   end loop;

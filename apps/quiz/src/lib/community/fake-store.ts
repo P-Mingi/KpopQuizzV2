@@ -2890,16 +2890,19 @@ export class FakeCommunity {
     const global = this.globalRole(a.p_actor) !== null;
     if (!global) this.requireStaff(a.p_actor, a.p_space, null, ROLE_RANK.space_admin);
     const out: CmStaffRowView[] = [];
-    const rates = (u: Uuid): { n30: number; rate: number | null; decided: number } => {
+    // R-D-31: `against` is the decided appeals on a bundle the fan acted in, `reversed` how many of them were reversed (the two counts of reversal_rate);
+    // `decided` is the appeals the fan decided, another set.
+    const rates = (u: Uuid): { n30: number; rate: number | null; decided: number; against: number; reversed: number } => {
       const n30 = this.actions.filter((r) => r.actor_id === u && this.ms - this.t(r.at) <= 30 * DAY).length;
       const ap = this.appeals.filter((p) => p.status !== 'open' && this.bundleRows(p.bundle_id).some((r) => r.actor_id === u));
-      return { n30, rate: ap.length ? ap.filter((p) => p.status === 'reversed').length / ap.length : null, decided: this.appeals.filter((p) => p.decided_by === u).length };
+      const reversed = ap.filter((p) => p.status === 'reversed').length;
+      return { n30, rate: ap.length ? reversed / ap.length : null, decided: this.appeals.filter((p) => p.decided_by === u).length, against: ap.length, reversed };
     };
-    if (global) for (const s of this.staff) { const r = rates(s.user_id); out.push({ user: this.author(s.user_id, null)!, role: s.role, space_id: null, probation_until: null, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: null, away: false, two_step: this.twoStep.has(s.user_id), probation_extended: false }); }
+    if (global) for (const s of this.staff) { const r = rates(s.user_id); out.push({ user: this.author(s.user_id, null)!, role: s.role, space_id: null, probation_until: null, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, appeals_against: r.against, appeals_reversed: r.reversed, last_staff_action_at: null, away: false, two_step: this.twoStep.has(s.user_id), probation_extended: false }); }
     for (const m of this.members.filter((x) => x.status === 'active' && x.role !== 'member' && (a.p_space == null || x.space_id === a.p_space) && (global || this.staffRank(a.p_actor, x.space_id) >= ROLE_RANK.space_admin))) {
       const r = rates(m.user_id);
       const last = Math.max(this.t(m.last_staff_action_at), this.t(m.last_seen_at));
-      out.push({ user: this.author(m.user_id, m.space_id)!, role: this.roleIn(m.space_id, m.user_id) === 'probation' ? 'probation' : m.role === 'space_admin' ? 'space_admin' : 'moderator', space_id: m.space_id, probation_until: m.probation_until, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, last_staff_action_at: m.last_staff_action_at, away: this.ms - last > 30 * DAY, two_step: this.twoStep.has(m.user_id), probation_extended: this.probationExtended(m.space_id, m.user_id) });
+      out.push({ user: this.author(m.user_id, m.space_id)!, role: this.roleIn(m.space_id, m.user_id) === 'probation' ? 'probation' : m.role === 'space_admin' ? 'space_admin' : 'moderator', space_id: m.space_id, probation_until: m.probation_until, actions_30d: r.n30, reversal_rate: r.rate, appeals_decided: r.decided, appeals_against: r.against, appeals_reversed: r.reversed, last_staff_action_at: m.last_staff_action_at, away: this.ms - last > 30 * DAY, two_step: this.twoStep.has(m.user_id), probation_extended: this.probationExtended(m.space_id, m.user_id) });
     }
     return { staff: out };
   }

@@ -415,7 +415,12 @@ export interface DigestUser { user_id: Uuid; site_ids: SiteId[]; top_posts: Arra
 /** Admin reads. */
 export interface CmAdminSpace { /** The label fans read ("STAY space"): `cm_spaces.fandom_name`. Always present in an answer. */ fandom_name?: string | null; /** The owner hid the rest proposal until then (always present in an answer). */ rest_dismissed_until?: Iso | null; id: Id; site_id: SiteId; slug: string; name: string; kind: SpaceKind; status: SpaceStatus; access: SpaceAccess; members: number; wap: number; quiet_windows: 0 | 1 | 2; staff: number }
 export interface CmSiteFacts { site_id: SiteId; open_fandom_spaces: number; wap_mean_2w: number; wap_last_week: number; lounge_wap: Array<{ space_id: Id; wap_w1: number; wap_w2: number }> }
-export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number; reversal_rate: number | null; appeals_decided: number; last_staff_action_at: Iso | null; away: boolean;
+export interface CmStaffRowView { user: CmAuthor; role: ActorRole; space_id: Id | null; probation_until: Iso | null; actions_30d: number;
+  /** `appeals_reversed / appeals_against`, null when `appeals_against` is 0. */ reversal_rate: number | null;
+  /** The appeals this staff member decided (as the judge): another set than the two counts below. */ appeals_decided: number;
+  /** R-D-31: the decided appeals (status not open) against a decision this staff member took, undo rows left out (always present in an answer). */ appeals_against?: number;
+  /** R-D-31: how many of `appeals_against` were reversed (always present in an answer). */ appeals_reversed?: number;
+  last_staff_action_at: Iso | null; away: boolean;
   /** A verified `auth.mfa_factors` row exists (server side, never sent to the browser as a factor); null when the auth schema has no factor table (never in production; always present in an answer). */ two_step?: boolean | null;
   /** The one 30 day probation extension has been used (always present in an answer). */ probation_extended?: boolean }
 export interface CmApplicationView extends CmModApplicationRow { applicant: CmAuthor; account_age_days: number; /** Quiz plays of the applicant. */ plays?: number; /** No sanction in the last 90 days. */ clean_90d?: boolean }
