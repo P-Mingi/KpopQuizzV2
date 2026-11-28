@@ -4,7 +4,8 @@
 // Rules: one primary phrase ("{Group} Quiz" in the title, "{Group} quizzes" or "{Group} quiz" in the description, the H1 is "{Group} Quiz - ...", rulebook 2.1);
 // 60 characters with " | KpopQuiz" (TITLE_MAX, 2.2); a description of 120 to 160 characters (2.3), kept to the house range of the hub builder when a wording fits it;
 // no year (2.6: no dated review is recorded for these hubs); no typed count (4.1): the count is the published count the hub body prints (lib/seo/hub-count.ts),
-// through the shared atLeast helper, and no member count at all. The fandom comes from groups.fandom_name through realFandom, never typed here; "Easy to Hard" and
+// through the shared atLeast helper, and no member count at all. That count holds Team quizzes too (lib/seo/team-byline.ts), so the description says the
+// quizzes are for fans, never that fans made all of them (check S2B-ADV-06; lib/seo/home-answer.ts says the same; audit A4 wrote "made by fans"). The fandom comes from groups.fandom_name through realFandom, never typed here; "Easy to Hard" and
 // "from easy to hard" only with two levels or more. The group name is the one the page reads (official-name.ts applies the official stylization).
 
 import { atLeast } from '@/lib/stats/site-stats';
@@ -19,7 +20,7 @@ export const RULE_DESCRIPTION_MAX = 160;
 interface HubHeadSpec {
   /** A word written before "Tests" in the title, and why it is there. */
   readonly testsWord?: { readonly word: string; readonly why: string };
-  /** "made by K-pop fans" in place of "made by fans". */
+  /** "for K-pop fans" in place of "for fans". */
   readonly kpopFans?: true;
   /** What the quizzes cover, after the colon of the description. */
   readonly topics: string;
@@ -67,7 +68,7 @@ function specHead(spec: HubHeadSpec, g: GroupMetaInput): HubHead | null {
   if (fandom) wordings.push(`${name} Quiz: ${tests} for ${fandom}`);
   if (levels) wordings.push(`${name} Quiz: ${tests}, Easy to Hard`);
   wordings.push(`${name} Quiz: ${tests}`);
-  const lead = `Play ${n} free ${name} quizzes made by ${spec.kpopFans ? 'K-pop fans' : 'fans'}${levels ? ', from easy to hard' : ''}: ${spec.topics}`;
+  const lead = `Play ${n} free ${name} quizzes for ${spec.kpopFans ? 'K-pop fans' : 'fans'}${levels ? ', from easy to hard' : ''}: ${spec.topics}`;
   const prove = fandom ? `, then prove you are a real ${fandom}` : '';
   const closers = [spec.closer, ...CLOSERS.filter((c) => c !== spec.closer)];
   // The fandom sentence first; without it when no closer keeps the description within the range (a long fandom name).

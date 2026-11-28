@@ -170,7 +170,7 @@ describe('the opening paragraph of a hub with no curated seo_intro (A4-04)', () 
       expect(links(lead!.children!)[0]).toEqual({ href: '/which-seventeen-member-are-you', text: 'which SEVENTEEN member you are' });
       const page = ldBlocks(tree).find((b) => b['@type'] === 'CollectionPage') as { description: string };
       expect(page.description.endsWith('Not sure where to start? Find out which SEVENTEEN member you are.')).toBe(true);
-      expect(page.description).toContain('The SEVENTEEN quizzes here come from fans and cover the members, songs and eras, from easy to hard.');
+      expect(page.description).toContain('The SEVENTEEN quizzes here are for fans and cover the members, songs and eras, from easy to hard.');
     } finally {
       hubRead.wma = [];
     }

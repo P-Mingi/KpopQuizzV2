@@ -75,7 +75,8 @@ interface Curated {
  *     groups row) could contradict (rulebook 5.6).
  * No member count is typed: the hub prints the members figure of its Name them all roster in the facts strip (rulebook 4.1).
  * The audit's fandom words ("made by GLLIT", "made by STAY", "made by CARAT", "fans are called MONSTIEZ") are not here: a fandom name is a
- * load-bearing fact (rulebook 5.4) and the hub already prints the stored one in its eyebrow and FAQ.
+ * load-bearing fact (rulebook 5.4) and the hub already prints the stored one in its eyebrow and FAQ. Nor is "made by fans": the hub lists Team
+ * quizzes too, so each draft says its quizzes are for fans (check S2B-ADV-06).
  * Parts 2 and 3 follow each draft in its own words; the topic words come from the titles, plus the draft's own extra word ("units",
  * "performances") only when a quiz title names it.
  */
@@ -86,7 +87,7 @@ const CURATED: Readonly<Record<string, Curated>> = {
     act: (name) => `${name} is a Belift Lab girl group, formed through the survival show R U Next?, that debuted on March 25, 2024 with the EP Super Real Me and the single Magnetic.`,
     // Draft: "These ILLIT quizzes are made by GLLIT and cover the members, songs, albums and eras, from easy to hard. Start with the most
     // played quiz, or name ILLIT songs from a short clip in the ILLIT blind test."
-    cover: (name, topics, range) => (topics ? `Fans wrote these ${name} quizzes on the ${topics}${range}.` : `Fans wrote these ${name} quizzes to test what you know${range}.`),
+    cover: (name, topics, range) => (topics ? `These ${name} quizzes for fans go over the ${topics}${range}.` : `These ${name} quizzes for fans test what you know${range}.`),
     start: { first: () => 'Start with the most played quiz', trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name ${name} songs from a short clip in the ${name} blind test` },
   },
   cortis: {
@@ -96,7 +97,7 @@ const CURATED: Readonly<Record<string, Curated>> = {
     // Draft: "These CORTIS quizzes are made by fans and cover the members, songs, performances and the debut era, from easy to hard. Start with
     // the most played quiz, read the sourced CORTIS trivia, or name their songs in the CORTIS blind test."
     extra: [['performances', /\b(performances?|stages?|choreo(graphy)?|dances?)\b/i]],
-    cover: (name, topics, range) => (topics ? `These ${name} quizzes are made by fans and cover the ${topics}${range}.` : `These ${name} quizzes are made by fans to test what you know${range}.`),
+    cover: (name, topics, range) => (topics ? `These ${name} quizzes are written for fans and cover the ${topics}${range}.` : `These ${name} quizzes are written for fans to test what you know${range}.`),
     start: { first: (name) => `Begin with the most played ${name} quiz`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name their songs in the ${name} blind test` },
   },
   'stray-kids': {
@@ -106,7 +107,7 @@ const CURATED: Readonly<Record<string, Curated>> = {
     // Draft: "These Stray Kids quizzes are made by STAY and cover the members, units such as 3RACHA, songs, albums and eras, from easy to hard.
     // Start with the most played quiz or try the Stray Kids blind test."
     extra: [['units', /\b(units?|3racha|danceracha|vocalracha)\b/i]],
-    cover: (name, topics, range) => (topics ? `Made by fans, these ${name} quizzes go through the ${topics}${range}.` : `Made by fans, these ${name} quizzes check what you know${range}.`),
+    cover: (name, topics, range) => (topics ? `Made for fans, these ${name} quizzes go through the ${topics}${range}.` : `Made for fans, these ${name} quizzes check what you know${range}.`),
     start: { first: (name) => `Pick the most played ${name} quiz first`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `try the ${name} blind test` },
   },
   babymonster: {
@@ -116,7 +117,7 @@ const CURATED: Readonly<Record<string, Curated>> = {
     act: (name) => `${name} is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.`,
     // Draft: "These BABYMONSTER quizzes are made by fans and cover the members, songs, albums and eras, from easy to hard. Start with the most
     // played quiz, or name BABYMONSTER songs from a short clip in the blind test."
-    cover: (name, topics, range) => (topics ? `${name} fans made these quizzes about the ${topics}${range}.` : `${name} fans made these quizzes to test what you know${range}.`),
+    cover: (name, topics, range) => (topics ? `For ${name} fans, these quizzes ask about the ${topics}${range}.` : `For ${name} fans, these quizzes ask what you know${range}.`),
     start: { first: () => 'Try the most played one first', trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name ${name} songs from a short clip in the blind test` },
   },
   seventeen: {
@@ -126,7 +127,7 @@ const CURATED: Readonly<Record<string, Curated>> = {
     // Draft: "These SEVENTEEN quizzes are made by CARAT and cover the members, units, songs, albums and eras, from easy to hard. Not sure where
     // to start? Find out which SEVENTEEN member you are." The closer links the Which member page; without that page, the most played quiz.
     extra: [['units', /\b(units?|bss|booseoksoon|hip-?hop team|vocal team|performance team)\b/i]],
-    cover: (name, topics, range) => (topics ? `The ${name} quizzes here come from fans and cover the ${topics}${range}.` : `The ${name} quizzes here come from fans and test what you know${range}.`),
+    cover: (name, topics, range) => (topics ? `The ${name} quizzes here are for fans and cover the ${topics}${range}.` : `The ${name} quizzes here are for fans and test what you know${range}.`),
     start: { first: (name) => `Not sure where to start? Open the most played ${name} quiz`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `try the ${name} blind test` },
     which: (name) => ({ before: 'Not sure where to start? Find out ', anchor: `which ${name} member you are`, after: '.' }),
   },

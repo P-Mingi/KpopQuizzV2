@@ -111,7 +111,7 @@ describe('the hub opening paragraph', () => {
     const intro = buildHubIntro({ slug: 'illit', name: 'ILLIT', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true })!;
     expect(intro.text.startsWith('ILLIT is a Belift Lab girl group')).toBe(true);
     // The second sentence follows the ILLIT draft of audit A4 (check S2B-G6), its topics read from the titles.
-    expect(intro.text).toContain('Fans wrote these ILLIT quizzes on the members, songs, albums and eras, from easy to hard.');
+    expect(intro.text).toContain('These ILLIT quizzes for fans go over the members, songs, albums and eras, from easy to hard.');
     expect(wordCount(intro.text)).toBeLessThanOrEqual(INTRO_MAX_WORDS);
     expect(wordCount(intro.text)).toBeGreaterThanOrEqual(40);
     expect(intro.sources).toHaveLength(2);
@@ -153,11 +153,11 @@ describe('the hub opening paragraph', () => {
 
   it('a curated draft word ("units", "performances") is said only when a quiz title names it', () => {
     const plain = buildHubIntro({ slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(['SEVENTEEN members quiz', 'SEVENTEEN songs']), blindtest: false, sourcedTrivia: false })!;
-    expect(plain.text).toContain('The SEVENTEEN quizzes here come from fans and cover the members and songs, from easy to hard.');
+    expect(plain.text).toContain('The SEVENTEEN quizzes here are for fans and cover the members and songs, from easy to hard.');
     const units = buildHubIntro({ slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(['SEVENTEEN members quiz', 'BSS unit quiz', 'SEVENTEEN songs']), blindtest: false, sourcedTrivia: false })!;
     expect(units.text).toContain('cover the members, units and songs, from easy to hard.');
     const cortis = buildHubIntro({ slug: 'cortis', name: 'CORTIS', quizzes: quizzes(['CORTIS members', 'CORTIS performance quiz']), blindtest: false, sourcedTrivia: false })!;
-    expect(cortis.text).toContain('These CORTIS quizzes are made by fans and cover the members and performances, from easy to hard.');
+    expect(cortis.text).toContain('These CORTIS quizzes are written for fans and cover the members and performances, from easy to hard.');
     // A hub without a draft never takes a draft's word.
     const aespa = buildHubIntro({ slug: 'aespa', name: 'aespa', quizzes: quizzes(['aespa members', 'aespa unit quiz']), blindtest: false, sourcedTrivia: false })!;
     expect(aespa.text).not.toMatch(/units/);
@@ -270,6 +270,8 @@ describe('the hub opening paragraph', () => {
     for (const slug of Object.keys(FACTS)) {
       const intro = buildHubIntro({ slug, name: 'NAME', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
       expect(intro.text, slug).not.toMatch(/impossible|deep cuts|and counting|plays|best|ultimate/i);
+      // The published count holds Team quizzes: no sentence says the quizzes were made by fans (check S2B-ADV-06).
+      expect(intro.text, slug).not.toMatch(/made by fans|fan-made|fans wrote|fans made|come from fans/i);
       expect(intro.text, slug).not.toMatch(DASHES);
       expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);
     }
