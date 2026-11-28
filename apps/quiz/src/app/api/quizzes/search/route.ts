@@ -5,6 +5,7 @@ import { teaserText } from '@/lib/db/queries/quizzes';
 import { forSite } from '@/lib/site/scope';
 
 import type { NextRequest } from 'next/server';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 const QUIZ_CARD_SELECT = `
   id, title, slug, quiz_type, difficulty, language, play_count, total_score_sum, total_completions, like_count, question_count, created_at, cover_image_url,
@@ -90,7 +91,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         like_count: r.like_count,
         question_count: r.question_count,
         created_at: r.created_at,
-        cover_image_url: r.cover_image_url,
+        // SEO-2 R2-02 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover.
+        cover_image_url: recordedPhotoOrNull(r.cover_image_url),
         group_name: r.groups.name,
         group_slug: r.groups.slug,
         display_color: r.groups.display_color,

@@ -28,6 +28,7 @@ import {
 
 import type { IndexGroup } from '@/lib/ux-v1/p3/model';
 import type { P11SearchGroup, P11SearchQuiz, P11SearchResult, QuizRow, SongRow } from './search-model';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 const QUIZ_COLS = 'slug, title, play_count, cover_image_url, groups!inner(name, slug)';
 const SONG_COLS = 'id, title, artist_name, play_count, groups(slug)';
@@ -81,7 +82,9 @@ function groupView(g: IndexGroup): P11SearchGroup {
 }
 
 function quizView(r: QuizRow, sub: string): P11SearchQuiz {
-  const own = r.cover_image_url && isConfiguredImageHost(r.cover_image_url) ? r.cover_image_url : null;
+  // SEO-2 R2-02 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover.
+  const cover = recordedPhotoOrNull(r.cover_image_url);
+  const own = cover && isConfiguredImageHost(cover) ? cover : null;
   return { title: r.title, href: `/q/${r.slug}`, sub, thumb: own ?? groupPhotoUrl(r.group_slug), initials: initials(r.group_name) };
 }
 

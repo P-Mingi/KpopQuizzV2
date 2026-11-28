@@ -16,6 +16,7 @@ import { forSite } from '@/lib/site/scope';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FeedPost, P8Features, P8Group, P8Person, PostKind } from './types';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 // One community post with its replies (the post view, DESIGN-SPEC 13.4 + 16.7 Post).
 // Same sources as the feed. Uncached on purpose: the post view is dynamic (the root
@@ -377,7 +378,7 @@ async function challengePost(id: number, f: P8Features, now: number): Promise<P8
     likes: likes ? likes.get(String(r.id)) ?? 0 : null,
     challenge: {
       score: r.score, total: r.total,
-      quiz: { slug: quiz.slug, title: quiz.title, type: quiz.quiz_type, difficulty: quiz.difficulty, plays: quiz.play_count ?? 0, coverUrl: quiz.cover_image_url },
+      quiz: { slug: quiz.slug, title: quiz.title, type: quiz.quiz_type, difficulty: quiz.difficulty, plays: quiz.play_count ?? 0, coverUrl: recordedPhotoOrNull(quiz.cover_image_url) }, // SEO-2 R2-02 (A7-04): no public/idols cover
       replyScores: chips.slice(0, 3).map(([uid, b]) => ({ score: `${b.s}/${b.t}`, name: who.get(uid)?.username ?? who.get(uid)?.name ?? 'a fan' })),
       moreReplies: Math.max(0, chips.length - 3),
     },
