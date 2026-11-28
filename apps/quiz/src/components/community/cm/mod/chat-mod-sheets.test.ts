@@ -35,7 +35,12 @@ describe('chat report context', () => {
   it('reads the room name from the list first, then from the room header on screen', () => {
     stubDocument('bias-talk');
     expect(roomNameOf(5, [{ id: 5, slug: 'general', name: 'Renamed room' }])).toEqual({ slug: 'general', name: 'Renamed room' });
-    expect(roomNameOf(5)).toEqual({ slug: 'bias-talk', name: 'bias-talk' });
     expect(roomNameOf(6)).toBeNull();
+  });
+  it('the screen fallback never copies the name into the slug (act sheet preview must read like the notice)', () => {
+    stubDocument('Quiz Talk');
+    expect(roomNameOf(5, undefined, '/community/stray-kids/chat/quiz-talk')).toEqual({ slug: 'quiz-talk', name: 'Quiz Talk' });
+    // no /chat/{slug} in the address: the slug stays unknown, not 'Quiz Talk'
+    expect(roomNameOf(5, undefined, '/community/stray-kids/chat')).toEqual({ slug: null, name: 'Quiz Talk' });
   });
 });

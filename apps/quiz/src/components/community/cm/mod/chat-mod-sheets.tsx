@@ -38,17 +38,25 @@ export interface ChatModViewer {
 
 type Open =
   | { kind: 'report'; messageId: number; context: ReportContext | undefined }
-  | { kind: 'act'; messageId: number; channelId: number; room: { slug: string; name: string } | null; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null; excerpt: string | null }
+  | { kind: 'act'; messageId: number; channelId: number; room: { slug: string | null; name: string } | null; action: 'hide' | 'warn' | 'mute' | 'ban' | 'spoiler'; picks: string[]; handle: string | null; excerpt: string | null }
   | { kind: 'gif'; messageId: number; gif: Extract<GifStored, { w: number }> };
 
 
-/** The current name of a room: from the space's room list, else from the header of the room on screen (the chat shows the live name there). Null when neither is known. */
-export function roomNameOf(channelId: number, rooms?: readonly { id: number; slug?: string; name: string }[]): { slug: string; name: string } | null {
+/**
+ * The current name of a room: from the space's room list (slug and name), else the header of the room on screen for the name (the chat shows the live name there) and the
+ * address /chat/{slug} for the slug. The slug is null when neither tells it: it is never copied from the name (a renamed room, "Quiz Talk", has the slug quiz-talk, and the
+ * notice the fan reads says "in #quiz-talk"). Null when the name is not known.
+ */
+export function roomNameOf(channelId: number, rooms?: readonly { id: number; slug?: string; name: string }[], path?: string): { slug: string | null; name: string } | null {
   const known = rooms?.find((r) => r.id === channelId);
-  if (known) return { slug: known.slug ?? known.name, name: known.name };
+  if (known) return { slug: known.slug ?? null, name: known.name };
   try {
     const t = document.querySelector(`[data-testid="chat-room"][data-room="${channelId}"] .cmc-hd-t.cmc-only-desk`)?.textContent?.replace(/^#/, '').trim();
-    return t ? { slug: t, name: t } : null;
+    if (!t) return null;
+    const m = /\/chat\/([^/?#]+)/.exec(path ?? window.location.pathname);
+    let slug: string | null = null;
+    try { slug = m ? decodeURIComponent(m[1]!) : null; } catch { slug = null; }
+    return { slug, name: t };
   } catch {
     return null;
   }
@@ -101,7 +109,7 @@ export function useChatModHooks(space: ChatModSpace, viewer: ChatModViewer): { h
           now: new Date(),
           target: {
             type: 'message', id: String(open.messageId), spaceId: space.id, site: space.site, spaceName: space.name, spaceSlug: space.slug,
-            channel: open.room ? { id: open.channelId, slug: open.room.slug, name: open.room.name } : null, authorHandle: open.handle, noun: 'message', excerpt: open.excerpt, reasons: [], reportCount: 0, reportId: null, status: 'visible',
+            channel: open.room?.slug ? { id: open.channelId, slug: open.room.slug, name: open.room.name } : null, authorHandle: open.handle, noun: 'message', excerpt: open.excerpt, reasons: [], reportCount: 0, reportId: null, status: 'visible',
           } as SheetContext['target'],
         }
       : null;
