@@ -34,8 +34,10 @@ import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
+import { GAMES_LEAD } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
 import { buildHubIntro } from '@/lib/seo/hub-intro';
+import { discographyAnchor, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
 import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
@@ -289,11 +291,32 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const groupingProp = slots?.grouping ? { grouping: slots.grouping } : {};
   // Same rule for the words of the growth blocks (Run O1): a given set becomes a prop, kpop passes none.
   const growthWordsProp = slots?.growthWords ? { words: slots.growthWords } : {};
+  // SEO-2B, A6-15 and A6-09 (lib/seo/games-lead.ts): on ILLIT, CORTIS and Stray Kids the "{Group} games" section comes first, its formats first.
+  const gamesLeadProp = !slots && GAMES_LEAD.has(g.slug) ? { gamesLead: true } : {};
+  // SEO-2B, A1-08 and A4-05 (lib/seo/hub-songs.ts): the "{Group} songs and albums quizzes" section, right after the quiz list, whose first link is
+  // the cluster anchor "{Group} discography quiz" (TARGETS.md). Only on a group hub with two song or album quizzes or more.
+  const songsSec = slots || category || plus ? null : songsSection(g.name, quizzes);
+  const songsBlock = songsSec ? (
+    <section className="ux-sec p3-songs" aria-labelledby="p3-songs-h">
+      <SectionHeader id="p3-songs-h" title={songsSec.title} icon="music" />
+      <p>
+        {`${songsSec.total} ${g.name} ${songsSec.total === 1 ? 'quiz is' : 'quizzes are'} about songs, albums and music videos. Start with the `}
+        <Link href={`/q/${songsSec.discography.slug}`}>{discographyAnchor(g.name)}</Link>.
+      </p>
+      <ul className="p3-songs-list">
+        {songsSec.quizzes.map((q) => (
+          <li key={q.slug}>
+            <Link href={`/q/${q.slug}`}>{cardAnchorTitle({ title: q.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: q.quiz_type, difficulty: q.difficulty })}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
   // The quizzes list with, above it, whatever the slots put there. Built here and mounted at the same place as before.
   const quizzesBlock = isUxV12() ? (
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
-    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp}>
+    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp}>
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
@@ -460,7 +483,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
       {/* Every quiz of the group is a real, server-rendered <a href> (12 cards, the
           rest in a native <details> "Show all N"): no link lives only in <noscript>. */}
-      {topicsSection ? <>{topicsSection}{quizzesBlock}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesBlock}</> : quizzesBlock}
+      {topicsSection ? <>{topicsSection}{quizzesBlock}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesBlock}</> : songsBlock ? <>{quizzesBlock}{songsBlock}</> : quizzesBlock}
 
       {plus && scored && pooled ? (
         <HubPlusFacts name={g.name} plus={plus} generation={g.generation ?? null} pooled={pooled} ranked={scored.ranked} asOf={asOf} />

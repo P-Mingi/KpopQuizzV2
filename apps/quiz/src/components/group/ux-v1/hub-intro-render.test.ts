@@ -1,4 +1,4 @@
-// SEO-2B, A4-04 and A6-06: the opening paragraph and the dated event line of a kpopquiz.org group hub, as the page renders them. The hub is walked
+// SEO-2B, A4-04, A6-06, A1-08 and A4-05: the opening paragraph and the dated event line of a kpopquiz.org group hub, as the page renders them. The hub is walked
 // like the Flight serializer writes it (the method of hub-jsonld.test.ts, whose fixture this file copies with no curated seo_intro): the lead is
 // the sourced sentence of lib/seo/hub-intro.ts with its two sources linked, the CollectionPage description is the same text, the event line
 // shows with its sources until the show day and is gone the day after, and a curated seo_intro still wins.
@@ -12,7 +12,7 @@ import type { FlightValue } from '@/lib/o1-flight-tree';
 import type { Group } from '@/lib/db/types';
 
 const SRC = fileURLToPath(new URL('../../..', import.meta.url));
-const hubRead = vi.hoisted(() => ({ fails: false }));
+const hubRead = vi.hoisted(() => ({ fails: false, extra: [] as Record<string, unknown>[] }));
 const flags = globalThis as { __v12?: boolean };
 
 const group = (over: Partial<Group>): Group => ({
@@ -45,7 +45,7 @@ vi.mock('@/lib/db/queries/group-hub', () => ({
 }));
 vi.mock('@/lib/db/queries/group-freshness', async (orig) => ({ ...(await orig<object>()), getGroupContentDate: async () => '2026-10-01T00:00:00Z' }));
 vi.mock('@/lib/ux-v1/p3/data', () => ({
-  getHubQuizzes: async () => { if (hubRead.fails) throw new Error('read failed'); return HUB_QUIZZES; },
+  getHubQuizzes: async () => { if (hubRead.fails) throw new Error('read failed'); return [...HUB_QUIZZES, ...hubRead.extra]; },
   getGroupsIndex: async () => [],
   getPlayableSongs: async () => ({}),
   getGroupCommentsWithTeam: async () => [],
@@ -104,7 +104,9 @@ function links(props: FlightValue): Array<{ href: string; text: string }> {
   const out: Array<{ href: string; text: string }> = [];
   const walk = (v: FlightValue): void => {
     if (Array.isArray(v)) {
-      if (v[0] === '$' && v[1] === 'a' && typeof v[3] === 'object' && v[3] !== null && !Array.isArray(v[3])) out.push({ href: String(v[3].href), text: String(v[3].children) });
+      // A plain <a> is ['$', 'a', key, props]; a client Link is ['$L', 'Link', props].
+      const props = v[0] === '$' && v[1] === 'a' ? v[3] : v[0] === '$L' && v[1] === 'Link' ? v[2] : null;
+      if (props && typeof props === 'object' && !Array.isArray(props)) out.push({ href: String(props.href), text: String(props.children) });
       for (const x of v) walk(x);
     } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
   };
@@ -163,5 +165,33 @@ describe('the dated event line of the About section (A6-06)', () => {
     expect(links(line!.children!).map((l) => l.text)).toEqual(['Sports Kyunghyang', 'Wikipedia', 'NHK']);
     vi.setSystemTime(new Date('2027-01-01T00:30:00Z'));
     expect(elements(await render(group({})), 'p3-event')).toHaveLength(0);
+  });
+});
+
+describe('the songs and albums section (A1-08, A4-05)', () => {
+  it('lists the song and album quizzes after the quiz list, its first link the cluster anchor "{Group} discography quiz"', async () => {
+    hubRead.extra = [
+      { ...row(1), slug: 'illit-albums-quiz', title: 'ILLIT albums and EPs', total_completions: 4, play_count: 9 },
+      { ...row(2), slug: 'illit-song-test', title: 'ILLIT song test', total_completions: 30, play_count: 40 },
+    ];
+    try {
+      const tree = await render(group({}));
+      const [sec] = elements(tree, 'p3-songs');
+      expect(sec).toBeDefined();
+      const text = strings(sec!.children!);
+      expect(text).toContain('ILLIT songs and albums quizzes');
+      expect(text).toContain('3 ILLIT quizzes are about songs, albums and music videos. Start with the ');
+      const hrefs = links(sec!.children!);
+      // The anchor goes to the quiz that names the albums, even when another song quiz is played more.
+      expect(hrefs[0]).toEqual({ href: '/q/illit-albums-quiz', text: 'ILLIT discography quiz' });
+      expect(hrefs.slice(1).map((l) => l.href)).toEqual(['/q/illit-song-test', '/q/illit-quiz-number-2', '/q/illit-albums-quiz']);
+      expect(hrefs.some((l) => l.text === 'ILLIT quiz')).toBe(false);
+    } finally {
+      hubRead.extra = [];
+    }
+  });
+
+  it('a hub with fewer than two song or album quizzes has no section', async () => {
+    expect(elements(await render(group({})), 'p3-songs')).toHaveLength(0);
   });
 });
