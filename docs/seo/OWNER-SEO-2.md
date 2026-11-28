@@ -1,6 +1,65 @@
 # SEO-2 : les clics et les décisions du propriétaire
 
-Ce que SEO-2A laisse au propriétaire, dans l'ordre, avec la condition écrite pour que rien ne soit rempli sans elle. Chaque ligne cite l'identifiant de l'audit (A1 à A7) ou de la relecture (R1, R2).
+Ce que SEO-2A et SEO-2B laissent au propriétaire, dans l'ordre, avec la condition écrite pour que rien ne soit rempli sans elle. Chaque ligne cite l'identifiant de l'audit (A1 à A7) ou de la relecture (R1, R2, et S2B pour la vérification de SEO-2B).
+
+## Dans l'ordre : le fil de tous tes clics
+
+1. **Tout de suite**, sans attendre aucune fusion : section 0 (les exports E1 à E14 de Search Console, le rapport Generative AI G7, le test en direct et la demande d'indexation de bunnyverse.org B4-01, le renvoi des trois sitemaps de bunnyverse.org A3-02).
+2. **Avant la fusion de SEO-2A** : section 1.
+3. **Après le déploiement de SEO-2A** : section 2.
+4. **SEO-2B, à fusionner à partir du jeudi 3 décembre, avant le dimanche 20 décembre** : sections 5 et 6 (avant la fusion, puis le jour de la fusion avec le renommage CORTIS, puis après le déploiement).
+5. **Quand tu veux après le déploiement de SEO-2A** (rien n'attend ces deux-là) : l'interrupteur du plancher de qualité (A7-06) et la décision sur les pages dérivées restantes (A7-05), section 3.
+
+## 0. Tout de suite : les mesures et Search Console (A1, A5, A3, A4)
+
+Aucun agent ne peut faire ces clics : ils demandent ton compte Search Console, Bing ou Vercel. Rien n'est à coder.
+
+### 0.1 Les exports Search Console E1 à E14 (A1, section 4)
+
+Search Console, propriété kpopquiz.org, Performances, Résultats de recherche, type de recherche Web. Dates : Comparer, Personnalisé, du 24 au 25 novembre 2026 contre du 17 au 18 novembre 2026 (les mêmes jours de la semaine). À partir du 2 décembre : « Comparer les 7 derniers jours à la période précédente » (25 novembre au 1er décembre contre 18 au 24 novembre) et, comme Google le conseille, la semaine après la fin de la mise à jour principale contre la semaine avant son début (25 novembre au 1er décembre contre 3 au 9 novembre). Exporte chaque onglet (Exporter, CSV) et envoie les fichiers, ou dépose-les dans `docs/seo/` avec la date. Règle de prudence (A1-01) : E1 à E6 maintenant, puis de nouveau le 29 novembre et le 2 décembre.
+
+| Étape | Export | Si le résultat est | Cela veut dire |
+|---|---|---|---|
+| E1 | Sans filtre : onglets Requêtes, Pages, Pays, Appareils | Position en baisse sur beaucoup de requêtes de tête (kpop quiz, illit quiz, cortis quiz, bts quiz), impressions stables | Remaniement de la mise à jour principale (hypothèse a) |
+| | | Impressions en baisse surtout sur les requêtes illit et cortis, le reste stable | Retombée de la demande (d) |
+| | | Un nouvel ensemble de requêtes à mauvaise position, avec beaucoup d'impressions | Effet de mélange : la position moyenne baisse sans vraie perte |
+| E2 | Filtre Page = URL exacte `https://kpopquiz.org/`, onglet Requêtes | « kpop quiz » en baisse de position | Perte de classement de l'accueil : la mise à jour principale, ou (si seul l'accueil bouge) le changement de l'accueil ; alors A1-07 |
+| | | « kpop quiz » à la même position, CTR en baisse | Changement de l'extrait ou de la page de résultats : regarde E12 et E7 |
+| E3 | Filtre Requête = exacte « kpop quiz », onglets Pages, Appareils, Pays | Une deuxième URL de kpopquiz.org apparaît, ou alterne avec l'accueil | Concurrence interne (/quizzes ou une page /q/) |
+| E4 | Filtre Page contient « illit » (puis « cortis »), onglet Requêtes | Impressions en baisse de 25 % ou plus à position égale | Retombée de la demande après les MAMA (d) |
+| | | Impressions stables, position en baisse | Mise à jour principale (a) |
+| E5 | Filtre Requête = exacte « babymonster quiz », puis « illit quiz », puis « katseye quiz », onglet Pages | Deux URL avec des impressions, des positions éloignées, l'une monte les jours où l'autre baisse | Cannibalisation : A1-05 et A4-08 (BABYMONSTER, section 5, point 1), A1-02 (KATSEYE) |
+| | | Deux URL aux impressions proches et aux positions voisines | Double affichage (bon) : rien à faire |
+| E6 | Filtre Pays = États-Unis, onglet Dates, du 16 novembre à la dernière date | Clics des États-Unis en baisse du 26 au 29 novembre, les autres pays stables | Thanksgiving (e) : du bruit |
+| E7 | Le rapport Generative AI (point 0.2 ci-dessous), onglet Pages | Impressions dans l'IA en hausse pour / ou /articles/kpop-generations-explained depuis le 20 novembre | Un bloc IA au-dessus des résultats prend les clics : le CTR baisse à position égale |
+| E8 | Filtre Page : les URL qui ne contiennent pas « /q/ », hors accueil ; puis les URL qui contiennent « /q/ » (deux exports) | Les trois groupes (accueil, hubs, /q/) baissent de la même façon | Effet sur tout le site : la mise à jour, pas le lancement |
+| | | Seul l'accueil (et les hubs avec la carte Kpopdle) baisse | La mise en page du lancement est en cause : A1-07 |
+| E9 | Propriété bunnyverse.org, Performances, 7 derniers jours, onglet Requêtes, filtre Requête contient « quiz », puis « kpop » | Des impressions pour « kpop quiz » ou « {groupe} quiz » | Concurrence entre les deux domaines (f) : dis-le à ORCH |
+| E10 | Inspection de l'URL `https://kpopquiz.org/`, « Afficher la page explorée », HTML | Dernière exploration après le 23 novembre 18:51 UTC, et « Daily game » dans le HTML | Google a vu le nouvel accueil : un effet limité à l'accueil est possible depuis cette date |
+| E11 | Paramètres, Statistiques sur l'exploration : état de l'hôte, temps de réponse moyen, par réponse, du 20 au 27 novembre | Un pic d'erreurs 5xx ou de temps de réponse | Une cause technique (aucune n'est visible dans les erreurs Vercel) |
+| E12 | Google, déconnecté, fenêtre privée : « kpop quiz », « illit quiz », « cortis quiz », « katseye quiz » | L'extrait de l'accueil tiré du texte « Daily game » ou « KpopCards » ; un nouveau bloc AI Overview ou vidéo au-dessus | L'extrait ou la mise en page des résultats explique une partie du reste |
+| E13 | Bing Webmaster Tools, kpopquiz.org, Performances de recherche, 7 derniers jours contre la période précédente | Clics Bing stables pendant que Google baisse | Une cause côté Google (la mise à jour principale) : un changement du site se verrait aussi sur Bing |
+| E14 | Vercel, Web Analytics, Référents google.com et bing.com, par page, par jour, du 16 novembre à aujourd'hui | Les visites venues de Google baissent sur toutes les pages d'entrée, Bing stable | Comme E13 ; et les chiffres par page et par jour que l'export Search Console n'a pas |
+
+### 0.2 G7 : le rapport Generative AI (A5, section 3, point 1)
+
+1. Search Console, kpopquiz.org : Paramètres, puis « Search generative AI ». Le réglage doit dire **Include**. S'il dit Exclude, les sites sont absents des AI Overviews par choix : passe-le à Include.
+2. Puis Performances : ouvre « Generative AI performance », sous le rapport standard. Dates du 1er au 27 novembre 2026. Exporte par Date, puis par Page.
+3. Même chose pour la propriété bunnyverse.org (Include ; ses propriétés enfants, s'il y en a, doivent dire Inherit ou Include).
+4. Envoie les deux exports. Ce qu'ils disent : si les apparitions dans l'IA de / ou des hubs ILLIT et CORTIS ont sauté les 24 et 25 novembre pendant que les impressions classiques tenaient, une réponse IA au-dessus du lien prend des clics, ce qui expliquerait une partie de la baisse du CTR. C'est une hypothèse à vérifier, pas un constat. Le rapport ne donne ni clics ni requêtes.
+
+### 0.3 B4-01 : le test en direct et la demande d'indexation de bunnyverse.org (A3, section 3 ; A4, section 8)
+
+1. Search Console, propriété bunnyverse.org (propriété de domaine) : Inspection de l'URL sur `https://bunnyverse.org/`, « Tester l'URL en direct » (attendu : « L'URL est disponible pour Google », indexation autorisée), puis « Demander l'indexation ». Même chose pour `https://bunnyverse.org/anime`. Les deux pages étaient sur la page « Coming soon » en noindex jusqu'à l'ouverture du 23 novembre, et Google ne retire un noindex qu'en repassant (B4-01, A3-01).
+2. Seulement si le test montre encore « Coming soon » : Vercel, projet fandomverse, puis projet otakuquiz : CDN, Caches, Purge, `*`, Invalidate. Puis refais le test.
+3. Bing Webmaster Tools, bunnyverse.org : URL Submission pour les deux mêmes adresses.
+4. Ensuite, Inspection de l'URL puis « Demander l'indexation », une dizaine par jour (le quota) : le jour 1, /daily, /kpopdle, /otakudle, /kpopcards, /anime/series, /fr/kpopdle, /otakudle/one-piece, /otakudle/dragon-ball ; le jour 2, les hubs /anime/*-quiz les plus vus.
+
+### 0.4 A3-02 : renvoyer les trois sitemaps de bunnyverse.org
+
+1. Search Console, propriété bunnyverse.org, Sitemaps : supprime l'ancienne entrée, puis ajoute `sitemap.xml`, `sitemap-hub.xml` et `anime/sitemap.xml`, chacun comme une entrée séparée (chacun a alors son propre état et son propre nombre de pages découvertes, ce qui montre tout de suite lequel échoue).
+2. Attendu : « Opération effectuée » sous quelques jours. Un « Impossible de récupérer » qui dure plus de 7 jours alors que le test en direct répond 200 est le délai d'affichage connu d'un domaine neuf, pas une erreur.
+3. Bing Webmaster Tools : ajoute le site (« Importer depuis Google Search Console »), puis envoie `https://bunnyverse.org/sitemap.xml`.
 
 ## 1. Avant la fusion de SEO-2A
 
@@ -42,7 +101,7 @@ Ce que la partie 1 change pour Google, page par page, et les captures avant et a
 
 ### Avant la fusion
 
-1. **A1-05 et A4-08, BABYMONSTER (facultatif).** L'export E5 n'est pas dans le dépôt : /babymonster-quiz et /q/babymonster-quiz restent figés et inchangés. Si tu veux qu'un agent les traite : Search Console, Performances, filtre Requête exacte « babymonster quiz », onglet Pages, puis la même chose jour par jour (Comparer) ; exporte en CSV et dépose le fichier dans `docs/seo/` avec la date. Si les deux URL s'échangent (l'une monte quand l'autre baisse), A1-05 et A4-08 se font ; si elles s'affichent ensemble, rien ne change.
+1. **A1-05 et A4-08, BABYMONSTER (facultatif).** L'export E5 (section 0.1) n'est pas dans le dépôt : /babymonster-quiz et /q/babymonster-quiz restent figés et inchangés. Si tu veux qu'un agent les traite : Search Console, Performances, filtre Requête exacte « babymonster quiz », onglet Pages, puis la même chose jour par jour (Comparer) ; exporte en CSV et dépose le fichier dans `docs/seo/` avec la date. Si les deux URL s'échangent (l'une monte quand l'autre baisse), A1-05 et A4-08 se font ; si elles s'affichent ensemble, rien ne change.
 2. **Garder ou retenir /quizzes et l'accueil.** L'audit A4 (section 8, étape 5) conseille de ne toucher /quizzes (A4-11) et la description de l'accueil (A4-13) qu'après avoir mesuré les titres des hubs. Ton prompt les met dans SEO-2B : ils y sont, chacun dans son propre commit (`6ee1849` pour /quizzes, `c7280e5` pour l'accueil). Si tu préfères la prudence de l'audit, dis « retiens /quizzes et l'accueil » : ORCH retire ces deux commits de la PR, sans rien toucher d'autre.
 
 ### Le jour de la fusion
