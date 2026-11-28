@@ -166,38 +166,58 @@ jobs:
           retention-days: 90
 
   # SEO-2 T-04 part 2: after a production deploy, warm the cache of kpopquiz.org (the cold reads right after a deploy are what time out for the first
-  # visitor): the home, the group hubs, then the first /q/ pages of the sitemap, at most 2 requests a second (scripts/o1/site-probe.mjs warm).
-  # A slow or failed answer is printed, never a failure of the run. No secret is used or printed.
+  # visitor and for Googlebot). Vercel keeps one ISR cache per deployment, so it waits first for the Production deployment of this commit to be live
+  # (GitHub deployments of the sha, up to 15 minutes; no deployment record after 2 minutes: a fixed 8 minute wait, the measured deploy time), then
+  # requests the home and the pages of top-clicks-freeze.ts, every group hub, then the /q/ pages linked from /quizzes/popular-this-month and from the
+  # hubs, at most 2 requests a second (scripts/o1/site-probe.mjs). A slow or failed answer is printed, never a failure. Only the job token is used, never printed.
   warm-cache:
     name: warm the cache (kpopquiz.org)
     if: ${{ github.event.inputs.hub_urls == '' }}
     continue-on-error: true
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      deployments: read
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/o1/site-probe.mjs
+          sparse-checkout: |
+            scripts/o1/site-probe.mjs
+            apps/quiz/src/lib/seo/top-clicks-freeze.ts
           sparse-checkout-cone-mode: false
-      - name: Wait for the Vercel deploy to go live
-        run: sleep 150
-      - name: Request the home, the hubs and the top quiz pages
-        run: node scripts/o1/site-probe.mjs warm --base https://kpopquiz.org --max-hubs 40 --max-q 30
+      - name: Wait for the production deployment of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/o1/site-probe.mjs wait
+      - name: Request the home, the top pages, the hubs and the quiz pages they link
+        run: node scripts/o1/site-probe.mjs warm --base https://kpopquiz.org --frozen apps/quiz/src/lib/seo/top-clicks-freeze.ts
 
-  # SEO-2 A3-03 (CI part): a link check of bunnyverse.org after a production deploy. It starts from /, /kpopdle, /daily, /otakudle and /kpopcards,
-  # collects their a[href] links (same site and outbound), asks each address once at most 2 a second, and fails the job on a 404 or a 410 only
-  # (a 403, a 429, a 5xx or a timeout from a site that blocks bots is printed, not a failure). scripts/o1/site-probe.mjs links; no secret.
+  # SEO-2 A3-03 (CI part): a link check of bunnyverse.org after a production deploy. It waits for the production deployment of this commit (as warm-cache),
+  # starts from /, /kpopdle, /daily, /otakudle and /kpopcards, collects their a[href] links (same site and outbound), asks each address once at most 2 a
+  # second (a HEAD that says 404 or 410 is confirmed with a GET), stops at 12 minutes and lists what it left unchecked. A 404 or a 410 fails this job and is
+  # written as an error annotation and in the job summary; a 403, a 429, a 5xx or a timeout from a site that blocks bots is printed, not a failure.
+  # continue-on-error: a broken link never turns the run red, so the kpopquiz.org job of the next push still compares with the last successful push run.
+  # scripts/o1/site-probe.mjs links; no secret.
   link-check-hub:
     name: link check (bunnyverse.org)
     if: ${{ github.event.inputs.hub_urls == '' }}
+    continue-on-error: true
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      deployments: read
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts/o1/site-probe.mjs
           sparse-checkout-cone-mode: false
-      - name: Wait for the Vercel deploy to go live
-        run: sleep 150
+      - name: Wait for the production deployment of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/o1/site-probe.mjs wait
       - name: Check the links of the hub pages
-        run: node scripts/o1/site-probe.mjs links --base https://bunnyverse.org --start /,/kpopdle,/daily,/otakudle,/kpopcards
+        run: node scripts/o1/site-probe.mjs links --base https://bunnyverse.org --start /,/kpopdle,/daily,/otakudle,/kpopcards --budget-ms 720000

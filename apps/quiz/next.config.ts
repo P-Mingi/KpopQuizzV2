@@ -47,6 +47,9 @@ const frameSelfHeaders = (): { key: string; value: string }[] => [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ];
+// The sources whose answers must never send a referrer (contract apis.md 1.1 rule 2): the sign-in pages, the passport routes and the session read.
+const noReferrerRules = (): { source: string; headers: { key: string; value: string }[] }[] =>
+  ['/auth/:path*', '/api/passport/:path*', '/api/n/me'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] }));
 const closedHeaders = (): { key: string; value: string }[] => [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 // ADMIN-1 (owner, 2026-10-30): every admin page (the two MFA pages included, they live under /admin) and every /api/admin
 // answer, a 404 included, is never indexed and never stored (lib/admin/guard.ts ADMIN_RESPONSE_HEADERS, same values).
@@ -255,6 +258,9 @@ const nextConfig: NextConfig = {
         source: '/((?!embed/).*)',
         headers: frameSelfHeaders(),
       },
+      // SEO-2 T-10: the passport, sign-in and session answers keep Referrer-Policy: no-referrer (docs/o1/contracts/apis.md 1.1 rule 2); their routes set it
+      // themselves, and these rules come after the one above so that a later matching rule wins whatever order the platform applies them in.
+      ...noReferrerRules(),
     ];
   },
 };
