@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
-import { COMMUNITY_DOT, activeNav, navItemsFor } from '@/lib/ux-v1/a0/nav';
+import { COMMUNITY_DOT, activeNav, navTreeFor } from '@/lib/ux-v1/a0/nav';
+
+import type { NavNode } from '@/lib/ux-v1/a0/nav';
 
 /**
  * Top-nav links (17.1): icon + label, Home first, the active item a filled pink
@@ -55,6 +57,7 @@ function NavGroup({ node, active, pathname }: { node: NavNode; active: string | 
     >
       <Link href={node.href} data-nav={node.key} aria-current={current}>
         <Icon name={node.icon} />{node.label}
+        {CommunityDot && COMMUNITY_DOT && node.key === 'community' ? <CommunityDot /> : null}
       </Link>
       <button ref={btn} type="button" className="ux-nd-t" aria-expanded={open} aria-controls={id} aria-label={`${node.label} menu`} onClick={() => setOpen((v) => !v)}>
         <Icon name="chev" />
@@ -78,11 +81,13 @@ export function UxNavLinks(): React.ReactElement {
       {navTreeFor().map((it, i) => (
         <Fragment key={it.key}>
           {i > 0 && <span className="ux-lsp" aria-hidden="true" />}
-          <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
-            <Icon name={it.icon} />{it.label}
-            {it.key === 'daily' ? <UxDailyBadge /> : null}
-            {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
-          </Link>
+          {it.children.length > 0 ? <NavGroup node={it} active={active} pathname={pathname} /> : (
+            <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
+              <Icon name={it.icon} />{it.label}
+              {it.key === 'daily' ? <UxDailyBadge /> : null}
+              {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
+            </Link>
+          )}
         </Fragment>
       ))}
     </nav>

@@ -217,6 +217,59 @@ export function DleGrid({ locale, game, pool, guesses, byId, wonId, fresh, words
   );
 }
 
+/** The board of step 2 (Otakudle in two steps): the columns the server sent for the anime found, a row per character of that anime guessed, newest first. */
+export function DleStepGrid({ locale, game, view, guesses, byId, wonId, fresh, words, look }: {
+  readonly locale: DleLocale; readonly game: DleGameId; readonly view: StepView; readonly guesses: readonly DleGuess[];
+  readonly byId: ReadonlyMap<string, DlePoolEntity>; readonly wonId: string | null; readonly fresh: string | null; readonly words: GridWords;
+  readonly look?: (e: DlePoolEntity) => AvatarLook;
+}): React.ReactElement {
+  const g = dleGame(game);
+  const w = gameCopy(game, locale);
+  const sc = stepCopy(locale);
+  const columns: readonly DleStepColumn[] = view.columns;
+  const own = (id: DleGameId): Readonly<Record<string, { label: string; help: string }>> => gameCopy(id, locale).columns;
+  const word = (c: DleStepColumn): { label: string; help: string } => columnWords(c, view.series, locale, own);
+  return (
+    <div className="hub-dle-gridwrap">
+      <table className={`hub-dle-grid hub-dle-grid-step2${columns.length > 7 ? ' hub-dle-grid-wide' : ''}`}>
+        <caption className="hub-dle-sr">{sc.board2Caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="hub-dle-th-name">{sc.rowHead2}</th>
+            {columns.map((c) => <th key={c.key} scope="col" title={word(c).help}>{word(c).label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {[...guesses].reverse().map((row) => {
+            const e = byId.get(row.id);
+            const isTarget = wonId !== null && row.id === wonId;
+            const isNew = fresh === row.id;
+            const sub = e ? firstValue(e.attrs[w.subKey]?.v) : '';
+            return (
+              <tr key={row.id}>
+                <th scope="row">
+                  <span className={`hub-dle-rowhead${isTarget ? ' hub-dle-rowhead-win' : ''}${isNew ? ' hub-dle-rowin' : ''}`}>
+                    {e ? <Avatar entity={e} tone={sub} size={36} radius={10} font={12} look={look?.(e)} /> : null}
+                    <span className="hub-dle-rowname"><strong>{e?.name ?? row.id}</strong><small>{e ? subText(g, e, w.subKey, locale) : ''}</small></span>
+                  </span>
+                </th>
+                {(row.step2 ?? []).map((c, i) => {
+                  const col = columns.find((x) => x.key === c.key) ?? { key: c.key, kind: 'single' as const };
+                  return (
+                    <td key={c.key}>
+                      <Cell cell={c} value={stepText(col, view.series, c.value, locale)} label={word(col).label} words={words} fresh={isNew} index={i} />
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictures, thumbs, quizLinks, blindLinks, kpopName, yesterday = null, icons, seriesArt, ownerPreview = false, cardsHref, communityHref }: DleGameProps): React.ReactElement {
   const t = dleCopy(locale);
   const g = dleGame(game);
@@ -622,7 +675,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
             </div>
             <DleAfter locale={locale} game={game} quizHref={quizHref} blindHref={blindHref} parentLabel={targetShown} kpopName={kpopName} allDone={allDone} clockText={clock(left)} />
             {communityHref ? <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={communityHref}>{"Talk about today's Kpopdle in the K-pop Lounge"}</a></p> : null}
-            {cardsHref ? <p style={{ marginTop: 12 }} data-testid="dle-cards-link"><a className="ux-lnk" href={cardsHref}>Open free card packs on KpopCards</a></p> : null}
+            {cardsHref ? <p style={{ marginTop: 12 }} data-testid="dle-cards-link"><a className="ux-lnk" href={cardsHref}>{locale === 'fr' ? 'Ouvre des paquets de cartes gratuits sur KpopCards' : 'Open free card packs on KpopCards'}</a></p> : null}
           </div>
         </section>
       ) : null}

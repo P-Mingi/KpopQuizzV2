@@ -4,8 +4,8 @@
 // without a server. Every URL is on the registry origin of the site (never another site's, never a hardcoded host).
 
 import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
-import { builtGames } from '@/lib/dle/games';
-import { readDay } from '@/lib/dle/read';
+import { builtGames, DAILY_PATH } from '@/lib/dle/games';
+import { readDay, settleDleRead } from '@/lib/dle/read';
 import { dleSitemapRows } from '@/lib/dle/seo';
 import { cardsSitemapRows } from '@/lib/kpopcards/seo';
 import { hubBurrowOpen, hubGameOpen } from '@/lib/passerelles/open';
@@ -171,6 +171,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     return [
       home,
       ...dle,
+      ...cardsSitemapRows(),
       ...community,
       { path: '/privacy', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/legal', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },

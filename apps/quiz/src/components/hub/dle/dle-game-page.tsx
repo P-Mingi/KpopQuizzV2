@@ -72,7 +72,9 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
   const world = worldOf(game);
   // COMMUNITY-1 (board S35 crop 4): null unless NET_COMMUNITY is on, the game is the K-pop one and the K-pop Lounge is open.
   const communityHref = world.universe === 'kpop' ? await communityBurrowHref() : null;
-  const [day, pool, images, icons, pictures, slugs, blindSlugs, hasCredits, idolSet] = await Promise.all([getDleDay(game), getDlePool(game), getDleImages(), getLiveIcons(), getDlePictures(g.photoKind), world.universe === 'anime' ? getAnimeSeriesSlugs() : getKpopGroupSlugs(), world.universe === 'kpop' ? getBlindtestSlugs() : Promise.resolve({}), siteHasCredits(), game === 'kpopdle-idol' ? getKpopdleIdolPictures() : Promise.resolve(EMPTY_IDOL_PICTURES)]);
+  const [day, pool, images, icons, pictures, slugs, blindSlugs, hasCredits, idolSet] = await Promise.all([getDleDay(game, { strict: true }), getDlePool(game, { strict: true }), getDleImages(), getLiveIcons(), getDlePictures(g.photoKind), world.universe === 'anime' ? getAnimeSeriesSlugs() : getKpopGroupSlugs(), world.universe === 'kpop' ? getBlindtestSlugs() : Promise.resolve({}), siteHasCredits(), game === 'kpopdle-idol' ? getKpopdleIdolPictures() : Promise.resolve(EMPTY_IDOL_PICTURES)]);
+  // Otakudle: the character's own picture on the result card, matched through its tile (lib/dle/read.ts characterPicturesOf); Kpopdle keeps its idol pictures.
+  const characterPictures = world.universe === 'anime' ? await getDleCharacterPictures(pool) : {};
   // The credit link also shows when a KpopCards photo that needs a credit stands on a tile (it is listed on /credits).
   const showCredits = hasCredits || idolSet.credits.length > 0;
   // The banner of the page's own slot when the admin has one (banner:otakudle/one-piece), else the world's.
