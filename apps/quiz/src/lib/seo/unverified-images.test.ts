@@ -598,15 +598,37 @@ describe('P1-G1: the New quizzes rows of the home draw no group logo', () => {
 });
 
 describe('P1-G2: a share image of the quiz page never carries the quiz cover', () => {
-  it('quizSharePicture gives the group photo or nothing, never the cover or the General K-pop fallback cover', async () => {
+  it('quizSharePicture gives nothing on kpopquiz.org, never the cover or the General K-pop fallback cover', async () => {
     const { quizSharePicture } = await import('@/lib/quiz/share-picture');
     const { GENERAL_KPOP_FALLBACK_COVER } = await import('@/lib/ux-v1/a0/general-kpop-cover');
     expect(quizSharePicture({ groupPhoto: null })).toBeNull();
-    expect(quizSharePicture({ groupPhoto: `${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg` })).toBe(`${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg`);
+    // R2-01 (rulebook 6.5, owner rule: CC-licensed with visible credit): the credited Commons photo of CORTIS (CC BY 4.0) is not drawn either, since no story draws its credit.
+    expect(quizSharePicture({ groupPhoto: `${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg` })).toBeNull();
     // The run object of the page carries the cover in photo (the results photocard): the share picture ignores it.
     const run = { groupPhoto: null, photo: UNVERIFIED } as { groupPhoto: string | null; photo: string };
     expect(quizSharePicture(run)).toBeNull();
     expect(quizSharePicture({ groupPhoto: null, photo: GENERAL_KPOP_FALLBACK_COVER } as { groupPhoto: string | null })).toBeNull();
+  });
+
+  it('R2-01: a story file of kpopquiz.org never embeds a picture without its credit: none of the 59 credited Commons photos reaches a share image', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const { quizSharePicture } = await import('@/lib/quiz/share-picture');
+    const { GROUP_PHOTO_CREDITS } = await import('@/lib/ux-v1/a0/group-photo-credits');
+    const { groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
+    const slugs = Object.keys(GROUP_PHOTO_CREDITS);
+    expect(slugs.length).toBeGreaterThanOrEqual(59);
+    for (const slug of slugs) {
+      expect(groupPhotoUrl(slug), slug).not.toBeNull();
+      expect(quizSharePicture({ groupPhoto: groupPhotoUrl(slug) }), slug).toBeNull();
+    }
+    // Neither story renderer draws a credit line: the only picture either may draw is the one quizSharePicture gives (none here).
+    for (const f of ['components/quiz/ux-v1/story.ts', 'components/ux-v1/story-image.ts']) {
+      const src = readFileSync(join(SRC, f), 'utf8');
+      expect(src, f).not.toMatch(/fillText\([^)]*(?:Photo:|CC BY)/);
+    }
+    // The which-member story already shared no picture; it still shares none.
+    expect(readFileSync(join(SRC, 'components/personality/quiz.tsx'), 'utf8')).toContain('image: null');
+    vi.unstubAllEnvs();
   });
 
   it('every share of the run (Share this quiz, Challenge a friend, Share your score and its story) reads quizSharePicture, never quiz.photo', () => {
