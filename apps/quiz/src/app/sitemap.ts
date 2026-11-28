@@ -338,11 +338,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // generic-title test (A7-01) gives two un-numbered generic titles of one group ('Katseye', 'KATSEYE quiz') the same shown title.
       const key = renderedQuizTitle(q, groupById.get(q.group_id ?? -1));
       const cur = bestByTitle.get(key);
+      // SEO-2 R1-G5: a page of top-clicks-freeze.ts keeps its sitemap entry (A1-01: nothing of a frozen page moves in SEO-2A): it wins its key over any other.
+      const frozenQ = isTopClicksFrozen(`/q/${q.slug}`);
+      const frozenCur = cur ? isTopClicksFrozen(`/q/${cur.slug}`) : false;
       const better =
         !cur
-        || (q.play_count ?? 0) > (cur.play_count ?? 0)
-        || ((q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) > (cur.like_count ?? 0))
-        || ((q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) === (cur.like_count ?? 0) && q.slug < cur.slug);
+        || (frozenQ && !frozenCur)
+        || (frozenQ === frozenCur && (q.play_count ?? 0) > (cur.play_count ?? 0))
+        || (frozenQ === frozenCur && (q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) > (cur.like_count ?? 0))
+        || (frozenQ === frozenCur && (q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) === (cur.like_count ?? 0) && q.slug < cur.slug);
       if (better) bestByTitle.set(key, q);
     }
     // General K-pop theme pages (SEO phase 1): only those listing at least THEME_MIN_LISTED published

@@ -19,6 +19,13 @@ const QUIZZES = [
   ...q, created_at: `2026-10-0${i + 1}T00:00:00Z`, group_id: 1, questions: MEMBERS, quiz_type: 'multiple_choice', difficulty: 'medium',
   question_count: 6, total_completions: 3, creator_id: null,
 }));
+// A frozen page (top-clicks-freeze.ts: /q/illit-quiz, the narrow 'ILLIT quiz') and a fan quiz 'Illit', more played, whose widened shown title
+// renders the same <title>: the frozen page keeps its sitemap entry (nothing of a frozen page moves in SEO-2A).
+const ILLIT_PROMPTS = Array.from({ length: 6 }, (_, i) => ({ question: `Which member of ILLIT is number ${i + 1} in the line-up?` }));
+const ILLIT = [
+  { id: 'f', slug: 'illit-quiz', title: 'ILLIT quiz', play_count: 10, like_count: 0 },
+  { id: 'g', slug: 'illit-fan-made', title: 'Illit', play_count: 900, like_count: 9 },
+].map((q) => ({ ...q, created_at: '2026-10-09T00:00:00Z', group_id: 2, questions: ILLIT_PROMPTS, quiz_type: 'multiple_choice', difficulty: 'medium', question_count: 6, total_completions: 3, creator_id: null }));
 
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', async () => {
@@ -26,7 +33,7 @@ vi.mock('@/lib/supabase/server', async () => {
   const record = async (input: unknown, init?: { method?: string }): Promise<Response> => {
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as { url: string }).url;
     const table = new URL(href).pathname.split('/').pop();
-    const rows = table === 'quizzes' ? QUIZZES : table === 'groups' ? [{ id: 1, slug: 'katseye', name: 'KATSEYE', fandom_name: 'EYEKON' }] : [];
+    const rows = table === 'quizzes' ? [...QUIZZES, ...ILLIT] : table === 'groups' ? [{ id: 1, slug: 'katseye', name: 'KATSEYE', fandom_name: 'EYEKON' }, { id: 2, slug: 'illit', name: 'ILLIT', fandom_name: 'GLLIT' }] : [];
     const range = `0-${Math.max(rows.length - 1, 0)}/${rows.length}`;
     if (init?.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': range } });
     return new Response(JSON.stringify(rows), { status: 200, headers: { 'content-type': 'application/json', 'content-range': range } });
@@ -55,8 +62,12 @@ describe('R1-G5: the duplicate-title guard of the sitemap keys on the rendered <
     expect(renderedQuizTitle(QUIZZES[0]!, undefined)).toBe('Katseye\u00006');
   });
 
-  it('the sitemap lists one of the three (the most played), and both distinct pages', async () => {
+  it('the sitemap lists one of the three (the most played), and both distinct pages; a frozen page keeps its entry over a more played twin', async () => {
+    const { renderedQuizTitle } = await import('@/lib/seo/rendered-quiz-title');
+    const ilg = { id: 2, slug: 'illit', name: 'ILLIT', fandom_name: 'GLLIT' };
+    expect(renderedQuizTitle(ILLIT[0]!, ilg)).toBe(renderedQuizTitle(ILLIT[1]!, ilg));
     expect(await quizUrls()).toEqual([
+      'https://kpopquiz.org/q/illit-quiz',
       'https://kpopquiz.org/q/katseye-debut-era',
       'https://kpopquiz.org/q/katseye-quiz',
       'https://kpopquiz.org/q/katseye-quiz-2',
