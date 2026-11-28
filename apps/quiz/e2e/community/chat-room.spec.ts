@@ -15,6 +15,24 @@ test.describe('chat, two members', () => {
   needs(test, 'a', 'b');
   test.skip(!WRITES, 'COMMUNITY_E2E_WRITES is not 1');
 
+  // The cause of "Add a GIF did not open the picker": every message drew a profile card trigger that asked /api/follow on mount, dozens of requests at once on a
+  // room, filling the six connections of the browser and leaving the lazy picker chunk waiting. The follow state is read when a card opens, not before.
+  test('a room load asks nothing about follows until a profile card opens', async ({ browser }) => {
+    const A = await as(browser, 'a');
+    const asked: string[] = [];
+    A.page.on('request', (r) => { if (r.url().includes('/api/follow')) asked.push(r.url()); });
+    await openRoom(A.page);
+    await expect(A.page.locator('.cmc-row').first()).toBeVisible();
+    await A.page.waitForLoadState('networkidle');
+    expect(asked).toEqual([]);
+    const others = A.page.locator('.cmc-row .cm-link-btn');
+    test.skip((await others.count()) === 0, 'no author name in the room yet');
+    await others.first().click();
+    await expect(A.page.getByTestId('profile-card')).toBeVisible();
+    await expect.poll(() => asked.length).toBeLessThanOrEqual(1);
+    await A.ctx.close();
+  });
+
   test('a message reaches the other member in under 2 s, with the echo dropped by id', async ({ browser }) => {
     const A = await as(browser, 'a'); const B = await as(browser, 'b');
     await openRoom(A.page); await openRoom(B.page);

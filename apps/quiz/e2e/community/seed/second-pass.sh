@@ -39,7 +39,9 @@ killtree() { local p="$1" c; for c in $(pgrep -P "$p" 2>/dev/null); do killtree 
 envs() { grep -E '^ADMIN_USER_IDS=' "$APP/e2e/.auth/cm-e2e.env" 2>/dev/null; }
 sql() { "$O1/scripts/o1/migrate-dev.sh" --branch scratch "$HERE/$1"; }
 specs_env() { set -a; . "$APP/e2e/.auth/cm-e2e.env"; set +a; export PLAYWRIGHT_BASE_URL="${BASE:-http://localhost:$KPOP_PORT}"; }
-pw() { (cd "$APP" && npx playwright test --retries=0 --reporter=list "$@"); }
+# 90 s a test (the config says 30): on a machine that builds for other lanes at the same time (load 20 to 40) a browser context alone took 25 to 30 s ("browserContext.newPage:
+# Test ended"). A time budget of the harness, set here and not in the specs: no assertion, no expect timeout and no delivery budget of a spec changes.
+pw() { (cd "$APP" && npx playwright test --retries=0 --reporter=list --timeout="${PW_TIMEOUT:-90000}" "$@"); }
 
 case "${1:-}" in
   build)
