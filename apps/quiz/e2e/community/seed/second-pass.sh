@@ -7,7 +7,8 @@
 #                                        The PIDs it starts are written to $OUT/pids/serve-<site>.pid with their start time, and only those are stopped by "stop"
 #                                        (a PID whose start time no longer matches is a reused one and is left alone)
 #   second-pass.sh gifs                  lifts the fixture GIF blocks (scratch-reset-gifs.sql), then gifs.spec, desktop then mobile, lifting again between the two:
-#                                        the staff spec blocks a GIF everywhere and nothing lifts it, so every run took one GIF out of the catalog
+#                                        the staff spec blocks a GIF everywhere and nothing lifts it, so every run took one GIF out of the catalog; each project waits 65 s
+#                                        first (the same GIF by the same fan inside 60 s is refused as a duplicate, which is right)
 #   second-pass.sh sessions              the storage states (valid a few hours; run before each pass)
 #   second-pass.sh specs                 every community spec but the member ones, desktop then mobile (log in $OUT)
 #   second-pass.sh member                the member specs: reset the fresh fan, onboarding; the rest; reset, under 15; then the seed again
@@ -68,6 +69,9 @@ case "${1:-}" in
   gifs)
     specs_env
     for p in desktop mobile; do
+      # The first spec sends the first GIF of its search and fan A already sent that GIF in the project before (or in the last pass): the server refuses the same GIF
+      # by the same author inside duplicateWindow (60 s, the rule works), so a project starts 65 s after the last GIF was sent. This was the second cause of the mobile failures.
+      sleep "${GIF_WINDOW_S:-65}"
       sql scratch-reset-gifs.sql 2>&1 | grep -i "notice\|failed" | sed 's/.*NOTICE: *//'
       pw --project=$p e2e/community/gifs.spec.ts > "$OUT/gifs-$p.log" 2>&1; echo "gifs $p exit $?"
     done
