@@ -10,9 +10,13 @@
 // The five curated hubs say parts 2 and 3 in the words of their own A4 draft too (check S2B-G6), so no two of them share a sentence; every
 // claim in those words is still read from the data (a topic only when a title names it, a page only when it exists). The other hubs share
 // the default wording of A4-04 step 2. A paragraph with a sourced act sentence that stays under 40 words (rulebook 3.1) gets one more true
-// sentence: the published count, dated.
-// No superlative, no play count, no typed count: the only count is the published count through atLeast (the softened default sentence of
-// an act with no checked fact, and the dated sentence of the 40-word floor).
+// sentence: the published count, dated. A paragraph over 60 words cuts its topic list, then its range clause (check S2B-R1-01). A hub with one
+// quiz speaks of it in the singular (S2B-R1-02).
+// No superlative, no play count, no typed count: the only count is the published count through atLeast (the dated sentence of a hub with no
+// checked fact, and the dated sentence of the 40-word floor). No sentence says every quiz was made by fans: Team quizzes are in the count.
+// What stays under 40 words, because padding would mean inventing: a hub of 1 to 3 quizzes whose titles name no topic, and a hub whose act has
+// no checked fact (the dated count, the start and "No account is needed to play.": 20 to 41 words); a sourced lead of 1 to 3 quizzes is
+// 34 to 60 words, one of 4 or more 40 to 58 (measured over every act of hub-intro-facts.json, titles naming no topic); the PR body names them (S2B-R1-02).
 // Members are never named: stage names and roles live on the pages that source them (rulebook 6.1 and 6.2). Pure module: no I/O.
 
 import { TOPIC_ORDER, topicOf } from '@/lib/hubs/topics';
@@ -211,34 +215,45 @@ export interface HubIntroInput {
 }
 
 /**
- * The opening paragraph of a hub with no curated seo_intro. Optional clauses are dropped, last first, until it fits 60 words.
- * Returns null for a hub that lists no quiz (the empty hub keeps its "be the first" text).
+ * The opening paragraph of a hub with no curated seo_intro, 60 words at most (rulebook 3.1, check S2B-R1-01). The closers are tried, preferred
+ * first, with the full topic list; when none fits, the topic list is cut to its first 5, 4 and 3 words (TOPIC_ORDER, the draft's extra word
+ * after "members"), then the range clause goes and the list is cut further, and the closers are tried again each time. The act sentence is never
+ * cut. Returns null for a hub that lists no quiz (the empty hub keeps its "be the first" text).
  */
 export function buildHubIntro(input: HubIntroInput): HubIntro | null {
   const { slug, name, quizzes } = input;
   if (quizzes.length === 0) return null;
+  // One quiz (check S2B-R1-02): the sentences are singular and the closer says "start with it", never "the most played one".
+  const one = quizzes.length === 1;
   const act = actSentence(slug, name);
   const curated = CURATED[slug];
   const titles = quizzes.map((q) => q.title);
   const topics = curated ? withExtra(coveredTopics(titles), titles, curated.extra) : coveredTopics(titles);
   const levels = new Set(quizzes.map((q) => q.difficulty).filter((d) => d === 'easy' || d === 'medium' || d === 'hard')).size;
   const range = levels >= 2 ? ', from easy to hard' : '';
-  const cover = topics.length > 0 ? ` cover their ${list(topics)}` : '';
-  // With a sourced first sentence the second one says what the quizzes are; without one it carries the count (A4-04 step 2).
-  const second = curated
-    ? curated.cover(name, topics.length > 0 ? list(topics) : null, range)
-    : act
-      ? `These fan-made ${name} quizzes${cover || ' test what you know'}${range}.`
-      : `${name} quizzes made by fans: ${atLeast(quizzes.length)} free ${quizzes.length === 1 ? 'test' : 'tests'}${topics.length > 0 ? ` on their ${list(topics)}` : ''}${range}.`;
-  const starts = [curated ? curated.start.first(name) : 'Start with the most played one'];
+  const month = input.asOfMonth ?? null;
+  // The second sentence, for the topic words kept and the range clause kept. With a sourced first sentence it says what the quizzes are; without
+  // one it carries the published count, dated when the month is known (rulebook 3.1: one number with its date). No sentence says the quizzes were
+  // all made by fans: the published count holds Team quizzes too (check S2B-ADV-06; lib/seo/home-answer.ts).
+  const second = (words: readonly string[], rng: string): string => {
+    const named = words.length > 0 ? list(words) : null;
+    if (!act) {
+      const lists = month ? `As of ${month}, this page lists` : 'This page lists';
+      const on = named ? ` on their ${named}` : '';
+      return one ? `${lists} 1 free ${name} quiz${on}.` : `${lists} ${atLeast(quizzes.length)} free ${name} quizzes${on}${rng}.`;
+    }
+    if (one) return `This ${name} quiz ${named ? `covers their ${named}` : 'tests what you know'}.`;
+    if (curated) return curated.cover(name, named, rng);
+    return `These ${name} quizzes ${named ? `cover their ${named}` : 'test what you know'}${rng}.`;
+  };
+  const starts = [one ? 'Start with it' : curated ? curated.start.first(name) : 'Start with the most played one'];
   if (input.sourcedTrivia) starts.push(curated ? curated.start.trivia(name) : `read the sourced ${name} trivia`);
   if (input.blindtest) starts.push(curated ? curated.start.blind(name) : `name their songs in the ${name} blind test`);
   const third = (parts: readonly string[]): string =>
     parts.length === 1 ? `${parts[0]}.` : `${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}.`;
 
   // The closers, preferred first: the draft's Which member closer when that page is served, then every start clause, then without the
-  // trivia clause, then without the blind test clause, then the most played quiz alone. The first that keeps the paragraph within 60
-  // words wins.
+  // trivia clause, then without the blind test clause, then the first clause alone.
   const closers: Array<{ text: string; link?: HubIntro['link'] }> = [];
   const which = curated?.which && input.whichMember ? curated.which(name) : null;
   if (which) closers.push({ text: `${which.before}${which.anchor}${which.after}`, link: { anchor: which.anchor, href: input.whichMember! } });
@@ -246,14 +261,34 @@ export function buildHubIntro(input: HubIntroInput): HubIntro | null {
   if (starts.length === 3) closers.push({ text: third([starts[0]!, starts[2]!]) }, { text: third([starts[0]!, starts[1]!]) });
   if (starts.length > 1) closers.push({ text: third([starts[0]!]) });
 
-  const assemble = (closer: string, count: string | null): string => [act?.sentence, second, count, closer].filter(Boolean).join(' ');
-  const chosen = closers.find((c) => wordCount(assemble(c.text, null)) <= INTRO_MAX_WORDS) ?? closers[closers.length - 1]!;
-  let text = assemble(chosen.text, null);
-  // The 40-word floor (rulebook 3.1): a paragraph that states the act and stays short gets the published count with its month, the same
-  // value the head prints through atLeast. The softened default (no act) already carries the count.
-  if (act && input.asOfMonth && wordCount(text) < INTRO_MIN_WORDS) {
-    const count = quizzes.length === 1 ? `As of ${input.asOfMonth}, this page lists 1 ${name} quiz.` : `As of ${input.asOfMonth}, this page lists ${atLeast(quizzes.length)} of them.`;
-    text = assemble(chosen.text, count);
+  // The cuts of the second sentence, longest first: every topic word with the range clause, then the first 5, 4 and 3 words, then without the
+  // range clause down to no topic word.
+  const sizes = [...new Set([topics.length, 5, 4, 3, 2, 1, 0])].filter((k) => k <= topics.length).sort((a, b) => b - a);
+  const keep = Math.min(3, topics.length);
+  const cuts = [
+    ...sizes.filter((k) => k >= keep).map((k) => second(topics.slice(0, k), range)),
+    ...sizes.filter((k) => k <= keep).map((k) => second(topics.slice(0, k), '')),
+  ];
+  const assemble = (sentence: string, closer: string, count: string | null): string => [act?.sentence, sentence, count, closer].filter(Boolean).join(' ');
+  let chosen: { sentence: string; closer: (typeof closers)[number] } | null = null;
+  for (const sentence of cuts) {
+    const closer = closers.find((c) => wordCount(assemble(sentence, c.text, null)) <= INTRO_MAX_WORDS);
+    if (closer) { chosen = { sentence, closer }; break; }
   }
-  return chosen.link ? { text, sources: act?.sources ?? [], link: chosen.link } : { text, sources: act?.sources ?? [] };
+  // Nothing fits only if the act sentence alone is close to 60 words (none is): the shortest form then, which the tests keep within 60.
+  chosen ??= { sentence: cuts[cuts.length - 1]!, closer: closers[closers.length - 1]! };
+  let text = assemble(chosen.sentence, chosen.closer.text, null);
+  // The 40-word floor (rulebook 3.1): a paragraph that states the act and stays short gets the published count with its month, the same
+  // value the head prints through atLeast; still short, that sentence adds that the quizzes are free to play with no account (true of every
+  // quiz of the site, the home answer block says it too; check S2B-R1-02). The default without an act carries the dated count in its second
+  // sentence; still short, it ends with the same fact. Nothing else is added: padding would mean inventing.
+  if (act && month && wordCount(text) < INTRO_MIN_WORDS) {
+    const lists = one ? `As of ${month}, this page lists 1 ${name} quiz` : `As of ${month}, this page lists ${atLeast(quizzes.length)} of them`;
+    text = assemble(chosen.sentence, chosen.closer.text, `${lists}.`);
+    if (wordCount(text) < INTRO_MIN_WORDS) text = assemble(chosen.sentence, chosen.closer.text, `${lists}, free to play with no account.`);
+  } else if (!act && wordCount(text) < INTRO_MIN_WORDS) {
+    text = `${text} No account is needed to play.`;
+  }
+  const link = chosen.closer.link;
+  return link ? { text, sources: act?.sources ?? [], link } : { text, sources: act?.sources ?? [] };
 }

@@ -185,32 +185,85 @@ describe('the hub opening paragraph', () => {
   it('a lead with a sourced act sentence under 40 words gets the dated published count, the head\'s value through atLeast (rulebook 3.1)', () => {
     const titles = Array.from({ length: 20 }, (_, i) => `TWICE fixture quiz ${i + 1}`);
     const short = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(titles), blindtest: false, sourcedTrivia: false })!;
-    expect(short.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These fan-made TWICE quizzes test what you know, from easy to hard. Start with the most played one.');
+    // No sentence says every quiz was made by fans: the published count holds Team quizzes too (check S2B-ADV-06).
+    expect(short.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These TWICE quizzes test what you know, from easy to hard. Start with the most played one.');
     const floored = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(titles), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
-    expect(floored.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These fan-made TWICE quizzes test what you know, from easy to hard. As of November 2026, this page lists 20 of them. Start with the most played one.');
+    expect(floored.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These TWICE quizzes test what you know, from easy to hard. As of November 2026, this page lists 20 of them. Start with the most played one.');
     expect(wordCount(floored.text)).toBeGreaterThanOrEqual(INTRO_MIN_WORDS);
     // 120 published quizzes print as the head prints them: atLeast, "120+".
     const many = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(Array.from({ length: 120 }, (_, i) => `q ${i}`)), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
     expect(many.text).toContain('this page lists 120+ of them.');
-    // A lead already over 40 words gets nothing more; the softened default (no act) already carries its count.
+    // A sourced lead still short after the count says the quizzes are free to play with no account, true of every quiz (check S2B-R1-02).
+    const iu = buildHubIntro({ slug: 'iu', name: 'IU', quizzes: quizzes(Array.from({ length: 9 }, (_, i) => `IU fixture quiz ${i + 1}`)), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(iu.text).toBe('IU is a K-pop artist who debuted in 2008. These IU quizzes test what you know, from easy to hard. As of November 2026, this page lists 9 of them, free to play with no account. Start with the most played one.');
+    expect(wordCount(iu.text)).toBeGreaterThanOrEqual(INTRO_MIN_WORDS);
+    // A lead already over 40 words gets nothing more; the default with no act carries its count in its own, dated, sentence (check
+    // S2B-R1-02), never twice.
     const illit = buildHubIntro({ slug: 'illit', name: 'ILLIT', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
     expect(illit.text).not.toMatch(/As of/);
     const none = buildHubIntro({ slug: 'not-in-the-file', name: 'NEWGROUP', quizzes: quizzes(['NEWGROUP members']), blindtest: true, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
-    expect(none.text).not.toMatch(/As of/);
+    expect(none.text.startsWith('As of November 2026, this page lists 1 free NEWGROUP quiz on their members.')).toBe(true);
+    expect(none.text.match(/As of/g)).toHaveLength(1);
   });
 
   it('says "from easy to hard" only with two levels or more, and names no topic no title names', () => {
     const one = buildHubIntro({ slug: 'aespa', name: 'aespa', quizzes: quizzes(['aespa quiz', 'aespa test'], ['easy']), blindtest: false, sourcedTrivia: false })!;
     expect(one.text).not.toMatch(/easy to hard/);
-    expect(one.text).toContain('These fan-made aespa quizzes test what you know.');
+    expect(one.text).toContain('These aespa quizzes test what you know.');
     expect(one.text).toContain('Start with the most played one.');
     expect(coveredTopics(['aespa quiz', 'aespa test'])).toEqual([]);
   });
 
-  it('an act with no checked fact gets the softened default of audit A4 step 2, with the published count through atLeast', () => {
+  it('an act with no checked fact gets the published count through atLeast, dated when the month is known (audit A4 step 2, rulebook 3.1)', () => {
     const intro = buildHubIntro({ slug: 'not-in-the-file', name: 'NEWGROUP', quizzes: quizzes(['NEWGROUP members']), blindtest: true, sourcedTrivia: false })!;
-    expect(intro.text).toBe('NEWGROUP quizzes made by fans: 1 free test on their members. Start with the most played one, or name their songs in the NEWGROUP blind test.');
+    // Still under 40 words, it ends on a fact true of every quiz of the site (check S2B-R1-02); nothing else is added.
+    expect(intro.text).toBe('This page lists 1 free NEWGROUP quiz on their members. Start with it, or name their songs in the NEWGROUP blind test. No account is needed to play.');
     expect(intro.sources).toEqual([]);
+    const dated = buildHubIntro({ slug: 'not-in-the-file', name: 'NEWGROUP', quizzes: quizzes(['NEWGROUP members', 'NEWGROUP songs', 'NEWGROUP debut era']), blindtest: true, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(dated.text).toBe('As of November 2026, this page lists 3 free NEWGROUP quizzes on their members, songs and eras, from easy to hard. Start with the most played one, or name their songs in the NEWGROUP blind test. No account is needed to play.');
+    // 120 published quizzes print as the head prints them, and no sentence says they were all made by fans (check S2B-ADV-06).
+    const many = buildHubIntro({ slug: 'not-in-the-file', name: 'NEWGROUP', quizzes: quizzes(Array.from({ length: 120 }, (_, i) => `q ${i}`)), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(many.text).toContain('this page lists 120+ free NEWGROUP quizzes');
+    expect(many.text).not.toMatch(/made by fans|fan-made/i);
+  });
+
+  it('a hub with one quiz speaks of it in the singular and never says "the most played one" (check S2B-R1-02)', () => {
+    const aespa = buildHubIntro({ slug: 'aespa', name: 'aespa', quizzes: quizzes(['aespa quiz']), blindtest: true, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(aespa.text).toBe('aespa is a group launched by SM Entertainment that debuted in 2020. This aespa quiz tests what you know. As of November 2026, this page lists 1 aespa quiz. Start with it, or name their songs in the aespa blind test.');
+    for (const slug of [...Object.keys(CURATED_NAMES), 'twice', 'not-in-the-file']) {
+      const intro = buildHubIntro({ slug, name: 'NAME', quizzes: quizzes(['NAME members quiz']), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
+      expect(intro.text, slug).not.toMatch(/most played|these .*quizzes|of them/i);
+      expect(intro.text, slug).toMatch(/Start with it\b/);
+      expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+    }
+  });
+
+  // Every topic the titles can name, the curated drafts' extra words included (check S2B-R1-01: the review reached 63 words on SEVENTEEN).
+  const EVERY_TOPIC = ['NAME members quiz', 'NAME unit quiz BSS 3RACHA', 'NAME songs quiz', 'NAME albums and EPs', 'NAME debut era quiz', 'NAME solo work quiz', 'NAME records and awards', 'NAME concerts and tours', 'NAME performance and stages'];
+
+  it('keeps every opening within 60 words when the titles name every topic: the topic list is cut, never the act sentence (check S2B-R1-01)', () => {
+    const hubs: Array<[string, string]> = [...Object.entries(CURATED_NAMES), ['twice', 'TWICE'], ['not-in-the-file', 'NEWGROUP']];
+    for (const [slug, name] of hubs) {
+      for (const whichMember of [null, `/which-${slug}-member-are-you`]) {
+        const titles = EVERY_TOPIC.map((t) => t.replace('NAME', name));
+        const intro = buildHubIntro({ slug, name, quizzes: quizzes(titles), blindtest: true, sourcedTrivia: true, whichMember, asOfMonth: 'November 2026' })!;
+        expect(wordCount(intro.text), `${slug} ${whichMember}`).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+        expect(wordCount(intro.text), `${slug} ${whichMember}`).toBeGreaterThanOrEqual(INTRO_MIN_WORDS - 10);
+        const act = actSentence(slug, name);
+        if (act) expect(intro.text.startsWith(act.sentence), slug).toBe(true);
+        expect(intro.text, slug).toMatch(/members/);
+      }
+    }
+    // SEVENTEEN, the review's case: the list keeps its first five words (members, units, songs, albums and eras) and the range, then its closer.
+    const seventeen = buildHubIntro({ slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(EVERY_TOPIC.map((t) => t.replace('NAME', 'SEVENTEEN'))), blindtest: true, sourcedTrivia: true })!;
+    expect(seventeen.text).toContain('members, units, songs, albums and eras, from easy to hard.');
+    expect(seventeen.text.endsWith('Not sure where to start? Open the most played SEVENTEEN quiz.')).toBe(true);
+    expect(wordCount(seventeen.text)).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+    // Every act of the facts file, given every topic: within 60 words.
+    for (const slug of Object.keys(FACTS)) {
+      const intro = buildHubIntro({ slug, name: 'NAME', quizzes: quizzes(EVERY_TOPIC), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
+      expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+    }
   });
 
   it('no superlative, no play count, no dash, and no paragraph for a hub without a quiz', () => {
