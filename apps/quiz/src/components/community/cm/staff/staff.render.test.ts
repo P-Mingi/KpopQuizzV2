@@ -55,6 +55,13 @@ describe('S27 space settings', () => {
     expect(t).not.toContain('Last 14 days');
     expect(t).not.toContain('Today:');
   });
+  it('1: a space with no stats row in the window prints no figure and Create room stays disabled', () => {
+    const t = settings({ roomThreshold: { messages: 0, posters: 0, counted: false } });
+    expect(text(t)).not.toContain('Last 14 days');
+    expect(html(t)).toMatch(/<button[^>]*disabled=""[^>]*>Create room<\/button>/);
+    expect(thresholdToday({ messages: 0, posters: 0, counted: false })).toBe('');
+    expect(belowThreshold({ messages: 0, posters: 0, counted: false })).toBe(true);
+  });
   it('2: the event room editor', () => {
     const t = text(settings({ initialEditor: true }));
     for (const s of ['Title (80)', 'Kind', 'Comeback week', 'Episode night', 'Office hours', 'Quiz night', 'Other', 'Room name (32)', 'Starts', 'Ends (7 days at most)', 'Spoiler room (asks once on entry)', 'Read-only after the end, archived 7 days later.', 'Cancel', 'Create']) expect(t).toContain(s);

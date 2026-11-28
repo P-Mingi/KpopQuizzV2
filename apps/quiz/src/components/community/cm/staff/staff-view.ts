@@ -68,12 +68,15 @@ export function reorder(rows: readonly RoomRow[], id: number, dir: -1 | 1): numb
   return next;
 }
 
+/** The averages behind Create room. `counted: false` is a space with no stats row in the window: no figure is printed and the button stays disabled (below the threshold, as S27 callout a says). */
+export interface RoomThreshold { messages: number; posters: number; counted?: boolean }
 export const ROOM_THRESHOLD_LINE = `#new-fans and #quiz-talk open when #general averages ${SIZES.extraRoomMessagesPerDay} messages and ${SIZES.extraRoomPostersPerDay} posters a day for ${SIZES.extraRoomWindowDays} days.`;
 /** The figures ModPage passes are averages over the whole days of the window ending yesterday (the rule is a window average), so the line says so; the board's "Today:" would label an average as a day. */
-export function thresholdToday(t: { messages: number; posters: number }): string {
+export function thresholdToday(t: RoomThreshold): string {
+  if (t.counted === false) return '';
   return `Last ${SIZES.extraRoomWindowDays} days: ${t.messages} messages, ${t.posters} posters a day on average.`;
 }
-export const belowThreshold = (t: { messages: number; posters: number }): boolean => t.messages < SIZES.extraRoomMessagesPerDay || t.posters < SIZES.extraRoomPostersPerDay;
+export const belowThreshold = (t: RoomThreshold): boolean => t.counted === false || t.messages < SIZES.extraRoomMessagesPerDay || t.posters < SIZES.extraRoomPostersPerDay;
 
 // ---------------------------------------------------------------------------------------------
 // Event room form (S27 states 2, 3, 4)

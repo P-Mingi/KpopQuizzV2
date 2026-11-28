@@ -12,6 +12,7 @@ import { UxButton } from '@/components/ux-v1/button';
 import { AuditLog } from '../staff/audit-log';
 import { MembersTab } from '../staff/members-tab';
 import { SpaceSettings } from '../staff/space-settings';
+import type { RoomThreshold } from '../staff/staff-view';
 import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
 import { EventsTab } from './events-tab';
 import { StatsTab } from './stats-tab';
@@ -44,7 +45,7 @@ export interface ModSpaceProps {
   /** The queue the server page read for an aal1 moderator (read-only). */
   initialQueue?: readonly CmQueueItem[];
   /** The numbers behind "Create room" (S27 state 1), when the server page has them. */
-  roomThreshold?: { messages: number; posters: number } | null;
+  roomThreshold?: RoomThreshold | null;
   timeZone?: string;
   api?: ModApi;
 }
@@ -105,7 +106,7 @@ export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', ba
         {tab === 'members' ? <MembersTab space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'log' ? <AuditLog space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'settings' ? <SpaceSettings space={space} channels={channels} viewer={viewer} readOnly={readOnly} roomThreshold={roomThreshold} {...common} /> : null}
-        {tab === 'events' ? <EventsTab space={space} channels={channels} aal={aal} hostHandle={viewer.handle} basePath={basePath} mfaHref={mfaHref} /> : null}
+        {tab === 'events' ? <EventsTab space={space} channels={channels} aal={aal} hostHandle={viewer.handle} basePath={basePath} mfaHref={mfaHref} role={viewer.role} /> : null}
         {tab === 'stats' ? <StatsTab spaceId={space.id} memberCount={space.member_count} postedToday={space.posted_today} lastMessageAt={space.last_message_at} /> : null}
       </div>
     </div>

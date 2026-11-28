@@ -23,7 +23,7 @@ import {
 import type { CmChannelRow, CmSpaceView, CmStaffRowView, EventBody } from '@/lib/community/contract.types';
 import type { MemberRowView } from '@/lib/community/mod-client';
 import type { StaffRole } from '@/lib/community/permissions';
-import type { EventErrors, EventForm } from './staff-view';
+import type { EventErrors, EventForm, RoomThreshold } from './staff-view';
 import type { ModApi } from '../mod/mod-ui';
 
 export const SETTINGS_TABS = ['Rooms', 'Welcome', 'Rules', 'Staff', 'Notices', 'Stats'] as const;
@@ -38,7 +38,7 @@ export interface SpaceSettingsProps {
   viewer: { id: string; handle: string; role: StaffRole };
   readOnly?: boolean;
   /** Numbers behind "Create room": messages and posters a day in #general (null: the server page has no numbers, the button stays on). */
-  roomThreshold?: { messages: number; posters: number } | null;
+  roomThreshold?: RoomThreshold | null;
   api?: ModApi;
   saveEvent?: SaveEvent;
   timeZone?: string;
@@ -238,7 +238,7 @@ export function SpaceSettings(props: SpaceSettingsProps): React.ReactElement {
               <UxButton variant="primary" disabled={!mayRooms} onClick={() => (limit.reached ? setLimitOpen(true) : setEditor(true))}>Create event room</UxButton>
             </div>
           </div>
-          <p className={cx('text-[13px]', MUTED)}>{ROOM_THRESHOLD_LINE}{roomThreshold ? ` ${thresholdToday(roomThreshold)}` : ''}</p>
+          <p className={cx('text-[13px]', MUTED)}>{ROOM_THRESHOLD_LINE}{roomThreshold && thresholdToday(roomThreshold) ? ` ${thresholdToday(roomThreshold)}` : ''}</p>
 
           {roomForm ? (
             <div className={cx(CARD, 'grid gap-2 p-4')}>
