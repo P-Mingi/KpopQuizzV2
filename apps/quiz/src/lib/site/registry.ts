@@ -479,6 +479,8 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NEXT_PUBLIC_NET_CARDS_BRIDGES', scope: 'public', lane: 'ORCH', reserved: false },
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
+  // SEO-2A A7-06 (owner request of 2026-11-27): the quality floor of the fan quizzes on kpopquiz.org, set by the owner.
+  { name: 'NET_UGC_FLOOR', scope: 'server', lane: 'SEO2', reserved: false },
 ];
 
 /** Existing switches the run never changes (BACKLOG 5.1 "untouched"). */
