@@ -162,7 +162,8 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
       images: [ogImageUrl],
     },
     alternates: { canonical: `/q/${slug}` },
-    // SEO-2 A7-12: a thin quiz (under the floor, NET_QUIZ_FLOOR on) stays playable but out of the index; the sitemap leaves it out too (lib/seo/quiz-floor.ts).
+    // SEO-2 A7-12: a thin quiz (under the floor: fewer than QUIZ_MIN_QUESTIONS questions; no switch, it applies from the merge, reason (c) of the PR body) stays playable
+    // and linked but out of the index; the sitemap leaves it out too, reading the same count (lib/seo/quiz-floor.ts, floorQuestionCount, SEO-2 R1-G7).
     ...(belowQuizFloor(questionLen) ? { robots: robotsFor(false, true) } : {}),
   };
 }

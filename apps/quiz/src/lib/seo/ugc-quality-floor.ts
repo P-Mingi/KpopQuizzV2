@@ -78,10 +78,5 @@ export function ugcFloorApplies(q: UgcFloorInput, now: Date = new Date()): boole
   return ugcFloorOn() && belowUgcFloor(q, now);
 }
 
-/**
- * The question count the floor reads, the same on the page and in the sitemap: the length of the questions column, which the edit route keeps
- * up to date, and only without it the question_count column, which it does not (a quiz edited from 4 to 8 questions keeps 4 there).
- */
-export function floorQuestionCount(questions: unknown, countColumn: number | null): number | null {
-  return Array.isArray(questions) ? questions.length : countColumn;
-}
+/** The question count the floor reads, the same on the page and in the sitemap (defined in ./quiz-floor.ts, which the anime floor reads too: SEO-2 R1-G7). */
+export { floorQuestionCount } from './quiz-floor';

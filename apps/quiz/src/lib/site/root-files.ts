@@ -11,7 +11,7 @@ import { hubBurrowOpen, hubGameOpen } from '@/lib/passerelles/open';
 import { HUB_ABOUT_PATH, HUB_ABOUT_UPDATED } from '@/lib/site/hub/about';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { belowQuizFloor, QUIZ_MIN_QUESTIONS } from '@/lib/seo/quiz-floor';
+import { belowQuizFloor, floorQuestionCount, QUIZ_MIN_QUESTIONS } from '@/lib/seo/quiz-floor';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
 import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
@@ -230,8 +230,9 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
         .eq('entity_kind', 'series').eq('status', 'published')
         .order('id', { ascending: true }),
     ),
-    fetchAllRows<{ slug: string; created_at: string; question_count: number | null; group_id?: number | null }>(
-      () => forSite(db.from('quizzes').select('slug, created_at, question_count, group_id'), site.id)
+    // SEO-2 R1-G7: the questions too, so the floor below reads the count the page reads (the length of the questions), not the question_count column.
+    fetchAllRows<{ slug: string; created_at: string; questions?: unknown; question_count: number | null; group_id?: number | null }>(
+      () => forSite(db.from('quizzes').select('slug, created_at, questions, question_count, group_id'), site.id)
         .eq('status', 'published')
         .order('created_at', { ascending: false })
         .order('slug', { ascending: true }),
@@ -255,7 +256,9 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
       return { path: `/${row.group.slug}-quiz`, ...(at ? { lastModified: at } : {}), changeFrequency: 'weekly', priority: 0.8 };
     });
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));
-  const plays = quizzes.filter((q) => !belowQuizFloor(q.question_count ?? QUIZ_MIN_QUESTIONS))
+  // SEO-2 R1-G7: the same count as the page's noindex (the length of its questions; the column only without them): a quiz edited past the floor is listed, one
+  // edited under it leaves, with its page. An unknown count is not thin.
+  const plays = quizzes.filter((q) => !belowQuizFloor(floorQuestionCount(q.questions, q.question_count) ?? QUIZ_MIN_QUESTIONS))
     .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
