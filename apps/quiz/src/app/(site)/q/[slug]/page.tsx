@@ -39,9 +39,10 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { SITE_ID } from '@/lib/site/registry';
 import { renderUxQuizPage } from './ux-page';
 
-import { playedText, qualifiedQuizTitle, quizAuthorJsonLd, quizDescription, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
+import { playedText, quizAuthorJsonLd, quizDescription, quizShownTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
 import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
 import { cardAnchorTitle } from '@/lib/seo/card-title';
+import { quizCoverAlt } from '@/lib/seo/cover-alt';
 import { isQuizHeadFrozen, quizPageTitle } from '@/lib/seo/quiz-title-overrides';
 import { getTeamIds, isTeamQuizCreator } from '@/lib/editorial/accounts';
 
@@ -100,15 +101,13 @@ interface QuizPageProps {
 /**
  * SEO Mission 2 (rulebook 1.5): the title the page shows in its <title>, H1 and Quiz JSON-LD.
  * The creator's own title, unless it is a generic "{group} quiz" that competes with the hub:
- * then a qualifier read from the questions (lib/seo/quiz-meta.ts qualifiedQuizTitle).
+ * then a qualifier read from the questions (lib/seo/quiz-meta.ts qualifiedQuizTitle, through
+ * quizShownTitle, which the share card /api/og/{slug} calls too: SEO-2 A7-10).
  */
 function shownTitle(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>): string {
-  const prompts = ((quiz.questions as Array<{ question?: unknown }> | null) ?? [])
-    .map((q) => (q && typeof q.question === 'string' ? q.question : ''))
-    .filter(Boolean);
-  return qualifiedQuizTitle({
+  return quizShownTitle({
     title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name,
-    quizType: quiz.quiz_type, difficulty: quiz.difficulty, prompts,
+    quizType: quiz.quiz_type, difficulty: quiz.difficulty, questions: quiz.questions,
     // SEO-2 A7-01: the widened test never touches a page of the freeze list (its title and H1 stay main's until the owner lifts it).
     frozen: isQuizHeadFrozen(quiz.slug),
   });
@@ -189,9 +188,10 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   // sentence from the quiz's real data; the title never cut inside a word (lib/seo/quiz-meta.ts).
   const creatorNote = sanitizeCreatorNote(quiz.settings?.creator_note);
   const shown = shownTitle(quiz);
+  const creatorIsTeam = await isTeamQuiz(quiz);
   const description = quizDescription({
     title: shown, difficulty: quiz.difficulty, questionCount: questionLen, groupName: quiz.group_name,
-    creator: quiz.creator_username, creatorIsTeam: await isTeamQuiz(quiz), plays: quiz.play_count, creatorNote: creatorNote ?? null, quizType: quiz.quiz_type,
+    creator: quiz.creator_username, creatorIsTeam, plays: quiz.play_count, creatorNote: creatorNote ?? null, quizType: quiz.quiz_type,
   });
   const title = quizPageTitle(slug, shown, questionLen, { name: quiz.group_name, slug: quiz.group_slug });
   const ogImageUrl = `/api/og/${slug}`;
@@ -208,7 +208,8 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
       description,
       url: `/q/${slug}`,
       type: 'article',
-      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: quiz.title }],
+      // SEO-2 A7-10: the alt the cover of the page carries (the shown title, then what the picture is about), not the raw title.
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: quizCoverAlt(shown, quiz.group_name, quiz.group_slug, creatorIsTeam) }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -544,6 +545,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     return renderUxQuizPage({
       quiz,
       heading,
+      // SEO-2 A7-10: the cover alt, the same text as og:image:alt.
+      coverAlt: quizCoverAlt(heading, quiz.group_name, quiz.group_slug, teamQuiz),
       questionCount,
       intro,
       introAvg,

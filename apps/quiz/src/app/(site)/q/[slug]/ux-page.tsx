@@ -32,6 +32,8 @@ interface Args {
   quiz: QuizWithGroup;
   /** The H1 (page.tsx shownTitle): the creator's title, or its qualified form. */
   heading: string;
+  /** SEO-2 A7-10: the alt of the cover (kpopquiz.org: "{shown title}, a {Group} fan quiz", lib/seo/cover-alt.ts). Absent: the alt the cover always had. */
+  coverAlt?: string;
   questionCount: number;
   intro: string;
   introAvg: number | null;
@@ -149,6 +151,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
         creatorXp: quiz.creator_xp ?? 0,
         creatorAvatarUrl: quiz.creator_avatar_url,
         cover: shownCover,
+        ...(a.coverAlt ? { coverAlt: a.coverAlt } : {}),
       }}
       crumbs={a.breadcrumbItems}
       breadcrumbJsonLd={breadcrumbJsonLd}

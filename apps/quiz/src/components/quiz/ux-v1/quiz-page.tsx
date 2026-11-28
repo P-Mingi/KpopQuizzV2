@@ -64,6 +64,8 @@ export interface P4QuizPageProps {
     creatorAvatarUrl: string | null;
     /** next/image source of the cover (quiz cover, else the group photo), null = typographic cover */
     cover: string | null;
+    /** SEO-2 A7-10: the alt of the cover (the shown title, then "a {Group} fan quiz"). Absent: "{title} - {group} quiz", as before. */
+    coverAlt?: string;
   };
   /** the page's Breadcrumbs items, kept identical (BreadcrumbList JSON-LD) */
   crumbs: Array<{ label: string; href?: string }>;
@@ -152,7 +154,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               priority (preload alone does not), and sizes follows the 20 px side gutters on phones. */}
           <div className="p4-cover">
             {q.cover ? (
-              <Image className="p4-cover-img" src={q.cover} alt={`${q.title} - ${q.groupName || 'K-pop'} quiz`} fill preload fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 40px), 720px" />
+              <Image className="p4-cover-img" src={q.cover} alt={q.coverAlt ?? `${q.title} - ${q.groupName || 'K-pop'} quiz`} fill preload fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 40px), 720px" />
             ) : (
               <span className="ux-fbn"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} />{q.groupName}</span>
             )}

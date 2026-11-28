@@ -226,3 +226,14 @@ export function qualifiedQuizTitle(q: QualifierInput): string {
     : TYPE_QUALIFIER[q.quizType] ?? (q.difficulty === 'easy' || q.difficulty === 'hard' ? `${q.difficulty} trivia` : 'fan trivia');
   return `${clean(q.groupName)} ${qualifier} quiz${genericTitleNumber(own, q.groupName, q.groupSlug, q.fandomName)}`;
 }
+
+/**
+ * SEO-2 A7-10: qualifiedQuizTitle read from a quiz row, its prompts taken from its questions. The quiz page (title, H1, Quiz JSON-LD) and its
+ * share card (/api/og/{slug}) both call it, so the card prints the title the page shows. The caller passes the frozen flag (quiz-title-overrides.ts).
+ */
+export function quizShownTitle(q: Omit<QualifierInput, 'prompts'> & { readonly questions: unknown }): string {
+  const prompts = (Array.isArray(q.questions) ? (q.questions as Array<{ question?: unknown } | null>) : [])
+    .map((x) => (x && typeof x.question === 'string' ? x.question : ''))
+    .filter(Boolean);
+  return qualifiedQuizTitle({ ...q, prompts });
+}

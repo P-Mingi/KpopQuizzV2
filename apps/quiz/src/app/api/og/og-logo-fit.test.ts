@@ -4,6 +4,8 @@
 // objectFit is set, so the photo would be squashed. These tests pin what both routes hand to ImageResponse:
 // the logo <img> carries objectFit "cover", and a logo that does not load (400, not an image, off-list host) still
 // falls back to the pill, never a broken <img>.
+// SEO-2 A7-18 (owner request, rulebook 6.6: no group logo): the kpop group card (/api/og/group) no longer draws logo_url at all, a loaded one
+// included, and never fetches it; the Verse card keeps the cases below as they were.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VERSE_LOGO_DATA_URI } from './verse/logo-data';
@@ -80,7 +82,14 @@ describe.each(['group', 'verse'] as const)('og %s route logo', (which) => {
     LOGO_URL = null;
   });
 
-  it('draws a loaded logo with objectFit cover (a wide group photo is cropped, not squashed)', async () => {
+  it.runIf(which === 'group')('SEO-2 A7-18: draws no logo, even one that loads, and never fetches it (the name and the colours only)', async () => {
+    LOGO_URL = PHOTO;
+    stubFetch(200, 'image/jpeg');
+    expect(findImgs(await elementOf(which))).toHaveLength(0);
+    expect(vi.mocked(fetch).mock.calls.map((c) => String(c[0]))).not.toContain(PHOTO);
+  });
+
+  it.runIf(which === 'verse')('draws a loaded logo with objectFit cover (a wide group photo is cropped, not squashed)', async () => {
     LOGO_URL = PHOTO;
     stubFetch(200, 'image/jpeg');
     const imgs = groupLogoImgs(await elementOf(which));
