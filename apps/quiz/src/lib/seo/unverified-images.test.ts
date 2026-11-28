@@ -739,7 +739,7 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
       const params = Promise.resolve({ slug: base.slug });
       const meta = await page.generateMetadata({ params } as never);
       const tree = await flightTree(await page.default({ params } as never), { client: refs });
-      const text = noLogo(tree, `quiz page, cover ${cover}`);
+      noLogo(tree, `quiz page, cover ${cover}`);
       // The real Quiz object of the page, and every other ld+json block: our own files or credited ones only.
       const blocks = ldBlocks(tree);
       expect(blocks.some((b) => b['@type'] === 'Quiz')).toBe(true);
