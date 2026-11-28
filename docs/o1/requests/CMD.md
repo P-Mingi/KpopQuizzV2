@@ -176,3 +176,7 @@ Waiting for lane A (the code is ready for each, with a safe fallback today):
 ### Round 2 (check of lane D), item 2: for lane B (no edit of its files)
 
 - **R-D-30, the S20 report line in the chat** (`chat/chat-room.tsx:66`, `:213`, `chat/types.ts:53`). `useChatModHooks` (mine) now takes `space.rooms` (`{ id, slug, name }[]`, optional) and the `onReport` argument may carry `authorName` (optional). Ask: pass `rooms: rooms.map(({ id, slug, name }) => ({ id, slug, name }))` in the space argument of `useChatModHooks(...)`, and `authorName: menu.m.author?.name ?? null` in the `onReport({ messageId, channelId })` call. Until then the room name is read from the room header on screen (correct today, also after a rename) and the bold display name is left out rather than invented.
+
+### Round 3 (check of lane D)
+
+- **R-D-31, a reversed count in `cm_staff_list` rows** (for F0 / lane A, contract). `reversal_rate` is reversed over the appeals against the fan's actions, `appeals_decided` is the appeals the fan decided: two sets, so `round(rate x decided)` (the board's "N of M reversed", and the S30 probation panel's "0 reversed") is exact only when they coincide. Ask: add `appeals_reversed int` (and the matching `appeals_against int`) to each row, so the panel and the table print counts the data holds. Until then the figure is the board's own formula.

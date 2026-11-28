@@ -97,13 +97,24 @@ test.describe('settings as the owner (aal2)', () => {
     });
   }
 
-  test('S33 keyboard: the kind choices are reachable and Cancel returns to the settings', async ({ page }) => {
+  test('S33 keyboard: Tab reaches the kind choices, the arrows move the choice, Cancel returns to the settings', async ({ page }) => {
     await page.goto(`${SPACE_MOD}/events`);
     await waitHydrated(page);
     const main = page.getByRole('main');
+    const kind = main.getByRole('radiogroup', { name: 'Kind' });
     await main.getByLabel('Title').focus();
     await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement?.closest('main') !== null), 'focus stays in the page').toBe(true);
+    const first = kind.getByRole('radio', { checked: true });
+    await expect(first, 'Tab from Title lands on the checked kind').toBeFocused();
+    const before = await first.textContent();
+    await page.keyboard.press('ArrowRight');
+    const after = kind.getByRole('radio', { checked: true });
+    await expect(after, 'ArrowRight moves the choice and the focus together').toBeFocused();
+    expect(await after.textContent()).not.toBe(before);
+    await page.keyboard.press('ArrowLeft');
+    await expect(kind.getByRole('radio', { checked: true })).toHaveText(before ?? '');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.closest('[role="radiogroup"]') === null), 'Tab leaves the kind group for the next field').toBe(true);
     await main.getByRole('button', { name: 'Cancel' }).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/mod\/settings$/);
