@@ -6,6 +6,7 @@ import { GroupLogo } from '@/components/ui/group-logo';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { safeFetch } from '@/lib/error-handling';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
+import { triviaHubAnswer } from '@/lib/seo/trivia-hub';
 
 import type { Metadata } from 'next';
 import type { TriviaEligibleGroup } from '@/lib/db/queries/trivia';
@@ -14,14 +15,20 @@ import type { TriviaEligibleGroup } from '@/lib/db/queries/trivia';
 // this window stays dormant until those reads are made cookie-free).
 export const revalidate = 3600;
 
+// SEO-2B, A6-16 (owner's decision of 2026-11-27; rulebook 2.1 to 2.3): the searchers of "kpop trivia" read lists of questions with their answers
+// (every result of the SERP is a "N K-pop Trivia Questions and Answers" page), so the title, the H1 and the description say "K-pop trivia questions
+// and answers"; the description says what the pages really are (sourced banks with a source next to each answer, and fun facts from fan quizzes).
+// No count in the head: the answer block below prints the two counts of the list, read on the page.
+const H1 = 'K-pop trivia questions and answers';
+
 export const metadata: Metadata = {
-  title: 'K-pop Trivia and Fun Facts',
+  title: 'K-pop Trivia: Questions and Answers by Group',
   description:
-    'Browse K-pop trivia and fun facts by group. Surprising facts about the idols, their music, and the records they broke, then test yourself with quizzes.',
+    'K-pop trivia questions and answers by group: sourced question banks with a source link next to each answer, and fun facts from fan quizzes. Free, no sign-up.',
   alternates: { canonical: '/trivia' },
   openGraph: {
-    title: 'K-pop Trivia and Fun Facts | KpopQuiz',
-    description: 'Surprising K-pop facts by group that even hardcore fans might not know.',
+    title: 'K-pop Trivia: Questions and Answers by Group | KpopQuiz',
+    description: 'K-pop trivia questions and answers by group, each sourced answer linked to its source.',
     url: 'https://kpopquiz.org/trivia',
     siteName: 'KpopQuiz',
     type: 'website',
@@ -35,18 +42,15 @@ export default async function TriviaHubPage(): Promise<React.ReactElement> {
     [] as TriviaEligibleGroup[],
     '[trivia-hub] getTriviaEligibleGroups',
   );
+  const answer = triviaHubAnswer(eligible.length, eligible.filter((e) => e.sourced).length, new Date());
 
   return (
     <div className="trivia-hub">
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Trivia' }]} />
 
       <header className="trivia-hub-head">
-        <h1 className="trivia-hub-title">K-pop trivia and fun facts</h1>
-        <p className="trivia-hub-intro">
-          Surprising facts about your favorite K-pop groups: their origins, members, music, and
-          records. Pages marked with sourced questions link every answer to its source; the others
-          gather fun facts from fan-made quizzes. Pick a group to dive in.
-        </p>
+        <h1 className="trivia-hub-title">{H1}</h1>
+        <p className="trivia-hub-intro">{answer}</p>
       </header>
 
       {eligible.length > 0 ? (
@@ -90,8 +94,9 @@ export default async function TriviaHubPage(): Promise<React.ReactElement> {
           __html: jsonLdString({
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'K-pop Trivia and Fun Facts',
-            description: 'K-pop trivia and fun facts by group on KpopQuiz.',
+            // SEO-2B, A6-16 (rulebook 7): the H1 and the answer block of the page, word for word.
+            name: H1,
+            description: answer,
             url: 'https://kpopquiz.org/trivia',
             mainEntity: {
               '@type': 'ItemList',
