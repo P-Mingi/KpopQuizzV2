@@ -6,10 +6,12 @@ export const ARTICLES: ArticleMeta[] = [
   {
     slug: 'who-is-cortis',
     // SEO-2B, A1-09 (rulebook 2.5): the official stylization CORTIS (lib/seo/official-name.ts), every fact of the body linked to its source,
-    // the debut question answered in its first sentence. The fandom name rests on Wikipedia alone, so the page and the FAQ attribute it.
+    // the debut question answered in its first sentence. The fandom name rests on Wikipedia alone, so the page, the FAQ and the description
+    // (shown under the H1, and the meta and JSON-LD description) attribute it; the description opens with the primary phrase of the title
+    // and the TARGETS row "who is cortis" (rulebook 2.1, check S2B-G5).
     title: 'Who Is CORTIS? Members, Debut and Fandom Name',
     description:
-      'CORTIS, explained: the five members, the August 2025 debut under BigHit Music, what the name means and the Coer fandom, plus where to take a CORTIS quiz.',
+      'Who is CORTIS? Meet the members, the August 2025 debut under BigHit Music, what the name means and the fandom name Wikipedia reports, plus a CORTIS quiz.',
     category: 'guide',
     publishedAt: '2026-09-21',
     updatedAt: '2026-11-28',

@@ -41,6 +41,15 @@ describe('Who is CORTIS? (A1-09)', () => {
     expect(visible).not.toMatch(DASHES);
   });
 
+  it('the description opens with the primary phrase and states no single-source fact as plain fact (check S2B-G5)', () => {
+    // Shown under the H1 and used as the meta and JSON-LD description: one primary phrase with the title (rulebook 2.1).
+    expect(a.description.startsWith('Who is CORTIS?')).toBe(true);
+    expect(a.title.toLowerCase().startsWith('who is cortis?')).toBe(true);
+    // The fandom name rests on Wikipedia alone: the description names its source, never the name as a plain fact.
+    expect(a.description).not.toMatch(/Coer/i);
+    expect(a.description).toMatch(/fandom name Wikipedia reports/);
+  });
+
   it('the body names CORTIS, answers the debut question first with the date and links Wikipedia and the Wikidata item next to the facts', async () => {
     const { ArticleBody } = await import('./content/who-is-cortis');
     const html = renderToString(h(ArticleBody));
