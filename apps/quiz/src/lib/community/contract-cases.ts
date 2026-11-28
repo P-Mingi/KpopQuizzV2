@@ -1099,7 +1099,7 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'episode', p_title: 'Episode night', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString(), p_spoiler_room: true }), { save: 'e1', check: ((r: { event: { channel_id: number | null; spoiler_room: boolean; status: string } }) => { expect(r.event.channel_id).not.toBeNull(); expect([r.event.spoiler_room, r.event.status]).toEqual([true, 'scheduled']); }) as never }),
       // One open event room per space.
       st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'comeback', p_title: 'Comeback week', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString() }), bad('limit_reached')),
-      st('mira', 'cm_get_space', (c) => ({ p_site: 'kpop', p_slug: 'stray-kids' }), { check: ((r: { channels: Array<{ kind: string; slug: string; spoiler_room: boolean }> }) => expect(r.channels.filter((x) => x.kind === 'event').map((x) => [x.slug, x.spoiler_room])).toEqual([['episode-night', true]])) as never }),
+      st('mira', 'cm_get_space', () => ({ p_site: 'kpop', p_slug: 'stray-kids' }), { check: ((r: { channels: Array<{ kind: string; slug: string; spoiler_room: boolean }> }) => expect(r.channels.filter((x) => x.kind === 'event').map((x) => [x.slug, x.spoiler_room])).toEqual([['episode-night', true]])) as never }),
     ],
   },
   {
