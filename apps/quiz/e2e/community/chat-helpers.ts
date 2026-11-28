@@ -47,6 +47,9 @@ export async function openRoom(page: Page): Promise<void> {
   await page.goto(ROOM_URL);
   await expect(page.getByTestId('chat-room')).toBeVisible();
   await expect(page.getByTestId('composer')).toBeVisible();
+  // Ready means the socket has answered (live, or already on the polling fallback): a message another member sends before this member's SUBSCRIBED is only caught by
+  // the gap fetch that follows it, which is later than the 2 to 3 s the delivery assertions allow. The room says so itself (data-connection); no assertion budget changes.
+  await expect(page.getByTestId('chat-room')).not.toHaveAttribute('data-connection', 'connecting', { timeout: 15_000 });
 }
 
 /** A text nobody sent before (the duplicate rule would refuse a repeat). */
