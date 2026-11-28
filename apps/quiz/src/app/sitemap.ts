@@ -328,7 +328,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // it just leaves the sitemap. This runs in the periodically generated sitemap, so
     // it adds no per-request cost.
     const bestByTitle = new Map<string, (typeof quizRows)[number]>();
-    const groupById = new Map(((groupsResult.data ?? []) as TitleGroupRow[]).map((g) => [g.id, g] as const));
+    const groupById = new Map(((groupsResult.data ?? []) as unknown as TitleGroupRow[]).map((g) => [g.id, g] as const));
     // O1 audit 03 P1-9 (owner, 2026-11-09): a quiz merged into another (301) or removed (410) is never listed, even while its row is
     // still published (before L28 runs): the sitemap lists final URLs only (lib/seo/quiz-redirects.ts).
     const redirectedQuiz = new Set<string>([...Object.keys(QUIZ_MERGES), ...QUIZ_GONE]);
