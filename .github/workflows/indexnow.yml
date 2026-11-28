@@ -46,6 +46,12 @@ on:
         default: ''
         type: string
 
+# SEO-2 R2-07: one run at a time, so a push never diffs against a run still in progress (the kpop snapshot is the last successful push run);
+# a newer push waits, and only the newest waiting run is kept, which still compares with the last finished snapshot.
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
 permissions:
   actions: read
   contents: read
@@ -217,7 +223,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: node scripts/o1/site-probe.mjs wait
+        run: node scripts/o1/site-probe.mjs wait --env kpopquiz
       - name: Request the home, the top pages, the hubs and the quiz pages they link
         run: node scripts/o1/site-probe.mjs warm --base https://kpopquiz.org --frozen apps/quiz/src/lib/seo/top-clicks-freeze.ts
 
@@ -245,6 +251,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: node scripts/o1/site-probe.mjs wait
+        run: node scripts/o1/site-probe.mjs wait --env fandomverse
       - name: Check the links of the hub pages
         run: node scripts/o1/site-probe.mjs links --base https://bunnyverse.org --start /,/kpopdle,/daily,/otakudle,/kpopcards --budget-ms 720000

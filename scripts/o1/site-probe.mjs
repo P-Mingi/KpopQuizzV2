@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // SEO-2 T-04 part 2 and A3-03 (CI part): two small production probes run by .github/workflows/indexnow.yml after a deploy. Node built-ins only.
 //
-//   node scripts/o1/site-probe.mjs wait  [--repo owner/name] [--sha <sha>]      (env GH_TOKEN; defaults GH_REPO and GITHUB_SHA)
+//   node scripts/o1/site-probe.mjs wait  [--repo owner/name] [--sha <sha>] [--env <project>]  (env GH_TOKEN; defaults GH_REPO and GITHUB_SHA)
 //   node scripts/o1/site-probe.mjs warm  [--base https://kpopquiz.org] [--frozen <top-clicks-freeze.ts>] [--max-hubs 0] [--max-q 60] [--dry-run <sitemap.xml>]
 //   node scripts/o1/site-probe.mjs links [--base https://bunnyverse.org] [--start /,/kpopdle,/daily,/otakudle,/kpopcards] [--budget-ms 720000] [--dry-run <page.html>]
 //
 // wait   waits until the production deployment of the pushed commit is live (GitHub deployments of the sha, the Production status success), up to 15 minutes.
 //        Vercel keeps one ISR cache per deployment, so warming before the new deployment serves warms the one about to be replaced. With no deployment record
-//        after 2 minutes it falls back to a fixed 8 minute wait from the start. Never fails: exit 0 whatever happens.
+//        after 2 minutes it falls back to a fixed 8 minute wait from the start. Never fails: exit 0 whatever happens. --env keeps only the
+//        Production deployments whose environment names that Vercel project (SEO-2 R2-07: the repo deploys several projects per commit, so
+//        each job waits for the site it probes, not for whichever project goes live first).
 // warm   requests, in this order: the home and the pages of TOP_CLICKS_FROZEN, every group hub of the sitemap (no cap), then the /q/ pages linked from
 //        /quizzes/popular-this-month and from the hubs just warmed, in page order. A slow or failed answer is only printed. Exit 0.
 // links  starts from the pages above, collects every a[href] (same site and outbound), asks each address once and exits 1 only when one answers 404 or 410
@@ -99,13 +101,14 @@ export function deployState(statuses) {
 }
 
 /** Waits for the Production deployment of `sha`. Returns 'live', 'failed', 'timeout' or 'no-record' (after the fixed fallback wait). Injectable for tests; never throws. */
-export async function waitForDeploy({ repo, sha, getJson, sleepFn = sleep, now = Date.now, maxMs = 15 * 60e3, noRecordMs = 2 * 60e3, fallbackMs = 8 * 60e3, pollMs = 20e3 }) {
+export async function waitForDeploy({ repo, sha, getJson, env = '', sleepFn = sleep, now = Date.now, maxMs = 15 * 60e3, noRecordMs = 2 * 60e3, fallbackMs = 8 * 60e3, pollMs = 20e3 }) {
+  const want = String(env).toLowerCase();
   const t0 = now();
   for (;;) {
     let prod = [];
     try {
       const list = await getJson(`/repos/${repo}/deployments?sha=${sha}&per_page=20`);
-      prod = Array.isArray(list) ? list.filter((d) => /production/i.test(String(d?.environment ?? ''))) : [];
+      prod = Array.isArray(list) ? list.filter((d) => { const e = String(d?.environment ?? ''); return /production/i.test(e) && (!want || e.toLowerCase().includes(want)); }) : [];
     } catch { prod = []; }
     const states = [];
     for (const d of prod) {
@@ -168,7 +171,7 @@ async function waitCmd(args) {
     if (!res.ok) throw new Error(`status ${res.status}`);
     return res.json();
   };
-  const state = await waitForDeploy({ repo, sha, getJson });
+  const state = await waitForDeploy({ repo, sha, getJson, env: typeof args.env === 'string' ? args.env : '' });
   console.log(`wait: ${state}`);
   return 0;
 }

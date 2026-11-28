@@ -70,6 +70,22 @@ test('waitForDeploy: waits until the Production status of the sha is success (a 
   assert.equal(polls, 3);
 });
 
+test('waitForDeploy --env: waits for the named Vercel project only, not the first project of the commit to go live (SEO-2 R2-07)', async () => {
+  const clock = fakeClock();
+  let polls = 0;
+  const getJson = async (p) => {
+    if (p.startsWith('/repos/o/r/deployments?sha=abc')) { polls++; return [{ id: 1, environment: 'Production \u2013 kpopquiz' }, { id: 2, environment: 'Production \u2013 fandomverse' }]; }
+    if (p.includes('/deployments/1/')) return [{ state: 'success' }];
+    if (p.includes('/deployments/2/')) return [{ state: polls < 4 ? 'in_progress' : 'success' }];
+    throw new Error('unexpected ' + p);
+  };
+  assert.equal(await waitForDeploy({ repo: 'o/r', sha: 'abc', getJson, env: 'fandomverse', ...clock }), 'live');
+  assert.equal(polls, 4, 'the kpopquiz.org deployment being live does not end the wait of the bunnyverse.org job');
+  const c2 = fakeClock();
+  assert.equal(await waitForDeploy({ repo: 'o/r', sha: 'abc', getJson: async (p) => (p.includes('statuses') ? [{ state: 'success' }] : [{ id: 1, environment: 'Production \u2013 kpopquiz' }]), env: 'gamersquiz', ...c2 }), 'no-record');
+  assert.ok(c2.now() >= 8 * 60e3, 'no deployment of the named project falls back to the fixed wait');
+});
+
 test('waitForDeploy: a failed deployment ends the wait, no record falls back to the fixed wait, a stuck one times out', async () => {
   let c = fakeClock();
   assert.equal(await waitForDeploy({ repo: 'o/r', sha: 'abc', ...c, getJson: async (p) => (p.includes('statuses') ? [{ state: 'failure' }] : [{ id: 2, environment: 'Production' }]) }), 'failed');
