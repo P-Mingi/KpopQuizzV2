@@ -31,8 +31,11 @@ interface HubGrowthProps {
   children: React.ReactNode;
   /** Run O1: the words of another site (HubSlots.growthWords). Absent: today's kpop words, the tree as it was. */
   words?: GrowthWords;
-  /** SEO-2B, A6-15 and A6-09 (lib/seo/games-lead.ts): the "{Group} games" section comes first, its formats first. Absent: the tree as it was. */
+  /** SEO-2B, A6-15 option A, the audit's default pending the owner's choice (lib/seo/games-lead.ts GAMES_FIRST): the "{Group} games" section comes
+   *  first, its formats first. Absent: the tree as it was. */
   gamesLead?: boolean;
+  /** SEO-2B, A6-09 (GAMES_LEAD without GAMES_FIRST): the section keeps its place and opens with its formats. Absent: the tree as it was. */
+  gamesFormatsFirst?: boolean;
 }
 
 /**
@@ -46,7 +49,7 @@ interface HubGrowthProps {
  * component: every block is in the HTML. Additions only: the H1, intro, FAQ,
  * JSON-LD and every v11 link are hub.tsx's and do not pass through here.
  */
-export async function HubGrowth({ group: g, published, songs, children, words = KPOP_GROWTH_WORDS, gamesLead = false }: HubGrowthProps): Promise<React.ReactElement> {
+export async function HubGrowth({ group: g, published, songs, children, words = KPOP_GROWTH_WORDS, gamesLead = false, gamesFormatsFirst = false }: HubGrowthProps): Promise<React.ReactElement> {
   const d = await getHubGrowth(g, published, songs);
   const tiles = waysToPlay(d.ways, words);
   const nudge = thinNudge({ slug: g.slug, name: g.name, fandom: g.fandom_name, quizzes: published, plays: d.recentPlays });
@@ -57,7 +60,7 @@ export async function HubGrowth({ group: g, published, songs, children, words = 
   // "K-pop games by group" grid of /kpop-games (/<slug>-quiz#games). Two games or more.
   // Run O1: /kpop-games and its per-group list are kpop pages; a site that passes its own words gets none.
   const all = words === KPOP_GROWTH_WORDS ? groupGames(d.ways) : [];
-  const games = gamesLead ? leadWithFormats(all) : all;
+  const games = gamesLead || gamesFormatsFirst ? leadWithFormats(all) : all;
 
   const gamesSection = games.length >= 2 ? (
     <section className="ux-sec kg-hub" id={GROUP_GAMES_ID} aria-labelledby="kg-hub-h">

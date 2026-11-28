@@ -1,6 +1,7 @@
-// SEO-2B, A6-15 (owner option A) and A6-09: on the hubs of lib/seo/games-lead.ts the "{Group} games" section comes first, before "Ways to play"
-// and the quiz list, and opens with the formats the result pages reward (name all, the blind test, which member); every other hub keeps the
-// order it had. Same setup as hub-games.test.ts.
+// SEO-2B, A6-15 option A (the audit's default, built while the owner chooses between A and B) and A6-09: on the hubs of GAMES_FIRST
+// (ILLIT, CORTIS) the "{Group} games" section comes first, before "Ways to play" and the quiz list, and opens with the formats the result
+// pages reward (name all, the blind test, which member); on Stray Kids (A6-09 only, check S2B-G7) the section keeps its place and opens
+// with those formats; every other hub keeps the order it had. Same setup as hub-games.test.ts.
 
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,6 +57,18 @@ describe('A6-15, A6-09: the games section of a lead hub', () => {
     expect(html.indexOf('id="games"')).toBeLessThan(html.indexOf('data-testid="hub-ways"'));
     expect(order(html).slice(0, 3)).toEqual(['/stray-kids-name-all-members', '/blindtest/group-stray-kids', '/which-stray-kids-member-are-you']);
     expect(order(html)).toContain('#hub-quizzes');
+  });
+
+  it('A6-09 alone moves nothing: Stray Kids opens its section with the formats, in its own place after Ways to play (check S2B-G7)', async () => {
+    const { GAMES_FIRST, gamesSectionProps } = await import('@/lib/seo/games-lead');
+    expect([...GAMES_FIRST].sort()).toEqual(['cortis', 'illit']);
+    expect(gamesSectionProps('illit')).toEqual({ gamesLead: true });
+    expect(gamesSectionProps('cortis')).toEqual({ gamesLead: true });
+    expect(gamesSectionProps('stray-kids')).toEqual({ gamesFormatsFirst: true });
+    expect(gamesSectionProps('babymonster')).toEqual({});
+    const html = renderToStaticMarkup(await HubGrowth({ group, published: 29, songs: 21, children: null, ...gamesSectionProps('stray-kids') }));
+    expect(html.indexOf('data-testid="hub-ways"')).toBeLessThan(html.indexOf('id="games"'));
+    expect(order(html).slice(0, 3)).toEqual(['/stray-kids-name-all-members', '/blindtest/group-stray-kids', '/which-stray-kids-member-are-you']);
   });
 
   it('any other hub: the section stays last, in its order', async () => {

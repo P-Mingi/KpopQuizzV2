@@ -34,7 +34,7 @@ import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
-import { GAMES_LEAD } from '@/lib/seo/games-lead';
+import { gamesSectionProps } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
 import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
 import { discographyAnchor, songsSection } from '@/lib/seo/hub-songs';
@@ -304,8 +304,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const groupingProp = slots?.grouping ? { grouping: slots.grouping } : {};
   // Same rule for the words of the growth blocks (Run O1): a given set becomes a prop, kpop passes none.
   const growthWordsProp = slots?.growthWords ? { words: slots.growthWords } : {};
-  // SEO-2B, A6-15 and A6-09 (lib/seo/games-lead.ts): on ILLIT, CORTIS and Stray Kids the "{Group} games" section comes first, its formats first.
-  const gamesLeadProp = !slots && GAMES_LEAD.has(g.slug) ? { gamesLead: true } : {};
+  // SEO-2B (lib/seo/games-lead.ts, check S2B-G7): A6-15 option A, the audit's default pending the owner's choice, moves the "{Group} games" section
+  // first on ILLIT and CORTIS; A6-09 only opens it with its formats, so on Stray Kids it keeps its place.
+  const gamesLeadProp = slots ? {} : gamesSectionProps(g.slug);
   // SEO-2B, A1-08 and A4-05 (lib/seo/hub-songs.ts): the "{Group} songs and albums quizzes" section, right after the quiz list, whose first link is
   // the cluster anchor "{Group} discography quiz" (TARGETS.md). Only on a group hub with two song or album quizzes or more.
   const songsSec = slots || category || plus ? null : songsSection(g.name, quizzes);
