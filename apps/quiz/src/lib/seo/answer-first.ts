@@ -80,6 +80,15 @@ export function generationSentence(g: { slug: string; name: string; generation?:
 }
 
 /**
+ * True for a solo act: the generations file records it without a label as "solo" (the same field generationSentence reads, and the same 18
+ * acts lib/seo/hub-intro-facts.json types "solo artist" from Wikidata). Check S2B-R1-03: the hub lead says "{Name} is a K-pop artist", so the
+ * About answer of the same page never calls the act a group (rulebook 5.6).
+ */
+export function isSoloAct(slug: string): boolean {
+  return groupGeneration(slug)?.unlabelled === 'solo';
+}
+
+/**
  * The 40-60 word direct answer, built from whatever is actually known.
  *
  * Clauses are added in descending order of how often a fan asks them, and the builder
@@ -92,17 +101,20 @@ export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
   const year = debutYear(g);
   const parts: string[] = [];
 
+  const solo = isSoloAct(g.slug);
   parts.push(
-    facts.memberCount !== null
-      ? `${g.name} is a K-pop group with ${facts.memberCount} members.`
-      : `${g.name} is a K-pop group.`,
+    solo
+      ? `${g.name} is a K-pop artist.`
+      : facts.memberCount !== null
+        ? `${g.name} is a K-pop group with ${facts.memberCount} members.`
+        : `${g.name} is a K-pop group.`,
   );
   if (year) parts.push(`They debuted in ${year}.`);
   const fandom = realFandom(g.fandom_name);
   if (fandom) parts.push(`Their fandom is called ${fandom}.`);
   const genLead = generationSentence(g, 'lead');
   if (genLead) parts.push(genLead);
-  if (g.origin_country) parts.push(`The group is from ${g.origin_country}.`);
+  if (g.origin_country) parts.push(solo ? `${g.name} is from ${g.origin_country}.` : `The group is from ${g.origin_country}.`);
 
   // No count when the quiz list could not be read: never a false "0 free quizzes" (a group that truly has none keeps its sentence).
   if (facts.quizzesRead !== false) {
@@ -133,7 +145,7 @@ export function buildAnswerChunks(group: Group, facts: GroupFacts): AnswerChunk[
   const year = debutYear(g);
   const chunks: AnswerChunk[] = [];
 
-  if (facts.memberCount !== null) {
+  if (facts.memberCount !== null && !isSoloAct(g.slug)) {
     chunks.push({
       question: `How many members does ${g.name} have?`,
       answer: `${g.name} has ${facts.memberCount} members.`,
