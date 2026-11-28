@@ -146,7 +146,9 @@ function Dialog({ id, title, closeLabel, open, onClose, children }: { id: string
     <dialog ref={ref} aria-labelledby={id} className="hub-dle-dialog" onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="hub-dle-dialog-in">
         <div className="hub-dle-dialog-head">
-          <h2 id={id}>{title}</h2>
+          {/* SEO-2B, B4-02: the three dialogs sit in the top bar, before the H1. Closed, a dialog's title is a plain line (it still names the dialog for
+              aria-labelledby), so the server HTML and a crawler's outline start at the H1; open, it is the dialog's heading. */}
+          {open ? <h2 id={id}>{title}</h2> : <p id={id} className="hub-dle-dialog-title">{title}</p>}
           <button type="button" aria-label={closeLabel} className="hub-dle-iconbtn" onClick={onClose}><Ic d={D.x} width={2.2} /></button>
         </div>
         {children}
