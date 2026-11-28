@@ -1,76 +1,67 @@
-// Run O1, lot H2a (owner, 2026-10-25): the KpopQuiz rabbit followed by the wordmark of the site, for the default share image of
-// the hub (Bunnyverse) and of the anime site (OtakuQuiz), the wordmark written as the name is (Bunnyverse, OtakuQuiz). Same renderer and same face as e2e/o1/L1/brand-og.mjs (@vercel/og, public/fonts/dm-sans-*.ttf).
-// The rabbit is public/mascot/mascot-default.png as kpopquiz.org's navigation draws it. The hub is ink and cream, its wordmark "Bunny" in ink
-// and "verse" in the pink of the mockups (owner, 2026-10-29: HUB_WORDMARK_TAIL of src/lib/site/brand.ts, a test compares them); the anime
-// site is orange.
-//
-//   node apps/quiz/e2e/o1/H1/H2a/brand-marks.mjs            writes public/brand/{hub,anime}/og-default.png
-// The icons, favicons and logo PNGs of the two sites stay kpopquiz's bytes (owner decision D-099, routing.test.ts): they are the rabbit already.
-// The wordmark of each site (2026-10-28) is public/brand/{hub,anime}/logo-primary.svg: the same rabbit and name, the name outlined in DM Sans 800.
-//   node apps/quiz/e2e/o1/H1/H2a/brand-marks.mjs --check    exit 1 when a file differs from a fresh render
+// Run O1, lot H2a (owner, 2026-10-25), redone by lot BRAND-OG-1 (owner, 2026-11-27: "the image on the right is not beautiful, it should be perfect"): the static share images of
+// bunnyverse.org, in the family "Big mark" (BRAND-OG.md 2.3): a full-bleed ground, the white rabbit and the name big inside the centre square.
+// The template is src/lib/og/big-mark.ts and the words and colours are src/lib/og/families.ts, the ones the og routes use too; this script only renders and writes the four files:
+//   public/brand/hub/og-default.png     the hub home (the rabbit on the pink tile, "Bunny" + "verse")
+//   public/brand/anime/og-default.png   OtakuQuiz home and its browse pages
+//   public/brand/hub/og-daily.png       /daily
+//   public/brand/hub/og-kpopcards.png   /kpopcards
+// Same renderer as the routes (satori through @vercel/og), the faces of public/fonts (DM Sans 800) and public/fonts/og (Inter, M PLUS Rounded 1c, Unbounded), the rabbit of
+// public/brand/og/rabbit-white.png (scripts/gen-og-rabbit.mjs). Run with tsx, which imports the TypeScript of the template:
+//   pnpm tsx e2e/o1/H1/H2a/brand-marks.mjs            writes the files
+//   pnpm tsx e2e/o1/H1/H2a/brand-marks.mjs --check    exit 1 when a file differs from a fresh render
+// The hub's wordmark below is the wordmark of the site (HUB_WORDMARK_TAIL of src/lib/site/brand.ts, a test compares them); the icons and logos are scripts/gen-kpop-icons.mjs --site hub.
+// e2e/o1/L1/brand-og.mjs (the first share images of the new sites) stays as it was.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ImageResponse } from '@vercel/og';
 
 const QUIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const PUBLIC = join(QUIZ, 'public');
+const og = (name) => import(pathToFileURL(join(QUIZ, 'src', 'lib', 'og', name)).href);
+const { bigMarkTree } = await og('big-mark.ts');
+const { ogFamily } = await og('families.ts');
+const { ogFontsAt, rabbitDataUriAt } = await og('assets.ts');
 
-const RABBIT = `data:image/png;base64,${readFileSync(join(PUBLIC, 'mascot', 'mascot-default.png')).toString('base64')}`;
-const PILL = '#F5F3EF';
-const GREY = '#6B6B6B';
 const SITES = {
   hub: {
-    head: 'Bunny', tail: 'verse', ink: '#1F1B17', accent: '#D13A6E', bar: '#1F1B17',
-    line: 'One account for the fan quiz sites.',
-    pills: ['Your passport', 'Your sites', 'Sign in once'],
+    head: 'Bunny', tail: 'verse', ink: '#1F1B17', accent: '#D13A6E',
+    line: 'One account for the fan quiz sites',
   },
   anime: {
-    head: 'Otaku', tail: 'Quiz', ink: '#1F1B17', accent: '#C2410C', bar: '#C2410C',
-    line: 'Anime quizzes made by fans.',
-    pills: ['Series quizzes', 'Trivia', 'Openings', 'Which character are you', 'Daily quiz'],
+    head: 'Otaku', tail: 'Quiz', ink: '#1F1B17', accent: '#C2410C',
+    line: 'Anime quizzes made by fans',
   },
 };
 
-function font(file) {
-  const b = readFileSync(join(PUBLIC, 'fonts', file));
-  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+// What is drawn is what the site is called: the family specs carry the same head, tail and line as the table above, or the script stops.
+for (const [site, family] of [['hub', 'hub'], ['anime', 'anime']]) {
+  const s = SITES[site];
+  const [first] = ogFamily(family).title.lines;
+  if (first[0].text !== s.head || first[1].text !== s.tail || ogFamily(family).sub.text !== s.line) throw new Error(`families.ts drifted from the wordmark of ${site}`);
+  // The hub's accent is its tail ink (the pink of "verse"): the literal of the table above is checked against what is drawn (final review gap 3). OtakuQuiz's accent is its ground, not its tail.
+  if (site === 'hub' && first[1].ink.toUpperCase() !== s.accent.toUpperCase()) throw new Error(`families.ts draws the tail of ${site} in ${first[1].ink}, the table says ${s.accent}`);
 }
-const FONTS = [
-  { name: 'DM Sans', data: font('dm-sans-400.ttf'), weight: 400, style: 'normal' },
-  { name: 'DM Sans', data: font('dm-sans-700.ttf'), weight: 700, style: 'normal' },
-  { name: 'DM Sans', data: font('dm-sans-800.ttf'), weight: 800, style: 'normal' },
+
+const FILES = [
+  ['hub', 'og-default.png', 'hub'],
+  ['anime', 'og-default.png', 'anime'],
+  ['hub', 'og-daily.png', 'daily'],
+  ['hub', 'og-kpopcards.png', 'kpopcards'],
 ];
 
-const el = (type, style, children, props = {}) => ({ type, props: { ...props, style: { display: 'flex', ...style }, children } });
-const img = (size) => ({ type: 'img', props: { src: RABBIT, width: size, height: size, style: { width: size, height: size } } });
-
-function og(s) {
-  return el('div', { width: 1200, height: 630, background: '#FFFFFF', flexDirection: 'column', alignItems: 'center', fontFamily: 'DM Sans' }, [
-    el('div', { width: 1200, height: 8, background: s.bar }, ''),
-    el('div', { flexDirection: 'column', alignItems: 'center', marginTop: 175 }, [
-      el('div', { alignItems: 'center', gap: 18 }, [
-        img(112),
-        el('div', { fontSize: 64, lineHeight: 1, letterSpacing: -1, fontWeight: 800 }, [
-          el('span', { color: s.ink }, s.head),
-          el('span', { color: s.accent }, s.tail),
-        ]),
-      ]),
-      el('div', { fontSize: 25, color: GREY, marginTop: 30 }, s.line),
-      el('div', { marginTop: 52, gap: 12 }, s.pills.map((p) => el('div', { height: 32, padding: '0 16px', borderRadius: 16, background: PILL, color: GREY, fontSize: 16, alignItems: 'center' }, p))),
-    ]),
-  ]);
-}
-
-async function render(node, width, height) {
-  return Buffer.from(await new ImageResponse(node, { width, height, fonts: FONTS }).arrayBuffer());
+async function render(family) {
+  const node = bigMarkTree(ogFamily(family), { rabbit: rabbitDataUriAt(QUIZ) });
+  const fonts = ogFontsAt(QUIZ).map((f) => ({ ...f }));
+  return Buffer.from(await new ImageResponse(node, { width: 1200, height: 630, fonts }).arrayBuffer());
 }
 
 const check = process.argv.includes('--check');
 let differs = 0;
-async function put(site, name, png) {
+for (const [site, name, family] of FILES) {
   const file = join(PUBLIC, 'brand', site, name);
+  const png = await render(family);
   let have = null;
   try { have = readFileSync(file); } catch { /* missing */ }
   if (check) {
@@ -79,8 +70,5 @@ async function put(site, name, png) {
     writeFileSync(file, png);
     console.log(`wrote public/brand/${site}/${name} (${png.length} bytes)`);
   }
-}
-for (const [site, s] of Object.entries(SITES)) {
-  await put(site, 'og-default.png', await render(og(s), 1200, 630));
 }
 if (check) { console.log(`brand marks check, differing files: ${differs}`); process.exit(differs ? 1 : 0); }

@@ -3,6 +3,9 @@ import { ImageResponse } from 'next/og';
 import { createServerClient } from '@/lib/supabase/server';
 import { withBasePath } from '@/lib/site/base-path';
 import { SITE } from '@/lib/site/registry';
+import { bigMarkTree } from '@/lib/og/big-mark';
+import { ogFamily } from '@/lib/og/families';
+import { ogFonts, rabbitDataUri } from '@/lib/og/assets';
 
 import type { NextRequest } from 'next/server';
 
@@ -46,6 +49,22 @@ export async function GET(
   const origin = new URL(request.url).origin;
 
   const supabase = await createServerClient();
+
+  // anime and hub (lot BRAND-OG-1, BRAND-OG.md 3.3 fix B): the family "Big mark", the title and the number of questions on the ground of the site. quizzes.cover_image_url (set by a
+  // creator, never verified) is not selected, so it can never be drawn. the kpop build keeps the card below as it is.
+  if (SITE.id !== 'kpop') {
+    const { data: row } = await supabase.from('quizzes').select('title, question_count').eq('slug', slug).eq('status', 'published').single();
+    if (!row) return new Response('Not found', { status: 404 });
+    const q = row as { title: string; question_count: number | null };
+    const spec = ogFamily('anime-quiz', { title: q.title, questionCount: q.question_count ?? 0 });
+    return new ImageResponse(bigMarkTree(spec, { rabbit: rabbitDataUri() }) as never, {
+      width: 1200,
+      height: 630,
+      fonts: ogFonts().map((f) => ({ ...f })),
+      headers: { 'cache-control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
+    });
+  }
+
   const { data: quiz } = await supabase
     .from('quizzes')
     .select('title, question_count, quiz_type, cover_image_url, groups!inner (name, display_color, text_color), profiles!quizzes_creator_id_fkey!inner (username)')

@@ -75,3 +75,45 @@ describe('rows shaped like the non-free import', () => {
     expect(await rows(db, `select slug from public.entity_images_public where kind = 'character'`)).toEqual([]);
   });
 });
+
+// BRAND-OG-1 test 6 (BRAND-OG.md 3.3 and 4.4): the two public surfaces of the owner's pictures hold the licence line in SQL itself. The SQL needs no
+// change: site_assets_public (022) and dle_pool (019, fed by the nightly refresh of 023) both filter on license_verified, in the view or in the source
+// view. What the SQL cannot judge is the licence the owner ticked (own_photo, cc0): that is the admin save's rule (lib/photos/store.ts, fix D).
+describe('what the public surfaces of the pictures let through', () => {
+  const LEAK = `select key from public.site_assets_public where path is not null and not exists (select 1 from public.site_assets s where s.key = site_assets_public.key and s.license_verified)`;
+
+  it('site_assets_public returns no row whose path is set and whose license_verified is false, for every licence', async () => {
+    // 022's check (site_assets_published_check) already refuses to publish such a row: the first proof is the refusal.
+    for (const license of ['cc_by', 'cc_by_sa', 'cc0', 'public_domain', 'own_photo', 'licensed']) {
+      expect(await failure(db, `insert into public.site_assets (key, type, page, path, width, height, source_url, author, license, license_verified, published_at)
+        values ('banner:daily', 'banner', 'daily', 'hub/banner/daily/${license}-1920.webp', 1920, 600, 'https://x.example/a', 'A', '${license}', false, now())`), license).toMatch(/site_assets_published_check/);
+    }
+    // The second proof drops that check on purpose and shows the view alone still filters (defence in depth), then puts the check back.
+    await db.exec('alter table public.site_assets drop constraint site_assets_published_check');
+    try {
+      await db.exec(`insert into public.site_assets (key, type, page, path, width, height, source_url, author, license, license_verified, published_at) values
+        ('banner:daily', 'banner', 'daily', 'hub/banner/daily/u1-1920.webp', 1920, 600, 'https://x.example/a', 'A', 'own_photo', false, now()),
+        ('home:otakudle', 'card_image', 'home', 'hub/home/otakudle/u2-1920.webp', 1920, 600, 'https://x.example/b', 'B', 'cc0', false, now()),
+        ('home:kpopdle', 'card_image', 'home', 'hub/home/kpopdle/ok-1920.webp', 1920, 600, 'https://x.example/c', 'C', 'cc_by', true, now())`);
+      expect(await rows(db, `select key from public.site_assets_public where path is not null order by key`)).toEqual([{ key: 'home:kpopdle' }]);
+      expect(await rows(db, LEAK)).toEqual([]);
+    } finally {
+      await db.exec(`delete from public.site_assets`);
+      await db.exec('alter table public.site_assets add constraint site_assets_published_check check (published_at is null or path is null or license_verified)');
+    }
+  });
+
+  it('dle_pool returns no thumb of an unverified entity_images row, and still the thumb of a verified one', async () => {
+    // Naruto: unverified but with a 96 px file (a row the owner has not ticked). Ichigo: ticked again (the statement names license_verified, so 022's trigger keeps it).
+    await db.exec(`update public.entity_images set thumb_path = 'anime/character/naruto/naruto/t.webp', license = 'own_photo' where slug = 'naruto/naruto'`);
+    await db.exec(`update public.entity_images set license = 'cc0', license_verified = true where slug = 'bleach/ichigo'`);
+    await db.exec(`update public.dle_games set active = true, epoch = current_date where id = 'otakudle'`); // the pool answers an active game only
+    await db.exec(`select public.dle_refresh_entities('otakudle')`);
+    const pool = await one<{ entities: { id: string; thumb: string | null }[] }>(db, `select public.dle_pool('otakudle')`);
+    const thumbs = pool.entities.map((e) => e.thumb).filter((t): t is string => typeof t === 'string');
+    const unverified = (await rows<{ thumb_path: string }>(db, `select thumb_path from public.entity_images where not license_verified and thumb_path is not null`)).map((r) => r.thumb_path);
+    expect(unverified).toEqual(['anime/character/naruto/naruto/t.webp']);
+    for (const t of unverified) expect(thumbs).not.toContain(t);
+    expect(thumbs).toContain('anime/character/bleach/ichigo/t.webp');
+  });
+});

@@ -25,8 +25,8 @@ describe('organizationJsonLdFor', () => {
       const { organizationJsonLdFor } = await onSite(site, () => import('./jsonld'));
       const org = organizationJsonLdFor();
       expect(org).toMatchObject({ '@type': 'Organization', name, url: origin });
-      // SEO-LAUNCH-1 (owner request, 2026-11-23): the hub's Organization carries the rabbit of its own bar, no longer kpopquiz's pink star of public/brand/hub/logo-512.png.
-      if (site === 'hub') expect(org.logo).toBe('https://bunnyverse.org/mascot/mascot-default.png');
+      // D-133 (owner, 2026-11-27): the hub's Organization logo is the pink rabbit of public/brand/hub/logo-512.png (the black mascot file it carried before is replaced).
+      if (site === 'hub') expect(org.logo).toBe('https://bunnyverse.org/brand/hub/logo-512.png');
       else expect(String(org.logo)).toMatch(new RegExp(`^${origin.replace(/[.]/g, '\\.')}/brand/${site}/`));
       // SEO-2 S6 (changes the old "no founder"): the hub names the founder its About page names, as the one Person node of kpopquiz.org (same @id); OtakuQuiz names none. No profile links on either.
       if (site === 'hub') expect(org.founder).toEqual({ '@type': 'Person', '@id': 'https://kpopquiz.org/about#founder', name: 'Louis', jobTitle: 'Founder of kpopquiz.org', url: 'https://kpopquiz.org/about' });

@@ -194,8 +194,8 @@ export function landingQuestions(): readonly LandingQuestion[] {
 
 /* ------------------------------------------------------------------ metadata */
 
-/** The share image of the three pages: the Bunnyverse rabbit card of the hub (never an idol, rule 6.5 and the personality rights of the photos). */
-export const cardsShareImage = (): string => abs(REGISTRY.hub.brand.ogTemplate);
+/** The share image of the three pages: the KpopCards card of the family "Big mark" (BRAND-OG.md 4.3, lot BRAND-OG-1; the rabbit, never an idol, rule 6.5 and the personality rights of the photos). */
+export const cardsShareImage = (): string => abs('/brand/hub/og-kpopcards.png');
 
 /**
  * The metadata of one of the three pages: its title (the layout adds " | Bunnyverse"), the description, the self canonical on bunnyverse.org, the share
@@ -210,7 +210,7 @@ export function cardsMetadata(page: CardsPageKey): Metadata {
     title, description,
     alternates: { canonical: url },
     robots: robotsFor(true),
-    openGraph: { type: 'website', siteName: NETWORK.name, title: withBrand(title), description, url, images: [{ url: image, width: 1200, height: 630, alt: NETWORK.name }], locale: 'en_US' },
+    openGraph: { type: 'website', siteName: NETWORK.name, title: withBrand(title), description, url, images: [{ url: image, width: 1200, height: 630, alt: CARDS_BRAND }], locale: 'en_US' },
     twitter: { card: 'summary_large_image', title: withBrand(title), description, images: [image] },
   };
 }

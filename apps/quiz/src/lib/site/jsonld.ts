@@ -40,12 +40,7 @@ export function organizationId(site: SiteConfig = SITE): string { return entityI
 /** The @id of the WebSite of a site. */
 export function websiteId(site: SiteConfig = SITE): string { return entityId(site.url, 'website'); }
 
-/**
- * The logo of the Bunnyverse Organization (SEO-LAUNCH-1, lane C): the rabbit of the hub's own bar (RabbitMark, public/mascot/mascot-default.png, 128 px square, above Google's 112 px
- * floor), not kpopquiz's pink star that brand.logo still is (owner decision D-099: the favicon and the manifest icons stay kpopquiz's files until the owner supplies a Bunnyverse set).
- * The one file the repo has for it: the owner may replace it with a real Bunnyverse logo by changing this constant.
- */
-export const HUB_ORGANIZATION_LOGO = '/mascot/mascot-default.png';
+// The logo of the Bunnyverse Organization is the pink rabbit of public/brand/hub/logo-512.png (owner decision D-133, 2026-11-27), read from REGISTRY.hub.seo.organization.logo like every site's.
 
 /** The parent: Bunnyverse, https://bunnyverse.org/#organization. */
 export const HUB_ORGANIZATION_ID = entityId(NETWORK.url, 'organization');
@@ -84,7 +79,7 @@ export function organizationJsonLdFor(site: SiteConfig = SITE): Record<string, u
     name: org.name,
     alternateName: org.alternateName,
     url: site.url,
-    logo: `${site.url}${site.kind === 'hub' ? HUB_ORGANIZATION_LOGO : org.logo}`,
+    logo: `${site.url}${org.logo}`,
     ...(org.email ? { email: org.email } : {}),
     // SEO-2 S6: the hub names the founder as its visible /about page does ("Louis, the founder of kpopquiz.org, runs Bunnyverse"), with the same Person @id as kpopquiz.org: one person joins the two
     // organizations. Still no sameAs between the sites and no child named by the hub.

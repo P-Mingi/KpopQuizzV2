@@ -1,0 +1,12 @@
+daily                blurred(3px) differ>24: 1.312% max 60
+gamers-indigo        blurred(3px) differ>24: 0.809% max 51
+gamers-lime          blurred(3px) differ>24: 1.381% max 64
+gamers-teal          blurred(3px) differ>24: 1.508% max 67
+hub                  blurred(3px) differ>24: 1.645% max 97
+kpopcards            blurred(3px) differ>24: 1.051% max 82
+kpopdle              blurred(3px) differ>24: 0.163% max 46
+otakudle-one-piece   blurred(3px) differ>24: 2.176% max 90
+otakudle             blurred(3px) differ>24: 1.243% max 57
+otakuquiz-home       blurred(3px) differ>24: 2.400% max 85
+otakuquiz-quiz       blurred(3px) differ>24: 2.296% max 105
+otakuquiz-series     blurred(3px) differ>24: 1.638% max 78
