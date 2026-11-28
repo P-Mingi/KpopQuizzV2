@@ -42,3 +42,13 @@ SEO-2B, from 3 Dec: the head reads the same published count through one shared h
 4. Gate note: `check-network-links` also needs the allowlist row of item 1 of the section above ("From agent 4") in both `link-allowlist.md` and `.json`, in the same order, before the SEO-2A gates run; without it the built article `/articles/guess-the-kpop-idol-guide` fails the check.
 
 5. Baselines rewritten in the fix round, each checked against the committed one: `__o1_kpop_tree__/hub-v11.json`, `hub-v11-bare.json`, `hub-v11-category.json`, `hub-v12.json` (the hub quiz list gets two props, groupSlug and fandomName, so a title that is only the fandom name plus a quiz word gets the qualified anchor, A7-02), and `hub-v11-empty.json`, `hub-v12-empty.json` (the 'Fans also play' top quiz link of SEVENTEEN reads 'SEVENTEEN fan trivia quiz' instead of the creator title 'SEVENTEEN trivia', A7-01 and A7-02).
+
+## From agent 1 (SEO-2A point 1: A7-04, A7-10, A7-18): for ORCH
+
+No file outside the SEO2 paths was needed. Seen in passing, outside point 1, for ORCH or the owner to route (nothing changed for them):
+
+1. Group logos still drawn in page bodies of kpopquiz.org (rulebook 6.6): `groups.logo_url` through `GroupLogo` in the hero of /{group}-trivia (`app/(site)/[slug]/sourced-trivia-page.tsx` line 97, `group-trivia-page.tsx` line 233) and on /trivia (`app/(site)/trivia/page.tsx` line 57); none of the three has a UX_V1 branch, so production draws them.
+2. `/api/og/verse/{slug}` on the kpop build still fetches and draws `groups.logo_url` (the KpopVerse space card; its pages are gated while VERSE_PUBLIC is off, the route itself answers anyone). `app/api/og/og-logo-fit.test.ts` pins that behaviour for the Verse card, so a change there is a separate owner request.
+3. `GENERAL_KPOP_FALLBACK_COVER` (`lib/ux-v1/a0/general-kpop-cover.ts`, owner choice 2026-11-04) is a creator's upload of another quiz shown on every General K-pop card without a cover; its licence is not recorded (written for the owner in docs/seo/OWNER-SEO-2.md).
+4. Database rows that still name files of public/idols (rosters, four seeded quizzes, `idols.photo_url`, and possibly Kpopdle copies in `entity_images` with licence "other"): read-only queries in `docs/o1/reports/SEO2/unverified-photos.md` section 3. The public sinks are guarded in code; the Verse member pages (signed-in visitors only) and the Kpopdle copies are not.
+5. The H6 share-card customizer (`components/share/share-card-modal.tsx`, legacy create funnel and legacy player, not mounted under NEXT_PUBLIC_UX_V1) no longer changes the kpop card: `/api/og/{slug}` reads no query parameter and no `share_card` (the anime and hub cards already did not since BRAND-OG-1).
