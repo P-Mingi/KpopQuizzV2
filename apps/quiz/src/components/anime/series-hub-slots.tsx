@@ -1,7 +1,7 @@
 import { SpoilerShieldIsland } from '@/components/spoilers/spoiler-shield';
 import { t, VOCAB_VARS } from '@/lib/anime/copy';
 import { kindEyebrow, kindName } from '@/lib/anime/manhwa';
-import { SERIES_TRIVIA_MIN, groupQuizzesByArc, hubEyebrow, hubIntro, openingRows, quizLevels, safeUrl, seriesFaqs, shieldArcs, splitCharacters, storyMap, uniqueFacts, withPortraits, HUB_FACT_LIMIT } from '@/lib/anime/series-model';
+import { SERIES_TRIVIA_MIN, groupQuizzesByArc, hubEyebrow, hubIntro, openingRows, quizLevels, safeUrl, seriesFaqs, seriesShortTitle, shieldArcs, splitCharacters, storyMap, uniqueFacts, withPortraits, HUB_FACT_LIMIT } from '@/lib/anime/series-model';
 
 import { seriesDailyGame } from '@/lib/passerelles/series';
 
@@ -52,11 +52,16 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
   const dailyGame = seriesDailyGame(group.slug);
   const shield = <SpoilerShieldIsland seriesSlug={group.slug} groupId={group.id} arcs={shieldArcs(hub.arcs)} />;
   const storyMapEl = <StoryMap nodes={storyMap(hub.arcs, hub.quizzes)} />;
+  // SEO-2B, B4-03: a series whose official title carries a subtitle opens its H1 with the short title its head uses (rulebook 2.1, one primary phrase), and
+  // the H1 tail keeps the full title once; a series with no short title keeps the default H1 of the hub (no slot, the tree as before).
+  const short = seriesShortTitle(series);
+  const h1 = short !== series.title_en.trim() ? { h1: { main: `${short} Quiz`, tail: `Test How Well You Know ${group.name}` } } : {};
   return {
     origin: site.origin,
     brand: site.brand,
     crumb: { href: '/series', label: t('hub.crumbSeries') },
     eyebrow: kindEyebrow(series.type, hubEyebrow(published)),
+    ...h1,
     intro: hubIntro(group.name, published, group.seo_intro),
     startLabel: t('hub.start'),
     heroArt: <TitleCard title={group.name} slug={group.slug} />,
