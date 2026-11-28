@@ -77,6 +77,20 @@ function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number 
   );
 }
 
+/**
+ * The follow state of one fan, read when the card opens and not before. Every chat message draws a card trigger (the name), so a read on mount sent one request
+ * per message: dozens of `GET /api/follow` at once on a room, which filled the six connections a browser keeps to one host and left the lazy GIF picker chunk
+ * waiting ("Add a GIF" did not open the picker). The caller renders this inside the popover, which only exists while the card is open.
+ */
+function FollowRead({ handle, onRead }: { handle: string; onRead: (following: boolean) => void }): null {
+  useEffect(() => {
+    let live = true;
+    void fetch(appHref(`/api/follow?username=${encodeURIComponent(handle)}`), { credentials: 'same-origin' }).then((r) => r.json()).then((d: { following?: boolean }) => { if (live) onRead(Boolean(d.following)); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [handle, onRead]);
+  return null;
+}
+
 export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): React.ReactElement {
   const me = useUxMe();
   const v = useCmViewer();
@@ -88,13 +102,6 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
   const self = Boolean(me?.id && me.id === author.id);
   const signedIn = v.status === 'in';
   const staff = v.status === 'in' && (v.me.is_staff || (spaceId !== undefined && v.me.spaces.some((s) => s.space_id === spaceId && (s.role === 'moderator' || s.role === 'space_admin'))));
-
-  useEffect(() => {
-    if (!signedIn || self) return;
-    let live = true;
-    void fetch(appHref(`/api/follow?username=${encodeURIComponent(author.handle)}`), { credentials: 'same-origin' }).then((r) => r.json()).then((d: { following?: boolean }) => { if (live) setFollowing(Boolean(d.following)); }).catch(() => undefined);
-    return () => { live = false; };
-  }, [signedIn, self, author.handle]);
 
   async function follow(): Promise<void> {
     const next = !following;
@@ -114,6 +121,7 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
           <div className="cm-profile" data-testid="profile-card">
             <div className="cm-row"><UxAvatar name={author.name || author.handle} src={author.avatar} size={60} />
               <div><div className="cm-h3">{author.name || author.handle}{author.flair ? <> <span className="cm-flair cm-flair-staff">{author.flair}</span></> : null}</div><div className="cm-meta">@{author.handle}</div></div></div>
+            {signedIn && !self && following === null ? <FollowRead handle={author.handle} onRead={setFollowing} /> : null}
             <CardExtras authorId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} />
             {blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You blocked this fan. <button type="button" className="cm-link-btn" onClick={() => void setBlock('block', false)}>Unblock</button></p> : null}
             {muted && !blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You muted this fan. Their messages collapse for you. <button type="button" className="cm-link-btn" onClick={() => void setBlock('mute', false)}>Unmute</button></p> : null}
