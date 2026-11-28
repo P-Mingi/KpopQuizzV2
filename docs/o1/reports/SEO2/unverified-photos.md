@@ -9,6 +9,7 @@ Written by agent 1 of SEO-2A (agent id SEO2), 2026-11-28. Owner rule: no idol ph
   - group photos (33 files): `groupPhotoUrl` (`apps/quiz/src/lib/ux-v1/a0/group-photos.ts`) answers only the credited Wikimedia Commons photo in Supabase Storage (`group-photo-credits.ts`, 59 files, CC BY or CC BY-SA), else null. Every consumer already drew the typographic cover for null: the hub hero (class `p3-hero is-solo`, no photo column, no preload), quiz cards, rails, home rows, result and story cards, the passport, search, leaderboards, the blind test setup, the bunnyverse.org hub cards. The list of the 33 stays in code as `UNRECORDED_GROUP_PHOTO_FILES`, never served.
   - member photos (the rosters of the Name them all games, `games.content.members[].photo_url`): the members row of the hub (`member-tiles.tsx`, and the legacy `group-hub-sections.tsx`) draws the monogram for a file of public/idols (`isUnrecordedPhoto`, `lib/ux-v1/a0/unrecorded-photos.ts`).
   - member photos in four seeded quizzes (option pictures): the player (`components/quiz/ux-v1/game.tsx`, and the legacy player of the embed) draws no picture for a file of public/idols; each option keeps its name, so the quiz stays playable as text.
+  - a quiz cover that names a file of public/idols (`quizzes.cover_image_url`; the admin used to copy the first option picture of a quiz into its cover on save): read as no cover by the data layer (`getQuizBySlug` and the card reads built by `toQuizCardData` in `lib/db/queries/quizzes.ts`), the quiz card (`UxQuizCard`), the New quizzes rows and the quiz page, and no longer written as a cover by the app (the admin save, the edit route, the manual cover of the create route). One write path is in the database and was not changed: `create_quiz_bypass` (migration 048) copies the first question picture into the cover when the creator gives none, which matters only for a quiz created with public/idols pictures (the four seeded ones). The last query of section 3 finds the rows.
 - The files are still served at their URLs (`https://kpopquiz.org/idols/<file>`) because they are still in `public/`. Google Images may keep a URL it indexed before until the file answers 404.
 - Not changed by SEO-2A (outside kpopquiz.org's public pages, or data only the owner can edit): see section 3.
 
@@ -243,14 +244,17 @@ Run in the Supabase SQL Editor (read only, nothing is written):
 select slug from public.games where game_type = 'name_all_members' and content::text like '%/idols/%' order by slug;
 -- Quizzes whose questions or options name a file of public/idols (drawn as text since SEO-2A)
 select slug, status from public.quizzes where questions::text like '%/idols/%' order by slug;
--- Idols whose photo_url is a file of public/idols (the Verse member pages, signed-in visitors only while VERSE_PUBLIC is off)
+-- Idols whose photo_url is a file of public/idols (the Verse member pages: admins only while VERSE_PUBLIC is off)
 select id, name from public.idols where photo_url like '/idols/%' order by name;
 -- Copies made by apps/quiz/scripts/cards/kpopdle-photos/kpopdle-photos.mjs --publish (Storage files, licence 'other', ticked verified):
--- shown by Kpopdle on bunnyverse.org and listed on kpopquiz.org/credits (noindex)
+-- shown by Kpopdle on bunnyverse.org; /credits does not list them (it lists CC BY and CC BY-SA pictures only)
 select id, kind, slug, license, license_verified, license_note from public.entity_images
  where license_note like 'Photo already used on kpopquiz.org (/idols/%' order by slug;
+-- Quiz covers that name a file of public/idols (read as no cover since SEO-2A; the admin used to copy a first option picture into the cover)
+select slug, status, cover_image_url from public.quizzes where cover_image_url like '%/idols/%' order by slug;
 ```
 
 - Rosters and quizzes: SEO-2A already hides the pictures. To clean the data, edit the four quizzes in the admin (remove the option pictures or replace them with credited ones) and clear the roster `photo_url` values; nothing else depends on them.
-- `idols.photo_url`: the Verse member pages (`/verse/{space}/members`) still draw them for signed-in visitors. The Verse is hidden from guests (`VERSE_PUBLIC` off) and is not indexed, so SEO-2A left it; clear the column or keep the Verse hidden until the photos are reviewed.
-- Kpopdle copies: if the last query returns rows, the copies carry the files of public/idols under a "verified" tick with the licence "other" and the note "source not recorded". The owner retires them in the admin (Photos tab, Idols): the game then shows its designed card (the group's colours and the name), never a photo.
+- `idols.photo_url`: the Verse member pages (`/verse/{space}/members`) still draw them, for admins only: while `VERSE_PUBLIC` is off every Verse page but the teaser and `/verse/promises` sends guests to the teaser, and signed-in members who are not admins get the teaser too (`isVerseAdmin`, owner ruling L-097). The Verse is not indexed, so SEO-2A left it; clear the column or keep the Verse hidden until the photos are reviewed.
+- Quiz covers: if the last query returns rows, clear `cover_image_url` in the admin (the page already shows the typographic cover or the group's credited photo in its place).
+- Kpopdle copies: if the fourth query returns rows, the copies carry the files of public/idols under a "verified" tick with the licence "other" and the note "source not recorded". The owner retires them in the admin (Photos tab, Idols): the game then shows its designed card (the group's colours and the name), never a photo.

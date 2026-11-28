@@ -7,6 +7,10 @@
 //  3. The hub, the quiz page and the cards render no /idols/ path for an uncredited group (the hero, the member tiles of a roster that still
 //     holds /idols/ paths, the related cards, the "Fans also play" avatars), and every JSON-LD image value is our own file or a credited one.
 //  4. KpopCards (CARDS-AMEND-1 point 2, the KDH rule) reads neither public/idols nor the group photo module.
+//  5. The checker's gaps (P1-G1 to P1-G4 and the smaller ones): the New quizzes rows, the share sheet of the quiz page, the group tile of
+//     every page (the trivia pages, /trivia, the embed player), /news, the Verse share card, the real quiz page (its Quiz JSON-LD, its cover
+//     alt equal to og:image:alt), a cover that names a file of public/idols (the data layer and the sinks), and /credits, which credits the
+//     Commons group photos the site serves.
 // Fixtures use invented handles and mingi only.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,9 +33,11 @@ const PUBLIC = join(SRC, '..', 'public');
 const STORAGE = 'https://sb.example.supabase.co';
 // A configured image host (*.supabase.co): a route that read it would prefetch it, so the checks below fail if a fix is reverted.
 const UNVERIFIED = 'https://proj.supabase.co/storage/v1/object/public/quiz-images/creator-upload.webp';
+// A group logo on a configured host (groups.logo_url): no page or card may draw it (rulebook 6.6).
+const LOGO = 'https://proj.supabase.co/storage/v1/object/public/group-logos/bts-logo.png';
 
 const flags = globalThis as { __v12?: boolean };
-const state = vi.hoisted(() => ({ hubFails: false, hub: [] as unknown[] }));
+const state = vi.hoisted(() => ({ hubFails: false, hub: [] as unknown[], page: null as unknown, eligible: [] as unknown[], groups: [] as unknown[] }));
 
 // ------------------------------------------------------------------
 // Fixtures: BTS (no credited photo), a roster whose photos are still files of public/idols, related groups with and without credits
@@ -66,9 +72,29 @@ const HUB_QUIZZES = QUIZZES.map((q) => ({
 }));
 state.hub = HUB_QUIZZES;
 
-vi.mock('@/lib/db/queries/quizzes', () => ({ getQuizzesByGroup: async () => QUIZZES }));
+vi.mock('@/lib/db/queries/quizzes', () => ({
+  getQuizzesByGroup: async () => QUIZZES,
+  getQuizBySlug: async (slug: string) => ((state.page as { slug?: string } | null)?.slug === slug ? state.page : null),
+  getBrowseQuizzes: async () => [],
+  getQuizCardsBySlugs: async () => [],
+}));
 vi.mock('@/lib/db/queries/related-quizzes', () => ({ getRelatedQuizzes: async () => [] }));
-vi.mock('@/lib/db/queries/trivia', () => ({ hasTriviaPage: async () => true, TRIVIA_MIN_FACTS: 9 }));
+vi.mock('@/lib/db/queries/trivia', () => ({ hasTriviaPage: async () => true, TRIVIA_MIN_FACTS: 9, getTriviaEligibleGroups: async () => state.eligible }));
+vi.mock('@/lib/db/queries/groups', async (orig) => ({ ...(await orig<object>()), getAllGroups: async () => state.groups }));
+// The reads of the real quiz page /q/{slug} (section 5): stand-ins, no network.
+vi.mock('@/lib/ux-v1', () => ({ UX_V1: true }));
+vi.mock('@/lib/db/queries/plays', () => ({ getQuizExtraStats: async () => ({ fastestTimeSeconds: null, perfectScoreCount: 0, passingPlays: 0, totalPlaysWithScore: 0 }) }));
+vi.mock('@/lib/db/queries/quiz-social', () => ({ getQuizSocialCounts: async () => ({ comments: 0, reactions: 0 }) }));
+vi.mock('@/lib/db/queries/quiz-explanations', async (orig) => ({ ...(await orig<object>()), getQuizExplanations: async () => [], getQuizExplainedAt: async () => undefined }));
+vi.mock('@/lib/db/queries/quiz-entities', () => ({ getGroupEntities: async () => ({ members: [], songs: [], albums: [] }) }));
+vi.mock('@/lib/trivia/facts', () => ({
+  getOverriddenFacts: async () => Array.from({ length: 12 }, (_, i) => ({
+    fact: `BTS fact number ${i + 1}: something a fan of the group would know.`, category: (['members', 'music', 'history'] as const)[i % 3]!,
+    sourceQuizTitle: `BTS quiz number ${(i % 3) + 1}`, sourceQuizSlug: `bts-quiz-number-${(i % 3) + 1}`,
+  })),
+}));
+vi.mock('@/lib/trivia/stored-facts', () => ({ getStoredGroupTrivia: async () => [] }));
+vi.mock('@/lib/editorial/accounts', async (orig) => ({ ...(await orig<object>()), getTeamIds: async () => new Set<string>(), isTeamQuizCreator: async () => false }));
 vi.mock('@/lib/db/queries/group-hub', () => ({
   getGroupNameAllGame: async () => ({ slug: 'name-all-bts', members: ROSTER, count: ROSTER.length }),
   getGroupBlindtestInfo: async () => ({ qualifies: false, songs: 0 }),
@@ -492,5 +518,375 @@ describe('KpopCards (CARDS-AMEND-1 point 2, the KDH rule): only the cards catalo
       expect(src, f).not.toMatch(/['"`]\/idols\//);
       expect(src, f).not.toMatch(/ux-v1\/a0\/group-photos/);
     }
+  });
+});
+
+// ------------------------------------------------------------------
+// 5. The checker's gaps: every other path a picture could take on kpopquiz.org
+// ------------------------------------------------------------------
+
+/** The props of every host element of a Flight tree whose className holds `cls`. */
+function byClass(tree: FlightValue, cls: string): Record<string, FlightValue>[] {
+  const out: Record<string, FlightValue>[] = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) {
+      if (v[0] === '$' && typeof v[1] === 'string' && v[3] && typeof v[3] === 'object' && !Array.isArray(v[3])) {
+        const p = v[3] as Record<string, FlightValue>;
+        if (typeof p.className === 'string' && p.className.split(/\s+/).includes(cls)) out.push(p);
+      }
+      for (const x of v) walk(x);
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
+  };
+  walk(tree);
+  return out;
+}
+
+/** The props of every client element of a Flight tree written with `name` (["$L", name, props]). */
+function clientProps(tree: FlightValue, name: string): Record<string, FlightValue>[] {
+  const out: Record<string, FlightValue>[] = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) {
+      if (v[0] === '$L' && v[1] === name && v[2] && typeof v[2] === 'object' && !Array.isArray(v[2])) out.push(v[2] as Record<string, FlightValue>);
+      for (const x of v) walk(x);
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x);
+  };
+  walk(tree);
+  return out;
+}
+
+/** Every object of a Flight tree that carries `key`. */
+function withKey(tree: FlightValue, key: string): Record<string, FlightValue>[] {
+  const out: Record<string, FlightValue>[] = [];
+  const walk = (v: FlightValue): void => {
+    if (Array.isArray(v)) for (const x of v) walk(x);
+    else if (v && typeof v === 'object') {
+      if (key in v) out.push(v);
+      for (const x of Object.values(v)) walk(x);
+    }
+  };
+  walk(tree);
+  return out;
+}
+
+describe('P1-G1: the New quizzes rows of the home draw no group logo', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('a quiz of each of the 33 groups, no cover and a logo_url: the type glyph, never the logo, never a file of public/idols', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const { NewRows } = await import('@/components/home/ux-v1/quiz-rows');
+    const { UNRECORDED_GROUP_PHOTO_FILES } = await import('@/lib/ux-v1/a0/group-photos');
+    const now = new Date('2026-11-28T12:00:00Z');
+    for (const [slug, file] of Object.entries(UNRECORDED_GROUP_PHOTO_FILES)) {
+      const rows = [
+        quizRow(1, { group_slug: slug, group_name: slug, logo_url: LOGO, cover_image_url: null }),
+        quizRow(2, { group_slug: slug, group_name: slug, logo_url: LOGO, cover_image_url: `/idols/${encodeURIComponent(file)}` }),
+      ];
+      const html = renderToStaticMarkup(h(NewRows, { quizzes: rows, now }));
+      expect(html, slug).not.toContain('bts-logo.png');
+      expect(html, slug).not.toMatch(/idols(?:\/|%2F)/i);
+      expect(html.match(/data-thumb="icon"/g), slug).toHaveLength(2);
+    }
+  });
+
+  it('a credited group keeps its Commons photo (the control), still no logo', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const { NewRows } = await import('@/components/home/ux-v1/quiz-rows');
+    const html = renderToStaticMarkup(h(NewRows, { quizzes: [quizRow(1, { group_slug: 'cortis', group_name: 'CORTIS', logo_url: LOGO })], now: new Date('2026-11-28T12:00:00Z') }));
+    expect(html).toContain(encodeURIComponent(`${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg`));
+    expect(html).not.toContain('bts-logo.png');
+  });
+});
+
+describe('P1-G2: a share image of the quiz page never carries the quiz cover', () => {
+  it('quizSharePicture gives the group photo or nothing, never the cover or the General K-pop fallback cover', async () => {
+    const { quizSharePicture } = await import('@/lib/quiz/share-picture');
+    const { GENERAL_KPOP_FALLBACK_COVER } = await import('@/lib/ux-v1/a0/general-kpop-cover');
+    expect(quizSharePicture({ groupPhoto: null })).toBeNull();
+    expect(quizSharePicture({ groupPhoto: `${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg` })).toBe(`${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg`);
+    // The run object of the page carries the cover in photo (the results photocard): the share picture ignores it.
+    const run = { groupPhoto: null, photo: UNVERIFIED } as { groupPhoto: string | null; photo: string };
+    expect(quizSharePicture(run)).toBeNull();
+    expect(quizSharePicture({ groupPhoto: null, photo: GENERAL_KPOP_FALLBACK_COVER } as { groupPhoto: string | null })).toBeNull();
+  });
+
+  it('every share of the run (Share this quiz, Challenge a friend, Share your score and its story) reads quizSharePicture, never quiz.photo', () => {
+    const src = readFileSync(join(SRC, 'components/quiz/ux-v1/quiz-run.tsx'), 'utf8');
+    expect(src).not.toMatch(/image:\s*quiz\.photo/);
+    expect(src).not.toMatch(/photo:\s*quiz\.photo\b/);
+    expect(src.match(/preview: \{ image: quizSharePicture\(quiz\),/g)).toHaveLength(3);
+    expect(src).toContain('const story = { photo: quizSharePicture(quiz),');
+  });
+});
+
+describe('P1-G3: the group tile draws the initials, never a logo', () => {
+  it('GroupLogo: no img, no address, for a logo row and for BLACKPINK (the hand-made wordmark is gone)', async () => {
+    const { GroupLogo } = await import('@/components/ui/group-logo');
+    for (const name of ['BTS', 'BLACKPINK', 'General K-pop', 'mingi group']) {
+      const html = renderToStaticMarkup(h(GroupLogo, { groupName: name, logoUrl: LOGO, displayColor: '#7c3aed', textColor: '#ffffff', size: 56 } as never));
+      expect(html, name).not.toMatch(/<img|<svg|bts-logo|https?:/);
+      expect(html, name).toMatch(/<span[^>]*>[A-Za-z0-9]{1,4}<\/span>/);
+    }
+  });
+});
+
+describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real quiz page show no logo and no unverified picture', () => {
+  let refs: Map<unknown, string>;
+  const LOGO_GROUP: Group = { ...GROUP, logo_url: LOGO };
+
+  beforeAll(async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-28T12:00:00Z'));
+    const found = await clientRefsOf([
+      'app/(site)/[slug]/group-trivia-page.tsx', 'app/(site)/[slug]/sourced-trivia-page.tsx', 'app/(site)/trivia/page.tsx', 'app/embed/q/[slug]/page.tsx',
+      'app/(site)/news/page.tsx', 'app/(site)/q/[slug]/page.tsx', 'app/(site)/q/[slug]/ux-page.tsx', 'components/quiz/ux-v1/quiz-page.tsx',
+    ].map((f) => `${SRC}${f}`));
+    refs = found.refs;
+  }, 120_000);
+  afterAll(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    state.page = null;
+  });
+  beforeEach(() => { state.hubFails = false; state.hub = HUB_QUIZZES; });
+
+  const noLogo = (tree: FlightValue, where: string): string => {
+    const text = dump(tree);
+    expect(text, where).not.toContain('bts-logo.png');
+    expect(text, where).not.toMatch(/idols(?:\/|%2F)/i);
+    for (const p of clientProps(tree, 'GroupLogo')) expect(Object.keys(p), where).not.toContain('logoUrl');
+    return text;
+  };
+
+  it('the sourced trivia page /bts-trivia (indexable): the hero tile is the initials, no logo', async () => {
+    const { SourcedTriviaPage } = await import('@/app/(site)/[slug]/sourced-trivia-page');
+    const { getSourcedTrivia } = await import('@/lib/trivia/sourced/store');
+    const file = getSourcedTrivia('bts');
+    expect(file).not.toBeNull();
+    const tree = await flightTree(await SourcedTriviaPage({ group: LOGO_GROUP, file: file! }), { client: refs });
+    noLogo(tree, 'sourced trivia');
+    expect(clientProps(tree, 'GroupLogo')).toHaveLength(1);
+  });
+
+  it('the fan facts trivia page: no logo, and its quiz count is the published count of the hub read (the share card\'s), never groups.quiz_count', async () => {
+    const { GroupTriviaPage } = await import('@/app/(site)/[slug]/group-trivia-page');
+    const stats = async (): Promise<string[]> => {
+      const tree = await flightTree(await GroupTriviaPage({ group: LOGO_GROUP }), { client: refs });
+      noLogo(tree, 'group trivia');
+      return byClass(tree, 'trivia-stat').map((p) => dump(p.children));
+    };
+    const shown = await stats();
+    expect(shown.some((s) => s.includes(`"${HUB_QUIZZES.length}"`) && s.includes('"quizzes"'))).toBe(true);
+    expect(shown.join(' ')).not.toMatch(/"99"/);
+    state.hubFails = true;
+    const failed = await stats();
+    expect(failed.join(' ')).not.toContain('"quizzes"');
+    expect(failed.join(' ')).not.toMatch(/"99"/);
+  });
+
+  it('/trivia: each group by its initials, no logo', async () => {
+    state.eligible = [{ group: LOGO_GROUP, factCount: 12, sourced: true }, { group: { ...LOGO_GROUP, id: 4, name: 'BLACKPINK', slug: 'blackpink' }, factCount: 10, sourced: false }];
+    const TriviaHubPage = (await import('@/app/(site)/trivia/page')).default;
+    const tree = await flightTree(await TriviaHubPage(), { client: refs });
+    noLogo(tree, '/trivia');
+    expect(clientProps(tree, 'GroupLogo')).toHaveLength(2);
+  });
+
+  it('/embed/q/{slug}: the legacy player gets no logo address', async () => {
+    state.page = { ...quizRow(5, { logo_url: LOGO }), questions: [{ question: 'One?', options: ['a', 'b'], correct: 0 }], settings: null, status: 'published', group_id: 3, creator_id: 'u-1' };
+    const EmbedQuizPage = (await import('@/app/embed/q/[slug]/page')).default;
+    const tree = await flightTree(await EmbedQuizPage({ params: Promise.resolve({ slug: 'bts-quiz-number-5' }), searchParams: Promise.resolve({}) }), { client: refs });
+    noLogo(tree, 'embed');
+    const player = clientProps(tree, 'QuizPlayer');
+    expect(player).toHaveLength(1);
+    expect(Object.keys(player[0]!.quiz as Record<string, FlightValue>)).not.toContain('logoUrl');
+  });
+
+  it('/news: no picture of the articles, no fetch of the articles, no group logo; the group named in a headline is drawn as its name', async () => {
+    state.groups = [{ ...LOGO_GROUP }];
+    const item = (n: number, title: string): string => `<item><title>${title}</title><link>https://www.allkpop.com/article/2026/11/mingi-${n}</link>`
+      + `<pubDate>Fri, 27 Nov 2026 1${n}:00:00 GMT</pubDate><media:content url="https://www.allkpop.com/upload/2026/11/press-${n}.jpg" medium="image" />`
+      + `<description><![CDATA[<img src="https://www.allkpop.com/upload/2026/11/inline-${n}.jpg">]]></description></item>`;
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: unknown) => {
+      calls.push(String(u));
+      if (/\/feed\/?$/.test(String(u))) return new Response(`<rss><channel>${item(1, 'BTS announce a new album')}${item(2, 'A headline about nobody')}</channel></rss>`, { status: 200 });
+      return new Response('<meta property="og:image" content="https://www.allkpop.com/upload/og.jpg">', { status: 200 });
+    }));
+    const NewsPage = (await import('@/app/(site)/news/page')).default;
+    const tree = await flightTree(await NewsPage(), { client: refs });
+    const text = noLogo(tree, '/news');
+    expect(text).not.toMatch(/upload\/2026|upload\/og/);
+    expect(text).not.toContain('["$","img"');
+    // The only pictures left are our own mascot (a card whose headline names no group).
+    for (const p of clientProps(tree, 'Image')) expect(String(p.src)).toMatch(/^\/mascot\/[a-z0-9-]+\.(?:png|webp|svg)$/);
+    expect(calls.every((u) => /\/feed\/?$/.test(u))).toBe(true);
+    expect(byClass(tree, 'nw-img-branded-name').map((p) => p.children)).toContain('BTS');
+    vi.unstubAllGlobals();
+  });
+
+  // A cover that names a file of public/idols never reaches the page: getQuizBySlug reads it as none (the data layer block below proves it on the real read).
+  it('/q/{slug}, the real page: the Quiz JSON-LD names no picture, the cover alt is og:image:alt, no cover once the read gives none, the share picture is not the cover', async () => {
+    const page = await import('@/app/(site)/q/[slug]/page');
+    const { quizSharePicture } = await import('@/lib/quiz/share-picture');
+    const base = {
+      ...quizRow(9, { logo_url: LOGO }), questions: [{ question: 'Which member is the oldest?', options: ['Jin', 'Suga', 'RM', 'V'], correct: 0 }, { question: 'Which year did they debut?', options: ['2013', '2015'], correct: 0 }],
+      settings: { timer: true, timer_seconds: 20, shuffle: false, show_answers: true }, status: 'published', group_id: 3, creator_id: 'u-1', updated_at: '2026-10-01T12:00:00Z',
+    };
+    for (const cover of [null, UNVERIFIED]) {
+      state.page = { ...base, cover_image_url: cover };
+      const params = Promise.resolve({ slug: base.slug });
+      const meta = await page.generateMetadata({ params } as never);
+      const tree = await flightTree(await page.default({ params } as never), { client: refs });
+      const text = noLogo(tree, `quiz page, cover ${cover}`);
+      // The real Quiz object of the page, and every other ld+json block: our own files or credited ones only.
+      const blocks = ldBlocks(tree);
+      expect(blocks.some((b) => b['@type'] === 'Quiz')).toBe(true);
+      for (const url of ldImages(blocks)) expect(await ownOrCredited(url), url).toBe(true);
+      // og:image is our share card, and its alt is the cover alt the page draws.
+      const og = (meta.openGraph as { images: { url: string; alt: string }[] }).images[0]!;
+      expect(await ownOrCredited(`https://kpopquiz.org${og.url}`), og.url).toBe(true);
+      expect(og.alt).toMatch(/, a BTS fan quiz$/);
+      const covers = clientProps(tree, 'Image').filter((p) => p.className === 'p4-cover-img');
+      if (cover === UNVERIFIED) {
+        // A creator's cover stays on the page (DMCA process), with the alt of og:image.
+        expect(covers.map((p) => p.src)).toEqual([UNVERIFIED]);
+        expect(covers[0]!.alt).toBe(og.alt);
+      } else {
+        // No cover (what getQuizBySlug gives for a file of public/idols): the typographic cover.
+        expect(covers).toHaveLength(0);
+        expect(byClass(tree, 'p4-cover')).toHaveLength(1);
+      }
+      // The run of the page: BTS has no credited photo, so no share image of the page carries a picture, whatever the cover.
+      const runs = withKey(tree, 'groupPhoto');
+      expect(runs.length).toBeGreaterThan(0);
+      for (const r of runs) expect(quizSharePicture(r as { groupPhoto: string | null })).toBeNull();
+    }
+  });
+});
+
+describe('P1: the data layer reads a cover that names a file of public/idols as no cover', () => {
+  const RAW = {
+    id: 'q-77', title: 'BTS picture quiz', slug: 'bts-picture-quiz-mingi', quiz_type: 'image', difficulty: 'easy', language: 'en', play_count: 40,
+    total_score_sum: 10, total_completions: 4, like_count: 0, question_count: 4, created_at: '2026-10-01T12:00:00Z', cover_image_url: '/idols/Jin%20BTS.jpg',
+    first_question: 'Who is this?', questions: [], status: 'published',
+    groups: { name: 'BTS', slug: 'bts', display_color: '#7c3aed', text_color: '#ffffff', fandom_name: 'ARMY', logo_url: null },
+    profiles: { username: 'mingi', avatar_url: null, avatar_bg: '#222222', avatar_text: '#ffffff', xp: 10 },
+  };
+  beforeEach(() => {
+    vi.resetModules();
+    vi.doMock('next/cache', async (orig) => ({ ...(await orig<object>()), unstable_cache: (fn: unknown) => fn }));
+    const chain: Record<string, unknown> = new Proxy({}, {
+      get: (_t, k) => {
+        if (k === 'single' || k === 'maybeSingle') return async () => ({ data: RAW, error: null });
+        if (k === 'then') return (ok: (v: unknown) => unknown) => ok({ data: [RAW], error: null });
+        return () => chain;
+      },
+    });
+    vi.doMock('@/lib/supabase/server', () => ({ createPublicReadClient: () => ({ from: () => chain }), createServiceRoleClient: () => ({ from: () => chain }) }));
+  });
+  afterEach(() => {
+    vi.doUnmock('next/cache');
+    vi.doUnmock('@/lib/supabase/server');
+  });
+
+  it('getQuizBySlug (the page, its embed, its share sheet) and the card reads give null', async () => {
+    const q = await vi.importActual<typeof import('@/lib/db/queries/quizzes')>('@/lib/db/queries/quizzes');
+    expect((await q.getQuizBySlug(RAW.slug))?.cover_image_url).toBeNull();
+    const cards = await q.getQuizCardsByIds([RAW.id]);
+    expect(cards).toHaveLength(1);
+    expect(cards[0]!.cover_image_url).toBeNull();
+  });
+
+  it('the quiz card of every list draws no public/idols cover either (the sink, for a row read elsewhere)', async () => {
+    const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
+    const html = renderToStaticMarkup(h(UxQuizCard, { quiz: quizRow(1, { cover_image_url: '/idols/Jin BTS.jpg' }) }));
+    expect(html).not.toMatch(/idols(?:\/|%2F)/i);
+  });
+});
+
+describe('P1: the Verse share card /api/og/verse/{slug} draws no group logo', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
+    vi.stubEnv('SITE_ID', '');
+    vi.doMock('next/og', () => ({ ImageResponse: class { element: unknown; constructor(element: unknown) { this.element = element; } } }));
+  });
+  afterEach(() => {
+    vi.doUnmock('next/og');
+    vi.doUnmock('@/lib/supabase/server');
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('selects no logo column, fetches nothing, and its only image is the KpopVerse mark', async () => {
+    const selects: string[] = [];
+    vi.doMock('@/lib/supabase/server', () => ({
+      createServerClient: async () => ({
+        from: () => {
+          const q: Record<string, unknown> = {};
+          q.select = (cols: string) => { selects.push(cols); return q; };
+          q.eq = () => q;
+          q.single = async () => ({ data: { name: 'BTS', fandom_name: 'ARMY', display_color: '#7c3aed', text_color: '#ffffff', logo_url: LOGO } });
+          return q;
+        },
+      }),
+    }));
+    const fetchSpy = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'content-type': 'image/png' } }));
+    vi.stubGlobal('fetch', fetchSpy);
+    const { VERSE_LOGO_DATA_URI } = await import('@/app/api/og/verse/logo-data');
+    const { GET } = await import('@/app/api/og/verse/[slug]/route');
+    const res = (await GET({} as never, { params: Promise.resolve({ slug: 'bts' }) })) as unknown as { element: unknown };
+    const imgs = treeFind(res.element as never, 'img') as unknown as { props: { src?: string } }[];
+    expect(imgs.map((i) => i.props.src)).toEqual([VERSE_LOGO_DATA_URI]);
+    expect(dump(res.element)).not.toContain('bts-logo.png');
+    expect(selects.join(' ')).not.toMatch(/logo_url/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(treeText(res.element as never).join(' | ')).toContain('BTS');
+  });
+});
+
+describe('P1 (rulebook 6.5, CR-021): the credited Commons group photos the site serves are credited on /credits', () => {
+  afterEach(() => { vi.unstubAllEnvs(); state.groups = []; });
+
+  it('one line per served photo whose group the groups table names: the author, the licence with its exact link, the Commons page', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const { GROUP_PHOTO_CREDITS } = await import('@/lib/ux-v1/a0/group-photo-credits');
+    const { groupPhotoCreditPictures, servedGroupPhotoSlugs } = await import('@/lib/credits/group-photo-pictures');
+    const slugs = servedGroupPhotoSlugs();
+    expect(slugs.length).toBe(Object.keys(GROUP_PHOTO_CREDITS).length);
+    const names = new Map(slugs.map((s) => [s, `Name of ${s}`] as const));
+    const lines = groupPhotoCreditPictures(names);
+    expect(lines).toHaveLength(slugs.length);
+    for (const l of lines) {
+      const c = GROUP_PHOTO_CREDITS[l.slug]!;
+      expect(l).toMatchObject({ kind: 'group', name: `Name of ${l.slug}`, author: c.author, sourceUrl: c.page, licenseUrl: c.licenseUrl, needsCredit: true });
+      expect(l.license).toBe(c.license.startsWith('CC BY-SA') ? 'cc_by_sa' : 'cc_by');
+    }
+    // A group the table does not name is left out; without the Storage address no photo is served and none is listed.
+    expect(groupPhotoCreditPictures(new Map())).toEqual([]);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    expect(servedGroupPhotoSlugs()).toEqual([]);
+  });
+
+  it('the page lists them under Groups, and the footer link answers yes', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    vi.doMock('@/lib/photos/public-read', () => ({ getPublicPictures: async () => [] }));
+    vi.doMock('@/styles/kpop/credits.css', () => ({}));
+    state.groups = [{ ...GROUP, id: 9, name: 'CORTIS', slug: 'cortis' }, { ...GROUP, id: 10, name: 'IVE', slug: 'ive' }];
+    const Credits = (await import('@/app/(site)/credits/page')).default;
+    const html = renderToStaticMarkup(await Credits());
+    const { GROUP_PHOTO_CREDITS } = await import('@/lib/ux-v1/a0/group-photo-credits');
+    expect(html).toContain('>Groups</h2>');
+    expect(html).toContain('>CORTIS</h3>');
+    expect(html).toContain(GROUP_PHOTO_CREDITS.cortis!.page.replace(/&/g, '&amp;'));
+    expect(html).toContain(GROUP_PHOTO_CREDITS.cortis!.licenseUrl);
+    // IVE has no credited photo: its bundled file is not served, so nothing is credited for it.
+    expect(html).not.toContain('>IVE</h3>');
+    const { siteHasCredits } = await import('@/lib/credits/site-credits');
+    expect(await siteHasCredits('kpop')).toBe(true);
+    vi.doUnmock('@/lib/photos/public-read');
+    vi.doUnmock('@/styles/kpop/credits.css');
   });
 });
