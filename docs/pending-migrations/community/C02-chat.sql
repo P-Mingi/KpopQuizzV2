@@ -788,6 +788,7 @@ begin
       p_spoiler_room boolean default null, p_cancel_note text default null) returns jsonb
       language plpgsql security definer set search_path = public as $$
     declare sp public.cm_spaces%rowtype; ch public.cm_channels%rowtype; e public.cm_events%rowtype; v_note text := nullif(btrim(coalesce(p_cancel_note, '')), ''); v_status text; v_room bigint;
+      v_base text; v_slug text; v_i int := 1; v_made jsonb;
     begin
       perform public.cm_pre(p_actor);
       select * into sp from public.cm_spaces where id = p_space;
@@ -817,8 +818,18 @@ begin
       else
         v_status := coalesce(p_status, 'scheduled');
         v_room := p_channel;
+        -- A comeback or episode event opens its own event room (board S33: "Room: New event room"): a space admin only, one open room per space
+        -- (cm_channel_create raises limit_reached), the room takes the event's title and dates and the spoiler option the editor sent.
+        if p_channel is null and p_kind in ('comeback', 'episode') and v_status <> 'cancelled' then
+          if public.cm_rank(public.cm_role_in(sp.id, p_actor)) < public.cm_rank('space_admin') then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
+          v_base := coalesce(nullif(left(btrim(regexp_replace(lower(p_title), '[^a-z0-9]+', '-', 'g'), '-'), 24), ''), 'event-room');
+          v_slug := v_base;
+          while exists (select 1 from public.cm_channels where space_id = sp.id and slug = v_slug) loop v_i := v_i + 1; v_slug := v_base || '-' || v_i; end loop;
+          v_made := public.cm_channel_create(p_actor, sp.id, 'event', v_slug, left(p_title, 32), null, 'member', coalesce(p_spoiler_room, false), p_starts_at, p_ends_at);
+          v_room := (v_made->'channel'->>'id')::bigint;
+        end if;
         insert into public.cm_events (space_id, channel_id, kind, title, body, starts_at, ends_at, live_room_code, status, created_by, cancelled_by, cancel_note)
-        values (sp.id, p_channel, p_kind, p_title, p_body, p_starts_at, p_ends_at, p_live_room_code, v_status, p_actor,
+        values (sp.id, v_room, p_kind, p_title, p_body, p_starts_at, p_ends_at, p_live_room_code, v_status, p_actor,
                 case when v_status = 'cancelled' then p_actor else null end, case when v_status = 'cancelled' then v_note else null end) returning * into e;
       end if;
       -- The spoiler option belongs to the event room (board S33): it is set on the room this event opens, by a space admin. An event held in #general has no room to mark.

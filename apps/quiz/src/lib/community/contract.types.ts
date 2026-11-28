@@ -775,7 +775,7 @@ export interface BlockBody { other: Uuid; kind: BlockKind; on: boolean }
 export interface RequestBody { target: string; on: boolean; would_moderate?: boolean }
 export interface ApplyBody { target: string; timezone: string; hours: number; languages: string[]; why: string; answers: string[]; adult: true; code_accepted: true }
 export interface AppealBody { body: string }
-export interface EventBody { space: Id; id?: Id; kind: EventKind; title: string; body?: string; starts_at: Iso; ends_at: Iso; channel?: Id; live_room_code?: string; status?: EventStatus }
+export interface EventBody { space: Id; id?: Id; kind: EventKind; title: string; body?: string; starts_at: Iso; ends_at: Iso; channel?: Id; live_room_code?: string; status?: EventStatus; spoiler_room?: boolean; cancel_note?: string }
 export interface ModActBody { space?: Id; target_type: AuditTargetType; target_id: string; actions: ModActItem[]; rule?: RuleCode; reason?: string; report?: Id }
 export interface ModGifBlockBody { provider: GifProvider; id: string; rule: RuleCode; reason: string; report?: Id }
 export interface GifSearchBody { space: Id; q: string; cursor?: string }

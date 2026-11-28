@@ -2357,8 +2357,16 @@ export class FakeCommunity {
     } else {
       const status = a.p_status ?? 'scheduled';
       room = a.p_channel ?? null;
+      // A comeback or episode event opens its own event room (board S33): a space admin only, one open room per space, the room takes the event's title, dates and spoiler option.
+      if (room === null && (a.p_kind === 'comeback' || a.p_kind === 'episode') && status !== 'cancelled') {
+        this.needRank(a.p_actor, sp.id, 'space_admin');
+        const base = a.p_title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'event-room';
+        let slug = base;
+        for (let i = 2; this.channels.some((c) => c.space_id === sp.id && c.slug === slug); i++) slug = `${base}-${i}`;
+        room = this.rpc_cm_channel_create({ p_actor: a.p_actor, p_space: sp.id, p_kind: 'event', p_slug: slug, p_name: a.p_title.slice(0, SIZES.channelName), p_spoiler_room: a.p_spoiler_room ?? false, p_starts_at: a.p_starts_at, p_ends_at: a.p_ends_at }).channel.id;
+      }
       e = {
-        id: this.next('events'), space_id: sp.id, channel_id: a.p_channel ?? null, kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at,
+        id: this.next('events'), space_id: sp.id, channel_id: room, kind: a.p_kind, title: a.p_title, body: a.p_body ?? null, starts_at: a.p_starts_at, ends_at: a.p_ends_at,
         live_room_code: a.p_live_room_code ?? null, status, created_by: a.p_actor, created_at: this.iso(),
         cancelled_by: status === 'cancelled' ? a.p_actor : null, cancel_note: status === 'cancelled' ? note : null,
       };
