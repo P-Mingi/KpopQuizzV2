@@ -890,3 +890,37 @@ describe('P1 (rulebook 6.5, CR-021): the credited Commons group photos the site 
     vi.doUnmock('@/styles/kpop/credits.css');
   });
 });
+
+describe('A7-04: the players draw no file of public/idols (the four seeded picture quizzes stay playable as text)', () => {
+  const settings = { timer: true, timer_seconds: 15, shuffle: false, show_answers: true };
+  const run = { title: 'BTS picture quiz', groupName: 'BTS', groupSlug: 'bts', photo: null, groupPhoto: null } as never;
+
+  it('the game of the quiz page: an image question and an intruder question', async () => {
+    const { P4Game } = await import('@/components/quiz/ux-v1/game');
+    const { runReducer } = await import('@/lib/ux-v1/p4/engine');
+    const noop = (): void => {};
+    const image = runReducer({ phase: 'intro' }, { type: 'START', quizType: 'image', settings, questions: [{ question: 'Who is this?', image_url: '/idols/Jin%20BTS.jpg', options: ['Jin', 'RM'], correct: 0 }] as never });
+    const intruder = runReducer({ phase: 'intro' }, {
+      type: 'START', quizType: 'intruder', settings,
+      questions: [{ question: 'Who is not in BTS?', options: [{ label: 'Jin', image_url: '/idols/Jin BTS.jpg' }, { label: 'Mingi', image_url: 'https://kpopquiz.org/idols/Mingi.jpg' }], correct: 1 }] as never,
+    });
+    for (const state of [image, intruder]) {
+      const html = renderToStaticMarkup(h(P4Game, { quiz: run, state: state as never, challenge: null, relaxed: true, saving: false, onAnswer: noop, onRevealClue: noop, onNext: noop, onQuit: noop }));
+      expect(html).not.toMatch(/idols(?:\/|%2F)/i);
+    }
+    const html = renderToStaticMarkup(h(P4Game, { quiz: run, state: intruder as never, challenge: null, relaxed: true, saving: false, onAnswer: noop, onRevealClue: noop, onNext: noop, onQuit: noop }));
+    expect(html).toContain('Jin');
+    expect(html).toContain('Mingi');
+  });
+
+  it('the legacy intruder question (the embed player): each tile keeps its label, no picture', async () => {
+    const { IntruderQuestionView } = await import('@/components/quiz/intruder-question');
+    const html = renderToStaticMarkup(h(IntruderQuestionView, {
+      question: { question: 'Who is not in BTS?', options: [{ label: 'Jin', image_url: '/idols/Jin BTS.jpg' }, { label: 'Mingi', image_url: '/idols/Mingi.jpg' }] },
+      correctIndex: 1, selectedAnswer: null, isAnswered: false, onAnswer: () => {},
+    }));
+    expect(html).not.toMatch(/idols(?:\/|%2F)|<img/i);
+    expect(html).toContain('Jin');
+    expect(html).toContain('Mingi');
+  });
+});
