@@ -63,8 +63,10 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
   const { room, rooms, space, viewer, mods } = props;
   const toast = useUxToast();
   // Lane D's sheets (report, mod action, block GIF) are mounted here; a page may still pass its own hooks, which win.
+  // R-D-30: the sheets name the real room (rooms of the space) and the reported fan (the message author's display name).
+  const modRooms = useMemo(() => rooms.map(({ id, slug, name }) => ({ id, slug, name })), [rooms]);
   const mod = useChatModHooks(
-    { id: space.id, site: space.siteId, name: space.displayName, slug: space.slug, rules: space.rules },
+    { id: space.id, site: space.siteId, name: space.displayName, slug: space.slug, rules: space.rules, rooms: modRooms },
     { signedIn: viewer.signedIn ?? true, role: viewer.staffRole },
   );
   const hk = { ...mod.hooks, ...(props.onReport ? { onReport: props.onReport } : {}), ...(props.onStaffAction ? { onStaffAction: props.onStaffAction } : {}), ...(props.onBlockGif ? { onBlockGif: props.onBlockGif } : {}) };
@@ -210,7 +212,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 onCopy: () => { void navigator.clipboard?.writeText(menu.m.body ?? '').then(() => toast(CHAT.copied)).catch(() => {}); },
                 onEdit: () => { setReplyTo(null); setEditing(menu.m); },
                 onDelete: () => setDel(menu.m),
-                onReport: hk.onReport ? () => hk.onReport!({ messageId: menu.m.id, channelId: room.id }) : undefined,
+                onReport: hk.onReport ? () => hk.onReport!({ messageId: menu.m.id, channelId: room.id, authorName: menu.m.author?.name ?? null }) : undefined,
                 onMute: () => { const a = menu.m.author; if (a) { void muteFan(a.id, true); setMuted((s) => new Set(s).add(a.id)); } },
                 onStaff: hk.onStaffAction ? (action, picks) => hk.onStaffAction!({ action, picks, messageId: menu.m.id, channelId: room.id, authorId: menu.m.author?.id ?? null, authorHandle: menu.m.author?.handle ?? null }) : undefined,
                 onPin: (on) => { void pinMessage(menu.m.id, on).then((r) => { if (!r.ok) toast(r.code === 'limit_reached' ? 'Five messages are pinned already.' : r.code === 'aal2_required' ? 'Confirm your second factor to pin.' : CHAT.errors.generic); }); },
