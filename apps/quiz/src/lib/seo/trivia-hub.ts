@@ -6,8 +6,12 @@
  */
 export function triviaHubAnswer(groups: number, sourced: number, asOf: Date): string {
   const month = asOf.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const lead = groups > 0
-    ? `This page lists the K-pop trivia pages of ${groups} ${groups === 1 ? 'group' : 'groups'} as of ${month}. ${sourced} of them ${sourced === 1 ? 'is a sourced question bank' : 'are sourced question banks'}, where each answer links to its source, such as Wikipedia, Billboard or the group's official site.`
-    : 'This page lists the K-pop trivia pages of each group. The sourced question banks link each answer to its source, such as Wikipedia, Billboard or the group\'s official site.';
-  return `${lead} The other pages gather fun facts from fan-made quizzes. Read the questions and answers, then test yourself in the group quiz.`;
+  const source = 'such as Wikipedia, Billboard or the group\'s official site';
+  const close = 'Read the questions and answers, then test yourself in the group quiz.';
+  if (groups <= 0) return `This page lists the K-pop trivia pages of each group. The sourced question banks link each answer to its source, ${source}. The other pages gather fun facts from fan-made quizzes. ${close}`;
+  const lead = `This page lists the K-pop trivia pages of ${groups} ${groups === 1 ? 'group' : 'groups'} as of ${month}.`;
+  // Each sentence is true of the list it reads: no "other pages" when every page is sourced, no sourced bank when none is.
+  if (sourced >= groups) return `${lead} ${groups === 1 ? 'It is a sourced question bank' : 'Each one is a sourced question bank'}, where every answer links to its source, ${source}. ${close}`;
+  if (sourced <= 0) return `${lead} They gather fun facts from fan-made quizzes about each group. Sourced question banks, where every answer links to its source, ${source}, are added group by group. ${close}`;
+  return `${lead} ${sourced} of them ${sourced === 1 ? 'is a sourced question bank' : 'are sourced question banks'}, where each answer links to its source, ${source}. The other pages gather fun facts from fan-made quizzes. ${close}`;
 }

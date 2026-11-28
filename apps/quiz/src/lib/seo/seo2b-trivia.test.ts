@@ -37,6 +37,14 @@ describe('/trivia (A6-16)', () => {
     expect(words(t)).toBeGreaterThanOrEqual(40);
     expect(words(t)).toBeLessThanOrEqual(60);
     expect(t).not.toMatch(DASHES);
+    for (const [g, s] of [[6, 6], [6, 0], [1, 1]] as const) {
+      const x = triviaHubAnswer(g, s, new Date('2026-12-04T10:00:00Z'));
+      expect(words(x), `${g} ${s}`).toBeGreaterThanOrEqual(35);
+      expect(words(x), `${g} ${s}`).toBeLessThanOrEqual(60);
+      // Never "the other pages" when every page is sourced, never a sourced count when none is.
+      if (s >= g) expect(x).not.toMatch(/other pages/);
+      if (s === 0) expect(x).not.toMatch(/0 of them/);
+    }
     const none = triviaHubAnswer(0, 0, new Date('2026-12-04T10:00:00Z'));
     expect(none).not.toMatch(/\d/);
     expect(words(none)).toBeGreaterThanOrEqual(40);
