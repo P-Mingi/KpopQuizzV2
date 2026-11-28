@@ -1,0 +1,63 @@
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { groupGeneration } from '@/lib/generations/generations';
+import { CORRECTIONS } from '@/app/(site)/editorial-policy/corrections';
+
+import { ARTICLES } from './registry';
+
+// SEO-2B, A1-03 and A4-10 (the generations article head) and A1-09 (Who is CORTIS?): titles within 60 characters with the suffix, descriptions
+// of 120 to 160 with the primary phrase, CORTIS as the group writes it, each question heading answered first, every fact linked to its source,
+// the change logged in the corrections, no dash.
+
+const SUFFIX = ' | KpopQuiz';
+const DASHES = /[–—…]/;
+const article = (slug: string) => ARTICLES.find((a) => a.slug === slug)!;
+
+describe('the generations article head (A1-03, A4-10)', () => {
+  it('promises the dates the searchers ask for, one primary phrase in the title, the H1 (same field) and the description', () => {
+    const a = article('kpop-generations-explained');
+    expect(a.title).toBe('K-pop Generations Timeline: When Each Gen Started');
+    expect((a.title + SUFFIX).length).toBeLessThanOrEqual(60);
+    expect(a.description.length).toBeGreaterThanOrEqual(120);
+    expect(a.description.length).toBeLessThanOrEqual(160);
+    expect(a.description.toLowerCase().startsWith('k-pop generations timeline')).toBe(true);
+    expect(a.updatedAt).toBe('2026-10-15');
+    expect(`${a.title} ${a.description}`).not.toMatch(DASHES);
+  });
+});
+
+describe('Who is CORTIS? (A1-09)', () => {
+  const a = article('who-is-cortis');
+
+  it('writes CORTIS everywhere a reader sees the name, within the title and description limits', () => {
+    expect(a.title).toBe('Who Is CORTIS? Members, Debut and Fandom Name');
+    expect((a.title + SUFFIX).length).toBeLessThanOrEqual(60);
+    expect(a.description.length).toBeGreaterThanOrEqual(120);
+    expect(a.description.length).toBeLessThanOrEqual(160);
+    const visible = JSON.stringify([a.title, a.description, a.coverAlt, a.tags, a.relatedLinks.map((l) => l.label), a.faq]);
+    expect(visible).not.toMatch(/Cortis/);
+    expect(visible).not.toMatch(DASHES);
+  });
+
+  it('the body names CORTIS, answers the debut question first with the date and links Wikipedia and the Wikidata item next to the facts', async () => {
+    const { ArticleBody } = await import('./content/who-is-cortis');
+    const html = renderToString(h(ArticleBody));
+    const text = html.replace(/<[^>]+>/g, '');
+    expect(text.replace(/en\.wikipedia\.org\/wiki\/Cortis/g, '')).not.toMatch(/Cortis/);
+    expect(text).not.toMatch(DASHES);
+    const debut = html.split('id="when-did-cortis-debut"')[1]!.split('</p>')[0]!.replace(/<[^>]+>/g, '');
+    expect(debut).toMatch(/^>When did CORTIS debut\?CORTIS debuted on August 18, 2025 under BigHit Music/);
+    expect(html).toContain('href="https://en.wikipedia.org/wiki/Cortis"');
+    expect(html).toContain(`href="https://www.wikidata.org/wiki/${groupGeneration('cortis')!.wikidata}"`);
+    // The fandom name rests on one allowed source: the page attributes it.
+    expect(text).toContain('Wikipedia reports that the group announced its fandom name, Coer, on Weverse');
+    expect(a.faq.find((f) => f.question === 'What is the CORTIS fandom name?')!.answer).toMatch(/^Wikipedia reports/);
+  });
+
+  it('the change is in the dated corrections log, and the update date says the body changed', () => {
+    expect(CORRECTIONS.some((c) => c.date === '2026-11-28' && c.href === '/articles/who-is-cortis')).toBe(true);
+    expect(a.updatedAt).toBe('2026-11-28');
+  });
+});

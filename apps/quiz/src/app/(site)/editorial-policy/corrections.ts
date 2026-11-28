@@ -14,6 +14,12 @@ export interface Correction {
 
 export const CORRECTIONS: readonly Correction[] = [
   {
+    date: '2026-11-28',
+    page: 'Who is CORTIS?',
+    href: '/articles/who-is-cortis',
+    what: 'The group is now written CORTIS, the way it writes its name (Wikidata, Wikipedia), and every fact of the article links its source. The fandom name Coer is now attributed to Wikipedia, which reports it, instead of being stated as checked in two sources; the sentence about its meaning follows Wikipedia: a blend of the group name and the word core.',
+  },
+  {
     date: '2026-10-15',
     page: 'Group hubs, K-pop generations explained',
     href: '/articles/kpop-generations-explained',
