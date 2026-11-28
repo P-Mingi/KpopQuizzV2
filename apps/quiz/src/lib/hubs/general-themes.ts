@@ -264,12 +264,14 @@ export const GENERAL_THEMES: readonly GeneralTheme[] = [
   },
   {
     slug: "kpop-awards-quiz",
-    title: "K-pop Awards Quiz: Records, Charts and Wins",
+    // SEO-2B, A6-05 (owner's decision of 2026-11-27): the year-end awards page, with the sourced calendar of lib/hubs/award-shows.ts; the plan file
+    // (docs/seo/strategy-2026-10-27/themes.json) carries the same title, description, intro and content date.
+    title: "K-pop Awards Quiz and Year-End Shows Calendar",
     h1: "K-pop awards quiz",
     primaryPhrase: "K-pop awards quiz",
-    description: "Take a K-pop awards quiz on music show wins, chart firsts, streaming and album sales records, and the milestones fans still talk about. Free, no sign-up.",
-    intro: "This K-pop awards quiz page gathers {count} free quizzes about wins and records: music show programs, award milestones, chart firsts, streaming numbers, music video views and albums that sold millions. They mix many groups, so any fan can play. Start with the easy ones at the top and end with the hardest.",
-    contentDate: "2026-10-10",
+    description: "Take the K-pop awards quiz on music show wins, chart records and award milestones, with a sourced calendar of MAMA, MMA, Golden Disc and the year-end shows.",
+    intro: "This K-pop awards quiz page gathers {count} free quizzes about wins and records: music show programs, award milestones, chart firsts, streaming numbers and albums that sold millions. Below them, a sourced calendar dates the year-end shows of winter 2026 to 2027, from MAMA to the Golden Disc Awards. Start with the easy ones.",
+    contentDate: "2026-11-28",
     sections: [
       {
         heading: null,

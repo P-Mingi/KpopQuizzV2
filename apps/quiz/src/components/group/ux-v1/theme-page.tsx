@@ -9,6 +9,7 @@ import { SectionHeader } from '@/components/ux-v1/section-header';
 import { TextCard, TextCardGrid } from '@/components/ux-v1/text-card';
 import { getGroupBySlug } from '@/lib/db/queries/groups';
 import { formatContentMonth } from '@/lib/db/queries/group-freshness';
+import { AWARD_SHOWS, AWARD_SHOWS_CHECKED, AWARD_SHOWS_SEASON, CALENDAR_THEME, calendarAnswer, showDates } from '@/lib/hubs/award-shows';
 import { GENERAL_THEMES, themeBySlug } from '@/lib/hubs/general-themes';
 import { buildThemeView, themeCounts } from '@/lib/hubs/theme-view';
 import { SITE_ID } from '@/lib/site/registry';
@@ -84,7 +85,11 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
   const v = buildThemeView(theme, published);
   const counts = themeCounts(new Set(published.map((q) => q.slug)));
   const siblings = GENERAL_THEMES.filter((t) => t.slug !== slug && (counts.get(t.slug) ?? 0) > 0);
-  const updated = formatContentMonth(v.updated);
+  // SEO-2B, A6-05: the awards page carries the sourced calendar of the year-end shows (lib/hubs/award-shows.ts). Its check day is a real change of
+  // the page, so the visible "Updated" and dateModified read the later of it and the newest listed quiz (rulebook 3.5: the two are equal).
+  const calendar = slug === CALENDAR_THEME;
+  const updatedIso = calendar && (v.updated === null || `${AWARD_SHOWS_CHECKED}T00:00:00Z` > v.updated) ? `${AWARD_SHOWS_CHECKED}T00:00:00Z` : v.updated;
+  const updated = formatContentMonth(updatedIso);
   const faqItems = faqs(v);
   const itemList = v.sections.flatMap((s) => s.quizzes);
 
@@ -106,7 +111,7 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
         name: theme.h1,
         description: v.intro,
         url: `${SITE}/${slug}`,
-        ...(v.updated ? { dateModified: v.updated.slice(0, 10) } : {}),
+        ...(updatedIso ? { dateModified: updatedIso.slice(0, 10) } : {}),
         isPartOf: { '@type': 'CollectionPage', url: `${SITE}/general-kpop-quiz` },
         mainEntity: {
           '@type': 'ItemList',
@@ -157,6 +162,33 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
           </TextCardGrid>
         </section>
       ))}
+
+      {calendar ? (
+        <section className="ux-sec th-cal" aria-labelledby="th-cal">
+          <SectionHeader id="th-cal" title={`When are the K-pop year-end shows of ${AWARD_SHOWS_SEASON}?`} />
+          <p>{calendarAnswer()}</p>
+          <div className="kg-tablewrap">
+            <table className="kg-table">
+              <caption className="ux-sr">{`K-pop year-end shows, ${AWARD_SHOWS_SEASON}`}</caption>
+              <thead>
+                <tr><th scope="col">Show</th><th scope="col">Kind</th><th scope="col">Date</th><th scope="col">Place</th><th scope="col">Source</th></tr>
+              </thead>
+              <tbody>
+                {AWARD_SHOWS.map((s) => (
+                  <tr key={s.name}>
+                    <th scope="row">{s.name}</th>
+                    <td>{s.kind}</td>
+                    <td><time dateTime={s.start}>{showDates(s)}</time></td>
+                    <td>{s.place}</td>
+                    <td>{s.sources.map((src, i) => <span key={src.url}>{i > 0 ? ', ' : null}<a href={src.url} rel="noopener" target="_blank">{src.label}</a></span>)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="ux-muted">Checked <time dateTime={AWARD_SHOWS_CHECKED}>{showDates({ start: AWARD_SHOWS_CHECKED, end: AWARD_SHOWS_CHECKED })}</time> against the sources of each row. A date that moves is corrected here, with the day of the change.</p>
+        </section>
+      ) : null}
 
       {v.also.length > 0 ? (
         <section className="ux-sec" aria-labelledby="th-also">
