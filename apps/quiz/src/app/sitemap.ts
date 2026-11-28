@@ -22,6 +22,9 @@ import { themeCounts } from '@/lib/hubs/theme-view';
 import { isListNoindex } from '@/lib/seo/list-noindex';
 import { isDemotedPath } from '@/lib/seo/demand-gate';
 import { QUIZ_GONE, QUIZ_MERGES } from '@/lib/seo/quiz-redirects';
+import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
+import { belowUgcFloor, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { getTeamIds } from '@/lib/editorial/accounts';
 
 import type { MetadataRoute } from 'next';
 
@@ -218,7 +221,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 15s is generous (sitemap usually finishes <5s) and well under Vercel's
     // 60s per-page build cap. On timeout we emit just the static URLs below.
     type Row = { data: Array<Record<string, unknown>> | null };
-    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; question_count: number | null; play_count: number | null; like_count: number | null };
+    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; question_count: number | null; play_count: number | null; like_count: number | null; total_completions: number | null; creator_id: string | null };
     const SITEMAP_BATCH_TIMEOUT_MS = 15000;
     const timeoutSentinel = Symbol('sitemap-batch-timeout');
     const raced = await Promise.race([
@@ -227,7 +230,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // silently stopped at 1000 published quizzes. Ordered by a unique key so
         // pages never overlap.
         fetchAllRows<QuizRow>(
-          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, question_count, play_count, like_count')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
+          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, question_count, play_count, like_count, total_completions, creator_id')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
         ).then((rows) => ({ data: rows.slice(0, QUIZZES_LIMIT) })),
         forSite(supabase.from('groups').select('id, slug')),
         // W7c: the advertisable playlist set (clip-ready AND able to fill a round),
@@ -343,7 +346,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const newest = dates.reduce((m, d) => (d > m ? d : m), dates[0]!);
       return { url: `${SITE_URL}/${t.slug}`, lastModified: new Date(newest), changeFrequency: 'weekly' as const, priority: 0.7 };
     });
-    quizPages = [...bestByTitle.values()].map((q) => ({
+    // SEO-2 A7-06: the quality floor of the fan quizzes leaves the sitemap with the page's noindex (lib/seo/ugc-quality-floor.ts), behind NET_UGC_FLOOR (off:
+    // this is the same list as before). A quiz of top-clicks-freeze.ts is never floored. A failed read of the Team accounts keeps the quiz listed.
+    const floorTeam = ugcFloorOn() ? await getTeamIds().catch(() => null) : null;
+    const floored = (q: QuizRow): boolean => floorTeam !== null && !isTopClicksFrozen(`/q/${q.slug}`) && belowUgcFloor({
+      slug: q.slug, questionCount: q.question_count, createdAt: q.created_at, completedPlays: q.total_completions ?? 0,
+      team: q.creator_id !== null && floorTeam.has(q.creator_id), verifiedExplanation: explainedAt.has(q.id),
+    });
+    quizPages = [...bestByTitle.values()].filter((q) => !floored(q)).map((q) => ({
       url: `${SITE_URL}/q/${q.slug}`,
       lastModified: quizLastModified(q.created_at, explainedAt.get(q.id)),
       changeFrequency: 'monthly' as const,
