@@ -21,7 +21,7 @@ export function rootSocial(site: SiteConfig = SITE): { openGraph: OpenGraph; twi
     return { openGraph: (root.openGraph ?? {}) as OpenGraph, twitter: (root.twitter ?? {}) as Twitter };
   }
   const title = 'KpopQuiz - Play K-pop Quizzes Made by Fans for Fans';
-  const description = 'Play and create K-pop quizzes about BTS, BLACKPINK, Stray Kids, aespa, NewJeans and many more groups. Made by real fans, played by thousands.';
+  const description = 'Play and create K-pop quizzes about BTS, BLACKPINK, Stray Kids, aespa, NewJeans and many more groups. Made by real fans, for fans.';
   return {
     openGraph: { type: 'website', locale: 'en_US', siteName: site.brand.name, title, description, images: [{ url: site.brand.ogTemplate, width: 1200, height: 630, alt: title }] },
     twitter: { card: 'summary_large_image', title, description, images: [site.brand.ogTemplate] },
