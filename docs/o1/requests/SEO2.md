@@ -7,8 +7,10 @@ The ORCH-owned requests of agents 2 and 3 (T-04 part 2, A3-09, A3-03 CI part) we
 SEO-2A S5 moved the body of every kpopquiz.org group hub (answer lead, FAQ, FAQPage, numberOfItems) to the published count (the length of `getHubQuizzes`). Fix round R1-G3: the head of every hub that is not frozen (title, meta description, og:description, robots of an empty hub) and the default intro now read the same count through one shared helper, `hubPublishedCount` (`lib/seo/hub-count.ts`), which the fan facts trivia page and the share card `/api/og/group/{slug}` read too. A failed read keeps the counter in the head (never a noindex on a database blip).
 The 12 frozen hubs (`top-clicks-freeze.ts`: illit, cortis, seventeen, stray-kids, bts, babymonster, aespa, newjeans, ateez, twice, ive, enhypen) still say `groups.quiz_count` in their head (`legacyGroupHubMeta` in `lib/seo/frozen-heads.ts`). When the counter and the list differ, their head and body say two numbers (rule 4.2) until SEO-2B.
 SEO-2B, from 3 Dec: `legacyGroupHubMeta` reads `hubPublishedCount` too (pass `published` to it from `generateGroupQuizMetadata`), and `frozen-heads.ts` and its tests are updated in the same commit.
+Done in SEO-2B part 1 (8343696): `generateGroupQuizMetadata` passes the published count to every hub head, frozen or not, and `frozen-heads.ts` prints it through atLeast; `top-clicks-freeze.test.ts` and `hub-head-count.test.ts` changed in the same commit.
 
 PR body line (R1-G3): "The 12 frozen hubs keep main's head, so where groups.quiz_count and the published list differ they show two numbers (head and body) until SEO-2B."
+PR body line for SEO-2B: "Every group hub head, frozen or not, now says the published count its body says (S5 follow-up)."
 
 ## From agent 4 (SEO-2A points 5 and 7): for ORCH
 
@@ -90,3 +92,89 @@ PR body line, when the owner confirms: "One known image exception: the General K
 ## R2-08 (second reviewer, minor): the hub's /credits and the kpop Commons group photos (open point for the owner)
 
 The hub home "Hot right now" shows a kpop quiz's group photo when the quiz has no cover: the credited Commons file of `groupPhotoUrl` (CC BY or CC BY-SA). That was already so before SEO-2A for the 59 credited groups (A7-04 only removed the uncredited files of public/idols). kpopquiz.org's /credits lists those photos since SEO-2A (P1-SMALL item 5, `lib/credits/group-photo-pictures.ts`); the hub's /credits (`app/sites/[site]/credits/page.tsx`, `hubSections`) does not. The fix is the same list on the hub page: `groupPhotoCreditPictures` with the kpop group names read through `forSite(..., 'kpop')`, deduplicated against the stored group rows, plus a test in `credits.site.test.ts`. It waits for the owner's answer on the kpop /credits listing (his note of 2026-10-06 said he handles the attribution himself), so both sites follow the same decision.
+
+## SEO-2B part 1, the frozen heads (SEO2, 2026-11-28): asks for ORCH and lines for the PR body
+
+Commits on o1/s2b: 8343696 (the hub heads, the S5 follow-up), 6ee1849 (/quizzes, A4-11), c7280e5 (the home description, A4-13), 5e0ac1f (B4-02), 05e14cf (B4-03), fa54d48 (CORTIS on the share card).
+Rendered heads before and after, from local servers on in-memory test rows (no database read): `docs/o1/reports/SEO2/seo2b-heads/` (the harness: `apps/quiz/e2e/o1/SEO2/`).
+
+1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back):
+
+   ```
+   https://kpopquiz.org/
+   https://kpopquiz.org/illit-quiz
+   https://kpopquiz.org/cortis-quiz
+   https://kpopquiz.org/seventeen-quiz
+   https://kpopquiz.org/stray-kids-quiz
+   https://kpopquiz.org/bts-quiz
+   https://kpopquiz.org/aespa-quiz
+   https://kpopquiz.org/twice-quiz
+   https://kpopquiz.org/enhypen-quiz
+   https://kpopquiz.org/quizzes
+   ```
+
+   Every other hub that is not frozen changes its meta description through A4-14 (the albums wording of `groupHubDescription`); its title does not change. Submit them only if ORCH wants the descriptions picked up sooner (rule 11.2 allows it: the head changed).
+
+2. IndexNow, bunnyverse.org (`hub_urls`). B4-02 changes the H1 of four pages and the outline of every game page; B4-03 changes the title of the series hubs below (computed from the titles and aliases of L04-K1-series.sql at 3 to 99 quizzes: `docs/o1/reports/SEO2/seo2b-heads/anime-series-title-changes.tsv`; dandadan, haikyu and inuyasha change only from 10 quizzes, violet-evergarden only under 10):
+
+   ```
+   https://bunnyverse.org/kpopdle
+   https://bunnyverse.org/fr/kpopdle
+   https://bunnyverse.org/otakudle
+   https://bunnyverse.org/fr/otakudle
+   https://bunnyverse.org/anime/attack-on-titan-quiz
+   https://bunnyverse.org/anime/black-clover-quiz
+   https://bunnyverse.org/anime/blue-lock-quiz
+   https://bunnyverse.org/anime/bocchi-the-rock-quiz
+   https://bunnyverse.org/anime/chainsaw-man-quiz
+   https://bunnyverse.org/anime/code-geass-quiz
+   https://bunnyverse.org/anime/cowboy-bebop-quiz
+   https://bunnyverse.org/anime/dandadan-quiz
+   https://bunnyverse.org/anime/death-note-quiz
+   https://bunnyverse.org/anime/demon-slayer-quiz
+   https://bunnyverse.org/anime/detective-conan-quiz
+   https://bunnyverse.org/anime/dr-stone-quiz
+   https://bunnyverse.org/anime/fairy-tail-quiz
+   https://bunnyverse.org/anime/fruits-basket-quiz
+   https://bunnyverse.org/anime/haikyu-quiz
+   https://bunnyverse.org/anime/hunter-x-hunter-quiz
+   https://bunnyverse.org/anime/inuyasha-quiz
+   https://bunnyverse.org/anime/jujutsu-kaisen-quiz
+   https://bunnyverse.org/anime/kagurabachi-quiz
+   https://bunnyverse.org/anime/kaguya-sama-love-is-war-quiz
+   https://bunnyverse.org/anime/kaiju-no-8-quiz
+   https://bunnyverse.org/anime/mob-psycho-100-quiz
+   https://bunnyverse.org/anime/my-hero-academia-quiz
+   https://bunnyverse.org/anime/one-piece-quiz
+   https://bunnyverse.org/anime/one-punch-man-quiz
+   https://bunnyverse.org/anime/oshi-no-ko-quiz
+   https://bunnyverse.org/anime/sailor-moon-quiz
+   https://bunnyverse.org/anime/sakamoto-days-quiz
+   https://bunnyverse.org/anime/slam-dunk-quiz
+   https://bunnyverse.org/anime/solo-leveling-quiz
+   https://bunnyverse.org/anime/spy-x-family-quiz
+   https://bunnyverse.org/anime/steins-gate-quiz
+   https://bunnyverse.org/anime/sword-art-online-quiz
+   https://bunnyverse.org/anime/tokyo-ghoul-quiz
+   https://bunnyverse.org/anime/tokyo-revengers-quiz
+   https://bunnyverse.org/anime/tower-of-god-quiz
+   https://bunnyverse.org/anime/vinland-saga-quiz
+   https://bunnyverse.org/anime/violet-evergarden-quiz
+   ```
+
+3. Decision for ORCH (B4-03 scope). The audit's example title ("Demon Slayer Quiz: 6 Spoiler-Free Fan Tests") needs a new wording in `seriesHubMetadata`, "{Series} Quiz: {n} Spoiler-Free Fan Tests", tried after the long "Without Spoilers" one. It reaches 38 series hubs, not only the ones with a long title: "Attack on Titan Quiz: 7 Fan-Made Tests" becomes "Attack on Titan Quiz: 7 Spoiler-Free Fan Tests" (the spoiler shield is the series hub's own asset, the audit's reason). The same commit fixes a length bug: the series title used the kpop limit of 49 characters, so "Blue Lock Quiz: 3 Fan-Made Tests Without Spoilers | OtakuQuiz" was 61; the limit is now 60 minus the site's own suffix. If ORCH wants the narrow change only, the new wording can be kept for a series with a short title (one condition in `seriesHubMetadata`).
+
+4. Data ask for the K1 owner of `docs/anime/data/` (not an SEO2 path). Frieren keeps its long title on its hub ("Frieren: Beyond Journey's End Quiz") because its series row stores no alias. Wikidata Q98642652 has the English label "Frieren" (read 2026-11-28). The change: `"aliases": ["Frieren"]` in `docs/anime/data/series/frieren.json` and `array['Frieren']::text[]` in place of `'{}'::text[]` in the frieren row of `docs/pending-migrations/multisite/launch/L04-K1-series.sql`, then the owner applies it. The hub then reads "Frieren Quiz: {n} Spoiler-Free Fan Tests" with no code change.
+
+5. Left by part 1, for part 2 or the owner:
+   - A4-05: the H2 section "ILLIT songs and albums quizzes" on the hub is body content.
+   - A4-06: the Stray Kids facts strip prints "Debut 2017" from `groups.inception_date` (the 2017 formation; Wikipedia: formed in 2017; `lib/generations/group-generations.json`: debutYear 2018, debutNote "formed in 2017"). Either the owner corrects the row, or the hub reads the sourced debut year of the generations file (`hub.tsx`, `hubFacts`), a body change.
+   - A1-05, A4-08 (BABYMONSTER): the owner's export E5 is not in the repo, so /babymonster-quiz and /q/babymonster-quiz stay frozen and unchanged.
+   - /cortis-trivia stays frozen; its title follows the groups row, so the owner's rename to CORTIS changes it on the merge day (expected, docs/seo/OWNER-SEO-2.md section 5).
+   - The CORTIS fandom word: the groups row has a placeholder fandom (the title then reads "CORTIS Quiz: {n} Free K-pop Tests, Easy to Hard"); A4-03's "for COER" appears once the owner stores a verified fandom name.
+
+6. PR body lines (SEO-2B, part 1):
+   - "Frozen heads lifted on the owner's decision of 2026-11-27 (top-clicks-freeze.ts, LIFTED_2026_11_27): /illit-quiz, /cortis-quiz, /seventeen-quiz, /stray-kids-quiz, /bts-quiz, /aespa-quiz, /twice-quiz, /enhypen-quiz, /quizzes, /. Still frozen: /blindtest, /babymonster-quiz, /q/babymonster-quiz, /newjeans-quiz, /ateez-quiz, /ive-quiz, /q/illit-quiz, /q/cortis-quiz, /cortis-trivia, /articles/guess-the-kpop-idol-guide."
+   - "No year and no typed number in any hub head: each count is the published count through atLeast; member counts are gone."
+   - "CORTIS: the hub writes the official stylization before and after the owner renames the groups row on the merge day (lib/seo/official-name.ts, two sources)."
+   - "Tests changed under the owner's SEO-2B request: top-clicks-freeze.test.ts, hub-head-count.test.ts, titles.test.ts (named in each commit)."

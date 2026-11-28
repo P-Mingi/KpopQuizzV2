@@ -36,6 +36,32 @@ Ce que SEO-2A laisse au propriétaire, dans l'ordre, avec la condition écrite p
 - **A6-14** : la source du compte est le cache de la page, pas son texte ; laissé au propriétaire (section 2, point 3 : test en direct, puis redéploiement ou purge).
 - **A7-11** : fait dans le code (`/sitemaps/index.xml` et sa ligne dans robots.txt, commit 16d5dfb) ; l'envoi dans Search Console et Bing est ton clic (section 2, point 1).
 
+## 5. SEO-2B, partie 1 : les têtes figées (à fusionner à partir du jeudi 3 décembre, avant le dimanche 20 décembre)
+
+Ce que la partie 1 change pour Google, page par page, et les captures avant et après : `docs/o1/reports/SEO2/seo2b-heads/` (rendu local sur des données de test, aucune base réelle lue). Les identifiants : A1-04, A4-03 (CORTIS), A4-02, A1-06, A6-08 (les titres « (2026) » et les nombres tapés), A4-05, A4-06, A4-07, A4-09 (ILLIT, Stray Kids, BTS, SEVENTEEN), A4-14 (le mot « albums » dans la description des hubs, ENHYPEN sort de la liste), A4-11 (/quizzes), A4-13 (description de l'accueil), B4-02 (Kpopdle et Otakudle), B4-03 (les séries d'OtakuQuiz), et la suite de S5 (chaque tête de hub lit le nombre de quiz publiés de son corps).
+
+### Avant la fusion
+
+1. **A1-05 et A4-08, BABYMONSTER (facultatif).** L'export E5 n'est pas dans le dépôt : /babymonster-quiz et /q/babymonster-quiz restent figés et inchangés. Si tu veux qu'un agent les traite : Search Console, Performances, filtre Requête exacte « babymonster quiz », onglet Pages, puis la même chose jour par jour (Comparer) ; exporte en CSV et dépose le fichier dans `docs/seo/` avec la date. Si les deux URL s'échangent (l'une monte quand l'autre baisse), A1-05 et A4-08 se font ; si elles s'affichent ensemble, rien ne change.
+2. **Garder ou retenir /quizzes et l'accueil.** L'audit A4 (section 8, étape 5) conseille de ne toucher /quizzes (A4-11) et la description de l'accueil (A4-13) qu'après avoir mesuré les titres des hubs. Ton prompt les met dans SEO-2B : ils y sont, chacun dans son propre commit (`6ee1849` pour /quizzes, `c7280e5` pour l'accueil). Si tu préfères la prudence de l'audit, dis « retiens /quizzes et l'accueil » : ORCH retire ces deux commits de la PR, sans rien toucher d'autre.
+
+### Le jour de la fusion
+
+3. **Fusion de SEO-2B** à partir du jeudi 3 décembre 2026, et avant le dimanche 20 décembre pour retirer les titres « (2026) » d'ILLIT, aespa et TWICE.
+4. **Renommer CORTIS.** Admin, groupe `cortis` : remplace le nom « Cortis » par « CORTIS ». Le code écrit déjà CORTIS dans la tête, le H1, le corps du hub et l'image de partage, avant et après ton renommage (`lib/seo/official-name.ts`, sources : Wikidata Q135668928, Wikipedia « stylized in all caps », la boutique officielle). Ton renommage corrige le reste : /cortis-trivia (page figée : son titre passe de « Cortis Trivia » à « CORTIS Trivia », c'est ton renommage qui le fait), les pages /q/ et les cartes. Facultatif : la ligne du groupe n'a pas de vrai nom de fandom aujourd'hui ; si tu renseignes `fandom_name` avec le nom officiel, vérifié dans deux sources dont une officielle ou Wikidata, le titre devient « CORTIS Quiz: N Free K-pop Tests for {fandom} » sans autre changement.
+
+### Après le déploiement
+
+5. **Search Console, kpopquiz.org.** Inspection de l'URL, « Tester l'URL en direct », puis « Demander l'indexation » pour /cortis-quiz, /illit-quiz, /stray-kids-quiz, /seventeen-quiz, /aespa-quiz, /twice-quiz, /bts-quiz, /enhypen-quiz (8 demandes), plus /quizzes et / s'ils sont dans la fusion.
+6. **IndexNow.** Ces pages gardent leur lastmod, donc le diff d'après déploiement ne les envoie pas : lance le workflow IndexNow avec l'entrée `kpop_urls` (la liste est dans `docs/o1/requests/SEO2.md`, section SEO-2B partie 1), et pour bunnyverse.org l'entrée `hub_urls` (les pages Kpopdle et Otakudle dont le H1 change, et les hubs de séries d'OtakuQuiz dont le titre change). Sinon, Bing Webmaster Tools, URL Submission.
+7. **Annotation.** Search Console, Performances : note le jour de la fusion (« titres des hubs v2 »). Après 28 jours, compare les 28 jours d'après et d'avant, page par page, et lis le taux de clic à position égale (A4 section 8, étape 4).
+
+### Laissé pour une autre étape (rien ne change sans toi ou sans la partie 2)
+
+- **A4-05** : la section H2 « ILLIT songs and albums quizzes » du hub est du contenu (partie 2), pas une tête.
+- **A4-06** : la bande de chiffres du hub Stray Kids dit « Debut 2017 » (elle lit `inception_date` de la ligne du groupe : la formation de 2017). Wikipedia dit que le groupe est formé en 2017 et le fichier des générations du dépôt dit début 2018. C'est une donnée de la base ou du corps du hub : partie 2 ou ta correction dans l'admin.
+- **B4-03, Frieren** : un hub de série prend son titre court seulement si la ligne de la série le porte dans ses alias (Demon Slayer et Kaguya-sama oui). Frieren n'a aucun alias enregistré (Wikidata Q98642652 a pour libellé « Frieren ») : il garde son titre long tant que les données de la série (lane K1) n'ajoutent pas l'alias.
+
 ## A7-04 : les photos de public/idols (en français, choix du propriétaire)
 
 Fait dans SEO-2A : aucune page de kpopquiz.org ne montre plus les 211 fichiers de `apps/quiz/public/idols/` (source et licence jamais enregistrées). Les 33 groupes qui avaient une photo de groupe dans ce dossier (BTS, BLACKPINK, Stray Kids, BABYMONSTER, SEVENTEEN et 28 autres) montrent la couverture typographique ; seules restent les 59 photos Wikimedia Commons créditées (`group-photo-credits.ts`). Les visages de membres des listes "Name them all" (rangée des membres du hub) deviennent des monogrammes, et les quatre quiz de départ qui utilisaient ces photos comme réponses se jouent en texte. Une couverture de quiz qui nommerait un de ces fichiers n'est plus affichée ni enregistrée (l'admin copiait la première image d'un quiz dans sa couverture). La liste fichier par fichier, avec le groupe et les pages qui les montraient : `docs/o1/reports/SEO2/unverified-photos.md`. Aucun fichier n'a été supprimé.
