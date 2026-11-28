@@ -16,7 +16,7 @@ export interface DleCopy {
   readonly streakDays: (n: number) => string; readonly streakSr: string;
   readonly footTag: string; readonly footAbout: string; readonly footPrivacy: string; readonly footLegal: string; readonly footCredits: string;
   // the Terrier
-  readonly burrowH1: string; readonly burrowLead: string; readonly nextPuzzles: string; readonly gamesLabel: string; readonly day: string; readonly yesterday: string;
+  readonly burrowH1: string; readonly nextPuzzles: string; readonly gamesLabel: string; readonly day: string; readonly yesterday: string;
   readonly whatIsTitle: (brand: string) => string;
   readonly of: (done: number, total: number) => string;
   readonly play: string; readonly continueTo: (mode: string) => string; readonly seeResults: string; readonly soon: string; readonly toPlay: string;
@@ -65,7 +65,7 @@ const EN: DleCopy = {
   help: 'How to play', stats: 'Statistics', settings: 'Settings and language', close: 'Close',
   streakDays: (n) => `${n} ${n === 1 ? 'day' : 'days'}`, streakSr: 'K-pop streak',
   footTag: 'Quizzes and daily games for K-pop and anime fans.', footAbout: 'About', footPrivacy: 'Privacy', footLegal: 'Legal notice', footCredits: 'Photo credits',
-  burrowH1: 'Daily games', burrowLead: 'Two games, one puzzle each, the same for everyone.', nextPuzzles: 'New puzzles in', gamesLabel: 'Today’s games', day: 'Your day', yesterday: 'Yesterday’s answers',
+  burrowH1: 'Daily K-pop and anime games', nextPuzzles: 'New puzzles in', gamesLabel: 'Today’s games', day: 'Your day', yesterday: 'Yesterday’s answers',
   of: (d, t) => `${d} of ${t}`,
   play: 'Play', continueTo: (m) => `Continue: ${lowerFirst(m)}`, seeResults: 'See my results', soon: 'soon', toPlay: 'to play',
   foundIn: (n) => `found in ${n}`, gaveUp: 'gave up', inProgress: (n) => `in progress · ${n}`,
@@ -73,7 +73,7 @@ const EN: DleCopy = {
   gameNo: (k, n) => `${k} no. ${n}`, burrowStreak: (l, n) => `${l}: ${n} ${n === 1 ? 'day' : 'days'}`, kpopLabel: 'K-pop', animeLabel: 'Anime',
   show: 'Show', hiddenAnswer: 'Hidden, no spoilers', quizOf: (g) => `${g} quiz`, blindOf: (g) => `${g} blind test`,
   aboutTitle: 'What are the daily games?',
-  about1: 'The daily games gather the Bunnyverse puzzles of the day. Kpopdle: guess today’s K-pop idol, then the group, the song and the hidden members. Otakudle: guess today’s anime character, across all series or one series, spoiler-free.',
+  about1: 'The daily games gather the Bunnyverse puzzles of the day. Kpopdle: guess today’s K-pop idol from clues that compare each guess with the idol of the day. Otakudle: guess today’s anime character, across all series or one series, spoiler-free.',
   about2: 'Unlimited guesses, a new puzzle at midnight UTC.',
   seriesTilesTitle: 'Play one series', seriesTilesLabel: 'Otakudle, one game per series',
   breadcrumb: 'Breadcrumb', stepsLabel: 'The Kpopdle games, in order', stepNow: 'playing', stepDone: 'found',
@@ -88,7 +88,7 @@ const EN: DleCopy = {
   whatNow: 'What next', backToBurrow: 'Back to the daily games', allDone: 'All done today', allDoneLine: 'New puzzles at midnight UTC.', onKpopQuiz: 'On KpopQuiz', photoBy: (a, l) => `Photo: ${a}, ${l}`, source: 'Source', noPhoto: 'No licensed photo yet, so we show a card with the name.',
   whatIsTitle: (brand) => `What is ${brand}?`,
   yesterdayLine: 'Yesterday’s idol:', howTitle: 'How to play Kpopdle Idol?',
-  how1: 'Type an idol’s name and confirm. Each cell compares one clue with the idol of the day: full when right, striped when close, grey when wrong. An arrow says whether the answer’s year is more recent or older. Hints open after 5 and 10 mistakes.',
+  how1: 'Type an idol’s name and confirm. Each cell compares one clue with the idol of the day: full when right, yellow when close, grey when wrong. An arrow says whether the answer’s year is more recent or older. Hints open after 5 and 10 mistakes.',
   how2: 'Only adult idols of major groups are in the game. Every photo is licensed and credited; without a licence, we show a card with the name.',
   thCell: 'Cell', thNear: 'Close if', thSource: 'Source',
   unavailable: 'Today’s game is not available right now. Come back in a moment.', errorRate: 'Too many guesses in a minute. Wait a little and try again.', errorNetwork: 'The connection failed. Try again.', errorUnknown: 'This name is not in the game.', errorNewDay: 'A new day has started. Reload the page for the new puzzle.', errorTooMany: 'That is the most guesses a day can hold.',
@@ -98,8 +98,8 @@ const EN: DleCopy = {
   dlgFoot: 'A new idol every day at midnight UTC, the same for everyone. The data comes from Wikidata, MusicBrainz and official sites.',
   dlgStats: 'Your statistics', sPlays: 'Plays', sWins: 'Wins', sAvg: 'Average guesses', sFirst: 'First try', sStreak: 'Current streak', sBest: 'Best streak', sHist: 'Guesses per win',
   sHistAria: (l) => `Distribution: ${l}`, sHistItem: (w, g) => `${w} ${w === 1 ? 'win' : 'wins'} in ${g}`, sShare: 'Share my stats', sNote: 'Kept on this device. Transfer them from the settings.', sNone: 'No finished game on this device yet.',
-  sShareText: (b, g, w, p, best, url) => `${b} · ${g}: ${w} wins in ${p} plays, best streak ${best}\n${url}`,
-  dlgSettings: 'Settings', gameLang: 'Game language', auto: 'Automatic', autoHelp: 'Your browser’s language if it is French. Any other language: English.', french: 'Français', frenchHelp: 'Toujours en français', english: 'English', englishHelp: 'Always in English',
+  sShareText: (b, g, w, p, best, url) => `${b} by Bunnyverse · ${g}: ${w} wins in ${p} plays, best streak ${best}\n${url}`,
+  dlgSettings: 'Settings', gameLang: 'Game language', auto: 'Automatic', autoHelp: 'The language of the page you open. If your browser uses the other one, a link offers it.', french: 'Français', frenchHelp: 'Toujours en français', english: 'English', englishHelp: 'Always in English',
   display: 'Display', colorblind: 'Colour-blind mode', colorblindHelp: 'Blue for right, orange for close', reduced: 'Reduced motion', reducedHelp: 'Also follows your device’s setting',
   transfer: 'Transfer my data', transferHelp: 'Copy this text on this device, paste it on the other one.', transferCopy: 'Copy my data', transferApply: 'Add the pasted data', transferDone: 'Done.', transferBad: 'This text is not an export.', erase: 'Erase on this device', eraseDone: 'Erased.',
 };
@@ -112,7 +112,7 @@ const FR: DleCopy = {
   help: 'Comment jouer', stats: 'Statistiques', settings: 'Réglages et langue', close: 'Fermer',
   streakDays: (n) => `${n} ${n === 1 ? 'jour' : 'jours'}`, streakSr: 'de série K-pop',
   footTag: 'Des quiz et des jeux du jour pour les fans de K-pop et d’anime.', footAbout: 'À propos', footPrivacy: 'Confidentialité', footLegal: 'Mentions légales', footCredits: 'Crédits photos',
-  burrowH1: 'Jeux du jour', burrowLead: 'Deux jeux, une énigme chacun, la même pour tout le monde.', nextPuzzles: 'Nouvelles énigmes dans', gamesLabel: 'Les jeux du jour', day: 'Ta journée', yesterday: 'Les réponses d’hier',
+  burrowH1: 'Jeux du jour K-pop et anime', nextPuzzles: 'Nouvelles énigmes dans', gamesLabel: 'Les jeux du jour', day: 'Ta journée', yesterday: 'Les réponses d’hier',
   of: (d, t) => `${d} sur ${t}`,
   play: 'Jouer', continueTo: (m) => `Continuer : ${lowerFirst(m)}`, seeResults: 'Voir mes résultats', soon: 'bientôt', toPlay: 'à jouer',
   foundIn: (n) => `trouvé en ${n}`, gaveUp: 'abandon', inProgress: (n) => `en cours · ${n}`,
@@ -120,7 +120,7 @@ const FR: DleCopy = {
   gameNo: (k, n) => `${k} n° ${n}`, burrowStreak: (l, n) => `${l} : ${n} ${n === 1 ? 'jour' : 'jours'}`, kpopLabel: 'K-pop', animeLabel: 'Anime',
   show: 'Afficher', hiddenAnswer: 'Masqué, sans spoiler', quizOf: (g) => `Quiz ${g}`, blindOf: (g) => `Blind test ${g}`,
   aboutTitle: 'C’est quoi, les jeux du jour ?',
-  about1: 'Les jeux du jour réunissent les énigmes quotidiennes de Bunnyverse. Kpopdle : devine l’idol K-pop du jour, puis le groupe, la chanson et les membres cachés. Otakudle : devine le personnage d’anime du jour, toutes séries ou une seule, sans spoiler.',
+  about1: 'Les jeux du jour réunissent les énigmes quotidiennes de Bunnyverse. Kpopdle : devine l’idol K-pop du jour grâce à des indices qui comparent chaque essai avec l’idol du jour. Otakudle : devine le personnage d’anime du jour, toutes séries ou une seule, sans spoiler.',
   about2: 'Essais illimités, nouvelle énigme à minuit UTC (1 h à Paris en hiver).',
   seriesTilesTitle: 'Joue une seule série', seriesTilesLabel: 'Otakudle, un jeu par série',
   breadcrumb: 'Fil d’Ariane', stepsLabel: 'Les jeux Kpopdle, dans l’ordre', stepNow: 'en cours', stepDone: 'trouvée',
@@ -135,7 +135,7 @@ const FR: DleCopy = {
   whatNow: 'Et maintenant', backToBurrow: 'Retour aux jeux du jour', allDone: 'Tout est fait aujourd’hui', allDoneLine: 'Nouvelles énigmes à minuit UTC.', onKpopQuiz: 'Sur KpopQuiz', photoBy: (a, l) => `Photo : ${a}, ${l}`, source: 'Source', noPhoto: 'Pas encore de photo sous licence : on montre une carte avec le nom.',
   whatIsTitle: (brand) => `Qu’est-ce que ${brand} ?`,
   yesterdayLine: 'L’idol d’hier :', howTitle: 'Comment jouer à Kpopdle Idol ?',
-  how1: 'Tape le nom d’une idol et valide. Chaque case compare un indice avec l’idol du jour : pleine si c’est juste, rayée si c’est proche, grise si c’est faux. Une flèche indique si l’année de la réponse est plus récente ou plus ancienne. Les indices s’ouvrent après 5 et 10 erreurs.',
+  how1: 'Tape le nom d’une idol et valide. Chaque case compare un indice avec l’idol du jour : pleine si c’est juste, jaune si c’est proche, grise si c’est faux. Une flèche indique si l’année de la réponse est plus récente ou plus ancienne. Les indices s’ouvrent après 5 et 10 erreurs.',
   how2: 'Seules les idols adultes des groupes majeurs entrent dans le jeu. Les photos sont toutes sous licence et créditées ; sans licence, on affiche une carte avec le nom.',
   thCell: 'Case', thNear: 'Proche si', thSource: 'Source',
   unavailable: 'Le jeu du jour n’est pas disponible pour le moment. Reviens dans un instant.', errorRate: 'Trop d’essais en une minute. Attends un peu et réessaie.', errorNetwork: 'La connexion a échoué. Réessaie.', errorUnknown: 'Ce nom n’est pas dans le jeu.', errorNewDay: 'Un nouveau jour a commencé. Recharge la page pour la nouvelle énigme.', errorTooMany: 'C’est le maximum d’essais pour une journée.',
@@ -145,8 +145,8 @@ const FR: DleCopy = {
   dlgFoot: 'Nouvelle idol chaque jour à minuit UTC, la même pour tout le monde. Les données viennent de Wikidata, MusicBrainz et des sites officiels.',
   dlgStats: 'Tes statistiques', sPlays: 'Parties', sWins: 'Victoires', sAvg: 'Essais en moyenne', sFirst: 'Du premier coup', sStreak: 'Série en cours', sBest: 'Meilleure série', sHist: 'Essais par victoire',
   sHistAria: (l) => `Répartition : ${l}`, sHistItem: (w, g) => `${w} ${w === 1 ? 'victoire' : 'victoires'} en ${g}`, sShare: 'Partager mes stats', sNote: 'Gardées sur cet appareil. Transfère-les depuis les réglages.', sNone: 'Aucune partie finie sur cet appareil pour l’instant.',
-  sShareText: (b, g, w, p, best, url) => `${b} · ${g} : ${w} victoires en ${p} parties, meilleure série ${best}\n${url}`,
-  dlgSettings: 'Réglages', gameLang: 'Langue du jeu', auto: 'Automatique', autoHelp: 'Langue du navigateur : français. Autre langue que français ou anglais : anglais.', french: 'Français', frenchHelp: 'Toujours en français', english: 'English', englishHelp: 'Always in English',
+  sShareText: (b, g, w, p, best, url) => `${b} by Bunnyverse · ${g} : ${w} victoires en ${p} parties, meilleure série ${best}\n${url}`,
+  dlgSettings: 'Réglages', gameLang: 'Langue du jeu', auto: 'Automatique', autoHelp: 'La langue de la page ouverte. Si votre navigateur est dans l’autre langue, un lien vous la propose.', french: 'Français', frenchHelp: 'Toujours en français', english: 'English', englishHelp: 'Always in English',
   display: 'Affichage', colorblind: 'Mode daltonien', colorblindHelp: 'Bleu pour juste, orange pour proche', reduced: 'Animations réduites', reducedHelp: 'Suit aussi le réglage de ton appareil',
   transfer: 'Transférer mes données', transferHelp: 'Copie ce texte sur cet appareil, colle-le sur l’autre.', transferCopy: 'Copier mes données', transferApply: 'Ajouter les données collées', transferDone: 'C’est fait.', transferBad: 'Ce texte n’est pas un export.', erase: 'Effacer sur cet appareil', eraseDone: 'Effacé.',
 };
@@ -283,8 +283,8 @@ const idolWords = (locale: DleLocale): DleGameCopy => {
 export const OTAKUDLE_COLUMNS: Readonly<Record<DleLocale, Readonly<Record<string, DleColumnCopy>>>> = {
   en: {
     series: { label: 'Series', help: 'The series of the character', near: 'same franchise', source: 'Wikidata, Wikipedia' },
-    genres: { label: 'Genres', help: 'Genres of the work. Striped: one genre in common.', near: 'one genre in common', source: 'Wikipedia' },
-    year: { label: 'Series year', help: 'Year the original work began, not the character’s debut. Striped: within 2 years.', near: '2 years apart at most', source: 'Wikidata, Wikipedia' },
+    genres: { label: 'Genres', help: 'Genres of the work. Yellow: one genre in common.', near: 'one genre in common', source: 'Wikipedia' },
+    year: { label: 'Series year', help: 'Year the original work began, not the character’s debut. Yellow: within 2 years.', near: '2 years apart at most', source: 'Wikidata, Wikipedia' },
     studio: { label: 'Studio', help: 'Studio of the first adaptation, close if one in common', near: 'one studio in common', source: 'Wikidata, Wikipedia' },
     gender: { label: 'Gender', help: 'As the series presents them first', near: 'never', source: 'Wikidata, Wikipedia' },
     species: { label: 'Species', help: 'As shown first, or the one everyone knows', near: 'never', source: 'Wikidata, Wikipedia' },
@@ -292,8 +292,8 @@ export const OTAKUDLE_COLUMNS: Readonly<Record<DleLocale, Readonly<Record<string
   },
   fr: {
     series: { label: 'Série', help: 'La série du personnage', near: 'même franchise', source: 'Wikidata, Wikipedia' },
-    genres: { label: 'Thèmes', help: 'Genres de l’œuvre. Rayé : un genre en commun.', near: 'un genre en commun', source: 'Wikipedia' },
-    year: { label: 'Année de la série', help: 'Année de début de l’œuvre, pas de l’apparition du personnage. Rayé : à 2 ans près.', near: '2 ans d’écart au plus', source: 'Wikidata, Wikipedia' },
+    genres: { label: 'Thèmes', help: 'Genres de l’œuvre. Jaune : un genre en commun.', near: 'un genre en commun', source: 'Wikipedia' },
+    year: { label: 'Année de la série', help: 'Année de début de l’œuvre, pas de l’apparition du personnage. Jaune : à 2 ans près.', near: '2 ans d’écart au plus', source: 'Wikidata, Wikipedia' },
     studio: { label: 'Studio', help: 'Studio de la première adaptation, proche si un en commun', near: 'un studio en commun', source: 'Wikidata, Wikipedia' },
     gender: { label: 'Genre', help: 'Tel que la série le présente d’abord', near: 'jamais', source: 'Wikidata, Wikipedia' },
     species: { label: 'Espèce', help: 'Celle montrée d’abord, ou celle que tout le monde connaît', near: 'jamais', source: 'Wikidata, Wikipedia' },
@@ -316,12 +316,12 @@ const otakudleWords = (locale: DleLocale): DleGameCopy => {
       proposeLabel: 'Proposer un personnage', placeholder: 'Nom, prénom ou surnom, toutes séries', rowHead: 'Personnage', tableCaption: 'Comparaison de chaque essai avec le personnage du jour',
       empty: 'Propose un premier personnage pour voir les cases se remplir.', nextIn: 'nouveau personnage dans',
       stepsLabel: 'Les jeux Otakudle', stepDone: 'trouvé', yesterdayLine: 'Le personnage d’hier :', howTitle: 'Comment jouer à Otakudle ?',
-      how1: 'Otakudle est un jeu quotidien : propose un personnage, chaque case compare un indice avec la réponse du jour : la série, les thèmes, l’année, le studio, le genre, l’espèce et le rôle. Pleine si c’est juste, rayée si c’est proche, grise si c’est faux. Les indices s’ouvrent après 5 et 10 erreurs.',
-      how2: 'Les valeurs sont celles de la première apparition du personnage, sauf l’espèce de quelques personnages, donnée telle que tout le monde la connaît. Aucune colonne ne dit qui est vivant ou mort. Aucun visuel de personnage sans licence.',
+      how1: 'Otakudle est un jeu quotidien en deux étapes. Étape 1 : trouve l’anime, chaque case compare un indice avec la réponse du jour : la série, les thèmes, l’année et le studio. Dès qu’un essai est un personnage du bon anime, l’étape 2 s’ouvre : trouve le personnage parmi ceux de cet anime, avec le genre et des colonnes propres à chaque anime (un village et un rang pour Naruto, par exemple). Pleine si c’est juste, jaune si c’est proche, grise si c’est faux. Les indices s’ouvrent après 5 et 10 erreurs, tous essais confondus.',
+      how2: 'Le score est un seul total d’essais, détaillé en anime et personnage. Les valeurs sont celles de la première apparition du personnage : aucune colonne ne dit qui est vivant ou mort. Les images des personnages appartiennent à leurs ayants droit.',
       poolTitle: 'Les personnages du jeu', poolHead: ['Série', 'Personnages'],
-      dlgHow1: 'Tape un personnage et valide. Une ligne de cases apparaît.', dlgHow2: 'Chaque case compare un indice avec le personnage du jour.', dlgHow3: 'Essais illimités. Les indices s’ouvrent après 5 et 10 erreurs.',
-      dlgFoot: 'Nouveau personnage chaque jour à minuit UTC, le même pour tout le monde. Les données viennent de Wikidata et de Wikipedia.',
-      noPhoto: 'Pas d’image du personnage : les visuels d’anime appartiennent aux studios. On en affichera seulement avec une licence écrite.',
+      dlgHow1: 'Étape 1 : trouve l’anime. Dès qu’un essai est un personnage du bon anime, l’étape 2 s’ouvre : trouve le personnage, avec les colonnes propres à cet anime.', dlgHow2: 'Chaque case compare un indice avec la réponse du jour.', dlgHow3: 'Essais illimités. Les indices s’ouvrent après 5 et 10 erreurs.',
+      dlgFoot: 'Nouveau personnage chaque jour à minuit UTC, le même pour tout le monde. Les données viennent de Wikipedia et de sites officiels.',
+      noPhoto: 'Pas d’image pour ce personnage : les visuels d’anime appartiennent à leurs ayants droit.',
       found: 'Trouvé !', dlgNear: 'Proche. Deux ans d’écart au plus, un studio ou un genre en commun.', dlgSamples: ['MAPPA', '2018', 'Bones'], streakSr: 'de série anime', yesterdayShow: 'Afficher, sans spoiler',
     };
   }
@@ -332,12 +332,12 @@ const otakudleWords = (locale: DleLocale): DleGameCopy => {
     proposeLabel: 'Propose a character', placeholder: 'Name or nickname, all series', rowHead: 'Character', tableCaption: 'Each guess compared with the character of the day',
     empty: 'Propose a first character to see the cells fill up.', nextIn: 'next character in',
     stepsLabel: 'The Otakudle games', stepDone: 'found', yesterdayLine: 'Yesterday’s character:', howTitle: 'How to play Otakudle?',
-    how1: 'Otakudle is a daily game: propose a character, and each cell compares one clue with the answer of the day: series, genres, year, studio, gender, species and role. Full when right, striped when close, grey when wrong. Hints open after 5 and 10 mistakes.',
-    how2: 'The values are those of the character’s first appearance, except the species of a few characters, given as everyone knows it. No column says who is alive or dead. No character art without a licence.',
+    how1: 'Otakudle is a daily game in two steps. Step 1: find the anime, and each cell compares one clue with the answer of the day: series, genres, year and studio. As soon as a guess is a character of the right anime, step 2 opens: find the character among the characters of that anime, with gender and columns of their own for each anime (a village and a rank for Naruto, for example). Full when right, yellow when close, grey when wrong. Hints open after 5 and 10 mistakes, over both steps.',
+    how2: 'The score is one total of guesses, split into anime and character. The values are those of the character’s first appearance: no column says who is alive or dead. Character pictures belong to their rights holders.',
     poolTitle: 'The characters in the game', poolHead: ['Series', 'Characters'],
-    dlgHow1: 'Type a character and confirm. A row of cells appears.', dlgHow2: 'Each cell compares one clue with the character of the day.', dlgHow3: 'Unlimited guesses. Hints open after 5 and 10 mistakes.',
-    dlgFoot: 'A new character every day at midnight UTC, the same for everyone. The data comes from Wikidata and Wikipedia.',
-    noPhoto: 'No picture of the character: anime art belongs to the studios. We will show some only with a written licence.',
+    dlgHow1: 'Step 1: find the anime. As soon as a guess is a character of the right anime, step 2 opens: find the character, with the columns of that anime.', dlgHow2: 'Each cell compares one clue with the answer of the day.', dlgHow3: 'Unlimited guesses. Hints open after 5 and 10 mistakes.',
+    dlgFoot: 'A new character every day at midnight UTC, the same for everyone. The data comes from Wikipedia and official sites.',
+    noPhoto: 'No picture for this character yet: anime art belongs to its rights holders.',
     found: 'Found!', dlgNear: 'Close. Two years apart at most, one studio in common, or one genre in common.', dlgSamples: ['MAPPA', '2018', 'Bones'], streakSr: 'anime streak', yesterdayShow: 'Show, no spoilers',
   };
 };
@@ -434,8 +434,8 @@ const SERIES_SPEC: Readonly<Record<'otakudle-one-piece' | 'otakudle-dragon-ball'
       fr: 'Le nom du fruit du démon s’ouvre après 5 erreurs (« Pas de fruit du démon » pour un personnage qui n’en a pas), l’initiale du nom après 10.',
     },
     dataNote: {
-      en: 'The values follow the story up to the Egghead arc, the last arc finished in the anime. No column says who is alive or dead. No character art without a licence.',
-      fr: 'Les valeurs suivent l’histoire jusqu’à l’arc d’Egghead, le dernier arc terminé dans l’anime. Aucune colonne ne dit qui est vivant ou mort. Aucun visuel de personnage sans licence.',
+      en: 'The values follow the story up to the Egghead arc, the last arc finished in the anime. No column says who is alive or dead. Character pictures belong to their rights holders.',
+      fr: 'Les valeurs suivent l’histoire jusqu’à l’arc d’Egghead, le dernier arc terminé dans l’anime. Aucune colonne ne dit qui est vivant ou mort. Les images des personnages appartiennent à leurs ayants droit.',
     },
     near: { en: 'Close. The same affiliation family (pirates, Marines, World Government, Revolutionary Army) or one Haki in common.', fr: 'Proche. La même famille d’affiliation (pirates, Marine, Gouvernement mondial, Armée révolutionnaire) ou un Haki en commun.' },
   },
@@ -452,8 +452,8 @@ const SERIES_SPEC: Readonly<Record<'otakudle-one-piece' | 'otakudle-dragon-ball'
       fr: 'À 5 erreurs, l’indice est la technique signature, ou le doubleur japonais quand le personnage n’en a pas. L’initiale du nom s’ouvre après 10.',
     },
     dataNote: {
-      en: 'The values go up to Dragon Ball Daima. No column says who is alive or dead. No character art without a licence.',
-      fr: 'Les valeurs vont jusqu’à Dragon Ball Daima. Aucune colonne ne dit qui est vivant ou mort. Aucun visuel de personnage sans licence.',
+      en: 'The values go up to Dragon Ball Daima. No column says who is alive or dead. Character pictures belong to their rights holders.',
+      fr: 'Les valeurs vont jusqu’à Dragon Ball Daima. Aucune colonne ne dit qui est vivant ou mort. Les images des personnages appartiennent à leurs ayants droit.',
     },
     near: { en: 'Close. One team or organisation in common.', fr: 'Proche. Une équipe ou une organisation en commun.' },
     hintsPending: { en: { signature_technique: 'Technique or voice actor' }, fr: { signature_technique: 'Technique ou doubleur' } },
@@ -484,8 +484,8 @@ const seriesWords = (game: 'otakudle-one-piece' | 'otakudle-dragon-ball', locale
     yesterdayLine: fr ? `Le personnage ${name} d’hier :` : `Yesterday’s ${name} character:`,
     howTitle: fr ? `Comment jouer à Otakudle ${name} ?` : `How to play Otakudle ${name}?`,
     how1: fr
-      ? `Otakudle ${name} est un jeu quotidien : propose un personnage de ${name}, et chaque case compare un indice avec la réponse du jour : ${spec.clues.fr}. Pleine si c’est juste, rayée si c’est proche, grise si c’est faux. Une flèche dit si la réponse est plus haute ou plus tardive. Les indices s’ouvrent après 5 et 10 erreurs.`
-      : `Otakudle ${name} is a daily game: propose a ${name} character, and each cell compares one clue with the answer of the day: ${spec.clues.en}. Full when right, striped when close, grey when wrong. An arrow says whether the answer is higher or later. Hints open after 5 and 10 mistakes.`,
+      ? `Otakudle ${name} est un jeu quotidien : propose un personnage de ${name}, et chaque case compare un indice avec la réponse du jour : ${spec.clues.fr}. Pleine si c’est juste, jaune si c’est proche, grise si c’est faux. Une flèche dit si la réponse est plus haute ou plus tardive. Les indices s’ouvrent après 5 et 10 erreurs.`
+      : `Otakudle ${name} is a daily game: propose a ${name} character, and each cell compares one clue with the answer of the day: ${spec.clues.en}. Full when right, yellow when close, grey when wrong. An arrow says whether the answer is higher or later. Hints open after 5 and 10 mistakes.`,
     how2: `${spec.hintsLine[locale]} ${spec.dataNote[locale]}`,
     poolTitle: fr ? `Les personnages ${name} du jeu` : `The ${name} characters in the game`, poolHead: spec.poolHead[locale],
     dlgHow1: fr ? `Tape un personnage de ${name} et valide. Une ligne de cases apparaît.` : `Type a ${name} character and confirm. A row of cells appears.`,

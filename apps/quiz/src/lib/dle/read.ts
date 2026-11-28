@@ -62,22 +62,49 @@ export async function readPool(db: Db, game: string): Promise<DlePool | null> {
 const dayCached = unstable_cache(async (game: string) => readDay(createPublicReadClient(), game), ['db:hub:dle-day:v1'], { revalidate: DLE_TTL, tags: ['dle'] });
 const poolCached = unstable_cache(async (game: string) => readPool(createPublicReadClient(), game), ['db:hub:dle-pool:v1'], { revalidate: DLE_TTL * 5, tags: ['dle'] });
 
-/** The public facts of today's game, or null. A failed read is never kept by the cache: the next render tries again. */
-export async function getDleDay(game: DleGameId): Promise<DleDay | null> {
+/**
+ * The game itself says it cannot answer (switched off, an unknown game, a pool under its minimum, no schedule): a state of the game, not a failure of the read. Every such answer
+ * of the database starts with "dle_" (019-dle-core.sql); a network error, a timeout or a missing function does not.
+ */
+export function isDleOff(err: unknown): boolean {
+  const m = typeof err === 'string' ? err : (err as { message?: unknown } | null)?.message;
+  return typeof m === 'string' && /^dle_(unavailable|unknown_game|no_epoch|pool_too_small|bank_unsatisfiable|no_schedule)\b/.test(m);
+}
+
+/**
+ * What a failed read of a game page does (SEO-LAUNCH-1, lane D): a game that is really off answers null (the page says noindex, the sitemap leaves it out); during `next build` there is no
+ * last good page to keep, so it also answers null; any other failure is thrown, so ISR keeps serving the last good page (with its index robots and its row in the sitemap) and tries again
+ * on the next request, instead of caching a noindex answer.
+ */
+export function settleDleRead(err: unknown): null {
+  if (isDleOff(err)) return null;
+  if (process.env.NEXT_PHASE === 'phase-production-build') return null;
+  throw err instanceof Error ? err : new Error(String(err));
+}
+
+const dbConfigured = (): boolean => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+/**
+ * The public facts of today's game, or null. A failed read is never kept by the cache: the next render tries again. By default a failed read answers null (the pages of other sites use it
+ * for a card); the pages of the games pass `strict`, and a failure other than "the game is off" is then thrown (see settleDleRead). No database settings at all answers null.
+ */
+export async function getDleDay(game: DleGameId, opts?: { readonly strict?: boolean }): Promise<DleDay | null> {
   try {
     return await dayCached(game);
   } catch (err) {
+    if (isDleOff(err)) return null;
     console.error('[dle] dle_day read failed:', (err as Error)?.message ?? err);
-    return null;
+    return opts?.strict && dbConfigured() ? settleDleRead(err) : null;
   }
 }
 
-export async function getDlePool(game: DleGameId): Promise<DlePool | null> {
+export async function getDlePool(game: DleGameId, opts?: { readonly strict?: boolean }): Promise<DlePool | null> {
   try {
     return await poolCached(game);
   } catch (err) {
+    if (isDleOff(err)) return null;
     console.error('[dle] dle_pool read failed:', (err as Error)?.message ?? err);
-    return null;
+    return opts?.strict && dbConfigured() ? settleDleRead(err) : null;
   }
 }
 
@@ -124,6 +151,30 @@ export function picturesOf(pictures: readonly PublicPicture[], kind: string | nu
 
 export async function getDlePictures(kind: string | null): Promise<Readonly<Record<string, DlePicture>>> {
   return picturesOf(await getPublicPictures(), kind);
+}
+
+/**
+ * The result screen's photos of an Otakudle pool (owner, 2026-11-24: the card showed the series photo where the character's own picture is live since
+ * L38). The pool keys a character by its person id, entity_images_public by series/slug: the tile ties them, as the pool's 96 px file of a character
+ * (023: a verified licence only) is the thumb_path of exactly one row of the view. Each character whose tile is such a file gets that row's large
+ * picture and focal point; any other keeps the series card. Only anime character rows of the view are read, so nothing unverified can show.
+ */
+export function characterPicturesOf(pool: Pick<DlePool, 'entities'> | null, pictures: readonly PublicPicture[]): Readonly<Record<string, DlePicture>> {
+  const out: Record<string, DlePicture> = {};
+  if (!pool) return out;
+  const byThumb = new Map<string, PublicPicture>();
+  for (const p of pictures) {
+    if (p.site === 'anime' && p.kind === 'character' && p.thumb) byThumb.set(p.thumb, p);
+  }
+  for (const e of pool.entities) {
+    const p = e.thumb ? byThumb.get(e.thumb) : undefined;
+    if (p) out[e.id] = { url: p.url, position: p.position };
+  }
+  return out;
+}
+
+export async function getDleCharacterPictures(pool: Pick<DlePool, 'entities'> | null): Promise<Readonly<Record<string, DlePicture>>> {
+  return pool ? characterPicturesOf(pool, await getPublicPictures()) : {};
 }
 
 // ---- the links to KpopQuiz ---------------------------------------------------------------------------------------------------------

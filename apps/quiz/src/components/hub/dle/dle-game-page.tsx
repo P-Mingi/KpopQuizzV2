@@ -11,12 +11,13 @@ import { getLiveStickers } from '@/lib/photos/public-read';
 import { pageStickers } from '@/lib/photos/stickers';
 import { seriesArtOf } from '@/lib/dle/card-art';
 import { previewConfigured } from '@/lib/dle/preview';
-import { blindLinksOf, getAnimeSeriesSlugs, getBlindtestSlugs, getDleDay, getDleImages, getDlePictures, getDlePool, getKpopGroupSlugs, quizLinksOf } from '@/lib/dle/read';
+import { blindLinksOf, getAnimeSeriesSlugs, getBlindtestSlugs, getDleCharacterPictures, getDleDay, getDleImages, getDlePictures, getDlePool, getKpopGroupSlugs, quizLinksOf } from '@/lib/dle/read';
 import { EMPTY_IDOL_PICTURES } from '@/lib/dle/idol-pictures';
 import { getKpopdleIdolPictures } from '@/lib/dle/idol-pictures-read';
 import { dleCopy, gameCopy, valueLabel } from '@/lib/dle/copy';
 import { DAILY_PATH, builtGames, dleGame, localePath } from '@/lib/dle/games';
-import { breadcrumbJsonLd, gameAnswerBlock, gameJsonLd, itemListJsonLd } from '@/lib/dle/seo';
+import { breadcrumbJsonLd, gameJsonLd, itemListJsonLd } from '@/lib/dle/seo';
+import { gameIntro, gameQuestions } from '@/lib/dle/seo-text';
 import { burrowHref, otherWorld, worldHref, worldOf } from '@/lib/dle/worlds';
 import { yesterdayName } from '@/lib/dle/yesterday';
 import { withBasePath } from '@/lib/site/base-path';
@@ -97,9 +98,12 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
   // The games of one series, offered as two tiles on the page of Otakudle across all series (Plan.dc.html, link 8).
   const seriesGames = g.series ? [] : builtGames().filter((x) => x.series && worldOf(x.id) === world);
   const universeGames = world.modes.flatMap((m) => (m.game ? [m.game] : []));
-  const rules = Object.entries(w.columns).filter(([, c]) => c.near && c.source);
+  // Otakudle in two steps lists the columns its pool holds (step 1) and the gender of step 2; before L42 the pool holds seven, so the table is the one of before.
+  const rules = Object.entries(w.columns).filter(([k, c]) => c.near && c.source && (game !== 'otakudle' || !pool || k === 'gender' || pool.attributes.some((a) => a.key === k)));
   // The owner's stickers of the world's page (admin Photos, Stickers): read fresh at each build of the page (lib/photos/public-read.ts getLiveStickers), so a saved size is not held back by the cache of the banners.
   const stickers = pageStickers(await getLiveStickers(), world.id);
+  // The answer block of SEO-LAUNCH-1 is no longer shown under the H1 (owner, 2026-11-26: "too much"). The How to play guide keeps the intro of the game in the server HTML.
+  const questions = gameQuestions(game, locale);
   return (
     <DleChrome
       locale={locale} enPath={g.path} className={`hub-dle-game hub-dle-${world.tone} ${dleMarquee.variable}`} showCredits={showCredits}
@@ -132,7 +136,7 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
       <main id="main" tabIndex={-1} className="hub-dle-main">
         <PageStickers stickers={stickers} />
         <DleGame
-          locale={locale} game={game} gameNo={day?.game_no ?? null} stats={day?.stats ?? null} pool={pool} pictures={{ ...idolSet.pictures, ...pictures }} thumbs={idolSet.thumbs}
+          locale={locale} game={game} gameNo={day?.game_no ?? null} stats={day?.stats ?? null} pool={pool} pictures={{ ...idolSet.pictures, ...pictures, ...characterPictures }} thumbs={idolSet.thumbs}
           quizLinks={quizLinks} blindLinks={blindLinks} kpopName={REGISTRY[world.universe].brand.name} yesterday={yesterdayName(day)} icons={icons}
           seriesArt={seriesArt} ownerPreview={world.universe === 'anime' && previewConfigured()}
           {...(cardsBridgesHubOn() ? { cardsHref: CARDS_PATH } : {})}
@@ -176,6 +180,7 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
               <Ic d={D.chev} size={20} className="hub-dle-chev" />
             </summary>
             <div>
+              <p>{gameIntro(game, locale)}</p>
               <p>{w.how1}</p>
               <p>{w.how2}</p>
               <div className="hub-dle-tablewrap">
@@ -186,18 +191,18 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
               </div>
             </div>
           </details>
-          {pool && day ? (
-            // The answer block, folded like the two toggles around it (owner, 2026-11-17); the text stays in the server HTML.
-            <details className="hub-dle-howto hub-dle-about">
+          {questions.map((x) => (
+            // A question, answered in its first sentence. Closed by default (owner, 2026-11-25); the answer stays in the server HTML (rule 3.4). Text only: no FAQPage markup.
+            <details key={x.q} className="hub-dle-howto hub-dle-q">
               <summary>
-                <span><Ic d={libraryIcon('star')} size={20} /><h2>{t.whatIsTitle(g.brand)}</h2></span>
+                <span><Ic d={D.help} size={20} /><h2>{x.q}</h2></span>
                 <Ic d={D.chev} size={20} className="hub-dle-chev" />
               </summary>
               <div>
-                <p className="hub-dle-answer">{gameAnswerBlock(game, locale, pool.entities.length, day.date)}</p>
+                <p>{x.link && x.a.startsWith(x.link.text) ? <><a href={withBasePath(x.link.href)}>{x.link.text}</a>{x.a.slice(x.link.text.length)}</> : x.a}</p>
               </div>
             </details>
-          ) : null}
+          ))}
           {groups.length ? (
             <details className="hub-dle-howto">
               <summary>

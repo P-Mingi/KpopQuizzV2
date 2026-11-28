@@ -290,7 +290,7 @@ export const DLE_BUILT_GAMES: readonly { readonly id: string; readonly path: str
 /** The public pages of KpopCards on the hub, under /kpopcards (behind NET_CARDS), and the old /cards tree, which only redirects (lib/cards/kc-paths.ts). */
 // Spelled here (not imported from lib/cards/kc-paths.ts, which a test keeps equal) so the kpop pages keep their module graph.
 export const CARDS_PATHS: readonly string[] = [
-  '/kpopcards', '/kpopcards/open/{theme}', '/kpopcards/open/focus/{group}', '/kpopcards/collection', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/idol/{name}',
+  '/kpopcards', '/kpopcards/open/{theme}', '/kpopcards/collection', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/idol/{name}',
   '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards', '/cards/**',
 ];
 
@@ -320,6 +320,8 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     '/', '/privacy', '/legal', '/passport', '/u/{username}', '/settings/**', '/login', '/directory', '/credits',
     // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, twins of OtakuQuiz's (app/sites/[site]/terms|contact|dmca).
     '/terms', '/contact', '/dmca',
+    // SEO-LAUNCH-1 (lane C): the trust page of rule 12 (app/sites/[site]/about, dispatching on SITE_ID like /contact).
+    '/about',
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),

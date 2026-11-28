@@ -427,7 +427,8 @@ describe('Kpopdle Idol has no debut song hint (owner, for launch)', () => {
 describe('the words and the SEO of /otakudle', () => {
   it('section 11: the titles of v2, 60 or fewer with the suffix, descriptions of 120 to 160, the brand never typed, no competitor', () => {
     const seo = GAME_SEO.otakudle!;
-    expect(seo.title.en).toBe('Otakudle: Guess the Anime Character Daily');
+    // SEO-LAUNCH-1 lane D (owner, 2026-11-23): the title of agent 2 section 4, the same words as the H1.
+    expect(seo.title.en).toBe('Otakudle: Guess the Anime Character of the Day');
     expect(seo.title.fr).toBe('Otakudle : devine le perso d’anime du jour');
     for (const l of ['en', 'fr'] as const) {
       expect(`${seo.title[l]} | Bunnyverse`.length, l).toBeLessThanOrEqual(60);
@@ -513,7 +514,8 @@ describe('the screen drawn on the server', () => {
       expect(html).toContain(dleCopy(locale).soon);
       expect(html).not.toContain('Eren Yeager');
       expect(html).toContain(locale === 'fr' ? 'Otakudle n° 4' : 'Otakudle no. 4');
-      expect(html.match(/class="hub-dle-hint"/g)).toHaveLength(2);
+      // DLE2-A: the two hint cards became one line of two items under the input.
+      expect(/<ul aria-label="[^"]*" class="hub-dle-hintlist">((?:<li[^>]*>.*?<\/li>){2})<\/ul>/.test(html)).toBe(true);
       expect(html).not.toContain(locale === 'fr' ? 'Première apparition' : 'First appearance');
     }
     const idol = renderToStaticMarkup(createElement(DleGame, { locale: 'en', game: 'kpopdle-idol', gameNo: 4, stats: null, pool: { ...POOL, game: 'kpopdle-idol' }, pictures: {}, quizLinks: {}, kpopName: 'KpopQuiz' }));

@@ -9,10 +9,11 @@ import { DleError, shareParam } from '@/lib/dle/client';
 import { dleCopy, formatCount, gameCopy, hintValueLabel, valueLabel } from '@/lib/dle/copy';
 import { dleGame, localePath } from '@/lib/dle/games';
 import { readHistory, recordPlay, universeStreak } from '@/lib/dle/local';
+import { LIVE_REFRESH_MS, liveCopy, shownPlayers, shownRank } from '@/lib/dle/live';
 import { suggest } from '@/lib/dle/search';
-import { correctCounts, shareText } from '@/lib/dle/share';
+import { correctCounts, shareTextSteps } from '@/lib/dle/share';
+import { board1, board2, columnWords, offered, stepCopy, stepText, stepView } from '@/lib/dle/steps';
 import { utcDate } from '@/lib/dle/day';
-import { yesterdayLead } from '@/lib/dle/yesterday';
 import { burrowHref, liveGame, nextLiveMode, worldOf } from '@/lib/dle/worlds';
 import { withBasePath } from '@/lib/site/base-path';
 
@@ -20,7 +21,7 @@ import { clock, deviceStore, useDleClient, useDlePreview, useResetCountdown } fr
 import { DleSeriesReview } from './dle-series-review';
 import { IconMark } from '@/components/photos/icon-mark';
 
-import { D, Flame, Ic, Spark, hintIcon, libraryIcon, savedIcon } from './dle-icons';
+import { D, Flame, Ic, Spark, libraryIcon, savedIcon } from './dle-icons';
 import { Avatar, firstValue, parentName } from './dle-avatar';
 import { DleCard } from './dle-card';
 
@@ -31,7 +32,8 @@ import type { LocalHistory } from '@/lib/dle/local';
 import type { DlePicture } from '@/lib/dle/read';
 import type { DleGameCopy } from '@/lib/dle/copy';
 import type { DleGameDef, DleGameId, DleHintDef } from '@/lib/dle/games';
-import type { DleCell, DleGuess, DleLocale, DlePlayState, DlePool, DlePoolEntity, DlePublicEntity, DleStats } from '@/lib/dle/types';
+import type { StepView } from '@/lib/dle/steps';
+import type { DleCell, DleGuess, DleLocale, DlePlayState, DlePool, DlePoolEntity, DlePublicEntity, DleStats, DleStepColumn } from '@/lib/dle/types';
 import dynamic from 'next/dynamic';
 
 import { flagOn } from '@/lib/site/registry';
@@ -195,7 +197,7 @@ export function DleGrid({ locale, game, pool, guesses, byId, wonId, fresh, words
               <tr key={row.id}>
                 <th scope="row">
                   <span className={`hub-dle-rowhead${isTarget ? ' hub-dle-rowhead-win' : ''}${isNew ? ' hub-dle-rowin' : ''}`}>
-                    {e ? <Avatar entity={e} tone={sub} size={44} radius={12} font={14} look={look?.(e)} /> : null}
+                    {e ? <Avatar entity={e} tone={sub} size={36} radius={10} font={12} look={look?.(e)} /> : null}
                     <span className="hub-dle-rowname"><strong>{e?.name ?? row.id}</strong><small>{e ? subText(g, e, w.subKey, locale) : ''}</small></span>
                   </span>
                 </th>
@@ -220,8 +222,6 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const g = dleGame(game);
   const w = gameCopy(game, locale);
   const world = worldOf(game);
-  // The slot "Indices" belongs to the Kpopdle page of the admin's board (its colour is Kpopdle's); Otakudle keeps its own drawing.
-  const hintsMark = world.id === 'kpopdle' ? savedIcon(icons, 'hints') : null;
   const client = useDleClient();
   const left = useResetCountdown();
   // The owner's private preview (E2): asked for after the page, Otakudle only, only when the server said this build may offer it.
@@ -246,7 +246,8 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const [error, setError] = useState('');
   const [fresh, setFresh] = useState<string | null>(null);
   const [justOver, setJustOver] = useState(false);
-  const [revealed, setRevealed] = useState<readonly string[]>([]);
+  // L40: the plays of the day as the server counts them (null until the browser has read them, and while the server does not send them); the page shows them from 10.
+  const [players, setPlayers] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [streak, setStreak] = useState(0);
@@ -257,13 +258,21 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const byId = useMemo(() => new Map((pool?.entities ?? []).map((e) => [e.id, e])), [pool]);
   const guesses = play?.guesses ?? [];
   const guessed = useMemo(() => new Set(guesses.map((x) => x.id)), [guesses]);
+  // L42: Otakudle in two steps. Without the step fields of the play state, none of this applies and the page is the one board game.
+  const sv = stepView(play);
+  const sc = stepCopy(locale);
+  const seriesShown = sv.seriesLabel ? valueLabel('series', sv.seriesLabel, locale) : '';
+  const entities = useMemo(() => offered(pool?.entities ?? [], sv), [pool, sv.found, sv.seriesLabel]);  // eslint-disable-line react-hooks/exhaustive-deps
   const over = play ? play.status !== 'playing' : false;
   const won = play?.status === 'won';
   const errors = guesses.length - (won ? 1 : 0);
-  const sugg = useMemo(() => (open && pool ? suggest(pool.entities, query, guessed) : []), [open, pool, query, guessed]);
+  const sugg = useMemo(() => (open && pool ? suggest(entities, query, guessed) : []), [open, pool, entities, query, guessed]);
   const counts = correctCounts(guesses);
-  const lastCount = counts[counts.length - 1] ?? 0;
-  const lastSize = guesses[guesses.length - 1]?.result.length ?? 0;
+  // The "so close" toast reads the board the player is on: in two steps, the cells of step 2 of the last guess (never the 4 of step 1, which only say the anime is right).
+  const lastGuess = guesses[guesses.length - 1];
+  const lastCells = sv.two ? lastGuess?.step2 ?? [] : lastGuess?.result ?? [];
+  const lastCount = lastCells.filter((c) => c.status === 'correct').length;
+  const lastSize = lastCells.length;
   const label = world.universe === 'kpop' ? t.kpopLabel : t.animeLabel;
   const worldGames = world.modes.flatMap((m) => (m.game ? [m.game] : []));
   const liveGames = world.modes.flatMap((m) => (liveGame(m) ? [m.game!] : []));
@@ -275,6 +284,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
     setDate(next.date);
     setNo(next.game_no);
     if (next.stats) setStats(next.stats);
+    if (typeof next.players_today === 'number') setPlayers(next.players_today);
     if (next.status !== 'playing' && next.guesses.length > 0) {
       const history = recordPlay(deviceStore(), game, next.date, { won: next.status === 'won', guesses: next.guesses.length });
       setStreak(universeStreak(history, worldGames, utcDate(new Date())));
@@ -299,6 +309,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
       setDate(d.date);
       setNo(d.game_no);
       if (d.stats) setStats(d.stats);
+      if (typeof d.players_today === 'number') setPlayers(d.players_today);
       if (d.play) applyPlay(d.play, false);
     }).catch((e: unknown) => {
       if (!alive) return;
@@ -309,6 +320,21 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
     // One read of the day per visit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The count of the meta line is read again every minute while the tab is visible, and when it becomes visible again.
+  useEffect(() => {
+    if (off) return undefined;
+    let alive = true;
+    const refresh = (): void => {
+      if (document.visibilityState !== 'visible') return;
+      client.day(game).then((d) => { if (alive && typeof d.players_today === 'number') setPlayers(d.players_today); }).catch(() => undefined);
+    };
+    const id = window.setInterval(refresh, LIVE_REFRESH_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { alive = false; window.clearInterval(id); document.removeEventListener('visibilitychange', refresh); };
+    // The client and the game do not change for the life of the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [off]);
 
   function messageOf(e: unknown): string {
     const code = e instanceof DleError ? e.code : 'dle_network';
@@ -376,18 +402,19 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   // ---- the words that depend on the play
   const nameOf = (id: string): string => byId.get(id)?.name ?? '';
   const last = guesses[guesses.length - 1];
+  const columnLabel = (key: string): string => { const col = sv.columns.find((x) => x.key === key); return col ? columnWords(col, sv.series, locale, (id) => gameCopy(id, locale).columns).label : key; };
   const announce = won && play?.target
     ? t.announceWon(play.target.name, guesses.length)
-    : last ? `${t.announceGuess(guesses.length, nameOf(last.id))} ${last.result.map((c) => `${w.columns[c.key]?.label ?? c.key}: ${c.status === 'correct' ? t.right : c.status === 'near' ? t.near : c.status === 'wrong' ? t.wrong : t.unknownCell}`).join(', ')}.` : '';
+    : last ? `${t.announceGuess(guesses.length, nameOf(last.id))} ${(last.step2 && sv.found ? last.step2 : last.result).map((c) => `${last.step2 && sv.found ? columnLabel(c.key) : w.columns[c.key]?.label ?? c.key}: ${c.status === 'correct' ? t.right : c.status === 'near' ? t.near : c.status === 'wrong' ? t.wrong : t.unknownCell}`).join(', ')}.${last.step2 && sv.found && guesses.length === sv.anime ? ` ${sc.announceFound(sv.anime, seriesShown)}` : ''}` : '';
   const hintServed = (h: DleHintDef): { readonly key: string; readonly value: string } | null => servedHint(h, play?.hints ?? [], locale);
   const words = { right: t.right, near: t.near, wrong: t.wrong, unknown: t.unknownCell, up: t.answerUp, down: t.answerDown };
   const shareUrl = (): string => {
     const base = `${window.location.origin}${withBasePath(localePath(g.path, locale))}`;
     return counts.length ? `${base}?r=${shareParam(counts)}` : base;
   };
-  const shareBody = (): string => shareText(g, no ?? 0, guesses, won, shareUrl(), locale);
+  const shareBody = (): string => shareTextSteps(g, no ?? 0, guesses, won, shareUrl(), locale, sv);
   const previewUrl = `bunnyverse.org${localePath(g.path, locale)}`;
-  const preview = play && over ? shareText(g, no ?? 0, guesses, won, previewUrl, locale) : '';
+  const preview = play && over ? shareTextSteps(g, no ?? 0, guesses, won, previewUrl, locale, sv) : '';
 
   const copy = async (): Promise<void> => {
     analytics.shareClick('dle_result', 'dle');
@@ -398,7 +425,9 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
     } catch { /* no clipboard: the text is on the screen */ }
   };
 
-  const fans = stats ? formatCount(stats.wins, locale) : null;
+  const words2 = liveCopy(locale);
+  const livePlayers = shownPlayers(players);
+  const rank = won ? shownRank(play?.solve_rank, players) : null;
   const target: DlePublicEntity | null = over ? play?.target ?? null : null;
   // What stands next to the name: the series of a game of one series, else the group (the first value of the sub column).
   const targetGroup = target ? (g.series ? g.series.name : firstValue(target.attrs[w.subKey]?.v)) : '';
@@ -424,44 +453,35 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
             </>
           ) : <li aria-current="page">{g.brand} · {g.guess[locale]}</li>}
         </ol>
-        {no !== null ? <p className="hub-dle-kicker hub-dle-num">{t.gameNo(w.noLabel ?? `${g.brand} ${world.modes.find((m) => m.game === game)!.step[locale]}`, no)}</p> : null}
-        <h1 id="dle-h1">{w.h1}</h1>
-        <p className="hub-dle-line">
-          {fans ? <><span className="hub-dle-num">{t.fansLine(fans)}</span> · </> : null}
-          {w.nextIn} <span className="hub-dle-num">{clock(left)}</span>
-        </p>
-      </section>
 
-      <div className="hub-dle-z2 hub-dle-center">
-        <nav aria-label={w.stepsLabel}>
+        <nav aria-label={w.stepsLabel} className="hub-dle-z2 hub-dle-switch">
           <ol className="hub-dle-steps">
-            {world.modes.map((m, i) => {
+            {world.modes.map((m) => {
               const live = liveGame(m);
               const isHere = m.game === game;
               const state = isHere ? (over && won ? 'done' : 'current') : live ? 'next' : 'soon';
               const line = isHere ? (over ? (won ? w.stepDone : t.gaveUp) : t.stepNow) : live ? '' : t.soon;
-              // The owner's icon of this step once saved in the admin (its colour, circle or PNG); else the page's own drawing.
+              // The owner's icon of this game once saved in the admin (its picture, drawn plain: no circle or ring); else the page's own drawing.
               const mine = savedIcon(icons, m.iconSlot);
               const inner = (
                 <>
                   {mine ? (
                     <span className={`hub-dle-stepmark hub-dle-stepmark-${state}`}>
-                      <IconMark cfg={mine.cfg} png={mine.png} state={state === 'soon' ? 'next' : state} size={56} glyph={24} slot={m.iconSlot} />
-                      {state === 'done' ? <span aria-hidden="true" className="hub-dle-stepchk"><Ic d={D.check} size={10} width={4} /></span> : null}
+                      <IconMark cfg={mine.cfg} png={mine.png} state={state === 'soon' ? 'next' : state} size={56} glyph={52} slot={m.iconSlot} plain />
                     </span>
                   ) : (
                     <span className={`hub-dle-stepic hub-dle-stepic-${state}`}>
-                      <Ic d={libraryIcon(m.icon)} size={24} width={1.9} />
-                      {state === 'done' ? <span aria-hidden="true" className="hub-dle-stepchk"><Ic d={D.check} size={10} width={4} /></span> : null}
+                      <Ic d={libraryIcon(m.icon)} size={44} width={1.7} />
                     </span>
                   )}
                   <span className={`hub-dle-steplabel hub-dle-steplabel-${state}`}>{m.step[locale]}</span>
-                  <span className={`hub-dle-stepstate hub-dle-stepstate-${state}`}>{line || ' '}</span>
+                  <span className={`hub-dle-stepstate hub-dle-stepstate-${state}`}>
+                    {state === 'done' ? <Ic d={D.check} size={11} width={3.4} /> : null}{line || ' '}
+                  </span>
                 </>
               );
               return (
                 <li key={m.id}>
-                  {i > 0 ? <span aria-hidden="true" className="hub-dle-stepline" /> : null}
                   {live
                     ? <a href={withBasePath(localePath(live.path, locale))} aria-current={isHere ? 'step' : undefined} className="hub-dle-step">{inner}</a>
                     : <span aria-disabled="true" className="hub-dle-step">{inner}</span>}
@@ -470,51 +490,25 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
             })}
           </ol>
         </nav>
-      </div>
 
-      {g.hints.length ? (
-        <section aria-labelledby="dle-hints" className="hub-dle-z2 hub-dle-hints">
-          <h2 id="dle-hints">{hintsMark ? <IconMark cfg={hintsMark.cfg} png={hintsMark.png} state="done" size={18} glyph={18} slot="hints" /> : <Ic d={D.bulb} />} {t.hintsTitle}<span>{t.hintsAfter(g.hints.map((h, i) => (i === g.hints.length - 1 ? (locale === 'fr' ? `et ${h.after}` : `and ${h.after}`) : `${h.after}${i === g.hints.length - 2 ? '' : ','}`)).join(' '))}</span></h2>
-          <div className={`hub-dle-hintgrid${g.hints.length === 2 ? ' hub-dle-hintgrid-2' : ''}`}>
-            {g.hints.map((h) => {
-              // The server opens a hint by the errors counted, also on a finished play: a hint it did not open stays closed, its value is not on this page.
-              const unlocked = errors >= h.after;
-              const served = hintServed(h);
-              const value = served?.value ?? null;
-              const shown = unlocked && (over || revealed.includes(h.key));
-              const ready = unlocked && !shown;
-              const miss = h.after - errors;
-              return (
-                <div key={h.key} className={`hub-dle-hint${ready ? ' hub-dle-hint-ready hub-dle-pulse' : shown ? ' hub-dle-hint-shown' : ''}`}>
-                  <span aria-hidden="true" className="hub-dle-hint-ic"><Ic d={hintIcon(served?.key ?? h.key)} size={17} width={2} /></span>
-                  <div className="hub-dle-hint-body">
-                  <span className="hub-dle-hint-label">{hintLabel(w, h, served?.key ?? null)}</span>
-                  {!unlocked && over ? <span className="hub-dle-hint-lock"><Ic d={D.lock} size={13} width={2.4} />{t.hintClosed}</span> : null}
-                  {!unlocked && !over ? (
-                    <>
-                      <span className="hub-dle-hint-lock"><Ic d={D.lock} size={13} width={2.4} />{t.hintIn(miss)}</span>
-                      <span aria-hidden="true" className="hub-dle-hint-track"><span className="hub-dle-fill" style={{ width: `${Math.min(100, Math.round((Math.max(0, errors) / h.after) * 100))}%` }} /></span>
-                    </>
-                  ) : null}
-                  {ready ? <button type="button" className="hub-dle-hint-btn" onClick={() => setRevealed((r) => [...r, h.key])}>{t.seeHint}</button> : null}
-                  {shown ? <span className="hub-dle-hint-value hub-dle-toast">{value ?? t.hintNone}</span> : null}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
+        <p className="hub-dle-meta hub-dle-num">
+          {no !== null ? <span>{t.gameNo(w.noLabel ?? `${g.brand} ${world.modes.find((m) => m.game === game)!.step[locale]}`, no)}</span> : null}
+          {livePlayers !== null ? <span>{words2.playersToday(livePlayers)}</span> : null}
+          <span>{words2.nextShort} {clock(left)}</span>
+        </p>
+        <h1 id="dle-h1">{w.h1}</h1>
+      </section>
 
-      <section aria-label={w.proposeLabel} className="hub-dle-box">
+      <section aria-label={sv.found ? sc.proposeLabel(seriesShown) : w.proposeLabel} className="hub-dle-box">
         {off ? <p role="status" className="hub-dle-off">{t.unavailable}</p> : (
           <>
             <div className="hub-dle-inputwrap" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
               <label htmlFor="dle-guess" className="hub-dle-sr">{t.guessLabel}</label>
+              <span id="dle-enter-help" className="hub-dle-sr">{t.enterHelp}</span>
               <div className="hub-dle-inputrow">
                 <input
-                  ref={inputRef} id="dle-guess" type="text" autoComplete="off" spellCheck={false} value={query} disabled={over} placeholder={w.placeholder}
-                  role="combobox" aria-autocomplete="list" aria-controls="dle-sugg" aria-expanded={sugg.length > 0}
+                  ref={inputRef} id="dle-guess" type="text" autoComplete="off" spellCheck={false} value={query} disabled={over} placeholder={sv.found ? sc.placeholder(seriesShown) : w.placeholder}
+                  role="combobox" aria-autocomplete="list" aria-controls="dle-sugg" aria-expanded={sugg.length > 0} aria-describedby="dle-enter-help"
                   aria-activedescendant={sugg[active] ? `dle-opt-${sugg[active]!.id}` : undefined}
                   onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(0); setFresh(null); }}
                   onFocus={() => setOpen(true)} onKeyDown={onKey}
@@ -543,11 +537,27 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
                 </ul>
               ) : null}
             </div>
-            <div className="hub-dle-boxnote">
-              <span>{t.enterHelp}</span>
+            <div className="hub-dle-hintline">
+              {g.hints.length ? (
+                <ul aria-label={t.hintsTitle} className="hub-dle-hintlist">
+                  {g.hints.map((h) => {
+                    // The server opens a hint by the errors counted, also on a finished play: a hint it did not open stays closed, its value is not on this page.
+                    const unlocked = errors >= h.after;
+                    const served = hintServed(h);
+                    const name = hintLabel(w, h, served?.key ?? null);
+                    return (
+                      <li key={h.key} className={unlocked ? 'hub-dle-hint-open' : undefined}>
+                        {unlocked
+                          ? <>{name} : <strong className="hub-dle-hint-value hub-dle-toast">{served?.value ?? t.hintNone}</strong></>
+                          : <>{name} <span>{over ? t.hintClosed : t.hintIn(h.after - errors)}</span></>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
               {!over && guesses.length > 0 ? <button type="button" className="hub-dle-giveup" disabled={busy} onClick={() => void giveUp()}>{t.giveUp}</button> : null}
             </div>
-            {yesterday ? <p className="hub-dle-yline">{yesterdayLead(locale, w.yesterdayLine)}<strong className="hub-dle-ylast">{yesterday}</strong></p> : null}
+            {yesterday ? <p className="hub-dle-yline">{words2.yesterdayShort}<strong className="hub-dle-ylast">{yesterday}</strong></p> : null}
             {error ? <p role="alert" className="hub-dle-error">{error}</p> : null}
             {!over && lastCount >= 4 ? (
               <div role="status" className="hub-dle-close hub-dle-toast">
@@ -557,6 +567,12 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
           </>
         )}
       </section>
+
+      {sv.found ? (
+        <section aria-label={sc.stepSr(2)} className="hub-dle-stepbanner" data-testid="dle-step-banner">
+          <p role="status"><strong>{sc.bannerTitle(sv.anime, seriesShown)}</strong> {sc.bannerText(sv.total)}</p>
+        </section>
+      ) : null}
 
       <p aria-live="polite" className="hub-dle-sr">{announce}</p>
 
@@ -581,7 +597,8 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
             <div className="hub-dle-resulthead">
               <p className="hub-dle-eyebrow">{won ? w.found ?? t.found : t.answerWas}</p>
               <h2 id="dle-win">{target.name}{targetGroup ? <span> {g.series ? targetGroup : valueLabel(w.subKey, targetGroup, locale)}</span> : null}</h2>
-              <p>{won ? t.wonLine(guesses.length, stats ? formatCount(stats.wins, locale) : null) : t.gaveUpLine(guesses.length, label)}</p>
+              <p>{won ? (sv.found ? `${sc.wonLine(guesses.length, sv.anime, sv.character)}${stats ? ` ${t.fansLine(formatCount(stats.wins, locale))}.` : ''}` : t.wonLine(guesses.length, stats ? formatCount(stats.wins, locale) : null)) : t.gaveUpLine(guesses.length, label)}</p>
+              {rank !== null && livePlayers !== null ? <p className="hub-dle-rank">{words2.rankLine(target.name, rank)}<span> {words2.outOf(livePlayers)}</span></p> : null}
               {BonusPackLine && won && world.id === 'kpopdle' ? <BonusPackLine /> : null}
             </div>
             {streak > 0 ? (
@@ -612,7 +629,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
 
       <section aria-labelledby="dle-grid" className="hub-dle-gridsec">
         <div className="hub-dle-gridhead">
-          <h2 id="dle-grid">{t.tries}{guesses.length ? <span className="hub-dle-num"> ({guesses.length})</span> : null}</h2>
+          <h2 id="dle-grid">{sv.two ? sc.board1Title : t.tries}{board1(guesses, sv).length ? <span className="hub-dle-num"> ({board1(guesses, sv).length})</span> : null}</h2>
           <div aria-label={t.legend} className="hub-dle-legend">
             <span><i aria-hidden="true" className="hub-dle-sw hub-dle-sw-correct" />{t.right}</span>
             <span><i aria-hidden="true" className="hub-dle-sw hub-dle-sw-near" />{t.near}</span>
@@ -622,7 +639,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
         </div>
         {guesses.length || (pool && pool.attributes.length > 0 && !over && !off) ? (
           <DleGrid
-            locale={locale} game={game} pool={pool} guesses={guesses} byId={byId} wonId={play?.status === 'won' ? play.target?.id ?? null : null} fresh={fresh}
+            locale={locale} game={game} pool={pool} guesses={board1(guesses, sv)} byId={byId} wonId={play?.status === 'won' ? play.target?.id ?? null : null} fresh={fresh}
             words={words} look={lookOf} placeholder
           />
         ) : (
@@ -633,6 +650,17 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
           </div>
         )}
       </section>
+      {sv.found ? (
+        <section aria-labelledby="dle-grid2" className="hub-dle-gridsec hub-dle-step2" data-testid="dle-step2">
+          <div className="hub-dle-gridhead">
+            <h2 id="dle-grid2">{sc.board2Title}{board2(guesses).length ? <span className="hub-dle-num"> ({board2(guesses).length})</span> : null}</h2>
+          </div>
+          <DleStepGrid
+            locale={locale} game={game} view={sv} guesses={board2(guesses)} byId={byId} wonId={play?.status === 'won' ? play.target?.id ?? null : null} fresh={fresh}
+            words={words} look={lookOf}
+          />
+        </section>
+      ) : null}
       {/* The owner's check of the series pictures that remain (2026-11-14): the general Otakudle page only, asked for after the page, nothing for anyone else. */}
       <DleSeriesReview enabled={ownerPreview && g.universe === 'anime' && !g.series} />
     </>
