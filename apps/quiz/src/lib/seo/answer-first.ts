@@ -108,8 +108,8 @@ export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
   if (facts.quizzesRead !== false) {
     parts.push(
       g.quiz_count === 1
-        ? `On kpopquiz.org you can play 1 free fan-made ${g.name} quiz.`
-        : `On kpopquiz.org you can play ${g.quiz_count} free fan-made ${g.name} quizzes.`,
+        ? `On kpopquiz.org you can play 1 free fan-made ${g.name} quiz.` // site-scope: the answer block of a kpopquiz.org group hub only (SEO-2 S5)
+        : `On kpopquiz.org you can play ${g.quiz_count} free fan-made ${g.name} quizzes.`, // site-scope: the answer block of a kpopquiz.org group hub only (SEO-2 S5)
     );
   }
   if (facts.songCount > 0) parts.push(`${facts.songCount} of their songs are playable in the blind test.`);

@@ -37,6 +37,7 @@ export function retitledList(quizzesCsv: string): { slugs: string[]; total: numb
 }
 
 /** The text the command prints: two comment lines, then one URL per line (the body the IndexNow route takes with mode=urls, 100 URLs a call). */
+// site-scope: an owner tool for the kpopquiz.org quiz pages only (SEO-2 R1-G8); the origin can be passed.
 export function retitledListText(quizzesCsv: string, origin = 'https://kpopquiz.org'): string {
   const { slugs, total } = retitledList(quizzesCsv);
   return [

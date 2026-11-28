@@ -13,6 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'K-pop Fandom Leaderboard: Who Wins This Week',
   description: 'See which K-pop fandom is winning the week on the fandom war map, watch what fans are playing right now, and follow the top quiz creators.',
+  // site-scope: app/(site) is the kpop build only; the share text names the site as it is written (SEO-2 A4-18).
   openGraph: { title: 'K-pop Fandom Leaderboard: Who Wins This Week | KpopQuiz', description: 'The fandom war map, a live feed of what fans are playing, and the top creators on kpopquiz.org.', url: '/leaderboard', images: [DEFAULT_OG_IMAGE] },
   twitter: { card: 'summary_large_image' },
   alternates: {

@@ -2,10 +2,12 @@
 // lib/seo/org.ts (the kpopquiz.org one, which imports jsonld.ts) can both read it with no import cycle (SEO-2 S6). No import here.
 
 /** The origin of kpopquiz.org. lib/seo/org.ts exports it as SITE_URL. */
+// site-scope: the kpopquiz.org origin by design, read by both Organizations (registry.test.ts pins org.ts to the same literal, SEO-2 S6).
 export const KPOPQUIZ_ORIGIN = 'https://kpopquiz.org';
 
 export const FOUNDER = {
   name: 'Louis',
+  // site-scope: the founder's public role names the site, as the About pages say it (SEO-2 S6).
   role: 'Founder of kpopquiz.org',
   url: `${KPOPQUIZ_ORIGIN}/about`,
 } as const;

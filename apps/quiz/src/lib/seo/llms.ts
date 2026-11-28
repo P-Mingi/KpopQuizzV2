@@ -16,6 +16,8 @@ import type { PublicStats } from '@/lib/stats/site-stats';
 import type { TargetCluster } from '@/lib/seo/targets';
 
 const abs = (path: string): string => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
+/** The site's own name as it is written (SEO-2 G2, G3, G8): read from SITE_URL, not typed. */
+const HOST = new URL(SITE_URL).host;
 
 function asOfDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -58,10 +60,10 @@ ${live.map(targetLine).join('\n')}
 Our numbers, charts and reports are under ${DATA_LICENCE.name} (${DATA_LICENCE.url}): credit kpopquiz.org. ${LINK_NOTE} A ready credit line for the report: "${REPORT_CREDIT}". The quizzes are written by fans and are not under this licence.
 
 ## About
-- Network: kpopquiz.org is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? `. ${NETWORK.name} is home of [Kpopdle by ${NETWORK.name}](${NETWORK.url}${dleGame('kpopdle-idol').path}), the daily K-pop idol guessing game` : ''}
+- Network: ${HOST} is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? `. ${NETWORK.name} is home of [Kpopdle by ${NETWORK.name}](${NETWORK.url}${dleGame('kpopdle-idol').path}), the daily K-pop idol guessing game` : ''}
 - [About kpopquiz.org](${abs('/about')}): who runs the site and how quizzes are made
 - [Editorial policy](${abs('/editorial-policy')}): sources, moderation, AI use and the corrections log
 - [Press kit](${abs('/press')}): live numbers, logos, licences, and the press contact ${PRESS_EMAIL}
-- Names: write the site "kpopquiz.org" (also shown as KpopQuiz). It is a fan site, not affiliated with any artist, label or agency.
+- Names: write the site "${HOST}" (also shown as KpopQuiz). It is a fan site, not affiliated with any artist, label or agency.
 `;
 }
