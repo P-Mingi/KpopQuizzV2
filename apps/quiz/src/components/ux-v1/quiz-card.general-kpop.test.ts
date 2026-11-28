@@ -89,9 +89,20 @@ describe('the fallback cover of General K-pop', () => {
     expect(plain).toContain('An Unknown Group</span></div>');
     expect(plain).not.toContain('<img');
     expect(plain).not.toContain(GENERAL_KPOP_FALLBACK_COVER);
-    const withPhoto = render({ ...other, group_name: 'BTS', group_slug: 'bts' });
-    expect(srcs(withPhoto)).toEqual(['/idols/BTS.jpg']);
-    expect(withPhoto).not.toContain(GENERAL_KPOP_FALLBACK_COVER);
+    // SEO-2 A7-04: BTS had only a file of public/idols (no recorded source): the typographic cover, never the fallback of General K-pop.
+    const bts = render({ ...other, group_name: 'BTS', group_slug: 'bts' });
+    expect(bts).toContain('ux-qcov-fb');
+    expect(bts).not.toContain('/idols/');
+    expect(bts).not.toContain(GENERAL_KPOP_FALLBACK_COVER);
+    // A group with a credited Commons photo shows it.
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://rdkgouofytwfdpbxbzio.supabase.co');
+    try {
+      const withPhoto = render({ ...other, group_name: 'CORTIS', group_slug: 'cortis' });
+      expect(srcs(withPhoto)).toEqual(['https://rdkgouofytwfdpbxbzio.supabase.co/storage/v1/object/public/images/group-photos/cortis.jpg']);
+      expect(withPhoto).not.toContain(GENERAL_KPOP_FALLBACK_COVER);
+    } finally {
+      vi.unstubAllEnvs();
+    }
     // A cover of its own, the same on any group.
     expect(srcs(render({ ...other, cover_image_url: OWN_COVER }))).toEqual([OWN_COVER]);
     // A look-alike slug is another group.

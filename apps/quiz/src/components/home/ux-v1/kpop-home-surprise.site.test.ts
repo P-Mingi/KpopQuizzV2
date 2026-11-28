@@ -102,12 +102,13 @@ describe('the picks carry the picture of their group', () => {
   const STORAGE = 'https://rdkgouofytwfdpbxbzio.supabase.co';
   const withSlug = (id: string, slug: string, group: string): HubSurpriseCard => ({ ...card(id, `${slug}-quiz`, group), groupSlug: slug });
 
-  it('a group of public/idols gives its photo, a group of Storage gives its Commons photo, General K-pop gives its fallback cover', async () => {
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): a group whose only photo was a file of public/idols (BTS) gives none.
+  it('a group of public/idols gives no photo, a group of Storage gives its Commons photo, General K-pop gives its fallback cover', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { toKpopPick } = await import('@/lib/ux-v1/p1/home-surprise');
     const { GENERAL_KPOP_FALLBACK_COVER } = await import('@/lib/ux-v1/a0/general-kpop-cover');
     expect(toKpopPick(withSlug('k1', 'bts', 'BTS'))).toEqual({
-      id: 'k1', tile: 'BT', title: 'Quiz k1', href: '/q/bts-quiz', site: 'kpop', pickLabel: 'Random pick from BTS', photo: '/idols/BTS.jpg',
+      id: 'k1', tile: 'BT', title: 'Quiz k1', href: '/q/bts-quiz', site: 'kpop', pickLabel: 'Random pick from BTS',
     });
     expect(toKpopPick(withSlug('k2', 'loossemble', 'Loossemble')).photo).toBe(`${STORAGE}/storage/v1/object/public/images/group-photos/loossemble.jpg`);
     expect(toKpopPick(withSlug('k3', 'general-kpop', 'General K-pop')).photo).toBe(GENERAL_KPOP_FALLBACK_COVER);
@@ -127,6 +128,6 @@ describe('the picks carry the picture of their group', () => {
     const { KpopHomeSurprise } = await import('./kpop-home-surprise');
     const { GENERAL_KPOP_FALLBACK_COVER } = await import('@/lib/ux-v1/a0/general-kpop-cover');
     const el = (await KpopHomeSurprise()) as { props: { children: { props: { pool: Array<{ id: string; photo?: string }> } } } };
-    expect(el.props.children.props.pool.map((p) => [p.id, p.photo ?? null])).toEqual([['k1', '/idols/BTS.jpg'], ['k2', null], ['k3', GENERAL_KPOP_FALLBACK_COVER]]);
+    expect(el.props.children.props.pool.map((p) => [p.id, p.photo ?? null])).toEqual([['k1', null], ['k2', null], ['k3', GENERAL_KPOP_FALLBACK_COVER]]);
   });
 });

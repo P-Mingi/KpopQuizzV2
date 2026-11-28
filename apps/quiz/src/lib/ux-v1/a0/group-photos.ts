@@ -1,14 +1,14 @@
-// Group photos for the v11 UI (DESIGN-SPEC 16.8, 17.3): the site's own
-// public/idols/<Group>.jpg files (736 to 1200 px wide), never the 480 px copies,
-// never hot-linked. Keyed by groups.slug (as read on 2026-09-25: 33 visible groups
-// have a group photo). A group without a photo gets the typographic cover.
-// Member photos in the same folder are not group covers and are not listed here.
-// The groups without a file here get their Wikimedia Commons photo from Supabase
-// Storage (group-photo-credits.ts).
+// Group photos for the v11 UI (DESIGN-SPEC 16.8, 17.3), keyed by groups.slug. A group without a photo gets the typographic cover.
+// SEO-2 A7-04 (owner rule: no idol photo without a verified licence; rulebook 0 and 6.5): a group photo is shown only when it is the group's
+// Wikimedia Commons file, credited in group-photo-credits.ts and stored in Supabase Storage (owner request 2026-10-06; CARDS-AMEND-1 point 2).
+// The site's own files of public/idols have no recorded source or licence: they are listed below for the owner's review
+// (docs/o1/reports/SEO2/unverified-photos.md) and never served by groupPhotoUrl, so those groups draw the typographic cover until a Commons
+// photo is reviewed and credited.
 
 import { GROUP_PHOTO_CREDITS } from './group-photo-credits';
 
-const GROUP_PHOTO_FILE: Record<string, string> = {
+/** The bundled file of public/idols each group had before SEO-2 A7-04 (source not recorded). Listed for the owner's review, never returned as a photo. */
+export const UNRECORDED_GROUP_PHOTO_FILES: Readonly<Record<string, string>> = {
   'g-i-dle': '(G)I-DLE.jpg',
   '2ne1': '2NE1.jpg',
   '2pm': '2PM.jpg',
@@ -59,19 +59,16 @@ export const SERIES_ART: {
   dress: ((card: React.ReactElement, quiz: { group_slug: string; group_name: string; quiz_type: string }) => React.ReactElement) | null;
 } = { avatar: null, dress: null };
 
-/** Public URL of a group's photo (encoded for spaces, quotes and parentheses), or null.
- *  The site's own file first, else the group's Commons photo in Supabase Storage
- *  (group-photo-credits.ts, owner request 2026-10-06). */
+/** Public URL of a group's photo, or null: the group's credited Commons photo in Supabase Storage (group-photo-credits.ts), else null
+ *  (the typographic cover). Never a file of public/idols (SEO-2 A7-04: their source is not recorded). */
 export function groupPhotoUrl(groupSlug: string | null | undefined): string | null {
   if (!groupSlug) return null;
-  const file = GROUP_PHOTO_FILE[groupSlug];
-  if (file) return `/idols/${encodeURIComponent(file)}`;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return base && GROUP_PHOTO_CREDITS[groupSlug] ? `${base}/storage/v1/object/public/images/group-photos/${groupSlug}.jpg` : null;
 }
 
-/** The slugs that have a group photo (for tests and the kit). */
-export const GROUP_PHOTO_SLUGS: readonly string[] = Object.keys(GROUP_PHOTO_FILE);
+/** The slugs whose bundled file of public/idols is not served (SEO-2 A7-04; for tests and the owner's list). */
+export const UNRECORDED_GROUP_PHOTO_SLUGS: readonly string[] = Object.keys(UNRECORDED_GROUP_PHOTO_FILES);
 
 // Crop variety so the same group photo never looks identical twice in one row
 // (16.8): a stable hash of the title picks one of four focal points (prototype posFor).

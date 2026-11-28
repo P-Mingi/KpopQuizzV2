@@ -4,6 +4,7 @@ import { GroupLogo } from '@/components/ui/group-logo';
 import { PersonCard } from '@/components/profile/person-card';
 import { formatCount } from '@/lib/utils';
 import { getInitials } from '@/lib/name-all-utils';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import type { Group } from '@/lib/db/types';
 import type { GroupNameAllGame, GroupFanKnowledge, GroupMvPulse, GroupComeback } from '@/lib/db/queries/group-hub';
@@ -127,14 +128,14 @@ export function GroupMembersStrip({
     <section className="mt-8" aria-label={`${group.name} members`}>
       <p className="sec-label" style={{ marginBottom: 12 }}>The members</p>
       <div className="ghub-members">
-        {nameAll.members.map((m) => (
+        {nameAll.members.map((m) => ({ ...m, photoUrl: recordedPhotoOrNull(m.photoUrl) })).map((m) => (
           // The roster is real group content (faces + names). The name-all game it
           // used to link into was removed (REFONTE P1), so each member is now a
           // plain display cell rather than a link to a dead route.
           <div key={m.name} className="ghub-member">
             {m.photoUrl ? (
               // SEO P2.4: descriptive alt (was alt="") so these real member photos
-              // on an indexable group hub contribute to image search.
+              // on an indexable group hub contribute to image search. SEO-2 A7-04: never a file of public/idols (no recorded source).
               <img className="ghub-member-face" src={m.photoUrl} alt={`${m.name} of ${group.name}`} loading="lazy" />
             ) : (
               <span className="ghub-member-face ghub-member-mono" style={{ background: group.display_color, color: group.text_color }} aria-hidden="true">

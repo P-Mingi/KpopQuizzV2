@@ -16,7 +16,7 @@ interface ResultCardProps {
   description?: React.ReactNode;
   /** Up to three trait pills. */
   traits?: readonly string[] | undefined;
-  /** Group photo from `public/idols/` (groups only; a member result shows the
+  /** Group photo from groupPhotoUrl (groups only; a member result shows the
    *  initial, never a picture). `position` is a CSS object-position (the focal
    *  point of an uploaded portrait on bunnyverse.org/anime); without it the card is
    *  exactly what it always was. */

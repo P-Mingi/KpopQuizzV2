@@ -186,7 +186,7 @@ export function KitV12(): React.ReactElement {
             <Distribution items={DIST} meId="B" label="How everyone came out" />
           </div>
         </div>
-        <span className="ux-kit-label" style={{ marginTop: 32 }}>Group result with a photo from public/idols; no share line when the share does not exist yet</span>
+        <span className="ux-kit-label" style={{ marginTop: 32 }}>Group result with the group's credited photo when it has one (TWICE has none since SEO-2 A7-04); no share line when the share does not exist yet</span>
         <div className="ux-kit-res" data-kit="result-group">
           <ResultCard
             eyebrow="Your group is"

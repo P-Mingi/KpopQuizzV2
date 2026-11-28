@@ -60,8 +60,11 @@ async function tileOf(c: HubSurpriseCard, prefix: 'hub-h2' | 'anime-h2' | 'kpop-
 }
 
 describe('the tile of a pick of a group with a picture', () => {
-  it('shows the photo of a group of public/idols, in the square, decorative, and not the initials', async () => {
-    expect(await tileOf(card('BTS', 'bts'))).toBe(IMG('/idols/BTS.jpg'));
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): a group whose only photo was a file of public/idols keeps its initials.
+  it('shows the initials, never the file, for a group whose only photo was a file of public/idols (BTS)', async () => {
+    const html = await tileOf(card('BTS', 'bts'));
+    expect(html).toBe(INITIALS('BT'));
+    expect(html).not.toContain('/idols/');
   });
 
   it('shows the photo in Storage of a group that has none in public/idols (Loossemble)', async () => {

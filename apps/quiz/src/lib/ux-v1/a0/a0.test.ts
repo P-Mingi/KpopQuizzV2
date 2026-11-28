@@ -12,7 +12,7 @@ import { blankQuestionFor, QUIZ_TYPES } from '@/lib/quiz-question';
 import { activeNav, activeTab, isPlainClick, NAV_ITEMS, TAB_ITEMS } from './nav';
 import { badgeFamily, badgeGlyph, hasBadgeGlyph, RARITY_ART } from './badge-art';
 import { GROUP_PHOTO_CREDITS } from './group-photo-credits';
-import { groupPhotoUrl, GROUP_PHOTO_SLUGS, photoFocal } from './group-photos';
+import { groupPhotoUrl, photoFocal, UNRECORDED_GROUP_PHOTO_FILES, UNRECORDED_GROUP_PHOTO_SLUGS } from './group-photos';
 import { isStartedDraft, MY_QUIZZES_HREF, samePageHash } from './my-quizzes';
 import { streakView } from './streak';
 import { THEME_COLOR } from './theme';
@@ -259,12 +259,20 @@ describe('badge medallions (17.8)', () => {
 });
 
 describe('group photos (16.8)', () => {
-  it('33 groups, encoded public paths that exist', () => {
-    expect(GROUP_PHOTO_SLUGS.length).toBe(33);
-    for (const s of GROUP_PHOTO_SLUGS) {
-      const url = groupPhotoUrl(s) as string;
-      const file = decodeURIComponent(url.replace('/idols/', ''));
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): the 33 files of public/idols have no recorded source. They stay on
+  // disk for the owner's review, and groupPhotoUrl never returns them: with or without the Storage address, those groups get no photo.
+  it('33 groups whose bundled files exist and are never served', () => {
+    expect(UNRECORDED_GROUP_PHOTO_SLUGS.length).toBe(33);
+    for (const s of UNRECORDED_GROUP_PHOTO_SLUGS) {
+      const file = UNRECORDED_GROUP_PHOTO_FILES[s] as string;
       expect(fs.existsSync(path.resolve(here, '../../../../public/idols', file)), file).toBe(true);
+      expect(groupPhotoUrl(s), s).toBeNull();
+    }
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    try {
+      for (const s of UNRECORDED_GROUP_PHOTO_SLUGS) expect(groupPhotoUrl(s), s).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
     }
     expect(groupPhotoUrl('general-kpop')).toBeNull();
     expect(groupPhotoUrl(null)).toBeNull();
@@ -276,7 +284,7 @@ describe('group photos (16.8)', () => {
       const slugs = Object.keys(GROUP_PHOTO_CREDITS);
       expect(slugs.length).toBe(59);
       for (const s of slugs) {
-        expect(GROUP_PHOTO_SLUGS, s).not.toContain(s);
+        expect(UNRECORDED_GROUP_PHOTO_SLUGS, s).not.toContain(s);
         const c = GROUP_PHOTO_CREDITS[s];
         expect(c?.page, s).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
         expect(c?.license, s).toMatch(/^CC BY(-SA)? \d\.\d$/);
