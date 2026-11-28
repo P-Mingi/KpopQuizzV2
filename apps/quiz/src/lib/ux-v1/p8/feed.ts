@@ -156,7 +156,7 @@ async function readThreads(live: boolean, liveGroupIds: number[], community: boo
 /* ------------------------------------------------------------------ blogs --- */
 
 /** A blog's cover: the essay's own (a space asset or an album cover), else its
- *  group's photo from public/idols (16.8 fallback), else none (typographic). */
+ *  group's credited Commons photo (groupPhotoUrl, 16.8 fallback; SEO-2 A7-04), else none (typographic). */
 export function blogCover(cover: unknown, groupSlug: string | null): string | null {
   const c = (cover && typeof cover === 'object' ? cover : {}) as { assetPath?: unknown; mbid?: unknown };
   if (typeof c.assetPath === 'string') { const u = spaceAssetUrl(c.assetPath); if (u) return u; }

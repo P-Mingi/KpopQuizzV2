@@ -16,7 +16,7 @@ export interface ThumbCandidate { src: string; position: string }
  * never blank while the picture loads (Firefox only starts a lazy image once it is
  * close to the viewport, and the tile showed its grey ground until then). A picture
  * that fails to load is dropped for the next candidate (quiz picture, then group
- * photo, then group logo), and with no candidate left the icon alone remains. The
+ * photo; never a group logo, SEO-2 P1-G1), and with no candidate left the icon alone remains. The
  * picture is a fixed 56 x 56 image (1x and 2x candidates), lazy (audit 02 P2-2): the New quizzes list is
  * below the first screen, and the icon under the picture keeps the tile from ever showing blank.
  */

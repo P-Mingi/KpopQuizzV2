@@ -30,7 +30,7 @@ export function FreshQuizzes({ quizzes, nowMs }: { quizzes: QuizCardData[]; nowM
         {fresh.map((q) => (
           <Link key={q.id} href={`/q/${q.slug}`} className="fq-tile">
             <span className="fq-logo">
-              <GroupLogo groupName={q.group_name} logoUrl={q.logo_url} displayColor={q.display_color} textColor={q.text_color} size={34} />
+              <GroupLogo groupName={q.group_name} displayColor={q.display_color} textColor={q.text_color} size={34} />
             </span>
             <span className="fq-body">
               <span className="fq-title">{q.title}</span>

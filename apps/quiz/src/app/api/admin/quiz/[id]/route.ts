@@ -5,6 +5,7 @@ import { onQuizChanged } from '@/lib/seo/quiz-freshness';
 import { SITE_ID } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
 import { spoilerColumnsFor } from '@/lib/quiz/site-insert';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 import type { NextRequest } from 'next/server';
 
@@ -59,7 +60,8 @@ export async function PATCH(
     if (raw === null || (typeof raw === 'string' && raw.trim().length === 0)) {
       update.cover_image_url = null;
     } else if (typeof raw === 'string') {
-      update.cover_image_url = raw.trim();
+      // SEO-2 P1 (A7-04): a file of public/idols (no recorded source) is never stored as a cover.
+      update.cover_image_url = recordedPhotoOrNull(raw.trim());
     }
   }
 
@@ -75,16 +77,17 @@ export async function PATCH(
     }
 
     // Auto-update cover_image_url from first question - but only if the
-    // admin didn't explicitly set or clear it in this PATCH.
+    // admin didn't explicitly set or clear it in this PATCH. SEO-2 P1 (A7-04): a picture that is a file of
+    // public/idols (the seeded image quizzes' options, no recorded source) never becomes the cover.
     if (!hasManualCover) {
       const firstQ = body.questions[0] as Record<string, unknown> | undefined;
       if (firstQ) {
         if (typeof firstQ.image_url === 'string' && firstQ.image_url) {
-          update.cover_image_url = firstQ.image_url;
+          update.cover_image_url = recordedPhotoOrNull(firstQ.image_url);
         } else if (Array.isArray(firstQ.options)) {
           const firstOpt = firstQ.options[0] as Record<string, unknown> | undefined;
           if (firstOpt && typeof firstOpt.image_url === 'string' && firstOpt.image_url) {
-            update.cover_image_url = firstOpt.image_url;
+            update.cover_image_url = recordedPhotoOrNull(firstOpt.image_url);
           }
         }
       }

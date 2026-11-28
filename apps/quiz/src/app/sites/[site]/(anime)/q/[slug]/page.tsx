@@ -365,7 +365,6 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     groupSlug: quiz.group_slug,
     displayColor: quiz.display_color,
     textColor: quiz.text_color,
-    logoUrl: quiz.logo_url,
     coverImageUrl: quiz.cover_image_url ?? null,
     fandomName: quiz.fandom_name,
     creatorId: (quiz as { creator_id?: string }).creator_id ?? null,

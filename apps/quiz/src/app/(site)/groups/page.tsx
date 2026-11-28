@@ -56,7 +56,6 @@ function GroupRow({ row }: { row: DirectoryGroup }): React.ReactElement {
       <Link href={`/${group.slug}-quiz`} className="gdir-card">
         <GroupLogo
           groupName={group.name}
-          logoUrl={group.logo_url}
           displayColor={group.display_color}
           textColor={group.text_color}
           size={40}

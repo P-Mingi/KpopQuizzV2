@@ -47,7 +47,6 @@ export function HomeGroupPills({ groups }: { groups: Group[] }): React.ReactElem
           <Link key={g.slug} href={`/${g.slug}-quiz`} className="home-group-coin" role="listitem" aria-label={`${g.name} quiz`}>
             <GroupLogo
               groupName={g.name}
-              logoUrl={g.logo_url}
               displayColor={g.display_color}
               textColor={g.text_color}
               size={60}

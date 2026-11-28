@@ -379,9 +379,7 @@ export async function GroupQuizPage({ group }: { group: Group }): Promise<React.
                 className="flex-1 border border-[var(--border)] rounded-lg p-3 hover:border-[var(--border)] transition-colors"
               >
                 <div className="flex items-center gap-2 mb-2">
-                  {quiz.group_logo_url && (
-                    <img src={quiz.group_logo_url} alt={`${quiz.group_name} logo`} className="w-5 h-5 rounded object-contain" />
-                  )}
+                  {/* SEO-2 P1-G3 (rulebook 6.6): the group by its name only, never groups.logo_url. */}
                   <span className="text-xs font-medium" style={{ color: quiz.group_text_color }}>
                     {quiz.group_name}
                   </span>

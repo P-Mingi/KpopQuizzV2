@@ -37,7 +37,6 @@ export function HomeGroupRail({ groups }: Props) {
           }}>
             <GroupLogo
               groupName={g.name}
-              logoUrl={g.logo_url}
               displayColor={g.display_color}
               textColor={g.text_color}
               size={56}

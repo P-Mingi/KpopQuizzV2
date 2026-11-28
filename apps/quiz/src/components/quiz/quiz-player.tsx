@@ -91,7 +91,6 @@ interface QuizIntroData {
   groupSlug: string;
   displayColor: string;
   textColor: string;
-  logoUrl: string | null;
   coverImageUrl: string | null;
   fandomName: string;
   creatorId: string | null;
@@ -722,7 +721,6 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
             <div className="relative">
               <GroupLogo
                 groupName={quiz.groupName}
-                logoUrl={quiz.logoUrl}
                 displayColor={quiz.displayColor}
                 textColor={quiz.textColor}
                 size={72}

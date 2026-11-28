@@ -23,7 +23,6 @@ export function HomeFeedCard({ quiz }: Props) {
       {/* Group logo thumbnail */}
       <GroupLogo
         groupName={quiz.group_name}
-        logoUrl={quiz.logo_url}
         displayColor={quiz.display_color}
         textColor={quiz.text_color}
         size={56}

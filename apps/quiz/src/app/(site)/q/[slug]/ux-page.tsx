@@ -100,7 +100,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
     likeCount: quiz.like_count ?? 0,
     groupName: quiz.group_name,
     groupSlug: quiz.group_slug,
-    // photocard + share preview: the group photo (prototype), else the quiz cover
+    // photocard of the results screen: the group photo (prototype), else the quiz cover. The share images read groupPhoto only (lib/quiz/share-picture.ts, SEO-2 P1-G2).
     photo: groupPhoto ?? shownCover,
     groupPhoto,
     creatorUsername: quiz.creator_username,

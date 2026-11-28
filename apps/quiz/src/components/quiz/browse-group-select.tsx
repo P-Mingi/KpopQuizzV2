@@ -57,7 +57,7 @@ export function BrowseGroupSelect({ groups, value, onChange }: Props): React.Rea
         onClick={() => (open ? setOpen(false) : openPanel())}
       >
         {selected ? (
-          <GroupLogo groupName={selected.name} logoUrl={selected.logo_url} displayColor={selected.display_color} textColor={selected.text_color} size={18} />
+          <GroupLogo groupName={selected.name} displayColor={selected.display_color} textColor={selected.text_color} size={18} />
         ) : null}
         <span className="bgs-trigger-label">{selected ? selected.name : 'All groups'}</span>
         <svg className="bgs-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -89,7 +89,7 @@ export function BrowseGroupSelect({ groups, value, onChange }: Props): React.Rea
             {matches.map((g) => (
               <li key={g.slug} role="option" aria-selected={value === g.slug}>
                 <button type="button" className={`bgs-opt${value === g.slug ? ' on' : ''}`} onClick={() => pick(g.slug)}>
-                  <GroupLogo groupName={g.name} logoUrl={g.logo_url} displayColor={g.display_color} textColor={g.text_color} size={18} />
+                  <GroupLogo groupName={g.name} displayColor={g.display_color} textColor={g.text_color} size={18} />
                   <span className="bgs-opt-name">{g.name}</span>
                 </button>
               </li>

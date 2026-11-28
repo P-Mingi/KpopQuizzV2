@@ -14,7 +14,7 @@ import type { HubSurpriseCard } from '@/lib/site/hub/data/types';
 /**
  * One quiz of the pool as a pick of the component: its page on this site, "Random pick from <group>". The picture of its group goes with
  * the pick (owner, 2026-11-04: the tile shows it in place of the initials): the one the site shows everywhere, groupPhotoUrl(slug) (the
- * photos of public/idols, else the Commons photo in Storage), and for General K-pop, which has no group photo, its fallback cover. A group
+ * credited Commons photo in Storage; never a file of public/idols since SEO-2 A7-04), and for General K-pop, which has no group photo, its fallback cover. A group
  * with neither gives a pick with no photo key at all: the tile keeps the initials. groups.logo_url is not used: it is broken for many groups.
  */
 export function toKpopPick(c: HubSurpriseCard): SurprisePick {

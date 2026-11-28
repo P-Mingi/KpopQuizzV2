@@ -5,7 +5,8 @@
 // the logo <img> carries objectFit "cover", and a logo that does not load (400, not an image, off-list host) still
 // falls back to the pill, never a broken <img>.
 // SEO-2 A7-18 (owner request, rulebook 6.6: no group logo): the kpop group card (/api/og/group) no longer draws logo_url at all, a loaded one
-// included, and never fetches it; the Verse card keeps the cases below as they were.
+// included, and never fetches it. SEO-2 P1 (the same owner rule, checker gap "the Verse card still draws groups.logo_url"): the Verse card
+// (/api/og/verse/{slug}) does the same; its only image is the KpopVerse mark. The fallback cases below still hold for both.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VERSE_LOGO_DATA_URI } from './verse/logo-data';
@@ -82,20 +83,13 @@ describe.each(['group', 'verse'] as const)('og %s route logo', (which) => {
     LOGO_URL = null;
   });
 
-  it.runIf(which === 'group')('SEO-2 A7-18: draws no logo, even one that loads, and never fetches it (the name and the colours only)', async () => {
+  it('SEO-2 A7-18: draws no logo, even one that loads, and never fetches it (the name and the colours only)', async () => {
     LOGO_URL = PHOTO;
     stubFetch(200, 'image/jpeg');
-    expect(findImgs(await elementOf(which))).toHaveLength(0);
-    expect(vi.mocked(fetch).mock.calls.map((c) => String(c[0]))).not.toContain(PHOTO);
-  });
-
-  it.runIf(which === 'verse')('draws a loaded logo with objectFit cover (a wide group photo is cropped, not squashed)', async () => {
-    LOGO_URL = PHOTO;
-    stubFetch(200, 'image/jpeg');
-    const imgs = groupLogoImgs(await elementOf(which));
-    expect(imgs).toHaveLength(1);
-    expect(imgs[0]?.props.src).toMatch(/^data:image\/jpeg;base64,/);
-    expect(imgs[0]?.props.style?.objectFit).toBe('cover');
+    const el = await elementOf(which);
+    expect(groupLogoImgs(el)).toHaveLength(0);
+    expect(findImgs(el)).toHaveLength(which === 'verse' ? 1 : 0);
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
   });
 
   it('falls back to the pill (no <img>) when the logo url answers 400, as the dead game-images rows did', async () => {

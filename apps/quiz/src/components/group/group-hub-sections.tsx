@@ -49,7 +49,6 @@ export function GroupHubHero({
     <div className="ghub-hero mt-4">
       <GroupLogo
         groupName={group.name}
-        logoUrl={group.logo_url}
         displayColor={group.display_color}
         textColor={group.text_color}
         size={68}

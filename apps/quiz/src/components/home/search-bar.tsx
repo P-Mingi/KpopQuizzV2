@@ -172,7 +172,6 @@ export function SearchBar(): React.ReactElement {
                       <div className="flex-shrink-0 mt-0.5">
                         <GroupLogo
                           groupName={q.group_name ?? ''}
-                          logoUrl={q.group_logo_url}
                           displayColor={q.display_color ?? '#EEEDFE'}
                           textColor={q.text_color ?? '#3C3489'}
                           size={28}
@@ -223,7 +222,6 @@ export function SearchBar(): React.ReactElement {
                       <div className="flex-shrink-0">
                         <GroupLogo
                           groupName={g.name ?? ''}
-                          logoUrl={g.logo_url}
                           displayColor={g.display_color ?? '#EEEDFE'}
                           textColor={g.text_color ?? '#3C3489'}
                           size={28}

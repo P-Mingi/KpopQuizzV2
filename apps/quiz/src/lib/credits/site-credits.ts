@@ -9,6 +9,7 @@
 // the owner's rows are loaded in the anime branch only).
 import { unstable_cache } from 'next/cache';
 
+import { servedGroupPhotoSlugs } from '@/lib/credits/group-photo-pictures';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { SITE_ID } from '@/lib/site/registry';
@@ -72,6 +73,8 @@ export async function siteHasCredits(site: SiteId = SITE_ID): Promise<boolean> {
   try {
     // OtakuQuiz already reads its rows through a cache of its own (an hour); the hub and kpopquiz.org read the views through the cache above.
     if (site === 'anime') return await animeHasCredits();
+    // SEO-2 P1: kpopquiz.org also credits the Commons group photos it serves (lib/credits/group-photo-pictures.ts), whose credits live in the code.
+    if (site === 'kpop' && servedGroupPhotoSlugs().length > 0) return true;
     if (await cached(site)) return true;
     // The hub also lists the KpopCards photos that stand on the tiles of Kpopdle when they need a credit (lib/dle/idol-pictures-read.ts, cached five minutes).
     return site === 'hub' ? await (await import('@/lib/dle/idol-pictures-read')).kpopdleHasCardCredits() : false;

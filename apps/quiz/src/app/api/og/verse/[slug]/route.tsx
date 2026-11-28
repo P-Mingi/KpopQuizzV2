@@ -3,35 +3,21 @@ import { ImageResponse } from 'next/og';
 import { VERSE_LOGO_DATA_URI } from '../logo-data';
 
 import { createServerClient } from '@/lib/supabase/server';
-import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { SITE } from '@/lib/site/registry';
 
 import type { NextRequest } from 'next/server';
 
 // V-IDENTITY step 2 (surface: OG) - the Verse world OG template. Violet system,
-// KpopVerse brand, the group's name + logo (from approved hosts only = "imagery
-// where legal"). Mirrors /api/og/group but in the Verse identity. Every text node
-// carries display:flex (Satori) and any remote logo is prefetched to a data URI
-// (a remote <img> that stalls takes the whole card down with a 500).
+// KpopVerse brand, the group's name on its colours. Mirrors /api/og/group but in the Verse identity. Every text node
+// carries display:flex (Satori).
+// SEO-2 A7-18 (owner rule: no group logo; rulebook 6.6): groups.logo_url (a group logo, or a picture on another host, with no recorded
+// licence) is neither selected nor fetched: the tile is the group's initials on its colour, as /api/og/group draws it. The only image of the
+// card is our own KpopVerse mark (a data URI).
 
 const VIOLET = '#7c5cfc';
 const INK = '#f4f1f8';
 const SUB = '#b3a7d6';
 const BG = '#14111c';
-
-async function logoDataUri(url: string | null): Promise<string | null> {
-  if (!url || !isConfiguredImageHost(url)) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
-    const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !type.startsWith('image/')) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.byteLength > 3_000_000) return null;
-    return `data:${type};base64,${buf.toString('base64')}`;
-  } catch {
-    return null;
-  }
-}
 
 function abbreviate(name: string): string {
   return name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase();
@@ -45,14 +31,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
   const supabase = await createServerClient();
   const { data: group } = await supabase
     .from('groups')
-    .select('name, fandom_name, display_color, text_color, logo_url')
+    .select('name, fandom_name, display_color, text_color')
     .eq('slug', slug)
     .single();
   if (!group) return new Response('Not found', { status: 404 });
 
-  const row = group as { name: string; fandom_name: string; display_color: string | null; text_color: string | null; logo_url: string | null };
-  const logo = await logoDataUri(row.logo_url);
-  const logoSize = 128;
+  const row = group as { name: string; fandom_name: string; display_color: string | null; text_color: string | null };
+  const tileSize = 128;
 
   return new ImageResponse(
     (
@@ -72,14 +57,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
 
         {/* group identity */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
-          {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" width={logoSize} height={logoSize} style={{ borderRadius: 26, border: '1px solid rgba(255,255,255,0.12)', objectFit: 'cover' }} />
-          ) : (
-            <div style={{ width: logoSize, height: logoSize, borderRadius: 26, backgroundColor: row.display_color ?? VIOLET, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 700, color: row.text_color ?? '#fff' }}>
-              {abbreviate(row.name)}
-            </div>
-          )}
+          <div style={{ width: tileSize, height: tileSize, borderRadius: 26, backgroundColor: row.display_color ?? VIOLET, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, fontWeight: 700, color: row.text_color ?? '#fff' }}>
+            {abbreviate(row.name)}
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', fontSize: 74, fontWeight: 800, color: INK, lineHeight: 1.02, letterSpacing: -2 }}>{row.name}</div>
             <div style={{ display: 'flex', fontSize: 32, color: SUB, marginTop: 6 }}>{`the ${row.fandom_name} home`}</div>
