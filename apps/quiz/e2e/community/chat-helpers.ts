@@ -12,6 +12,8 @@
 
 import { expect, test } from '@playwright/test';
 
+import { waitHydrated } from '../ux-v1/helpers/setup-page';
+
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 export const WRITES = process.env.COMMUNITY_E2E_WRITES === '1';
@@ -43,10 +45,16 @@ export async function as(browser: Browser, key: keyof typeof STATES, size: keyof
 /** The message box (the attached GIF has its own text field, so `textbox` alone is ambiguous). */
 export const composerBox = (page: Page) => page.getByTestId('composer').locator('textarea');
 
+/**
+ * Opens the room and waits until the page is the signed-in, hydrated one. The server HTML of a room is the same for everybody (the "Sign in" header, no
+ * chat): the chat island and every handler (the GIF button among them) exist only after hydration and the viewer read. A click before that is lost,
+ * which is how "Add a GIF" did not open the picker on a loaded machine. Navigation-bound waits get 30 s instead of the 5 s of a plain expect.
+ */
 export async function openRoom(page: Page): Promise<void> {
   await page.goto(ROOM_URL);
-  await expect(page.getByTestId('chat-room')).toBeVisible();
-  await expect(page.getByTestId('composer')).toBeVisible();
+  await waitHydrated(page);
+  await expect(page.getByTestId('chat-room')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('composer')).toBeVisible({ timeout: 30_000 });
 }
 
 /** A text nobody sent before (the duplicate rule would refuse a repeat). */

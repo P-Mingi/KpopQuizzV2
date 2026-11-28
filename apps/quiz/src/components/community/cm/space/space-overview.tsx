@@ -9,7 +9,8 @@ import { UxButton } from '@/components/ux-v1/button';
 import { postedTodayLine } from '@/lib/community/floors';
 import { spaceLabel } from '@/lib/community/space-label';
 
-import { EventCard, cancelInfo, eventRoomHref } from '../events/event-card';
+import { EventCard } from '../events/event-card';
+import { cancelInfo, eventRoomHref } from '../events/event-model';
 import { PostCardView } from '../board/post-card';
 import { WriteButton } from '../board/write-button';
 import { pulseOf } from '../home/space-card';
@@ -41,7 +42,8 @@ export function overviewEvent(events: CmEventOut[], nowMs: number): CmEventOut |
   const byStart = (a: CmEventOut, b: CmEventOut): number => Date.parse(a.starts_at) - Date.parse(b.starts_at);
   const upcoming = events.filter((e) => e.status === 'scheduled' && Date.parse(e.ends_at) >= nowMs).sort(byStart)[0];
   if (upcoming) return upcoming;
-  const recent = events.filter((e) => (e.status === 'scheduled' && nowMs - Date.parse(e.ends_at) <= DAY_MS) || (e.status === 'cancelled' && Date.parse(e.ends_at) >= nowMs));
+  // 'done' is what the daily pass makes of a scheduled event once it is over: the same Ended card for 24 hours.
+  const recent = events.filter((e) => ((e.status === 'scheduled' || e.status === 'done') && Date.parse(e.ends_at) < nowMs && nowMs - Date.parse(e.ends_at) <= DAY_MS) || (e.status === 'cancelled' && Date.parse(e.ends_at) >= nowMs));
   return recent.sort((a, b) => Date.parse(b.ends_at) - Date.parse(a.ends_at))[0];
 }
 
@@ -80,7 +82,7 @@ export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, s
       </div>
       <aside className="cm-stack" aria-label="About this space">
         {next ? (
-          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} context="space" roomHref={eventRoomHref(next, space.slug, channels)} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} cancelledByHandle={space.staff.find((s) => s.author.id === cancelInfo(next).by)?.author.handle ?? null} cancelNote={cancelInfo(next).note} /></section>
+          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} context="space" roomHref={eventRoomHref(next, space.slug, channels)} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(next).by} cancelNote={cancelInfo(next).note} /></section>
         ) : null}
         {chatOn && space.chat_channel_id !== null && space.status === 'open' ? (
           <section className="cm-card" aria-labelledby="cm-chat">

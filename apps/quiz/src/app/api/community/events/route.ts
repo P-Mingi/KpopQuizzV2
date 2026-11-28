@@ -20,5 +20,7 @@ export const POST = route({ auth: 'user', body: eventBody }, async (c) => {
   return c.svc.call('cm_event_upsert', {
     p_actor: c.user!.id, p_space: b.space, p_event: b.id ?? null, p_kind: b.kind, p_title: b.title, p_body: b.body ?? null,
     p_starts_at: b.starts_at, p_ends_at: b.ends_at, p_channel: b.channel ?? null, p_live_room_code: b.live_room_code ?? null, p_status: b.status ?? 'scheduled',
+    // R-C-22 and R-C-23: the spoiler option of the room the event opens, and the note a cancel leaves (each only when the body sends it).
+    ...(b.spoiler_room !== undefined ? { p_spoiler_room: b.spoiler_room } : {}), ...(b.cancel_note !== undefined ? { p_cancel_note: b.cancel_note } : {}),
   });
 });

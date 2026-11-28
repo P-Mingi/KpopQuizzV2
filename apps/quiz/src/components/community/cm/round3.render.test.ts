@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { copyFor } from './copy';
 import { askArticle } from './entry/hub-blocks';
 import { CommentsChatLine } from './entry/quiz-talk-entry';
-import { EventCard, cancelInfo, cancelledLine, eventMeta, eventRoomHref } from './events/event-card';
+import { EventCard, cancelInfo, cancelledLine, eventMeta, eventRoomHref, orderEvents } from './events/event-card';
 import { EventEditor, limitMessage } from './events/event-editor';
 import { overviewEvent } from './space/space-overview';
 import { GoneProvider, PostGone } from './pages/post-gone';
@@ -87,6 +87,24 @@ describe('Event cards (S33, S04, S02, S01)', () => {
     expect(overviewEvent([ended, old], NOW)?.id).toBe(2);
     expect(overviewEvent([old], NOW)).toBeUndefined();
     expect(overviewEvent([off, old], NOW)?.id).toBe(4);
+  });
+  it('R-C-22 and R-C-23 end to end: the card reads cancelled_by (a handle), cancel_note and spoiler_room from the row', () => {
+    const row = ev({ status: 'cancelled', cancelled_by: 'mingi', cancel_note: 'See you next Friday.', spoiler_room: true });
+    expect(cancelInfo(row)).toEqual({ by: 'mingi', note: 'See you next Friday.' });
+    const out = html(h(EventCard, { event: row, nowMs: NOW, cancelledByHandle: cancelInfo(row).by, cancelNote: cancelInfo(row).note }));
+    expect(out).toContain('Cancelled by @mingi. See you next Friday.');
+    expect(out).toContain('data-spoiler-room="true"');
+    expect(html(h(EventCard, { event: ev({ spoiler_room: false }), nowMs: NOW }))).not.toContain('data-spoiler-room');
+  });
+  it('a list page orders live and upcoming first, then what ended in the last 24 hours; a done event is an ended one, an old one is dropped', () => {
+    const H = 3600_000;
+    const at = (id: number, startH: number, endH: number, status: CmEventOut['status'] = 'scheduled'): CmEventOut => ev({ id, status, starts_at: new Date(NOW + startH * H).toISOString(), ends_at: new Date(NOW + endH * H).toISOString() });
+    const list = [at(1, -3, -2), at(2, 5, 6), at(3, -1, 1), at(4, -30, -26, 'done'), at(5, -4, -3, 'done'), at(6, 2, 3, 'cancelled'), at(7, -2, -1, 'cancelled')];
+    expect(orderEvents(list, NOW).map((e) => e.id)).toEqual([3, 6, 2, 1, 5]);
+  });
+  it('the overview treats a done event like an ended one for 24 hours', () => {
+    const done = ev({ id: 9, status: 'done', starts_at: new Date(NOW - 3 * 3600_000).toISOString(), ends_at: new Date(NOW - 3600_000).toISOString() });
+    expect(overviewEvent([done], NOW)?.id).toBe(9);
   });
   it('the room of an event: its channel, else #general for the kinds that happen there, else none', () => {
     expect(eventRoomHref(ev({ kind: 'comeback', channel_id: 9 }), 'stray-kids', [{ id: 9, slug: 'comeback-week' }])).toBe('/community/stray-kids/chat/comeback-week');

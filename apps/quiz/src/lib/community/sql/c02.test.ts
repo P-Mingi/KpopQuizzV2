@@ -83,7 +83,28 @@ describe('C02 file', () => {
     expect(await one(db, `select has_function_privilege('anon', 'public.cm_topic_ok(text)', 'execute')`)).toBe(false);
     expect(await one(db, `select has_function_privilege('authenticated', 'public.cm_topic_ok(text)', 'execute')`)).toBe(true);
     expect(await one(db, `select has_function_privilege('authenticated', 'public.cm_send(uuid,bigint,text,uuid,text,jsonb,jsonb,bigint,text,text,jsonb)', 'execute')`)).toBe(false);
+    // The train round (R-C-22, R-C-23): the cancel columns and one cm_event_upsert with 13 arguments.
+    expect(await one(db, `select count(*)::int from information_schema.columns where table_name = 'cm_events' and column_name in ('cancelled_by', 'cancel_note')`)).toBe(2);
+    expect(await one(db, `select count(*)::int || ',' || max(pronargs)::int from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cm_event_upsert'`)).toBe('1,13');
+    expect(await one(db, `select count(*)::int from pg_constraint where conname = 'cm_events_cancel_note_len'`)).toBe(1);
   });
+
+  it('a database that already has the first C02 (no cancel columns, the 11 argument cm_event_upsert) is upgraded in place', async () => {
+    const old = await freshDb(FILES);
+    await old.exec(`
+      alter table public.cm_events drop constraint cm_events_cancel_note_len;
+      alter table public.cm_events drop column cancelled_by, drop column cancel_note;
+      drop function public.cm_event_upsert(uuid, bigint, text, text, timestamptz, timestamptz, bigint, text, bigint, text, text, boolean, text);
+      create function public.cm_event_upsert(p_actor uuid, p_space bigint, p_kind text, p_title text, p_starts_at timestamptz, p_ends_at timestamptz,
+        p_event bigint default null, p_body text default null, p_channel bigint default null, p_live_room_code text default null, p_status text default null) returns jsonb
+        language sql as $o$ select '{}'::jsonb $o$;`);
+    expect(await one(old, `select count(*)::int from pg_proc where proname = 'cm_event_upsert'`)).toBe(1);
+    expect(await failure(old, readSql('C02-chat.sql'))).toBeNull();
+    expect(await one(old, `select count(*)::int from information_schema.columns where table_name = 'cm_events' and column_name in ('cancelled_by', 'cancel_note')`)).toBe(2);
+    expect(await one(old, `select count(*)::int || ',' || max(pronargs)::int from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cm_event_upsert'`)).toBe('1,13');
+    expect(await failure(old, readSql('C02-chat.sql'))).toBeNull();
+    await old.close();
+  }, 120_000);
 
   it('the rollback is refused while rows exist, runs on an empty database, and the file applies again', async () => {
     await world();

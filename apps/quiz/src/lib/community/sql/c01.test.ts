@@ -476,6 +476,12 @@ describe('C01-core: identity, membership, roles, spaces', () => {
     const vs = async (u: string): Promise<Record<string, any>> => (await as(db, 'authenticated', `select public.cm_viewer_state('kpop') as r`, [], u)).r as Record<string, any>;
     const fan = await vs(U.fan);
     expect(fan).toMatchObject({ onboarded: true, age_lock: 'none', rules: { version: 1, accepted_version: 1, current: true }, staff_role: null, is_staff: false });
+    // R-C-21: the two dates of "Your record" are the stored ones, as ISO UTC text with milliseconds.
+    const accepted = await one<string>(db, `select public.cm_iso(rules_accepted_at) from public.cm_profiles where user_id = $1`, [U.fan]);
+    const declared = await one<string>(db, `select public.cm_iso(declared_at) from public.cm_age where user_id = $1`, [U.fan]);
+    expect(accepted).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(declared).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect([fan.rules_accepted_at, fan.age_declared_at]).toEqual([accepted, declared]);
     expect(fan.spaces.map((s: { slug: string }) => s.slug)).toEqual(['stray-kids']);
     expect(fan.spaces[0]).toMatchObject({ role: 'member', tier: 'new', unread_dot: false, notif: 'mentions', gif_can: false, probation: false });
     expect((await vs(U.kid)).age_lock).toBe('under_15');
@@ -483,7 +489,7 @@ describe('C01-core: identity, membership, roles, spaces', () => {
     expect((await vs(U.owner))).toMatchObject({ staff_role: 'owner', is_staff: true });
     expect((await vs(U.mod)).spaces[0]).toMatchObject({ role: 'moderator', probation: true, tier: 'staff', gif_can: true });
     const none = await vs(await user(db, 'u_nostate'));
-    expect(none).toMatchObject({ onboarded: false, age_lock: 'none', rules: { accepted_version: null, current: false }, prefs: { bell_mentions: true, digest_weekly: false, gif_autoplay: true }, spaces: [] });
+    expect(none).toMatchObject({ onboarded: false, age_lock: 'none', rules_accepted_at: null, age_declared_at: null, rules: { accepted_version: null, current: false }, prefs: { bell_mentions: true, digest_weekly: false, gif_autoplay: true }, spaces: [] });
     const a = await one<number>(db, `select public.cm_audit_write(p_actor => $1, p_role => 'moderator', p_site => 'kpop', p_space => $2, p_action => 'mute', p_target_type => 'member', p_target_id => $3::text, p_target_user => $3::uuid, p_rule => 'R5', p_reason => 'x', p_bundle => 201)`, [U.sa, stay, U.fan]);
     await db.query(`insert into public.cm_sanctions (site_id, scope, space_id, user_id, kind, ends_at, action_id) values ('kpop', 'space', $1, $2, 'mute', now() + interval '1 hour', $3)`, [stay, U.fan, a]);
     expect((await vs(U.fan)).sanctions).toMatchObject([{ kind: 'mute', scope: 'space', rule: 'R5', notice_id: 201, space_id: stay }]);

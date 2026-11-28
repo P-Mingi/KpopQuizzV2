@@ -14,6 +14,7 @@
 -- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC; C01 to C07 in order, then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_staff','cm_spaces','cm_channels','cm_members','cm_profiles','cm_age','cm_mod_actions','cm_sanctions','cm_member_notes') and relrowsecurity;   expect 9
 -- Verify: select count(*) from public.cm_spaces;   expect 0
+-- Verify: select pg_get_functiondef('public.cm_viewer_state(text)'::regprocedure) like '%age_declared_at%' and pg_get_functiondef('public.cm_viewer_state(text)'::regprocedure) like '%rules_accepted_at%';   expect t
 -- Verify: select public.cm_notif_title('cm_mod', '[]'::jsonb);   expect A moderator removed your message. See why.
 -- Verify: select public.cm_notif_title('cm_appeal', '[]'::jsonb);   expect Your appeal was decided.
 -- Verify: select count(*) from public.creator_notifications where type like 'cm\_%' and title = type;   expect 0
@@ -688,6 +689,7 @@ returns int language sql immutable set search_path = public as $$
     when 'channelTopic' then 160
     when 'eventTitle' then 80
     when 'eventBody' then 500
+    when 'eventCancelNote' then 140
     when 'applicationWhy' then 300
     when 'pins' then 5
     when 'boardPins' then 3
@@ -1111,10 +1113,12 @@ returns jsonb language plpgsql stable security definer set search_path = public 
 declare
   v uuid := auth.uid(); v_onb timestamptz; v_band text; v_rv smallint; v_bell boolean; v_digest boolean; v_auto boolean; v_has boolean; v_sanc jsonb := '[]'::jsonb;
   v_spaces jsonb := '[]'::jsonb; r record; v_chat_id bigint; v_chat_seq bigint; v_read bigint; v_tier text; v_unread int; v_g text; v_staff boolean;
+  v_rules_at timestamptz; v_age_at timestamptz;
 begin
   if v is null then perform public.cm_raise('unauthorized'); end if;
-  select onboarded_at, age_band, rules_version, bell_mentions, digest_weekly, gif_autoplay into v_onb, v_band, v_rv, v_bell, v_digest, v_auto from public.cm_profiles where user_id = v;
+  select onboarded_at, age_band, rules_version, bell_mentions, digest_weekly, gif_autoplay, rules_accepted_at into v_onb, v_band, v_rv, v_bell, v_digest, v_auto, v_rules_at from public.cm_profiles where user_id = v;
   v_has := found;
+  select declared_at into v_age_at from public.cm_age where user_id = v;
   for r in select s.* from public.cm_sanctions s where s.user_id = v and s.lifted_at is null and (s.ends_at is null or s.ends_at > now()) order by s.id loop
     v_sanc := v_sanc || jsonb_build_array(jsonb_build_object('scope', r.scope, 'space_id', r.space_id, 'kind', r.kind, 'ends_at', public.cm_iso(r.ends_at),
       'notice_id', public.cm_sanction_notice(r.id), 'rule', (select a.rule from public.cm_mod_actions a where a.id = r.action_id)));
@@ -1139,6 +1143,7 @@ begin
     'onboarded', v_onb is not null,
     'age_lock', case v_band when 'u13' then 'under_13' when '13_14' then 'under_15' else 'none' end,
     'rules', jsonb_build_object('version', 1, 'accepted_version', v_rv, 'current', v_rv is not distinct from 1),
+    'rules_accepted_at', public.cm_iso(v_rules_at), 'age_declared_at', public.cm_iso(v_age_at),
     'sanctions', v_sanc,
     'prefs', jsonb_build_object('bell_mentions', coalesce(v_bell, true), 'digest_weekly', coalesce(v_digest, false), 'gif_autoplay', coalesce(v_auto, true)),
     'spaces', v_spaces, 'unread_notifications', v_unread, 'staff_role', v_g, 'is_staff', v_staff);

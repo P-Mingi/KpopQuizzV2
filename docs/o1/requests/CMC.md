@@ -118,3 +118,10 @@ TWINS.md rows for R-C-24 (insert 23k after 23h, H-23 after H-22; twins.json entr
 | 23k | /community/{space}/** (layout of the not found) | `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx` | `app/cm-k/community/[space]/[[...rest]]/layout.tsx` | `@/components/community/cm/pages/gone-layout` | components/community/cm/pages/gone-layout.tsx, post-gone.tsx | T B V C N | CMC | shared | COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label ("Nothing else from STAY space was touched."). A not-found file gets no params, a layout does. The file is shared with row H-23. |
 | H-23 | /community/lounge/** (layout of the not found) | `app/sites/[site]/cm/community/[space]/[[...rest]]/layout.tsx` | `app/cm-k/community/[space]/[[...rest]]/layout.tsx` | (none) | components/community/cm/pages/gone-layout.tsx, post-gone.tsx | Tn Bf C | CMC | local | COMMUNITY-1 board S09 state 5: the segment layout that gives the 404 of a removed post the space label ("Nothing else from STAY space was touched."). A not-found file gets no params, a layout does. The file is shared with row 23k. |
 ```
+
+## Status after the train round (ORCH, 2026-11-27)
+
+- R-C-21 done: SQL and contract in 0232622 (CMA), wired in d24d9bb (CMC): Settings prints "Rules accepted on {date}" and "Age declared on {date} ·" from `rules_accepted_at` and `age_declared_at`, a date only from data.
+- R-C-22 done: `p_spoiler_room` in `cm_event_upsert` in 0232622 (CMA), forwarded by `POST /api/community/events` and read by the card in d24d9bb (CMC). The argument is ignored for an event held in #general (no room to mark), and the editor's room kinds still send no channel, so a new room event stores nothing until a room is attached (a gap of the editor, not of the SQL).
+- R-C-23 done: `cm_list_events` returns ended (24 hours) and cancelled events with `cancelled_by` (a handle) and `cancel_note` in 0232622 (CMA); the cards and list pages read them in d24d9bb (CMC). The cancel path is `cm_event_upsert` with `p_status = 'cancelled'` and the new `p_cancel_note`.
+- R-C-24 done: TWINS rows 23k and H-23 by F0 in d804a7f.

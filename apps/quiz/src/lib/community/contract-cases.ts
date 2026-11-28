@@ -1044,6 +1044,54 @@ export const CASES: ContractCase[] = [
     ],
   },
   {
+    id: 'viewer.record-dates', title: 'the viewer state carries the date the rules were accepted and the date the age was declared (Settings, "Your record")',
+    steps: [
+      st('fresh', 'cm_viewer_state', () => ({ p_site: 'kpop' }), { check: ((r: { onboarded: boolean; rules_accepted_at: unknown; age_declared_at: unknown }) => expect([r.onboarded, r.rules_accepted_at, r.age_declared_at]).toEqual([false, null, null])) as never }),
+      st('service', 'cm_onboard', (c) => ({ p_actor: c.u('fresh'), p_birth_ym: '2000-01-01', p_rules_version: 1 }), {}),
+      st('fresh', 'cm_viewer_state', () => ({ p_site: 'kpop' }), { check: ((r: { onboarded: boolean; rules_accepted_at: string; age_declared_at: string }, c: Ctx) => {
+        expect(r.onboarded).toBe(true);
+        expect(r.rules_accepted_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+        expect(r.age_declared_at).toBe(r.rules_accepted_at);
+        expect(Math.abs(Date.parse(r.rules_accepted_at) - c.driver.now())).toBeLessThan(60_000);
+      }) as never }),
+      // One hour later the fan accepts the rules again: the rules date moves, the age date stays (the SQL driver shifts the stored dates back, the fake moves its clock forward: both give one hour).
+      st('service', 'cm_accept_rules', (c) => ({ p_actor: c.u('fresh'), p_version: 1 }), { advance: 3600_000 }),
+      st('fresh', 'cm_viewer_state', () => ({ p_site: 'kpop' }), { check: ((r: { rules_accepted_at: string; age_declared_at: string }, c: Ctx) => {
+        const gap = Date.parse(r.rules_accepted_at) - Date.parse(r.age_declared_at);
+        expect(gap).toBeGreaterThanOrEqual(3600_000);
+        expect(gap).toBeLessThan(3600_000 + 10_000);
+        expect(Math.abs(Date.parse(r.age_declared_at) - (c.driver.now() - 3600_000))).toBeLessThan(60_000);
+      }) as never }),
+    ],
+  },
+  {
+    id: 'events.spoiler-room-cancel-and-ended', title: 'an event sets the spoiler option of its room; a cancel records who and the note; the list keeps ended and cancelled events',
+    steps: [
+      st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'comeback-week', p_name: 'Comeback week', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString() }), { save: 'room' }),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'comeback', p_title: 'Comeback week', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString(), p_channel: (c.v.room as { channel: { id: number } }).channel.id, p_spoiler_room: true }), { save: 'e1', check: ((r: { event: { spoiler_room: boolean; cancelled_by: unknown; cancel_note: unknown; status: string } }) => expect([r.event.spoiler_room, r.event.cancelled_by, r.event.cancel_note, r.event.status]).toEqual([true, null, null, 'scheduled'])) as never }),
+      // A moderator is not a space admin: the spoiler option of a room stays with the admin.
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_event: (c.v.e1 as { event: { id: number } }).event.id, p_kind: 'comeback', p_title: 'Comeback week', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString(), p_spoiler_room: false }), bad('forbidden')),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_event: (c.v.e1 as { event: { id: number } }).event.id, p_kind: 'comeback', p_title: 'Comeback week', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 86400_000).toISOString() }), { check: ((r: { event: { spoiler_room: boolean } }) => expect(r.event.spoiler_room).toBe(true)) as never }),
+      st('mira', 'cm_list_events', (c) => ({ p_space: c.w.space.stay }), { check: ((r: { events: Array<{ title: string; spoiler_room: boolean; cancelled_by: unknown; cancel_note: unknown }> }) => expect(r.events.map((e) => [e.title, e.spoiler_room, e.cancelled_by, e.cancel_note])).toEqual([['Comeback week', true, null, null]])) as never }),
+      // The cancel path.
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString() }), { save: 'e2' }),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_event: (c.v.e2 as { event: { id: number } }).event.id, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_status: 'cancelled', p_cancel_note: 'x'.repeat(141) }), bad('body_invalid')),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_event: (c.v.e2 as { event: { id: number } }).event.id, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_status: 'cancelled', p_cancel_note: '  See you next Friday.  ' }), { check: ((r: { event: { status: string; cancelled_by: string; cancel_note: string } }, c: Ctx) => { expect([r.event.status, r.event.cancelled_by, r.event.cancel_note]).toEqual(['cancelled', 'lucie_stay', 'See you next Friday.']); expect(r.event.cancelled_by).not.toBe(c.u('lucie')); }) as never }),
+      st('anon', 'cm_list_events', (c) => ({ p_space: c.w.space.stay }), { check: ((r: { events: Array<{ title: string; status: string; live: boolean; cancelled_by: string | null; cancel_note: string | null }> }) => expect(r.events.map((e) => [e.title, e.status, e.live, e.cancelled_by, e.cancel_note])).toEqual([['Comeback week', 'scheduled', false, null, null], ['Office hours', 'cancelled', false, 'lucie_stay', 'See you next Friday.']])) as never }),
+      // A second save by another admin keeps the first canceller and changes the note only when one is sent.
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_event: (c.v.e2 as { event: { id: number } }).event.id, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_status: 'cancelled' }), { check: ((r: { event: { cancelled_by: string; cancel_note: string } }) => expect([r.event.cancelled_by, r.event.cancel_note]).toEqual(['lucie_stay', 'See you next Friday.'])) as never }),
+      // Back to scheduled clears both; a cancel with no note leaves the note null.
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_event: (c.v.e2 as { event: { id: number } }).event.id, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_status: 'scheduled' }), { check: ((r: { event: { status: string; cancelled_by: unknown; cancel_note: unknown } }) => expect([r.event.status, r.event.cancelled_by, r.event.cancel_note]).toEqual(['scheduled', null, null])) as never }),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_event: (c.v.e2 as { event: { id: number } }).event.id, p_kind: 'office_hours', p_title: 'Office hours', p_starts_at: new Date(c.driver.now() + 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_status: 'cancelled' }), { check: ((r: { event: { cancelled_by: string; cancel_note: unknown } }) => expect([r.event.cancelled_by, r.event.cancel_note]).toEqual(['dawoon', null])) as never }),
+      // An event that is over stays in the list for 24 hours ("Read the room"), a cancelled one goes at its end.
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_kind: 'quiz_night', p_title: 'Quiz night', p_starts_at: new Date(c.driver.now() + 2 * 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() + 3 * 3600_000).toISOString() }), { save: 'e3' }),
+      st('mira', 'cm_list_events', (c) => ({ p_space: c.w.space.stay }), { advance: 4 * 3600_000, check: ((r: { events: Array<{ title: string; status: string; live: boolean }> }) => expect(r.events.map((e) => [e.title, e.status, e.live])).toEqual([['Comeback week', 'scheduled', true], ['Quiz night', 'scheduled', false]])) as never }),
+      st('service', 'cm_event_upsert', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_event: (c.v.e3 as { event: { id: number } }).event.id, p_kind: 'quiz_night', p_title: 'Quiz night', p_starts_at: new Date(c.driver.now() - 2 * 3600_000).toISOString(), p_ends_at: new Date(c.driver.now() - 3600_000).toISOString(), p_status: 'done' }), {}),
+      st('mira', 'cm_list_events', (c) => ({ p_space: c.w.space.stay }), { check: ((r: { events: Array<{ title: string; status: string; live: boolean }> }) => expect(r.events.map((e) => [e.title, e.status, e.live])).toEqual([['Comeback week', 'scheduled', true], ['Quiz night', 'done', false]])) as never }),
+      st('mira', 'cm_list_events', (c) => ({ p_space: c.w.space.stay }), { advance: 24 * 3600_000, check: ((r: { events: Array<{ title: string }> }) => expect(r.events.map((e) => e.title)).toEqual(['Comeback week'])) as never }),
+    ],
+  },
+  {
     id: 'spaces.reads-for-guests', title: 'guests list open spaces, read a space and its public channels, never a staff room',
     steps: [
       st('anon', 'cm_list_spaces', () => ({ p_site: 'kpop' }), { check: ((r: { spaces: Array<{ slug: string; posted_today: number; staff: Array<{ role: string }> }> }) => { expect(r.spaces.map((s) => s.slug).sort()).toEqual(['lounge', 'stray-kids']); expect(r.spaces.find((s) => s.slug === 'stray-kids')?.staff.map((x) => x.role)).toContain('Owner'); }) as never }),

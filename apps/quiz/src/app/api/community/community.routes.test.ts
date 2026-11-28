@@ -33,7 +33,7 @@ import { PATCH as commentPATCH, DELETE as commentDELETE } from './comments/[id]/
 import { POST as heartsPOST } from './hearts/route';
 import { GET as blocksGET, POST as blocksPOST } from './blocks/route';
 import { GET as requestsGET, POST as requestsPOST } from './requests/route';
-import { POST as eventsPOST } from './events/route';
+import { GET as eventsGET, POST as eventsPOST } from './events/route';
 
 let d: CaseDriver & { store: FakeCommunity };
 const ORIGIN = 'https://kpopquiz.org';
@@ -399,6 +399,30 @@ describe('requests and events', () => {
     const ok = await eventsPOST(req('POST', '/api/community/events', body));
     expect(ok.status).toBe(200);
     expect(CAST.lucie!.handle).toBe('lucie_stay');
+  });
+  it('events: the spoiler option reaches the room, a cancel keeps its note, the list gives the canceller as a handle and keeps an ended event', async () => {
+    const at = (ms: number): string => new Date(d.store.now() + ms).toISOString();
+    type Ev = { id: number; title: string; status: string; live: boolean; cancelled_by: string | null; spoiler_room: boolean };
+    const ev = async (r: Response): Promise<{ event: Ev }> => (await r.json()) as { event: Ev };
+    const evs = async (r: Response): Promise<{ events: Ev[] }> => (await r.json()) as { events: Ev[] };
+    const room = (await d.call('service', 'cm_channel_create', { p_actor: d.world.user.dawoon, p_space: d.world.space.stay, p_kind: 'event', p_slug: 'comeback-week', p_name: 'Comeback week', p_starts_at: at(3600_000), p_ends_at: at(2 * 86400_000) })) as { channel: { id: number } };
+    as('dawoon');
+    const made = await ev(await eventsPOST(req('POST', '/api/community/events', { space: d.world.space.stay, kind: 'comeback', title: 'Comeback week', starts_at: at(3600_000), ends_at: at(2 * 86400_000), channel: room.channel.id, spoiler_room: true })));
+    expect(made.event).toMatchObject({ spoiler_room: true, status: 'scheduled', cancelled_by: null, cancel_note: null });
+    const hours = await ev(await eventsPOST(req('POST', '/api/community/events', { space: d.world.space.stay, kind: 'office_hours', title: 'Office hours', starts_at: at(3600_000), ends_at: at(7200_000) })));
+    expect((await eventsPOST(req('POST', '/api/community/events', { space: d.world.space.stay, id: hours.event.id, kind: 'office_hours', title: 'Office hours', starts_at: at(3600_000), ends_at: at(7200_000), status: 'cancelled', cancel_note: 'x'.repeat(141) }))).status).toBe(400);
+    const off = await ev(await eventsPOST(req('POST', '/api/community/events', { space: d.world.space.stay, id: hours.event.id, kind: 'office_hours', title: 'Office hours', starts_at: at(3600_000), ends_at: at(7200_000), status: 'cancelled', cancel_note: 'See you next Friday.' })));
+    expect(off.event).toMatchObject({ status: 'cancelled', cancelled_by: 'dawoon', cancel_note: 'See you next Friday.' });
+    session.user = null;
+    const list = await evs(await eventsGET(req('GET', `/api/community/events?space=${d.world.space.stay}`)));
+    expect(list.events.map((e: { title: string; status: string; cancelled_by: string | null; spoiler_room: boolean }) => [e.title, e.status, e.cancelled_by, e.spoiler_room])).toEqual([['Comeback week', 'scheduled', null, true], ['Office hours', 'cancelled', 'dawoon', false]]);
+    expect(JSON.stringify(list)).not.toContain(`"cancelled_by":"${d.world.user.dawoon}"`);
+    // Two days and three hours on: the cancelled event is past its end and gone, the room's event ended 3 hours ago and stays; a day later it goes too.
+    await d.advance(2 * 86400_000 + 3 * 3600_000);
+    const later = await evs(await eventsGET(req('GET', `/api/community/events?space=${d.world.space.stay}`)));
+    expect(later.events.map((e: { title: string; live: boolean }) => [e.title, e.live])).toEqual([['Comeback week', false]]);
+    await d.advance(86400_000);
+    expect((await evs(await eventsGET(req('GET', `/api/community/events?space=${d.world.space.stay}`)))).events).toEqual([]);
   });
 });
 

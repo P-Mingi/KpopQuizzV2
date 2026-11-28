@@ -14,6 +14,8 @@
 --         C04 supplies cm_filter_report and C03 the comment tables at run time (PL/pgSQL binds late).
 -- Verify: select count(*) from pg_class where relname in ('cm_messages','cm_message_edits','cm_reactions','cm_pins','cm_reads','cm_events','cm_event_reminders','cm_gif_media') and relrowsecurity;   expect 8
 -- Verify: select count(*) from pg_policies where schemaname = 'realtime' and policyname = 'cm_receive';   expect 1
+-- Verify: select count(*) from information_schema.columns where table_name = 'cm_events' and column_name in ('cancelled_by', 'cancel_note');   expect 2
+-- Verify: select count(*), max(pronargs) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cm_event_upsert';   expect 1, 13
 -- Verify: select count(*) from pg_policies where schemaname = 'realtime' and policyname = 'live_rooms_receive';   expect 1 (the Live mode policy is still there)
 -- Verify: select data_type from information_schema.columns where table_name = 'cm_messages' and column_name = 'gif';   expect jsonb
 -- Verify: select count(*) from pg_constraint where conname in ('cm_messages_gif_shape','cm_messages_gif_kind','cm_messages_has_content');   expect 3
@@ -169,6 +171,12 @@ begin
       created_at timestamptz not null default now(),
       constraint cm_events_dates_check check (ends_at > starts_at)
     );
+  end if;
+  -- COMMUNITY-1 train round (R-C-23): who cancelled an event and the note they left. Added apart from the create so a database that already has the table gets them too.
+  alter table public.cm_events add column if not exists cancelled_by uuid constraint cm_events_cancelled_by_fkey references public.profiles(id) on delete set null;
+  alter table public.cm_events add column if not exists cancel_note text;
+  if not exists (select 1 from pg_constraint where conname = 'cm_events_cancel_note_len' and conrelid = 'public.cm_events'::regclass) then
+    alter table public.cm_events add constraint cm_events_cancel_note_len check (char_length(cancel_note) <= 140);
   end if;
   create index if not exists cm_events_space_idx on public.cm_events (space_id, starts_at);
   alter table public.cm_events enable row level security;
@@ -765,15 +773,21 @@ begin
     create or replace function public.cm_event_json(e public.cm_events) returns jsonb language sql stable as $$
       select jsonb_build_object('id', e.id, 'space_id', e.space_id, 'channel_id', e.channel_id, 'kind', e.kind, 'title', e.title, 'body', e.body,
         'starts_at', public.cm_iso(e.starts_at), 'ends_at', public.cm_iso(e.ends_at), 'live_room_code', e.live_room_code, 'status', e.status,
-        'created_by', e.created_by, 'created_at', public.cm_iso(e.created_at))
+        'created_by', e.created_by, 'created_at', public.cm_iso(e.created_at),
+        'spoiler_room', coalesce((select c.spoiler_room from public.cm_channels c where c.id = e.channel_id), false),
+        'cancelled_by', (select p.username from public.profiles p where p.id = e.cancelled_by), 'cancel_note', e.cancel_note)
     $$;
   $f$;
 
+  -- The train round added two arguments (p_spoiler_room, p_cancel_note): the first signature goes, or both would stay as overloads.
+  drop function if exists public.cm_event_upsert(uuid, bigint, text, text, timestamptz, timestamptz, bigint, text, bigint, text, text);
+
   execute $f$
     create or replace function public.cm_event_upsert(p_actor uuid, p_space bigint, p_kind text, p_title text, p_starts_at timestamptz, p_ends_at timestamptz,
-      p_event bigint default null, p_body text default null, p_channel bigint default null, p_live_room_code text default null, p_status text default null) returns jsonb
+      p_event bigint default null, p_body text default null, p_channel bigint default null, p_live_room_code text default null, p_status text default null,
+      p_spoiler_room boolean default null, p_cancel_note text default null) returns jsonb
       language plpgsql security definer set search_path = public as $$
-    declare sp public.cm_spaces%rowtype; ch public.cm_channels%rowtype; e public.cm_events%rowtype;
+    declare sp public.cm_spaces%rowtype; ch public.cm_channels%rowtype; e public.cm_events%rowtype; v_note text := nullif(btrim(coalesce(p_cancel_note, '')), ''); v_status text; v_room bigint;
     begin
       perform public.cm_pre(p_actor);
       select * into sp from public.cm_spaces where id = p_space;
@@ -783,6 +797,7 @@ begin
       if p_status is not null and p_status not in ('scheduled', 'cancelled', 'done') then perform public.cm_raise('body_invalid'); end if;
       if btrim(coalesce(p_title, '')) = '' or char_length(p_title) > 80 or char_length(coalesce(p_body, '')) > 500 then perform public.cm_raise('body_invalid'); end if;
       if p_ends_at <= p_starts_at then perform public.cm_raise('duration_invalid'); end if;
+      if char_length(coalesce(v_note, '')) > 140 then perform public.cm_raise('body_invalid'); end if;
       if p_channel is not null then
         select * into ch from public.cm_channels where id = p_channel;
         if not found or ch.space_id <> sp.id or ch.kind <> 'event' then perform public.cm_raise('channel_not_found'); end if;
@@ -791,13 +806,26 @@ begin
       if p_event is not null then
         select * into e from public.cm_events where id = p_event and space_id = sp.id;
         if not found then perform public.cm_raise('not_found'); end if;
+        v_status := coalesce(p_status, e.status);
+        v_room := coalesce(p_channel, e.channel_id);
+        -- The cancel path: the first cancel records who and the note; a later save keeps the canceller and changes the note only when one is sent; any other status clears both.
         update public.cm_events set kind = p_kind, title = p_title, body = p_body, starts_at = p_starts_at, ends_at = p_ends_at, channel_id = coalesce(p_channel, channel_id),
-               live_room_code = p_live_room_code, status = coalesce(p_status, status)
+               live_room_code = p_live_room_code, status = v_status,
+               cancelled_by = case when v_status <> 'cancelled' then null when e.status <> 'cancelled' then p_actor else cancelled_by end,
+               cancel_note = case when v_status <> 'cancelled' then null when e.status <> 'cancelled' then v_note else coalesce(v_note, cancel_note) end
          where id = e.id returning * into e;
-        return jsonb_build_object('event', public.cm_event_json(e));
+      else
+        v_status := coalesce(p_status, 'scheduled');
+        v_room := p_channel;
+        insert into public.cm_events (space_id, channel_id, kind, title, body, starts_at, ends_at, live_room_code, status, created_by, cancelled_by, cancel_note)
+        values (sp.id, p_channel, p_kind, p_title, p_body, p_starts_at, p_ends_at, p_live_room_code, v_status, p_actor,
+                case when v_status = 'cancelled' then p_actor else null end, case when v_status = 'cancelled' then v_note else null end) returning * into e;
       end if;
-      insert into public.cm_events (space_id, channel_id, kind, title, body, starts_at, ends_at, live_room_code, status, created_by)
-      values (sp.id, p_channel, p_kind, p_title, p_body, p_starts_at, p_ends_at, p_live_room_code, coalesce(p_status, 'scheduled'), p_actor) returning * into e;
+      -- The spoiler option belongs to the event room (board S33): it is set on the room this event opens, by a space admin. An event held in #general has no room to mark.
+      if p_spoiler_room is not null and v_room is not null then
+        if public.cm_rank(public.cm_role_in(sp.id, p_actor)) < public.cm_rank('space_admin') then perform public.cm_raise('forbidden', jsonb_build_object('reason', 'role')); end if;
+        update public.cm_channels set spoiler_room = p_spoiler_room, updated_at = now() where id = v_room and space_id = sp.id and kind = 'event';
+      end if;
       return jsonb_build_object('event', public.cm_event_json(e));
     end $$;
   $f$;
@@ -826,9 +854,12 @@ begin
       return jsonb_build_object('events', coalesce((select jsonb_agg(public.cm_event_json(e) || jsonb_build_object(
           'reminder_count', (select count(*) from public.cm_event_reminders r where r.event_id = e.id),
           'reminded', v is not null and exists (select 1 from public.cm_event_reminders r where r.event_id = e.id and r.user_id = v),
-          'live', e.starts_at <= now()) order by e.starts_at, e.id)
+          'live', e.status = 'scheduled' and e.starts_at <= now() and e.ends_at > now()) order by e.starts_at, e.id)
         from public.cm_events e join public.cm_spaces s on s.id = e.space_id
-       where e.status = 'scheduled' and e.ends_at > now() and (p_space is null or e.space_id = p_space) and (p_site is null or s.site_id = p_site)), '[]'::jsonb));
+       where (   (e.status = 'scheduled' and e.ends_at > now() - interval '24 hours')
+              or (e.status = 'done' and e.ends_at <= now() and e.ends_at > now() - interval '24 hours')
+              or (e.status = 'cancelled' and e.ends_at > now()))
+         and (p_space is null or e.space_id = p_space) and (p_site is null or s.site_id = p_site)), '[]'::jsonb));
     end $$;
   $f$;
 
@@ -952,6 +983,10 @@ begin
   end loop;
 
   -- ---- self-check
+  if (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cm_events' and column_name in ('cancelled_by', 'cancel_note')) <> 2 then
+    raise exception 'C02 self-check: cm_events needs cancelled_by and cancel_note';
+  end if;
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cm_event_upsert') <> 1 then raise exception 'C02 self-check: cm_event_upsert must have one signature'; end if;
   if (select count(*) from pg_class where relname in ('cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders', 'cm_gif_media') and relrowsecurity and relnamespace = 'public'::regnamespace) <> 8 then
     raise exception 'C02 self-check: the 8 chat tables are not all there with RLS on';
   end if;

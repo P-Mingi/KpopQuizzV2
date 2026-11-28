@@ -471,11 +471,11 @@ Returns: `{ member, effects }`.
 
 #### `cm_event_upsert`
 
-SQL: `cm_event_upsert(p_actor uuid, p_space bigint, p_kind text, p_title text, p_starts_at timestamptz, p_ends_at timestamptz, p_event bigint = null, p_body text = null, p_channel bigint = null, p_live_room_code text = null, p_status text = null)`  
+SQL: `cm_event_upsert(p_actor uuid, p_space bigint, p_kind text, p_title text, p_starts_at timestamptz, p_ends_at timestamptz, p_event bigint = null, p_body text = null, p_channel bigint = null, p_live_room_code text = null, p_status text = null, p_spoiler_room boolean = null, p_cancel_note text = null)`  
 Grant: service role  
-Checks, in order: preamble; moderator or above (`forbidden`); title at most 80, body at most 500 (`body_invalid`); end after start (`duration_invalid`); a room must be an event room of the space and needs a space admin (`channel_not_found`, `forbidden`); an existing event of the space (`not_found`).  
-Effect: insert or update `cm_events`.  
-Returns: `{ event }`.
+Checks, in order: preamble; moderator or above (`forbidden`); title at most 80, body at most 500 (`body_invalid`); end after start (`duration_invalid`); a cancel note of at most 140 characters after trimming (`body_invalid`); a room must be an event room of the space and needs a space admin (`channel_not_found`, `forbidden`); an existing event of the space (`not_found`); a `p_spoiler_room` that is not null needs a space admin when the event has a room (`forbidden`).  
+Effect: insert or update `cm_events`. `p_spoiler_room` sets `cm_channels.spoiler_room` of the room the event opens (`p_channel`, else the event's room); an event held in #general has no room and the argument is ignored. The cancel path: a status change to `cancelled` records `cancelled_by` (the actor) and `cancel_note` (the trimmed note, null when none); a later save of a cancelled event keeps the canceller and changes the note only when one is sent; any other status clears both.  
+Returns: `{ event }` with `spoiler_room` (the room's option, false without a room), `cancelled_by` (a handle read through the profile, never the user id) and `cancel_note`.
 
 #### `cm_event_remind`
 
@@ -853,7 +853,7 @@ SQL: `cm_viewer_state(p_site text)`
 Grant: authenticated  
 Checks, in order: `auth.uid()` set.  
 Effect: none.  
-Returns: `CmViewerState`: onboarded, `age_lock` (own only), rules, active sanctions with notice ids, prefs, joined spaces with tier and unread dot, unread count, staff flags.
+Returns: `CmViewerState`: onboarded, `age_lock` (own only), rules, `rules_accepted_at` (`cm_profiles.rules_accepted_at`) and `age_declared_at` (`cm_age.declared_at`), both ISO UTC or null before onboarding and printed by Settings as "Your record", active sanctions with notice ids, prefs, joined spaces with tier and unread dot, unread count, staff flags.
 
 #### `cm_topic_ok`
 
@@ -1023,7 +1023,7 @@ SQL: `cm_list_events(p_space bigint = null, p_site text = null)`
 Grant: anon, authenticated  
 Checks, in order: none.  
 Effect: none.  
-Returns: `{ events }`: scheduled and not over, with reminder count and whether the viewer reminded.
+Returns: `{ events }`: scheduled and not over, scheduled or done and over for less than 24 hours (the Ended card, "Read the room"), and cancelled and not yet over (the Cancelled card), ordered by start, each with the reminder count, whether the viewer reminded, `live` (scheduled, started, not over), `spoiler_room`, `cancelled_by` (a handle, never a user id) and `cancel_note`.
 
 
 ## 5. Errors
@@ -1475,4 +1475,4 @@ Seven flags, all off by default, set per Vercel project (`O1_FLAGS`, `docs/o1/co
 
 `fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
 
-`contract-cases.ts` is the one list of "call, expected result or error" (96 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.
+`contract-cases.ts` is the one list of "call, expected result or error" (98 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.

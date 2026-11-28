@@ -14,7 +14,11 @@ import { reminderLabel } from '@/lib/community/floors';
 
 import { useCmViewer } from '../viewer';
 
+import { cancelInfo, eventRoomHref, orderEvents } from './event-model';
+
 import type { CmEventOut } from '@/lib/community/contract.types';
+
+export { cancelInfo, eventRoomHref, orderEvents };
 
 /** "Friday 19:00 CET" in the reader's zone. Rendered on the client only (the server has no zone). */
 export function whenLabel(startIso: string): string {
@@ -51,19 +55,6 @@ export function eventMeta(
 export function cancelledLine(handle: string | null | undefined, note: string | null | undefined): string {
   const n = note?.trim();
   return `${handle ? `Cancelled by @${handle}.` : 'Cancelled.'}${n ? ` ${n}` : ''}`;
-}
-
-/** The fields R-C-23 adds to an event row (`cancelled_by`, `cancel_note`), read defensively until the contract carries them. */
-export function cancelInfo(event: CmEventOut): { by: string | null; note: string | null } {
-  const x = event as CmEventOut & { cancelled_by?: string | null; cancel_note?: string | null };
-  return { by: x.cancelled_by ?? null, note: x.cancel_note ?? null };
-}
-
-/** The chat room of an event: its channel when the page knows the channels, else #general for the kinds that happen there. Null when unknown. */
-export function eventRoomHref(event: Pick<CmEventOut, 'kind' | 'channel_id'>, spaceSlug: string, channels?: ReadonlyArray<{ id: number; slug: string }>): string | null {
-  const ch = event.channel_id !== null ? channels?.find((c) => c.id === event.channel_id) : undefined;
-  if (ch) return `/community/${spaceSlug}/chat/${ch.slug}`;
-  return isRoomKind(event.kind) ? null : `/community/${spaceSlug}/chat/general`;
 }
 
 interface CardProps {
@@ -108,7 +99,7 @@ export function EventCard({ event, hostHandle, spaceName, siteOn, context = 'edi
   }
 
   return (
-    <div className="cm-event" data-status={event.status} data-testid="event-card">
+    <div className="cm-event" data-status={event.status} data-spoiler-room={event.spoiler_room === true ? 'true' : undefined} data-testid="event-card">
       <div className="cm-spacer" style={{ minWidth: 200 }}>
         <div className="cm-meta"><strong suppressHydrationWarning>{whenLabel(event.starts_at)}</strong>{live ? <span className="cm-pill cm-pill-live">Happening now</span> : null}{ended ? <span className="cm-pill">Ended</span> : null}{cancelled ? <span className="cm-pill cm-pill-warn">Cancelled</span> : null}</div>
         <div className="cm-h3 cm-event-title">{event.title}</div>

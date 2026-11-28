@@ -355,7 +355,7 @@ export const SIZES = {
   chatBody: 1000, chatLines: 12, commentBody: 2000, postBodyChars: 20000, titleMin: 8, titleMax: 120, summary: 600,
   blogMinWords: 150, details: 500, reason: 500, appeal: 1000, note: 500, alt: 100, pollOptionMin: 2, pollOptionMax: 6,
   pollLabel: 80, pollDaysMin: 1, pollDaysMax: 7, nameMax: 60, fandomName: 40, tagline: 120, welcome: 280,
-  channelName: 32, channelTopic: 160, eventTitle: 80, eventBody: 500, applicationWhy: 300, pins: 5, boardPins: 3,
+  channelName: 32, channelTopic: 160, eventTitle: 80, eventBody: 500, eventCancelNote: 140, applicationWhy: 300, pins: 5, boardPins: 3,
   gifPerPost: 3, historyMax: 100, aroundRadiusMax: 50, memberSearchRows: 8, reactorRows: 20, commentChildrenInline: 3,
   commentTopLevelPage: 50, boardPage: 20, historyPage: 50, eventRoomMaxDays: 7, extraRoomMessagesPerDay: 200,
   extraRoomPostersPerDay: 25, extraRoomWindowDays: 14, rulesExtraMax: 3,
