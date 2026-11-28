@@ -29,7 +29,8 @@ interface HubHeadSpec {
 
 /** The hubs audit A4 section 3 wrote a head for (BTS, the strengthened hub, has its own builder below; BABYMONSTER waits for the owner's E5 export, A1-05). */
 const HUB_HEADS: Readonly<Record<string, HubHeadSpec>> = {
-  // A4-02, A4-05, A1-06: no "(2026)"; albums and the levels for "illit discography quiz" and the long tail.
+  // A4-02, A4-05, A1-06: no "(2026)"; albums and the levels for "illit discography quiz" and the long tail. The hub owns that cluster (TARGETS.md,
+  // "{group} discography quiz": its #songs section; check S2B-ADV-02), so its head carries the words and no /q/ page is linked with them.
   illit: { topics: 'members, songs, albums and eras', closer: 'Free, no sign-up.' },
   // A1-04, A4-03: "cortis" is one letter from "cortisol" and the web results for "cortis quiz" were mostly cortisol tests, so the title and the description say K-pop.
   cortis: { testsWord: { word: 'K-pop', why: 'A4-03: tells a fan and a cortisol searcher which result this is' }, kpopFans: true, topics: 'members, songs and their debut era', closer: 'Free, no sign-up.' },

@@ -204,7 +204,9 @@ describe('the dated event line of the About section (A6-06)', () => {
 });
 
 describe('the songs and albums section (A1-08, A4-05)', () => {
-  it('lists the song and album quizzes after the quiz list, its first link the cluster anchor "{Group} discography quiz"', async () => {
+  // Check S2B-ADV-02: the hub section owns the "{group} discography quiz" cluster (TARGETS.md, #songs), so no /q/ link takes the cluster words
+  // (rulebook 15): each quiz is linked by its own card title, and the sentence names an album quiz only when one names its albums.
+  it('lists the song and album quizzes after the quiz list, each by its own title, the album quiz first in the sentence', async () => {
     hubRead.extra = [
       { ...row(1), slug: 'illit-albums-quiz', title: 'ILLIT albums and EPs', total_completions: 4, play_count: 9 },
       { ...row(2), slug: 'illit-song-test', title: 'ILLIT song test', total_completions: 30, play_count: 40 },
@@ -213,14 +215,29 @@ describe('the songs and albums section (A1-08, A4-05)', () => {
       const tree = await render(group({}));
       const [sec] = elements(tree, 'p3-songs');
       expect(sec).toBeDefined();
+      expect(sec!.id).toBe('songs');
       const text = strings(sec!.children!);
       expect(text).toContain('ILLIT songs and albums quizzes');
-      expect(text).toContain('3 ILLIT quizzes are about songs, albums and music videos. Start with the ');
+      expect(text).toContain('3 ILLIT quizzes are about songs, albums and music videos. For the discography, start with ');
       const hrefs = links(sec!.children!);
-      // The anchor goes to the quiz that names the albums, even when another song quiz is played more.
-      expect(hrefs[0]).toEqual({ href: '/q/illit-albums-quiz', text: 'ILLIT discography quiz' });
+      // The sentence links the quiz that names the albums, even when another song quiz is played more, by that quiz's own title.
+      expect(hrefs[0]).toEqual({ href: '/q/illit-albums-quiz', text: 'ILLIT albums and EPs' });
       expect(hrefs.slice(1).map((l) => l.href)).toEqual(['/q/illit-song-test', '/q/illit-quiz-number-2', '/q/illit-albums-quiz']);
-      expect(hrefs.some((l) => l.text === 'ILLIT quiz')).toBe(false);
+      expect(hrefs.some((l) => /discography quiz|^ILLIT quiz$/i.test(l.text))).toBe(false);
+    } finally {
+      hubRead.extra = [];
+    }
+  });
+
+  it('without an album or discography quiz, the sentence links none and the list keeps the card titles', async () => {
+    hubRead.extra = [{ ...row(2), slug: 'illit-song-test', title: 'ILLIT song test', total_completions: 30, play_count: 40 }];
+    try {
+      const tree = await render(group({}));
+      const [sec] = elements(tree, 'p3-songs');
+      const text = strings(sec!.children!);
+      expect(text).toContain('2 ILLIT quizzes are about songs, albums and music videos, most played first.');
+      expect(text).not.toMatch(/discography/);
+      expect(links(sec!.children!).map((l) => l.href)).toEqual(['/q/illit-song-test', '/q/illit-quiz-number-2']);
     } finally {
       hubRead.extra = [];
     }

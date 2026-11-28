@@ -1,8 +1,10 @@
-// SEO-2B, A1-08 and A4-05 (rulebook 1.3, 8.2): "{group} discography quiz" has no owner (illit 329 impressions, twice 191, seventeen 185, enhypen
-// 151 in 3 months), under the 300 a group variant needs for its own page. So no new URL: the hub gets a section "{Group} songs and albums quizzes"
-// (audit A4-05, a filter of its own quizzes by topic) whose first sentence links the group's most played song or album quiz with the anchor
-// "{Group} discography quiz" (audit A1-08), the target TARGETS.md names for the cluster. The topic is read from the quiz titles (lib/hubs/topics.ts),
-// never from a typed label. Pure module.
+// SEO-2B, A1-08, A4-05 and A4-14 (rulebook 1.1, 1.3, 8.2, 15): "{group} discography quiz", "{group} songs quiz", "{group} song test" and "{group}
+// album quiz" have one owner, the hub /{group}-quiz, in its section "{Group} songs and albums quizzes" (#songs; TARGETS.md, check S2B-ADV-02). Each
+// group is under the 300 impressions a group variant needs for its own page (illit 329, twice 191, seventeen 185, enhypen 151 in 3 months for
+// "discography quiz"), the hub already ranks for them (A4-14: "twice discography quiz" at position 4.72) and its head names songs and albums
+// (A4-05, A4-14). So no new URL, and no /q/ page takes the cluster words: the section lists the group's song and album quizzes (a filter of the
+// hub's own list by topic, read from the titles, lib/hubs/topics.ts, never from a typed label), each linked by its own card title, and its first
+// sentence points to an album or discography quiz only when one names its albums or discography, again by its own title. Pure module.
 
 import { topicOf } from '@/lib/hubs/topics';
 
@@ -13,13 +15,16 @@ export interface SongsQuiz { slug: string; title: string; total_completions: num
 export const SONGS_MIN = 2;
 /** The most the section lists (the full list stays the hub's quiz list). */
 export const SONGS_MAX = 6;
+/** The id of the section: the cluster's place on the hub (TARGETS.md, "{group} discography quiz"). */
+export const SONGS_SECTION_ID = 'songs';
 
-const ALBUM_WORDS = /\b(discography|albums?|eps?|b-sides?|tracks?)\b/i;
+/** A title that names the albums or the discography (an EP is an album format); "tracks" or "b-sides" alone do not. */
+const ALBUM_WORDS = /\b(discography|albums?|eps?)\b/i;
 
 export interface SongsSection<Q extends SongsQuiz = SongsQuiz> {
   title: string;
-  /** The quiz the "{Group} discography quiz" anchor links: the most played one that names albums or the discography, else the most played song quiz. */
-  discography: Q;
+  /** The most played quiz whose title names the albums or the discography, or null when none does (the sentence then names none). */
+  discography: Q | null;
   /** The song and album quizzes, most played first, at most SONGS_MAX. */
   quizzes: Q[];
   /** All of them (the count the sentence prints is the length of the published list it reads). */
@@ -31,9 +36,6 @@ const plays = (q: SongsQuiz): number => q.total_completions || q.play_count;
 export function songsSection<Q extends SongsQuiz>(name: string, list: readonly Q[]): SongsSection<Q> | null {
   const songs = list.filter((q) => topicOf(q.title) === 'songs').sort((a, b) => plays(b) - plays(a) || a.slug.localeCompare(b.slug));
   if (songs.length < SONGS_MIN) return null;
-  const discography = songs.find((q) => ALBUM_WORDS.test(q.title)) ?? songs[0]!;
+  const discography = songs.find((q) => ALBUM_WORDS.test(q.title)) ?? null;
   return { title: `${name} songs and albums quizzes`, discography, quizzes: songs.slice(0, SONGS_MAX), total: songs.length };
 }
-
-/** The anchor of the cluster (TARGETS.md, "{group} discography quiz"). */
-export const discographyAnchor = (name: string): string => `${name} discography quiz`;

@@ -37,7 +37,7 @@ import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { gamesSectionProps } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
 import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
-import { discographyAnchor, songsSection } from '@/lib/seo/hub-songs';
+import { SONGS_SECTION_ID, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
 import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
@@ -307,15 +307,23 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // SEO-2B (lib/seo/games-lead.ts, check S2B-G7): A6-15 option A, the audit's default pending the owner's choice, moves the "{Group} games" section
   // first on ILLIT and CORTIS; A6-09 only opens it with its formats, so on Stray Kids it keeps its place.
   const gamesLeadProp = slots ? {} : gamesSectionProps(g.slug);
-  // SEO-2B, A1-08 and A4-05 (lib/seo/hub-songs.ts): the "{Group} songs and albums quizzes" section, right after the quiz list, whose first link is
-  // the cluster anchor "{Group} discography quiz" (TARGETS.md). Only on a group hub with two song or album quizzes or more.
+  // SEO-2B, A1-08, A4-05 and A4-14 (lib/seo/hub-songs.ts): the "{Group} songs and albums quizzes" section, right after the quiz list, the place on the
+  // hub of the "{group} discography quiz" cluster (TARGETS.md, #songs; check S2B-ADV-02). Each quiz is linked by its own card title, never by the
+  // cluster words (rulebook 15); the sentence names an album quiz only when one names its albums or discography. Only on a group hub with two song or
+  // album quizzes or more.
   const songsSec = slots || category || plus ? null : songsSection(g.name, quizzes);
   const songsBlock = songsSec ? (
-    <section className="ux-sec p3-songs" aria-labelledby="p3-songs-h">
+    <section className="ux-sec p3-songs" id={SONGS_SECTION_ID} aria-labelledby="p3-songs-h">
       <SectionHeader id="p3-songs-h" title={songsSec.title} icon="music" />
       <p>
-        {`${songsSec.total} ${g.name} ${songsSec.total === 1 ? 'quiz is' : 'quizzes are'} about songs, albums and music videos. Start with the `}
-        <Link href={`/q/${songsSec.discography.slug}`} prefetch={false}>{discographyAnchor(g.name)}</Link>.
+        {`${songsSec.total} ${g.name} ${songsSec.total === 1 ? 'quiz is' : 'quizzes are'} about songs, albums and music videos`}
+        {songsSec.discography ? (
+          <>
+            {'. For the discography, start with '}
+            <Link href={`/q/${songsSec.discography.slug}`} prefetch={false}>{cardAnchorTitle({ title: songsSec.discography.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: songsSec.discography.quiz_type, difficulty: songsSec.discography.difficulty })}</Link>
+            {'.'}
+          </>
+        ) : ', most played first.'}
       </p>
       <ul className="p3-songs-list">
         {songsSec.quizzes.map((q) => (
