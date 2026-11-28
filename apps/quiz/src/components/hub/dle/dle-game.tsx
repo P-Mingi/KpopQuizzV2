@@ -674,7 +674,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
               </div>
             </div>
             <DleAfter locale={locale} game={game} quizHref={quizHref} blindHref={blindHref} parentLabel={targetShown} kpopName={kpopName} allDone={allDone} clockText={clock(left)} />
-            {communityHref ? <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={communityHref}>{"Talk about today's Kpopdle in the K-pop Lounge"}</a></p> : null}
+            {communityHref ? <p style={{ marginTop: 12 }} data-testid="dle-community-link"><a className="ux-lnk" href={communityHref}>{locale === 'fr' ? 'Parle du Kpopdle du jour dans le K-pop Lounge' : "Talk about today's Kpopdle in the K-pop Lounge"}</a></p> : null}
             {cardsHref ? <p style={{ marginTop: 12 }} data-testid="dle-cards-link"><a className="ux-lnk" href={cardsHref}>{locale === 'fr' ? 'Ouvre des paquets de cartes gratuits sur KpopCards' : 'Open free card packs on KpopCards'}</a></p> : null}
           </div>
         </section>
