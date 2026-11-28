@@ -32,7 +32,7 @@ describe('Who is CORTIS? (A1-09)', () => {
   const a = article('who-is-cortis');
 
   it('writes CORTIS everywhere a reader sees the name, within the title and description limits', () => {
-    expect(a.title).toBe('Who Is CORTIS? Members, Debut and Fandom Name');
+    expect(a.title).toBe('Who Is CORTIS? Members, Debut and Name Meaning');
     expect((a.title + SUFFIX).length).toBeLessThanOrEqual(60);
     expect(a.description.length).toBeGreaterThanOrEqual(120);
     expect(a.description.length).toBeLessThanOrEqual(160);
@@ -45,9 +45,9 @@ describe('Who is CORTIS? (A1-09)', () => {
     // Shown under the H1 and used as the meta and JSON-LD description: one primary phrase with the title (rulebook 2.1).
     expect(a.description.startsWith('Who is CORTIS?')).toBe(true);
     expect(a.title.toLowerCase().startsWith('who is cortis?')).toBe(true);
-    // The fandom name rests on Wikipedia alone: the description names its source, never the name as a plain fact.
-    expect(a.description).not.toMatch(/Coer/i);
-    expect(a.description).toMatch(/fandom name Wikipedia reports/);
+    // The fandom name rests on Wikipedia alone (rulebook 5.4, check S2B-ADV-05): neither the head nor the FAQ states it or promises it.
+    expect(JSON.stringify([a.title, a.description, a.faq])).not.toMatch(/Coer|fandom name/i);
+    expect(a.faq.find((f) => f.question === 'What does the name CORTIS mean?')!.answer).toMatch(/^The name CORTIS is made of letters taken from the phrase 'Color Outside the Lines'/);
   });
 
   it('the body names CORTIS, answers the debut question first with the date and links Wikipedia and the Wikidata item next to the facts', async () => {
@@ -60,9 +60,12 @@ describe('Who is CORTIS? (A1-09)', () => {
     expect(debut).toMatch(/^>When did CORTIS debut\?CORTIS debuted on August 18, 2025 under BigHit Music/);
     expect(html).toContain('href="https://en.wikipedia.org/wiki/Cortis"');
     expect(html).toContain(`href="https://www.wikidata.org/wiki/${groupGeneration('cortis')!.wikidata}"`);
-    // The fandom name rests on one allowed source: the page attributes it.
-    expect(text).toContain('Wikipedia reports that the group announced its fandom name, Coer, on Weverse');
-    expect(a.faq.find((f) => f.question === 'What is the CORTIS fandom name?')!.answer).toMatch(/^Wikipedia reports/);
+    // The fandom name rests on one allowed source: the body says a fandom name was announced, sourced, and never prints the name.
+    expect(text).not.toMatch(/Coer/i);
+    const fandom = html.split('id="fandom-name"')[1]!.split('</p>')[0]!.replace(/<[^>]+>/g, '');
+    expect(fandom).toMatch(/^>Does CORTIS have a fandom name\?Yes\. The group announced its fandom name on Weverse/);
+    expect(html.split('id="fandom-name"')[1]!.split('</p>')[0]).toContain('href="https://en.wikipedia.org/wiki/Cortis"');
+    expect(html).toContain('href="/editorial-policy"');
   });
 
   it('the change is in the dated corrections log, and the update date says the body changed', () => {

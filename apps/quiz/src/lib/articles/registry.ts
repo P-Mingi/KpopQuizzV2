@@ -6,12 +6,14 @@ export const ARTICLES: ArticleMeta[] = [
   {
     slug: 'who-is-cortis',
     // SEO-2B, A1-09 (rulebook 2.5): the official stylization CORTIS (lib/seo/official-name.ts), every fact of the body linked to its source,
-    // the debut question answered in its first sentence. The fandom name rests on Wikipedia alone, so the page, the FAQ and the description
-    // (shown under the H1, and the meta and JSON-LD description) attribute it; the description opens with the primary phrase of the title
-    // and the TARGETS row "who is cortis" (rulebook 2.1, check S2B-G5).
-    title: 'Who Is CORTIS? Members, Debut and Fandom Name',
+    // the debut question answered in its first sentence; the description opens with the primary phrase of the title and the TARGETS row "who is
+    // cortis" (rulebook 2.1, check S2B-G5). The fandom name is a load-bearing fact that needs two agreeing sources, one official or Wikidata
+    // (rulebook 5.4): among the allowed sources only Wikipedia gives it (citing Topstarnews, a lead), Wikidata has no fandom claim on the item,
+    // the Weverse notice and the official site could not confirm it (check S2B-ADV-05). So no title, description, FAQ or body sentence states
+    // it: the body says the group announced a fandom name on Weverse, and the title promises the name meaning instead, which the body answers.
+    title: 'Who Is CORTIS? Members, Debut and Name Meaning',
     description:
-      'Who is CORTIS? Meet the members, the August 2025 debut under BigHit Music, what the name means and the fandom name Wikipedia reports, plus a CORTIS quiz.',
+      'Who is CORTIS? Meet the five members, the August 2025 debut under BigHit Music, what the name CORTIS means and where to take a CORTIS quiz.',
     category: 'guide',
     publishedAt: '2026-09-21',
     updatedAt: '2026-11-28',
@@ -39,9 +41,9 @@ export const ARTICLES: ArticleMeta[] = [
           "CORTIS debuted on August 18, 2025 under BigHit Music with the single 'What You Want'.",
       },
       {
-        question: 'What is the CORTIS fandom name?',
+        question: 'What does the name CORTIS mean?',
         answer:
-          "Wikipedia reports that the group announced its fandom name, Coer, on Weverse: a blend of the group's name and the word 'core', meant to show fans as the group's support.",
+          "The name CORTIS is made of letters taken from the phrase 'Color Outside the Lines'. According to the group's agency, it stands for thinking freely, beyond the norms and expectations set by society.",
       },
     ],
   },

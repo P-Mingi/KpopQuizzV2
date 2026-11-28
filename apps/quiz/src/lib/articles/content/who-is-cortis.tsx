@@ -8,8 +8,9 @@ import { groupGeneration } from '@/lib/generations/generations';
 //   members, label, debut date: Wikipedia ("formed by BigHit Music in 2025 ... five members: James, Juhoon, Martin, Seonghyeon, and Keonho ...
 //     debuted on August 18, 2025 with the single 'What You Want'") and Wikidata (5 members, record label Big Hit Music, inception 2025-08-18);
 //   third BigHit Music group after BTS and Tomorrow X Together, the pre-debut single Go!, the treadmill choreography, the name: Wikipedia;
-//   the fandom name: Wikipedia only (it cites Topstarnews, a lead; the Weverse notice cannot be read by a script), so the page attributes it
-//     to Wikipedia instead of stating it as checked twice (rulebook 5.4: a vaguer true sentence).
+//   the fandom name: Wikipedia only (it cites Topstarnews, a lead; Wikidata has no fandom claim on the item; the Weverse notice and the
+//     official sites could not be read or do not give it), so the page does not state it (rulebook 5.4, check S2B-ADV-05): it says, after
+//     Wikipedia, that the group announced a fandom name on Weverse (a vaguer true sentence), and says why the name is not printed.
 // Members are named by stage name only (rulebook 6.1 and 6.2): no ages, no per-member facts.
 
 const WIKIPEDIA = 'https://en.wikipedia.org/wiki/Cortis';
@@ -33,7 +34,7 @@ export function ArticleBody(): React.ReactElement {
         CORTIS is a five-member boy band formed by BigHit Music, the label of BTS and TOMORROW X TOGETHER. They debuted on August 18,
         2025 with the single &quot;What You Want&quot;, and their members are James, Juhoon, Martin, Seonghyeon and Keonho
         <Sources />. If you keep seeing the name and want the short version before you test yourself, this is who CORTIS are, what their
-        name and fandom name mean, and where to play a CORTIS quiz.
+        name means, and where to play a CORTIS quiz.
       </p>
 
       <h2 id="who-are-the-members">Who are the members of CORTIS?</h2>
@@ -63,11 +64,11 @@ export function ArticleBody(): React.ReactElement {
         behind a group name is a favourite way for quiz makers to catch out fans who only know the songs.
       </p>
 
-      <h2 id="what-is-coer">What is the CORTIS fandom name?</h2>
+      <h2 id="fandom-name">Does CORTIS have a fandom name?</h2>
       <p>
-        Wikipedia reports that the group announced its fandom name, Coer, on Weverse: a blend of the group&apos;s name and the word
-        &quot;core&quot;, pronounced like it, meant to show fans as the group&apos;s support<Sources wikidata={false} />. If you have seen
-        &quot;are you a real Coer&quot; style quizzes going around, that is where the word comes from.
+        Yes. The group announced its fandom name on Weverse<Sources wikidata={false} />. This page will print it once a second source
+        confirms it, such as the group&apos;s own notice or Wikidata, because a fandom name is one of the facts our{' '}
+        <Link href="/editorial-policy">editorial policy</Link> checks in two sources.
       </p>
       <div className="art-cta-inline">
         <Link href="/cortis-quiz" className="art-cta-btn">CORTIS quiz</Link>

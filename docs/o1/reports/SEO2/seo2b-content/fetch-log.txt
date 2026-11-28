@@ -30,3 +30,5 @@
 2026-11-28T16:06:10Z https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content|ids|timestamp&rvslots=main&titles=MBC_Gayo_Daejejeon&format=json&redirects=1 -> fetch/wp-MBC_Gayo_Daejejeon.json (   75508 bytes)
 2026-11-28T17:21:26Z wbsearchentities Babymons7er -> wd-search-babymons7er.json
 2026-11-28T17:21:33Z https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q125130952&props=labels|claims&languages=en&format=json -> wd-Q125130952.json
+2026-11-28T18:34:34Z https://ibighit.com/cortis/ -> s2b-fix/fetch/ibighit.com_cortis_.html (    6394 bytes, HTTP 403; review fix S2B-ADV-05, a second official source for the CORTIS fandom name: none)
+2026-11-28T18:34:42Z https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Coer&language=en&limit=10&format=json -> s2b-fix/fetch/wd-search-coer.json (    4270 bytes; no item for the fandom name; Q135668928 has no fandom claim in fetch/wd-groups-1.json)
