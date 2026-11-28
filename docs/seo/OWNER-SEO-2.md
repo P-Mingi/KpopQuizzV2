@@ -1,31 +1,40 @@
-# SEO-2 owner conditions
+# SEO-2 : les clics et les décisions du propriétaire
 
-Things SEO-2A leaves to the owner, with the condition written down so nothing is filled without it.
+Ce que SEO-2A laisse au propriétaire, dans l'ordre, avec la condition écrite pour que rien ne soit rempli sans elle. Chaque ligne cite l'identifiant de l'audit (A1 à A7) ou de la relecture (R1, R2).
 
-## T-08: before a localized blind test landing is listed (LANDING_REVIEW.fr, es or id set)
+## 1. Avant la fusion de SEO-2A
 
-Today `LANDING_REVIEW` in `apps/quiz/src/lib/growth/bt-landing.ts` is null for fr, es and id, so the localized landings are noindex, outside the sitemap, and the hreflang set is English plus x-default. Nothing to do until a native review is recorded.
+1. **R1-G6, la couverture de repli de General K-pop (décision écrite).** `GENERAL_KPOP_FALLBACK_COVER` (`apps/quiz/src/lib/ux-v1/a0/general-kpop-cover.ts`, ton choix du 2026-11-04) est la couverture qu'un créateur a envoyée pour un autre quiz (« K-pop company quiz - match the group to the label ») ; sa licence n'est enregistrée nulle part, et une couverture de quiz sur les labels peut porter des logos de label (règle 6.6). Elle s'affiche sur chaque carte General K-pop sans couverture (lignes de l'accueil, /general-kpop-quiz, pages thématiques), plus dans les images de partage. Réponds par écrit, une des deux :
+   - **« Je confirme »**, avec qui l'a envoyée et avec quels droits (et qu'aucun logo n'y figure) : la PR la nomme comme la seule exception connue (la ligne est prête dans `docs/o1/requests/SEO2.md`, section R1-G6) ;
+   - **« Retire »** : une ligne de code (`generalKpopFallbackCover` renvoie null, la couverture typographique revient) et les cinq tests qui fixent ton choix changent sous ta demande, dans le même commit.
+2. **R1-G4, le nombre de quiz OtakuQuiz sous le plancher.** Les quiz d'OtakuQuiz de moins de 5 questions passent en noindex,follow et sortent de `/anime/sitemap.xml` dès la fusion (A7-12, sans interrupteur ; ils restent jouables et liés). Lance dans l'éditeur SQL de Supabase (lecture seule) : `select count(*) from public.quizzes where site_id = 'anime' and status = 'published' and jsonb_array_length(questions::jsonb) < 5;` et donne le nombre : il remplace N dans la raison (c) du corps de la PR.
+3. **A7-04, les fichiers de public/idols** : ton choix A ou B (section « A7-04 » plus bas).
 
-Before setting `LANDING_REVIEW.fr` (or es, id), both must hold:
+## 2. Après le déploiement de SEO-2A
 
-1. The server HTML of `/fr/blind-test-kpop` says `lang="fr"` (today the shared root layout sends `lang="en"`).
-2. The response carries `Content-Language: fr`. The hub build already sends it on `/fr/:path*` (A3-09); the kpop build does not, so a rule for the kpop build is needed first.
+1. **A7-11, l'index des sitemaps.** Search Console (propriété kpopquiz.org), Sitemaps : ajoute `https://kpopquiz.org/sitemaps/index.xml` (il nomme les 8 segments : quizzes, hubs, blindtest, articles, games, pages, trivia, verse) et garde `/sitemap.xml`. Bing Webmaster Tools, Sitemaps : la même adresse. Le fichier robots.txt de kpopquiz.org la nomme déjà.
+2. **R1-G8, les pages /q/ renommées (IndexNow).** Les pages /q/ dont le titre, le H1 et la description changent avec A7-01 gardent leur lastmod, donc le diff d'IndexNow ne les envoie pas. Lance la requête en lecture seule de `docs/o1/requests/SEO2.md` (section R1-G8), exporte le résultat en `retitle-quizzes.csv`, puis depuis `apps/quiz` : `npx tsx src/lib/seo/retitled-list.cli.ts --quizzes retitle-quizzes.csv > retitled-urls.txt`. Envoie le fichier une fois : par l'entrée `kpop_urls` du workflow IndexNow si ORCH l'a ajoutée, sinon dans Bing Webmaster Tools, URL Submission (colle la liste, 100 adresses au plus par envoi).
+3. **A6-14, le compte périmé de /quizzes.** Search Console, Inspection de l'URL, « Tester l'URL en direct » sur `https://kpopquiz.org/quizzes` ; lis le titre rendu. Le code lit le compte en direct (`getPublicStatsOrNull`, mis en cache une heure, page en ISR d'une heure) : un titre qui dit encore « 430+ » vient d'une page en cache qui ne se régénère pas. Dans ce cas : Vercel, projet kpopquiz, Deployments, redéploie la production (ou purge le cache de /quizzes), puis refais le test en direct. Si le titre reste périmé, envoie la ligne d'erreur de `/quizzes.rsc` des Runtime Logs : un worker cherche pourquoi la régénération horaire échoue.
+4. **A7-14, le sitemap de bunnyverse.org.** Vercel, projet du hub : vérifie que le déploiement de production est au niveau de la PR #254 ou après, et que `NET_CARDS` est réglé comme tu le veux. Le code liste déjà `/about` dans `/sitemap-hub.xml`, et `/kpopcards`, `/kpopcards/odds`, `/kpopcards/help` avec `NET_CARDS=1` (sans lui, ces pages répondent 404 et restent hors du sitemap). Ensuite, ouvre `https://bunnyverse.org/sitemap-hub.xml` : les 4 adresses y figurent. Aucun changement par un agent.
+5. **T-11, l'erreur `not iterable`.** L'erreur `(intermediate value) is not iterable` de `/[slug]` a été durcie dans le code (lecture des comptes de l'équipe, liste de l'équipe des commentaires de groupe), sans pouvoir être fixée à une ligne sans les source maps de Vercel. Après le déploiement : Vercel, Runtime Logs ou Errors, filtre `/[slug]` et le texte `not iterable`, et confirme qu'elle cesse. Si elle continue, envoie la ligne de la pile.
+6. **A7-18 (facultatif)** : Facebook Sharing Debugger, « Scrape again », sur 2 ou 3 hubs (section « A7-18 » plus bas).
 
-`zones.test.ts`, block "a reviewed French landing needs Content-Language fr first (T-08)", fails when `LANDING_REVIEW.fr` is filled and the kpop build has no `Content-Language: fr` answer for `/fr/blind-test-kpop`. Point 1 (lang in the HTML) is not tested; check it by hand.
+## 3. Tes décisions (rien ne change sans ta réponse)
 
-## T-11: after the SEO-2A deploy
+- **T-05, /daily sur kpopquiz.org.** `DAILY_HUB` est éteint sur kpopquiz.org : `/daily` répond par une redirection 307 vers le quiz du jour (une cible qui change chaque jour), et le pied de page de toutes les pages la lie (« Daily quiz »). Choisis : **allumer `DAILY_HUB=1`** sur le projet kpop (la page existe : un vrai H1, un bloc réponse, le tableau des 7 derniers quiz, un BreadcrumbList ; elle entre seule dans le sitemap et porte le cluster « daily kpop quiz » de TARGETS.md), ou **le laisser éteint** et accepter `/daily` comme un raccourci non indexé (alors les liens internes « daily » devraient viser une page stable ; dis-le et un worker les change). Rien n'a été changé par un agent.
+- **A7-05, les pages dérivées restantes.** SEO-2A a rétrogradé les 39 pages dérivées à 0 clic (noindex,follow, hors du sitemap). Les 37 qui ont au moins 1 clic et moins de 300 impressions sont listées dans `docs/o1/reports/SEO2/low-demand-lists.md`, section 1. Réponds « go » ou donne les slugs à garder ; un go est une modification de `DEMAND_DEMOTED` dans `apps/quiz/src/lib/seo/demand-gate.ts`.
+- **A7-06, le plancher de qualité des quiz de fans (un interrupteur, éteint).** Codé dans `apps/quiz/src/lib/seo/ugc-quality-floor.ts`, derrière `NET_UGC_FLOOR=1` sur le projet kpop (Vercel, Production). Dans l'ordre : 1. lance les deux commandes de `docs/o1/reports/SEO2/low-demand-lists.md`, section 2, et lis la liste ; 2. change un seuil dans les constantes si tu veux ; 3. charge l'export de Search Console (`--write-data`, un commit) : sans lui, seul le nombre de questions (moins de 5) peut s'appliquer ; 4. règle `NET_UGC_FLOOR=1` et redéploie. Pour l'éteindre, retire la variable. Les pages quittent l'index (noindex,follow) et le sitemap ensemble.
+- **A7-06, les doublons exacts.** Les quiz de fans en double exact (même groupe, 80 pour cent des questions égales) sont fusionnés par une 301 via `QUIZ_MERGES`, pas mis sous le plancher. Les étapes : `docs/o1/reports/SEO2/low-demand-lists.md`, section 3. Aucun agent n'a fusionné : une fusion retire une URL pour de bon et demande les données de production.
+- **A7-10, l'option noimageindex** (section « A7-10 » plus bas).
+- **T-08, avant de lister une page de blind test traduite** (quand `LANDING_REVIEW.fr`, `es` ou `id` sera rempli). Aujourd'hui `LANDING_REVIEW` (`apps/quiz/src/lib/growth/bt-landing.ts`) vaut null pour fr, es et id : les pages traduites sont noindex, hors du sitemap, et le jeu hreflang est l'anglais plus x-default. Rien à faire tant qu'aucune relecture native n'est enregistrée. Avant de remplir `LANDING_REVIEW.fr` (ou es, id), deux conditions : 1. le HTML servi de `/fr/blind-test-kpop` dit `lang="fr"` (aujourd'hui la mise en page commune envoie `lang="en"`) ; 2. la réponse porte `Content-Language: fr` (le build du hub l'envoie déjà sur `/fr/:path*`, A3-09 ; le build kpop non, il lui faut d'abord une règle). Le test `zones.test.ts`, bloc « a reviewed French landing needs Content-Language fr first (T-08) », échoue si `LANDING_REVIEW.fr` est rempli sans cette règle. Le point 1 (lang dans le HTML) n'est pas testé : vérifie-le à la main.
 
-The `(intermediate value) is not iterable` error on `/[slug]` was hardened in code (editorial accounts read, group comments team list) but not pinned to one line without the Vercel source maps. After the deploy, open Vercel, Runtime Logs or Errors, filter `/[slug]` and the text `not iterable`, and confirm it stops. If it continues, send the stack trace line.
+## 4. Le statut des identifiants sans trace (relecture R1-G9)
 
-## A7-05: the derived pages that remain
-
-SEO-2A demoted the 39 variant pages with 0 clicks (noindex,follow, out of the sitemap). The 37 with 1 or more clicks and under 300 impressions are listed in `docs/o1/reports/SEO2/low-demand-lists.md`, section 1. Answer "go" or the slugs to keep; a go is one edit of `DEMAND_DEMOTED` in `apps/quiz/src/lib/seo/demand-gate.ts`.
-
-## A7-06: the quality floor of the fan quizzes (a switch, off)
-
-Coded in `apps/quiz/src/lib/seo/ugc-quality-floor.ts`, behind `NET_UGC_FLOOR=1` on the kpop project (Vercel, Production). Order: 1. run the two commands of `docs/o1/reports/SEO2/low-demand-lists.md`, section 2, and read the list; 2. change a threshold in the constants if wanted; 3. load the Search Console export (`--write-data`, one commit), without it only the question count (under 5) can apply; 4. set `NET_UGC_FLOOR=1` and redeploy. To turn it off, remove the variable. The pages leave the index (noindex,follow) and the sitemap together.
-
-Duplicates (A7-06, owner decision): exact duplicate fan quizzes (same group, 80 percent of the prompts equal) are merged with a 301 through `QUIZ_MERGES`, not floored. Steps: `docs/o1/reports/SEO2/low-demand-lists.md`, section 3. Nothing was merged by an agent: a merge removes a URL for good and needs production data.
+- **T-05** : laissé au propriétaire (section 3, aucune modification de code).
+- **T-06** : rejeté pour le fragment. Le mode du jour reste dans la requête (`?daily=quiz`) : la série (streak) le lit dans `window.location.search` (`quiz-player.tsx`, `quiz-run.tsx`, `results.tsx`), un fragment la casserait. L'audit dit lui-même que si la requête doit rester, il n'y a rien d'autre à faire, la canonique étant juste. Fait : chaque variante `?daily=` nomme l'URL propre `/q/{slug}` comme canonique, ce que fixe `daily-canonical.test.ts` (S3, A3-14). Le paramètre `from=home` reste : la mesure d'audience le lit (`lib/analytics.ts`).
+- **A7-14** : le code était déjà juste ; laissé au propriétaire (section 2, point 4 : le déploiement du hub et `NET_CARDS`).
+- **A6-14** : la source du compte est le cache de la page, pas son texte ; laissé au propriétaire (section 2, point 3 : test en direct, puis redéploiement ou purge).
+- **A7-11** : fait dans le code (`/sitemaps/index.xml` et sa ligne dans robots.txt, commit 16d5dfb) ; l'envoi dans Search Console et Bing est ton clic (section 2, point 1).
 
 ## A7-04 : les photos de public/idols (en français, choix du propriétaire)
 
@@ -56,6 +65,8 @@ Fait dans SEO-2A : `/api/og/group/{slug}` (hubs, pages trivia et jeux d'un group
 
 La carte de partage d'un espace KpopVerse (`/api/og/verse/{slug}`) ne dessine plus de logo non plus : les initiales du groupe sur ses couleurs, et la marque KpopVerse. La page /{groupe}-trivia (non sourcée) affiche le même nombre de quiz que sa carte de partage (les quiz publiés que le hub liste), et non plus `quiz_count`.
 
+Correction de la relecture (R1-G2, R1-G3) : ce nombre est lu par une seule fonction, `hubPublishedCount` (`apps/quiz/src/lib/seo/hub-count.ts`). Le bloc réponse de la page /{groupe}-trivia le dit aussi (il disait encore `quiz_count`), et le titre, la description et og:description de chaque hub non figé le disent maintenant, comme son corps ; un hub qui ne liste aucun quiz passe en noindex,follow, comme le sitemap le laissait déjà dehors. Les 12 hubs figés (`top-clicks-freeze.ts`) gardent `quiz_count` dans leur tête jusqu'à SEO-2B : là où le compteur et la liste diffèrent, leur tête et leur corps disent deux nombres jusqu'au 3 décembre.
+
 Après le déploiement, rien à faire pour Google (mêmes URL d'images). Facultatif, pour les messageries : Facebook Sharing Debugger, "Scrape again", sur 2 ou 3 hubs ; Discord et X se mettent à jour seuls.
 
 ## Logos de groupe et photos de presse : retirés partout (règle 6.6)
@@ -70,4 +81,4 @@ Les 59 photos Wikimedia Commons des groupes (`group-photo-credits.ts`, CC BY ou 
 
 ## Points vus en passant (hors du point 1, pour décision)
 
-- La couverture de repli de General K-pop (`GENERAL_KPOP_FALLBACK_COVER`, ton choix du 2026-11-04) est la couverture envoyée par un créateur pour un autre quiz ; sa licence n'est pas enregistrée. Elle s'affiche sur les cartes des quiz General K-pop sans couverture (plus dans les images de partage). À confirmer ou à retirer.
+- La couverture de repli de General K-pop : voir la section 1, point 1 (R1-G6), une décision écrite avant la fusion.
