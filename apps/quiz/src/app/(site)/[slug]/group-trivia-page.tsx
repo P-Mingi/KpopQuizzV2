@@ -9,7 +9,7 @@ import { formatCount } from '@/lib/utils';
 import { AnswerFirst } from '@/components/group/answer-first';
 import { getGroupNameAllGame, getGroupBlindtestInfo } from '@/lib/db/queries/group-hub';
 import { getGroupContentDate, formatContentMonth } from '@/lib/db/queries/group-freshness';
-import { getHubQuizzes } from '@/lib/ux-v1/p3/data';
+import { hubPublishedCount } from '@/lib/seo/hub-count';
 import { safeFetch } from '@/lib/error-handling';
 import { getOverriddenFacts } from '@/lib/trivia/facts';
 import { TRIVIA_MIN_FACTS } from '@/lib/db/queries/trivia';
@@ -197,8 +197,8 @@ export async function GroupTriviaPage({ group, variant }: { group: Group; varian
     variant ? Promise.resolve({ qualifies: false, songs: 0 }) : safeFetch(getGroupBlindtestInfo(group.id), { qualifies: false, songs: 0 }, '[group-trivia] getGroupBlindtestInfo'),
     safeFetch(getGroupContentDate(group.id), null, '[group-trivia] getGroupContentDate'),
     // SEO-2 P1 (rulebook 4.2, one value per page): the quiz count is the published quizzes the hub lists and the share card of this page prints
-    // (/api/og/group/{slug}: the length of getHubQuizzes), never groups.quiz_count (it also counts drafts and removed quizzes). A failed read is null.
-    variant ? Promise.resolve(undefined) : getHubQuizzes(group.id).then((list) => list.length, () => null),
+    // (/api/og/group/{slug}: lib/seo/hub-count.ts, the length of getHubQuizzes), never groups.quiz_count (it also counts drafts and removed quizzes). A failed read is null.
+    variant ? Promise.resolve(undefined) : hubPublishedCount(group.id),
   ]);
 
   // The same floor as the route's metadata gate and the sitemap (one constant, never a copy).

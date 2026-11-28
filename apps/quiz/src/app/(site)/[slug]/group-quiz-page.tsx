@@ -19,6 +19,7 @@ import { getGroupContentDate, formatContentMonth } from '@/lib/db/queries/group-
 import { atLeast } from '@/lib/stats/site-stats';
 import { groupHubDescription, groupHubTitle } from '@/lib/seo/group-meta';
 import { groupHubHead } from '@/lib/seo/frozen-heads';
+import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
 import { GENERAL_THEMES } from '@/lib/hubs/general-themes';
 import { topicList } from '@/lib/hubs/theme-view';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
@@ -100,10 +101,19 @@ const GROUP_SEO_OVERRIDES: Record<string, { title: string; description: string; 
   },
 };
 
-/** `levels`: the distinct difficulty levels among the group's quizzes (1 when unknown, so "Easy to Hard" is never claimed by default). */
-export function generateGroupQuizMetadata(group: Group, levels = 1): Metadata {
+/**
+ * `levels`: the distinct difficulty levels among the group's quizzes (1 when unknown, so "Easy to Hard" is never claimed by default).
+ * `published`: the published quizzes the hub lists (lib/seo/hub-count.ts, the read of the hub body), null when that read failed, omitted on the
+ * flag-off page (its body still prints groups.quiz_count).
+ */
+export function generateGroupQuizMetadata(group: Group, levels = 1, published?: number | null): Metadata {
   const override = GROUP_SEO_OVERRIDES[group.slug];
-  const n = group.quiz_count;
+  // SEO-2 R1-G3 (rulebook 4.2, one value per page): a hub whose head is not frozen says the count its body says (the answer lead, the FAQ, the
+  // FAQPage, numberOfItems and the share card read the published list, SEO-2 S5), in its title, meta description, og:description and robots (a hub
+  // that lists no quiz is the empty "be the first" page: noindex, as the sitemap already leaves it out). A failed read keeps the counter, so a
+  // database blip never noindexes a hub or drops its count. A frozen hub (top-clicks-freeze.ts) keeps main's head, groups.quiz_count, until SEO-2B.
+  const frozen = isTopClicksFrozen(`/${group.slug}-quiz`);
+  const n = !frozen && typeof published === 'number' ? published : group.quiz_count;
   const input = { name: group.name, fandomName: group.fandom_name, quizCount: n, levels };
 
   // W2 PART D (owner ruling): `seo_intro` does not touch the meta description (it is the visible intro paragraph only).
@@ -128,7 +138,7 @@ export function generateGroupQuizMetadata(group: Group, levels = 1): Metadata {
     alternates: { canonical: `/${group.slug}-quiz` },
     openGraph: {
       title: `${group.name} Quiz | KpopQuiz`,
-      description: override?.ogDescription ?? `${atLeast(group.quiz_count)} free ${group.name} quizzes. Can you pass them all?`,
+      description: override?.ogDescription ?? `${atLeast(n)} free ${group.name} quizzes. Can you pass them all?`,
       url: `https://kpopquiz.org/${group.slug}-quiz`,
       images: [{ url: ogImage, width: 1200, height: 630, alt: `${group.name} Quiz` }],
     },

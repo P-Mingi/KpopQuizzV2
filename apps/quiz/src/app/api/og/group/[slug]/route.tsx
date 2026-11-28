@@ -11,7 +11,7 @@ import { SITE } from '@/lib/site/registry';
 import { getSeriesHub, seriesCard, groupCard } from '@/lib/anime/series';
 import { getGroupBySlug } from '@/lib/db/queries/groups';
 import { ANIME_MIX_SLUG } from '@/lib/anime/types';
-import { getHubQuizzes } from '@/lib/ux-v1/p3/data';
+import { hubPublishedCount } from '@/lib/seo/hub-count';
 import { groupAbbreviation, kpopCard } from '@/lib/og/kpop-card';
 
 import type { NextRequest } from 'next/server';
@@ -67,7 +67,7 @@ export async function GET(
   }
 
   const row = group as { id: number; name: string; slug: string; display_color: string | null; text_color: string | null };
-  const published = await getHubQuizzes(row.id).then((list) => list.length, () => null);
+  const published = await hubPublishedCount(row.id);
 
   return new ImageResponse(
     kpopCard({

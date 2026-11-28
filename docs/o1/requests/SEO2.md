@@ -4,9 +4,11 @@ The ORCH-owned requests of agents 2 and 3 (T-04 part 2, A3-09, A3-03 CI part) we
 
 ## S5 follow-up for SEO-2B (heads are frozen until 3 Dec)
 
-SEO-2A S5 moved the body of every kpopquiz.org group hub (answer lead, FAQ, FAQPage, numberOfItems) to the published count (the length of `getHubQuizzes`). The hub title and meta description still read
-`groups.quiz_count` (`generateGroupQuizMetadata` in `app/(site)/[slug]/group-quiz-page.tsx`, `legacyGroupHubMeta` in `lib/seo/frozen-heads.ts`). When the counter and the list differ, head and body say two numbers (rule 4.2).
-SEO-2B, from 3 Dec: the head reads the same published count through one shared helper, and `frozen-heads.ts` and its tests are updated in the same commit.
+SEO-2A S5 moved the body of every kpopquiz.org group hub (answer lead, FAQ, FAQPage, numberOfItems) to the published count (the length of `getHubQuizzes`). Fix round R1-G3: the head of every hub that is not frozen (title, meta description, og:description, robots of an empty hub) and the default intro now read the same count through one shared helper, `hubPublishedCount` (`lib/seo/hub-count.ts`), which the fan facts trivia page and the share card `/api/og/group/{slug}` read too. A failed read keeps the counter in the head (never a noindex on a database blip).
+The 12 frozen hubs (`top-clicks-freeze.ts`: illit, cortis, seventeen, stray-kids, bts, babymonster, aespa, newjeans, ateez, twice, ive, enhypen) still say `groups.quiz_count` in their head (`legacyGroupHubMeta` in `lib/seo/frozen-heads.ts`). When the counter and the list differ, their head and body say two numbers (rule 4.2) until SEO-2B.
+SEO-2B, from 3 Dec: `legacyGroupHubMeta` reads `hubPublishedCount` too (pass `published` to it from `generateGroupQuizMetadata`), and `frozen-heads.ts` and its tests are updated in the same commit.
+
+PR body line (R1-G3): "The 12 frozen hubs keep main's head, so where groups.quiz_count and the published list differ they show two numbers (head and body) until SEO-2B."
 
 ## From agent 4 (SEO-2A points 5 and 7): for ORCH
 

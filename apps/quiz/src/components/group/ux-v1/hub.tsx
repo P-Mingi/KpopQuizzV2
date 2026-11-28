@@ -192,7 +192,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     ? cat.intro
     : plus && pooled
       ? hubPlusAnswer({ name: g.name, scope: plus.scope, published, pooledAvg: pooled.avg, attempts: pooled.attempts, songs, asOfMonth: monthYear(asOf) })
-      : g.seo_intro || generateDefaultIntro(g);
+      // SEO-2 R1-G3 (rule 4.2): the default intro of a hub with no curated one counts the published list too (gc), like the lead and the FAQ; only a failed read keeps the counter.
+      : g.seo_intro || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
   const hasQuizzes = published > 0;
   const isEmptyGroup = !hasQuizzes;
   const mostPlayedSlug = initialQuizzes[0]?.slug ?? quizzes[0]?.slug ?? null;
