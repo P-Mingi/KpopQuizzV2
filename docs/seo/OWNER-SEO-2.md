@@ -108,3 +108,25 @@ Les 59 photos Wikimedia Commons des groupes (`group-photo-credits.ts`, CC BY ou 
 ## Points vus en passant (hors du point 1, pour décision)
 
 - La couverture de repli de General K-pop : voir la section 1, point 1 (R1-G6), une décision écrite avant la fusion.
+
+## 6. SEO-2B, partie 2 : le contenu (même fusion que la partie 1, à partir du jeudi 3 décembre)
+
+Ce qui change, page par page (aucune page figée ne change de tête ; aucune nouvelle URL) :
+- **Chaque hub de groupe sans `seo_intro`** (A4-04) : la phrase commune (« impossible deep cuts », « N plays and counting ») est remplacée par un paragraphe propre au groupe : ce qu'est le groupe, avec seulement les faits sur lesquels sa page Wikipedia et son élément Wikidata s'accordent (les deux liens sont affichés à côté), ce que couvrent ses quiz (lu dans leurs titres), et par où commencer. ILLIT, CORTIS, Stray Kids, BABYMONSTER et SEVENTEEN reprennent les brouillons de l'audit A4, vérifiés. Un `seo_intro` que tu as écrit reste prioritaire.
+- **ILLIT, CORTIS, Stray Kids, BABYMONSTER** (A6-06) : une ligne datée et sourcée dans « About » pour leur émission de fin d'année (Kohaku le 31 décembre, SBS Gayo Daejeon le 25 décembre, Golden Disc Awards les 9 et 10 janvier). Chaque ligne disparaît seule le lendemain de l'émission.
+- **Accueil kpopquiz.org et accueil OtakuQuiz** (A4-15, A6-07, B4-04) : un bloc « What is KpopQuiz? » / « What is OtakuQuiz? » de 40 à 60 mots, en bas de page (le haut de page que tu as verrouillé ne bouge pas), avec le nombre de quiz du jour.
+- **/articles/kpop-generations-explained** (A1-03, A4-10) : titre « K-pop Generations Timeline: When Each Gen Started », nouvelle description ; le texte ne change pas.
+- **/articles/who-is-cortis** (A1-09) : titre « Who Is CORTIS? Members, Debut and Fandom Name », CORTIS partout, une source à côté de chaque fait, correction notée dans /editorial-policy.
+- **/trivia** (A6-16) : titre « K-pop Trivia: Questions and Answers by Group », H1 « K-pop trivia questions and answers », un bloc réponse. Chaque page trivia sourcée renvoie vers son hub dès le premier écran (A7-09).
+- **/kpop-awards-quiz** (A6-05) : titre « K-pop Awards Quiz and Year-End Shows Calendar » et un tableau sourcé des émissions de l'hiver 2026 à 2027 (MMA, MAMA, KBS, SBS, Kohaku, Golden Disc).
+- **Hubs** (A1-08, A4-05) : une section « {Groupe} songs and albums quizzes » quand le hub a au moins deux quiz de chansons ou d'albums, avec le lien « {Groupe} discography quiz ». **ILLIT, CORTIS, Stray Kids** (A6-15 option A, A6-09) : la section « {Groupe} games » passe en premier sous l'en-tête et commence par Name them all, le blind test et Which member.
+
+Tes clics et décisions, dans l'ordre :
+
+1. **Avant la fusion (facultatif), le nom de fandom de CORTIS.** L'article /articles/who-is-cortis attribue le nom « Coer » à Wikipedia (la phrase commence par « Wikipedia reports ») : c'est la seule source autorisée qu'un script a pu lire (l'annonce Weverse n° 31881 ne se lit pas sans l'application). Si tu confirmes l'annonce officielle, dis-le : la phrase peut alors l'affirmer, et tu peux aussi renseigner `fandom_name` de la ligne CORTIS (le titre du hub prend alors « for COER », partie 1).
+2. **Après le déploiement, IndexNow** : la liste de `docs/o1/requests/SEO2.md`, section « SEO-2B part 2 », point 1 (tous les hubs de `/sitemaps/hubs.xml`, l'accueil, /trivia, /kpop-awards-quiz, les deux articles, les six pages trivia sourcées) par l'entrée `kpop_urls` ; `https://bunnyverse.org/anime` par `hub_urls`.
+3. **Search Console, kpopquiz.org** : « Tester l'URL en direct » puis « Demander l'indexation » pour /articles/kpop-generations-explained, /articles/who-is-cortis, /trivia et /kpop-awards-quiz (4 demandes, en plus des 10 de la partie 1).
+4. **Ta décision, A6-15 (blind test jouable sur le hub)** : la section des jeux est remontée, mais le blind test d'ILLIT ou de CORTIS n'est pas jouable dans la page du hub (il faudrait charger le jeu sur le hub : un choix produit et de vitesse). Dis « go » si tu le veux, un worker le fait.
+5. **Ta décision, A6-04 (KATSEYE)** : une page /katseye-trivia sourcée (questions et réponses avec sources) demande la lecture en base des données du groupe (`apps/quiz/scripts/sourced-trivia-refs.mts --write`) et au moins 12 faits vérifiés dans deux sources ; cette lane n'a pas accès à la base. Un worker avec accès en lecture seule peut la faire ; même chose pour /stray-kids-trivia.
+6. **Contenu éditorial, A6-05** : l'audit propose un quiz Team par émission (MAMA, KBS, SBS, Kohaku, Golden Disc), publié après l'émission à partir des résultats officiels, chacun avec le lien « K-pop awards quiz ». Rien n'est publié par un agent (circuit éditorial). La ligne MBC Gayo Daejejeon manque au tableau : aucune source autorisée ne donnait sa date le 28 novembre ; ajoute-la quand MBC l'annonce.
+7. **Janvier 2027** : le tableau des émissions porte « winter 2026 to 2027 » ; pour la saison suivante, un worker remplace les lignes (même fichier, `apps/quiz/src/lib/hubs/award-shows.ts`).

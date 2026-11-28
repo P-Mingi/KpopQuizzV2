@@ -178,3 +178,24 @@ Rendered heads before and after, from local servers on in-memory test rows (no d
    - "No year and no typed number in any hub head: each count is the published count through atLeast; member counts are gone."
    - "CORTIS: the hub writes the official stylization before and after the owner renames the groups row on the merge day (lib/seo/official-name.ts, two sources)."
    - "Tests changed under the owner's SEO-2B request: top-clicks-freeze.test.ts, hub-head-count.test.ts, titles.test.ts (named in each commit)."
+
+## SEO-2B part 2, the content (SEO2, 2026-11-28): asks for ORCH and lines for the PR body
+
+Commits on o1/s2b: 8211704 (A4-04, A6-06), 561d5ac (A4-15, A6-07, B4-04), d23e2a8 (A1-03, A4-10, A1-09), b3fe4e4 and 84d7514 (A6-16, A7-09), e617fce (A6-05), 4175238 and c336a13 (A1-08, A4-05, A6-15, A6-09).
+Served-page checks (local production builds of kpop and anime on the in-memory fixture rows, no database read): `docs/o1/reports/SEO2/seo2b-content/served-kpop.json`, `served-anime.json` (harness `apps/quiz/e2e/o1/SEO2/check-served.mjs`); the public sources read for the facts: `docs/o1/reports/SEO2/seo2b-content/fetch-log.txt`.
+
+1. IndexNow, kpopquiz.org (rule 11.2). These pages change their body or head and keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run with `kpop_urls` (at most 100 a call):
+   - every group hub `/{group}-quiz` of `/sitemaps/hubs.xml` (A4-04: the opening paragraph of every hub without a curated seo_intro; A1-08 and A4-05: the songs and albums section where a hub has two song or album quizzes);
+   - `https://kpopquiz.org/` (A4-15 answer block), `https://kpopquiz.org/trivia` (A6-16 head), `https://kpopquiz.org/kpop-awards-quiz` (A6-05 head and calendar), `https://kpopquiz.org/articles/kpop-generations-explained` (A1-03, A4-10 head), `https://kpopquiz.org/articles/who-is-cortis` (A1-09), `https://kpopquiz.org/articles/kpop-blind-test-2026` (CORTIS spelling), `https://kpopquiz.org/editorial-policy` (correction logged);
+   - the six sourced trivia pages (A7-09): `/aespa-trivia`, `/babymonster-trivia`, `/bts-trivia`, `/cortis-trivia`, `/illit-trivia`, `/ive-trivia`.
+   The / and hub URLs are already in the part 1 list; one run can carry both.
+2. IndexNow, bunnyverse.org (`hub_urls`): `https://bunnyverse.org/anime` (B4-04 answer block).
+3. A6-04 is partial and needs a lane with a read-only database read: a KATSEYE (and Stray Kids) sourced trivia file needs the `groupsData` snapshot of `apps/quiz/scripts/sourced-trivia-refs.mts --write` (groups.name, groups.generation, the member count of the Name them all game, read from the database) before the fact lint can pass, plus 12 or more facts checked in two sources. This lane has no database read (lane rules). Until then /katseye-trivia stays the fan-fact page and the /q/ KATSEYE pages keep their "Learn before you play: KATSEYE trivia" link (it exists, in the "Did you know" box, not next to the intro: moving it changes the quiz page tree baseline, left as is).
+4. A6-15: the in-place playable blind test of the audit's option A is not built (it mounts the blind test game client on the hub: a product and speed decision). The section move and the formats-first order are built.
+5. Event lines (A6-06) and the awards calendar (A6-05) need no removal: each hub line hides itself after its show day (UTC); the calendar is dated "winter 2026 to 2027" and wants a new season's rows before the next year-end (a content task, January 2027 at the earliest).
+6. PR body lines (SEO-2B, part 2):
+   - "Hub openings (A4-04): every group hub without a curated seo_intro opens with its own paragraph: what the act is, in facts its Wikipedia article and its Wikidata item agree on (both linked), what its quizzes cover (from their titles), where to start. The five drafts of audit A4 are used for ILLIT, CORTIS, Stray Kids, BABYMONSTER and SEVENTEEN. No superlative, no play count."
+   - "Answer blocks (rule 3.1): the kpopquiz.org home (A4-15, A6-07) and the OtakuQuiz home (B4-04) end with a 40 to 60 word block under 'What is {site}?', at the foot so the owner-locked hero does not move; /trivia and /kpop-awards-quiz open with one."
+   - "Heads changed in part 2 (none frozen): /articles/kpop-generations-explained 'K-pop Generations Timeline: When Each Gen Started'; /articles/who-is-cortis 'Who Is CORTIS? Members, Debut and Fandom Name'; /trivia 'K-pop Trivia: Questions and Answers by Group'; /kpop-awards-quiz 'K-pop Awards Quiz and Year-End Shows Calendar'."
+   - "Every fact added in part 2 links its source next to it; load-bearing facts rest on two agreeing sources, one Wikidata or official; the CORTIS fandom name rests on Wikipedia alone and is attributed to it. Leads (Soompi, allkpop, TopStarNews) are not sources."
+   - "No new URL. TARGETS.md: rows kpop generations, who is cortis (new), kpop trivia, kpop awards quiz, {group} games, {group} discography quiz (new, a hub section)."
