@@ -1,7 +1,7 @@
 // SEO-2 R1-G3 (rulebook 4.2: a number is identical in the title, meta, body, FAQ and JSON-LD of a page). The body of a kpopquiz.org hub counts
-// the published quizzes it lists (SEO-2 S5); groups.quiz_count counts every insert (drafts and removed quizzes too), so the two differ. A hub whose
-// head is not frozen says the published count in its title, meta description, og:description and robots; a frozen hub (top-clicks-freeze.ts)
-// keeps main's head until SEO-2B; a failed read keeps the counter (never a noindex on a database blip).
+// the published quizzes it lists (SEO-2 S5); groups.quiz_count counts every insert (drafts and removed quizzes too), so the two differ. A hub says the
+// published count in its title, meta description, og:description and robots; since SEO-2B (the S5 follow-up of requests/SEO2.md, owner's decision of
+// 2026-11-27) a frozen hub (top-clicks-freeze.ts) does too, in main's wording; a failed read keeps the counter (never a noindex on a database blip).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -48,12 +48,21 @@ describe('R1-G3: the head of a hub says the count its body says', () => {
     }
   });
 
-  it('a frozen hub (top-clicks-freeze.ts) keeps main head, the counter included, until SEO-2B', async () => {
-    const illit = group({ name: 'ILLIT', slug: 'illit', fandom_name: 'GLLIT' });
-    const withList = await head(illit, 21);
-    const legacy = await head(illit, undefined);
-    expect(withList).toEqual(legacy);
-    expect(withList.og).toBe('23 free ILLIT quizzes. Can you pass them all?');
+  it('SEO-2B: a frozen hub (top-clicks-freeze.ts) keeps main wording and says the published count, never the counter', async () => {
+    const ateez = group({ name: 'ATEEZ', slug: 'ateez', fandom_name: 'ATINY' });
+    const withList = await head(ateez, 21);
+    expect(withList.title).toBe('ATEEZ Quiz: 21 Free Fan-Made Tests');
+    expect(withList.description).toContain('Play 21 free ATEEZ quizzes made by fans.');
+    expect(withList.og).toBe('21 free ATEEZ quizzes. Can you pass them all?');
+    for (const v of [withList.title, withList.description, withList.og]) expect(v).not.toMatch(/\b23\b/);
+    // A failed read keeps the counter, as on a hub that is not frozen.
+    expect((await head(ateez, null)).title).toBe('ATEEZ Quiz: 23 Free Fan-Made Tests');
+  });
+
+  it('SEO-2B: a hub lifted from the list (ILLIT) says the published count in the head audit A4 wrote', async () => {
+    const illit = await head(group({ name: 'ILLIT', slug: 'illit', fandom_name: 'GLLIT' }), 21);
+    expect(illit.title).toBe('ILLIT Quiz: 21 Free Tests for GLLIT, Easy to Hard');
+    expect(illit.og).toBe('21 free ILLIT quizzes. Can you pass them all?');
   });
 
   it('the route reads the count through the shared helper, the same read as the hub body, the trivia page and the share card', async () => {
