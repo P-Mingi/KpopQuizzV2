@@ -685,6 +685,26 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
     expect(failed.join(' ')).not.toMatch(/"99"/);
   });
 
+  it('R1-G2: the fan facts trivia page prints one quiz count, the answer block included (the published count, never groups.quiz_count 99)', async () => {
+    const { GroupTriviaPage } = await import('@/app/(site)/[slug]/group-trivia-page');
+    const page = async (): Promise<{ lead: string; stats: string; all: string }> => {
+      const tree = await flightTree(await GroupTriviaPage({ group: LOGO_GROUP }), { client: refs });
+      return { lead: byClass(tree, 'af-lead').map((p) => dump(p.children)).join(' '), stats: byClass(tree, 'trivia-stat').map((p) => dump(p.children)).join(' '), all: dump(tree) };
+    };
+    const ok = await page();
+    expect(ok.lead).toContain(`you can play ${HUB_QUIZZES.length} free fan-made BTS quizzes`);
+    expect(ok.stats).toContain(`"${HUB_QUIZZES.length}"`);
+    // Every "N ... quizzes" sentence of the page says the same N.
+    const counts = new Set([...ok.all.matchAll(/(\d+) free fan-made BTS quizz?(?:es)?/g)].map((m) => m[1]));
+    expect([...counts]).toEqual([String(HUB_QUIZZES.length)]);
+    expect(ok.all).not.toMatch(/\b99\b/);
+    // A failed read: no count in the answer block either (no read, no number).
+    state.hubFails = true;
+    const failed = await page();
+    expect(failed.lead).not.toMatch(/free fan-made BTS quiz/);
+    expect(failed.all).not.toMatch(/\b99\b/);
+  });
+
   it('/trivia: each group by its initials, no logo', async () => {
     state.eligible = [{ group: LOGO_GROUP, factCount: 12, sourced: true }, { group: { ...LOGO_GROUP, id: 4, name: 'BLACKPINK', slug: 'blackpink' }, factCount: 10, sourced: false }];
     const TriviaHubPage = (await import('@/app/(site)/trivia/page')).default;

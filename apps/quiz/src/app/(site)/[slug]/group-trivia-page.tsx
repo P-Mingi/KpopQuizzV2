@@ -265,9 +265,11 @@ export async function GroupTriviaPage({ group, variant }: { group: Group; varian
       {/* W8 - answer-first + query fan-out, same module as the quiz page so the two
           pages cannot drift into different answers for the same group. */}
       {variant ? null : (
+        // SEO-2 R1-G2 (rulebook 4.2, one value per page): the answer block says the same count as the stats row below and the share card, the
+        // published quizzes the hub lists, never groups.quiz_count; a failed read prints no count (quizzesRead false), as on the hub (hub.tsx).
         <AnswerFirst
-          group={group}
-          facts={{ memberCount: nameAllGame?.count ?? null, songCount: blindtest.songs }}
+          group={published === undefined ? group : { ...group, quiz_count: published ?? 0 }}
+          facts={{ memberCount: nameAllGame?.count ?? null, songCount: blindtest.songs, quizzesRead: published !== null }}
           seoIntro={group.seo_intro}
         />
       )}
