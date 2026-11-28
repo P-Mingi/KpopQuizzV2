@@ -14,6 +14,7 @@ import { proxyRequest } from 'next/dist/server/lib/router-utils/proxy-request';
 import { matchHas } from 'next/dist/shared/lib/router/utils/prepare-destination';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { LANDING_REVIEW } from '../growth/bt-landing';
 import { REGISTRY } from './registry';
 import { CRON_ROUTE_RE, MFE_APPLICATIONS, VERCEL_APP_HOST, canonicalHost, cronPathsOf, cronProxyRewrites, deploymentHostNoindexHeaders } from './zones';
 
@@ -254,6 +255,8 @@ async function headersAt(c: NextConfig, paths: readonly string[], host = 'bunnyv
 const HYGIENE = [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }];
 const FRAME_SELF = { 'Content-Security-Policy': "frame-ancestors 'self'", 'X-Frame-Options': 'SAMEORIGIN', ...Object.fromEntries(HYGIENE.map((h) => [h.key, h.value])) };
 const CLOSED = { 'X-Robots-Tag': 'noindex, nofollow' };
+// SEO-2 T-10 (test change required by it): three rules after the framing one keep no-referrer on the sign-in, passport and session answers (apis.md 1.1 rule 2).
+const NO_REFERRER_RULES = ['/auth/:path*', '/api/passport/:path*', '/api/n/me'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] }));
 
 describe('the home of a build gets the security headers and the noindex of every other page', () => {
   it('kpop: headers() is today\'s list, value for value, and its home already gets the framing headers', async () => {
@@ -262,6 +265,7 @@ describe('the home of a build gets the security headers and the noindex of every
       { source: '/embed/:path*', headers: [{ key: 'Content-Security-Policy', value: 'frame-ancestors *' }] },
       ...ADMIN_RULES,
       { source: '/((?!embed/).*)', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, ...HYGIENE] },
+      ...NO_REFERRER_RULES,
     ]);
     const at = await headersAt(c, ['/', '/q/x', '/embed/x', '/admin', '/admin/quiz-bank', '/admin/k7q2m/code', '/api/admin/stats', '/administrator'], 'kpopquiz.org');
     expect(at['/']).toEqual(FRAME_SELF);
@@ -466,5 +470,30 @@ describe('Content-Language fr on /fr/:path* (A3-09)', () => {
       const c = await loadConfig(site, { fandomVerse: true, indexing: '1' });
       expect(frRules((await c.headers!()) as Headers), site).toEqual([]);
     }
+  });
+});
+
+// SEO-2 T-10: the strict-origin-when-cross-origin policy of every page never reaches the answers that must send no referrer, on any of the three builds.
+describe('Referrer-Policy no-referrer stays on the sign-in, passport and session answers (T-10)', () => {
+  it('kpop, hub and anime resolve /auth, /api/passport and /api/n/me to no-referrer, a page to strict-origin-when-cross-origin', async () => {
+    for (const site of ['kpop', 'hub', 'anime'] as const) {
+      const c = await loadConfig(site, { fandomVerse: true, indexing: '1' });
+      const prefix = site === 'anime' ? '/anime' : '';
+      const host = site === 'kpop' ? 'kpopquiz.org' : 'bunnyverse.org';
+      const at = await headersAt(c, [`${prefix}/auth/callback`, `${prefix}/api/passport/redeem`, `${prefix}/api/n/me`, `${prefix}/q/x`], host);
+      for (const p of ['/auth/callback', '/api/passport/redeem', '/api/n/me']) expect(at[`${prefix}${p}`]!['Referrer-Policy'], `${site} ${p}`).toBe('no-referrer');
+      expect(at[`${prefix}/q/x`]!['Referrer-Policy'], site).toBe('strict-origin-when-cross-origin');
+    }
+  });
+});
+
+// SEO-2 T-08 (owner condition, docs/seo/OWNER-SEO-2.md): a localized blind test landing may be listed (LANDING_REVIEW.fr set) only once the kpop build
+// also answers /fr/* with Content-Language: fr. Today every review is null, so this holds; it fails the day one is filled without the header.
+describe('a reviewed French landing needs Content-Language fr first (T-08)', () => {
+  it('LANDING_REVIEW.fr stays null unless the kpop build holds a Content-Language fr rule for /fr/blind-test-kpop', async () => {
+    if (LANDING_REVIEW.fr === null) return;
+    const c = await loadConfig('kpop', { fandomVerse: true, indexing: '' });
+    const at = await headersAt(c, ['/fr/blind-test-kpop'], 'kpopquiz.org');
+    expect(at['/fr/blind-test-kpop']!['Content-Language']).toBe('fr');
   });
 });
