@@ -58,6 +58,25 @@ export function debutYear(group: { inception_date?: string | null }): number | n
   return m ? Number(m[1]) : null;
 }
 
+/**
+ * The debut year a page of the group may state (SEO-2B, check S2B-ADV-01; audit A4-06; rulebook 5.4 and 5.6): the year of
+ * groups.inception_date, which the weekly refresh writes from Wikidata (P571, inception, lib/verse/refresh.ts), only when the generations
+ * file, whose debut year comes from the act's Wikipedia article, gives the same year. Two agreeing sources, one of them Wikidata. When they
+ * disagree the page states no debut year, the vaguer true page rule 5.4 asks for: Stray Kids was formed in 2017 (Wikidata) and officially
+ * debuted on March 25, 2018 (Wikipedia; the generations file: 2018, "formed in 2017"), and the hub said "Debut 2017" in its facts strip,
+ * "They debuted in 2017." in its About answer and in the FAQ (and FAQPage) answer to "When did Stray Kids debut?", above a lead that says
+ * "formed by JYP Entertainment in 2017" and beside an article that says it debuted in 2018. The same gap holds for ARTMS, Dreamcatcher and
+ * PURPLE KISS. The check reads the stored value at render time, so an owner correction of the row is not needed, and none would last: the
+ * refresh writes P571 back unless a non-Wikidata entity_sources row holds the field. An act the generations file does not cover keeps
+ * today's year.
+ */
+export function sourcedDebutYear(group: { slug: string; inception_date?: string | null }): number | null {
+  const year = debutYear(group);
+  if (year === null) return null;
+  const rec = groupGeneration(group.slug);
+  return rec && rec.debutYear !== year ? null : year;
+}
+
 export function countWords(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
@@ -98,7 +117,7 @@ export function isSoloAct(slug: string): boolean {
  */
 export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
   const g = group as Group & GroupExtras;
-  const year = debutYear(g);
+  const year = sourcedDebutYear(g);
   const parts: string[] = [];
 
   const solo = isSoloAct(g.slug);
@@ -142,7 +161,7 @@ export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
  */
 export function buildAnswerChunks(group: Group, facts: GroupFacts): AnswerChunk[] {
   const g = group as Group & GroupExtras;
-  const year = debutYear(g);
+  const year = sourcedDebutYear(g);
   const chunks: AnswerChunk[] = [];
 
   if (facts.memberCount !== null && !isSoloAct(g.slug)) {

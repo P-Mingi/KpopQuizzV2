@@ -230,3 +230,20 @@ describe('the songs and albums section (A1-08, A4-05)', () => {
     expect(elements(await render(group({})), 'p3-songs')).toHaveLength(0);
   });
 });
+
+describe('the debut year of the hub (check S2B-ADV-01, audit A4-06)', () => {
+  it('Stray Kids, stored inception 2017 against a 2018 debut: no "Debut" in the facts strip, no debut in About, no debut question in the FAQ or the FAQPage', async () => {
+    const skz = group({ id: 10, name: 'Stray Kids', slug: 'stray-kids', fandom_name: 'STAY', ...({ inception_date: '2017-03-25' } as Partial<Group>) });
+    const tree = await render(skz);
+    const [strip] = elements(tree, 'p3-facts');
+    expect(strip ? strings(strip.children!) : '').not.toMatch(/Debut/);
+    const all = JSON.stringify(tree);
+    expect(all).not.toMatch(/debuted in 2017|When did Stray Kids debut/);
+    const faq = ldBlocks(tree).find((b) => b['@type'] === 'FAQPage') as { mainEntity?: Array<{ name: string }> } | undefined;
+    expect((faq?.mainEntity ?? []).map((q) => q.name)).not.toContain('When did Stray Kids debut?');
+    // ILLIT, whose two sources agree on 2024, keeps its year in the strip.
+    const illit = await render(group({ ...({ inception_date: '2024-03-25' } as Partial<Group>) }));
+    const [illitStrip] = elements(illit, 'p3-facts');
+    expect(strings(illitStrip!.children!)).toMatch(/Debut.{0,40}2024/);
+  });
+});

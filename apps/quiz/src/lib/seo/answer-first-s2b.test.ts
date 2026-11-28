@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import factsFile from './hub-intro-facts.json';
-import { buildAnswerChunks, buildAnswerFirst, isSoloAct } from './answer-first';
+import { buildAnswerChunks, buildAnswerFirst, isSoloAct, sourcedDebutYear } from './answer-first';
 import { factSentence } from './hub-intro';
 
 import type { IntroFacts } from './hub-intro-facts';
@@ -42,5 +42,28 @@ describe('a solo act is an artist in the About answer too (check S2B-R1-03)', ()
     const twice = buildAnswerFirst(group({ slug: 'twice', name: 'TWICE', origin_country: 'South Korea' }), { memberCount: 9, songCount: 0 });
     expect(twice.startsWith('TWICE is a K-pop group with 9 members.')).toBe(true);
     expect(twice).toContain('The group is from South Korea.');
+  });
+});
+
+describe('the debut year is stated only where Wikidata and the generations file agree (check S2B-ADV-01, audit A4-06)', () => {
+  // The stored values the weekly refresh writes from Wikidata P571 (fixture dates of the right years; the four acts of the review).
+  const P571: Record<string, string> = { 'stray-kids': '2017-03-25', artms: '2023-04-01', dreamcatcher: '2016-11-29', 'purple-kiss': '2020-01-01' };
+
+  it('Stray Kids, ARTMS, Dreamcatcher and PURPLE KISS: no debut year, in the About answer or as a question', () => {
+    for (const [slug, inception_date] of Object.entries(P571)) {
+      const g = group({ slug, name: 'NAME', inception_date });
+      expect(sourcedDebutYear(g), slug).toBeNull();
+      expect(buildAnswerFirst(g, { memberCount: 8, songCount: 0 }), slug).not.toMatch(/debuted/);
+      expect(buildAnswerChunks(g, { memberCount: 8, songCount: 0 }).map((c) => c.question), slug).not.toContain('When did NAME debut?');
+    }
+  });
+
+  it('an act whose two sources agree keeps its year; an act the generations file does not cover keeps today\'s year; no date, no year', () => {
+    const illit = group({ slug: 'illit', name: 'ILLIT', inception_date: '2024-03-25' });
+    expect(sourcedDebutYear(illit)).toBe(2024);
+    expect(buildAnswerFirst(illit, { memberCount: null, songCount: 0 })).toContain('They debuted in 2024.');
+    expect(buildAnswerChunks(illit, { memberCount: null, songCount: 0 }).find((c) => c.question === 'When did ILLIT debut?')?.answer).toBe('ILLIT debuted in 2024.');
+    expect(sourcedDebutYear(group({ slug: 'not-in-the-file', name: 'NEW', inception_date: '2021-05-01' }))).toBe(2021);
+    expect(sourcedDebutYear(group({ slug: 'illit', name: 'ILLIT', inception_date: null }))).toBeNull();
   });
 });

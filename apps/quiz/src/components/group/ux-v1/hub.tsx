@@ -32,7 +32,7 @@ import { loadCardsGroup } from '@/lib/cards-bridge/group';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
-import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
+import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { gamesSectionProps } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
@@ -53,7 +53,6 @@ import {
   categoryTexts,
   commentLine,
   coarseAge,
-  debutYearOf,
   hubCommunityDoor,
   hubEyebrow,
   hubFacts,
@@ -236,7 +235,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const genShort = genRec ? (genRec.label ? generationShort(genRec.label) : null) : (g.generation ?? null);
   // No label until it is sourced (see lib/seo/answer-first.ts; owner, 2026-10-14).
   const eyebrow = slots ? slots.eyebrow : hubEyebrow({ fandom: g.fandom_name, generation: genShort, label: null, quizzes: published });
-  const facts = hubFacts({ members: memberCount, debutYear: debutYearOf(g.inception_date), quizzes: published, songs });
+  // SEO-2B, check S2B-ADV-01 (A4-06, rulebook 5.4): the facts strip states the debut year only where Wikidata and the generations file agree, as the About answer and the FAQ do.
+  const facts = hubFacts({ members: memberCount, debutYear: sourcedDebutYear(g), quizzes: published, songs });
 
   // Today's locked texts, from today's builders.
   // The category hub has its own lead and FAQ (the same array feeds the FAQPage JSON-LD).
