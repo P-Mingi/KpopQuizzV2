@@ -3,6 +3,7 @@
 // The Members tab (plan 6.5): search, role and tier, sanctions history, private notes. Notes are staff only and never shown to the fan.
 // The board S27 draws no Members tab, so its texts are plain and short (see the GAPS lines of docs/o1/requests/CMD-ui.md, U2). Lane D (CMD), U2.
 
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
@@ -72,7 +73,8 @@ export function MemberCard({ m, onNote, readOnly, timeZone }: { m: MemberRowView
 }
 
 export function MembersTab({ space, readOnly, api = defaultApi, timeZone, initialMembers }: MembersTabProps): React.ReactElement {
-  const [q, setQ] = useState('');
+  const initialQ = (useSearchParams()?.get('q') ?? '').replace(/^@/, '');
+  const [q, setQ] = useState(initialQ);
   const [rows, setRows] = useState<readonly MemberRowView[]>(initialMembers ?? []);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(initialMembers || readOnly ? 'ready' : 'loading');
   const [err, setErr] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export function MembersTab({ space, readOnly, api = defaultApi, timeZone, initia
     setStatus('ready');
     setErr(null);
   }, [api, readOnly, space.id]);
-  useEffect(() => { if (!initialMembers) void load(''); }, [load, initialMembers]);
+  useEffect(() => { if (!initialMembers) void load(initialQ); }, [load, initialMembers, initialQ]);
 
   const onNote = async (user: string, body: string): Promise<string | null> => {
     const r = await api.note(space.id, user, body);

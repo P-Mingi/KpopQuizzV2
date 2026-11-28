@@ -76,7 +76,13 @@ describe('the six parts of the statement of reasons (DSA art. 17(3)), one test p
   });
   it('the content part carries the retention line, a wiped one says so', () => {
     expect(buildStatement(base([act('hide')])).parts[4].lines).toContain('Visible only to you. Kept 6 months for your appeal, then wiped.');
-    expect(buildStatement(base([act('hide')], { content: null })).parts[4].lines).toEqual(['The content was wiped after the appeal window.']);
+    const gone = base([act('hide')], { content: null });
+    expect(buildStatement({ ...gone, appeal: { ...gone.appeal, state: 'expired' } }).parts[4].lines).toEqual(['The content was wiped after the appeal window.']);
+  });
+  it('a notice with no content and an open appeal (a warning, a day old) never says the text was wiped (fidelity review 25)', () => {
+    const lines = buildStatement(base([act('warn')], { content: null })).parts[4].lines;
+    expect(lines).toEqual(['There is no content attached to this notice.']);
+    expect(lines.join(' ')).not.toContain('wiped');
   });
   it('a GIF is shown as data: the alt text and "GIF removed", never a URL', () => {
     const n = base([act('gif_block')], { content: { kind: 'gif', text: null, gif: { removed: true, p: 'klipy', id: 'abc' } } });

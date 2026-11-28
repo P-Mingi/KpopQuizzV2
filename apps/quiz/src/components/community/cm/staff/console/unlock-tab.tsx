@@ -43,7 +43,7 @@ function Gate({ g }: { g: GateCard }): React.ReactElement {
   return (
     <td className="px-3 py-2 align-top">
       <div role="group" aria-label={g.aria} className="flex items-start gap-2">
-        <span aria-hidden="true" className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${g.met ? 'bg-accent text-white' : 'border border-dashed border-default text-secondary'}`}>{g.na ? '-' : g.met ? 'Y' : ''}</span>
+        <span aria-hidden="true" className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${g.met ? 'bg-[var(--ux-pink-fill)] text-[var(--ux-on-accent)]' : 'border border-dashed border-default text-secondary'}`}>{g.na ? '-' : g.met ? 'Y' : ''}</span>
         <span className={`flex flex-col text-sm ${g.met ? 'text-primary' : 'text-secondary'}`}>
           <span className="font-semibold">{g.value}</span>
           <span className="text-xs">{g.sub}</span>

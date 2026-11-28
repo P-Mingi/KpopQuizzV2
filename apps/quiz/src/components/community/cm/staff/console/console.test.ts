@@ -214,6 +214,34 @@ describe('S30 roles', () => {
     expect(t).toContain('12 actions in 30 days, 2 appeals decided');
     expect(t).toContain('Review');
   });
+  it('one probation banner per staff member, even in several spaces (fidelity review S30)', () => {
+    const rows = [
+      S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+      S('teo_army', 'probation', 3, { actions_30d: 12, probation_until: '2026-11-27T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+      S('teo_army', 'probation', 4, { actions_30d: 12, probation_until: '2026-11-29T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+    ];
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
+    expect(t.split('Probation review due:').length - 1).toBe(1);
+    expect(t).toContain('Probation review due: @teo_army, day 30 on 27 Nov. In 3 spaces.');
+    // cm_staff_list counts per user, so the three rows carry the same numbers and the panel shows them once (not 36 and 6).
+    expect(t).toContain('12 actions in 30 days, 2 appeals decided');
+  });
+  it('state 3 reads like the board: the banner line, the panel line, End, and the extend note', () => {
+    const t = text(R(h(RolesTab, { initial: data, nowMs: NOW })));
+    expect(t).toContain('Probation review due: @teo_army, day 30 on 28 Nov. Confirm, extend 30 days once, or end.');
+    expect(t).toContain('12 actions in 30 days, 2 appeals decided, 0 reversed.');
+    expect(t).toContain('Extend is possible once.');
+    expect(R(h(RolesTab, { initial: data, nowMs: NOW }))).toMatch(/<button[^>]*>End<\/button>/);
+  });
+  it('the counts of a fan on probation in two spaces are read once, not added (cm_staff_list counts per user)', () => {
+    const per = { actions_30d: 12, appeals_decided: 4, reversal_rate: 0.5 };
+    const rows = [
+      S('teo_army', 'probation', 2, { ...per, probation_until: '2026-11-27T00:00:00Z' }),
+      S('teo_army', 'probation', 3, { ...per, probation_until: '2026-11-28T00:00:00Z' }),
+    ];
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
+    expect(t).toContain('12 actions in 30 days, 4 appeals decided, 2 reversed.');
+  });
   it('state 4: decline with a message', () => {
     const html = R(h(RolesTab, { initial: data, ask: { kind: 'decline', application: 3 }, nowMs: NOW }));
     expect(text(html)).toContain('Decline @emi_frieren?');

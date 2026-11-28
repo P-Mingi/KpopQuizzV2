@@ -34,7 +34,7 @@ export interface RoomRow {
   slow: number;
 }
 
-export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?: string): RoomRow[] {
+export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?: string, host = ''): RoomRow[] {
   const order = [...channels].sort((a, b) => (a.kind === 'board' ? -1 : b.kind === 'board' ? 1 : a.kind === 'mod' ? 1 : b.kind === 'mod' ? -1 : a.sort - b.sort || a.id - b.id));
   return order.map((c): RoomRow => {
     const base = { id: c.id, kind: c.kind, slow: c.slow_mode_s, locked: c.status === 'locked' };
@@ -42,7 +42,7 @@ export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?
       case 'board':
         return { ...base, name: 'Posts', sub: 'Board · public read · always first', status: 'Open', movable: false, slowable: false, slowNote: 'Not for boards', lockable: false };
       case 'mod':
-        return { ...base, name: 'Mod room', sub: 'Staff only · hidden from members · logged', status: 'Staff only', movable: false, slowable: false, slowNote: 'Staff are exempt', lockable: false };
+        return { ...base, name: 'Mod room', sub: host ? `Staff of every ${host} space · hidden from members · logged` : 'Staff of every space · hidden from members · logged', status: 'Staff only', movable: false, slowable: false, slowNote: 'Staff are exempt', lockable: false };
       case 'event': {
         const planned = c.starts_at !== null && Date.parse(c.starts_at) > now.getTime();
         const sub = c.starts_at && c.ends_at ? `Event room · opens ${dayText(c.starts_at, timeZone, true)}, read-only after ${dayText(c.ends_at, timeZone)}` : 'Event room';
@@ -50,7 +50,7 @@ export function roomRows(channels: readonly CmChannelRow[], now: Date, timeZone?
       }
       default:
         return {
-          ...base, name: `#${c.slug}`, sub: `Chat · members · ${SIZES.chatBody.toLocaleString('en-US')} characters, ${SIZES.chatLines} lines`,
+          ...base, name: `#${c.name || c.slug}`, sub: `Chat · members · ${SIZES.chatBody.toLocaleString('en-US')} characters, ${SIZES.chatLines} lines`,
           status: c.status === 'archived' ? 'Archived' : c.status === 'locked' ? 'Locked' : 'Open', movable: true, slowable: true, slowNote: null, lockable: c.status !== 'archived',
         };
     }
@@ -68,11 +68,15 @@ export function reorder(rows: readonly RoomRow[], id: number, dir: -1 | 1): numb
   return next;
 }
 
+/** The averages behind Create room. `counted: false` is a space with no stats row in the window: no figure is printed and the button stays disabled (below the threshold, as S27 callout a says). */
+export interface RoomThreshold { messages: number; posters: number; counted?: boolean }
 export const ROOM_THRESHOLD_LINE = `#new-fans and #quiz-talk open when #general averages ${SIZES.extraRoomMessagesPerDay} messages and ${SIZES.extraRoomPostersPerDay} posters a day for ${SIZES.extraRoomWindowDays} days.`;
-export function thresholdToday(t: { messages: number; posters: number }): string {
-  return `Today: ${t.messages} messages, ${t.posters} posters a day.`;
+/** The figures ModPage passes are averages over the whole days of the window ending yesterday (the rule is a window average), so the line says so; the board's "Today:" would label an average as a day. */
+export function thresholdToday(t: RoomThreshold): string {
+  if (t.counted === false) return '';
+  return `Last ${SIZES.extraRoomWindowDays} days: ${t.messages} messages, ${t.posters} posters a day on average.`;
 }
-export const belowThreshold = (t: { messages: number; posters: number }): boolean => t.messages < SIZES.extraRoomMessagesPerDay || t.posters < SIZES.extraRoomPostersPerDay;
+export const belowThreshold = (t: RoomThreshold): boolean => t.counted === false || t.messages < SIZES.extraRoomMessagesPerDay || t.posters < SIZES.extraRoomPostersPerDay;
 
 // ---------------------------------------------------------------------------------------------
 // Event room form (S27 states 2, 3, 4)

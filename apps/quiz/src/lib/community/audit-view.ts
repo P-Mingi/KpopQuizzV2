@@ -108,6 +108,8 @@ export interface AuditLine {
   target: string;
   /** The fan the action was about, when the target is not the fan. */
   targetUser: string | null;
+  /** Where the target opens: a post, or the fan's sanctions in the Members tab (a relative path under the space), else null. */
+  targetPath: string | null;
   rule: string;
   reason: string;
   automated: boolean;
@@ -132,6 +134,7 @@ export function auditLine(r: CmAuditRow, timeZone?: string): AuditLine {
     actionId: r.action,
     target,
     targetUser: r.target_type !== 'member' && r.target_user ? `@${r.target_user.handle}` : null,
+    targetPath: r.target_type === 'member' && r.target_user ? `members?q=${encodeURIComponent(r.target_user.handle)}` : r.target_type === 'post' && r.target_id ? `p/${r.target_id}` : null,
     rule: r.rule ?? DOT,
     reason: r.reason?.trim() ? r.reason : DOT,
     automated: r.automated,

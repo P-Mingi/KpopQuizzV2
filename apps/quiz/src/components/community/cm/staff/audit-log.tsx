@@ -11,7 +11,7 @@ import {
   rangeFrom, scopeNote, staffOptions, SYSTEM_VALUE,
 } from '@/lib/community/audit-view';
 import { errorText } from '@/lib/community/mod-errors';
-import { CARD, cx, defaultApi, FIELD, Live, MUTED, Skeleton } from '../mod/mod-ui';
+import { CARD, cx, defaultApi, FIELD, FOCUS, Live, MUTED, Skeleton } from '../mod/mod-ui';
 
 import type { AuditFilters, StaffOption } from '@/lib/community/audit-view';
 import type { CmAuditRow, CmSpaceView } from '@/lib/community/contract.types';
@@ -36,16 +36,33 @@ export interface AuditLogViewProps {
   onExport?: () => void;
 }
 
+/** "/community/stray-kids/mod" + "members?q=x" gives "/community/stray-kids/mod/members?q=x"; a post path hangs off the space ("/community/stray-kids/p/9"). */
+function targetHref(basePath: string | undefined, path: string): string {
+  const mod = basePath ?? '';
+  return path.startsWith('members') ? `${mod}/${path}` : `${mod.replace(/\/mod$/, '')}/${path}`;
+}
+
 const SELECT = cx(FIELD, 'min-h-[44px] md:min-h-[36px] w-auto');
 
 export function AuditLogView(p: AuditLogViewProps): React.ReactElement {
   const note = scopeNote(p.role);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const more = p.onMore;
+  const canMore = p.status === 'ready' && p.hasMore;
+  // Older rows load on scroll, 50 at a time (board S28); the button stays for keyboards and for browsers without IntersectionObserver.
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!canMore || !el || !more || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) more(); }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canMore, more, p.rows.length]);
   const lines = p.rows.map((r) => auditLine(r, p.timeZone));
   const exportOk = canExportCsv(p.role);
   const set = (patch: Partial<AuditFilters>): void => p.onFilters?.({ ...p.filters, ...patch });
 
   return (
-    <section aria-labelledby="audit-h" className="grid gap-4" data-testid="audit-log">
+    <section aria-labelledby="audit-h" className="grid min-w-0 gap-4 [&>*]:min-w-0" data-testid="audit-log">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="audit-h" className="text-[20px] font-semibold">Log</h2>
         {p.status !== 'forbidden' ? (
@@ -96,7 +113,7 @@ export function AuditLogView(p: AuditLogViewProps): React.ReactElement {
       ) : null}
 
       {p.status === 'ready' && lines.length > 0 ? (
-        <div className={cx(CARD, 'overflow-x-auto')}>
+        <div className={cx(CARD, 'overflow-x-auto', FOCUS)} role="region" aria-label="Moderation log, scrolls sideways" tabIndex={0}>
           <table className="w-full min-w-[960px] border-collapse text-left text-[14px]">
             <caption className="ux-sr">Moderation actions, newest first</caption>
             <thead>
@@ -112,7 +129,7 @@ export function AuditLogView(p: AuditLogViewProps): React.ReactElement {
                   <td className="px-3 py-2">
                     <span className={cx('rounded-full px-2 py-0.5 text-[12px] font-semibold', l.tone === 'restrict' ? 'bg-[var(--ux-no-soft)] text-[var(--ux-no)]' : l.tone === 'restore' ? 'bg-[var(--ux-ok-soft)] text-[var(--ux-ok)]' : 'bg-[var(--ux-surface)]')}>{l.action}</span>
                   </td>
-                  <td className="px-3 py-2">{l.target}{l.targetUser ? <><br /><span className={cx('text-[12px]', MUTED)}>{l.targetUser}</span></> : null}</td>
+                  <td className="px-3 py-2">{l.targetPath ? <a className="underline underline-offset-2" href={targetHref(p.basePath, l.targetPath)}>{l.target}</a> : l.target}{l.targetUser ? <><br /><span className={cx('text-[12px]', MUTED)}>{l.targetUser}</span></> : null}</td>
                   <td className="px-3 py-2">{l.rule}</td>
                   <td className="max-w-[320px] px-3 py-2 break-words">{l.reason}</td>
                   <td className="px-3 py-2">{l.automated ? 'Yes' : 'No'}</td>
@@ -125,7 +142,7 @@ export function AuditLogView(p: AuditLogViewProps): React.ReactElement {
         </div>
       ) : null}
 
-      {p.status === 'ready' && lines.length > 0 && p.hasMore ? <div><UxButton variant="ghost" onClick={p.onMore}>Show older rows</UxButton></div> : null}
+      {p.status === 'ready' && lines.length > 0 && p.hasMore ? <div ref={sentinel}><UxButton variant="ghost" onClick={p.onMore}>Show older rows</UxButton></div> : null}
       {p.status === 'ready' && lines.length > 0 && p.ended && !p.hasMore ? (
         <div className={cx(CARD, 'p-4 text-center')} data-testid="audit-end">
           <p className="text-[15px] font-semibold">{END_LOG.title}</p>
@@ -145,19 +162,22 @@ export interface AuditLogProps {
   basePath?: string;
   api?: ModApi;
   timeZone?: string;
+  /** Rows already read (server render and tests): the first page is not fetched. */
+  initialRows?: readonly CmAuditRow[];
 }
 
 const PAGE = 50;
 
-export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }: AuditLogProps): React.ReactElement {
+export function AuditLog({ space, viewer, readOnly, basePath, api = defaultApi, timeZone, initialRows }: AuditLogProps): React.ReactElement {
   const [filters, setFilters] = useState<AuditFilters>(DEFAULT_FILTERS);
-  const [rows, setRows] = useState<CmAuditRow[]>([]);
+  const [rows, setRows] = useState<CmAuditRow[]>(initialRows ? [...initialRows] : []);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [status, setStatus] = useState<AuditLogViewProps['status']>(readOnly ? 'forbidden' : 'loading');
+  const [status, setStatus] = useState<AuditLogViewProps['status']>(readOnly ? 'forbidden' : initialRows ? 'ready' : 'loading');
   const [error, setError] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffOption[]>(staffOptions([]));
   const [ended, setEnded] = useState(false);
   const alive = useRef(true);
+  const busy = useRef(false);
   useEffect(() => () => { alive.current = false; }, []);
 
   useEffect(() => {
@@ -166,13 +186,15 @@ export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }
   }, [api, readOnly, space.id, viewer.role]);
 
   const fetchPage = useCallback(async (after: string | null): Promise<void> => {
-    if (readOnly) return;
+    if (readOnly || (after && busy.current)) return;
+    busy.current = true;
     if (!after) setStatus('loading');
     const r = await api.log({
       space: space.id, limit: PAGE, from: rangeFrom(filters.range, new Date()),
       ...(filters.staff !== 'all' && filters.staff !== SYSTEM_VALUE ? { staff: filters.staff } : {}),
       ...(filters.action !== 'all' ? { action: filters.action } : {}), ...(after ? { cursor: after } : {}),
     });
+    busy.current = false;
     if (!alive.current) return;
     if (!r.ok) {
       if (r.error.error === 'forbidden' || r.status === 404) setStatus('forbidden'); else { setStatus('error'); setError(errorText(r.error)); }
@@ -183,7 +205,7 @@ export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }
     setEnded(r.data.next_cursor === null);
     setStatus('ready');
   }, [api, filters, readOnly, space.id]);
-  useEffect(() => { void fetchPage(null); }, [fetchPage]);
+  useEffect(() => { if (!initialRows) void fetchPage(null); }, [fetchPage, initialRows]);
 
   const shown = useMemo(() => applyLocalFilters(rows, filters), [rows, filters]);
   const exportCsv = (): void => {
@@ -197,7 +219,7 @@ export function AuditLog({ space, viewer, readOnly, api = defaultApi, timeZone }
 
   return (
     <AuditLogView
-      status={status} rows={shown} role={viewer.role} filters={filters} staff={staff} hasMore={cursor !== null} ended={ended} error={error} {...(timeZone ? { timeZone } : {})}
+      status={status} rows={shown} role={viewer.role} filters={filters} staff={staff} hasMore={cursor !== null} ended={ended} error={error} {...(timeZone ? { timeZone } : {})} {...(basePath ? { basePath } : {})}
       onFilters={setFilters} onMore={() => void fetchPage(cursor)} {...(canExportCsv(viewer.role) ? { onExport: exportCsv } : {})}
     />
   );

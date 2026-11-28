@@ -23,7 +23,7 @@ export function RuleItem({ code, title, body, ok, no, defaultOpen }: { code: str
   return (
     <details ref={ref} open id={anchor} className="scroll-mt-24 border-t border-[var(--ux-line)] first:border-t-0" data-rule={code}>
       <summary className="flex min-h-[44px] cursor-pointer items-center gap-3 py-3 text-[16px] font-semibold">
-        <span className="inline-grid h-7 min-w-9 place-items-center rounded-full bg-[var(--ux-pink-soft)] px-2 text-[13px] text-[var(--ux-pink-ink)]">{code}</span>
+        <span className="inline-grid h-7 min-w-9 place-items-center rounded-full bg-[var(--ux-pink-soft)] px-2 text-[13px] text-[var(--ux-pink-soft-ink)]">{code}</span>
         <span>{title}</span>
       </summary>
       <div className="pb-4 pl-0 md:pl-12">

@@ -44,7 +44,7 @@ const reasonsLine = (rs: readonly ReportReason[]): string => rs.map((r) => REPOR
 
 function heading(ctx: SheetContext): { title: string; sub: string } {
   const t = ctx.target;
-  const place = t.channel ? ` in #${t.channel.slug}` : '';
+  const place = t.channel ? ` in #${t.channel.name ?? t.channel.slug}` : '';
   const who = t.authorHandle ? `@${t.authorHandle}${place}` : `${t.spaceName}${place}`;
   const reports = t.reportCount > 0 ? ` · ${t.reportCount} ${t.reportCount === 1 ? 'report' : 'reports'}${t.reasons.length ? `: ${reasonsLine(t.reasons)}` : ''}` : '';
   return { title: `Act on this ${t.noun}`, sub: `${who}${reports}` };
@@ -115,10 +115,15 @@ export function ActionSheet({ ctx, variant = 'panel', initialPicks, draft: draft
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; });
   useEffect(() => {
+    // Focus returns to what opened the sheet (the Act button) on close and on Esc, when that element is still on the page.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     root.current?.querySelector<HTMLElement>('button, textarea')?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent): void => { if (e.key === 'Escape') onCloseRef.current(); };
     document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
+    return () => {
+      document.removeEventListener('keydown', k);
+      if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
 
   const h = heading(ctx);

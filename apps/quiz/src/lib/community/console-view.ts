@@ -400,7 +400,28 @@ export const canRevoke = (s: Pick<CmStaffRowView, 'role' | 'space_id'>): boolean
 export function probationDue(staff: readonly CmStaffRowView[], nowMs: number): CmStaffRowView[] {
   return staff.filter((s) => s.probation_until !== null && Date.parse(s.probation_until) - nowMs <= 7 * 86_400_000);
 }
+/** One banner per staff member (fidelity review S30): the rows of one fan on probation in several spaces are one group, the earliest day 30 first. */
+export function probationGroups(rows: readonly CmStaffRowView[]): Array<{ user: CmStaffRowView['user']; rows: CmStaffRowView[] }> {
+  const by = new Map<string, CmStaffRowView[]>();
+  for (const r of rows) by.set(r.user.id, [...(by.get(r.user.id) ?? []), r]);
+  return [...by.values()].map((g) => {
+    const sorted = [...g].sort((a, b) => Date.parse(a.probation_until ?? '') - Date.parse(b.probation_until ?? ''));
+    return { user: sorted[0]!.user, rows: sorted };
+  });
+}
 export const probationLine = (s: CmStaffRowView): string => `Probation review due: @${s.user.handle}, day 30 on ${formatDay(s.probation_until ?? '')}.`;
+/** The banner of board S30 state 1: the line, then (when the fan is on probation in several spaces) the count, then the three choices. */
+export const probationBannerText = (s: CmStaffRowView, spaces: number): string => `${probationLine(s)}${spaces > 1 ? ` In ${spaces} spaces.` : ''} Confirm, extend 30 days once, or end.`;
+/**
+ * The counts of the review panel (board S30 state 3): actions, appeals decided and appeals reversed. cm_staff_list counts these per USER (no space filter), so the rows of a fan
+ * on probation in several spaces carry the same three numbers: they are read from one row, never added up. Reversed is the Roles table's own figure (rate x decided, as
+ * reversalView writes it); the rate counts the appeals against the fan's actions and decided the appeals the fan decided, which the row cannot tell apart (request R-D-31).
+ */
+export function probationCounts(rows: readonly CmStaffRowView[]): { actions: number; decided: number; reversed: number } {
+  const r = rows[0];
+  if (!r) return { actions: 0, decided: 0, reversed: 0 };
+  return { actions: r.actions_30d, decided: r.appeals_decided, reversed: reversalTotals([r]).reversed };
+}
 
 export const APPLICATION_STATUS_LABEL = { submitted: 'Submitted', interview: 'Interview', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' } as const;
 

@@ -15,7 +15,7 @@ import type { ReportState, ReportTarget } from './report-model';
 import type { ReportReason } from '@/lib/community/types';
 
 /** Who and where, so the reporter knows what they are reporting. The reported text itself is never shown here (a redacted bar). */
-export interface ReportContext { name: string; handle: string; where?: string | undefined }
+export interface ReportContext { name?: string | undefined; handle: string; where?: string | undefined }
 
 export interface ReportPanelProps {
   state: ReportState;
@@ -85,11 +85,11 @@ export function ReportPanel({ state, context, shareUrl, idPrefix = 'rp', onReaso
     <form onSubmit={(e) => { e.preventDefault(); if (canSendReport(state)) onSend(); }} noValidate>
       {context ? (
         <div className="mb-3 text-[14px]">
-          <b className="font-semibold">{context.name}</b>{' '}
+          {context.name ? <><b className="font-semibold">{context.name}</b>{' '}</> : null}
           <span className="text-[var(--ux-muted)]">{`@${context.handle}${context.where ? ` ${context.where}` : ''}`}</span>
         </div>
       ) : null}
-      <div aria-hidden="true" className="mb-4 h-8 rounded-lg bg-[var(--ux-surface)]" data-redacted="true" />
+      <div aria-hidden="true" className="mb-4 h-8 rounded-lg border border-[var(--ux-edge)] bg-[var(--ux-line)]" data-redacted="true" />
 
       {phase === 'error' || phase === 'offline' ? (
         <p className="ux-err mb-3" role="alert">{state.message}</p>

@@ -1,6 +1,7 @@
 // Metadata of the five safety pages, one place for the three sites (kpop, the anime twin and the hub copy import the same functions).
 // Titles carry no brand (the site's title template adds it). Descriptions are 120 to 160 characters.
 
+import { pageSocial } from '@/lib/community/seo/og';
 import { robotsFor } from '@/lib/site/indexing';
 
 import type { Metadata } from 'next';
@@ -11,19 +12,21 @@ export function rulesDescription(brand: string): string {
   return `The 10 community rules of ${brand}, how we enforce them, how to appeal a decision, who moderates and our monthly moderation numbers.`;
 }
 
-/** The rules page is a trust page: indexable, follow (the sister sites follow `INDEXING_OPEN`). */
+/**
+ * The rules page is a trust page: indexable, follow (the sister sites follow `INDEXING_OPEN`). og:title and twitter:title are the page title, and the root's
+ * og:image, og:site_name, og:type and og:locale stay (a page `openGraph` replaces the root's in Next 16, so `pageSocial` rebuilds it from the root values).
+ */
 export function rulesMetadata(brand: string): Metadata {
-  return { title: 'Community rules', description: rulesDescription(brand), alternates: { canonical: RULES_PATH }, robots: robotsFor(true, true) };
+  const title = 'Community rules';
+  const description = rulesDescription(brand);
+  return { title, description, alternates: { canonical: RULES_PATH }, robots: robotsFor(true, true), ...pageSocial({ title, description, path: RULES_PATH }) };
 }
 
 /** The public notice form: noindex, follow. */
 export function reportMetadata(brand: string): Metadata {
-  return {
-    title: 'Report content',
-    description: `Report content on ${brand} that breaks the community rules or the law. Anyone can send a notice, signed in or not, and a person reads every one.`,
-    alternates: { canonical: '/community/report' },
-    robots: { index: false, follow: true },
-  };
+  const title = 'Report content';
+  const description = `Report content on ${brand} that breaks the community rules or the law. Anyone can send a notice, signed in or not, and a person reads every one.`;
+  return { title, description, alternates: { canonical: '/community/report' }, robots: { index: false, follow: true }, ...pageSocial({ title, description, path: '/community/report' }) };
 }
 
 /** A notice is private to its fan: noindex, nofollow. */
