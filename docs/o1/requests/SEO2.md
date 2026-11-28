@@ -58,3 +58,31 @@ No file outside the SEO2 paths was needed. The fix round of the checker's gaps (
 5. OtakuQuiz (BOG lanes): the series trivia page (GroupTriviaPage with a variant) still prints `groups.quiz_count` in its stats row while its share card prints the series hub's published count; kpopquiz.org's page now reads the hub's count.
 6. COMMUNITY lot: the share sheet of a community post draws its story image from the blog cover (`components/community/ux-v1/actions.tsx`, `blogCover` of `lib/ux-v1/p8/feed.ts`: a Verse space asset, a Cover Art Archive album cover or the group photo). Not a quiz share image (A7-10), so left; a story PNG with an album cover is a third-party picture leaving the site.
 7. Dead CSS after P1-G3 and P1-G4 (harmless): `.nw-img`, `.nw-img-branded-logo` (styles/globals.css) and `.today-hot-logo` (today-strip.tsx) have no element any more.
+
+## Fix round of the SEO-2A reviews (SEO2, 2026-11-28): asks for ORCH and lines for the PR body
+
+### R1-G8: the retitled /q/ pages (IndexNow, rule 11.2)
+
+PR body line: "IndexNow: the /q/ pages whose title, H1 and meta description change through A7-01 keep their lastmod, so the post-deploy diff does not submit them. They are listed for one manual IndexNow submission after the deploy: run the read-only query below, then `npx tsx src/lib/seo/retitled-list.cli.ts --quizzes retitle-quizzes.csv > retitled-urls.txt` from `apps/quiz` (lib/seo/retitled-list.ts: widened generic test yes, main's narrow test no, head not frozen), and submit the file once."
+
+The read-only query (Supabase SQL Editor, export the result as `retitle-quizzes.csv`):
+
+```sql
+select q.slug, q.title, g.name as group_name, g.slug as group_slug, g.fandom_name
+from public.quizzes q
+join public.groups g on g.id = q.group_id
+where q.status = 'published' and q.site_id = 'kpop'
+order by q.slug;
+```
+
+Ask for ORCH (`.github/workflows/indexnow.yml` is not in the SEO2 paths): the kpop job has no manual URL mode. Add a `workflow_dispatch` input `kpop_urls`, the mirror of `hub_urls`: when given, only one step runs, `printf '%s\n' "$KPOP_URLS" | curl -fsS -X POST -H 'content-type: text/plain' --data-binary @- "https://kpopquiz.org/api/indexnow?token=${INDEXNOW_TOKEN}&mode=urls"` (the route already takes `mode=urls` on the kpop build, at most 100 URLs a call, and keeps only kpopquiz.org URLs), and the kpop diff job, warm-cache and link-check-hub skip that run (`if: github.event.inputs.kpop_urls == ''`, and `--event push` already keeps manual runs out of the kpop snapshot). `ci-workflows-gh.test.ts` pins parts of this file: run it after the edit. Without that input, the owner submits the file by hand in Bing Webmaster Tools (URL Submission), which accepts a pasted list.
+
+### R1-G0: the live-data gates (ORCH runs them before the push)
+
+Not run by this lane: they need a build against production data (lane rules). Before the push, with `NET_INDEXING=1 NET_CARDS=1 NET_CARDS_BRIDGES=1 NET_KPOPDLE_HOME=1 NET_KPOPDLE_QUIZEND=1 NET_KPOPDLE_GROUP=1 NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1` (and `NET_LAUNCH_DATE=2026-11-23` on hub and anime): `next build` for kpop, anime and hub; on the kpop server (:3021, as seo-gates.yml): `check:indexability`, `check:metadata-dupes`, `check:orphans`, `check:sitemap-hygiene`, `check:routes`, `check:docs-secrets`; `apps/quiz/scripts/o1/check-network-links.mts` on the built pages (the allowlist row `guess-idol-guide-kpopdle` is present since 73e0531); the rest of the nightly `seo-gates.yml` set. Paste each result in the PR body. Two findings of this round wait on them: R1-G5 (metadata-dupes on the real titles, after the sitemap fix of 0e982f7) and the count of noindex reason (c).
+
+### R1-G6: the General K-pop fallback cover (owner, before the merge)
+
+Left in code: it is the owner's choice of 2026-11-04 and five test files pin it (`quiz-card.general-kpop.test.ts`, `quiz-picture.test.ts`, `home-surprise.photo.test.ts`, `kpop-home-surprise.site.test.ts`, `unverified-images.test.ts`). The owner answers in writing before the merge (OWNER-SEO-2.md, R1-G6): either he records the licence of that upload (who sent it, with what rights; no label logo on it), and the PR body names it as the one known exception; or he says "retire", and the change is one line, `generalKpopFallbackCover` returns null (the typographic cover), with those five tests changed under his request in the same commit.
+
+PR body line, when the owner confirms: "One known image exception: the General K-pop fallback cover (lib/ux-v1/a0/general-kpop-cover.ts), a creator's upload the owner chose on 2026-11-04 and confirmed on {date} ({licence})."
