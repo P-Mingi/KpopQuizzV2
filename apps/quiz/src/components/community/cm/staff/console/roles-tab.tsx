@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 import {
   APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
-  reversalView, sortApplications, spaceForTarget, spaceTitle,
+  reversalCounts, reversalView, sortApplications, spaceForTarget, spaceTitle,
 } from '@/lib/community/console-view';
 import { adminApi, modApi } from '@/lib/community/mod-client';
 
@@ -189,7 +189,8 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
               <h3 id="cm-staff-h" className="mb-2 text-base font-bold text-primary">Staff</h3>
               <Table caption="Staff" head={['Staff', 'Role', 'Spaces', 'Probation end', 'Two-step', 'Actions 30 d', 'Reversal rate', '']}>
                 {staff.filter((s) => s.role !== 'global_admin').map((s) => {
-                  const rv = reversalView(s.reversal_rate, s.appeals_decided);
+                  const rc = reversalCounts(s);
+                  const rv = reversalView(rc.reversed, rc.against);
                   return (
                     <tr key={`${s.user.id}-${s.space_id}`} className={trCls}>
                       <td className={`${tdCls} font-semibold`}>@{s.user.handle}{s.away ? <span className="ml-2"><Chip tone="warn">Away</Chip></span> : null}</td>

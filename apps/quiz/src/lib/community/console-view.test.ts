@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES, QUIET_RULE_TEXT, SITE_NAME, canMakeSpaceAdmin, capacityText, checklistMissing, checklistReady, formatAge, formatCount, formatLeft, formatWhen, gateCards, groupTerms,
   hubLoungeCard, initials, isLegalMove, legalMoves, liftAction, maskTerm, nothingReadyText, outcomesFor, parseTab, probationDue, quietLabel, quietWindowsText, restProposals,
-  reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, spaceConfirm, spaceForTarget,
+  reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, spaceConfirm, spaceForTarget,
   threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows,
 } from './console-view';
 
@@ -209,18 +209,18 @@ const staff = (o: Partial<CmStaffRowView> = {}): CmStaffRowView => ({ user: { id
 
 describe('roles and reversal rate (S30)', () => {
   it('the rate shows from 5 decided appeals, below that the wording replaces it', () => {
-    expect(reversalView(0.5, 4)).toMatchObject({ shown: false, text: 'Shown from 5 appeals (4 so far)', coaching: false });
-    expect(reversalView(null, 9)).toMatchObject({ shown: false });
-    expect(reversalView(1 / 9, 9)).toMatchObject({ shown: true, text: '1 of 9 reversed (11%)', coaching: false });
+    expect(reversalView(2, 4)).toMatchObject({ shown: false, text: 'Shown from 5 appeals (4 so far)', coaching: false });
+    expect(reversalView(0, 0)).toMatchObject({ shown: false, text: 'Shown from 5 appeals (0 so far)' });
+    expect(reversalView(1, 9)).toMatchObject({ shown: true, text: '1 of 9 reversed (11%)', coaching: false });
     expect(reversalView(0, 5).text).toBe('0 of 5 reversed (0%)');
   });
   it('coaching is above 20%, not at 20%', () => {
-    expect(reversalView(0.2, 10).coaching).toBe(false);
-    expect(reversalView(3 / 10, 10).coaching).toBe(true);
-    expect(reversalView(2 / 9, 9)).toMatchObject({ coaching: true, text: '2 of 9 reversed (22%)' });
+    expect(reversalView(2, 10).coaching).toBe(false);
+    expect(reversalView(3, 10).coaching).toBe(true);
+    expect(reversalView(2, 9)).toMatchObject({ coaching: true, text: '2 of 9 reversed (22%)' });
   });
   it('totals', () => {
-    expect(reversalTotals([staff({ appeals_decided: 9, reversal_rate: 1 / 9 }), staff({ appeals_decided: 5, reversal_rate: 0 })])).toEqual({ decided: 14, reversed: 1 });
+    expect(reversalTotals([staff({ appeals_against: 9, appeals_reversed: 1, reversal_rate: 1 / 9 }), staff({ appeals_against: 5, appeals_reversed: 0, reversal_rate: 0 })])).toEqual({ decided: 14, reversed: 1 });
     expect(reversalSummaryText({ decided: 6, reversed: 1 }, NOW)).toMatchObject({ head: 'Reversal rate, November: 1 of 6 decided (17%)', coaching: false });
     expect(reversalSummaryText({ decided: 4, reversed: 2 }, NOW).head).toContain('shown from 5 decided appeals (4 so far)');
     expect(reversalSummaryText({ decided: 10, reversed: 3 }, NOW).coaching).toBe(true);
@@ -228,10 +228,23 @@ describe('roles and reversal rate (S30)', () => {
   it('Make space admin needs a moderator with 50+ actions and a reversal rate under 20%', () => {
     expect(canMakeSpaceAdmin(staff())).toBe(true);
     expect(canMakeSpaceAdmin(staff({ actions_30d: 49 }))).toBe(false);
-    expect(canMakeSpaceAdmin(staff({ reversal_rate: 0.25, appeals_decided: 8 }))).toBe(false);
-    expect(canMakeSpaceAdmin(staff({ reversal_rate: 0.25, appeals_decided: 4 }))).toBe(true);
+    expect(canMakeSpaceAdmin(staff({ reversal_rate: 0.25, appeals_against: 8, appeals_reversed: 2 }))).toBe(false);
+    expect(canMakeSpaceAdmin(staff({ reversal_rate: 0.25, appeals_against: 4, appeals_reversed: 1 }))).toBe(true);
     expect(canMakeSpaceAdmin(staff({ role: 'probation' }))).toBe(false);
     expect(canMakeSpaceAdmin(staff({ role: 'space_admin' }))).toBe(false);
+  });
+  it('R-D-31: the figures are the two counts of the row, not the rate times the appeals the fan decided', () => {
+    // a space admin who judged 2 appeals and had 9 decided against their own decisions, 1 reversed: the old formula printed "Shown from 5 appeals (2 so far)"
+    const judge = staff({ role: 'space_admin', appeals_decided: 2, reversal_rate: 1 / 9, appeals_against: 9, appeals_reversed: 1 });
+    expect(reversalCounts(judge)).toEqual({ against: 9, reversed: 1 });
+    const c = reversalCounts(judge);
+    expect(reversalView(c.reversed, c.against)).toMatchObject({ shown: true, text: '1 of 9 reversed (11%)' });
+    // totals: 3 of 6 reversed, whoever judged them (the old formula gave 0 reversed)
+    expect(reversalTotals([staff({ appeals_decided: 0, reversal_rate: 0.5, appeals_against: 6, appeals_reversed: 3 }), staff({ appeals_decided: 6, reversal_rate: null, appeals_against: 0, appeals_reversed: 0 })])).toEqual({ decided: 6, reversed: 3 });
+    // Make space admin reads the shown rate: 2 of 8 reversed blocks it even when the fan judged no appeal
+    expect(canMakeSpaceAdmin(staff({ appeals_decided: 0, reversal_rate: 0.25, appeals_against: 8, appeals_reversed: 2 }))).toBe(false);
+    // a row without the counts counts nothing
+    expect(reversalCounts(staff({ appeals_decided: 9, reversal_rate: 1 / 9 }))).toEqual({ against: 0, reversed: 0 });
   });
   it('probation review is due within 7 days', () => {
     const list = [staff({ probation_until: '2026-11-28T00:00:00Z' }), staff({ probation_until: '2026-12-15T00:00:00Z' }), staff({ probation_until: null })];

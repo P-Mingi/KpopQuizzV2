@@ -366,30 +366,37 @@ export const REVERSAL_FLOOR = 5;
 
 export interface ReversalView { shown: boolean; text: string; coaching: boolean; percent: number | null }
 
-/** "1 of 9 reversed (11%)" from 5 decided appeals, else "Shown from 5 appeals (2 so far)". Coaching above 20%, only when shown. */
-export function reversalView(rate: number | null, decided: number): ReversalView {
-  if (decided < REVERSAL_FLOOR || rate === null) return { shown: false, text: `Shown from ${REVERSAL_FLOOR} appeals (${decided} so far)`, coaching: false, percent: null };
-  const reversed = Math.round(rate * decided);
+/**
+ * "1 of 9 reversed (11%)" from 5 decided appeals, else "Shown from 5 appeals (2 so far)". Coaching above 20%, only when shown. R-D-31: both numbers are counts the
+ * staff row holds (`appeals_reversed` of `appeals_against`, the decided appeals against the fan's own decisions), never a rate times another set.
+ */
+export function reversalView(reversed: number, against: number): ReversalView {
+  if (against < REVERSAL_FLOOR) return { shown: false, text: `Shown from ${REVERSAL_FLOOR} appeals (${against} so far)`, coaching: false, percent: null };
+  const rate = reversed / against;
   const percent = Math.round(rate * 100);
-  return { shown: true, text: `${reversed} of ${decided} reversed (${percent}%)`, coaching: rate > COACHING_ABOVE, percent };
+  return { shown: true, text: `${reversed} of ${against} reversed (${percent}%)`, coaching: rate > COACHING_ABOVE, percent };
 }
+/** The two counts of a staff row (R-D-31); a row without them (an older answer) counts nothing rather than guessing from the rate. */
+export const reversalCounts = (s: Pick<CmStaffRowView, 'appeals_against' | 'appeals_reversed'>): { against: number; reversed: number } => ({ against: s.appeals_against ?? 0, reversed: s.appeals_reversed ?? 0 });
 
-/** The sum over staff rows for the Appeals card and the Stats KPI: decided, reversed. */
-export function reversalTotals(staff: readonly Pick<CmStaffRowView, 'appeals_decided' | 'reversal_rate'>[]): { decided: number; reversed: number } {
+/** The sum over staff rows for the Appeals card and the Stats KPI: the decided appeals against staff decisions, and the reversed ones (R-D-31 counts). */
+export function reversalTotals(staff: readonly Pick<CmStaffRowView, 'appeals_against' | 'appeals_reversed'>[]): { decided: number; reversed: number } {
   let decided = 0;
   let reversed = 0;
   for (const s of staff) {
-    decided += s.appeals_decided;
-    reversed += Math.round((s.reversal_rate ?? 0) * s.appeals_decided);
+    const c = reversalCounts(s);
+    decided += c.against;
+    reversed += c.reversed;
   }
   return { decided, reversed };
 }
 
-/** Make space admin: a moderator out of probation with 30+ days (probation ended), 50+ actions and a shown reversal rate under 20%. */
-export function canMakeSpaceAdmin(s: Pick<CmStaffRowView, 'role' | 'actions_30d' | 'reversal_rate' | 'appeals_decided'>): boolean {
+/** Make space admin: a moderator out of probation with 30+ days (probation ended), 50+ actions and a shown reversal rate under 20% (the rate the Roles table shows). */
+export function canMakeSpaceAdmin(s: Pick<CmStaffRowView, 'role' | 'actions_30d' | 'appeals_against' | 'appeals_reversed'>): boolean {
   if (s.role !== 'moderator') return false;
   if (s.actions_30d < 50) return false;
-  if (s.appeals_decided >= REVERSAL_FLOOR && (s.reversal_rate ?? 0) >= COACHING_ABOVE) return false;
+  const c = reversalCounts(s);
+  if (c.against >= REVERSAL_FLOOR && c.reversed / c.against >= COACHING_ABOVE) return false;
   return true;
 }
 
@@ -413,14 +420,16 @@ export const probationLine = (s: CmStaffRowView): string => `Probation review du
 /** The banner of board S30 state 1: the line, then (when the fan is on probation in several spaces) the count, then the three choices. */
 export const probationBannerText = (s: CmStaffRowView, spaces: number): string => `${probationLine(s)}${spaces > 1 ? ` In ${spaces} spaces.` : ''} Confirm, extend 30 days once, or end.`;
 /**
- * The counts of the review panel (board S30 state 3): actions, appeals decided and appeals reversed. cm_staff_list counts these per USER (no space filter), so the rows of a fan
- * on probation in several spaces carry the same three numbers: they are read from one row, never added up. Reversed is the Roles table's own figure (rate x decided, as
- * reversalView writes it); the rate counts the appeals against the fan's actions and decided the appeals the fan decided, which the row cannot tell apart (request R-D-31).
+ * The counts of the review panel (board S30 state 3): "12 actions in 30 days, 2 appeals decided, 0 reversed". cm_staff_list counts these per USER (no space filter), so the rows
+ * of a fan on probation in several spaces carry the same three numbers: they are read from one row, never added up. R-D-31: "appeals decided" is the decided appeals against the
+ * fan's own decisions (`appeals_against`) and "reversed" how many of them were reversed (`appeals_reversed`), the same two counts as the Roles table's "N of M reversed";
+ * `appeals_decided` (the appeals the fan judged) is another set, and a moderator on probation judges none.
  */
 export function probationCounts(rows: readonly CmStaffRowView[]): { actions: number; decided: number; reversed: number } {
   const r = rows[0];
   if (!r) return { actions: 0, decided: 0, reversed: 0 };
-  return { actions: r.actions_30d, decided: r.appeals_decided, reversed: reversalTotals([r]).reversed };
+  const c = reversalCounts(r);
+  return { actions: r.actions_30d, decided: c.against, reversed: c.reversed };
 }
 
 export const APPLICATION_STATUS_LABEL = { submitted: 'Submitted', interview: 'Interview', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' } as const;

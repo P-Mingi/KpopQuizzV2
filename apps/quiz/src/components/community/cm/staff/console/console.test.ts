@@ -170,9 +170,9 @@ const A = (id: number, handle: string, target: string, status: CmApplicationView
 const S = (handle: string, role: CmStaffRowView['role'], space: number | null, o: Partial<CmStaffRowView> = {}): CmStaffRowView =>
   ({ user: { id: handle, handle, name: handle, avatar: null, flair: 'Mod' }, role, space_id: space, probation_until: null, actions_30d: 40, reversal_rate: null, appeals_decided: 0, last_staff_action_at: null, away: false, ...o });
 const STAFF = [
-  S('dawoon', 'space_admin', 1, { actions_30d: 63, reversal_rate: 1 / 9, appeals_decided: 9 }),
-  S('lucie_stay', 'moderator', 3, { actions_30d: 52, reversal_rate: 0, appeals_decided: 5 }),
-  S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+  S('dawoon', 'space_admin', 1, { actions_30d: 63, reversal_rate: 1 / 9, appeals_decided: 9, appeals_against: 9, appeals_reversed: 1 }),
+  S('lucie_stay', 'moderator', 3, { actions_30d: 52, reversal_rate: 0, appeals_decided: 5, appeals_against: 5, appeals_reversed: 0 }),
+  S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0, appeals_against: 2, appeals_reversed: 0 }),
   S('kenji_op', 'moderator', 5, { actions_30d: 18, appeals_decided: 1, away: true }),
 ];
 
@@ -199,7 +199,7 @@ describe('S30 roles', () => {
     expect(t).not.toMatch(/age band/i.test(t) ? /^$/ : /\bband\b\s*:/);
   });
   it('coaching shows next to a rate above 20%', () => {
-    const t = text(R(h(RolesTab, { initial: { ...data, staff: [S('x_mod', 'moderator', 3, { reversal_rate: 3 / 10, appeals_decided: 10 })] }, nowMs: NOW })));
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: [S('x_mod', 'moderator', 3, { reversal_rate: 3 / 10, appeals_decided: 10, appeals_against: 10, appeals_reversed: 3 })] }, nowMs: NOW })));
     expect(t).toContain('3 of 10 reversed (30%)');
     expect(t).toContain('Coaching');
   });
@@ -216,9 +216,9 @@ describe('S30 roles', () => {
   });
   it('one probation banner per staff member, even in several spaces (fidelity review S30)', () => {
     const rows = [
-      S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
-      S('teo_army', 'probation', 3, { actions_30d: 12, probation_until: '2026-11-27T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
-      S('teo_army', 'probation', 4, { actions_30d: 12, probation_until: '2026-11-29T00:00:00Z', appeals_decided: 2, reversal_rate: 0 }),
+      S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 2, reversal_rate: 0, appeals_against: 2, appeals_reversed: 0 }),
+      S('teo_army', 'probation', 3, { actions_30d: 12, probation_until: '2026-11-27T00:00:00Z', appeals_decided: 2, reversal_rate: 0, appeals_against: 2, appeals_reversed: 0 }),
+      S('teo_army', 'probation', 4, { actions_30d: 12, probation_until: '2026-11-29T00:00:00Z', appeals_decided: 2, reversal_rate: 0, appeals_against: 2, appeals_reversed: 0 }),
     ];
     const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
     expect(t.split('Probation review due:').length - 1).toBe(1);
@@ -234,13 +234,34 @@ describe('S30 roles', () => {
     expect(R(h(RolesTab, { initial: data, nowMs: NOW }))).toMatch(/<button[^>]*>End<\/button>/);
   });
   it('the counts of a fan on probation in two spaces are read once, not added (cm_staff_list counts per user)', () => {
-    const per = { actions_30d: 12, appeals_decided: 4, reversal_rate: 0.5 };
+    const per = { actions_30d: 12, appeals_decided: 4, reversal_rate: 0.5, appeals_against: 4, appeals_reversed: 2 };
     const rows = [
       S('teo_army', 'probation', 2, { ...per, probation_until: '2026-11-27T00:00:00Z' }),
       S('teo_army', 'probation', 3, { ...per, probation_until: '2026-11-28T00:00:00Z' }),
     ];
     const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
     expect(t).toContain('12 actions in 30 days, 4 appeals decided, 2 reversed.');
+  });
+  it('R-D-31: the panel prints the appeals decided against the fan and the reversed ones from the row, not from the rate', () => {
+    // a moderator on probation judges no appeal (appeals_decided 0); 3 appeals against their decisions were decided, 1 reversed. The old formula printed "0 appeals decided, 0 reversed".
+    const rows = [S('teo_army', 'probation', 2, { actions_30d: 12, probation_until: '2026-11-28T00:00:00Z', appeals_decided: 0, reversal_rate: 1 / 3, appeals_against: 3, appeals_reversed: 1 })];
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: rows }, nowMs: NOW })));
+    expect(t).toContain('12 actions in 30 days, 3 appeals decided, 1 reversed.');
+    expect(t).toContain('Shown from 5 appeals (3 so far)');
+  });
+  it('R-D-31: the Roles table prints "N of M reversed" from the two counts, apart from the appeals the fan judged', () => {
+    // judged 2 appeals, 9 decided against their own decisions, 1 reversed: the old formula printed "Shown from 5 appeals (2 so far)"
+    const t = text(R(h(RolesTab, { initial: { ...data, staff: [S('dawoon', 'space_admin', 1, { actions_30d: 63, appeals_decided: 2, reversal_rate: 1 / 9, appeals_against: 9, appeals_reversed: 1 })] }, nowMs: NOW })));
+    expect(t).toContain('1 of 9 reversed (11%)');
+    expect(t).not.toContain('Shown from 5 appeals (2 so far)');
+    // 2 of 8 reversed (25%) is shown with Coaching and no Make space admin, even with no appeal judged
+    const mHtml = R(h(RolesTab, { initial: { ...data, staff: [S('x_mod', 'moderator', 3, { actions_30d: 60, appeals_decided: 0, reversal_rate: 0.25, appeals_against: 8, appeals_reversed: 2 })] }, nowMs: NOW }));
+    const m = text(mHtml);
+    expect(m).toContain('2 of 8 reversed (25%)');
+    expect(m).toContain('Coaching');
+    expect(mHtml).not.toContain('>Make space admin</button>');
+    // the same moderator under the floor (4 decided against them) keeps the button
+    expect(R(h(RolesTab, { initial: { ...data, staff: [S('x_mod', 'moderator', 3, { actions_30d: 60, appeals_decided: 9, reversal_rate: 0.25, appeals_against: 4, appeals_reversed: 1 })] }, nowMs: NOW }))).toContain('>Make space admin</button>');
   });
   it('state 4: decline with a message', () => {
     const html = R(h(RolesTab, { initial: data, ask: { kind: 'decline', application: 3 }, nowMs: NOW }));
@@ -396,7 +417,7 @@ describe('S32 escalations, appeals, filters, stats', () => {
   });
   const ap = [item('a1', 3, 'Hide and warn · R5 fan wars', '2026-11-15T10:00:00Z', '2026-11-22T10:00:00Z', { source: 'appeals', appeal_id: 5, author: { id: 'u8', handle: 'pablo_atiny' }, space_id: 1 })];
   it('state 3: appeals older than 7 days with the reversal rate card', () => {
-    const staff = [S('dawoon', 'space_admin', 1, { appeals_decided: 6, reversal_rate: 1 / 6 })];
+    const staff = [S('dawoon', 'space_admin', 1, { appeals_decided: 6, reversal_rate: 1 / 6, appeals_against: 6, appeals_reversed: 1 })];
     const html = R(h(AppealsTab, { initial: { items: ap, spaces: SPACES, staff }, nowMs: NOW }));
     clean(html);
     const t = text(html);
