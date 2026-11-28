@@ -36,10 +36,12 @@ import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { GAMES_LEAD } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
-import { buildHubIntro } from '@/lib/seo/hub-intro';
+import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
 import { discographyAnchor, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
 import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
+import { getWmaGroupSlugs } from '@/lib/personality/data';
+import { whichMemberPath } from '@/lib/personality/view';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
@@ -134,6 +136,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     index: () => read(slots ? Promise.resolve([]) : getGroupsIndex(), '[group-hub v11] getGroupsIndex'),
     playable: () => read(slots ? Promise.resolve({} as Record<string, number>) : getPlayableSongs(), '[group-hub v11] getPlayableSongs'),
     comments: () => read(getGroupCommentsWithTeam(g.id), '[group-hub v11] getGroupComments'),
+    // SEO-2B, A4-04 (check S2B-G6): the SEVENTEEN opening ends on its A4 draft's "Find out which SEVENTEEN member you are" when that page is
+    // served; read only for such a hub with no curated seo_intro (getWmaGroupSlugs never throws: an empty list keeps the other closer).
+    wmaSlugs: () => read(!slots && !g.seo_intro && introLinksWhichMember(g.slug) ? getWmaGroupSlugs() : Promise.resolve([] as string[]), '[group-hub v11] getWmaGroupSlugs'),
   };
   // SEO-2 T-02: the launch blocks (the Kpopdle card, the Cards block) start with the hub reads and are awaited together with them, instead of one after the other behind them.
   // Neither is a health read: a card that is down is no card, never a lost page (the loaders catch their own errors). The Kpopdle line needs the member count the hub reads
@@ -196,7 +201,10 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // Read only when the published list was read (a failed read keeps today's default sentence on the counter).
   const hubIntro = slots || cat || plus || g.seo_intro || got.quizzes === READ_FAILED
     ? null
-    : buildHubIntro({ slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null });
+    : buildHubIntro({
+      slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
+      whichMember: ok(got.wmaSlugs, []).includes(g.slug) ? whichMemberPath(g.slug) : null, asOfMonth: monthYear(asOf),
+    });
   const intro = slots
     ? slots.intro
     : cat
@@ -207,6 +215,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       : g.seo_intro || hubIntro?.text || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
   // The sources of the opening sentence, linked right after it (rulebook 3.8); none for a curated or default intro.
   const introSources = hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
+  // SEO-2B, A4-04 (check S2B-G6): a page the opening names (SEVENTEEN's Which member page) is linked on its words; the text stays the same.
+  const introLink = hubIntro && intro === hubIntro.text ? hubIntro.link ?? null : null;
+  const introNode = introLink && intro.includes(introLink.anchor)
+    ? <>{intro.slice(0, intro.indexOf(introLink.anchor))}<Link href={introLink.href} prefetch={false}>{introLink.anchor}</Link>{intro.slice(intro.indexOf(introLink.anchor) + introLink.anchor.length)}</>
+    : intro;
   // SEO-2B, A6-06: the dated, sourced lines of the year-end shows the group is announced for (lib/seo/hub-events.ts), until each show's day.
   const events = slots || cat ? [] : activeHubEvents(g.slug, new Date());
   const hasQuizzes = published > 0;
@@ -445,7 +458,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
             </h1>
           )}
           {introSources.length > 0 ? (
-            <p className="p3-lead">{intro}{' '}<SourceLinks sources={introSources} /></p>
+            <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
           ) : <p className="p3-lead">{intro}</p>}
           <div className="p3-actions" id="ghub-play">
             {isEmptyGroup ? (

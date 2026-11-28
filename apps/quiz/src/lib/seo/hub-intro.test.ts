@@ -4,7 +4,7 @@ import gen from '@/lib/generations/group-generations.json';
 
 import factsFile from './hub-intro-facts.json';
 import { actKind, agencyAgrees, agreeFacts, labelKey } from './hub-intro-facts';
-import { INTRO_MAX_WORDS, actSentence, buildHubIntro, coveredTopics, factSentence, wordCount } from './hub-intro';
+import { INTRO_MAX_WORDS, INTRO_MIN_WORDS, actSentence, buildHubIntro, coveredTopics, factSentence, introLinksWhichMember, wordCount } from './hub-intro';
 
 import type { IntroFacts } from './hub-intro-facts';
 
@@ -110,7 +110,8 @@ describe('the hub opening paragraph', () => {
   it('ILLIT: the sourced sentence, the topics its quiz titles name, the levels, the start, 60 words at most', () => {
     const intro = buildHubIntro({ slug: 'illit', name: 'ILLIT', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true })!;
     expect(intro.text.startsWith('ILLIT is a Belift Lab girl group')).toBe(true);
-    expect(intro.text).toContain('These fan-made ILLIT quizzes cover their members, songs, albums and eras, from easy to hard.');
+    // The second sentence follows the ILLIT draft of audit A4 (check S2B-G6), its topics read from the titles.
+    expect(intro.text).toContain('Fans wrote these ILLIT quizzes on the members, songs, albums and eras, from easy to hard.');
     expect(wordCount(intro.text)).toBeLessThanOrEqual(INTRO_MAX_WORDS);
     expect(wordCount(intro.text)).toBeGreaterThanOrEqual(40);
     expect(intro.sources).toHaveLength(2);
@@ -120,8 +121,82 @@ describe('the hub opening paragraph', () => {
     for (const slug of ['illit', 'cortis', 'stray-kids', 'babymonster', 'seventeen']) {
       const intro = buildHubIntro({ slug, name: slug.toUpperCase(), quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true })!;
       expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);
-      expect(intro.text, slug).toMatch(/Start with the most played one/);
+      // Each curated hub says "start with the most played quiz" in its own draft's words (check S2B-G6); the act sentence is never dropped.
+      expect(intro.text, slug).toMatch(/most played/);
+      expect(intro.text.startsWith(actSentence(slug, slug.toUpperCase())!.sentence), slug).toBe(true);
     }
+  });
+
+  const CURATED_NAMES: Record<string, string> = { illit: 'ILLIT', cortis: 'CORTIS', 'stray-kids': 'Stray Kids', babymonster: 'BABYMONSTER', seventeen: 'SEVENTEEN' };
+  const sentencesOf = (text: string, name: string): string[] =>
+    text.replaceAll(name, 'NAME').split(/(?<=[.?])\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
+
+  it('the five curated hubs say parts 2 and 3 in their own A4 draft\'s words: no two of them share a sentence (check S2B-G6)', () => {
+    const inputs = [
+      { quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true },
+      { quizzes: quizzes(['fixture quiz 1', 'fixture quiz 2', 'fixture quiz 3']), blindtest: false, sourcedTrivia: false },
+      { quizzes: quizzes(['members quiz', 'songs quiz'], ['easy']), blindtest: true, sourcedTrivia: false },
+    ];
+    for (const extra of inputs) {
+      const seen = new Map<string, string>();
+      for (const [slug, name] of Object.entries(CURATED_NAMES)) {
+        const intro = buildHubIntro({ slug, name, ...extra, asOfMonth: 'November 2026' })!;
+        expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+        expect(intro.text, slug).not.toMatch(DASHES);
+        for (const sentence of sentencesOf(intro.text, name)) {
+          expect(seen.get(sentence), `${slug}: "${sentence}"`).toBeUndefined();
+          seen.set(sentence, slug);
+        }
+      }
+    }
+  });
+
+  it('a curated draft word ("units", "performances") is said only when a quiz title names it', () => {
+    const plain = buildHubIntro({ slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(['SEVENTEEN members quiz', 'SEVENTEEN songs']), blindtest: false, sourcedTrivia: false })!;
+    expect(plain.text).toContain('The SEVENTEEN quizzes here come from fans and cover the members and songs, from easy to hard.');
+    const units = buildHubIntro({ slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(['SEVENTEEN members quiz', 'BSS unit quiz', 'SEVENTEEN songs']), blindtest: false, sourcedTrivia: false })!;
+    expect(units.text).toContain('cover the members, units and songs, from easy to hard.');
+    const cortis = buildHubIntro({ slug: 'cortis', name: 'CORTIS', quizzes: quizzes(['CORTIS members', 'CORTIS performance quiz']), blindtest: false, sourcedTrivia: false })!;
+    expect(cortis.text).toContain('These CORTIS quizzes are made by fans and cover the members and performances, from easy to hard.');
+    // A hub without a draft never takes a draft's word.
+    const aespa = buildHubIntro({ slug: 'aespa', name: 'aespa', quizzes: quizzes(['aespa members', 'aespa unit quiz']), blindtest: false, sourcedTrivia: false })!;
+    expect(aespa.text).not.toMatch(/units/);
+  });
+
+  it('SEVENTEEN ends on its draft\'s Which member closer, linked, only when that page is served', () => {
+    expect(introLinksWhichMember('seventeen')).toBe(true);
+    expect(introLinksWhichMember('illit')).toBe(false);
+    const base = { slug: 'seventeen', name: 'SEVENTEEN', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: false };
+    const served = buildHubIntro({ ...base, whichMember: '/which-seventeen-member-are-you' })!;
+    expect(served.text.endsWith('Not sure where to start? Find out which SEVENTEEN member you are.')).toBe(true);
+    expect(served.link).toEqual({ anchor: 'which SEVENTEEN member you are', href: '/which-seventeen-member-are-you' });
+    expect(wordCount(served.text)).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+    const notServed = buildHubIntro({ ...base, whichMember: null })!;
+    expect(notServed.text.endsWith('Not sure where to start? Open the most played SEVENTEEN quiz.')).toBe(true);
+    expect(notServed.link).toBeUndefined();
+    // With room left, the closer keeps the blind test clause.
+    const shortList = buildHubIntro({ ...base, quizzes: quizzes(['SEVENTEEN members quiz', 'SEVENTEEN songs'], ['easy']), whichMember: null })!;
+    expect(shortList.text.endsWith('Not sure where to start? Open the most played SEVENTEEN quiz, or try the SEVENTEEN blind test.')).toBe(true);
+    expect(wordCount(shortList.text)).toBeLessThanOrEqual(INTRO_MAX_WORDS);
+    // Another hub given a Which member path does not take the closer: only the SEVENTEEN draft has it.
+    expect(buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(ILLIT_TITLES), blindtest: false, sourcedTrivia: false, whichMember: '/which-twice-member-are-you' })!.link).toBeUndefined();
+  });
+
+  it('a lead with a sourced act sentence under 40 words gets the dated published count, the head\'s value through atLeast (rulebook 3.1)', () => {
+    const titles = Array.from({ length: 20 }, (_, i) => `TWICE fixture quiz ${i + 1}`);
+    const short = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(titles), blindtest: false, sourcedTrivia: false })!;
+    expect(short.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These fan-made TWICE quizzes test what you know, from easy to hard. Start with the most played one.');
+    const floored = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(titles), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(floored.text).toBe('TWICE is a girl group launched by JYP Entertainment that debuted in 2015. These fan-made TWICE quizzes test what you know, from easy to hard. As of November 2026, this page lists 20 of them. Start with the most played one.');
+    expect(wordCount(floored.text)).toBeGreaterThanOrEqual(INTRO_MIN_WORDS);
+    // 120 published quizzes print as the head prints them: atLeast, "120+".
+    const many = buildHubIntro({ slug: 'twice', name: 'TWICE', quizzes: quizzes(Array.from({ length: 120 }, (_, i) => `q ${i}`)), blindtest: false, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(many.text).toContain('this page lists 120+ of them.');
+    // A lead already over 40 words gets nothing more; the softened default (no act) already carries its count.
+    const illit = buildHubIntro({ slug: 'illit', name: 'ILLIT', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
+    expect(illit.text).not.toMatch(/As of/);
+    const none = buildHubIntro({ slug: 'not-in-the-file', name: 'NEWGROUP', quizzes: quizzes(['NEWGROUP members']), blindtest: true, sourcedTrivia: false, asOfMonth: 'November 2026' })!;
+    expect(none.text).not.toMatch(/As of/);
   });
 
   it('says "from easy to hard" only with two levels or more, and names no topic no title names', () => {
@@ -140,7 +215,7 @@ describe('the hub opening paragraph', () => {
 
   it('no superlative, no play count, no dash, and no paragraph for a hub without a quiz', () => {
     for (const slug of Object.keys(FACTS)) {
-      const intro = buildHubIntro({ slug, name: 'NAME', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true })!;
+      const intro = buildHubIntro({ slug, name: 'NAME', quizzes: quizzes(ILLIT_TITLES), blindtest: true, sourcedTrivia: true, asOfMonth: 'November 2026' })!;
       expect(intro.text, slug).not.toMatch(/impossible|deep cuts|and counting|plays|best|ultimate/i);
       expect(intro.text, slug).not.toMatch(DASHES);
       expect(wordCount(intro.text), slug).toBeLessThanOrEqual(INTRO_MAX_WORDS);

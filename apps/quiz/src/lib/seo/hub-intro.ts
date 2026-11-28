@@ -7,7 +7,12 @@
 //   2. what its quizzes cover: the topics read from the titles of its published quizzes (lib/hubs/topics.ts), and "from easy to hard" only
 //      when they have two levels or more;
 //   3. where to start: the most played quiz, the sourced trivia page and the group blind test, each only when it exists.
-// No superlative, no play count, no typed number: the only number (an act with no checked fact) is the published count through atLeast.
+// The five curated hubs say parts 2 and 3 in the words of their own A4 draft too (check S2B-G6), so no two of them share a sentence; every
+// claim in those words is still read from the data (a topic only when a title names it, a page only when it exists). The other hubs share
+// the default wording of A4-04 step 2. A paragraph with a sourced act sentence that stays under 40 words (rulebook 3.1) gets one more true
+// sentence: the published count, dated.
+// No superlative, no play count, no typed count: the only count is the published count through atLeast (the softened default sentence of
+// an act with no checked fact, and the dated sentence of the 40-word floor).
 // Members are never named: stage names and roles live on the pages that source them (rulebook 6.1 and 6.2). Pure module: no I/O.
 
 import { TOPIC_ORDER, topicOf } from '@/lib/hubs/topics';
@@ -25,15 +30,32 @@ export interface HubIntro {
   text: string;
   /** The sources of the first sentence, linked next to it. Empty when the paragraph states no fact about the act. */
   sources: IntroSource[];
+  /** A page the paragraph names, linked on these exact words of `text` (SEVENTEEN's Which member page). */
+  link?: { anchor: string; href: string };
 }
 
 /** The words the opening allows itself: 60 at most (rulebook 3.1). */
 export const INTRO_MAX_WORDS = 60;
+/** The words the opening aims for: 40 at least (rulebook 3.1), reached with the dated count when a sourced act sentence leaves it short. */
+export const INTRO_MIN_WORDS = 40;
 
 const wikiSources = (wikipedia: string, wikidata: string): IntroSource[] => [
   { label: 'Wikipedia', url: wikipedia },
   { label: 'Wikidata', url: `https://www.wikidata.org/wiki/${wikidata}` },
 ];
+
+interface Curated {
+  /** What the act is: the first sentence. */
+  act: (name: string) => string;
+  /** What the quizzes cover, in the draft's words; `topics` is the list their titles name ("members, songs and eras"), null when none. */
+  cover: (name: string, topics: string | null, range: string) => string;
+  /** Topic words of the draft that the topic reader of titles does not know ("units"), each said only when a quiz title names it. */
+  extra?: ReadonlyArray<readonly [string, RegExp]>;
+  /** Where to start: the first clause, then the sourced trivia and the blind test clauses, each only when that page exists. */
+  start: { first: (name: string) => string; trivia: (name: string) => string; blind: (name: string) => string };
+  /** The draft's closer that names the group's Which member page, said only when that page is served. */
+  which?: (name: string) => { before: string; anchor: string; after: string };
+}
 
 /**
  * The five drafts of audit A4 section 6, each fact checked on 2026-11-28 (Wikipedia read through its API with the lane User-Agent, the
@@ -48,27 +70,68 @@ const wikiSources = (wikipedia: string, wikidata: string): IntroSource[] => [
  *     the publication date P577 of the EP's own Wikidata item, read 2026-11-28). So the hub never states a debut the About section (the
  *     groups row) could contradict (rulebook 5.6).
  * No member count is typed: the hub prints the members figure of its Name them all roster in the facts strip (rulebook 4.1).
- * The audit's fandom words ("made by GLLIT", "fans are called MONSTIEZ") are not here: a fandom name is a load-bearing fact (rulebook 5.4)
- * and the hub already prints the stored one in its eyebrow and FAQ.
+ * The audit's fandom words ("made by GLLIT", "made by STAY", "made by CARAT", "fans are called MONSTIEZ") are not here: a fandom name is a
+ * load-bearing fact (rulebook 5.4) and the hub already prints the stored one in its eyebrow and FAQ.
+ * Parts 2 and 3 follow each draft in its own words; the topic words come from the titles, plus the draft's own extra word ("units",
+ * "performances") only when a quiz title names it.
  */
-const CURATED: Readonly<Record<string, (name: string) => string>> = {
-  // Wikipedia: "Formed by Belift Lab, a sub-label of Hybe, through the 2023 JTBC survival competition show R U Next? ... debuted on March 25,
-  // 2024, with the extended play (EP) Super Real Me. Their debut single, 'Magnetic' ..."; Wikidata: inception 2024-03-25, record label Belift Lab.
-  illit: (name) => `${name} is a Belift Lab girl group, formed through the survival show R U Next?, that debuted on March 25, 2024 with the EP Super Real Me and the single Magnetic.`,
-  // Wikipedia: "a South Korean boy band formed by BigHit Music in 2025 ... BigHit Music's third group after BTS and Tomorrow X Together, Cortis
-  // debuted on August 18, 2025 with the single 'What You Want'"; Wikidata: inception 2025-08-18, record label Big Hit Music.
-  cortis: (name) => `${name} is a BigHit Music boy band, the label's third group after BTS and TOMORROW X TOGETHER, that debuted on August 18, 2025 with the single What You Want.`,
-  // Wikipedia: "(often abbreviated to SKZ) is a South Korean boy band formed by JYP Entertainment in 2017 ... before filming the eponymous 2017
-  // reality television show ... the main production team is 3Racha"; Wikidata: inception 2017, record label JYP Entertainment, alias SKZ.
-  'stray-kids': (name) => `${name}, often shortened to SKZ, is a boy band formed by JYP Entertainment in 2017 through a reality show of the same name, with its own production team, 3Racha.`,
-  // Wikipedia: "a South Korean girl group formed by YG Entertainment ... debuted as a full ensemble on April 1, 2024, with their eponymous
-  // extended play (EP) Babymons7er"; Wikidata: record label YG Entertainment, no inception, work period from 2023; the EP item Babymons7er:
-  // publication date 2024-04-01, performer BABYMONSTER. No debut date (the two disagree) and no member count.
-  babymonster: (name) => `${name} is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.`,
-  // Wikipedia: "Formed by Pledis Entertainment ... debuted on May 26, 2015, with the extended play (EP) 17 Carat ... divided into three
-  // units: hip-hop, vocal, and performance"; Wikidata: inception 2015-05-26, record label Pledis Entertainment.
-  seventeen: (name) => `${name} is a Pledis Entertainment boy band that debuted on May 26, 2015 with the EP 17 Carat and also performs as three units: hip-hop, vocal and performance.`,
+const CURATED: Readonly<Record<string, Curated>> = {
+  illit: {
+    // Wikipedia: "Formed by Belift Lab, a sub-label of Hybe, through the 2023 JTBC survival competition show R U Next? ... debuted on March 25,
+    // 2024, with the extended play (EP) Super Real Me. Their debut single, 'Magnetic' ..."; Wikidata: inception 2024-03-25, record label Belift Lab.
+    act: (name) => `${name} is a Belift Lab girl group, formed through the survival show R U Next?, that debuted on March 25, 2024 with the EP Super Real Me and the single Magnetic.`,
+    // Draft: "These ILLIT quizzes are made by GLLIT and cover the members, songs, albums and eras, from easy to hard. Start with the most
+    // played quiz, or name ILLIT songs from a short clip in the ILLIT blind test."
+    cover: (name, topics, range) => (topics ? `Fans wrote these ${name} quizzes on the ${topics}${range}.` : `Fans wrote these ${name} quizzes to test what you know${range}.`),
+    start: { first: () => 'Start with the most played quiz', trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name ${name} songs from a short clip in the ${name} blind test` },
+  },
+  cortis: {
+    // Wikipedia: "a South Korean boy band formed by BigHit Music in 2025 ... BigHit Music's third group after BTS and Tomorrow X Together, Cortis
+    // debuted on August 18, 2025 with the single 'What You Want'"; Wikidata: inception 2025-08-18, record label Big Hit Music.
+    act: (name) => `${name} is a BigHit Music boy band, the label's third group after BTS and TOMORROW X TOGETHER, that debuted on August 18, 2025 with the single What You Want.`,
+    // Draft: "These CORTIS quizzes are made by fans and cover the members, songs, performances and the debut era, from easy to hard. Start with
+    // the most played quiz, read the sourced CORTIS trivia, or name their songs in the CORTIS blind test."
+    extra: [['performances', /\b(performances?|stages?|choreo(graphy)?|dances?)\b/i]],
+    cover: (name, topics, range) => (topics ? `These ${name} quizzes are made by fans and cover the ${topics}${range}.` : `These ${name} quizzes are made by fans to test what you know${range}.`),
+    start: { first: (name) => `Begin with the most played ${name} quiz`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name their songs in the ${name} blind test` },
+  },
+  'stray-kids': {
+    // Wikipedia: "(often abbreviated to SKZ) is a South Korean boy band formed by JYP Entertainment in 2017 ... before filming the eponymous 2017
+    // reality television show ... the main production team is 3Racha"; Wikidata: inception 2017, record label JYP Entertainment, alias SKZ.
+    act: (name) => `${name}, often shortened to SKZ, is a boy band formed by JYP Entertainment in 2017 through a reality show of the same name, with its own production team, 3Racha.`,
+    // Draft: "These Stray Kids quizzes are made by STAY and cover the members, units such as 3RACHA, songs, albums and eras, from easy to hard.
+    // Start with the most played quiz or try the Stray Kids blind test."
+    extra: [['units', /\b(units?|3racha|danceracha|vocalracha)\b/i]],
+    cover: (name, topics, range) => (topics ? `Made by fans, these ${name} quizzes go through the ${topics}${range}.` : `Made by fans, these ${name} quizzes check what you know${range}.`),
+    start: { first: (name) => `Pick the most played ${name} quiz first`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `try the ${name} blind test` },
+  },
+  babymonster: {
+    // Wikipedia: "a South Korean girl group formed by YG Entertainment ... debuted as a full ensemble on April 1, 2024, with their eponymous
+    // extended play (EP) Babymons7er"; Wikidata: record label YG Entertainment, no inception, work period from 2023; the EP item Babymons7er:
+    // publication date 2024-04-01, performer BABYMONSTER. No debut date (the two disagree) and no member count.
+    act: (name) => `${name} is a girl group formed by YG Entertainment, and its full lineup released the EP Babymons7er on April 1, 2024.`,
+    // Draft: "These BABYMONSTER quizzes are made by fans and cover the members, songs, albums and eras, from easy to hard. Start with the most
+    // played quiz, or name BABYMONSTER songs from a short clip in the blind test."
+    cover: (name, topics, range) => (topics ? `${name} fans made these quizzes about the ${topics}${range}.` : `${name} fans made these quizzes to test what you know${range}.`),
+    start: { first: () => 'Try the most played one first', trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `name ${name} songs from a short clip in the blind test` },
+  },
+  seventeen: {
+    // Wikipedia: "Formed by Pledis Entertainment ... debuted on May 26, 2015, with the extended play (EP) 17 Carat ... divided into three
+    // units: hip-hop, vocal, and performance"; Wikidata: inception 2015-05-26, record label Pledis Entertainment.
+    act: (name) => `${name} is a Pledis Entertainment boy band that debuted on May 26, 2015 with the EP 17 Carat and also performs as three units: hip-hop, vocal and performance.`,
+    // Draft: "These SEVENTEEN quizzes are made by CARAT and cover the members, units, songs, albums and eras, from easy to hard. Not sure where
+    // to start? Find out which SEVENTEEN member you are." The closer links the Which member page; without that page, the most played quiz.
+    extra: [['units', /\b(units?|bss|booseoksoon|hip-?hop team|vocal team|performance team)\b/i]],
+    cover: (name, topics, range) => (topics ? `The ${name} quizzes here come from fans and cover the ${topics}${range}.` : `The ${name} quizzes here come from fans and test what you know${range}.`),
+    start: { first: (name) => `Not sure where to start? Open the most played ${name} quiz`, trivia: (name) => `read the sourced ${name} trivia`, blind: (name) => `try the ${name} blind test` },
+    which: (name) => ({ before: 'Not sure where to start? Find out ', anchor: `which ${name} member you are`, after: '.' }),
+  },
 };
+
+/** True for a hub whose opening can end on its Which member page: the hub reads whether that page is served only for these. */
+export function introLinksWhichMember(slug: string): boolean {
+  return Boolean(CURATED[slug]?.which);
+}
 
 const FACTS = (factsFile as { groups: Record<string, IntroFacts> }).groups;
 
@@ -96,7 +159,7 @@ export function actSentence(slug: string, name: string): { sentence: string; sou
   const f = FACTS[slug];
   if (!f) return null;
   const curated = CURATED[slug];
-  const sentence = curated ? curated(name) : factSentence(name, f);
+  const sentence = curated ? curated.act(name) : factSentence(name, f);
   return sentence ? { sentence, sources: wikiSources(f.wikipedia, f.wikidata) } : null;
 }
 
@@ -118,6 +181,14 @@ export function coveredTopics(titles: readonly string[]): string[] {
   return words;
 }
 
+/** The covered topics plus a curated draft's own words, each only when a title names it, right after "members" (the drafts' order). */
+function withExtra(words: readonly string[], titles: readonly string[], extra: Curated['extra']): string[] {
+  const add = (extra ?? []).filter(([w, re]) => !words.includes(w) && titles.some((t) => re.test(t))).map(([w]) => w);
+  if (add.length === 0) return [...words];
+  const at = words.indexOf('members') + 1;
+  return [...words.slice(0, at), ...add, ...words.slice(at)];
+}
+
 const list = (words: readonly string[]): string =>
   words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
 
@@ -133,6 +204,10 @@ export interface HubIntroInput {
   blindtest: boolean;
   /** /{slug}-trivia is a sourced page (lib/trivia/sourced/store.ts). */
   sourcedTrivia: boolean;
+  /** The path of the group's Which member page when it is served (only read for a hub of introLinksWhichMember), else null. */
+  whichMember?: string | null;
+  /** The month of the count ("November 2026"), for the dated sentence of the 40-word floor. Absent or null: no floor sentence. */
+  asOfMonth?: string | null;
 }
 
 /**
@@ -143,26 +218,42 @@ export function buildHubIntro(input: HubIntroInput): HubIntro | null {
   const { slug, name, quizzes } = input;
   if (quizzes.length === 0) return null;
   const act = actSentence(slug, name);
-  const topics = coveredTopics(quizzes.map((q) => q.title));
+  const curated = CURATED[slug];
+  const titles = quizzes.map((q) => q.title);
+  const topics = curated ? withExtra(coveredTopics(titles), titles, curated.extra) : coveredTopics(titles);
   const levels = new Set(quizzes.map((q) => q.difficulty).filter((d) => d === 'easy' || d === 'medium' || d === 'hard')).size;
   const range = levels >= 2 ? ', from easy to hard' : '';
   const cover = topics.length > 0 ? ` cover their ${list(topics)}` : '';
   // With a sourced first sentence the second one says what the quizzes are; without one it carries the count (A4-04 step 2).
-  const second = act
-    ? `These fan-made ${name} quizzes${cover || ' test what you know'}${range}.`
-    : `${name} quizzes made by fans: ${atLeast(quizzes.length)} free ${quizzes.length === 1 ? 'test' : 'tests'}${topics.length > 0 ? ` on their ${list(topics)}` : ''}${range}.`;
-  const starts = ['Start with the most played one'];
-  if (input.sourcedTrivia) starts.push(`read the sourced ${name} trivia`);
-  if (input.blindtest) starts.push(`name their songs in the ${name} blind test`);
+  const second = curated
+    ? curated.cover(name, topics.length > 0 ? list(topics) : null, range)
+    : act
+      ? `These fan-made ${name} quizzes${cover || ' test what you know'}${range}.`
+      : `${name} quizzes made by fans: ${atLeast(quizzes.length)} free ${quizzes.length === 1 ? 'test' : 'tests'}${topics.length > 0 ? ` on their ${list(topics)}` : ''}${range}.`;
+  const starts = [curated ? curated.start.first(name) : 'Start with the most played one'];
+  if (input.sourcedTrivia) starts.push(curated ? curated.start.trivia(name) : `read the sourced ${name} trivia`);
+  if (input.blindtest) starts.push(curated ? curated.start.blind(name) : `name their songs in the ${name} blind test`);
   const third = (parts: readonly string[]): string =>
     parts.length === 1 ? `${parts[0]}.` : `${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}.`;
-  const assemble = (parts: readonly string[]): string => [act?.sentence, second, third(parts)].filter(Boolean).join(' ');
-  let parts = starts;
-  let text = assemble(parts);
-  // Drop the trivia clause, then the blind test clause, while the paragraph is over the limit.
-  while (wordCount(text) > INTRO_MAX_WORDS && parts.length > 1) {
-    parts = parts.length === 3 ? [parts[0]!, parts[2]!] : [parts[0]!];
-    text = assemble(parts);
+
+  // The closers, preferred first: the draft's Which member closer when that page is served, then every start clause, then without the
+  // trivia clause, then without the blind test clause, then the most played quiz alone. The first that keeps the paragraph within 60
+  // words wins.
+  const closers: Array<{ text: string; link?: HubIntro['link'] }> = [];
+  const which = curated?.which && input.whichMember ? curated.which(name) : null;
+  if (which) closers.push({ text: `${which.before}${which.anchor}${which.after}`, link: { anchor: which.anchor, href: input.whichMember! } });
+  closers.push({ text: third(starts) });
+  if (starts.length === 3) closers.push({ text: third([starts[0]!, starts[2]!]) }, { text: third([starts[0]!, starts[1]!]) });
+  if (starts.length > 1) closers.push({ text: third([starts[0]!]) });
+
+  const assemble = (closer: string, count: string | null): string => [act?.sentence, second, count, closer].filter(Boolean).join(' ');
+  const chosen = closers.find((c) => wordCount(assemble(c.text, null)) <= INTRO_MAX_WORDS) ?? closers[closers.length - 1]!;
+  let text = assemble(chosen.text, null);
+  // The 40-word floor (rulebook 3.1): a paragraph that states the act and stays short gets the published count with its month, the same
+  // value the head prints through atLeast. The softened default (no act) already carries the count.
+  if (act && input.asOfMonth && wordCount(text) < INTRO_MIN_WORDS) {
+    const count = quizzes.length === 1 ? `As of ${input.asOfMonth}, this page lists 1 ${name} quiz.` : `As of ${input.asOfMonth}, this page lists ${atLeast(quizzes.length)} of them.`;
+    text = assemble(chosen.text, count);
   }
-  return { text, sources: act?.sources ?? [] };
+  return chosen.link ? { text, sources: act?.sources ?? [], link: chosen.link } : { text, sources: act?.sources ?? [] };
 }

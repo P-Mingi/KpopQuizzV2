@@ -12,7 +12,7 @@ import type { FlightValue } from '@/lib/o1-flight-tree';
 import type { Group } from '@/lib/db/types';
 
 const SRC = fileURLToPath(new URL('../../..', import.meta.url));
-const hubRead = vi.hoisted(() => ({ fails: false, extra: [] as Record<string, unknown>[] }));
+const hubRead = vi.hoisted(() => ({ fails: false, extra: [] as Record<string, unknown>[], wma: [] as string[] }));
 const flags = globalThis as { __v12?: boolean };
 
 const group = (over: Partial<Group>): Group => ({
@@ -51,6 +51,8 @@ vi.mock('@/lib/ux-v1/p3/data', () => ({
   getGroupCommentsWithTeam: async () => [],
 }));
 vi.mock('@/lib/ux-v1/p3/growth-data', () => ({ getHubGrowth: async () => null }));
+// The groups whose Which member page is served (only read for the SEVENTEEN opening, check S2B-G6).
+vi.mock('@/lib/personality/data', async (orig) => ({ ...(await orig<object>()), getWmaGroupSlugs: async () => hubRead.wma }));
 // failClosed() shortens the page revalidate through unstable_cache, which needs the Next runtime; the test keeps its read-failure path and nothing else.
 vi.mock('@/lib/ux-v1/p3/reads', async (orig) => ({ ...(await orig<object>()), failClosed: async () => {} }));
 vi.mock('@/lib/ux-v12', () => ({ isUxV12: () => false }));
@@ -155,6 +157,27 @@ describe('the opening paragraph of a hub with no curated seo_intro (A4-04)', () 
     expect(text).not.toMatch(/debut/i);
     expect(text).not.toMatch(/\bseven\b|\b\d+[- ]members?\b/i);
     expect(links(lead!.children!).map((l) => l.text)).toEqual(['Wikipedia', 'Wikidata']);
+  });
+
+  it('SEVENTEEN: the lead ends on its A4 draft\'s Which member closer, linked, only when that page is served (check S2B-G6)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'));
+    const seventeen = group({ id: 9, name: 'SEVENTEEN', slug: 'seventeen', fandom_name: 'CARAT' });
+    hubRead.wma = ['seventeen'];
+    try {
+      const tree = await render(seventeen);
+      const [lead] = elements(tree, 'p3-lead');
+      expect(links(lead!.children!)[0]).toEqual({ href: '/which-seventeen-member-are-you', text: 'which SEVENTEEN member you are' });
+      const page = ldBlocks(tree).find((b) => b['@type'] === 'CollectionPage') as { description: string };
+      expect(page.description.endsWith('Not sure where to start? Find out which SEVENTEEN member you are.')).toBe(true);
+      expect(page.description).toContain('The SEVENTEEN quizzes here come from fans and cover the members, songs and eras, from easy to hard.');
+    } finally {
+      hubRead.wma = [];
+    }
+    const without = await render(seventeen);
+    const [lead] = elements(without, 'p3-lead');
+    expect(links(lead!.children!).map((l) => l.text)).toEqual(['Wikipedia', 'Wikidata']);
+    expect(strings(lead!.children!)).toContain('Not sure where to start? Open the most played SEVENTEEN quiz.');
   });
 
   it('a curated seo_intro still wins, with no source line', async () => {
