@@ -9,57 +9,555 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 
 ## Règles pour coller le SQL
 
-- Supabase, SQL Editor du projet de production, **un fichier à la fois, dans l'ordre du tableau ci-dessous**.
+- Supabase, SQL Editor du projet de production, **un fichier à la fois, dans l'ordre** : C01 à C07, puis LC01, puis C08 et LC02.
 - **Jamais entre 23:50 et 00:30 UTC** (les crons du jour tournent à ce moment-là).
 - Les liens bruts, figés sur le SHA de la PR, sont dans le corps de la PR. Colle le contenu du lien, pas une copie locale.
 - Chaque fichier est un seul bloc `DO` : s'il échoue, il n'écrit rien. Il est rejouable : un second passage ne change rien.
-- Après chaque fichier, lance ses lignes `-- Verify:` (en tête du fichier) et colle les résultats dans la PR.
-- Retour arrière : le fichier `.rollback.sql` du même nom, dans l'ordre inverse. Un retour arrière refuse de tourner tant
-  que la table qu'il supprimerait contient des données.
+- Après chaque fichier, lance ses lignes Verify (section "Le SQL, fichier par fichier" ci-dessous, les mêmes qu'en tête du
+  fichier) et colle les résultats dans la PR.
+- Retour arrière : le fichier `.rollback.sql` du même nom, dans l'ordre inverse. C01 à C06 et LC01 refusent de tourner tant
+  que leurs données existent (membres, messages, posts, signalements, notifications de la communauté) ; LC02 refuse dès qu'un
+  membre a le badge ; C07 enlève seulement le déclencheur ; C08 supprime exactement les posts importés et ce qui a été écrit
+  sous eux depuis.
 
-## Les clics, dans l'ordre
+## Les clics, dans l'ordre (K-01 à K-14 du plan 12.3, puis K-G1 à K-G7 du plan 17.15)
 
 | Clic | Ce que tu fais | Quand |
 |---|---|---|
-| K-01 | Valider les décisions D-01 à D-39 et répondre à O-1 à O-6. | Fait le 24 novembre 2026. |
-| K-G1 | Créer toi-même le compte partenaire KLIPY (bouton "Create API Key" de https://docs.klipy.com/, ton e-mail, ton mot de passe). Créer une plateforme "Bunnyverse" et une clé de test avec "Advertisements" désactivé. Régler le contenu au niveau le plus strict proposé. | Maintenant : le fournisseur fixture couvre le build et les tests jusque-là. |
-| K-G2 | Écrire au support KLIPY depuis ce compte et demander un oui ou un non écrit sur : (1) appeler l'API seulement depuis notre serveur ; (2) faire passer les médias par notre domaine sans transmettre l'IP du visiteur, avec un cache navigateur de 24 h ; (3) garder les résultats de recherche 10 à 15 minutes et les métadonnées 24 heures ; (4) l'attribution exacte pour un chat web et un post web ; (5) leurs conditions de traitement des données au sens du RGPD et le lieu de traitement ; (6) si un `customer_id` par utilisateur est obligatoire. Colle la réponse (sans clé) dans `docs/community/GIF-PROVIDER.md`. **Sans le oui écrit de KLIPY sur le proxy des médias (question 2), les GIF restent éteints.** | Avant S6. |
+| K-01 | Valider les décisions D-01 à D-39 et répondre à O-1 à O-6. | S0 : fait le 24 novembre 2026. |
 | K-02 | Vérifier que la sauvegarde quotidienne du jour existe et que l'usage est loin du quota (le plafond de dépense peut geler le projet). | S5, juste avant K-03. |
-| K-03 | Coller C01 à C07 dans le SQL Editor, un par un, lancer les lignes Verify, coller les résultats dans la PR. Le code reste inerte sans les drapeaux, donc le SQL peut passer avant la fusion. | S5. |
-| K-04 | Fusionner la PR avec "Create a merge commit", vérifier le déploiement, lire le rapport de parité. | S5, après K-03. |
+| K-03 | Coller C01 à C07 dans le SQL Editor, un par un et dans l'ordre, lancer les lignes Verify de chacun, coller les résultats dans la PR. Le code reste inerte sans les drapeaux, donc le SQL peut passer avant la fusion : c'est l'ordre sûr. | S5, après K-02. |
+| K-04 | Fusionner la PR avec "Create a merge commit", vérifier le déploiement (drapeaux éteints), lire le rapport de parité. | S5, après K-03. |
+| K-05 | Vercel, projets kpopquiz, otakuquiz et fandomverse : `NET_COMMUNITY=1`, `NEXT_PUBLIC_NET_COMMUNITY=1`, `NET_COMMUNITY_CHAT=1`, puis redéployer (une variable `NEXT_PUBLIC_` ne prend effet qu'au build). | S6. |
 | K-06 | Lire et signer l'évaluation des risques du UK Online Safety Act : `docs/community/RISK-ASSESSMENT.md` (contenus illégaux, accès des enfants). | Avant S6. |
 | K-07 | Approuver le paragraphe des conditions (section communauté), les ajouts à la politique de confidentialité (contenus de la communauté, tranche d'âge, dossiers de modération, durées de conservation) et la page des règles. Les textes sont dans `docs/o1/reports/CMD/PR-TEXT.md`. | Avant S6. |
-| K-G6 | Approuver avec K-07 le paragraphe de confidentialité des GIF (17.10) et le texte de la règle R7 (17.9), dans le même fichier. | Avant S6. |
-| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). | Avant S6. |
-| K-05 | Vercel, projets kpopquiz, otakuquiz et fandomverse : `NET_COMMUNITY=1`, `NEXT_PUBLIC_NET_COMMUNITY=1`, `NET_COMMUNITY_CHAT=1`, puis redéployer. | S6. |
+| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). Un espace de fandom n'ouvre jamais sans 2 bénévoles formés (O-3). | Avant S6. |
 | K-09 | Vérifier que chaque modérateur nommé a activé la double authentification (TOTP) : colonne "Two-step" de l'onglet Roles de la console. Sans elle, un modérateur ne voit la file qu'en lecture. | S6. |
-| K-10 | Coller `launch/LC01-launch-spaces.sql` (ta ligne de propriétaire et les 5 espaces prévus, tous en `planned` et sur invitation). Puis, en option : `C08-legacy-import.sql` après sa requête de comptage à blanc, et `launch/LC02-founding-badge.sql`. Créer les codes d'invitation dans la console et les envoyer. | S6. |
-| K-11 | Vercel Firewall : une règle de limite de débit sur `/api/community/*`, par exemple 120 requêtes par minute et par IP. | S6. |
-| K-G5 | Vercel Firewall : une règle sur `/api/community/gifs/m/*`, 600 requêtes par minute et par IP, à côté de K-11. | S6. |
+| K-10 | Coller `launch/LC01-launch-spaces.sql` (ta ligne de propriétaire et les 5 espaces prévus, tous en `planned` et sur invitation) et lancer ses lignes Verify. Puis `launch/LC02-founding-badge.sql`, avant d'ouvrir le premier espace (fichier 10 ci-dessous). Créer les codes d'invitation dans la console (onglet Spaces ; un code ne s'affiche qu'une fois) et les envoyer au groupe de bêta. | S6. |
+| K-11 | Vercel Firewall, sur chacun des trois projets : une règle de limite de débit sur `/api/community/*`, par exemple 120 requêtes par minute et par IP (pas à pas dans `PR-TEXT.md`). | S6. |
+| K-12 | Lire chaque semaine le rapport Realtime de Supabase. Le plafond de dépense reste activé (500 connexions, alerte à 350, O-4). Après 2 semaines au-dessus de 350 connexions au pic, décider du plafond. | À partir de S6. |
+| K-13 | Passer l'accès des espaces ouverts à `open` dans la console. Plus tard `NET_COMMUNITY_EMAIL=1` après une semaine propre, puis `NET_COMMUNITY_INDEXING=1` après 4 semaines et 5 posts mis en avant éligibles, chaque fois avec un redéploiement. | S7 pour l'accès, puis S8 pour les deux drapeaux. |
+| K-14 | Chaque semaine : la file des déblocages, les propositions de repos, les appels de plus de 7 jours, les escalades (pas à pas dans `PR-TEXT.md`). | À partir de S7. |
+| K-G1 | Créer toi-même le compte partenaire KLIPY (bouton "Create API Key" de https://docs.klipy.com/, ton e-mail, ton mot de passe). Créer une plateforme "Bunnyverse" et une clé de test avec "Advertisements" désactivé. Régler le contenu au niveau le plus strict proposé. | Avant la fin de S2 : le fournisseur fixture couvre le build et les tests jusque-là. S2 est passée, donc maintenant. |
+| K-G2 | Écrire au support KLIPY depuis ce compte et demander un oui ou un non écrit sur : (1) appeler l'API seulement depuis notre serveur ; (2) faire passer les médias par notre domaine sans transmettre l'IP du visiteur, avec un cache navigateur de 24 h ; (3) garder les résultats de recherche 10 à 15 minutes et les métadonnées 24 heures ; (4) l'attribution exacte pour un chat web et un post web ; (5) leurs conditions de traitement des données au sens du RGPD et le lieu de traitement ; (6) si un `customer_id` par utilisateur est obligatoire. Colle la réponse (sans clé) dans `docs/community/GIF-PROVIDER.md`. **Sans le oui écrit de KLIPY sur le proxy des médias (question 2), les GIF restent éteints.** | Avant S6. |
 | K-G3 | Seulement après un oui à K-G2. Vercel, les trois projets : `KLIPY_API_KEY` en variable Sensitive (clé de production en Production, clé de test en Preview) et `NET_COMMUNITY_GIF_PROVIDER=klipy`, puis redéployer. | S6. |
 | K-G4 | Dans le panneau KLIPY, demander l'accès production de la clé : catégorie "community chat", utilisateurs actifs mensuels "under 1,000", un enregistrement d'écran de moins de 25 Mo du sélecteur sur le déploiement de preview. | Pendant la semaine de bêta S6. |
-| K-12 | Lire chaque semaine le rapport Realtime de Supabase. Le plafond de dépense est activé (500 connexions, alerte à 350, O-4). Après 2 semaines au-dessus de 350 connexions au pic, décider du plafond. | À partir de S6. |
-| K-13 | Passer l'accès des espaces à `open` dans la console. Plus tard `NET_COMMUNITY_EMAIL=1`, puis `NET_COMMUNITY_INDEXING=1`, chaque fois avec un redéploiement. | S7, puis S8. |
-| K-G7 | `NET_COMMUNITY_GIFS=1` sur les trois projets après une semaine de bêta propre avec les GIF sur la preview, puis redéployer. | S7. |
-| K-14 | Chaque semaine : la file des déblocages, les propositions de repos, les appels de plus de 7 jours, les escalades. | À partir de S7. |
+| K-G5 | Vercel Firewall : une règle sur `/api/community/gifs/m/*`, 600 requêtes par minute et par IP, à côté de K-11. | S6. |
+| K-G6 | Approuver avec K-07 le paragraphe de confidentialité des GIF (17.10) et le texte de la règle R7 (17.9), dans le même fichier `PR-TEXT.md`. | Avant S6. |
+| K-G7 | `NET_COMMUNITY_GIFS=1` sur les trois projets après une semaine de bêta propre avec les GIF sur o1-dev et sur la preview, puis redéployer. | S7. |
+
+### Les mêmes clics, dans le temps
+
+- **Maintenant :** K-G1, puis K-G2 (la réponse de KLIPY peut prendre plusieurs jours).
+- **Avant S6 :** K-G2 répondu, K-06, K-07 avec K-G6, K-08.
+- **S5 :** K-02, K-03 (C01 à C07), K-04.
+- **S6 :** K-10 (LC01, puis LC02 avant la première ouverture), K-09, K-05, K-11 avec K-G5, K-G3 seulement après le oui de
+  K-G2, K-G4 pendant la semaine de bêta ; K-12 chaque semaine dès S6.
+- **S7 :** K-13 (accès `open`), K-G7 ; K-14 chaque semaine dès S7.
+- **S8 :** K-13 (`NET_COMMUNITY_EMAIL`, puis `NET_COMMUNITY_INDEXING`), et C08 en option.
 
 ## Le SQL, fichier par fichier
 
-Dossier `docs/pending-migrations/community/`. Les lignes Verify complètes et leurs valeurs attendues sont en tête de chaque
-fichier ; voici l'essentiel.
+Dossier `docs/pending-migrations/community/`, dans cet ordre :
 
-| Ordre | Fichier | Ce qu'il crée | Verify, valeurs attendues |
-|---|---|---|---|
-| 1 | `C01-core.sql` | Le personnel, les espaces, les salons, les membres, les profils de communauté, la tranche d'âge, le journal de modération (en ajout seul), les sanctions, les notes, les compteurs de débit ; les fonctions d'onboarding, d'adhésion, de rôles et d'administration des espaces ; l'attribution du badge "Founding member" à l'adhésion (sans effet tant que LC02 n'est pas collé). Aucune ligne. | 9 tables avec RLS ; 0 espace ; `cm_rate_hits` avec RLS = 1 ; 0 privilège de colonne pour `anon` sur les colonnes privées ; le déclencheur du badge = 1 ; le déclencheur d'ajout seul = 1 ; `cm_onboard` : f, f, t ; 6 politiques ; 3, 1000, 2 ; 50 fonctions `cm_` ou plus. |
-| 2 | `C02-chat.sql` | Les messages et leurs tables liées, les événements, les fonctions du chat, la politique Realtime `cm_receive` (la politique du mode Live reste en place), le côté chat des GIF. | 8 tables ; `cm_receive` = 1 ; `live_rooms_receive` = 1 ; `gif` est jsonb ; 3 contraintes ; 0 politique sur `cm_gif_media` ; `cm_topic_ok` f, t ; `cm_send` f ; les lectures service t. |
-| 3 | `C03-posts.sql` | Les posts, commentaires, cœurs, sondages et leurs fonctions, la ligne de série des posts du Lounge, l'export des données d'un fan. | 6 tables ; 1 index GIN ; 2 contraintes ; `series_group_id` = 1 ; t, f ; 15 fonctions ; f, t ; 0 post. |
-| 4 | `C04-safety.sql` | Les signalements, appels, blocages, filtres (238 termes de départ), liste blanche des liens (8 domaines), blocages de GIF, propositions des modérateurs, le limiteur du formulaire d'avis public (une empreinte du jour, jamais l'IP) ; la modération, les appels, les avis, la lecture du journal. | 9 tables ; contact 36, private_life 71, sasaeng 45, self_harm 45, sexual_idol 34, spam 7 ; 8 domaines ; f ; f, f ; t ; 4 index. |
-| 5 | `C05-growth.sql` | Les demandes d'espace, les candidatures de modérateur, les invitations, les statistiques du jour, le résumé hebdomadaire, les repos écartés ; le cron du jour. | 6 tables ; 0 demande ; l'index `NULLS NOT DISTINCT` = 1 ; 17 fonctions ; `cm_daily` f, t ; `cm_request_board` t. |
-| 6 | `C06-notifications.sql` | Les 7 types de notification de la communauté et la porte des préférences. Protégé par les empreintes md5 de la production : il refuse de tourner si la contrainte ou la fonction a changé depuis le 24 novembre. | t ; t ; 1. |
-| 7 | `C07-deletion.sql` | La suppression de compte (passeport et `admin_delete_account`) emporte la communauté : un déclencheur avant suppression sur `profiles` laisse des pierres tombales sans auteur ni texte. Protégé par les empreintes md5 des trois fonctions de suppression. | déclencheur = 1 ; 0 clé étrangère `no action` ; `cm_erase_user` f, f. |
-| 8 | `launch/LC01-launch-spaces.sql` | Ta ligne de propriétaire (le profil `mingi`) et les 5 espaces prévus : K-pop Lounge, BTS, Stray Kids, Anime Lounge, Bunnyverse Lounge (construit mais fermé, O-3). Tous en `planned`, sur invitation. | 5 espaces ; 5 forums ; 5 salons `#general` ; 3 salons de modération ; 1 propriétaire ; 5 en `planned` et sur invitation. |
-| 9 | `C08-legacy-import.sql` (option) | Copie les fils et les blogs que les fans ont postés sur `/community` avant ce lot dans les posts. Lance d'abord sa requête de comptage à blanc (en tête du fichier). | le nombre du comptage à blanc (moins les ignorés de la notice) ; 0 ; le même nombre qu'avant le fichier. |
-| 10 | `launch/LC02-founding-badge.sql` (option) | Le badge "Founding member", une ligne par site (O-6). Il ne donne aucun XP. Il est gagné en rejoignant un espace dans ses 30 premiers jours. | les 3 badges sur leurs sites ; 0. |
+| Ordre | Fichier | Quand |
+|---|---|---|
+| 1 | `C01-core.sql` | S5 (K-03) |
+| 2 | `C02-chat.sql` | S5 (K-03) |
+| 3 | `C03-posts.sql` | S5 (K-03) |
+| 4 | `C04-safety.sql` | S5 (K-03) |
+| 5 | `C05-growth.sql` | S5 (K-03) |
+| 6 | `C06-notifications.sql` | S5 (K-03) |
+| 7 | `C07-deletion.sql` | S5 (K-03) |
+| 8 | `launch/LC01-launch-spaces.sql` | S6 (K-10) |
+| 9 | `C08-legacy-import.sql` (option) | S8, sur ton go |
+| 10 | `launch/LC02-founding-badge.sql` (option, oui à O-6) | S6 (K-10), juste après LC01 |
+
+Les valeurs attendues sont celles d'une base de production qui n'a encore rien de la communauté. Les lignes "pas une requête"
+décrivent un test qui tourne dans un bloc annulé : ces tests (`tests/*.sql`) ne tournent que sur la base de test, jamais en
+production ; ils sont passés sur o1-scratch au S4.
+
+### 1. `C01-core.sql`
+
+**Quand :** S5 (K-03), après la sauvegarde (K-02).
+
+**Ce qu'il crée :** Les 10 tables du cœur : le personnel (`cm_staff`), les espaces, les salons, les membres, les profils de communauté, la tranche d'âge (`cm_age`, illisible par le navigateur), le journal de modération en ajout seul (avec sa séquence `cm_bundle_seq`), les sanctions, les notes des modérateurs et les compteurs de débit (`cm_rate_hits`). Les fonctions d'aide de tous les fichiers suivants, les miroirs SQL de la matrice 6.2 et des limites 6.3, et les fonctions d'onboarding, d'acceptation des règles, d'adhésion, de rôles et d'administration des espaces. L'attribution du badge "Founding member" à l'adhésion (sans effet tant que LC02 n'est pas collé). Aucune ligne insérée, aucune table existante modifiée.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 9 tables du cœur ont la RLS. Attendu : 9
+
+   ```sql
+   select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_staff','cm_spaces','cm_channels','cm_members','cm_profiles','cm_age','cm_mod_actions','cm_sanctions','cm_member_notes') and relrowsecurity;
+   ```
+
+2. Aucun espace n'existe encore. Attendu : 0
+
+   ```sql
+   select count(*) from public.cm_spaces;
+   ```
+
+3. `cm_viewer_state` renvoie la date des règles acceptées et de l'âge déclaré. Attendu : t
+
+   ```sql
+   select pg_get_functiondef('public.cm_viewer_state(text)'::regprocedure) like '%age_declared_at%' and pg_get_functiondef('public.cm_viewer_state(text)'::regprocedure) like '%rules_accepted_at%';
+   ```
+
+4. Le titre de la notification `cm_mod`. Attendu : `A moderator removed your message. See why.`
+
+   ```sql
+   select public.cm_notif_title('cm_mod', '[]'::jsonb);
+   ```
+
+5. Le titre de la notification `cm_appeal`. Attendu : `Your appeal was decided.`
+
+   ```sql
+   select public.cm_notif_title('cm_appeal', '[]'::jsonb);
+   ```
+
+6. Aucune notification de la communauté n'a son code pour titre. Attendu : 0
+
+   ```sql
+   select count(*) from public.creator_notifications where type like 'cm\_%' and title = type;
+   ```
+
+7. `cm_rate_hits` a la RLS. Attendu : 1
+
+   ```sql
+   select count(*) from pg_class where relname = 'cm_rate_hits' and relrowsecurity;
+   ```
+
+8. `anon` n'a aucun privilège de lecture ou d'écriture sur les colonnes privées de `cm_staff` et `cm_members`. Attendu : 0
+
+   ```sql
+   select count(*) from information_schema.column_privileges where grantee = 'anon' and table_name in ('cm_staff', 'cm_members') and column_name in ('note', 'granted_by', 'last_seen_at', 'probation_until', 'last_staff_action_at') and privilege_type in ('SELECT', 'INSERT', 'UPDATE', 'DELETE');
+   ```
+
+9. Le déclencheur du badge "Founding member" existe. Attendu : 1
+
+   ```sql
+   select count(*) from pg_trigger where tgname = 'cm_members_founding_trg' and tgrelid = 'public.cm_members'::regclass;
+   ```
+
+10. Pas une requête à lancer en production : avec le badge défini, un fan qui rejoint un espace 29 jours après son ouverture a le badge du site une fois, un fan qui rejoint au jour 31 ne l'a pas ; sans badge défini, rien n'est inséré. Prouvé par `tests/t02-identity-and-membership.sql` sur la base de test.
+
+11. Le déclencheur d'ajout seul du journal de modération existe. Attendu : 1
+
+   ```sql
+   select count(*) from pg_trigger where tgname = 'cm_mod_actions_append_only' and tgrelid = 'public.cm_mod_actions'::regclass;
+   ```
+
+12. `cm_onboard` : `anon` non, `authenticated` non, `service_role` oui. Attendu : f, f, t
+
+   ```sql
+   select has_function_privilege('anon', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute'), has_function_privilege('authenticated', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute'), has_function_privilege('service_role', 'public.cm_onboard(uuid,date,smallint,boolean,boolean)', 'execute');
+   ```
+
+13. Les 6 politiques des tables du cœur. Attendu : 6
+
+   ```sql
+   select count(*) from pg_policies where schemaname = 'public' and tablename in ('cm_spaces','cm_channels','cm_members','cm_staff','cm_profiles','cm_sanctions');
+   ```
+
+14. Les miroirs de la matrice et des limites répondent. Attendu : 3, 1000, 2
+
+   ```sql
+   select public.cm_min_rank('ban_permanent'), public.cm_const('chatBody'), public.cm_rank('moderator');
+   ```
+
+15. Le nombre de fonctions `cm_`. Attendu : 50 ou plus (les fichiers suivants en ajoutent)
+
+   ```sql
+   select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\_%';
+   ```
+
+### 2. `C02-chat.sql`
+
+**Quand :** S5 (K-03), juste après C01.
+
+**Ce qu'il crée :** Les 8 tables du chat : messages, historique des modifications, réactions (avec leur compteur), épingles, marqueurs de lecture, événements (avec l'auteur et la note d'une annulation), rappels d'événement et métadonnées des GIF (`cm_gif_media`, aucune politique : le navigateur n'y lit rien). Les fonctions du chat (envoi, modification, suppression, réactions, épingles, historique, recherche de membres, événements), `cm_topic_ok` et la politique Realtime `cm_receive` sur `realtime.messages` ; la politique du mode Live (`live_rooms_receive`) reste en place. Le côté chat des GIF (forme stricte du champ `gif`, jamais une URL venue du client).
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 8 tables du chat ont la RLS. Attendu : 8
+
+   ```sql
+   select count(*) from pg_class where relname in ('cm_messages','cm_message_edits','cm_reactions','cm_pins','cm_reads','cm_events','cm_event_reminders','cm_gif_media') and relrowsecurity;
+   ```
+
+2. La politique Realtime `cm_receive` existe. Attendu : 1
+
+   ```sql
+   select count(*) from pg_policies where schemaname = 'realtime' and policyname = 'cm_receive';
+   ```
+
+3. `cm_events` a les colonnes `cancelled_by` et `cancel_note`. Attendu : 2
+
+   ```sql
+   select count(*) from information_schema.columns where table_name = 'cm_events' and column_name in ('cancelled_by', 'cancel_note');
+   ```
+
+4. Une seule fonction `cm_event_upsert`, à 13 arguments. Attendu : 1, 13
+
+   ```sql
+   select count(*), max(pronargs) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cm_event_upsert';
+   ```
+
+5. La politique du mode Live est toujours là. Attendu : 1
+
+   ```sql
+   select count(*) from pg_policies where schemaname = 'realtime' and policyname = 'live_rooms_receive';
+   ```
+
+6. `cm_messages.gif` est en jsonb. Attendu : jsonb
+
+   ```sql
+   select data_type from information_schema.columns where table_name = 'cm_messages' and column_name = 'gif';
+   ```
+
+7. Les 3 contraintes du GIF et du contenu d'un message. Attendu : 3
+
+   ```sql
+   select count(*) from pg_constraint where conname in ('cm_messages_gif_shape','cm_messages_gif_kind','cm_messages_has_content');
+   ```
+
+8. Aucune politique sur `cm_gif_media`. Attendu : 0
+
+   ```sql
+   select count(*) from pg_policies where tablename = 'cm_gif_media';
+   ```
+
+9. `cm_topic_ok` : `anon` non, `authenticated` oui. Attendu : f, t
+
+   ```sql
+   select has_function_privilege('anon', 'public.cm_topic_ok(text)', 'execute'), has_function_privilege('authenticated', 'public.cm_topic_ok(text)', 'execute');
+   ```
+
+10. `authenticated` ne peut pas lancer `cm_send` (tout envoi passe par le serveur). Attendu : f
+
+   ```sql
+   select has_function_privilege('authenticated', 'public.cm_send(uuid,bigint,text,uuid,text,jsonb,jsonb,bigint,text,text,jsonb)', 'execute');
+   ```
+
+11. Les trois lectures internes du chat sont réservées à `service_role`. Attendu : t
+
+   ```sql
+   select bool_and(has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cm_message_ctx', 'cm_message_out', 'cm_room_state');
+   ```
+
+12. Pas une requête à lancer en production : un message dont le GIF porte une clé `url` est refusé par `cm_messages_gif_shape`. Prouvé par `tests/t05-gifs.sql` sur la base de test.
+
+### 3. `C03-posts.sql`
+
+**Quand :** S5 (K-03), juste après C02.
+
+**Ce qu'il crée :** Les 6 tables des posts : posts (avec l'index de recherche GIN et la série d'un post du Lounge), historique des modifications, commentaires (avec leur GIF), cœurs, sondages et votes. Les 15 fonctions des posts, du forum, des commentaires, des cœurs, des sondages, de la lecture d'un ancien post importé et de l'export des données d'un fan.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 6 tables des posts ont la RLS. Attendu : 6
+
+   ```sql
+   select count(*) from pg_class where relname in ('cm_posts','cm_post_edits','cm_comments','cm_hearts','cm_polls','cm_poll_votes') and relkind = 'r' and relrowsecurity;
+   ```
+
+2. L'index GIN de la recherche. Attendu : 1
+
+   ```sql
+   select count(*) from pg_indexes where tablename = 'cm_posts' and indexdef ilike '%using gin%';
+   ```
+
+3. Les 2 contraintes des commentaires (GIF et contenu). Attendu : 2
+
+   ```sql
+   select count(*) from pg_constraint where conname in ('cm_comments_gif_shape','cm_comments_has_content');
+   ```
+
+4. La colonne `series_group_id` de `cm_posts`. Attendu : 1
+
+   ```sql
+   select count(*) from information_schema.columns where table_name = 'cm_posts' and column_name = 'series_group_id';
+   ```
+
+5. `cm_legacy_post` est ouvert à `anon`, `cm_my_export` ne l'est pas. Attendu : t, f
+
+   ```sql
+   select has_function_privilege('anon', 'public.cm_legacy_post(text)', 'execute'), has_function_privilege('anon', 'public.cm_my_export(uuid)', 'execute');
+   ```
+
+6. Les 15 fonctions des posts. Attendu : 15
+
+   ```sql
+   select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_post_create','cm_post_edit','cm_post_delete','cm_post_pin','cm_comment','cm_comment_edit','cm_comment_delete','cm_heart','cm_poll_vote','cm_board','cm_get_post','cm_post_comments','cm_comment_children','cm_my_export','cm_legacy_post');
+   ```
+
+7. `cm_post_create` fermé à `authenticated`, `cm_board` ouvert à `anon`. Attendu : f, t
+
+   ```sql
+   select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text,integer)', 'execute'), has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute');
+   ```
+
+8. Aucun post. Attendu : 0
+
+   ```sql
+   select count(*) from public.cm_posts;
+   ```
+
+9. Pas une requête à lancer en production : un post à 4 GIF au premier niveau est refusé (`cm:gif_limit`), un commentaire dont le GIF porte une clé `url` est refusé par `cm_comments_gif_shape`. Prouvé par `tests/t05-gifs.sql` sur la base de test.
+
+### 4. `C04-safety.sql`
+
+**Quand :** S5 (K-03), juste après C03.
+
+**Ce qu'il crée :** Les 9 tables de sécurité : signalements, appels, blocages, termes des filtres (238 termes de départ), traces des filtres, liste blanche des liens (8 domaines de base), blocages de GIF, compteurs de débit des GIF et propositions de termes des modérateurs ; plus `cm_notice_hits`, le limiteur du formulaire d'avis public (une empreinte du jour, jamais l'adresse IP). La fonction interne `cm_mod_apply` (correction 1), la modération groupée en un seul avis (correction 2), les appels avec leur juge (correction 3), les avis, la lecture du journal, les filtres, les liens et le blocage d'un GIF partout.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 9 tables de sécurité ont la RLS. Attendu : 9
+
+   ```sql
+   select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_reports','cm_appeals','cm_blocks','cm_filter_terms','cm_filter_hits','cm_link_allow','cm_gif_blocks','cm_rate_buckets','cm_filter_proposals') and relrowsecurity;
+   ```
+
+2. Les termes de départ par catégorie. Attendu : contact 36, private_life 71, sasaeng 45, self_harm 45, sexual_idol 34, spam 7 (plus si tu as déjà ajouté des termes)
+
+   ```sql
+   select category, count(*) from public.cm_filter_terms group by category order by category;
+   ```
+
+3. Pas une requête à lancer en production : quand deux propositions identiques sont en attente, la seconde est refusée (`cm:duplicate`), elle est acceptée de nouveau après la décision sur la première. Prouvé par les cas partagés du contrat, lancés sur ces fichiers SQL.
+
+4. Les 8 domaines de base. Attendu : 8 (plus si tu en as déjà ajouté)
+
+   ```sql
+   select count(*) from public.cm_link_allow where site_id is null;
+   ```
+
+5. `cm_gif_block` fermé à `authenticated`. Attendu : f
+
+   ```sql
+   select has_function_privilege('authenticated', 'public.cm_gif_block(uuid,text,text,text,text,bigint)', 'execute');
+   ```
+
+6. `cm_mod_apply` est interne : ni `authenticated` ni `service_role`. Attendu : f, f
+
+   ```sql
+   select has_function_privilege('authenticated', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute'), has_function_privilege('service_role', 'public.cm_mod_apply(uuid,text,text,bigint,text,text,text,uuid,text,text,boolean,integer,bigint,bigint,bigint,jsonb,jsonb)', 'execute');
+   ```
+
+7. La liste des actions du journal contient `gif_block`. Attendu : t
+
+   ```sql
+   select pg_get_constraintdef(oid) like '%gif_block%' from pg_constraint where conname = 'cm_mod_actions_action_check';
+   ```
+
+8. Les 4 index uniques. Attendu : 4
+
+   ```sql
+   select count(*) from pg_indexes where schemaname = 'public' and indexname in ('cm_reports_one_per_reporter_idx', 'cm_appeals_bundle_user_key', 'cm_gif_blocks_gif_active_idx', 'cm_gif_blocks_term_active_idx');
+   ```
+
+9. Chaque ligne de `cm_staff_list` porte `appeals_against` et `appeals_reversed` (R-D-31). Attendu : t
+
+   ```sql
+   select pg_get_functiondef('public.cm_staff_list(uuid,bigint)'::regprocedure) like '%''appeals_against'', v_ap, ''appeals_reversed'', v_rev%';
+   ```
+
+10. Pas une requête à lancer en production : `cm_gif_block` sur un GIF utilisé par 1 message, 1 commentaire et 1 post répond `places = 3` et ne laisse aucune ligne avec ce GIF sans `removed`. Prouvé par `tests/t05-gifs.sql` sur la base de test.
+
+### 5. `C05-growth.sql`
+
+**Quand :** S5 (K-03), juste après C04.
+
+**Ce qu'il crée :** Les 6 tables de croissance : demandes d'espace, candidatures de modérateur, codes d'invitation (seule leur empreinte est gardée), statistiques du jour, envois du résumé hebdomadaire et repos écartés. Les 17 fonctions : votes, forum des demandes, candidatures, invitations, lectures de la console, statistiques, et `cm_daily`, le travail du jour appelé par le cron Vercel (statistiques, fans de confiance, tranches d'âge, repos, purge des durées de conservation).
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 6 tables de croissance ont la RLS. Attendu : 6
+
+   ```sql
+   select count(*) from pg_class where relname in ('cm_space_requests','cm_mod_applications','cm_invites','cm_stats_daily','cm_digest_sends','cm_rest_dismissals') and relrowsecurity;
+   ```
+
+2. Aucune demande d'espace. Attendu : 0
+
+   ```sql
+   select count(*) from public.cm_space_requests;
+   ```
+
+3. L'index `NULLS NOT DISTINCT` des statistiques du jour. Attendu : 1
+
+   ```sql
+   select count(*) from pg_indexes where indexname = 'cm_stats_daily_day_key' and indexdef like '%NULLS NOT DISTINCT%';
+   ```
+
+4. Les 17 fonctions. Attendu : 17
+
+   ```sql
+   select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_rest_dismiss','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');
+   ```
+
+5. `cm_daily` : `authenticated` non, `service_role` oui. Attendu : f, t
+
+   ```sql
+   select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');
+   ```
+
+6. `cm_request_board` ouvert à `anon`. Attendu : t
+
+   ```sql
+   select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');
+   ```
+
+### 6. `C06-notifications.sql`
+
+**Quand :** S5 (K-03), juste après C05.
+
+**Ce qu'il crée :** Les 7 types de notification de la communauté dans `creator_notifications_type_check`, et la porte des préférences `gate_notification_prefs()` : mentions, réponses, commentaires et espaces vont dans la catégorie "community" (un fan peut la couper), rôles, modération et appels passent toujours. Protégé par les empreintes md5 de la production lues le 24 novembre 2026 : si la contrainte ou la porte a changé depuis, le fichier refuse et n'écrit rien. **Attention :** `docs/pending-migrations/quiz-corrections-schema.sql` (#140, pas encore collé) réécrit la même contrainte et la même porte sous la même empreinte. Celui des deux que tu colles en second refuse et doit être réécrit à partir des définitions en production. Dis lequel passe en premier (point ouvert).
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. La contrainte des types est exactement la liste attendue. Attendu : t
+
+   ```sql
+   select pg_get_constraintdef(oid) = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;
+   ```
+
+2. La porte range `cm_mention` dans "community" et garde `community_comment` dans "social". Attendu : t
+
+   ```sql
+   select prosrc like '%WHEN ''cm_mention'' THEN ''community''%' and prosrc like '%WHEN ''community_comment'' THEN ''social''%' from pg_proc where oid = 'public.gate_notification_prefs()'::regprocedure;
+   ```
+
+3. Le déclencheur de la porte existe une fois. Attendu : 1
+
+   ```sql
+   select count(*) from pg_trigger where tgrelid = 'public.creator_notifications'::regclass and tgfoid = 'public.gate_notification_prefs()'::regprocedure and not tgisinternal;
+   ```
+
+### 7. `C07-deletion.sql`
+
+**Quand :** S5 (K-03), juste après C06, puis K-04.
+
+**Ce qu'il crée :** La suppression d'un compte (passeport et `admin_delete_account`) emporte la communauté : un déclencheur avant suppression sur `profiles` laisse des pierres tombales sans auteur ni texte pour les messages et les commentaires, et supprime le reste. Aucune fonction de suppression de la production n'est modifiée ; le fichier est protégé par les empreintes md5 des trois fonctions de suppression.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Le déclencheur avant suppression sur `profiles`. Attendu : 1
+
+   ```sql
+   select count(*) from pg_trigger where tgname = 'cm_profiles_before_delete' and tgrelid = 'public.profiles'::regclass and not tgisinternal;
+   ```
+
+2. Aucune clé étrangère `cm_` en `no action` ou `restrict` vers `profiles` ou `auth.users`. Attendu : 0
+
+   ```sql
+   select count(*) from pg_constraint c join pg_class t on t.oid = c.conrelid where c.contype = 'f' and t.relname like 'cm\_%' and t.relnamespace = 'public'::regnamespace and c.confrelid in ('public.profiles'::regclass, 'auth.users'::regclass) and c.confdeltype in ('a', 'r');
+   ```
+
+3. `cm_erase_user` est interne : ni `service_role` ni `authenticated`. Attendu : f, f
+
+   ```sql
+   select has_function_privilege('service_role', 'public.cm_erase_user(uuid)', 'execute'), has_function_privilege('authenticated', 'public.cm_erase_user(uuid)', 'execute');
+   ```
+
+4. Pas une requête à lancer en production : la suppression d'un compte de test qui a écrit des messages, des commentaires et un post ne laisse que des pierres tombales. Prouvé par `tests/c07-erase.sql` sur la base de test.
+
+### 8. `launch/LC01-launch-spaces.sql`
+
+**Quand :** S6 (K-10), avant de nommer les modérateurs.
+
+**Ce qu'il crée :** Ta ligne de propriétaire (le profil `mingi`, refusé si c'est un compte Team) et les 5 espaces de lancement : K-pop Lounge, BTS (ARMY) et Stray Kids (STAY) sur kpopquiz.org, Anime Lounge sur OtakuQuiz, Bunnyverse Lounge sur bunnyverse.org (construit mais fermé, O-3). Tous en `planned` et sur invitation, chacun avec son forum et son `#general`, plus un salon de modération par site. Aucun modérateur n'est écrit dans le SQL : tu les nommes dans la console.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 5 espaces de lancement. Attendu : 5
+
+   ```sql
+   select count(*) from public.cm_spaces where (site_id, slug) in (('kpop','lounge'),('kpop','bts'),('kpop','stray-kids'),('anime','lounge'),('hub','lounge'));
+   ```
+
+2. Les forums. Attendu : 5 (plus quand tu crées d'autres espaces)
+
+   ```sql
+   select count(*) from public.cm_channels where kind = 'board';
+   ```
+
+3. Les salons `#general`. Attendu : 5
+
+   ```sql
+   select count(*) from public.cm_channels where kind = 'chat' and slug = 'general';
+   ```
+
+4. Les salons de modération. Attendu : 3
+
+   ```sql
+   select count(*) from public.cm_channels where kind = 'mod';
+   ```
+
+5. Ta ligne de propriétaire. Attendu : 1
+
+   ```sql
+   select count(*) from public.cm_staff where role = 'owner' and user_id = (select id from public.profiles where username = 'mingi');
+   ```
+
+6. Les espaces en `planned` et sur invitation. Attendu : 5
+
+   ```sql
+   select count(*) from public.cm_spaces where status = 'planned' and access = 'invite';
+   ```
+
+### 9. `C08-legacy-import.sql`
+
+**Quand :** S8, en option, sur ton go (12.2).
+
+**Ce qu'il crée :** Copie dans les posts les fils et les blogs que les fans ont postés sur `/community` avant ce lot, avec leurs commentaires visibles ; les anciennes adresses `/community/thread/{id}` et `/community/blog/{id}` redirigent ensuite vers le nouveau post. Les anciennes lignes ne sont pas touchées. Avant : lance les deux requêtes de comptage à blanc de l'en-tête du fichier, et la ligne Verify 4 pour noter le nombre de départ. Le retour arrière supprime aussi ce que les fans ont ajouté sous les posts importés depuis.
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les posts importés. Attendu : le premier nombre du comptage à blanc (moins les posts ignorés annoncés par la notice)
+
+   ```sql
+   select count(*) from public.cm_posts where legacy_ref like 'thread:%' or legacy_ref like 'blog:%';
+   ```
+
+2. Aucun fil importé d'un compte Team ou banni. Attendu : 0
+
+   ```sql
+   select count(*) from public.cm_posts p where p.legacy_ref like 'thread:%' and p.author_id is not null and (public.is_editorial(p.author_id) or exists (select 1 from public.profiles x where x.id = p.author_id and x.banned_at is not null));
+   ```
+
+3. Aucun post importé dont l'auteur n'est pas un fan. Attendu : 0
+
+   ```sql
+   select count(*) from public.cm_posts where legacy_ref is not null and legacy_ref not like 'daily:%' and author_kind <> 'fan';
+   ```
+
+4. Les fils d'origine sont intacts. Attendu : le même nombre qu'avant le fichier
+
+   ```sql
+   select count(*) from public.verse_threads where origin = 'community';
+   ```
+
+### 10. `launch/LC02-founding-badge.sql`
+
+**Quand :** S6 (K-10), juste après LC01 et avant d'ouvrir le premier espace.
+
+**Ce qu'il crée :** Le badge "Founding member", une ligne par site (O-6) ; il ne donne aucun XP. Un fan le gagne en rejoignant un espace dans ses 30 premiers jours. Le badge est donné au moment où le fan rejoint et n'est jamais rattrapé ensuite : collé après l'ouverture d'un espace, les fans déjà entrés ne l'ont pas. C'est pourquoi il passe ici et pas à S8 comme l'écrit le plan 12.2 (point ouvert à confirmer).
+
+**Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
+
+1. Les 3 badges, chacun sur son site. Attendu : `anime_founding_member | anime`, `founding_member | kpop`, `hub_founding_member | hub`
+
+   ```sql
+   select id, site_id from public.badge_definitions where id like '%founding\_member' order by site_id;
+   ```
+
+2. Aucun badge sur le mauvais site. Attendu : 0
+
+   ```sql
+   select count(*) from public.badge_definitions where id like '%founding\_member' and site_id <> case id when 'founding_member' then 'kpop' when 'anime_founding_member' then 'anime' else 'hub' end;
+   ```
 
 ## Les drapeaux
 
