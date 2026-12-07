@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { groupGeneration } from '@/lib/generations/generations';
+
 import { officialGroupName, officialNameSources, withOfficialName } from './official-name';
 
 import type { Group } from '@/lib/db/types';
@@ -31,6 +33,16 @@ describe('official stylization', () => {
     const s = officialNameSources('cortis');
     expect(s.length).toBeGreaterThanOrEqual(2);
     expect(s.some((u) => u.startsWith('https://www.wikidata.org/wiki/Q'))).toBe(true);
+  });
+  it('reads the Wikidata item from the generations file, types no QID, and cites no page whose owner is not shown (check S2B-ADV-07)', () => {
+    const s = officialNameSources('cortis');
+    const q = groupGeneration('cortis')?.wikidata;
+    expect(q).toMatch(/^Q\d+$/);
+    expect(s).toContain(`https://www.wikidata.org/wiki/${q}`);
+    expect(s).toContain('https://en.wikipedia.org/wiki/Cortis');
+    expect(s.some((u) => u.includes('cortisofficial'))).toBe(false);
+    const code = readFileSync(fileURLToPath(new URL('./official-name.ts', import.meta.url)), 'utf8');
+    expect(code).not.toMatch(/\bQ\d{3,}\b/);
   });
 });
 

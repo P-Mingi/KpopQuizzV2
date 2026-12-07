@@ -35,8 +35,9 @@ const HUB_HEADS: Readonly<Record<string, HubHeadSpec>> = {
   illit: { topics: 'members, songs, albums and eras', closer: 'Free, no sign-up.' },
   // A1-04, A4-03: "cortis" is one letter from "cortisol" and the web results for "cortis quiz" were mostly cortisol tests, so the title and the description say K-pop.
   cortis: { testsWord: { word: 'K-pop', why: 'A4-03: tells a fan and a cortisol searcher which result this is' }, kpopFans: true, topics: 'members, songs and their debut era', closer: 'Free, no sign-up.' },
-  // A4-06: "skz quiz" has as many impressions as "stray kids quiz". SKZ is the group's abbreviation: Wikidata Q46134670 lists it as the English alias, and
-  // Wikipedia's lead says "often abbreviated to SKZ" (https://www.wikidata.org/wiki/Q46134670, https://en.wikipedia.org/wiki/Stray_Kids, both read 2026-11-28).
+  // A4-06: "skz quiz" has as many impressions as "stray kids quiz". SKZ is the group's abbreviation: the Wikidata item of the act (the one lib/generations/group-generations.json
+  // holds for stray-kids, never typed here, check S2B-ADV-07) lists it as the English alias, and Wikipedia's lead says "often abbreviated to SKZ"
+  // (https://en.wikipedia.org/wiki/Stray_Kids; both read 2026-11-28, docs/o1/reports/SEO2/seo2b-content/fetch-log.txt).
   'stray-kids': { testsWord: { word: 'SKZ', why: 'A4-06: the abbreviation fans search for' }, topics: 'SKZ members, songs, albums and eras', closer: 'No sign-up.' },
   // A4-09: no typed "13"; units and albums are the fans' words ("seventeen discography quiz").
   seventeen: { topics: 'members, units, songs, albums and eras', closer: 'No sign-up.' },
