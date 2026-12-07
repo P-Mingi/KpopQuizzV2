@@ -115,13 +115,17 @@ Rendered heads before and after, from local servers on in-memory test rows (no d
 
    Every other hub that is not frozen changes its meta description through A4-14 (the albums wording of `groupHubDescription`); its title does not change. Submit them only if ORCH wants the descriptions picked up sooner (rule 11.2 allows it: the head changed).
 
-2. IndexNow, bunnyverse.org (`hub_urls`). B4-02 changes the H1 of four pages and the outline of every game page; B4-03 changes the title of the series hubs below (computed from the titles and aliases of L04-K1-series.sql at 3 to 99 quizzes: `docs/o1/reports/SEO2/seo2b-heads/anime-series-title-changes.tsv`; dandadan, haikyu and inuyasha change only from 10 quizzes, violet-evergarden only under 10):
+2. IndexNow, bunnyverse.org (`hub_urls`). B4-02 changes the H1 of four pages and the outline of every game page (the closed dialogs no longer put three h2 before the H1, `dle-tools.tsx`: the four brand pages and the four One Piece and Dragon Ball pages, check S2B-R1-06; a /fr page that is noindex while French is not reviewed takes the submission harmlessly); B4-03 changes the title of the series hubs below (computed from the titles and aliases of L04-K1-series.sql at 3 to 99 quizzes: `docs/o1/reports/SEO2/seo2b-heads/anime-series-title-changes.tsv`; dandadan, haikyu and inuyasha change only from 10 quizzes, violet-evergarden only under 10):
 
    ```
    https://bunnyverse.org/kpopdle
    https://bunnyverse.org/fr/kpopdle
    https://bunnyverse.org/otakudle
    https://bunnyverse.org/fr/otakudle
+   https://bunnyverse.org/otakudle/one-piece
+   https://bunnyverse.org/otakudle/dragon-ball
+   https://bunnyverse.org/fr/otakudle/one-piece
+   https://bunnyverse.org/fr/otakudle/dragon-ball
    https://bunnyverse.org/anime/attack-on-titan-quiz
    https://bunnyverse.org/anime/black-clover-quiz
    https://bunnyverse.org/anime/blue-lock-quiz
@@ -185,8 +189,9 @@ Rendered heads before and after, from local servers on in-memory test rows (no d
 Commits on o1/s2b: 8211704 (A4-04, A6-06), 561d5ac (A4-15, A6-07, B4-04), d23e2a8 (A1-03, A4-10, A1-09), b3fe4e4 and 84d7514 (A6-16, A7-09), e617fce (A6-05), 4175238 and c336a13 (A1-08, A4-05, A6-15, A6-09).
 Served-page checks (local production builds of kpop and anime on the in-memory fixture rows, no database read): `docs/o1/reports/SEO2/seo2b-content/served-kpop.json`, `served-anime.json` (harness `apps/quiz/e2e/o1/SEO2/check-served.mjs`); the public sources read for the facts: `docs/o1/reports/SEO2/seo2b-content/fetch-log.txt`.
 
-1. IndexNow, kpopquiz.org (rule 11.2). These pages change their body or head and keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run with `kpop_urls` (at most 100 a call):
+1. IndexNow, kpopquiz.org (rule 11.2). These pages change their body or head and keep their lastmod, so the post-deploy diff does not submit them. After the deploy, runs with `kpop_urls`, in calls of 100 URLs at most (the route takes 100 a call; the hub list alone may pass 100, so split it):
    - every group hub `/{group}-quiz` of `/sitemaps/hubs.xml` (A4-04: the opening paragraph of every hub without a curated seo_intro; A1-08 and A4-05: the songs and albums section where a hub has two song or album quizzes);
+   - `https://kpopquiz.org/articles` (the index lists the two retitled articles, A1-03 and A1-09) and `https://kpopquiz.org/articles/rookie-kpop-groups-2026` (its related link now reads "Who is CORTIS?", check S2B-R1-06);
    - `https://kpopquiz.org/` (A4-15 answer block), `https://kpopquiz.org/trivia` (A6-16 head), `https://kpopquiz.org/kpop-awards-quiz` (A6-05 head and calendar), `https://kpopquiz.org/articles/kpop-generations-explained` (A1-03, A4-10 head), `https://kpopquiz.org/articles/who-is-cortis` (A1-09), `https://kpopquiz.org/articles/kpop-blind-test-2026` (CORTIS spelling), `https://kpopquiz.org/editorial-policy` (correction logged);
    - the six sourced trivia pages (A7-09): `/aespa-trivia`, `/babymonster-trivia`, `/bts-trivia`, `/cortis-trivia`, `/illit-trivia`, `/ive-trivia`.
    The / and hub URLs are already in the part 1 list; one run can carry both.
