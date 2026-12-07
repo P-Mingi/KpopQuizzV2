@@ -37,7 +37,8 @@ export const AWARD_SHOWS: readonly AwardShow[] = [
     sources: [{ label: 'Sports Kyunghyang', url: 'https://sports.khan.co.kr/en/article/202611171411007' }],
   },
   {
-    name: '2026 SBS Gayo Daejeon', kind: 'Year-end festival', start: '2026-12-24', end: '2026-12-25', place: 'KINTEX, Goyang',
+    // The place as both sources write it, "KINTEX in Ilsan" (read again 2026-12-07; check S2B-ADV-08).
+    name: '2026 SBS Gayo Daejeon', kind: 'Year-end festival', start: '2026-12-24', end: '2026-12-25', place: 'KINTEX, Ilsan',
     sources: [
       { label: 'SBS News', url: 'https://news.sbs.co.kr/english/article.do?news_id=N1008837523' },
       { label: 'Sports Kyunghyang', url: 'https://sports.khan.co.kr/en/article/202610231611007' },

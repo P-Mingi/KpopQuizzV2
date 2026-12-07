@@ -23,7 +23,9 @@ export interface HubEvent {
 
 const SBS_FINAL: EventSource = { label: 'SBS News', url: 'https://news.sbs.co.kr/english/article.do?news_id=N1008837523' };
 const SBS_FIRST: EventSource = { label: 'Sports Kyunghyang', url: 'https://sports.khan.co.kr/en/article/202610231611007' };
-const SBS_GAYO = (name: string): string => `${name} is in the announced lineup of the 2026 SBS Gayo Daejeon at KINTEX in Goyang, on December 25, 2026.`;
+// The place as both linked sources write it, "KINTEX in Ilsan" (read again 2026-12-07; check S2B-ADV-08, rulebook 3.8 and 5.5): Ilsan is a district
+// of Goyang, but neither source says Goyang, and a fact matches the source linked next to it.
+const SBS_GAYO = (name: string): string => `${name} is in the announced lineup of the 2026 SBS Gayo Daejeon at KINTEX in Ilsan, on December 25, 2026.`;
 
 export const HUB_EVENTS: Readonly<Record<string, readonly HubEvent[]>> = {
   illit: [

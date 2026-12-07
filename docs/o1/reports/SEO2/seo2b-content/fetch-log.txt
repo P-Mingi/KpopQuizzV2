@@ -38,3 +38,9 @@
 2026-11-28T17:21:33Z https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q125130952&props=labels|claims&languages=en&format=json -> wd-Q125130952.json
 2026-11-28T18:34:34Z https://ibighit.com/cortis/ -> s2b-fix/fetch/ibighit.com_cortis_.html (    6394 bytes, HTTP 403; review fix S2B-ADV-05, a second official source for the CORTIS fandom name: none)
 2026-11-28T18:34:42Z https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Coer&language=en&limit=10&format=json -> s2b-fix/fetch/wd-search-coer.json (    4270 bytes; no item for the fandom name; Q135668928 has no fandom claim in fetch/wd-groups-1.json)
+# Review fix round of 2026-12-07 (checks S2B-ADV-07 and S2B-ADV-08): the same User-Agent, one request a second, the Wikidata id read from
+# lib/generations/group-generations.json (cortis), never typed. Cache s2b-r2/ of the lane's scratchpad.
+2026-12-07T20:16:46Z https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q135668928&props=labels|aliases&languages=en&format=json -> s2b-r2/wd-cortis-aliases.json (     230 bytes, HTTP 200; English label "Cortis", aliases "CORTIS" and "Color Outside the Lines": lib/seo/official-name.ts)
+2026-12-07T20:16:48Z https://en.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&rvprop=ids|timestamp&exintro=1&explaintext=1&titles=Cortis&format=json&formatversion=2&redirects=1 -> s2b-r2/wp-cortis-intro.json (    1052 bytes, HTTP 200; rev 1390089944 of 2026-12-07T12:01:08Z, "stylized in all caps": lib/seo/official-name.ts)
+2026-12-07T20:16:49Z https://news.sbs.co.kr/english/article.do?news_id=N1008837523 -> s2b-r2/sbs-gayo-final.html (   79298 bytes, HTTP 200; "December 24 (Thursday) and December 25 (Friday) at KINTEX in Ilsan": lib/seo/hub-events.ts, lib/hubs/award-shows.ts)
+2026-12-07T20:16:51Z https://sports.khan.co.kr/en/article/202610231611007 -> s2b-r2/khan-sbs-gayo.html (  228401 bytes, HTTP 200; "December 24 and 25 at KINTEX(KINTEX) in Ilsan": the same two files)

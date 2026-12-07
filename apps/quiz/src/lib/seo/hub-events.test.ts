@@ -41,7 +41,7 @@ describe('hub event lines', () => {
     const at = new Date('2026-12-03T10:00:00Z');
     expect(activeHubEvents('illit', at)[0]!.line('ILLIT')).toBe('ILLIT is in the lineup of the 77th NHK Kohaku Uta Gassen on December 31, 2026, its third Kohaku in a row.');
     expect(activeHubEvents('cortis', at).map((e) => e.line('CORTIS'))).toEqual([
-      'CORTIS is in the announced lineup of the 2026 SBS Gayo Daejeon at KINTEX in Goyang, on December 25, 2026.',
+      'CORTIS is in the announced lineup of the 2026 SBS Gayo Daejeon at KINTEX in Ilsan, on December 25, 2026.',
       'CORTIS is in the lineup of the 41st Golden Disc Awards, held in Hanoi, Vietnam, on January 9 and 10, 2027.',
     ]);
     expect(activeHubEvents('stray-kids', at)).toHaveLength(1);
