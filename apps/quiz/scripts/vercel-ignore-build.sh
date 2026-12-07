@@ -7,11 +7,17 @@
 #    dashboard rule, which vercel.json now overrides. Launch day (K5b, 2026-11-07) set NET_PRODUCTION_HOLD=0: all three
 #    projects build production; set it back to 1 to hold the two again. No variable tells a dashboard
 #    Redeploy from a git push, so a Redeploy of these two projects unticks "Use project's Ignore Build Step" (OWNER-NOW 8).
-# 2. A push whose changes since the branch's last deployment are all under docs/ or in .md or .sql files does not
-#    build. docs/data/ is the exception: a route serves docs/data/w5-dataset.md at runtime.
+# 2. A push whose changes since the branch's last deployment are all under docs/, "Claude outputs/", .github/ or
+#    .claude/, or in .md, .sql or test files (*.test.*, *.spec.*, __tests__/, __snapshots__/, the __o1_*__ baselines,
+#    apps/quiz/e2e/) does not build (owner, 2026-12-07, VERCEL-BUDGET). docs/data/ is the exception: a route serves
+#    docs/data/w5-dataset.md at runtime.
 # 3. A Preview of main on otakuquiz or fandomverse never builds: these projects have Preview variables for o1/integration only,
 #    so check:env fails. Vercel's docs say a group on Fallback Environment "Same Environment" creates these Previews.
 #    VERCEL_ENV=preview only: no production build reaches this rule, before or after launch. See docs/o1/NETTOYAGES.md.
+# 4. A tag in the PR title (owner, 2026-12-07, VERCEL-BUDGET), carried by the squash or merge commit of main in
+#    VERCEL_GIT_COMMIT_MESSAGE: [deploy: kpop], [deploy: anime], [deploy: hub] (and [deploy: games]), or several
+#    separated by commas. A project builds only if it is named. A tag that names no known project counts as no tag.
+#    With no tag, the file rules of point 2 decide. docs/o1/OWNER-VERCEL-BUDGET.md says how to tag and how to preview.
 set -u
 
 NET_PRODUCTION_HOLD=0
@@ -30,6 +36,28 @@ if [ "${VERCEL_ENV:-}" = preview ] && [ "${VERCEL_GIT_COMMIT_REF:-}" = main ]; t
   esac
 fi
 
+tag=$(printf '%s' "${VERCEL_GIT_COMMIT_MESSAGE:-}" | grep -oiE '\[deploy:[^]]*\]' | head -n 1)
+if [ -n "$tag" ]; then
+  named=""
+  for k in $(printf '%s' "$tag" | sed -E 's/^\[[^:]*:(.*)\]$/\1/' | tr 'A-Z,' 'a-z '); do
+    case "$k" in
+      kpop) named="$named kpopquiz" ;;
+      anime) named="$named otakuquiz" ;;
+      hub) named="$named fandomverse" ;;
+      games) named="$named gamersquiz" ;;
+    esac
+  done
+  if [ -n "$named" ]; then
+    project="${VERCEL_PROJECT_NAME:-}"
+    if [ -z "$project" ]; then say "$tag but no project name, build"; exit 1; fi
+    case " $named " in
+      *" $project "*) say "$project is named in $tag, build"; exit 1 ;;
+      *) say "$project is not named in $tag, skip"; exit 0 ;;
+    esac
+  fi
+  say "$tag names no known project, the file rules decide"
+fi
+
 prev="${VERCEL_GIT_PREVIOUS_SHA:-}"
 head="${VERCEL_GIT_COMMIT_SHA:-$(git rev-parse HEAD)}"
 if [ -z "$prev" ]; then say "first deployment of the branch, build"; exit 1; fi
@@ -46,8 +74,11 @@ while IFS= read -r f; do
   case "$f" in
     docs/data/*) say "$f is served at runtime, build"; exit 1 ;;
     docs/* | *.md | *.sql) ;;
+    "Claude outputs/"* | .github/* | .claude/*) ;;
+    *.test.ts | *.test.tsx | *.test.mts | *.test.mjs | *.test.js | *.spec.ts | *.spec.tsx | *.spec.mjs) ;;
+    */__tests__/* | */__snapshots__/* | */__o1_*__/* | apps/quiz/e2e/*) ;;
     *) say "$f changed, build"; exit 1 ;;
   esac
 done <<< "$files"
-say "only docs/, .md and .sql changed since $prev, skip"
+say "only docs, notes, SQL, tests and tooling changed since $prev, skip"
 exit 0

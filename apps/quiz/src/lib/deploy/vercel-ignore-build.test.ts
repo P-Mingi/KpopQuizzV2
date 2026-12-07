@@ -130,3 +130,69 @@ describe('the Preview of main that the Microfrontends group creates', () => {
     }
   });
 });
+
+// Owner, 2026-12-07 (VERCEL-BUDGET, the deployment credit): tests, tooling and notes never build, and a tag in the PR title,
+// carried by the commit of main in VERCEL_GIT_COMMIT_MESSAGE, names the projects that build.
+describe('VERCEL-BUDGET: the files that never build', () => {
+  it('skips a push of tests, e2e specs, baselines, .github/, .claude/ and "Claude outputs/" only', () => {
+    // The held() copy of the script the block above writes at the repository root is committed first, so it is not part of the push.
+    const prev = commit({});
+    const head = commit({
+      'apps/quiz/src/lib/a.test.ts': 't', 'apps/quiz/src/c/b.test.tsx': 't', 'apps/quiz/scripts/o1/c.test.mjs': 't',
+      'apps/quiz/src/lib/__tests__/d.ts': 't', 'apps/quiz/src/app/__snapshots__/e.snap': 's', 'apps/quiz/src/components/__o1_kpop_tree__/f.json': '{}',
+      'apps/quiz/e2e/o1/g.o1.ts': 'e', 'apps/quiz/e2e/h.spec.ts': 'e', '.github/workflows/i.yml': 'w', '.claude/skills/j/SKILL.md': 'k',
+      'Claude outputs/k.txt': 'o',
+    });
+    expect(deploy(prev, head)).toBe(0);
+  });
+  it('still builds when a test changes with app code, or when the build scripts change', () => {
+    let prev = git('rev-parse', 'HEAD');
+    expect(deploy(prev, commit({ 'apps/quiz/src/lib/a.test.ts': 'u', 'apps/quiz/src/lib/a.ts': 'a' }))).toBe(1);
+    prev = git('rev-parse', 'HEAD');
+    expect(deploy(prev, commit({ 'apps/quiz/scripts/check-routes.mts': 'c' }))).toBe(1);
+  });
+});
+
+describe('VERCEL-BUDGET: the [deploy: ...] tag of the PR title', () => {
+  const at = (project: string, message: string, prev: string, head: string, env = 'production'): number =>
+    run({ VERCEL_ENV: env, VERCEL_PROJECT_NAME: project, VERCEL_GIT_COMMIT_REF: 'main', VERCEL_GIT_PREVIOUS_SHA: prev, VERCEL_GIT_COMMIT_SHA: head, VERCEL_GIT_COMMIT_MESSAGE: message });
+  it('[deploy: kpop] builds kpopquiz only, code change or not', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t1.ts': 't' });
+    const msg = 'SEO-2A: one URL per cluster [deploy: kpop] (#300)';
+    expect(at('kpopquiz', msg, prev, head)).toBe(1);
+    expect(at('otakuquiz', msg, prev, head)).toBe(0);
+    expect(at('fandomverse', msg, prev, head)).toBe(0);
+    const docs = commit({ 'docs/t1.md': 'd' });
+    expect(at('kpopquiz', msg, head, docs)).toBe(1);
+  });
+  it('several projects separated by commas, in any case and spacing, inside a merge commit message too', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t2.ts': 't' });
+    const msg = 'Merge pull request #301 from P-Mingi/o1/x\n\nBrand share images [Deploy: Anime ,HUB]';
+    expect(at('kpopquiz', msg, prev, head)).toBe(0);
+    expect(at('otakuquiz', msg, prev, head)).toBe(1);
+    expect(at('fandomverse', msg, prev, head)).toBe(1);
+    expect(at('gamersquiz', '[deploy: games]', prev, head)).toBe(1);
+    expect(at('kpopquiz', '[deploy: games]', prev, head)).toBe(0);
+  });
+  it('a tag that names no known project counts as no tag: the file rules decide', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const code = commit({ 'apps/quiz/src/t3.ts': 't' });
+    expect(at('kpopquiz', 'x [deploy: nope]', prev, code)).toBe(1);
+    const docs = commit({ 'docs/t3.md': 'd' });
+    expect(at('otakuquiz', 'x [deploy: nope]', code, docs)).toBe(0);
+  });
+  it('with no tag the file rules decide, and a tag with no project name builds in doubt', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t4.ts': 't' });
+    for (const project of ['kpopquiz', 'otakuquiz', 'fandomverse']) expect(at(project, 'no tag here', prev, head)).toBe(1);
+    expect(run({ VERCEL_ENV: 'production', VERCEL_GIT_PREVIOUS_SHA: prev, VERCEL_GIT_COMMIT_SHA: head, VERCEL_GIT_COMMIT_MESSAGE: '[deploy: kpop]' })).toBe(1);
+  });
+  it('the Preview of main on otakuquiz and fandomverse stays skipped whatever the tag', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t5.ts': 't' });
+    expect(at('otakuquiz', '[deploy: anime]', prev, head, 'preview')).toBe(0);
+    expect(at('fandomverse', '[deploy: hub]', prev, head, 'preview')).toBe(0);
+  });
+});
