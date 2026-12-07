@@ -259,13 +259,15 @@ describe('badge medallions (17.8)', () => {
 });
 
 describe('group photos (16.8)', () => {
-  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): the 33 files of public/idols have no recorded source. They stay on
-  // disk for the owner's review, and groupPhotoUrl never returns them: with or without the Storage address, those groups get no photo.
-  it('33 groups whose bundled files exist and are never served', () => {
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): the 33 files of public/idols had no recorded source. Owner,
+  // 2026-12-07 (SEO-2A answers point 3, option A): the folder is deleted, so this test changes from "they stay on disk" to their absence.
+  // groupPhotoUrl never returned them: with or without the Storage address, those groups get no photo.
+  it('33 groups whose bundled files are gone (public/idols deleted) and are never served', () => {
     expect(UNRECORDED_GROUP_PHOTO_SLUGS.length).toBe(33);
+    expect(fs.existsSync(path.resolve(here, '../../../../public/idols'))).toBe(false);
     for (const s of UNRECORDED_GROUP_PHOTO_SLUGS) {
       const file = UNRECORDED_GROUP_PHOTO_FILES[s] as string;
-      expect(fs.existsSync(path.resolve(here, '../../../../public/idols', file)), file).toBe(true);
+      expect(fs.existsSync(path.resolve(here, '../../../../public/idols', file)), file).toBe(false);
       expect(groupPhotoUrl(s), s).toBeNull();
     }
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');

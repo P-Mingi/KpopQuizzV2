@@ -1,7 +1,8 @@
 // SEO-2A point 1 (audit A7: A7-04, A7-10, A7-18; owner rule "no idol photo without a verified licence", rulebook 0, 6.5 and 6.6): the proof that
 // no public page or share image of kpopquiz.org shows an unverified image.
 //  1. groupPhotoUrl never answers a file of public/idols, for any slug of the generations file, the hub order, the related groups, the credits
-//     and the tree fixtures: a credited Commons photo of Supabase Storage, or null. The 33 bundled files stay on disk for the owner's review.
+//     and the tree fixtures: a credited Commons photo of Supabase Storage, or null. The owner deleted public/idols on 2026-12-07 (SEO-2A
+//     answers point 3, option A): none of its files is left on disk, and every sink still reads a database row naming one as no picture.
 //  2. The kpop share cards (/api/og/{slug}, /api/og/group/{slug}) select no cover, logo or counter column, call no fetch, and draw no picture:
 //     no img node, no url() background, no address of the rows' pictures. Their text is the page's (the shown title, the published count).
 //  3. The hub, the quiz page and the cards render no /idols/ path for an uncredited group (the hero, the member tiles of a roster that still
@@ -180,14 +181,17 @@ describe('A7-04: groupPhotoUrl gives a credited Commons photo or null, never a f
     for (const slug of await allGroupSlugs()) expect(groupPhotoUrl(slug), slug).toBeNull();
   });
 
-  it('the 33 bundled group files stay on disk for the owner, and none of them is served', async () => {
+  // Owner, 2026-12-07 (SEO-2A answers point 3, option A): apps/quiz/public/idols is deleted. This test changed under that decision from
+  // "the 33 files stay on disk" to their absence: the folder is gone, and a row that still names one of its paths is read as no picture.
+  it('public/idols is deleted (owner, 2026-12-07): none of the 33 group files is on disk, and none is served', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { UNRECORDED_GROUP_PHOTO_FILES, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
     const { isUnrecordedPhoto } = await import('@/lib/ux-v1/a0/unrecorded-photos');
     const entries = Object.entries(UNRECORDED_GROUP_PHOTO_FILES);
     expect(entries).toHaveLength(33);
+    expect(existsSync(join(PUBLIC, 'idols'))).toBe(false);
     for (const [slug, file] of entries) {
-      expect(existsSync(join(PUBLIC, 'idols', file)), file).toBe(true);
+      expect(existsSync(join(PUBLIC, 'idols', file)), file).toBe(false);
       expect(isUnrecordedPhoto(`/idols/${encodeURIComponent(file)}`), file).toBe(true);
       expect(groupPhotoUrl(slug), slug).toBeNull();
     }

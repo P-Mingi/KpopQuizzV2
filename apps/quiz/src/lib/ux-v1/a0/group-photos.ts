@@ -1,13 +1,13 @@
 // Group photos for the v11 UI (DESIGN-SPEC 16.8, 17.3), keyed by groups.slug. A group without a photo gets the typographic cover.
 // SEO-2 A7-04 (owner rule: no idol photo without a verified licence; rulebook 0 and 6.5): a group photo is shown only when it is the group's
 // Wikimedia Commons file, credited in group-photo-credits.ts and stored in Supabase Storage (owner request 2026-10-06; CARDS-AMEND-1 point 2).
-// The site's own files of public/idols have no recorded source or licence: they are listed below for the owner's review
-// (docs/o1/reports/SEO2/unverified-photos.md) and never served by groupPhotoUrl, so those groups draw the typographic cover until a Commons
-// photo is reviewed and credited.
+// The site's own files of public/idols had no recorded source or licence: they are listed below for the owner's review
+// (docs/o1/reports/SEO2/unverified-photos.md) and were never served by groupPhotoUrl; the owner deleted the folder on 2026-12-07 (SEO-2A answers
+// point 3, option A). Those groups draw the typographic cover until a Commons photo is reviewed and credited.
 
 import { GROUP_PHOTO_CREDITS } from './group-photo-credits';
 
-/** The bundled file of public/idols each group had before SEO-2 A7-04 (source not recorded). Listed for the owner's review, never returned as a photo. */
+/** The bundled file of public/idols each group had before SEO-2 A7-04 (source not recorded; folder deleted 2026-12-07). Listed for the owner's review, never returned as a photo. */
 export const UNRECORDED_GROUP_PHOTO_FILES: Readonly<Record<string, string>> = {
   'g-i-dle': '(G)I-DLE.jpg',
   '2ne1': '2NE1.jpg',

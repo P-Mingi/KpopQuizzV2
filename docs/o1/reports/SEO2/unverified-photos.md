@@ -1,16 +1,16 @@
 # SEO-2A point 1 (A7-04): the photos of public/idols, for the owner's review
 
-Written by agent 1 of SEO-2A (agent id SEO2), 2026-11-28. Owner rule: no idol photo without a verified licence (rulebook 0 and 6.5: images only if official, CC licensed with credit, or our own). No production read was made for this file: the uses come from the code, the seed SQL and `scripts/update-name-all-images.sql`; a database row that names a file and that the repo does not show is not listed, and the read-only queries of section 3 find them.
+Written by agent 1 of SEO-2A (agent id SEO2), 2026-11-28; updated 2026-12-07 after the owner's answer (option A: the folder is deleted). Owner rule: no idol photo without a verified licence (rulebook 0 and 6.5: images only if official, CC licensed with credit, or our own). No production read was made for this file: the uses come from the code, the seed SQL and `scripts/update-name-all-images.sql`; a database row that names a file and that the repo does not show is not listed, and the read-only queries of section 3 find them.
 
 ## 1. What SEO-2A changed, and what it did not
 
-- The 211 files of `apps/quiz/public/idols/` have no recorded source or licence (the repo says so in `docs/o1/briefs/CARDS-AMEND-1.md` point 2). None was deleted, moved or edited: the choice is the owner's (`docs/seo/OWNER-SEO-2.md`, section "A7-04").
+- The 211 files of `apps/quiz/public/idols/` have no recorded source or licence (the repo says so in `docs/o1/briefs/CARDS-AMEND-1.md` point 2). Owner, 2026-12-07 (SEO-2A answers point 3): option A. SEO-2A deletes the whole folder; once deployed, every `https://kpopquiz.org/idols/<file>` answers 404.
 - No page of kpopquiz.org draws them any more:
   - group photos (33 files): `groupPhotoUrl` (`apps/quiz/src/lib/ux-v1/a0/group-photos.ts`) answers only the credited Wikimedia Commons photo in Supabase Storage (`group-photo-credits.ts`, 59 files, CC BY or CC BY-SA), else null. Every consumer already drew the typographic cover for null: the hub hero (class `p3-hero is-solo`, no photo column, no preload), quiz cards, rails, home rows, result and story cards, the passport, search, leaderboards, the blind test setup, the bunnyverse.org hub cards. The list of the 33 stays in code as `UNRECORDED_GROUP_PHOTO_FILES`, never served.
   - member photos (the rosters of the Name them all games, `games.content.members[].photo_url`): the members row of the hub (`member-tiles.tsx`, and the legacy `group-hub-sections.tsx`) draws the monogram for a file of public/idols (`isUnrecordedPhoto`, `lib/ux-v1/a0/unrecorded-photos.ts`).
   - member photos in four seeded quizzes (option pictures): the player (`components/quiz/ux-v1/game.tsx`, and the legacy player of the embed) draws no picture for a file of public/idols; each option keeps its name, so the quiz stays playable as text.
   - a quiz cover that names a file of public/idols (`quizzes.cover_image_url`; the admin used to copy the first option picture of a quiz into its cover on save): read as no cover by the data layer (`getQuizBySlug` and the card reads built by `toQuizCardData` in `lib/db/queries/quizzes.ts`), the quiz card (`UxQuizCard`), the New quizzes rows and the quiz page, and no longer written as a cover by the app (the admin save, the edit route, the manual cover of the create route). One write path is in the database and was not changed: `create_quiz_bypass` (migration 048) copies the first question picture into the cover when the creator gives none, which matters only for a quiz created with public/idols pictures (the four seeded ones). The last query of section 3 finds the rows.
-- The files are still served at their URLs (`https://kpopquiz.org/idols/<file>`) because they are still in `public/`. Google Images may keep a URL it indexed before until the file answers 404.
+- Since the deletion the files are no longer served: Google Images drops a URL it indexed before once the file answers 404 (a few weeks of crawls). The list of section 2 stays as the record of what the folder held.
 - Not changed by SEO-2A (outside kpopquiz.org's public pages, or data only the owner can edit): see section 3.
 
 ## 2. The files
@@ -236,6 +236,8 @@ The seeded quizzes (`supabase/migrations/039_seed_image_quizzes.sql`, `040_seed_
 Minors: a roster can include members under 18, for whom rulebook 6.2 allows the stage role only; one more reason for these files to stay off the pages until each one is reviewed.
 
 ## 3. What still points at these files outside the code (read-only checks for the owner)
+
+The clean-up after the merge (owner, 2026-12-07) is in `docs/seo/OWNER-SEO-2.md` (section A7-04): the launch SQL `docs/pending-migrations/multisite/launch/L43-seo2-idols-photo-url-clear.sql` clears `idols.photo_url` (with a backup table and a rollback), and the 24 rosters and the 5 quizzes are fixed in the admin (the list is in that section).
 
 Run in the Supabase SQL Editor (read only, nothing is written):
 
