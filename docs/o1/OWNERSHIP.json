@@ -92,7 +92,10 @@
     "docs/pending-migrations/photocards/**",
     ".claude/settings.json",
     ".claude/hooks/**",
-    "apps/quiz/scripts/o1/fixtures/**"
+    "apps/quiz/scripts/o1/fixtures/**",
+    "apps/quiz/vercel.json",
+    "apps/quiz/scripts/vercel-ignore-build.sh",
+    "apps/quiz/src/lib/deploy/vercel-ignore-build.test.ts"
   ],
   "F0": [
     "docs/o1/contracts/**",
