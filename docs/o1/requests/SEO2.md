@@ -98,7 +98,7 @@ The hub home "Hot right now" shows a kpop quiz's group photo when the quiz has n
 Commits on o1/s2b: 8343696 (the hub heads, the S5 follow-up), 6ee1849 (/quizzes, A4-11), c7280e5 (the home description, A4-13), 5e0ac1f (B4-02), 05e14cf (B4-03), fa54d48 (CORTIS on the share card).
 Rendered heads before and after, from local servers on in-memory test rows (no database read): `docs/o1/reports/SEO2/seo2b-heads/` (the harness: `apps/quiz/e2e/o1/SEO2/`).
 
-1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back, by the order of docs/seo/OWNER-SEO-2.md section 5 point 2, S2B-ADV-04: the home part of b467eb8, then c7280e5, then 6ee1849, plus the A4-11 sentence of the TARGETS row "browse kpop quizzes"):
+1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back, by the order of docs/seo/OWNER-SEO-2.md section 5 point 2, S2B-ADV-04: the home part of 2a08465, then c7280e5, then 6ee1849, plus the A4-11 sentence of the TARGETS row "browse kpop quizzes"):
 
    ```
    https://kpopquiz.org/
@@ -209,7 +209,7 @@ Served-page checks (local production builds of kpop and anime on the in-memory f
 
 ## The SEO-2B PR body, final (SEO2, 2026-12-07)
 
-This replaces the draft of the S2B-G3 fix round. ORCH pastes everything between the two rules below as the body of the PR `seo-2b` (base `seo-2a`). The gates ran on the code of 5906a07; the commits after it change docs only (OWNER-SEO-2.md, this file, the served-page reports).
+This replaces the draft of the S2B-G3 fix round. ORCH pastes everything between the two rules below as the body of the PR `seo-2b` (base `seo-2a`). The gates ran on the code of 89d75b9; the commits after it change docs only (OWNER-SEO-2.md, this file, the served-page reports).
 
 ---
 
@@ -261,54 +261,54 @@ bunnyverse.org: /kpopdle, /fr/kpopdle, /otakudle, /fr/otakudle: the brand opens 
 
 | Id | Outcome | Commits |
 |---|---|---|
-| A1-04, A4-03 (CORTIS) | done: "CORTIS Quiz: {n} Free K-pop Tests, Easy to Hard", the official stylization in the head, H1, body, share card and related-groups label before and after the owner's rename (two sources, S2B-ADV-07); "for COER" waits for a verified fandom name (owner) | 8343696, fa54d48, 0b04849 |
+| A1-04, A4-03 (CORTIS) | done: "CORTIS Quiz: {n} Free K-pop Tests, Easy to Hard", the official stylization in the head, H1, body, share card and related-groups label before and after the owner's rename (two sources, S2B-ADV-07); "for COER" waits for a verified fandom name (owner) | 8343696, fa54d48, 65e1d0e |
 | A4-02, A1-06, A6-08 | done: no "(2026)" and no typed number in any hub head; every count is the published count through atLeast; member counts gone | 8343696 |
-| A4-05 (ILLIT) | done: head names songs and albums; the hub section #songs (part 2) | 8343696, 4175238, c336a13, 1f6dbad |
-| A4-06 (Stray Kids) | done: "Stray Kids Quiz: {n} Free SKZ Tests for STAY"; no debut year where Wikidata (2017 formation) and Wikipedia (2018 debut) disagree (S2B-ADV-01) | 8343696, 3cd877c |
+| A4-05 (ILLIT) | done: head names songs and albums; the hub section #songs (part 2) | 8343696, 4175238, c336a13, 23b806b |
+| A4-06 (Stray Kids) | done: "Stray Kids Quiz: {n} Free SKZ Tests for STAY"; no debut year where Wikidata (2017 formation) and Wikipedia (2018 debut) disagree (S2B-ADV-01) | 8343696, 303279c |
 | A4-07 (BTS) | done: "BTS Quiz for ARMY: Free Tests, Easy to Hard", no count in the head (hub-plus rule) | 8343696 |
 | A4-09 (SEVENTEEN) | done: "SEVENTEEN Quiz: {n} Free Tests for CARAT", no typed 13 | 8343696 |
-| A4-11 (/quizzes) | done, in its own commit; the owner may hold it back (OWNER-SEO-2.md section 5 point 2, order checked, S2B-ADV-04) | 6ee1849, f2058fc |
-| A4-13 (home description) | done, in its own commit; same hold-back path | c7280e5, b467eb8, f2058fc |
+| A4-11 (/quizzes) | done, in its own commit; the owner may hold it back (OWNER-SEO-2.md section 5 point 2, order checked, S2B-ADV-04) | 6ee1849, 7ed5640 |
+| A4-13 (home description) | done, in its own commit; same hold-back path | c7280e5, 2a08465, 7ed5640 |
 | A4-14 | done: "albums" in every hub description; ENHYPEN lifted | 8343696 |
 | S5 follow-up | done: every hub head, frozen or not, says the published count its body says | 8343696 |
 | B4-02 | done: the brand opens the H1 of Kpopdle and Otakudle; no h2 before the H1 on the game pages | 5e0ac1f |
 | B4-03 | done: series short titles in title, H1 and description; Frieren keeps its long title until the K1 data holds the alias (ask in part 1 point 4); the series opening paragraph is unchanged and under 40 words (S2B-R1-04, an existing exception) | 05e14cf |
-| A4-04 | done: own opening on every hub without a curated seo_intro; the five A4 drafts in their own words; 60 words at most; under 40 words in three named cases (S2B-ADV-10, checklist) | 8211704, 34743af, ec1ff75, af3158c, b467eb8 |
+| A4-04 | done: own opening on every hub without a curated seo_intro; the five A4 drafts in their own words; 60 words at most; under 40 words in three named cases (S2B-ADV-10, checklist) | 8211704, 34743af, ec1ff75, d7d3e55, 2a08465 |
 | A4-15, A6-07 | done: kpopquiz.org home answer block | 561d5ac |
 | B4-04 | done: OtakuQuiz home answer block | 561d5ac |
 | A1-03, A4-10 | done: generations article title and description | d23e2a8 |
-| A1-09 | done: Who is CORTIS?, sources next to each fact; "and Fandom Name" not used (one source only, S2B-ADV-05) | d23e2a8, a5b4e1d, e99e207 |
+| A1-09 | done: Who is CORTIS?, sources next to each fact; "and Fandom Name" not used (one source only, S2B-ADV-05) | d23e2a8, a5b4e1d, 327c0b5 |
 | A7-09 | done: the six sourced trivia pages link their hub from the first screen | b3fe4e4, 84d7514 |
-| A6-16 | done: /trivia head, H1 and answer block; counts through atLeast (S2B-ADV-12) | b3fe4e4, 84d7514, 9459dc1 |
-| A6-05 | done: /kpop-awards-quiz head and sourced calendar; intro from the data (S2B-ADV-09), KINTEX in Ilsan (S2B-ADV-08). Left to the owner: one Team quiz per show (editorial pipeline), the MBC Gayo Daejejeon row (no allowed source gave its date), the next season | e617fce, 5906a07, 3a07811 |
-| A6-06 | done: dated, sourced event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER, each gone the day after its show | 8211704, 3a07811 |
+| A6-16 | done: /trivia head, H1 and answer block; counts through atLeast (S2B-ADV-12) | b3fe4e4, 84d7514, 4c7fc77 |
+| A6-05 | done: /kpop-awards-quiz head and sourced calendar; intro from the data (S2B-ADV-09), KINTEX in Ilsan (S2B-ADV-08). Left to the owner: one Team quiz per show (editorial pipeline), the MBC Gayo Daejejeon row (no allowed source gave its date), the next season | e617fce, 89d75b9, f0cf2dd |
+| A6-06 | done: dated, sourced event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER, each gone the day after its show | 8211704, f0cf2dd |
 | A6-09 | done: Stray Kids keeps its games section in place and opens it with name all, the blind test and which member | 4175238, 45cbdd9 |
 | A6-15 | option A, the audit's default, built (ILLIT and CORTIS games first); A or B left to the owner; the playable blind test on the hub left to the owner (product decision) | 4175238, 45cbdd9 |
-| A1-08 | done: the songs and albums section, owner of "{group} discography quiz" (TARGETS.md, S2B-ADV-02) | 4175238, c336a13, 1f6dbad |
+| A1-08 | done: the songs and albums section, owner of "{group} discography quiz" (TARGETS.md, S2B-ADV-02) | 4175238, c336a13, 23b806b |
 | A6-04 | partial, left: a sourced /katseye-trivia (and /stray-kids-trivia) needs a read-only database read this lane does not have; the /q/ KATSEYE pages keep their trivia link | a9c9aa5 (doc) |
 | A1-05, A4-08 (BABYMONSTER, two URLs) | left to the owner: the E5 export is not in the repo, both URLs stay frozen and unchanged | none |
 | CORTIS row rename | left to the owner, on the merge day | none |
 | S2B-G1 to S2B-G7 (the SEO-2B check) | done | ec1ff75, 731cb17, 1f0801b, fa40b99, a5b4e1d, 34743af, 45cbdd9, 516cc98, dc88300 |
-| S2B-R1-01 | done: the opening never passes 60 words | af3158c |
-| S2B-R1-02 | done in part: one quiz in the singular, the dated count on a fact-less hub; what stays under 40 words is named (checklist) | af3158c |
-| S2B-R1-03 | done: a solo act is "a K-pop artist" in the About answer too | 13dfa0f |
+| S2B-R1-01 | done: the opening never passes 60 words | d7d3e55 |
+| S2B-R1-02 | done in part: one quiz in the singular, the dated count on a fact-less hub; what stays under 40 words is named (checklist) | d7d3e55 |
+| S2B-R1-03 | done: a solo act is "a K-pop artist" in the About answer too | 29f4786 |
 | S2B-R1-04 | done as the reviewer's first option: named here as an existing exception (SEO-2B changes no series hub body); lengthening it is left to the owner (OWNER-SEO-2.md section 6 point 8) | this body |
-| S2B-R1-05, S2B-ADV-11 (same finding) | done: the detector regexes write escapes | ef18976 |
-| S2B-R1-06 | done: the IndexNow lists hold the four Otakudle series pages, /articles and /articles/rookie-kpop-groups-2026, in calls of 100 at most | 6f98ef9 |
+| S2B-R1-05, S2B-ADV-11 (same finding) | done: the detector regexes write escapes | eb9788d |
+| S2B-R1-06 | done: the IndexNow lists hold the four Otakudle series pages, /articles and /articles/rookie-kpop-groups-2026, in calls of 100 at most | edae35a |
 | S2B-R1-07 | done: the word counts below | this body |
-| S2B-R1-08 | done: the fetch log shows the first reads | e458a3a |
-| S2B-R1-09 | done: "Request indexing" split over two days | b96195c |
-| S2B-ADV-01 | done: debut year only where the sources agree | 3cd877c |
-| S2B-ADV-02 | done: one owner, the hub section #songs | 1f6dbad |
-| S2B-ADV-03 | done: kpop games live in TARGETS.md and targets.ts | 5bfd067 |
-| S2B-ADV-04 | done: the hold-back order of /quizzes and the home description, checked in a temporary index | f2058fc |
-| S2B-ADV-05 | done: the CORTIS fandom name stated nowhere | e99e207 |
-| S2B-ADV-06 | done: no head or opening says all counted quizzes were made by fans; official-name.test.ts follows (it had failed since b467eb8) | b467eb8, aac9c58 |
-| S2B-ADV-07 | done: the CORTIS Wikidata item read from the generations file, no store cited | 0b04849 |
-| S2B-ADV-08 | done: KINTEX in Ilsan, as both sources | 3a07811 |
-| S2B-ADV-09 | done: the awards intro from the calendar data | 5906a07 |
+| S2B-R1-08 | done: the fetch log shows the first reads | 6709811 |
+| S2B-R1-09 | done: "Request indexing" split over two days | b00ff01 |
+| S2B-ADV-01 | done: debut year only where the sources agree | 303279c |
+| S2B-ADV-02 | done: one owner, the hub section #songs | 23b806b |
+| S2B-ADV-03 | done: kpop games live in TARGETS.md and targets.ts | db9e5f9 |
+| S2B-ADV-04 | done: the hold-back order of /quizzes and the home description, checked in a temporary index | 7ed5640 |
+| S2B-ADV-05 | done: the CORTIS fandom name stated nowhere | 327c0b5 |
+| S2B-ADV-06 | done: no head or opening says all counted quizzes were made by fans; official-name.test.ts follows (it had failed since 2a08465) | 2a08465, 8456673 |
+| S2B-ADV-07 | done: the CORTIS Wikidata item read from the generations file, no store cited | 65e1d0e |
+| S2B-ADV-08 | done: KINTEX in Ilsan, as both sources | f0cf2dd |
+| S2B-ADV-09 | done: the awards intro from the calendar data | 89d75b9 |
 | S2B-ADV-10 | done as the reviewer's second option: the box is not ticked and the cases are named (checklist); filling them is left to the owner (section 6 point 8) | this body |
-| S2B-ADV-12 | done: atLeast on /trivia and in the songs section | 9459dc1 |
+| S2B-ADV-12 | done: atLeast on /trivia and in the songs section | 4c7fc77 |
 
 ### Word counts before and after (rule 14, the changed pages)
 
@@ -348,11 +348,11 @@ Ticked: checked by this lane on 2026-12-07, evidence named. Not ticked: a part f
 
 ### Gates
 
-Run by this lane on 2026-12-07 with the production flags (`NET_INDEXING=1 NET_CARDS=1 NET_CARDS_BRIDGES=1 NET_KPOPDLE_HOME=1 NET_KPOPDLE_QUIZEND=1 NET_KPOPDLE_GROUP=1 NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1`, plus `NET_LAUNCH_DATE=2026-11-23` on anime and hub), every heavy step through `scripts/o1/build-lock.sh`, one at a time, `.next` removed after each. Code of 5906a07.
+Run by this lane on 2026-12-07 with the production flags (`NET_INDEXING=1 NET_CARDS=1 NET_CARDS_BRIDGES=1 NET_KPOPDLE_HOME=1 NET_KPOPDLE_QUIZEND=1 NET_KPOPDLE_GROUP=1 NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1`, plus `NET_LAUNCH_DATE=2026-11-23` on anime and hub), every heavy step through `scripts/o1/build-lock.sh`, one at a time, `.next` removed after each. Code of 89d75b9.
 
-- Dash and ellipsis scan (U+2013, U+2014, U+2026): `git diff o1/s2a o1/s2b`, 0 added lines; the served fixture pages, 0 visible. The commit messages of o1/s2a..o1/s2b: 1 line, in the body of ef18976 (S2B-R1-05), which quotes the three characters it replaced; no code, copy or doc carries them. Rewording it is ORCH's call before the push: it changes the SHA of every later commit, those this body and OWNER-SEO-2.md cite included.
+- Dash and ellipsis scan (U+2013, U+2014, U+2026): `git diff o1/s2a o1/s2b`, 0 added lines; the served fixture pages, 0 visible. The commit messages of o1/s2a..o1/s2b: 1 line, in the body of eb9788d (S2B-R1-05), which quotes the three characters it replaced; no code, copy or doc carries them. Rewording it is ORCH's call before the push: it changes the SHA of every later commit, those this body and OWNER-SEO-2.md cite included.
 - `tsc --noEmit -p tsconfig.json`: exit 0.
-- Full vitest suite (without the offline wrapper): 752 files, 12,764 tests: 12,757 passed, 2 skipped, 5 failed on time under load (admin-lock.refusal 1, private-launch/gate 1, official-name 2, fandomverse-names 1). Those 4 files rerun alone (`--maxWorkers=1 --no-file-parallelism --testTimeout=60000`): 4 files, 2,340 tests, all pass. official-name.test.ts had a real failure since b467eb8, hidden by its timeout; fixed in aac9c58 (S2B-ADV-06).
+- Full vitest suite (without the offline wrapper): 752 files, 12,764 tests: 12,757 passed, 2 skipped, 5 failed on time under load (admin-lock.refusal 1, private-launch/gate 1, official-name 2, fandomverse-names 1). Those 4 files rerun alone (`--maxWorkers=1 --no-file-parallelism --testTimeout=60000`): 4 files, 2,340 tests, all pass. official-name.test.ts had a real failure since 2a08465, hidden by its timeout; fixed in 8456673 (S2B-ADV-06).
 - `next build`, offline (`scripts/o1/env.sh offline`): kpop exit 0 (175 static pages), anime exit 0 (240), hub exit 0 (240); each build ran check:routes (552 page routes reachable), check:verse-tokens and check:env first.
 - JSON-LD parse of the built pages (every ld+json block of the prerendered HTML): kpop 332 of 332 blocks in 106 files, anime 336 of 336 in 149, hub 325 of 325 in 147; 0 Flashcard. The 16 served fixture pages: 84 of 84 blocks, each hub opening equal to its CollectionPage description, the /trivia and awards answers equal to their JSON-LD, the sourced trivia answers equal to their Quiz description.
 - check:routes: exit 0. check:docs-secrets: exit 0 ("no credential-shaped value in any tracked doc"). `apps/quiz/scripts/o1/check-site-scope.mts --base origin/main`: clean, 193 files.
