@@ -45,7 +45,7 @@ describe('the CORTIS hub head, before and after the rename of the row', () => {
     const after = await meta(group('CORTIS'));
     expect(before).toEqual(after);
     expect(before.title).toBe('CORTIS Quiz: 15 Free K-pop Tests, Easy to Hard');
-    expect(before.description).toBe('Play 15 free CORTIS quizzes made by K-pop fans, from easy to hard: members, songs and their debut era. Free, no sign-up.');
+    expect(before.description).toBe('Play 15 free CORTIS quizzes for K-pop fans, from easy to hard: members, songs and their debut era. Free to play, no sign-up needed.');
     expect(before.og).toMatchObject({ title: 'CORTIS Quiz | KpopQuiz', description: '15 free CORTIS quizzes. Can you pass them all?' });
     expect(JSON.stringify(before)).not.toContain('Cortis');
   });
