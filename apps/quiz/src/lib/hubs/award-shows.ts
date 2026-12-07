@@ -79,3 +79,12 @@ export function calendarAnswer(shows: readonly AwardShow[] = AWARD_SHOWS): strin
   return `The K-pop year-end season of ${AWARD_SHOWS_SEASON} runs from the ${first.name} on ${showDates(first)} to the ${last.name} on ${showDates(last)}. `
     + `The table lists each show with its date, its place and its source.`;
 }
+
+/**
+ * The season and its first and last shows, for running text: "winter 2026 to 2027, from the 2026 Melon Music Awards to the 41st Golden Disc
+ * Awards". The intro of /kpop-awards-quiz (lib/hubs/general-themes.ts, also its JSON-LD description) reads it, so it names the same first show
+ * as the table and calendarAnswer, and a new season's rows update it with them (check S2B-ADV-09).
+ */
+export function calendarSpan(shows: readonly AwardShow[] = AWARD_SHOWS): string {
+  return `${AWARD_SHOWS_SEASON}, from the ${shows[0]!.name} to the ${shows[shows.length - 1]!.name}`;
+}

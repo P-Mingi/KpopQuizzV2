@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AWARD_SHOWS, AWARD_SHOWS_CHECKED, calendarAnswer, showDates } from './award-shows';
+import { AWARD_SHOWS, AWARD_SHOWS_CHECKED, AWARD_SHOWS_SEASON, calendarAnswer, calendarSpan, showDates } from './award-shows';
 import { themeBySlug } from './general-themes';
 
 // SEO-2B, A6-05: /kpop-awards-quiz is the year-end awards page (no new URL). Its head names the calendar it holds, its intro stays 40 to 60
@@ -43,6 +43,16 @@ describe('the calendar data', () => {
     expect(t.description).toMatch(/MAMA, MMA, Golden Disc/);
     expect(words(t.intro.replace('{count}', '9'))).toBeGreaterThanOrEqual(40);
     expect(words(t.intro.replace('{count}', '9'))).toBeLessThanOrEqual(60);
+  });
+
+  it('the intro dates the calendar from the same first and last shows as the table, read from the data (check S2B-ADV-09)', () => {
+    const t = themeBySlug('kpop-awards-quiz')!;
+    const first = AWARD_SHOWS[0]!;
+    const last = AWARD_SHOWS[AWARD_SHOWS.length - 1]!;
+    expect(calendarSpan()).toBe(`${AWARD_SHOWS_SEASON}, from the ${first.name} to the ${last.name}`);
+    expect(t.intro).toContain(`a sourced calendar dates the year-end shows of ${calendarSpan()}.`);
+    expect(calendarAnswer()).toContain(`runs from the ${first.name} on`);
+    expect(t.intro).not.toMatch(/from MAMA/);
   });
 });
 
