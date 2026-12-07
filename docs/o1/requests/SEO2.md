@@ -98,7 +98,7 @@ The hub home "Hot right now" shows a kpop quiz's group photo when the quiz has n
 Commits on o1/s2b: 8343696 (the hub heads, the S5 follow-up), 6ee1849 (/quizzes, A4-11), c7280e5 (the home description, A4-13), 5e0ac1f (B4-02), 05e14cf (B4-03), fa54d48 (CORTIS on the share card).
 Rendered heads before and after, from local servers on in-memory test rows (no database read): `docs/o1/reports/SEO2/seo2b-heads/` (the harness: `apps/quiz/e2e/o1/SEO2/`).
 
-1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back):
+1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back, by the order of docs/seo/OWNER-SEO-2.md section 5 point 2, S2B-ADV-04: the home part of b467eb8, then c7280e5, then 6ee1849, plus the A4-11 sentence of the TARGETS row "browse kpop quizzes"):
 
    ```
    https://kpopquiz.org/
