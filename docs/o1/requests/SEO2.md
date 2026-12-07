@@ -207,35 +207,162 @@ Served-page checks (local production builds of kpop and anime on the in-memory f
    - "No new URL. TARGETS.md: rows kpop generations, who is cortis (new), kpop trivia, kpop awards quiz, {group} games, {group} discography quiz (new, a hub section)."
    - "Games sections (A6-09, A6-15): ILLIT and CORTIS show their games section first, A6-15's option A, the audit's default, while the owner chooses between A and B; Stray Kids keeps its section in place and opens it with name all, the blind test and which member (A6-09)."
 
-## The SEO-2B PR body: its first line and the section 14 checklist (SEO2, fix round S2B-G3, 2026-11-28)
+## The SEO-2B PR body, final (SEO2, 2026-12-07)
 
-Fix round of the SEO-2B check (gaps S2B-G1 to S2B-G7) on o1/s2b: ec1ff75 (G1), 34743af (G6), a5b4e1d (G5), 45cbdd9, 516cc98 and dc88300 (G7 and its TARGETS status), 731cb17 (G2), fa40b99 (G4), this commit (G3).
+This replaces the draft of the S2B-G3 fix round. ORCH pastes everything between the two rules below as the body of the PR `seo-2b` (base `seo-2a`). The gates ran on the code of 5906a07; the commits after it change docs only (OWNER-SEO-2.md, this file, the served-page reports).
 
-1. The first line of the SEO-2B PR body, exactly (SEO-2 prompt, "FIN DU LOT"):
+---
 
-   ```
-   A fusionner a partir du jeudi 3 decembre, avant le dimanche 20 decembre
-   ```
+A fusionner a partir du jeudi 3 decembre, avant le dimanche 20 decembre
 
-   Then the part 1 lines ("SEO-2B part 1", point 6), then the part 2 lines ("SEO-2B part 2", point 6), then the checklist below.
+SEO-2B, the second train of lot SEO-2 (kpopquiz.org and bunnyverse.org after the November 2026 Google core update), based on `seo-2a`. Part 1 lifts the frozen heads on the owner's decision of 2026-11-27 (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`); part 2 adds the content of audits A1, A4, A6 and A7. No new URL, no redirect, no canonical or robots change, no sitemap entry added or removed. Not merged: the owner merges from Thursday 3 December, and before Sunday 20 December so the "(2026)" titles of ILLIT, aespa and TWICE are gone before the year turns.
 
-2. The checklist of SKILL.md section 14 for SEO-2B ("PORTES VERTES": pasted in the PR body). Ticked: checked by this lane on 2026-11-28, with the evidence named. Not ticked: the gates that need production data, which ORCH runs and pastes before the push (R1-G0 above).
+### What changes for search, page by page
 
-   - [x] TARGETS.md checked; rows added or updated: who is cortis (new), {group} discography quiz (new, a hub section, no URL of its own), kpop generations, kpop trivia, kpop awards quiz, {group} quiz, browse kpop quizzes, {group} games (status live; A6-15 option A written as the audit's default, pending the owner), kpop games (status live, S2B-ADV-03). SEO-2B adds no URL. targets.test.ts passes.
-   - [x] Title 60 or fewer with the suffix; description 120 to 160; one H1; one primary phrase: the 16 kpop pages of `docs/o1/reports/SEO2/seo2b-content/served-kpop.json` (titles 49 to 60, descriptions 120 to 157, one H1 each), the heads before and after in `docs/o1/reports/SEO2/seo2b-heads/`; titles.test.ts, top-clicks-freeze.test.ts, seo2b-articles.test.ts, seo2b-trivia.test.ts.
-   - [x] Answer block of 40 to 60 words in server HTML, question H2s answered first: the kpopquiz.org home 59 words, the OtakuQuiz home 57, /trivia 49, /kpop-awards-quiz 53, the hub leads 41 to 58 on the fixture (the BTS hub, strengthened, 40); "When did CORTIS debut?" answers with the date in its first sentence. A hub whose act has no checked fact in either source keeps the softened default, which carries its count and can stay under 40 words (none on the fixture).
-   - [x] Every number from the stats source, one value on the page: each hub head and body read the published count (hub-head-count.test.ts, the S5 follow-up), and the dated sentence of the 40-word floor prints the same count through atLeast (served check: TWICE 20, aespa 20, KATSEYE 9, as in their titles). No typed member count (S2B-G1).
-   - [x] Every fact verified with a visible source, generation labels from the group data: `docs/o1/reports/SEO2/seo2b-content/fetch-log.txt` (one request a second, the lane User-Agent); load-bearing facts in two agreeing sources, one Wikidata or official; where they disagree on a debut (Stray Kids, BABYMONSTER) the hub states none; the CORTIS fandom name, on one allowed source only, is stated nowhere: the body says a fandom name was announced on Weverse (S2B-ADV-05).
-   - [x] No lyrics, no unlicensed image, alt on every image, nothing about private life: SEO-2B adds no image; unverified-images.test.ts passes; no birth date, no per-member stats.
-   - [x] JSON-LD parses and matches the visible values; no Flashcard; no new FAQPage for looks: every block of the served pages parses, each hub lead equals its CollectionPage description, the /trivia and awards answers equal their JSON-LD; no FAQPage added.
-   - [x] Canonical, robots and sitemap correct; redirects exact; no unexplained noindex: no canonical, robots or status changes between the heads before and after (18 kpop, 4 anime, 6 hub paths); no sitemap entry or redirect added or removed.
-   - [x] 3+ contextual inbound links; orphan check passes: no new page. check:orphans itself is in the ORCH gates below.
-   - [x] IndexNow outbox enqueue confirmed, or listed for the post-deploy diff: the `kpop_urls` and `hub_urls` lists of parts 1 and 2 above.
-   - [x] No em or en dashes in user-facing copy: none in o1/s2a..o1/s2b (the only matches are the detector regexes of seven test and harness files) and none in the commit messages.
-   - [ ] Repo checks with production flags. This lane: `tsc --noEmit` exit 0; the related unit suites (lib/seo, dle, anime, articles, hubs, personality, games, components/hub, group, home, app and the o1 tree baselines) 263 files, 3,177 tests pass; `next build` of kpop on the fixture rows exit 0. ORCH, on production data (R1-G0): `next build` of kpop, anime and hub; check:routes, check:sitemap-hygiene, check:metadata-dupes, check:orphans, check:indexability, check:docs-secrets, the nightly `seo-gates.yml` set and `check-network-links`; the full unit suite.
-   - [x] PR body: what changes for search (the part 1 and part 2 lines), word counts before and after (a hub lead was the shared template of 30 words, "... from easy trivia to impossible deep cuts ... plays and counting"; now 41 to 58 words of its own on the fixture hubs), the owner clicks (docs/seo/OWNER-SEO-2.md: section 0 now, sections 5 and 6 for this PR).
-   - [x] Not merged. The owner merges.
+kpopquiz.org heads, before (o1/s2a, `docs/o1/reports/SEO2/seo2b-heads/before-kpop.jsonl`) and after (the tip, a local production build on the in-memory fixture rows of `apps/quiz/e2e/o1/SEO2/head-fixture.mjs`, no database read; the counts are fixture values: `after-kpop-prod.jsonl`, 2026-12-07). Robots: no meta robots before or after on every row (index, follow by default); canonical unchanged; sitemap: no entry added or removed.
 
-3. Not run by this lane: `/seo audit` (the claude-seo plugin is not installed in this session) and `/searchfit-seo:seo-check` on each changed page (not asked of the fix round).
-4. For ORCH, seen in passing (S2B-G7): the "kpop games" row of TARGETS.md and its TARGET_CLUSTERS entry in `apps/quiz/src/lib/seo/targets.ts` both still say the page is not live ("ready (branch seo/m2-kpop-games, not merged)", `status: 'planned'`), while /kpop-games is merged since PR #107 (bb0492a) and listed in the sitemap. targets.test.ts ties the two, and the code status feeds /llms.txt, so the fix is one change in both files plus the llms.txt tests: `status: 'live'` in targets.ts and "live (merged in PR #107, 2026-10-25)" in the row. Not done here: it adds /kpop-games to /llms.txt, outside the check's gaps.
-   Done in the review fix round (S2B-ADV-03): the row reads "live (merged in PR #107, 2026-10-25)" and TARGET_CLUSTERS says `status: 'live'`, in one commit, so TARGETS.md no longer calls the same branch merged and not merged; /llms.txt now lists /kpop-games. No test changed: targets.test.ts and llms.test.ts read the statuses (125 tests of targets, llms, llms-seo2, seo2-linking, games and site registry pass).
+| Page | Title before | Title after | Description | H1 | Robots, canonical |
+|---|---|---|---|---|---|
+| /illit-quiz | ILLIT Quiz: Free Fan-Made Tests for GLLIT (2026) \| KpopQuiz | ILLIT Quiz: 21 Free Tests for GLLIT, Easy to Hard \| KpopQuiz | changed (153 to 154 characters) | same | same |
+| /cortis-quiz | Cortis Quiz: Test How Well You Know the Rookies \| KpopQuiz | CORTIS Quiz: 15 Free K-pop Tests, Easy to Hard \| KpopQuiz | changed (128 to 131 characters) | Cortis Quiz - Test How Well You Know Cortis -> CORTIS Quiz - Test How Well You Know CORTIS | same |
+| /seventeen-quiz | SEVENTEEN Quiz: Can You Name All 13 Members? \| KpopQuiz | SEVENTEEN Quiz: 14 Free Tests for CARAT \| KpopQuiz | changed (135 to 144 characters) | same | same |
+| /stray-kids-quiz | Stray Kids Quiz: Name All 8 Members and More \| KpopQuiz | Stray Kids Quiz: 42 Free SKZ Tests for STAY \| KpopQuiz | changed (135 to 141 characters) | same | same |
+| /bts-quiz | BTS Quiz: How Well Do You Know BTS? Easy to Hard \| KpopQuiz | BTS Quiz for ARMY: Free Tests, Easy to Hard \| KpopQuiz | changed (159 to 145 characters) | same | same |
+| /babymonster-quiz | BABYMONSTER Quiz: Free Tests for the YG Rookies \| KpopQuiz | same | same | same | same |
+| /aespa-quiz | aespa Quiz: Name All 4 Members and More (2026) \| KpopQuiz | aespa Quiz: 20 Free Tests for MY, Easy to Hard \| KpopQuiz | changed (127 to 151 characters) | same | same |
+| /twice-quiz | TWICE Quiz: Can You Name All 9 Members? (2026) \| KpopQuiz | TWICE Quiz: 20 Free Tests for ONCE, Easy to Hard \| KpopQuiz | changed (129 to 153 characters) | same | same |
+| /newjeans-quiz | NewJeans Quiz: 14 Free Fan-Made Tests \| KpopQuiz | same | same | same | same |
+| /ateez-quiz | ATEEZ Quiz: 18 Free Fan-Made Tests \| KpopQuiz | same | same | same | same |
+| /ive-quiz | IVE Quiz: 11 Free Fan-Made Tests \| KpopQuiz | same | same | same | same |
+| /enhypen-quiz | ENHYPEN Quiz: 16 Free Fan-Made Tests \| KpopQuiz | ENHYPEN Quiz: 16 Free Tests, Easy to Hard \| KpopQuiz | changed (144 to 155 characters) | same | same |
+| /blackpink-quiz | BLACKPINK Quiz: 20 Free Tests, Easy to Hard \| KpopQuiz | same | changed (154 to 143 characters) | same | same |
+| /le-sserafim-quiz | LE SSERAFIM Quiz: 12 Free Tests, Easy to Hard \| KpopQuiz | same | changed (154 to 147 characters) | same | same |
+| /katseye-quiz | KATSEYE Quiz: 9 Free Tests, Easy to Hard \| KpopQuiz | same | changed (151 to 154 characters) | same | same |
+| /quizzes | K-pop Quizzes: 310+ Free Fan-Made Tests \| KpopQuiz | Browse 310+ K-pop Quizzes by Group and Level \| KpopQuiz | changed (145 to 151 characters) | same | same |
+| / | K-pop Quiz - 310+ Free Fan-Made Quizzes for Every Group | same | changed (156 to 144 characters) | same | same |
+| /cortis-trivia | Cortis Trivia: 19 Questions and Answers \| KpopQuiz | same | same | same | same |
+
+Pages whose head the table does not hold:
+
+| Page | Before | After | Body and JSON-LD |
+|---|---|---|---|
+| /trivia (A6-16) | "K-pop Trivia and Fun Facts", H1 "K-pop trivia and fun facts" | "K-pop Trivia: Questions and Answers by Group", H1 "K-pop trivia questions and answers", new description (157 characters) | a 40 to 60 word answer block with the list's two counts and their month; CollectionPage name and description equal the H1 and the block |
+| /kpop-awards-quiz (A6-05) | "K-pop Awards Quiz: Records, Charts and Wins" | "K-pop Awards Quiz and Year-End Shows Calendar", new description (156) | intro (= CollectionPage description) names the calendar from its first to its last show (S2B-ADV-09); a question H2 answered first, an HTML table of 6 shows with a source per row; dateModified and "Updated" 2026-11-28; robots unchanged: index from 5 listed quizzes (THEME_MIN_LISTED; the plan file counted 9 on 2026-10-27), so the fixture capture, which lists none, shows noindex, follow |
+| /articles/kpop-generations-explained (A1-03, A4-10) | "K-pop Generations Explained: 1st-5th Gen Timeline" | "K-pop Generations Timeline: When Each Gen Started", description opens with "K-pop generations timeline" | body and dateModified unchanged (rule 3.5) |
+| /articles/who-is-cortis (A1-09) | "Who Is Cortis? Members, Debut and Fandom Name" | "Who Is CORTIS? Members, Debut and Name Meaning", description opens with "Who is CORTIS?" | CORTIS everywhere, a source next to each fact, the fandom name stated nowhere (S2B-ADV-05); FAQPage follows the visible FAQ; dateModified 2026-11-28; correction logged on /editorial-policy |
+| /articles, /articles/kpop-blind-test-2026, /articles/rookie-kpop-groups-2026, /editorial-policy | | | the new article titles, "CORTIS" in a FAQ answer and a related link, the corrections entry |
+| six sourced trivia pages (/aespa-, /babymonster-, /bts-, /cortis-, /illit-, /ive-trivia; A7-09) | | | one line under the answer block links the hub, anchor "{Group} quiz"; the answer block stays the Quiz description |
+| every group hub without a curated seo_intro (A4-04, A1-08, A4-05, A6-06, A6-09, A6-15, S2B-ADV-01) | the shared template "... from easy trivia to impossible deep cuts ... plays and counting" | its own opening (= CollectionPage description) with its Wikipedia and Wikidata links; a "{Group} songs and albums quizzes" section (#songs) on hubs with two song or album quizzes; dated event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER; the games section first on ILLIT and CORTIS; a debut year in the facts strip, the About answer, the FAQ and FAQPage only where Wikidata and the generations file agree (Stray Kids, ARTMS, Dreamcatcher, PURPLE KISS state none) | |
+| kpopquiz.org home (A4-13 head, A4-15 and A6-07 body) | | description only (title kept) | a 40 to 60 word answer block "What is KpopQuiz?" at the foot of the page |
+
+bunnyverse.org: /kpopdle, /fr/kpopdle, /otakudle, /fr/otakudle: the brand opens the H1 (B4-02); every game page, /otakudle/one-piece and /otakudle/dragon-ball (and /fr) included, puts no h2 before its H1 (`docs/o1/reports/SEO2/seo2b-heads/after-hub.jsonl`). /anime: a 57-word answer block "What is OtakuQuiz?" at the foot (B4-04). OtakuQuiz series hubs (B4-03): the title takes the short title when the series row holds it as an alias ("Demon Slayer Quiz: 6 Spoiler-Free Fan Tests") and fits 60 characters with " | OtakuQuiz"; such a hub's H1 opens with the short title; 38 series hubs change their title (`anime-series-title-changes.tsv`); body, robots, canonical and JSON-LD unchanged.
+
+### Every id
+
+| Id | Outcome | Commits |
+|---|---|---|
+| A1-04, A4-03 (CORTIS) | done: "CORTIS Quiz: {n} Free K-pop Tests, Easy to Hard", the official stylization in the head, H1, body, share card and related-groups label before and after the owner's rename (two sources, S2B-ADV-07); "for COER" waits for a verified fandom name (owner) | 8343696, fa54d48, 0b04849 |
+| A4-02, A1-06, A6-08 | done: no "(2026)" and no typed number in any hub head; every count is the published count through atLeast; member counts gone | 8343696 |
+| A4-05 (ILLIT) | done: head names songs and albums; the hub section #songs (part 2) | 8343696, 4175238, c336a13, 1f6dbad |
+| A4-06 (Stray Kids) | done: "Stray Kids Quiz: {n} Free SKZ Tests for STAY"; no debut year where Wikidata (2017 formation) and Wikipedia (2018 debut) disagree (S2B-ADV-01) | 8343696, 3cd877c |
+| A4-07 (BTS) | done: "BTS Quiz for ARMY: Free Tests, Easy to Hard", no count in the head (hub-plus rule) | 8343696 |
+| A4-09 (SEVENTEEN) | done: "SEVENTEEN Quiz: {n} Free Tests for CARAT", no typed 13 | 8343696 |
+| A4-11 (/quizzes) | done, in its own commit; the owner may hold it back (OWNER-SEO-2.md section 5 point 2, order checked, S2B-ADV-04) | 6ee1849, f2058fc |
+| A4-13 (home description) | done, in its own commit; same hold-back path | c7280e5, b467eb8, f2058fc |
+| A4-14 | done: "albums" in every hub description; ENHYPEN lifted | 8343696 |
+| S5 follow-up | done: every hub head, frozen or not, says the published count its body says | 8343696 |
+| B4-02 | done: the brand opens the H1 of Kpopdle and Otakudle; no h2 before the H1 on the game pages | 5e0ac1f |
+| B4-03 | done: series short titles in title, H1 and description; Frieren keeps its long title until the K1 data holds the alias (ask in part 1 point 4); the series opening paragraph is unchanged and under 40 words (S2B-R1-04, an existing exception) | 05e14cf |
+| A4-04 | done: own opening on every hub without a curated seo_intro; the five A4 drafts in their own words; 60 words at most; under 40 words in three named cases (S2B-ADV-10, checklist) | 8211704, 34743af, ec1ff75, af3158c, b467eb8 |
+| A4-15, A6-07 | done: kpopquiz.org home answer block | 561d5ac |
+| B4-04 | done: OtakuQuiz home answer block | 561d5ac |
+| A1-03, A4-10 | done: generations article title and description | d23e2a8 |
+| A1-09 | done: Who is CORTIS?, sources next to each fact; "and Fandom Name" not used (one source only, S2B-ADV-05) | d23e2a8, a5b4e1d, e99e207 |
+| A7-09 | done: the six sourced trivia pages link their hub from the first screen | b3fe4e4, 84d7514 |
+| A6-16 | done: /trivia head, H1 and answer block; counts through atLeast (S2B-ADV-12) | b3fe4e4, 84d7514, 9459dc1 |
+| A6-05 | done: /kpop-awards-quiz head and sourced calendar; intro from the data (S2B-ADV-09), KINTEX in Ilsan (S2B-ADV-08). Left to the owner: one Team quiz per show (editorial pipeline), the MBC Gayo Daejejeon row (no allowed source gave its date), the next season | e617fce, 5906a07, 3a07811 |
+| A6-06 | done: dated, sourced event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER, each gone the day after its show | 8211704, 3a07811 |
+| A6-09 | done: Stray Kids keeps its games section in place and opens it with name all, the blind test and which member | 4175238, 45cbdd9 |
+| A6-15 | option A, the audit's default, built (ILLIT and CORTIS games first); A or B left to the owner; the playable blind test on the hub left to the owner (product decision) | 4175238, 45cbdd9 |
+| A1-08 | done: the songs and albums section, owner of "{group} discography quiz" (TARGETS.md, S2B-ADV-02) | 4175238, c336a13, 1f6dbad |
+| A6-04 | partial, left: a sourced /katseye-trivia (and /stray-kids-trivia) needs a read-only database read this lane does not have; the /q/ KATSEYE pages keep their trivia link | a9c9aa5 (doc) |
+| A1-05, A4-08 (BABYMONSTER, two URLs) | left to the owner: the E5 export is not in the repo, both URLs stay frozen and unchanged | none |
+| CORTIS row rename | left to the owner, on the merge day | none |
+| S2B-G1 to S2B-G7 (the SEO-2B check) | done | ec1ff75, 731cb17, 1f0801b, fa40b99, a5b4e1d, 34743af, 45cbdd9, 516cc98, dc88300 |
+| S2B-R1-01 | done: the opening never passes 60 words | af3158c |
+| S2B-R1-02 | done in part: one quiz in the singular, the dated count on a fact-less hub; what stays under 40 words is named (checklist) | af3158c |
+| S2B-R1-03 | done: a solo act is "a K-pop artist" in the About answer too | 13dfa0f |
+| S2B-R1-04 | done as the reviewer's first option: named here as an existing exception (SEO-2B changes no series hub body); lengthening it is left to the owner (OWNER-SEO-2.md section 6 point 8) | this body |
+| S2B-R1-05, S2B-ADV-11 (same finding) | done: the detector regexes write escapes | ef18976 |
+| S2B-R1-06 | done: the IndexNow lists hold the four Otakudle series pages, /articles and /articles/rookie-kpop-groups-2026, in calls of 100 at most | 6f98ef9 |
+| S2B-R1-07 | done: the word counts below | this body |
+| S2B-R1-08 | done: the fetch log shows the first reads | e458a3a |
+| S2B-R1-09 | done: "Request indexing" split over two days | b96195c |
+| S2B-ADV-01 | done: debut year only where the sources agree | 3cd877c |
+| S2B-ADV-02 | done: one owner, the hub section #songs | 1f6dbad |
+| S2B-ADV-03 | done: kpop games live in TARGETS.md and targets.ts | 5bfd067 |
+| S2B-ADV-04 | done: the hold-back order of /quizzes and the home description, checked in a temporary index | f2058fc |
+| S2B-ADV-05 | done: the CORTIS fandom name stated nowhere | e99e207 |
+| S2B-ADV-06 | done: no head or opening says all counted quizzes were made by fans; official-name.test.ts follows (it had failed since b467eb8) | b467eb8, aac9c58 |
+| S2B-ADV-07 | done: the CORTIS Wikidata item read from the generations file, no store cited | 0b04849 |
+| S2B-ADV-08 | done: KINTEX in Ilsan, as both sources | 3a07811 |
+| S2B-ADV-09 | done: the awards intro from the calendar data | 5906a07 |
+| S2B-ADV-10 | done as the reviewer's second option: the box is not ticked and the cases are named (checklist); filling them is left to the owner (section 6 point 8) | this body |
+| S2B-ADV-12 | done: atLeast on /trivia and in the songs section | 9459dc1 |
+
+### Word counts before and after (rule 14, the changed pages)
+
+Measured on 2026-12-07: the served pages of the fixture build (`docs/o1/reports/SEO2/seo2b-content/served-kpop.json`, `served-anime.json`) and the builders themselves over every act of `hub-intro-facts.json` (a throwaway probe, deleted; 1 to 20 quizzes, titles naming no topic and titles naming topics, with and without blind test and sourced trivia). Before: o1/s2a.
+
+| Page | Before | After |
+|---|---|---|
+| Group hub opening (every hub without a curated seo_intro, A4-04) | 30 words, the shared template ("{Group} quizzes, made by fans who actually know {Group}: play N free tests, from easy trivia to impossible deep cuts ... N plays and counting.") | 40 to 60 with a checked fact and 4 quizzes or more; 33 to 60 with 1 to 3 quizzes; 20 to 49 with no checked fact. Fixture hubs: aespa 45, BABYMONSTER 46, BTS 40, CORTIS 58, ILLIT 56, KATSEYE 42, SEVENTEEN 55, Stray Kids 53, TWICE 40 |
+| Group hubs, other blocks | none | the songs and albums section (an H2, one sentence, up to 6 links) on hubs with two song or album quizzes; one or two dated event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER (until each show day) |
+| kpopquiz.org home | no answer block | 59 words ("What is KpopQuiz?"; 50 when the stats cannot be read) |
+| /anime (OtakuQuiz home) | no answer block | 57 words ("What is OtakuQuiz?") |
+| /trivia | intro 38 words | answer block 49 words on the fixture (6 groups, all sourced), 58 with 36 groups of which 6 sourced |
+| /kpop-awards-quiz | intro 52 words | intro 58 words, plus the calendar section: a question H2, a two-sentence answer, a 6-row table |
+| /articles/who-is-cortis | body 475 words | body 434 words (the fandom name and the unsourced lines gone, a source next to each fact) |
+| Six sourced trivia pages | answer block 48 words | unchanged, plus a 9-word line linking the hub ("Want to be tested instead? Play the {Group} quiz.") |
+| /articles/kpop-generations-explained | body | unchanged (head only) |
+| OtakuQuiz series hubs | opening 24 to 28 words | unchanged (head only, B4-03) |
+
+### SKILL.md section 14 checklist
+
+Ticked: checked by this lane on 2026-12-07, evidence named. Not ticked: a part fails or waits for ORCH's production-data gates, said in the box.
+
+- [x] TARGETS.md checked; rows added or updated: who is cortis (new), {group} discography quiz (new: the hub section #songs, no URL of its own, S2B-ADV-02), kpop generations, kpop trivia, kpop awards quiz, {group} quiz, browse kpop quizzes, {group} games (live; A6-15 option A as the audit's default, pending the owner), kpop games (live, with `lib/seo/targets.ts`, S2B-ADV-03). SEO-2B adds no URL. targets.test.ts passes in the full suite.
+- [x] Title 60 or fewer with the suffix; description 120 to 160; one H1; same primary phrase: the 16 changed kpopquiz.org pages of `served-kpop.json` (titles 49 to 60 characters with the suffix, descriptions 131 to 157, one H1 each, the primary phrase in title, H1 and description) and the 22 heads of `after-kpop-prod.jsonl`; the OtakuQuiz series titles fit 60 with " | OtakuQuiz" (`after-anime.jsonl`, `anime-series-title-changes.tsv`); the Kpopdle and Otakudle pages one H1 and no h2 before it (`after-hub.jsonl`). Tests: titles, top-clicks-freeze, hub-heads, hub-head-count, official-name, seo2b-articles, seo2b-trivia, award-shows, series-short-title, dle-h1-outline.
+- [ ] Answer block of 40 to 60 words in server HTML; question H2s answered first. Holds on: the kpopquiz.org home 59 words, the OtakuQuiz home 57, /trivia 49 (fixture) and 58 (36 groups), /kpop-awards-quiz 58, the sourced trivia answer blocks 48 (unchanged), every hub opening with a checked fact and 4 quizzes or more 40 to 60 (the fixture hubs 40 to 58). The question H2s added are answered in their first sentence ("When did CORTIS debut?" with the date, "Does CORTIS have a fandom name?" with "Yes.", the awards calendar question with the season's first and last show). Not ticked, three cases stay under 40 words because more words would mean inventing (S2B-ADV-10, S2B-R1-02, S2B-R1-04; OWNER-SEO-2.md section 6 point 8): (1) a hub of 1 to 3 quizzes: 33 to 39 words when the titles name few topics (33 to 60 in all); (2) a hub with no checked fact, ARTMS (Wikipedia and Wikidata agree on neither year nor agency) and any act of the directory missing from `lib/generations/group-generations.json`: 20 to 39 words with few quizzes (20 to 49 in all); (3) the OtakuQuiz series hubs, whose opening SEO-2B does not change (B4-03 changes their head only): 24 to 28 words, as on main (S2B-R1-04, an existing exception).
+- [x] Every number from the stats source; same value everywhere on the page: every hub head and body read the published count (`hubPublishedCount`, hub-head-count.test.ts, the S5 follow-up); the dated count of a short opening, the /trivia answer block and the songs section print through atLeast (S2B-ADV-12); the home answer block prints the stats count through atLeast and the directory count the groups rail prints; no typed member count; the BTS head carries no count (hub-plus rule).
+- [x] Every fact verified with a visible source; generation labels from the group data: `docs/o1/reports/SEO2/seo2b-content/fetch-log.txt` (one request a second, the lane User-Agent, no name or email; the last reads of 2026-12-07 for S2B-ADV-07 and S2B-ADV-08). Load-bearing facts rest on two agreeing sources, one Wikidata or official; where they disagree on a debut (Stray Kids, BABYMONSTER, ARTMS, Dreamcatcher, PURPLE KISS) no debut is stated; the CORTIS fandom name, on one allowed source, is stated nowhere; the CORTIS stylization rests on the Wikidata alias (item read from the generations file, never typed) and Wikipedia; the SBS Gayo Daejeon place is written as both sources write it. Generation labels unchanged (the generations file).
+- [x] No lyrics, no unlicensed image, alt on every image, nothing about private life: SEO-2B adds no image; unverified-images.test.ts passes in the full suite; members by stage name only, no birth date, no per-member stats.
+- [x] JSON-LD parses and matches visible values; no Flashcard; no new FAQPage for looks: the prerendered pages of the three offline builds, 993 of 993 blocks parsed (kpop 332, anime 336, hub 325), and the 16 served fixture pages, 84 of 84; no Flashcard; SEO-2B adds no FAQPage. Each hub opening equals its CollectionPage description, the /trivia and awards answer blocks equal their JSON-LD, the sourced trivia answer blocks equal their Quiz description (served-kpop.json); the FAQPage of a hub or article follows its visible FAQ (Stray Kids lost its debut question with the visible one).
+- [x] Canonical, robots and sitemap correct; redirects exact; no unexplained noindex: no canonical, robots or status change between the heads before and after (kpopquiz.org, OtakuQuiz and bunnyverse.org captures); no sitemap entry or redirect added or removed; lastmod moves only where the content changed (who-is-cortis updatedAt 2026-11-28).
+- [x] 3+ contextual inbound links; orphan check passes: no new page in SEO-2B. check:orphans itself needs production data: ORCH's gates.
+- [x] IndexNow outbox enqueue confirmed, or listed for the post-deploy diff: the `kpop_urls` lists of parts 1 and 2 and the `hub_urls` lists of parts 1 and 2 (`docs/o1/requests/SEO2.md`), in calls of 100 at most (S2B-R1-06).
+- [x] No em or en dashes in user-facing copy: `git diff o1/s2a o1/s2b` adds no U+2013, U+2014 or U+2026 (the test detectors write escapes, S2B-R1-05); 0 visible on the 16 served fixture pages; no emoji added.
+- [ ] Repo checks pass with production flags. This lane, offline: tsc exit 0; the full unit suite 12,757 of 12,764 pass, 2 skipped, the 5 load timeouts pass alone; `next build` of kpop, anime and hub exit 0; JSON-LD 993 of 993; check:routes, check:docs-secrets and check-site-scope pass; check:metadata-dupes passes on the offline kpop server (63 URLs). Not ticked until ORCH pastes its production-data gates. ORCH, on production data before the push (the nightly `seo-gates.yml` set): check:indexability, check:sitemap-hygiene, check:orphans, check:metadata-dupes on the real titles, `check-network-links`, parity.
+- [x] PR body: what changes for search, word counts before and after, owner clicks needed: the sections above and below.
+- [x] Not merged. The owner merges.
+
+### Gates
+
+Run by this lane on 2026-12-07 with the production flags (`NET_INDEXING=1 NET_CARDS=1 NET_CARDS_BRIDGES=1 NET_KPOPDLE_HOME=1 NET_KPOPDLE_QUIZEND=1 NET_KPOPDLE_GROUP=1 NEXT_PUBLIC_UX_V1=1 NEXT_PUBLIC_UX_V12=1`, plus `NET_LAUNCH_DATE=2026-11-23` on anime and hub), every heavy step through `scripts/o1/build-lock.sh`, one at a time, `.next` removed after each. Code of 5906a07.
+
+- Dash and ellipsis scan (U+2013, U+2014, U+2026): `git diff o1/s2a o1/s2b`, 0 added lines; the served fixture pages, 0 visible. The commit messages of o1/s2a..o1/s2b: 1 line, in the body of ef18976 (S2B-R1-05), which quotes the three characters it replaced; no code, copy or doc carries them. Rewording it is ORCH's call before the push: it changes the SHA of every later commit, those this body and OWNER-SEO-2.md cite included.
+- `tsc --noEmit -p tsconfig.json`: exit 0.
+- Full vitest suite (without the offline wrapper): 752 files, 12,764 tests: 12,757 passed, 2 skipped, 5 failed on time under load (admin-lock.refusal 1, private-launch/gate 1, official-name 2, fandomverse-names 1). Those 4 files rerun alone (`--maxWorkers=1 --no-file-parallelism --testTimeout=60000`): 4 files, 2,340 tests, all pass. official-name.test.ts had a real failure since b467eb8, hidden by its timeout; fixed in aac9c58 (S2B-ADV-06).
+- `next build`, offline (`scripts/o1/env.sh offline`): kpop exit 0 (175 static pages), anime exit 0 (240), hub exit 0 (240); each build ran check:routes (552 page routes reachable), check:verse-tokens and check:env first.
+- JSON-LD parse of the built pages (every ld+json block of the prerendered HTML): kpop 332 of 332 blocks in 106 files, anime 336 of 336 in 149, hub 325 of 325 in 147; 0 Flashcard. The 16 served fixture pages: 84 of 84 blocks, each hub opening equal to its CollectionPage description, the /trivia and awards answers equal to their JSON-LD, the sourced trivia answers equal to their Quiz description.
+- check:routes: exit 0. check:docs-secrets: exit 0 ("no credential-shaped value in any tracked doc"). `apps/quiz/scripts/o1/check-site-scope.mts --base origin/main`: clean, 193 files.
+- check:metadata-dupes against `next start` of the offline kpop build (127.0.0.1:3124, stopped by PID, port freed): passed, 63 URLs with a unique title and description; 11 skipped with HTTP 500, the `/{group}-name-all-members` pages, whose database read fails offline (the real titles are ORCH's gate).
+- `git merge-tree --write-tree`: o1/s2b with origin/main (the local ref 1aae3d4 of 2026-11-26, not fetched by this lane) clean, the result is the o1/s2b tree; o1/s2b with o1/s2a clean (o1/s2a is an ancestor).
+- Not run by this lane (production data, ORCH before the push): check:indexability, check:sitemap-hygiene, check:orphans, check:metadata-dupes on the real titles, `check-network-links`, the nightly `seo-gates.yml` set, parity.
+- Not run: `/seo audit` (the claude-seo plugin is not installed in this session) and `/searchfit-seo:seo-check` on each changed page (not in the gate list of this round; the served-page check above covers its title, description, heading and JSON-LD points).
+
+### Owner clicks
+
+`docs/seo/OWNER-SEO-2.md`, in French and in order: section 0 now (Search Console exports E1 to E14, the Generative AI report G7, the live test and indexing request of bunnyverse.org B4-01, the three bunnyverse.org sitemaps A3-02); before this merge, section 5 points 1 and 2 (BABYMONSTER export E5, keep or hold back /quizzes and the home description) and section 6 point 1 (CORTIS fandom name, optional); on the merge day, section 5 points 3 and 4 (merge, rename the groups row "Cortis" to "CORTIS"); after the deploy, section 5 points 5 to 7 and section 6 points 2 and 3 (IndexNow runs `kpop_urls` and `hub_urls`, "Request indexing" over two days, the Search Console annotation); the decisions of section 6 points 4 to 8 (A6-15 option A or B, A6-04 KATSEYE, A6-05 Team quizzes and the MBC row, the next season, the openings under 40 words), and, from SEO-2A, section 3 (the quality floor switch A7-06 and the remaining derived pages A7-05).
+
+---
