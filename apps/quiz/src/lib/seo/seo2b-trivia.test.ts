@@ -50,6 +50,12 @@ describe('/trivia (A6-16)', () => {
     expect(words(none)).toBeGreaterThanOrEqual(40);
   });
 
+  it('prints both counts through atLeast, the shared rounding (A6-16, rulebook 4.2, check S2B-ADV-12)', () => {
+    const t = triviaHubAnswer(123, 104, new Date('2026-12-04T10:00:00Z'));
+    expect(t.startsWith('This page lists the K-pop trivia pages of 120+ groups as of December 2026. 100+ of them are sourced question banks')).toBe(true);
+    expect(t).not.toMatch(/\b(123|104)\b/);
+  });
+
   it('the title, the H1 and the description share "K-pop trivia questions and answers"; the JSON-LD is the H1 and the answer block', async () => {
     const mod = await import('@/app/(site)/trivia/page');
     const meta = mod.metadata as { title: string; description: string };

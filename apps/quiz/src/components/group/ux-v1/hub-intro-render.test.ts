@@ -243,6 +243,20 @@ describe('the songs and albums section (A1-08, A4-05)', () => {
     }
   });
 
+  it('prints its count through atLeast, as every head does (check S2B-ADV-12, rulebook 4.2)', async () => {
+    // 120 song quizzes plus the fixture's "Guess the ILLIT song": 121, shown "120+", never the exact number.
+    hubRead.extra = Array.from({ length: 120 }, (_, i) => ({ ...row(2), slug: `illit-song-quiz-${i}`, title: `ILLIT song quiz ${i}` }));
+    try {
+      const tree = await render(group({}));
+      const [sec] = elements(tree, 'p3-songs');
+      const text = strings(sec!.children!);
+      expect(text).toContain('120+ ILLIT quizzes are about songs, albums and music videos');
+      expect(text).not.toContain('121');
+    } finally {
+      hubRead.extra = [];
+    }
+  });
+
   it('a hub with fewer than two song or album quizzes has no section', async () => {
     expect(elements(await render(group({})), 'p3-songs')).toHaveLength(0);
   });
