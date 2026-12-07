@@ -2,7 +2,8 @@
 // printed). The group photos kpopquiz.org shows are the Wikimedia Commons files of group-photo-credits.ts (groupPhotoUrl serves no other
 // since SEO-2 A7-04), all CC BY or CC BY-SA. Their credits live in the code, not in the stored rows /credits reads, so the page never listed
 // them: this module turns each one the site actually serves into a line of the Groups section. Pure, no import of a read: the caller passes
-// the names of the groups table (rule 2.5), and a group it does not name is left out.
+// the names of the groups table (rule 2.5), and a group it does not name is left out. Both sites list them: kpopquiz.org, and the hub since
+// the owner's answer of 2026-12-07 (SEO-2A answers point 5, R2-08: the hub home shows them too; names read by ./kpop-group-names.ts).
 
 import { GROUP_PHOTO_CREDITS } from '@/lib/ux-v1/a0/group-photo-credits';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
@@ -36,4 +37,38 @@ export function groupPhotoCreditPictures(names: ReadonlyMap<string, string>): Pu
     });
   }
   return out;
+}
+
+/**
+ * The Commons file a file page, a file URL or a file name names ("https://commons.wikimedia.org/wiki/File:A_b.jpg",
+ * "https://upload.wikimedia.org/wikipedia/commons/a/ab/A_b.jpg", "File:A b.jpg", "A b.jpg"), as Commons compares names (decoded, spaces
+ * as underscores, any case), or null when the text names none.
+ */
+export function commonsFileKey(text: string | null | undefined): string | null {
+  if (typeof text !== 'string' || text.trim() === '') return null;
+  let t = text.trim();
+  try { t = decodeURIComponent(t); } catch { /* a malformed escape: compare the raw text */ }
+  const page = /(?:^|[/:=])(?:File|Image):([^?#&]+)/i.exec(t);
+  const upload = /^https?:\/\/upload\.wikimedia\.org\/.+\/([^/?#]+)$/i.exec(t);
+  const bare = /^[^/?#:]+\.[a-z0-9]{2,5}$/i.test(t) ? t : null;
+  const name = page?.[1] ?? upload?.[1] ?? bare;
+  return name ? name.trim().replace(/\s+/g, '_').toLowerCase() : null;
+}
+
+/**
+ * The credit lines of the served group photos that no stored picture already credits. The same Commons file (by its file page, its file
+ * URL or its file name) is listed once, as the stored row. A stored picture of the same group that is another file stays beside it: the
+ * stored group rows (whose slug is the group's id, migration 022) are another photo, shown elsewhere (the Kpopdle group tiles), with its
+ * own credit.
+ */
+export function groupPhotoCreditPicturesBeside(stored: readonly PublicPicture[], names: ReadonlyMap<string, string>): PublicPicture[] {
+  const files = new Set<string>();
+  for (const p of stored) {
+    if (p.kind !== 'group') continue;
+    for (const k of [commonsFileKey(p.sourceUrl), commonsFileKey(p.commonsFile)]) if (k) files.add(k);
+  }
+  return groupPhotoCreditPictures(names).filter((p) => {
+    const k = commonsFileKey(p.sourceUrl);
+    return !k || !files.has(k);
+  });
 }

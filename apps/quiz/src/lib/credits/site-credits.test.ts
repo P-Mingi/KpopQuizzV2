@@ -71,4 +71,17 @@ describe('siteHasCredits', () => {
     state.views = { entity_images_public: { error: { code: 'PGRST205', message: 'Could not find the table' } } };
     expect(await siteHasCredits('kpop')).toBe(false);
   });
+
+  it('the hub, like kpopquiz.org: yes while it serves a credited Commons group photo, with no view read (owner, 2026-12-07, SEO-2A answers point 5, R2-08)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    try {
+      expect(await siteHasCredits('hub')).toBe(true);
+      expect(await siteHasCredits('kpop')).toBe(true);
+      expect(state.calls).toEqual([]);
+      // OtakuQuiz shows no K-pop group photo: its answer is its own rows only.
+      expect(await siteHasCredits('anime')).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

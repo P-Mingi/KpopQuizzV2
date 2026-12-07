@@ -106,7 +106,7 @@ describe('the page', () => {
     expect(html).toContain('No licensed photo is shown on Bunnyverse yet.');
   });
 
-  it('is a 404 like any unknown URL while it lists nothing (CR-021), and asks for indexing (closed until NET_INDEXING) once it lists a photo', async () => {
+  it('is a 404 like any unknown URL while it lists nothing (CR-021), and noindex once it lists a photo (owner, 2026-12-07, SEO-2A answers point 5)', async () => {
     const page = await import('@/app/sites/[site]/credits/page');
     reads.site = 'hub';
     reads.pictures = [];
@@ -123,8 +123,11 @@ describe('the page', () => {
     expect(listedMeta.description).toBe(CREDITS_DESCRIPTION);
     expect(CREDITS_DESCRIPTION.length).toBeGreaterThanOrEqual(120);
     expect(CREDITS_DESCRIPTION.length).toBeLessThanOrEqual(160);
-    // On a closed build (NET_INDEXING off) robotsFor closes every page anyway; open (kpop in tests), the listed page asks for index.
-    expect((await page.generateMetadata()).robots).toEqual(robotsFor(true));
+    // Owner, 2026-12-07 (SEO-2A answers point 5): /credits stays, noindex, on kpopquiz.org and the hub. It asked for index (robotsFor(true))
+    // before that answer; now it never does, on an open build (kpop in tests) as on a closed one.
+    const robots = (await page.generateMetadata()).robots;
+    expect(robots).toEqual(robotsFor(false));
+    expect((robots as { index?: boolean }).index).toBe(false);
     const html = renderToStaticMarkup(await page.default());
     expect(html).toContain('One Piece');
     expect(html).toContain('class="ux-page ux-col ux-pg hub-credits"');

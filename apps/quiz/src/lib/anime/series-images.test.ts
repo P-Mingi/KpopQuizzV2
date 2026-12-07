@@ -338,7 +338,8 @@ describe('/credits', () => {
         } else {
           expect(out).toContain('hub-credits');
           expect(out).not.toContain('anime-o2-credits');
-          expect(meta).toMatchObject({ title: hub.CREDITS_TITLE, description: hub.CREDITS_DESCRIPTION, robots: robotsFor(true), alternates: { canonical: '/credits' } });
+          // Owner, 2026-12-07 (SEO-2A answers point 5): the hub's /credits stays, noindex (it asked for index before that answer).
+          expect(meta).toMatchObject({ title: hub.CREDITS_TITLE, description: hub.CREDITS_DESCRIPTION, robots: robotsFor(false), alternates: { canonical: '/credits' } });
         }
       }
       credits.site = 'kpop';
