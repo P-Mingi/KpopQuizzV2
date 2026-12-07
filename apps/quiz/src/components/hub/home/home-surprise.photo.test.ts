@@ -1,15 +1,13 @@
 // Surprise me, the tile of the pick (owner, 2026-11-04): the picture of the group in place of its initials ("LO" for Loossemble). The picture is the
-// one the site shows everywhere, groupPhotoUrl(slug) (the photos of public/idols, else the Commons photo in Storage), and for General K-pop, which has
-// no group photo, its fallback cover. The initials stay for a group with neither, when the picture is on a host the site cannot serve, and when it fails
-// to load. The pick shows after a click and renderToStaticMarkup cannot click, so useState is replaced as home-surprise.prefix.test.ts does it: the
+// one the site shows everywhere, groupPhotoUrl(slug) (the credited Commons photo in Storage; never a file of public/idols since SEO-2 A7-04). General K-pop
+// has no group photo, and its fallback cover is gone (owner, 2026-12-07, SEO-2A answers point 1, R1-G6: "Retire"; the assertion changes under that
+// request). The initials stay for a group with no photo, when the picture is on a host the site cannot serve, and when it fails to load. The pick shows after a click and renderToStaticMarkup cannot click, so useState is replaced as home-surprise.prefix.test.ts does it: the
 // pick state starts on `forced.pick`, and the "picture failed" state of the tile on `forced.failed`. next/image is a plain <img> so its props can be read.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { GENERAL_KPOP_FALLBACK_COVER } from '@/lib/ux-v1/a0/general-kpop-cover';
 
 import { HomeSurprise } from './home-surprise';
 
@@ -71,8 +69,8 @@ describe('the tile of a pick of a group with a picture', () => {
     expect(await tileOf(card('Loossemble', 'loossemble'))).toBe(IMG(`${STORAGE}/storage/v1/object/public/images/group-photos/loossemble.jpg`));
   });
 
-  it('shows the fallback cover for General K-pop, which has no group photo', async () => {
-    expect(await tileOf(card('General K-pop', 'general-kpop'))).toBe(IMG(GENERAL_KPOP_FALLBACK_COVER));
+  it('shows the initials for General K-pop, which has no group photo and no fallback cover since 2026-12-07', async () => {
+    expect(await tileOf(card('General K-pop', 'general-kpop'))).toBe(INITIALS('GE'));
   });
 
   it('keeps the rest of the row as it was: the group in the line, the link to the quiz, Another', async () => {
