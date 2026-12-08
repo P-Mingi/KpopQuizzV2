@@ -5,8 +5,7 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true,
-      "preview/**": true
+      "main": true
     }
   },
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
