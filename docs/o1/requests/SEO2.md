@@ -101,13 +101,12 @@ The hub home "Hot right now" shows a kpop quiz's group photo when the quiz has n
 
 ## SEO-2B part 1, the frozen heads (SEO2, 2026-11-28): asks for ORCH and lines for the PR body
 
-Commits on o1/s2b: 8343696 (the hub heads, the S5 follow-up), 6ee1849 (/quizzes, A4-11), c7280e5 (the home description, A4-13), 5e0ac1f (B4-02), 05e14cf (B4-03), fa54d48 (CORTIS on the share card).
+Commits on o1/s2b: 8343696 (the hub heads, the S5 follow-up), 6ee1849 (/quizzes, A4-11), c7280e5 (the home description, A4-13), 5e0ac1f (B4-02), 05e14cf (B4-03), fa54d48 (CORTIS on the share card). Held back on the owner's decision of 2026-12-08 ("Retenir" /quizzes and the home description): ORCH undid the home part of 2a08465 (ab761f7), then reverted c7280e5 (1a0818b), then 6ee1849 (21b0eed), in the order of docs/seo/OWNER-SEO-2.md section 5 point 2, and removed the A4-11 sentence of the TARGETS row "browse kpop quizzes". / and /quizzes keep the head they have on main and stay in top-clicks-freeze.ts.
 Rendered heads before and after, from local servers on in-memory test rows (no database read): `docs/o1/reports/SEO2/seo2b-heads/` (the harness: `apps/quiz/e2e/o1/SEO2/`).
 
-1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; drop / and /quizzes if their commits are held back, by the order of docs/seo/OWNER-SEO-2.md section 5 point 2, S2B-ADV-04: the home part of 2a08465, then c7280e5, then 6ee1849, plus the A4-11 sentence of the TARGETS row "browse kpop quizzes"):
+1. IndexNow, kpopquiz.org (rule 11.2). The lifted pages keep their lastmod, so the post-deploy diff does not submit them. After the deploy, one run of indexnow.yml with the `kpop_urls` input (`LIFTED_2026_11_27` of `lib/seo/top-clicks-freeze.ts`; / and /quizzes are not in it: held back on the owner's decision of 2026-12-08, see above):
 
    ```
-   https://kpopquiz.org/
    https://kpopquiz.org/illit-quiz
    https://kpopquiz.org/cortis-quiz
    https://kpopquiz.org/seventeen-quiz
@@ -116,7 +115,6 @@ Rendered heads before and after, from local servers on in-memory test rows (no d
    https://kpopquiz.org/aespa-quiz
    https://kpopquiz.org/twice-quiz
    https://kpopquiz.org/enhypen-quiz
-   https://kpopquiz.org/quizzes
    ```
 
    Every other hub that is not frozen changes its meta description through A4-14 (the albums wording of `groupHubDescription`); its title does not change. Submit them only if ORCH wants the descriptions picked up sooner (rule 11.2 allows it: the head changed).
@@ -185,7 +183,7 @@ Rendered heads before and after, from local servers on in-memory test rows (no d
    - The CORTIS fandom word: the groups row has a placeholder fandom (the title then reads "CORTIS Quiz: {n} Free K-pop Tests, Easy to Hard"); A4-03's "for COER" appears once the owner stores a verified fandom name.
 
 6. PR body lines (SEO-2B, part 1):
-   - "Frozen heads lifted on the owner's decision of 2026-11-27 (top-clicks-freeze.ts, LIFTED_2026_11_27): /illit-quiz, /cortis-quiz, /seventeen-quiz, /stray-kids-quiz, /bts-quiz, /aespa-quiz, /twice-quiz, /enhypen-quiz, /quizzes, /. Still frozen: /blindtest, /babymonster-quiz, /q/babymonster-quiz, /newjeans-quiz, /ateez-quiz, /ive-quiz, /q/illit-quiz, /q/cortis-quiz, /cortis-trivia, /articles/guess-the-kpop-idol-guide."
+   - "Frozen heads lifted on the owner's decision of 2026-11-27 (top-clicks-freeze.ts, LIFTED_2026_11_27): /illit-quiz, /cortis-quiz, /seventeen-quiz, /stray-kids-quiz, /bts-quiz, /aespa-quiz, /twice-quiz, /enhypen-quiz. Still frozen: /, /quizzes (held back on the owner's decision of 2026-12-08), /blindtest, /babymonster-quiz, /q/babymonster-quiz, /newjeans-quiz, /ateez-quiz, /ive-quiz, /q/illit-quiz, /q/cortis-quiz, /cortis-trivia, /articles/guess-the-kpop-idol-guide."
    - "No year and no typed number in any hub head: each count is the published count through atLeast; member counts are gone."
    - "CORTIS: the hub writes the official stylization before and after the owner renames the groups row on the merge day (lib/seo/official-name.ts, two sources)."
    - "Tests changed under the owner's SEO-2B request: top-clicks-freeze.test.ts, hub-head-count.test.ts, titles.test.ts (named in each commit)."
@@ -244,8 +242,8 @@ kpopquiz.org heads, before (o1/s2a, `docs/o1/reports/SEO2/seo2b-heads/before-kpo
 | /blackpink-quiz | BLACKPINK Quiz: 20 Free Tests, Easy to Hard \| KpopQuiz | same | changed (154 to 143 characters) | same | same |
 | /le-sserafim-quiz | LE SSERAFIM Quiz: 12 Free Tests, Easy to Hard \| KpopQuiz | same | changed (154 to 147 characters) | same | same |
 | /katseye-quiz | KATSEYE Quiz: 9 Free Tests, Easy to Hard \| KpopQuiz | same | changed (151 to 154 characters) | same | same |
-| /quizzes | K-pop Quizzes: 310+ Free Fan-Made Tests \| KpopQuiz | Browse 310+ K-pop Quizzes by Group and Level \| KpopQuiz | changed (145 to 151 characters) | same | same |
-| / | K-pop Quiz - 310+ Free Fan-Made Quizzes for Every Group | same | changed (156 to 144 characters) | same | same |
+| /quizzes | K-pop Quizzes: 310+ Free Fan-Made Tests \| KpopQuiz | same (held back, owner 2026-12-08) | same | same | same |
+| / | K-pop Quiz - 310+ Free Fan-Made Quizzes for Every Group | same | same (held back, owner 2026-12-08) | same | same |
 | /cortis-trivia | Cortis Trivia: 19 Questions and Answers \| KpopQuiz | same | same | same | same |
 
 Pages whose head the table does not hold:
@@ -259,7 +257,7 @@ Pages whose head the table does not hold:
 | /articles, /articles/kpop-blind-test-2026, /articles/rookie-kpop-groups-2026, /editorial-policy | | | the new article titles, "CORTIS" in a FAQ answer and a related link, the corrections entry |
 | six sourced trivia pages (/aespa-, /babymonster-, /bts-, /cortis-, /illit-, /ive-trivia; A7-09) | | | one line under the answer block links the hub, anchor "{Group} quiz"; the answer block stays the Quiz description |
 | every group hub without a curated seo_intro (A4-04, A1-08, A4-05, A6-06, A6-09, A6-15, S2B-ADV-01) | the shared template "... from easy trivia to impossible deep cuts ... plays and counting" | its own opening (= CollectionPage description) with its Wikipedia and Wikidata links; a "{Group} songs and albums quizzes" section (#songs) on hubs with two song or album quizzes; dated event lines on ILLIT, CORTIS, Stray Kids, BABYMONSTER; the games section first on ILLIT and CORTIS; a debut year in the facts strip, the About answer, the FAQ and FAQPage only where Wikidata and the generations file agree (Stray Kids, ARTMS, Dreamcatcher, PURPLE KISS state none) | |
-| kpopquiz.org home (A4-13 head, A4-15 and A6-07 body) | | description only (title kept) | a 40 to 60 word answer block "What is KpopQuiz?" at the foot of the page |
+| kpopquiz.org home (A4-15 and A6-07 body; the A4-13 description held back, owner 2026-12-08) | | no head change | a 40 to 60 word answer block "What is KpopQuiz?" at the foot of the page |
 
 bunnyverse.org: /kpopdle, /fr/kpopdle, /otakudle, /fr/otakudle: the brand opens the H1 (B4-02); every game page, /otakudle/one-piece and /otakudle/dragon-ball (and /fr) included, puts no h2 before its H1 (`docs/o1/reports/SEO2/seo2b-heads/after-hub.jsonl`). /anime: a 57-word answer block "What is OtakuQuiz?" at the foot (B4-04). OtakuQuiz series hubs (B4-03): the title takes the short title when the series row holds it as an alias ("Demon Slayer Quiz: 6 Spoiler-Free Fan Tests") and fits 60 characters with " | OtakuQuiz"; such a hub's H1 opens with the short title; 38 series hubs change their title (`anime-series-title-changes.tsv`); body, robots, canonical and JSON-LD unchanged.
 
@@ -273,8 +271,8 @@ bunnyverse.org: /kpopdle, /fr/kpopdle, /otakudle, /fr/otakudle: the brand opens 
 | A4-06 (Stray Kids) | done: "Stray Kids Quiz: {n} Free SKZ Tests for STAY"; no debut year where Wikidata (2017 formation) and Wikipedia (2018 debut) disagree (S2B-ADV-01) | 8343696, 303279c |
 | A4-07 (BTS) | done: "BTS Quiz for ARMY: Free Tests, Easy to Hard", no count in the head (hub-plus rule) | 8343696 |
 | A4-09 (SEVENTEEN) | done: "SEVENTEEN Quiz: {n} Free Tests for CARAT", no typed 13 | 8343696 |
-| A4-11 (/quizzes) | done, in its own commit; the owner may hold it back (OWNER-SEO-2.md section 5 point 2, order checked, S2B-ADV-04) | 6ee1849, 7ed5640 |
-| A4-13 (home description) | done, in its own commit; same hold-back path | c7280e5, 2a08465, 7ed5640 |
+| A4-11 (/quizzes) | held back on the owner's decision of 2026-12-08 ("Retenir"): reverted in the checked order (OWNER-SEO-2.md section 5 point 2, S2B-ADV-04) | 6ee1849, 7ed5640, 21b0eed |
+| A4-13 (home description) | held back on the owner's decision of 2026-12-08: reverted in the same order | c7280e5, 2a08465, 7ed5640, ab761f7, 1a0818b |
 | A4-14 | done: "albums" in every hub description; ENHYPEN lifted | 8343696 |
 | S5 follow-up | done: every hub head, frozen or not, says the published count its body says | 8343696 |
 | B4-02 | done: the brand opens the H1 of Kpopdle and Otakudle; no h2 before the H1 on the game pages | 5e0ac1f |
