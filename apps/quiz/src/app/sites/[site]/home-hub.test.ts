@@ -59,6 +59,13 @@ vi.mock('@/lib/site/hub/daily-guess', async (importOriginal) => {
   };
 });
 
+// SEO-2 (owner, 2026-12-07, SEO-2A answers point 5): the footer links /credits only while the hub has a credit to show (CR-021); no by default.
+const credits = vi.hoisted(() => ({ show: false }));
+vi.mock('@/lib/credits/site-credits', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/credits/site-credits')>()),
+  siteHasCredits: async () => credits.show,
+}));
+
 // Home v4: the live rows of site_assets_public (the image slots and the icon slots of the admin), empty by default (no slot filled).
 const assetRows = vi.hoisted(() => ({ rows: [] as unknown[] }));
 vi.mock('@/lib/photos/public-read', async (importOriginal) => {
@@ -940,6 +947,17 @@ describe('the footer', () => {
     // launch day (RUNBOOK K8c): the Burrow's line, to the hub's own /daily
     // home v4: the line says "Daily games" (the copy key hp.foot.burrow)
     expect(foot).toContain('<a href="/daily" class="hub-h2-foot-a">Daily games</a>');
+    expect(foot).not.toContain('/credits');
+  });
+
+  it('links the photo credits while the hub has a credit to show (the Commons group photos of Hot right now; owner, 2026-12-07)', async () => {
+    credits.show = true;
+    try {
+      const foot = block(await renderHome(), '<footer class="hub-h2-foot"', 'footer');
+      expect(foot).toContain('<a href="/credits" class="hub-h2-foot-a">Photo credits</a>');
+    } finally {
+      credits.show = false;
+    }
   });
 });
 

@@ -8,7 +8,7 @@ import '@/styles/kpop/credits.css';
 import { notFound } from 'next/navigation';
 
 import { HubCreditsPage, creditSections } from '@/components/hub/credits/hub-credits';
-import { groupPhotoCreditPictures, servedGroupPhotoSlugs } from '@/lib/credits/group-photo-pictures';
+import { groupPhotoCreditPicturesBeside, servedGroupPhotoSlugs } from '@/lib/credits/group-photo-pictures';
 import { getAllGroups } from '@/lib/db/queries/groups';
 import { safeFetch } from '@/lib/error-handling';
 import { getPublicPictures } from '@/lib/photos/public-read';
@@ -27,11 +27,11 @@ const WORDS = {
 async function sections(): Promise<ReturnType<typeof creditSections>> {
   const pictures = (await getPublicPictures()).filter((p) => p.kind === 'idol' || p.kind === 'group');
   // SEO-2 P1: the group photos the site serves are the credited Commons files of group-photo-credits.ts, whose credits live in the code, not in
-  // the stored rows: each one is listed too, under the group's name from the groups table (a stored row of the same group wins). No served
+  // the stored rows: each one is listed too, under the group's name from the groups table (the same Commons file as a stored row is listed
+  // once, as that row: a stored group row is keyed by the group's id, so the match is by file, groupPhotoCreditPicturesBeside). No served
   // photo (no Storage address), no read.
-  const stored = new Set(pictures.filter((p) => p.kind === 'group').map((p) => p.slug));
   const commons = servedGroupPhotoSlugs().length > 0
-    ? groupPhotoCreditPictures(new Map((await safeFetch(getAllGroups(), [], '[credits] getAllGroups')).map((g) => [g.slug, g.name] as const))).filter((p) => !stored.has(p.slug))
+    ? groupPhotoCreditPicturesBeside(pictures, new Map((await safeFetch(getAllGroups(), [], '[credits] getAllGroups')).map((g) => [g.slug, g.name] as const)))
     : [];
   return creditSections([...pictures, ...commons], [], {}, {});
 }

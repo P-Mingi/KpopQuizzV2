@@ -1,7 +1,8 @@
 // SEO-2A point 1 (audit A7: A7-04, A7-10, A7-18; owner rule "no idol photo without a verified licence", rulebook 0, 6.5 and 6.6): the proof that
 // no public page or share image of kpopquiz.org shows an unverified image.
 //  1. groupPhotoUrl never answers a file of public/idols, for any slug of the generations file, the hub order, the related groups, the credits
-//     and the tree fixtures: a credited Commons photo of Supabase Storage, or null. The 33 bundled files stay on disk for the owner's review.
+//     and the tree fixtures: a credited Commons photo of Supabase Storage, or null. The owner deleted public/idols on 2026-12-07 (SEO-2A
+//     answers point 3, option A): none of its files is left on disk, and every sink still reads a database row naming one as no picture.
 //  2. The kpop share cards (/api/og/{slug}, /api/og/group/{slug}) select no cover, logo or counter column, call no fetch, and draw no picture:
 //     no img node, no url() background, no address of the rows' pictures. Their text is the page's (the shown title, the published count).
 //  3. The hub, the quiz page and the cards render no /idols/ path for an uncredited group (the hero, the member tiles of a roster that still
@@ -11,6 +12,8 @@
 //     every page (the trivia pages, /trivia, the embed player), /news, the Verse share card, the real quiz page (its Quiz JSON-LD, its cover
 //     alt equal to og:image:alt), a cover that names a file of public/idols (the data layer and the sinks), and /credits, which credits the
 //     Commons group photos the site serves.
+//  6. R1-G6 (owner, 2026-12-07, SEO-2A answers point 1: "Retire"): no General K-pop fallback cover anywhere (the creator's upload chosen on
+//     2026-11-04 had no recorded licence): every reader gets null and draws the typographic cover, and no source file names the upload.
 // Fixtures use invented handles and mingi only.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -178,14 +181,17 @@ describe('A7-04: groupPhotoUrl gives a credited Commons photo or null, never a f
     for (const slug of await allGroupSlugs()) expect(groupPhotoUrl(slug), slug).toBeNull();
   });
 
-  it('the 33 bundled group files stay on disk for the owner, and none of them is served', async () => {
+  // Owner, 2026-12-07 (SEO-2A answers point 3, option A): apps/quiz/public/idols is deleted. This test changed under that decision from
+  // "the 33 files stay on disk" to their absence: the folder is gone, and a row that still names one of its paths is read as no picture.
+  it('public/idols is deleted (owner, 2026-12-07): none of the 33 group files is on disk, and none is served', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { UNRECORDED_GROUP_PHOTO_FILES, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
     const { isUnrecordedPhoto } = await import('@/lib/ux-v1/a0/unrecorded-photos');
     const entries = Object.entries(UNRECORDED_GROUP_PHOTO_FILES);
     expect(entries).toHaveLength(33);
+    expect(existsSync(join(PUBLIC, 'idols'))).toBe(false);
     for (const [slug, file] of entries) {
-      expect(existsSync(join(PUBLIC, 'idols', file)), file).toBe(true);
+      expect(existsSync(join(PUBLIC, 'idols', file)), file).toBe(false);
       expect(isUnrecordedPhoto(`/idols/${encodeURIComponent(file)}`), file).toBe(true);
       expect(groupPhotoUrl(slug), slug).toBeNull();
     }
@@ -501,6 +507,52 @@ describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for
 });
 
 // ------------------------------------------------------------------
+// R1-G6 (owner, 2026-12-07: "Retire"): no General K-pop fallback cover anywhere
+// ------------------------------------------------------------------
+
+describe('R1-G6: no General K-pop fallback cover anywhere (owner, 2026-12-07, SEO-2A answers point 1: "Retire")', () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+  // The Storage object of the creator's upload chosen on 2026-11-04, assembled from fragments so this file never names it whole.
+  const UPLOAD = ['230d8943', '2746', '4839', 'b04a', '0181541fad1b'].join('-');
+
+  it('every reader gets null for every group: the card, the quiz page, Surprise me', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const cover = await import('@/lib/ux-v1/a0/general-kpop-cover');
+    const { quizFallbackCover } = await import('@/lib/quiz/quiz-picture');
+    const { toKpopPick } = await import('@/lib/ux-v1/p1/home-surprise');
+    // The module names the slug of the category and nothing else: no picture address is left in it.
+    expect(Object.values(cover).filter((v) => typeof v === 'string')).toEqual([cover.GENERAL_KPOP_GROUP_SLUG]);
+    for (const slug of [...await allGroupSlugs(), null, undefined, '']) {
+      expect(cover.generalKpopFallbackCover(slug), String(slug)).toBeNull();
+      expect(quizFallbackCover('kpop', slug), String(slug)).toBeNull();
+      expect(quizFallbackCover('anime', slug), String(slug)).toBeNull();
+    }
+    const pick = toKpopPick({ id: 'q-g', site: 'kpop', siteName: 'KpopQuiz', tile: 'GE', title: 'A quiz', group: 'General K-pop', groupSlug: cover.GENERAL_KPOP_GROUP_SLUG, href: 'https://kpopquiz.org/q/a-quiz' });
+    expect('photo' in pick).toBe(false);
+  });
+
+  it('a General K-pop card with no cover draws the typographic cover, no picture', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
+    const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
+    const html = renderToStaticMarkup(h(UxQuizCard, { quiz: quizRow(1, { group_slug: 'general-kpop', group_name: 'General K-pop', logo_url: null }) }));
+    expect(html).toContain('<div class="ux-qcov-fb">');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain(UPLOAD);
+  });
+
+  it('no source file of the app names the upload', () => {
+    const self = fileURLToPath(import.meta.url);
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|mts|mjs|js|json|css)$/.test(f) && p !== self ? [p] : [];
+    });
+    const files = walk(SRC);
+    expect(files.length).toBeGreaterThan(1000);
+    for (const f of files) expect(readFileSync(f, 'utf8').includes(UPLOAD), f).toBe(false);
+  });
+});
+
+// ------------------------------------------------------------------
 // 4. KpopCards reads neither public/idols nor the group photo module
 // ------------------------------------------------------------------
 
@@ -598,16 +650,14 @@ describe('P1-G1: the New quizzes rows of the home draw no group logo', () => {
 });
 
 describe('P1-G2: a share image of the quiz page never carries the quiz cover', () => {
-  it('quizSharePicture gives nothing on kpopquiz.org, never the cover or the General K-pop fallback cover', async () => {
+  it('quizSharePicture gives nothing on kpopquiz.org, never the cover', async () => {
     const { quizSharePicture } = await import('@/lib/quiz/share-picture');
-    const { GENERAL_KPOP_FALLBACK_COVER } = await import('@/lib/ux-v1/a0/general-kpop-cover');
     expect(quizSharePicture({ groupPhoto: null })).toBeNull();
     // R2-01 (rulebook 6.5, owner rule: CC-licensed with visible credit): the credited Commons photo of CORTIS (CC BY 4.0) is not drawn either, since no story draws its credit.
     expect(quizSharePicture({ groupPhoto: `${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg` })).toBeNull();
     // The run object of the page carries the cover in photo (the results photocard): the share picture ignores it.
     const run = { groupPhoto: null, photo: UNVERIFIED } as { groupPhoto: string | null; photo: string };
     expect(quizSharePicture(run)).toBeNull();
-    expect(quizSharePicture({ groupPhoto: null, photo: GENERAL_KPOP_FALLBACK_COVER } as { groupPhoto: string | null })).toBeNull();
   });
 
   it('R2-01: a story file of kpopquiz.org never embeds a picture without its credit: none of the 59 credited Commons photos reaches a share image', async () => {

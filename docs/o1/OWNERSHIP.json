@@ -97,7 +97,8 @@
     "docs/pending-migrations/photocards/**",
     ".claude/settings.json",
     ".claude/hooks/**",
-    "apps/quiz/scripts/o1/fixtures/**"
+    "apps/quiz/scripts/o1/fixtures/**",
+    ".claude/skills/kpopquiz-seo/SKILL.md"
   ],
   "F0": [
     "docs/o1/contracts/**",

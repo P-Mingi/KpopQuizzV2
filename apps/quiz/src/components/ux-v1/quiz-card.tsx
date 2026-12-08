@@ -67,8 +67,8 @@ const DEFAULT_SIZES = '(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 262px'
  * ink), the title (2 lines max) and the footer: difficulty bars + level on the
  * left, plays (or "New") on the right. A real crawlable <a href="/q/{slug}">.
  * Cover rule: the quiz's own cover_image_url (never a file of public/idols, SEO-2 A7-04), else the
- * group's credited Commons photo (groupPhotoUrl), else (General K-pop only, owner 2026-11-04) its fallback cover
- * (lib/ux-v1/a0/general-kpop-cover.ts), else the typographic cover (type glyph +
+ * group's credited Commons photo (groupPhotoUrl), else the fallback cover of lib/ux-v1/a0/general-kpop-cover.ts (none
+ * since the owner's "Retire" of 2026-12-07, R1-G6), else the typographic cover (type glyph +
  * group name). Server component; in a stacked phone list use <UxQuizGrid stack>.
  */
 export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel }: UxQuizCardProps): React.ReactElement {
@@ -76,7 +76,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const stored = local ? null : recordedPhotoOrNull(quiz.cover_image_url);
   const own = stored && isConfiguredImageHost(stored) ? stored : null;
   const groupPhoto = local ? null : groupPhotoUrl(quiz.group_slug);
-  // A General K-pop card with no cover and no photo would draw the typographic cover: it gets its fallback cover instead (other groups: null).
+  // The fallback cover of General K-pop (null for every group since the owner's "Retire" of 2026-12-07): the typographic cover shows.
   const general = !own && !local && !groupPhoto ? generalKpopFallbackCover(quiz.group_slug) : null;
   const photo = own ?? groupPhoto ?? general;
   const level = levelOf(quiz.difficulty);
