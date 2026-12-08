@@ -130,7 +130,7 @@ Ce que la partie 1 change pour Google, page par page, et les captures avant et a
 - **A4-06** : fait dans la correction de la relecture (S2B-ADV-01), rien à faire dans l'admin. La bande de chiffres, la réponse « About » et la FAQ (et le FAQPage) du hub Stray Kids disaient « Debut 2017 », « They debuted in 2017. » et répondaient 2017 à « When did Stray Kids debut? » : elles lisaient `inception_date`, que le rafraîchissement hebdomadaire écrit depuis Wikidata (P571, la formation de 2017), alors que Wikipedia date le début officiel du 25 mars 2018 et que le fichier des générations dit 2018 (« formed in 2017 »). Le hub n'affiche plus une année de début que si Wikidata et le fichier des générations donnent la même (`sourcedDebutYear`, `apps/quiz/src/lib/seo/answer-first.ts`) ; sinon il n'en dit aucune, comme l'ouverture du hub. Même chose pour ARTMS, Dreamcatcher et PURPLE KISS. Ne corrige pas la ligne dans l'admin : le rafraîchissement remettrait P571 la semaine suivante (il n'épargne qu'un champ qui a une ligne `entity_sources` d'une autre source que Wikidata), et le code n'en a plus besoin.
 - **B4-03, Frieren** : un hub de série prend son titre court seulement si la ligne de la série le porte dans ses alias (Demon Slayer et Kaguya-sama oui). Frieren n'a aucun alias enregistré (Wikidata Q98642652 a pour libellé « Frieren ») : il garde son titre long tant que les données de la série (lane K1) n'ajoutent pas l'alias.
 
-## A7-04 : les photos de public/idols (en français, choix du propriétaire)
+## A7-04 : les photos de public/idols (ta réponse du 2026-12-07 : A)
 
 Fait dans SEO-2A : aucune page de kpopquiz.org ne montre plus les 211 fichiers de `apps/quiz/public/idols/` (source et licence jamais enregistrées). Les 33 groupes qui avaient une photo de groupe dans ce dossier (BTS, BLACKPINK, Stray Kids, BABYMONSTER, SEVENTEEN et 28 autres) montrent la couverture typographique ; seules restent les 59 photos Wikimedia Commons créditées (`group-photo-credits.ts`). Les visages de membres des listes "Name them all" (rangée des membres du hub) deviennent des monogrammes, et les quiz de départ qui utilisaient ces photos comme réponses se jouent en texte. Une couverture de quiz qui nommerait un de ces fichiers n'est plus affichée ni enregistrée. La liste fichier par fichier : `docs/o1/reports/SEO2/unverified-photos.md`.
 
@@ -189,7 +189,9 @@ Ta réponse : **/credits reste, en noindex, sur kpopquiz.org et sur le hub** (ro
 
 ## Points vus en passant (hors du point 1, pour décision)
 
-- La couverture de repli de General K-pop : voir la section 1, point 1 (R1-G6), une décision écrite avant la fusion.
+- La couverture de repli de General K-pop : retirée sur ta réponse du 2026-12-07 (section 1, point 1).
+- /credits d'OtakuQuiz (`bunnyverse.org/anime/credits`) n'était pas dans ta réponse : il reste indexable avec `NET_INDEXING` (`robotsFor(true)`). Dis si la même règle (noindex) s'y applique ; c'est une ligne.
+- L'accueil du hub montre aussi la photo de série d'un quiz d'anime sans couverture (les photos libres d'OtakuQuiz, `series-images`) : elles sont créditées sur /credits d'OtakuQuiz, pas sur celui du hub. Dis si le hub doit les lister aussi.
 
 ## 6. SEO-2B, partie 2 : le contenu (même fusion que la partie 1, à partir du jeudi 3 décembre)
 
