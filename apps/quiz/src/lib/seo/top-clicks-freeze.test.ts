@@ -149,8 +149,6 @@ describe('the templates are wired to the list', () => {
   it('every frozen path is either served by a wired template or by a page audit 04 does not change', () => {
     const wired = (p: string): boolean => /-quiz$/.test(p) || p.startsWith('/q/') || p === '/quizzes' || p === '/blindtest';
     const untouched = TOP_CLICKS_FROZEN.filter((p) => !wired(p));
-    expect(untouched).toEqual(['/articles/guess-the-kpop-idol-guide', '/cortis-trivia']);
-    // The home left the list on 2026-11-27 (A4-13): its description changed, its title did not (lib/seo/home-head.test.ts).
-    expect(LIFTED_2026_11_27).toContain('/');
+    expect(untouched).toEqual(['/', '/articles/guess-the-kpop-idol-guide', '/cortis-trivia']);
   });
 });

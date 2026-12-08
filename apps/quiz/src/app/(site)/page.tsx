@@ -26,7 +26,6 @@ import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo/org';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 import { cardAnchorOf } from '@/lib/seo/card-title';
-import { homeCopy } from '@/lib/seo/home-head';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this block belongs to this page (CR-015).
 import '@/styles/kpop/home-surprise.css';
@@ -40,7 +39,17 @@ import type { Metadata } from 'next';
 // (SSR), otherwise this revalidate window kicks in and Supabase load drops.
 export const revalidate = 3600;
 
-// The title and description: lib/seo/home-head.ts (SEO-2B, A4-13).
+// Owner, 2026-10-14: the quiz count is live (lib/stats/site-stats.ts), the same number the
+// rest of the site prints; it said "380+" for 455 published quizzes.
+function homeCopy(quizzes: string | null): { title: string; social: string; description: string } {
+  const n = quizzes ? `${quizzes} ` : '';
+  return {
+    title: `K-pop Quiz - ${n}Free Fan-Made Quizzes for Every Group`,
+    social: `K-pop Quiz - ${n}Free Fan-Made Quizzes | KpopQuiz`,
+    description: `Play ${n}free K-pop quizzes made by real fans. Test your knowledge of BTS, BLACKPINK, Stray Kids, aespa, NewJeans, ILLIT and every K-pop group. No sign-up.`,
+  };
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const stats = await getPublicStatsOrNull();
   const copy = homeCopy(stats ? atLeast(stats.quizzes) : null);
