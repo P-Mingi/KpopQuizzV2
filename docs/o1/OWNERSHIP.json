@@ -98,7 +98,11 @@
     ".claude/settings.json",
     ".claude/hooks/**",
     "apps/quiz/scripts/o1/fixtures/**",
-    ".claude/skills/kpopquiz-seo/SKILL.md"
+    ".claude/skills/kpopquiz-seo/SKILL.md",
+    "apps/quiz/vercel.json",
+    "apps/quiz/scripts/vercel-ignore-build.sh",
+    "apps/quiz/src/lib/deploy/vercel-ignore-build.test.ts",
+    "apps/quiz/src/lib/vercel-config.test.ts"
   ],
   "F0": [
     "docs/o1/contracts/**",
