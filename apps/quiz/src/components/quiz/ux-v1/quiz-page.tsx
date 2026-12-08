@@ -9,6 +9,9 @@ import { UxBox } from '@/components/ux-v1/panel';
 import { BiasTag, PersonName } from '@/components/ux-v1/person-name';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { TextCard, TextCardGrid } from '@/components/ux-v1/text-card';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
+import { SITE_ID } from '@/lib/site/registry';
+import { quizzesLabel } from '@/lib/ux-v1/p3/model';
 import { QuizOwnerActions } from '@/components/quiz/quiz-owner-actions';
 import { getLevelInfo } from '@/lib/constants';
 import { isUxV12 } from '@/lib/ux-v12';
@@ -61,6 +64,8 @@ export interface P4QuizPageProps {
     creatorAvatarUrl: string | null;
     /** next/image source of the cover (quiz cover, else the group photo), null = typographic cover */
     cover: string | null;
+    /** SEO-2 A7-10: the alt of the cover (the shown title, then "a {Group} fan quiz"). Absent: "{title} - {group} quiz", as before. */
+    coverAlt?: string;
   };
   /** the page's Breadcrumbs items, kept identical (BreadcrumbList JSON-LD) */
   crumbs: Array<{ label: string; href?: string }>;
@@ -115,6 +120,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
   const hofMeta = [perfect > 0 ? `${perfect.toLocaleString('en-US')} perfect ${perfect === 1 ? 'score' : 'scores'}` : null, fastest ? `fastest ${fastest}` : null].filter(Boolean).join(' · ');
   const top = p.hof.slice(0, 5);
   const moreSameGroup = p.related.length > 0 && p.related.every((r) => r.group_slug === q.groupSlug);
+  // SEO-2 A7-03 (rulebook 8.2): on kpopquiz.org the hub /{group}-quiz owns "{group} quiz"; each /q/ page links it once in the body, right under
+  // its intro, with that exact anchor. The section action below says the same words (the count moves to the section sub line).
+  const hubLink = SITE_ID === 'kpop' && q.groupSlug !== '';
   const countsLine = [
     p.passRate !== null && p.perQuestionScore ? `Pass rate ${p.passRate}%` : null,
     p.counts.likes > 0 ? `${p.counts.likes.toLocaleString('en-US')} like${p.counts.likes === 1 ? '' : 's'}` : null,
@@ -146,7 +154,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               priority (preload alone does not), and sizes follows the 20 px side gutters on phones. */}
           <div className="p4-cover">
             {q.cover ? (
-              <Image className="p4-cover-img" src={q.cover} alt={`${q.title} - ${q.groupName || 'K-pop'} quiz`} fill preload fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 40px), 720px" />
+              <Image className="p4-cover-img" src={q.cover} alt={q.coverAlt ?? `${q.title} - ${q.groupName || 'K-pop'} quiz`} fill preload fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 40px), 720px" />
             ) : (
               <span className="ux-fbn"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} />{q.groupName}</span>
             )}
@@ -219,6 +227,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             <h2 className="ux-h2">About this quiz</h2>
             <div className="p4-prose">
               <p>{p.intro}</p>
+              {hubLink ? <p className="p4-hublink">Every {q.groupName} fan quiz in one place: <UxLink href={`/${q.groupSlug}-quiz`}>{q.groupName} quiz</UxLink>.</p> : null}
               {p.creatorNote ? <p>{p.creatorNote}</p> : null}
               {countsLine ? <p className="p4-counts">{countsLine}</p> : null}
             </div>
@@ -269,11 +278,12 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
                 title={p.moreFrom ? p.moreFrom.title : moreSameGroup ? `More ${q.groupName} quizzes` : 'More quizzes to play'}
                 {...(p.moreFrom
                   ? { action: { href: p.moreFrom.href, label: `All ${p.moreFrom.count.toLocaleString('en-US')}` } }
-                  : moreSameGroup && p.groupQuizCount !== null && p.groupQuizCount > 0 ? { action: { href: `/${q.groupSlug}-quiz`, label: `All ${p.groupQuizCount.toLocaleString('en-US')}` } } : {})}
+                  : moreSameGroup && p.groupQuizCount !== null && p.groupQuizCount > 0 ? { action: { href: `/${q.groupSlug}-quiz`, label: hubLink ? `${q.groupName} quiz` : `All ${p.groupQuizCount.toLocaleString('en-US')}` } } : {})}
+                {...(hubLink && !p.moreFrom && moreSameGroup && p.groupQuizCount !== null && p.groupQuizCount > 0 ? { sub: quizzesLabel(p.groupQuizCount) } : {})}
               />
               <TextCardGrid className="p4-more-grid">
                 {p.related.map((r) => (
-                  <TextCard key={r.id} href={`/q/${r.slug}`} title={r.title} quizType={r.quiz_type} difficulty={r.difficulty} plays={r.play_count} averagePct={cardAverage(r)} titleAs="h3" />
+                  <TextCard key={r.id} href={`/q/${r.slug}`} title={cardAnchorTitle({ title: r.title, groupName: r.group_name, groupSlug: r.group_slug, fandomName: r.fandom_name, quizType: r.quiz_type, difficulty: r.difficulty })} quizType={r.quiz_type} difficulty={r.difficulty} plays={r.play_count} averagePct={cardAverage(r)} titleAs="h3" />
                 ))}
               </TextCardGrid>
               {p.articleLinks.length > 0 ? (

@@ -58,6 +58,8 @@ export interface HomeData {
   readonly burrow: boolean;
   /** The owner's stickers of the home (admin Photos, Stickers, page home); none when absent. */
   readonly stickers?: readonly PageSticker[];
+  /** CR-021: the hub has an image in use that needs a credit (lib/credits/site-credits.ts): the footer links /credits. Absent: no link. */
+  readonly credits?: boolean;
   /** Bunnyverse bridges: the KpopCards band and tab. Set only with NET_CARDS and NET_CARDS_BRIDGES on (lib/cards-bridge/flags.ts); absent, the home is today's. */
   readonly cards?: boolean;
 }
@@ -144,7 +146,7 @@ export function HomePage({ data }: { data: HomeData }): React.ReactElement {
             <HomeCommunity fans={data.fans} viewer={viewer} debate={today?.debate ?? null} assets={assets} icons={icons} />
             <HomeSeo today={today} burrow={burrow} />
           </main>
-          <HomeFooter burrow={burrow} />
+          <HomeFooter burrow={burrow} credits={data.credits === true} />
         </HomeDayProvider>
     </div>
   );

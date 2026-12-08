@@ -59,6 +59,13 @@ vi.mock('@/lib/site/hub/daily-guess', async (importOriginal) => {
   };
 });
 
+// SEO-2 (owner, 2026-12-07, SEO-2A answers point 5): the footer links /credits only while the hub has a credit to show (CR-021); no by default.
+const credits = vi.hoisted(() => ({ show: false }));
+vi.mock('@/lib/credits/site-credits', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/credits/site-credits')>()),
+  siteHasCredits: async () => credits.show,
+}));
+
 // Home v4: the live rows of site_assets_public (the image slots and the icon slots of the admin), empty by default (no slot filled).
 const assetRows = vi.hoisted(() => ({ rows: [] as unknown[] }));
 vi.mock('@/lib/photos/public-read', async (importOriginal) => {
@@ -200,7 +207,7 @@ describe('the top bar', () => {
     expect(nav).toContain('data-testid="site-switch"');
     expect(nav).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="hub">.*data-end="check"/);
     expect(nav).toMatch(/<a class="ux-sw-i" href="[^"]+" rel="nofollow" data-site="kpop">/);
-    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime\/" rel="nofollow" data-site="anime">/);
+    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
     expect(nav).not.toContain('class="hub-h2-brand"');
     for (const [href, label] of [['#hot', 'Quizzes'], ['#community', 'Community']] as const) {
       expect(nav).toContain(`<a href="${href}" class="hub-h2-tab">${label}</a>`);
@@ -668,12 +675,13 @@ describe('Popular this week', () => {
     const hot = popular(await renderHome());
     const { SAMPLE_COVER } = await import('@/lib/site/hub/home-samples.test-support');
     const k = panelOf(hot, 'hot-k-h');
-    // BTS has both a cover and a group photo: the banner shows the group photo (owner direction B), not the cover.
-    expect(k).toContain('<img src="/idols/BTS.jpg" alt="" width="420" height="150" loading="lazy" decoding="async" class="hub-h2-t1-img"/>');
-    expect(k).not.toContain(SAMPLE_COVER);
-    // Stray Kids has neither: the initials; BLACKPINK has no cover: the group photo of kpopquiz.org, with no credit as there.
+    // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): BTS has a cover and no credited group photo (its file of public/idols
+    // is not served), so the banner falls to the cover (the group-picture-first order itself is pinned in home-client.test.ts).
+    expect(k).toContain(`<img src="${SAMPLE_COVER}" alt="" width="420" height="150" loading="lazy" decoding="async" class="hub-h2-t1-img"/>`);
+    expect(k).not.toContain('/idols/');
+    // Stray Kids has neither: the initials; BLACKPINK has no cover and no credited photo (A7-04): the initials too.
     expect(k).toContain('class="hub-h2-big hub-h2-t2-init">SK</span>');
-    expect(k).toContain('<img src="/idols/BLACKPINK.jpg" alt="" width="48" height="48" loading="lazy" decoding="async" class="hub-h2-th-img"/>');
+    expect(k).toContain('class="hub-h2-big hub-h2-t2-init">BP</span>');
     // Death Note has no picture under its series: the name in type on the banner.
     const a = panelOf(hot, 'hot-a-h');
     expect(a).toContain('<span aria-hidden="true" class="hub-h2-t1-type hub-h2-big">Death Note</span>');
@@ -939,6 +947,17 @@ describe('the footer', () => {
     // launch day (RUNBOOK K8c): the Burrow's line, to the hub's own /daily
     // home v4: the line says "Daily games" (the copy key hp.foot.burrow)
     expect(foot).toContain('<a href="/daily" class="hub-h2-foot-a">Daily games</a>');
+    expect(foot).not.toContain('/credits');
+  });
+
+  it('links the photo credits while the hub has a credit to show (the Commons group photos of Hot right now; owner, 2026-12-07)', async () => {
+    credits.show = true;
+    try {
+      const foot = block(await renderHome(), '<footer class="hub-h2-foot"', 'footer');
+      expect(foot).toContain('<a href="/credits" class="hub-h2-foot-a">Photo credits</a>');
+    } finally {
+      credits.show = false;
+    }
   });
 });
 

@@ -32,10 +32,7 @@ export function TodayStrip({ stats }: { stats: TodayStats }): React.ReactElement
         {stats.hotGroup ? (
           <Link href={`/${stats.hotGroup.slug}-quiz`} className="today-cell today-hot">
             <div className="today-hot-row">
-              {stats.hotGroup.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={stats.hotGroup.logoUrl} alt="" width={18} height={18} className="today-hot-logo" />
-              ) : null}
+              {/* SEO-2 P1-G3 (rulebook 6.6): the hottest group by its name only, never groups.logo_url. */}
               <span className="today-hot-name">{stats.hotGroup.name}</span>
             </div>
             <div className="today-label">hottest group</div>

@@ -26,6 +26,7 @@
     { "id": "anime-quiz-end", "source": "CR-025; link 13: Daily challenge, the mystery character, in Keep playing after an anime quiz; the hub's dailyGuess", "from": ["anime"], "page": "/q/**", "to": ["hub"], "href": "/otakudle", "rel": "followed", "query": false, "maxPerPage": 1 },
     { "id": "kpop-games-kpopdle", "source": "SEO-LAUNCH-1 lane C, owner 2026-11-23, rule 8.3: the Kpopdle section of /kpop-games, anchor Kpopdle; the hub's dailyGuess", "from": ["kpop"], "page": "/kpop-games", "to": ["hub"], "href": "/kpopdle", "rel": "followed", "query": false, "maxPerPage": 1 },
     { "id": "guess-idol-kpopdle", "source": "SEO-LAUNCH-1 lane C, owner 2026-11-23: one sentence in context, anchor Kpopdle, the daily idol game; the hub's dailyGuess", "from": ["kpop"], "page": "/guess-the-kpop-idol", "to": ["hub"], "href": "/kpopdle", "rel": "followed", "query": false, "maxPerPage": 1 },
+    { "id": "guess-idol-guide-kpopdle", "source": "SEO-2A A6-02 and A3-05, owner ruling 2026-11-27: one sentence in context above the first H2, anchor Kpopdle; the hub's dailyGuess", "from": ["kpop"], "page": "/articles/guess-the-kpop-idol-guide", "to": ["hub"], "href": "/kpopdle", "rel": "followed", "query": false, "maxPerPage": 1 },
     { "id": "hub-about", "source": "SEO-LAUNCH-1 lane C, owner 2026-11-23: the trust page names the sister sites and links the editorial policy of kpopquiz.org", "from": ["hub"], "page": "/about", "to": ["kpop", "anime"], "href": "/**", "rel": "followed", "query": false }
   ],
   "domainText": { "anime": ["kpop"], "kpop": ["anime"] }

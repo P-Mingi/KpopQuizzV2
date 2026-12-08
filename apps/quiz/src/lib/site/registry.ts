@@ -327,8 +327,8 @@ const HUB: SiteConfig = {
     name: 'Bunnyverse',
     shortName: 'Bunnyverse',
     mascot: null,
-    // Owner decision D-099: kpopquiz's logo, favicon, touch and manifest icons for now (copies in public/brand/hub/);
-    // the default share image says Bunnyverse (e2e/o1/L1/brand-og.mjs).
+    // Owner decision D-133 (2026-11-27): the logo, favicon, touch and manifest icons are the pink rabbit (public/brand/hub/, made by
+    // scripts/gen-kpop-icons.mjs --site hub), never kpopquiz.org's star; the default share image is the Big mark (e2e/o1/H1/H2a/brand-marks.mjs).
     logo: '/brand/hub/logo-512.png',
     favicon: '/brand/hub/favicon.svg',
     ogTemplate: '/brand/hub/og-default.png',
@@ -389,7 +389,7 @@ export const PLACEHOLDERS: Readonly<Record<SiteId, readonly string[]>> = {
     'vocabulary.* text (O1)', 'daily.systemUserId (launch L02)',
   ],
   hub: [
-    'brand.logo (kpopquiz file, owner D-099)', 'brand.favicon (kpopquiz file, owner D-099)', 'vocabulary.* text (H1)',
+    'vocabulary.* text (H1)',
     'theme.light and theme.dark (H1)', 'levelTitles (H1)',
   ],
 };
@@ -479,6 +479,8 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NEXT_PUBLIC_NET_CARDS_BRIDGES', scope: 'public', lane: 'ORCH', reserved: false },
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
+  // SEO-2A A7-06 (owner request of 2026-11-27): the quality floor of the fan quizzes on kpopquiz.org, set by the owner.
+  { name: 'NET_UGC_FLOOR', scope: 'server', lane: 'SEO2', reserved: false },
 ];
 
 /** Existing switches the run never changes (BACKLOG 5.1 "untouched"). */

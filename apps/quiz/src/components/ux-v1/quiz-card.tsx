@@ -2,10 +2,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 import { formatCount } from '@/lib/utils';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { generalKpopFallbackCover } from '@/lib/ux-v1/a0/general-kpop-cover';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_GLYPH, TYPE_GLYPHS } from '@/lib/ux-v1/a0/type-glyphs';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 /** The type glyph of the typographic cover (own tiny map: this card is imported by
  *  legacy client lists, so it must not pull the whole icon set flag-off). */
@@ -38,7 +40,7 @@ export function levelOf(difficulty: string | null | undefined): { n: 1 | 2 | 3; 
 }
 
 export type UxQuizCardData = Pick<QuizCardData,
-  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'>;
+  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined };
 
 interface UxQuizCardProps {
   quiz: UxQuizCardData;
@@ -64,16 +66,17 @@ const DEFAULT_SIZES = '(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 262px'
  * FLUSH with the card (4:3, no radius of its own), then the group eyebrow (pink
  * ink), the title (2 lines max) and the footer: difficulty bars + level on the
  * left, plays (or "New") on the right. A real crawlable <a href="/q/{slug}">.
- * Cover rule: the quiz's own cover_image_url, else the group photo from
- * public/idols, else (General K-pop only, owner 2026-11-04) its fallback cover
- * (lib/ux-v1/a0/general-kpop-cover.ts), else the typographic cover (type glyph +
+ * Cover rule: the quiz's own cover_image_url (never a file of public/idols, SEO-2 A7-04), else the
+ * group's credited Commons photo (groupPhotoUrl), else the fallback cover of lib/ux-v1/a0/general-kpop-cover.ts (none
+ * since the owner's "Retire" of 2026-12-07, R1-G6), else the typographic cover (type glyph +
  * group name). Server component; in a stacked phone list use <UxQuizGrid stack>.
  */
 export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel }: UxQuizCardProps): React.ReactElement {
   const local = preview && quiz.cover_image_url && /^(data:image\/|blob:)/.test(quiz.cover_image_url) ? quiz.cover_image_url : null;
-  const own = !local && quiz.cover_image_url && isConfiguredImageHost(quiz.cover_image_url) ? quiz.cover_image_url : null;
+  const stored = local ? null : recordedPhotoOrNull(quiz.cover_image_url);
+  const own = stored && isConfiguredImageHost(stored) ? stored : null;
   const groupPhoto = local ? null : groupPhotoUrl(quiz.group_slug);
-  // A General K-pop card with no cover and no photo would draw the typographic cover: it gets its fallback cover instead (other groups: null).
+  // The fallback cover of General K-pop (null for every group since the owner's "Retire" of 2026-12-07): the typographic cover shows.
   const general = !own && !local && !groupPhoto ? generalKpopFallbackCover(quiz.group_slug) : null;
   const photo = own ?? groupPhoto ?? general;
   const level = levelOf(quiz.difficulty);
@@ -103,7 +106,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
       </div>
       <div className="ux-qb">
         <span className="ux-qg">{quiz.group_name}</span>
-        <T className="ux-qt">{quiz.title}</T>
+        <T className="ux-qt">{preview ? quiz.title : cardAnchorTitle({ title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name, quizType: quiz.quiz_type, difficulty: quiz.difficulty })}</T>
         <div className="ux-qf">
           <span className="ux-qlv"><LevelBars level={level.n} />{level.label}</span>
           <span className="ux-qpl">{plays}</span>
@@ -114,7 +117,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const cls = ['ux-qcard', preview ? 'is-preview' : '', className ?? ''].filter(Boolean).join(' ');
   const card = preview
     ? <div className={cls} role="img" aria-label={previewLabel ?? `Preview: ${quiz.title}, ${quiz.group_name}, ${level.label}`}>{body}</div>
-    : <Link href={`/q/${quiz.slug}`} className={cls}>{body}</Link>;
+    : <Link href={`/q/${quiz.slug}`} className={cls} prefetch={false}>{body}</Link>;
   // Run O1, lane O2: on the anime build the slot dresses a card with no picture of its own (empty on kpop: lib/ux-v1/a0/group-photos.ts).
   return SERIES_ART.dress ? SERIES_ART.dress(card, quiz) : card;
 }

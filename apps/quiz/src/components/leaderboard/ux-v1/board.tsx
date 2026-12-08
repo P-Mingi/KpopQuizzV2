@@ -14,7 +14,7 @@ import type { PersonRow, WarRow } from '@/lib/ux-v1/p9/data';
 
 /* ---------------------------------------------------------- avatars --- */
 
-/** A group photo (public/idols through next/image) or the group's initials. */
+/** A group photo (groupPhotoUrl through next/image) or the group's initials. */
 export function GroupAvatar({ photo, initials, size }: { photo: string | null; initials: string; size: 'pod' | 'row' | 'sm' }): React.ReactElement {
   const cls = size === 'pod' ? 'p9-pav' : size === 'row' ? 'ux-gav p9-gav' : 'ux-gav p9-gav-sm';
   const sizes = size === 'pod' ? '(max-width: 760px) 88px, 120px' : size === 'row' ? '40px' : '28px';

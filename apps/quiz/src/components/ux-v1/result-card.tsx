@@ -16,7 +16,7 @@ interface ResultCardProps {
   description?: React.ReactNode;
   /** Up to three trait pills. */
   traits?: readonly string[] | undefined;
-  /** Group photo from `public/idols/` (groups only; a member result shows the
+  /** Group photo from groupPhotoUrl (groups only; a member result shows the
    *  initial, never a picture). `position` is a CSS object-position (the focal
    *  point of an uploaded portrait on bunnyverse.org/anime); without it the card is
    *  exactly what it always was. */
@@ -48,7 +48,7 @@ export function ResultCard({ eyebrow, name, role, description, traits, photo, sa
     <div className={['ux-rescard', className ?? ''].filter(Boolean).join(' ')}>
       <div className="ux-rescard-who">
         {photo ? (
-          // A 92px local photo from public/idols. CoverImg never paints the alt text while the
+          // A 92px photo (the group's credited Commons photo, SEO-2 A7-04). CoverImg never paints the alt text while the
           // photo loads or after it fails (Firefox does with a plain img), and falls back to
           // the placeholder (owner request, 2026-10-04).
           <span className="ux-rescard-ph"><CoverImg src={photo.src} alt={photo.alt} width={92} height={92} {...(photo.position ? { style: { objectPosition: photo.position } } : {})} /></span>

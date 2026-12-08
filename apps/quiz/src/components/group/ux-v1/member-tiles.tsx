@@ -1,11 +1,13 @@
 import Image from 'next/image';
 
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+
 /** One tile of the members row: a face (photo or two-letter monogram) and a label. */
 export interface MemberTile {
   /** React key; the name by default. */
   readonly key?: string | undefined;
   readonly name: string;
-  /** A local path (next/image), an absolute URL (plain img), or none (a monogram). */
+  /** A local path (next/image), an absolute URL (plain img), or none (a monogram). A file of public/idols is drawn as the monogram (SEO-2 A7-04: no recorded source). */
   readonly photoUrl?: string | null | undefined;
   /** Two or three letters to print on the monogram instead of the first two of the name. */
   readonly monogram?: string | undefined;
@@ -34,11 +36,13 @@ export function MemberTiles({ label, groupName, tiles }: MemberTilesProps): Reac
   return (
     <ul className="p3-members" aria-label={label} tabIndex={0}>
       {tiles.map((m) => {
-        const face = m.photoUrl && m.photoUrl.startsWith('/') ? (
-          <Image className="p3-member-face" src={m.photoUrl} alt={`${m.name} of ${groupName}`} width={80} height={80} sizes="80px" />
-        ) : m.photoUrl ? (
+        // SEO-2 A7-04: a roster photo of public/idols (the Name them all rosters) has no recorded source, so the tile draws its monogram.
+        const photo = recordedPhotoOrNull(m.photoUrl);
+        const face = photo && photo.startsWith('/') ? (
+          <Image className="p3-member-face" src={photo} alt={`${m.name} of ${groupName}`} width={80} height={80} sizes="80px" />
+        ) : photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- a non-local roster photo keeps today's plain img
-          <img className="p3-member-face" src={m.photoUrl} alt={`${m.name} of ${groupName}`} width={80} height={80} loading="lazy" />
+          <img className="p3-member-face" src={photo} alt={`${m.name} of ${groupName}`} width={80} height={80} loading="lazy" />
         ) : (
           <span className={m.faceClass ? `p3-member-face is-ini ${m.faceClass}` : 'p3-member-face is-ini'} aria-hidden="true">{m.monogram ?? m.name.slice(0, 2).toUpperCase()}</span>
         );

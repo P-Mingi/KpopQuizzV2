@@ -11,11 +11,14 @@ import { hubBurrowOpen, hubGameOpen } from '@/lib/passerelles/open';
 import { HUB_ABOUT_PATH, HUB_ABOUT_UPDATED } from '@/lib/site/hub/about';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
+import { belowQuizFloor, floorQuestionCount, QUIZ_MIN_QUESTIONS } from '@/lib/seo/quiz-floor';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
+import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
 import { listSeriesSets } from '@/lib/personality/sets';
 
 import { cardsOn } from '@/lib/cards/ui-flag';
+import { FOUNDER } from '@/lib/seo/org';
 
 import { basePathOf, joinSiteUrl, zoneChildrenOf } from './base-path';
 import { indexingOpenFor, parseLaunchDate } from './indexing';
@@ -114,10 +117,26 @@ export function zoneRobots(robots: MetadataRoute.Robots, children: readonly Site
   };
 }
 
-/** A sitemap index as XML: one `<sitemap><loc>` per absolute URL, in the order given. */
-export function sitemapIndexXml(locs: readonly string[]): string {
-  const items = locs.map((l) => `<sitemap><loc>${xmlEscape(l)}</loc></sitemap>`);
+/** One child of a sitemap index: its absolute URL and, when known, the newest date of a page inside it (A3-07). */
+export interface SitemapIndexRow {
+  readonly loc: string;
+  readonly lastmod?: Date | undefined;
+}
+
+/** A sitemap index as XML: one `<sitemap><loc>` per absolute URL (a string, or a row with its `lastmod`), in the order given. */
+export function sitemapIndexXml(locs: readonly (string | SitemapIndexRow)[]): string {
+  const items = locs.map((l) => {
+    const row: SitemapIndexRow = typeof l === 'string' ? { loc: l } : l;
+    return `<sitemap><loc>${xmlEscape(row.loc)}</loc>${row.lastmod ? `<lastmod>${row.lastmod.toISOString()}</lastmod>` : ''}</sitemap>`;
+  });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</sitemapindex>\n`;
+}
+
+/** The newest `lastModified` of a list of entries, or undefined when none carries one (A3-07: the lastmod of an index child is the newest date inside it). */
+export function newestLastModified(entries: readonly SitemapEntry[]): Date | undefined {
+  let newest: Date | undefined;
+  for (const e of entries) if (e.lastModified && (!newest || e.lastModified > newest)) newest = e.lastModified;
+  return newest;
 }
 
 /**
@@ -133,6 +152,27 @@ export function openZoneChildren(children: readonly SiteConfig[], raw: string | 
 /** The sitemaps the index of `site`'s domain lists: its own pages, then the sitemap of each open site in a sub-folder. */
 export function zoneSitemaps(site: SiteConfig, children: readonly SiteConfig[], raw: string | undefined = process.env.NET_INDEXING): string[] {
   return [joinSiteUrl(site.url, HUB_PAGES_SITEMAP), ...openZoneChildren(children, raw).map((c) => `${c.url}/sitemap.xml`)];
+}
+
+/**
+ * A3-07: the same children as zoneSitemaps, each with the newest lastmod of the pages inside it (what a crawler needs to skip an unchanged child). The date is read from
+ * the child's own entries, so it is the date of a real page; a child whose read fails (or has no dated page) is listed without a lastmod, never dropped: the index stays up.
+ */
+export async function zoneSitemapRows(
+  site: SiteConfig, children: readonly SiteConfig[], raw: string | undefined = process.env.NET_INDEXING, db: SeriesDb = createPublicReadClient(),
+): Promise<SitemapIndexRow[]> {
+  const owners: SiteConfig[] = [site, ...openZoneChildren(children, raw)];
+  const locs = zoneSitemaps(site, children, raw);
+  return Promise.all(locs.map(async (loc, i) => {
+    const owner = owners[i];
+    try {
+      const lastmod = owner ? newestLastModified(await sitemapEntriesFor(owner, db)) : undefined;
+      return lastmod ? { loc, lastmod } : { loc };
+    } catch (err) {
+      console.error('[sitemap] index lastmod read failed:', (err as Error)?.message ?? err);
+      return { loc };
+    }
+  }));
 }
 
 /**
@@ -159,11 +199,13 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   if (site.id === 'hub') {
     // /privacy is the network policy. While the network is closed it is a noindex draft (app/sites/[site]/privacy/page.tsx), and a
     // noindex URL stays out of the sitemap; once NET_INDEXING opens the site it is indexable, dated NET_LAUNCH_DATE, and listed.
-    const home: SitemapEntry = { path: '/', changeFrequency: 'weekly', priority: 1 };
-    if (!indexingOpenFor(site.id)) return [home];
+    const homeRow: SitemapEntry = { path: '/', changeFrequency: 'weekly', priority: 1 };
+    if (!indexingOpenFor(site.id)) return [homeRow];
     const launch = parseLaunchDate(process.env.NET_LAUNCH_DATE);
     // Daily games step 4: the pages of the Terrier, only with the flag on (lib/dle/seo.ts): the read of the day is not even made with it off.
     const live = site.features.dailyGuess ? await liveDleGames(db) : null;
+    // SEO-2 A3-07: the home shows the daily games of the day, so it changes with them: its lastmod is the date of the games (the same date as their own rows), none when no game answers.
+    const home: SitemapEntry = live?.date ? { ...homeRow, lastModified: new Date(`${live.date}T00:05:00Z`) } : homeRow;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
     return [
       home,
@@ -179,29 +221,70 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     ];
   }
   if (site.id !== 'anime') throw new Error('sitemapEntriesFor: kpop has app/sitemap.ts');
-  const home: SitemapEntry[] = [
-    { path: '/', changeFrequency: 'daily', priority: 1 },
-    { path: '/series', changeFrequency: 'weekly', priority: 0.8 },
-  ];
-
-  const [series, sets, quizzes] = await Promise.all([
+  const [series, sets, facts, quizzes] = await Promise.all([
     loadSeriesDirectory(db),
     listSeriesSets(db),
-    fetchAllRows<{ slug: string; created_at: string }>(
-      () => forSite(db.from('quizzes').select('slug, created_at'), site.id)
+    // SEO-2 A7-13: the stored, sourced facts of every series (what /{series}-trivia is built from, lib/anime/series.ts), with their real edit date.
+    fetchAllRows<{ group_id: number | null; fact: string; updated_at: string | null }>(
+      () => forSite(db.from('trivia').select('group_id, fact, updated_at'), site.id)
+        .eq('entity_kind', 'series').eq('status', 'published')
+        .order('id', { ascending: true }),
+    ),
+    // SEO-2 R1-G7: the questions too, so the floor below reads the count the page reads (the length of the questions), not the question_count column.
+    fetchAllRows<{ slug: string; created_at: string; questions?: unknown; question_count: number | null; group_id?: number | null }>(
+      () => forSite(db.from('quizzes').select('slug, created_at, questions, question_count, group_id'), site.id)
         .eq('status', 'published')
         .order('created_at', { ascending: false })
         .order('slug', { ascending: true }),
     ),
   ]);
+  // SEO-2 A3-06: a series hub changes when one of its quizzes is added, so its lastmod is the newest created_at of its published quizzes (created_at, never updated_at:
+  // record_play bumps that on every play, owner decision of 2026-10-13); the home and /series list every series, so theirs is the newest created_at of all of them.
+  // The Which character pages have no true date and stay without one.
+  const newestOf = new Map<number, Date>();
+  let newestAll: Date | undefined;
+  for (const q of quizzes) {
+    const at = new Date(q.created_at);
+    if (Number.isNaN(at.getTime())) continue;
+    if (!newestAll || at > newestAll) newestAll = at;
+    if (q.group_id != null && (!newestOf.get(q.group_id) || at > newestOf.get(q.group_id)!)) newestOf.set(q.group_id, at);
+  }
   const hubs = series
     .filter((row) => row.quizzes >= site.seo.minPublishedForIndexableHub)
-    .map((row): SitemapEntry => ({ path: `/${row.group.slug}-quiz`, changeFrequency: 'weekly', priority: 0.8 }));
+    .map((row): SitemapEntry => {
+      const at = newestOf.get(row.group.id);
+      return { path: `/${row.group.slug}-quiz`, ...(at ? { lastModified: at } : {}), changeFrequency: 'weekly', priority: 0.8 };
+    });
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));
-  const plays = quizzes.slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
+  // SEO-2 R1-G7: the same count as the page's noindex (the length of its questions; the column only without them): a quiz edited past the floor is listed, one
+  // edited under it leaves, with its page. An unknown count is not thin.
+  const plays = quizzes.filter((q) => !belowQuizFloor(floorQuestionCount(q.questions, q.question_count) ?? QUIZ_MIN_QUESTIONS))
+    .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
-  return [...home, ...hubs, ...characterQuizzes, ...plays];
+  // SEO-2 A7-13 (rule 9.6, the sitemap lists what is indexable): the /{series}-trivia pages that clear the floor of the page itself (SERIES_TRIVIA_MIN unique facts: below it
+  // the page is a 404), dated by their newest fact; /trivia, the list of those pages, only when there is one; /faq and /editorial-policy, indexable with a self canonical, no date of their own.
+  // OtakuQuiz has no blind test (owner, 2026-10-26): none is listed.
+  const factsOf = new Map<number, { fact: string; updated_at: string | null }[]>();
+  for (const f of facts) if (f.group_id !== null) factsOf.set(f.group_id, [...(factsOf.get(f.group_id) ?? []), { fact: f.fact, updated_at: f.updated_at }]);
+  const trivia = series.flatMap((row): SitemapEntry[] => {
+    const rows = factsOf.get(row.group.id) ?? [];
+    const unique = uniqueFacts(rows.map((r) => ({ fact: r.fact, category: 'fun' as const, source: '', source_url: null })));
+    if (unique.length < SERIES_TRIVIA_MIN) return [];
+    const dates = rows.flatMap((r) => (r.updated_at ? [r.updated_at] : [])).sort();
+    const newest = dates[dates.length - 1];
+    return [{ path: `/${row.group.slug}-trivia`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: 'monthly', priority: 0.6 }];
+  });
+  const statics: SitemapEntry[] = [
+    ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
+    { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
+    { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
+  ];
+  const home: SitemapEntry[] = [
+    { path: '/', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'daily', priority: 1 },
+    { path: '/series', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'weekly', priority: 0.8 },
+  ];
+  return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays];
 }
 
 /**
@@ -232,44 +315,62 @@ export function llmsText(
     const otakudle = built.find((g) => g.brand === 'Otakudle' && !g.series);
     const seriesGames = built.filter((g) => g.series !== undefined);
     const kpopquiz = REGISTRY.kpop.url;
-    const daily = burrow ? `- ${DAILY_PATH}: the daily games of the day, in one place\n` : '';
+    // SEO-2 G2 (A5 section 7.2): absolute markdown links (an assistant that reads the file alone can follow them), the names written the way the owner writes them, the founder named as /about names him
+    // (FOUNDER, never typed). Every line keeps its own condition: a sentence about a game, KpopCards, a credits page or a site in a sub-folder is written only when that page answers.
+    const at = (path: string): string => `${site.url}${path}`;
+    const link = (label: string, path: string): string => `[${label}](${at(path)})`;
+    const daily = burrow ? `- ${link('Daily games', DAILY_PATH)}: the daily games of the day, in one place\n` : '';
     const games = [
-      kpopdle ? `- ${kpopdle.path}: Kpopdle by ${name}, the daily K-pop idol game. Guess the idol of the day from clues that compare each guess with the idol. Unlimited guesses, a new idol at midnight UTC, the same for everyone\n` : '',
-      otakudle ? `- ${otakudle.path}: Otakudle by ${name}, the daily anime character game, spoiler-free\n` : '',
-      ...seriesGames.map((g) => `- ${g.path}: Otakudle by ${name} for ${g.series?.name ?? ''} only, one character of the series a day\n`),
+      kpopdle ? `- ${link(`Kpopdle by ${name}`, kpopdle.path)}: the daily K-pop idol game. Guess the idol of the day from clues that compare each guess with the idol. Unlimited guesses, a new idol at midnight UTC, the same for everyone\n` : '',
+      otakudle ? `- ${link(`Otakudle by ${name}`, otakudle.path)}: the daily anime character game, in two steps (the anime, then the character), spoiler-free\n` : '',
+      ...seriesGames.map((g) => `- ${link(`Otakudle ${g.series?.name ?? ''}`, g.path)}: Otakudle by ${name} for ${g.series?.name ?? ''} only, one character of the series a day\n`),
     ].join('');
     const cardsLines = cards
-      ? `- /kpopcards: KpopCards, a free K-pop photocard game with free packs on a timer, no money and no market
-- /kpopcards/odds: the published drop rates of every pack
-- /kpopcards/help: how packs, shards and crafting work
+      ? `- ${link('KpopCards', '/kpopcards')}: a free K-pop photocard game with free packs on a timer, no money and no market
+- ${link('KpopCards drop rates', '/kpopcards/odds')}: the published drop rates of every pack
+- ${link('KpopCards help', '/kpopcards/help')}: how packs, shards and crafting work
 `
       : '';
-    const zones = openZoneChildren(children, raw).map((c) => `- ${basePathOf(c.url)}: ${c.brand.name} at ${c.url.replace(/^https?:\/\//, '')}, the anime quiz site of the network (its own llms.txt: ${basePathOf(c.url)}/llms.txt)\n`).join('');
+    const zones = openZoneChildren(children, raw).map((c) => `- ${link(c.brand.name, basePathOf(c.url))}: ${c.brand.name} at ${c.url.replace(/^https?:\/\//, '')}, the anime quiz site of the network (its own llms.txt: ${c.url}/llms.txt)\n`).join('');
+    // The names: only the games that are on. Other games online use the name Kpopdle, so the file says which one is ours.
+    const names = [
+      kpopdle || otakudle
+        ? `- Our games are written ${[kpopdle ? `"Kpopdle by ${name}"` : '', otakudle ? `"Otakudle by ${name}"` : ''].filter(Boolean).join(' and ')}.${kpopdle ? ` Other games online also use the name Kpopdle; this file covers only ours, at ${at(kpopdle.path)}.` : ''}\n`
+        : '',
+      // A5 7.2 second line: with its zone open, the anime site is named the way the zone bullet names it.
+      ...openZoneChildren(children, raw).map((c) => `- The anime quiz site is ${c.brand.name}, at ${c.url}.\n`),
+    ].join('');
     const offers = [burrow ? 'daily guessing games' : '', cards ? 'a free photocard game' : '', 'anime quizzes'].filter(Boolean);
     const here = [burrow ? 'The daily games' : '', cards ? 'KpopCards' : ''].filter(Boolean);
+    const credit = credits ? `- ${link('Credits', '/credits')}: the licensed photos of the games, with their authors and licences\n` : '';
     return `# ${title}
 
-> ${name} is a K-pop and anime fan site${offers.length ? `: ${offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0]}` : ''}. It is run by the founder of kpopquiz.org, its sister site.
+> ${name} is a K-pop and anime fan site${offers.length ? `: ${offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0]}` : ''}. It is run by ${FOUNDER.name}, the founder of kpopquiz.org, its sister site.
 
 ## What this site is
 ${name} is an independent fan project. It is not affiliated with the artists, their agencies or the studios of the series it features.
 ${here.length ? `${here.join(' and ')} ${here.length > 1 || here[0] === 'The daily games' ? 'live' : 'lives'} here. ` : ''}The K-pop quizzes live on the sister site ${kpopquiz.replace(/^https?:\/\//, '')}, run by the same founder.
 One ${name} account is shared by these sites; each keeps its own scores and community.
-
+${names ? `\n## Names\n${names}` : ''}
 ## Games and sites
-${daily}${games}${cardsLines}${zones}- ${kpopquiz}: kpopquiz.org, the K-pop quiz site, sister site of ${name}
+${daily}${games}${cardsLines}${zones}- [kpopquiz.org](${kpopquiz}): the K-pop quiz site, sister site of ${name}
 
-## Sources and policies
-${credits ? '- /credits: the licensed photos of the games, with their authors and licences\n' : ''}- /privacy: what one account shares between the sites
-- /terms, /legal, /contact, /dmca: terms, legal notice, contact and takedown requests
+## About and policies
+- ${link(`About ${name}`, HUB_ABOUT_PATH)}: who runs the site and how the games are made
+${credit}- ${link('Privacy', '/privacy')}: what one account shares between the sites
+- ${link('Terms', '/terms')}, ${link('Legal notice', '/legal')}, ${link('Contact', '/contact')}, ${link('DMCA', '/dmca')}: terms, legal notice, contact and takedown requests
 ${kpopdle ? '- Kpopdle clues come from Wikidata, MusicBrainz and official sites\n' : ''}
 ## What we do not publish
 We do not publish simulated scores, invented play counts, or fabricated opponents.
 `;
   }
+  // SEO-2 G8 and A5 section 7.3: the summary names the site and its host; Otakudle by Bunnyverse, the daily anime game of the network, is a best entry point when its page answers on the hub; the
+  // /community line is gone until the feed holds threads (live on 2026-11-27 it said "No posts yet": an assistant that followed it learned nothing).
+  const otakudleHere = builtGames().find((g) => g.brand === 'Otakudle' && !g.series);
+  const hubGame = otakudleHere && hubGameOpen(otakudleHere.id) ? `- ${REGISTRY.hub.url}${otakudleHere.path}: Otakudle by ${REGISTRY.hub.brand.name}, the daily anime character game of the network\n` : '';
   return `# ${title}
 
-> Free anime quizzes written by fans, with a spoiler shield. Every statistic on the site comes from real plays, never simulated.
+> ${name} is a free anime quiz site on ${new URL(site.url).host}, with quizzes written by fans and a spoiler shield. Every statistic on the site comes from real plays, never simulated.
 
 ## What this site is
 ${address} is an independent anime quiz site. Visitors play quizzes about anime series, with a spoiler shield that keeps
@@ -281,8 +382,7 @@ accounts labelled Team publish through an editorial review. Reported quizzes are
 - ${b}/series: every series with quizzes, A to Z
 - ${b}/{series}-quiz: a series hub with its quizzes, e.g. ${b}/attack-on-titan-quiz
 - ${b}/trivia: sourced trivia and fun facts by series
-- ${b}/community: threads, blogs and debates from the fandoms
-
+${hubGame}
 ## What we do not publish
 We do not publish simulated scores, invented play counts, or fabricated opponents. If a number appears on this site, a person produced it.
 `;

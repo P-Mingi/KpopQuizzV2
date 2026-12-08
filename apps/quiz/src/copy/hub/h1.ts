@@ -181,6 +181,7 @@ export const COPY = {
   'hp.foot.aboutLink': 'About us',
   'hp.foot.privacy': 'Privacy',
   'hp.foot.legal': 'Legal notice',
+  'hp.foot.credits': 'Photo credits',
   'home.cardPitch': 'Fan-made quizzes about {topicPlural} and their {memberPlural}.',
   'home.sharesTitle': 'What your passport shares',
   'home.signInSheetTitle': 'Sign in to {network}',

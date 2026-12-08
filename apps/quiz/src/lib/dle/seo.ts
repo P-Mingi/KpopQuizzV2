@@ -1,8 +1,8 @@
 // Daily games step 4: the SEO of the pages of the Terrier (RAPPORT-JEUX-DU-JOUR-v2.md section 11). Titles, descriptions, answer blocks, hreflang, robots, JSON-LD, sitemap rows. Pure: every
 // number arrives as an argument. The answer of the day is never here: only the pool and yesterday's name are ever on a page, and only in the HTML.
 import { indexingOpenFor, robotsFor } from '../site/indexing';
-import { HUB_ORGANIZATION_ID } from '../site/jsonld';
-import { NETWORK } from '../site/registry';
+import { HUB_ORGANIZATION_ID, websiteId } from '../site/jsonld';
+import { NETWORK, REGISTRY } from '../site/registry';
 
 import { DAILY_PATH, FR_CREDITS_PATH, builtGames, dleGame, localePath } from './games';
 
@@ -133,7 +133,7 @@ export function dleMetadata(enPath: string, locale: DleLocale, seo: { readonly t
   const alternates = dleAlternates(enPath, locale, hasContent && DLE_FR_REVIEWED);
   return {
     title, description, alternates, robots: dleRobots(locale, hasContent),
-    openGraph: { type: 'website', siteName: 'Bunnyverse', title: `${title} | Bunnyverse`, description, url: `${NETWORK.url}${String(alternates.canonical)}`, images: [{ url: image, width: 1200, height: 630, alt: 'Bunnyverse' }], locale: locale === 'fr' ? 'fr_FR' : 'en_US' },
+    openGraph: { type: 'website', siteName: 'Bunnyverse', title: `${title} | Bunnyverse`, description, url: `${NETWORK.url}${String(alternates.canonical)}`, images: [{ url: image, width: 1200, height: 630, alt: title }], locale: locale === 'fr' ? 'fr_FR' : 'en_US' },
     twitter: { card: 'summary_large_image', title: `${title} | Bunnyverse`, description, images: [image] },
   };
 }
@@ -153,20 +153,31 @@ export function gameLabel(game: DleGameId): string {
   return g.series ? `${g.brand} ${g.series.name}` : g.brand;
 }
 
-/** WebApplication and VideoGame (v2 section 11.11): no rating, no count, never the answer. */
-export function gameJsonLd(game: DleGameId, locale: DleLocale): Record<string, unknown> {
+/**
+ * WebApplication and VideoGame (v2 section 11.11): no rating, no count, never the answer. SEO-2 S1 (A5 section 6.4): a stable `@id` ("{page}#game", the one node every page and llms.txt can point
+ * at: "Kpopdle by Bunnyverse" is this URL), `isPartOf` the hub WebSite, and a `description` that is the text of the page: the answer block printed as the first paragraph of the How to play
+ * fold (the page passes it; without one, the stored sentence of GAME_SEO). `browserRequirements`, `gamePlatform` and `playMode` say what the page shows (a game played in the browser, alone,
+ * the same puzzle for everyone). No `offers`, no rating, never the answer of the day.
+ */
+export function gameJsonLd(game: DleGameId, locale: DleLocale, description?: string): Record<string, unknown> {
   const g = dleGame(game);
   const seo = GAME_SEO[game];
+  const url = abs(localePath(g.path, locale));
   return {
     '@context': 'https://schema.org', '@type': ['WebApplication', 'VideoGame'],
+    '@id': `${url}#game`,
     // The owner always writes "Kpopdle by Bunnyverse" / "Otakudle by Bunnyverse" (2026-11-23): the name is the brand with its network, the alternate names are the short brand and the game's own name.
     name: `${gameLabel(game)} by Bunnyverse`,
     alternateName: [gameLabel(game), `${g.brand} ${g.guess[locale]}`],
-    description: seo?.app[locale],
-    url: abs(localePath(g.path, locale)),
+    description: description ?? seo?.app[locale],
+    url,
+    isPartOf: { '@id': websiteId(REGISTRY.hub) },
     inLanguage: locale,
     applicationCategory: 'GameApplication',
     operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    gamePlatform: 'Web browser',
+    playMode: 'SinglePlayer',
     genre: 'Puzzle',
     isAccessibleForFree: true,
     publisher: { '@id': HUB_ORGANIZATION_ID },

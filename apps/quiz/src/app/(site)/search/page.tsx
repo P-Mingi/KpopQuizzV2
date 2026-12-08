@@ -15,6 +15,7 @@ import { SearchForm } from './search-form';
 
 import type { Metadata } from 'next';
 import type { QuizCardData } from '@/lib/db/types';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string }>;
@@ -57,7 +58,8 @@ function toQuizCardData(row: RawQuizRow): QuizCardData {
     creator_username: row.profiles.username, creator_avatar_url: row.profiles.avatar_url,
     creator_avatar_bg: row.profiles.avatar_bg, creator_avatar_text: row.profiles.avatar_text,
     question_count: Array.isArray(row.questions) ? row.questions.length : 0,
-    cover_image_url: row.cover_image_url ?? null,
+    // SEO-2 R2-02 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover.
+    cover_image_url: recordedPhotoOrNull(row.cover_image_url),
   };
 }
 

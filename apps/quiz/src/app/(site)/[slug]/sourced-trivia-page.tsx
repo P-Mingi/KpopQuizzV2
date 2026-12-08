@@ -92,9 +92,10 @@ export async function SourcedTriviaPage({ group, file }: { group: Group; file: S
       />
 
       <header className="trivia-hero">
+        {/* SEO-2 P1-G3 (rulebook 6.6, no group logo): the tile stays where the logo was (same layout), drawn as the group's initials. */}
         {group.logo_url && (
           <div className="trivia-hero-logo">
-            <GroupLogo groupName={group.name} logoUrl={group.logo_url} displayColor={group.display_color} textColor={group.text_color} size={56} />
+            <GroupLogo groupName={group.name} displayColor={group.display_color} textColor={group.text_color} size={56} />
           </div>
         )}
         <h1 className="trivia-title">{h1}</h1>

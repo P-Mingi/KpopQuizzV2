@@ -7,6 +7,7 @@
 // site_assets (empty until step 2), the quizzes of the day the fan finished today from their plays, the Burrow stays hidden until the
 // dailyGuess flag is on and its pages exist.
 import { cardsBridgesHubOn } from '@/lib/cards-bridge/flags';
+import { siteHasCredits } from '@/lib/credits/site-credits';
 import { HomePage } from '@/components/hub/home/home-page';
 import { ht } from '@/lib/site/hub/copy';
 import { burrowOpen } from '@/lib/site/hub/daily-guess';
@@ -45,20 +46,22 @@ export const metadata: Metadata = {
     url: HOME_URL,
     images: [{ url: SITE.brand.ogTemplate, width: 1200, height: 630, alt: SITE.brand.name }],
   },
-  twitter: { card: 'summary_large_image', title: ht('hp.meta.title'), description: ht('hp.meta.description') },
+  twitter: { card: 'summary_large_image', title: ht('hp.meta.title'), description: ht('hp.meta.description'), images: [SITE.brand.ogTemplate] },
 };
 
 export default async function HubHome(): Promise<React.ReactElement> {
   // Any error of the account reads as signed out, and a block whose data fails is null: the page never fails because the database is down.
   const session = await loadHomeSession();
   const userId = session?.userId ?? null;
-  const [doors, today, quick, hot, crossover, fans, surprise, assets, icons, live] = await Promise.all([
+  const [doors, today, quick, hot, crossover, fans, surprise, assets, icons, live, credits] = await Promise.all([
     loadHomeDoors(), loadHomeToday(), loadHomeQuick(), loadHomeHot(), loadHomeCrossover(), loadHomeTopFans(), loadHomeSurprise(userId), loadHomeAssets(),
     // The icon slots fail closed to the defaults of each slot: a row always draws an icon.
     safeBlock('icons', () => getLiveIcons(), iconsOf([])),
     // The owner's stickers: the same one-minute cached read as the image slots (getLiveAssets answers [] on any failure).
     getLiveAssets(),
+    // The footer's Credits link (SEO-2, owner 2026-12-07): cached six hours, false on any failure.
+    siteHasCredits(),
   ]);
   const done = await loadHomeDone(userId, today);
-  return <HomePage data={{ viewer: session?.viewer ?? null, doors, surprise, today, done, quick, hot, crossover, fans, assets, icons, burrow: burrowOpen(), stickers: pageStickers(live, 'home'), ...(cardsBridgesHubOn() ? { cards: true } : {}) }} />;
+  return <HomePage data={{ viewer: session?.viewer ?? null, doors, surprise, today, done, quick, hot, crossover, fans, assets, icons, burrow: burrowOpen(), stickers: pageStickers(live, 'home'), ...(credits ? { credits: true } : {}), ...(cardsBridgesHubOn() ? { cards: true } : {}) }} />;
 }

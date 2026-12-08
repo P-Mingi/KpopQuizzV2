@@ -12,6 +12,7 @@ import { formatContentMonth } from '@/lib/db/queries/group-freshness';
 import { GENERAL_THEMES, themeBySlug } from '@/lib/hubs/general-themes';
 import { buildThemeView, themeCounts } from '@/lib/hubs/theme-view';
 import { SITE_ID } from '@/lib/site/registry';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
 import { getHubQuizzes } from '@/lib/ux-v1/p3/data';
@@ -43,6 +44,9 @@ async function readCategory(where: string): Promise<HubQuiz[]> {
   await failClosed(where, failedReads(reads));
   return reads.quizzes === READ_FAILED ? [] : reads.quizzes;
 }
+
+/** The group the theme quizzes belong to (the hub /general-kpop-quiz owns its "quiz" words). */
+const GENERAL_NAME = 'General K-pop';
 
 export async function themeMetadata(slug: string): Promise<Metadata> {
   const theme = themeBySlug(slug);
@@ -107,7 +111,8 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: v.listed,
-          itemListElement: itemList.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/q/${q.slug}`, name: q.title })),
+          // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the TextCard and the UxRow below show, never the raw creator title.
+          itemListElement: itemList.map((q, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/q/${q.slug}`, name: cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty }) })),
         },
       })}
       {jsonLdScript({
@@ -147,7 +152,7 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
           <SectionHeader id={`th-s${i}`} title={s.heading ?? `All ${theme.h1.replace(/quiz$/, 'quizzes')}`} />
           <TextCardGrid>
             {s.quizzes.map((q) => (
-              <TextCard key={q.slug} href={`/q/${q.slug}`} title={q.title} quizType={q.quizType} difficulty={q.difficulty} plays={q.plays} averagePct={q.averagePct} />
+              <TextCard key={q.slug} href={`/q/${q.slug}`} title={cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty })} quizType={q.quizType} difficulty={q.difficulty} plays={q.plays} averagePct={q.averagePct} />
             ))}
           </TextCardGrid>
         </section>
@@ -158,7 +163,7 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
           <SectionHeader id="th-also" title="Also fits this topic" />
           <div className="ux-rows">
             {v.also.map((q) => (
-              <UxRow key={q.slug} href={`/q/${q.slug}`} lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>} title={q.title} />
+              <UxRow key={q.slug} href={`/q/${q.slug}`} lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>} title={cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty })} />
             ))}
           </div>
         </section>

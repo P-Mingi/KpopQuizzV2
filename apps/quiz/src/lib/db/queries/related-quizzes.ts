@@ -10,6 +10,7 @@ export interface RelatedQuiz {
   slug: string;
   play_count: number;
   difficulty: string;
+  quiz_type: string;
   group_name: string;
   group_slug: string;
   group_logo_url: string | null;
@@ -22,7 +23,7 @@ export interface RelatedQuiz {
 // part of the cache key, so each hub's fixed related-set is one stable entry.
 export const getRelatedQuizzes = unstable_cache(
   fetchRelatedQuizzes,
-  ['db:related-quizzes:getRelatedQuizzes:v1'],
+  ['db:related-quizzes:getRelatedQuizzes:v2'],
   { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
 );
 
@@ -35,7 +36,7 @@ async function fetchRelatedQuizzes(groupSlugs: string[]): Promise<RelatedQuiz[]>
     groupSlugs.map(async (slug) => {
       const { data } = await forSite(supabase
         .from('quizzes')
-        .select('id, title, slug, play_count, difficulty, groups!inner(name, slug, logo_url, text_color)'))
+        .select('id, title, slug, play_count, difficulty, quiz_type, groups!inner(name, slug, logo_url, text_color)'))
         .eq('groups.slug', slug)
         .eq('status', 'published')
         .order('play_count', { ascending: false })
@@ -55,6 +56,7 @@ async function fetchRelatedQuizzes(groupSlugs: string[]): Promise<RelatedQuiz[]>
         slug: row.slug,
         play_count: row.play_count,
         difficulty: row.difficulty,
+        quiz_type: row.quiz_type,
         group_name: group.name,
         group_slug: group.slug,
         group_logo_url: group.logo_url,

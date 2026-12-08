@@ -22,6 +22,10 @@ import { themeCounts } from '@/lib/hubs/theme-view';
 import { isListNoindex } from '@/lib/seo/list-noindex';
 import { isDemotedPath } from '@/lib/seo/demand-gate';
 import { QUIZ_GONE, QUIZ_MERGES } from '@/lib/seo/quiz-redirects';
+import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
+import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { getTeamIds } from '@/lib/editorial/accounts';
+import { renderedQuizTitle, type TitleGroupRow } from '@/lib/seo/rendered-quiz-title';
 
 import type { MetadataRoute } from 'next';
 
@@ -62,7 +66,8 @@ const NEWEST_QUIZ_PATHS = new Set<string>(['', '/quizzes', '/new'].map((p) => `$
 const UNDATED_PATHS = new Set<string>([
   '/groups', '/quizzes/popular-today', '/quizzes/popular-this-week', '/quizzes/popular-this-month',
   '/trending', '/most-liked', '/trivia', '/leaderboard', '/easy-kpop-quizzes', '/hard-kpop-quizzes', '/kpop-quiz-2026',
-  '/guess-the-kpop-idol', '/kpop-true-or-false', '/blindtest', '/stats',
+  // SEO-2 T-07: /guess-the-kpop-idol is not here any more: its entry carries the real date of its 23 Nov change (a list above would delete it).
+  '/kpop-true-or-false', '/blindtest', '/stats',
 ].map((p) => `${SITE_URL}${p}`));
 
 /**
@@ -217,7 +222,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 15s is generous (sitemap usually finishes <5s) and well under Vercel's
     // 60s per-page build cap. On timeout we emit just the static URLs below.
     type Row = { data: Array<Record<string, unknown>> | null };
-    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; question_count: number | null; play_count: number | null; like_count: number | null };
+    // SEO-2 A7-06: a failed read of the explanation dates is not 'no explanation' for the floor (lib/seo/ugc-quality-floor.ts).
+    let explainedFailed = false;
+    type QuizRow = { id: string; slug: string; created_at: string; group_id: number | null; questions: unknown; title: string; quiz_type?: string | null; difficulty?: string | null; question_count: number | null; play_count: number | null; like_count: number | null; total_completions: number | null; creator_id: string | null };
     const SITEMAP_BATCH_TIMEOUT_MS = 15000;
     const timeoutSentinel = Symbol('sitemap-batch-timeout');
     const raced = await Promise.race([
@@ -226,15 +233,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // silently stopped at 1000 published quizzes. Ordered by a unique key so
         // pages never overlap.
         fetchAllRows<QuizRow>(
-          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, question_count, play_count, like_count')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
+          () => forSite(supabase.from('quizzes').select('id, slug, created_at, group_id, questions, title, quiz_type, difficulty, question_count, play_count, like_count, total_completions, creator_id')).eq('status', 'published').order('created_at', { ascending: false }).order('slug', { ascending: true }),
         ).then((rows) => ({ data: rows.slice(0, QUIZZES_LIMIT) })),
-        forSite(supabase.from('groups').select('id, slug')),
+        // SEO-2 R1-G5: the name and fandom name too, for the shown title of each quiz (the duplicate-title guard below).
+        forSite(supabase.from('groups').select('id, slug, name, fandom_name')),
         // W7c: the advertisable playlist set (clip-ready AND able to fill a round),
         // the same one the /blindtest index links.
         getAdvertisablePlaylists(),
         // SEO phase 1: a quiz's lastmod moves when it gets a verified explanation (a material change).
         // A failed read keeps created_at for every quiz, never fails the sitemap.
         readExplanationDates(supabase).catch((err: unknown) => {
+          explainedFailed = true;
           console.warn('[sitemap] explanation dates failed, created_at only:', err instanceof Error ? err.message : err);
           return new Map<string, number>();
         }),
@@ -319,18 +328,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // it just leaves the sitemap. This runs in the periodically generated sitemap, so
     // it adds no per-request cost.
     const bestByTitle = new Map<string, (typeof quizRows)[number]>();
+    const groupById = new Map(((groupsResult.data ?? []) as unknown as TitleGroupRow[]).map((g) => [g.id, g] as const));
     // O1 audit 03 P1-9 (owner, 2026-11-09): a quiz merged into another (301) or removed (410) is never listed, even while its row is
     // still published (before L28 runs): the sitemap lists final URLs only (lib/seo/quiz-redirects.ts).
     const redirectedQuiz = new Set<string>([...Object.keys(QUIZ_MERGES), ...QUIZ_GONE]);
     for (const q of quizRows) {
       if (redirectedQuiz.has(q.slug)) continue;
-      const key = `${q.title}\u0000${q.question_count ?? ''}`;
+      // SEO-2 R1-G5: the key is the <title> the page renders (its shown title, then its question count), not the raw creator title: the widened
+      // generic-title test (A7-01) gives two un-numbered generic titles of one group ('Katseye', 'KATSEYE quiz') the same shown title.
+      const key = renderedQuizTitle(q, groupById.get(q.group_id ?? -1));
       const cur = bestByTitle.get(key);
+      // SEO-2 R1-G5: a page of top-clicks-freeze.ts keeps its sitemap entry (A1-01: nothing of a frozen page moves in SEO-2A): it wins its key over any other.
+      const frozenQ = isTopClicksFrozen(`/q/${q.slug}`);
+      const frozenCur = cur ? isTopClicksFrozen(`/q/${cur.slug}`) : false;
       const better =
         !cur
-        || (q.play_count ?? 0) > (cur.play_count ?? 0)
-        || ((q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) > (cur.like_count ?? 0))
-        || ((q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) === (cur.like_count ?? 0) && q.slug < cur.slug);
+        || (frozenQ && !frozenCur)
+        || (frozenQ === frozenCur && (q.play_count ?? 0) > (cur.play_count ?? 0))
+        || (frozenQ === frozenCur && (q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) > (cur.like_count ?? 0))
+        || (frozenQ === frozenCur && (q.play_count ?? 0) === (cur.play_count ?? 0) && (q.like_count ?? 0) === (cur.like_count ?? 0) && q.slug < cur.slug);
       if (better) bestByTitle.set(key, q);
     }
     // General K-pop theme pages (SEO phase 1): only those listing at least THEME_MIN_LISTED published
@@ -342,7 +358,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const newest = dates.reduce((m, d) => (d > m ? d : m), dates[0]!);
       return { url: `${SITE_URL}/${t.slug}`, lastModified: new Date(newest), changeFrequency: 'weekly' as const, priority: 0.7 };
     });
-    quizPages = [...bestByTitle.values()].map((q) => ({
+    // SEO-2 A7-06: the quality floor of the fan quizzes leaves the sitemap with the page's noindex (lib/seo/ugc-quality-floor.ts), behind NET_UGC_FLOOR (off:
+    // this is the same list as before). A quiz of top-clicks-freeze.ts is never floored. A failed read of the Team accounts or of the explanation dates leaves rule (b) off for every quiz (rule (a) needs neither).
+    const floorTeam = ugcFloorOn() ? await getTeamIds().catch(() => null) : null;
+    const floored = (q: QuizRow): boolean => ugcFloorOn() && !isTopClicksFrozen(`/q/${q.slug}`) && belowUgcFloor({
+      // The same count as the page (its questions column), not the question_count column, which the edit route does not keep up to date.
+      slug: q.slug, questionCount: floorQuestionCount(q.questions, q.question_count), createdAt: q.created_at, completedPlays: q.total_completions ?? 0,
+      team: floorTeam === null || floorTeam.size === 0 ? null : q.creator_id !== null && floorTeam.has(q.creator_id),
+      verifiedExplanation: explainedFailed ? null : explainedAt.has(q.id),
+    });
+    quizPages = [...bestByTitle.values()].filter((q) => !floored(q)).map((q) => ({
       url: `${SITE_URL}/q/${q.slug}`,
       lastModified: quizLastModified(q.created_at, explainedAt.get(q.id)),
       changeFrequency: 'monthly' as const,
@@ -522,6 +547,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // O1 audit 03 P1-5: a list page the owner moved to noindex is not advertised (empty list today: nothing changes).
   const listed = staticPages.filter((p) => !isListNoindex(p.url.replace(SITE_URL, '')));
 
+  // SEO-2 A7-15 (rule 9.6): STATIC_DATE is a stable placeholder, not the content date of the 25 pages that carried it (the blind test modes, /articles, /about,
+  // /faq, /contact, /data/pulse, the landing, the Verse covenant). A lastmod that is not a real edit date is left out, so Google keeps trusting the others.
+  const honest = (e: MetadataRoute.Sitemap[number]): MetadataRoute.Sitemap[number] => {
+    if (!(e.lastModified instanceof Date) || e.lastModified.getTime() !== STATIC_DATE.getTime()) return e;
+    const { lastModified: _placeholder, ...rest } = e;
+    return rest;
+  };
+
   return [
     ...listed,
     ...articlePages,
@@ -534,5 +567,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...themePages,
     ...pulsePages,
     ...versePages,
-  ];
+  ].map(honest);
 }

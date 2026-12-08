@@ -4,6 +4,8 @@
 import { jsonLdString } from '@/lib/seo/json-ld';
 
 const SITE = 'https://kpopquiz.org';
+// The @id of the WebSite of kpopquiz.org (lib/seo/org.ts WEBSITE_ID, not imported here so this file stays free of that module).
+const WEBSITE_ID = `${SITE}/#website`;
 
 export function musicGroupLd(g: {
   name: string; slug: string; fandom_name: string; inception_date: string | null;
@@ -15,7 +17,8 @@ export function musicGroupLd(g: {
     '@type': 'MusicGroup',
     name: g.name,
     alternateName: g.fandom_name,
-    url: `${SITE}/verse/${g.slug}`,
+    // SEO-2 S3: the Verse page is the page this group is the main entity of, not the group's own address (`url`).
+    mainEntityOfPage: `${SITE}/verse/${g.slug}`,
     genre: 'K-pop',
     ...(g.inception_date ? { foundingDate: g.inception_date.slice(0, 10) } : {}),
     ...(g.record_label ? { recordLabel: { '@type': 'Organization', name: g.record_label } } : {}),
@@ -35,7 +38,8 @@ export function personLd(p: {
     url: `${SITE}/verse/${p.groupSlug}/members/${p.idolSlug}`,
     ...(p.birth_date ? { birthDate: p.birth_date.slice(0, 10) } : {}),
     ...(p.nationality ? { nationality: p.nationality } : {}),
-    memberOf: { '@type': 'MusicGroup', name: p.groupName, url: `${SITE}/verse/${p.groupSlug}` },
+    // SEO-2 S3: the group by name; the old url was our own Verse page, which said that the address of the group is a page of ours.
+    memberOf: { '@type': 'MusicGroup', name: p.groupName },
   };
 }
 
@@ -48,7 +52,7 @@ export function musicAlbumLd(a: {
     '@type': 'MusicAlbum',
     name: a.title,
     url: `${SITE}/verse/${a.groupSlug}/albums/${a.albumSlug}`,
-    byArtist: { '@type': 'MusicGroup', name: a.groupName, url: `${SITE}/verse/${a.groupSlug}` },
+    byArtist: { '@type': 'MusicGroup', name: a.groupName },
     ...(a.release_date ? { datePublished: a.release_date.slice(0, 10) } : {}),
     albumProductionType: 'https://schema.org/StudioAlbum',
     albumReleaseType: a.type === 'single' ? 'https://schema.org/SingleRelease' : (a.type === 'ep' ? 'https://schema.org/EPRelease' : 'https://schema.org/AlbumRelease'),
@@ -67,11 +71,12 @@ export function wikiArticleLd(p: {
     '@type': 'Article',
     headline: p.title,
     url: `${SITE}/verse/${p.groupSlug}/wiki/${p.pageSlug}`,
-    about: { '@type': 'MusicGroup', name: p.groupName, url: `${SITE}/verse/${p.groupSlug}` },
+    about: { '@type': 'MusicGroup', name: p.groupName },
     author: { '@type': 'Organization', name: `${p.groupName} fans on KpopVerse` },
     ...(p.publishedAt ? { datePublished: p.publishedAt.slice(0, 10) } : {}),
     dateModified: p.updatedAt.slice(0, 10),
-    isPartOf: { '@type': 'WebSite', name: 'KpopVerse', url: `${SITE}/verse` },
+    // SEO-2 S9: the one WebSite of the domain, by @id (the old inline WebSite named KpopVerse was a second site on kpopquiz.org).
+    isPartOf: { '@id': WEBSITE_ID },
   };
 }
 

@@ -135,8 +135,9 @@ describe('metadata: self canonical, robots, share image', () => {
     expect(m.robots).toEqual(robotsFor(true));
     const og = m.openGraph as { url: string; images: { url: string }[] };
     expect(og.url).toBe(`https://bunnyverse.org${path}`);
-    // never a photo of a person: the Bunnyverse rabbit card of the hub
-    expect(og.images[0]!.url).toBe('https://bunnyverse.org/brand/hub/og-default.png');
+    // never a photo of a person: the KpopCards card of the family "Big mark" (BRAND-OG.md 4.3), in openGraph and in twitter
+    expect(og.images[0]!.url).toBe('https://bunnyverse.org/brand/hub/og-kpopcards.png');
+    expect((m.twitter as { images: string[] }).images).toEqual(['https://bunnyverse.org/brand/hub/og-kpopcards.png']);
     expect(JSON.stringify(m)).not.toMatch(DASH);
   });
 });

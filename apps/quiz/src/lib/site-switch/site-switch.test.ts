@@ -76,7 +76,7 @@ describe('which destinations are open', () => {
       expect(m.current, JSON.stringify(vars)).toBe('hub');
       expect(m.items.map((i) => [i.id, i.label])).toEqual([['kpop', 'KpopQuiz'], ['anime', 'OtakuQuiz'], ['hub', 'Bunnyverse']]);
       expect(m.items[0]!.href).toBe('/auth/passport/out?to=kpop&next=%2F&via=f.pp');
-      expect(m.items[1]!.href).toBe('https://bunnyverse.org/anime/');
+      expect(m.items[1]!.href).toBe('https://bunnyverse.org/anime'); // SEO-2 A3-08: the canonical address, no 308 hop
       expect(m.items[2]!.href).toBeNull();
     }
   });
@@ -146,7 +146,7 @@ describe('the markup', () => {
     expect((html.match(/data-end="check"/g) ?? []).length).toBe(1);
     expect((html.match(/<a class="ux-sw-i"/g) ?? []).length).toBe(2);
     expect(html).toMatch(/<a class="ux-sw-i" href="\/auth\/passport\/out\?to=kpop[^"]*" rel="nofollow" data-site="kpop">/);
-    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime\/" rel="nofollow" data-site="anime">/);
+    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
     expect(html.indexOf('role="separator"')).toBeGreaterThan(html.indexOf('data-site="anime"'));
     expect(html.indexOf('role="separator"')).toBeLessThan(html.indexOf('data-site="hub"'));
     expect(html.match(/<button[^>]*>.*?<\/button>/)![0]).toMatch(/Bunny<b[^>]*>verse<\/b>/);

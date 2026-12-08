@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { getGroupBySlug } from '@/lib/db/queries/groups';
 import { getQuizzesByGroup } from '@/lib/db/queries/quizzes';
+import { hubPublishedCount } from '@/lib/seo/hub-count';
 import { safeFetch } from '@/lib/error-handling';
 import { getOverriddenFacts } from '@/lib/trivia/facts';
 import { TRIVIA_MIN_FACTS } from '@/lib/db/queries/trivia';
@@ -68,8 +69,12 @@ export async function generateMetadata({ params }: SlugPageProps): Promise<Metad
 
   if (parsed.type === 'quiz') {
     // Audit 04 P1-1: "Easy to Hard" only when the group has two levels or more. The same cached read the page makes (getQuizzesByGroup popular, 10).
-    const popular = await safeFetch(getQuizzesByGroup(group.id, 'popular', 0, 10), [], '[group-quiz] metadata levels');
-    return generateGroupQuizMetadata(group, new Set(popular.map((q) => q.difficulty)).size);
+    // SEO-2 R1-G3: the count of the head is the one the v11 body prints, the published list of the hub (one shared helper, the same cached read).
+    const [popular, published] = await Promise.all([
+      safeFetch(getQuizzesByGroup(group.id, 'popular', 0, 10), [], '[group-quiz] metadata levels'),
+      UX_V1 ? hubPublishedCount(group.id) : Promise.resolve(undefined),
+    ]);
+    return generateGroupQuizMetadata(group, new Set(popular.map((q) => q.difficulty)).size, published);
   }
 
   // SEO Mission 2, part E: a group with a sourced fact file (enough verified items) gets the

@@ -364,14 +364,14 @@ describe('group block (bridge 2)', () => {
     expect(moduleLoaded).not.toHaveBeenCalled();
     vi.doUnmock('@/components/cards-bridge/cards-group');
   });
-  it('the grid: guest sees backs and the total, a fan sees owned in colour', async () => {
+  // SEO-2 T-01 changes this test: the guest used to see the backs and the total (a list of bare card codes in the server HTML of every hub); the grid is now for a signed-in fan only.
+  it('the grid: a guest sees nothing of it (T-01), a fan sees owned in colour', async () => {
     env('1');
     const { CardsGroupGrid } = await import('@/components/cards-bridge/cards-group-grid');
     const cards = [{ n: 1, num: 'BV1-0001', name: 'Lisa', rarity: 'C', photoUrl: 'https://p/x.webp', focalX: 50, focalY: 30 }, { n: 2, num: 'BV1-0002', name: 'Rose', rarity: 'U', photoUrl: 'https://p/y.webp', focalX: 50, focalY: 30 }];
     useMe.mockReturnValue(null);
     let html = renderToStaticMarkup(h(CardsGroupGrid, { cards }));
-    expect(html).toContain('2 cards');
-    expect(html).not.toContain('<img');
+    expect(html).toBe('');
     useMe.mockReturnValue({ signedIn: true, owned: [1] });
     html = renderToStaticMarkup(h(CardsGroupGrid, { cards }));
     expect(html).toContain('1 of 2 owned');

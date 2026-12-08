@@ -14,6 +14,11 @@ export const QUIZ_TITLE_OVERRIDES: Readonly<Record<string, string>> = {};
 /** Slugs of the /q/ pages among the top-clicks pages (lib/seo/top-clicks-freeze.ts): their title wording stays as it is. */
 export const QUIZ_TITLE_FROZEN: readonly string[] = TOP_CLICKS_FROZEN.filter((p) => p.startsWith('/q/')).map((p) => p.slice(3));
 
+/** True when the /q/ page is on the freeze list (top-clicks-freeze.ts): its title, H1 and robots stay main's, SEO-2A changes none of them (A7-01, A7-06). */
+export function isQuizHeadFrozen(slug: string): boolean {
+  return isTopClicksFrozen(`/q/${slug}`);
+}
+
 export function quizPageTitle(slug: string, title: string, questionCount: number, group: { name: string; slug?: string | null }): string {
   const override = QUIZ_TITLE_OVERRIDES[slug];
   if (override) return override;

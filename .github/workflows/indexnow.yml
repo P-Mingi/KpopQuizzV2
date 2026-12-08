@@ -26,6 +26,9 @@ name: IndexNow submit
 #
 # hub_urls (workflow_dispatch only): newline-separated URLs or paths of bunnyverse.org. When given, only the hub job runs, and it POSTs exactly those URLs once
 # through the hub route (mode=urls, same token), never the sitemap. It is for the new URLs of a first deploy (docs/seo/strategy-2026-11-23/POST-DEPLOY-INDEXNOW.md).
+# kpop_urls (workflow_dispatch only, SEO-2 R1-G8): the same for kpopquiz.org. When given, only the job submit-kpop-urls runs: it POSTs exactly those lines once
+# through the kpopquiz.org route (mode=urls, same token), never the sitemap, and makes no snapshot. It is for the /q/ pages SEO-2A retitled
+# (apps/quiz/src/lib/seo/retitled-list.cli.ts prints the list, docs/seo/OWNER-SEO-2.md says when).
 # The route sends nothing while the hub is closed to search engines (NET_INDEXING). The run still records the live sitemap, so the next push does not send them again.
 on:
   push:
@@ -37,6 +40,17 @@ on:
         required: false
         default: ''
         type: string
+      kpop_urls:
+        description: 'kpopquiz.org URLs or paths to submit once, one per line (leave empty for the normal diff run)'
+        required: false
+        default: ''
+        type: string
+
+# SEO-2 R2-07: one run at a time, so a push never diffs against a run still in progress (the kpop snapshot is the last successful push run);
+# a newer push waits, and only the newest waiting run is kept, which still compares with the last finished snapshot.
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
 
 permissions:
   actions: read
@@ -46,7 +60,7 @@ jobs:
   submit:
     name: submit (kpopquiz.org)
     # A run with a hub_urls list is a hub-only run.
-    if: ${{ github.event.inputs.hub_urls == '' }}
+    if: ${{ github.event.inputs.hub_urls == '' && github.event.inputs.kpop_urls == '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Wait for the Vercel deploy to go live
@@ -88,6 +102,8 @@ jobs:
 
   submit-hub:
     name: submit (bunnyverse.org, hub and /anime)
+    # A run with a kpop_urls list is a kpopquiz.org-only run.
+    if: ${{ github.event.inputs.kpop_urls == '' }}
     # Independent of the kpopquiz.org job: its failure never fails the run, and it never decides what the other job compares with.
     continue-on-error: true
     runs-on: ubuntu-latest
@@ -164,3 +180,77 @@ jobs:
           name: sitemap-snapshot-hub
           path: current/sitemap-hub-flat.xml
           retention-days: 90
+
+  submit-kpop-urls:
+    name: submit the listed kpopquiz.org URLs (kpop_urls) once
+    # Manual runs with a kpop_urls list only (SEO-2 R1-G8). No sitemap, no snapshot: the next push run still compares with its own last snapshot.
+    if: ${{ github.event.inputs.kpop_urls != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit the listed URLs (kpop_urls) once
+        env:
+          INDEXNOW_TOKEN: ${{ secrets.INDEXNOW_TOKEN }}
+          KPOP_URLS: ${{ github.event.inputs.kpop_urls }}
+        run: |
+          if [ -z "$INDEXNOW_TOKEN" ]; then
+            echo "INDEXNOW_TOKEN secret not set - skipping"; exit 0
+          fi
+          # Exactly the lines given, nothing else: the route (mode=urls) keeps the URLs of kpopquiz.org and answers how many it sent.
+          printf '%s\n' "$KPOP_URLS" | curl -fsS -X POST -H 'content-type: text/plain' --data-binary @- "https://kpopquiz.org/api/indexnow?token=${INDEXNOW_TOKEN}&mode=urls"
+
+  # SEO-2 T-04 part 2: after a production deploy, warm the cache of kpopquiz.org (the cold reads right after a deploy are what time out for the first
+  # visitor and for Googlebot). Vercel keeps one ISR cache per deployment, so it waits first for the Production deployment of this commit to be live
+  # (GitHub deployments of the sha, up to 15 minutes; no deployment record after 2 minutes: a fixed 8 minute wait, the measured deploy time), then
+  # requests the home and the pages of top-clicks-freeze.ts, every group hub, then the /q/ pages linked from /quizzes/popular-this-month and from the
+  # hubs, at most 2 requests a second (scripts/o1/site-probe.mjs). A slow or failed answer is printed, never a failure. Only the job token is used, never printed.
+  warm-cache:
+    name: warm the cache (kpopquiz.org)
+    if: ${{ github.event.inputs.hub_urls == '' && github.event.inputs.kpop_urls == '' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/o1/site-probe.mjs
+            apps/quiz/src/lib/seo/top-clicks-freeze.ts
+          sparse-checkout-cone-mode: false
+      - name: Wait for the production deployment of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/o1/site-probe.mjs wait --env kpopquiz
+      - name: Request the home, the top pages, the hubs and the quiz pages they link
+        run: node scripts/o1/site-probe.mjs warm --base https://kpopquiz.org --frozen apps/quiz/src/lib/seo/top-clicks-freeze.ts
+
+  # SEO-2 A3-03 (CI part): a link check of bunnyverse.org after a production deploy. It waits for the production deployment of this commit (as warm-cache),
+  # starts from /, /kpopdle, /daily, /otakudle and /kpopcards, collects their a[href] links (same site and outbound), asks each address once at most 2 a
+  # second (a HEAD that says 404 or 410 is confirmed with a GET), stops at 12 minutes and lists what it left unchecked. A 404 or a 410 fails this job and is
+  # written as an error annotation and in the job summary; a 403, a 429, a 5xx or a timeout from a site that blocks bots is printed, not a failure.
+  # continue-on-error: a broken link never turns the run red, so the kpopquiz.org job of the next push still compares with the last successful push run.
+  # scripts/o1/site-probe.mjs links; no secret.
+  link-check-hub:
+    name: link check (bunnyverse.org)
+    if: ${{ github.event.inputs.hub_urls == '' && github.event.inputs.kpop_urls == '' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/o1/site-probe.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait for the production deployment of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/o1/site-probe.mjs wait --env fandomverse
+      - name: Check the links of the hub pages
+        run: node scripts/o1/site-probe.mjs links --base https://bunnyverse.org --start /,/kpopdle,/daily,/otakudle,/kpopcards --budget-ms 720000

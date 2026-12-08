@@ -43,7 +43,13 @@ const WMA = WMA_GROUPS.join('|');
 const frameSelfHeaders = (): { key: string; value: string }[] => [
   { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  // SEO-2 T-10: hygiene headers on every page but /embed (none is a ranking signal).
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ];
+// The sources whose answers must never send a referrer (contract apis.md 1.1 rule 2): the sign-in pages, the passport routes and the session read.
+const noReferrerRules = (): { source: string; headers: { key: string; value: string }[] }[] =>
+  ['/auth/:path*', '/api/passport/:path*', '/api/n/me'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] }));
 const closedHeaders = (): { key: string; value: string }[] => [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 // ADMIN-1 (owner, 2026-10-30): every admin page (the two MFA pages included, they live under /admin) and every /api/admin
 // answer, a 404 included, is never indexed and never stored (lib/admin/guard.ts ADMIN_RESPONSE_HEADERS, same values).
@@ -252,6 +258,9 @@ const nextConfig: NextConfig = {
         source: '/((?!embed/).*)',
         headers: frameSelfHeaders(),
       },
+      // SEO-2 T-10: the passport, sign-in and session answers keep Referrer-Policy: no-referrer (docs/o1/contracts/apis.md 1.1 rule 2); their routes set it
+      // themselves, and these rules come after the one above so that a later matching rule wins whatever order the platform applies them in.
+      ...noReferrerRules(),
     ];
   },
 };
@@ -303,7 +312,11 @@ function zoneConfig(base: NextConfig): NextConfig {
       // Next's own route processing.
       const home = { source: '/', headers: [...(INDEXING_OPEN ? [] : closedHeaders()), ...frameSelfHeaders()] };
       // Private launch: noindex, nofollow on every answer to a browser without the cookie (empty with the gate off).
-      return [...deploymentHosts, ...await baseHeaders(), home, ...privateLaunchHeaders(SITE_ID, PRIVATE_LAUNCH)];
+      // SEO-2 A3-09: the five French pages of bunnyverse.org (/fr/daily, /fr/kpopdle, /fr/otakudle and its two series) serve HTML with lang="en"
+      // (the root layout is shared and static), so the response says French too. The hub build only: the anime build is under /anime, the kpop build
+      // never reaches this function.
+      const french = SITE_ID === 'hub' ? [{ source: '/fr/:path*', headers: [{ key: 'Content-Language', value: 'fr' }] }] : [];
+      return [...deploymentHosts, ...await baseHeaders(), home, ...french, ...privateLaunchHeaders(SITE_ID, PRIVATE_LAUNCH)];
     },
     async rewrites() {
       const r = await baseRewrites();

@@ -5,6 +5,7 @@ import { SITE_ID } from '@/lib/site/registry';
 import { createServerClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { validateQuestions } from '@/lib/quiz-validation';
 import { onQuizChanged } from '@/lib/seo/quiz-freshness';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 import type { NextRequest } from 'next/server';
 
@@ -124,7 +125,8 @@ export async function PUT(
       difficulty: (input.difficulty as string) || undefined,
       questions: input.questions,
       settings: input.settings,
-      cover_image_url: coverImageUrl,
+      // SEO-2 P1 (A7-04): a file of public/idols (the seeded image quizzes' pictures, no recorded source) is never stored as a cover.
+      cover_image_url: recordedPhotoOrNull(coverImageUrl),
       ...spoilerLevel,
       updated_at: new Date().toISOString(),
     })

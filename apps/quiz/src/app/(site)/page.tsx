@@ -24,6 +24,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo/org';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this block belongs to this page (CR-015).
 import '@/styles/kpop/home-surprise.css';
@@ -229,8 +230,9 @@ async function GroupSection(): Promise<React.ReactElement> {
   return <HomeGroupPills groups={groups} />;
 }
 
-// SEO P2.3: a schema.org ItemList of the site's featured (trending) quizzes, so
-// the home is eligible for a carousel/list rich result (it had WebSite only). Real
+// SEO P2.3: a schema.org ItemList of the site's featured (trending) quizzes. SEO-2 S12: this is
+// semantics for Bing and AI readers only. Google's carousel result exists for Course, Movie, Recipe
+// and Restaurant lists, so no rich result is expected from it. Real
 // data only - the same cached trending read the Trending rail uses, mapped to the
 // crawlable /q/<slug> URLs. Renders nothing when there is no data. Emits a <script>
 // only, no visible UI, so it stays out of the way of the static/ISR render.
@@ -253,7 +255,8 @@ async function HomeFeaturedJsonLd(): Promise<React.ReactElement | null> {
             '@type': 'ListItem',
             position: i + 1,
             url: `https://kpopquiz.org/q/${q.slug}`,
-            name: q.title,
+            // SEO-2 R1-G1 (rulebook 7, A7-02): the anchor the Trending cards show (cardAnchorOf), never the raw creator title.
+            name: cardAnchorOf(q),
           })),
         }),
       }}
@@ -263,7 +266,8 @@ async function HomeFeaturedJsonLd(): Promise<React.ReactElement | null> {
 
 /* ---------- Page ---------- */
 
-// The site's WebSite JSON-LD (+ SearchAction). One object for both homes so the
+// The site's WebSite JSON-LD. SEO-2 S8: no SearchAction any more (rulebook section 7: no investment in it; Google retired the
+// sitelinks search box in October 2024; OtakuQuiz already dropped it). One object for both homes so the
 // UX v1 home emits byte-identical structured data.
 const WEBSITE_JSON_LD = {
   '@context': 'https://schema.org',
@@ -275,14 +279,7 @@ const WEBSITE_JSON_LD = {
   url: 'https://kpopquiz.org',
   description: 'K-pop quizzes made by fans, for fans: play and create quizzes about BTS, BLACKPINK, Stray Kids, aespa, NewJeans and many more groups.',
   publisher: { '@id': ORGANIZATION_ID },
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://kpopquiz.org/search?q={search_term_string}',
-    },
-    'query-input': 'required name=search_term_string',
-  },
+  inLanguage: 'en',
 };
 
 export default function HomePage(): React.ReactElement {

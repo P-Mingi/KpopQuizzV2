@@ -4,10 +4,13 @@
  * near the front). The v11 groups rail keeps every one of these hub links, in this
  * order; p1.test.ts reads the live file and fails if the two lists drift apart.
  */
+// SEO-2 A7-07 (audit A7): ordered by 90 day impressions of the hubs (Search Console, 2026-11-27) so the hubs with demand at positions 5 to 8 sit one click
+// from the home, depth 1 instead of depth 2. Refresh both this list and home-group-pills.tsx ORDER each quarter from the GSC triage.
 export const LIVE_HUB_ORDER: readonly string[] = [
-  'general-kpop', 'bts', 'blackpink', 'cortis', 'illit', 'stray-kids', 'twice',
-  'aespa', 'seventeen', 'newjeans', 'babymonster', 'exo', 'ive', 'enhypen',
-  'txt', 'le-sserafim', 'itzy',
+  'general-kpop', 'illit', 'cortis', 'stray-kids', 'bts', 'babymonster', 'seventeen',
+  'newjeans', 'ateez', 'enhypen', 'twice', 'blackpink', 'aespa', 'ive',
+  'lngshot', 'le-sserafim', 'katseye', 'hearts2hearts', 'tuide', 'exo', 'red-velvet',
+  'bigbang', 'loona', 'tws', 'txt', 'itzy', 'kickflip',
 ];
 
 /**

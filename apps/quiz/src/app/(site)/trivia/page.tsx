@@ -56,7 +56,6 @@ export default async function TriviaHubPage(): Promise<React.ReactElement> {
               <Link href={`/${group.slug}-trivia`} className="trivia-hub-card">
                 <GroupLogo
                   groupName={group.name}
-                  logoUrl={group.logo_url}
                   displayColor={group.display_color}
                   textColor={group.text_color}
                   size={40}

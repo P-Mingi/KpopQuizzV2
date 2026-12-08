@@ -54,7 +54,6 @@ export function HomeTrendingCard({ quiz, rank, priority = false }: Props) {
         <div style={{ position: 'absolute', bottom: -18, right: -6, zIndex: 2, borderRadius: '50%', overflow: 'hidden', border: '2px solid var(--bg-surface)', boxShadow: 'var(--shadow-card)' }}>
           <GroupLogo
             groupName={quiz.group_name}
-            logoUrl={quiz.logo_url}
             displayColor={quiz.display_color}
             textColor={quiz.text_color}
             size={70}

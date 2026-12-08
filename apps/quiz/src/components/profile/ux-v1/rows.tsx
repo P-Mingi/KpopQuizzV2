@@ -22,7 +22,7 @@ export function Thumb({ src, glyph = 'layers', className }: { src: string | null
   );
 }
 
-/** Round group avatar (40px) from public/idols, else the initial. */
+/** Round group avatar (40px): the group's credited Commons photo (groupPhotoUrl, SEO-2 A7-04), else the initial. */
 export function GroupAvatar({ slug, name }: { slug: string; name: string }): React.ReactElement {
   const bg = cssUrl(groupPhotoUrl(slug));
   // Run O1, lane O2: on a build that has the series art (lib/ux-v1/a0/group-photos.ts: never kpop) a series with no photo shows its art.

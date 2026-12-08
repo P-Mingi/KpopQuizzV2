@@ -15,7 +15,7 @@ import type { DraftInput, EditorialAccount } from './types';
 export interface PreviewContext {
   account: Pick<EditorialAccount, 'display_name'> | null;
   group: P8Group | null;
-  /** The group's photo (public/idols), a blog's cover fallback. */
+  /** The group's credited Commons photo (groupPhotoUrl, SEO-2 A7-04), a blog's cover fallback. */
   groupPhoto: string | null;
   /** The instant the preview pretends the post went live (scheduled_at, else now). */
   at: number;

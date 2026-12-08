@@ -14,6 +14,7 @@ import { stableIndex } from '@/lib/trivia/pick-fact';
 import { getQuizHallOfFame } from '@/lib/db/queries/community';
 import { getQuizSocialCounts } from '@/lib/db/queries/quiz-social';
 import { getQuizExplanations, getQuizExplainedAt } from '@/lib/db/queries/quiz-explanations';
+import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo/org';
 import { quizAbout, quizDateModified } from '@/lib/seo/quiz-jsonld';
 import { buildAnswerRows, noStatedAnswer, questionsJsonLd } from '@/lib/quiz/answers';
 import { AboutQuizDrawer, QuizPlayer, EmbedQuizToggle } from '@/components/quiz/legacy-islands';
@@ -35,16 +36,21 @@ import { getGroupEntities } from '@/lib/db/queries/quiz-entities';
 import { buildInThisQuiz } from '@/lib/quiz/in-this-quiz';
 import { sanitizeCreatorNote } from '@/lib/quiz/creator-note';
 import { UX_V1 } from '@/lib/ux-v1';
+import { SITE_ID } from '@/lib/site/registry';
 import { renderUxQuizPage } from './ux-page';
 
-import { playedText, qualifiedQuizTitle, quizAuthorJsonLd, quizDescription, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
-import { quizPageTitle } from '@/lib/seo/quiz-title-overrides';
-import { isTeamQuizCreator } from '@/lib/editorial/accounts';
+import { playedText, quizAuthorJsonLd, quizDescription, quizShownTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
+import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
+import { quizCoverAlt } from '@/lib/seo/cover-alt';
+import { isQuizHeadFrozen, quizPageTitle } from '@/lib/seo/quiz-title-overrides';
+import { getTeamIds, isTeamQuizCreator } from '@/lib/editorial/accounts';
 
 import type { Metadata } from 'next';
 import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import type { GroupEntities } from '@/lib/quiz/quiz-about';
 import type { QuizCardData } from '@/lib/db/types';
+import type { UgcFloorInput } from '@/lib/seo/ugc-quality-floor';
 
 // The About sentence without entities (no group, or the read failed): today's plain sentence.
 const NO_ENTITIES: GroupEntities = { members: [], songs: [], albums: [] };
@@ -95,15 +101,15 @@ interface QuizPageProps {
 /**
  * SEO Mission 2 (rulebook 1.5): the title the page shows in its <title>, H1 and Quiz JSON-LD.
  * The creator's own title, unless it is a generic "{group} quiz" that competes with the hub:
- * then a qualifier read from the questions (lib/seo/quiz-meta.ts qualifiedQuizTitle).
+ * then a qualifier read from the questions (lib/seo/quiz-meta.ts qualifiedQuizTitle, through
+ * quizShownTitle, which the share card /api/og/{slug} calls too: SEO-2 A7-10).
  */
 function shownTitle(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>): string {
-  const prompts = ((quiz.questions as Array<{ question?: unknown }> | null) ?? [])
-    .map((q) => (q && typeof q.question === 'string' ? q.question : ''))
-    .filter(Boolean);
-  return qualifiedQuizTitle({
-    title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug,
-    quizType: quiz.quiz_type, difficulty: quiz.difficulty, prompts,
+  return quizShownTitle({
+    title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name,
+    quizType: quiz.quiz_type, difficulty: quiz.difficulty, questions: quiz.questions,
+    // SEO-2 A7-01: the widened test never touches a page of the freeze list (its title and H1 stay main's until the owner lifts it).
+    frozen: isQuizHeadFrozen(quiz.slug),
   });
 }
 
@@ -159,6 +165,19 @@ async function quizOr404(slug: string): Promise<NonNullable<Awaited<ReturnType<t
   throw new Error(`[q/[slug]] getQuizBySlug failed twice for ${slug}`);
 }
 
+/** What the floor reads of a quiz (SEO-2 A7-06). A failed or slow read gives null (unknown), never 'no explanation' or 'not Team': ISR must not cache a noindex made of a read that failed. */
+async function floorInput(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>, slug: string): Promise<UgcFloorInput> {
+  const unknown = Symbol('unknown');
+  const explained = await safeFetch<number | undefined | typeof unknown>(getQuizExplainedAt(quiz.id), unknown, '[q/[slug]] floor explained at');
+  const team = await getTeamIds().catch(() => null);
+  const creator = (quiz as { creator_id?: string }).creator_id ?? null;
+  return {
+    slug, questionCount: floorQuestionCount(quiz.questions, null), createdAt: quiz.created_at, completedPlays: quiz.total_completions ?? 0,
+    team: team === null || team.size === 0 ? null : creator !== null && team.has(creator),
+    verifiedExplanation: explained === unknown ? null : explained !== undefined,
+  };
+}
+
 export async function generateMetadata({ params }: QuizPageProps): Promise<Metadata> {
   const { slug } = await params;
   const quiz = await quizOr404(slug);
@@ -169,22 +188,28 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   // sentence from the quiz's real data; the title never cut inside a word (lib/seo/quiz-meta.ts).
   const creatorNote = sanitizeCreatorNote(quiz.settings?.creator_note);
   const shown = shownTitle(quiz);
+  const creatorIsTeam = await isTeamQuiz(quiz);
   const description = quizDescription({
     title: shown, difficulty: quiz.difficulty, questionCount: questionLen, groupName: quiz.group_name,
-    creator: quiz.creator_username, creatorIsTeam: await isTeamQuiz(quiz), plays: quiz.play_count, creatorNote: creatorNote ?? null, quizType: quiz.quiz_type,
+    creator: quiz.creator_username, creatorIsTeam, plays: quiz.play_count, creatorNote: creatorNote ?? null, quizType: quiz.quiz_type,
   });
   const title = quizPageTitle(slug, shown, questionLen, { name: quiz.group_name, slug: quiz.group_slug });
   const ogImageUrl = `/api/og/${slug}`;
 
+  // SEO-2 A7-06: the quality floor of the fan quizzes, behind NET_UGC_FLOOR (off: nothing here runs and the head is today's). A page of the freeze list is never floored.
+  const underFloor = ugcFloorOn() && !isQuizHeadFrozen(slug) && belowUgcFloor(await floorInput(quiz, slug));
+
   return {
     title,
     description,
+    ...(underFloor ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${title} | KpopQuiz`,
       description,
       url: `/q/${slug}`,
       type: 'article',
-      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: quiz.title }],
+      // SEO-2 A7-10: the alt the cover of the page carries (the shown title, then what the picture is about), not the raw title.
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: quizCoverAlt(shown, quiz.group_name, quiz.group_slug, creatorIsTeam) }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -414,7 +439,6 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     groupSlug: quiz.group_slug,
     displayColor: quiz.display_color,
     textColor: quiz.text_color,
-    logoUrl: quiz.logo_url,
     coverImageUrl: quiz.cover_image_url ?? null,
     fandomName: quiz.fandom_name,
     creatorId: (quiz as { creator_id?: string }).creator_id ?? null,
@@ -456,6 +480,9 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     '@type': 'Quiz',
     // The H1 (the qualified title for a generic "{group} quiz", else the creator's title).
     name: heading,
+    // SEO-2 S11 (A5 section 6.5): the quiz belongs to the site graph (the stable @ids of lib/seo/org.ts).
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     description: `A ${quiz.group_name} quiz created by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username} on KpopQuiz`,
     educationalAlignment: {
       '@type': 'AlignmentObject',
@@ -517,6 +544,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     return renderUxQuizPage({
       quiz,
       heading,
+      // SEO-2 A7-10: the cover alt, the same text as og:image:alt.
+      coverAlt: quizCoverAlt(heading, quiz.group_name, quiz.group_slug, teamQuiz),
       questionCount,
       intro,
       introAvg,
@@ -570,6 +599,10 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
 
       {/* SEO Fix 2 - unique server-rendered intro paragraph (crawlable lead text). */}
       <p className="quiz-about-lead mt-6">{intro}</p>
+      {/* SEO-2 A7-03 (rulebook 8.2): one in-body link to the hub, right under the intro, with the hub's own words. */}
+      {SITE_ID === 'kpop' ? (
+        <p className="quiz-about-hub mt-2">Every {quiz.group_name} fan quiz in one place: <Link href={`/${quiz.group_slug}-quiz`}>{quiz.group_name} quiz</Link>.</p>
+      ) : null}
 
       {/* SEO indexguard PART 3 - cold-start "In this quiz" block. Crawlable, unique by
           construction (derived only from THIS quiz's data), spoiler-safe (prompts only).
@@ -726,7 +759,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
             {related.map((rq) => (
               <li key={rq.id}>
                 <a href={`/q/${rq.slug}`} className="related-quiz-link">
-                  <span className="related-quiz-name">{rq.title}</span>
+                  <span className="related-quiz-name">{cardAnchorTitle({ title: rq.title, groupName: rq.group_name, groupSlug: rq.group_slug, fandomName: rq.fandom_name, quizType: rq.quiz_type, difficulty: rq.difficulty })}</span>
                   <span className="related-quiz-meta">
                     {rq.group_name} · {rq.play_count.toLocaleString('en-US')} plays
                   </span>

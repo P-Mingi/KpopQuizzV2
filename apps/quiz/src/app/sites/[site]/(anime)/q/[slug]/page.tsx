@@ -4,6 +4,8 @@ import { forSite } from '@/lib/site/scope';
 import { notFound } from 'next/navigation';
 
 import { jsonLdScript } from '@/lib/verse/jsonld';
+import { belowQuizFloor } from '@/lib/seo/quiz-floor';
+import { robotsFor } from '@/lib/site/indexing';
 import Link from 'next/link';
 
 import { getQuizBySlug, getQuizzesByGroup, getBrowseQuizzes, getQuizCardsBySlugs } from '@/lib/db/queries/quizzes';
@@ -160,6 +162,9 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
       images: [ogImageUrl],
     },
     alternates: { canonical: `/q/${slug}` },
+    // SEO-2 A7-12: a thin quiz (under the floor: fewer than QUIZ_MIN_QUESTIONS questions; no switch, it applies from the merge, reason (c) of the PR body) stays playable
+    // and linked but out of the index; the sitemap leaves it out too, reading the same count (lib/seo/quiz-floor.ts, floorQuestionCount, SEO-2 R1-G7).
+    ...(belowQuizFloor(questionLen) ? { robots: robotsFor(false, true) } : {}),
   };
 }
 
@@ -361,7 +366,6 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     groupSlug: quiz.group_slug,
     displayColor: quiz.display_color,
     textColor: quiz.text_color,
-    logoUrl: quiz.logo_url,
     coverImageUrl: quiz.cover_image_url ?? null,
     fandomName: quiz.fandom_name,
     creatorId: (quiz as { creator_id?: string }).creator_id ?? null,
@@ -437,11 +441,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
           ]
         : []),
     ],
-    about: {
-      '@type': 'TVSeries',
-      name: quiz.group_name,
-      url: `${SITE.url}/${quiz.group_slug}-quiz`,
-    },
+    // SEO-2 S3: the series itself, no url (the old value was our own hub page, which said that the address of the series is a page of ours).
+    about: { '@type': 'TVSeries', name: quiz.group_name },
     hasPart: seoQuestions
       .map((q) => q.question)
       .filter((text): text is string => typeof text === 'string' && text.length > 0)

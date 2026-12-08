@@ -6,9 +6,11 @@
 //   page served them before, with the same title, description, robots and canonical;
 // - hub: the licensed photos of bunnyverse.org (daily games step 2, RAPPORT-JEUX-DU-JOUR-v2.md 7.1; components/hub/credits/hub-credits.tsx),
 //   read from the public views of migration 022 (verified pictures and live banners only; lib/photos/public-read.ts), the names of the
-//   characters as OtakuQuiz prints them (no spoiler). The footer's Credits link (shown where the route exists) appears on the hub. Noindex
-//   while it lists nothing; NET_INDEXING like every hub page otherwise (robotsFor). Its French twin is (hub)/fr/credits (daily games step 4):
-//   the two carry hreflang once the flag opens that page;
+//   characters as OtakuQuiz prints them (no spoiler), and the credited Commons group photos of kpopquiz.org the hub home shows (owner,
+//   2026-12-07, SEO-2A answers point 5, R2-08: lib/credits/group-photo-pictures.ts, named by lib/credits/kpop-group-names.ts). The footer's
+//   Credits link (shown where the route exists) appears on the hub. Always noindex (same answer: a credits page is a legal courtesy, not a
+//   landing page; out of every sitemap, as on kpopquiz.org). Its French twin is (hub)/fr/credits (daily games step 4): the two carry hreflang
+//   once the flag opens that page;
 // - any other build: a 404 (TWINS.md rule 3: a file serves only the sites of its rows; kpopquiz.org has its own app/(site)/credits/page.tsx, CR-021).
 // CR-021 (owner decision of 2026-11-02): on both sites the page lists only the images that need a credit (CC BY, CC BY-SA), filled from the stored rows,
 // and it exists only if there is at least one: with none, it is a 404 like any unknown URL (and the footer's link is gone, lib/credits/site-credits.ts).
@@ -19,6 +21,8 @@ import { CREDITS_DESCRIPTION as ANIME_DESCRIPTION, CREDITS_PATH, CREDITS_TITLE a
 import { CREDITS_DESCRIPTION as HUB_DESCRIPTION, CREDITS_TITLE as HUB_TITLE, HubCreditsPage, creditSections } from '@/components/hub/credits/hub-credits';
 import { getCreditNames, getOwnerCreditRows } from '@/lib/anime/entity-images-read';
 import { SERIES_IMAGE_CREDITS } from '@/lib/anime/series-images.generated';
+import { groupPhotoCreditPicturesBeside } from '@/lib/credits/group-photo-pictures';
+import { kpopGroupPhotoNames } from '@/lib/credits/kpop-group-names';
 import { getKpopdleIdolPictures } from '@/lib/dle/idol-pictures-read';
 import { getLiveAssets, getPublicPictures } from '@/lib/photos/public-read';
 import { CardsCreditsSection } from '@/components/cards/credits-section';
@@ -38,9 +42,10 @@ import type { Metadata } from 'next';
 export const revalidate = 3600;
 
 async function hubSections(): Promise<ReturnType<typeof creditSections>> {
-  const [shown, assets, idolSet] = await Promise.all([getPublicPictures(), getLiveAssets(), getKpopdleIdolPictures()]);
-  // The KpopCards photos that stand on the tiles of Kpopdle (only the ones that need a credit, only where no trivia picture comes first).
-  const pictures = [...shown, ...idolSet.credits];
+  const [shown, assets, idolSet, groupNames] = await Promise.all([getPublicPictures(), getLiveAssets(), getKpopdleIdolPictures(), kpopGroupPhotoNames()]);
+  // The KpopCards photos that stand on the tiles of Kpopdle (only the ones that need a credit, only where no trivia picture comes first), and
+  // the Commons group photos of the hub home (R2-08; a file a stored row already credits is listed once).
+  const pictures = [...shown, ...idolSet.credits, ...groupPhotoCreditPicturesBeside(shown, groupNames)];
   const names = pictures.some((p) => p.kind === 'character' || p.kind === 'series')
     ? await getCreditNames().catch(() => ({ series: {}, character: {} }))
     : { series: {}, character: {} };
@@ -76,7 +81,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: HUB_TITLE,
     description: HUB_DESCRIPTION,
     alternates: dailyGuessOn() ? dleAlternates(CREDITS_PATH, 'en') : { canonical: CREDITS_PATH },
-    robots: robotsFor(listed),
+    // Owner, 2026-12-07 (SEO-2A answers point 5): /credits stays, noindex, on both sites.
+    robots: robotsFor(false),
     openGraph: {
       title: `${HUB_TITLE} | ${SITE.brand.name}`, description: HUB_DESCRIPTION, url: `${SITE.url}${CREDITS_PATH}`, siteName: SITE.brand.name, type: 'website',
       images: [{ url: SITE.brand.ogTemplate, width: 1200, height: 630, alt: SITE.brand.name }],

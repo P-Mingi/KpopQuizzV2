@@ -53,6 +53,7 @@ kpopquiz.org is byte-identical (parity).
 | `NEXT_PUBLIC_NET_CARDS_BRIDGES` | public | ORCH | the public twin of NET_CARDS_BRIDGES, set together with it: the Binder link of the account menu, the quiz-end and Kpopdle-win lines (client code) | they compile to nothing |
 | `NET_CARDS_ADS` | server | ORCH | with NET_CARDS, hub only: `POST /api/cards/ad/ticket` and `/ad/grant` (`cardsAdsOn()`; also needs `CARDS_ADS_PER_DAY` above 0) | both answer 409 `disabled`. Default |
 | `NEXT_PUBLIC_NET_CARDS_ADS` | public | ORCH | hub only: the rewarded ad button, the binder banner, the consent banner (`cardsAdsPublicOn()`) | no ad UI, no ad script. kpopquiz.org never loads one whatever the value |
+| `NET_UGC_FLOOR` | server | SEO2 | kpop build: a fan quiz under the quality floor (under 5 questions, or older than 90 days with 0 clicks, under 10 impressions, under 25 completed plays, no verified explanation, not Team) answers `noindex, follow` and leaves the sitemap (`lib/seo/ugc-quality-floor.ts`, audit A7-06); a page of `top-clicks-freeze.ts` is never floored | today's pages and sitemap. Default. Only `1` turns it on; the owner sets it (docs/seo/OWNER-SEO-2.md) |
 
 Reading a reserved flag in code is a review finding (R-SEC).
 

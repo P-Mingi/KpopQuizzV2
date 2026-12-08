@@ -1,6 +1,7 @@
 // Daily games step 4: the page of the Terrier, /daily and /fr/daily (board Main.dc.html, v2 sections 2 and 11). Server component: it reads what is public (the number of the day, the stats above their floor, yesterday's answers) and hands it to the
 // two columns. It fails closed: no read, no number, the page keeps its two games and every image keeps the colours of the game.
 import { siteHasCredits } from '@/lib/credits/site-credits';
+import { BANNER_SIZES, bannerSrcSet } from '@/lib/dle/banner-srcset';
 import { breadcrumbJsonLd, burrowAnswerBlock, burrowGamesJsonLd } from '@/lib/dle/seo';
 import { dleCopy, gameCopy } from '@/lib/dle/copy';
 import { DAILY_PATH, builtGames, localePath } from '@/lib/dle/games';
@@ -47,7 +48,7 @@ export async function BurrowPage({ locale }: { locale: DleLocale }): Promise<Rea
         // The owner's banner of the page (admin slot banner:daily), above the hero; no slot filled, no banner: the page is as it always was.
         <figure className="hub-dle-banner hub-dle-banner-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={banner.src} srcSet={banner.mid ? `${banner.mid} 400w, ${banner.src} 1920w` : undefined} sizes="100vw" alt="" fetchPriority="high" decoding="async" style={{ objectPosition: banner.position }} />
+          <img src={banner.src} srcSet={bannerSrcSet(banner)} sizes={BANNER_SIZES} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: banner.position }} />
           <span aria-hidden="true" className="hub-dle-banner-fade" />
         </figure>
       ) : null}

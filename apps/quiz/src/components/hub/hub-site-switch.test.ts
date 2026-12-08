@@ -34,7 +34,7 @@ describe('the bar of the daily games pages on the hub', () => {
     expect(nav).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="hub">.*<b>Bunnyverse<\/b>.*data-end="check"/);
     expect((nav.match(/aria-current="page"/g) ?? []).length).toBe(2); // the row of Bunnyverse and the tab of the current page
     expect(nav).toMatch(/<a class="ux-sw-i" href="\/auth\/passport\/out\?to=kpop&amp;next=%2F&amp;via=f\.pp" rel="nofollow" data-site="kpop">/);
-    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime\/" rel="nofollow" data-site="anime">/);
+    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
     expect(nav).not.toContain('class="hub-dle-brand"');
   });
   it.each([

@@ -32,6 +32,8 @@ interface Args {
   quiz: QuizWithGroup;
   /** The H1 (page.tsx shownTitle): the creator's title, or its qualified form. */
   heading: string;
+  /** SEO-2 A7-10: the alt of the cover (kpopquiz.org: "{shown title}, a {Group} fan quiz", lib/seo/cover-alt.ts). Absent: the alt the cover always had. */
+  coverAlt?: string;
   questionCount: number;
   intro: string;
   introAvg: number | null;
@@ -98,7 +100,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
     likeCount: quiz.like_count ?? 0,
     groupName: quiz.group_name,
     groupSlug: quiz.group_slug,
-    // photocard + share preview: the group photo (prototype), else the quiz cover
+    // photocard of the results screen: the group photo (prototype), else the quiz cover. The share images read groupPhoto only (lib/quiz/share-picture.ts, SEO-2 P1-G2).
     photo: groupPhoto ?? shownCover,
     groupPhoto,
     creatorUsername: quiz.creator_username,
@@ -149,6 +151,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
         creatorXp: quiz.creator_xp ?? 0,
         creatorAvatarUrl: quiz.creator_avatar_url,
         cover: shownCover,
+        ...(a.coverAlt ? { coverAlt: a.coverAlt } : {}),
       }}
       crumbs={a.breadcrumbItems}
       breadcrumbJsonLd={breadcrumbJsonLd}

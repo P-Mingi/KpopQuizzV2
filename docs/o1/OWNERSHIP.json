@@ -46,6 +46,11 @@
       "C3",
       "RPT",
       "CARDS"
+    ],
+    "5": [
+      "SEO2",
+      "BOG1",
+      "BOG2"
     ]
   },
   "ORCH": [
@@ -93,6 +98,7 @@
     ".claude/settings.json",
     ".claude/hooks/**",
     "apps/quiz/scripts/o1/fixtures/**",
+    ".claude/skills/kpopquiz-seo/SKILL.md",
     "apps/quiz/vercel.json",
     "apps/quiz/scripts/vercel-ignore-build.sh",
     "apps/quiz/src/lib/deploy/vercel-ignore-build.test.ts",
@@ -526,11 +532,37 @@
     "docs/o1/reports/CARDS/**",
     ".github/workflows/cards-publish.yml"
   ],
+  "BOG1": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/brand/**",
+    "apps/quiz/public/fonts/og/**",
+    "apps/quiz/scripts/gen-kpop-icons.mjs",
+    "apps/quiz/scripts/gen-og-rabbit.mjs",
+    "apps/quiz/e2e/o1/H1/H2a/brand-marks.mjs",
+    "apps/quiz/e2e/o1/BOG/**",
+    ".github/workflows/seo-gates.yml",
+    "docs/o1/reports/BRAND-OG/**"
+  ],
+  "BOG2": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/o1/BOG/**",
+    "docs/o1/reports/BRAND-OG/**"
+  ],
   "_sequenced": [
     [
       "Q0a",
       "Q0c",
       "scripts/o1/parity.sh and scripts/o1/parity/** pass from Q0a to Q0c: Q0c needs Q0a merged (D-033)"
     ]
+  ],
+  "SEO2": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/*.txt",
+    "apps/quiz/public/idols/**",
+    "docs/seo/**",
+    "apps/quiz/e2e/o1/SEO2/**",
+    "docs/o1/reports/SEO2/**",
+    "docs/pending-migrations/multisite/launch/L*-seo2-*",
+    "docs/o1/requests/SEO2.md"
   ]
 }

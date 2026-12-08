@@ -51,6 +51,35 @@ jobs:
         working-directory: apps/quiz
         run: pnpm run check:docs-secrets
 
+  # BRAND-OG-1. The icons and the share images of the sites are generated files: each is compared with a fresh render, so a changed generator, font or source picture that
+  # leaves a stale file fails here. Like docs-secrets it needs no server and no database.
+  og-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: gen-kpop-icons.mjs --check (kpopquiz.org)
+        working-directory: apps/quiz
+        run: node scripts/gen-kpop-icons.mjs --check
+      - name: gen-kpop-icons.mjs --site hub --check (bunnyverse.org)
+        working-directory: apps/quiz
+        run: node scripts/gen-kpop-icons.mjs --site hub --check
+      - name: gen-og-rabbit.mjs --check
+        working-directory: apps/quiz
+        run: node scripts/gen-og-rabbit.mjs --check
+      - name: brand-marks.mjs --check (the static share images)
+        working-directory: apps/quiz
+        run: npx tsx e2e/o1/H1/H2a/brand-marks.mjs --check
+
   gates:
     # The heavy gates build and boot the app, so they stay on the nightly schedule and the
     # manual trigger. Running them on every push would add ~20 minutes to each one.

@@ -64,10 +64,11 @@ describe('llmsText', () => {
     expect(on).not.toContain('holds no quiz');
     expect(on).toContain('Kpopdle by Bunnyverse');
     expect(on).toContain('Otakudle by Bunnyverse');
-    for (const g of builtGames()) expect(on, g.path).toContain(`- ${g.path}:`);
-    expect(on).toContain('- /daily:');
-    expect(on).toContain('- /kpopcards/odds:');
-    expect(on).toContain('- /anime: OtakuQuiz at bunnyverse.org/anime');
+    // SEO-2 G2: every route is an absolute markdown link ([label](https://bunnyverse.org/path): text), no longer a bare path.
+    for (const g of builtGames()) expect(on, g.path).toContain(`](${REGISTRY.hub.url}${g.path}):`);
+    expect(on).toContain(`](${REGISTRY.hub.url}/daily):`);
+    expect(on).toContain(`](${REGISTRY.hub.url}/kpopcards/odds):`);
+    expect(on).toContain('[OtakuQuiz](https://bunnyverse.org/anime): OtakuQuiz at bunnyverse.org/anime');
     expect(on).toContain('sister site');
     expect(on).toContain('https://kpopquiz.org');
     expect(on).not.toMatch(/\d{3,}/);

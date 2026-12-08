@@ -9,6 +9,7 @@ import { formatCount } from '@/lib/utils';
 import { AnswerFirst } from '@/components/group/answer-first';
 import { getGroupNameAllGame, getGroupBlindtestInfo } from '@/lib/db/queries/group-hub';
 import { getGroupContentDate, formatContentMonth } from '@/lib/db/queries/group-freshness';
+import { hubPublishedCount } from '@/lib/seo/hub-count';
 import { safeFetch } from '@/lib/error-handling';
 import { getOverriddenFacts } from '@/lib/trivia/facts';
 import { TRIVIA_MIN_FACTS } from '@/lib/db/queries/trivia';
@@ -189,12 +190,15 @@ export function generateGroupTriviaMetadata(group: Group, factCount: number): Me
 // ------------------------------------------------------------------
 
 export async function GroupTriviaPage({ group, variant }: { group: Group; variant?: TriviaVariant }): Promise<React.ReactElement> {
-  const [uniqueFacts, nameAllGame, blindtest, contentDate] = await Promise.all([
+  const [uniqueFacts, nameAllGame, blindtest, contentDate, published] = await Promise.all([
     variant ? Promise.resolve([...variant.facts] as TriviaFact[]) : safeFetch(getOverriddenFacts(group.id, group.slug), [] as TriviaFact[], '[group-trivia] getOverriddenFacts'),
     // W8: the same two live counts the quiz page uses, so both pages answer identically.
     variant ? Promise.resolve(null) : safeFetch(getGroupNameAllGame(group.id), null, '[group-trivia] getGroupNameAllGame'),
     variant ? Promise.resolve({ qualifies: false, songs: 0 }) : safeFetch(getGroupBlindtestInfo(group.id), { qualifies: false, songs: 0 }, '[group-trivia] getGroupBlindtestInfo'),
     safeFetch(getGroupContentDate(group.id), null, '[group-trivia] getGroupContentDate'),
+    // SEO-2 P1 (rulebook 4.2, one value per page): the quiz count is the published quizzes the hub lists and the share card of this page prints
+    // (/api/og/group/{slug}: lib/seo/hub-count.ts, the length of getHubQuizzes), never groups.quiz_count (it also counts drafts and removed quizzes). A failed read is null.
+    variant ? Promise.resolve(undefined) : hubPublishedCount(group.id),
   ]);
 
   // The same floor as the route's metadata gate and the sitemap (one constant, never a copy).
@@ -228,11 +232,11 @@ export async function GroupTriviaPage({ group, variant }: { group: Group; varian
 
       {/* Hero */}
       <header className="trivia-hero">
+        {/* SEO-2 P1-G3 (rulebook 6.6, no group logo): the tile stays where the logo was (same layout), drawn as the group's initials. */}
         {variant?.logo ? <div className="trivia-hero-logo">{variant.logo}</div> : group.logo_url && (
           <div className="trivia-hero-logo">
             <GroupLogo
               groupName={group.name}
-              logoUrl={group.logo_url}
               displayColor={group.display_color}
               textColor={group.text_color}
               size={56}
@@ -261,19 +265,29 @@ export async function GroupTriviaPage({ group, variant }: { group: Group; varian
       {/* W8 - answer-first + query fan-out, same module as the quiz page so the two
           pages cannot drift into different answers for the same group. */}
       {variant ? null : (
+        // SEO-2 R1-G2 (rulebook 4.2, one value per page): the answer block says the same count as the stats row below and the share card, the
+        // published quizzes the hub lists, never groups.quiz_count; a failed read prints no count (quizzesRead false), as on the hub (hub.tsx).
         <AnswerFirst
-          group={group}
-          facts={{ memberCount: nameAllGame?.count ?? null, songCount: blindtest.songs }}
+          group={published === undefined ? group : { ...group, quiz_count: published ?? 0 }}
+          facts={{ memberCount: nameAllGame?.count ?? null, songCount: blindtest.songs, quizzesRead: published !== null }}
           seoIntro={group.seo_intro}
         />
       )}
 
       {/* Quick stats */}
       <div className="trivia-stats">
-        <div className="trivia-stat">
-          <div className="trivia-stat-num">{formatCount(group.quiz_count)}</div>
-          <div className="trivia-stat-label">quizzes</div>
-        </div>
+        {/* kpopquiz.org: the published count; a count the read cannot give, or 0, is left out, as on the share card. Another site's page (variant) keeps its row. */}
+        {published === undefined ? (
+          <div className="trivia-stat">
+            <div className="trivia-stat-num">{formatCount(group.quiz_count)}</div>
+            <div className="trivia-stat-label">quizzes</div>
+          </div>
+        ) : published !== null && published > 0 ? (
+          <div className="trivia-stat">
+            <div className="trivia-stat-num">{published.toLocaleString('en-US')}</div>
+            <div className="trivia-stat-label">{published === 1 ? 'quiz' : 'quizzes'}</div>
+          </div>
+        ) : null}
         <div className="trivia-stat">
           <div className="trivia-stat-num">{formatCount(group.total_plays)}</div>
           <div className="trivia-stat-label">plays</div>
