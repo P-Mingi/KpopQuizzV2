@@ -16,7 +16,9 @@
 #    VERCEL_ENV=preview only: no production build reaches this rule, before or after launch. See docs/o1/NETTOYAGES.md.
 # 4. A tag in the PR title (owner, 2026-12-07, VERCEL-BUDGET), carried by the squash or merge commit of main in
 #    VERCEL_GIT_COMMIT_MESSAGE: [deploy: kpop], [deploy: anime], [deploy: hub] (and [deploy: games]), or several
-#    separated by commas. A project builds only if it is named. A tag that names no known project counts as no tag.
+#    separated by commas. A project builds only if it is named. [deploy: none] builds no project (owner, 2026-12-08,
+#    ADS-READY-1 decision 6), for a change with no effect on the sites; next to a project name, none is ignored and the
+#    named projects build. A tag that names no known project counts as no tag.
 #    With no tag, the file rules of point 2 decide. docs/o1/OWNER-VERCEL-BUDGET.md says how to tag and how to preview.
 set -u
 
@@ -39,8 +41,10 @@ fi
 tag=$(printf '%s' "${VERCEL_GIT_COMMIT_MESSAGE:-}" | grep -oiE '\[deploy:[^]]*\]' | head -n 1)
 if [ -n "$tag" ]; then
   named=""
+  none=""
   for k in $(printf '%s' "$tag" | sed -E 's/^\[[^:]*:(.*)\]$/\1/' | tr 'A-Z,' 'a-z '); do
     case "$k" in
+      none) none=1 ;;
       kpop) named="$named kpopquiz" ;;
       anime) named="$named otakuquiz" ;;
       hub) named="$named fandomverse" ;;
@@ -55,6 +59,7 @@ if [ -n "$tag" ]; then
       *) say "$project is not named in $tag, skip"; exit 0 ;;
     esac
   fi
+  if [ -n "$none" ]; then say "$tag: no project builds, skip"; exit 0; fi
   say "$tag names no known project, the file rules decide"
 fi
 

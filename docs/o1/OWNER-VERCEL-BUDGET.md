@@ -15,6 +15,7 @@ Ce changement réduit les builds Vercel, dont le crédit partait trop vite. Il n
    - `[deploy: hub]` : seul fandomverse construit.
    - Plusieurs à la fois, séparés par des virgules : `[deploy: anime, hub]`.
    - `[deploy: games]` servira pour gamersquiz quand le projet existera.
+   - `[deploy: none]` : aucun projet ne construit (décision du 8 décembre 2026), pour un changement sans effet sur les sites, comme VERCEL-BUDGET lui-même. Écrit à côté d'un nom de projet (`[deploy: none, kpop]`), `none` est ignoré et seuls les projets nommés construisent.
    - Sans étiquette, ce sont les règles de fichiers du point 2 qui décident (et tout code modifié construit les trois projets).
    - Une étiquette qui ne nomme aucun projet connu compte comme absente.
 

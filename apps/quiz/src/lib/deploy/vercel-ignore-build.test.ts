@@ -189,6 +189,24 @@ describe('VERCEL-BUDGET: the [deploy: ...] tag of the PR title', () => {
     for (const project of ['kpopquiz', 'otakuquiz', 'fandomverse']) expect(at(project, 'no tag here', prev, head)).toBe(1);
     expect(run({ VERCEL_ENV: 'production', VERCEL_GIT_PREVIOUS_SHA: prev, VERCEL_GIT_COMMIT_SHA: head, VERCEL_GIT_COMMIT_MESSAGE: '[deploy: kpop]' })).toBe(1);
   });
+  // Owner, 2026-12-08 (ADS-READY-1 decision 6): [deploy: none] for a change with no effect on the sites.
+  it('[deploy: none] builds no project, code change or not, production or preview', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t6.ts': 't', 'apps/quiz/vercel.json': '{}' });
+    const msg = 'Merge pull request #302 from P-Mingi/o1/vbudget\n\nVERCEL-BUDGET [deploy: none]';
+    for (const project of ['kpopquiz', 'otakuquiz', 'fandomverse', 'gamersquiz']) {
+      expect(at(project, msg, prev, head)).toBe(0);
+      expect(at(project, 'x [Deploy: NONE]', prev, head, 'preview')).toBe(0);
+    }
+    expect(run({ VERCEL_ENV: 'production', VERCEL_GIT_PREVIOUS_SHA: prev, VERCEL_GIT_COMMIT_SHA: head, VERCEL_GIT_COMMIT_MESSAGE: '[deploy: none]' })).toBe(0);
+  });
+  it('next to a project name, none is ignored: the named projects build, the others skip', () => {
+    const prev = git('rev-parse', 'HEAD');
+    const head = commit({ 'apps/quiz/src/t7.ts': 't' });
+    expect(at('kpopquiz', '[deploy: none, kpop]', prev, head)).toBe(1);
+    expect(at('otakuquiz', '[deploy: none, kpop]', prev, head)).toBe(0);
+    expect(at('fandomverse', '[deploy: kpop, none]', prev, head)).toBe(0);
+  });
   it('the Preview of main on otakuquiz and fandomverse stays skipped whatever the tag', () => {
     const prev = git('rev-parse', 'HEAD');
     const head = commit({ 'apps/quiz/src/t5.ts': 't' });
