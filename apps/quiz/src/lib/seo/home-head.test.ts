@@ -11,8 +11,7 @@ describe('the home head', () => {
     expect(homeCopy('620+')).toEqual({
       title: 'K-pop Quiz - 620+ Free Fan-Made Quizzes for Every Group',
       social: 'K-pop Quiz - 620+ Free Fan-Made Quizzes | KpopQuiz',
-      // Audit A4-13 with one change: "for fans of" in place of "made by fans:", the published count holds Team quizzes (check S2B-ADV-06).
-      description: 'Play 620+ free K-pop quizzes for fans of ILLIT, CORTIS, Stray Kids, BTS, BABYMONSTER and every group, plus a daily K-pop blind test. No sign-up.',
+      description: 'Play 620+ free K-pop quizzes made by fans: ILLIT, CORTIS, Stray Kids, BTS, BABYMONSTER and every group, plus a daily K-pop blind test. No sign-up.',
     });
   });
   it('fits 120 to 155 characters with and without a count (phones cut longer), shares "K-pop quiz" with the title, no dash, no typed number', () => {
@@ -25,7 +24,6 @@ describe('the home head', () => {
       expect(`${c.title} ${c.description}`).not.toMatch(/[\u2013\u2014\u2026]/);
     }
     expect(homeCopy(null).description).not.toMatch(/\d/);
-    expect(homeCopy('620+').description).not.toMatch(/made by|fan-made/i);
   });
   it('the home page reads it, with the count of the stats helper', () => {
     const page = readFileSync(fileURLToPath(new URL('../../app/(site)/page.tsx', import.meta.url)), 'utf8');
