@@ -13,6 +13,7 @@ import { meetIdol } from '@/lib/cards/kc-idol';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
 import { PACK_SIZE } from '@/lib/cards/rules';
+import { shareImagePath } from '@/lib/cards/rhythm-view';
 import { paletteFor } from '@/lib/cards/ui-palette';
 import { withBasePath } from '@/lib/site/base-path';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
@@ -117,7 +118,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const showChip = prefs.sound && !chipGone && !sum;
   const dismissChip = (off: boolean): void => { markChipSeen(); setChipGone(true); if (off) setPrefs({ sound: false }); };
   const best = sum?.best;
-  const share = flags.invites && !demo && best && ri(best.r) >= 4 ? withBasePath(`/api/cards/share/${best.card.n}?f=story`) : null;
+  const share = flags.invites && !demo && best && ri(best.r) >= 4 ? withBasePath(shareImagePath(best.card.n, 'story')) : null;
   const onShare = (e: React.MouseEvent<HTMLAnchorElement>): void => {
     if (!share || typeof navigator === 'undefined' || !navigator.share) return;
     e.preventDefault();
