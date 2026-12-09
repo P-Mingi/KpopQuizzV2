@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 import { basicA11y, runAxe } from '../ux-v1/helpers/a11y';
+import { groupPhotoUrl } from '../../src/lib/ux-v1/a0/group-photos';
 import { loadTestEnv } from '../ux-v1/helpers/env';
 import { guardWrites } from '../ux-v1/helpers/guard';
 import { OWNER_DEVIATIONS } from '../ux-v1/helpers/landmarks';
@@ -210,9 +211,11 @@ for (const theme of THEMES) {
       await expect(res.getByRole('link', { name: 'Play the BLACKPINK blindtest' })).toHaveAttribute('href', '/blindtest/group-blackpink');
       await expect(res.getByTestId('pers-bias')).toHaveCount(0); // a group is not a bias
       // NETLINKS-1: public/idols is gone (SEO-2A A7-04). The only picture is the group's credited Commons photo from Storage (group-photos/<slug>.jpg),
-      // or none: the card then draws the typographic cover. Never a file of /idols/.
+      // or none: the card then draws the typographic cover. Never a file of /idols/. Exact: the pictures are the one groupPhotoUrl gives for BLACKPINK, or none.
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||= env.supabaseUrl ?? '';
+      const blackpinkPhoto = groupPhotoUrl('blackpink');
       const imgs = await res.locator('img').evaluateAll((els) => els.map((e) => (e as HTMLImageElement).getAttribute('src') ?? ''));
-      for (const src of imgs) expect(src, `picture ${src}`).toMatch(/^https:\/\/[^/]+\/storage\/v1\/object\/public\/images\/group-photos\/[a-z0-9-]+\.jpg$/);
+      expect(imgs, 'the pictures of the result card').toEqual(blackpinkPhoto ? [blackpinkPhoto] : []);
       await expect(page.locator('h1')).toHaveCount(1);
 
       // Shares are real or absent: the "same result" line and the distribution come and go together.

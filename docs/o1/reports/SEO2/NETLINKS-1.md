@@ -40,6 +40,16 @@ Aucune nouvelle URL indexable : pas de ligne TARGETS.md. Les pages credits reste
 - check-indexability et check-metadata-dupes : laisses a ORCH (donnees de production).
 - Zero tiret long, demi-cadratin, points de suspension ou emoji dans les lignes ajoutees : verifie par grep du diff.
 
+## 2b. Corrections de la relecture
+
+- a1.spec.ts et g5.spec.ts : assertions exactes. Elles lisent `groupPhotoUrl` (la fonction du composant) : si le groupe a une photo creditee et que l'adresse Storage est posee, exactement une image avec cette adresse (et l'alt pour a1) ; sinon zero image. TWICE et BLACKPINK n'ont pas de photo creditee (group-photo-credits.ts) : zero image attendue.
+- Refuse par la garde (fichiers qui ne sont pas a SEO2), donc NON appliques, a faire par ORCH ou le proprietaire :
+  - `docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs` ligne 12 : remplacer `cover: '/idols/BTS.jpg',` par `cover: '/logo-512.png',` (fichier qui existe). p5.spec.ts compare `SAMPLE_DRAFT.cover`, donc il passe avec l'une ou l'autre valeur.
+  - `scripts/apply-idol-images.ts` : apres `import * as fs from 'fs';`, ajouter `console.error('apply-idol-images.ts is disabled by NETLINKS-1: it writes the deleted /idols/ photo paths with the service key. Nothing was read or written.'); process.exit(1);` (avant la lecture de `.env.local`).
+  - `apps/quiz/e2e/o1/leak/link-allowlist.json` ligne 5 : pied de page, `"from": ["anime"]` au lieu de `["kpop", "anime"]` (comme docs/o1/contracts/link-allowlist.json).
+- Commentaires : en-tete de site-switch.tsx et commentaires de jsonld.ts corriges.
+- Constat hors lot : la violation axe color-contrast de l'accueil du hub (`.hub-h2-brand-tail`, styles/sites/hub/h2.css:74) existait deja ; ce diff ne touche aucun CSS. La ligne KpopCards du selecteur reste nofollow (non demande).
+
 ## 3. Demandes a ORCH
 
 - Aucune ligne a ajouter a `route-allowlist.ts` ni a son test : check:routes est vert tel quel.
@@ -51,6 +61,8 @@ Aucune nouvelle URL indexable : pas de ligne TARGETS.md. Les pages credits reste
 Comparaison des lignes `diff --git` de `ADS-READY-1-kpopquiz.patch` et `ADS-READY-1-cards.patch` avec les fichiers de ce lot : aucun fichier en commun.
 
 ## 5. Points ouverts
+
+- Pour le proprietaire : ces fichiers ecrivent encore des chemins /idols/ et n'ont pas ete modifies : `scripts/seed-name-all-games.ts` (ligne 669), `scripts/seed-this-or-that.ts`, `scripts/seed-expanded-games.ts`, `scripts/update-idol-images.sql`, `scripts/update-name-all-images.sql`. Aucun ne doit tourner avant le nettoyage des lignes de la base.
 
 - L'hypothese retenue pour "la meme liste que la page credits" : la liste existante du hub (photos stockees, idols Kpopdle, groupes Commons, Cards) plus les series OtakuQuiz. Le hub liste toutes les photos de series qui demandent un credit, pas seulement celles de la section Hot de l'accueil.
 - Le site switcher de kpopquiz.org vers le hub reste un saut nofollow (hors du domaine).
