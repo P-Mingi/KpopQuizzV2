@@ -4,6 +4,8 @@
 import type { CardVariant } from '@/lib/kpopcards/upgrade-contract';
 import type { SlimCard } from '@/lib/cards/ui-types';
 
+import { TypesFace } from './types-face';
+
 /** What a face receives: the card, the class names card-art.tsx puts on every face (edition, kind, rarity), and the collector options. */
 export interface CardFaceProps {
   card: SlimCard;
@@ -16,8 +18,8 @@ export interface CardFaceProps {
 
 export type CardFace = (p: CardFaceProps) => React.ReactElement;
 
-/** Lane E fills this map in wave 2. Empty in wave 1. */
-export const CARD_FACE_EXT: Partial<Record<CardVariant, CardFace>> = {};
+/** Lane E (wave 2): the four faces of the new types (types-face.tsx). A card without a variant never reaches this map. */
+export const CARD_FACE_EXT: Partial<Record<CardVariant, CardFace>> = { birthday: TypesFace, debut: TypesFace, fact: TypesFace, quiz: TypesFace };
 
 /** The face of a card's variant, or null when it has none or the variant has no entry (every card of today). */
 export function faceOf(card: Pick<SlimCard, 'variant'>): CardFace | null {
