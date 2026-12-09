@@ -59,11 +59,10 @@ export function Arrow(props: { size: number; stroke: string }): ReactElement {
 }
 
 /**
- * Caveat and Gaegu (the boards' hand fonts) are not in the repo, and the closest face that is, DM Sans 700, runs about 28% wider. Every size set in those two families is scaled by HAND_SCALE
- * so the line breaks of the boards hold; the comparison script gives the same faces the same `size-adjust`. Line heights stay in px of the board's own size.
- * Open point of the lane report: drop the real OFL files in and set HAND_SCALE to 1.
+ * Caveat and Gaegu (the boards' hand fonts) are now the real OFL files (INSTA-FONTS-1), so the hand sizes are the boards' own sizes: the scale is 1.
+ * It was 0.78 while DM Sans 700 stood in (about 28% wider). Kept as a single point so the template code and the comparison script (render-compare.mts) read one value.
  */
-export const HAND_SCALE = 0.78;
+export const HAND_SCALE = 1;
 export const hs = (n: number): number => Math.round(n * HAND_SCALE * 100) / 100;
 
 /** A dot grid as a crisp SVG tile (the boards' radial-gradient dots, which satori draws softer than Chrome). The dot sits at the tile centre. */
