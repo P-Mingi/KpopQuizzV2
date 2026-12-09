@@ -9,7 +9,7 @@ export interface CardFaceProps {
   card: SlimCard;
   className: string;
   /** The "S1 · 042/1050" line when the collector flag gave one, else absent. */
-  numberLine?: string | undefined;
+  numberLine?: string | null | undefined;
   /** The card is one the player does not own (the one rule for missing cards). */
   missing?: boolean | undefined;
 }

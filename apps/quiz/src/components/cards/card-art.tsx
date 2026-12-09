@@ -154,26 +154,43 @@ function KindChip({ card }: { card: Pick<SlimCard, 'kind' | 'part' | 'parts'> })
   return card.kind === 'event' ? <span className="c-kind">Event</span> : null;
 }
 
+/** What NET_CARDS_COLLECTOR adds to a face (lane D). Every field is optional and absent today: the markup is then the one of before the lot. */
+export interface CardFrontExt {
+  /** "S1 · 042/1050" for the plate (C2#5); absent keeps "0042". */
+  numberLine?: string | null | undefined;
+  /** The one rule for a card the player does not own (C2#10): dimmed art and "Missing" in the plate. */
+  missing?: boolean | undefined;
+  /** The Era finish (C2#4): the line printed on an Era card, "ERA · 2019 · KCON LA"; true prints "ERA" alone. Ignored on other editions. */
+  era?: string | true | null | undefined;
+}
+
+/** The two forms of the Era line: the whole line for a wide card and the year alone for a pocket on a phone (the container query picks one). */
+function eraParts(era: string | true): { long: string; short: string } {
+  const long = era === true ? 'ERA' : era;
+  return { long, short: long.split(' \u00B7 ').slice(0, 2).join(' ') };
+}
+
 /** The front of a card: the markup of the prototype's cardHTML (the rim of a Full Art, the rarity line under the name, the sheen and the glare). */
-export function CardFront({ card, className = '' }: { card: SlimCard; className?: string }): React.ReactElement {
+export function CardFront({ card, className = '', numberLine, missing, era }: { card: SlimCard; className?: string } & CardFrontExt): React.ReactElement {
   // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
   const ext = faceOf(card);
-  if (ext) return ext({ card, className });
+  if (ext) return ext({ card, className, numberLine, missing });
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
+  const eraText = era && card.edition === 'era' ? eraParts(era) : null;
   return (
-    <div className={`card r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''} ${className}`.trim()} style={{ '--a': p.a, '--b': p.b, '--c': p.c } as Vars}>
+    <div className={`card r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={{ '--a': p.a, '--b': p.b, '--c': p.c } as Vars}>
       <div className="c-in">
         {card.edition === 'full' ? <i className="c-rim" /> : null}
-        <div className="c-art"><Art card={card} /><i className="c-foil" /></div>
+        <div className="c-art"><Art card={card} /><i className="c-foil" />{eraText ? <span className="c-era" aria-hidden="true"><span className="el">{eraText.long}</span><span className="es">{eraText.short}</span></span> : null}</div>
         <KindChip card={card} />
         <div className="c-plate">
           <b className="c-name" style={{ '--nf': `${nameSize(card.name)}cqi` } as Vars}>{card.name}</b>
           {/* The one place the edition is named on a card, under the name, in the edition's own colour (v6: the Full Art line adds its rate). */}
-          <div className={`c-rar rc-${card.rarity}`}><Gem r={card.rarity} className="" /><span>{RARITY_LABEL[card.rarity]}</span>{card.rarity === 'L' && card.rate ? <em>{card.rate}</em> : null}</div>
+          <div className={`c-rar rc-${card.rarity}`}><Gem r={card.rarity} className="" /><span>{RARITY_LABEL[card.rarity]}</span>{card.rarity === 'L' && card.rate ? <em>{card.rate}</em> : null}{missing ? <b className="c-miss">Missing</b> : null}</div>
           <div className="c-meta">
             <span>{metaLine(card)}</span>
-            <span className="c-no">{card.num.slice(4)}</span>
+            <span className={`c-no${numberLine ? ' c-no-s' : ''}`}>{numberLine ?? card.num.slice(4)}</span>
           </div>
         </div>
         <i className="c-frame" /><i className="c-sheen" /><i className="c-glare" />
