@@ -57,11 +57,11 @@ export function RhythmInviteLanding({ peek }: { peek: InvitePeek }): React.React
     toast(r.already ? `You and ${r.friend} are already friends.` : `You and ${r.friend} are friends.`);
   };
   const guestSignIn = (): void => {
-    setPendingInvite(peek.code);
+    setPendingInvite(peek.code, nick, false);
     signIn({ title: 'Sign in to add a friend', sub: `Then you and ${nick} are friends. We never post for you.`, returnTo: kcPath.add(peek.code) });
   };
   const guestPack = (): void => {
-    setPendingInvite(peek.code);
+    setPendingInvite(peek.code, nick, true);
     router.push(`${kcPath.open('all')}?demo=1`);
   };
   return (
@@ -87,7 +87,7 @@ export function RhythmInviteLanding({ peek }: { peek: InvitePeek }): React.React
         <div className="kcu-landing-act">
           {demo ? <button type="button" className="btn-primary xl" id="kcu-landing-pack" onClick={guestPack}>Open a free pack</button> : null}
           <button type="button" className={demo ? 'btn-outline' : 'btn-primary xl'} id="kcu-landing-signin" onClick={guestSignIn}>Sign in to add {nick}</button>
-          <span className="why">{demo ? `Open a free pack, no account needed. Sign in after to keep your cards and become friends with ${nick}.` : `You become friends with ${nick} once you are signed in.`}</span>
+          <span className="why">{demo ? `Open a free pack, no account needed. Sign in after to keep your cards, then add ${nick} as a friend.` : `You become friends with ${nick} once you are signed in.`}</span>
         </div>
       ) : <p className="fr-note" role="status">Loading.</p>}
       {err ? <p className="fr-err" role="alert" id="kcu-landing-err">{err}</p> : null}
