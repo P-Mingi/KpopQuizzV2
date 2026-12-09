@@ -1,0 +1,239 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "txt",
+ "name": "TOMORROW X TOGETHER",
+ "members": [
+  {
+   "slug": "beomgyu-txt",
+   "name": "Beomgyu",
+   "status": "adult",
+   "commons_category": "Category:Choi Beom-gyu",
+   "held_live": 4,
+   "held_pending": 1,
+   "free_slots": 1,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "file type image/svg+xml": 1,
+    "the title says it is not a photo of a person": 1,
+    "the photo date is known to the year only": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Beomgyu signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 187 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "huening-kai-txt",
+   "name": "Huening Kai",
+   "status": "adult",
+   "commons_category": "Category:HueningKai",
+   "held_live": 1,
+   "held_pending": 2,
+   "free_slots": 3,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "file type video/webm": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "(4K) 휴닝바히에·휴닝카이 '휴닝가 패션위크 나들이' - HUENING BAHIYYIH& HUENING KAI Seoul Fashion Week.webm",
+     "reasons": [
+      "file type video/webm"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "soobin-txt",
+   "name": "Soobin",
+   "status": "adult",
+   "commons_category": "Category:Choi Soo-bin",
+   "held_live": 5,
+   "held_pending": 1,
+   "free_slots": 0,
+   "files_read": 5,
+   "candidates": 1,
+   "candidates_review": 0,
+   "out": 4,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "same photo occasion as a larger candidate": 2,
+    "already in the catalog data of the game": 1,
+    "the title says it is not a photo of a person": 1,
+    "the photo date is known to the year only": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Choi Soo-bin at POLÈNE photocall in 2026 (3).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Choi_Soo-bin_at_POLÈNE_photocall_in_2026_(3).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "K-POPIT 케이팝잇",
+     "author_url": "https://www.youtube.com/channel/UCY9QGuU9mBLBp_OCRNKeVSw",
+     "credit_line": "Photo 6 by K-POPIT 케이팝잇, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2026-06-28",
+     "date_precision": "day",
+     "width": 998,
+     "height": 1242,
+     "window_width": 803,
+     "small_2x": false,
+     "sha1": "14f4df2b17f9315d024118226cd50ee08a49570c",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Choi Soo-bin at POLÈNE photocall in 2026 (1).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-06-28)"
+     ]
+    },
+    {
+     "file": "Choi Soo-bin at POLÈNE photocall in 2026 (2).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Choi Soo-bin at POLÈNE photocall in 2026.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-06-28)"
+     ]
+    },
+    {
+     "file": "Soobin signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 133 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "taehyun-txt",
+   "name": "Taehyun",
+   "status": "adult",
+   "commons_category": "Category:Kang Tae-hyun",
+   "held_live": 1,
+   "held_pending": 2,
+   "free_slots": 3,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1,
+    "the photo date is known to the year only": 1,
+    "too small for a card": 1,
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Taehyun signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 192 px window)"
+     ]
+    },
+    {
+     "file": "Кан Тэхён.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "yeonjun-txt",
+   "name": "Yeonjun",
+   "status": "adult",
+   "commons_category": "Category:Choi Yeon-jun",
+   "held_live": 5,
+   "held_pending": 2,
+   "free_slots": 0,
+   "files_read": 4,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 4,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 3,
+    "the photo date is known to the year only": 3,
+    "too small for a card": 3,
+    "file type image/svg+xml": 2,
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "No Labels - Part 01 logo.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 286 px window)"
+     ]
+    },
+    {
+     "file": "NO LABELS PART 01-Trunk Shorts Ver.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Yeonjun signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 186 px window)"
+     ]
+    },
+    {
+     "file": "Yeonjun signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 153 px window)"
+     ]
+    }
+   ]
+  }
+ ]
+}

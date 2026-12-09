@@ -1,0 +1,1195 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "twice",
+ "name": "TWICE",
+ "members": [
+  {
+   "slug": "chaeyoung-twice",
+   "name": "Chaeyoung",
+   "status": "adult",
+   "commons_category": "Category:Chaeyoung",
+   "held_live": 7,
+   "held_pending": 1,
+   "free_slots": 0,
+   "files_read": 21,
+   "candidates": 1,
+   "candidates_review": 0,
+   "out": 20,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 17,
+    "too small for a card": 3,
+    "the title says it is not a photo of a person": 2,
+    "age on the photo date not proven": 2,
+    "file type image/svg+xml": 1,
+    "already in the catalog data of the game": 1,
+    "same photo occasion as a larger candidate": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Son Chaeyoung (손채영) 01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Son_Chaeyoung_(손채영)_01.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "Pearly Gates Korea",
+     "author_url": null,
+     "credit_line": "Photo 6 by Pearly Gates Korea, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2023-08-31",
+     "date_precision": "day",
+     "width": 956,
+     "height": 1688,
+     "window_width": 956,
+     "small_2x": false,
+     "sha1": "f00b32cfee053630ef0be3901e4c17830b65d701",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Chaeyoung signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "too small for a card (a 213 px window)"
+     ]
+    },
+    {
+     "file": "Signature Son Chaeyoung.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "too small for a card (a 209 px window)"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Dahyun at Guam K-pop Festival 'Yes or Yes' on December 1, 2018 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Dahyun at Guam K-pop Festival 'Yes or Yes' on December 1, 2018 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Nayeon at Idol Star Athletics Championships on January 7, 2019 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Nayeon at Idol Star Athletics Championships on January 7, 2019 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Tzuyu at Gaon Awards on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu and Son Chae-young in a showcase on April 29, 2018.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Dahyun and Chaeyoung at Idol Star Athletics Championships on January 7, 2019 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Dahyun and Chaeyoung at Idol Star Athletics Championships on January 7, 2019 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "too small for a card (a 294 px window)"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (1).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (4).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Sana, Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019 (1).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Son Chaeyoung (손채영) 02.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2023-08-31)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "dahyun-twice",
+   "name": "Dahyun",
+   "status": "adult",
+   "commons_category": "Category:Dahyun",
+   "held_live": 9,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 13,
+   "candidates": 2,
+   "candidates_review": 0,
+   "out": 11,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 9,
+    "file type image/svg+xml": 1,
+    "the title says it is not a photo of a person": 1,
+    "age on the photo date not proven": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Dahyunsign.png",
+     "page": "https://commons.wikimedia.org/wiki/File:Dahyunsign.png",
+     "verdict": "candidate",
+     "licence": "CC BY-SA 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "share_alike": true,
+     "author": "Little Fairy",
+     "author_url": "https://commons.wikimedia.org/w/index.php?title=User:Little_Fairy&amp;action=edit&amp;redlink=1",
+     "credit_line": "Photo 6 by Little Fairy, CC BY-SA 4.0, via Wikimedia Commons, cropped. This card is shared under CC BY-SA 4.0.",
+     "date": "2020-03-18",
+     "date_precision": "day",
+     "width": 1200,
+     "height": 667,
+     "window_width": 431,
+     "small_2x": true,
+     "sha1": "513cf330edac6058fdc08c888eda2edbf516263c",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "20180214 트와이스 다현 이특 가온차트 레드카펫 (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:20180214_트와이스_다현_이특_가온차트_레드카펫_(1).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "f2.8",
+     "author_url": null,
+     "credit_line": "Photo 6 by f2.8, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2018-02-14",
+     "date_precision": "day",
+     "width": 1200,
+     "height": 600,
+     "window_width": 388,
+     "small_2x": true,
+     "sha1": "3b0b58147869d4a98ee6bd0f80374308f3b6f5a6",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Dahyun signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)"
+     ]
+    },
+    {
+     "file": "Dahyunsign.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 10.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 12.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 3.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 9.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "170629 김포공항 출국 트와이스 사나 모모 쯔위 2.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Dahyun at Guam K-pop Festival 'Yes or Yes' on December 1, 2018 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Dahyun at Guam K-pop Festival 'Yes or Yes' on December 1, 2018 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Dahyun and Chaeyoung at Idol Star Athletics Championships on January 7, 2019 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Dahyun and Chaeyoung at Idol Star Athletics Championships on January 7, 2019 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "jeongyeon-twice",
+   "name": "Jeongyeon",
+   "status": "adult",
+   "commons_category": "Category:Jeongyeon",
+   "held_live": 7,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 20,
+   "candidates": 4,
+   "candidates_review": 0,
+   "out": 16,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 9,
+    "same photo occasion as a larger candidate": 4,
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 2,
+    "already in the catalog data of the game": 2,
+    "file type image/svg+xml": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Jeongyeon in 2019 2.png",
+     "page": "https://commons.wikimedia.org/wiki/File:Jeongyeon_in_2019_2.png",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "Marie Claire Korea",
+     "author_url": null,
+     "credit_line": "Photo 6 by Marie Claire Korea, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2019-11-05",
+     "date_precision": "day",
+     "width": 2362,
+     "height": 1528,
+     "window_width": 988,
+     "small_2x": false,
+     "sha1": "68be3d854fb81c3bbd3a0fbdb2eb734eb4560097",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "Yoo Jeong-yeon at Lotte Family Concert on May 20, 2017 (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Yoo_Jeong-yeon_at_Lotte_Family_Concert_on_May_20,_2017_(1).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "월아조운's",
+     "author_url": "http://mcjoun.tistory.com/",
+     "credit_line": "Photo 6 by 월아조운's, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2017-05-20",
+     "date_precision": "day",
+     "width": 780,
+     "height": 1184,
+     "window_width": 766,
+     "small_2x": false,
+     "sha1": "0e203a70eb3912587e01d9d4167760e46ddd65c5",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "Yoo Jeong-yeon at Twiceland Encore Concert in Seoul on June 17, 2017.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Yoo_Jeong-yeon_at_Twiceland_Encore_Concert_in_Seoul_on_June_17,_2017.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "월아조운's",
+     "author_url": "http://mcjoun.tistory.com/",
+     "credit_line": "Photo 6 by 월아조운's, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2017-06-17",
+     "date_precision": "day",
+     "width": 752,
+     "height": 1228,
+     "window_width": 752,
+     "small_2x": false,
+     "sha1": "0074ab8863d90455e14c8dc3df9afdbd56fc5594",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 4,
+     "file": "Yoo Jeong-yeon at Twice Sudden Attack Fan Meeting on March 25, 2017 (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Yoo_Jeong-yeon_at_Twice_Sudden_Attack_Fan_Meeting_on_March_25,_2017_(1).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "월아조운's",
+     "author_url": "http://mcjoun.tistory.com/",
+     "credit_line": "Photo 6 by 월아조운's, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2017-03-25",
+     "date_precision": "day",
+     "width": 717,
+     "height": 963,
+     "window_width": 623,
+     "small_2x": true,
+     "sha1": "440ae1ba9277d0f33115c4c98f283538a9fac11a",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Jeongyeon signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 236 px window)"
+     ]
+    },
+    {
+     "file": "Yoo Jeongyeon signature.webp",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 257 px window)"
+     ]
+    },
+    {
+     "file": "Jeongyeon in 2019 1 (derived).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Yoo Jeong-yeon at Lotte Family Concert on May 20, 2017 (2).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2017-05-20)"
+     ]
+    },
+    {
+     "file": "Yoo Jeong-yeon at Twice Sudden Attack Fan Meeting on March 25, 2017 (2).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2017-03-25)"
+     ]
+    },
+    {
+     "file": "Yoo Jeong-yeon at Twice Sudden Attack Fan Meeting on March 25, 2017 (3).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2017-03-25)"
+     ]
+    },
+    {
+     "file": "Jeongyeon in 2019 1.png",
+     "reasons": [
+      "same photo occasion as a larger candidate (2019-11-05)"
+     ]
+    },
+    {
+     "file": "Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (1).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (4).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Sana, Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019 (1).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Twice Mina and Jeongyeon at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "jihyo-twice",
+   "name": "Jihyo",
+   "status": "adult",
+   "commons_category": null,
+   "held_live": 5,
+   "held_pending": 1,
+   "free_slots": 0,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "mina-twice",
+   "name": "Mina",
+   "status": "adult",
+   "commons_category": "Category:Mina Myoui",
+   "held_live": 8,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 9,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 9,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 7,
+    "too small for a card": 3,
+    "the title says it is not a photo of a person": 2,
+    "file type image/svg+xml": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Mina signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 315 px window)"
+     ]
+    },
+    {
+     "file": "Mina signature.webp",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 238 px window)"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Mina at Gaon Awards red carpet on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "too small for a card (a 294 px window)"
+     ]
+    },
+    {
+     "file": "Twice in Seattle 2026 - TWICE. Momo and Mina (55044092512).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Twice Mina and Jeongyeon at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Twice Nayeon and Mina at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Twice Tzuyu and Mina at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "momo-twice",
+   "name": "Momo",
+   "status": "adult",
+   "commons_category": "Category:Momo Hirai",
+   "held_live": 7,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 8,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 8,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 5,
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 2,
+    "file type image/svg+xml": 1,
+    "file type video/webm": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Momo signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 93 px window)"
+     ]
+    },
+    {
+     "file": "Momo signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 240 px window)"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (1).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (2).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (3).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Jeongyeon, Chaeyoung and Momo at Asian Artist Awards on November 28, 2018 (4).jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Twice in Seattle 2026 - TWICE. Momo and Mina (55044092512).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "“동화 속 공주처럼”...-트와이스 ‘-모모’, 완벽 코스프레 (디패짤).webm",
+     "reasons": [
+      "file type video/webm"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "nayeon-twice",
+   "name": "Nayeon",
+   "status": "adult",
+   "commons_category": "Category:Nayeon",
+   "held_live": 7,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 6,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 6,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 5,
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1,
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Nayeon signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 75 px window)"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Nayeon at Idol Star Athletics Championships on January 7, 2019 (1).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Nayeon at Idol Star Athletics Championships on January 7, 2019 (2).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Sana, Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019 (1).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Twice Nayeon and Mina at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sana-twice",
+   "name": "Sana",
+   "status": "adult",
+   "commons_category": "Category:Sana Minatozaki",
+   "held_live": 2,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 9,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 9,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 6,
+    "the title says it is not a photo of a person": 3,
+    "too small for a card": 3,
+    "file type image/svg+xml": 1,
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Sana signature.jpg",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 213 px window)"
+     ]
+    },
+    {
+     "file": "Sana signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 280 px window)"
+     ]
+    },
+    {
+     "file": "Sana signature.webp",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 213 px window)"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 10.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 12.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 3.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "160618 TWICELAND ENCORE CONCERT 2nd 9.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "170629 김포공항 출국 트와이스 사나 모모 쯔위 2.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Sana, Chaeyoung, Jeongyeon and Nayeon at Gaon Awards on January 23, 2019 (1).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "tzuyu-twice",
+   "name": "Tzuyu",
+   "status": "adult",
+   "commons_category": "Category:Tzuyu",
+   "held_live": 6,
+   "held_pending": 2,
+   "free_slots": 0,
+   "files_read": 39,
+   "candidates": 4,
+   "candidates_review": 0,
+   "out": 35,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "age on the photo date not proven": 29,
+    "listed under several members of these groups: not a solo photo": 3,
+    "same photo occasion as a larger candidate": 2,
+    "already in the catalog data of the game": 1,
+    "no readable photo date on Commons": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "TWICE's Chou Tzuyu on the set of 22SS PEARLY GATES X TWICE TV CF 'BEHIND FILM' 11.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:TWICE's_Chou_Tzuyu_on_the_set_of_22SS_PEARLY_GATES_X_TWICE_TV_CF_'BEHIND_FILM'_11.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "파리게이츠",
+     "author_url": null,
+     "credit_line": "Photo 6 by 파리게이츠, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2022-03-14",
+     "date_precision": "day",
+     "width": 1060,
+     "height": 2110,
+     "window_width": 1060,
+     "small_2x": false,
+     "sha1": "3515c6638fd647dee3a6a7bf12f37c41ac591a95",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "171030 트와이스 LIKEY 쇼케이스 쯔위 (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:171030_트와이스_LIKEY_쇼케이스_쯔위_(1).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "월아조운's",
+     "author_url": null,
+     "credit_line": "Photo 6 by 월아조운's, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2017-10-30",
+     "date_precision": "day",
+     "width": 960,
+     "height": 1443,
+     "window_width": 933,
+     "small_2x": false,
+     "sha1": "ceccb74071fae19496135cb4db647bba6915d66d",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "180717 열린음악회 트와이스 (18).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:180717_열린음악회_트와이스_(18).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "월아조운",
+     "author_url": null,
+     "credit_line": "Photo 6 by 월아조운, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2018-07-17",
+     "date_precision": "day",
+     "width": 700,
+     "height": 1000,
+     "window_width": 647,
+     "small_2x": false,
+     "sha1": "ddc4876cec8fc4d98b5ed8c659b07cea7b6633f1",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 4,
+     "file": "Tzuyu in 2017(2).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Tzuyu_in_2017(2).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "McJoun",
+     "author_url": null,
+     "credit_line": "Photo 6 by McJoun, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2017-12-16",
+     "date_precision": "day",
+     "width": 960,
+     "height": 639,
+     "window_width": 413,
+     "small_2x": true,
+     "sha1": "ce01c515164f5ad4370b520b3096215e19b31510",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "7-ELEVEN品牌大使 周子瑜 三杯蛤蠣飯糰.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "151208. 2015 KBO 골든 글러브 시상식. 70.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chaeyoung and Tzuyu at Gaon Awards on January 23, 2019.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu and Son Chae-young in a showcase on April 29, 2018.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Twice Tzuyu and Mina at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase (1).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 21.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 23.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 25.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 26.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 28.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 29.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151020 트와이스 - 데뷔 쇼케이스 TWICE - Debut Showcase 30.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151208. 2015 KBO 골든 글러브 시상식. 28 (2).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151208. 2015 KBO 골든 글러브 시상식. 31.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "151208. 2015 KBO 골든 글러브 시상식. 34 (2).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "16.04.28 트와이스 던킨도너츠 강남본점 치얼업 콤보 이벤트 7.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "160526 카이스트 축제 트와이스 쯔위 4.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "17.05.26 뮤직뱅크 TWICE 쯔위 (4).jpg",
+     "reasons": [
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "170122 트와이스 팬미팅 쯔위 미나 1.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "20161119 트와이스 멜론뮤직어워드 (1) (cropped).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "20161119 트와이스 멜론뮤직어워드 (1).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu at Twice Sudden Attack Fan Meeting on March 25, 2017 (2).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu at Twice Sudden Attack Fan Meeting on March 25, 2017 (3).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu at Twiceland Encore Concert in Seoul on June 17, 2017.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu performing at SAC 2016 01.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu performing at SAC 2016 02.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Chou Tzu-yu performing at SAC 2016 04.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Twice Tzuyu at KCON 2016 LA fan engagement (cropped).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Twice Tzuyu at KCON 2016 LA fan engagement.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "TWICE's Chou Tzuyu on the set of 22SS PEARLY GATES X TWICE TV CF 'BEHIND FILM' 11 (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2022-03-14)"
+     ]
+    },
+    {
+     "file": "TWICE's Chou Tzuyu on the set of 22SS PEARLY GATES X TWICE TV CF 'BEHIND FILM' 12.png",
+     "reasons": [
+      "same photo occasion as a larger candidate (2022-03-14)"
+     ]
+    },
+    {
+     "file": "Tzuyu 160227 (2).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Tzuyu 160227 (3).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Tzuyu 160227.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    }
+   ]
+  }
+ ]
+}
