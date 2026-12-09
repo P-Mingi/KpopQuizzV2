@@ -41,7 +41,7 @@ attendue, ne passe pas au fichier suivant : dis-le à Claude.
 
 Autre façon, si tu préfères : `psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f docs/pending-migrations/cards/<fichier>.sql`
 
-Le code fusionné marche avec le SQL de 127 comme avec celui de 132 : tu peux appliquer le SQL avant ou après la fusion. Je te recommande avant.
+Applique le SQL avant la fusion. Le code fusionné marche avec le SQL de 127 comme avec celui de 132, mais dès la fusion l'aide et la page des chances annoncent les nouveaux prix et la garantie Full Art : seul le SQL les applique. Fusionner d'abord laisserait ces textes faux jusqu'au SQL.
 
 Retour arrière : dans l'ordre inverse (138, 137, ... 131), un fichier `.rollback.sql` à la fois. Chaque retour arrière remet les anciens corps
 (md5 vérifié) et supprime ce que le fichier avait créé. Il refuse, sans rien changer, quand il ferait perdre des données de joueur (il dit combien).

@@ -59,6 +59,8 @@ export function DropRates({ odds, rules = null }: { odds: CatalogOdds | null; ru
           {/* Lots 3 and 4 (lane ECON): the guarantee, the missing half and the economy, in plain sentences. */}
           <li>{dupBiasRule()} {dupBiasExempt()}</li>
           <li>{econ.pity}</li>
+          {/* CARDS-UPGRADE-1 (file 132): the Full Art guarantee, the same sentence as the Help. */}
+          <li>{econ.fullArt}</li>
           <li>{econ.half}</li>
           <li>{econ.timer}</li>
           <li>{econ.craft}</li>
