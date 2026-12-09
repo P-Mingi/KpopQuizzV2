@@ -1,14 +1,36 @@
 // CARDS-WEEK1: captures and structural accessibility checks of the screens the lot touched, at 390 and 1280, reduced motion, against the fixture dev server
 // (next dev with CARDS_UI_FIXTURE=1, the seeded mock). Run from apps/quiz: KC_BASE_URL=http://localhost:3320 node e2e/o1/CARDS/kpopcards/week1-shots.mjs <outdir>
-// No axe package is installed (and none may be added): the checks below are the ones axe would flag on these screens (names, labels, table headers, dialog focus).
+// axe-core is resolved the way e2e/ux-v1/helpers/a11y.ts runAxe does (eslint-config-next -> eslint-plugin-jsx-a11y -> axe-core, no dependency added) and run on every
+// screen; serious and critical violations are recorded per screen. The structural checks below are kept next to it.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { chromium } from '@playwright/test';
 
 const BASE = process.env.KC_BASE_URL || 'http://localhost:3320';
 const OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];
+const axeResults = [];
+const axePath = () => {
+  try {
+    const cfg = fs.realpathSync(path.join(process.cwd(), 'node_modules/eslint-config-next'));
+    const plugin = createRequire(path.join(cfg, 'index.js')).resolve('eslint-plugin-jsx-a11y');
+    return createRequire(plugin).resolve('axe-core');
+  } catch { return null; }
+};
+const AXE = axePath();
+/** Serious and critical axe violations of the page as it is now: id, impact, node count and the first targets. */
+const runAxe = async (page, screen, w) => {
+  if (!AXE) { note(`axe ${screen} ${w}: axe-core resolved`, false); return; }
+  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ path: AXE });
+  const v = await page.evaluate(async () => {
+    const r = await window.axe.run(document, { resultTypes: ['violations'] });
+    return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => ({ id: x.id, impact: x.impact, count: x.nodes.length, targets: x.nodes.slice(0, 4).map((n) => n.target.join(' ')) }));
+  });
+  axeResults.push({ screen, width: w, violations: v });
+  note(`axe ${screen} ${w}: no serious or critical violation`, v.length === 0, v.map((x) => `${x.id}/${x.impact} x${x.count} ${x.targets.join(' | ')}`).join('; '));
+};
 const note = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(ok ? 'PASS' : 'FAIL', name, detail); };
 
 const structural = () => {
@@ -31,7 +53,7 @@ const browser = await chromium.launch(process.env.KC_CHROMIUM ? { executablePath
 for (const [w, h] of [[390, 844], [1280, 860]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', timezoneId: 'America/Los_Angeles', locale: 'en-GB' });
   const page = await ctx.newPage();
-  const shot = async (name) => { await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${name}-${w}.png`), fullPage: true }); };
+  const shot = async (name) => { await page.waitForTimeout(500); await runAxe(page, name, w); await page.screenshot({ path: path.join(OUT, `${name}-${w}.png`), fullPage: true }); };
   const check = async (name, extra) => {
     const r = await page.evaluate(structural);
     note(`${name} ${w}: names, labels, alt, th`, r.bad.length === 0, r.bad.join('; '));
@@ -117,4 +139,5 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
 }
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
+fs.writeFileSync(path.join(OUT, 'axe.json'), JSON.stringify(axeResults, null, 1));
 console.log(`${results.filter((r) => r.ok).length} pass, ${results.filter((r) => !r.ok).length} fail`);

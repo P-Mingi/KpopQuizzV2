@@ -1203,7 +1203,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .rank .who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bvc .rank .who small{display:block;font-size:12.5px;color:var(--txt2)}
 .bvc .rank .who .bar{height:6px;margin-top:6px}
-.bvc .you{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:800;vertical-align:2px}
+.bvc .you{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--brand-btn-h);color:#fff;font-size:12.5px;font-weight:800;vertical-align:2px}
 .bvc .rank .sc{display:flex;gap:4px}
 .bvc .rank .sc span{width:30px}
 .bvc .rank .pct{font-weight:800;font-size:16px;min-width:52px;text-align:right}
