@@ -60,6 +60,7 @@ Every lane cites `CONTRACT.md`, `naming.md`, `LANES.md` and `defaults.md`. `cont
 | SEO2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `flags-env.md`, `LANES.md`, `defaults.md` |
 | BOG1 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | BOG2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| INSTA | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 
 ## 2. What the files assign to each lane
 
@@ -108,6 +109,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | SEO2 | none | none | none | none | none | NET_UGC_FLOOR | none |
 | BOG1 | none | none | none | none | none | none | none |
 | BOG2 | none | none | none | none | none | none | none |
+| INSTA | none | none | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
 the rows 8, 23 and 23b blocks built by a second lane (the owner cell's parenthesis: O5's This or that bonus on row
@@ -216,3 +218,4 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **SEO2**: `flags-env.md` 3 (the flag NET_UGC_FLOOR, audit A7-06); lot SEO-2 (the SEO of kpopquiz.org and bunnyverse.org after the November 2026 Google update, PRs SEO-2A and SEO-2B), spec `Claude outputs/seo2/SEO-2-prompt.txt` and its audits A1 to A7 (owner request of 2026-11-27).
 - **BOG1**: nothing beyond the four; BRAND-OG-1 lane 1 (the hub icons, the Big mark share images, the og routes), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **BOG2**: nothing beyond the four; BRAND-OG-1 lane 2 (the unverified picture paths A and D, the og tests 1 to 6), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
+- **INSTA**: nothing beyond the four; lot INSTA-1 (the kpopVerse Instagram account: queue, renderer, admin panel, publisher, birthday import; its flags are in the INSTA-1 block at the end of the flags contract), spec `Claude outputs/insta/INSTA-1-prompt.txt` with I2-CONTENT.md and I3-AUTOMATION.md (owner request of 2026-12-07).

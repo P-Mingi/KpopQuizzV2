@@ -105,6 +105,26 @@
     {
       "path": "/api/cron/cards-push",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/insta-birthdays",
+      "schedule": "30 6 * * 1"
+    },
+    {
+      "path": "/api/cron/insta-publish",
+      "schedule": "7,22,37,52 * * * *"
+    },
+    {
+      "path": "/api/cron/insta-schedule",
+      "schedule": "0 18 * * 0"
+    },
+    {
+      "path": "/api/cron/insta-insights",
+      "schedule": "17 */6 * * *"
+    },
+    {
+      "path": "/api/cron/insta-ideas",
+      "schedule": "15 5 * * *"
     }
   ]
 }
