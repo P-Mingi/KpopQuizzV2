@@ -6,6 +6,7 @@ import { RhythmInviteLanding } from '@/components/cards/rhythm-invite-landing';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
 import { inviteCodeOk } from '@/lib/cards/rhythm-view';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
+import { invitePeek } from '@/lib/kpopcards/server-upgrade';
 import { robotsFor } from '@/lib/site/indexing';
 
 import type { InvitePeek } from '@/lib/kpopcards/upgrade-contract';
@@ -17,10 +18,10 @@ export const dynamicParams = true;
 
 interface Props { params: Promise<{ code: string }> }
 
-/** The inviter's public peek. Lane A's server-upgrade.ts will give invitePeek(code); until it exists the fixture build answers a fixed example and any other build a link that does not work. */
+/** The inviter's public peek: lane A's invitePeek(code) (cards_invite_peek, 137), never throwing. The fixture build answers a fixed example. */
 async function readPeek(code: string): Promise<InvitePeek> {
   if (cardsFixtureOn()) return { code, valid: true, nickname: 'mingi', cards: [] };
-  return { code, valid: false, nickname: null, cards: [] };
+  return invitePeek(code);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

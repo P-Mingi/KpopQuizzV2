@@ -65,7 +65,7 @@ export const statusOf = (e: ApiError): number => ERROR_STATUS[e.error];
 const GENDER_THEME: Record<string, ThemeId | undefined> = { girl: 'girls', boy: 'boys' };
 
 /** The catalog as a World: the theme of each group and idol, the way cards_theme_of (110) decides it. Pure. */
-export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Partial<Pick<CatalogPayload, 'panoramas' | 'retired'>>, types: ReadonlyMap<string, string>): World {
+export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Partial<Pick<CatalogPayload, 'panoramas' | 'retired' | 'variants'>>, types: ReadonlyMap<string, string>): World {
   const entities: UiEntity[] = cat.entities.map((e) => ({
     id: e.id, kind: e.kind, name: e.name, group: e.group, debutYear: e.debutYear, sortKey: e.sortKey, lockReasons: e.lockReasons, ...(e.endYear !== undefined ? { endYear: e.endYear } : {}),
     ...(e.locked ? { locked: true as const } : {}),
@@ -93,7 +93,8 @@ export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Part
     }
   }
   // Lot 7: the panoramas of the catalog (absent before file 118: then no answer carries a panorama).
-  return { cards, entities, themeOf, ...(cat.panoramas ? { panoramas: cat.panoramas } : {}), ...(cat.retired?.length ? { retired: cat.retired as unknown as UiCard[] } : {}) };
+  return { cards, entities, themeOf, ...(cat.panoramas ? { panoramas: cat.panoramas } : {}), ...(cat.retired?.length ? { retired: cat.retired as unknown as UiCard[] } : {}),
+    ...(cat.variants?.length ? { variants: cat.variants as unknown as UiCard[] } : {}) };
 }
 
 let cachedWorld: { at: number; world: World } | null = null;
@@ -447,7 +448,8 @@ const EDITION_ORDER: Edition[] = ['std', 'stage', 'holo', 'era', 'gold', 'full']
  */
 export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retiredOwned = 0): OpenResponse {
   const sections = sectionsOf(w);
-  const cardOf = new Map(w.cards.map((x) => [x.n, x]));
+  // CARDS-UPGRADE-1 lane E: a card of the day of a new type can come out of a pack (132 draws it with the flag on); it is not in w.cards.
+  const cardOf = new Map([...w.cards, ...(w.variants ?? [])].map((x) => [x.n, x]));
   // Lot 7: a pano_no of the answer as the contract's reference; one the catalog does not list (a panorama of a locked group) is left out.
   const panoOf = (no: number): PanoRef | null => { const q = w.panoramas?.find((x) => x.p === no); return q ? panoRef(q) : null; };
   const packs: OpenedPack[] = j.packs.map((p) => {
@@ -486,7 +488,10 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
 
 /** The plans of the packs of one request: the pool of the pack kind, drawn with the rng. Needs the daily group for 'daily'. */
 export function plansFor(w: World, req: Pick<OpenRequest, 'source' | 'theme'>, dailyGroupId: string | null, n: number, rng: Rng, theme: ThemeId) {
-  const all = indexPool(poolCards(w));
+  // CARDS-UPGRADE-1 lane E (141): the cards of the day of a new type (birthday, debut anniversary, fact) join the pool of a pack of every idol. The database draws
+  // one only through cards_variant_drawable (132), with the flag on, on its day; a quiz card is never drawn. Off, w.variants is absent and the pool is today's.
+  const drawable = (w.variants ?? []).filter((c) => c.variant === 'birthday' || c.variant === 'debut' || c.variant === 'fact');
+  const all = indexPool(drawable.length > 0 ? [...poolCards(w), ...poolCards({ ...w, cards: drawable })] : poolCards(w));
   let pool = all;
   if (req.source === 'daily') {
     if (!dailyGroupId) return null;

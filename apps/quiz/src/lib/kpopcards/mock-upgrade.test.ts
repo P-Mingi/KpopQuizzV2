@@ -42,6 +42,19 @@ describe('?kcup= and ?kcflags=', () => {
   });
 });
 
+describe('the Help of the fixture follows the fixture flags', () => {
+  it('rhythm on: the My group answer is there; flags off: it is not', async () => {
+    const qs = async (flags: UpgradeFlags): Promise<string[]> => {
+      const a = make();
+      createMockUpgrade(a, flags);
+      const h = await a.help();
+      return isApiError(h) ? [] : h.faq.map((x) => x.q);
+    };
+    expect(await qs({ ...UPGRADE_FLAGS_OFF, rhythm: true })).toContain('What is My group?');
+    expect(await qs(UPGRADE_FLAGS_OFF)).not.toContain('What is My group?');
+  });
+});
+
 describe('every route answers not_found while its flag is off, and the state carries no `up`', () => {
   it('flags off', async () => {
     const a = make();

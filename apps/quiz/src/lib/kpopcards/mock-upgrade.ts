@@ -10,6 +10,7 @@ import {
   WELCOME_GIFTS, WISHLIST_CAP, ZONE,
 } from './upgrade-contract';
 import { seededRng } from './mock-api';
+import { helpData } from './help-data';
 import { SHARDS } from '../cards/rules';
 
 import type { MockApi } from './mock-api';
@@ -93,6 +94,8 @@ export function createMockUpgrade(base: MockApi, flags: UpgradeFlags): MockUpgra
   const w = base.world;
   const p = base.data;
   const rng = seededRng(4242);
+  // The Help of the fixture follows the same flags as the screens (lane H, request 2): the base mock was made before ?kcflags= was read.
+  base.help = async () => helpData(flags);
   const iso = (ms: number): string => new Date(ms).toISOString();
   const day = (): string => p.parisDay;
   // The mock's zone is Paris until a zone is sent; the local day is the mock's Paris day.
