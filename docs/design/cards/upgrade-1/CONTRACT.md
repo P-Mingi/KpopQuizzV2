@@ -661,3 +661,14 @@ spec's sections.
 | `2be3b55` (hour 0) | contract lane | the contract, the types, the flags, the flags-off proof |
 | the commit that names `2be3b55` here | contract lane | this row only |
 | the commit after `609c1e6` | ORCH | `__cards_upgrade_off__/lobby-guest.html` follows `9005f77` (CARDS-WEEK1 review fix: the "Sign in to open several packs at once." line leaves the button row), merged in by `2441fdf`. Edited by hand on that one span, never `vitest -u`; the other nine pins are unchanged. Lanes branch from this commit. |
+| `328564d` | ORCH | CARDS owns `docs/proofs/CARDS-UPGRADE-1-*/**` on this branch (OWNERSHIP.json); the lanes left their captures on disk and ORCH committed them at integration (`fc88216`, `9f4cfbe`, `46733eb`, `b828e67`). |
+| `03e7fbb` | ORCH | `cards-landing.test.ts`: the noindex KpopCards pages are 12 (lane C adds `add/{code}`, lane D adds `wishlist`, each had moved 10 to 11); every page still carries `robotsFor(false)`. |
+| `54790ff` | ORCH | lane B request: the v7 summary share button builds its path with lane C's `shareImagePath(n, 'story')`. |
+| `c26ac69` | ORCH (merge of lane E) | `card-face-ext.test.ts` (lane D): "both registries are empty" becomes "they hold the four types", since lane E fills the seams as section 8 planned. |
+| `d4b25d8` | ORCH | lane G request: `vitest.config.ts` also runs `scripts/cards/upgrade-1-sim/sim.test.ts` (a test file outside `src/`); the gate grows, nothing is removed. |
+| `461cafd` (lane H) | lane H | `components/cards/cards-faq-upgrade.test.ts` (8 tests) is new and sits next to H's own file, outside H's rows: kept. |
+| `7a47efe` | ORCH | lane H request 1: the bunnyverse.org Terms (`components/hub/legal/hub-legal-pages.tsx`) name the invite link and its page only while `NET_CARDS_INVITES` is on; flag off the served text is byte-identical (render proof), pinned by `hub-terms-invites.test.ts`. |
+| `ae5fbec` (lane A) | lane A | lane E request 1: 132 adds `cards_variant_drawable` (false unless `p_new_types` and 141 exist), so `cards_open` draws a variant card of the day; `cards_open` md5 is now `c4e68bbf2391a938d9403c6c5b9d4a73`; `catalog-sql.test.ts` lists 141. |
+| `43cd4db` | ORCH | lane C: `/kpopcards/add/[code]` reads lane A's `invitePeek`. Lane E request 2: `World.variants`, the pack pool takes the birthday, debut and fact cards of the day (never a quiz card) and the open answer finds them, written in `server.ts` rather than through `variantPoolCards` to avoid an import cycle (`new-types.ts` imports `server.ts`); `server-variants.test.ts`. Lane H request 2: the fixture Help follows `?kcflags=` (`mock-upgrade.ts`). |
+| the commit after `43cd4db` | ORCH | lane A note: the odds page prints `economySentences().fullArt` like the Help; the owner page asks for the SQL before the merge. |
+| `de359a6` (lane F) | lane F | no file 142: lane F stages no candidate row; the owner picks from `docs/design/cards/data/upgrade-1/` and the lot 6 chain ingests them later. |
