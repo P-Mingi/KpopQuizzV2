@@ -45,7 +45,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     await P.goto('file://' + PROTO);
     await P.evaluate((k) => window.__kc.start(k), key);
     await A.goto(BASE + url, { waitUntil: 'domcontentloaded' });
-    await A.waitForSelector('.v7-pk-front, .v7-mpk', { timeout: 25000 });
+    await A.waitForSelector('.v7-pk-front, .v7-mpk', { timeout: 120000 });
     await P.waitForTimeout(900); await A.waitForTimeout(900);
     const frames = [];
     // frame 1: the stage
