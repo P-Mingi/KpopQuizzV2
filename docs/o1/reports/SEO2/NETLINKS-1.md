@@ -37,23 +37,25 @@ Aucune nouvelle URL indexable : pas de ligne TARGETS.md. Les pages credits reste
 - Builds anime et hub, via le verrou, hors ligne, flags UX v1 et v12 : anime rc=0, hub rc=0 (depuis `lane-netlinks`). Le premier essai dans `kpq-netlinks` avait echoue sur un lien node_modules hors de la racine.
 - `next start` du build hub sur le port 3300 : `/` repond 200 ; `/credits`, `/fr/credits` et `/anime/credits` repondent 404 hors ligne (rien a lister sans base, comportement attendu CR-021 ; `/anime/credits` n'existe pas sur le build hub).
 - Playwright 390 et 1280, mouvement reduit, axe : NON LANCE. Le spec `apps/quiz/e2e/o1/SEO2/netlinks.o1.ts` est ecrit et commite (variables `O1_NL_URL`, `O1_NL_PATHS`), mais le run est reste en file derriere le verrou d'une autre voie ; arrete sur demande d'ORCH (disque presque plein), serveur arrete, `.next` supprime. Hors ligne, les pages credits sont de toute facon des 404 : seuls l'accueil et le selecteur de sites auraient pu etre verifies. A relancer par ORCH avec des donnees. Rien n'a ete lance contre la production.
-- check-indexability et check-metadata-dupes : laisses a ORCH (donnees de production).
+- check-indexability et check-metadata-dupes (ORCH, sur le build garde de la tete d505d67, port 3381, donnees de production en lecture seule par le banc de parite) : indexability vert, parcours complet des 1240 URL du sitemap, toutes coherentes ; metadata-dupes vert, 1240 URL, titres et descriptions uniques, aucune description vide.
+- Parite kpop (ORCH, `scripts/o1/parity.sh ad3d16a d505d67`, 60 URL) : 3 pages sur 60 differentes (`/`, `/groups`, `/seventeen-quiz`), toutes du bruit connu du banc : heure relative ("21 hours ago" contre "22 hours ago") et renumerotation des lignes RSC ($L1b, $L1c, IconMark). Controle sur un arbre identique (commit 0a9d739, meme arbre que ad3d16a) : 4 pages sur 60 differentes (`/groups`, `/cortis-quiz`, `/newjeans-quiz`, `/leaderboard`), memes motifs. Verdict : aucune difference due au lot. Ecritures refusees : 2, la meme RPC ensure_daily_debate des deux cotes, aucune en echec. Preuves : `~/kpq-o1/evidence/netlinks-1/`.
+- Les commits apres d505d67 ne changent que des specs e2e, des commentaires (site-switch.tsx, jsonld.ts), des scripts hors build et des docs : la parite et les deux portes ci-dessus valent pour la tete.
 - Zero tiret long, demi-cadratin, points de suspension ou emoji dans les lignes ajoutees : verifie par grep du diff.
 
 ## 2b. Corrections de la relecture
 
 - a1.spec.ts et g5.spec.ts : assertions exactes. Elles lisent `groupPhotoUrl` (la fonction du composant) : si le groupe a une photo creditee et que l'adresse Storage est posee, exactement une image avec cette adresse (et l'alt pour a1) ; sinon zero image. TWICE et BLACKPINK n'ont pas de photo creditee (group-photo-credits.ts) : zero image attendue.
-- Refuse par la garde (fichiers qui ne sont pas a SEO2), donc NON appliques, a faire par ORCH ou le proprietaire :
-  - `docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs` ligne 12 : remplacer `cover: '/idols/BTS.jpg',` par `cover: '/logo-512.png',` (fichier qui existe). p5.spec.ts compare `SAMPLE_DRAFT.cover`, donc il passe avec l'une ou l'autre valeur.
-  - `scripts/apply-idol-images.ts` : apres `import * as fs from 'fs';`, ajouter `console.error('apply-idol-images.ts is disabled by NETLINKS-1: it writes the deleted /idols/ photo paths with the service key. Nothing was read or written.'); process.exit(1);` (avant la lecture de `.env.local`).
-  - `apps/quiz/e2e/o1/leak/link-allowlist.json` ligne 5 : pied de page, `"from": ["anime"]` au lieu de `["kpop", "anime"]` (comme docs/o1/contracts/link-allowlist.json).
+- Refuse par la garde a la voie (fichiers qui ne sont pas a SEO2). Suite donnee par ORCH :
+  - `docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs` : FAIT (commit 3e37b4c, apres e38e0c7 qui donne le fichier a SEO2), `cover: '/logo-512.png'`.
+  - `scripts/apply-idol-images.ts` : FAIT (commit 3e37b4c) : le script s'arrete avant toute lecture ou ecriture, comme 02-wikidata-backfill.
+  - `apps/quiz/e2e/o1/leak/link-allowlist.json` ligne 5 : NON APPLIQUE. Essaye par ORCH, ce changement fait echouer `scripts/o1/leak-lib.test.mjs` (le test "links: via on an anonymous page..." attend `link-must-be-followed` pour un pied de page kpop et obtient `link-not-allowed`). Ce test fixe le comportement de la liste de la suite de fuite ; le modifier pour suivre le contrat serait affaiblir une porte. La liste de la suite reste donc telle quelle ; sans effet en production tant que NEXT_PUBLIC_NET_FOOTER est eteint et que la ligne kpop du pied de page ne s'affiche jamais (net-footer-line.tsx). A trancher par le proprietaire : aligner la liste et le test ensemble dans un lot Q0a.
 - Commentaires : en-tete de site-switch.tsx et commentaires de jsonld.ts corriges.
 - Constat hors lot : la violation axe color-contrast de l'accueil du hub (`.hub-h2-brand-tail`, styles/sites/hub/h2.css:74) existait deja ; ce diff ne touche aucun CSS. La ligne KpopCards du selecteur reste nofollow (non demande).
 
 ## 3. Demandes a ORCH
 
 - Aucune ligne a ajouter a `route-allowlist.ts` ni a son test : check:routes est vert tel quel.
-- Optionnel : `docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs` ligne 12 garde `cover: '/idols/BTS.jpg'` (une simple chaine du brouillon, p5.spec ne la nomme plus). A remplacer par un chemin d'une image existante si l'on veut effacer toute mention.
+- `sample-draft.mjs` : fait par ORCH (voir 2b).
 - `kpopdle-photos-script.test.ts` depend du nom du dossier du worktree (il passe sous `worktrees`).
 
 ## 4. Fichiers partages avec les patchs ADS
