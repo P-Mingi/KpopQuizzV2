@@ -13,7 +13,7 @@ vi.mock('@/lib/site/registry', async (orig) => {
   const real = await orig<typeof import('@/lib/site/registry')>();
   return { ...real, get SITE_ID() { return reads.site ?? real.SITE_ID; } };
 });
-vi.mock('@/lib/anime/entity-images-read', () => ({ getCreditNames: async () => ({ series: { 'one-piece': 'One Piece' }, character: { 'one-piece/luffy': 'Monkey D. Luffy' } }) }));
+vi.mock('@/lib/anime/entity-images-read', () => ({ getOwnerCreditRows: async () => [], getCreditNames: async () => ({ series: { 'one-piece': 'One Piece' }, character: { 'one-piece/luffy': 'Monkey D. Luffy' } }) }));
 
 import { robotsFor } from '@/lib/site/indexing';
 

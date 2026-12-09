@@ -4,7 +4,7 @@
 // square chip in the colours of the site, the name, one line), the current site as a non-link row with a check and aria-current="page", then a
 // separator and the Bunnyverse row (black chip, arrow). On a phone (up to 760px) the panel spans the width under the bar with 10px margins and a
 // scrim behind it, rows of 64px. Tokens of the site only, no new font or dependency. The links are always in the served HTML (nofollow, through
-// the signed-in jump), so a closed panel changes nothing for a crawler. The Home link is still in the nav links and the tab bar.
+// the signed-in jump, except the Bunnyverse and OtakuQuiz pair, one domain: followed, NETLINKS-1), so a closed panel changes nothing for a crawler. The Home link is still in the nav links and the tab bar.
 // Hub (owner, 2026-11-23): the same component in the bars of the hub (the shell's, the home's and the daily games'); there the current row is Bunnyverse
 // (a non-link row after the separator, with the check), KpopQuiz and OtakuQuiz are links. 'use client' so the hub's server bars can render it.
 // French (integrator, 2026-11-23): on the hub's French pages (the daily games under /fr) the menu speaks French; the site names stay as they are.
@@ -80,6 +80,9 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
   const quiz = model.items.filter((it) => it.id !== 'hub' && it.id !== 'cards');
   const hub = model.items.find((it) => it.id === 'hub');
   const cards = model.items.find((it) => it.id === 'cards');
+  // NETLINKS-1: Bunnyverse and OtakuQuiz are one domain (bunnyverse.org), so a link between them (and from KpopCards, a page of the hub) is a normal
+  // followed link. A link that crosses to kpopquiz.org, or leaves it, stays nofollow (a signed-in jump).
+  const sameDomain = (id: string): boolean => (model.current === 'hub' || model.current === 'anime' || model.current === 'cards') && (id === 'hub' || id === 'anime');
   return (
     <div className="ux-sw" ref={root} data-testid="site-switch" {...(open ? { 'data-open': '' } : {})}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -91,9 +94,9 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
       <nav className="ux-sw-menu" id={menuId} aria-label={copy.label}>
         <p className="ux-sw-lab" aria-hidden="true">{copy.label}</p>
         <ul className="ux-sw-list">
-          {quiz.map((it) => <li key={it.id}><Row item={it} blurb={copy.blurb[it.id] ?? ''} /></li>)}
+          {quiz.map((it) => <li key={it.id}><Row item={it} blurb={copy.blurb[it.id] ?? ''} follow={sameDomain(it.id)} /></li>)}
           {hub ? <li className="ux-sw-sep" role="separator" /> : null}
-          {hub ? <li><Row item={hub} blurb={copy.blurb.hub ?? ''} /></li> : null}
+          {hub ? <li><Row item={hub} blurb={copy.blurb.hub ?? ''} follow={sameDomain('hub')} /></li> : null}
           {cards ? <li><Row item={cards} blurb={copy.blurb.cards ?? ''} /></li> : null}
         </ul>
       </nav>
@@ -101,7 +104,7 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
   );
 }
 
-function Row({ item, blurb }: { item: SwitchItem; blurb: string }): React.ReactElement {
+function Row({ item, blurb, follow = false }: { item: SwitchItem; blurb: string; follow?: boolean }): React.ReactElement {
   const body = (
     <>
       <span className="ux-sw-chip" data-chip={item.id} style={item.id === 'hub' ? undefined : { background: CHIP_FILL[item.id] ?? '#1F1B17' }} aria-hidden="true">{INITIAL[item.id] ?? item.label.slice(0, 1)}</span>
@@ -111,7 +114,7 @@ function Row({ item, blurb }: { item: SwitchItem; blurb: string }): React.ReactE
   );
   return item.href === null
     ? <span className="ux-sw-i" aria-current="page" data-site={item.id}>{body}</span>
-    : <a className="ux-sw-i" href={item.href} rel="nofollow" data-site={item.id}>{body}</a>;
+    : <a className="ux-sw-i" href={item.href} {...(follow ? {} : { rel: 'nofollow' })} data-site={item.id}>{body}</a>;
 }
 
 function Check(): React.ReactElement {

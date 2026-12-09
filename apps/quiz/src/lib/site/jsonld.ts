@@ -3,7 +3,7 @@
 import { founderPerson } from '@/lib/seo/founder';
 
 import { joinSiteUrl } from './base-path';
-import { NETWORK, SITE } from './registry';
+import { NETWORK, REGISTRY, SITE } from './registry';
 
 import type { FeatureKey, SiteConfig } from './types';
 
@@ -30,13 +30,16 @@ export function siteNavigationJsonLd(site: SiteConfig = SITE): Record<string, un
 }
 
 // The entity graph of the network (SEO-LAUNCH-1, lane C): stable @ids, so every page of every site points at the same entities. Bunnyverse is the
-// parent Organization; kpopquiz.org and OtakuQuiz name it as parentOrganization; each site has one WebSite whose publisher is its own Organization.
+// parent Organization; kpopquiz.org names it as parentOrganization; OtakuQuiz prints the Bunnyverse Organization itself (NETLINKS-1); each other site has one WebSite whose publisher is its own Organization.
 // No sameAs between the sites: the link between them is the parent, not a profile. The @id is the origin of the site, a slash and a fragment.
 type EntityPart = 'organization' | 'website';
 const entityId = (url: string, part: EntityPart): string => `${url.replace(/\/+$/, '')}/#${part}`;
 
-/** The @id of the Organization of a site (the one the chrome layout of that site prints). */
-export function organizationId(site: SiteConfig = SITE): string { return entityId(site.url, 'organization'); }
+/**
+ * The @id of the Organization of a site (the one the chrome layout of that site prints). NETLINKS-1: OtakuQuiz is a folder of bunnyverse.org, so its
+ * Organization is Bunnyverse itself (the hub's @id): a publisher or a Team author that names it by @id resolves to the one node the page prints.
+ */
+export function organizationId(site: SiteConfig = SITE): string { return site.id === 'anime' ? HUB_ORGANIZATION_ID : entityId(site.url, 'organization'); }
 /** The @id of the WebSite of a site. */
 export function websiteId(site: SiteConfig = SITE): string { return entityId(site.url, 'website'); }
 
@@ -66,11 +69,26 @@ export function websiteJsonLdFor(description: string, site: SiteConfig = SITE): 
 
 /**
  * The Organization of the chrome layout of an anime or hub site: its own @id, name, host, logo and, once the owner names
- * one, contact mailbox. The hub is the parent of the network and names no child (the hub's JSON-LD never prints kpopquiz.org); the anime site names it as its
- * parentOrganization. The hub names the founder (SEO-2 S6, the same Person @id as kpopquiz.org); no profile links: those are kpopquiz.org's (lib/seo/org.ts organizationJsonLd(), which the
+ * one, contact mailbox. The hub is the parent of the network and names no child (the hub's JSON-LD never prints kpopquiz.org); the anime site prints the Bunnyverse Organization itself
+ * (NETLINKS-1: hub @id, name, origin, hub logo, mailbox; no parent, no founder). The hub names the founder (SEO-2 S6, the same Person @id as kpopquiz.org); no profile links: those are kpopquiz.org's (lib/seo/org.ts organizationJsonLd(), which the
  * kpop layout keeps calling), and no sameAs between the sites.
  */
 export function organizationJsonLdFor(site: SiteConfig = SITE): Record<string, unknown> {
+  // NETLINKS-1 (owner, run O1): the Organization of OtakuQuiz is Bunnyverse: its name, https://bunnyverse.org, the hub logo and the network mailbox
+  // (registry email), with no child and no founder node on this page. It was OtakuQuiz with Bunnyverse as parent.
+  if (site.id === 'anime') {
+    const hub = REGISTRY.hub;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': HUB_ORGANIZATION_ID,
+      name: hub.seo.organization.name,
+      alternateName: hub.seo.organization.alternateName,
+      url: hub.url,
+      logo: `${hub.url}${hub.seo.organization.logo}`,
+      ...(hub.seo.organization.email ? { email: hub.seo.organization.email } : {}),
+    };
+  }
   const org = site.seo.organization;
   return {
     '@context': 'https://schema.org',

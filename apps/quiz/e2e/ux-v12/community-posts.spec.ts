@@ -20,7 +20,9 @@ import type { Page, Request } from '@playwright/test';
 // soft-cleans (status removed, reports dismissed, the log row marked restored).
 
 const env = loadTestEnv();
-const PHOTO_FILE = path.join(APP_DIR, 'public/idols/BTS.jpg'); // a safe group photo
+// NETLINKS-1: public/idols is gone (SEO-2A); the upload is our own logo, and the stubbed check answers with the address of that same file.
+const PHOTO_FILE = path.join(APP_DIR, 'public/logo-512.png');
+const PHOTO_URL = '/logo-512.png';
 const WRITES = process.env.COMMUNITY_E2E_WRITES === '1';
 
 async function openEditor(page: Page, mode: 'Thread' | 'Blog'): Promise<void> {
@@ -57,7 +59,7 @@ test.describe('V12 community posts', () => {
     skipUnlessSignedIn();
     const assetPath = `community/${env.userId ?? '00000000-0000-4000-8000-000000000000'}/${randomUUID()}.jpg`;
     const calls = await stubWrites(page, {
-      '/api/ux-v1/p8/photo': { ok: true, assetPath, url: '/idols/BTS.jpg' },
+      '/api/ux-v1/p8/photo': { ok: true, assetPath, url: PHOTO_URL },
       '/api/verse/threads': { ok: true, id: 987654, slug: 'e2e' },
     });
     await openEditor(page, 'Thread');
@@ -79,7 +81,7 @@ test.describe('V12 community posts', () => {
     skipUnlessSignedIn();
     const assetPath = `community/${env.userId ?? '00000000-0000-4000-8000-000000000000'}/${randomUUID()}.jpg`;
     const calls = await stubWrites(page, {
-      '/api/ux-v1/p8/photo': { ok: true, assetPath, url: '/idols/BTS.jpg' },
+      '/api/ux-v1/p8/photo': { ok: true, assetPath, url: PHOTO_URL },
       '/api/verse/essays': { ok: true, id: 876543, status: 'featured' },
     });
     await openEditor(page, 'Blog');
