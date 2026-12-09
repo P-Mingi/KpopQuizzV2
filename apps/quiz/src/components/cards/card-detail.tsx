@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
-import { detailNumber, eraLine, numberLine, pulledLine, seriesTotals, yearOf } from '@/lib/cards/ui-model';
+import { detailNumber, eraLine, numberLine, pulledLine, seriesTotals, yearOf } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 
 import { CardFront, Gem, Ico, LOCK_ICON } from './card-art';

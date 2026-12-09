@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { ECON_ERRORS, isEconError, wishCard } from '@/lib/cards/economy-api';
 import { craftCost } from '@/lib/cards/rules';
-import { lookingForLine, wishRows } from '@/lib/cards/ui-model';
+import { lookingForLine, wishRows } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { WISHLIST_CAP } from '@/lib/kpopcards/upgrade-contract';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
@@ -21,7 +21,7 @@ import { useUpgradeApi } from './use-upgrade';
 
 import '@/styles/cards/cards-collector.css';
 
-import type { WishSort } from '@/lib/cards/ui-model';
+import type { WishSort } from '@/lib/cards/ui-model-collector';
 import type { WishlistPage } from '@/lib/kpopcards/upgrade-contract';
 
 const num = (n: number): string => n.toLocaleString('en-US');

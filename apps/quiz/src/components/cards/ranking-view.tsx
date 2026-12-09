@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { isApiError } from '@/lib/kpopcards/contract';
 
-import { pageShowcase } from '@/lib/cards/ui-model';
+import { pageShowcase } from '@/lib/cards/ui-model-collector';
 
 import { CardFront, Ico } from './card-art';
 import { useCards } from './cards-provider';

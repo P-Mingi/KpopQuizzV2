@@ -1,11 +1,11 @@
 // KpopCards CARDS-UPGRADE-1, lane D (NET_CARDS_COLLECTOR, C2#6, decision D-17): the three layers of one group, shown above its binder pages. Display only: it
 // attaches no reward and changes none. Base set (the Standard of each member plus the Standard group photo), member sets (every issued edition of one idol),
 // edition rows ("ATEEZ Holo row: 4 of 8") and the group set, which the panorama crowns. Server-safe.
-import { groupSets, setRowLine } from '@/lib/cards/ui-model';
+import { groupSets, setRowLine } from '@/lib/cards/ui-model-collector';
 
 import { Ico } from './card-art';
 
-import type { SetRow } from '@/lib/cards/ui-model';
+import type { SetRow } from '@/lib/cards/ui-model-collector';
 import type { SlimCard } from '@/lib/cards/ui-types';
 
 const Row = ({ r, strong = false }: { r: SetRow; strong?: boolean }): React.ReactElement => (

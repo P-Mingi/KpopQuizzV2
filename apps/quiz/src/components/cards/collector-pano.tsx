@@ -8,7 +8,7 @@ import { createContext, useContext } from 'react';
 
 import { kcPath } from '@/lib/cards/kc-paths';
 import { RARITY_LABEL } from '@/lib/cards/rules';
-import { panoMissingLine } from '@/lib/cards/ui-model';
+import { panoMissingLine } from '@/lib/cards/ui-model-collector';
 
 import { CardFront, Gem, STAR_ICON } from './card-art';
 import { useCards } from './cards-provider';

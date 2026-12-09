@@ -7,7 +7,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { buildDetail } from '@/lib/cards/ui-detail';
 import { buildFixtureCatalog, fixtureCatalog } from '@/lib/cards/ui-fixture';
-import { buildSlim, ownedMap, seriesTotals } from '@/lib/cards/ui-model';
+import { buildSlim, ownedMap } from '@/lib/cards/ui-model';
+import { seriesTotals } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { createMockApi, fixtureWorld } from '@/lib/kpopcards/mock-api';
 import { UPGRADE_FLAGS_OFF } from '@/lib/kpopcards/upgrade-contract';

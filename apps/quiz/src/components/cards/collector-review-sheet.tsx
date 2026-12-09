@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { RARITY_LABEL } from '@/lib/cards/rules';
-import { REVIEW_DEFAULTS, recycleConfirm, reviewByEdition, reviewPlan, wishGroups } from '@/lib/cards/ui-model';
+import { REVIEW_DEFAULTS, recycleConfirm, reviewByEdition, reviewPlan, wishGroups } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { newKey } from '@/lib/kpopcards/registry';
 
@@ -18,7 +18,7 @@ import { useUpgradeApi } from './use-upgrade';
 
 import '@/styles/cards/cards-collector.css';
 
-import type { ReviewLine, ReviewOptions } from '@/lib/cards/ui-model';
+import type { ReviewLine, ReviewOptions } from '@/lib/cards/ui-model-collector';
 
 export interface ReviewSheetProps {
   mode: 'recycle' | 'convert';

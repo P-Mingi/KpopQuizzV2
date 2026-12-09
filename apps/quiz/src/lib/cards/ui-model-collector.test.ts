@@ -5,13 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
 import { buildFixtureCatalog } from './ui-fixture';
-import {
-  NO_FILTERS, REVIEW_DEFAULTS, buildSlim, detailNumber, eraLine, filterPanos, groupSets, lookingForLine, numberLine, ownedMap, pageShowcase, panoMissingLine,
-  pulledLine, recycleConfirm, reviewButton, reviewByEdition, reviewFromConvert, reviewFromOwned, reviewPlan, seriesOf, seriesTotals, serialOf, setRowLine,
-  toploaderChoices, wishGroups, wishRows, yearOf,
-} from './ui-model';
+import { NO_FILTERS, buildSlim, filterPanos, ownedMap } from './ui-model';
+import { REVIEW_DEFAULTS, detailNumber, eraLine, groupSets, lookingForLine, numberLine, pageShowcase, panoMissingLine, pulledLine, recycleConfirm, reviewButton, reviewByEdition, reviewFromConvert, reviewFromOwned, reviewPlan, seriesOf, seriesTotals, serialOf, setRowLine, toploaderChoices, wishGroups, wishRows, yearOf } from './ui-model-collector';
 
-import type { ReviewLine } from './ui-model';
+import type { ReviewLine } from './ui-model-collector';
 import type { SlimCard } from './ui-types';
 
 const slim = buildSlim(buildFixtureCatalog());

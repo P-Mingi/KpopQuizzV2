@@ -14,7 +14,8 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { isError } from '@/lib/cards/ui-api';
 import { isApiError } from '@/lib/kpopcards/contract';
-import { NO_FILTERS, PANO_SECTION, SORTS, countByKind, countedCards, extras, filterItems, filterPanos, gridCells, gridPages, numberLine, ownedCount, pageWords, paginate, panoCount, partLabel, partWord, reviewButton, reviewFromConvert, reviewFromOwned, seriesTotals, sortItems } from '@/lib/cards/ui-model';
+import { NO_FILTERS, PANO_SECTION, SORTS, countByKind, countedCards, extras, filterItems, filterPanos, gridCells, gridPages, ownedCount, pageWords, paginate, panoCount, partLabel, partWord, sortItems } from '@/lib/cards/ui-model';
+import { numberLine, reviewButton, reviewFromConvert, reviewFromOwned, seriesTotals } from '@/lib/cards/ui-model-collector';
 import { BinderBanner } from '@/components/cards-bridge/ads-client';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { RARITY_LABEL } from '@/lib/cards/rules';
-import { toploaderChoices } from '@/lib/cards/ui-model';
+import { toploaderChoices } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { TOPLOADERS } from '@/lib/kpopcards/upgrade-contract';
 
