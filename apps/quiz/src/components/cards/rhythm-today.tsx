@@ -41,10 +41,12 @@ export interface RhythmTodayProps {
   daily: { name: string } | null;
   dailyUsed: boolean;
   up: LobbyUpgrade | undefined;
+  /** The end of the stack: "Your next packs" lists the packs, so this block keeps only the timer line. */
+  timerOnly?: boolean;
 }
 
 /** The first screen of the phone lobby under the pack: one timer line, the pack of the day, the group pack. */
-export function RhythmToday({ line, daily, dailyUsed, up }: RhythmTodayProps): React.ReactElement {
+export function RhythmToday({ line, daily, dailyUsed, up, timerOnly = false }: RhythmTodayProps): React.ReactElement {
   const router = useRouter();
   const { now } = useCards();
   const zone = useLocalZone() ?? PARIS_TZ;
@@ -52,7 +54,7 @@ export function RhythmToday({ line, daily, dailyUsed, up }: RhythmTodayProps): R
   return (
     <section className="kcu-today" aria-label="Today" data-testid="kcu-today">
       <p className="kcu-timer" data-testid="kcu-timer-line">{line}</p>
-      <ul className="kcu-rows">
+      {timerOnly ? null : <ul className="kcu-rows">
         {daily ? (
           <li>
             <span className="kcu-tx"><b>Pack of the day</b><small>{daily.name}</small></span>
@@ -65,7 +67,7 @@ export function RhythmToday({ line, daily, dailyUsed, up }: RhythmTodayProps): R
             {g.packReady ? <button type="button" className="btn-outline sm" data-testid="kcu-group-btn" onClick={() => router.push(kcPath.open('group'))}>Open free</button> : <span className="kcu-done">Opened today</span>}
           </li>
         ) : null}
-      </ul>
+      </ul>}
     </section>
   );
 }

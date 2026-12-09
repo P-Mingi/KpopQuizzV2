@@ -23,9 +23,9 @@ export interface RhythmBelowProps {
 export function RhythmBelow({ up, line, daily, dailyUsed, goldLeft, endOfStack }: RhythmBelowProps): React.ReactElement {
   return (
     <div className="kcu-below" data-testid="kcu-below">
-      <RhythmToday line={line} daily={daily} dailyUsed={dailyUsed} up={up} />
+      <RhythmToday line={line} daily={daily} dailyUsed={dailyUsed} up={up} timerOnly={endOfStack} />
       {endOfStack ? <RhythmNext up={up} /> : null}
-      <RhythmWait up={up} />
+      {endOfStack ? <RhythmWait up={up} /> : null}
       <RhythmWelcome up={up} />
       <RhythmMyGroup up={up} />
       <RhythmCounters goldLeft={goldLeft} up={up} />
