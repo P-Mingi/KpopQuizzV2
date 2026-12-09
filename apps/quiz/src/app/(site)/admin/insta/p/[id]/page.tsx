@@ -15,7 +15,10 @@ import { getPost, instaDb, listAssets, listIdeas } from '@/lib/insta/store';
 
 import { aiDraftAction, approveAction, attachImageAction, markHandAction, publishNowAction, rejectAction, rescheduleAction, restoreAction, saveContentAction, unscheduleAction, verifyAssetAction } from '../../actions';
 import { loadPhoto, loadShell } from '../../data';
-import { pageGate } from '../../gate';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 import { modeFor } from '../../logic';
 
 import type { ArticlePayload, DebatePayload, ExplainerPayload, PostStatus, QuizPayload } from '@/lib/insta/contract';
@@ -29,8 +32,7 @@ const EDITABLE: readonly PostStatus[] = ['draft', 'to_approve', 'scheduled', 'fa
 const APPROVABLE: readonly PostStatus[] = ['draft', 'to_approve'];
 const MOVABLE: readonly PostStatus[] = ['draft', 'to_approve', 'scheduled', 'failed'];
 
-export default async function PostPage({ params }: { params: Promise<{ id: string }> }): Promise<React.ReactElement> {
-  await pageGate();
+async function PostPageBody({ params }: { params: Promise<{ id: string }> }): Promise<React.ReactElement> {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) notFound();
   const db = instaDb();
@@ -288,5 +290,16 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <p className={`${HINT} mt-2`}>Le kit sert au planificateur natif d&apos;Instagram. L&apos;export Canva met l&apos;emplacement image à vide : posez votre photo dessous dans Canva et ajoutez le crédit. Publié depuis l&apos;app, marquez le post « publié à la main ».</p>
       </section>
     </div>
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function PostPage(props: React.ComponentProps<typeof PostPageBody>): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <PostPageBody {...props} />
+    </Shell>
   );
 }

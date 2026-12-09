@@ -3,12 +3,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 
-import { adminNotFound, ADMIN_RESPONSE_HEADERS } from '@/lib/admin/guard';
-import { sameOrigin } from '@/lib/entity-images/route-kit';
+import { adminNotFound, ADMIN_RESPONSE_HEADERS, requireAdmin } from '@/lib/admin/guard';
 import { insertAsset, logRun } from '@/lib/insta/store';
 
 import { BUCKET } from '../data';
-import { routeGate } from '../gate';
+import { instaEnabled } from '@/lib/insta/flags';
+import { instaDb } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
 import type { NewAsset } from '@/lib/insta/store';
@@ -22,13 +22,22 @@ export const maxDuration = 30;
 const MAX_BYTES = 4_000_000;
 const LICENCES = ['cc0', 'public_domain', 'cc_by', 'cc_by_sa'] as const;
 
+/** The Origin header, when the browser sends one, must be this server's own host (the session cookie is also SameSite). */
+function fromOwnOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get('origin');
+  if (origin === null) return true;
+  try { return new URL(origin).host === (req.headers.get('host') ?? ''); } catch { return false; }
+}
+
 const reply = (ok: boolean, message: string, status = 200, extra: object = {}): NextResponse => NextResponse.json({ ok, message, ...extra }, { status, headers: { ...ADMIN_RESPONSE_HEADERS } });
 const text = (fd: FormData, k: string, max: number): string => String(fd.get(k) ?? '').trim().slice(0, max);
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const gate = await routeGate();
+  const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  if (!sameOrigin(req)) return adminNotFound();
+  if (!instaEnabled()) return adminNotFound();
+  const db = instaDb();
+  if (!fromOwnOrigin(req)) return adminNotFound();
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES + 50_000) return reply(false, 'Fichier trop lourd : 4 Mo au maximum. Exportez la photo en JPEG réduit.', 413);
 
   let fd: FormData;
@@ -80,18 +89,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   const path = `uploads/${randomUUID()}.jpg`;
-  const up = await gate.db.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg', upsert: false });
+  const up = await db.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg', upsert: false });
   if (up.error) return reply(false, 'Le stockage a refusé le fichier : le bucket insta-media existe-t-il (SQL 001) ?', 502);
   try {
-    const row = await insertAsset(gate.db, { ...meta, file_path: path, author, subject_adult: true, width, height, sha256: createHash('sha256').update(jpeg).digest('hex'), created_by: gate.adminId });
-    await logRun(gate.db, { runId: randomUUID(), kind: 'admin', outcome: 'ok', detail: { action: 'upload_asset', assetId: row.id, kind: meta.kind } });
+    const row = await insertAsset(db, { ...meta, file_path: path, author, subject_adult: true, width, height, sha256: createHash('sha256').update(jpeg).digest('hex'), created_by: gate.user.id });
+    await logRun(db, { runId: randomUUID(), kind: 'admin', outcome: 'ok', detail: { action: 'upload_asset', assetId: row.id, kind: meta.kind } });
     return reply(true, `Image enregistrée (n° ${row.id}). Cochez « vérifié » après contrôle de l'auteur et de la licence.`, 200, { id: row.id });
   } catch {
-    await gate.db.storage.from(BUCKET).remove([path]);
+    await db.storage.from(BUCKET).remove([path]);
     return reply(false, 'L\'enregistrement a échoué : rien n\'a été gardé.', 500);
   }
 }
-
-export function GET(): NextResponse {
-  return adminNotFound();
-}
+export const GET = adminNotFound;
+export const PUT = adminNotFound;
+export const PATCH = adminNotFound;
+export const DELETE = adminNotFound;
+export const HEAD = adminNotFound;
+export const OPTIONS = adminNotFound;

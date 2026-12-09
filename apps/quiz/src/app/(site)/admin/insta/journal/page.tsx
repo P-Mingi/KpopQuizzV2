@@ -3,7 +3,11 @@ import { redact } from '@/lib/insta/redact';
 import { instaDb, instaLive, recentLog } from '@/lib/insta/store';
 
 import { loadShell } from '../data';
-import { pageGate } from '../gate';
+import { notFound } from 'next/navigation';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +19,7 @@ const brief = (detail: unknown): string => {
   return s.length > 220 ? `${s.slice(0, 220)} (coupé)` : s;
 };
 
-export default async function JournalPage(): Promise<React.ReactElement> {
-  await pageGate();
+async function JournalPageBody(): Promise<React.ReactElement> {
   const db = instaDb();
   const shell = await loadShell(db);
   const lines = shell.live && (await instaLive(db)) ? await recentLog(db, 60) : [];
@@ -53,5 +56,16 @@ export default async function JournalPage(): Promise<React.ReactElement> {
         )}
       </section>
     </div>
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function JournalPage(): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <JournalPageBody />
+    </Shell>
   );
 }

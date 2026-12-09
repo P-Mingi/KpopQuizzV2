@@ -4,12 +4,15 @@ import { instaDb, instaLive } from '@/lib/insta/store';
 
 import { resolveDisputeAction, setControversyAction } from '../actions';
 import { loadBirthdays } from '../birthdays';
-import { pageGate } from '../gate';
+import { notFound } from 'next/navigation';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 
 export const dynamic = 'force-dynamic';
 
-export default async function BirthdaysPage(): Promise<React.ReactElement> {
-  await pageGate();
+async function BirthdaysPageBody(): Promise<React.ReactElement> {
   const db = instaDb();
   if (!(await instaLive(db))) return <p className="text-sm text-secondary">Rien à afficher tant que le SQL 001 n&apos;est pas appliqué.</p>;
   const v = await loadBirthdays(db, new Date());
@@ -105,5 +108,16 @@ export default async function BirthdaysPage(): Promise<React.ReactElement> {
         )}
       </section>
     </div>
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function BirthdaysPage(): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <BirthdaysPageBody />
+    </Shell>
   );
 }

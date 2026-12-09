@@ -4,15 +4,18 @@ import { sourceLabel } from '@/lib/insta/ideas';
 import { instaDb, instaLive, listIdeas } from '@/lib/insta/store';
 
 import { acceptIdeaAction, dismissIdeaAction, refreshIdeasAction } from '../actions';
-import { pageGate } from '../gate';
+import { notFound } from 'next/navigation';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 
 export const dynamic = 'force-dynamic';
 
 const when = (iso: string | null): string => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : 'sans date');
 const host = (url: string): string => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'lien'; } };
 
-export default async function IdeasPage(): Promise<React.ReactElement> {
-  await pageGate();
+async function IdeasPageBody(): Promise<React.ReactElement> {
   const db = instaDb();
   if (!(await instaLive(db))) return <p className="text-sm text-secondary">Rien à afficher tant que le SQL 001 n&apos;est pas appliqué.</p>;
   const ideas = await listIdeas(db, 'new', 100);
@@ -53,5 +56,16 @@ export default async function IdeasPage(): Promise<React.ReactElement> {
         </ul>
       )}
     </section>
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function IdeasPage(): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <IdeasPageBody />
+    </Shell>
   );
 }

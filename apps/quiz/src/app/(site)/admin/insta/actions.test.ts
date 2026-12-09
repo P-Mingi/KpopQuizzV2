@@ -6,7 +6,7 @@ import type { FakeDb } from '@/lib/insta/fake-db';
 
 // The panel actions against lane A's fake database: the gate is mocked (the real one needs a session), Next's helpers are stubbed.
 const state = vi.hoisted(() => ({ gate: null as unknown }));
-vi.mock('./gate', () => ({ actionGate: async () => state.gate, pageGate: async () => ({ adminId: 'a' }), routeGate: async () => state.gate }));
+vi.mock('./gate', () => ({ actionGate: async () => state.gate }));
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/navigation', () => ({
@@ -35,7 +35,7 @@ describe('gate', () => {
     const r = await actions.rejectAction(IDLE, fd({ postId: '1' }));
     expect(r.ok).toBe(false);
     expect(r.message).toContain('désactivé');
-    expect(db.tables.insta_log).toHaveLength(0);
+    expect(db.tables.insta_log!).toHaveLength(0);
   });
 });
 
@@ -65,16 +65,16 @@ describe('input checks', () => {
 
 describe('ideas', () => {
   it('dismisses an idea', async () => {
-    db.tables.insta_ideas.push({ id: 5, source: 'yg_life_rss', source_url: 'https://yg-life.com/a', source_title: 'Title', source_date: null, status: 'new', post_id: null, created_at: new Date().toISOString() });
+    db.tables.insta_ideas!.push({ id: 5, source: 'yg_life_rss', source_url: 'https://yg-life.com/a', source_title: 'Title', source_date: null, status: 'new', post_id: null, created_at: new Date().toISOString() });
     const r = await actions.dismissIdeaAction(IDLE, fd({ ideaId: '5' }));
     expect(r.ok).toBe(true);
-    expect(db.tables.insta_ideas[0]!.status).toBe('dismissed');
+    expect(db.tables.insta_ideas![0]!.status).toBe('dismissed');
   });
   it('accepting an idea makes an article draft and goes to its page', async () => {
-    db.tables.insta_ideas.push({ id: 7, source: 'hello82_atom', source_url: 'https://hello82.com/a', source_title: 'Title', source_date: '2026-12-01T00:00:00Z', status: 'new', post_id: null, created_at: new Date().toISOString() });
+    db.tables.insta_ideas!.push({ id: 7, source: 'hello82_atom', source_url: 'https://hello82.com/a', source_title: 'Title', source_date: '2026-12-01T00:00:00Z', status: 'new', post_id: null, created_at: new Date().toISOString() });
     await expect(actions.acceptIdeaAction(IDLE, fd({ ideaId: '7' }))).rejects.toThrow('NEXT_REDIRECT');
-    expect(db.tables.insta_posts).toHaveLength(1);
-    expect(db.tables.insta_posts[0]).toMatchObject({ post_type: 'article', status: 'draft', dedupe_key: 'article:idea:7' });
-    expect(db.tables.insta_ideas[0]!.status).toBe('accepted');
+    expect(db.tables.insta_posts!).toHaveLength(1);
+    expect(db.tables.insta_posts![0]).toMatchObject({ post_type: 'article', status: 'draft', dedupe_key: 'article:idea:7' });
+    expect(db.tables.insta_ideas![0]!.status).toBe('accepted');
   });
 });

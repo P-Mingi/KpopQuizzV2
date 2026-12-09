@@ -3,14 +3,17 @@ import { addDays, buildWeek, isoDay, parseWeek, toCard } from '@/components/admi
 import { MONTHS_FR } from '@/components/admin/insta/labels';
 import { instaDb, instaLive, listPosts, listSlots } from '@/lib/insta/store';
 
-import { pageGate } from './gate';
+import { notFound } from 'next/navigation';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 
 export const dynamic = 'force-dynamic';
 
 const fmt = (d: Date): string => `${d.getUTCDate()} ${MONTHS_FR[d.getUTCMonth()]}`;
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ week?: string }> }): Promise<React.ReactElement> {
-  await pageGate();
+async function CalendarPageBody({ searchParams }: { searchParams: Promise<{ week?: string }> }): Promise<React.ReactElement> {
   const { week } = await searchParams;
   const now = new Date();
   const start = parseWeek(week, now);
@@ -33,5 +36,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       thisWeek={isoDay(parseWeek(undefined, now))}
       rangeLabel={`${fmt(start)} au ${fmt(addDays(start, 6))}`}
     />
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function CalendarPage(props: React.ComponentProps<typeof CalendarPageBody>): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <CalendarPageBody {...props} />
+    </Shell>
   );
 }

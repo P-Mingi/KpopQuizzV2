@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 
-import { ADMIN_RESPONSE_HEADERS, adminNotFound } from '@/lib/admin/guard';
+import { ADMIN_RESPONSE_HEADERS, adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { compose, composeMessage, ComposeRefused } from '@/lib/insta/compose';
 import { canvaZip, kitZip } from '@/lib/insta/compose/kit';
 import { RenderRefused } from '@/lib/insta/render/render';
 import { getPost } from '@/lib/insta/store';
 
 import { loadPhoto } from '../../../data';
-import { routeGate } from '../../../gate';
+import { instaEnabled } from '@/lib/insta/flags';
+import { instaDb } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
 import type { DebatePayload } from '@/lib/insta/contract';
@@ -20,15 +21,17 @@ export const maxDuration = 120;
 const fail = (message: string, status: number): NextResponse => NextResponse.json({ error: message }, { status, headers: { ...ADMIN_RESPONSE_HEADERS } });
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<NextResponse | Response> {
-  const gate = await routeGate();
+  const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
+  if (!instaEnabled()) return adminNotFound();
+  const db = instaDb();
   const postId = Number((await ctx.params).id);
   if (!Number.isInteger(postId)) return adminNotFound();
   const kind = req.nextUrl.searchParams.get('kind') === 'canva' ? 'canva' : 'kit';
-  const post = await getPost(gate.db, postId);
+  const post = await getPost(db, postId);
   if (!post) return adminNotFound();
   try {
-    const { photo } = await loadPhoto(gate.db, post);
+    const { photo } = await loadPhoto(db, post);
     const slides = compose(post, { mode: kind === 'canva' ? 'canva' : 'kit', photo }).slides;
     const sticker = post.post_type === 'debate' ? `${(post.payload as DebatePayload).stickerText.a} / ${(post.payload as DebatePayload).stickerText.b}` : null;
     const input = { slides, caption: post.caption, sticker };
@@ -43,3 +46,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return fail('Le rendu a échoué.', 500);
   }
 }
+export const POST = adminNotFound;
+export const PUT = adminNotFound;
+export const PATCH = adminNotFound;
+export const DELETE = adminNotFound;
+export const HEAD = adminNotFound;
+export const OPTIONS = adminNotFound;

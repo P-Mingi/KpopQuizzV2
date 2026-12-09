@@ -5,7 +5,11 @@ import { LANE_FR, STATUS_FR, TYPE_FR } from '@/components/admin/insta/labels';
 import { instantLabel, toCard } from '@/components/admin/insta/week';
 import { instaDb, instaLive, listPosts } from '@/lib/insta/store';
 
-import { pageGate } from '../gate';
+import { notFound } from 'next/navigation';
+
+import { Shell } from '@/components/admin/insta/Shell';
+import { requireAdmin } from '@/lib/admin/guard';
+import { instaEnabled } from '@/lib/insta/flags';
 
 import type { PostStatus } from '@/lib/insta/contract';
 
@@ -20,8 +24,7 @@ const TABS: ReadonlyArray<{ key: string; label: string; statuses: readonly PostS
   { key: 'rejected', label: 'Rejetés', statuses: ['rejected'] },
 ];
 
-export default async function QueuePage({ searchParams }: { searchParams: Promise<{ s?: string }> }): Promise<React.ReactElement> {
-  await pageGate();
+async function QueuePageBody({ searchParams }: { searchParams: Promise<{ s?: string }> }): Promise<React.ReactElement> {
   const { s } = await searchParams;
   const tab = TABS.find((t) => t.key === s) ?? TABS[1]!;
   const db = instaDb();
@@ -68,5 +71,16 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
         </ul>
       )}
     </section>
+  );
+}
+
+// The guard of the admin lock first, with nothing read before it (admin-lock.static.test.ts); then the flag; the shell wraps the page.
+export default async function QueuePage(props: React.ComponentProps<typeof QueuePageBody>): Promise<React.ReactElement> {
+  await requireAdmin();
+  if (!instaEnabled()) notFound();
+  return (
+    <Shell>
+      <QueuePageBody {...props} />
+    </Shell>
   );
 }
