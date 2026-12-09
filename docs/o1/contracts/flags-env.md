@@ -145,5 +145,10 @@ their own lines to this block.
 | `INSTA_AI_MONTHLY_CAP` | value (USD) | 5 | AI drafts stop when the month's `insta_log.cost_usd` reaches it; the panel says so | cap of 5 |
 | `INSTA_HANDLE` | value | unset | the account name the owner chose (panel links only; the visuals always say "kpopVerse") | links without a name |
 | `INSTA_IG_USER_ID`, `INSTA_ACCESS_TOKEN` | secret | unset | set by the owner only (Sensitive, Production only); lane D reads them in `lib/insta/env.ts` | no Meta call |
+| `INSTA_TOKEN_SET_ON` | value (date `YYYY-MM-DD`) | unset | the day the owner generated the token; the insights cron raises the alert at 45 days of age (also read from `insta_settings.token_set_on`, which wins) | alert `token_date_missing` |
+| `INSTA_GRAPH_VERSION` | value | `v23.0` | the Graph API version of the Meta client (`vNN.N` only) | `v23.0` |
+| `VERCEL_ENV` | platform | set by Vercel | the three lane D crons act only when it is `production` | on a preview or locally they answer `skipped: 'not_production'` |
+
+Lane D crons (all closed without the cron secret, all no-ops without `INSTA_ENABLED`): `/api/cron/insta-publish` (`7,22,37,52 * * * *`, Meta only with `INSTA_MODE=api`, the pause off, a token; dry run on by default), `/api/cron/insta-schedule` (Sundays, drafts only, runs while paused, never calls Meta), `/api/cron/insta-insights` (`17 */6 * * *`, reads only, runs while paused).
 
 Database switches (not environment): `insta_settings.paused` (true by default, the general pause) and `insta_settings.dry_run` (true by default).
