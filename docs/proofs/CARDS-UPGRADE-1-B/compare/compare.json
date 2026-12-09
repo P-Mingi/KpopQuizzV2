@@ -1,0 +1,116 @@
+[
+ {
+  "scenario": "common",
+  "width": 390,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 3.9,
+  "pixelShareStage": 2.61,
+  "meanFrame": 4.12
+ },
+ {
+  "scenario": "common",
+  "width": 390,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 5,
+  "cardsApp": 10,
+  "pixelShareFrame": 29.35,
+  "meanFrame": 32.78
+ },
+ {
+  "scenario": "multi",
+  "width": 390,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 3.6,
+  "pixelShareStage": 2.37,
+  "meanFrame": 4.41
+ },
+ {
+  "scenario": "multi",
+  "width": 390,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 25,
+  "cardsApp": 50,
+  "pixelShareFrame": 56.66,
+  "meanFrame": 69.09
+ },
+ {
+  "scenario": "dups",
+  "width": 390,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 3.9,
+  "pixelShareStage": 2.61,
+  "meanFrame": 4.15
+ },
+ {
+  "scenario": "dups",
+  "width": 390,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 5,
+  "cardsApp": 10,
+  "pixelShareFrame": 29.51,
+  "meanFrame": 31.57
+ },
+ {
+  "scenario": "common",
+  "width": 1440,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 0.86,
+  "pixelShareStage": 0.44,
+  "meanFrame": 1.09
+ },
+ {
+  "scenario": "common",
+  "width": 1440,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 5,
+  "cardsApp": 10,
+  "pixelShareFrame": 23.42,
+  "meanFrame": 25.5
+ },
+ {
+  "scenario": "multi",
+  "width": 1440,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 1.41,
+  "pixelShareStage": 1.23,
+  "meanFrame": 1.71
+ },
+ {
+  "scenario": "multi",
+  "width": 1440,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 25,
+  "cardsApp": 50,
+  "pixelShareFrame": 33.35,
+  "meanFrame": 39.13
+ },
+ {
+  "scenario": "dups",
+  "width": 1440,
+  "frame": "stage",
+  "geometryDeltaPx": 0,
+  "pixelShareFrame": 0.86,
+  "pixelShareStage": 0.44,
+  "meanFrame": 1.09
+ },
+ {
+  "scenario": "dups",
+  "width": 1440,
+  "frame": "summary",
+  "geometryDeltaPx": null,
+  "cardsProto": 5,
+  "cardsApp": 10,
+  "pixelShareFrame": 22.53,
+  "meanFrame": 22.77
+ }
+]
