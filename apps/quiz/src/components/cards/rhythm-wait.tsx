@@ -74,7 +74,7 @@ function Round({ round, onClose }: { round: WaitRound; onClose: (answered: boole
           <div className="kcu-wait-act"><button type="button" className="btn-primary" id="kcu-wait-done" onClick={() => onClose(true)}>Done</button></div>
         </>
       )}
-      {!out ? <button type="button" className="btn-quiet sm" onClick={() => onClose(false)}>Skip</button> : null}
+      {!out ? <button type="button" className="btn-quiet sm" id="kcu-wait-skip" onClick={() => onClose(false)}>Skip (this round still counts)</button> : null}
     </>
   );
 }
