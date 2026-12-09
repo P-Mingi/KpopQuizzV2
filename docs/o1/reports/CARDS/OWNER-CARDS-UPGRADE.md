@@ -35,7 +35,7 @@ Les textes de l'aide (FAQ de /kpopcards/help) disent déjà ces règles. Avec le
 
 Supabase, Database, Backups : une sauvegarde de moins de 24 heures doit exister. Sinon, lance-en une et attends qu'elle soit finie.
 
-### 2. Le SQL, dans cet ordre : 131, 132, 133, 134, 135, 136, 137, 138 (puis 141 si la lane E le livre)
+### 2. Le SQL, dans cet ordre : 131, 132, 133, 134, 135, 136, 137, 138 (141 vient plus tard, à l'étape 9)
 
 Un fichier à la fois, dans le SQL Editor de Supabase (un seul bloc DO par fichier, pas de table temporaire). Après chaque fichier : lis la notice
 (« applied » ou « already applied »), puis colle ses lignes Verify une par une et compare au `expect`. Si une ligne ne donne pas la valeur
@@ -389,7 +389,7 @@ Rien n'est publié, rien n'est approuvé, rien n'est écrit en base. Les listes 
 - Total lu le 2026-12-09 : 27 candidats propres et 6 à décider (tous KATSEYE : un avertissement de droits de la personnalité ou une licence en revue sur Commons).
 - Seuls KATSEYE (9 cartes neuves possibles) et BABYMONSTER (3) gagneraient des cartes : 12 au total. Les autres groupes sont déjà pleins.
 - Aucune miniature n'a été lue. Pour chaque candidat, regarde toi-même combien de personnes sont dans le cadre et si l'âge paraît clair. Commence par les 12 marqués `fits_free_slots`.
-- CORTIS et ILLIT restent sans carte photo. Un membre de BABYMONSTER reste exclu par la rÃ¨gle des 18 ans. La règle des 18 ans est inchangée. Jamais de 116c.
+- CORTIS et ILLIT restent sans carte photo. Un membre de BABYMONSTER reste exclu par la règle des 18 ans, qui reste inchangée. Jamais de 116c.
 - Quand tu retiens des photos : le chemin du lot 6 les fait entrer (`apps/quiz/scripts/cards/verify-harvest.mts`, puis `gen-harvest-sql.mts`, détails dans `docs/o1/reports/CARDS/LOT6-HARVEST.md`), avec « à relire », jamais actives, jamais dans les packs.
 - Tu valides ensuite chaque photo dans l'admin, onglet « À relire », puis « Reconstruire le catalogue ».
 
