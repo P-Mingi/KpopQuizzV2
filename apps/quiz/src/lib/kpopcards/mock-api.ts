@@ -83,6 +83,11 @@ export interface MockApi extends KpopCardsApi {
   finishQuizOfDay(): boolean;
   /** Start again with the example binder (true) or an empty one with 3 packs (false). */
   reset(example: boolean): void;
+  /** CARDS-UPGRADE-1 (lane A): the clock the mock runs on, in ms. */
+  nowMs(): number;
+  /** CARDS-UPGRADE-1 (lane A): the duplicate bias of a pack by its number. Unset (null): KC.DUP_BIAS for every pack, as before the lot. mock-upgrade.ts sets the rule of
+   *  decision 2 (0 for packs 1 to 100). */
+  setBiasRule(rule: ((packNo: number) => number) | null): void;
 }
 
 // The prototype's ranking rows (FRIENDS and EVERYONE), nicknames as written there.
@@ -105,6 +110,7 @@ export function createMockApi(opts: MockOptions): MockApi {
   let forceGuarantee = false;
   let forcedRarity: 'UR' | 'L' | null = null;
   let forcedPack: ForcedCard[] | null = null;
+  let biasRule: ((packNo: number) => number) | null = null;
   const total = (): number => w.cards.length;
   const ownedNs = (): Set<number> => new Set(p.owned.keys());
 
@@ -226,6 +232,8 @@ export function createMockApi(opts: MockOptions): MockApi {
     useTimerUpTo(n: number) { sync(); p.timerToday = n; if (p.stock >= KC.STACK_CAP) p.stock = KC.STACK_CAP - 1; p.anchor = now(); },
     addDleWin() { sync(); p.week.dle += 1; p.bonusEarned += 1; },
     finishQuizOfDay() { sync(); if (quizDay === p.parisDay) return false; quizDay = p.parisDay; p.bonusEarned += 1; return true; },
+    nowMs() { return now(); },
+    setBiasRule(rule: ((packNo: number) => number) | null) { biasRule = rule; },
     reset(example: boolean) {
       Object.assign(p, emptyPlayer(now(), p.nickname));
       quizDay = null;
@@ -239,18 +247,20 @@ export function createMockApi(opts: MockOptions): MockApi {
   const impl: KpopCardsApi = {
     async state() { sync(); return view(); },
     async open(req: OpenRequest) {
-      const k = key(req.key, `open:${req.source}:${req.packs === 5 ? 5 : 1}`);
+      // CARDS-UPGRADE-1: 1 to 5 packs from the stack (the route refuses 2 to 4 while NET_CARDS_RHYTHM is off); today's callers send 1 or 5.
+      const asked = typeof req.packs === 'number' && req.packs >= 1 && req.packs <= 5 ? req.packs : 1;
+      const k = key(req.key, `open:${req.source}:${asked}`);
       if (k && 'error' in k) return k;
       if (k && 'hit' in k) return { ...(k.hit as object), replayed: true } as never;
       touch();
       const source = req.source;
       if (!['stock', 'daily', 'shards', 'bonus'].includes(source)) return err('source');
-      const n = req.packs === 5 ? 5 : 1;
-      if (n === 5 && source !== 'stock') return err('bad_request');
+      const n = asked;
+      if (n > 1 && source !== 'stock') return err('bad_request');
       const theme: ThemeId = req.theme && THEME_IDS.includes(req.theme) ? req.theme : p.prefs.theme;
       const day = p.parisDay;
       if (source === 'daily' && p.dailyDay === day) return err('daily_used');
-      if (source === 'stock') { if (p.stock < n) return err(n === 5 ? 'stack_short' : 'empty'); }
+      if (source === 'stock') { if (p.stock < n) return err(n > 1 ? 'stack_short' : 'empty'); }
       if (source === 'shards' && p.shards < KC.SHARD_PACK) return err('shards');
       if (source === 'bonus') {
         if (n !== 1) return err('bad_request');
@@ -277,7 +287,7 @@ export function createMockApi(opts: MockOptions): MockApi {
         // Fewer new cards (the twin of cards_dup_pick, 126-dup-bias.sql): the same bias, the same exemptions (the Gold guarantee and the golden fifth card).
         drawn.cards.splice(0, 5, ...applyDupBias(drawn.cards, {
           pool: [...packPool.values()].flat(), universe: poolCards(w), rarityOf: (cn) => w.cards.find((x) => x.n === cn)!.rarity, owned: ownedNs(), siblings: siblingsOf,
-          bias: KC.DUP_BIAS, fifthExempt: drawn.golden || drawn.guarantee, rng,
+          bias: biasRule ? biasRule(packNo) : KC.DUP_BIAS, fifthExempt: drawn.golden || drawn.guarantee, rng,
         }));
         if (forcedPack) {
           // The pattern of the dev control: new cards are unowned cards of the rarity, copies are owned ones (given first when he has none).
