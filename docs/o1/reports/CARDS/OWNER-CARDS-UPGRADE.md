@@ -17,6 +17,8 @@ Le SQL change quatre règles le jour où tu l'appliques, quel que soit l'état d
 - la garantie Full Art tombe au 100e pack depuis le dernier Full Art (132) ;
 - la liste de souhaits passe à 100 cartes (138).
 
+Deux changements techniques s'appliquent aussi, sans effet visible : `cards_open` prend deux paramètres de plus (132, le code fusionné les envoie seulement quand leur drapeau est allumé), et le journal `cards_audit` accepte une nouvelle sorte de ligne, `convert`, pour la conversion unique (134).
+
 Les textes de l'aide (FAQ de /kpopcards/help) disent déjà ces règles. Avec les six drapeaux éteints, le reste de l'écran est celui d'aujourd'hui.
 
 ## Avant de commencer
