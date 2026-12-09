@@ -2,7 +2,7 @@
 // server that plays the hub (a sitemap index and its two child sitemaps), OtakuQuiz (its sitemap under /anime) or kpopquiz.org (a urlset).
 // It proves the fix does not weaken the gate: a real title or description duplicate still fails it, on the hub as on kpopquiz.org, and
 // the child sitemaps of the hub index are read as sitemaps, never as pages.
-import { execFile } from 'node:child_process';
+import { execFile, type ExecFileException } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
@@ -41,11 +41,10 @@ async function serve(routes: Record<string, string>): Promise<{ base: string; as
 
 /** Runs the gate script as it is (no copy, no change), and gives its exit code and its whole output. */
 function gate(base: string, site: string): Promise<{ code: number; out: string }> {
+  // A clean environment: only what the script reads (NODE_ENV is a required key of Next's ProcessEnv type; the script ignores it).
+  const env: NodeJS.ProcessEnv = { NODE_ENV: 'test', PATH: process.env.PATH ?? '', METADUPE_BASE_URL: base, METADUPE_SITE: site, METADUPE_CONCURRENCY: '2' };
   return new Promise((done) => {
-    execFile(process.execPath, ['--experimental-strip-types', '--no-warnings', SCRIPT], {
-      env: { PATH: process.env.PATH ?? '', METADUPE_BASE_URL: base, METADUPE_SITE: site, METADUPE_CONCURRENCY: '2' },
-      timeout: 60_000,
-    }, (err, stdout, stderr) => {
+    execFile(process.execPath, ['--experimental-strip-types', '--no-warnings', SCRIPT], { env, timeout: 60_000, encoding: 'utf8' }, (err: ExecFileException | null, stdout: string, stderr: string) => {
       const code = err ? (typeof (err as { code?: unknown }).code === 'number' ? (err as { code: number }).code : 1) : 0;
       done({ code, out: `${stdout}\n${stderr}` });
     });
