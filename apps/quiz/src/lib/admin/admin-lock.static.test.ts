@@ -72,10 +72,10 @@ function pageGuarded(f: string, seen: Set<string> = new Set()): boolean {
 }
 
 describe('every admin page calls requireAdmin', () => {
-  it('finds the 22 kpop pages and the anime ones of ADMIN-0, plus the two MFA pages on each build', () => {
+  it('finds the 22 kpop pages and the anime ones of ADMIN-0, the 7 of the INSTA-1 panel (2026-12-09, /admin/insta), plus the two MFA pages on each build', () => {
     const kpop = adminPages.filter((f) => f.startsWith(KPOP_ADMIN) && !isMfa(f));
     const anime = adminPages.filter((f) => f.startsWith(ANIME_ADMIN) && !isMfa(f));
-    expect(kpop.length).toBe(22);
+    expect(kpop.length).toBe(29);
     expect(anime.length).toBe(4);
     expect(adminPages.filter(isMfa).sort()).toEqual([
       `${KPOP_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${KPOP_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
@@ -149,8 +149,8 @@ function importedBody(text: string, name: string, file: string): string | null {
 }
 
 describe('every route under api/admin is guarded, method by method', () => {
-  it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), all under api/admin (a route in a page tree would need its own review)', () => {
-    expect(adminRoutes.length).toBe(51);
+  it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), the three of the INSTA-1 panel (2026-12-09: upload, slide, zip), all under api/admin (a route in a page tree would need its own review)', () => {
+    expect(adminRoutes.length).toBe(54);
     expect(adminRoutes.filter((f) => !f.startsWith(`${API_ADMIN}/`))).toEqual([]);
   });
 

@@ -6,14 +6,14 @@ import sharp from 'sharp';
 import { adminNotFound, ADMIN_RESPONSE_HEADERS, requireAdmin } from '@/lib/admin/guard';
 import { insertAsset, logRun } from '@/lib/insta/store';
 
-import { BUCKET } from '../data';
+import { BUCKET } from '@/app/(site)/admin/insta/data';
 import { instaEnabled } from '@/lib/insta/flags';
 import { instaDb } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
 import type { NewAsset } from '@/lib/insta/store';
 
-// POST /admin/insta/upload (INSTA-1 lane C): one image for the image slots, as multipart. Same origin only, admin only, the INSTA_ENABLED flag on.
+// POST /api/admin/insta/upload (INSTA-1 lane C): one image for the image slots, as multipart. Same origin only, admin only, the INSTA_ENABLED flag on.
 // The file is re-encoded (turned upright, 2000 px at most, JPEG, every metadata field dropped, GPS included) before it is stored in the private bucket,
 // and the insta_assets row starts with verified = false. The answer is one French sentence: never a path, never a stack.
 export const dynamic = 'force-dynamic';
@@ -21,13 +21,6 @@ export const maxDuration = 30;
 
 const MAX_BYTES = 4_000_000;
 const LICENCES = ['cc0', 'public_domain', 'cc_by', 'cc_by_sa'] as const;
-
-/** The Origin header, when the browser sends one, must be this server's own host (the session cookie is also SameSite). */
-function fromOwnOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin');
-  if (origin === null) return true;
-  try { return new URL(origin).host === (req.headers.get('host') ?? ''); } catch { return false; }
-}
 
 const reply = (ok: boolean, message: string, status = 200, extra: object = {}): NextResponse => NextResponse.json({ ok, message, ...extra }, { status, headers: { ...ADMIN_RESPONSE_HEADERS } });
 const text = (fd: FormData, k: string, max: number): string => String(fd.get(k) ?? '').trim().slice(0, max);
@@ -37,7 +30,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!gate.ok) return gate.res;
   if (!instaEnabled()) return adminNotFound();
   const db = instaDb();
-  if (!fromOwnOrigin(req)) return adminNotFound();
+  // The Origin header, when the browser sends one, must be this server's own host (the session cookie is also SameSite). Checked here, after the
+  // guard, as the admin lock wants (admin-lock.static.test.ts: no origin check outside a guarded function).
+  const origin = req.headers.get('origin');
+  if (origin !== null) {
+    let own = false;
+    try { own = new URL(origin).host === (req.headers.get('host') ?? ''); } catch { own = false; }
+    if (!own) return adminNotFound();
+  }
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES + 50_000) return reply(false, 'Fichier trop lourd : 4 Mo au maximum. Exportez la photo en JPEG réduit.', 413);
 
   let fd: FormData;

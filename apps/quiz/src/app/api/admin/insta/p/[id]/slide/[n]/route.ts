@@ -6,13 +6,13 @@ import { renderCanvaPng, renderJpeg, renderPng, RenderRefused } from '@/lib/inst
 import { SLOT_HOLES } from '@/lib/insta/render/slots';
 import { getPost } from '@/lib/insta/store';
 
-import { loadPhoto } from '../../../../data';
+import { loadPhoto } from '@/app/(site)/admin/insta/data';
 import { instaEnabled } from '@/lib/insta/flags';
 import { instaDb } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
 
-// GET /admin/insta/p/<id>/slide/<n>?mode=preview|kit|canva (INSTA-1 lane C). One slide of a post, drawn by lane B's renderer from the stored payload.
+// GET /api/admin/insta/p/<id>/slide/<n>?mode=preview|kit|canva (INSTA-1 lane C). One slide of a post, drawn by lane B's renderer from the stored payload.
 //   preview (default): PNG, the image slot shows the photo, or the dashed placeholder
 //   kit:               JPEG for the native scheduler (needs the photo of the slot when the card has one)
 //   canva:             PNG with the image slot TRANSPARENT

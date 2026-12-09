@@ -96,7 +96,7 @@ async function PostPageBody({ params }: { params: Promise<{ id: string }> }): Pr
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {slides.map((s, i) => {
             const { w, h } = sizeOf(s);
-            const src = `/admin/insta/p/${post.id}/slide/${i + 1}?v=${v}`;
+            const src = `/api/admin/insta/p/${post.id}/slide/${i + 1}?v=${v}`;
             return (
               <li key={s.key} className="flex flex-col gap-1">
                 <p className="text-sm font-semibold text-primary">{i + 1}. {s.label}</p>
@@ -280,11 +280,11 @@ async function PostPageBody({ params }: { params: Promise<{ id: string }> }): Pr
         <h3 id="dl-h" className={H2}>Kit et export</h3>
         <div className="flex flex-wrap items-center gap-3">
           {kitProblem === null && composeProblem === null ? (
-            <a href={`/admin/insta/p/${post.id}/zip?kind=kit`} className={BTN} download>Télécharger le kit (JPEG et légende)</a>
+            <a href={`/api/admin/insta/p/${post.id}/zip?kind=kit`} className={BTN} download>Télécharger le kit (JPEG et légende)</a>
           ) : (
             <p className={NOTE_OK}>Kit indisponible : {kitProblem ?? composeProblem}</p>
           )}
-          {hasSlot && composeProblem === null && <a href={`/admin/insta/p/${post.id}/zip?kind=canva`} className={BTN} download>Exporter pour Canva (PNG, emplacement transparent)</a>}
+          {hasSlot && composeProblem === null && <a href={`/api/admin/insta/p/${post.id}/zip?kind=canva`} className={BTN} download>Exporter pour Canva (PNG, emplacement transparent)</a>}
           <CopyButton text={post.caption} label="Copier la légende" />
         </div>
         <p className={`${HINT} mt-2`}>Le kit sert au planificateur natif d&apos;Instagram. L&apos;export Canva met l&apos;emplacement image à vide : posez votre photo dessous dans Canva et ajoutez le crédit. Publié depuis l&apos;app, marquez le post « publié à la main ».</p>

@@ -6,14 +6,14 @@ import { canvaZip, kitZip } from '@/lib/insta/compose/kit';
 import { RenderRefused } from '@/lib/insta/render/render';
 import { getPost } from '@/lib/insta/store';
 
-import { loadPhoto } from '../../../data';
+import { loadPhoto } from '@/app/(site)/admin/insta/data';
 import { instaEnabled } from '@/lib/insta/flags';
 import { instaDb } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
 import type { DebatePayload } from '@/lib/insta/contract';
 
-// GET /admin/insta/p/<id>/zip?kind=kit|canva (INSTA-1 lane C). "Télécharger le kit": a JPEG per slide and caption.txt (the fallback for Instagram's own scheduler).
+// GET /api/admin/insta/p/<id>/zip?kind=kit|canva (INSTA-1 lane C). "Télécharger le kit": a JPEG per slide and caption.txt (the fallback for Instagram's own scheduler).
 // "Exporter pour Canva": a PNG per slide, the image slot of the first card TRANSPARENT, and caption.txt. A debate Story also carries sticker.txt.
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;

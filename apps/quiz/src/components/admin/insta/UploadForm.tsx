@@ -41,7 +41,7 @@ export function UploadForm(): React.ReactElement {
     setMsg(null);
     try {
       fd.set('file', await shrink(file));
-      const res = await fetch('/admin/insta/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/admin/insta/upload', { method: 'POST', body: fd });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
       setMsg({ ok: res.ok && data.ok === true, text: data.message ?? (res.ok ? 'Image enregistrée.' : 'Envoi refusé.') });
       if (res.ok && data.ok) { form.current?.reset(); router.refresh(); }
