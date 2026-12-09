@@ -166,7 +166,7 @@ async function PostPageBody({ params }: { params: Promise<{ id: string }> }): Pr
               <label className={LABEL}>
                 <span>Gabarit</span>
                 <select name="template" defaultValue={post.template ?? TEMPLATES[post.post_type][0]} className={INPUT}>
-                  {TEMPLATES[post.post_type].map((t) => <option key={t} value={t}>{t}</option>)}
+                  {(post.post_type === 'birthday' ? TEMPLATES.birthday.slice(0, 1) : TEMPLATES[post.post_type]).map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </label>
               {post.post_type === 'quiz' && (

@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
 
-import { COLORS, AUTO_ALLOWED, BIRTHDAY_TEMPLATE_BOARD, MAX_HASHTAGS, TEMPLATES } from '@/lib/insta/contract';
+import { COLORS, AUTO_ALLOWED, MAX_HASHTAGS, TEMPLATES } from '@/lib/insta/contract';
 import { aiDraftsOn, aiMonthlyCap } from '@/lib/insta/flags';
 import { resolveGatewayAuth } from '@/lib/insta/ai/auth';
 import { draftFailureMessage, runDraft } from '@/lib/insta/ai/draft';
@@ -307,7 +307,8 @@ export async function saveContentAction(_prev: ActionState, fd: FormData): Promi
     if (problems.length > 0) return refused(problems.join('\n'));
 
     const template = str(fd, 'template', 40) || post.template || TEMPLATES[post.post_type][0]!;
-    if (!(TEMPLATES[post.post_type] as readonly string[]).includes(template)) return refused('Gabarit inconnu pour ce type de post.');
+    const drawn = post.post_type === 'birthday' ? TEMPLATES.birthday.slice(0, 1) : TEMPLATES[post.post_type];
+    if (!(drawn as readonly string[]).includes(template)) return refused(post.post_type === 'birthday' ? 'Seul le gabarit bday-2 est dessiné.' : 'Gabarit inconnu pour ce type de post.');
     const color = str(fd, 'color', 10);
     if (post.post_type === 'quiz' && !(COLORS as readonly string[]).includes(color)) return refused('Couleur inconnue.');
     const wanted = str(fd, 'publishMode', 10);
@@ -482,7 +483,8 @@ export async function saveSettingsAction(_prev: ActionState, fd: FormData): Prom
     const before = await getSettings(c.db);
     if (before.dry_run && !dry && !on(fd, 'confirmLive')) return refused('Pour sortir de l\'essai à blanc, cochez « Je comprends que les posts approuvés partiront pour de vrai » (et INSTA_DRY_RUN=0 doit aussi être posé dans Vercel).');
     const tpl = str(fd, 'birthdayTemplate', 10);
-    if (!Object.keys(BIRTHDAY_TEMPLATE_BOARD).includes(tpl)) return refused('Gabarit anniversaire inconnu.');
+    // Only bday-2 ("Sober pink field") is drawn: another choice would silently post bday-2 anyway.
+    if (tpl !== 'bday-2') return refused('Seul le gabarit bday-2 est dessiné : choisissez bday-2.');
     const auto: Record<string, boolean> = {};
     for (const t of AUTO_ALLOWED) auto[t] = on(fd, `auto_${t}`);
     const autoFrom = str(fd, 'autoFrom', 10);
@@ -491,7 +493,7 @@ export async function saveSettingsAction(_prev: ActionState, fd: FormData): Prom
     }
     await updateSettings(c.db, {
       dry_run: dry, caps: { feed_per_day: feed, story_per_day: story, min_gap_hours: gap }, auto_types: auto, auto_from: Object.values(auto).some(Boolean) ? `${autoFrom}T00:00:00Z` : null,
-      birthday_template: tpl as 'bday-1', updated_by: c.adminId,
+      birthday_template: 'bday-2', updated_by: c.adminId,
     });
     await audit(c.db, 'settings', null, { dry, feed, story, gap, auto });
     return done('Réglages enregistrés.');

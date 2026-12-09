@@ -58,6 +58,13 @@ describe('input checks', () => {
     expect((await actions.saveSlotAction(IDLE, fd({ weekday: '9', timeUtc: '12:00', lane: 'feed' }))).ok).toBe(false);
     expect((await actions.saveSlotAction(IDLE, fd({ weekday: '2', timeUtc: '25:00', lane: 'feed' }))).ok).toBe(false);
   });
+  it('only the drawn birthday template can be chosen', async () => {
+    db.tables.insta_settings!.push({ id: 1, paused: false, dry_run: true, caps: { feed_per_day: 2, story_per_day: 5, min_gap_hours: 3 }, auto_types: {}, birthday_template: 'bday-2', account: {}, quota: {} });
+    const base = { feedPerDay: '2', storyPerDay: '5', minGapHours: '3', dryRun: 'on' };
+    const r = await actions.saveSettingsAction(IDLE, fd({ ...base, birthdayTemplate: 'bday-4' }));
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain('bday-2');
+  });
   it('refuses a source that is not wikidata or musicbrainz', async () => {
     expect((await actions.resolveDisputeAction(IDLE, fd({ idolId: '1', source: 'other' }))).ok).toBe(false);
   });

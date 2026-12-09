@@ -86,9 +86,8 @@ async function SettingsPageBody(): Promise<React.ReactElement> {
           </fieldset>
           <label className={LABEL}>
             <span>Gabarit des anniversaires</span>
-            <select name="birthdayTemplate" defaultValue={settings.birthday_template} className={INPUT}>
-              <option value="bday-2">bday-2, rose sobre (défaut, dessiné)</option>
-              {['bday-1', 'bday-3', 'bday-4', 'bday-5'].map((b) => <option key={b} value={b}>{b} (pas encore dessiné : l&apos;aperçu utilise bday-2)</option>)}
+            <select name="birthdayTemplate" defaultValue="bday-2" className={INPUT}>
+              <option value="bday-2">bday-2, rose sobre (le seul gabarit dessiné)</option>
             </select>
           </label>
           <Submit variant="primary">Enregistrer les réglages</Submit>
