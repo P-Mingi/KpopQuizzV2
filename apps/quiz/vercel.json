@@ -105,6 +105,10 @@
     {
       "path": "/api/cron/cards-push",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/insta-birthdays",
+      "schedule": "30 6 * * 1"
     }
   ]
 }
