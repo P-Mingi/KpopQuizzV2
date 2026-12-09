@@ -6,6 +6,7 @@ import { RARITY_LABEL } from '@/lib/cards/rules';
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
 import { SOLOIST } from '@/lib/cards/ui-model';
+import { faceOf } from './card-face-ext';
 import { eventShort, monogram, nameSize, paletteFor } from '@/lib/cards/ui-palette';
 
 import type { Rarity } from '@/lib/cards/types';
@@ -155,6 +156,9 @@ function KindChip({ card }: { card: Pick<SlimCard, 'kind' | 'part' | 'parts'> })
 
 /** The front of a card: the markup of the prototype's cardHTML (the rim of a Full Art, the rarity line under the name, the sheen and the glare). */
 export function CardFront({ card, className = '' }: { card: SlimCard; className?: string }): React.ReactElement {
+  // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
+  const ext = faceOf(card);
+  if (ext) return ext({ card, className });
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
   return (

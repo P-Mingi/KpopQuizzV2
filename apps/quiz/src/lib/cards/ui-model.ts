@@ -47,6 +47,7 @@ export function slimCard(c: UiCard, entityType: string | null = null, rate: stri
     ...(c.part && c.parts ? { parts: c.parts } : {}), ...(c.part && c.setNs ? { setNs: c.setNs } : {}), ...(c.part && c.pano !== undefined ? { pano: c.pano } : {}),
     ...(c.endYear ? { endYear: c.endYear } : {}),
     ...(rate && c.rarity === 'L' ? { rate } : {}),
+    ...(c.variant ? { variant: c.variant } : {}),
   };
 }
 

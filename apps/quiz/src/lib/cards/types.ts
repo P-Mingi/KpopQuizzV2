@@ -1,5 +1,6 @@
 // Bunnyverse Cards: shared types (lane C CORE owns this file; lanes U and B import it).
 // Contract: docs/o1/briefs/CARDS-CONTRACT.md sections 2 and 3.
+import type { CardVariant } from '../kpopcards/upgrade-contract';
 import type { FinishedSet } from './goals';
 
 export type Rarity = 'C' | 'U' | 'R' | 'SR' | 'UR' | 'L';
@@ -125,6 +126,8 @@ export interface CatalogCard {
   pano?: number;
   /** Owner decision 2026-11-18: true on a card that is out of packs (no live photo now). It is in `CatalogPayload.retired`, never in `cards`; a player who owns it keeps it in the binder as the "New photo coming" frame. */
   retired?: true;
+  /** CARDS-UPGRADE-1 (lane D seam, filled by lane E in wave 2): the new type of this row (cards_catalog.variant, file 141). Absent or null on every card of today. */
+  variant?: CardVariant | null;
 }
 
 /** An idol, a group or an event, with the reasons its missing editions are missing (LOCK_SENTENCES keys). */
