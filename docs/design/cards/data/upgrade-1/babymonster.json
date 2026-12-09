@@ -112,7 +112,7 @@
   {
    "slug": "chiquita-babymonster",
    "name": "Chiquita",
-   "status": "excluded (minor or unknown age)",
+   "status": "excluded by the age rule",
    "commons_category": null,
    "held_live": 0,
    "held_pending": 0,

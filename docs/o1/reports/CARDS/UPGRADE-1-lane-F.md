@@ -4,7 +4,7 @@ Branche `cards-upgrade-1-f`, coupee de 328564d. Rien n'est publie, rien n'est ap
 
 ## Methode
 
-1. **Qui est adulte.** Le drapeau `locked` de `docs/design/cards/data/lot6/photos.json` (calcule au lot 6 par la regle des 18 ans, inchangee). Un membre non verrouille est "adult"; verrouille, inconnu du lot 6 ou sans Wikidata id : "excluded (minor or unknown age)". Aucune date de naissance n'est lue, derivee ou ecrite.
+1. **Qui est adulte.** Le drapeau `locked` de `docs/design/cards/data/lot6/photos.json` (calcule au lot 6 par la regle des 18 ans, inchangee). Un membre non verrouille est "adult"; verrouille, inconnu du lot 6 ou sans Wikidata id : "excluded by the age rule". Aucune date de naissance n'est lue, derivee ou ecrite.
 2. **Age a la date de la photo.** Sans date de naissance, la preuve vient des photos que le jeu detient deja : une photo qui a passe la regle des 18 ans a une date D (la sienne ou celle de son groupe) prouve que le membre etait adulte a D, donc a toute date posterieure. Un candidat n'est garde que si sa date est >= a cette preuve. Pas de preuve, date plus ancienne, pas de jour lisible, annee seule, date future : exclu. Le jour de preuve n'est ecrit nulle part.
 3. **Decouverte (seul reseau).** API publique de Wikimedia Commons via `commons-io.mts` tel quel (User-Agent, 1 requete par seconde, 10 titres par requete), metadonnees seulement, aucune image ni miniature. Le membre est la categorie Commons dont l'id Wikidata est le sien (QID de `lot6/subjects.json`), plus ses sous-categories (40 max), 400 fichiers max par membre. Aucun autre site.
 4. **Regles reutilisees telles quelles** (`photo-checks.ts`, `harvest-checks.ts`) : licence CC0, domaine public, CC BY, CC BY-SA, KOGL 1 (jamais NC/ND), auteur nomme, pas de demande de suppression, jpeg/png/webp, licence en revision ouverte, avertissement "droits de la personnalite" (`PERSONALITY_RIGHTS`) = candidat a decider par le proprietaire. Ajouts de la lane : fenetre >= 320 px, titre non photo (signature, logo, affiche...), fichier liste sous 2 membres ou plus = pas une photo solo, deja dans le catalogue (page ou sha1, lots 3, 6, 8), meme occasion (garde le plus grand), classement par taille et "places libres" (6 - photos detenues vivantes ou en attente).
@@ -32,7 +32,7 @@ Par membre (candidats / a decider, places libres) : Daniela 3/1 (1), Lara 3/2 (3
 
 Raisons de sortie (un fichier peut en avoir plusieurs) : liste sous plusieurs membres (pas solo) 123 ; deja dans le catalogue 56 ; age a la date non prouve 52 ; titre qui n'est pas une photo (signatures surtout) 52 ; trop petit 46 ; meme occasion qu'un candidat plus grand 23 ; svg 14 ; pas de date lisible 11 ; date a l'annee 7 ; video/audio 3.
 
-Exclus (mineur ou age inconnu) : Chiquita (BABYMONSTER). CORTIS et ILLIT : aucune carte photo, aucun fichier lu. Non couverts (hors des sujets du lot 6, donc pas de membre adulte connu) : Yoonchae (KATSEYE), et tout ancien membre.
+Exclus par la regle des 18 ans : un membre de BABYMONSTER (sujet verrouille au lot 6). CORTIS et ILLIT : aucune carte photo, aucun fichier lu. Non couverts (hors des sujets du lot 6, donc pas de membre adulte connu) : Yoonchae (KATSEYE), et tout ancien membre.
 
 Lecture : Commons a tres peu de photos libres de ces groupes. TWICE, Stray Kids, ATEEZ, TXT, BLACKPINK sont deja pleins (0 place libre pour la plupart) : leurs candidats ne donnent aucune carte neuve sans remplacer une photo existante. Seuls KATSEYE (9) et BABYMONSTER (3) gagneraient des cartes : 12 au total.
 

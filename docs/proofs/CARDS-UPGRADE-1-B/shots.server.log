@@ -1,13 +1,13 @@
 ▲ Next.js 16.2.1 (Turbopack)
 - Local:         http://localhost:3331
-- Network:       http://192.168.1.152:3331
+- Network:       (redacted)
 ✓ Ready in 915ms
 ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
- We detected multiple lockfiles and selected the directory of /Users/louis/IT/Dev/projects/KpopQuizzV2/pnpm-workspace.yaml as the root directory.
+ We detected multiple lockfiles and selected the directory of <repo>/pnpm-workspace.yaml as the root directory.
  To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
    See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
  Detected additional lockfiles: 
-   * /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/lane-cu1-b/pnpm-workspace.yaml
+   * <repo>/.claude/worktrees/lane-cu1-b/pnpm-workspace.yaml
 
 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
 - Experiments (use with caution):

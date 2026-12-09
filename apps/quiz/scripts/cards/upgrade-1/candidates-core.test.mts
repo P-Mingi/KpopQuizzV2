@@ -7,7 +7,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import type { CommonsInfo } from '../../../src/lib/cards/photo-checks';
-import { classifyFile, heldOf, publicJson, readDate, rosterOf, settleMember, TARGET_GROUPS, type ClassifyCtx, type Member, type RepoData } from './candidates-core.mts';
+import { adultProofDay, classifyFile, heldOf, publicJson, readDate, rosterOf, settleMember, TARGET_GROUPS, type ClassifyCtx, type Member, type RepoData } from './candidates-core.mts';
 import { OUT, loadRepoData } from './harvest-candidates.mts';
 
 const info = (o: Partial<CommonsInfo> = {}): CommonsInfo => ({
@@ -17,6 +17,19 @@ const info = (o: Partial<CommonsInfo> = {}): CommonsInfo => ({
 });
 const member = (o: Partial<Member> = {}): Member => ({ slug: 'x-g', name: 'X', group: 'twice', groupName: 'TWICE', qid: 'Q1', adult: true, proofDay: '2024-01-01', ...o });
 const ctx = (o: Partial<ClassifyCtx> = {}): ClassifyCtx => ({ member: member(), today: '2026-12-09', held: { live: 1, pending: 0, pages: new Set(), sha1: new Set() }, listedUnder: new Map(), ...o });
+
+describe('adultProofDay', () => {
+  it('counts the member\'s own photos that passed the age rule, never a photo of the group (it proves the lineup of its day, not a later member)', () => {
+    const photo = (date: string, ok = true, status = 'live') => ({ page: `File:${date}.jpg`, date, status, age: { ok } });
+    const data = {
+      subjects: [], lot8: [],
+      lot3: [{ slug: 'g', kind: 'group', photos: [photo('2019-05-01')] }, { slug: 'm-g', kind: 'idol', photos: [photo('2023-03-01'), photo('2022-01-01', false)] }],
+      lot6: [{ slug: 'm-g', kind: 'idol', photos: [photo('2022-06-01', true, 'pending'), photo('2023-01-15')] }],
+    } as unknown as RepoData;
+    assert.equal(adultProofDay(data, 'm-g'), '2023-01-15');
+    assert.equal(adultProofDay(data, 'nobody'), null);
+  });
+});
 
 describe('readDate', () => {
   it('reads ISO, day-month-year, month-day-year, month and year', () => {
@@ -50,7 +63,7 @@ describe('classifyFile', () => {
     assert.equal(classifyFile('File:Twice logo.jpg', info(), ctx()).verdict, 'out');
   });
   it('puts out a member who is not adult, a photo with no proof of age on its date, an early date, no day, a future date', () => {
-    assert.ok(classifyFile('File:A.jpg', info(), ctx({ member: member({ adult: false, proofDay: null }) })).reasons.includes('excluded (minor or unknown age)'));
+    assert.ok(classifyFile('File:A.jpg', info(), ctx({ member: member({ adult: false, proofDay: null }) })).reasons.includes('excluded by the age rule'));
     assert.ok(classifyFile('File:A.jpg', info(), ctx({ member: member({ proofDay: null }) })).reasons.some((x) => /not proven/.test(x)));
     assert.ok(classifyFile('File:A.jpg', info({ dateOriginal: '2023-05-01' }), ctx()).reasons.some((x) => /earlier than any photo/.test(x)));
     assert.ok(classifyFile('File:A.jpg', info({ dateOriginal: null }), ctx()).reasons.some((x) => /no readable photo date/.test(x)));
@@ -119,11 +132,11 @@ describe('the lane F data files', () => {
     }
     assert.deepEqual(bad, []);
   });
-  it('give every adult member a status of exactly "adult" or "excluded (minor or unknown age)", and no candidate a non-free licence', () => {
+  it('give every adult member a status of exactly "adult" or "excluded by the age rule", and no candidate a non-free licence', () => {
     for (const f of files.filter((x) => x.endsWith('.json'))) {
       const j = JSON.parse(readFileSync(f, 'utf8')) as { members: Array<{ status: string; candidates_list: Array<{ licence: string; verdict: string }> }> };
       for (const m of j.members) {
-        assert.ok(m.status === 'adult' || m.status === 'excluded (minor or unknown age)');
+        assert.ok(m.status === 'adult' || m.status === 'excluded by the age rule');
         if (m.status !== 'adult') assert.equal(m.candidates_list.length, 0);
         for (const c of m.candidates_list) {
           assert.ok(/^(CC0|Public domain|PD|CC BY(-SA)? \d)/i.test(c.licence), c.licence);

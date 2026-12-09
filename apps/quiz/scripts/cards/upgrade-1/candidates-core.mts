@@ -6,8 +6,9 @@
 //
 // The 18 rule, unchanged, without any birth date: a member is "adult" only when lot 6's data says so (the subject is not locked: adult today
 // on two agreeing sources, or no minor in any reading). A candidate photo is kept only when the member was adult on the photo date too, and
-// that is proved from the photos the game already holds for this member or for the group (a photo that passed the age rule on a date shows
-// every person in it was 18 or older on that date, so any later date is safe). No proof, or a date too early, or no readable day: out.
+// that is proved from the member's own photos the game already holds (a photo that passed the age rule on a date shows the member was 18 or
+// older on that date, so any later date is safe; a group photo is not used, it says nothing of a member who joined later). No proof, or a
+// date too early, or no readable day: out.
 // Nothing here names, derives or stores a birth date.
 import { artistOf, cropOf, deletionFlag, dayOf, licenceOk, sameOccasion, sourceChecks, type Candidate, type CommonsInfo } from '../../../src/lib/cards/photo-checks';
 import { PERSONALITY_RIGHTS } from '../../../src/lib/cards/harvest-checks';
@@ -20,7 +21,7 @@ export const MAX_LIVE_PHOTOS = 6;
 /** The 1x width of the 640 px window Full Art asks for: a smaller window gives a blurry card. */
 export const MIN_WINDOW = 320;
 
-export type AdultStatus = 'adult' | 'excluded (minor or unknown age)';
+export type AdultStatus = 'adult' | 'excluded by the age rule';
 
 // ---- the repository data, as far as this lane reads it ----
 
@@ -52,12 +53,13 @@ function dayStart(date: string): string | null {
   return m ? `${m[1]}-${m[2]}-${m[3] ?? '01'}` : null;
 }
 
-/** The earliest day a photo of the game proves an adult, for a member (own photos and the group's own photos that passed the age rule). */
-export function adultProofDay(data: RepoData, slug: string, group: string): string | null {
+/** The earliest day a photo of the game proves an adult, for a member: the member's own photos that passed the age rule only. A group photo proves
+ *  the lineup of its day, not a member who joined later (review R3-7), so it never counts. */
+export function adultProofDay(data: RepoData, slug: string): string | null {
   const days: string[] = [];
   for (const file of [data.lot3, data.lot6, data.lot8]) {
     for (const s of file) {
-      if (s.slug !== slug && !(s.kind === 'group' && s.slug === group)) continue;
+      if (s.slug !== slug) continue;
       for (const p of s.photos) {
         if (p.age?.ok !== true || p.status === 'pending') continue; // a pending photo's verdict is the same rule, but only photos the game holds count
         const d = dayStart(p.date);
@@ -78,7 +80,7 @@ export function rosterOf(data: RepoData): Member[] {
       const adult = lockedBy.has(s.slug) && lockedBy.get(s.slug) === false && !!s.qid;
       return {
         slug: s.slug, name: s.name, group, groupName: groupNameOf(data.subjects, group), qid: s.qid ?? '', adult,
-        proofDay: adult ? adultProofDay(data, s.slug, group) : null,
+        proofDay: adult ? adultProofDay(data, s.slug) : null,
       };
     })
     .sort((a, b) => TARGET_GROUPS.indexOf(a.group as never) - TARGET_GROUPS.indexOf(b.group as never) || a.name.localeCompare(b.name));
@@ -180,7 +182,7 @@ export function classifyFile(title: string, info: CommonsInfo | undefined, ctx: 
   if (NOT_A_PHOTO.test(file)) reasons.push('the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)');
 
   // the age on the photo date
-  if (!ctx.member.adult) reasons.push('excluded (minor or unknown age)');
+  if (!ctx.member.adult) reasons.push('excluded by the age rule');
   if (!d) reasons.push('no readable photo date on Commons');
   else if (d.precision === 'year') reasons.push('the photo date is known to the year only');
   else if (d.day > ctx.today) reasons.push('the photo date is after today');
@@ -251,7 +253,7 @@ export function reportOf(m: Member, category: string | null, rows: Row[], held: 
   const free = Math.max(0, MAX_LIVE_PHOTOS - held.live - held.pending);
   const within = rows.filter((r) => r.fits_free_slots === true).length;
   return {
-    slug: m.slug, name: m.name, status: m.adult ? 'adult' : 'excluded (minor or unknown age)', commons_category: category,
+    slug: m.slug, name: m.name, status: m.adult ? 'adult' : 'excluded by the age rule', commons_category: category,
     held_live: held.live, held_pending: held.pending, free_slots: free,
     files_read: rows.length, candidates: cand.length, candidates_review: rev.length, out: out.length, within_free_slots: within,
     new_cards_possible: Math.min(within, free), out_by_reason: Object.fromEntries(Object.entries(by).sort((a, b) => b[1] - a[1])),
