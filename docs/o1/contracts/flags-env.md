@@ -147,3 +147,14 @@ their own lines to this block.
 | `INSTA_IG_USER_ID`, `INSTA_ACCESS_TOKEN` | secret | unset | set by the owner only (Sensitive, Production only); lane D reads them in `lib/insta/env.ts` | no Meta call |
 
 Database switches (not environment): `insta_settings.paused` (true by default, the general pause) and `insta_settings.dry_run` (true by default).
+
+Lane C additions (panel, ideas, AI drafts), INSTA-1:
+
+| Name | Kind | Default | Effect | Off or absent |
+|---|---|---|---|---|
+| `AI_GATEWAY_API_KEY` | secret | unset | key of the Vercel AI Gateway for "Brouillon IA", set by the owner only; used only when no project OIDC token is present (the OIDC token of the request wins) | no draft: the panel says the gateway has no credential |
+| `INSTA_AI_MODEL` | value | `anthropic/claude-haiku-4.5` | model id sent to the gateway (an unknown model is priced at the high rate in the spend tracker) | default model |
+
+- The month's AI spend is the sum of `insta_log.cost_usd` for `kind = 'ai'` since the first of the month (UTC); `INSTA_AI_MONTHLY_CAP` is compared before every call. The log row holds the cost and counts, never the source text.
+- Ideas cron: `/api/cron/insta-ideas` (gated by `INSTA_ENABLED`, same CRON_SECRET door as the other insta crons) reads YG Life (RSS), hello82 (Atom) and GDELT and stores title, link and date as `insta_ideas` rows, deduped by link. Soompi is excluded by host. The panel button "Actualiser les flux" runs the same reader.
+- The panel lives at `/admin/insta` (route group `(site)`), answers 404 with `INSTA_ENABLED` off, and every server action re-checks the flag and the admin lock.
