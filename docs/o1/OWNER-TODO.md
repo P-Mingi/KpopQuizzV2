@@ -17,7 +17,7 @@ Règles de chaque SQL :
 | [#263](https://github.com/P-Mingi/KpopQuizzV2/pull/263) | NETLINKS-1 | fusionnée le 9 décembre, `f2ed3bf` | anime, hub | Vercel : otakuquiz et fandomverse READY, kpopquiz annulé, comme prévu |
 | [#264](https://github.com/P-Mingi/KpopQuizzV2/pull/264) | CARDS-WEEK1 | `3f38b17` | kpop, hub | idem : unit de la pull_request vert, unit du push annulé à 15 min |
 | [#265](https://github.com/P-Mingi/KpopQuizzV2/pull/265) | INSTA-1 | `100afa5` | kpop | idem : unit de la pull_request vert, unit du push annulé à 15 min, e2e vert |
-| [#266](https://github.com/P-Mingi/KpopQuizzV2/pull/266) | POLISH-1 | `421b8e0` | kpop, anime, hub | en cours au moment de l'envoi |
+| [#266](https://github.com/P-Mingi/KpopQuizzV2/pull/266) | POLISH-1 | `421b8e0` | kpop, anime, hub | vert ; fusionnée le 9 décembre (`cee6ce8`) |
 
 CARDS-UPGRADE-1 est prête et verte en local : branche `cards-upgrade-1`, tête `b48a284`, jamais poussée. Elle contient les patchs ADS et attend ton GO ADS (point 8.2). Portes vertes sur la tête `37f9b91` (le commit suivant ne touche qu'un script de captures et le contrat) : tsc propre ; suite complète 801 fichiers, 13 579 tests passés et 2 ignorés ; concurrence sur un vrai Postgres, 12 sur 12 ; builds kpop, anime et hub ; parité kpopquiz.org, 60 pages sur 60 identiques après la normalisation déjà utilisée pour INSTA-1 et CARDS-WEEK1 ; indexability, metadata-dupes, orphans et sitemap-hygiene ; captures Playwright à 390 et 1280 avec axe, toutes vertes. Preuves : `~/kpq-o1/evidence/cu1-final4/`.
 
@@ -215,7 +215,7 @@ Le patch `Claude outputs/ads-ready/ADS-READY-1-kpopquiz.patch` ne s'applique plu
 4. 9.4 SEO-2 : T-05, tu poses `DAILY_HUB=1` toi-même ; A7-05, A7-06 et T-08 attendent la mesure des 28 jours, vers le 6 janvier. A7-10 (noimageindex) reste à décider.
 5. 9.5 carte anniversaire : vérifiée dans CARDS-UPGRADE-1, rien à changer. La carte n'imprime aucune date, seulement « Birthday edition. In packs on the day only. It comes back next year. ». Le jour vient de la liste d'INSTA-1 (adultes vérifiés), et 141 écarte tout sujet verrouillé par l'âge. Ni l'année ni l'âge n'apparaissent nulle part.
 6. 9.6 les deux risques bornés : acceptés.
-7. 9.7 POLISH-1 : PR [#266](https://github.com/P-Mingi/KpopQuizzV2/pull/266) `[deploy: kpop, anime, hub]`, tête `421b8e0`. Tu fusionnes quand ses checks sont verts.
+7. 9.7 POLISH-1 : PR [#266](https://github.com/P-Mingi/KpopQuizzV2/pull/266) `[deploy: kpop, anime, hub]`, tête `421b8e0` : fusionnée le 9 décembre sur ton accord (`cee6ce8`, titre et tag dans le message). Builds de production : kpop, anime et hub READY. Vérifié en production : l’étiquette du menu à 12,5 px sur les trois sites, la règle du « verse » du bouton (`--hub-brand-tail-sm`, #BE2C5E) servie sur le hub.
    - Le « verse » du bouton du sélecteur prend un rose plus foncé en clair et plus clair en sombre, de la même teinte. Le wordmark de la barre et du pied garde ton rose, et les images aussi.
    - L'étiquette du menu passe à 12,5 px, sur les trois sites, d'où le tag.
    - axe : 0 nœud de contraste sur l'accueil du hub, contre 4 avant.
@@ -228,17 +228,144 @@ COMMUNITY-1, GAMERS-1, BRAND-OG-1, OTK3-DLE4 et REDDIT-WEEKLY-1 restent en pause
 
 ## 11. PHOTO-DATA-1 : le SQL 142 et le ménage du bucket des cartes
 
-Condition : ton « push PHOTO-DATA-1 ». La branche locale `o1/photodata1` ne contient que le SQL, son test et le rapport : aucun build. Sans push, pas de lien brut figé. Rapport : `docs/o1/reports/CARDS/PHOTO-DATA-1.md`.
+Branche poussée le 9 décembre : `o1/photo-data-1`, tête `733bc39`. C'est la version de ta règle du 17 novembre : BV1-0518 garde son numéro avec la photo 1376, les autres photos montent d'une édition et BV1-0523 quitte les packs. Rapport : `docs/o1/reports/CARDS/PHOTO-DATA-1.md`. Je ne supprime rien moi-même.
+
+Liens bruts figés (les octets servis sont ceux du commit, vérifiés) :
+- SQL : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/733bc39754db1a5e9a04b2866ef16f81c3f8e352/docs/pending-migrations/cards/142-photo-data-1.sql
+- Retour arrière : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/733bc39754db1a5e9a04b2866ef16f81c3f8e352/docs/pending-migrations/cards/142-photo-data-1.rollback.sql
 
 Constats, en bref :
 - BV1-0518 : confirmé. Sur Commons, le titre, la catégorie et « depicts » de la photo 321 nomment Yuna ; seule la description nomme Chaeryeong ; sa licence a été remise en vérification le 25 novembre. Seul cas en ligne.
-- Les doublons de storage_path : 117 stems, chacun avec une ligne refusée (119) et une approuvée (123). Les cartes et leurs fichiers 1x montrent la photo approuvée, et le crédit affiché lui correspond. Mais 16 fichiers 2x sont encore ceux des photos refusées, publics par leur adresse sans que le site les montre.
-- 62 stems de photos refusées ont encore leurs fichiers publics, dont 18 refusées pour la règle des mineurs.
+- Les doublons de storage_path : 117 stems, chacun avec une ligne refusée (119) et une approuvée (123). Les cartes et leurs fichiers 1x montrent la photo approuvée, et le crédit affiché lui correspond. 16 fichiers 2x sont encore ceux des photos refusées : publics par leur adresse, jamais montrés (vérifié le 9 décembre : la photo en ligne et ses cartes sont toutes `small_2x`, 0 carte ne demande un 2x).
+- 62 stems de photos refusées ont encore leurs fichiers publics, dont 18 refusées pour la règle des mineurs et 3 qui ne montrent pas le sujet.
 
-À faire, dans l'ordre :
-1. Le SQL 142 (lien brut figé au push). Il refuse la 321 et, par ta règle du 17 novembre, fait monter les photos de Chaeryeong d'un cran : BV1-0518 garde son numéro avec la photo 1376, la L (BV1-0523) sort des paquets. Il refuse les deux photos de duo en attente (1020, 1165) et retire le stem des 260 photos refusées. Retour arrière exact : `142-photo-data-1.rollback.sql`.
-2. Le nettoyage : `pnpm --filter quiz owner:cards`, puis `delete` au nettoyage. Il propose les fichiers des 62 stems refusés et ceux de `chaeryeong-itzy-s4-50-30` ; la liste s'affiche avant.
-3. À la main, dans Supabase Storage, bucket `cards` : les 16 fichiers 2x de la section 3 du rapport.
+Toutes les commandes se lancent depuis le dossier `o1-photodata1`, à jour avec main pour les scripts des cartes. Ton dossier principal est resté au main du 16 novembre, avec des changements non validés : je n'y touche pas. Je garde ce dossier jusqu'à ton « nettoyage fait ».
+
+### Étape 1 : les photos refusées pour la règle des mineurs, en premier
+
+Elle ne dépend pas du SQL 142 : tu peux la faire maintenant.
+
+1. Les fichiers des 18 stems, avec le script de publication limité à leurs 17 sujets (`--only`) :
+
+```bash
+cd /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1-photodata1 && CARDS_SUPABASE_URL=https://rdkgouofytwfdpbxbzio.supabase.co node apps/quiz/scripts/cards/publish-card-files.mjs --publish --only ahyeon-babymonster,asa-babymonster,daniela-katseye,dino-seventeen,eunchae-le-sserafim,gahyun-dreamcatcher,jiu-dreamcatcher,kihyun-monsta-x,lay-exo,rora-babymonster,shownu-monsta-x,siyeon-dreamcatcher,wonhee-illit,yeosang-ateez,yoohyeon-dreamcatcher,yuha-hearts2hearts,yunho-ateez
+```
+
+   - Il affiche l'hôte du projet : retape-le. Puis il demande la clé service (`SUPABASE_SERVICE_ROLE_KEY` de ton `.env.local`) : tape-la, elle ne s'affiche pas.
+   - Il ne doit rien envoyer : les 42 photos en ligne de ces 17 sujets ont déjà leurs fichiers (vérifié le 9 décembre). Il doit afficher « uploaded 0 ».
+   - Son nettoyage ne regarde que ces 17 sujets. Il doit proposer les fichiers des 18 stems ci-dessous, plus ceux de deux autres photos refusées des mêmes sujets : `wonhee-illit-s2-50-30` et `yoohyeon-dreamcatcher-s5-50-30`. Chaque ligne donne sa raison.
+   - Si la liste contient autre chose, ne tape rien et envoie-la-moi. Sinon, tape `delete`.
+
+```text
+ahyeon-babymonster-50-30
+asa-babymonster-50-30
+daniela-katseye-50-30
+dino-seventeen-s2-50-30
+eunchae-le-sserafim-50-30
+gahyun-dreamcatcher-s3-50-30
+jiu-dreamcatcher-s6-50-30
+kihyun-monsta-x-50-30
+lay-exo-s3-50-30
+rora-babymonster-50-30
+shownu-monsta-x-50-30
+shownu-monsta-x-s2-50-30
+siyeon-dreamcatcher-s3-50-30
+wonhee-illit-s3-50-30
+yeosang-ateez-50-30
+yoohyeon-dreamcatcher-s3-50-30
+yuha-hearts2hearts-50-30
+yunho-ateez-s2-50-30
+```
+
+2. À la main, les 5 fichiers 2x découpés dans des photos refusées pour la règle des mineurs. Dans Supabase : Storage, bucket `cards`, cherche le nom exact, coche le fichier, Delete. Seulement le fichier `-2x` : le `-1x` du même stem est celui de la photo en ligne.
+
+```text
+joshua-seventeen-s2-50-30-2x.webp
+san-ateez-50-30-2x.webp
+san-ateez-s2-50-30-2x.webp
+vernon-seventeen-s4-50-30-2x.webp
+yugyeom-got7-s2-50-30-2x.webp
+```
+
+### Étape 2 : le SQL 142
+
+Dans le SQL Editor de Supabase, hors de 23:50 à 00:30 UTC : colle le fichier du lien brut, lance-le, puis les Verify ci-dessous. Retour arrière exact : le second lien.
+
+### Étape 3 : les autres stems refusés, après le SQL 142
+
+```bash
+cd /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1-photodata1 && CARDS_SUPABASE_URL=https://rdkgouofytwfdpbxbzio.supabase.co node apps/quiz/scripts/cards/publish-card-files.mjs --publish
+```
+
+- Mêmes questions : l'hôte, puis la clé.
+- Comme d'habitude, il publie d'abord les photos approuvées qui n'ont pas encore leurs fichiers.
+- Son nettoyage doit proposer les fichiers des 42 stems ci-dessous et ceux de `chaeryeong-itzy-s4-50-30` (la photo 321, refusée par 142). Chaque ligne donne sa raison.
+- Si la liste contient autre chose, ne tape rien et envoie-la-moi. Sinon, tape `delete`.
+
+```text
+beomgyu-txt-s5-50-30
+daesung-bigbang-50-30
+ej-team-s2-50-30
+hongjoong-ateez-s2-50-30
+hyungwon-monsta-x-s3-50-30
+i-m-monsta-x-s5-50-30
+jay-park-s5-78-40
+jinsoul-loona-s5-50-30
+jisoo-blackpink-50-30
+jisoo-blackpink-s3-50-30
+jiwoong-zerobaseone-s5-50-30
+joohoney-monsta-x-s6-50-30
+joshua-seventeen-s3-50-30
+jungwon-enhypen-s2-50-30
+k-team-s2-50-30
+k-team-s3-50-30
+k-team-s4-50-30
+k-team-s5-50-30
+k-team-s6-50-30
+katseye-50-50
+kim-lip-loona-s5-50-30
+lara-katseye-s3-50-30
+manon-katseye-s3-50-30
+megan-katseye-s3-50-30
+mingi-ateez-s2-50-30
+mingi-ateez-s3-50-30
+mj-astro-s4-50-30
+nicholas-team-50-30
+sakura-le-sserafim-s6-50-30
+seonghwa-ateez-50-30
+seonghwa-ateez-s2-50-30
+suhyun-akmu-s5-50-30
+suhyun-akmu-s6-50-30
+sunghoon-enhypen-s3-50-30
+taeyang-50-30
+taeyang-s5-50-30
+taeyang-s6-50-30
+tzuyu-twice-s4-50-30
+vernon-seventeen-s6-50-30
+wooyoung-ateez-s2-50-30
+yeojin-loona-50-30
+yves-loona-50-30
+```
+
+### Étape 4 : les 11 autres fichiers 2x, à la main
+
+Mêmes clics qu'à l'étape 1.2 (Storage, bucket `cards`, le nom exact, Delete), seulement le `-2x`. Deux d'entre eux ne montrent pas le sujet (`tzuyu-twice-s2`, `yeonjun-txt-s2`).
+
+```text
+chaeyoung-twice-s4-50-30-2x.webp
+dahyun-twice-50-30-2x.webp
+dahyun-twice-s3-50-30-2x.webp
+jay-b-got7-s2-50-30-2x.webp
+jinsoul-loona-s2-50-30-2x.webp
+kazuha-le-sserafim-s5-50-30-2x.webp
+tzuyu-twice-s2-50-30-2x.webp
+vernon-seventeen-50-30-2x.webp
+vernon-seventeen-s2-50-30-2x.webp
+yeonjun-txt-s2-50-30-2x.webp
+youngjae-got7-s4-50-30-2x.webp
+```
+
+Quand c'est fait, écris-moi « nettoyage fait » : je vérifie par des HEAD que ces fichiers répondent 400 et que les 1x en ligne répondent toujours 200.
 
 Verify de 142, après le fichier :
 
@@ -256,3 +383,22 @@ Verify de 142, après le fichier :
 | `select count(*) from public.cards_catalog where in_packs and photo_id is null;` | 0 |
 | `select count(*) from public.cards_catalog c join public.cards_photos p on p.id = c.photo_id where c.in_packs and p.status not in ('auto', 'approved');` | 0 |
 | `select relrowsecurity, has_table_privilege('anon', 'public.cards_photodata1_log', 'select'), has_table_privilege('authenticated', 'public.cards_photodata1_log', 'select') from pg_class where oid = 'public.cards_photodata1_log'::regclass;` | t, f, f |
+
+## 12. METADUPES-HUB-1 : le contrôle des métadonnées lit les sous-sitemaps du hub
+
+Branche locale `o1/metadupes1` (`e3da352`, depuis main `cee6ce8`), dans le dossier `o1-photodata1`. Pas encore poussée. Rapport : `docs/o1/reports/K1/METADUPES-HUB-1.md`.
+
+- **Le lot :** un module (`src/lib/seo/sitemap-paths.ts`) lit un index de sitemaps comme un index. Les pages des sitemaps enfants sont contrôlées, jamais les fichiers enfants eux-mêmes. Un `urlset` est lu comme avant, avec 5 tests.
+- **Rien ne change sur kpopquiz.org :** sur son `/sitemap.xml` de production, l'ancienne lecture et la nouvelle donnent les mêmes 892 chemins.
+- **Sur bunnyverse.org :** le contrôle patché, lancé contre la production, lit 20 + 416 adresses par l'index, vérifie 436 pages et passe.
+- **Portes :** tsc propre, suite complète verte.
+
+Ton action, au choix :
+1. **Recommandé : appliquer toi-même le patch du contrôle.** La loi du cliquet du projet interdit à un agent de modifier `apps/quiz/scripts/check-*.mts`, et la dernière modification d'un contrôle était la tienne.
+
+```bash
+cd /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1-photodata1 && git apply docs/o1/reports/K1/METADUPES-HUB-1.patch
+```
+
+   Puis écris « patch METADUPES appliqué » : je committe ta modification, je repasse les portes, je pousse et j'ouvre la PR `[deploy: none]`. Tu fusionnes.
+2. **Ou une exception écrite**, comme pour les SELECT de PHOTO-DATA-1 : « METADUPES : tu modifies check-metadata-dupes.mts ». J'applique alors le même patch moi-même, rien de plus.
