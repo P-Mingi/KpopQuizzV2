@@ -30,19 +30,21 @@ Aucune nouvelle URL indexable : pas de ligne TARGETS.md. Les pages credits reste
 
 - `tsc --noEmit -p .` : vert.
 - vitest cible (site, seo, site-switch, hub, credits, footer, network, series-images) : vert.
-- vitest complet, via le verrou, sans env.sh offline : 12788 passes, 2 rouges, 2 ignores (753 fichiers). Apres correction de `series-images.test.ts` (robots du credits OtakuQuiz, ma modification voulue), il reste 1 rouge : `kpopdle-photos-script.test.ts` ligne 147 exige que le chemin du depot finisse par KpopQuizzV2 ou contienne `worktrees` ; le worktree s'appelle `kpq-netlinks`. Cause environnementale, sans lien avec ce lot ; ne serait pas rouge dans un worktree sous `.claude/worktrees`.
+- vitest complet, via le verrou, sans env.sh offline, depuis le worktree `lane-netlinks` (chemin avec `worktrees`) : 12789 passes, 1 rouge, 2 ignores (753 fichiers). Le rouge est `admin-lock.static.test.ts` (delai de charge) ; relance seule : 285 passes. `kpopdle-photos-script.test.ts` passe maintenant (le chemin contient `worktrees`). Le premier passage, dans `kpq-netlinks`, avait un rouge de plus (`series-images.test.ts`, robots du credits OtakuQuiz, corrige dans le commit).
 - check-route-allowlist : vert, 552 routes, sans aucune modification de `route-allowlist.ts` (avec et sans les lignes demandees : identique, rien a ajouter).
 - check-docs-secrets : vert. check-verse-tokens : vert.
 - check-indexability et check-metadata-dupes : sautes, ils exigent un serveur sur le port 3021.
-- Builds anime et hub, via le verrou, hors ligne : NON REUSSIS, panique Turbopack "Symlink [project]/apps/quiz/node_modules is invalid, it points out of the filesystem root" (node_modules du worktree est un lien vers le worktree o1, hors de la racine). Cause d'environnement, sans lien avec le code ; a relancer par ORCH depuis un worktree dont node_modules est dans la racine.
-- Playwright 390 et 1280 avec axe : non lance (il demande un build ou un serveur de dev, qui ne demarre pas pour la meme raison, et une base). Rien n'a ete lance contre la production.
+- Builds anime et hub, via le verrou, hors ligne, flags UX v1 et v12 : anime rc=0, hub rc=0 (depuis `lane-netlinks`). Le premier essai dans `kpq-netlinks` avait echoue sur un lien node_modules hors de la racine.
+- `next start` du build hub sur le port 3300 : `/` repond 200 ; `/credits`, `/fr/credits` et `/anime/credits` repondent 404 hors ligne (rien a lister sans base, comportement attendu CR-021 ; `/anime/credits` n'existe pas sur le build hub).
+- Playwright 390 et 1280, mouvement reduit, axe : NON LANCE. Le spec `apps/quiz/e2e/o1/SEO2/netlinks.o1.ts` est ecrit et commite (variables `O1_NL_URL`, `O1_NL_PATHS`), mais le run est reste en file derriere le verrou d'une autre voie ; arrete sur demande d'ORCH (disque presque plein), serveur arrete, `.next` supprime. Hors ligne, les pages credits sont de toute facon des 404 : seuls l'accueil et le selecteur de sites auraient pu etre verifies. A relancer par ORCH avec des donnees. Rien n'a ete lance contre la production.
+- check-indexability et check-metadata-dupes : laisses a ORCH (donnees de production).
 - Zero tiret long, demi-cadratin, points de suspension ou emoji dans les lignes ajoutees : verifie par grep du diff.
 
 ## 3. Demandes a ORCH
 
 - Aucune ligne a ajouter a `route-allowlist.ts` ni a son test : check:routes est vert tel quel.
 - Optionnel : `docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs` ligne 12 garde `cover: '/idols/BTS.jpg'` (une simple chaine du brouillon, p5.spec ne la nomme plus). A remplacer par un chemin d'une image existante si l'on veut effacer toute mention.
-- Le test `kpopdle-photos-script.test.ts` depend du nom du dossier du worktree (voir plus haut).
+- `kpopdle-photos-script.test.ts` depend du nom du dossier du worktree (il passe sous `worktrees`).
 
 ## 4. Fichiers partages avec les patchs ADS
 
