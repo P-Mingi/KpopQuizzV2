@@ -103,3 +103,13 @@
 @media (prefers-reduced-motion:reduce){
   .bvc .kcu-wait-bar i{transition:none}
 }
+
+/* My group pinned at the top of the collection page (review fix R1-2) */
+.bvc .kcu-pin{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-card)}
+.bvc .kcu-pin .mx-ico{background:var(--brand-light);color:var(--brand-ink)}
+.bvc .kcu-pin-tx{display:grid;gap:4px;flex:1 1 180px;min-width:0}
+.bvc .kcu-pin-tx .h2{font-size:16px;margin:0}
+.bvc .kcu-pin-tx p{margin:0;font-size:14px;color:var(--txt2)}
+.bvc .kcu-pin-tx p b{color:var(--txt1)}
+.bvc .kcu-pin .bar{display:block;height:6px;border-radius:99px;background:var(--surface-alt);overflow:hidden}
+.bvc .kcu-pin .bar i{display:block;height:100%;background:var(--brand-btn);border-radius:99px}

@@ -25,6 +25,7 @@ import { PanoStarContext } from './collector-pano';
 import { ReviewSheet } from './collector-review-sheet';
 import { CollectorSets } from './collector-sets';
 import { PanoOpenContext, PanoPocket, PanoSheet } from './pano-pocket';
+import { RhythmGroupPin } from './rhythm-group-pin';
 import { useUpgrade, useUpgradeApi } from './use-upgrade';
 import { TypesQuizShelf } from './types-quiz-shelf';
 import { hiddenInBinder, variantView } from '@/lib/cards/ui-model-ext';
@@ -409,6 +410,8 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   );
   const kindsLine = isPano ? 'Never counted in your cards' : (['idol', 'group', 'event'] as CardKind[]).filter((k) => kinds[k].all > 0).map((k) => `${({ idol: 'Idols', group: 'Group photos', event: 'Events' })[k]} ${kinds[k].own} of ${kinds[k].all}`).join(' \u00B7 ');
   // Lot 7: this group's panoramas, with their own count (a panorama is no card: it is in no total above).
+  // R1-2: the section of My group (a group's section id is its slug), counted like its row of the section list.
+  const pinSec = up.rhythm && only === null ? catalog.sections.find((s) => s.id === c.lobby?.up?.myGroup?.group.slug) : undefined;
   const scopePanos = only !== null && !isPano ? catalog.panos.filter((p) => scopedCards.some((cd) => p.cards.includes(cd.n))) : catalog.panos;
   const panoOwn = scopePanos.filter((p) => panoOwned.has(p.p)).length;
 
@@ -428,6 +431,7 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
           <div className="b-kinds" id="b-kinds">{kindsLine}{lockedCount ? `${kindsLine ? ' \u00B7 ' : ''}${lockedCount} editions not issued yet` : ''}{!isPano && scopePanos.length ? `${kindsLine || lockedCount ? ' \u00B7 ' : ''}Panoramas ${panoOwn} of ${scopePanos.length}` : ''}</div>
         </div>
       </div>
+      {up.rhythm && only === null && !guest ? <RhythmGroupPin group={c.lobby?.up?.myGroup} own={pinSec?.ns.filter((n) => owned.has(n)).length ?? 0} total={pinSec?.ns.length ?? 0} /> : null}
       {col && sec && !isPano ? <CollectorSets name={sec.name} cards={scopedCards} owned={owned} /> : null}
       {guest ? (
         <p className="b-note" id="b-note">You are not signed in, so every pocket is empty. <button type="button" className="btn-outline sm" onClick={() => signIn({ title: 'Sign in to see your binder', sub: 'Your collection lives with your account.' })}>Sign in</button></p>
