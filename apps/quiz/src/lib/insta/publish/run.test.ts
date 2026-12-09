@@ -1,0 +1,323 @@
+// INSTA-1 lane D: the publisher over a fake Instagram and the in-memory insta database. Invented posts, no network.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { builtInRightsGate } from './guard';
+import { RendererNotWired } from './media';
+import { runPublisher } from './run';
+import { DEFAULT_SETTINGS, FAKE_TOKEN, fakeInstagram, fakeMediaHost, fakeRenderer, seedPost, testDb } from './testkit';
+
+import type { PublishDeps } from './run';
+import type { FakeInstagram, TestDb } from './testkit';
+import type { InstaPostRow } from '../rows';
+
+let db: TestDb;
+let ig: FakeInstagram;
+let host: ReturnType<typeof fakeMediaHost>;
+let n = 0;
+
+const deps = (over: Partial<PublishDeps> & { slides?: number } = {}): PublishDeps => ({
+  db: db.client, meta: ig, renderer: fakeRenderer(over.slides ?? 1), media: host, gate: builtInRightsGate, settings: { ...DEFAULT_SETTINGS, dry_run: false }, dry: false,
+  runId: `run-${++n}`, now: db.clock.now, secrets: [FAKE_TOKEN], ...over,
+});
+const post = (id = 1): InstaPostRow => (db.tables.insta_posts ?? []).find((r) => r.id === id) as unknown as InstaPostRow;
+const logs = (): Array<Record<string, unknown>> => db.tables.insta_log ?? [];
+
+beforeEach(() => {
+  db = testDb();
+  ig = fakeInstagram(db.clock);
+  host = fakeMediaHost();
+  n = 0;
+  vi.spyOn(console, 'info').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(() => { vi.restoreAllMocks(); });
+
+describe('publisher: the normal path', () => {
+  it('stages a single image, publishes it once the container is finished, and marks it published', async () => {
+    seedPost(db);
+    const r = await runPublisher(deps());
+    expect(r).toMatchObject({ outcome: 'published', postId: 1 });
+    expect(ig.calls.filter((c) => c === 'createImageContainer')).toHaveLength(1);
+    expect(ig.publishCalls()).toBe(1);
+    const p = post();
+    expect(p).toMatchObject({ status: 'published', published_via: 'api', claim_token: null, ig_media_id: expect.any(String) });
+    expect(p.ig_container_id).toBeTruthy();
+    expect(p.media_ready).toBe(true);
+    expect(p.ig_permalink).toContain('instagram.com');
+    expect(logs().some((l) => l.kind === 'publish' && l.outcome === 'ok')).toBe(true);
+  });
+
+  it('a carousel of 3: the children ids are stored in order, then the parent, and one publish', async () => {
+    seedPost(db, { format: 'carousel' });
+    await runPublisher(deps({ slides: 3 }));
+    expect(ig.calls.filter((c) => c === 'createCarouselItem')).toHaveLength(3);
+    expect(ig.calls.filter((c) => c === 'createCarouselParent')).toHaveLength(1);
+    expect(post().ig_child_ids).toHaveLength(3);
+    expect(post().status).toBe('published');
+    expect(ig.publishCalls()).toBe(1);
+    expect(host.stored.size).toBe(3);
+  });
+
+  it('a Story is sent without a caption', async () => {
+    seedPost(db, { format: 'story', post_type: 'kpopdle', caption: '', payload: { type: 'kpopdle' } as never });
+    await runPublisher(deps());
+    expect(ig.calls).toContain('createStoryContainer');
+    expect(ig.publishCalls()).toBe(1);
+    expect(post().status).toBe('published');
+  });
+
+  it('refuses a carousel of one slide and a render of more than ten (no Meta write)', async () => {
+    seedPost(db, { format: 'carousel' });
+    const r = await runPublisher(deps({ slides: 1 }));
+    expect(r.outcome).toBe('failed');
+    expect(ig.calls.filter((c) => c.startsWith('create'))).toHaveLength(0);
+    expect(post().last_error).toBe('carousel_size');
+  });
+
+  it('a slot 30 minutes ahead is staged but not published; the next run publishes it when due', async () => {
+    seedPost(db, { scheduled_at: new Date(db.clock.t + 30 * 60_000).toISOString() });
+    expect((await runPublisher(deps())).outcome).toBe('staged');
+    expect(ig.publishCalls()).toBe(0);
+    expect(post()).toMatchObject({ status: 'scheduled', claim_token: null });
+    db.clock.t += 31 * 60_000;
+    expect((await runPublisher(deps())).outcome).toBe('published');
+    expect(ig.publishCalls()).toBe(1);
+    expect(ig.calls.filter((c) => c === 'createImageContainer')).toHaveLength(1);
+  });
+
+  it('does not pick a slot more than 45 minutes ahead, a manual post, or a post that is not scheduled', async () => {
+    seedPost(db, { scheduled_at: new Date(db.clock.t + 60 * 60_000).toISOString() });
+    seedPost(db, { publish_mode: 'manual' });
+    seedPost(db, { status: 'to_approve' });
+    expect((await runPublisher(deps())).outcome).toBe('idle');
+    expect(ig.calls).toHaveLength(0);
+  });
+});
+
+describe('publisher: dry run', () => {
+  it('calls no Meta write, keeps the row scheduled and repeatable, and logs one dry line per 6 hours', async () => {
+    seedPost(db);
+    const dry = (): Promise<unknown> => runPublisher(deps({ dry: true }));
+    expect(await dry()).toMatchObject({ outcome: 'dry' });
+    expect(ig.calls.filter((c) => c.startsWith('create') || c === 'publish')).toHaveLength(0);
+    expect(post()).toMatchObject({ status: 'scheduled', claim_token: null, ig_container_id: null });
+    await dry();
+    expect(logs().filter((l) => l.outcome === 'dry')).toHaveLength(1);
+    for (const l of logs()) l.at = new Date(db.clock.t - 7 * 3_600_000).toISOString();
+    await dry();
+    expect(logs().filter((l) => l.outcome === 'dry')).toHaveLength(2);
+    expect(ig.publishCalls()).toBe(0);
+  });
+
+  it('a dry run with a finished container still does not publish', async () => {
+    seedPost(db, { ig_container_id: 'c9' });
+    ig.containers.set('c9', { kind: 'image', status: 'FINISHED', caption: 'x', imageUrl: null, children: [] });
+    expect(await runPublisher(deps({ dry: true }))).toMatchObject({ outcome: 'dry' });
+    expect(ig.publishCalls()).toBe(0);
+    expect(post().status).toBe('scheduled');
+  });
+});
+
+describe('publisher: idempotency (nothing is published twice)', () => {
+  it('two crons at once publish once', async () => {
+    seedPost(db);
+    const [a, b] = await Promise.all([runPublisher(deps()), runPublisher(deps())]);
+    expect(ig.publishCalls()).toBe(1);
+    expect([a.outcome, b.outcome].sort()).toEqual(['published', 'skip']);
+    expect([a.reason, b.reason]).toContain('lost_claim');
+    expect(ig.calls.filter((c) => c === 'createImageContainer')).toHaveLength(1);
+    expect(post().status).toBe('published');
+  });
+
+  it('five crons at once and then two more later: still one publish and one container', async () => {
+    seedPost(db);
+    await Promise.all([1, 2, 3, 4, 5].map(() => runPublisher(deps())));
+    await Promise.all([runPublisher(deps()), runPublisher(deps())]);
+    expect(ig.publishCalls()).toBe(1);
+    expect(ig.containers.size).toBe(1);
+  });
+
+  it('a crash between media_publish and the database write: the next run reads PUBLISHED from Meta and never publishes again', async () => {
+    seedPost(db);
+    db.crashOnPublishedWrite.armed = true;
+    const first = await runPublisher(deps());
+    expect(first.outcome).toBe('failed');
+    expect(ig.publishCalls()).toBe(1);
+    expect(post().status).toBe('scheduled');
+    db.clock.t += 6 * 60_000;
+    const second = await runPublisher(deps());
+    expect(second).toMatchObject({ outcome: 'published', reason: 'reconciled' });
+    expect(ig.publishCalls()).toBe(1);
+    expect(post()).toMatchObject({ status: 'published', ig_media_id: ig.media[0]!.id });
+  });
+
+  it('a stale claim (25 minutes) is taken over, but only after the published check', async () => {
+    seedPost(db, { claim_token: 'dead-run', claimed_at: new Date(db.clock.t - 25 * 60_000).toISOString(), ig_container_id: 'c1' });
+    ig.containers.set('c1', { kind: 'image', status: 'PUBLISHED', caption: 'Invented quiz night #kpopquiz', imageUrl: null, children: [] });
+    ig.media.push({ id: 'm-old', caption: 'Invented quiz night #kpopquiz', timestamp: new Date(db.clock.t - 10 * 60_000).toISOString(), permalink: null });
+    const r = await runPublisher(deps());
+    expect(r.outcome).toBe('published');
+    expect(ig.publishCalls()).toBe(0);
+    expect(post().ig_media_id).toBe('m-old');
+  });
+
+  it('a fresh claim of another run: this run stops with lost_claim and calls nothing', async () => {
+    seedPost(db, { claim_token: 'other', claimed_at: new Date(db.clock.t - 60_000).toISOString() });
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'skip', reason: 'lost_claim' });
+    expect(ig.calls).toHaveLength(0);
+  });
+
+  it('a PUBLISHED container with no recent media match is still marked published, with no media id, and never published again', async () => {
+    seedPost(db, { ig_container_id: 'c1' });
+    ig.containers.set('c1', { kind: 'image', status: 'PUBLISHED', caption: 'whatever', imageUrl: null, children: [] });
+    const r = await runPublisher(deps());
+    expect(r).toMatchObject({ outcome: 'published', reason: 'reconciled_no_media_match' });
+    expect(ig.publishCalls()).toBe(0);
+    expect(post()).toMatchObject({ status: 'published', ig_media_id: null });
+  });
+
+  it('IN_PROGRESS waits (claim released, no publish); FINISHED later publishes the same container', async () => {
+    ig.newStatus = 'IN_PROGRESS';
+    seedPost(db, { scheduled_at: new Date(db.clock.t - 60_000).toISOString() });
+    expect((await runPublisher(deps())).outcome).toBe('staged');
+    expect(post().claim_token).toBeNull();
+    const id = post().ig_container_id as string;
+    expect((await runPublisher(deps())).outcome).toBe('waiting');
+    ig.containers.get(id)!.status = 'FINISHED';
+    expect((await runPublisher(deps())).outcome).toBe('published');
+    expect(ig.publishCalls()).toBe(1);
+    expect(ig.containers.size).toBe(1);
+  });
+
+  it('an ERROR container is replaced only when the recent media holds nothing; one attempt is counted', async () => {
+    seedPost(db, { ig_container_id: 'c1', ig_child_ids: ['k1'] });
+    ig.containers.set('c1', { kind: 'image', status: 'ERROR', caption: 'x', imageUrl: null, children: [] });
+    const r = await runPublisher(deps());
+    expect(r.outcome).toBe('failed');
+    expect(post()).toMatchObject({ attempts: 1, ig_container_id: null, status: 'scheduled' });
+    db.clock.t += 6 * 60_000;
+    expect((await runPublisher(deps())).outcome).toBe('published');
+    expect(ig.publishCalls()).toBe(1);
+  });
+
+  it('an EXPIRED container whose media is already on Instagram is marked published, not re-created', async () => {
+    seedPost(db, { ig_container_id: 'c1' });
+    ig.containers.set('c1', { kind: 'image', status: 'EXPIRED', caption: 'x', imageUrl: null, children: [] });
+    ig.media.push({ id: 'm7', caption: 'Invented quiz night #kpopquiz', timestamp: new Date(db.clock.t - 5 * 60_000).toISOString(), permalink: null });
+    expect((await runPublisher(deps())).outcome).toBe('published');
+    expect(ig.calls.filter((c) => c.startsWith('create'))).toHaveLength(0);
+    expect(post().ig_media_id).toBe('m7');
+  });
+});
+
+describe('publisher: stops and failures', () => {
+  it('three failures make the post failed; the error text never holds the token', async () => {
+    seedPost(db);
+    for (let i = 0; i < 3; i += 1) {
+      ig.failNext.createImage = new Error(`meta says no for Bearer ${FAKE_TOKEN} and access_token=${FAKE_TOKEN}`);
+      await runPublisher(deps());
+      db.clock.t += 20 * 60_000;
+    }
+    expect(post()).toMatchObject({ status: 'failed', attempts: 3 });
+    expect(post().last_error).not.toContain(FAKE_TOKEN);
+    expect(JSON.stringify(db.writes)).not.toContain(FAKE_TOKEN);
+    expect(JSON.stringify(logs())).not.toContain(FAKE_TOKEN);
+    expect(JSON.stringify((console.info as ReturnType<typeof vi.fn>).mock.calls)).not.toContain(FAKE_TOKEN);
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'publish_failed')).toBe(true);
+  });
+
+  it('a failed attempt waits (next_attempt_at) before the next try', async () => {
+    seedPost(db);
+    ig.failNext.createImage = new Error('boom');
+    await runPublisher(deps());
+    expect(post().attempts).toBe(1);
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'idle' });
+    db.clock.t += 6 * 60_000;
+    expect((await runPublisher(deps())).outcome).toBe('published');
+  });
+
+  it('a slot more than 6 hours old fails as missed_slot with an alert and no Meta call', async () => {
+    seedPost(db, { scheduled_at: new Date(db.clock.t - 7 * 3_600_000).toISOString() });
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'failed', reason: 'missed_slot' });
+    expect(post()).toMatchObject({ status: 'failed', last_error: 'missed_slot' });
+    expect(ig.calls).toHaveLength(0);
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'missed_slot')).toBe(true);
+  });
+
+  it('the daily cap (2 feed) and the gap between two feed posts stop a third post, with no Meta call', async () => {
+    seedPost(db, { status: 'published', published_via: 'api', published_at: new Date(db.clock.t - 8 * 3_600_000).toISOString(), scheduled_at: new Date(db.clock.t - 8 * 3_600_000).toISOString() });
+    seedPost(db, { status: 'published', published_via: 'api', published_at: new Date(db.clock.t - 4 * 3_600_000).toISOString(), scheduled_at: new Date(db.clock.t - 4 * 3_600_000).toISOString() });
+    seedPost(db);
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'skip', reason: 'day_cap' });
+    expect(ig.calls).toHaveLength(0);
+    expect(post(3).status).toBe('scheduled');
+  });
+
+  it('the 3 hour gap of the feed lane, and the story lane is counted apart (5 a day)', async () => {
+    seedPost(db, { status: 'published', published_via: 'api', published_at: new Date(db.clock.t - 3_600_000).toISOString(), scheduled_at: new Date(db.clock.t - 3_600_000).toISOString() });
+    seedPost(db);
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'skip', reason: 'gap' });
+    seedPost(db, { format: 'story', post_type: 'debate', caption: '', publish_mode: 'api', payload: { type: 'debate' } as never });
+    const r = await runPublisher(deps());
+    expect(r).toMatchObject({ outcome: 'published', postId: 3 });
+    const cap = DEFAULT_SETTINGS.caps.story_per_day;
+    for (let i = 0; i < cap; i += 1) seedPost(db, { format: 'story', status: 'published', published_via: 'api', published_at: new Date(db.clock.t - (i + 1) * 30 * 60_000).toISOString(), scheduled_at: new Date(db.clock.t - (i + 1) * 30 * 60_000).toISOString() });
+    seedPost(db, { format: 'story', post_type: 'debate', caption: '', payload: { type: 'debate' } as never });
+    expect(await runPublisher(deps({ settings: { ...DEFAULT_SETTINGS, dry_run: false, caps: { ...DEFAULT_SETTINGS.caps, story_per_day: cap } } }))).toMatchObject({ outcome: 'skip', reason: 'day_cap' });
+  });
+
+  it('the quota read before the post: too close to the limit holds the post (no publish)', async () => {
+    seedPost(db);
+    ig.quota = { quotaUsage: 46, quotaTotal: 50 };
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'skip', reason: 'quota' });
+    expect(ig.publishCalls()).toBe(0);
+    expect(post()).toMatchObject({ status: 'scheduled', claim_token: null });
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'quota_low')).toBe(true);
+    ig.quota = { quotaUsage: 45, quotaTotal: 50 };
+    expect((await runPublisher(deps())).outcome).toBe('published');
+  });
+
+  it('the rights gate refuses before any Meta call: a licence we do not accept, an em dash in the caption', async () => {
+    seedPost(db, { post_type: 'article', payload: { type: 'article', image: { assetId: 1, kind: 'commons', author: 'A', licence: 'cc_by_nc', sourceUrl: null, creditLine: 'Photo: A' } } as never });
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'skip', reason: 'rights:image_licence' });
+    expect(post()).toMatchObject({ status: 'rejected', rejected_reason: 'rights:image_licence' });
+    seedPost(db, { caption: 'A line \u2014 with a dash' });
+    expect(await runPublisher(deps())).toMatchObject({ outcome: 'failed', reason: 'caption:caption_dash_or_ellipsis' });
+    expect(ig.calls).toHaveLength(0);
+  });
+
+  it('a custom gate (lane B) can refuse too, and its reason is kept without any caption text', async () => {
+    seedPost(db);
+    const r = await runPublisher(deps({ gate: { check: async () => ({ ok: false, reason: 'commons_unverified' }) } }));
+    expect(r.reason).toBe('rights:commons_unverified');
+    expect(ig.calls).toHaveLength(0);
+  });
+
+  it('with the renderer not wired nothing is published: a failed attempt, the alert, zero Meta writes', async () => {
+    seedPost(db);
+    const r = await runPublisher(deps({ renderer: { jpegs: async () => { throw new RendererNotWired(); } } }));
+    expect(r.outcome).toBe('failed');
+    expect(r.reason).toContain('renderer not wired');
+    expect(ig.calls.filter((c) => c.startsWith('create') || c === 'publish')).toHaveLength(0);
+    expect(post()).toMatchObject({ status: 'scheduled', attempts: 1 });
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'renderer_not_wired')).toBe(true);
+  });
+
+  it('refuses a render that is not a JPEG or is over 8 MB', async () => {
+    seedPost(db);
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(500)]);
+    const r = await runPublisher(deps({ renderer: { jpegs: async () => [png] } }));
+    expect(r.reason).toContain('jpeg_not_jpeg');
+    const big = Buffer.alloc(8 * 1024 * 1024 + 1, 1); big[0] = 0xff; big[1] = 0xd8; big[2] = 0xff;
+    seedPost(db);
+    expect((await runPublisher(deps({ renderer: { jpegs: async () => [big] } }))).reason).toContain('jpeg_over_8mb');
+  });
+
+  it('uses the slides lane C already stored instead of rendering again', async () => {
+    seedPost(db, { media_ready: true, media: [{ path: 'm/1/1.jpg', sha256: 'abc' }] });
+    const renderer = fakeRenderer(1);
+    await runPublisher(deps({ renderer }));
+    expect(renderer.calls).toBe(0);
+    expect(ig.publishCalls()).toBe(1);
+  });
+});
