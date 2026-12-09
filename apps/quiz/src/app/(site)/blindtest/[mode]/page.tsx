@@ -13,6 +13,7 @@ import { isThemePage, themeById } from '@/lib/growth/bt-themes';
 import { UX_V1 } from '@/lib/ux-v1';
 import { modeRun } from '@/lib/ux-v1/p6/modes';
 import { isUxV12 } from '@/lib/ux-v12';
+import { demandRobots } from '@/lib/seo/demand-gate';
 
 import type { Metadata } from 'next';
 import type { BlindTestMode } from '@/lib/blind-test-modes';
@@ -76,6 +77,9 @@ export async function generateMetadata({ params }: ModePageProps): Promise<Metad
       title: `${name} Blind Test - K-pop Blind Test`,
       description: `How well do you know ${name}? Listen to clips and guess the song.`,
       alternates: { canonical: `/blindtest/${modeId}` },
+      // SEO-3 (RELEASE-1): a demoted group stays noindex,follow on this fallback too. It runs when the playable list could
+      // not be read, and the page is ISR (revalidate 3600): without this, one DB blip would cache a demoted page as indexable.
+      ...demandRobots('bt-group', slug),
     };
   }
 
