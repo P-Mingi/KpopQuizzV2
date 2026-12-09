@@ -2,9 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { NextResponse } from 'next/server';
 
-import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { adminNotFound } from '@/lib/admin/guard';
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
-import { sameOrigin } from '@/lib/entity-images/route-kit';
 import { runBirthdayImport } from '@/lib/insta/birthdays/import';
 import { birthdaysImportOn } from '@/lib/insta/flags';
 import { instaDb, instaLive, logRun } from '@/lib/insta/store';
@@ -16,7 +15,7 @@ import type { NextRequest } from 'next/server';
 // both sources give the same full date; the rest is needs_review. Minors are stored closed and flagged. The answer and the log carry COUNTS only.
 //
 // Does nothing, in this order:
-//   wrong or missing secret      404 (the admin 404; an admin on a same-origin request is let in, like verse-refresh)
+//   wrong or missing secret      404 (the admin 404; the cron secret only, no admin door, like the other INSTA crons)
 //   not the kpop build           200 { skipped: true }
 //   INSTA_ENABLED or BIRTHDAYS_IMPORT off   200 { ok: true, skipped: 'disabled' }, no read, no write
 //   SQL 001 or 002 not applied   200 { ok: true, skipped: 'not_live' }, no write
@@ -24,11 +23,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest): Promise<NextResponse | Response> {
-  if (!isCronAuthorized(req)) {
-    if (!sameOrigin(req)) return adminNotFound();
-    const gate = await requireAdmin('api');
-    if (!gate.ok) return gate.res;
-  }
+  if (!isCronAuthorized(req)) return adminNotFound();
   const skip = cronForSite(['kpop']);
   if (skip) return skip;
   if (!birthdaysImportOn()) return NextResponse.json({ ok: true, skipped: 'disabled' });
