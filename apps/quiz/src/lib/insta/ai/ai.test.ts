@@ -53,7 +53,7 @@ describe('validateDraft', () => {
     [JSON.stringify({ title: 'They said "wow"', summary: 'a\nb' }), 'quotes'],
     [JSON.stringify({ title: 'T', summary: 'a\n“wow”' }), 'quotes'],
     [JSON.stringify({ title: 'T', summary: "it was 'huge'\nb" }), 'quotes'],
-    [JSON.stringify({ title: 'Big — news', summary: 'a\nb' }), 'forbidden_text'],
+    [JSON.stringify({ title: 'Big \u2014 news', summary: 'a\nb' }), 'forbidden_text'],
     [JSON.stringify({ title: 'T', summary: 'a...\nb' }), 'forbidden_text'],
     [JSON.stringify({ title: 'T #kpop', summary: 'a\nb' }), 'forbidden_text'],
   ])('rejects %s', (raw, reason) => {

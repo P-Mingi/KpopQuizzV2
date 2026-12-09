@@ -42,6 +42,8 @@ export interface ComposeOptions {
   readonly photo?: PhotoInput | null;
 }
 
+/** "Seoul Beat, 6 Dec 2026", or the name alone when the source has no date. */
+const sourceLine = (p: ArticlePayload): string => (p.source.dateLabel.trim() === '' ? p.source.name : `${p.source.name}, ${p.source.dateLabel}`);
 const stripSource = (s: string): string => s.replace(/^\s*source:\s*/i, '').trim();
 
 function payloadOf<T extends PostPayload>(post: PostLike, type: T['type']): T {
@@ -134,7 +136,7 @@ function composeArticle(post: PostLike, opts: ComposeOptions): SlideSpec[] {
     label: 'Article',
     spec: {
       template: 'news-cover',
-      input: { tag: p.tag, headline: p.title, summary: p.summary, source: `${p.source.name}, ${p.source.dateLabel}`, quizLabel: 'THE QUIZ', quizPlays: plays === '' ? null : plays, path: p.hubPath, slot: slotFor('article', opts) },
+      input: { tag: p.tag, headline: p.title, summary: p.summary, source: sourceLine(p), quizLabel: 'THE QUIZ', quizPlays: plays === '' ? null : plays, path: p.hubPath, slot: slotFor('article', opts) },
     },
   }];
 }
@@ -259,11 +261,11 @@ export function composeCaption(post: PostLike, creditLine: string | null = null)
       const store: string[] = [];
       const plays = p.hubLine ? p.hubLine.printed.replace(/\s*plays this week\s*$/i, '').trim() : '';
       const c = articleCaption({
-        headline: maskDigits(p.title, store), summary: maskDigits(p.summary, store), source: `${p.source.name}, ${p.source.dateLabel}`, creditLine,
+        headline: maskDigits(p.title, store), summary: maskDigits(p.summary, store), source: sourceLine(p), creditLine,
         quizPlays: plays === '' ? null : `${plays} plays this week`, path: p.hubPath,
       });
       const text = unmask(c.text, store);
-      lintCaption(text, [`${p.source.name}, ${p.source.dateLabel}`, plays, p.hubPath, creditLine, ...store]);
+      lintCaption(text, [sourceLine(p), plays, p.hubPath, creditLine, ...store]);
       return { text, hashtags: c.hashtags };
     }
     case 'explainer': {
