@@ -271,7 +271,7 @@ export function triangles(rnd: (a: number, b: number) => number): [number, numbe
 export interface RowV7 {
   r: Rarity;
   isNew: boolean;
-  /** The copy this card is for the player after the draw (1 = new). Absent: unknown (a stored answer), shown as the second copy. */
+  /** The copy this card is for the player after the draw (1 = new). 0 when the server did not say (the flag is off): the words then leave the count out. */
   copy: number;
   /** The copy became shards at the reveal (NET_CARDS_AUTO_SHARDS effective). */
   converted: boolean;
@@ -300,7 +300,7 @@ export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string 
   if (demo) return t;
   if (x.isNew) t.push({ kind: 'new', text: 'New' });
   else if (x.converted) t.push({ kind: 'dup', text: fill(UPGRADE_COPY.copyShards, { n: x.shards }) });
-  else t.push({ kind: 'dup', text: `+1 copy · x${x.copy} · worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else t.push({ kind: 'dup', text: `+1 copy · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });
@@ -358,7 +358,7 @@ export function summaryText(rows: readonly RowV7[], opts: { multi: boolean; demo
 /** The chip over a summary card: New, or what the copy did. */
 export function chipText(x: RowV7): { cls: 'new' | 'dup'; text: string } {
   if (x.isNew) return { cls: 'new', text: 'New' };
-  return { cls: 'dup', text: x.converted ? `+${x.shards} shard${x.shards > 1 ? 's' : ''}` : `x${x.copy} spare` };
+  return { cls: 'dup', text: x.converted ? `+${x.shards} shard${x.shards > 1 ? 's' : ''}` : (x.copy > 1 ? `x${x.copy} spare` : 'spare') };
 }
 /** The toast when a copy's shards arrive: the exact words of the spec when the server converted it. */
 export function arrivalToast(v: number, converted: boolean): string {
