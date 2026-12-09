@@ -49,7 +49,7 @@ Retour arrière : dans l'ordre inverse (138, 137, ... 131), un fichier `.rollbac
 (md5 vérifié) et supprime ce que le fichier avait créé. Il refuse, sans rien changer, quand il ferait perdre des données de joueur (il dit combien).
 Le retour arrière de 132 refuse tant que 134 est appliqué : annule 138 jusqu'à 134 d'abord.
 
-Les numéros 139 et 140 sont réservés et inutilisés. Il n'y a pas de 142 : la lane F n'en a pas besoin.
+Les numéros 139 et 140 sont réservés et inutilisés. Le numéro 142 est le fichier de PHOTO-DATA-1 (même livraison RELEASE-1, voir docs/o1/OWNER-RELEASE-1.md), pas un fichier de ce lot : la lane F n'a pas de SQL.
 
 ### 131-zone-and-group.sql
 
