@@ -7,7 +7,7 @@ import { loadCatalog } from '../cards/catalog';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { adRewardMode } from '../cards/ad-reward';
 import { adsPerDay, bonusPerDay, cardsAdsOn, cardsBridgesOn, timerPerDay } from '../cards/flags';
-import { EDITIONS, SHARDS } from '../cards/rules';
+import { EDITIONS, SHARDS, cardsOfRarity, drawOne } from '../cards/rules';
 import { upgradeFlags } from '../cards/upgrade-flags';
 import { ERROR_STATUS, KC, THEME_IDS, levelOf, titleOf } from './contract';
 import { planKcPack, indexPool } from './draw';
@@ -486,8 +486,8 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
   };
 }
 
-/** The plans of the packs of one request: the pool of the pack kind, drawn with the rng. Needs the daily group for 'daily'. */
-export function plansFor(w: World, req: Pick<OpenRequest, 'source' | 'theme'>, dailyGroupId: string | null, n: number, rng: Rng, theme: ThemeId) {
+/** The plans of the packs of one request: the pool of the pack kind, drawn with the rng. Needs the daily group for 'daily' and the stored My group for 'focus'. */
+export function plansFor(w: World, req: Pick<OpenRequest, 'source' | 'theme'>, dailyGroupId: string | null, n: number, rng: Rng, theme: ThemeId, focusGroupId: string | null = null) {
   // CARDS-UPGRADE-1 lane E (141): the cards of the day of a new type (birthday, debut anniversary, fact) join the pool of a pack of every idol. The database draws
   // one only through cards_variant_drawable (132), with the flag on, on its day; a quiz card is never drawn. Off, w.variants is absent and the pool is today's.
   const drawable = (w.variants ?? []).filter((c) => c.variant === 'birthday' || c.variant === 'debut' || c.variant === 'fact');
@@ -503,8 +503,25 @@ export function plansFor(w: World, req: Pick<OpenRequest, 'source' | 'theme'>, d
     if (cs.length === 0) return null;
     pool = indexPool(cs.map((x) => ({ n: x.n, kind: x.kind, rarity: x.rarity, entity: x.entity })));
   }
+  // CARDS-UPGRADE-1 (the group pack, 132): cards 2 and 4 are a card of My group of the rarity they rolled, when the group has one in packs (cards_open refuses
+  // anything else with 'pack'); the other cards, the rarities and the fifth-card candidates are drawn as for any pack of the whole pool.
+  let focusPool: ReturnType<typeof indexPool> | null = null;
+  if (req.source === 'focus') {
+    if (!focusGroupId) return null;
+    focusPool = indexPool(groupCards(w, focusGroupId).map((x) => ({ n: x.n, kind: x.kind, rarity: x.rarity, entity: x.entity })));
+  }
+  const rarityOf = new Map([...all.values()].flat().map((c) => [c.n, c.rarity] as const));
   const out = [];
-  for (let i = 0; i < n; i++) out.push(planKcPack(pool, all, rng));
+  for (let i = 0; i < n; i++) {
+    const p = planKcPack(pool, all, rng);
+    if (focusPool) {
+      for (const k of [1, 3]) {
+        const r = rarityOf.get(p.c[k]!);
+        if (r && cardsOfRarity(focusPool, r).length > 0) p.c[k] = drawOne(focusPool, rng, false, { rarity: r }).n;
+      }
+    }
+    out.push(p);
+  }
   return out;
 }
 
@@ -542,7 +559,7 @@ export async function open(c: Ctx, req: OpenRequest): Promise<ApiResult<OpenResp
   // still count, once each); a bonus pack needs it, and the lobby answer after the opening tells whether the quiz's pack is earned.
   const quizDone = await recordBonus(c);
   const rng = c.rng ?? serverRng;
-  const plans = plansFor(w, req, dailyId, n, rng, theme);
+  const plans = plansFor(w, req, dailyId, n, rng, theme, focusId);
   if (!plans) return fail('pack');
   const lim = { ads: adsPerDay(), timer: timerPerDay() };
   const { data, error } = await c.db.rpc('cards_open', {
