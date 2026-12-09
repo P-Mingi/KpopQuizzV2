@@ -10,15 +10,15 @@ Règles de chaque SQL :
 
 ## État au 9 décembre
 
-| PR | Lot | Tête | Tag | Checks (lus le 9 décembre vers 12:35 UTC) |
+| PR | Lot | Tête | Tag | Checks (lus le 9 décembre vers 16:00 UTC) |
 |---|---|---|---|---|
 | [#261](https://github.com/P-Mingi/KpopQuizzV2/pull/261) | SEO-2B | fusionnée, `ad3d16a`, déployée 09:08 UTC | kpop, anime, hub | |
 | [#262](https://github.com/P-Mingi/KpopQuizzV2/pull/262) | CI-HOOKS-1 | `735805c` | none | verts |
 | [#263](https://github.com/P-Mingi/KpopQuizzV2/pull/263) | NETLINKS-1 | `383a621` | anime, hub | unit de la pull_request vert ; unit du push annulé à 15 min (la limite que #262 porte à 25) |
 | [#264](https://github.com/P-Mingi/KpopQuizzV2/pull/264) | CARDS-WEEK1 | `3f38b17` | kpop, hub | idem : unit de la pull_request vert, unit du push annulé à 15 min |
-| [#265](https://github.com/P-Mingi/KpopQuizzV2/pull/265) | INSTA-1 | `100afa5` | kpop | e2e vert, unit en cours |
+| [#265](https://github.com/P-Mingi/KpopQuizzV2/pull/265) | INSTA-1 | `100afa5` | kpop | idem : unit de la pull_request vert, unit du push annulé à 15 min, e2e vert |
 
-CARDS-UPGRADE-1 est une branche locale, jamais poussée : elle contient les patchs ADS et attend ton GO ADS (point 8).
+CARDS-UPGRADE-1 est prête et verte en local : branche `cards-upgrade-1`, tête `b48a284`, jamais poussée. Elle contient les patchs ADS et attend ton GO ADS (point 8.2). Portes vertes sur la tête `37f9b91` (le commit suivant ne touche qu'un script de captures et le contrat) : tsc propre ; suite complète 801 fichiers, 13 579 tests passés et 2 ignorés ; concurrence sur un vrai Postgres, 12 sur 12 ; builds kpop, anime et hub ; parité kpopquiz.org, 60 pages sur 60 identiques après la normalisation déjà utilisée pour INSTA-1 et CARDS-WEEK1 ; indexability, metadata-dupes, orphans et sitemap-hygiene ; captures Playwright à 390 et 1280 avec axe, toutes vertes. Preuves : `~/kpq-o1/evidence/cu1-final4/`.
 
 ## 1. Maintenant : les sitemaps dans Search Console et Bing
 
@@ -201,7 +201,7 @@ Le patch `Claude outputs/ads-ready/ADS-READY-1-kpopquiz.patch` ne s'applique plu
 
 1. Le patch `ADS-READY-1-cards.patch` s'applique sur main aujourd'hui, mais plus après la fusion de #264 (`cards-faq.tsx`, `lobby-view.tsx`). À ton GO, je le régénère sur le main du jour et je pousse sa branche.
 2. Le SQL 127 (provenance des cartes) passe avant la fusion de cette PR, avant d'allumer `NET_CARDS_ADS`, avec L41 et 128 déjà en production (le fichier le vérifie lui-même et s'arrête sinon). Lien brut figé, ses 12 lignes Verify (dont `select public.cards_ad_reward();` = 50) et son retour arrière : je te les donne au push. Détails : `docs/o1/OWNER-SQL-TONIGHT.md`, section 4.
-3. CARDS-UPGRADE-1 : la branche locale `cards-upgrade-1` attend derrière les PR ADS. Je la rebase sur main après elles, puis je la pousse. Son guide en français, `docs/o1/reports/CARDS/OWNER-CARDS-UPGRADE.md`, donne l'ordre : la sauvegarde, le SQL 131 à 138 puis 141 et 142 avec leurs Verify (liens figés au push), la fusion, l'interrupteur des notifications, les six drapeaux un par un, la conversion unique des copies, la validation des photos, les captures des nouveaux types.
+3. CARDS-UPGRADE-1 : la branche locale `cards-upgrade-1` attend derrière les PR ADS. Après leur fusion, je la rebase sur le main du jour, je repasse les portes, je la pousse et je te donne les liens bruts figés sur son SHA. Son guide en français, `docs/o1/reports/CARDS/OWNER-CARDS-UPGRADE.md`, donne l'ordre et chaque ligne Verify avec sa valeur attendue : la sauvegarde, le SQL 131 à 138 un fichier à la fois, la fusion, l'interrupteur des notifications, les six drapeaux un par un, la conversion unique des copies, la validation des photos de la lane F, puis les captures de la lane E, le SQL 141 et `NET_CARDS_NEW_TYPES`. Il n'y a ni 139, ni 140, ni 142.
 
 ## 9. Tes décisions en attente
 
@@ -209,7 +209,9 @@ Le patch `Claude outputs/ads-ready/ADS-READY-1-kpopquiz.patch` ne s'applique plu
 2. Q0a : la ligne 5 de `apps/quiz/e2e/o1/leak/link-allowlist.json` (le lien réseau du pied de page). La changer fait échouer `scripts/o1/leak-lib.test.mjs`, qui fixe ce comportement : changer les deux ensemble demande ta décision, dans un lot Q0a. Sans effet en production tant que `NEXT_PUBLIC_NET_FOOTER` est éteint.
 3. NETLINKS-1 : la ligne réseau du pied de page d'OtakuQuiz vers le hub est gardée (contrat B6). La règle 16 du guide SEO la ferait retirer : à toi de dire.
 4. SEO-2, section 3 de `docs/seo/OWNER-SEO-2.md` : T-05 (/daily), A7-05 (les pages dérivées restantes), A7-06 (l'interrupteur `NET_UGC_FLOOR` et les doublons exacts), A7-10 (noimageindex), T-08 (les pages de blind test traduites).
-5. Constats hors lot, rien n'est corrigé sans ton accord :
+5. CARDS-UPGRADE-1, la carte anniversaire : elle tombe le jour de l'anniversaire du membre, adultes seulement (ce que permet la règle 6.1 du guide SEO). Ce jour se lit donc sur la carte. Je n'ai rien changé : dis-moi si ça te va avant d'allumer `NET_CARDS_NEW_TYPES`.
+6. CARDS-UPGRADE-1, deux risques bornés que j'ai gardés : un changement de fuseau peut déplacer le jour local d'un joueur, au plus une fois toutes les 20 heures ; le jeu d'attente nomme la carte qu'il montre, un robot gagnerait au plus 15 éclats par jour.
+7. Constats hors lot, rien n'est corrigé sans ton accord :
    - le contraste de `.hub-h2-brand-tail` sur l'accueil du hub (axe, `styles/sites/hub/h2.css:74`) ;
    - le lint ne tourne pas (aucune configuration eslint dans `apps/quiz`) ;
    - l'étiquette du sélecteur de sites fait 11 px.
