@@ -59,6 +59,7 @@
     "docs/o1/*.json",
     "docs/o1/*.txt",
     "docs/o1/*.tsv",
+    "docs/o1/reports/RELEASE-1.md",
     "!docs/o1/REPORT.md",
     "docs/o1/briefs/**",
     "docs/o1/reviews/**",
