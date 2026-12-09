@@ -26,7 +26,7 @@ Ecarts a connaitre :
 ## 3. SQL (a lancer par le proprietaire, jamais appliques ailleurs que PGlite)
 
 ### 129-push-zone.sql
-Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/129-push-zone.sql
+Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/9005f771fa691b2de04d7e377ca2773906f91ccd/docs/pending-migrations/cards/129-push-zone.sql
 Rollback : meme dossier, fichier 129-push-zone.rollback.sql
 Verify (attendu) :
 - `select count(*) from information_schema.columns where table_schema='public' and table_name='cards_push_subs' and column_name='tz';` : 1
@@ -37,7 +37,7 @@ Verify (attendu) :
 Garde md5 de l'ancien corps de 108 : eee82cbe0f1dbfe5c4ba2c8d0cf9a0b5.
 
 ### 130-ranking-optout.sql
-Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/130-ranking-optout.sql
+Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/9005f771fa691b2de04d7e377ca2773906f91ccd/docs/pending-migrations/cards/130-ranking-optout.sql
 Rollback : meme dossier, fichier 130-ranking-optout.rollback.sql
 Verify (attendu) :
 - colonne `cards_prefs.show_in_ranking` : 1
