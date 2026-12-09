@@ -5,21 +5,26 @@
 // reason sentence when an edition cannot exist yet. The back is a nicety; everything it says is also in the text beside it.
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
+import { detailNumber, eraLine, numberLine, pulledLine, seriesTotals, yearOf } from '@/lib/cards/ui-model';
 import { isApiError } from '@/lib/kpopcards/contract';
 
 import { CardFront, Gem, Ico, LOCK_ICON } from './card-art';
+import { CollectorBack } from './collector-back';
 import { CraftButton } from './craft-button';
 import { useCards } from './cards-provider';
 import { FavStar } from './fav-star';
 import { LockButton } from './lock-button';
+import { useUpgrade } from './use-upgrade';
 import { WantButton } from './wish-toggle';
 import { reduced, tilt } from './kc-tilt';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
+
+import '@/styles/cards/cards-collector.css';
 
 import type { LockReason, Rarity } from '@/lib/cards/types';
 import type { CardMoment } from '@/lib/kpopcards/contract';
@@ -61,16 +66,22 @@ const eventDate = (d: string | null, precision: 'day' | 'month' | 'year' | null)
   return precision === 'year' ? String(t.getUTCFullYear()) : precision === 'month' ? MONTH.format(t) : DATE.format(t);
 };
 
-/** The prototype's "The moment" box: the photo's event, the player's own history of the card, the quiz link (GET /api/cards/card/<n>). */
-function Moment({ n, owned }: { n: number; owned: boolean }): React.ReactElement | null {
-  const { kc, status, fixture } = useCards();
+/** The moment of a card (GET /api/cards/card/<n>): read once by the page, for the box under the card and, with NET_CARDS_COLLECTOR, for the back and the Era line. */
+function useMoment(n: number | null, owned: boolean): CardMoment | null {
+  const { kc, status } = useCards();
   const [m, setM] = useState<CardMoment | null>(null);
   useEffect(() => {
     let live = true;
-    if (!kc) return undefined;
+    if (!kc || n === null) return undefined;
     void kc.card(n).then((r) => { if (live && !isApiError(r)) setM(r); });
     return () => { live = false; };
   }, [kc, n, owned, status]);
+  return m;
+}
+
+/** The prototype's "The moment" box: the photo's event, the player's own history of the card, the quiz link. */
+function Moment({ m }: { m: CardMoment | null }): React.ReactElement | null {
+  const { status, fixture } = useCards();
   if (!m) return null;
   const when = m.event ? eventDate(m.event.date, m.event.precision) : null;
   const yours = m.yours ? `${m.yours.how === 'craft' ? 'Crafted on' : 'Pulled on'} ${DATE.format(new Date(m.yours.firstAt))}${m.yours.how !== 'craft' && m.yours.packNo ? `, pack ${m.yours.packNo}` : ''}` : status === 'ready' ? 'Not in your binder yet' : null;
@@ -109,7 +120,8 @@ function reasonText(p: DetailProps): { title: string; text: string } | null {
 
 export function CardDetail(p: DetailProps): React.ReactElement {
   const { card, lockedRarity } = p;
-  const { owned, status, clearNew, newSet } = useCards();
+  const { owned, status, clearNew, newSet, catalog } = useCards();
+  const col = useUpgrade().collector;
   const router = useRouter();
   const sp = useSearchParams();
   const [flipped, setFlipped] = useState(false);
@@ -119,6 +131,12 @@ export function CardDetail(p: DetailProps): React.ReactElement {
   const edName = RARITY_LABEL[rarity];
   const o = card ? owned.get(card.n) : undefined;
   const Title = p.inSheet ? 'h2' : 'h1';
+  const moment = useMoment(card ? card.n : null, !!o);
+  // NET_CARDS_COLLECTOR: the series total of the number (D-18), the Era line from the photo's event and year, the copy stamp of the back, the one rule for a missing card.
+  const totals = useMemo(() => (col ? seriesTotals(catalog) : null), [col, catalog]);
+  const numLine = col && card && totals ? numberLine(card.num, totals) : null;
+  const eraText = col && card?.edition === 'era' ? (moment?.event ? eraLine(moment.event.name, yearOf(moment.event.date)) : true as const) : undefined;
+  const missing = col && !!card && status === 'ready' && !o;
   // The sheet keeps the collection's own query (view, sort, filters) so the binder behind it, and the way back, are the ones the player left.
   const keep = (extra?: Record<string, string>): string => { const q = new URLSearchParams(sp.toString()); q.delete('lock'); for (const [k, v] of Object.entries(extra ?? {})) q.set(k, v); const s = q.toString(); return s ? `?${s}` : ''; };
   const close = (): void => { router.push(`${kcPath.collection}${keep()}`); };
@@ -151,7 +169,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
   const half = card && p.pair ? p.pair : null;
   const mate = half?.mate ?? null;
   return (
-    <div className="dt" id="dt" role="dialog" aria-modal="true" aria-label="Card details" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className={`dt${col ? ' kcu-col' : ''}`} id="dt" role="dialog" aria-modal="true" aria-label="Card details" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="sheet" id="sheet">
         <button type="button" className="close" id="dt-x" aria-label="Close" ref={closeRef} onClick={close}><Ico name="x" /></button>
         <div className="d-card">
@@ -164,13 +182,17 @@ export function CardDetail(p: DetailProps): React.ReactElement {
               onClick={() => { const d = down.current; down.current = null; if (d?.moved) return; toggle(); }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}
             >
-              <div className="fr"><CardFront card={card} /></div>
+              <div className="fr"><CardFront card={card} {...(col ? { numberLine: numLine, missing, era: eraText } : {})} /></div>
               <div className="bk" aria-hidden="true">
-                <div className="d-back">
-                  <div className="bh">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={withBasePath(MASCOT_PATH)} alt="" width={64} height={64} />{p.entityName}</div>
-                  <dl>{p.facts.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
-                  {p.backCredit ? <div className="lic"><b>Photo credit</b>{p.backCredit}</div> : null}
-                </div>
+                {col ? (
+                  <CollectorBack card={card} entityName={p.entityName} facts={p.facts} credit={p.backCredit} numberLine={numLine} stamp={pulledLine(moment?.yours)} event={moment?.event ? { name: moment.event.name, when: eventDate(moment.event.date, moment.event.precision) } : null} />
+                ) : (
+                  <div className="d-back">
+                    <div className="bh">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={withBasePath(MASCOT_PATH)} alt="" width={64} height={64} />{p.entityName}</div>
+                    <dl>{p.facts.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
+                    {p.backCredit ? <div className="lic"><b>Photo credit</b>{p.backCredit}</div> : null}
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -192,7 +214,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
             {card && o && !card.soon ? <LockButton n={card.n} name={card.name} /> : null}
           </div>
           <p className="d-sub">{p.sub}</p>
-          <div className="tags"><span className="tag"><Gem r={rarity} className={`gem gc-${rarity}`} />{RARITY_LABEL[rarity]}{p.rates[rarity] ? ` · ${p.rates[rarity]} of cards` : ''}</span>{card ? <span className="tag num">{card.num}</span> : null}{card && o ? <span className="tag">{o.copies > 1 ? `${o.copies} copies` : '1 copy'}</span> : null}</div>
+          <div className="tags"><span className="tag"><Gem r={rarity} className={`gem gc-${rarity}`} />{RARITY_LABEL[rarity]}{p.rates[rarity] ? ` · ${p.rates[rarity]} of cards` : ''}</span>{card ? <span className="tag num">{col && totals ? detailNumber(card.num, totals) : card.num}</span> : null}{card && o ? <span className="tag">{o.copies > 1 ? `${o.copies} copies` : '1 copy'}</span> : null}</div>
           {/* Lot 7: the craft button stays mounted once the card is owned (it draws nothing then), so the reveal of the panorama a craft gave can finish. */}
           {card && status === 'ready' && !card.soon ? (
             <div className="d-acts" style={o ? { display: 'none' } : undefined}>
@@ -217,7 +239,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
               {mate ? <>The {half.side === 'left' ? 'right' : 'left'} half is <Link className="d-mate" href={`${kcPath.card(mate.num)}${keep()}`}>card {mate.num}</Link>. Own both to see the whole picture.</> : 'Its other half is not in packs.'}
             </p>
           ) : null}
-          {card ? <Moment n={card.n} owned={!!o} /> : null}
+          {card ? <Moment m={moment} /> : null}
           {p.lockSentence ? (
             <div className="reason" role="note">
               <b><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.5" /></svg>Why this edition is not issued</b>
