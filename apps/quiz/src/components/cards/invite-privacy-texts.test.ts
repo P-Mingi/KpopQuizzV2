@@ -39,7 +39,7 @@ describe('what the page of an invite link shows, said to the player', () => {
 
   it('no dash, no ellipsis, no emoji in the new lines', () => {
     for (const t of [INVITE_SEEN, who(true)]) {
-      expect(t).not.toMatch(/[—–…]/);
+      expect(t).not.toMatch(/[\u2014\u2013\u2026]/);
       expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
     }
   });

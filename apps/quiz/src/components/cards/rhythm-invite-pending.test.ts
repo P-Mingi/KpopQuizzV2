@@ -44,6 +44,6 @@ describe('the waiting invite', () => {
     expect(html).toContain('<b>mingi</b> invited you. Add mingi as a friend?');
     expect(html).toContain('>Add mingi</button>');
     expect(html).toContain('>Not now</button>');
-    expect(html).not.toMatch(/[—–…]/);
+    expect(html).not.toMatch(/[\u2014\u2013\u2026]/);
   });
 });

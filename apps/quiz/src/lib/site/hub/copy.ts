@@ -3,7 +3,6 @@
 
 import { COPY as H1 } from '@/copy/hub/h1';
 import { CARDS_PRIVACY_FACTS as CF } from '@/lib/cards/privacy-facts';
-import { INVITE } from '@/lib/kpopcards/upgrade-contract';
 import { HANDOFF_LOG_DAYS, DELETION_GRACE_DAYS, leavableSites } from '@/lib/passport/deletion/policy';
 import { PASSPORT_SECONDS } from '@/lib/passport/types';
 import { siteAddress } from '@/lib/site/brand';
@@ -62,8 +61,9 @@ const BASE_VARS: HubCopyVars = {
   // KpopCards (privacy.cards.*, privacy.ads.*): the numbers the SQL and the code decide, from lib/cards/privacy-facts.ts.
   friendCodeHours: CF.friendCodeHours,
   maxFriends: CF.maxFriends,
-  // CARDS-UPGRADE-1: the players one invite link can add (lib/kpopcards/upgrade-contract.ts INVITE, 137-invites.sql).
-  inviteLinkUses: INVITE.linkUseCap,
+  // CARDS-UPGRADE-1: the players one invite link can add (lib/cards/privacy-facts.ts, kept equal to 137-invites.sql and INVITE by its test).
+  // Not imported from lib/kpopcards/upgrade-contract.ts: this file is in a client chunk of the kpopquiz.org pages, which must not grow.
+  inviteLinkUses: CF.inviteLinkUses,
   maxPush: CF.maxPush,
   demoClaimDays: CF.demoClaimDays,
   removalHours: CF.removalHours,

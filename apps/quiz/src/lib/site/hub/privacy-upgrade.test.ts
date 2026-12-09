@@ -62,7 +62,7 @@ describe('the privacy page and the flags of the upgrade', () => {
 
   it('the new lines keep the plain voice and type no number the code decides', () => {
     for (const k of UP_KEYS) {
-      expect(COPY[k], k).not.toMatch(/[—–…]/);
+      expect(COPY[k], k).not.toMatch(/[\u2014\u2013\u2026]/);
       expect(COPY[k], k).not.toMatch(/\p{Extended_Pictographic}/u);
       expect(COPY[k], k).not.toMatch(/\b\d+ (?:hours|days|friends|browsers|players)\b/);
       expect(ht(k), k).not.toMatch(/[{}]/);

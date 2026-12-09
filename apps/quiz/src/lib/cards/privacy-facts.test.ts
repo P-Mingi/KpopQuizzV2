@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 import { REMOVAL_PROMISE } from '@/components/cards/report-form';
 
+import { INVITE } from '@/lib/kpopcards/upgrade-contract';
+
 import { CARDS_PRIVACY_FACTS as F } from './privacy-facts';
 import { QUIET_HOURS } from './rules';
 
@@ -17,6 +19,13 @@ describe('the numbers of the privacy policy about KpopCards', () => {
     const s = sql('112-social.sql');
     expect(s).toContain(`interval '${F.friendCodeHours} hours'`);
     expect(s).toContain(`>= ${F.maxFriends}`);
+  });
+
+  it('an invite link adds at most 50 players (137-invites.sql and the upgrade contract)', () => {
+    const s = sql('137-invites.sql');
+    expect(s).toContain(`check (uses between 0 and ${F.inviteLinkUses})`);
+    expect(s).toContain(`l.uses >= ${F.inviteLinkUses} then raise exception 'cards: invite_full'`);
+    expect(F.inviteLinkUses).toBe(INVITE.linkUseCap);
   });
 
   it('a player keeps at most 5 push subscriptions (108-push.sql), and no push between 22:00 and 08:00 Paris (rules.ts)', () => {

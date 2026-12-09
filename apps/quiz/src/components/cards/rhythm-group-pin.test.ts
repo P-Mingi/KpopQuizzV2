@@ -60,6 +60,6 @@ describe('My group pinned on the collection page', () => {
   });
   it('no pin when the catalog has no section for the group, and no forbidden dash', () => {
     expect(page(on({ rhythm: true }), { lobby: lobbyOf(mine('no-such-group')) })).not.toContain('kcu-group-pin');
-    expect(page(on({ rhythm: true }), { lobby: lobbyOf(mine(sec.id)) })).not.toMatch(/[—–…]/);
+    expect(page(on({ rhythm: true }), { lobby: lobbyOf(mine(sec.id)) })).not.toMatch(/[\u2014\u2013\u2026]/);
   });
 });
