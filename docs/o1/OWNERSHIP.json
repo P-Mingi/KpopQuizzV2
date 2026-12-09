@@ -557,8 +557,12 @@
   ],
   "SEO2": [
     "apps/quiz/src/**",
+    "apps/quiz/e2e/ux-v1/p5.spec.ts",
+    "apps/quiz/e2e/ux-v12/a1.spec.ts",
+    "apps/quiz/e2e/ux-v12/community-posts.spec.ts",
+    "apps/quiz/e2e/ux-v12/g5.spec.ts",
+    "scripts/verse/02-wikidata-backfill.mjs",
     "apps/quiz/public/*.txt",
-    "apps/quiz/public/idols/**",
     "docs/seo/**",
     "apps/quiz/e2e/o1/SEO2/**",
     "docs/o1/reports/SEO2/**",
