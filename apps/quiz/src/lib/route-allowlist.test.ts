@@ -6,7 +6,7 @@ import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 
 import nextConfig from '../../next.config';
-import { NOT_FOUND_REWRITE, isFilePath, isKnownRouteWith } from './route-allowlist';
+import { KNOWN_ROUTES, NOT_FOUND_REWRITE, isFilePath, isKnownRouteWith } from './route-allowlist';
 import { legacyAnswer } from './seo/legacy-urls';
 
 // Owner (2026-10-15): "Une URL inconnue doit répondre une vraie 404, plus jamais une
@@ -74,5 +74,12 @@ describe('isFilePath: an unknown file path goes on to Next', () => {
     for (const p of seen) {
       expect(isFilePath(p), p).toBe(true);
     }
+  });
+});
+
+describe('ADS-READY-1 part B: the side ad route', () => {
+  it('/api/ads/side-eligibility is named in the allowlist and known in every flag state', () => {
+    expect(KNOWN_ROUTES).toContain('/api/ads/side-eligibility');
+    for (const flags of FLAGS) expect(isKnownRouteWith('/api/ads/side-eligibility', flags), JSON.stringify(flags)).toBe(true);
   });
 });

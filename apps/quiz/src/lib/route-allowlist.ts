@@ -34,6 +34,9 @@ export const KNOWN_ROUTES = [
   '/sitemap.xml', '/robots.txt', '/llms.txt',
   // LAUNCH-POLISH-2 E (2026-11-23): /ads.txt of kpopquiz.org (app/ads.txt/route.ts, the AdSense line; 404 while the variable is unset).
   '/ads.txt',
+  // ADS-READY-1 part B (2026-12-07): the side ad test asks who the visitor is here (app/api/ads/side-eligibility/route.ts: GET, private and no-store, 404 while
+  // NET_QUIZ_SIDE_AD is off). Also covered by '/api/' below; named so the route cannot be dropped from the allowlist by accident.
+  '/api/ads/side-eligibility',
   // O1 audit 03 P2-1: the segment sitemaps, /sitemaps/<segment>.xml (app/sitemaps/[segment]/route.ts).
   '/sitemaps/',
   // '/me' (the passport, where /profile redirects) and '/notifications' (the

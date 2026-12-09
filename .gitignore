@@ -83,6 +83,8 @@ docs/*
 !docs/pending-migrations/
 # Run O1 bus and run folder (RUN-O1-PROMPT section 2): tracked on o1/* branches.
 !docs/o1/
+# Lot ADS-READY-1: the owner's ad documents (OWNER-ADS.md, SIDE-AD-TEST.md).
+!docs/ads/
 !docs/design/
 !docs/anime/
 !docs/launch/
