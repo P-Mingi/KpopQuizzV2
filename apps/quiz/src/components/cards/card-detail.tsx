@@ -18,6 +18,7 @@ import { useCards } from './cards-provider';
 import { FavStar } from './fav-star';
 import { LockButton } from './lock-button';
 import { useUpgrade } from './use-upgrade';
+import { variantView } from '@/lib/cards/ui-model-ext';
 import { WantButton } from './wish-toggle';
 import { reduced, tilt } from './kc-tilt';
 import { kcPath } from '@/lib/cards/kc-paths';
@@ -131,6 +132,9 @@ export function CardDetail(p: DetailProps): React.ReactElement {
   const edName = RARITY_LABEL[rarity];
   const o = card ? owned.get(card.n) : undefined;
   const Title = p.inSheet ? 'h2' : 'h1';
+  // CARDS-UPGRADE-1 lane I: what a new type changes on this page (variantView): its tag, a line under the title, no photo credit. A card with no variant: null, as today.
+  const vv = card ? variantView(card) : null;
+  const backCredit = vv?.noCredit ? null : p.backCredit;
   const moment = useMoment(card ? card.n : null, !!o);
   // NET_CARDS_COLLECTOR: the series total of the number (D-18), the Era line from the photo's event and year, the copy stamp of the back, the one rule for a missing card.
   const totals = useMemo(() => (col ? seriesTotals(catalog) : null), [col, catalog]);
@@ -185,12 +189,12 @@ export function CardDetail(p: DetailProps): React.ReactElement {
               <div className="fr"><CardFront card={card} {...(col ? { numberLine: numLine, missing, era: eraText } : {})} /></div>
               <div className="bk" aria-hidden="true">
                 {col ? (
-                  <CollectorBack card={card} entityName={p.entityName} facts={p.facts} credit={p.backCredit} numberLine={numLine} stamp={pulledLine(moment?.yours)} event={moment?.event ? { name: moment.event.name, when: eventDate(moment.event.date, moment.event.precision) } : null} />
+                  <CollectorBack card={card} entityName={p.entityName} facts={p.facts} credit={backCredit} numberLine={numLine} stamp={pulledLine(moment?.yours)} event={moment?.event ? { name: moment.event.name, when: eventDate(moment.event.date, moment.event.precision) } : null} />
                 ) : (
                   <div className="d-back">
                     <div className="bh">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={withBasePath(MASCOT_PATH)} alt="" width={64} height={64} />{p.entityName}</div>
                     <dl>{p.facts.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</dl>
-                    {p.backCredit ? <div className="lic"><b>Photo credit</b>{p.backCredit}</div> : null}
+                    {backCredit ? <div className="lic"><b>Photo credit</b>{backCredit}</div> : null}
                   </div>
                 )}
               </div>
@@ -205,7 +209,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
             </div>
           )}
           <p className="d-hint">{card ? <>Tap to see the back {'·'} drag to tilt{card.soon ? <> {'·'} A new photo is coming</> : null}</> : 'This edition is not issued yet'}</p>
-          {card ? p.credit : null}
+          {card && !vv?.noCredit ? p.credit : null}
         </div>
         <div className="d-info">
           <div className="d-title">
@@ -214,7 +218,8 @@ export function CardDetail(p: DetailProps): React.ReactElement {
             {card && o && !card.soon ? <LockButton n={card.n} name={card.name} /> : null}
           </div>
           <p className="d-sub">{p.sub}</p>
-          <div className="tags"><span className="tag"><Gem r={rarity} className={`gem gc-${rarity}`} />{RARITY_LABEL[rarity]}{p.rates[rarity] ? ` · ${p.rates[rarity]} of cards` : ''}</span>{card ? <span className="tag num">{col && totals ? detailNumber(card.num, totals) : card.num}</span> : null}{card && o ? <span className="tag">{o.copies > 1 ? `${o.copies} copies` : '1 copy'}</span> : null}</div>
+          {card && vv?.detailLine ? (() => { const line = vv.detailLine(card); return line ? <p className="d-variant">{line}</p> : null; })() : null}
+          <div className="tags"><span className="tag"><Gem r={rarity} className={`gem gc-${rarity}`} />{RARITY_LABEL[rarity]}{p.rates[rarity] ? ` · ${p.rates[rarity]} of cards` : ''}</span>{vv?.label ? <span className="tag tag-var">{vv.label}</span> : null}{card ? <span className="tag num">{col && totals ? detailNumber(card.num, totals) : card.num}</span> : null}{card && o ? <span className="tag">{o.copies > 1 ? `${o.copies} copies` : '1 copy'}</span> : null}</div>
           {/* Lot 7: the craft button stays mounted once the card is owned (it draws nothing then), so the reveal of the panorama a craft gave can finish. */}
           {card && status === 'ready' && !card.soon ? (
             <div className="d-acts" style={o ? { display: 'none' } : undefined}>
