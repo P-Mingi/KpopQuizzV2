@@ -18,7 +18,7 @@ const CAP = KC.STACK_CAP;
 
 /** The packs a day a rewarded ad can give (CARDS_AD_PACKS_PER_DAY, default 3), read when the page renders. */
 function AdsAnswer(): React.ReactElement {
-  return <>Only if you choose: a rewarded ad gives 1 pack, up to {adsPerDay()} a day. Packs and cards won this way cannot be traded or given. Ads never show in front of a pack, and kpopquiz.org has none.</>;
+  return <>Only if you choose: a rewarded ad gives 1 pack, up to {adsPerDay()} a day. Packs and cards won this way cannot be traded or given. Ads never show in front of a pack.</>;
 }
 
 export interface FaqItem { id: string; q: string; a: React.ReactNode }
