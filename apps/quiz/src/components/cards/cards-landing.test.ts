@@ -171,8 +171,8 @@ describe('metadata of the three pages and the pages that stay out of Google', ()
     walk(root);
     const inGoogle = new Set(['page.tsx', 'odds/page.tsx', 'help/page.tsx']);
     const out = files.filter((f) => !inGoogle.has(f.slice(root.length + 1)));
-    // c, collection, collection/{group}, credits, idol, missions, open/{theme}, ranking, report, u
-    expect(out).toHaveLength(10);
+    // c, collection, collection/{group}, credits, idol, missions, open/{theme}, ranking, report, u, wishlist (CARDS-UPGRADE-1 lane D, C2#7)
+    expect(out).toHaveLength(11);
     for (const f of out) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).toContain('robotsFor(false)');
