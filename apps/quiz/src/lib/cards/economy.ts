@@ -2,12 +2,14 @@
 // crafting (A14), the wishlist (A17), the main button (B4). No I/O. Every rarity word a player reads is RARITY_LABEL.
 import { AD_SHARDS, CRAFT_COST, PITY_UR, RARITIES, RARITY_LABEL, SHARD_PACK_COST, craftCost } from './rules';
 
+import { FULL_ART_GUARANTEE_PACKS } from '../kpopcards/upgrade-contract';
+
 import { adCopy } from './ads';
 
 import type { Rarity, WalletState } from './types';
 
-/** The wishlist holds at most this many cards (the SQL twin is cards_wish). */
-export const WISHLIST_MAX = 50;
+/** The wishlist holds at most this many cards (the SQL twin is cards_wish: 50 in 104, 100 from 138-collector.sql). */
+export const WISHLIST_MAX = 100;
 
 /** True when the day's timer refills are all used: the stack adds nothing until Paris midnight (the packs in it still open). */
 export function timerResting(s: Pick<WalletState, 'timerLeft'>): boolean {
@@ -35,7 +37,7 @@ export function pityProgress(pityLeft: number | null | undefined): number {
 }
 
 export interface CraftView {
-  /** null for a Full Art, which cannot be crafted. */
+  /** null for a rarity with no craft price (none today). */
   cost: number | null;
   /** null when the player can craft the card now, else the reason the button is disabled. */
   reason: string | null;
@@ -92,14 +94,15 @@ export function mainButton(i: MainButtonInput): MainButton {
  *  `present` the rarities that have a card in packs (a rarity's craft cost is told only once such a card exists). */
 export function economySentences(
   timerCap: number, present: readonly Rarity[] = RARITIES, adsPerDay = 3, adReward: 'shards' | 'pack' = 'shards',
-): { pity: string; half: string; timer: string; craft: string; ad: string } {
+): { pity: string; half: string; timer: string; craft: string; fullArt: string; ad: string } {
   const gold = RARITY_LABEL.UR;
   const craftable = RARITIES.filter((r) => present.includes(r) && CRAFT_COST[r] !== undefined);
   return {
     pity: `After ${PITY_UR - 1} packs in a row without a ${gold} or a ${RARITY_LABEL.L} card, the last card of the next pack is ${gold}.`,
     half: 'If you own one half of a group card, drawing that group edition gives you the other half.',
     timer: `The timer adds at most ${timerCap} packs a day. A pack already in your stack always opens.`,
-    craft: `A card you are missing can be crafted with shards: ${craftable.map((r) => `${RARITY_LABEL[r]} ${CRAFT_COST[r]}`).join(', ')}. ${RARITY_LABEL.L} cards can't be crafted.`,
+    craft: `A card you are missing can be crafted with free shards: ${craftable.map((r) => `${RARITY_LABEL[r]} ${CRAFT_COST[r]}`).join(', ')}.`,
+    fullArt: `Every ${FULL_ART_GUARANTEE_PACKS}th pack since your last ${RARITY_LABEL.L} card holds a ${RARITY_LABEL.L} card as its last card. Crafting one does not move the count.`,
     ad: adReward === 'pack'
       ? `A rewarded ad you choose to watch gives 1 pack, up to ${adsPerDay} a day. Packs and cards won this way cannot be traded or given.`
       : `A rewarded ad you choose to watch gives ${AD_SHARDS} shards, up to ${adsPerDay} a day. Shards from ads open packs only, and the cards in those packs can't be traded or sold.`,

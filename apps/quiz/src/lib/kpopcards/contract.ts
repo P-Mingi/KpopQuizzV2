@@ -54,7 +54,7 @@ export const KC = {
   SHOWCASE: 3,
   FRIENDS_MAX: 100,
   CODE_TTL_HOURS: 24,
-  WISHLIST_MAX: 50,
+  WISHLIST_MAX: 100,
 } as const;
 
 /** The titles of the levels: the first level that wears each one (prototype LEVELS). */

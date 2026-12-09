@@ -58,7 +58,9 @@ describe('the cards_* functions of the database, as production builds them', () 
     await db.exec('create table if not exists public.world_memberships (user_id uuid); create table if not exists public.editorial_accounts (user_id uuid);');
     // 127 (ADS-READY-1) refuses to run before L41 and 128 (owner, 2026-12-08): it goes last, after 128, and L41 (a launch file, not a numbered cards file) is applied
     // just before it, so the chain still scans the bodies of 127 as production runs them
-    const ordered = [...later.filter((f) => !f.startsWith('127-')), ...later.filter((f) => f.startsWith('127-'))];
+    // CARDS-UPGRADE-1 (on purpose): 131 and later need 127 (shards_kept, the 127 bodies), so they follow it.
+    const after = (f: string): boolean => Number(f.slice(0, 3)) >= 131;
+    const ordered = [...later.filter((f) => !f.startsWith('127-') && !after(f)), ...later.filter((f) => f.startsWith('127-')), ...later.filter(after)];
     for (const f of ordered) {
       if (f.startsWith('127-')) await db.exec(at(readFileSync(path.join(CARDS_SQL, '../multisite/launch/L41-l1-cards-craft-cost.sql'), 'utf8'), '12:00'));
       await db.exec(at(readFileSync(path.join(CARDS_SQL, f), 'utf8'), '12:00'));
