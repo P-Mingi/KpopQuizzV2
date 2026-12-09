@@ -51,13 +51,13 @@ Dans `OWNER-CARDS-UPGRADE.md`, les lignes Verify de chaque fichier sont extraite
 | Fichier | md5 (corps replié) | Ce que c'est |
 |---|---|---|
 | 131 | `839fd2896f7e9659c9687c3e569fe741` | les 10 fonctions de 131 (agrégat) |
-| 132 | `92972792fb92bae5e4624c8806dd74f3` | `cards_open` à 12 arguments |
+| 132 | `dab1e35d8f17c6bff5b6a0e0cb096128` (lane K ; avant `92972792fb92bae5e4624c8806dd74f3`, puis `c4e68bbf2391a938d9403c6c5b9d4a73` après la lane A) | `cards_open` à 12 arguments |
 | 133 | `69b2286748dce0a459320e93936102fc` | `cards_craft` de 133 |
 | 134 | `31dc3d72a250c3ff0cd4224672ffed4c` | `cards_convert_preview` et `cards_convert` (agrégat) |
 | 134 | `6f1306476880efe6e5ddbd56c668f9ec` | `cards_recycle` de 127, inchangé |
 | 135 | `9219b937f388aefb401c728ced7242b9` | les 2 fonctions (agrégat) |
-| 136 | `592c29aaf9827b535bf8e7ee11de2948` | les 2 fonctions (agrégat) |
-| 137 | `ed72175f738946fb27dd9593e0ab25c1` | les 5 fonctions (agrégat) |
+| 136 | `d52c3a111db7408b4977ae18de013420` (lane K ; avant `592c29aaf9827b535bf8e7ee11de2948`) | les 2 fonctions (agrégat) |
+| 137 | `48e772d3735c33d1b91410957a8f3913` (lane K ; avant `ed72175f738946fb27dd9593e0ab25c1`) | les 5 fonctions (agrégat) |
 | 138 | `d8c4f04e5c90bb6432f64b7ce00a9bf2` | `cards_wish` de 138 |
 | 138 | `77e42050f22151af8e734ae94c958577` | les 4 autres fonctions (agrégat) |
 

@@ -42,11 +42,11 @@ e8463a3961f988b3d224ed045b1df1ef 138-collector.rollback.sql
 | fonction | md5 de corps (replie) |
 |---|---|
 | cards_open 127 | 3c16d8a0b03ca9383714f53efc08110a |
-| cards_open 132 (NOUVEAU) | c4e68bbf2391a938d9403c6c5b9d4a73 (etait 92972792fb92bae5e4624c8806dd74f3) |
+| cards_open 132 (NOUVEAU) | c4e68bbf2391a938d9403c6c5b9d4a73 (etait 92972792fb92bae5e4624c8806dd74f3) ; apres la lane K : dab1e35d8f17c6bff5b6a0e0cb096128 |
 | cards_craft 127 / 133 | da2772fe0c9eb7ed270457bbdacf06e3 / 69b2286748dce0a459320e93936102fc |
 | cards_recycle 127 | 6f1306476880efe6e5ddbd56c668f9ec |
 | cards_wish 104 / 138 | 50d2438fff746bd6f5471da003c80428 / d8c4f04e5c90bb6432f64b7ce00a9bf2 |
-| agregats Verify 131 / 134 / 135 / 136 / 137 / 138 | 839fd289..., 31dc3d72..., 9219b937..., 592c29aa..., ed72175f..., 77e42050... (valeurs completes dans les lignes Verify des fichiers) |
+| agregats Verify 131 / 134 / 135 / 136 / 137 / 138 | 839fd289..., 31dc3d72..., 9219b937..., 592c29aa..., ed72175f... (apres la lane K : 136 d52c3a11..., 137 48e772d3...), 77e42050... (valeurs completes dans les lignes Verify des fichiers) |
 
 Les lignes Verify de 132 attendent maintenant 6 fonctions (ajout de `cards_variant_drawable`) au lieu de 5. Les lignes Verify des autres fichiers n'ont pas bouge.
 

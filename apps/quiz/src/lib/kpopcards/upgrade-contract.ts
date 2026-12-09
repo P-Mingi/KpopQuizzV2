@@ -107,7 +107,7 @@ export const INVITE = Object.freeze({
   /** Both players get this many packs in the stack when the invited player opens a pack, at most rewardCap times per inviter. */
   rewardPacks: 1,
   rewardCap: 10,
-  /** The invited player counts as new when the account's wallet is at most this old at the acceptance. */
+  /** The invited player counts as new when the account (auth.users.created_at, review R2-7) is at most this old at the acceptance. */
   newPlayerHours: 48,
   /** New links a player may make in a Paris day (a revocation makes a new one). */
   newLinksPerDay: 3,
