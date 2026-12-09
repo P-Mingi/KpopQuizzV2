@@ -2,7 +2,9 @@
 // pages) and a urlset exactly as before.
 import { describe, expect, it } from 'vitest';
 
-import { isSitemapIndex, locsOf, sitemapLocs, type FetchSitemap } from './sitemap-paths';
+import { REGISTRY } from '@/lib/site/registry';
+
+import { CHECK_SITES, checkSiteOf, isSitemapIndex, locsOf, onOrigin, sitemapLocs, type FetchSitemap } from './sitemap-paths';
 
 const urlset = (locs: string[]): string =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.map((l) => `<url><loc>${l}</loc><lastmod>2026-12-09</lastmod></url>`).join('\n')}\n</urlset>`;
@@ -86,5 +88,42 @@ describe('sitemapLocs: a sitemap index (bunnyverse.org) is read through its chil
     expect(s.asked).toEqual(['/sitemap-hub.xml', '/more.xml']);
     expect(read.locs.map(toPath)).toEqual(['/', '/daily', '/kpopdle']);
     expect(read.children[1]).toEqual({ path: '/more.xml', status: 200, locs: 0, skipped: 'a sitemap index inside a sitemap index (not followed)' });
+  });
+});
+
+// SEO-3 2.4 (owner, RELEASE-1): one host per site.
+describe('the site of the gate: its origin and its sitemap path', () => {
+  it('each origin (with the anime basePath) is the url of the site registry', () => {
+    for (const site of ['kpop', 'anime', 'hub'] as const) {
+      const { origin, sitemap } = CHECK_SITES[site];
+      expect(origin + sitemap.replace(/\/sitemap\.xml$/, ''), site).toBe(REGISTRY[site].url);
+    }
+  });
+
+  it('METADUPE_SITE, else NEXT_PUBLIC_SITE_ID, else kpop; any other value is refused', () => {
+    expect(checkSiteOf({})).toBe('kpop');
+    expect(checkSiteOf({ NEXT_PUBLIC_SITE_ID: 'hub' })).toBe('hub');
+    expect(checkSiteOf({ NEXT_PUBLIC_SITE_ID: 'hub', METADUPE_SITE: 'anime' })).toBe('anime');
+    expect(checkSiteOf({ METADUPE_SITE: 'games' })).toBeNull();
+  });
+
+  it('a loc is on the origin only with a path, a query or nothing after it', () => {
+    expect(onOrigin('https://bunnyverse.org', 'https://bunnyverse.org')).toBe(true);
+    expect(onOrigin('https://bunnyverse.org/anime/q/x', 'https://bunnyverse.org')).toBe(true);
+    expect(onOrigin('https://bunnyverse.org.evil.example/x', 'https://bunnyverse.org')).toBe(false);
+    expect(onOrigin('https://kpopquiz.org/bts-quiz', 'https://bunnyverse.org')).toBe(false);
+    expect(onOrigin('https://www.kpopquiz.org/bts-quiz', 'https://kpopquiz.org')).toBe(false);
+  });
+
+  it('a child sitemap on another host is listed, never fetched from this server', async () => {
+    const asked: string[] = [];
+    const fetchSitemap: FetchSitemap = async (p) => { asked.push(p); return { status: 200, body: urlset(['https://bunnyverse.org/about']) }; };
+    const toHost = (loc: string): string | null => (onOrigin(loc, 'https://bunnyverse.org') ? toPath(loc.replace('https://bunnyverse.org', 'https://kpopquiz.org')) : null);
+    const read = await sitemapLocs(index(['https://bunnyverse.org/sitemap-hub.xml', 'https://example.com/sitemap.xml']), fetchSitemap, toHost);
+    expect(asked).toEqual(['/sitemap-hub.xml']);
+    expect(read.children).toEqual([
+      { path: '/sitemap-hub.xml', status: 200, locs: 1 },
+      { path: 'https://example.com/sitemap.xml', status: 0, locs: 0, skipped: 'on another host (not followed)' },
+    ]);
   });
 });
