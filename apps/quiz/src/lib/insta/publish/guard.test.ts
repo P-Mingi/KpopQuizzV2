@@ -3,13 +3,14 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { tokenAge, tokenAlertCode } from '../alerts/alerts';
 import { checkCaps } from './caps';
 import { allOf, builtInProblem, builtInRightsGate, captionProblem, finalCaption, jpegProblem, slideCountProblem } from './guard';
-import { RendererNotWired } from './media';
-import { birthdayGate, mediaHost, slideRenderer, storedAssetGate } from './wire';
+import { BIRTHDAY, DEBATE } from '../compose/fixtures';
+import { birthdayGate, laneBGate, mediaHost, rightsGate, slideRenderer, storedAssetGate } from './wire';
 import { DEFAULT_SETTINGS, fakeJpeg, makeClock, seedPost, testDb } from './testkit';
 
 import type { InstaPostRow } from '../rows';
@@ -119,8 +120,41 @@ describe('token age and alerts', () => {
 });
 
 describe('wire.ts', () => {
-  it('the renderer is not wired: it throws RendererNotWired', async () => {
-    await expect(slideRenderer().jpegs(post())).rejects.toBeInstanceOf(RendererNotWired);
+  it('the renderer is wired to lane C compose and lane B templates: a real 1080x1920 JPEG for a debate Story, no placeholder', async () => {
+    const [jpeg] = await slideRenderer(testDb().client).jpegs(post({ post_type: 'debate', format: 'story', payload: DEBATE as never }));
+    expect(jpegProblem(jpeg as Buffer)).toBeNull();
+    expect(await sharp(jpeg).metadata()).toMatchObject({ format: 'jpeg', width: 1080, height: 1920 });
+  }, 60000);
+
+  it('a birthday card posted as a Story is framed on 1080x1920 (the validated 1080x1350 card is never redrawn); as a feed post it stays 1080x1350', async () => {
+    const r = slideRenderer(testDb().client);
+    const story = await r.jpegs(post({ post_type: 'birthday', format: 'story', payload: BIRTHDAY as never }));
+    expect(await sharp(story[0]).metadata()).toMatchObject({ width: 1080, height: 1920 });
+    const feed = await r.jpegs(post({ post_type: 'birthday', format: 'single', payload: { ...BIRTHDAY, placement: 'feed' } as never }));
+    expect(await sharp(feed[0]).metadata()).toMatchObject({ width: 1080, height: 1350 });
+  }, 60000);
+
+  it('the renderer refuses what lane B refuses: a Kpopdle day of a minor or of an unknown age draws nothing', async () => {
+    const dle = { type: 'kpopdle', gameNo: 1, hints: { generation: '4th gen', debutYear: 2022, agency: 'A', position: 'B', groupSize: 5 }, story: null, playUrl: 'bunnyverse.org/kpopdle' };
+    const r = slideRenderer(testDb().client);
+    await expect(r.jpegs(post({ post_type: 'kpopdle', format: 'single', payload: { ...dle, idolIsMinor: true } as never }))).rejects.toThrow();
+    await expect(r.jpegs(post({ post_type: 'kpopdle', format: 'single', payload: { ...dle, idolIsMinor: null } as never }))).rejects.toThrow();
+    await expect(r.jpegs(post({ post_type: 'kpopdle', format: 'single', payload: dle as never }))).rejects.toThrow();
+  });
+
+  it('lane B guard chained in the gate: a forbidden field in the payload, or an asset lane B refuses, stops the post', async () => {
+    const art = (extra: Record<string, unknown> = {}) => post({ post_type: 'article', payload: { type: 'article', image: credit, ...extra } as never });
+    const asset = { id: 4, kind: 'commons', verified: true, subject_adult: true, author: 'Invented Author', licence: 'cc_by', source_url: 'https://commons.invalid/x', commons_title: 'File:Invented.jpg', file_path: 'a/4.jpg' };
+    const gate = (a: Record<string, unknown> | null, p = art()) => laneBGate(testDb({ insta_assets: a ? [a] : [] }).client).check(p);
+    expect(await gate(asset)).toEqual({ ok: true });
+    expect(await gate(asset, art({ birthYear: 1999 }))).toEqual({ ok: false, reason: 'forbidden_field' });
+    expect(await gate({ ...asset, licence: 'owner' })).toMatchObject({ ok: false });
+    expect(await gate({ ...asset, commons_title: 'public/idols/x.jpg' })).toMatchObject({ ok: false });
+    expect(await gate(null)).toEqual({ ok: false, reason: 'asset_not_verified' });
+    expect(await gate(asset, post())).toEqual({ ok: true });
+    // and the complete chain keeps it: rightsGate() carries lane B's guard, so the same refusal comes out of it.
+    const chain = rightsGate(testDb({ insta_assets: [asset] }).client);
+    expect(await chain.check(art({ born: '1999' }))).toMatchObject({ ok: false });
   });
 
   it('the media host stores in the private bucket and signs a 2 hour URL', async () => {

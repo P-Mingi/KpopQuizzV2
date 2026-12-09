@@ -6,8 +6,11 @@ import { FAKE_TOKEN, FAKE_USER, makeClock, testDb } from '@/lib/insta/publish/te
 
 import type { TestDb } from '@/lib/insta/publish/testkit';
 
-const state = vi.hoisted(() => ({ authorized: true, db: null as unknown, created: 0 }));
-vi.mock('@/lib/cron-auth', () => ({ isCronAuthorized: () => state.authorized, cronForSite: () => null }));
+const state = vi.hoisted(() => ({ authorized: true, skipSite: false, db: null as unknown, created: 0 }));
+vi.mock('@/lib/cron-auth', () => ({
+  isCronAuthorized: () => state.authorized,
+  cronForSite: () => (state.skipSite ? new Response(JSON.stringify({ skipped: true }), { status: 200 }) : null),
+}));
 vi.mock('@/lib/admin/guard', () => ({ adminNotFound: () => new Response(JSON.stringify({ error: 'not_found' }), { status: 404 }), requireAdmin: async () => ({ ok: false, res: new Response('no', { status: 404 }) }) }));
 vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => { state.created += 1; return (state.db as TestDb).client; } }));
 
@@ -24,7 +27,7 @@ const env = (over: Record<string, string> = {}): void => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-14T10:00:00.000Z'));
-  state.authorized = true; state.created = 0; sent = [];
+  state.authorized = true; state.skipSite = false; state.created = 0; sent = [];
   db = testDb({}, makeClock('2026-12-14T10:00:00.000Z'));
   state.db = db;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; headers?: Record<string, string> }) => {
@@ -39,6 +42,14 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('/api/cron/insta-insights', () => {
+  it('a build that is not kpop answers its skip, before any database or Meta call', async () => {
+    env(); state.skipSite = true;
+    const r = await call();
+    expect(r.status).toBe(200);
+    expect(await body(r)).toEqual({ skipped: true });
+    expect(state.created).toBe(0);
+    expect(sent).toHaveLength(0);
+  });
   it('404 without the secret; disabled by default; a preview deploy does nothing', async () => {
     env(); state.authorized = false;
     expect((await call()).status).toBe(404);

@@ -2,9 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { builtInRightsGate } from './guard';
-import { RendererNotWired } from './media';
 import { runPublisher } from './run';
-import { DEFAULT_SETTINGS, FAKE_TOKEN, fakeInstagram, fakeMediaHost, fakeRenderer, seedPost, testDb } from './testkit';
+import { DEFAULT_SETTINGS, FAKE_TOKEN, fakeInstagram, seedPost, testDb } from './testkit';
 
 import type { PublishDeps } from './run';
 import type { FakeInstagram, TestDb } from './testkit';
@@ -12,11 +11,11 @@ import type { InstaPostRow } from '../rows';
 
 let db: TestDb;
 let ig: FakeInstagram;
-let host: ReturnType<typeof fakeMediaHost>;
+let host: TestDb['host'];
 let n = 0;
 
-const deps = (over: Partial<PublishDeps> & { slides?: number } = {}): PublishDeps => ({
-  db: db.client, meta: ig, renderer: fakeRenderer(over.slides ?? 1), media: host, gate: builtInRightsGate, settings: { ...DEFAULT_SETTINGS, dry_run: false }, dry: false,
+const deps = (over: Partial<PublishDeps> = {}): PublishDeps => ({
+  db: db.client, meta: ig, media: host, gate: builtInRightsGate, settings: { ...DEFAULT_SETTINGS, dry_run: false }, dry: false,
   runId: `run-${++n}`, now: db.clock.now, secrets: [FAKE_TOKEN], ...over,
 });
 const post = (id = 1): InstaPostRow => (db.tables.insta_posts ?? []).find((r) => r.id === id) as unknown as InstaPostRow;
@@ -25,7 +24,7 @@ const logs = (): Array<Record<string, unknown>> => db.tables.insta_log ?? [];
 beforeEach(() => {
   db = testDb();
   ig = fakeInstagram(db.clock);
-  host = fakeMediaHost();
+  host = db.host;
   n = 0;
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -48,8 +47,8 @@ describe('publisher: the normal path', () => {
   });
 
   it('a carousel of 3: the children ids are stored in order, then the parent, and one publish', async () => {
-    seedPost(db, { format: 'carousel' });
-    await runPublisher(deps({ slides: 3 }));
+    seedPost(db, { format: 'carousel' }, 3);
+    await runPublisher(deps());
     expect(ig.calls.filter((c) => c === 'createCarouselItem')).toHaveLength(3);
     expect(ig.calls.filter((c) => c === 'createCarouselParent')).toHaveLength(1);
     expect(post().ig_child_ids).toHaveLength(3);
@@ -67,11 +66,11 @@ describe('publisher: the normal path', () => {
   });
 
   it('refuses a carousel of one slide and a render of more than ten (no Meta write)', async () => {
-    seedPost(db, { format: 'carousel' });
-    const r = await runPublisher(deps({ slides: 1 }));
+    seedPost(db, { format: 'carousel' }, 1);
+    const r = await runPublisher(deps());
     expect(r.outcome).toBe('failed');
     expect(ig.calls.filter((c) => c.startsWith('create'))).toHaveLength(0);
-    expect(post().last_error).toBe('carousel_size');
+    expect(post().last_error).toContain('carousel_size');
   });
 
   it('a slot 30 minutes ahead is staged but not published; the next run publishes it when due', async () => {
@@ -293,31 +292,50 @@ describe('publisher: stops and failures', () => {
     expect(ig.calls).toHaveLength(0);
   });
 
-  it('with the renderer not wired nothing is published: a failed attempt, the alert, zero Meta writes', async () => {
-    seedPost(db);
-    const r = await runPublisher(deps({ renderer: { jpegs: async () => { throw new RendererNotWired(); } } }));
+  it('a post without stored media is refused: counted failure, the alert, zero Meta writes, nothing rendered', async () => {
+    seedPost(db, { media_ready: false, media: [] });
+    const r = await runPublisher(deps());
     expect(r.outcome).toBe('failed');
-    expect(r.reason).toContain('renderer not wired');
+    expect(r.reason).toContain('media_missing');
     expect(ig.calls.filter((c) => c.startsWith('create') || c === 'publish')).toHaveLength(0);
     expect(post()).toMatchObject({ status: 'scheduled', attempts: 1 });
-    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'renderer_not_wired')).toBe(true);
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'media_missing')).toBe(true);
   });
 
-  it('refuses a render that is not a JPEG or is over 8 MB', async () => {
+  it('a stored file that is gone from the bucket is refused the same way (media_missing)', async () => {
     seedPost(db);
-    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(500)]);
-    const r = await runPublisher(deps({ renderer: { jpegs: async () => [png] } }));
-    expect(r.reason).toContain('jpeg_not_jpeg');
-    const big = Buffer.alloc(8 * 1024 * 1024 + 1, 1); big[0] = 0xff; big[1] = 0xd8; big[2] = 0xff;
-    seedPost(db);
-    expect((await runPublisher(deps({ renderer: { jpegs: async () => [big] } }))).reason).toContain('jpeg_over_8mb');
+    host.stored.clear();
+    const r = await runPublisher(deps());
+    expect(r.reason).toContain('media_missing');
+    expect(ig.calls.filter((c) => c.startsWith('create') || c === 'publish')).toHaveLength(0);
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'media_missing')).toBe(true);
   });
 
-  it('uses the slides lane C already stored instead of rendering again', async () => {
-    seedPost(db, { media_ready: true, media: [{ path: 'm/1/1.jpg', sha256: 'abc' }] });
-    const renderer = fakeRenderer(1);
-    await runPublisher(deps({ renderer }));
-    expect(renderer.calls).toBe(0);
-    expect(ig.publishCalls()).toBe(1);
+  it('a stored file whose bytes differ from the approved hash is refused: counted failure, alert media_hash_mismatch, nothing sent', async () => {
+    seedPost(db);
+    const [path] = [...host.stored.keys()];
+    host.stored.set(path as string, Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(500, 9)]));
+    const r = await runPublisher(deps());
+    expect(r.outcome).toBe('failed');
+    expect(r.reason).toContain('media_hash_mismatch');
+    expect(ig.calls.filter((c) => c.startsWith('create') || c === 'publish')).toHaveLength(0);
+    expect(post()).toMatchObject({ status: 'scheduled', attempts: 1 });
+    expect(logs().some((l) => (l.detail as { alert?: string }).alert === 'media_hash_mismatch')).toBe(true);
+  });
+
+  it('three refusals in a row fail the post for good (the owner approves it again)', async () => {
+    seedPost(db);
+    host.stored.clear();
+    for (let i = 0; i < 3; i += 1) { await runPublisher(deps()); db.clock.t += 20 * 60_000; }
+    expect(post().status).toBe('failed');
+  });
+
+  it('Meta receives the very files stored at approval: the signed URLs are those of the stored paths', async () => {
+    seedPost(db, { format: 'carousel' }, 2);
+    const paths = (post().media ?? []).map((m) => m.path);
+    await runPublisher(deps());
+    const kids = [...ig.containers.values()].filter((c) => c.kind === 'item').map((c) => c.imageUrl as string);
+    expect(kids).toHaveLength(2);
+    kids.forEach((u, i) => expect(u).toContain(paths[i] as string));
   });
 });

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 
 import { adminNotFound } from '@/lib/admin/guard';
-import { isCronAuthorized } from '@/lib/cron-auth';
+import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
 import { errorText } from '@/lib/insta/redact';
 import { cronPreflight } from '@/lib/insta/publish/cron';
 import { runScheduler } from '@/lib/insta/schedule/run';
@@ -20,6 +20,9 @@ export const maxDuration = 120;
 
 export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   if (!isCronAuthorized(req)) return adminNotFound();
+  // All three Vercel projects deploy this app with the same vercel.json: only the kpop build runs the Instagram crons (200 { skipped: true } elsewhere).
+  const skip = cronForSite(['kpop']);
+  if (skip) return skip;
   const pre = await cronPreflight(req);
   if ('stop' in pre) return pre.stop;
   const { db } = pre.go;

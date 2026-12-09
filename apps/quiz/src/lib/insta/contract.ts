@@ -159,6 +159,12 @@ export interface KpopdlePayload {
   story: { hintIndex: number; hintCount: number; clueLabel: string; clueValue: string; nextHintAtUtc: string | null } | null;
   /** The play URL printed, "bunnyverse.org/kpopdle". */
   playUrl: string;
+  /**
+   * Whether the idol of the day is under 18. The scheduler writes `false` (it refuses a minor or an unknown age before a draft exists). Anything but `false`
+   * (true, null, or a field that is missing) makes compose and the renderer refuse: no Kpopdle post the day the idol of the day is under 18.
+   * Never the age, the birth date or the idol: a yes/no and nothing else.
+   */
+  idolIsMinor: boolean | null;
 }
 
 export interface ArticlePayload {
@@ -185,6 +191,16 @@ export interface ExplainerSlide {
   body: string;
   /** Optional small source line, "Source: official schedule". */
   source: string | null;
+  /** Optional fields of the inner slide board (news-5b): the run-up grid (7 per row, 14 at most), its note, the tip and the example title. The owner writes them in the panel. */
+  cells?: ExplainerCell[];
+  cellsNote?: string;
+  tip?: string;
+  exampleTitle?: string;
+}
+export interface ExplainerCell {
+  day: string;
+  note?: string;
+  kind?: 'beat' | 'final';
 }
 export interface ExplainerPayload {
   type: 'explainer';

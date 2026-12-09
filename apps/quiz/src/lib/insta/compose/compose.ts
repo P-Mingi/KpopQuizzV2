@@ -5,8 +5,8 @@
 // Reconciliations lane B asked for (ORCH item 5 of its report), all here and never in their files:
 //  - questions of the quiz payload carry 2 to 4 options and the template draws exactly 4: other counts are refused here;
 //  - the Kpopdle hints are nullable strings or numbers in the payload, the template wants five filled values: a missing hint is refused;
-//  - the Kpopdle payload has no field for the age of the idol of the day: `idolIsMinor` is read when the scheduler writes it (see report), else unknown, and the renderer refuses;
-//  - explainer slides carry heading, body, source: the template also wants a run-up grid, an example and a tip, read from optional extra fields, else left empty;
+//  - the Kpopdle payload carries `idolIsMinor` (the scheduler writes false): anything but false makes compose and the renderer refuse;
+//  - explainer slides carry heading, body, source and the optional cells, cellsNote, tip, exampleTitle of the board (the panel edits them), else left empty;
 //  - the birthday boards bday-1 and bday-3 to bday-5 are not drawn yet: bday-2 is, and a warning says so.
 import { birthdayCaption, dleCaption, articleCaption, debateCaption, formatDayMonth, lintCaption, quizCaption } from '../captions/captions';
 
@@ -119,7 +119,7 @@ function composeKpopdle(post: PostLike): SlideSpec[] {
   const gen = h.generation === null ? NaN : Number.parseInt(h.generation.replace(/\D+/g, ''), 10);
   const missing = [Number.isFinite(gen) ? null : 'génération', h.debutYear === null ? 'année de début' : null, h.agency === null ? 'agence' : null, h.position === null ? 'position' : null, h.groupSize === null ? 'taille du groupe' : null].filter((x) => x !== null);
   if (missing.length > 0) throw new ComposeRefused('hint_missing', `missing hint: ${missing.join(', ')}`);
-  const minor = (p as KpopdlePayload & { idolIsMinor?: boolean | null }).idolIsMinor;
+  const minor = p.idolIsMinor;
   if (minor !== false) throw new ComposeRefused('idol_age_unknown', minor === true ? 'the idol of the day is under 18' : 'the age of the idol of the day is not recorded');
   const input = { gameNo: `#${p.gameNo}`, tries: null, hints: { generation: gen, debutYear: h.debutYear!, agency: h.agency!, position: h.position!, groupSize: h.groupSize! }, idolIsMinor: false, playUrl: p.playUrl };
   return post.format === 'story'
@@ -141,8 +141,6 @@ function composeArticle(post: PostLike, opts: ComposeOptions): SlideSpec[] {
   }];
 }
 
-interface ExplainerSlideExtra { cells?: Array<{ day: string; note?: string; kind?: 'beat' | 'final' }>; cellsNote?: string; tip?: string; exampleTitle?: string }
-
 function composeExplainer(post: PostLike, opts: ComposeOptions): SlideSpec[] {
   const p = payloadOf<ExplainerPayload>(post, 'explainer');
   if (p.slides.length < 1 || p.slides.length + 1 > 10) throw new ComposeRefused('too_many_slides', 'an explainer holds 1 to 9 slides after its cover');
@@ -155,7 +153,7 @@ function composeExplainer(post: PostLike, opts: ComposeOptions): SlideSpec[] {
   }];
   p.slides.forEach((s, i) => {
     const words = s.heading.trim().split(/\s+/);
-    const x = s as typeof s & ExplainerSlideExtra;
+    const x = s;
     out.push({
       key: `s${i + 1}`,
       label: `Slide ${i + 1}`,

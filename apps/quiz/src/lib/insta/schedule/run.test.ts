@@ -12,7 +12,7 @@ import { dbSources } from './sources';
 import type { InstaIdeaRow } from '../rows';
 import type { PlanSources, QuizPool } from './types';
 
-const pool = (slug: string): QuizPool => ({ origin: { kind: 'trivia', id: slug }, groupSlug: slug, groupName: slug.toUpperCase(), candidates: Array.from({ length: 8 }, (_, i) => ({ text: `Q ${slug} ${i}?`, options: ['a', 'b', 'c'], answer: 'a', source: 'Wikipedia' })) });
+const pool = (slug: string): QuizPool => ({ origin: { kind: 'trivia', id: slug }, groupSlug: slug, groupName: slug.toUpperCase(), candidates: Array.from({ length: 8 }, (_, i) => ({ text: `Q ${slug} ${i}?`, options: ['a', 'b', 'c', 'd'], answer: 'a', source: 'Wikipedia' })) });
 const idea = (id: number): InstaIdeaRow => ({ id, source: 'hello82_atom', source_title: 'Headline', source_url: `https://h82.invalid/${id}`, source_date: '2026-12-10', status: 'accepted', post_id: null, created_at: '2026-12-10T00:00:00Z' });
 
 function sources(over: Partial<PlanSources> = {}): PlanSources {

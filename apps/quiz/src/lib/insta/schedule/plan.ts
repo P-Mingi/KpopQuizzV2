@@ -150,7 +150,8 @@ export function planWeek(input: PlanInput): Plan {
       noteFeed(date, when);
       if (type === 'quiz') {
         const pools = [...input.quizPools]
-          .map((p, i) => ({ p, i, free: p.candidates.filter((c) => !used.has(c.text.trim().toLowerCase())) }))
+          .map((p, i) => ({ p, i, // The question card draws exactly 4 options (compose refuses other counts): a 3-option candidate would give a draft nobody can approve.
+            free: p.candidates.filter((c) => c.options.length === 4 && !used.has(c.text.trim().toLowerCase())) }))
           .filter((x) => x.free.length >= QUIZ_QUESTIONS - 1)
           .sort((a, b) => (groupUses.get(a.p.groupSlug) ?? 0) - (groupUses.get(b.p.groupSlug) ?? 0) || a.i - b.i);
         const pick = pools[0];
@@ -251,6 +252,8 @@ function kpopdlePayload(day: KpopdleDay, story: boolean): KpopdlePayload {
     hints: { generation: h.generation, debutYear: h.debutYear, agency: h.agency, position: h.position, groupSize: h.groupSize },
     story: story ? { hintIndex: 1, hintCount: Math.min(3, clues.length), clueLabel: first[0], clueValue: first[1], nextHintAtUtc: null } : null,
     playUrl: 'bunnyverse.org/kpopdle',
+    // kpopdleRefusal() already refused a minor or an unknown age: a draft exists only for an adult idol of the day.
+    idolIsMinor: false,
   };
 }
 

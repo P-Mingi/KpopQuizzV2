@@ -24,9 +24,9 @@ import { instantLabel, nextFreeSlot, placementError, slotInstant, startOfWeekUtc
 
 import { done, refused } from './action-types';
 import { actionGate } from './gate';
-import { captionProblem, checkReady, modeFor, storeMedia, withCreditLine, withoutCreditLine } from './logic';
+import { captionProblem, checkReady, formatFor, modeFor, storeMedia, withCreditLine, withoutCreditLine } from './logic';
 
-import type { ArticlePayload, PostPayload, QuizColor } from '@/lib/insta/contract';
+import type { ArticlePayload, ExplainerPayload, PostPayload, QuizColor } from '@/lib/insta/contract';
 import type { InstaPostRow, InstaSlotRow } from '@/lib/insta/rows';
 import type { Db } from '@/lib/insta/store';
 import type { ActionState } from './action-types';
@@ -154,8 +154,11 @@ async function approveAt(c: Ctx, post: InstaPostRow, reviewed: boolean, when: 's
     at = next.at;
     slotId = next.slotId;
   }
-  const media = mode === 'api' ? await storeMedia(c.db, post, ready.slides) : [];
-  const patch = { media, media_ready: true, publish_mode: mode, slot_id: slotId };
+  // A one-slide "carousel" (the article cover) goes out as a single image: Meta refuses a carousel of one.
+  const format = formatFor(post.format, ready.slides.length);
+  // The one media path: the approved slides are rendered and stored NOW, with their hash. The publisher sends these files and renders nothing.
+  const media = mode === 'api' ? await storeMedia(c.db, { ...post, format }) : [];
+  const patch = { media, media_ready: true, publish_mode: mode, slot_id: slotId, format };
   const staged = post.status === 'draft' ? await transitionPost(c.db, post.id, ['draft'], 'to_approve', patch) : await patchPost(c.db, post.id, ['to_approve'], patch);
   if (!staged) return refused('Le post a changé entre-temps : rechargez la page.');
   let row: InstaPostRow | null;
@@ -283,7 +286,23 @@ export async function saveContentAction(_prev: ActionState, fd: FormData): Promi
       const topic = str(fd, 'topic', 80);
       const p = textProblem('Sujet', topic, 80);
       if (p) problems.push(p);
-      payload = { ...payload, topic: topic || payload.topic };
+      // The slides the owner writes (up to 4 blocks): heading, body, and the optional tip and example title of the inner board. A scheduler draft has none.
+      const old = (post.payload as ExplainerPayload).slides;
+      const slides: ExplainerPayload['slides'][number][] = [];
+      if (fd.has('s1_heading')) {
+        for (let n = 1; n <= 4; n += 1) {
+          const heading = str(fd, `s${n}_heading`, 60).replace(/\s+/g, ' ');
+          if (heading === '') continue;
+          const body = str(fd, `s${n}_body`, 300).replace(/\s+/g, ' ');
+          const tip = str(fd, `s${n}_tip`, 120).replace(/\s+/g, ' ');
+          const exampleTitle = str(fd, `s${n}_example`, 60).replace(/\s+/g, ' ');
+          for (const q of [textProblem(`Slide ${n}, titre`, heading, 60), textProblem(`Slide ${n}, texte`, body, 300), textProblem(`Slide ${n}, astuce`, tip, 120), textProblem(`Slide ${n}, exemple`, exampleTitle, 60)]) if (q) problems.push(q);
+          if (body === '') problems.push(`Slide ${n} : le texte est vide.`);
+          const before = old[n - 1];
+          slides.push({ heading, body, source: before?.source ?? null, ...(before?.cells ? { cells: before.cells } : {}), ...(before?.cellsNote ? { cellsNote: before.cellsNote } : {}), ...(tip ? { tip } : {}), ...(exampleTitle ? { exampleTitle } : {}) });
+        }
+      }
+      payload = { ...payload, topic: topic || payload.topic, slides: fd.has('s1_heading') ? slides : old };
     }
     if (problems.length > 0) return refused(problems.join('\n'));
 

@@ -1,12 +1,12 @@
 // INSTA-1 lane C: the checks and the media step behind "Approuver", "Publier maintenant" and the downloads. Server only, no 'use server' (nothing here is callable from a browser).
-import { createHash } from 'node:crypto';
-
 import { CaptionRefused, lintCaption } from '@/lib/insta/captions/captions';
 import { allowedPrinted, compose, composeMessage, ComposeRefused } from '@/lib/insta/compose';
-import { assertRenderable, RenderRefused, renderJpeg } from '@/lib/insta/render/render';
+import { storeApprovedMedia } from '@/lib/insta/publish/store-media';
+import { mediaHost, slideRenderer } from '@/lib/insta/publish/wire';
+import { assertRenderable, RenderRefused } from '@/lib/insta/render/render';
 import { MAX_CAPTION, MAX_HASHTAGS } from '@/lib/insta/contract';
 
-import { BUCKET, loadPhoto } from './data';
+import { loadPhoto } from './data';
 
 import type { SlideSpec } from '@/lib/insta/compose';
 import type { InstaPostRow } from '@/lib/insta/rows';
@@ -78,6 +78,9 @@ export function modeFor(post: Pick<InstaPostRow, 'post_type' | 'payload' | 'publ
   return post.publish_mode;
 }
 
+/** A one-slide "carousel" (the article cover) goes out as a single image: Meta refuses a carousel of one. */
+export const formatFor = (format: InstaPostRow['format'], slideCount: number): InstaPostRow['format'] => (format === 'carousel' && slideCount === 1 ? 'single' : format);
+
 /** Everything that must hold before a post is approved or published now. */
 export async function checkReady(db: Db, post: InstaPostRow, reviewed: boolean): Promise<Readiness> {
   const problems: string[] = [];
@@ -94,8 +97,9 @@ export async function checkReady(db: Db, post: InstaPostRow, reviewed: boolean):
     else if (e instanceof RenderRefused) problems.push(`Rendu refusé : ${e.message}`);
     else throw e;
   }
-  if (post.caption.trim() === '') problems.push('La légende est vide.');
-  else {
+  // A feed post is never approved with an empty caption (the scheduler writes drafts with none: the owner writes it first). A Story carries no caption at all.
+  if (post.caption.trim() === '' && post.format !== 'story') problems.push('La légende est vide : écrivez-la (ou cochez « Recomposer la légende depuis le gabarit ») avant d\'approuver.');
+  else if (post.caption.trim() !== '') {
     const c = captionProblem(post, post.caption);
     if (c) problems.push(c);
   }
@@ -105,16 +109,11 @@ export async function checkReady(db: Db, post: InstaPostRow, reviewed: boolean):
   return { problems, slides, photo };
 }
 
-/** Renders every slide to JPEG and stores it in the private bucket. Returns the `media` column. The path carries the hash, so a second run is idempotent. */
-export async function storeMedia(db: Db, post: InstaPostRow, slides: readonly SlideSpec[]): Promise<InstaPostRow['media']> {
-  const media: InstaPostRow['media'] = [];
-  for (let n = 0; n < slides.length; n += 1) {
-    const bytes = await renderJpeg(slides[n]!.spec);
-    const sha = createHash('sha256').update(bytes).digest('hex');
-    const path = `m/${post.id}/${String(n + 1).padStart(2, '0')}-${sha.slice(0, 10)}.jpg`;
-    const { error } = await db.storage.from(BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
-    if (error) throw new Error('media upload failed');
-    media.push({ path, sha256: sha, width: 1080, height: slides[n]!.spec.template === 'dle-story' || slides[n]!.spec.template === 'debate-story' ? 1920 : 1350, kind: 'jpeg' });
-  }
-  return media;
+/**
+ * The one media path: renders every slide with the renderer of wire.ts and stores the JPEGs in the private bucket with their SHA-256 (the `media` column).
+ * The publisher sends exactly these files, after checking their hash, and never renders again.
+ */
+export async function storeMedia(db: Db, post: InstaPostRow): Promise<InstaPostRow['media']> {
+  const jpegs = await slideRenderer(db).jpegs(post);
+  return storeApprovedMedia(mediaHost(db), post, jpegs);
 }

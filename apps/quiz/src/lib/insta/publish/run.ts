@@ -18,13 +18,14 @@ import { errorText } from '../redact';
 import { claimPost, getPost, listPosts, logRun, patchPost, releaseClaim, saveContainer, transitionPost, updateSettings } from '../store';
 
 import { checkCaps } from './caps';
-import { captionProblem, finalCaption, jpegProblem, slideCountProblem } from './guard';
-import { RendererNotWired } from './media';
+import { captionProblem, finalCaption } from './guard';
+import { MediaProblem } from './media';
+import { verifyStoredMedia } from './store-media';
 
 import type { InstaSettingsRow, InstaPostRow } from '../rows';
 import type { MetaClient, RecentMedia } from '../meta/client';
 import type { Db } from '../store';
-import type { MediaHost, RightsGate, SlideRenderer } from './media';
+import type { MediaHost, RightsGate } from './media';
 
 export const PICK_AHEAD_MS = 45 * 60_000;
 export const MISSED_AFTER_MS = 6 * 3_600_000;
@@ -35,7 +36,6 @@ const DRY_LOG_EVERY_MS = 6 * 3_600_000;
 export interface PublishDeps {
   db: Db;
   meta: MetaClient;
-  renderer: SlideRenderer;
   media: MediaHost;
   gate: RightsGate;
   settings: InstaSettingsRow;
@@ -169,7 +169,7 @@ async function work(d: PublishDeps, post: InstaPostRow, now: Date): Promise<RunR
 
 async function handleError(d: PublishDeps, post: InstaPostRow, err: unknown): Promise<RunResult> {
   const text = errorText(err, d.secrets ?? []);
-  if (err instanceof RendererNotWired) return await failAttempt(d, post, text, 'renderer_not_wired');
+  if (err instanceof MediaProblem) return await failAttempt(d, post, text, err.code === 'media_invalid' ? 'media_missing' : err.code);
   return await failAttempt(d, post, text, 'publish_failed');
 }
 
@@ -182,8 +182,8 @@ async function failAttempt(d: PublishDeps, post: InstaPostRow, message: string, 
     await recordAlert(d.db, { runId: d.runId, kind: 'publish', code: alert, postId: post.id, detail: { reason: message.slice(0, 200), attempts } }, d.secrets);
     return res('failed', message.slice(0, 120), post.id);
   }
-  // A renderer that is not wired is a standing condition, not a hiccup: it alerts on every attempt.
-  if (alert === 'renderer_not_wired') await recordAlert(d.db, { runId: d.runId, kind: 'publish', code: alert, postId: post.id, detail: { attempts } }, d.secrets);
+  // Missing or changed media is a standing condition, not a hiccup: it alerts on every attempt.
+  if (alert === 'media_missing' || alert === 'media_hash_mismatch') await recordAlert(d.db, { runId: d.runId, kind: 'publish', code: alert, postId: post.id, detail: { attempts } }, d.secrets);
   const retryAt = new Date(d.now().getTime() + attempts * 5 * 60_000).toISOString();
   await patchPost(d.db, post.id, ['scheduled'], { ...base, next_attempt_at: retryAt });
   return res('failed', `attempt_${attempts}: ${message.slice(0, 100)}`, post.id);
@@ -208,20 +208,16 @@ async function markPublished(d: PublishDeps, post: InstaPostRow, match: RecentMe
   return res('published', match ? 'reconciled' : 'reconciled_no_media_match', post.id);
 }
 
-interface Slides {
-  paths: string[];
-  hashes: Array<string | null>;
-}
-
 async function stage(d: PublishDeps, post: InstaPostRow): Promise<RunResult> {
-  const slides = await slidesOf(d, post);
-  const urls = await Promise.all(slides.paths.map((p) => d.media.signedUrl(p)));
+  // The one media path: the files stored at approval, checked against their recorded hash. Nothing is rendered here.
+  const paths = await verifyStoredMedia(d.media, post);
+  const urls = await Promise.all(paths.map((p) => d.media.signedUrl(p)));
   // The gate again, just before any Meta write.
   const stop = await gateStop(d, post);
   if (stop) return stop;
   if (d.dry) {
     await releaseClaim(d.db, post.id, d.runId);
-    return res('dry', `dry: ${post.format}, ${slides.paths.length} slide(s), caption ${finalCaption(post).length} chars`, post.id);
+    return res('dry', `dry: ${post.format}, ${paths.length} slide(s), caption ${finalCaption(post).length} chars`, post.id);
   }
   const caption = finalCaption(post);
   if (post.format === 'story') {
@@ -240,29 +236,6 @@ async function stage(d: PublishDeps, post: InstaPostRow): Promise<RunResult> {
     await saveContainer(d.db, post.id, d.runId, { ig_container_id: parent });
   }
   return res('staged', 'staged', post.id);
-}
-
-/** Stored slides when lane C already rendered them, else render now and store them in the private bucket. */
-async function slidesOf(d: PublishDeps, post: InstaPostRow): Promise<Slides> {
-  const stored = (post.media ?? []).filter((m) => typeof m.path === 'string' && m.path !== '');
-  if (post.media_ready && stored.length > 0) {
-    const bad = slideCountProblem(post.format, stored.length);
-    if (bad) throw new Error(bad);
-    return { paths: stored.map((m) => m.path), hashes: stored.map((m) => m.sha256 ?? null) };
-  }
-  const bufs = await d.renderer.jpegs(post);
-  const count = slideCountProblem(post.format, bufs.length);
-  if (count) throw new Error(count);
-  for (const b of bufs) {
-    const bad = jpegProblem(b);
-    if (bad) throw new Error(bad);
-  }
-  const { createHash } = await import('node:crypto');
-  const paths = bufs.map((_, i) => `m/${post.id}/${i + 1}.jpg`);
-  const hashes = bufs.map((b) => createHash('sha256').update(b).digest('hex'));
-  for (let i = 0; i < bufs.length; i += 1) await d.media.put(paths[i] as string, bufs[i] as Buffer);
-  await patchPost(d.db, post.id, ['scheduled'], { media: paths.map((path, i) => ({ path, sha256: hashes[i] as string, kind: 'image/jpeg' })), media_ready: true });
-  return { paths, hashes };
 }
 
 async function publishStep(d: PublishDeps, post: InstaPostRow, now: Date): Promise<RunResult> {

@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { ADMIN_RESPONSE_HEADERS, adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { compose, composeMessage, ComposeRefused } from '@/lib/insta/compose';
-import { canvaZip, kitZip } from '@/lib/insta/compose/kit';
+import { buildStoredKitFiles, canvaZip, hasStoredMedia, kitZip } from '@/lib/insta/compose/kit';
+import { makeZip } from '@/lib/insta/compose/zip';
+import { MediaProblem } from '@/lib/insta/publish/media';
+import { mediaHost } from '@/lib/insta/publish/wire';
 import { RenderRefused } from '@/lib/insta/render/render';
 import { getPost } from '@/lib/insta/store';
 
@@ -31,6 +34,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   const post = await getPost(db, postId);
   if (!post) return adminNotFound();
   try {
+    // An approved post: the kit is the very files stored at approval (the ones Meta receives), hash checked.
+    if (kind === 'kit' && hasStoredMedia(post)) {
+      const sticker = post.post_type === 'debate' ? `${(post.payload as DebatePayload).stickerText.a} / ${(post.payload as DebatePayload).stickerText.b}` : null;
+      const stored = await makeZip(await buildStoredKitFiles(mediaHost(db), post, sticker));
+      return new Response(new Uint8Array(stored), { headers: { ...ADMIN_RESPONSE_HEADERS, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="insta-${postId}-${kind}.zip"` } });
+    }
     const { photo } = await loadPhoto(db, post);
     const slides = compose(post, { mode: kind === 'canva' ? 'canva' : 'kit', photo }).slides;
     const sticker = post.post_type === 'debate' ? `${(post.payload as DebatePayload).stickerText.a} / ${(post.payload as DebatePayload).stickerText.b}` : null;
@@ -40,6 +49,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       headers: { ...ADMIN_RESPONSE_HEADERS, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="insta-${postId}-${kind}.zip"` },
     });
   } catch (e) {
+    if (e instanceof MediaProblem) return fail('Les fichiers approuvés manquent ou ont changé : approuvez le post de nouveau.', 409);
     if (e instanceof ComposeRefused) return fail(composeMessage(e), 422);
     if (e instanceof RenderRefused) return fail(`Rendu refusé : ${e.message}`, 422);
     console.error('[insta zip] failed:', e instanceof Error ? e.message.slice(0, 200) : 'unknown');

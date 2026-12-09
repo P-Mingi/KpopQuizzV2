@@ -78,3 +78,62 @@ describe('ideas', () => {
     expect(db.tables.insta_ideas![0]!.status).toBe('accepted');
   });
 });
+
+const row = (over: Record<string, unknown>): Record<string, unknown> => ({
+  id: 1, site_id: 'kpop', dedupe_key: 'k', post_type: 'quiz', format: 'carousel', lane: 'feed', status: 'draft', template: null, color: null, payload: {}, numbers: {}, caption: '', hashtags: [], media: [], media_ready: false,
+  publish_mode: 'api', asset_id: null, idea_id: null, slot_id: null, scheduled_at: null, rights: {}, options: {}, approved_by: null, approved_at: null, claim_token: null, attempts: 0, ...over,
+});
+
+describe('approval and the caption', () => {
+  it('refuses to approve a scheduler draft whose caption is empty, with a sentence, and stores nothing', async () => {
+    const quiz = { type: 'quiz', origin: { kind: 'trivia', id: 'x' }, groupSlug: 'invented', groupName: 'INVENTED', hubPath: 'kpopquiz.org/invented-quiz', color: 'pink', coverTitle: 'ONLY TRUE INVENTED FANS',
+      questions: [1, 2].map((i) => ({ index: i, text: `Invented question ${i}?`, options: ['a', 'b', 'c', 'd'], source: 'Source: Wikipedia' })), answers: [1, 2].map((i) => ({ index: i, answer: 'a', source: 'Wikipedia', playerPercent: null })) };
+    db.tables.insta_posts!.push(row({ payload: quiz, caption: '' }));
+    const r = await actions.approveAction(IDLE, fd({ postId: '1' }));
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain('La légende est vide');
+    expect(db.tables.insta_posts![0]).toMatchObject({ status: 'draft', media_ready: false, media: [] });
+  });
+
+  it('a Story draft needs no caption: the empty caption is not a reason to refuse', async () => {
+    const dle = { type: 'kpopdle', gameNo: 3, hints: { generation: '4th gen', debutYear: 2022, agency: 'Invented', position: 'Dancer', groupSize: 5 }, story: { hintIndex: 1, hintCount: 3, clueLabel: 'AGENCY', clueValue: 'Invented', nextHintAtUtc: null }, playUrl: 'bunnyverse.org/kpopdle', idolIsMinor: false };
+    db.tables.insta_posts!.push(row({ post_type: 'kpopdle', format: 'story', lane: 'story', payload: dle }));
+    const { checkReady } = await import('./logic');
+    const ready = await checkReady(db.client as never, db.tables.insta_posts![0] as never, false);
+    expect(ready.problems).toEqual([]);
+  });
+
+  it('a Kpopdle draft whose idol of the day is a minor or of unknown age can never be approved', async () => {
+    const dle = { type: 'kpopdle', gameNo: 3, hints: { generation: '4th gen', debutYear: 2022, agency: 'Invented', position: 'Dancer', groupSize: 5 }, story: null, playUrl: 'bunnyverse.org/kpopdle', caption: 'x' };
+    const { checkReady } = await import('./logic');
+    for (const idolIsMinor of [true, null, undefined]) {
+      const r = row({ post_type: 'kpopdle', format: 'single', payload: { ...dle, idolIsMinor }, caption: 'Invented day #kpopdle' });
+      const ready = await checkReady(db.client as never, r as never, false);
+      expect(ready.problems.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('a one-slide carousel goes out as a single image, a longer one stays a carousel', async () => {
+    const { formatFor } = await import('./logic');
+    expect(formatFor('carousel', 1)).toBe('single');
+    expect(formatFor('carousel', 7)).toBe('carousel');
+    expect(formatFor('story', 1)).toBe('story');
+  });
+});
+
+describe('explainer slides written in the panel', () => {
+  it('saves the slides the owner wrote (up to 4), sends the post back to draft, and refuses a slide with no text', async () => {
+    const ex = { type: 'explainer', topic: '', slides: [], source: { name: 'Invented', url: 'https://example.org/a' }, hubPath: 'kpopquiz.org', image: null, draftedBy: 'owner' };
+    db.tables.insta_posts!.push(row({ post_type: 'explainer', format: 'carousel', publish_mode: 'manual', payload: ex, status: 'draft' }));
+    const base = { postId: '1', topic: 'What is a comeback', caption: 'Explained in two slides #kpopexplained', template: 'news-5-explainer' };
+    const bad = await actions.saveContentAction(IDLE, fd({ ...base, s1_heading: 'It starts with a schedule', s1_body: '' }));
+    expect(bad.ok).toBe(false);
+    expect(bad.message).toContain('Slide 1');
+    const ok = await actions.saveContentAction(IDLE, fd({ ...base, s1_heading: 'It starts with a schedule', s1_body: 'The agency posts a schedule.', s1_tip: 'Watch the date.', s2_heading: 'Then the teasers', s2_body: 'Photos, then a video.', s3_heading: '', s3_body: 'ignored' }));
+    expect(ok.ok).toBe(true);
+    const saved = db.tables.insta_posts![0] as { status: string; payload: { slides: Array<{ heading: string; tip?: string }> } };
+    expect(saved.status).toBe('draft');
+    expect(saved.payload.slides.map((s) => s.heading)).toEqual(['It starts with a schedule', 'Then the teasers']);
+    expect(saved.payload.slides[0]!.tip).toBe('Watch the date.');
+  });
+});

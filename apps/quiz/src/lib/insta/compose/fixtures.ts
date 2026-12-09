@@ -14,7 +14,7 @@ export const QUIZ: QuizPayload = {
   answers: [1, 2, 3, 4].map((i) => ({ index: i, answer: `Answer ${i}`, source: 'Source: Wikipedia', playerPercent: i === 3 ? 63 : null })),
 };
 
-export const KPOPDLE: KpopdlePayload & { idolIsMinor: boolean | null } = {
+export const KPOPDLE: KpopdlePayload = {
   type: 'kpopdle',
   gameNo: 214,
   hints: { generation: '4th gen', debutYear: 2022, agency: 'Sample Agency', position: 'Main dancer', groupSize: 5 },

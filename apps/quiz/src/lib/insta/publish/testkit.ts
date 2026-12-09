@@ -5,6 +5,8 @@ import { fakeDb } from '../fake-db';
 import type { InsightValue, MetaClient, RecentMedia, ContainerStatus } from '../meta/client';
 import type { FakeDb } from '../fake-db';
 import type { InstaPostRow, InstaSettingsRow, InstaSlotRow } from '../rows';
+import { sha256Of } from './store-media';
+
 import type { MediaHost } from './media';
 
 export const FAKE_TOKEN = 'IGAAtest-token-0123456789-abcdef';
@@ -23,6 +25,8 @@ export const DEFAULT_SETTINGS: InstaSettingsRow = {
 
 export interface TestDb extends FakeDb {
   clock: Clock;
+  /** The private bucket of the test: seedPost stores the approved slides here, as the panel does at approval. */
+  host: ReturnType<typeof fakeMediaHost>;
   /** Throws on the next write that moves a post to published (a crash between media_publish and the database write). */
   crashOnPublishedWrite: { armed: boolean };
 }
@@ -39,6 +43,7 @@ export function testDb(tables: Record<string, Record<string, unknown>[]> = {}, c
     { identity: { insta_posts: 'id', insta_log: 'id', insta_ideas: 'id', insta_slots: 'id', insta_assets: 'id' } });
   const db = base as TestDb;
   db.clock = clock;
+  db.host = fakeMediaHost();
   db.crashOnPublishedWrite = { armed: false };
 
   const origFrom = db.client.from.bind(db.client);
@@ -95,17 +100,32 @@ export function seedSlots(db: TestDb): InstaSlotRow[] {
   return rows;
 }
 
-/** A scheduled API post, ready: media_ready, approved, slot at `slotAt`. */
-export function seedPost(db: TestDb, over: Partial<InstaPostRow> = {}): InstaPostRow {
+/** Stores `slides` invented JPEGs in the test bucket and records them on the row, the way the approval does (path with the hash, SHA-256). */
+export function attachApprovedMedia(db: TestDb, row: InstaPostRow, slides: number): void {
+  const media: InstaPostRow['media'] = [];
+  for (let i = 0; i < slides; i += 1) {
+    const bytes = fakeJpeg(Number(row.id) * 10 + i + 1);
+    const sha = sha256Of(bytes);
+    const path = `m/${row.id}/${String(i + 1).padStart(2, '0')}-${sha.slice(0, 10)}.jpg`;
+    db.host.stored.set(path, bytes);
+    media.push({ path, sha256: sha, width: 1080, height: row.format === 'story' ? 1920 : 1350, kind: 'jpeg' });
+  }
+  row.media = media;
+  row.media_ready = true;
+}
+
+/** A scheduled API post, ready: approved media stored (1 slide, 3 for a carousel, or `slides`), approved, slot at `slotAt`. Pass media or media_ready to override. */
+export function seedPost(db: TestDb, over: Partial<InstaPostRow> = {}, slides?: number): InstaPostRow {
   const rows = (db.tables.insta_posts ??= []);
   const id = rows.length + 1;
   const format = over.format ?? 'single';
   const row = {
     ...POST_DEFAULTS(format, db.clock), id, dedupe_key: `test:${id}`, post_type: 'quiz', format, status: 'scheduled', caption: 'Invented quiz night #kpopquiz', hashtags: [],
     payload: { type: 'quiz', origin: { kind: 'trivia', id: 'invented' }, groupSlug: 'invented', groupName: 'INVENTED', hubPath: 'kpopquiz.org/invented-quiz', color: 'pink', coverTitle: 'ONLY TRUE INVENTED FANS', questions: [], answers: [] },
-    scheduled_at: new Date(db.clock.t - 60_000).toISOString(), media_ready: false, approved_by: 'admin-1', approved_at: db.clock.iso(), ...over,
+    scheduled_at: new Date(db.clock.t - 60_000).toISOString(), approved_by: 'admin-1', approved_at: db.clock.iso(), ...over,
   } as unknown as InstaPostRow;
   rows.push(row as unknown as Record<string, unknown>);
+  if (over.media === undefined && over.media_ready === undefined) attachApprovedMedia(db, row, slides ?? (format === 'carousel' ? 3 : 1));
   return row;
 }
 
@@ -184,5 +204,5 @@ export function fakeRenderer(slides = 1): FakeRenderer {
 
 export function fakeMediaHost(): MediaHost & { stored: Map<string, Buffer> } {
   const stored = new Map<string, Buffer>();
-  return { stored, async put(path, jpeg) { stored.set(path, jpeg); }, async signedUrl(path) { return `https://storage.invalid/signed/${path}?sig=abc`; } };
+  return { stored, async put(path, jpeg) { stored.set(path, jpeg); }, async get(path) { return stored.get(path) ?? null; }, async signedUrl(path) { return `https://storage.invalid/signed/${path}?sig=abc`; } };
 }

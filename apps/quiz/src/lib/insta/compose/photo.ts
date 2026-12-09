@@ -34,7 +34,7 @@ export function imageCreditOf(asset: InstaAssetRow): ImageCredit {
   };
 }
 
-function judge(asset: InstaAssetRow): void {
+export function judge(asset: InstaAssetRow): void {
   if (!asset.verified) throw new ComposeRefused('asset_unverified', 'the "verified" box of this image is not ticked');
   if (!asset.subject_adult) throw new ComposeRefused('rights', 'the "adult subject, no identifiable child" box is not ticked');
   if (asset.licence === null) throw new ComposeRefused('rights', 'no licence');

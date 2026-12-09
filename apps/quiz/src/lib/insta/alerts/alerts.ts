@@ -6,7 +6,7 @@ import type { LogKind } from '../contract';
 import type { Db } from '../store';
 
 export const ALERT_CODES = [
-  'publish_failed', 'missed_slot', 'renderer_not_wired', 'rights_refused', 'caption_refused', 'quota_low', 'container_error',
+  'publish_failed', 'missed_slot', 'media_missing', 'media_hash_mismatch', 'rights_refused', 'caption_refused', 'quota_low', 'container_error',
   'token_age_45', 'token_age_52', 'token_expired', 'token_check_failed', 'token_date_missing',
 ] as const;
 export type AlertCode = (typeof ALERT_CODES)[number];

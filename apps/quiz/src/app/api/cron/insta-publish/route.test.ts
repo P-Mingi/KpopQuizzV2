@@ -3,11 +3,11 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FAKE_TOKEN, FAKE_USER, fakeJpeg, fakeMediaHost, makeClock, seedPost, testDb } from '@/lib/insta/publish/testkit';
+import { FAKE_TOKEN, FAKE_USER, makeClock, seedPost, testDb } from '@/lib/insta/publish/testkit';
 
 import type { TestDb } from '@/lib/insta/publish/testkit';
 
-const state = vi.hoisted(() => ({ authorized: true, skipSite: false, db: null as unknown, created: 0, wired: true }));
+const state = vi.hoisted(() => ({ authorized: true, skipSite: false, db: null as unknown, created: 0 }));
 vi.mock('@/lib/cron-auth', () => ({
   isCronAuthorized: () => state.authorized,
   cronForSite: () => (state.skipSite ? new Response(JSON.stringify({ skipped: true }), { status: 200 }) : null),
@@ -18,8 +18,8 @@ vi.mock('@/lib/insta/publish/wire', async () => {
   const actual = await vi.importActual<typeof import('@/lib/insta/publish/wire')>('@/lib/insta/publish/wire');
   return {
     ...actual,
-    slideRenderer: () => (state.wired ? { jpegs: async () => [fakeJpeg(1)] } : actual.slideRenderer()),
-    mediaHost: () => fakeMediaHost(),
+    // The bucket of the test is the one seedPost stores the approved slides in.
+    mediaHost: () => (state.db as TestDb).host,
   };
 });
 
@@ -53,7 +53,7 @@ function env(over: Record<string, string> = {}): void {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-14T10:00:00.000Z'));
-  state.authorized = true; state.skipSite = false; state.created = 0; state.wired = true; sent = [];
+  state.authorized = true; state.skipSite = false; state.created = 0; sent = [];
   db = testDb({}, makeClock('2026-12-14T10:00:00.000Z'));
   state.db = db;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -149,16 +149,15 @@ describe('/api/cron/insta-publish: the run', () => {
     expect(sent.filter((s) => s.url.includes('/media_publish'))).toHaveLength(1);
   });
 
-  it('with the renderer not wired (the state until ORCH wires lane B) nothing is published and the failure is counted and alerted', async () => {
-    state.wired = false;
-    env({ INSTA_DRY_RUN: '0' }); seedPost(db);
+  it('a post whose approved media is missing is never published: failure counted, alert media_missing, no write to Meta', async () => {
+    env({ INSTA_DRY_RUN: '0' }); seedPost(db, { media_ready: false, media: [] });
     (db.tables.insta_settings![0] as Record<string, unknown>).dry_run = false;
     const j = await body(await call());
     expect(j).toMatchObject({ ok: true, outcome: 'failed' });
-    expect(String(j.reason)).toContain('renderer not wired');
+    expect(String(j.reason)).toContain('media_missing');
     expect(sent.filter((s) => s.method !== 'GET')).toHaveLength(0);
     expect(db.tables.insta_posts![0]).toMatchObject({ status: 'scheduled', attempts: 1 });
-    expect(db.tables.insta_log!.some((l) => (l.detail as { alert?: string }).alert === 'renderer_not_wired')).toBe(true);
+    expect(db.tables.insta_log!.some((l) => (l.detail as { alert?: string }).alert === 'media_missing')).toBe(true);
   });
 
   it('a store failure answers 200 with a reason, not an error page', async () => {

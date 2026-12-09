@@ -143,7 +143,25 @@ async function PostPageBody({ params }: { params: Promise<{ id: string }> }): Pr
                 <p className={HINT}>La source est nommée sur la carte, son lien va dans la Story. Jamais son texte ni sa photo.</p>
               </>
             )}
-            {payload.type === 'explainer' && <label className={LABEL}><span>Sujet</span><input name="topic" defaultValue={(post.payload as ExplainerPayload).topic} maxLength={80} className={INPUT} /></label>}
+            {payload.type === 'explainer' && (
+              <>
+                <label className={LABEL}><span>Sujet (3 lignes sur la couverture)</span><input name="topic" defaultValue={(post.payload as ExplainerPayload).topic} maxLength={80} className={INPUT} /></label>
+                {[1, 2, 3, 4].map((n) => {
+                  const sl = (post.payload as ExplainerPayload).slides[n - 1];
+                  return (
+                    <fieldset key={n} className="flex flex-col gap-3 rounded-lg border border-default p-3">
+                      <legend className="px-1 text-sm font-semibold text-primary">Slide {n}{n === 1 ? ' (au moins une)' : ' (laissez vide pour ne pas la créer)'}</legend>
+                      <label className={LABEL}><span>Titre, le dernier mot est surligné</span><input name={`s${n}_heading`} defaultValue={sl?.heading ?? ''} maxLength={60} className={INPUT} /></label>
+                      <label className={LABEL}><span>Texte (vos mots)</span><textarea name={`s${n}_body`} rows={3} defaultValue={sl?.body ?? ''} maxLength={300} className={INPUT} /></label>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className={LABEL}><span>Titre de l&apos;exemple (facultatif)</span><input name={`s${n}_example`} defaultValue={sl?.exampleTitle ?? ''} maxLength={60} className={INPUT} /></label>
+                        <label className={LABEL}><span>Astuce (facultatif)</span><input name={`s${n}_tip`} defaultValue={sl?.tip ?? ''} maxLength={120} className={INPUT} /></label>
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={LABEL}>
                 <span>Gabarit</span>

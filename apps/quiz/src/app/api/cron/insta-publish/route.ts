@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { adminNotFound } from '@/lib/admin/guard';
-import { isCronAuthorized } from '@/lib/cron-auth';
+import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
 import { hasInstaToken, instaAuthHeader, instaGraphVersion, instaIgUserId, instaSecrets } from '@/lib/insta/env';
 import { dryRun, instaMode } from '@/lib/insta/flags';
 import { createMetaClient, realFetch } from '@/lib/insta/meta/client';
 import { cronPreflight } from '@/lib/insta/publish/cron';
 import { runPublisher } from '@/lib/insta/publish/run';
-import { mediaHost, rightsGate, slideRenderer } from '@/lib/insta/publish/wire';
+import { mediaHost, rightsGate } from '@/lib/insta/publish/wire';
 import { logRun } from '@/lib/insta/store';
 import { errorText } from '@/lib/insta/redact';
 
@@ -25,6 +25,9 @@ export const maxDuration = 120;
 
 export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   if (!isCronAuthorized(req)) return adminNotFound();
+  // All three Vercel projects deploy this app with the same vercel.json: only the kpop build runs the Instagram crons (200 { skipped: true } elsewhere).
+  const skip = cronForSite(['kpop']);
+  if (skip) return skip;
   const pre = await cronPreflight(req);
   if ('stop' in pre) return pre.stop;
   const { db, settings, runId } = pre.go;
@@ -38,7 +41,7 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
     const meta = createMetaClient({
       fetch: realFetch, userId, auth: instaAuthHeader, secrets: instaSecrets, version: instaGraphVersion(), allowWrites: !dry,
     });
-    const r = await runPublisher({ db, meta, renderer: slideRenderer(), media: mediaHost(db), gate: rightsGate(db), settings, dry, runId, now: () => new Date(), secrets: instaSecrets() });
+    const r = await runPublisher({ db, meta, media: mediaHost(db), gate: rightsGate(db), settings, dry, runId, now: () => new Date(), secrets: instaSecrets() });
     return NextResponse.json({ ok: true, dry, outcome: r.outcome, reason: r.reason, postId: r.postId });
   } catch (err) {
     const text = errorText(err, instaSecrets());

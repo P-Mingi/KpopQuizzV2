@@ -5,8 +5,13 @@
 import { renderCanvaPng, renderJpeg, renderPng } from '../render/render';
 import { SLOT_HOLES } from '../render/slots';
 
+import { MediaProblem } from '../publish/media';
+import { verifyStoredMedia } from '../publish/store-media';
+
 import { makeZip } from './zip';
 
+import type { InstaPostRow } from '../rows';
+import type { MediaHost } from '../publish/media';
 import type { SlideSpec } from './compose';
 import type { ZipEntry } from './zip';
 
@@ -43,3 +48,21 @@ export async function buildCanvaFiles(i: KitInput): Promise<ZipEntry[]> {
 
 export const kitZip = async (i: KitInput): Promise<Buffer> => makeZip(await buildKitFiles(i));
 export const canvaZip = async (i: KitInput): Promise<Buffer> => makeZip(await buildCanvaFiles(i));
+
+/**
+ * The kit of an APPROVED post (media_ready, files stored at approval): the very files Meta would receive, read from the private bucket and
+ * checked against their recorded hash, plus caption.txt. A draft has no stored files: the panel then renders the kit on demand (buildKitFiles).
+ * Throws MediaProblem when a stored file is missing or changed.
+ */
+export async function buildStoredKitFiles(host: MediaHost, post: Pick<InstaPostRow, 'format' | 'media' | 'media_ready' | 'caption'>, sticker: string | null = null): Promise<ZipEntry[]> {
+  const paths = await verifyStoredMedia(host, post);
+  const out: ZipEntry[] = [];
+  for (let n = 0; n < paths.length; n += 1) {
+    const bytes = await host.get(paths[n] as string);
+    if (bytes === null) throw new MediaProblem('media_missing', 'a stored slide is not in the bucket');
+    out.push({ name: `slide-${pad(n + 1)}.jpg`, bytes });
+  }
+  return [...out, ...extras({ slides: [], caption: post.caption, sticker })];
+}
+
+export const hasStoredMedia = (post: Pick<InstaPostRow, 'media' | 'media_ready'>): boolean => post.media_ready && (post.media ?? []).some((m) => typeof m.path === 'string' && m.path !== '');
