@@ -10,7 +10,9 @@ import { RARITY_LABEL } from '@/lib/cards/rules';
 
 import { Gem, Ico, PanoFront } from './card-art';
 import { useCards } from './cards-provider';
+import { PanoMissingBody, PanoStarButton } from './collector-pano';
 import { reduced, tilt } from './kc-tilt';
+import { useUpgrade } from './use-upgrade';
 
 import type { SlimPano } from '@/lib/cards/ui-types';
 
@@ -27,6 +29,7 @@ export function partsHeld(pano: SlimPano, owned: ReadonlyMap<number, unknown>): 
 export function PanoPocket({ pano }: { pano: SlimPano }): React.ReactElement {
   const { panoOwned, owned } = useCards();
   const open = useContext(PanoOpenContext);
+  const col = useUpgrade().collector;
   const have = panoOwned.has(pano.p);
   const ed = RARITY_LABEL[pano.rarity];
   const held = partsHeld(pano, owned);
@@ -38,6 +41,15 @@ export function PanoPocket({ pano }: { pano: SlimPano }): React.ReactElement {
           <button type="button" className="pocket pano-pocket" onClick={() => open(pano)} aria-label={`${pano.name} panorama, ${ed}, ${pano.num}. Open it large.`}>
             <PanoFront pano={pano} />
           </button>
+        ) : col ? (
+          // NET_CARDS_COLLECTOR: a missing panorama opens on its parts (the ones held lit, the others dimmed).
+          <button type="button" className="pocket pano-pocket locked" onClick={() => open(pano)} aria-label={`${pano.name} panorama, ${ed}, missing. ${held} of ${w} parts. Show its parts.`}>
+            <span className="miss">
+              <span className="mno">{pano.num}</span>
+              <span className={`mic gc-${pano.rarity}`}><Gem r={pano.rarity} className="" /></span>
+              <span><span className="mnm">{pano.name}</span><span className="med">Panorama &middot; {ed}</span></span>
+            </span>
+          </button>
         ) : (
           <div className="pocket pano-pocket locked" role="img" aria-label={`${pano.name} panorama, ${ed}, missing. ${held} of ${w} parts.`}>
             <span className="miss">
@@ -47,7 +59,7 @@ export function PanoPocket({ pano }: { pano: SlimPano }): React.ReactElement {
             </span>
           </div>
         )}
-        <div className="pw-foot"><span className="pano-cap">{have ? <span className="ok">Panorama &middot; set complete</span> : <>Panorama &middot; <b>{held} of {w}</b> parts</>}</span></div>
+        <div className="pw-foot"><span className="pano-cap">{have ? <span className="ok">Panorama &middot; set complete</span> : <>Panorama &middot; <b>{held} of {w}</b> parts</>}</span>{col && have ? <PanoStarButton pano={pano} /> : null}</div>
       </div>
       {w < 3 ? <div className="pano-gap" style={{ gridColumn: `span ${3 - w}` }} aria-hidden="true" /> : null}
     </>
@@ -56,7 +68,9 @@ export function PanoPocket({ pano }: { pano: SlimPano }): React.ReactElement {
 
 /** The large view of an owned panorama: the card at the size of the screen, its facts, the parts it is made of, and the credit of the photo. */
 export function PanoSheet({ pano, onClose }: { pano: SlimPano; onClose: () => void }): React.ReactElement {
-  const { byN } = useCards();
+  const { byN, panoOwned } = useCards();
+  const col = useUpgrade().collector;
+  const missing = col && !panoOwned.has(pano.p);
   const closeRef = useRef<HTMLButtonElement>(null);
   const big = useRef<HTMLDivElement>(null);
   const ed = RARITY_LABEL[pano.rarity];
@@ -64,7 +78,7 @@ export function PanoSheet({ pano, onClose }: { pano: SlimPano; onClose: () => vo
     closeRef.current?.focus();
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', key);
-    const el = big.current?.querySelector<HTMLElement>('.card') ?? null;
+    const el = missing ? null : (big.current?.querySelector<HTMLElement>('.card') ?? null);
     const off = tilt(el, 12, true);
     if (el && !reduced()) { el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); window.setTimeout(() => el.classList.remove('sweep'), 1000); }
     return () => { document.removeEventListener('keydown', key); off(); };
@@ -75,12 +89,16 @@ export function PanoSheet({ pano, onClose }: { pano: SlimPano; onClose: () => vo
       <div className="pano-sheet">
         <button type="button" className="close" ref={closeRef} aria-label="Close" onClick={onClose}><Ico name="x" /></button>
         <h2>{pano.name} panorama</h2>
-        <div className="pano-big" ref={big} style={{ '--np': pano.parts } as Vars}><PanoFront pano={pano} /></div>
-        <div className="tags"><span className="tag"><Gem r={pano.rarity} className={`gem gc-${pano.rarity}`} />{ed}</span><span className="tag num">{pano.num}</span><span className="tag">{pano.parts} cards</span></div>
-        <p className="d-sub">The whole photo, from the {pano.parts} cards you hold. It is yours for good, even if you recycle a copy of a part.</p>
-        <div className="pano-parts-list" aria-label="The cards of this photo">
-          {pano.cards.map((n, k) => { const c = byN.get(n); return c ? <Link key={n} href={kcPath.card(c.num)}>Part {k + 1}/{pano.parts} &middot; {c.num}</Link> : null; })}
-        </div>
+        {missing ? <PanoMissingBody pano={pano} /> : (
+          <>
+            <div className="pano-big" ref={big} style={{ '--np': pano.parts } as Vars}><PanoFront pano={pano} /></div>
+            <div className="tags"><span className="tag"><Gem r={pano.rarity} className={`gem gc-${pano.rarity}`} />{ed}</span><span className="tag num">{pano.num}</span><span className="tag">{pano.parts} cards</span></div>
+            <p className="d-sub">The whole photo, from the {pano.parts} cards you hold. It is yours for good, even if you recycle a copy of a part.</p>
+            <div className="pano-parts-list" aria-label="The cards of this photo">
+              {pano.cards.map((n, k) => { const c = byN.get(n); return c ? <Link key={n} href={kcPath.card(c.num)}>Part {k + 1}/{pano.parts} &middot; {c.num}</Link> : null; })}
+            </div>
+          </>
+        )}
         {pano.credit ? <p className="credit" data-testid="pano-credit">{pano.credit}</p> : null}
       </div>
     </div>
