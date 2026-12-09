@@ -130,7 +130,7 @@ describe('the markup', () => {
     expect(html.indexOf('role="separator"')).toBeGreaterThan(html.indexOf('data-site="anime"'));
     expect(html.indexOf('role="separator"')).toBeLessThan(html.indexOf('data-site="hub"'));
     expect(html).toMatch(/data-site="hub".*data-end="arrow"/);
-    expect(html).toContain('font-size:11px');
+    expect(html).toContain('font-size:12.5px');
     expect(html).toContain('width:340px');
     expect(html).toContain('border-radius:20px');
     expect(html).toContain('#E6E0D7');

@@ -38,7 +38,7 @@ describe('the one value of the hub wordmark\'s second colour', () => {
     const rules = h2.split('\n').filter((l) => l.includes('.hub-h2-brand-tail'));
     expect(rules).toEqual([
       'html.ux-v1[data-site="hub"] .hub-h2-brand-tail { color: var(--hub-brand-tail); }',
-      'html.ux-v1[data-site="hub"] .ux-sw-btn .hub-h2-brand-tail { color: var(--hub-brand-tail-sm); }',
+      'html.ux-v1[data-site="hub"] button .hub-h2-brand-tail { color: var(--hub-brand-tail-sm); }',
     ]);
   });
 
