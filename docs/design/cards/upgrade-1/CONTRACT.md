@@ -660,3 +660,4 @@ spec's sections.
 |---|---|---|
 | `2be3b55` (hour 0) | contract lane | the contract, the types, the flags, the flags-off proof |
 | the commit that names `2be3b55` here | contract lane | this row only |
+| the commit after `609c1e6` | ORCH | `__cards_upgrade_off__/lobby-guest.html` follows `9005f77` (CARDS-WEEK1 review fix: the "Sign in to open several packs at once." line leaves the button row), merged in by `2441fdf`. Edited by hand on that one span, never `vitest -u`; the other nine pins are unchanged. Lanes branch from this commit. |
