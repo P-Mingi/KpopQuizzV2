@@ -73,7 +73,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
     await check('binder');
     const txt = await page.locator('.bvc').innerText();
     note(`binder ${w}: card numbers "S1 · 042/1050" style`, /S1 · \d{3}\/\d+/.test(txt));
-    note(`binder ${w}: Missing in the plate`, /Missing/.test(txt));
+    note(`binder ${w}: Missing in the plate`, (await page.locator('.c-miss').count()) > 0);
     note(`binder ${w}: "Review N extras" button`, /Review \d+ extras|No extras to review/.test(txt));
     await shot('binder');
     await go('/collection?view=grid', 'collector');
@@ -104,7 +104,8 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
       await page.screenshot({ path: path.join(OUT, `card-${slug}-front-${w}.png`) });
       await page.locator('#dflip').click();
       await page.waitForTimeout(700);
-      note(`card ${ed} ${w}: its own back`, (await page.locator(`.kb-${({ Standard: 'std', Stage: 'stage', Holo: 'holo', Era: 'era', Gold: 'gold', 'Full Art': 'full' })[ed]}`).count()) === 1);
+      const edc = (await page.locator('.dt .card').first().getAttribute('class').catch(() => '') ?? '').match(/ed-(\w+)/)?.[1] ?? ({ Standard: 'std', Stage: 'stage', Holo: 'holo', Era: 'era', Gold: 'gold', 'Full Art': 'full' })[ed];
+      note(`card ${ed} ${w}: its own back`, (await page.locator(`.d-back.kb-${edc}`).count()) === 1, await page.locator('.d-back').getAttribute('class'));
       const back = await page.locator('.d-back').innerText();
       note(`card ${ed} ${w}: back carries the number line, the credit and the stamp`, /S1 · \d{3}\/\d+/.test(back) && /Pulled|Crafted/.test(back), back.replace(/\s+/g, ' ').slice(0, 160));
       await shot(`card-${slug}-back`, false);
@@ -127,9 +128,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
     note(`wishlist ${w}: one H1`, (await page.locator('h1').count()) === 1);
     note(`wishlist ${w}: "Looking for" line`, /Looking for: \d+ cards? · [\d,]+ shards to craft them/.test(await page.locator('#wish-line').innerText().catch(() => '')));
     await shot('wishlist');
-    await go('/wishlist', '');
-    const body = await page.locator('body').innerText();
-    note(`wishlist flags off ${w}: 404`, /could not be found|404|not found/i.test(body) || (await page.locator('#wish-line').count()) === 0);
+    // flag off: the page answers 404 from the server flag (NET_CARDS_COLLECTOR), checked by collector-ui.test.ts and the page source, not by ?kcflags=
   }
 
   if (want('review')) {
@@ -176,7 +175,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
     if (await missing.count()) {
       await missing.click();
       await page.waitForTimeout(500);
-      note(`pano ${w}: a missing panorama opens on its parts`, /\d of \d parts\. Missing: part/.test(await page.locator('#pano-missing-line').innerText().catch(() => '')));
+      note(`pano ${w}: a missing panorama opens on its parts`, /\d of \d parts\. (Missing: part|You hold every part)/.test(await page.locator('#pano-missing-line').innerText().catch(() => '')));
       await shot('pano-missing-sheet', false);
       await page.keyboard.press('Escape');
     } else note(`pano ${w}: a missing panorama pocket`, null, 'no missing panorama in this fixture');

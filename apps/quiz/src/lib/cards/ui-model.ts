@@ -829,6 +829,7 @@ export function reviewByEdition(lines: readonly ReviewLine[]): { rarity: Rarity;
 export function panoMissingLine(pano: Pick<SlimPano, 'cards' | 'parts' | 'rarity'>, owned: ReadonlyMap<number, unknown>): string {
   const missing = pano.cards.map((n, k) => ({ n, k })).filter((x) => !owned.has(x.n));
   const have = pano.cards.length - missing.length;
+  if (missing.length === 0) return `${have} of ${pano.parts} parts. You hold every part.`;
   return UPGRADE_COPY.panoMissing.replace('{k}', String(have)).replace('{n}', String(pano.parts)).replace('{list}', missing.map((x) => `part ${x.k + 1}/${pano.parts}, ${RARITY_LABEL[pano.rarity]}`).join('; '));
 }
 

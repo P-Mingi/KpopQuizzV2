@@ -15,7 +15,7 @@ import { CardFront, Ico } from './card-art';
 import { useCards } from './cards-provider';
 import { ToploaderPicker } from './collector-toploaders';
 import { FriendsPanel, wishText } from './friends-panel';
-import { useUpgrade } from './use-upgrade';
+import { friendsPanelOn, useUpgrade } from './use-upgrade';
 
 import type { CardRef, PlayerPage, RankRow } from '@/lib/kpopcards/contract';
 
@@ -44,6 +44,8 @@ export function MeCard({ me, own = false, onToploaders }: { me: MeView; own?: bo
 
 export function RankingView(): React.ReactElement {
   const { status, kc, lobby, socialHidden, toast } = useCards();
+  // CONTRACT section 10: the Friends panel shows when social-hidden is off or invites is on; the Everyone ranking follows social-hidden alone.
+  const panelOn = friendsPanelOn(socialHidden, useUpgrade());
   const [all, setAll] = useState(false);
   const [show, setShow] = useState(true);
   const [rows, setRows] = useState<RankRow[] | null>(null);
@@ -82,7 +84,7 @@ export function RankingView(): React.ReactElement {
       <p className="lede">{socialHidden ? 'Your level, your showcase and your badges.' : 'Ranked by how complete each collection is, never by packs opened. Only nicknames show, and you choose who sees you.'}</p>
       {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse account to see where you stand.</p> : null}
       <div className="rk-layout">
-        {socialHidden ? <div /> : <div>
+        {socialHidden ? (panelOn ? <div>{status === 'ready' ? <FriendsPanel onChange={() => setReload((v) => v + 1)} /> : null}</div> : <div />) : <div>
           {status === 'ready' ? (
             <label className="privacy-row" htmlFor="rk-show"><span><b>Show me in the Everyone ranking</b><small className="why">Only your nickname, level and completion. Friends can still see you.</small></span><input type="checkbox" className="switch" id="rk-show" checked={show} onChange={(e) => void saveShow(e.target.checked)} /></label>
           ) : null}

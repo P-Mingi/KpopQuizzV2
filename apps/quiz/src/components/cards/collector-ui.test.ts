@@ -33,7 +33,7 @@ import { CollectorSets } from './collector-sets';
 import { ToploaderPicker } from './collector-toploaders';
 import { CollectorWishlistView } from './collector-wishlist-view';
 import { IdolView } from './idol-view';
-import { MeCard } from './ranking-view';
+import { MeCard, RankingView } from './ranking-view';
 
 const ADS_OFF: AdsContext = { enabled: false, client: null, bannerSlot: null, country: null, knownMinor: false, consentRequired: true, test: false };
 const ON: UpgradeFlags = { ...UPGRADE_FLAGS_OFF, collector: true };
@@ -228,5 +228,20 @@ describe('the sheet of a panorama the player lacks', () => {
     const h = html(createElement(PanoMissingBody, { pano }));
     expect(h).toMatch(/\d of \d parts\. Missing: part \d\/\d, \w+/);
     expect(h).toContain('kc-missing');
+  });
+});
+
+describe('the friends panel rule (CONTRACT section 10)', () => {
+  it('social-hidden on: the panel needs invites; the Everyone ranking stays hidden either way', () => {
+    use(UPGRADE_FLAGS_OFF);
+    Object.assign(ctx, { socialHidden: true });
+    expect(html(createElement(RankingView))).not.toContain('id="rk-tab"');
+    const off = html(createElement(RankingView));
+    use({ ...UPGRADE_FLAGS_OFF, invites: true });
+    Object.assign(ctx, { socialHidden: true });
+    const on = html(createElement(RankingView));
+    expect(on).not.toContain('id="rk-tab"');
+    expect(on.length).toBeGreaterThan(off.length);
+    Object.assign(ctx, { socialHidden: false });
   });
 });

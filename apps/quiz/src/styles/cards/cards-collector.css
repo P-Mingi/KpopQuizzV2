@@ -148,3 +148,13 @@
 @media (prefers-reduced-motion:reduce){
   .bvc .kcu-col .ed-full .c-rim{animation:none}
 }
+
+/* ---- small pockets (under 150 px): the number line stays, on its own line, and a missing card keeps only the gem and "Missing" ---- */
+@container (max-width:149px){
+  .bvc .kcu-col .c-meta{display:flex;justify-content:center;margin-top:1cqi}
+  .bvc .kcu-col .c-no-s{font-size:max(8.5px,8.6cqi);letter-spacing:0}
+  .bvc .kcu-col .kc-missing .c-rar>span{display:none}
+  .bvc .kcu-col .c-miss{font-size:max(8.5px,8cqi)}
+}
+/* the "moment" caption of a card page: a darker grey than the frozen file, for 4.5:1 on the grey panel */
+.bvc .kcu-col .moment small{color:var(--txt2)}
