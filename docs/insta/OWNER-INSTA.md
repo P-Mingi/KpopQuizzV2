@@ -63,10 +63,10 @@ Projet kpopquiz, Settings, Environment Variables, Production seulement :
 
 Règles : fais d'abord une sauvegarde de la base. Jamais entre 23:50 et 00:30 UTC. Un fichier à la fois, dans le SQL Editor de Supabase, avec le lien raw figé sur le SHA. Chaque fichier est un seul bloc DO, il peut être relancé sans danger.
 
-ORCH remplace `SHA_ORCH` par le SHA fusionné au moment du push.
+Liens figés sur `294def2`, la tête de la PR au push : le texte des fichiers est le même après la fusion.
 
 1. Fichier 001 :
-   `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/001-insta-core.sql`
+   `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/001-insta-core.sql`
    Après l'exécution, lance chaque ligne `-- Verify:` du fichier. Valeurs attendues :
    - 6 tables `insta_*`
    - 6 avec la sécurité par ligne (RLS)
@@ -76,7 +76,7 @@ ORCH remplace `SHA_ORCH` par le SHA fusionné au moment du push.
    - droit d'exécuter les fonctions `insta_` pour `anon` ou `authenticated` : false
    - seau `insta-media` : `public, file_size_limit` = false | 15728640
 2. Fichier 002 :
-   `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/002-idol-birth-facts.sql`
+   `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/002-idol-birth-facts.sql`
    Valeurs attendues :
    - 1 table `idol_birth_facts`
    - RLS : true
@@ -87,8 +87,8 @@ ORCH remplace `SHA_ORCH` par le SHA fusionné au moment du push.
 
 Retour arrière si besoin, dans cet ordre :
 
-- `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/002-idol-birth-facts.rollback.sql`
-- `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/001-insta-core.rollback.sql`
+- `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/002-idol-birth-facts.rollback.sql`
+- `https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/001-insta-core.rollback.sql`
 
 Après le retour arrière de 001, vide le seau `insta-media` dans le tableau de bord avant de le supprimer.
 

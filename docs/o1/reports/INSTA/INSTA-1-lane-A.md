@@ -18,11 +18,11 @@ Fichier 002 (`002-idol-birth-facts.sql`), table fermee `idol_birth_facts` (cle `
 
 ## 2. Fichiers SQL, liens raw, lignes Verify
 
-Liens (a figer par ORCH sur SHA_ORCH) :
-- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/001-insta-core.sql
-- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/001-insta-core.rollback.sql
-- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/002-idol-birth-facts.sql
-- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/insta/002-idol-birth-facts.rollback.sql
+Liens (figes par ORCH sur 294def2, la tete de la PR au push) :
+- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/001-insta-core.sql
+- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/001-insta-core.rollback.sql
+- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/002-idol-birth-facts.sql
+- https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/294def2aee55a0382e834c6593b78f11210b13a3/docs/pending-migrations/insta/002-idol-birth-facts.rollback.sql
 
 Chaque fichier : un seul bloc DO, idempotent (deuxieme passage : notice, rien ne change), sans begin/commit. 002 s'arrete si `public.idols` manque. 001 s'arrete si 1 a 5 des 6 tables existent. Aucun SQL n'est applique avant la sauvegarde du proprietaire.
 
