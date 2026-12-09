@@ -10,13 +10,13 @@ Règles de chaque SQL :
 
 ## État au 9 décembre
 
-| PR | Lot | Tête | Tag |
-|---|---|---|---|
-| [#261](https://github.com/P-Mingi/KpopQuizzV2/pull/261) | SEO-2B | fusionnée, `ad3d16a`, déployée 09:08 UTC | kpop, anime, hub |
-| [#262](https://github.com/P-Mingi/KpopQuizzV2/pull/262) | CI-HOOKS-1 | `735805c` | none |
-| [#263](https://github.com/P-Mingi/KpopQuizzV2/pull/263) | NETLINKS-1 | `383a621` | anime, hub |
-| [#264](https://github.com/P-Mingi/KpopQuizzV2/pull/264) | CARDS-WEEK1 | `3f38b17` | kpop, hub |
-| [#265](https://github.com/P-Mingi/KpopQuizzV2/pull/265) | INSTA-1 | `100afa5` | kpop |
+| PR | Lot | Tête | Tag | Checks (lus le 9 décembre vers 12:35 UTC) |
+|---|---|---|---|---|
+| [#261](https://github.com/P-Mingi/KpopQuizzV2/pull/261) | SEO-2B | fusionnée, `ad3d16a`, déployée 09:08 UTC | kpop, anime, hub | |
+| [#262](https://github.com/P-Mingi/KpopQuizzV2/pull/262) | CI-HOOKS-1 | `735805c` | none | verts |
+| [#263](https://github.com/P-Mingi/KpopQuizzV2/pull/263) | NETLINKS-1 | `383a621` | anime, hub | unit de la pull_request vert ; unit du push annulé à 15 min (la limite que #262 porte à 25) |
+| [#264](https://github.com/P-Mingi/KpopQuizzV2/pull/264) | CARDS-WEEK1 | `3f38b17` | kpop, hub | idem : unit de la pull_request vert, unit du push annulé à 15 min |
+| [#265](https://github.com/P-Mingi/KpopQuizzV2/pull/265) | INSTA-1 | `100afa5` | kpop | e2e vert, unit en cours |
 
 CARDS-UPGRADE-1 est une branche locale, jamais poussée : elle contient les patchs ADS et attend ton GO ADS (point 8).
 
