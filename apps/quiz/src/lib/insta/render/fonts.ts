@@ -1,9 +1,7 @@
-// Lot INSTA-1, lane B: the faces the Instagram templates draw with. Satori reads TTF, OTF and WOFF (not WOFF2).
-// The boards name Unbounded 600/800, Inter 500 to 800, Caveat, Gaegu and Fraunces (Google Fonts). Only some of those files are in the repo (public/fonts, public/fonts/og),
-// so each missing weight or family is served by the closest face already there (the same face feeds the board side of the visual comparison, scripts/insta/render-compare.mts):
-//   Unbounded 600 and 800  -> Unbounded 700 (public/fonts/og)       Inter 500 and 600 -> Inter 700, Inter 700 and 800 as themselves
-//   Caveat and Gaegu       -> DM Sans 700 (public/fonts)            Fraunces 500 and 600 -> Gelasio Bold (public/fonts)
-// The real files are an open point of the lane report (OFL fonts the owner can drop in public/insta/fonts, then SUBSTITUTES below turns into the real names).
+// Lot INSTA-1, lane B; real faces since INSTA-FONTS-1 (owner decision 9.1 of 2026-12-09). Satori reads TTF, OTF and WOFF (not WOFF2).
+// The boards name Unbounded 600/800, Inter 500 to 800, Caveat, Gaegu and Fraunces (Google Fonts). Caveat 600 and 700, Gaegu 700 and Fraunces 500 and 600 are the real OFL files
+// of @fontsource 5.3.1 (latin subset), each family with its licence next to it in public/fonts/og. The same files feed the board side of the visual comparison (scripts/insta/render-compare.mts).
+// Still stand-ins (not asked): Unbounded 600 and 800 -> Unbounded 700, Inter 500 and 600 -> Inter 700 (Inter 700 and 800 as themselves).
 // Literal module-scope paths: Next's file tracer only follows those (same pattern as lib/og/assets.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,8 +11,11 @@ export interface InstaFont { readonly name: string; readonly data: ArrayBuffer; 
 const UNBOUNDED_700 = join(process.cwd(), 'public', 'fonts', 'og', 'unbounded-latin-700-normal.woff');
 const INTER_700 = join(process.cwd(), 'public', 'fonts', 'og', 'inter-latin-700-normal.woff');
 const INTER_800 = join(process.cwd(), 'public', 'fonts', 'og', 'inter-latin-800-normal.woff');
-const DM_SANS_700 = join(process.cwd(), 'public', 'fonts', 'dm-sans-700.ttf');
-const GELASIO_BOLD = join(process.cwd(), 'public', 'fonts', 'Gelasio-Bold.ttf');
+const CAVEAT_600 = join(process.cwd(), 'public', 'fonts', 'og', 'caveat-latin-600-normal.woff');
+const CAVEAT_700 = join(process.cwd(), 'public', 'fonts', 'og', 'caveat-latin-700-normal.woff');
+const GAEGU_700 = join(process.cwd(), 'public', 'fonts', 'og', 'gaegu-latin-700-normal.woff');
+const FRAUNCES_500 = join(process.cwd(), 'public', 'fonts', 'og', 'fraunces-latin-500-normal.woff');
+const FRAUNCES_600 = join(process.cwd(), 'public', 'fonts', 'og', 'fraunces-latin-600-normal.woff');
 
 /** Family and weight the board asks for, and the file that serves it (also read by the comparison script). */
 export const FONT_PLAN: ReadonlyArray<{ family: string; weight: InstaFont['weight']; file: string; format: 'woff' | 'truetype' }> = [
@@ -25,11 +26,11 @@ export const FONT_PLAN: ReadonlyArray<{ family: string; weight: InstaFont['weigh
   { family: 'Inter', weight: 600, file: INTER_700, format: 'woff' },
   { family: 'Inter', weight: 700, file: INTER_700, format: 'woff' },
   { family: 'Inter', weight: 800, file: INTER_800, format: 'woff' },
-  { family: 'Caveat', weight: 600, file: DM_SANS_700, format: 'truetype' },
-  { family: 'Caveat', weight: 700, file: DM_SANS_700, format: 'truetype' },
-  { family: 'Gaegu', weight: 700, file: DM_SANS_700, format: 'truetype' },
-  { family: 'Fraunces', weight: 500, file: GELASIO_BOLD, format: 'truetype' },
-  { family: 'Fraunces', weight: 600, file: GELASIO_BOLD, format: 'truetype' },
+  { family: 'Caveat', weight: 600, file: CAVEAT_600, format: 'woff' },
+  { family: 'Caveat', weight: 700, file: CAVEAT_700, format: 'woff' },
+  { family: 'Gaegu', weight: 700, file: GAEGU_700, format: 'woff' },
+  { family: 'Fraunces', weight: 500, file: FRAUNCES_500, format: 'woff' },
+  { family: 'Fraunces', weight: 600, file: FRAUNCES_600, format: 'woff' },
 ];
 
 let memo: readonly InstaFont[] | null = null;

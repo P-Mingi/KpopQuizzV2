@@ -22,7 +22,7 @@ function Header({ sample, scale = 1 }: { sample?: boolean; scale?: number }): Re
         <Art id="rabbit-pink-tile" width={48 * scale} height={48 * scale} style={{ borderRadius: 12 * scale }} />
         <span style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: 24 * scale }}>kpopVerse</span>
       </div>
-      {sample ? <div style={{ display: 'flex', border: '3px solid #E0435C', color: '#E0435C', borderRadius: 8, padding: '0 14px', fontFamily: 'Gaegu', fontSize: hs(30), letterSpacing: em(0.12, 30), transform: 'rotate(8deg)' }}>SAMPLE</div> : <div style={{ display: 'flex' }} />}
+      {sample ? <div style={{ display: 'flex', border: '3px solid #E0435C', color: '#E0435C', borderRadius: 8, padding: '0 14px', fontFamily: 'Gaegu', fontSize: hs(30), lineHeight: 1.25, letterSpacing: em(0.12, 30), transform: 'rotate(8deg)' }}>SAMPLE</div> : <div style={{ display: 'flex' }} />}
     </div>
   );
 }
@@ -30,7 +30,7 @@ function Header({ sample, scale = 1 }: { sample?: boolean; scale?: number }): Re
 function Tag({ gameNo, size }: { gameNo: DleInput['gameNo']; size: number }): ReactElement | null {
   if (gameNo === null) return null;
   return (
-    <div style={{ display: 'flex', alignSelf: 'flex-start', padding: `${6}px ${24}px`, fontFamily: 'Gaegu', fontSize: hs(size), transform: 'rotate(-2deg)', backgroundColor: 'rgba(255,163,196,0.85)', backgroundImage: STRIPE(0.35) }}>{`KPOPDLE ${gameNo}`}</div>
+    <div style={{ display: 'flex', alignSelf: 'flex-start', padding: `${6}px ${24}px`, fontFamily: 'Gaegu', fontSize: hs(size), lineHeight: 1.25, transform: 'rotate(-2deg)', backgroundColor: 'rgba(255,163,196,0.85)', backgroundImage: STRIPE(0.35) }}>{`KPOPDLE ${gameNo}`}</div>
   );
 }
 
@@ -40,11 +40,11 @@ function Notebook({ lines, accent, rowH, font, width, height, left, top }: { lin
       <div style={{ position: 'absolute', left: 74, top: 0, bottom: 0, width: 2, background: '#F3A6B8' }} />
       <div style={tape('rgba(150,214,255,0.8)', { top: -18, left: 26, width: 150, height: 40, transform: 'rotate(-8deg)', backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.4) 0 7px, transparent 7px 14px)' })} />
       <div style={tape('rgba(255,226,110,0.85)', { top: -16, right: 30, width: 130, height: 40, transform: 'rotate(7deg)' })} />
-      <div style={{ display: 'flex', height: 42, borderBottom: `2px solid ${RULE}`, fontFamily: 'Gaegu', fontSize: hs(30), letterSpacing: em(0.06, 30), color: accent }}>TODAY&apos;S HINTS</div>
+      <div style={{ display: 'flex', height: 42, borderBottom: `2px solid ${RULE}`, fontFamily: 'Gaegu', fontSize: hs(30), lineHeight: 1.25, letterSpacing: em(0.06, 30), color: accent }}>TODAY&apos;S HINTS</div>
       {lines.map((t, i) => (
         <div key={i} style={{ display: 'flex', height: rowH + 2, borderBottom: `2px solid ${RULE}`, alignItems: 'center', gap: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 50, height: 50, boxSizing: 'border-box', border: `3px solid ${INK}`, borderRadius: RADII[i % 5], fontFamily: 'Caveat', fontSize: hs(32)}}>{i + 1}</div>
-          <div style={{ display: 'flex', position: 'relative', top: 2, left: -2, fontFamily: 'Gaegu', fontSize: hs(font), ...(i === 3 ? { background: 'rgba(255,226,110,0.8)', padding: '0 10px', borderRadius: 6 } : {}) }}>{t}</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 50, height: 50, boxSizing: 'border-box', border: `3px solid ${INK}`, borderRadius: RADII[i % 5], fontFamily: 'Caveat', fontSize: hs(32), lineHeight: 1.26 }}>{i + 1}</div>
+          <div style={{ display: 'flex', position: 'relative', top: 2, left: -2, fontFamily: 'Gaegu', fontSize: hs(font), lineHeight: 1.25, ...(i === 3 ? { background: 'rgba(255,226,110,0.8)', padding: '0 10px', borderRadius: 6 } : {}) }}>{t}</div>
         </div>
       ))}
     </div>
@@ -56,7 +56,7 @@ function Polaroid({ top, right, scale = 1 }: { top: number; right: number; scale
     <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', right, top, width: 300 * scale, height: 370 * scale, boxSizing: 'border-box', background: '#fff', padding: `${18 * scale}px ${18 * scale}px 0`, transform: 'rotate(5deg)', boxShadow: '0 8px 0 rgba(42,34,51,0.1)' }}>
       <div style={tape('rgba(255,163,196,0.85)', { top: -20, left: 95 * scale, width: 110 * scale, height: 38, transform: 'rotate(-4deg)' })} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 264 * scale, background: '#E8DDFF', fontFamily: 'Caveat', fontSize: hs(240 * scale), lineHeight: 1, color: '#8A2A4C' }}>?</div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 70 * scale, fontFamily: 'Caveat', fontSize: hs(38 * scale)}}>mystery idol</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 70 * scale, fontFamily: 'Caveat', fontSize: hs(38 * scale), lineHeight: 1.26 }}>mystery idol</div>
     </div>
   );
 }
@@ -91,7 +91,7 @@ function Ask({ tries, size, lineGap }: { tries: DleInput['tries']; size: number;
 }
 
 function Play({ url, accent, size }: { url: string; accent: string; size: number }): ReactElement {
-  return <div style={{ display: 'flex', marginTop: 20, alignSelf: 'flex-start', background: accent, color: '#fff', borderRadius: 999, padding: '8px 26px', fontFamily: 'Gaegu', fontSize: hs(size), transform: 'rotate(-1.5deg)' }}>{`Play: ${url}`}</div>;
+  return <div style={{ display: 'flex', marginTop: 20, alignSelf: 'flex-start', background: accent, color: '#fff', borderRadius: 999, padding: '8px 26px', fontFamily: 'Gaegu', fontSize: hs(size), lineHeight: 1.25, transform: 'rotate(-1.5deg)' }}>{`Play: ${url}`}</div>;
 }
 
 const GROUND = { backgroundColor: '#FBF6EA', ...dotGrid('#D6CBB5', 36, 2.25), fontFamily: 'Gaegu', color: INK } as const;
@@ -108,7 +108,7 @@ export function DleHintsCard(input: DleInput): ReactElement {
         <div style={{ display: 'flex', position: 'relative', marginTop: 28, height: 620 }}>
           <Notebook lines={hintLines(input.hints)} accent={accent} rowH={92} font={48} width={610} height={584} left={0} top={14} />
           <Polaroid top={0} right={0} />
-          <div style={{ position: 'absolute', right: 18, top: 398, display: 'flex', fontFamily: 'Caveat', fontSize: hs(34), transform: 'rotate(-3deg)', color: '#5B4E6B' }}>only clues, no photos</div>
+          <div style={{ position: 'absolute', right: 18, top: 398, display: 'flex', fontFamily: 'Caveat', fontSize: hs(34), lineHeight: 1.26, transform: 'rotate(-3deg)', color: '#5B4E6B' }}>only clues, no photos</div>
           <Mascot right={116} top={456} />
           <Star right={4} top={478} />
         </div>
@@ -132,7 +132,7 @@ export function DleStory(input: DleInput): ReactElement {
         <div style={{ display: 'flex', position: 'relative', marginTop: 44, height: 700 }}>
           <Notebook lines={hintLines(input.hints)} accent={accent} rowH={104} font={52} width={640} height={660} left={0} top={14} />
           <Polaroid top={0} right={0} />
-          <div style={{ position: 'absolute', right: 18, top: 410, display: 'flex', fontFamily: 'Caveat', fontSize: hs(34), transform: 'rotate(-3deg)', color: '#5B4E6B' }}>only clues, no photos</div>
+          <div style={{ position: 'absolute', right: 18, top: 410, display: 'flex', fontFamily: 'Caveat', fontSize: hs(34), lineHeight: 1.26, transform: 'rotate(-3deg)', color: '#5B4E6B' }}>only clues, no photos</div>
           <Mascot right={116} top={500} />
           <Star right={4} top={520} />
         </div>

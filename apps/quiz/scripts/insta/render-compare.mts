@@ -90,8 +90,8 @@ const fontCss = (): string => {
 import { HAND_SCALE } from "../../src/lib/insta/render/templates/shared";
 
 /**
- * The boards set Caveat and Gaegu, which are not in the repo; the stand-in face (DM Sans 700) is wider, so the templates scale every size set in those two families by HAND_SCALE
- * (templates/shared.tsx). The same scale is applied here to the board markup: font-size, a unitless line-height (made px at the board size) and em letter-spacing (made px at the board size).
+ * The boards set Caveat and Gaegu, now the real OFL files (FONT_PLAN), so HAND_SCALE is 1 (templates/shared.tsx). The scale is still applied here to the board markup, through one value:
+ * font-size, a unitless line-height (made px at the board size) and em letter-spacing (made px at the board size).
  */
 function scaleHand(body: string, board: string): string {
   return body.replace(/style="([^"]*)"/g, (m, css: string) => {

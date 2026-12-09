@@ -154,12 +154,9 @@ Du plus rapide au plus lent :
 
 Il dure 60 jours. Le panneau montre son âge, orange à 45 jours, rouge à 52. Tous les 50 jours : App Dashboard, Instagram, API setup, Generate token, colle-le dans `INSTA_ACCESS_TOKEN`, mets à jour `INSTA_TOKEN_SET_ON`, redéploie. Compte 2 minutes.
 
-## Décision à prendre : les polices des visuels
+## Décision prise : les polices des visuels
 
-Les visuels utilisent des polices de remplacement du dépôt : DM Sans à la place de Caveat et de Gaegu, Unbounded 700, Gelasio à la place de Fraunces. Les captures prouvent la mise en page, pas le dessin des polices d'origine. Deux choix :
-
-1. Accepter les polices de remplacement pour le lancement.
-2. Ajouter les fichiers OFL d'origine (Caveat 600 et 700, Gaegu, Fraunces) dans `apps/quiz/public/fonts/og/`, ajouter leur licence à côté, déclarer les fichiers dans `apps/quiz/src/lib/insta/render/fonts.ts`, puis régénérer `apps/quiz/src/lib/insta/render/kerning-data.ts` avant le lancement. Un agent peut le faire une fois les fichiers posés par toi.
+Décidé le 2026-12-09 : les visuels dessinent avec les vraies polices OFL Caveat (600 et 700), Gaegu (700) et Fraunces (500 et 600), fichiers WOFF de @fontsource 5.3.1, sous-ensemble latin, dans `apps/quiz/public/fonts/og/` avec leur licence à côté. Unbounded 700 et Inter 700 restent les polices de repli pour les graisses absentes. Aucun geste à faire. Gaegu et Caveat n'ont que le latin : un nom ou un texte en hangeul ne s'y dessinerait pas.
 
 ## Question ouverte
 
