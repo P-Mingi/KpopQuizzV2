@@ -2,6 +2,7 @@
 // (404), the session (401), a Team account (403), a same-origin write (403), the rate limit (429), the body (400), then the handler. Answers are
 // `cache-control: no-store`. A handler returns the answer or an ApiError, mapped to ERROR_STATUS.
 import { guard, json, readJson } from '@/lib/cards/api';
+import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 
 import { ERROR_STATUS, isApiError } from './contract';
 import { allow } from './rate-limit';
@@ -10,11 +11,14 @@ import { serverRng } from './server';
 import type { NextRequest, NextResponse } from 'next/server';
 import type { ApiError } from './contract';
 import type { Ctx } from './server';
+import type { UpgradeFlagKey } from './upgrade-contract';
 
 export const IDEM_HEADER = 'idempotency-key';
 
 export interface RouteOpts {
   write: boolean;
+  /** CARDS-UPGRADE-1: the lot flag of the route. Off, the route answers 404 `not_found` before anything else (a closed URL looks like any unknown one). */
+  flag?: UpgradeFlagKey;
   /** The rate-limit bucket of a write (default 'write'). */
   bucket?: string;
   /** The body must carry an idempotency key (header or body.key). */
@@ -30,6 +34,7 @@ export function errorResponse(e: ApiError): NextResponse {
 }
 
 export async function run(req: NextRequest, opts: RouteOpts, fn: (c: Ctx, i: RouteIn) => unknown): Promise<NextResponse> {
+  if (opts.flag && !upgradeFlags()[opts.flag]) return errorResponse({ error: 'not_found' });
   const g = await guard(req, { write: opts.write });
   if (!g.ok) return g.res;
   const now = Date.now();

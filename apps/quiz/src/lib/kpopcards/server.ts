@@ -8,9 +8,12 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { adRewardMode } from '../cards/ad-reward';
 import { adsPerDay, bonusPerDay, cardsAdsOn, cardsBridgesOn, timerPerDay } from '../cards/flags';
 import { EDITIONS, SHARDS } from '../cards/rules';
+import { upgradeFlags } from '../cards/upgrade-flags';
 import { ERROR_STATUS, KC, THEME_IDS, levelOf, titleOf } from './contract';
 import { planKcPack, indexPool } from './draw';
 import { helpData } from './help-data';
+import { fullArtState, toploaderRefs } from './model-upgrade';
+import { lobbyUp, settleInvite, toploadersOf } from './up-lobby';
 import {
   QUIZ_BASE, momentQuiz, almostState, badgesOf, cardRef, panoRef, collectionState, dailyGroup, emptyPlayer, groupCards, groupRef, idolPage, lobbyState, missionsState, oddsState, pctOf,
   ownedRetired, playerPage, poolCards, rankRows, recyclePreview, sectionsOf, showcaseOf, themeCards, totalOf,
@@ -25,6 +28,7 @@ import type {
   OpenRequest, OpenResponse, OpenedPack, PackKind, PlayerPage, PrefsRequest, RankingState, RecycleResponse, Edition, ThemeId,
 } from './contract';
 import type { OwnedRow, PlayerData, PlayerSummary, World } from './model';
+import type { FullArtPick } from './upgrade-contract';
 
 type ServiceDb = ReturnType<typeof createServiceRoleClient>;
 
@@ -40,6 +44,11 @@ const WORDS: Record<string, ErrorCode> = {
   theme: 'bad_request', key: 'idem_missing', idem_conflict: 'idem_conflict', locked: 'locked', lastcopy: 'last_copy', nothing: 'nothing_to_recycle',
   notowned: 'not_owned', owned: 'owned', card: 'card', no_craft: 'no_craft', ad_limit: 'ad_limit', ticket: 'ticket', claimed: 'already_claimed', set: 'set_unknown',
   nickname: 'no_nickname', code: 'bad_request', user: 'bad_request', pref: 'pref', wish_limit: 'wish_limit', scope: 'bad_request', goal: 'set_not_done',
+  // CARDS-UPGRADE-1 (131 to 138): the words the new functions raise ('self' is the invite to oneself, the route answers self_friend)
+  group_unknown: 'group_unknown', group_locked: 'group_locked', group_none: 'group_none', focus_used: 'focus_used', focus: 'pack', starter_not_done: 'starter_not_done', zone: 'zone',
+  welcome_done: 'welcome_done', welcome_today: 'welcome_today', wait_limit: 'wait_limit', wait_none: 'wait_none', wait_unknown: 'wait_unknown', wait_done: 'wait_done',
+  invite_invalid: 'invite_invalid', invite_revoked: 'invite_revoked', invite_full: 'invite_full', invite_new_limit: 'invite_new_limit', nothing_to_convert: 'nothing_to_convert',
+  no_nickname: 'no_nickname', self: 'self_friend', friend_limit: 'friend_limit', not_owned: 'not_owned',
 };
 
 /** The error code of a database refusal ("cards: word"), or null when the message is not one of ours. */
@@ -209,11 +218,18 @@ export async function loadPanos(c: Ctx): Promise<NonNullable<PlayerData['panos']
   return out;
 }
 
-async function lobbyOf(c: Ctx, w: World, p?: PlayerData, quizDone?: boolean): Promise<LobbyState> {
+export async function lobbyOf(c: Ctx, w: World, p?: PlayerData, quizDone?: boolean): Promise<LobbyState> {
   // The recording comes first: cards_player (read by loadPlayer) counts the rows it writes.
   const done = quizDone ?? (p ? false : await recordBonus(c));
   const pd = p ?? (await loadPlayer(c));
-  return lobbyState({ w, p: pd, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone: done });
+  return withUp(c, w, pd, lobbyState({ w, p: pd, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone: done }));
+}
+
+/** CARDS-UPGRADE-1: `LobbyState.up` when at least one flag of the lot is effective; otherwise the state is returned as it is (no read, no field). */
+export async function withUp(c: Ctx, w: World, p: PlayerData, s: LobbyState): Promise<LobbyState> {
+  const up = await lobbyUp(c, w, p, s);
+  if (up) s.up = up;
+  return s;
 }
 
 /**
@@ -245,7 +261,16 @@ export async function state(c: Ctx): Promise<ApiResult<LobbyState>> {
 
 export async function collection(c: Ctx, q: CollectionQuery) {
   const [w, p] = await Promise.all([loadWorld(c.db, c.now), loadPlayer(c)]);
-  return collectionState(w, p, q);
+  const st = collectionState(w, p, q);
+  // CARDS-UPGRADE-1 (COLLECTOR): each panorama says whether the player starred it. Fail soft: a database without 138 stars nothing.
+  if (upgradeFlags().collector && st.panoramas) {
+    try {
+      const { data } = await c.db.from('cards_panoramas_owned').select('pano_no').eq('user_id', c.userId).eq('starred', true);
+      const starred = new Set(((data ?? []) as { pano_no: number }[]).map((r) => r.pano_no));
+      for (const it of st.panoramas.items) it.starred = starred.has(it.p);
+    } catch { /* no stars */ }
+  }
+  return st;
 }
 
 export async function almost(c: Ctx, limit: number) {
@@ -333,7 +358,16 @@ export async function player(c: Ctx, nickname: string): Promise<ApiResult<Player
   if (error) return fail('server');
   if (!data) return fail('player_unknown');
   const j = data as ProfileJson;
-  return playerPage(summaryOf(w, j), w.cards.length, j.wishlist === null ? null : refs(w, j.wishlist));
+  const page = playerPage(summaryOf(w, j), w.cards.length, j.wishlist === null ? null : refs(w, j.wishlist));
+  // CARDS-UPGRADE-1 (COLLECTOR): the 3 cards the player chose, shown instead of the showcase by the page; absent while the flag is off.
+  if (upgradeFlags().collector) {
+    try {
+      const { data: pr } = await c.db.from('profiles').select('id').eq('username', j.nickname).maybeSingle();
+      const id = (pr as { id?: string } | null)?.id;
+      if (id) page.toploaders = toploaderRefs(w, await toploadersOf(c, id));
+    } catch { /* no toploaders */ }
+  }
+  return page;
 }
 
 export async function friends(c: Ctx): Promise<ApiResult<FriendsState>> {
@@ -393,10 +427,15 @@ interface OpenJson {
     bound?: boolean;
     /** Lot 7 (118): the pano_no of the panorama a card gave, and the pack's list of them. */
     panoramas?: number[];
-    cards: { n: number; isNew: boolean; completesPair: boolean; golden: boolean; guarantee: boolean; pano?: number | null }[] }[];
+    /** 132 (CARDS-UPGRADE-1): the Full Art guarantee, the bias and the conversions of the pack. Absent in an answer stored before 132 (a replay): then the fields are left out. */
+    fa_guarantee?: boolean; fa_since?: number; bias?: number | string; shards_gained?: number; kept_gained?: number;
+    cards: { n: number; isNew: boolean; completesPair: boolean; golden: boolean; guarantee: boolean; pano?: number | null;
+      copy?: number; converted?: boolean; shards?: number; kept?: boolean; wished?: boolean; fa_guarantee?: boolean; fa_pick?: FullArtPick | null }[] }[];
   finished: FinishedSetV[];
   owned_before: number;
   owned_after: number;
+  /** 132: the request-level keys. */
+  fa_since?: number; fa_left?: number | null; auto?: boolean;
 }
 
 const EDITION_ORDER: Edition[] = ['std', 'stage', 'holo', 'era', 'gold', 'full'];
@@ -413,14 +452,17 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
   const panoOf = (no: number): PanoRef | null => { const q = w.panoramas?.find((x) => x.p === no); return q ? panoRef(q) : null; };
   const packs: OpenedPack[] = j.packs.map((p) => {
     const theme: PackKind = p.theme ?? 'all';
-    const cards = p.cards.map(({ pano, ...x }) => {
+    const cards = p.cards.map(({ pano, fa_guarantee, fa_pick, ...x }) => {
       const ref = pano !== undefined && pano !== null ? panoOf(pano) : null;
-      return { ...x, edition: cardOf.get(x.n)?.edition ?? 'std', theme, ...(ref ? { pano: ref } : {}) };
+      return { ...x, edition: cardOf.get(x.n)?.edition ?? 'std', theme, ...(ref ? { pano: ref } : {}),
+        ...(fa_guarantee !== undefined ? { fullArtGuarantee: fa_guarantee } : {}), ...(fa_guarantee === true && fa_pick ? { fullArtPick: fa_pick } : {}) };
     });
     const best = cards.reduce<Edition>((m, x) => (EDITION_ORDER.indexOf(x.edition) > EDITION_ORDER.indexOf(m) ? x.edition : m), 'std');
     const g = p.group ? sections.find((s) => s.id === p.group) : null;
     return { id: p.id, packNo: p.pack_no, source: p.source, theme, group: g ? groupRef(g) : null, golden: p.golden, guarantee: p.guarantee, cards, newCount: p.new_count, best,
-      ...(p.bound === true ? { bound: true } : {}), ...(w.panoramas || p.panoramas ? { panoramas: (p.panoramas ?? []).map(panoOf).filter((x): x is PanoRef => x !== null) } : {}) };
+      ...(p.bound === true ? { bound: true } : {}), ...(w.panoramas || p.panoramas ? { panoramas: (p.panoramas ?? []).map(panoOf).filter((x): x is PanoRef => x !== null) } : {}),
+      ...(p.fa_guarantee !== undefined ? { fullArtGuarantee: p.fa_guarantee } : {}), ...(p.fa_since !== undefined ? { fullArtSince: p.fa_since } : {}),
+      ...(p.bias !== undefined ? { bias: Number(p.bias) } : {}), ...(p.shards_gained !== undefined ? { shardsGained: p.shards_gained } : {}), ...(p.kept_gained !== undefined ? { keptGained: p.kept_gained } : {}) };
   });
   const all = packs.flatMap((p) => p.cards);
   const newCards = all.filter((x) => x.isNew).length;
@@ -435,6 +477,8 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
       newCards, copies, copiesShards, best, goldenPacks: packs.filter((p) => p.golden).length, guaranteePacks: packs.filter((p) => p.guarantee).length, finished: j.finished,
       levelUp: after > before ? { from: before, to: after, title: titleOf(after) } : null,
       ...(w.panoramas || packs.some((p) => p.panoramas) ? { panoramas: packs.flatMap((p) => p.panoramas ?? []) } : {}),
+      // CARDS-UPGRADE-1: what the conversions of the whole request gave (only when the request asked for them)
+      ...(j.auto === true ? { autoShards: { copies: all.filter((x) => x.converted === true).length, shards: packs.reduce((a, x) => a + (x.shardsGained ?? 0), 0), keptShards: packs.reduce((a, x) => a + (x.keptGained ?? 0), 0) } } : {}),
       headline: newCards > 0 ? `${newCards} new card${newCards === 1 ? '' : 's'} for your collection` : 'No new cards this time',
     },
   };
@@ -460,13 +504,24 @@ export function plansFor(w: World, req: Pick<OpenRequest, 'source' | 'theme'>, d
 }
 
 export async function open(c: Ctx, req: OpenRequest): Promise<ApiResult<OpenResponse>> {
-  const n = req.packs === 5 ? 5 : 1;
-  if (!['stock', 'daily', 'shards', 'bonus'].includes(req.source) || (req.packs !== undefined && req.packs !== 1 && req.packs !== 5)) return fail('bad_request');
-  if (n === 5 && req.source !== 'stock') return fail('bad_request');
+  const flags = upgradeFlags();
+  // CARDS-UPGRADE-1: 'focus' (the group pack of My group) and 2 to 4 packs of the stack are NET_CARDS_RHYTHM's; off, today's rules (the group pack and 2 to 4 are refused as today, 400).
+  if (req.source === 'focus' && !flags.rhythm) return fail('bad_request');
+  const stackMany = flags.rhythm ? [1, 2, 3, 4, 5] : [1, 5];
+  const n = req.packs === undefined ? 1 : req.packs;
+  if (!['stock', 'daily', 'shards', 'bonus', 'focus'].includes(req.source) || (req.packs !== undefined && !stackMany.includes(req.packs))) return fail('bad_request');
+  if (n > 1 && req.source !== 'stock') return fail('bad_request');
   if (req.theme !== undefined && !THEME_IDS.includes(req.theme)) return fail('bad_request');
   const w = await loadWorld(c.db, c.now);
   const day = new Date(c.now).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
   let theme: ThemeId = req.theme ?? 'all';
+  let focusId: string | null = null;
+  if (req.source === 'focus') {
+    // The group pack is a gift of the stored My group: the server always sends that group, the database refuses any other (pack) and a second pack in the local day (focus_used).
+    const g = await c.db.rpc('cards_my_group_get', { p_user: c.userId, p_now: new Date(c.now).toISOString() });
+    focusId = (g.data as { group?: { id?: string } | null } | null)?.group?.id ?? null;
+    if (g.error || !focusId) return fail(g.error ? (errorOf(g.error.message) ?? 'server') : 'group_none');
+  }
   if (req.theme === undefined && (req.source === 'stock' || req.source === 'shards' || req.source === 'bonus')) {
     const { data } = await c.db.rpc('cards_prefs_get', { p_user: c.userId });
     const t = (data as { theme?: ThemeId } | null)?.theme;
@@ -487,11 +542,23 @@ export async function open(c: Ctx, req: OpenRequest): Promise<ApiResult<OpenResp
   const lim = { ads: adsPerDay(), timer: timerPerDay() };
   const { data, error } = await c.db.rpc('cards_open', {
     p_user: c.userId, p_key: req.key, p_source: req.source, p_theme: req.source === 'stock' || req.source === 'shards' || req.source === 'bonus' ? theme : null,
-    p_focus: null, p_draws: plans, p_now: new Date(c.now).toISOString(), p_ads_limit: lim.ads, p_bonus_cap: bonusCap(), p_timer_cap: lim.timer,
+    p_focus: focusId, p_draws: plans, p_now: new Date(c.now).toISOString(), p_ads_limit: lim.ads, p_bonus_cap: bonusCap(), p_timer_cap: lim.timer,
+    // CARDS-UPGRADE-1: only what a flag asks for (invariant 11: with every flag off the call carries 127's named arguments and nothing else).
+    ...(flags.autoShards ? { p_auto: true } : {}), ...(flags.newTypes ? { p_new_types: true } : {}),
   });
   if (error || !data) return fail(errorOf(error?.message) ?? 'server');
+  // The invite reward of a new player is paid by his first opening: before the player is read, so the answer's stack has it.
+  await settleInvite(c, flags);
   const p = await loadPlayer(c);
-  return openResponseFrom(w, data as OpenJson, lobbyState({ w, p, now: c.now, timerCap: lim.timer, adsPerDay: lim.ads, adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone }), ownedRetired(w, p).length);
+  const st = await withUp(c, w, p, lobbyState({ w, p, now: c.now, timerCap: lim.timer, adsPerDay: lim.ads, adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone }));
+  const j = data as OpenJson;
+  const res = openResponseFrom(w, j, st, ownedRetired(w, p).length);
+  if (j.fa_since !== undefined) {
+    const fa = fullArtState(Number(j.fa_since), w, p, st.up?.myGroup?.group.id ?? null);
+    res.fullArt = j.fa_left === null || j.fa_left === undefined ? { ...fa, left: null, pick: null } : { ...fa, left: Number(j.fa_left) };
+  }
+  if (flags.rhythm) res.bonus = { left: st.bonusLeft, perDay: st.bridges.kpopdle.perDay };
+  return res;
 }
 
 export async function claim(c: Ctx, key: string, target: string): Promise<ApiResult<ClaimResponse>> {
@@ -503,7 +570,7 @@ export async function claim(c: Ctx, key: string, target: string): Promise<ApiRes
   const d = data as { replayed: boolean; target: string; packs: number; shards: number };
   const quizDone = await recordBonus(c);
   const [w, p] = await Promise.all([loadWorld(c.db, c.now), loadPlayer(c)]);
-  return { target: d.target, packs: d.packs, shards: d.shards, replayed: d.replayed, missions: missionsState(w, p, c.now), state: lobbyState({ w, p, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone }) };
+  return { target: d.target, packs: d.packs, shards: d.shards, replayed: d.replayed, missions: missionsState(w, p, c.now), state: await withUp(c, w, p, lobbyState({ w, p, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone })) };
 }
 
 export async function craft(c: Ctx, key: string, n: number): Promise<ApiResult<CraftResponse>> {

@@ -179,6 +179,8 @@ export function toploaderRefs(w: World, ns: readonly number[] | null | undefined
 /* ------------------------------------------------------------------ the lobby's `up` */
 
 export interface UpInput {
+  /** NET_CARDS_RHYTHM is effective: "Your next packs" is filled. */
+  rhythm: boolean;
   fullArt: FullArtState;
   zone: string;
   /** null while NET_CARDS_RHYTHM is off. */
@@ -195,7 +197,7 @@ export function lobbyUpgrade(s: Pick<LobbyState, 'daily' | 'stock' | 'cap' | 'ne
     zone: i.zone,
     myGroup: i.group,
     welcome: i.welcome ? welcomeMini(i.welcome) : null,
-    next: i.welcome || i.wait ? nextPacks(s, i.group) : [],
+    next: i.rhythm ? nextPacks(s, i.group) : [],
     wait: i.wait ? waitMini(i.wait.used, i.wait.canPlay) : null,
     convert: i.convert ? { extras: num(i.convert.copies), shards: num(i.convert.shards), keptShards: num(i.convert.kept_shards), done: i.convert.done === true } : null,
     invite: i.invite ? { friends: num(i.invite.friends), rewarded: num(i.invite.rewarded), rewardCap: num(i.invite.reward_cap, INVITE.rewardCap) } : null,
