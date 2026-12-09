@@ -360,11 +360,11 @@ describe('R11 one ad gives 50 KEPT shards: never a pack, never free shards, up t
     expect(users).toEqual(['lib/cards/ad-reward.ts']);
   });
   it('an ad never gives free shards: kept shards open packs only, so a craft is refused from the free ones alone (answer key free_shards in the SQL; the page says so)', () => {
-    // 50 shards, all kept: nothing is free, so the whole cost is still to find in free shards; 250 shards with 50 kept leave exactly 200 free.
-    expect(craftView('C', 50, false, 50).reason).toBe('You need 200 more free shards (200 in all). Kept shards only open packs.');
-    expect(craftView('C', 250, false, 50).reason).toBeNull();
-    expect(craftView('C', 249, false, 50).reason).toBe('You need 1 more free shards (200 in all). Kept shards only open packs.');
-    expect(craftView('C', 120, false, 0).reason).toBe('You need 80 more shards (200 in all).');
+    // 50 shards, all kept: nothing is free, so the whole cost is still to find in free shards; 150 shards with 50 kept leave exactly 100 free.
+    expect(craftView('C', 50, false, 50).reason).toBe('You need 100 more free shards (100 in all). Kept shards only open packs.');
+    expect(craftView('C', 150, false, 50).reason).toBeNull();
+    expect(craftView('C', 149, false, 50).reason).toBe('You need 1 more free shards (100 in all). Kept shards only open packs.');
+    expect(craftView('C', 40, false, 0).reason).toBe('You need 60 more shards (100 in all).');
     const w = walletView({ shards: 50, shardsKept: 50, adsEnabled: true, adsCap: 3 });
     expect([w.free, w.kept, w.rows.map((r) => r.kind)]).toEqual([0, 50, ['kept']]);
     expect(w.message).toBe('Your kept shards open packs. Recycle extras or finish missions to get free shards.');

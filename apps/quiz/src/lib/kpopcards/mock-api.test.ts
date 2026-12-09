@@ -168,7 +168,7 @@ describe('the seeded mock of the KpopCards contract', () => {
     expect(g).toBeDefined();
     expect(g!.missing).toBe(1);
     expect(al.items[0]!.id).toBe(g!.id);
-    expect([200, 400]).toContain(g!.craft!.cost);
+    expect([100, 150]).toContain(g!.craft!.cost);
     const before = await a.state();
     if (isApiError(before)) throw new Error('x');
     const done = await a.craft({ key: k(50), n: g!.next.n });

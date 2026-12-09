@@ -74,11 +74,11 @@ export const TIMER_PACKS_PER_DAY = 40;
  *  unknown; CARDS-WEEK1). The send switch (NET_CARDS_PUSH) stays the owner's. */
 export const QUIET_HOURS = { from: 22, to: 8 } as const;
 
-/** Lot 3 point A14: the shards a missing card costs to craft: Standard 200, Stage 400, Holo 800, Era 1600, Gold 3200 (owner request of 2026-11-25: 200 for a basic card, x2 for each rarer one). A Full Art is NOT craftable
- *  (no entry). A pack still costs SHARD_PACK_COST. */
-export const CRAFT_COST: Partial<Record<Rarity, number>> = { C: 200, U: 400, R: 800, SR: 1600, UR: 3200 };
+/** The shards a missing card costs to craft (free shards only): Standard 100, Stage 150, Holo 300, Era 600, Gold 1500, Full Art 6400 (CARDS-UPGRADE-1, owner
+ *  decision 3; the SQL twin is 133-craft-prices.sql cards_craft_price). Before the lot: 200, 400, 800, 1600, 3200 and no Full Art (L41). A pack still costs SHARD_PACK_COST. */
+export const CRAFT_COST: Partial<Record<Rarity, number>> = { C: 100, U: 150, R: 300, SR: 600, UR: 1500, L: 6400 };
 
-/** The craft cost of a rarity, null for a Full Art (it cannot be crafted). */
+/** The craft cost of a rarity, null when the rarity has no price (none today: every rarity can be crafted). */
 export function craftCost(r: Rarity): number | null {
   return CRAFT_COST[r] ?? null;
 }

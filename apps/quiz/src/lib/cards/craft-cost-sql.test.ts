@@ -82,9 +82,10 @@ describe('L41: the files', () => {
     for (const f of ['126-dup-bias.sql', '127n-kpopcards-launch-notice.sql', '128-admin-stats.sql']) expect(rd(f), f).not.toContain('create or replace function public.cards_craft(');
   });
   it('the TypeScript price list is the one the SQL charges', () => {
-    expect(CRAFT_COST).toEqual({ C: 200, U: 400, R: 800, SR: 1600, UR: 3200 });
+    // CARDS-UPGRADE-1 (on purpose): CRAFT_COST moved to the prices of 133-craft-prices.sql (100 to 1500, Full Art 6400); L41 keeps charging its own, as a literal.
+    expect(CRAFT_COST).toEqual({ C: 100, U: 150, R: 300, SR: 600, UR: 1500, L: 6400 });
     const m = /case v_rarity when 'C' then (\d+) when 'U' then (\d+) when 'R' then (\d+) when 'SR' then (\d+) else (\d+) end;/.exec(rl(UP));
-    expect(m!.slice(1).map(Number)).toEqual([CRAFT_COST.C, CRAFT_COST.U, CRAFT_COST.R, CRAFT_COST.SR, CRAFT_COST.UR]);
+    expect(m!.slice(1).map(Number)).toEqual([200, 400, 800, 1600, 3200]);
   });
 });
 
