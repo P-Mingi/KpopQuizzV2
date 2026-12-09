@@ -1,0 +1,8364 @@
+{
+ "seed": 20261209,
+ "playersBaseline": 240,
+ "playersSensitivity": 60,
+ "catalog": {
+  "counts": {
+   "C": 264,
+   "U": 239,
+   "R": 179,
+   "SR": 149,
+   "UR": 124,
+   "L": 95
+  },
+  "cards": 1050,
+  "shape": {
+   "groups": 36,
+   "memberSizes": [
+    13,
+    13,
+    13,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "seed": 2026
+  }
+ },
+ "assumptions": {
+  "sessionsPerDay": {
+   "low": 1,
+   "mid": 2,
+   "high": 4,
+   "what": "visits a played day that each empty the stack (5 packs, 10 minutes a pack)",
+   "why": "C3: the median player opened 6 packs in total, so one visit is the floor of a player who stays; 4 visits is a daily habit. Timer packs a day = min(40, visits x 5)."
+  },
+  "adsPerDay": {
+   "low": 0,
+   "mid": 1,
+   "high": 3,
+   "what": "rewarded ads watched a played day (each gives AD_SHARDS kept shards, enough for one bound pack)",
+   "why": "ads are off today and optional; the cap is KC.ADS_PER_DAY (3). A player who dislikes ads watches none."
+  },
+  "bonusPerDay": {
+   "low": 0,
+   "mid": 1,
+   "high": 3,
+   "what": "Kpopdle bonus packs earned a played day",
+   "why": "C3: the bridge gave 0 packs in the brief, so low is 0; the cap is KC.BONUS_PER_DAY (3), earned by one won Kpopdle play each."
+  },
+  "waitRoundsPerDay": {
+   "low": 0,
+   "mid": 2,
+   "high": 3,
+   "what": "Play while you wait rounds played a played day",
+   "why": "the game allows WAIT_GAME.roundsPerLocalDay (3) a local day; a round is 10 seconds in the lobby, so a player may skip it."
+  },
+  "waitWinRate": {
+   "low": 0.25,
+   "mid": 0.5,
+   "high": 0.8,
+   "what": "share of wait rounds answered right and in time",
+   "why": "a blind guess among 4 options wins 25 percent; a fan who knows their own cards, 80 percent."
+  },
+  "invitesPerPlayer": {
+   "low": 0,
+   "mid": 1,
+   "high": 3,
+   "what": "new players that accept the player's link and open a pack (one pack each for the inviter, at most INVITE.rewardCap)",
+   "why": "C3: 0 friendships live today, so low is 0; three real new friends is a very social player."
+  },
+  "daysPerWeek": {
+   "low": 3,
+   "mid": 5,
+   "high": 7,
+   "what": "days of the week the player plays (only played days give the daily pack, the group pack, a stack refill, a welcome gift)",
+   "why": "the welcome week asks for no consecutive days; 3 is a casual fan, 7 a daily one. Only the calendar time changes, never the packs per played day."
+  }
+ },
+ "levels": [
+  "low",
+  "mid",
+  "high"
+ ],
+ "policy": {
+  "startStack": 5,
+  "myGroupFromDay": 1,
+  "craft": "cheapest-first, group first",
+  "inviteSpreadDays": 60,
+  "maxPacks": 2500
+ },
+ "behaviourMid": {
+  "sessionsPerDay": 2,
+  "adsPerDay": 1,
+  "bonusPerDay": 1,
+  "waitRoundsPerDay": 2,
+  "waitWinRate": 0.5,
+  "invitesPerPlayer": 1,
+  "daysPerWeek": 5
+ },
+ "results": [
+  {
+   "name": "baseline (all mid)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 480,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7354
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7354
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.025
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.025
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9578
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.1167
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.1167
+     },
+     "freeEarned": {
+      "p10": 25.9,
+      "p50": 37,
+      "p90": 50,
+      "mean": 37.3958
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 103,
+      "mean": 100.9854
+     },
+     "freeHeld": {
+      "p10": 25.9,
+      "p50": 37,
+      "p90": 50,
+      "mean": 37.3958
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8292
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 343,
+      "p50": 352,
+      "p90": 363,
+      "mean": 352.5271
+     },
+     "pulled": {
+      "p10": 339,
+      "p50": 348,
+      "p90": 359,
+      "mean": 348.3875
+     },
+     "freeEarned": {
+      "p10": 502,
+      "p50": 533.5,
+      "p90": 572,
+      "mean": 535.0771
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 366,
+      "p90": 375.1,
+      "mean": 366.5875
+     },
+     "freeHeld": {
+      "p10": 14,
+      "p50": 67,
+      "p90": 143.1,
+      "mean": 76.4313
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.1396
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3313
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4855
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674,
+      "p50": 689,
+      "p90": 701,
+      "mean": 688.4708
+     },
+     "pulled": {
+      "p10": 659.9,
+      "p50": 674,
+      "p90": 686,
+      "mean": 673.4646
+     },
+     "freeEarned": {
+      "p10": 4024.7,
+      "p50": 4228.5,
+      "p90": 4435.2,
+      "mean": 4225.3292
+     },
+     "keptEarned": {
+      "p10": 2025,
+      "p50": 2069,
+      "p90": 2135,
+      "mean": 2074.6771
+     },
+     "freeHeld": {
+      "p10": 50.8,
+      "p50": 423.5,
+      "p90": 1164.1,
+      "mean": 517.4125
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 25,
+      "mean": 15.0063
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.6375
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3292
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.3292
+     },
+     "adPackShare": 0.0805,
+     "newShareLast10": 0.081
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.9583
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 44.9,
+       "p50": 63,
+       "p90": 74.1,
+       "mean": 62.1458
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.7167
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.7792
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 166,
+       "p50": 702.5,
+       "p90": 1000.2,
+       "mean": 667.7292
+      },
+      "playedDays": {
+       "p10": 11,
+       "p50": 49,
+       "p90": 69.1,
+       "mean": 46.2375
+      },
+      "calendarDays": {
+       "p10": 16,
+       "p50": 69,
+       "p90": 97.1,
+       "mean": 65.15
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.4458
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 80.8,
+       "p50": 95,
+       "p90": 116.1,
+       "mean": 99.05
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9167
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.0125
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 931.2,
+       "p50": 1174.5,
+       "p90": 1705.6,
+       "mean": 1264.1458
+      },
+      "playedDays": {
+       "p10": 64.9,
+       "p50": 82,
+       "p90": 118.1,
+       "mean": 87.8208
+      },
+      "calendarDays": {
+       "p10": 90.9,
+       "p50": 115,
+       "p90": 166.1,
+       "mean": 123.3875
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9578,
+    0.8698,
+    0.6151,
+    0.3061,
+    0.1509,
+    0.0411
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7833,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.2521,
+    "guaranteeShareOfFullArt": 0.2256,
+    "firstFullArtPacks": {
+     "p10": 8.9,
+     "p50": 43,
+     "p90": 100,
+     "mean": 51.1375
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 511.1,
+     "p50": 972.5,
+     "p90": 1566.9,
+     "mean": 1005.6833
+    },
+    "days": {
+     "p10": 34.9,
+     "p50": 67,
+     "p90": 108.1,
+     "mean": 69.2875
+    }
+   }
+  },
+  {
+   "name": "sessionsPerDay low (1)",
+   "behaviour": {
+    "sessionsPerDay": 1,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 28.5,
+      "p90": 30,
+      "mean": 28.5
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 28.5,
+      "p90": 30,
+      "mean": 28.5
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 6.5,
+      "p90": 12,
+      "mean": 6.8583
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 6.5,
+      "p90": 12,
+      "mean": 6.8583
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.95
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.85
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 132,
+      "p90": 137,
+      "mean": 132.6417
+     },
+     "freeEarned": {
+      "p10": 80,
+      "p50": 90,
+      "p90": 104,
+      "mean": 91.3
+     },
+     "keptEarned": {
+      "p10": 150,
+      "p50": 151,
+      "p90": 154.1,
+      "mean": 151.6667
+     },
+     "freeHeld": {
+      "p10": 3.9,
+      "p50": 85,
+      "p90": 97,
+      "mean": 70.4667
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.2083
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "calendar": {
+      "p10": 5,
+      "p50": 5,
+      "p90": 5,
+      "mean": 5
+     },
+     "adPackShare": 0.0667,
+     "newShareLast10": 0.8227
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 340,
+      "p50": 350,
+      "p90": 359.1,
+      "mean": 350.0083
+     },
+     "pulled": {
+      "p10": 336,
+      "p50": 346,
+      "p90": 356,
+      "mean": 345.8167
+     },
+     "freeEarned": {
+      "p10": 512.8,
+      "p50": 543,
+      "p90": 584.4,
+      "mean": 545.4333
+     },
+     "keptEarned": {
+      "p10": 514,
+      "p50": 523,
+      "p90": 532.2,
+      "mean": 523.8083
+     },
+     "freeHeld": {
+      "p10": 18,
+      "p50": 68.5,
+      "p90": 150.2,
+      "mean": 84.6
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.1917
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.4083
+     },
+     "days": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 9.9917
+     },
+     "calendar": {
+      "p10": 14,
+      "p50": 14,
+      "p90": 14,
+      "mean": 13.9917
+     },
+     "adPackShare": 0.0903,
+     "newShareLast10": 0.4725
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674.9,
+      "p50": 686.5,
+      "p90": 701,
+      "mean": 687.6083
+     },
+     "pulled": {
+      "p10": 655.9,
+      "p50": 672,
+      "p90": 685.1,
+      "mean": 671.9417
+     },
+     "freeEarned": {
+      "p10": 3896.4,
+      "p50": 4125,
+      "p90": 4304.2,
+      "mean": 4115.4833
+     },
+     "keptEarned": {
+      "p10": 3093.9,
+      "p50": 3181,
+      "p90": 3318.1,
+      "mean": 3197.5917
+     },
+     "freeHeld": {
+      "p10": 54.7,
+      "p50": 394.5,
+      "p90": 1092.5,
+      "mean": 479.2333
+     },
+     "crafted": {
+      "p10": 8,
+      "p50": 14,
+      "p90": 31.1,
+      "mean": 15.6667
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 10.1,
+      "mean": 4.2
+     },
+     "days": {
+      "p10": 53,
+      "p50": 53,
+      "p90": 53,
+      "mean": 52.9417
+     },
+     "calendar": {
+      "p10": 75,
+      "p50": 75,
+      "p90": 75,
+      "mean": 74.8833
+     },
+     "adPackShare": 0.1248,
+     "newShareLast10": 0.0712
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 27,
+      "p90": 35,
+      "mean": 26.45
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 38.9,
+       "p50": 45,
+       "p90": 64,
+       "mean": 49.9667
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 7,
+       "mean": 5.4833
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 10,
+       "mean": 7.8833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 154.9,
+       "p50": 598.5,
+       "p90": 884.6,
+       "mean": 557.9667
+      },
+      "playedDays": {
+       "p10": 16,
+       "p50": 63.5,
+       "p90": 94.1,
+       "mean": 59.15
+      },
+      "calendarDays": {
+       "p10": 23,
+       "p50": 89.5,
+       "p90": 132.1,
+       "mean": 83.1667
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.8333
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 67.8,
+       "p50": 91.5,
+       "p90": 110.1,
+       "mean": 89.4333
+      },
+      "playedDays": {
+       "p10": 7,
+       "p50": 9,
+       "p90": 11,
+       "mean": 8.9333
+      },
+      "calendarDays": {
+       "p10": 10,
+       "p50": 13,
+       "p90": 16,
+       "mean": 12.9
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 885.7,
+       "p50": 1209.5,
+       "p90": 1689.6,
+       "mean": 1264.1333
+      },
+      "playedDays": {
+       "p10": 94.8,
+       "p50": 129,
+       "p90": 180.1,
+       "mean": 134.9167
+      },
+      "calendarDays": {
+       "p10": 132.8,
+       "p50": 181,
+       "p90": 252.5,
+       "mean": 189.2833
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.95,
+    0.8678,
+    0.6091,
+    0.3076,
+    0.1513,
+    0.0406
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.8083,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.0833,
+    "guaranteeShareOfFullArt": 0.2285,
+    "firstFullArtPacks": {
+     "p10": 7,
+     "p50": 43.5,
+     "p90": 100,
+     "mean": 48.9333
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 504,
+     "p50": 892,
+     "p90": 1553,
+     "mean": 960.725
+    },
+    "days": {
+     "p10": 53,
+     "p50": 94.5,
+     "p90": 165.5,
+     "mean": 101.8667
+    }
+   }
+  },
+  {
+   "name": "sessionsPerDay high (4)",
+   "behaviour": {
+    "sessionsPerDay": 4,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7167
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7167
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 6.6667
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 6.6667
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9572
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128.9,
+      "p50": 133.5,
+      "p90": 138.1,
+      "mean": 133.65
+     },
+     "pulled": {
+      "p10": 128.9,
+      "p50": 133.5,
+      "p90": 138.1,
+      "mean": 133.65
+     },
+     "freeEarned": {
+      "p10": 24,
+      "p50": 34,
+      "p90": 50,
+      "mean": 35.3833
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 101,
+      "p90": 103.1,
+      "mean": 101.6
+     },
+     "freeHeld": {
+      "p10": 24,
+      "p50": 34,
+      "p90": 50,
+      "mean": 35.3833
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.826
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342.9,
+      "p50": 353,
+      "p90": 364.1,
+      "mean": 353.0083
+     },
+     "pulled": {
+      "p10": 340,
+      "p50": 350,
+      "p90": 362,
+      "mean": 350.475
+     },
+     "freeEarned": {
+      "p10": 287,
+      "p50": 321,
+      "p90": 360,
+      "mean": 322.725
+     },
+     "keptEarned": {
+      "p10": 203,
+      "p50": 207,
+      "p90": 212.1,
+      "mean": 207.7167
+     },
+     "freeHeld": {
+      "p10": 13.9,
+      "p50": 60,
+      "p90": 116.1,
+      "mean": 63.5583
+     },
+     "crafted": {
+      "p10": 2,
+      "p50": 3,
+      "p90": 3,
+      "mean": 2.5333
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.2083
+     },
+     "days": {
+      "p10": 4,
+      "p50": 4,
+      "p90": 4,
+      "mean": 4
+     },
+     "calendar": {
+      "p10": 6,
+      "p50": 6,
+      "p90": 6,
+      "mean": 6
+     },
+     "adPackShare": 0.03,
+     "newShareLast10": 0.4962
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 673,
+      "p50": 687,
+      "p90": 703.1,
+      "mean": 687.875
+     },
+     "pulled": {
+      "p10": 657.9,
+      "p50": 674,
+      "p90": 685.1,
+      "mean": 672.425
+     },
+     "freeEarned": {
+      "p10": 4107.8,
+      "p50": 4292,
+      "p90": 4523.5,
+      "mean": 4312.8167
+     },
+     "keptEarned": {
+      "p10": 1165.9,
+      "p50": 1197,
+      "p90": 1265.1,
+      "mean": 1208.9917
+     },
+     "freeHeld": {
+      "p10": 59.1,
+      "p50": 442.5,
+      "p90": 1172.7,
+      "mean": 514.9
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 19.8,
+      "mean": 15.45
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.575
+     },
+     "days": {
+      "p10": 20,
+      "p50": 20,
+      "p90": 20,
+      "mean": 20.0833
+     },
+     "calendar": {
+      "p10": 28,
+      "p50": 28,
+      "p90": 28,
+      "mean": 28.1667
+     },
+     "adPackShare": 0.0458,
+     "newShareLast10": 0.0803
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 31,
+      "p90": 35,
+      "mean": 28.4667
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 52,
+       "p50": 76,
+       "p90": 100.1,
+       "mean": 77.3333
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 4,
+       "p90": 4,
+       "mean": 3.5667
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 6,
+       "p90": 6,
+       "mean": 5.5333
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 179.7,
+       "p50": 824.5,
+       "p90": 1111.5,
+       "mean": 739.0333
+      },
+      "playedDays": {
+       "p10": 7,
+       "p50": 34,
+       "p90": 45.1,
+       "mean": 30.3667
+      },
+      "calendarDays": {
+       "p10": 10,
+       "p50": 48,
+       "p90": 63.2,
+       "mean": 42.9167
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.2333
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 95.9,
+       "p50": 109.5,
+       "p90": 130.1,
+       "mean": 110.85
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.9667
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 9,
+       "mean": 7.1
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 925.6,
+       "p50": 1217,
+       "p90": 1672.5,
+       "mean": 1239.45
+      },
+      "playedDays": {
+       "p10": 38,
+       "p50": 50,
+       "p90": 69,
+       "mean": 50.85
+      },
+      "calendarDays": {
+       "p10": 54,
+       "p50": 70,
+       "p90": 97,
+       "mean": 71.5833
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9572,
+    0.8744,
+    0.6195,
+    0.3076,
+    0.1491,
+    0.0419
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7833,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.1917,
+    "guaranteeShareOfFullArt": 0.2113,
+    "firstFullArtPacks": {
+     "p10": 5.9,
+     "p50": 44,
+     "p90": 100,
+     "mean": 50.3333
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 523.9,
+     "p50": 1010,
+     "p90": 1522.2,
+     "mean": 1031.3917
+    },
+    "days": {
+     "p10": 21,
+     "p50": 41,
+     "p90": 62,
+     "mean": 41.8
+    }
+   }
+  },
+  {
+   "name": "adsPerDay low (0)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 0,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 28,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.775
+     },
+     "pulled": {
+      "p10": 28,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.775
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 6,
+      "p90": 12,
+      "mean": 6.65
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 6,
+      "p90": 12,
+      "mean": 6.65
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9592
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.9333
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.9333
+     },
+     "freeEarned": {
+      "p10": 27,
+      "p50": 39,
+      "p90": 52.1,
+      "mean": 39.525
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 27,
+      "p50": 39,
+      "p90": 52.1,
+      "mean": 39.525
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.8268
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 344,
+      "p50": 353,
+      "p90": 362,
+      "mean": 353.3083
+     },
+     "pulled": {
+      "p10": 340,
+      "p50": 349,
+      "p90": 358,
+      "mean": 349.0917
+     },
+     "freeEarned": {
+      "p10": 516,
+      "p50": 547,
+      "p90": 589.1,
+      "mean": 550.5083
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 15.9,
+      "p50": 63.5,
+      "p90": 182.9,
+      "mean": 83.8417
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.2167
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.4083
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.5067
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 677.9,
+      "p50": 689,
+      "p90": 701.1,
+      "mean": 688.85
+     },
+     "pulled": {
+      "p10": 660,
+      "p50": 675.5,
+      "p90": 688,
+      "mean": 674.5083
+     },
+     "freeEarned": {
+      "p10": 4391.9,
+      "p50": 4547,
+      "p90": 4763.7,
+      "mean": 4573.3583
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 64.8,
+      "p50": 569.5,
+      "p90": 1298.6,
+      "mean": 618.775
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 18,
+      "mean": 14.3417
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 5,
+      "p90": 12,
+      "mean": 5.6583
+     },
+     "days": {
+      "p10": 38,
+      "p50": 38,
+      "p90": 38,
+      "mean": 38
+     },
+     "calendar": {
+      "p10": 54,
+      "p50": 54,
+      "p90": 54,
+      "mean": 54
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.0788
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 25,
+      "p50": 30,
+      "p90": 35,
+      "mean": 29.4
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 43,
+       "p50": 59,
+       "p90": 77.6,
+       "mean": 60.6667
+      },
+      "playedDays": {
+       "p10": 3.9,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.8667
+      },
+      "calendarDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 9,
+       "mean": 7.05
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 409.8,
+       "p50": 771.5,
+       "p90": 1043.7,
+       "mean": 735.3
+      },
+      "playedDays": {
+       "p10": 30.3,
+       "p50": 58.5,
+       "p90": 79.5,
+       "mean": 55.6333
+      },
+      "calendarDays": {
+       "p10": 43,
+       "p50": 82.5,
+       "p90": 111.7,
+       "mean": 78.3333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.05
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 81.5,
+       "p50": 89,
+       "p90": 108.3,
+       "mean": 93.65
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 7.0333
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.1833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 874.1,
+       "p50": 1094.5,
+       "p90": 1756.2,
+       "mean": 1211.1667
+      },
+      "playedDays": {
+       "p10": 66,
+       "p50": 83,
+       "p90": 134.4,
+       "mean": 92.25
+      },
+      "calendarDays": {
+       "p10": 93,
+       "p50": 117,
+       "p90": 188.6,
+       "mean": 129.5833
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9592,
+    0.868,
+    0.6176,
+    0.3003,
+    0.1516,
+    0.0421
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.8,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.1083,
+    "guaranteeShareOfFullArt": 0.2198,
+    "firstFullArtPacks": {
+     "p10": 5.9,
+     "p50": 37.5,
+     "p90": 100,
+     "mean": 47.1583
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 548.3,
+     "p50": 947.5,
+     "p90": 1503.9,
+     "mean": 996.5083
+    },
+    "days": {
+     "p10": 40.8,
+     "p50": 71.5,
+     "p90": 114.3,
+     "mean": 75.275
+    }
+   }
+  },
+  {
+   "name": "adsPerDay high (3)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 3,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7333
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7333
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 13,
+      "mean": 7.0667
+     },
+     "keptEarned": {
+      "p10": 150,
+      "p50": 150,
+      "p90": 150,
+      "mean": 150
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 13,
+      "mean": 7.0667
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9578
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.0917
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.0917
+     },
+     "freeEarned": {
+      "p10": 23,
+      "p50": 35,
+      "p90": 47,
+      "mean": 35.6583
+     },
+     "keptEarned": {
+      "p10": 300,
+      "p50": 302,
+      "p90": 306,
+      "mean": 302.6417
+     },
+     "freeHeld": {
+      "p10": 23,
+      "p50": 35,
+      "p90": 47,
+      "mean": 35.6583
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.1,
+     "newShareLast10": 0.8248
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342.9,
+      "p50": 352,
+      "p90": 361.1,
+      "mean": 352.1833
+     },
+     "pulled": {
+      "p10": 338.9,
+      "p50": 349,
+      "p90": 359,
+      "mean": 349.0083
+     },
+     "freeEarned": {
+      "p10": 375,
+      "p50": 399,
+      "p90": 438.3,
+      "mean": 403.2083
+     },
+     "keptEarned": {
+      "p10": 926,
+      "p50": 937,
+      "p90": 954.1,
+      "mean": 939.4667
+     },
+     "freeHeld": {
+      "p10": 10,
+      "p50": 67,
+      "p90": 129.2,
+      "mean": 69.0417
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 4,
+      "mean": 3.175
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.2
+     },
+     "days": {
+      "p10": 6,
+      "p50": 6,
+      "p90": 6,
+      "mean": 6
+     },
+     "calendar": {
+      "p10": 9,
+      "p50": 9,
+      "p90": 9,
+      "mean": 9
+     },
+     "adPackShare": 0.1513,
+     "newShareLast10": 0.485
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674.8,
+      "p50": 686,
+      "p90": 702,
+      "mean": 687.5083
+     },
+     "pulled": {
+      "p10": 659.9,
+      "p50": 674,
+      "p90": 686.1,
+      "mean": 673.525
+     },
+     "freeEarned": {
+      "p10": 3452.1,
+      "p50": 3632.5,
+      "p90": 3826.9,
+      "mean": 3625.8333
+     },
+     "keptEarned": {
+      "p10": 5283.9,
+      "p50": 5339,
+      "p90": 5434.3,
+      "mean": 5353.2083
+     },
+     "freeHeld": {
+      "p10": 39.3,
+      "p50": 336,
+      "p90": 972.7,
+      "mean": 404.1667
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 13,
+      "p90": 23.2,
+      "mean": 13.9833
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 9,
+      "mean": 3.55
+     },
+     "days": {
+      "p10": 29,
+      "p50": 30,
+      "p90": 30,
+      "mean": 29.575
+     },
+     "calendar": {
+      "p10": 41,
+      "p50": 42,
+      "p90": 42,
+      "mean": 41.575
+     },
+     "adPackShare": 0.2086,
+     "newShareLast10": 0.08
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 32,
+      "p90": 35,
+      "mean": 28.25
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 60.9,
+       "p50": 71,
+       "p90": 82,
+       "mean": 71.0167
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.8
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.8333
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 198.3,
+       "p50": 800,
+       "p90": 1131.3,
+       "mean": 733.9667
+      },
+      "playedDays": {
+       "p10": 11.9,
+       "p50": 47.5,
+       "p90": 67.1,
+       "mean": 43.4333
+      },
+      "calendarDays": {
+       "p10": 16.9,
+       "p50": 67,
+       "p90": 94.2,
+       "mean": 61.2167
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.0333
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 77.5,
+       "p50": 107,
+       "p90": 122.2,
+       "mean": 105.2333
+      },
+      "playedDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.5833
+      },
+      "calendarDays": {
+       "p10": 7,
+       "p50": 10,
+       "p90": 10,
+       "mean": 9.5333
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 973.7,
+       "p50": 1232,
+       "p90": 1631.7,
+       "mean": 1289.35
+      },
+      "playedDays": {
+       "p10": 57.9,
+       "p50": 73,
+       "p90": 96.1,
+       "mean": 76.2
+      },
+      "calendarDays": {
+       "p10": 81.8,
+       "p50": 103,
+       "p90": 135.1,
+       "mean": 107.0333
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9578,
+    0.8697,
+    0.6169,
+    0.3057,
+    0.1506,
+    0.0409
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.5167,
+    "guaranteeShareOfFullArt": 0.2267,
+    "firstFullArtPacks": {
+     "p10": 9,
+     "p50": 58.5,
+     "p90": 100,
+     "mean": 58.6417
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 514,
+     "p50": 1049,
+     "p90": 1534.4,
+     "mean": 1055.5333
+    },
+    "days": {
+     "p10": 30,
+     "p50": 61.5,
+     "p90": 90,
+     "mean": 61.8083
+    }
+   }
+  },
+  {
+   "name": "bonusPerDay low (0)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 0,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6417
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6417
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 6,
+      "p90": 12.1,
+      "mean": 6.9167
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 6,
+      "p90": 12.1,
+      "mean": 6.9167
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9547
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.8917
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.8917
+     },
+     "freeEarned": {
+      "p10": 23,
+      "p50": 36,
+      "p90": 51,
+      "mean": 37.7
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 102,
+      "p90": 107,
+      "mean": 102.9083
+     },
+     "freeHeld": {
+      "p10": 23,
+      "p50": 36,
+      "p90": 51,
+      "mean": 37.7
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0658,
+     "newShareLast10": 0.8328
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 340.9,
+      "p50": 352,
+      "p90": 363.1,
+      "mean": 352.2667
+     },
+     "pulled": {
+      "p10": 336.9,
+      "p50": 348,
+      "p90": 359.1,
+      "mean": 348.1833
+     },
+     "freeEarned": {
+      "p10": 502.8,
+      "p50": 531.5,
+      "p90": 576.1,
+      "mean": 535.0333
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 376,
+      "mean": 366.425
+     },
+     "freeHeld": {
+      "p10": 18,
+      "p50": 77.5,
+      "p90": 141.2,
+      "mean": 83.3667
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.0833
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3917
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4848
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 676,
+      "p50": 689,
+      "p90": 704,
+      "mean": 689.1083
+     },
+     "pulled": {
+      "p10": 659.9,
+      "p50": 674,
+      "p90": 688,
+      "mean": 673.6333
+     },
+     "freeEarned": {
+      "p10": 4007.7,
+      "p50": 4231,
+      "p90": 4473.6,
+      "mean": 4235.0167
+     },
+     "keptEarned": {
+      "p10": 2154.4,
+      "p50": 2196.5,
+      "p90": 2293.1,
+      "mean": 2218.5
+     },
+     "freeHeld": {
+      "p10": 41.7,
+      "p50": 401,
+      "p90": 1162.3,
+      "mean": 482.1
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 33.1,
+      "mean": 15.475
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3.5,
+      "p90": 11,
+      "mean": 4.3417
+     },
+     "days": {
+      "p10": 37,
+      "p50": 37,
+      "p90": 37,
+      "mean": 37
+     },
+     "calendar": {
+      "p10": 52,
+      "p50": 52,
+      "p90": 52,
+      "mean": 52
+     },
+     "adPackShare": 0.0855,
+     "newShareLast10": 0.0833
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 28,
+      "p90": 35,
+      "mean": 27.3333
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 36,
+       "p50": 59,
+       "p90": 73.1,
+       "mean": 58.1333
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.7333
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 9,
+       "mean": 6.85
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 163.6,
+       "p50": 652,
+       "p90": 1020,
+       "mean": 627.95
+      },
+      "playedDays": {
+       "p10": 11.9,
+       "p50": 48.5,
+       "p90": 76.2,
+       "mean": 46.6167
+      },
+      "calendarDays": {
+       "p10": 16.9,
+       "p50": 68.5,
+       "p90": 107.3,
+       "mean": 65.6833
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 61.1167
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 74.6,
+       "p50": 90.5,
+       "p90": 116.2,
+       "mean": 94.25
+      },
+      "playedDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 8,
+       "mean": 7.05
+      },
+      "calendarDays": {
+       "p10": 8.8,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.1833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 970.5,
+       "p50": 1310.5,
+       "p90": 1772.9,
+       "mean": 1336.4
+      },
+      "playedDays": {
+       "p10": 72,
+       "p50": 97.5,
+       "p90": 132.1,
+       "mean": 99.8333
+      },
+      "calendarDays": {
+       "p10": 101,
+       "p50": 137,
+       "p90": 185.2,
+       "mean": 140.1333
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9547,
+    0.8688,
+    0.6151,
+    0.2998,
+    0.1516,
+    0.0394
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7583,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.4333,
+    "guaranteeShareOfFullArt": 0.2275,
+    "firstFullArtPacks": {
+     "p10": 8.9,
+     "p50": 53.5,
+     "p90": 100,
+     "mean": 55.0333
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 506,
+     "p50": 984.5,
+     "p90": 1676.5,
+     "mean": 1027.7667
+    },
+    "days": {
+     "p10": 37,
+     "p50": 73,
+     "p90": 125.2,
+     "mean": 76.1833
+    }
+   }
+  },
+  {
+   "name": "bonusPerDay high (3)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 3,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6667
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6667
+     },
+     "freeEarned": {
+      "p10": 2,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.3833
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 2,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.3833
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9556
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 132.5,
+      "p90": 137,
+      "mean": 132.5083
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 132.5,
+      "p90": 137,
+      "mean": 132.5
+     },
+     "freeEarned": {
+      "p10": 27,
+      "p50": 37.5,
+      "p90": 51.1,
+      "mean": 39.3
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 103,
+      "mean": 101.2083
+     },
+     "freeHeld": {
+      "p10": 27,
+      "p50": 37,
+      "p90": 51,
+      "mean": 38.4667
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0.0083
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8177
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342,
+      "p50": 352,
+      "p90": 363,
+      "mean": 352.8333
+     },
+     "pulled": {
+      "p10": 338.9,
+      "p50": 349,
+      "p90": 360,
+      "mean": 349.4167
+     },
+     "freeEarned": {
+      "p10": 400.9,
+      "p50": 427,
+      "p90": 462.1,
+      "mean": 429.9083
+     },
+     "keptEarned": {
+      "p10": 307,
+      "p50": 312,
+      "p90": 318,
+      "mean": 312.4667
+     },
+     "freeHeld": {
+      "p10": 10.9,
+      "p50": 50,
+      "p90": 131.3,
+      "mean": 66.1583
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 4,
+      "mean": 3.4167
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.2833
+     },
+     "days": {
+      "p10": 6,
+      "p50": 6,
+      "p90": 6,
+      "mean": 6
+     },
+     "calendar": {
+      "p10": 9,
+      "p50": 9,
+      "p90": 9,
+      "mean": 9
+     },
+     "adPackShare": 0.05,
+     "newShareLast10": 0.4897
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 673.9,
+      "p50": 686.5,
+      "p90": 702.1,
+      "mean": 687.2333
+     },
+     "pulled": {
+      "p10": 659,
+      "p50": 672,
+      "p90": 685,
+      "mean": 671.9333
+     },
+     "freeEarned": {
+      "p10": 3997.3,
+      "p50": 4233,
+      "p90": 4460.9,
+      "mean": 4237.4333
+     },
+     "keptEarned": {
+      "p10": 1732.9,
+      "p50": 1791,
+      "p90": 1888.2,
+      "mean": 1803.2
+     },
+     "freeHeld": {
+      "p10": 64.6,
+      "p50": 502.5,
+      "p90": 1181.6,
+      "mean": 564.5167
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 29.3,
+      "mean": 15.3
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4.5,
+      "p90": 11,
+      "mean": 5.0583
+     },
+     "days": {
+      "p10": 30,
+      "p50": 30,
+      "p90": 30,
+      "mean": 30
+     },
+     "calendar": {
+      "p10": 42,
+      "p50": 42,
+      "p90": 42,
+      "mean": 42
+     },
+     "adPackShare": 0.0689,
+     "newShareLast10": 0.0785
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.4833
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 48,
+       "p50": 71,
+       "p90": 76.5,
+       "mean": 67.3333
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.55
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.6167
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 166,
+       "p50": 687,
+       "p90": 970,
+       "mean": 634.15
+      },
+      "playedDays": {
+       "p10": 9.9,
+       "p50": 42,
+       "p90": 59.1,
+       "mean": 38.5333
+      },
+      "calendarDays": {
+       "p10": 13.9,
+       "p50": 59,
+       "p90": 83.1,
+       "mean": 54.3167
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.4667
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 71,
+       "p50": 104,
+       "p90": 116,
+       "mean": 99.2
+      },
+      "playedDays": {
+       "p10": 5,
+       "p50": 6,
+       "p90": 7,
+       "mean": 6.3333
+      },
+      "calendarDays": {
+       "p10": 7,
+       "p50": 9,
+       "p90": 10,
+       "mean": 9.1667
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 872.6,
+       "p50": 1169,
+       "p90": 1628,
+       "mean": 1226.9
+      },
+      "playedDays": {
+       "p10": 53,
+       "p50": 71,
+       "p90": 99.1,
+       "mean": 74.8333
+      },
+      "calendarDays": {
+       "p10": 75,
+       "p50": 100,
+       "p90": 139.1,
+       "mean": 105.1667
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9556,
+    0.8653,
+    0.6198,
+    0.3023,
+    0.1498,
+    0.0426
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7583,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.2917,
+    "guaranteeShareOfFullArt": 0.2321,
+    "firstFullArtPacks": {
+     "p10": 4,
+     "p50": 48,
+     "p90": 100,
+     "mean": 50.3583
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 504.9,
+     "p50": 929,
+     "p90": 1514.2,
+     "mean": 974.7917
+    },
+    "days": {
+     "p10": 30,
+     "p50": 56,
+     "p90": 92,
+     "mean": 58.8667
+    }
+   }
+  },
+  {
+   "name": "waitRoundsPerDay low (0)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 0,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.4417
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.4417
+     },
+     "freeEarned": {
+      "p10": 0,
+      "p50": 2,
+      "p90": 5,
+      "mean": 2.6917
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 0,
+      "p50": 2,
+      "p90": 5,
+      "mean": 2.6917
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9481
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 127,
+      "p50": 132,
+      "p90": 137,
+      "mean": 132.1167
+     },
+     "pulled": {
+      "p10": 127,
+      "p50": 132,
+      "p90": 137,
+      "mean": 132.1167
+     },
+     "freeEarned": {
+      "p10": 18,
+      "p50": 28,
+      "p90": 44.1,
+      "mean": 30.1167
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.8
+     },
+     "freeHeld": {
+      "p10": 18,
+      "p50": 28,
+      "p90": 44.1,
+      "mean": 30.1167
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8225
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342.9,
+      "p50": 352,
+      "p90": 361.1,
+      "mean": 352.3833
+     },
+     "pulled": {
+      "p10": 338,
+      "p50": 349,
+      "p90": 358,
+      "mean": 348.5333
+     },
+     "freeEarned": {
+      "p10": 469.9,
+      "p50": 499,
+      "p90": 531.1,
+      "mean": 499.0417
+     },
+     "keptEarned": {
+      "p10": 360,
+      "p50": 366,
+      "p90": 375.1,
+      "mean": 367.2833
+     },
+     "freeHeld": {
+      "p10": 12.7,
+      "p50": 73.5,
+      "p90": 139,
+      "mean": 74.4583
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 3.85
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.325
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.0602,
+     "newShareLast10": 0.4868
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674,
+      "p50": 689.5,
+      "p90": 700,
+      "mean": 688.4667
+     },
+     "pulled": {
+      "p10": 659,
+      "p50": 675,
+      "p90": 687,
+      "mean": 673.7833
+     },
+     "freeEarned": {
+      "p10": 3860.3,
+      "p50": 4046.5,
+      "p90": 4217.4,
+      "mean": 4045.7917
+     },
+     "keptEarned": {
+      "p10": 2014.9,
+      "p50": 2066,
+      "p90": 2131.1,
+      "mean": 2072.2583
+     },
+     "freeHeld": {
+      "p10": 55.7,
+      "p50": 412,
+      "p90": 1183.8,
+      "mean": 504.5417
+     },
+     "crafted": {
+      "p10": 8,
+      "p50": 13,
+      "p90": 28,
+      "mean": 14.6833
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.4333
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.2917
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.2917
+     },
+     "adPackShare": 0.0804,
+     "newShareLast10": 0.0787
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 28,
+      "p90": 35,
+      "mean": 27.6833
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 48,
+       "p50": 63,
+       "p90": 79,
+       "mean": 64.2333
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.85
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 9,
+       "mean": 6.9833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 174.1,
+       "p50": 713.5,
+       "p90": 964,
+       "mean": 646.5833
+      },
+      "playedDays": {
+       "p10": 11.9,
+       "p50": 49.5,
+       "p90": 67.2,
+       "mean": 44.75
+      },
+      "calendarDays": {
+       "p10": 16.9,
+       "p50": 69.5,
+       "p90": 94.3,
+       "mean": 63.05
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 57.6167
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 87.5,
+       "p50": 95,
+       "p90": 125,
+       "mean": 100.2833
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 7.0833
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.2167
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 944.9,
+       "p50": 1162,
+       "p90": 1533.7,
+       "mean": 1201.1833
+      },
+      "playedDays": {
+       "p10": 66,
+       "p50": 80.5,
+       "p90": 106.5,
+       "mean": 83.3667
+      },
+      "calendarDays": {
+       "p10": 93,
+       "p50": 113,
+       "p90": 149.7,
+       "mean": 117.1667
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9481,
+    0.864,
+    0.6183,
+    0.3058,
+    0.151,
+    0.0424
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7917,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.2667,
+    "guaranteeShareOfFullArt": 0.2332,
+    "firstFullArtPacks": {
+     "p10": 6,
+     "p50": 55,
+     "p90": 100,
+     "mean": 54.7333
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 510.3,
+     "p50": 958.5,
+     "p90": 1415.7,
+     "mean": 966.6083
+    },
+    "days": {
+     "p10": 34.9,
+     "p50": 66,
+     "p90": 98,
+     "mean": 66.5417
+    }
+   }
+  },
+  {
+   "name": "waitRoundsPerDay high (3)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 3,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.675
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.675
+     },
+     "freeEarned": {
+      "p10": 5,
+      "p50": 10,
+      "p90": 16,
+      "mean": 9.7583
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 5,
+      "p50": 10,
+      "p90": 16,
+      "mean": 9.7583
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9558
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128.9,
+      "p50": 134,
+      "p90": 138,
+      "mean": 133.1583
+     },
+     "pulled": {
+      "p10": 128.9,
+      "p50": 134,
+      "p90": 138,
+      "mean": 133.1583
+     },
+     "freeEarned": {
+      "p10": 30.9,
+      "p50": 42.5,
+      "p90": 54.1,
+      "mean": 42.8333
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.6917
+     },
+     "freeHeld": {
+      "p10": 30.9,
+      "p50": 42.5,
+      "p90": 54.1,
+      "mean": 42.8333
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8292
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 341.9,
+      "p50": 352,
+      "p90": 362,
+      "mean": 352.1083
+     },
+     "pulled": {
+      "p10": 337,
+      "p50": 347,
+      "p90": 358,
+      "mean": 347.8333
+     },
+     "freeEarned": {
+      "p10": 526,
+      "p50": 550,
+      "p90": 589.1,
+      "mean": 553.975
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 374,
+      "mean": 366.1083
+     },
+     "freeHeld": {
+      "p10": 14.8,
+      "p50": 64,
+      "p90": 149.8,
+      "mean": 84.8083
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.275
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.4167
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4887
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 670,
+      "p50": 687,
+      "p90": 698.1,
+      "mean": 686.4917
+     },
+     "pulled": {
+      "p10": 654,
+      "p50": 672,
+      "p90": 684.1,
+      "mean": 670.5833
+     },
+     "freeEarned": {
+      "p10": 4118.3,
+      "p50": 4317,
+      "p90": 4550.5,
+      "mean": 4321.4
+     },
+     "keptEarned": {
+      "p10": 2020.8,
+      "p50": 2065.5,
+      "p90": 2125,
+      "mean": 2070.475
+     },
+     "freeHeld": {
+      "p10": 56.7,
+      "p50": 391,
+      "p90": 1348.1,
+      "mean": 542.2333
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 13.5,
+      "p90": 34.1,
+      "mean": 15.9083
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3.5,
+      "p90": 12,
+      "mean": 4.8583
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.35
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.35
+     },
+     "adPackShare": 0.0803,
+     "newShareLast10": 0.0802
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.15
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 53.7,
+       "p50": 63,
+       "p90": 76.4,
+       "mean": 63.7167
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5.1,
+       "mean": 4.8
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7.2,
+       "mean": 6.9
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 157.3,
+       "p50": 694,
+       "p90": 1091.5,
+       "mean": 659.7
+      },
+      "playedDays": {
+       "p10": 10.8,
+       "p50": 48,
+       "p90": 76.1,
+       "mean": 45.7333
+      },
+      "calendarDays": {
+       "p10": 15.7,
+       "p50": 68,
+       "p90": 107.1,
+       "mean": 64.4833
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 57.5167
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 79.9,
+       "p50": 94,
+       "p90": 110.1,
+       "mean": 94.6667
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.65
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 10,
+       "mean": 9.6333
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 896.4,
+       "p50": 1131.5,
+       "p90": 1570.4,
+       "mean": 1212.2
+      },
+      "playedDays": {
+       "p10": 61.9,
+       "p50": 79,
+       "p90": 109.5,
+       "mean": 84.1833
+      },
+      "calendarDays": {
+       "p10": 86.9,
+       "p50": 111,
+       "p90": 153.7,
+       "mean": 118.25
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9558,
+    0.8707,
+    0.6134,
+    0.3044,
+    0.1498,
+    0.0425
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.8083,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.1083,
+    "guaranteeShareOfFullArt": 0.2222,
+    "firstFullArtPacks": {
+     "p10": 7.9,
+     "p50": 55,
+     "p90": 100,
+     "mean": 55.3667
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 503,
+     "p50": 992,
+     "p90": 1464,
+     "mean": 987.225
+    },
+    "days": {
+     "p10": 34,
+     "p50": 68.5,
+     "p90": 101.2,
+     "mean": 68
+    }
+   }
+  },
+  {
+   "name": "waitWinRate low (0.25)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.25,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7583
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7583
+     },
+     "freeEarned": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 10,
+      "mean": 4.725
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 10,
+      "mean": 4.725
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9586
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 127.9,
+      "p50": 133,
+      "p90": 138,
+      "mean": 132.75
+     },
+     "pulled": {
+      "p10": 127.9,
+      "p50": 133,
+      "p90": 138,
+      "mean": 132.75
+     },
+     "freeEarned": {
+      "p10": 20,
+      "p50": 32,
+      "p90": 46,
+      "mean": 33.2
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.825
+     },
+     "freeHeld": {
+      "p10": 20,
+      "p50": 32,
+      "p90": 46,
+      "mean": 33.2
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8238
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 341,
+      "p50": 352,
+      "p90": 363,
+      "mean": 352.3833
+     },
+     "pulled": {
+      "p10": 337.9,
+      "p50": 348,
+      "p90": 359,
+      "mean": 348.4167
+     },
+     "freeEarned": {
+      "p10": 487.9,
+      "p50": 511,
+      "p90": 544,
+      "mean": 513.6167
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 374,
+      "mean": 366.8417
+     },
+     "freeHeld": {
+      "p10": 12.9,
+      "p50": 72.5,
+      "p90": 149.3,
+      "mean": 78.6167
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 3.9667
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3417
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.0602,
+     "newShareLast10": 0.4857
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 675,
+      "p50": 687,
+      "p90": 700,
+      "mean": 687.8833
+     },
+     "pulled": {
+      "p10": 660,
+      "p50": 673,
+      "p90": 687,
+      "mean": 672.9083
+     },
+     "freeEarned": {
+      "p10": 3981.9,
+      "p50": 4152,
+      "p90": 4371.8,
+      "mean": 4163.7167
+     },
+     "keptEarned": {
+      "p10": 2021.9,
+      "p50": 2059.5,
+      "p90": 2118.5,
+      "mean": 2064.6667
+     },
+     "freeHeld": {
+      "p10": 58.8,
+      "p50": 381,
+      "p90": 1223,
+      "mean": 494.9667
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 21.3,
+      "mean": 14.975
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 12,
+      "mean": 4.375
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3833
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.3833
+     },
+     "adPackShare": 0.0801,
+     "newShareLast10": 0.078
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 28.2667
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 42.6,
+       "p50": 63,
+       "p90": 78.1,
+       "mean": 63.85
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.75
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 9,
+       "mean": 6.8833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 185.4,
+       "p50": 743.5,
+       "p90": 969.4,
+       "mean": 674.2833
+      },
+      "playedDays": {
+       "p10": 12.8,
+       "p50": 51.5,
+       "p90": 67,
+       "mean": 46.6667
+      },
+      "calendarDays": {
+       "p10": 18.7,
+       "p50": 72.5,
+       "p90": 94,
+       "mean": 65.7833
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.6833
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 77,
+       "p50": 99,
+       "p90": 121.2,
+       "mean": 100.6333
+      },
+      "playedDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9833
+      },
+      "calendarDays": {
+       "p10": 8.8,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.05
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 858.6,
+       "p50": 1144.5,
+       "p90": 1867.1,
+       "mean": 1264.6
+      },
+      "playedDays": {
+       "p10": 59.9,
+       "p50": 79.5,
+       "p90": 129.5,
+       "mean": 87.8833
+      },
+      "calendarDays": {
+       "p10": 83.9,
+       "p50": 111.5,
+       "p90": 181.7,
+       "mean": 123.4333
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9586,
+    0.8666,
+    0.6162,
+    0.3011,
+    0.151,
+    0.0416
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.625,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.2333,
+    "guaranteeShareOfFullArt": 0.2218,
+    "firstFullArtPacks": {
+     "p10": 9.9,
+     "p50": 58,
+     "p90": 100,
+     "mean": 59.2333
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 513.9,
+     "p50": 952,
+     "p90": 1561.9,
+     "mean": 1009.1
+    },
+    "days": {
+     "p10": 35,
+     "p50": 65.5,
+     "p90": 108.1,
+     "mean": 69.55
+    }
+   }
+  },
+  {
+   "name": "waitWinRate high (0.8)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.8,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6833
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6833
+     },
+     "freeEarned": {
+      "p10": 5,
+      "p50": 11,
+      "p90": 14.1,
+      "mean": 10.2083
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 5,
+      "p50": 11,
+      "p90": 14.1,
+      "mean": 10.2083
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9561
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.2583
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.2583
+     },
+     "freeEarned": {
+      "p10": 32,
+      "p50": 41,
+      "p90": 54,
+      "mean": 42.325
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.875
+     },
+     "freeHeld": {
+      "p10": 32,
+      "p50": 41,
+      "p90": 54,
+      "mean": 42.325
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8363
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 344,
+      "p50": 353,
+      "p90": 364,
+      "mean": 352.9417
+     },
+     "pulled": {
+      "p10": 340,
+      "p50": 349,
+      "p90": 360,
+      "mean": 348.6583
+     },
+     "freeEarned": {
+      "p10": 521,
+      "p50": 553,
+      "p90": 582.2,
+      "mean": 553.75
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 376.1,
+      "mean": 366.725
+     },
+     "freeHeld": {
+      "p10": 14.9,
+      "p50": 65.5,
+      "p90": 171.7,
+      "mean": 80.4167
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.2833
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3833
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4932
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 675.8,
+      "p50": 688,
+      "p90": 701.2,
+      "mean": 687.7917
+     },
+     "pulled": {
+      "p10": 658.9,
+      "p50": 672,
+      "p90": 684.2,
+      "mean": 672.275
+     },
+     "freeEarned": {
+      "p10": 4142.3,
+      "p50": 4336,
+      "p90": 4562.2,
+      "mean": 4346.5833
+     },
+     "keptEarned": {
+      "p10": 2022.9,
+      "p50": 2064,
+      "p90": 2131.3,
+      "mean": 2074.1
+     },
+     "freeHeld": {
+      "p10": 74.2,
+      "p50": 456.5,
+      "p90": 1164.4,
+      "mean": 538.6667
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 13,
+      "p90": 25.8,
+      "mean": 15.5167
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.7917
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.375
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.375
+     },
+     "adPackShare": 0.0804,
+     "newShareLast10": 0.0843
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.9167
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 62,
+       "p50": 63,
+       "p90": 71.6,
+       "mean": 65.2333
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5.1,
+       "mean": 4.95
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7.2,
+       "mean": 7.05
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 141.7,
+       "p50": 703.5,
+       "p90": 978,
+       "mean": 627.1667
+      },
+      "playedDays": {
+       "p10": 9,
+       "p50": 49,
+       "p90": 68.1,
+       "mean": 43.3333
+      },
+      "calendarDays": {
+       "p10": 13,
+       "p50": 69,
+       "p90": 96.1,
+       "mean": 61.0333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.1667
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 78.7,
+       "p50": 94,
+       "p90": 116.1,
+       "mean": 95.1333
+      },
+      "playedDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.6
+      },
+      "calendarDays": {
+       "p10": 8.8,
+       "p50": 10,
+       "p90": 12,
+       "mean": 9.6333
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 904.1,
+       "p50": 1163.5,
+       "p90": 1717.2,
+       "mean": 1249.9833
+      },
+      "playedDays": {
+       "p10": 62.9,
+       "p50": 81,
+       "p90": 119.3,
+       "mean": 86.8167
+      },
+      "calendarDays": {
+       "p10": 88.8,
+       "p50": 114,
+       "p90": 167.4,
+       "mean": 121.9667
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9561,
+    0.8715,
+    0.6154,
+    0.3031,
+    0.1504,
+    0.0419
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.775,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.0833,
+    "guaranteeShareOfFullArt": 0.2217,
+    "firstFullArtPacks": {
+     "p10": 6,
+     "p50": 47,
+     "p90": 100,
+     "mean": 51.95
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 511.1,
+     "p50": 917,
+     "p90": 1506.6,
+     "mean": 982.8917
+    },
+    "days": {
+     "p10": 34.9,
+     "p50": 63,
+     "p90": 104.2,
+     "mean": 67.6667
+    }
+   }
+  },
+  {
+   "name": "invitesPerPlayer low (0)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 0,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7
+     },
+     "freeEarned": {
+      "p10": 2,
+      "p50": 6,
+      "p90": 12.1,
+      "mean": 6.9
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 2,
+      "p50": 6,
+      "p90": 12.1,
+      "mean": 6.9
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9567
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 132,
+      "p90": 137,
+      "mean": 132.5333
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 132,
+      "p90": 137,
+      "mean": 132.5333
+     },
+     "freeEarned": {
+      "p10": 26,
+      "p50": 37.5,
+      "p90": 50.1,
+      "mean": 38.05
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 101,
+      "p90": 103,
+      "mean": 101.1
+     },
+     "freeHeld": {
+      "p10": 26,
+      "p50": 37.5,
+      "p90": 50.1,
+      "mean": 38.05
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.821
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342,
+      "p50": 352,
+      "p90": 362,
+      "mean": 351.8333
+     },
+     "pulled": {
+      "p10": 338,
+      "p50": 348,
+      "p90": 358,
+      "mean": 347.7083
+     },
+     "freeEarned": {
+      "p10": 496.9,
+      "p50": 534.5,
+      "p90": 576.3,
+      "mean": 535.4833
+     },
+     "keptEarned": {
+      "p10": 360,
+      "p50": 366,
+      "p90": 373,
+      "mean": 366.2
+     },
+     "freeHeld": {
+      "p10": 10,
+      "p50": 69.5,
+      "p90": 149.3,
+      "mean": 77.9833
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.125
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.35
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4903
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 673.9,
+      "p50": 689,
+      "p90": 702.1,
+      "mean": 688.7
+     },
+     "pulled": {
+      "p10": 658,
+      "p50": 672,
+      "p90": 686.1,
+      "mean": 672.3667
+     },
+     "freeEarned": {
+      "p10": 4042.6,
+      "p50": 4207.5,
+      "p90": 4437.5,
+      "mean": 4223.7833
+     },
+     "keptEarned": {
+      "p10": 2037.9,
+      "p50": 2080.5,
+      "p90": 2120.7,
+      "mean": 2084.2333
+     },
+     "freeHeld": {
+      "p10": 44,
+      "p50": 330.5,
+      "p90": 1111.4,
+      "mean": 448.3667
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 15,
+      "p90": 35,
+      "mean": 16.3333
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 10.1,
+      "mean": 3.925
+     },
+     "days": {
+      "p10": 34,
+      "p50": 35,
+      "p90": 35,
+      "mean": 34.575
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 49,
+      "p90": 49,
+      "mean": 48.575
+     },
+     "adPackShare": 0.0807,
+     "newShareLast10": 0.0807
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.15
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 47.2,
+       "p50": 63,
+       "p90": 75.4,
+       "mean": 63.1
+      },
+      "playedDays": {
+       "p10": 3.9,
+       "p50": 5,
+       "p90": 5.1,
+       "mean": 4.7667
+      },
+      "calendarDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 7.2,
+       "mean": 6.85
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 166.6,
+       "p50": 730,
+       "p90": 1017.4,
+       "mean": 624.9
+      },
+      "playedDays": {
+       "p10": 11,
+       "p50": 50.5,
+       "p90": 71.1,
+       "mean": 43.2333
+      },
+      "calendarDays": {
+       "p10": 16,
+       "p50": 71,
+       "p90": 100.1,
+       "mean": 60.9167
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.4833
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 78.5,
+       "p50": 94,
+       "p90": 118.1,
+       "mean": 98.1167
+      },
+      "playedDays": {
+       "p10": 5.9,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.8
+      },
+      "calendarDays": {
+       "p10": 8.8,
+       "p50": 10,
+       "p90": 12,
+       "mean": 9.8833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 899.4,
+       "p50": 1198.5,
+       "p90": 1615.2,
+       "mean": 1250.7
+      },
+      "playedDays": {
+       "p10": 61.9,
+       "p50": 83.5,
+       "p90": 113,
+       "mean": 87.0167
+      },
+      "calendarDays": {
+       "p10": 86.9,
+       "p50": 117.5,
+       "p90": 159,
+       "mean": 122.1833
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9567,
+    0.8653,
+    0.6148,
+    0.3093,
+    0.1504,
+    0.0408
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.6917,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.475,
+    "guaranteeShareOfFullArt": 0.2453,
+    "firstFullArtPacks": {
+     "p10": 11.8,
+     "p50": 55.5,
+     "p90": 100,
+     "mean": 58.6833
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 512.9,
+     "p50": 957,
+     "p90": 1515.3,
+     "mean": 992.125
+    },
+    "days": {
+     "p10": 35,
+     "p50": 66,
+     "p90": 105,
+     "mean": 68.4083
+    }
+   }
+  },
+  {
+   "name": "invitesPerPlayer high (3)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 3,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6167
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6167
+     },
+     "freeEarned": {
+      "p10": 0.9,
+      "p50": 6.5,
+      "p90": 13.1,
+      "mean": 6.9167
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 0.9,
+      "p50": 6.5,
+      "p90": 13.1,
+      "mean": 6.9167
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9539
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 127,
+      "p50": 133,
+      "p90": 137.1,
+      "mean": 132.575
+     },
+     "pulled": {
+      "p10": 127,
+      "p50": 133,
+      "p90": 137.1,
+      "mean": 132.575
+     },
+     "freeEarned": {
+      "p10": 26,
+      "p50": 36.5,
+      "p90": 52,
+      "mean": 37.6
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 103,
+      "mean": 101.0583
+     },
+     "freeHeld": {
+      "p10": 26,
+      "p50": 36.5,
+      "p90": 52,
+      "mean": 37.6
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.829
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 342.9,
+      "p50": 352.5,
+      "p90": 360,
+      "mean": 351.875
+     },
+     "pulled": {
+      "p10": 338.9,
+      "p50": 348,
+      "p90": 356.1,
+      "mean": 347.825
+     },
+     "freeEarned": {
+      "p10": 497,
+      "p50": 529,
+      "p90": 559.1,
+      "mean": 530.4167
+     },
+     "keptEarned": {
+      "p10": 360,
+      "p50": 366,
+      "p90": 376,
+      "mean": 366.9667
+     },
+     "freeHeld": {
+      "p10": 9,
+      "p50": 79.5,
+      "p90": 147.1,
+      "mean": 80.8333
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.05
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.4167
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4865
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 673.9,
+      "p50": 686,
+      "p90": 701.2,
+      "mean": 687.2417
+     },
+     "pulled": {
+      "p10": 659,
+      "p50": 672,
+      "p90": 686,
+      "mean": 672.275
+     },
+     "freeEarned": {
+      "p10": 4045.8,
+      "p50": 4192.5,
+      "p90": 4417.1,
+      "mean": 4216.4917
+     },
+     "keptEarned": {
+      "p10": 1993,
+      "p50": 2040.5,
+      "p90": 2122.2,
+      "mean": 2054.9333
+     },
+     "freeHeld": {
+      "p10": 52.9,
+      "p50": 381,
+      "p90": 1147.2,
+      "mean": 501.9083
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 19.1,
+      "mean": 14.9667
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 11,
+      "mean": 4.5167
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.1417
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.1417
+     },
+     "adPackShare": 0.0794,
+     "newShareLast10": 0.078
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.5333
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 43.3,
+       "p50": 63,
+       "p90": 75.1,
+       "mean": 62.2
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.7167
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.8
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 171.2,
+       "p50": 738,
+       "p90": 1014.4,
+       "mean": 660.2667
+      },
+      "playedDays": {
+       "p10": 11,
+       "p50": 51,
+       "p90": 70.1,
+       "mean": 45.6
+      },
+      "calendarDays": {
+       "p10": 16,
+       "p50": 71.5,
+       "p90": 98.2,
+       "mean": 64.2333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.8833
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 79.9,
+       "p50": 94,
+       "p90": 115.5,
+       "mean": 96.7167
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.7333
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 9.7833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 946.5,
+       "p50": 1221,
+       "p90": 1843.2,
+       "mean": 1324.0667
+      },
+      "playedDays": {
+       "p10": 65.9,
+       "p50": 84.5,
+       "p90": 128.3,
+       "mean": 91.8167
+      },
+      "calendarDays": {
+       "p10": 92.8,
+       "p50": 118.5,
+       "p90": 180.4,
+       "mean": 128.9333
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9539,
+    0.8663,
+    0.615,
+    0.3066,
+    0.1505,
+    0.0399
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.8,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.2,
+    "guaranteeShareOfFullArt": 0.217,
+    "firstFullArtPacks": {
+     "p10": 7,
+     "p50": 47.5,
+     "p90": 100,
+     "mean": 50.775
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 511.1,
+     "p50": 974.5,
+     "p90": 1676.3,
+     "mean": 1032.5667
+    },
+    "days": {
+     "p10": 34.9,
+     "p50": 67,
+     "p90": 116,
+     "mean": 71.0417
+    }
+   }
+  },
+  {
+   "name": "daysPerWeek low (3)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 3
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.5833
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.5833
+     },
+     "freeEarned": {
+      "p10": 2,
+      "p50": 7,
+      "p90": 13,
+      "mean": 7.4167
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 2,
+      "p50": 7,
+      "p90": 13,
+      "mean": 7.4167
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9528
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 126,
+      "p50": 132,
+      "p90": 137,
+      "mean": 131.975
+     },
+     "pulled": {
+      "p10": 126,
+      "p50": 132,
+      "p90": 137,
+      "mean": 131.975
+     },
+     "freeEarned": {
+      "p10": 27,
+      "p50": 38,
+      "p90": 51,
+      "mean": 38.8
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.875
+     },
+     "freeHeld": {
+      "p10": 27,
+      "p50": 38,
+      "p90": 51,
+      "mean": 38.8
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 5,
+      "p50": 5,
+      "p90": 5,
+      "mean": 5
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8262
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 340,
+      "p50": 351,
+      "p90": 361,
+      "mean": 350.6
+     },
+     "pulled": {
+      "p10": 336,
+      "p50": 346,
+      "p90": 356,
+      "mean": 346.425
+     },
+     "freeEarned": {
+      "p10": 506.9,
+      "p50": 533,
+      "p90": 565.1,
+      "mean": 535.825
+     },
+     "keptEarned": {
+      "p10": 360,
+      "p50": 365,
+      "p90": 373,
+      "mean": 366.6167
+     },
+     "freeHeld": {
+      "p10": 14.6,
+      "p50": 67,
+      "p90": 143,
+      "mean": 77.4917
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.175
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3917
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 17,
+      "p50": 17,
+      "p90": 17,
+      "mean": 17
+     },
+     "adPackShare": 0.0601,
+     "newShareLast10": 0.4895
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674,
+      "p50": 688,
+      "p90": 702,
+      "mean": 687.6
+     },
+     "pulled": {
+      "p10": 660,
+      "p50": 673,
+      "p90": 685.1,
+      "mean": 673.275
+     },
+     "freeEarned": {
+      "p10": 4024.3,
+      "p50": 4206.5,
+      "p90": 4405,
+      "mean": 4207.6917
+     },
+     "keptEarned": {
+      "p10": 2023,
+      "p50": 2069,
+      "p90": 2112.1,
+      "mean": 2070.6167
+     },
+     "freeHeld": {
+      "p10": 84.2,
+      "p50": 527.5,
+      "p90": 1305.9,
+      "mean": 606.4417
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 17,
+      "mean": 14.325
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 5,
+      "p90": 12,
+      "mean": 5.4667
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3417
+     },
+     "calendar": {
+      "p10": 80,
+      "p50": 80,
+      "p90": 82,
+      "mean": 80.6833
+     },
+     "adPackShare": 0.0803,
+     "newShareLast10": 0.081
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 30,
+      "p90": 35,
+      "mean": 29.1167
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 48,
+       "p50": 63,
+       "p90": 91,
+       "mean": 66.3
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 6,
+       "mean": 5
+      },
+      "calendarDays": {
+       "p10": 10,
+       "p50": 12,
+       "p90": 14,
+       "mean": 11.9667
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 243.2,
+       "p50": 724,
+       "p90": 1004.9,
+       "mean": 721.1667
+      },
+      "playedDays": {
+       "p10": 16.7,
+       "p50": 50.5,
+       "p90": 70.1,
+       "mean": 49.9
+      },
+      "calendarDays": {
+       "p10": 39.3,
+       "p50": 118.5,
+       "p90": 164.2,
+       "mean": 116.8333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.95
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 86.6,
+       "p50": 94,
+       "p90": 108.3,
+       "mean": 94.75
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.6833
+      },
+      "calendarDays": {
+       "p10": 14,
+       "p50": 17,
+       "p90": 17,
+       "mean": 16.0667
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 921.5,
+       "p50": 1133.5,
+       "p90": 1828.7,
+       "mean": 1235.5333
+      },
+      "playedDays": {
+       "p10": 63.9,
+       "p50": 79,
+       "p90": 127.1,
+       "mean": 85.8333
+      },
+      "calendarDays": {
+       "p10": 149.7,
+       "p50": 185,
+       "p90": 297.2,
+       "mean": 200.6167
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9528,
+    0.8616,
+    0.6127,
+    0.303,
+    0.1521,
+    0.0415
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7917,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.4333,
+    "guaranteeShareOfFullArt": 0.2387,
+    "firstFullArtPacks": {
+     "p10": 8.8,
+     "p50": 42.5,
+     "p90": 100,
+     "mean": 52.4917
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 514,
+     "p50": 958.5,
+     "p90": 1576.5,
+     "mean": 1009.525
+    },
+    "days": {
+     "p10": 35,
+     "p50": 66,
+     "p90": 109,
+     "mean": 69.5417
+    }
+   }
+  },
+  {
+   "name": "daysPerWeek high (7)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 7
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6667
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6667
+     },
+     "freeEarned": {
+      "p10": 1.9,
+      "p50": 6.5,
+      "p90": 12.1,
+      "mean": 7.2083
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1.9,
+      "p50": 6.5,
+      "p90": 12.1,
+      "mean": 7.2083
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9556
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 134,
+      "p90": 137,
+      "mean": 133.4167
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 134,
+      "p90": 137,
+      "mean": 133.4167
+     },
+     "freeEarned": {
+      "p10": 27,
+      "p50": 37,
+      "p90": 50,
+      "mean": 37.25
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 101,
+      "p90": 102,
+      "mean": 100.9583
+     },
+     "freeHeld": {
+      "p10": 27,
+      "p50": 37,
+      "p90": 50,
+      "mean": 37.25
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8342
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 343.9,
+      "p50": 353,
+      "p90": 364.1,
+      "mean": 353.225
+     },
+     "pulled": {
+      "p10": 339,
+      "p50": 349,
+      "p90": 360.1,
+      "mean": 349.125
+     },
+     "freeEarned": {
+      "p10": 495.9,
+      "p50": 527,
+      "p90": 571.1,
+      "mean": 531.0333
+     },
+     "keptEarned": {
+      "p10": 359.9,
+      "p50": 366,
+      "p90": 375.1,
+      "mean": 367.0167
+     },
+     "freeHeld": {
+      "p10": 15,
+      "p50": 74,
+      "p90": 148,
+      "mean": 80.2
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.1
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3833
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4928
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 676,
+      "p50": 688,
+      "p90": 703,
+      "mean": 688.1667
+     },
+     "pulled": {
+      "p10": 659,
+      "p50": 672,
+      "p90": 685.2,
+      "mean": 671.7333
+     },
+     "freeEarned": {
+      "p10": 4026.3,
+      "p50": 4191,
+      "p90": 4443.1,
+      "mean": 4213.8167
+     },
+     "keptEarned": {
+      "p10": 2025.9,
+      "p50": 2060,
+      "p90": 2128.1,
+      "mean": 2071.875
+     },
+     "freeHeld": {
+      "p10": 50.6,
+      "p50": 338.5,
+      "p90": 1080.4,
+      "mean": 480.0667
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14.5,
+      "p90": 34,
+      "mean": 16.4333
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 10.2,
+      "mean": 4.2167
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3
+     },
+     "calendar": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3
+     },
+     "adPackShare": 0.0804,
+     "newShareLast10": 0.0772
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 28,
+      "p90": 35,
+      "mean": 26
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 48,
+       "p50": 63,
+       "p90": 79.1,
+       "mean": 63.4667
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.75
+      },
+      "calendarDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 6,
+       "mean": 4.75
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 166.9,
+       "p50": 633,
+       "p90": 1079.5,
+       "mean": 613.8833
+      },
+      "playedDays": {
+       "p10": 11,
+       "p50": 43.5,
+       "p90": 74.3,
+       "mean": 42.4333
+      },
+      "calendarDays": {
+       "p10": 11,
+       "p50": 43.5,
+       "p90": 74.3,
+       "mean": 42.4333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.8667
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 75.3,
+       "p50": 96,
+       "p90": 117.1,
+       "mean": 97
+      },
+      "playedDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 939,
+       "p50": 1149,
+       "p90": 1723.6,
+       "mean": 1259.55
+      },
+      "playedDays": {
+       "p10": 64.9,
+       "p50": 79.5,
+       "p90": 119.5,
+       "mean": 87.55
+      },
+      "calendarDays": {
+       "p10": 64.9,
+       "p50": 79.5,
+       "p90": 119.5,
+       "mean": 87.55
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9556,
+    0.8729,
+    0.6163,
+    0.3057,
+    0.1496,
+    0.0405
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7833,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.0917,
+    "guaranteeShareOfFullArt": 0.2126,
+    "firstFullArtPacks": {
+     "p10": 6,
+     "p50": 46,
+     "p90": 100,
+     "mean": 48.8
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 502,
+     "p50": 985.5,
+     "p90": 1535.6,
+     "mean": 992.875
+    },
+    "days": {
+     "p10": 34,
+     "p50": 68,
+     "p90": 106.1,
+     "mean": 68.3917
+    }
+   }
+  },
+  {
+   "name": "all low",
+   "behaviour": {
+    "sessionsPerDay": 1,
+    "adsPerDay": 0,
+    "bonusPerDay": 0,
+    "waitRoundsPerDay": 0,
+    "waitWinRate": 0.25,
+    "invitesPerPlayer": 0,
+    "daysPerWeek": 3
+   },
+   "players": 480,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6833
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.6833
+     },
+     "freeEarned": {
+      "p10": 0,
+      "p50": 2,
+      "p90": 5,
+      "mean": 2.0479
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 0,
+      "p50": 2,
+      "p90": 5,
+      "mean": 2.0479
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9561
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 127,
+      "p50": 132,
+      "p90": 136,
+      "mean": 131.475
+     },
+     "pulled": {
+      "p10": 127,
+      "p50": 132,
+      "p90": 136,
+      "mean": 131.4375
+     },
+     "freeEarned": {
+      "p10": 71,
+      "p50": 80,
+      "p90": 92,
+      "mean": 81.3042
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 69,
+      "p50": 79,
+      "p90": 91,
+      "mean": 77.5542
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0.0375
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 4,
+      "p50": 4,
+      "p90": 4,
+      "mean": 4
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.8136
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 338.9,
+      "p50": 348,
+      "p90": 358,
+      "mean": 347.9188
+     },
+     "pulled": {
+      "p10": 334,
+      "p50": 344,
+      "p90": 354,
+      "mean": 343.8958
+     },
+     "freeEarned": {
+      "p10": 491,
+      "p50": 522,
+      "p90": 557.1,
+      "mean": 524.0854
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 15,
+      "p50": 77,
+      "p90": 147,
+      "mean": 81.4813
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.0229
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.375
+     },
+     "days": {
+      "p10": 12,
+      "p50": 12,
+      "p90": 13,
+      "mean": 12.1542
+     },
+     "calendar": {
+      "p10": 28,
+      "p50": 28,
+      "p90": 31,
+      "mean": 28.4625
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.4872
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 673,
+      "p50": 686,
+      "p90": 699,
+      "mean": 686.0583
+     },
+     "pulled": {
+      "p10": 656,
+      "p50": 671,
+      "p90": 684,
+      "mean": 670.7
+     },
+     "freeEarned": {
+      "p10": 4194.8,
+      "p50": 4391,
+      "p90": 4628.5,
+      "mean": 4395.6208
+     },
+     "keptEarned": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "freeHeld": {
+      "p10": 42.8,
+      "p50": 458,
+      "p90": 1286.3,
+      "mean": 561.4542
+     },
+     "crafted": {
+      "p10": 8,
+      "p50": 13,
+      "p90": 35,
+      "mean": 15.3583
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 12,
+      "mean": 5.0563
+     },
+     "days": {
+      "p10": 69,
+      "p50": 69,
+      "p90": 69,
+      "mean": 69
+     },
+     "calendar": {
+      "p10": 161,
+      "p50": 161,
+      "p90": 161,
+      "mean": 161
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.0765
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 28,
+      "p90": 35,
+      "mean": 27.4875
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 35,
+       "p50": 43.5,
+       "p90": 52,
+       "mean": 44.6583
+      },
+      "playedDays": {
+       "p10": 5,
+       "p50": 6,
+       "p90": 7,
+       "mean": 5.9208
+      },
+      "calendarDays": {
+       "p10": 12,
+       "p50": 14,
+       "p90": 17,
+       "mean": 14.1792
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 137,
+       "p50": 602,
+       "p90": 899.3,
+       "mean": 562.35
+      },
+      "playedDays": {
+       "p10": 18,
+       "p50": 84,
+       "p90": 126.1,
+       "mean": 78.3708
+      },
+      "calendarDays": {
+       "p10": 42,
+       "p50": 196,
+       "p90": 294.3,
+       "mean": 183.2083
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.4
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 64,
+       "p50": 93,
+       "p90": 110,
+       "mean": 88.275
+      },
+      "playedDays": {
+       "p10": 7,
+       "p50": 12,
+       "p90": 14,
+       "mean": 11.025
+      },
+      "calendarDays": {
+       "p10": 17,
+       "p50": 28,
+       "p90": 33,
+       "mean": 26.0375
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 812.1,
+       "p50": 1090,
+       "p90": 1581.1,
+       "mean": 1154.9958
+      },
+      "playedDays": {
+       "p10": 113.9,
+       "p50": 154,
+       "p90": 224,
+       "mean": 163.0125
+      },
+      "calendarDays": {
+       "p10": 265.8,
+       "p50": 360,
+       "p90": 523,
+       "mean": 380.7
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9561,
+    0.8563,
+    0.607,
+    0.3087,
+    0.1516,
+    0.0438
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.775,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 3.9375,
+    "guaranteeShareOfFullArt": 0.2317,
+    "firstFullArtPacks": {
+     "p10": 7,
+     "p50": 50.5,
+     "p90": 100,
+     "mean": 53.6313
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 500,
+     "p50": 864,
+     "p90": 1396,
+     "mean": 907.1521
+    },
+    "days": {
+     "p10": 69,
+     "p50": 121,
+     "p90": 197,
+     "mean": 127.1646
+    }
+   }
+  },
+  {
+   "name": "all high",
+   "behaviour": {
+    "sessionsPerDay": 4,
+    "adsPerDay": 3,
+    "bonusPerDay": 3,
+    "waitRoundsPerDay": 3,
+    "waitWinRate": 0.8,
+    "invitesPerPlayer": 3,
+    "daysPerWeek": 7
+   },
+   "players": 480,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7396
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.7396
+     },
+     "freeEarned": {
+      "p10": 10,
+      "p50": 15,
+      "p90": 19,
+      "mean": 14.0375
+     },
+     "keptEarned": {
+      "p10": 150,
+      "p50": 150,
+      "p90": 150,
+      "mean": 150
+     },
+     "freeHeld": {
+      "p10": 10,
+      "p50": 15,
+      "p90": 19,
+      "mean": 14.0375
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.958
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.4
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.3979
+     },
+     "freeEarned": {
+      "p10": 25,
+      "p50": 34,
+      "p90": 47,
+      "mean": 35.3792
+     },
+     "keptEarned": {
+      "p10": 152,
+      "p50": 154,
+      "p90": 159,
+      "mean": 155.0729
+     },
+     "freeHeld": {
+      "p10": 24.9,
+      "p50": 34,
+      "p90": 47,
+      "mean": 35.1708
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0.0021
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "adPackShare": 0.0981,
+     "newShareLast10": 0.8216
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 343,
+      "p50": 352,
+      "p90": 362,
+      "mean": 352.6521
+     },
+     "pulled": {
+      "p10": 339.9,
+      "p50": 350,
+      "p90": 360,
+      "mean": 350
+     },
+     "freeEarned": {
+      "p10": 300.9,
+      "p50": 331,
+      "p90": 368,
+      "mean": 332.6417
+     },
+     "keptEarned": {
+      "p10": 618,
+      "p50": 625,
+      "p90": 639.1,
+      "mean": 627.6396
+     },
+     "freeHeld": {
+      "p10": 11,
+      "p50": 48.5,
+      "p90": 125.1,
+      "mean": 60.6625
+     },
+     "crafted": {
+      "p10": 2,
+      "p50": 3,
+      "p90": 3,
+      "mean": 2.6521
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.2125
+     },
+     "days": {
+      "p10": 4,
+      "p50": 4,
+      "p90": 4,
+      "mean": 4
+     },
+     "calendar": {
+      "p10": 4,
+      "p50": 4,
+      "p90": 4,
+      "mean": 4
+     },
+     "adPackShare": 0.0903,
+     "newShareLast10": 0.4916
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 675,
+      "p50": 687,
+      "p90": 702,
+      "mean": 687.4021
+     },
+     "pulled": {
+      "p10": 658,
+      "p50": 673,
+      "p90": 687,
+      "mean": 672.4438
+     },
+     "freeEarned": {
+      "p10": 3918.9,
+      "p50": 4123.5,
+      "p90": 4315.8,
+      "mean": 4121.7375
+     },
+     "keptEarned": {
+      "p10": 2986,
+      "p50": 3047,
+      "p90": 3156.2,
+      "mean": 3060.7188
+     },
+     "freeHeld": {
+      "p10": 55.8,
+      "p50": 432,
+      "p90": 1153.1,
+      "mean": 495.4875
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 19.1,
+      "mean": 14.9583
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.4375
+     },
+     "days": {
+      "p10": 17,
+      "p50": 17,
+      "p90": 17,
+      "mean": 17
+     },
+     "calendar": {
+      "p10": 17,
+      "p50": 17,
+      "p90": 17,
+      "mean": 17
+     },
+     "adPackShare": 0.1159,
+     "newShareLast10": 0.0777
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 28.0583
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 60,
+       "p50": 74,
+       "p90": 99,
+       "mean": 78.6667
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 3,
+       "p90": 4,
+       "mean": 3.3208
+      },
+      "calendarDays": {
+       "p10": 3,
+       "p50": 3,
+       "p90": 4,
+       "mean": 3.3208
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 208.9,
+       "p50": 771.5,
+       "p90": 1129.5,
+       "mean": 745.8333
+      },
+      "playedDays": {
+       "p10": 7,
+       "p50": 27,
+       "p90": 39,
+       "mean": 25.875
+      },
+      "calendarDays": {
+       "p10": 7,
+       "p50": 27,
+       "p90": 39,
+       "mean": 25.875
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.0667
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 95,
+       "p50": 119,
+       "p90": 134.1,
+       "mean": 115.0667
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.5208
+      },
+      "calendarDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.5208
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 932.7,
+       "p50": 1246.5,
+       "p90": 1851.3,
+       "mean": 1317.4958
+      },
+      "playedDays": {
+       "p10": 32,
+       "p50": 43,
+       "p90": 64.1,
+       "mean": 45.5667
+      },
+      "calendarDays": {
+       "p10": 32,
+       "p50": 43,
+       "p90": 64.1,
+       "mean": 45.5667
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.958,
+    0.8722,
+    0.6189,
+    0.3008,
+    0.1499,
+    0.0395
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7958,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.3833,
+    "guaranteeShareOfFullArt": 0.2131,
+    "firstFullArtPacks": {
+     "p10": 7,
+     "p50": 41,
+     "p90": 100,
+     "mean": 48.8646
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 508.9,
+     "p50": 1050.5,
+     "p90": 1668.7,
+     "mean": 1074.425
+    },
+    "days": {
+     "p10": 17,
+     "p50": 36,
+     "p90": 57,
+     "mean": 36.6583
+    }
+   }
+  },
+  {
+   "name": "control: never crafts",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 480,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.65
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.65
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.0333
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12,
+      "mean": 7.0333
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.955
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.7563
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 137,
+      "mean": 132.7563
+     },
+     "freeEarned": {
+      "p10": 26,
+      "p50": 37,
+      "p90": 53,
+      "mean": 38.9042
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 102,
+      "mean": 100.875
+     },
+     "freeHeld": {
+      "p10": 26,
+      "p50": 37,
+      "p90": 53,
+      "mean": 38.9042
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0.0021
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8258
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 340,
+      "p50": 350,
+      "p90": 360,
+      "mean": 349.6604
+     },
+     "pulled": {
+      "p10": 340,
+      "p50": 350,
+      "p90": 360,
+      "mean": 349.6604
+     },
+     "freeEarned": {
+      "p10": 498,
+      "p50": 531.5,
+      "p90": 568,
+      "mean": 533.0729
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 374.1,
+      "mean": 366.3979
+     },
+     "freeHeld": {
+      "p10": 498,
+      "p50": 531.5,
+      "p90": 568,
+      "mean": 533.0729
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 4,
+      "p50": 5,
+      "p90": 5,
+      "mean": 4.9167
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4917
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 668,
+      "p50": 681.5,
+      "p90": 695.1,
+      "mean": 682.1146
+     },
+     "pulled": {
+      "p10": 668,
+      "p50": 681.5,
+      "p90": 695.1,
+      "mean": 682.1146
+     },
+     "freeEarned": {
+      "p10": 4003,
+      "p50": 4201.5,
+      "p90": 4418.1,
+      "mean": 4210.375
+     },
+     "keptEarned": {
+      "p10": 2023,
+      "p50": 2069,
+      "p90": 2135.1,
+      "mean": 2074.6604
+     },
+     "freeHeld": {
+      "p10": 4003,
+      "p50": 4201.5,
+      "p90": 4418.1,
+      "mean": 4210.375
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 30,
+      "p50": 32,
+      "p90": 34,
+      "mean": 32.2396
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.4042
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.4042
+     },
+     "adPackShare": 0.0804,
+     "newShareLast10": 0.0833
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.8708
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 78.8,
+       "p50": 144,
+       "p90": 342.1,
+       "mean": 182.9708
+      },
+      "playedDays": {
+       "p10": 5.9,
+       "p50": 10,
+       "p90": 24,
+       "mean": 12.6917
+      },
+      "calendarDays": {
+       "p10": 8.8,
+       "p50": 14,
+       "p90": 34,
+       "mean": 18.1458
+      }
+     },
+     "fullSet": {
+      "done": 0.4958,
+      "packs": {
+       "p10": 378.4,
+       "p50": 1201,
+       "p90": 2292.6,
+       "mean": 1250.2101
+      },
+      "playedDays": {
+       "p10": 26,
+       "p50": 84,
+       "p90": 159.2,
+       "mean": 87.042
+      },
+      "calendarDays": {
+       "p10": 37,
+       "p50": 118,
+       "p90": 223.2,
+       "mean": 122.2941
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.5333
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 166.9,
+       "p50": 284,
+       "p90": 514.4,
+       "mean": 320.9333
+      },
+      "playedDays": {
+       "p10": 11,
+       "p50": 19,
+       "p90": 36,
+       "mean": 22.1625
+      },
+      "calendarDays": {
+       "p10": 16,
+       "p50": 27,
+       "p90": 51,
+       "mean": 31.4125
+      }
+     },
+     "fullSet": {
+      "done": 0.1417,
+      "packs": {
+       "p10": 1509,
+       "p50": 2042,
+       "p90": 2446,
+       "mean": 2017.9412
+      },
+      "playedDays": {
+       "p10": 105.2,
+       "p50": 142.5,
+       "p90": 170,
+       "mean": 140.4412
+      },
+      "calendarDays": {
+       "p10": 147.8,
+       "p50": 200,
+       "p90": 238,
+       "mean": 197
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.955,
+    0.8676,
+    0.6197,
+    0.3115,
+    0.1544,
+    0.0251
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7563,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 9.2604,
+    "guaranteeShareOfFullArt": 0.2253,
+    "firstFullArtPacks": {
+     "p10": 8,
+     "p50": 50,
+     "p90": 100,
+     "mean": 53.1083
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 969.5,
+     "p50": 2500,
+     "p90": 2500,
+     "mean": 2167.4
+    },
+    "days": {
+     "p10": 66.9,
+     "p50": 174,
+     "p90": 174,
+     "mean": 150.5896
+    }
+   }
+  },
+  {
+   "name": "control: bias 0.35 from pack 1 (before the upgrade)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 19,
+      "p50": 22,
+      "p90": 24,
+      "mean": 21.7167
+     },
+     "pulled": {
+      "p10": 19,
+      "p50": 22,
+      "p90": 24,
+      "mean": 21.7167
+     },
+     "freeEarned": {
+      "p10": 11,
+      "p50": 19,
+      "p90": 30,
+      "mean": 19.7083
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 11,
+      "p50": 19,
+      "p90": 30,
+      "mean": 19.7083
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.7239
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 90,
+      "p50": 96,
+      "p90": 103.1,
+      "mean": 96.2167
+     },
+     "pulled": {
+      "p10": 89,
+      "p50": 95,
+      "p90": 102.1,
+      "mean": 95.2833
+     },
+     "freeEarned": {
+      "p10": 100.9,
+      "p50": 124,
+      "p90": 166.2,
+      "mean": 128.325
+     },
+     "keptEarned": {
+      "p10": 101,
+      "p50": 103,
+      "p90": 107,
+      "mean": 103.9
+     },
+     "freeHeld": {
+      "p10": 5,
+      "p50": 28,
+      "p90": 83.3,
+      "mean": 34.9917
+     },
+     "crafted": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 0.9333
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.5747
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 259.9,
+      "p50": 271.5,
+      "p90": 283,
+      "mean": 271
+     },
+     "pulled": {
+      "p10": 253,
+      "p50": 265,
+      "p90": 276,
+      "mean": 264.5167
+     },
+     "freeEarned": {
+      "p10": 726.2,
+      "p50": 784.5,
+      "p90": 861.1,
+      "mean": 790.525
+     },
+     "keptEarned": {
+      "p10": 369,
+      "p50": 381,
+      "p90": 410.1,
+      "mean": 385.35
+     },
+     "freeHeld": {
+      "p10": 11,
+      "p50": 67.5,
+      "p90": 133.4,
+      "mean": 76.3583
+     },
+     "crafted": {
+      "p10": 5,
+      "p50": 6.5,
+      "p90": 8,
+      "mean": 6.4833
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.3417
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 6.9917
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 9.9917
+     },
+     "adPackShare": 0.0614,
+     "newShareLast10": 0.4075
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 656.9,
+      "p50": 672,
+      "p90": 682.3,
+      "mean": 670.7667
+     },
+     "pulled": {
+      "p10": 641,
+      "p50": 654.5,
+      "p90": 664.1,
+      "mean": 653.4667
+     },
+     "freeEarned": {
+      "p10": 4165.3,
+      "p50": 4310.5,
+      "p90": 4516.8,
+      "mean": 4327.2333
+     },
+     "keptEarned": {
+      "p10": 2020,
+      "p50": 2066,
+      "p90": 2143,
+      "mean": 2073.6
+     },
+     "freeHeld": {
+      "p10": 79.9,
+      "p50": 438,
+      "p90": 1166.5,
+      "mean": 521.8167
+     },
+     "crafted": {
+      "p10": 11,
+      "p50": 16,
+      "p90": 21.1,
+      "mean": 17.3
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 4,
+      "p90": 11,
+      "mean": 4.7
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3417
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.3417
+     },
+     "adPackShare": 0.0803,
+     "newShareLast10": 0.088
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 32,
+      "p90": 35,
+      "mean": 28.6
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 43.2,
+       "p50": 63,
+       "p90": 68,
+       "mean": 59.2
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.4833
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.5167
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 201.8,
+       "p50": 783,
+       "p90": 1037.1,
+       "mean": 716.65
+      },
+      "playedDays": {
+       "p10": 13.8,
+       "p50": 54.5,
+       "p90": 72.1,
+       "mean": 49.5833
+      },
+      "calendarDays": {
+       "p10": 19.7,
+       "p50": 76.5,
+       "p90": 101.2,
+       "mean": 69.75
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.85
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 82,
+       "p50": 94.5,
+       "p90": 122,
+       "mean": 99.6833
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9333
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.1
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 925.7,
+       "p50": 1239.5,
+       "p90": 1709,
+       "mean": 1321.8
+      },
+      "playedDays": {
+       "p10": 64,
+       "p50": 86,
+       "p90": 118.6,
+       "mean": 91.8333
+      },
+      "calendarDays": {
+       "p10": 90,
+       "p50": 121,
+       "p90": 166.8,
+       "mean": 129.0167
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.7239,
+    0.6131,
+    0.4835,
+    0.372,
+    0.1801,
+    0.0437
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.7833,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 4.3,
+    "guaranteeShareOfFullArt": 0.2171,
+    "firstFullArtPacks": {
+     "p10": 8.9,
+     "p50": 47.5,
+     "p90": 100,
+     "mean": 51.7
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 570.7,
+     "p50": 1007,
+     "p90": 1629.7,
+     "mean": 1052.7667
+    },
+    "days": {
+     "p10": 38.9,
+     "p50": 69.5,
+     "p90": 112.1,
+     "mean": 72.5667
+    }
+   }
+  },
+  {
+   "name": "control: no Full Art guarantee",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.4917
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.4917
+     },
+     "freeEarned": {
+      "p10": 1.9,
+      "p50": 6,
+      "p90": 12,
+      "mean": 6.875
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1.9,
+      "p50": 6,
+      "p90": 12,
+      "mean": 6.875
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9497
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.1083
+     },
+     "pulled": {
+      "p10": 129,
+      "p50": 133,
+      "p90": 138,
+      "mean": 133.1083
+     },
+     "freeEarned": {
+      "p10": 24.9,
+      "p50": 36,
+      "p90": 51,
+      "mean": 36.7917
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 100,
+      "p90": 103,
+      "mean": 101.0917
+     },
+     "freeHeld": {
+      "p10": 24.9,
+      "p50": 36,
+      "p90": 51,
+      "mean": 36.7917
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.837
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 343.9,
+      "p50": 352,
+      "p90": 362,
+      "mean": 352.1167
+     },
+     "pulled": {
+      "p10": 339.9,
+      "p50": 348,
+      "p90": 357,
+      "mean": 347.9583
+     },
+     "freeEarned": {
+      "p10": 503,
+      "p50": 531,
+      "p90": 571.1,
+      "mean": 535.6583
+     },
+     "keptEarned": {
+      "p10": 359,
+      "p50": 365,
+      "p90": 375,
+      "mean": 365.8167
+     },
+     "freeHeld": {
+      "p10": 13.9,
+      "p50": 65,
+      "p90": 148.8,
+      "mean": 76.075
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 4.1583
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.325
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4847
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 674,
+      "p50": 686,
+      "p90": 696.1,
+      "mean": 686.25
+     },
+     "pulled": {
+      "p10": 658.9,
+      "p50": 673,
+      "p90": 685,
+      "mean": 672.075
+     },
+     "freeEarned": {
+      "p10": 4005.8,
+      "p50": 4225.5,
+      "p90": 4370.5,
+      "mean": 4216.5333
+     },
+     "keptEarned": {
+      "p10": 2023.9,
+      "p50": 2065.5,
+      "p90": 2139.2,
+      "mean": 2073.9917
+     },
+     "freeHeld": {
+      "p10": 54.7,
+      "p50": 385,
+      "p90": 1242.4,
+      "mean": 535.2833
+     },
+     "crafted": {
+      "p10": 8,
+      "p50": 13,
+      "p90": 18.1,
+      "mean": 14.175
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 12,
+      "mean": 4.7583
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.2583
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.2583
+     },
+     "adPackShare": 0.0806,
+     "newShareLast10": 0.0743
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 17,
+      "p50": 30,
+      "p90": 35,
+      "mean": 28.6
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 48,
+       "p50": 63,
+       "p90": 70,
+       "mean": 62.0833
+      },
+      "playedDays": {
+       "p10": 4,
+       "p50": 5,
+       "p90": 5,
+       "mean": 4.6833
+      },
+      "calendarDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 7,
+       "mean": 6.7
+      }
+     },
+     "fullSet": {
+      "done": 0.8167,
+      "packs": {
+       "p10": 188.6,
+       "p50": 1569,
+       "p90": 2303.4,
+       "mean": 1426.9388
+      },
+      "playedDays": {
+       "p10": 13,
+       "p50": 109,
+       "p90": 160,
+       "mean": 99.102
+      },
+      "calendarDays": {
+       "p10": 19,
+       "p50": 153,
+       "p90": 224,
+       "mean": 139.2041
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 58.3
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 82.8,
+       "p50": 96,
+       "p90": 122.3,
+       "mean": 100.7333
+      },
+      "playedDays": {
+       "p10": 6,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.9833
+      },
+      "calendarDays": {
+       "p10": 9,
+       "p50": 10,
+       "p90": 12,
+       "mean": 10.15
+      }
+     },
+     "fullSet": {
+      "done": 0.2667,
+      "packs": {
+       "p10": 1910.5,
+       "p50": 2145,
+       "p90": 2444,
+       "mean": 2121.4375
+      },
+      "playedDays": {
+       "p10": 133,
+       "p50": 149.5,
+       "p90": 170.5,
+       "mean": 147.75
+      },
+      "calendarDays": {
+       "p10": 186.5,
+       "p50": 209.5,
+       "p90": 239,
+       "mean": 207.1875
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9497,
+    0.8718,
+    0.6139,
+    0.3047,
+    0.1505,
+    0.0247
+   ],
+   "fullArt": {
+    "firstBy100": 0.7417,
+    "naturalFirstBefore100": 0.7417,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 0,
+    "guaranteeShareOfFullArt": 0,
+    "firstFullArtPacks": {
+     "p10": 13,
+     "p50": 50,
+     "p90": 167.3,
+     "mean": 73.7417
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 899.4,
+     "p50": 2397,
+     "p90": 2500,
+     "mean": 2038.6167
+    },
+    "days": {
+     "p10": 61.8,
+     "p50": 166.5,
+     "p90": 174,
+     "mean": 141.4667
+    }
+   }
+  },
+  {
+   "name": "control: Full Art guarantee at 50 packs (NOT the contract, a what-if)",
+   "behaviour": {
+    "sessionsPerDay": 2,
+    "adsPerDay": 1,
+    "bonusPerDay": 1,
+    "waitRoundsPerDay": 2,
+    "waitWinRate": 0.5,
+    "invitesPerPlayer": 1,
+    "daysPerWeek": 5
+   },
+   "players": 120,
+   "checkpoints": {
+    "6": {
+     "reached": 1,
+     "distinct": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.5917
+     },
+     "pulled": {
+      "p10": 27,
+      "p50": 29,
+      "p90": 30,
+      "mean": 28.5917
+     },
+     "freeEarned": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12.1,
+      "mean": 7.525
+     },
+     "keptEarned": {
+      "p10": 50,
+      "p50": 50,
+      "p90": 50,
+      "mean": 50
+     },
+     "freeHeld": {
+      "p10": 1,
+      "p50": 7,
+      "p90": 12.1,
+      "mean": 7.525
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 1,
+      "p50": 1,
+      "p90": 1,
+      "mean": 1
+     },
+     "calendar": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "adPackShare": 0,
+     "newShareLast10": 0.9531
+    },
+    "30": {
+     "reached": 1,
+     "distinct": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138.1,
+      "mean": 133
+     },
+     "pulled": {
+      "p10": 128,
+      "p50": 133,
+      "p90": 138.1,
+      "mean": 133
+     },
+     "freeEarned": {
+      "p10": 28,
+      "p50": 38,
+      "p90": 53,
+      "mean": 38.675
+     },
+     "keptEarned": {
+      "p10": 100,
+      "p50": 101,
+      "p90": 102,
+      "mean": 101.0667
+     },
+     "freeHeld": {
+      "p10": 28,
+      "p50": 38,
+      "p90": 53,
+      "mean": 38.675
+     },
+     "crafted": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 0,
+      "mean": 0
+     },
+     "days": {
+      "p10": 2,
+      "p50": 2,
+      "p90": 2,
+      "mean": 2
+     },
+     "calendar": {
+      "p10": 3,
+      "p50": 3,
+      "p90": 3,
+      "mean": 3
+     },
+     "adPackShare": 0.0333,
+     "newShareLast10": 0.8398
+    },
+    "100": {
+     "reached": 1,
+     "distinct": {
+      "p10": 344,
+      "p50": 352,
+      "p90": 363.1,
+      "mean": 353.4
+     },
+     "pulled": {
+      "p10": 340,
+      "p50": 348,
+      "p90": 359,
+      "mean": 349.4083
+     },
+     "freeEarned": {
+      "p10": 494.9,
+      "p50": 532,
+      "p90": 569,
+      "mean": 531.0917
+     },
+     "keptEarned": {
+      "p10": 360,
+      "p50": 365,
+      "p90": 374,
+      "mean": 366.0833
+     },
+     "freeHeld": {
+      "p10": 12.9,
+      "p50": 88.5,
+      "p90": 175,
+      "mean": 92.7583
+     },
+     "crafted": {
+      "p10": 3,
+      "p50": 4,
+      "p90": 5,
+      "mean": 3.9917
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 0,
+      "p90": 1,
+      "mean": 0.4917
+     },
+     "days": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 7
+     },
+     "calendar": {
+      "p10": 10,
+      "p50": 10,
+      "p90": 10,
+      "mean": 10
+     },
+     "adPackShare": 0.06,
+     "newShareLast10": 0.4908
+    },
+    "500": {
+     "reached": 1,
+     "distinct": {
+      "p10": 676.9,
+      "p50": 691,
+      "p90": 704,
+      "mean": 690.6917
+     },
+     "pulled": {
+      "p10": 660,
+      "p50": 676,
+      "p90": 688.1,
+      "mean": 674.9917
+     },
+     "freeEarned": {
+      "p10": 4032.4,
+      "p50": 4226,
+      "p90": 4460.4,
+      "mean": 4233.7333
+     },
+     "keptEarned": {
+      "p10": 2020,
+      "p50": 2063,
+      "p90": 2103.4,
+      "mean": 2065.7333
+     },
+     "freeHeld": {
+      "p10": 33.8,
+      "p50": 382,
+      "p90": 979.4,
+      "mean": 455.8167
+     },
+     "crafted": {
+      "p10": 9,
+      "p50": 14,
+      "p90": 33,
+      "mean": 15.7
+     },
+     "affordable": {
+      "p10": 0,
+      "p50": 3,
+      "p90": 9.1,
+      "mean": 4.0667
+     },
+     "days": {
+      "p10": 34,
+      "p50": 34,
+      "p90": 35,
+      "mean": 34.3833
+     },
+     "calendar": {
+      "p10": 48,
+      "p50": 48,
+      "p90": 49,
+      "mean": 48.3833
+     },
+     "adPackShare": 0.0801,
+     "newShareLast10": 0.0767
+    }
+   },
+   "groups": [
+    {
+     "size": 5,
+     "groupCards": {
+      "p10": 16,
+      "p50": 30,
+      "p90": 35,
+      "mean": 27.75
+     },
+     "starterCards": 7,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 37.9,
+       "p50": 63,
+       "p90": 74.5,
+       "mean": 61.05
+      },
+      "playedDays": {
+       "p10": 3,
+       "p50": 5,
+       "p90": 5.1,
+       "mean": 4.7167
+      },
+      "calendarDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 7.2,
+       "mean": 6.8167
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 172.8,
+       "p50": 712.5,
+       "p90": 955.2,
+       "mean": 620.9167
+      },
+      "playedDays": {
+       "p10": 11.9,
+       "p50": 49.5,
+       "p90": 66.1,
+       "mean": 42.9833
+      },
+      "calendarDays": {
+       "p10": 16.9,
+       "p50": 69.5,
+       "p90": 93.1,
+       "mean": 60.5333
+      }
+     }
+    },
+    {
+     "size": 13,
+     "groupCards": {
+      "p10": 51,
+      "p50": 57,
+      "p90": 68,
+      "mean": 59.1833
+     },
+     "starterCards": 15,
+     "starter": {
+      "done": 1,
+      "packs": {
+       "p10": 74,
+       "p50": 94,
+       "p90": 115.5,
+       "mean": 96.15
+      },
+      "playedDays": {
+       "p10": 5,
+       "p50": 7,
+       "p90": 8,
+       "mean": 6.7667
+      },
+      "calendarDays": {
+       "p10": 7,
+       "p50": 10,
+       "p90": 12,
+       "mean": 9.7833
+      }
+     },
+     "fullSet": {
+      "done": 1,
+      "packs": {
+       "p10": 819,
+       "p50": 1112.5,
+       "p90": 1409.6,
+       "mean": 1109.05
+      },
+      "playedDays": {
+       "p10": 56.7,
+       "p50": 77,
+       "p90": 98.1,
+       "mean": 77.05
+      },
+      "calendarDays": {
+       "p10": 79.6,
+       "p50": 108,
+       "p90": 138.1,
+       "mean": 108.3333
+      }
+     }
+    }
+   ],
+   "newShareByRange": [
+    0.9531,
+    0.8701,
+    0.6183,
+    0.3041,
+    0.1513,
+    0.0465
+   ],
+   "fullArt": {
+    "firstBy100": 1,
+    "naturalFirstBefore100": 0.4833,
+    "firstBy500": 1,
+    "guaranteeFirePerPlayer": 11.9417,
+    "guaranteeShareOfFullArt": 0.4686,
+    "firstFullArtPacks": {
+     "p10": 7.9,
+     "p50": 50,
+     "p90": 50,
+     "mean": 36.8083
+    }
+   },
+   "runs": {
+    "packs": {
+     "p10": 512,
+     "p50": 906.5,
+     "p90": 1304.1,
+     "mean": 914.775
+    },
+    "days": {
+     "p10": 35,
+     "p50": 62.5,
+     "p90": 90.1,
+     "mean": 62.9667
+    }
+   }
+  }
+ ]
+}
