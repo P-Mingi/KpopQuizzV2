@@ -126,7 +126,7 @@
 .bvc .kc-h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .bvc .kc-wm{font-size:32px;color:var(--txt1)}
 .bvc .kc-wm b{color:var(--brand);font-weight:800}
-.bvc .kc-sub{font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
+.bvc .kc-sub{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
 .bvc .kc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bvc #kc-answer{margin:6px auto 0;max-width:620px;font-size:13px;line-height:1.5}
 html[data-kc-in] .bvc #kc-answer{display:none}
@@ -517,7 +517,7 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .rung .lk{width:100%;aspect-ratio:55/85;border-radius:5.2% / 3.8%;border:1.5px dashed var(--border-h);display:grid;place-items:center;color:var(--txt3);background:repeating-linear-gradient(135deg,rgba(26,23,20,.035) 0 6px,transparent 6px 12px)}
 .bvc .rung .lk .ico{width:20px;height:20px}
 .bvc .rung .rn{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--txt1);white-space:nowrap}
-.bvc .rung .st{font-size:12px;white-space:nowrap}
+.bvc .rung .st{font-size:12.5px;white-space:nowrap}
 .bvc .rung.owned .st{color:var(--ok);font-weight:700}
 .bvc .reason{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--amber-bg);font-size:14.5px;color:var(--txt1)}
 .bvc .reason b{display:flex;align-items:center;gap:8px;color:var(--amber);font-weight:800;margin-bottom:4px}
