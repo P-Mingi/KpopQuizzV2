@@ -102,7 +102,7 @@ describe('the mount and the sources', () => {
   it('the mount picks the opening with the flag, the old one stays imported', () => {
     const m = read('opening-mount.tsx');
     expect(m).toMatch(/useUpgrade\(\)\.v7Opening/);
-    expect(m).toMatch(/v7 \? PackOpeningV7 : PackOpening/);
+    expect(m).toMatch(/v7 \? PackOpeningV7 : PackOpening\)/);
   });
   it('only transform and opacity animate: no layout property in a keyframe of the engine', () => {
     const e = read('v7-engine.tsx');

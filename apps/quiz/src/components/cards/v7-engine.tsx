@@ -25,6 +25,8 @@ export interface EngineOpts {
   root: HTMLElement;
   rows: EngineRow[];
   multi: boolean;
+  /** Packs of this opening (1 to 5): the mini packs of Open all. */
+  packCount?: number;
   demo: boolean;
   title: string;
   golden: boolean;
@@ -1046,7 +1048,7 @@ export class Engine {
     const G = this.G;
     if (G.phase === 'summary' || G.phase === 'leaving-sum' || G.phase === 'idle' || G.phase === 'pano') return;
     if (this.o.multi) {
-      if (G.phase === 'multi') { this.R.torn = [0, 0, 0, 0, 0].map(() => 1); (this.R.mpks as HTMLElement[]).forEach((p) => { $('.mp-flap', p).style.opacity = '0'; }); this.dealGrid(); }
+      if (G.phase === 'multi') { this.R.torn = (this.R.torn as number[]).map(() => 1); (this.R.mpks as HTMLElement[]).forEach((p) => { $('.mp-flap', p).style.opacity = '0'; }); this.dealGrid(); }
       this.jump();
       return;
     }
@@ -1061,12 +1063,13 @@ export class Engine {
     const L = this.L;
     G.phase = 'multi';
     this.n.tray.innerHTML = '';
-    const { mpW, spread } = miniPacks(L);
+    const npk = Math.max(2, Math.min(5, this.o.packCount ?? 5));
+    const { mpW, spread } = miniPacks(L, npk);
     const wrap = el('div', `mpacks${G.warn ? ' warn' : ''}`);
     wrap.style.setProperty('--mpW', `${mpW}px`); wrap.style.setProperty('--lc', LC[G.warn ?? 'none']); wrap.style.setProperty('--tearY', `${TEAR_V7.lineY}%`);
     const title = this.o.title;
-    for (let k = 0; k < 5; k++) {
-      const o = k - 2;
+    for (let k = 0; k < npk; k++) {
+      const o = k - (npk - 1) / 2;
       const p = el('div', 'mpk');
       p.dataset.k = String(k);
       p.style.transform = `translate3d(${o * spread}px,${o * o * 6}px,0) rotate(${o * 6}deg)`;
@@ -1076,8 +1079,8 @@ export class Engine {
     }
     if (G.warn) { const hl = el('i', 'halo'); Object.assign(hl.style, { position: 'absolute', left: `${-mpW * 3}px`, top: `${-mpW * 1.4}px`, width: `${mpW * 6}px`, height: `${mpW * 2.8}px` }); hl.style.setProperty('--lc', LC[G.warn]); wrap.prepend(hl); }
     this.n.scene.appendChild(wrap);
-    R.mwrap = wrap; R.mpks = $$('.mpk', wrap); R.torn = [0, 0, 0, 0, 0];
-    this.setHint(this.o.golden ? '' : `<b>${this.isTouch() ? 'Swipe' : 'Drag'} across the 5 packs</b> · or tap`);
+    R.mwrap = wrap; R.mpks = $$('.mpk', wrap); R.torn = Array.from({ length: npk }, () => 0);
+    this.setHint(this.o.golden ? '' : `<b>${this.isTouch() ? 'Swipe' : 'Drag'} across the ${npk} packs</b> · or tap`);
     if (G.warn) this.buzz(VIBE_V7.warn);
     if (this.rm) this.fade(wrap, 1, RM_FADE);
     else (R.mpks as HTMLElement[]).forEach((p, k) => this.anim(p, [{ transform: `translate3d(0,${drop ? -L.vh : 60}px,0) scale(.8)`, opacity: drop ? 1 : 0 }, { transform: p.dataset.base!, opacity: 1 }], { duration: 700, delay: k * 60, easing: spring(0.55) }));
@@ -1140,7 +1143,8 @@ export class Engine {
     const red = this.rm;
     G.phase = 'mdeal';
     this.setHint('');
-    (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
+    const npk = (R.mpks as HTMLElement[]).length;
+    (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
     this.later(() => { if (R.mwrap) (R.mwrap as HTMLElement).remove(); }, red ? 220 : 800);
     const order = gridOrder(this.rows);
     const geo = gridGeom(L, order.length);

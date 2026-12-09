@@ -30,7 +30,8 @@ import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
 
 /** What an opening card carries once the lot's server fields are on (opening-input.ts fills them; every one is optional). */
 export interface OpeningCardV7 extends OpeningCard { copy?: number; converted?: boolean; shards?: number; kept?: boolean; wished?: boolean; fullArtGuarantee?: boolean }
-export type OpeningPropsV7 = Omit<OpeningProps, 'cards'> & { cards: OpeningCardV7[]; bonusLeft?: number };
+/** `packs` is 1 to 5 here: Open all (NET_CARDS_RHYTHM) opens 2 to 4 as well; every one of them is dealt as a grid after its mini packs are torn. */
+export type OpeningPropsV7 = Omit<OpeningProps, 'cards' | 'packs'> & { cards: OpeningCardV7[]; packs?: 1 | 2 | 3 | 4 | 5; bonusLeft?: number };
 
 /** The sound chip shows once per device (WEEK1 gap 2): the first opening that makes a sound, then never again. */
 export const SOUND_CHIP_KEY = 'kpc:v7:sound-chip';
@@ -60,7 +61,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const [panoQ, setPanoQ] = useState<{ pano: SlimPano; done: () => void } | null>(null);
   const [chipGone, setChipGone] = useState(true);
   const [leaving, setLeaving] = useState(false);
-  const multi = packs === 5;
+  const multi = packs >= 2;
   const golden = (goldenProp ?? look?.golden ?? false) && !multi;
   const hrefOf = cardHref ?? ((c: SlimCard) => `/kpopcards/c/${c.num}`);
 
@@ -88,7 +89,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
     setChipGone(chipSeen());
     const e = new Engine({
-      root: host, rows, multi, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      root: host, rows, multi, packCount: packs, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
       onSummary: (s) => {
         setSum(s);
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });

@@ -74,7 +74,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       if (status !== 'ready') { back(ERRORS.failed); return; }
       const r = await kc.open({
         key: newKey(),
-        source: spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.from === 'shards' ? 'shards' : 'stock',
+        source: spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.kind === 'group' ? 'focus' : spec.from === 'shards' ? 'shards' : 'stock',
         ...(spec.kind === 'theme' ? { theme: spec.theme as ThemeId, packs: spec.packs } : { packs: 1 as const }),
       });
       if (isKcError(r)) {
@@ -107,7 +107,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
   const extra = { look, packs: spec.kind === 'theme' ? spec.packs : 1, ...dealt.extra, fullArtOdds: faRate ? Number.parseFloat(faRate) : null };
   // The opening sits in the `.bvc` root, OUTSIDE `.kc-main`: while it is open the page area is hidden (visibility), so inside it nothing would show.
   // CARDS-UPGRADE-1: NET_CARDS_V7_OPENING picks the opening; off, it is the one of today, untouched.
-  const Opening = v7 ? PackOpeningV7 : PackOpening;
+  const Opening = (v7 ? PackOpeningV7 : PackOpening) as typeof PackOpeningV7;
   return createPortal(
     <Opening
       cards={dealt.cards as OpeningCardV7[]} source={dealt.source} {...extra}

@@ -218,9 +218,9 @@ export function gridGeom(L: Layout, n: number): GridGeom {
   return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols };
 }
 /** The mini packs of Open 5: width and spread. */
-export function miniPacks(L: Layout): { mpW: number; spread: number } {
+export function miniPacks(L: Layout, n = 5): { mpW: number; spread: number } {
   const mpW = Math.round(Math.min(L.desk ? 132 : 96, (L.vw - 24) / 4.6));
-  return { mpW, spread: L.desk ? mpW * 1.2 : Math.min(mpW * 0.9, (L.vw - 24 - mpW * 1.12) / 4) };
+  return { mpW, spread: L.desk ? mpW * 1.2 : Math.min(mpW * 0.9, (L.vw - 24 - mpW * 1.12) / Math.max(1, n - 1)) };
 }
 /** The order of the 25 cards: the best first (rarity, then new before copy, then draw order); the grid turns them from the last to the best. */
 export function gridOrder<T extends { r: Rarity; isNew: boolean }>(rows: readonly T[]): { c: T; i: number }[] {
