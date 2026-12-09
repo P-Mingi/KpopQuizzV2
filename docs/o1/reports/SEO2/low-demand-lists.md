@@ -17,6 +17,12 @@ Remaining, for the owner (1 or more clicks and under 300 impressions in 3 months
 - Which member are you (5): ateez (18 clicks), g-i-dle, ive, le-sserafim, nmixx. Path: `/which-{slug}-member-are-you`.
 - Kept on purpose (over 300 impressions): which member aespa, seventeen, txt.
 
+Owner decision (2026-12-09, SEO-3, RELEASE-1 2.1): keep 6 of the 37, demote the 31 others (`DEMAND_DEMOTED`, noindex,follow and out of the sitemap, from the release deploy on).
+
+- Kept indexable (6): blind test babymonster, nct-wish, newjeans; Name them all twice, ive; Which member ateez.
+- Demoted (31): blind test group pages aespa, astro, ateez, cortis, hearts2hearts, illit, itzy, iu, jay-park, katseye, kickflip, le-sserafim, nmixx, rescene, riize, stray-kids, triples, zerobaseone (18); Name them all bts, blackpink, stray-kids, aespa, seventeen, le-sserafim, ateez, enhypen, itzy (9); Which member g-i-dle, ive, le-sserafim, nmixx (4).
+- Proof: `apps/quiz/src/lib/seo/demand-gate.test.ts` ("the 31 demoted pages leave, the 6 kept pages stay indexable") and `seo2-linking.test.ts` (step 2).
+
 Expected effect if the owner says go: at most the 74 name-all clicks and part of the 121 blind test group clicks of 3 months, most of which the hubs catch (audit A7-05).
 
 ## 2. A7-06, the fan quizzes the quality floor would touch

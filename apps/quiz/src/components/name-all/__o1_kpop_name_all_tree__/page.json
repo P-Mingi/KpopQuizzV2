@@ -10,7 +10,7 @@
    "canonical": "/bts-name-all-members"
   },
   "robots": {
-   "index": true,
+   "index": false,
    "follow": true
   },
   "openGraph": {

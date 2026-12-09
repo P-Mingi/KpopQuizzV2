@@ -193,10 +193,20 @@ describe('A7-05: the 39 variant pages with no click in the export of 2026-11-27 
     expect(demandRobots('bt-group', 'blackpink')).toEqual({ robots: { index: false, follow: true } });
   });
 
-  it('a page with 1 or more clicks (step 2 of the audit, the owner decides) is not demoted, nor are the three which-member pages over 300 impressions', async () => {
+  // SEO-3 (owner, 2026-12-09): the owner answered step 2. He keeps 6 pages (blind test babymonster, nct-wish, newjeans; Name them all twice, ive;
+  // Which member ateez); the 31 others of step 2 are demoted. The three which-member pages over 300 impressions were never in question.
+  it('step 2 (1 or more clicks): the 6 pages the owner keeps and the three which-member pages over 300 impressions stay indexable, the 31 others are demoted', async () => {
     const { isDemoted } = await import('./demand-gate');
-    for (const [template, slugs] of Object.entries(STEP2)) for (const s of slugs) expect(isDemoted(template as 'bt-group', s), `${template} ${s}`).toBe(false);
-    for (const s of ['aespa', 'seventeen', 'txt']) expect(isDemoted('which-member', s), s).toBe(false);
+    const KEPT: Record<string, readonly string[]> = { 'bt-group': ['babymonster', 'nct-wish', 'newjeans'], 'name-all': ['twice', 'ive'], 'which-member': ['ateez', 'aespa', 'seventeen', 'txt'] };
+    let demoted = 0;
+    for (const [template, slugs] of Object.entries(STEP2)) {
+      for (const s of slugs) {
+        const keep = KEPT[template]!.includes(s);
+        expect(isDemoted(template as 'bt-group', s), `${template} ${s}`).toBe(!keep);
+        if (!keep) demoted += 1;
+      }
+    }
+    expect(demoted).toBe(31);
   });
 });
 
