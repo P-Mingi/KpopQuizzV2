@@ -54,7 +54,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
       // the reveal of the best card: the fifth card (Gold or Full Art) is on the pile when four are gone
       if (i === 3 && !shotBest) { await page.screenshot({ path: path.join(OUT, `${name}-${w}-3-best-reveal.png`) }); shotBest = true; }
       const pile = page.locator('.v7-pile').first();
-      if (await pile.count()) { await pile.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(250); await page.keyboard.press('Enter'); }
+      // The summary takes the focus on its Done button: the second Enter goes only while the summary is not up (final gates, ORCH: a race at 1440).
+      if (await pile.count()) { await pile.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(250); if (!(await page.locator('.v7-sum-text').count())) await page.keyboard.press('Enter'); }
     }
     await page.waitForSelector('.v7-sum-text', { timeout: 20000 }).then(() => note(`${name} ${w}: reaches the summary`, true)).catch(() => note(`${name} ${w}: reaches the summary`, false));
     await page.waitForFunction(() => (document.querySelector('.v7-sum-text')?.innerText ?? '').trim().length > 0 && /Share /.test(document.querySelector('.kcu-v7')?.innerText ?? ''), null, { timeout: 15000 }).catch(() => {});
