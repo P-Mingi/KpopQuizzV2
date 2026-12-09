@@ -31,3 +31,8 @@ export const VARIANT_VIEW: Partial<Record<CardVariant, VariantView>> = {
 export function variantView(card: Pick<SlimCard, 'variant'>): VariantView | null {
   return card.variant ? (VARIANT_VIEW[card.variant] ?? null) : null;
 }
+
+/** True when the binder must not draw a pocket for this card: the card has a variant that hides when missing and the player does not own it. A card with no variant is never hidden. */
+export function hiddenInBinder(card: Pick<SlimCard, 'variant'>, owned: boolean): boolean {
+  return !owned && variantView(card)?.hideWhenMissing === true;
+}

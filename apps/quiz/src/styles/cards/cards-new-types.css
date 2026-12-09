@@ -33,15 +33,20 @@
 .bvc .card.kcu-t-quiz .kcu-t-sticker{background:#fff;color:#150c26}
 
 /* ---- the quiz shelf (types-quiz-shelf.tsx) ---- */
-.bvc .kcu-types-ui{display:grid;gap:14px;color:var(--txt,#F5F1FF)}
-.bvc .kcu-types-ui h2,.bvc .kcu-types-ui p{margin:0;color:var(--txt,#F5F1FF)}
+.bvc .kcu-types-ui{display:grid;gap:14px;color:var(--txt1,#1A1714);margin-top:24px}
+.bvc .kcu-types-ui h2,.bvc .kcu-types-ui p{margin:0;color:var(--txt1,#1A1714)}
 .bvc .kcu-types-ui .kcu-q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .bvc .kcu-types-ui .kcu-q{display:grid;gap:10px;align-content:start}
 .bvc .kcu-types-ui .kcu-q-card{width:min(200px,100%)}
 .bvc .kcu-types-ui .kcu-q form{display:grid;gap:8px}
-.bvc .kcu-types-ui .kcu-q label{font-size:13px;font-weight:700;color:var(--txt,#F5F1FF)}
-.bvc .kcu-types-ui .kcu-q input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(8,5,16,.6);color:#fff;font:inherit}
-.bvc .kcu-types-ui .kcu-q button{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:#fff;color:#150c26;font-weight:800;cursor:pointer}
+.bvc .kcu-types-ui .kcu-q label{font-size:13px;font-weight:700;color:var(--txt1,#1A1714)}
+.bvc .kcu-types-ui .kcu-q input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--txt3,#77716A);background:var(--surface,#fff);color:var(--txt1,#1A1714);font:inherit}
+.bvc .kcu-types-ui .kcu-q button{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:var(--txt1,#1A1714);color:#fff;font-weight:800;cursor:pointer}
 .bvc .kcu-types-ui .kcu-q button:disabled{opacity:.6;cursor:default}
-.bvc .kcu-types-ui .kcu-q-msg{font-size:13px;line-height:1.35;color:#F5F1FF;min-height:1.35em}
-.bvc .kcu-types-ui .kcu-q-src a{color:#CFE0FF;text-decoration:underline}
+.bvc .kcu-types-ui .kcu-q-msg{font-size:13px;line-height:1.35;color:var(--txt1,#1A1714);min-height:1.35em}
+.bvc .kcu-types-ui .kcu-q-src a{color:#4A2FB0;text-decoration:underline}
+
+/* ---- lane I: where the screens say it (binder foot chip, detail tag and line). Only a card with a variant carries these classes. ---- */
+.bvc .pw-foot .chip-var{display:inline-block;min-width:0;max-width:100%;height:22px;line-height:22px;padding:0 7px;border-radius:11px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-alt);color:var(--txt1)}
+.bvc .tag.tag-var{background:var(--surface-alt);color:var(--txt1)}
+.bvc .d-variant{color:var(--txt1);margin-top:8px;font-size:15.5px;line-height:1.45}

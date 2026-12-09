@@ -1,0 +1,112 @@
+[
+ {
+  "name": "shelf 390: mounted with the flag on",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 390: no em dash, en dash or ellipsis",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe shelf 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 390: a wrong answer says the tries left",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 390: absent with the flag off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "binder 390: variant labels in the pocket foot",
+  "ok": true,
+  "detail": "Birthday,Fact card"
+ },
+ {
+  "name": "binder 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "binder 390: no em dash, en dash or ellipsis",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe binder variant 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "page 390: no script error",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 1280: mounted with the flag on",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 1280: no em dash, en dash or ellipsis",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe shelf 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 1280: a wrong answer says the tries left",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "shelf 1280: absent with the flag off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "binder 1280: variant labels in the pocket foot",
+  "ok": true,
+  "detail": "Birthday,Fact card"
+ },
+ {
+  "name": "binder 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "binder 1280: no em dash, en dash or ellipsis",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe binder variant 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "page 1280: no script error",
+  "ok": true,
+  "detail": ""
+ }
+]

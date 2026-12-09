@@ -26,6 +26,8 @@ import { ReviewSheet } from './collector-review-sheet';
 import { CollectorSets } from './collector-sets';
 import { PanoOpenContext, PanoPocket, PanoSheet } from './pano-pocket';
 import { useUpgrade, useUpgradeApi } from './use-upgrade';
+import { TypesQuizShelf } from './types-quiz-shelf';
+import { hiddenInBinder, variantView } from '@/lib/cards/ui-model-ext';
 import { WishHeart } from './wish-toggle';
 import { reducedMotion } from './fx';
 import { flyReward } from './reward-fly';
@@ -96,13 +98,15 @@ function Pocket({ item }: { item: BinderItem }): React.ReactElement {
   const o = owned.get(d.n);
   const ed = RARITY_LABEL[d.rarity];
   const half = partWord(d) ? `, ${partWord(d)} of the group photo` : '';
+  // CARDS-UPGRADE-1 lane I: the label of a new type (variantView); a card with no variant has none and reads as today.
+  const vlabel = variantView(d)?.label ?? null;
   if (o) {
     return (
       <div className="pw">
-        <Link className="pocket" href={cardHref(d.num, sp)} onClick={() => clearNew(d.n)} aria-label={`${d.name}${half}, ${ed}, ${o.copies} ${o.copies > 1 ? 'copies' : 'copy'}${newSet.has(d.n) ? ', new' : ''}`}>
+        <Link className="pocket" href={cardHref(d.num, sp)} onClick={() => clearNew(d.n)} aria-label={`${d.name}${half}, ${ed}${vlabel ? `, ${vlabel}` : ''}, ${o.copies} ${o.copies > 1 ? 'copies' : 'copy'}${newSet.has(d.n) ? ', new' : ''}`}>
           <CardFront card={d} {...(col.on ? { numberLine: numberLine(d.num, col.totals), era: true as const } : {})} />
         </Link>
-        <PocketFoot n={d.n} name={d.name} edition={ed} isNew={newSet.has(d.n)} copies={o.copies} />
+        <PocketFoot n={d.n} name={d.name} edition={ed} isNew={newSet.has(d.n)} copies={o.copies} variant={vlabel} />
       </div>
     );
   }
@@ -110,7 +114,7 @@ function Pocket({ item }: { item: BinderItem }): React.ReactElement {
   // a heart under the missing cards; WishHeart draws nothing for a signed-out visitor).
   return (
     <div className="pw">
-      <Link className="pocket" href={cardHref(d.num, sp)} aria-label={`${d.name}${half}, ${ed}, missing`}>
+      <Link className="pocket" href={cardHref(d.num, sp)} aria-label={`${d.name}${half}, ${ed}${vlabel ? `, ${vlabel}` : ''}, missing`}>
         {col.on && !d.soon ? <CardFront card={d} missing numberLine={numberLine(d.num, col.totals)} era={true} /> : (
         <span className="miss">
           <span className="mno">{d.num}</span>
@@ -119,7 +123,7 @@ function Pocket({ item }: { item: BinderItem }): React.ReactElement {
         </span>
         )}
       </Link>
-      <PocketFoot n={d.n} name={d.name} edition={ed} slot={<WishHeart n={d.n} name={d.name} edition={ed} />} />
+      <PocketFoot n={d.n} name={d.name} edition={ed} slot={<WishHeart n={d.n} name={d.name} edition={ed} />} variant={vlabel} />
     </div>
   );
 }
@@ -220,7 +224,11 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   const sections = useMemo(() => new Map(catalog.sections.map((s) => [s.id, { name: s.name, color: s.color }])), [catalog.sections]);
   const sec = only ? catalog.sections.find((s) => s.id === only) ?? null : null;
   const wishSet = useMemo(() => new Set(state?.wishlist ?? []), [state?.wishlist]);
-  const scoped = useMemo(() => (only ? catalog.items.filter((i) => i.sec === only) : catalog.items), [catalog.items, only]);
+  // CARDS-UPGRADE-1 lane I: a missing card of a variant that hides when missing (variantView) has no pocket; a card with no variant is never touched.
+  const scoped = useMemo(() => {
+    const l = only ? catalog.items.filter((i) => i.sec === only) : catalog.items;
+    return l.some((i) => !i.locked && i.card.variant) ? l.filter((i) => i.locked || !hiddenInBinder(i.card, owned.has(i.card.n))) : l;
+  }, [catalog.items, only, owned]);
   // Owner decision 2026-11-18: his cards that are out of packs are in his collection, so they are in every count of the head.
   const counted = useMemo(() => countedCards(catalog, owned), [catalog, owned]);
   const scopedCards = useMemo(() => (only ? counted.filter((cd) => (sec?.ns ?? []).includes(cd.n)) : counted), [counted, only, sec]);
@@ -527,6 +535,7 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
       {panel ? <div className="fscrim" id="fscrim" onClick={closePanel} /> : null}
       {viewPano ? <PanoSheet pano={viewPano} onClose={() => setViewPano(null)} /> : null}
       {review ? <ReviewSheet mode={convMode ? 'convert' : 'recycle'} lines={reviewLines} onClose={() => setReview(false)} onDone={() => setReviewTick((v) => v + 1)} /> : null}
+      {up.newTypes && only === null ? <TypesQuizShelf /> : null}
       <footer className="foot"><Link href={kcPath.credits}>Photo credits</Link><Link href={kcPath.report}>Report a photo</Link><span>Every photo is free to reuse, credited on the card.</span></footer>
     </div>
     </PanoStarContext.Provider>
