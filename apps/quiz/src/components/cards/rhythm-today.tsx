@@ -86,8 +86,8 @@ export function RhythmCounters({ goldLeft, up }: { goldLeft: number | null; up: 
 export function RhythmNext({ up }: { up: LobbyUpgrade | undefined }): React.ReactElement | null {
   const router = useRouter();
   const { now } = useCards();
-  const zone = useLocalZone();
-  if (!up || up.next.length === 0 || now === null || zone === null) return null;
+  const zone = useLocalZone() ?? PARIS_TZ;
+  if (!up || up.next.length === 0 || now === null) return null;
   const rows = nextRows(up.next, now, zone, up.myGroup?.group.name ?? null);
   return (
     <section className="kcu-next" aria-labelledby="kcu-next-h" data-testid="kcu-next">
