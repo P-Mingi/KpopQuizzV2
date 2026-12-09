@@ -309,8 +309,13 @@ for (const theme of THEMES) {
       expect(await rows.locator('.ux-dist-bar i').evaluateAll((els) => els.map((e) => (e as HTMLElement).style.width))).toEqual(['100%', '94%', '88%', '82%', '65%', '53%', '53%', '53%']);
 
       const group = page.locator('[data-kit="result-group"]');
-      await expect(group.locator('.ux-rescard-ph img')).toHaveAttribute('src', /^\/idols\//);
-      await expect(group.locator('.ux-rescard-ph img')).toHaveAttribute('alt', 'TWICE');
+      // NETLINKS-1: public/idols is gone (SEO-2A A7-04): the card shows the credited Commons photo of Storage (group-photos/twice.jpg) or, with none, the typographic cover.
+      const groupImg = group.locator('.ux-rescard-ph img');
+      if ((await groupImg.count()) > 0) {
+        await expect(groupImg).toHaveAttribute('src', /\/storage\/v1\/object\/public\/images\/group-photos\/twice\.jpg$/);
+        await expect(groupImg).toHaveAttribute('alt', 'TWICE');
+      }
+      expect(await group.locator('.ux-rescard-ph').innerHTML()).not.toContain('/idols/');
       await expect(group.locator('.ux-same')).toHaveCount(0);
     });
 

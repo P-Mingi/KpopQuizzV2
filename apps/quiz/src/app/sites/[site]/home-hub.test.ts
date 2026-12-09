@@ -207,7 +207,7 @@ describe('the top bar', () => {
     expect(nav).toContain('data-testid="site-switch"');
     expect(nav).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="hub">.*data-end="check"/);
     expect(nav).toMatch(/<a class="ux-sw-i" href="[^"]+" rel="nofollow" data-site="kpop">/);
-    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
+    expect(nav).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" data-site="anime">/);
     expect(nav).not.toContain('class="hub-h2-brand"');
     for (const [href, label] of [['#hot', 'Quizzes'], ['#community', 'Community']] as const) {
       expect(nav).toContain(`<a href="${href}" class="hub-h2-tab">${label}</a>`);
@@ -970,8 +970,8 @@ describe('every link is the canonical page of its own site', () => {
     const SOURCE = /<a href="([^"]+)" rel="nofollow noopener" class="hub-h2-srclink">/g;
     expect([...page.matchAll(SOURCE)].map((m) => m[1])).toEqual(['https://en.wikipedia.org/wiki/In_Bloom', 'https://en.wikipedia.org/wiki/Frieren', 'https://en.wikipedia.org/wiki/IVE']);
     // LAUNCH-POLISH-3 A: the two link rows of the site switcher (KpopQuiz, OtakuQuiz) are nofollow by design (same as on the other sites); their hrefs stay checked below.
-    const SWITCH = / rel="nofollow" data-site="(kpop|anime)"/g;
-    expect([...page.matchAll(SWITCH)].map((m) => m[1])).toEqual(['kpop', 'anime']);
+    const SWITCH = / rel="nofollow" data-site="(kpop|anime)"/g; // NETLINKS-1: the OtakuQuiz row is a followed link (same domain), so only KpopQuiz is nofollow.
+    expect([...page.matchAll(SWITCH)].map((m) => m[1])).toEqual(['kpop']);
     const html = page.replace(SOURCE, '<a>').replace(SWITCH, '');
     expect(html).not.toContain('nofollow');
     const hrefs = [...html.matchAll(/ href="([^"]+)"/g)].map((m) => m[1]!);

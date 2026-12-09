@@ -20,14 +20,14 @@ async function onSite<T>(site: 'kpop' | 'anime' | 'hub', load: () => Promise<T>)
 }
 
 describe('organizationJsonLdFor', () => {
-  for (const [site, name, origin, email] of [['anime', 'OtakuQuiz', 'https://bunnyverse.org/anime', 'hello@kpopquiz.org'], ['hub', 'Bunnyverse', 'https://bunnyverse.org', 'hello@kpopquiz.org']] as const) {
+  // NETLINKS-1: the Organization of OtakuQuiz is Bunnyverse (name, origin, hub logo), so both rows read the same node; OtakuQuiz names no founder.
+  for (const [site, name, origin, email] of [['anime', 'Bunnyverse', 'https://bunnyverse.org', 'hello@kpopquiz.org'], ['hub', 'Bunnyverse', 'https://bunnyverse.org', 'hello@kpopquiz.org']] as const) {
     it(`${site}: its own name, host, origin, logo and organization mailbox; no founder, no profile links, no kpop`, async () => {
       const { organizationJsonLdFor } = await onSite(site, () => import('./jsonld'));
       const org = organizationJsonLdFor();
       expect(org).toMatchObject({ '@type': 'Organization', name, url: origin });
       // D-133 (owner, 2026-11-27): the hub's Organization logo is the pink rabbit of public/brand/hub/logo-512.png (the black mascot file it carried before is replaced).
-      if (site === 'hub') expect(org.logo).toBe('https://bunnyverse.org/brand/hub/logo-512.png');
-      else expect(String(org.logo)).toMatch(new RegExp(`^${origin.replace(/[.]/g, '\\.')}/brand/${site}/`));
+      expect(org.logo).toBe('https://bunnyverse.org/brand/hub/logo-512.png');
       // SEO-2 S6 (changes the old "no founder"): the hub names the founder its About page names, as the one Person node of kpopquiz.org (same @id); OtakuQuiz names none. No profile links on either.
       if (site === 'hub') expect(org.founder).toEqual({ '@type': 'Person', '@id': 'https://kpopquiz.org/about#founder', name: 'Louis', jobTitle: 'Founder of kpopquiz.org', url: 'https://kpopquiz.org/about' });
       else expect(org).not.toHaveProperty('founder');

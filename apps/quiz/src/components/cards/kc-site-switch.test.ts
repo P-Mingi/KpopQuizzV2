@@ -62,8 +62,8 @@ describe('the bar', () => {
   it('has the four rows: KpopQuiz and OtakuQuiz links, Bunnyverse a link to "/", KpopCards current with the check and no link', async () => {
     const html = await bar(true);
     expect(html).toMatch(/<a class="ux-sw-i" href="\/auth\/passport\/out\?to=kpop&amp;next=%2F&amp;via=f\.pp" rel="nofollow" data-site="kpop">/);
-    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" rel="nofollow" data-site="anime">/);
-    expect(html).toMatch(/<a class="ux-sw-i" href="\/" rel="nofollow" data-site="hub">.*<b>Bunnyverse<\/b>.*data-end="arrow"/);
+    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" data-site="anime">/);
+    expect(html).toMatch(/<a class="ux-sw-i" href="\/" data-site="hub">.*<b>Bunnyverse<\/b>.*data-end="arrow"/);
     expect(html).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="cards">.*<b>KpopCards<\/b>.*data-end="check"/);
     expect([...html.matchAll(/data-site="(\w+)"/g)].map((m) => m[1])).toEqual(['kpop', 'anime', 'hub', 'cards']);
     expect([...html.matchAll(/<small>([^<]*)<\/small>/g)].map((m) => m[1]).slice(0, 4)).toEqual(['K-pop quizzes', 'Anime quizzes', 'Every site, one passport', 'Collect idol cards']);

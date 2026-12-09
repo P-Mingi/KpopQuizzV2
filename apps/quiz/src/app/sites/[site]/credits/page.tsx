@@ -22,6 +22,7 @@ import { CREDITS_DESCRIPTION as HUB_DESCRIPTION, CREDITS_TITLE as HUB_TITLE, Hub
 import { getCreditNames, getOwnerCreditRows } from '@/lib/anime/entity-images-read';
 import { SERIES_IMAGE_CREDITS } from '@/lib/anime/series-images.generated';
 import { groupPhotoCreditPicturesBeside } from '@/lib/credits/group-photo-pictures';
+import { seriesCreditPicturesBeside } from '@/lib/credits/series-photo-pictures';
 import { kpopGroupPhotoNames } from '@/lib/credits/kpop-group-names';
 import { getKpopdleIdolPictures } from '@/lib/dle/idol-pictures-read';
 import { getLiveAssets, getPublicPictures } from '@/lib/photos/public-read';
@@ -45,7 +46,9 @@ async function hubSections(): Promise<ReturnType<typeof creditSections>> {
   const [shown, assets, idolSet, groupNames] = await Promise.all([getPublicPictures(), getLiveAssets(), getKpopdleIdolPictures(), kpopGroupPhotoNames()]);
   // The KpopCards photos that stand on the tiles of Kpopdle (only the ones that need a credit, only where no trivia picture comes first), and
   // the Commons group photos of the hub home (R2-08; a file a stored row already credits is listed once).
-  const pictures = [...shown, ...idolSet.credits, ...groupPhotoCreditPicturesBeside(shown, groupNames)];
+  // NETLINKS-1: and the OtakuQuiz series photos its Hot right now panel shows (bundled photos and the owner's uploads that ask for a credit).
+  const series = seriesCreditPicturesBeside(shown, await getOwnerCreditRows().catch(() => []), SERIES_IMAGE_CREDITS);
+  const pictures = [...shown, ...idolSet.credits, ...groupPhotoCreditPicturesBeside(shown, groupNames), ...series];
   const names = pictures.some((p) => p.kind === 'character' || p.kind === 'series')
     ? await getCreditNames().catch(() => ({ series: {}, character: {} }))
     : { series: {}, character: {} };
@@ -72,7 +75,8 @@ async function animeCredits(): Promise<{ owner: Awaited<ReturnType<typeof getOwn
 export async function generateMetadata(): Promise<Metadata> {
   if (SITE_ID === 'anime') {
     await animeCredits();
-    return { title: ANIME_TITLE, description: ANIME_DESCRIPTION, robots: robotsFor(true), alternates: { canonical: CREDITS_PATH } };
+    // NETLINKS-1: noindex, as /credits of kpopquiz.org (a legal courtesy, not a landing page); it was robotsFor(true), so it said index once the site opened.
+    return { title: ANIME_TITLE, description: ANIME_DESCRIPTION, robots: robotsFor(false), alternates: { canonical: CREDITS_PATH } };
   }
   if (SITE_ID !== 'hub') notFound();
   const listed = (await hubSections()).length > 0 || (await cardCredits()).length > 0;

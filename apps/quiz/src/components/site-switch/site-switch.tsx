@@ -80,6 +80,9 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
   const quiz = model.items.filter((it) => it.id !== 'hub' && it.id !== 'cards');
   const hub = model.items.find((it) => it.id === 'hub');
   const cards = model.items.find((it) => it.id === 'cards');
+  // NETLINKS-1: Bunnyverse and OtakuQuiz are one domain (bunnyverse.org), so a link between them (and from KpopCards, a page of the hub) is a normal
+  // followed link. A link that crosses to kpopquiz.org, or leaves it, stays nofollow (a signed-in jump).
+  const sameDomain = (id: string): boolean => (model.current === 'hub' || model.current === 'anime' || model.current === 'cards') && (id === 'hub' || id === 'anime');
   return (
     <div className="ux-sw" ref={root} data-testid="site-switch" {...(open ? { 'data-open': '' } : {})}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -91,9 +94,9 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
       <nav className="ux-sw-menu" id={menuId} aria-label={copy.label}>
         <p className="ux-sw-lab" aria-hidden="true">{copy.label}</p>
         <ul className="ux-sw-list">
-          {quiz.map((it) => <li key={it.id}><Row item={it} blurb={copy.blurb[it.id] ?? ''} /></li>)}
+          {quiz.map((it) => <li key={it.id}><Row item={it} blurb={copy.blurb[it.id] ?? ''} follow={sameDomain(it.id)} /></li>)}
           {hub ? <li className="ux-sw-sep" role="separator" /> : null}
-          {hub ? <li><Row item={hub} blurb={copy.blurb.hub ?? ''} /></li> : null}
+          {hub ? <li><Row item={hub} blurb={copy.blurb.hub ?? ''} follow={sameDomain('hub')} /></li> : null}
           {cards ? <li><Row item={cards} blurb={copy.blurb.cards ?? ''} /></li> : null}
         </ul>
       </nav>
@@ -101,7 +104,7 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
   );
 }
 
-function Row({ item, blurb }: { item: SwitchItem; blurb: string }): React.ReactElement {
+function Row({ item, blurb, follow = false }: { item: SwitchItem; blurb: string; follow?: boolean }): React.ReactElement {
   const body = (
     <>
       <span className="ux-sw-chip" data-chip={item.id} style={item.id === 'hub' ? undefined : { background: CHIP_FILL[item.id] ?? '#1F1B17' }} aria-hidden="true">{INITIAL[item.id] ?? item.label.slice(0, 1)}</span>
@@ -111,7 +114,7 @@ function Row({ item, blurb }: { item: SwitchItem; blurb: string }): React.ReactE
   );
   return item.href === null
     ? <span className="ux-sw-i" aria-current="page" data-site={item.id}>{body}</span>
-    : <a className="ux-sw-i" href={item.href} rel="nofollow" data-site={item.id}>{body}</a>;
+    : <a className="ux-sw-i" href={item.href} {...(follow ? {} : { rel: 'nofollow' })} data-site={item.id}>{body}</a>;
 }
 
 function Check(): React.ReactElement {

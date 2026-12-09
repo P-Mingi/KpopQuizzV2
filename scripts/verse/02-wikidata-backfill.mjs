@@ -18,6 +18,12 @@
 //
 // Usage:  node scripts/verse/02-wikidata-backfill.mjs [--fresh]
 //   --fresh ignores the resume manifest and reprocesses every checked group.
+// NETLINKS-1 (owner, 2026-12-08, "no /idols/ rewrite scripts"): this backfill must never run. It writes idols.photo_url from the roster
+// (members[].photo_url), and the roster still names the deleted /idols/ photo paths (SEO-2A A7-04): running it would write those paths back
+// into the Verse tables. It stops here, before any read or write, until NETLINKS-1 is merged and the owner lifts this guard.
+console.error('02-wikidata-backfill.mjs is disabled: it must never run (the roster it reads still names the deleted /idols/ photo paths, SEO-2A A7-04). Nothing was read or written.');
+process.exit(1);
+
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';

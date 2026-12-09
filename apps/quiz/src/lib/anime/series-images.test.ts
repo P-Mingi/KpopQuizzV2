@@ -334,7 +334,7 @@ describe('/credits', () => {
         if (site === 'anime') {
           expect(out).toContain('anime-o2-credits');
           expect(out).toContain('data-slug="fixture-cc-by"');
-          expect(meta).toEqual({ title: anime.CREDITS_TITLE, description: anime.CREDITS_DESCRIPTION, robots: robotsFor(true), alternates: { canonical: '/credits' } });
+          expect(meta).toEqual({ title: anime.CREDITS_TITLE, description: anime.CREDITS_DESCRIPTION, robots: robotsFor(false), alternates: { canonical: '/credits' } });
         } else {
           expect(out).toContain('hub-credits');
           expect(out).not.toContain('anime-o2-credits');

@@ -149,3 +149,27 @@ describe('the hub /credits and /fr/credits: the Commons group photos of the hub 
     expect(html).toContain(cortis.page.replace(/&/g, '&amp;'));
   });
 });
+
+describe('the hub /credits and /fr/credits: the OtakuQuiz series photos of the hub home (NETLINKS-1)', () => {
+  it('lists the bundled and uploaded series photos that ask for a credit, once, and not the others; the French page lists the same', async () => {
+    reads.site = 'hub';
+    reads.bundled = { 'death-note': bundled('death-note', true), bleach: bundled('bleach', false), naruto: bundled('naruto', true) };
+    reads.owner = [owner('naruto', false, { name: 'Naruto' }), owner('one-piece', true, { name: 'One Piece' })];
+    const series = (html: string, name: string): number => html.split(`>${name}</h3>`).length - 1;
+    for (const render of [() => page.default(), () => fr.default()]) {
+      const html = renderToStaticMarkup(await render());
+      expect(html).toContain('id="cr-series"');
+      expect(series(html, 'death-note')).toBe(1);
+      expect(series(html, 'One Piece')).toBe(1);
+      // the CC0 photo and the one the owner replaced are not listed
+      expect(html).not.toContain('>bleach</h3>');
+      expect(html).not.toContain('>naruto</h3>');
+    }
+  });
+
+  it('noindex on OtakuQuiz too, whatever NET_INDEXING says', async () => {
+    reads.owner = [owner('bleach', true, { name: 'Bleach' })];
+    reads.indexing = true;
+    expect((await page.generateMetadata()).robots).toEqual({ index: false, follow: true });
+  });
+});
