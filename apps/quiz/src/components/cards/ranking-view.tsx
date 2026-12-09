@@ -119,6 +119,7 @@ export function RankingView(): React.ReactElement {
 /** A player's page: the side card on its own, with the way back to the ranking. An unknown nickname says so. */
 export function PlayerView({ nickname }: { nickname: string }): React.ReactElement {
   const { kc } = useCards();
+  const col = useUpgrade().collector;
   const [me, setMe] = useState<PlayerPage | null | undefined>(undefined);
   const [tick, setTick] = useState(0);
   useEffect(() => { if (kc) void kc.player(nickname).then((r) => setMe(isApiError(r) ? null : r)); }, [kc, nickname, tick]);
@@ -126,7 +127,9 @@ export function PlayerView({ nickname }: { nickname: string }): React.ReactEleme
     <div className="wrap page">
       <p><Link className="back-link" href={kcPath.ranking}><span aria-hidden="true">&larr;</span> Ranking</Link></p>
       <h1 className="h1" id="t-player">{nickname}</h1>
-      <p className="lede">A KpopCards collector. Only the nickname, the level, three starred cards and the badges are public.</p>
+      {col
+        ? <p className="lede">A KpopCards collector. Only the nickname, the level, the three cards of the showcase and the badges are public.</p>
+        : <p className="lede">A KpopCards collector. Only the nickname, the level, three starred cards and the badges are public.</p>}
       <div style={{ maxWidth: 420, marginTop: 22 }}>
         {me ? <><MeCard me={me} own={me.me} onToploaders={() => setTick((v) => v + 1)} />{me.wishlist ? <div className="moment" id="player-wish"><h3>{me.me ? 'Your wishlist' : `${me.nickname} wants`}</h3><p className="fr-wish" style={{ marginTop: 8 }}>{me.wishlist.length ? wishText(me.wishlist) : 'The wishlist is empty.'}</p></div> : null}</> : me === null ? <p className="emptyline">This player is not here, or keeps their page private.</p> : <aside className="me-card" aria-busy="true" />}
       </div>

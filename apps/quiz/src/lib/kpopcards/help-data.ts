@@ -68,7 +68,9 @@ export function helpData(flags: UpgradeFlags = upgradeFlags()): HelpData {
       { q: 'How often do I get a card I already own?', a: `${dupBiasRule()} ${dupBiasExempt()}` },
       { q: 'What happens to my extra copies?', a: flags.autoShards ? copiesText() : 'You can recycle them into shards. One copy of every card stays, locked cards are never recycled, and Gold and Full Art extras are never recycled in bulk.' },
       { q: 'What does the lock do?', a: 'A locked card can never be recycled by mistake.' },
-      { q: 'Who can see my collection?', a: 'Your nickname, level, completion, three starred cards and badges are public in the ranking. Your wishlist is visible to your friends only. There is no chat.' },
+      { q: 'Who can see my collection?', a: flags.invites
+        ? 'Your nickname, level, completion, three showcase cards and badges are public in the ranking. Anyone who has your invite link sees your nickname and up to three of your cards on the page of that link: your starred cards first, then your rarest. Your wishlist is visible to your friends only. There is no chat.'
+        : 'Your nickname, level, completion, three starred cards and badges are public in the ranking. Your wishlist is visible to your friends only. There is no chat.' },
       { q: 'How do I add a friend?', a: flags.invites ? inviteText() : 'Make a one-time code in the Ranking tab and send it to your friend. The code works once and expires after 24 hours.' },
       { q: 'What is "Still there?"', a: 'If you have done nothing for two hours, the timer waits until you tap back in. It never takes a pack from you.' },
       ...(flags.rhythm ? [

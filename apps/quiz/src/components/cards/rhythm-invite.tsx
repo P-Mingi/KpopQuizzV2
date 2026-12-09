@@ -2,7 +2,8 @@
 
 // KpopCards CARDS-UPGRADE-1, lane C (NET_CARDS_INVITES): the invite card (C1 #5, decision D-15). One reusable link per player, copied or shared in one tap,
 // turned off or replaced in one tap. It stands in the lobby's Friends box and in the Friends dialog, in place of the 24-hour code, while NET_CARDS_INVITES is on.
-// The link carries a code and nothing else: no nickname, no card. Reward and caps are the server's; this screen only says them.
+// The link itself carries a code and nothing else; its page (/kpopcards/add/{code}) shows the nickname and up to three cards, which this card says
+// under the link (review R3-2). Reward and caps are the server's; this screen only says them.
 import { useCallback, useEffect, useState } from 'react';
 
 import { INVITE_WORDS, inviteCounters } from '@/lib/cards/rhythm-view';
@@ -10,6 +11,9 @@ import { isApiError } from '@/lib/kpopcards/contract';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
 import { useCards } from './cards-provider';
+
+/** What a stranger with the link sees (cards_invite_peek, 137: the nickname and up to three cards, starred first, then the rarest). */
+export const INVITE_SEEN = 'Anyone with this link sees your nickname and up to three of your cards, and can add you as a friend.';
 import { useUpgradeApi } from './use-upgrade';
 
 import type { InviteState } from '@/lib/kpopcards/upgrade-contract';
@@ -60,6 +64,7 @@ export function RhythmInviteCard({ className = '' }: { className?: string }): Re
             <button type="button" className="btn-quiet" id="kcu-invite-off" disabled={busy} onClick={() => void set('revoke')}>Turn off</button>
           </div>
           <p className="why">The old link stops working when you make a new one. {link.uses} of {link.cap} uses.</p>
+          <p className="why" id="kcu-invite-who">{INVITE_SEEN}</p>
         </>
       ) : (
         <div className="kcu-invite-act"><button type="button" className="btn-primary" id="kcu-invite-make" disabled={busy || !s} onClick={() => void set('new')}>Make my invite link</button></div>
