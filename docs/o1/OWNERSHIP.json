@@ -562,6 +562,8 @@
     "apps/quiz/e2e/ux-v12/community-posts.spec.ts",
     "apps/quiz/e2e/ux-v12/g5.spec.ts",
     "scripts/verse/02-wikidata-backfill.mjs",
+    "scripts/apply-idol-images.ts",
+    "docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs",
     "apps/quiz/public/*.txt",
     "docs/seo/**",
     "apps/quiz/e2e/o1/SEO2/**",
