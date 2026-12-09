@@ -188,11 +188,11 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '128-admin-stats.sql')) ? ['128-admin-stats.rollback.sql', '128-admin-stats.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '129-push-zone.sql')) ? ['129-push-zone.rollback.sql', '129-push-zone.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '130-ranking-optout.sql')) ? ['130-ranking-optout.rollback.sql', '130-ranking-optout.sql'] : []),
-      // CARDS-UPGRADE-1 (2026-12-09): 131 to 138 (lane A) and their rollbacks; 139 to 142 are the spares and the files of lanes E and F (names not fixed here: any file of those numbers)
-      ...['131-zone-and-group', '132-open-upgrade', '133-craft-prices', '134-convert-once', '135-welcome-week', '136-wait-game', '137-invites', '138-collector']
+      // CARDS-UPGRADE-1 (2026-12-09): 131 to 138 (lane A) and their rollbacks; 141 is lane E's new-types file; 139, 140 and 142 are the spares and lane F's (names not fixed here: any file of those numbers)
+      ...['131-zone-and-group', '132-open-upgrade', '133-craft-prices', '134-convert-once', '135-welcome-week', '136-wait-game', '137-invites', '138-collector', '141-new-types']
         .filter((f) => existsSync(path.join(CARDS_SQL, `${f}.sql`)))
         .flatMap((f) => [`${f}.rollback.sql`, `${f}.sql`]),
-      ...readdirSync(CARDS_SQL).filter((f) => /^(139|14[0-2])-.+\.sql$/.test(f)),
+      ...readdirSync(CARDS_SQL).filter((f) => /^(139|140|142)-.+\.sql$/.test(f)),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {

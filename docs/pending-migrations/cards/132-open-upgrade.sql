@@ -12,22 +12,23 @@
 --                                         the wished flag, the copy number, the variant filter (p_new_types), and the answer keys of the contract (section 3.4).
 --           cards_copy_shards(rarity)   NEW, immutable, the shards a converted copy gives (C 1, U 2, R 5, SR 12, UR 30, L 80)
 --           cards_is_variant(card)      NEW, true when the catalog row has a variant (the column comes with 141; false while it does not exist)
+--           cards_variant_drawable(card, day, flag)  NEW, true when p_new_types is true and 141's cards_variant_open lists the card for the day (dynamic call: false before 141)
 --           cards_fa_count(user)        NEW, packs since the last pack that held any Full Art card (scans the last 100 packs)
 --           cards_fa_pick(user, pack)   NEW, the Full Art card of the guarantee: a wished one not owned, else a missing one of My group, else a missing one, else a random one
 --         cards_dup_pick, cards_dup_bias, cards_pity_count are NOT replaced. The pack row keeps the 127 shape (a group pack: source stock, theme focus).
 -- Why:    CARDS-UPGRADE-1, contract section 3.3 (decisions D-1 to D-7): the bias starts at pack 101, up to 5 packs open at once, the Full Art guarantee.
 -- Rows:   0 rows changed.
 -- Needs:  131 applied (cards_my_group, cards_focus_used_local), 126 (cards_dup_pick) and 127 (the body replaced). The body of the 10-argument cards_open must be the one of
---         127 (md5 3c16d8a0b03ca9383714f53efc08110a) or this file's own body is already there (md5 92972792fb92bae5e4624c8806dd74f3); any other body stops the file and nothing changes.
+--         127 (md5 3c16d8a0b03ca9383714f53efc08110a) or this file's own body is already there (md5 c4e68bbf2391a938d9403c6c5b9d4a73); any other body stops the file and nothing changes.
 -- Errors: exceptions starting "132-open-upgrade:". The function raises 'cards: user', key, source, pack, theme, empty, stack_short, shards, bonus, daily_used, focus, focus_used,
 --         group_none, idem_conflict (mapped by the web server). A second run changes nothing (notice "already applied").
 -- Verify: select to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)') is null;   expect t
 -- Verify: select to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)') is not null;   expect t
--- Verify: select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '92972792fb92bae5e4624c8806dd74f3' from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');   expect t
--- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_fa_count', 'cards_fa_pick');   expect 5
+-- Verify: select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = 'c4e68bbf2391a938d9403c6c5b9d4a73' from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');   expect t
+-- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_variant_drawable', 'cards_fa_count', 'cards_fa_pick');   expect 6
 -- Verify: select public.cards_copy_shards('L');   expect 80
--- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_fa_count', 'cards_fa_pick');   expect f
--- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_fa_count', 'cards_fa_pick');   expect t
+-- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_variant_drawable', 'cards_fa_count', 'cards_fa_pick');   expect f
+-- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_open', 'cards_copy_shards', 'cards_is_variant', 'cards_variant_drawable', 'cards_fa_count', 'cards_fa_pick');   expect t
 -- Verify: select count(*) from public.cards_wallets where shards_kept > shards;   expect 0
 -- Verify: select count(*) from public.cards_owned where bound > copies;   expect 0
 -- Undo:   132-open-upgrade.rollback.sql (puts the 10-argument body of 127 back, md5 checked, drops the 12-argument function and the four helpers)
@@ -48,7 +49,7 @@ begin
   end if;
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5_10 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)');
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5_12 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');
-  if v_md5_12 = '92972792fb92bae5e4624c8806dd74f3' and v_md5_10 is null then
+  if v_md5_12 = 'c4e68bbf2391a938d9403c6c5b9d4a73' and v_md5_10 is null then
     raise notice '132-open-upgrade: already applied, nothing changed';
     return;
   end if;
@@ -81,6 +82,22 @@ begin
       return false;
     end if;
     execute 'select variant is not null from public.cards_catalog where card_no = $1' into v using p_card;
+    return coalesce(v, false);
+  end
+  $f$;
+
+  -- True when a variant card may be drawn today: only with p_new_types, and only when 141 is applied and its gate cards_variant_open lists the card for the day.
+  -- The call is dynamic so this file applies (and plans) before 141 exists; without 141 the answer is false and nothing else changes.
+  create or replace function public.cards_variant_drawable(p_card integer, p_day date, p_new_types boolean)
+    returns boolean
+    language plpgsql stable security definer set search_path = public
+    as $f$
+  declare
+    v boolean;
+  begin
+    if p_new_types is not true or p_card is null or p_day is null then return false; end if;
+    if to_regprocedure('public.cards_variant_open(integer,date,boolean)') is null then return false; end if;
+    execute 'select public.cards_variant_open($1, $2, $3)' into v using p_card, p_day, p_new_types;
     return coalesce(v, false);
   end
   $f$;
@@ -337,10 +354,10 @@ begin
       -- cards 2 and 4 are the group's when the group has a card of their rarity.
       for v_k in 1..5 loop
         v_card := v_cards[v_k];
-        select c.rarity, c.entity_id into v_c from public.cards_catalog c join public.cards_entities e on e.id = c.entity_id where c.card_no = v_card and c.in_packs and e.active;
+        select c.rarity, c.entity_id into v_c from public.cards_catalog c join public.cards_entities e on e.id = c.entity_id where c.card_no = v_card and (c.in_packs or public.cards_variant_drawable(c.card_no, v_today, p_new_types)) and e.active;
         if not found then raise exception 'cards: pack'; end if;
         if not p_new_types and public.cards_is_variant(v_card) then raise exception 'cards: pack'; end if;
-        if not public.cards_in_pool(v_card, v_kind, v_group) then
+        if not public.cards_in_pool(v_card, v_kind, v_group) and not public.cards_variant_drawable(v_card, v_today, p_new_types) then
           if not (v_k = 5 and v_fa_fire)
              and not (v_k = 5 and v_pity and v_c.rarity = 'UR' and not public.cards_pool_has(v_kind, v_group, array['UR']))
              and not (v_k = 5 and v_golden and not v_pity and v_c.rarity in ('R', 'SR', 'UR', 'L') and not public.cards_pool_has(v_kind, v_group, array['R', 'SR', 'UR', 'L'])) then
@@ -499,17 +516,19 @@ begin
 
   revoke all on function public.cards_copy_shards(text) from public, anon, authenticated;
   revoke all on function public.cards_is_variant(integer) from public, anon, authenticated;
+  revoke all on function public.cards_variant_drawable(integer, date, boolean) from public, anon, authenticated;
   revoke all on function public.cards_fa_count(uuid) from public, anon, authenticated;
   revoke all on function public.cards_fa_pick(uuid, integer[]) from public, anon, authenticated;
   revoke all on function public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean) from public, anon, authenticated;
   grant execute on function public.cards_copy_shards(text) to service_role;
   grant execute on function public.cards_is_variant(integer) to service_role;
+  grant execute on function public.cards_variant_drawable(integer, date, boolean) to service_role;
   grant execute on function public.cards_fa_count(uuid) to service_role;
   grant execute on function public.cards_fa_pick(uuid, integer[]) to service_role;
   grant execute on function public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean) to service_role;
 
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5_12 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');
-  if v_md5_12 is distinct from '92972792fb92bae5e4624c8806dd74f3' or to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)') is not null then
+  if v_md5_12 is distinct from 'c4e68bbf2391a938d9403c6c5b9d4a73' or to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)') is not null then
     raise exception '132-open-upgrade: cards_open was not replaced as expected (md5 %), nothing changed', v_md5_12;
   end if;
   raise notice '132-open-upgrade: cards_open now opens 1 to 5 stack packs, the bias starts at pack 101 and the Full Art guarantee is on';

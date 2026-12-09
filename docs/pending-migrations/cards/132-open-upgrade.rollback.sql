@@ -1,13 +1,13 @@
 -- 132-open-upgrade.rollback.sql (KpopCards CARDS-UPGRADE-1, 2026-12-09; the undo of 132)
 --
 -- What:   in ONE DO block, puts the 10-argument cards_open of 127 back (exact body, md5 3c16d8a0b03ca9383714f53efc08110a checked after), drops the 12-argument one and the four helpers
---         of 132 (cards_copy_shards, cards_is_variant, cards_fa_count, cards_fa_pick).
+--         of 132 (cards_copy_shards, cards_is_variant, cards_variant_drawable, cards_fa_count, cards_fa_pick).
 -- Why:    the lever back. Nothing the player owns depends on 132: no table was added, a converted copy was never stored, the packs keep the 127 shape. The file
 --         refuses (exception, nothing changed) only when the 12-argument body is not this lot's (md5 checked first).
 -- Rows:   0 rows changed.
 -- Verify: select to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)') is null;   expect t
 -- Verify: select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '3c16d8a0b03ca9383714f53efc08110a' from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)');   expect t
--- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_copy_shards', 'cards_is_variant', 'cards_fa_count', 'cards_fa_pick');   expect 0
+-- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_copy_shards', 'cards_is_variant', 'cards_variant_drawable', 'cards_fa_count', 'cards_fa_pick');   expect 0
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
 do $c132r$
@@ -24,7 +24,7 @@ begin
     raise exception '132-open-upgrade.rollback: no cards_open at all, run 127-trade-provenance.sql, nothing changed';
   end if;
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');
-  if v_md5 <> '92972792fb92bae5e4624c8806dd74f3' then
+  if v_md5 <> 'c4e68bbf2391a938d9403c6c5b9d4a73' then
     raise exception '132-open-upgrade.rollback: the 12-argument cards_open is not the body of 132 (md5 %), nothing changed', v_md5;
   end if;
 
@@ -307,6 +307,7 @@ begin
   drop function if exists public.cards_fa_pick(uuid, integer[]);
   drop function if exists public.cards_fa_count(uuid);
   drop function if exists public.cards_is_variant(integer);
+  drop function if exists public.cards_variant_drawable(integer, date, boolean);
   drop function if exists public.cards_copy_shards(text);
 
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer)');
