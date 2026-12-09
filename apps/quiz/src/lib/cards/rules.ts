@@ -68,7 +68,8 @@ export const PITY_UR = 30;
 export const TIMER_PACKS_PER_DAY = 40;
 
 
-/** Lot 3 point A13: the quiet hours of any reminder the game may send (Paris time, from 22:00 to 08:00). The game sends none today. */
+/** Lot 3 point A13: the quiet hours of any reminder the game may send, from 22:00 to 08:00 in the player's own time zone (Europe/Paris when the zone is
+ *  unknown; CARDS-WEEK1). The send switch (NET_CARDS_PUSH) stays the owner's. */
 export const QUIET_HOURS = { from: 22, to: 8 } as const;
 
 /** Lot 3 point A14: the shards a missing card costs to craft: Standard 200, Stage 400, Holo 800, Era 1600, Gold 3200 (owner request of 2026-11-25: 200 for a basic card, x2 for each rarer one). A Full Art is NOT craftable
@@ -381,12 +382,12 @@ export function parisHourOf(t: number | Date): number {
 }
 
 /**
- * Lot 3 B12: true during the quiet hours (Paris time, QUIET_HOURS: 22:00 to 08:00, the start included and the end excluded).
+ * Lot 3 B12: true during the quiet hours (QUIET_HOURS: 22:00 to 08:00, the start included and the end excluded) in the Paris zone, or in `zone` (an IANA name).
  * The game sends no reminder today (no push, no email, no title or icon counter). ANY FUTURE REMINDER, in the page or outside it, MUST
  * call this helper and stay silent when it returns true.
  */
-export function inQuietHours(now: number | Date = Date.now()): boolean {
-  const h = parisHourOf(now);
+export function inQuietHours(now: number | Date = Date.now(), zone: string = PARIS_TZ): boolean {
+  const h = zone === PARIS_TZ ? parisHourOf(now) : Number(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(now))) % 24;
   const { from, to } = QUIET_HOURS;
   return from > to ? h >= from || h < to : h >= from && h < to;
 }

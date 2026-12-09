@@ -414,7 +414,7 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
       newCards, copies, copiesShards, best, goldenPacks: packs.filter((p) => p.golden).length, guaranteePacks: packs.filter((p) => p.guarantee).length, finished: j.finished,
       levelUp: after > before ? { from: before, to: after, title: titleOf(after) } : null,
       ...(w.panoramas || packs.some((p) => p.panoramas) ? { panoramas: packs.flatMap((p) => p.panoramas ?? []) } : {}),
-      headline: newCards > 0 ? `${newCards} new card${newCards === 1 ? '' : 's'} for your collection` : 'Only copies this time',
+      headline: newCards > 0 ? `${newCards} new card${newCards === 1 ? '' : 's'} for your collection` : 'No new cards this time',
     },
   };
 }
@@ -515,9 +515,19 @@ export async function prefs(c: Ctx, req: PrefsRequest) {
   if (req.sound !== undefined) patch.sound = req.sound;
   if (req.vibration !== undefined) patch.vibration = req.vibration;
   if (req.theme !== undefined) patch.theme = req.theme;
+  if (req.showInRanking !== undefined && typeof req.showInRanking !== 'boolean') return fail('bad_request');
   const { data, error } = await c.db.rpc('cards_prefs_set', { p_user: c.userId, p_patch: patch, p_now: new Date(c.now).toISOString() });
   if (error || !data) return fail(errorOf(error?.message) ?? 'server');
-  return { prefs: data as LobbyState['prefs'] };
+  // "Show me in the Everyone ranking" (130-ranking-optout.sql): its own two functions, so the 107 prefs functions are left as they are. Without 130 applied the
+  // read fails and the answer says "on" (the default); a write then answers an error rather than pretend it was saved.
+  const now = new Date(c.now).toISOString();
+  if (req.showInRanking !== undefined) {
+    const w = await c.db.rpc('cards_ranking_pref_set', { p_user: c.userId, p_show: req.showInRanking, p_now: now });
+    if (w.error) return fail('server');
+  }
+  const r = await c.db.rpc('cards_ranking_pref_get', { p_user: c.userId });
+  const showInRanking = r.error || typeof r.data !== 'boolean' ? true : r.data;
+  return { prefs: { ...(data as LobbyState['prefs']), showInRanking } };
 }
 
 export async function seen(c: Ctx, ns: number[]) {

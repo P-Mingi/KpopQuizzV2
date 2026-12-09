@@ -567,7 +567,7 @@ export function oddsState(w: World, now: number, dailyOfDay?: Section | null): O
       { id: 'gold', text: `After ${KC.GOLD_BY_PACK - 1} packs in a row without a ${RARITY_LABEL.UR} or a ${RARITY_LABEL.L} card, the last card of the next pack is ${RARITY_LABEL.UR}.` },
       { id: 'golden', text: `Every ${KC.GOLDEN_EVERY}th pack is golden: its fifth card is ${RARITY_LABEL.R} or better.` },
       { id: 'pair', text: 'If you own one half of a group card, drawing that group edition gives you the other half.' },
-      { id: 'daily', text: 'The pack of the day is free once a day and holds one group, chosen by the date (Paris time).' },
+      { id: 'daily', text: 'The pack of the day is free once a day and holds one group, chosen by the date.' },
     ],
   };
 }
@@ -605,7 +605,7 @@ export function quizSlug(e: UiEntity): string {
 
 export const QUIZ_BASE = 'https://kpopquiz.org';
 
-/** The idol page: locked until the player owns a card of the idol; then the editions and the idol's quizzes on kpopquiz.org. */
+/** The idol page: the facts and the idol's quizzes on kpopquiz.org are open to everyone (CARDS-WEEK1); the editions (and their pictures) only once the player owns a card of the idol. */
 export function idolPage(w: World, p: PlayerData, slug: string): IdolPage | null {
   const slugs = entitySlugs(w.entities);
   const e = w.entities.find((x) => x.kind === 'idol' && !x.locked && slugs.get(x.id) === slug);
@@ -622,7 +622,7 @@ export function idolPage(w: World, p: PlayerData, slug: string): IdolPage | null
   return {
     slug, name: e.name, kind: 'idol', group: gs ? groupRef(gs) : null, debutYear: e.debutYear, unlocked,
     editions: unlocked ? cs.map((c) => ({ edition: c.edition, n: c.n, owned: p.owned.has(c.n), copies: p.owned.get(c.n)?.copies ?? 0 })) : [],
-    quizzes: unlocked ? quizzes : [],
+    quizzes,
   };
 }
 

@@ -1,0 +1,84 @@
+# CARDS-WEEK1 : rapport (branche o1/cards-week1)
+
+Statut : code, SQL et tests unitaires faits. **NEEDS BUILD** : les builds kpop et hub et Playwright n'ont pas pu tourner (panic Turbopack sur le symlink node_modules dans les worktrees kpq-*).
+
+## 1. Fait, fichier par fichier
+
+1. Bouton invite : `components/cards/lobby-view.tsx` (libelle "Open a free pack, no account needed" si `c.demo` et demo non utilisee, sinon inchange).
+2. Pack bonus Kpopdle : voir section 4. `lib/cards/kc-open.ts`, `kc-paths.ts`, `components/cards/opening-mount.tsx`, `app/sites/[site]/(hub)/kpopcards/open/[theme]/page.tsx`, ligne "Bonus pack ready" + bouton "Open" dans `lobby-view.tsx`.
+3. Heure locale (affichage seul, apres montage, Intl) : nouveaux `lib/cards/local-time.ts`, `components/cards/use-local-time.ts`, `local-reset.tsx`; `lib/cards/kc-time.ts`, `economy.ts` (restingLine), `lobby-view.tsx`, `missions-view.tsx`, `cards-faq.tsx`, `lib/kpopcards/model.ts`, `seo.ts`. Le jour du serveur reste Paris. "Paris time" n'apparait plus dans un texte joueur.
+4. Heures calmes 22:00-08:00 dans la zone du joueur : `lib/cards/push-quiet.ts`, `rules.ts`, `push-client.ts` (envoie `tz`), `app/api/cards/push/route.ts` (appelle `cards_push_set_zone`), `app/api/cron/cards-push/route.ts` (la sortie globale Paris est retiree, le test de route a ete adapte, pas affaibli), SQL 129. Le commutateur d'envoi reste coupe.
+5. Compteur "x of cap timer packs today" retire ; "Something shines" retire ; `pack-opening.tsx` hint "<b>{packs} packs</b> opening" et "Tap the pack to open it" ou ligne du pack dore. Lumiere coloree (warnLevel), pack dore tous les 10 et compteur Gold gardes ; commentaires mis a jour (`opening-input.ts`, `opening-plan.ts`).
+6. "Done", "No new cards this time" (`pack-opening.tsx`, `mock-api.ts`, `server.ts`, `contract.ts`) ; "Open all (N)" ; "passport" remplace par "account" (lobby, missions, ranking, help-demo, kc-shell, FAQ) ; libelles 11px portes a 12.5px (`styles/cards/kpopcards.css`, `cards-opening.css`) ; raisons visibles sous les boutons desactives ("Open all" invite, pack du jour, bascule de classement).
+7. Page idol ouverte : `components/cards/idol-view.tsx`, `lib/cards/kc-idol.ts` (`idolQuizLinks`), `lib/kpopcards/model.ts` (quiz toujours renvoyes). Bouton "Know {group}? Take the quiz". Resume d'ouverture : lien "New to you: meet {name}" (`pack-opening.tsx`). Aucun changement robots, noindex ou sitemap.
+8. Accessibilite : puce "Sound on · Turn off" (une fois par visite, `pack-opening.tsx`) ; `odds-box.tsx` caption + scope ; `friends-panel.tsx` boucle de tab, Escape, retour du focus.
+9. "KpopCards is for players aged 15 and up." dans la FAQ et au pied du lobby.
+10. Drapeau `NET_CARDS_SOCIAL_HIDDEN` (`lib/cards/social-flag.ts`, `registry.ts`, `cards-provider.tsx`, layout kpopcards, `flags-env.md`) ; preference "Show me in the Everyone ranking" (`ranking-view.tsx`, `contract.ts`, `server.ts`, `mock-api.ts`) ; SQL 130.
+
+Ecarts a connaitre :
+- "Open all (N)" : `cards_open` n'accepte que 1 ou 5 tirages (interdit d'y toucher). Le bouton apparait donc a partir de 5 packs, "Open 5" au dessus de 5, "Open all (5)" a 5. Pas de bouton entre 2 et 4.
+- La puce de son se montre une fois par visite, pour le premier son de la premiere ouverture.
+- Tests existants modifies (changement de texte voulu, pas d'affaiblissement) : `cap5-texts.test.ts` (Open 5 invite devient Open all), `catalog-sql.test.ts` (la liste des fichiers SQL accepte 129 et 130, vers l'avant), `push.routes.test.ts`, `economy.test.ts`, `kc-pages.test.ts`.
+
+## 2. A sauter ou rebaser pour CARDS-UPGRADE-1
+`lobby-view.tsx`, `pack-opening.tsx`, `opening-mount.tsx`, `economy.ts`, `kc-time.ts`, `push-quiet.ts`, `contract.ts` (Prefs.showInRanking, PrefsRequest), `server.ts` (prefs), `mock-api.ts`, `cards-faq.tsx`, `ranking-view.tsx`, `idol-view.tsx`, `kpopcards.css`. Les textes "Open 5", "Add to collection", "Only copies", "passport", "Paris time" n'existent plus.
+
+## 3. SQL (a lancer par le proprietaire, jamais appliques ailleurs que PGlite)
+
+### 129-push-zone.sql
+Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/129-push-zone.sql
+Rollback : .../129-push-zone.rollback.sql
+Verify (attendu) :
+- `select count(*) from information_schema.columns where table_schema='public' and table_name='cards_push_subs' and column_name='tz';` : 1
+- `select count(*) from public.cards_push_subs where tz is not null;` : 0 au premier passage
+- `select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '52675766f24c05b65bc97baacb5c192c' from pg_proc where oid = to_regprocedure('public.cards_push_pick(timestamptz, integer)');` : t
+- `select count(*) from pg_proc where pronamespace='public'::regnamespace and proname='cards_push_set_zone';` : 1
+- anon/authenticated ne peuvent pas executer les deux fonctions : f ; service_role peut executer cards_push_set_zone : t
+Garde md5 de l'ancien corps de 108 : eee82cbe0f1dbfe5c4ba2c8d0cf9a0b5.
+
+### 130-ranking-optout.sql
+Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/130-ranking-optout.sql
+Rollback : .../130-ranking-optout.rollback.sql
+Verify (attendu) :
+- colonne `cards_prefs.show_in_ranking` : 1
+- `select count(*) from public.cards_prefs where show_in_ranking is false;` : 0 au premier passage
+- md5 de `cards_ranking(uuid, text, integer)` = '13837add9f637748b2419057755c6dae' : t
+- `select count(*) from pg_proc ... proname in ('cards_ranking_pref_get','cards_ranking_pref_set');` : 2
+- `select public.cards_ranking_pref_get('00000000-0000-0000-0000-000000000000');` : t
+- aucun droit anon/authenticated sur les trois fonctions : f
+Garde md5 de l'ancien corps (124) : d1b841542217541797c7828c9d95ab24.
+
+Preuves PGlite : `apps/quiz/src/lib/cards/week1-sql.test.ts` (14 tests : un seul bloc DO, md5, idempotence, rollback octet pour octet, zone Los Angeles, un rappel par jour, roles navigateur sans droit). Sans 130 appliquee, l'ecriture de la preference repond une erreur serveur et la lecture repond "on". Sans 129, la route push ignore l'echec de `cards_push_set_zone` (le rappel reste en heure de Paris).
+
+## 4. Cause du pack bonus
+Aucun chemin du lobby vers une ouverture "bonus" : `lib/cards/kc-open.ts` (`OpenSpec`/`specOf`) n'avait pas de segment "bonus", `opening-mount.tsx` (source) l'ignorait et `lobby-view.tsx` (`goOpen`) ne l'offrait pas, alors que `server.ts` (recordBonus, source 'bonus') et `mock-api.ts` (source 'bonus') l'acceptent. Ce n'est pas une variable d'environnement. Preuve : `components/cards/week1-ui.test.ts` (specOf, chemin, mock : bonus ouvre une fois puis erreur "bonus", et la ligne du lobby).
+
+## 5. Fichiers aussi touches par les patches ADS
+ADS-READY-1-kpopquiz.patch :
+- apps/quiz/src/components/cards/cards-faq.tsx
+- docs/o1/contracts/flags-env.md
+
+ADS-READY-1-cards.patch :
+- apps/quiz/src/components/cards/cards-faq.tsx
+- apps/quiz/src/components/cards/kc-shell.tsx
+- apps/quiz/src/components/cards/lobby-view.tsx
+- apps/quiz/src/components/cards/opening-mount.tsx
+- apps/quiz/src/components/cards/pack-opening.tsx
+- apps/quiz/src/lib/cards/catalog-sql.test.ts
+- apps/quiz/src/lib/cards/economy.test.ts
+- apps/quiz/src/lib/cards/economy.ts
+- apps/quiz/src/lib/cards/opening-input.ts
+- apps/quiz/src/lib/cards/rules.ts
+- apps/quiz/src/lib/kpopcards/contract.ts
+- apps/quiz/src/lib/kpopcards/mock-api.ts
+- apps/quiz/src/lib/kpopcards/model.ts
+- apps/quiz/src/lib/kpopcards/seo.ts
+- apps/quiz/src/lib/kpopcards/server.ts
+- apps/quiz/src/styles/cards/kpopcards.css
+- docs/o1/contracts/flags-env.md
+
+## 6. Points ouverts
+- NEEDS BUILD : builds kpop et hub, Playwright 390 et 1280 avec reduced motion et axe (mode mock), captures.
+- `check-indexability` et `check-metadata-dupes` demandent un serveur sur :3021 : non lancables sans build.
+- `src/lib/site/contract.test.ts` (lanes) echoue tant que ORCH n'a pas mis a jour LANES.md : voir Requests to ORCH.
+- Recommandation SEO (non appliquee) : la page idol est maintenant lisible par un visiteur ; decider si elle doit etre indexable.

@@ -25,7 +25,7 @@ export interface OpeningInput {
 
 const RARITY_OF: Record<Edition, Rarity> = { std: 'C', stage: 'U', holo: 'R', era: 'SR', gold: 'UR', full: 'L' };
 export const rarityOfEdition = (e: Edition): Rarity => RARITY_OF[e];
-/** True when the edition is Gold or Full Art: the pack warns "Something shines". */
+/** True when the edition is Gold or Full Art: the pack glows in a colour (warnLevel). No sentence announces it any more (CARDS-WEEK1, owner decision); only the coloured light stays. */
 export const isBigEdition = (e: Edition): boolean => RARITIES.indexOf(RARITY_OF[e]) >= 4;
 
 export function openingInput(res: OpenResponse): OpeningInput {

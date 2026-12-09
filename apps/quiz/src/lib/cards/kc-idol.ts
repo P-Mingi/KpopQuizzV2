@@ -24,3 +24,22 @@ export function findIdol(cat: Partial<Pick<SlimCatalog, 'retired'>> & Pick<SlimC
 
 /** Unlocked once the player owns any card of the idol. */
 export const idolUnlocked = (info: IdolInfo, has: (n: number) => boolean): boolean => info.cards.some((c) => has(c.n));
+
+/** The quiz base of kpopquiz.org (the same one as lib/kpopcards/model.ts QUIZ_BASE; this file stays free of server code). */
+const QUIZ = 'https://kpopquiz.org';
+const quizId = (entity: string, name: string): string => { const id = entity.replace(/^[a-z]+:/, ''); return /^[a-z0-9-]+$/.test(id) ? id : slugOf(name); };
+
+export interface IdolQuizLink { title: string; url: string; /** The button "Know {group}? Take the quiz". */ cta: string }
+
+/** The quiz links of an idol page, from the public catalog alone (so a visitor who is not signed in sees them too): the idol's own page on kpopquiz.org,
+ *  then its group's, and the contextual button of the page ("Know TWICE? Take the quiz"; a soloist gets its own). */
+export function idolQuizLinks(cat: Pick<SlimCatalog, 'cards'>, info: IdolInfo): { links: IdolQuizLink[]; cta: { text: string; url: string } } {
+  const own = { title: `${info.name} quizzes on kpopquiz.org`, url: `${QUIZ}/${quizId(info.entity, info.name)}`, cta: `Know ${info.name}? Take the quiz` };
+  const links: IdolQuizLink[] = [own];
+  if (!info.group) return { links, cta: { text: own.cta, url: own.url } };
+  const g = cat.cards.find((c) => c.kind === 'group' && c.name === info.group);
+  const url = `${QUIZ}/${g ? quizId(g.entity, g.name) : slugOf(info.group)}`;
+  const grp = { title: `${info.group} quizzes on kpopquiz.org`, url, cta: `Know ${info.group}? Take the quiz` };
+  links.push(grp);
+  return { links, cta: { text: grp.cta, url } };
+}

@@ -30,7 +30,7 @@ import type { OpeningInput } from '@/lib/cards/opening-input';
 import type { OpenedCard } from '@/lib/cards/types';
 
 const ERRORS: Record<string, string> = {
-  empty: 'No pack left. The next one comes soon.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs.', limit: 'That pack was already opened today.',
+  empty: 'No pack left. The next one comes soon.', bonus: 'No bonus pack is waiting right now.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs.', limit: 'That pack was already opened today.',
   network: 'The connection dropped. Try again.', failed: 'Something went wrong. Try again.',
 };
 
@@ -70,7 +70,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       if (status !== 'ready') { back(ERRORS.failed); return; }
       const r = await kc.open({
         key: newKey(),
-        source: spec.kind === 'daily' ? 'daily' : spec.from === 'shards' ? 'shards' : 'stock',
+        source: spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.from === 'shards' ? 'shards' : 'stock',
         ...(spec.kind === 'theme' ? { theme: spec.theme as ThemeId, packs: spec.packs } : { packs: 1 as const }),
       });
       if (isKcError(r)) {
@@ -84,7 +84,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       const inp = openingInput(r);
       const cards = inp.cards as unknown as OpenedCard[];
       // The source names the pack in the opening's step line (the prototype's #ov-step: "Pack of the day", "Pack bought with shards").
-      const source: OpeningSource = spec.kind === 'daily' ? 'daily' : spec.kind === 'theme' && spec.from === 'shards' ? 'shards' : 'stock';
+      const source: OpeningSource = spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.kind === 'theme' && spec.from === 'shards' ? 'shards' : 'stock';
       setDealt({ cards, source, demo: false, extra: { golden: inp.golden, goldenPacks: inp.goldenPacks, finished: inp.finished, headline: inp.headline, copiesShards: inp.copiesShards } });
       return;
 

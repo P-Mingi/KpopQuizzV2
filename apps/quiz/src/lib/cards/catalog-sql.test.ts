@@ -184,6 +184,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '127n-kpopcards-launch-notice.sql')) ? ['127n-kpopcards-launch-notice.rollback.sql', '127n-kpopcards-launch-notice.sql'] : []),
       // owner, 2026-11-23: the per-player figures of the KpopCards tab of the admin (one read only function, cards_admin_stats)
       ...(existsSync(path.join(CARDS_SQL, '128-admin-stats.sql')) ? ['128-admin-stats.rollback.sql', '128-admin-stats.sql'] : []),
+      ...(existsSync(path.join(CARDS_SQL, '129-push-zone.sql')) ? ['129-push-zone.rollback.sql', '129-push-zone.sql'] : []),
+      ...(existsSync(path.join(CARDS_SQL, '130-ranking-optout.sql')) ? ['130-ranking-optout.rollback.sql', '130-ranking-optout.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {
