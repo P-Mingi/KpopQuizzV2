@@ -175,7 +175,7 @@ export function createMockApi(opts: MockOptions): MockApi {
   const touch = (): void => { sync(); p.lastSeen = now(); if (!walletNow({ ...p, lastSeen: now() }, now()).paused) { /* timer runs */ } };
   // The Paris day the quiz of the day's pack was earned on (one a day, like cards_bonus_earned's partial unique index).
   let quizDay: string | null = null;
-  const view = (): ReturnType<typeof lobbyState> => lobbyState({ w, p, now: now(), adsEnabled: true, bonusPerDay: KC.BONUS_PER_DAY, quizDone: quizDay !== null && quizDay === p.parisDay });
+  const view = (): ReturnType<typeof lobbyState> => lobbyState({ w, p, now: now(), adsEnabled: true, adReward: p.adRewardPack === true ? 'pack' : 'shards', bonusPerDay: KC.BONUS_PER_DAY, quizDone: quizDay !== null && quizDay === p.parisDay });
   const key = (k: string | undefined, op: string): ApiError | { hit: unknown } | null => {
     if (!k || !/^[0-9a-f-]{8,64}$/i.test(k)) return err('idem_missing');
     const h = idem.get(k);
@@ -259,7 +259,9 @@ export function createMockApi(opts: MockOptions): MockApi {
       const before = levelOf(ownedNs().size);
       const finishedBefore = new Set(missionSets(w, p).filter((s) => s.done).map((s) => s.id));
       if (source === 'stock') p.stock -= n;
-      if (source === 'shards') p.shards -= KC.SHARD_PACK;
+      // 127: a shard pack spends kept shards first, and a pack that used at least 1 kept shard is a kept pack.
+      let boundPack = false;
+      if (source === 'shards') { const used = Math.min(p.shardsKept ?? 0, KC.SHARD_PACK); p.shards -= KC.SHARD_PACK; p.shardsKept = (p.shardsKept ?? 0) - used; boundPack = used > 0; }
       if (source === 'bonus') p.bonusUsed += 1;
       if (source === 'daily') p.dailyDay = day;
       const packs: OpenedPack[] = [];
@@ -326,7 +328,7 @@ export function createMockApi(opts: MockOptions): MockApi {
         p.week.packs += 1; p.week.newc += nw;
         newCards += nw; if (drawn.golden) goldenPacks++; if (drawn.guarantee) guaranteePacks++;
         const grp = source === 'daily' ? dailyGroup(w, day) : null;
-        packs.push({ id: `mock-${seed}-${packNo}`, packNo, source, theme: kind, group: grp ? { id: grp.id, slug: grp.slug, name: grp.name, kind: grp.kind } : null, golden: drawn.golden, guarantee: drawn.guarantee, cards, newCount: nw, best: EDITIONS[best].edition, ...(w.panoramas ? { panoramas: packPanos } : {}) });
+        packs.push({ id: `mock-${seed}-${packNo}`, packNo, source, theme: kind, group: grp ? { id: grp.id, slug: grp.slug, name: grp.name, kind: grp.kind } : null, golden: drawn.golden, guarantee: drawn.guarantee, cards, newCount: nw, best: EDITIONS[best].edition, ...(boundPack ? { bound: true } : {}), ...(w.panoramas ? { panoramas: packPanos } : {}) });
         p.recent.unshift({ at: now(), best, source: source === 'shards' ? 'shards' : source === 'bonus' ? 'bonus' : 'stock', newCount: nw });
         p.recent = p.recent.slice(0, 10);
         p.last = { at: now(), packNo, cards: cards.map((x) => ({ n: x.n, isNew: x.isNew })) };
@@ -495,7 +497,7 @@ export function createMockApi(opts: MockOptions): MockApi {
       const cost = craftCost(c.rarity);
       if (cost === null) return err('no_craft');
       if (p.owned.has(c.n)) return err('owned');
-      if (p.shards < cost) return err('shards');
+      if (p.shards - (p.shardsKept ?? 0) < cost) return err('shards'); // 127: crafting is paid from free shards only
       const done0 = new Set(missionSets(w, p).filter((s) => s.done).map((s) => s.id));
       p.shards -= cost;
       p.owned.set(c.n, { copies: 1, fav: false, locked: false, seen: false, firstAt: now(), lastAt: now(), packNo: p.opened, how: 'craft' });
@@ -515,9 +517,16 @@ export function createMockApi(opts: MockOptions): MockApi {
       if (k && 'hit' in k) return { ...(k.hit as object), replayed: true } as never;
       touch();
       if (p.adsToday >= KC.ADS_PER_DAY) return err('ad_limit');
-      // Dev fixture of the pack flow (launch polish): an ad gives 1 pack (the server route is /api/cards/ad/claim); no shards. `gained` is 0 shards.
-      p.adsToday += 1; p.stock += 1;
-      const res = { gained: 0, shards: p.shards, replayed: false, state: view() };
+      // Dev fixture of ADS-READY-1: an ad gives KC.AD_SHARDS kept shards (the server route is /api/cards/ad/claim, cards_ad_shards_grant); no pack.
+      if (p.adRewardPack === true) {
+        // The lever (CARDS_AD_REWARD=pack, file 121): one ad, one pack in the stack, no shards.
+        p.adsToday += 1; p.stock += 1;
+        const res = { gained: 0, shards: p.shards, shardsKept: p.shardsKept ?? 0, replayed: false, state: view() };
+        idem.set(req.key, { op: 'ad', res });
+        return res;
+      }
+      p.adsToday += 1; p.shards += KC.AD_SHARDS; p.shardsKept = (p.shardsKept ?? 0) + KC.AD_SHARDS;
+      const res = { gained: KC.AD_SHARDS, shards: p.shards, shardsKept: p.shardsKept, replayed: false, state: view() };
       idem.set(req.key, { op: 'ad', res });
       return res;
     },

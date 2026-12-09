@@ -4,6 +4,7 @@
 // Every sentence says what the code does: the rules of KpopCards are the ones of lib/cards (rules, ad-packs, ads, report, push, social).
 import Link from 'next/link';
 
+import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
 import { siteAddress } from '@/lib/site/brand';
 import { HUB_EMAIL, MIN_AGE } from '@/lib/site/hub/copy';
@@ -92,8 +93,9 @@ export function HubTerms(): React.ReactElement {
         <li>Cards, packs and shards have no money value. They cannot be sold, bought, traded for money or moved out of the game, and there is no market.</li>
         <li>You get packs from the timer, from sets and the weekly list, and from bonuses. Extra copies of a card become shards, and shards
           can craft a card you are missing.</li>
-        <li>You can choose to watch a rewarded ad for a pack. It is never required. There is a daily limit, and the reward is
-          given only once the ad has been viewed.</li>
+        <li>You can choose to watch a rewarded ad for {AD_SHARDS} shards. It is never required. There is a daily limit, and the reward is
+          given only once the ad has been viewed. Shards from ads stay with you: they only open packs, they can&apos;t be used to craft, and the
+          cards of those packs can&apos;t be traded or sold.</li>
         <li>The server draws every pack. The odds of each pack are published in the game.</li>
         <li>Do not use bots, scripts or several accounts to get more packs, and do not try to get an ad reward without watching the ad. We may
           remove the cards, packs or accounts involved.</li>

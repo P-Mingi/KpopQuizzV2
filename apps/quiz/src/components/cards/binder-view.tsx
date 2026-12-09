@@ -166,6 +166,9 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   const [f, setF] = useState<Filters>(NO_FILTERS);
   // Lot 3 A17: only the cards of the wishlist (a value of "Show", on top of the other filters).
   const [show, setShow] = useState<Show>('all');
+  // ADS-READY-1 (A03): the wallet's "Craft" link opens the collection on the wishlist ("Want") filter, the cards a player can craft toward.
+  const wantOnce = useRef(false);
+  useEffect(() => { if (!wantOnce.current && params.get('show') === 'want' && status === 'ready') { wantOnce.current = true; setShow('want'); } }, [params, status]);
   const [panel, setPanel] = useState(false);
   const [viewPano, setViewPano] = useState<SlimPano | null>(null);
   const [page, setPage] = useState(0);
@@ -433,7 +436,7 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
               <span className="pg" id="pg-label" aria-live="polite">{pageWords(pg, pc, single)}</span>
               <button type="button" className="btn-quiet" id="pg-next" aria-label="Next pages" onClick={() => turn(1)} disabled={pg + step >= pc}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
             </div>
-            {c.fixture ? <div className="adslot" role="note"><b>Advertisement</b>Banner space, binder pages only. In the game a Google banner shows here, never next to an Open button.</div> : <BinderBanner ctx={ads} />}
+            {c.fixture && !ads.enabled ? <div className="adslot" role="note"><b>Advertisement</b>Banner space, binder pages only. In the game a Google banner shows here, never next to an Open button.</div> : <BinderBanner ctx={ads} />}
           </div>
           <nav className="idx" id="idx" aria-label="Binder sections">
             {catalog.sections.map((s) => {

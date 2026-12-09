@@ -9,6 +9,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import { RewardedAdButton } from '@/components/cards-bridge/ads-client';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
+import { AD_TOAST_SOON, adCopy } from '@/lib/cards/ads';
 import { mainButton, pityProgress, restingLine } from '@/lib/cards/economy';
 import { ECON_ERRORS, craftCard, isEconError, wishCard } from '@/lib/cards/economy-api';
 import { KC, isApiError } from '@/lib/kpopcards/contract';
@@ -25,6 +26,7 @@ import { countedCards, fmtClock, fmtHours, ownedCount } from '@/lib/cards/ui-mod
 import { pushState, turnOff, turnOn } from '@/lib/cards/push-client';
 
 import { CardFront, Gem, Ico } from './card-art';
+import { AD_GRANTED_EVENT } from './kc-shell';
 import { useCards } from './cards-provider';
 import { PocketFoot } from './fav-star';
 import { flyReward } from './reward-fly';
@@ -35,6 +37,7 @@ import { OpenDemo } from './open-demo';
 import { useLocalWhen } from './use-local-time';
 
 import type { AdsContext } from '@/lib/cards/ads';
+import type { AdClaimResult } from '@/lib/cards/types';
 import type { AlmostItem } from '@/lib/kpopcards/contract';
 import type { PushState } from '@/lib/cards/push-client';
 import type { Rarity } from '@/lib/cards/types';
@@ -120,7 +123,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const look = packLook({ theme, golden });
   const face = PackFace({ c: look.c, title: look.title, golden: look.golden });
 
-  const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, nextMs: w?.nextAt ? nextMs : null });
+  const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, adReward: w?.adReward, nextMs: w?.nextAt ? nextMs : null });
   const hasPack = stock > 0;
   const canShards = (w?.shards ?? 0) >= SHARD_PACK_COST;
 
@@ -129,6 +132,19 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     const q = kind === 'shards' ? '?from=shards' : '';
     router.push(packs === 5 ? kcPath.open(themeBy(theme).id, 5) : `${kcPath.open(themeBy(theme).id)}${q}`);
   }, [router, theme]);
+
+  // A02: the answer of a claim. Granted: the shards fly into the pill, the toast, the chip on the pill; the cap reached or a claim too soon give nothing and say so.
+  // The texts and the pill the reward flies into follow the reward the SERVER gives (w.adReward): shards by default, one pack with CARDS_AD_REWARD=pack.
+  const ad = adCopy(w?.adReward);
+  const onAdGranted = (r: AdClaimResult): void => {
+    if (r.granted) {
+      toast(ad.toastGranted);
+      flyReward(document.getElementById(ad.flyTo), ad.flyAmount, adBtn.current);
+      if (w?.adReward !== 'pack') window.dispatchEvent(new Event(AD_GRANTED_EVENT));
+    } else if (r.reason === 'too_soon') toast(AD_TOAST_SOON);
+    else if (!r.replayed) toast(ad.toastCap);
+    void c.refresh();
+  };
 
   const primary = (): void => {
     if (guest && c.demo && !demoDone) { router.push(`${kcPath.open('all')}?demo=1`); return; }
@@ -306,8 +322,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>
-              <p className="big"><span>+1</span><small>pack</small></p>
-              <p id="ad-s">Watch an ad, get 1 pack. Sign in to watch.</p>
+              <p className="big"><span>{ad.tile.n}</span><small>{ad.tile.unit}</small></p>
+              <p id="ad-s">{ad.boxSignedOut}</p>
               <div className="t-act"><button type="button" className="btn-ad" onClick={() => signIn({ title: 'Sign in to watch an ad', sub: 'Shards belong to your account.' })}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Sign in to watch</span></button></div>
             </div>
           ) : null}
@@ -316,14 +332,14 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>
-              <p className="big"><span>+1</span><small>pack</small></p>
-              <p id="ad-s">{adsLeft > 0 ? 'Watch an ad, get 1 pack. You choose to watch.' : 'No ads left today. More after midnight.'}</p>
+              <p className="big"><span>{ad.tile.n}</span><small>{ad.tile.unit}</small></p>
+              <p id="ad-s">{adsLeft > 0 ? ad.boxLine : ad.boxNone}</p>
               <div className="t-act">
-                {adsLeft > 0 && c.fixture ? (
-                  // Development fixture only: no ad provider here, so the button draws the same and grants through the mock.
-                  <button type="button" className="btn-ad" ref={adBtn} onClick={() => { void c.kc?.adTicket().then((t) => (isApiError(t) ? null : c.kc!.adGrant({ key: newKey(), ticket: t.ticket }))).then((r) => { if (r && !isApiError(r)) { toast('+1 pack from the ad.'); flyReward(document.getElementById('pill-packs'), 1, adBtn.current); void c.refresh(); } }); }}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad, get 1 pack</span></button>
+                {adsLeft > 0 && c.fixture && !ads.enabled ? (
+                  // Development fixture without an ad context: no ad provider here, so the button draws the same and grants through the mock.
+                  <button type="button" className="btn-ad" ref={adBtn} onClick={() => { void c.kc?.adTicket().then((t) => (isApiError(t) ? null : c.kc!.adGrant({ key: newKey(), ticket: t.ticket }))).then((r) => { if (r && !isApiError(r)) onAdGranted({ granted: true, replayed: false, shards: r.shards, shardsKept: r.shardsKept }); }); }}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></button>
                 ) : adsLeft > 0 ? (
-                  <RewardedAdButton ctx={ads} className="btn-ad" buttonRef={adBtn} onAvailable={setAdReady} onGranted={(r) => { if (r.granted) { toast('+1 pack from the ad.'); flyReward(document.getElementById('pill-packs'), 1, adBtn.current); } else if (!r.replayed) toast('No more ad packs today. Back after midnight.'); void c.refresh(); }} label={<><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></>} />
+                  <RewardedAdButton ctx={ads} className="btn-ad" buttonRef={adBtn} onAvailable={setAdReady} left={adsLeft} cap={w?.adsCap ?? KC.ADS_PER_DAY} reward={w?.adReward ?? 'shards'} onGranted={(r) => { if (c.fixture && r.granted) { void c.kc?.adGrant({ key: newKey(), ticket: 'fixture' }).then(() => onAdGranted(r)); } else onAdGranted(r); }} label={<><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></>} />
                 ) : <button type="button" className="btn-ad" disabled><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Back at midnight</span></button>}
               </div>
             </div>

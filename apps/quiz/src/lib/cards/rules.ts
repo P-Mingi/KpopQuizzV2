@@ -19,6 +19,8 @@ export const PERIOD_S = 600;
 export const PERIOD_MS = PERIOD_S * 1000;
 export const PACK_SIZE = 5;
 export const SHARD_PACK_COST = 50;
+/** Kept shards one rewarded ad gives (PLAN-auction 1.2): one ad is one pack. The amount is the SQL constant cards_ad_reward(); KC.AD_SHARDS in kpopcards/contract.ts is this same constant. */
+export const AD_SHARDS = 50;
 /** Rewarded ads a Paris day, and the packs they give: ONE cap, CARDS_AD_PACKS_PER_DAY (default 3, 0 turns ad packs off, at most 20). */
 export const ADS_PER_DAY_DEFAULT = 3;
 export const ADS_PER_DAY_MAX = 20;

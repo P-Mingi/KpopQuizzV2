@@ -180,6 +180,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...['119-photocheck', '120-cap-7', '121-ad-packs', '122-pulls-feed', '123-refill', '124-photoless-owned', '125-cap-5', '126-dup-bias']
         .filter((f) => existsSync(path.join(CARDS_SQL, `${f}.sql`)))
         .flatMap((f) => [`${f}.rollback.sql`, `${f}.sql`]),
+      // ADS-READY-1 (2026-12-07): 127 kept shards and kept copies (a rewarded ad gives 50 kept shards), sorted between 126 and 127n
+      ...(existsSync(path.join(CARDS_SQL, '127-trade-provenance.sql')) ? ['127-trade-provenance.rollback.sql', '127-trade-provenance.sql'] : []),
       // owner, 2026-11-23: the one-off "KpopCards is here" notification to every account (a data file, lettered like 116c: no cards function)
       ...(existsSync(path.join(CARDS_SQL, '127n-kpopcards-launch-notice.sql')) ? ['127n-kpopcards-launch-notice.rollback.sql', '127n-kpopcards-launch-notice.sql'] : []),
       // owner, 2026-11-23: the per-player figures of the KpopCards tab of the admin (one read only function, cards_admin_stats)
