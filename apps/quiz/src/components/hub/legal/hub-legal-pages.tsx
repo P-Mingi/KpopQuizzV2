@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
+import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { siteAddress } from '@/lib/site/brand';
 import { HUB_EMAIL, MIN_AGE } from '@/lib/site/hub/copy';
 import { robotsFor } from '@/lib/site/indexing';
@@ -51,6 +52,8 @@ export function HubTerms(): React.ReactElement {
   const name = SITE.brand.name;
   const kpop = siteConfig('kpop').brand.name;
   const anime = siteConfig('anime').brand.name;
+  // CARDS-UPGRADE-1 (NET_CARDS_INVITES): the invite link and its page. Off, the text is today's.
+  const invites = upgradeFlags().invites;
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-2xl font-medium mb-2">Terms of Service</h1>
@@ -79,12 +82,21 @@ export function HubTerms(): React.ReactElement {
       </p>
 
       <h2 className={H2}>3. Your public profile</h2>
-      <p className={P}>
-        Your username and your avatar can be seen by other people, and so can anything you choose to show on your profile. Your email
-        address is never shown. In KpopCards other players can see your nickname (your username), your completion percentage, the three
-        cards you pick for your showcase and your badges. Your wishlist is shown to your friends only. Do not choose a username or an avatar
-        that is hateful, sexual, or that pretends to be someone else. We may change or remove one that breaks this rule.
-      </p>
+      {invites ? (
+        <p className={P}>
+          Your username and your avatar can be seen by other people, and so can anything you choose to show on your profile. Your email
+          address is never shown. In KpopCards other players can see your nickname (your username), your completion percentage, the three
+          cards you pick for your showcase and your badges. Your wishlist is shown to your friends only. The page of your invite link shows your nickname and up to three of your cards to anyone who has the link. Do not choose a username or an avatar
+          that is hateful, sexual, or that pretends to be someone else. We may change or remove one that breaks this rule.
+        </p>
+      ) : (
+        <p className={P}>
+          Your username and your avatar can be seen by other people, and so can anything you choose to show on your profile. Your email
+          address is never shown. In KpopCards other players can see your nickname (your username), your completion percentage, the three
+          cards you pick for your showcase and your badges. Your wishlist is shown to your friends only. Do not choose a username or an avatar
+          that is hateful, sexual, or that pretends to be someone else. We may change or remove one that breaks this rule.
+        </p>
+      )}
 
       <h2 className={H2}>4. KpopCards</h2>
       <p className={P}>KpopCards is a game of collecting digital cards of K-pop idols and groups. These rules apply to it:</p>
@@ -99,7 +111,11 @@ export function HubTerms(): React.ReactElement {
         <li>The server draws every pack. The odds of each pack are published in the game.</li>
         <li>Do not use bots, scripts or several accounts to get more packs, and do not try to get an ad reward without watching the ad. We may
           remove the cards, packs or accounts involved.</li>
-        <li>You can add friends with a one-time code. There is no chat. Do not use a code to bother another player.</li>
+        {invites ? (
+          <li>You can add friends with a one-time code or an invite link. There is no chat. Do not use a code or a link to bother another player.</li>
+        ) : (
+          <li>You can add friends with a one-time code. There is no chat. Do not use a code to bother another player.</li>
+        )}
         <li>Notifications are optional, and you can turn them off at any time.</li>
         <li>We may change the rules, the odds, the limits and the rewards, and we may retire or replace a card, for example when a photo is
           removed or a rule is corrected. Cards are part of the game, not property you can claim.</li>
