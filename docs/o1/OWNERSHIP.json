@@ -564,5 +564,14 @@
     "docs/o1/reports/SEO2/**",
     "docs/pending-migrations/multisite/launch/L*-seo2-*",
     "docs/o1/requests/SEO2.md"
+  ],
+  "INSTA": [
+    "apps/quiz/src/**",
+    "apps/quiz/scripts/insta/**",
+    "apps/quiz/public/insta/**",
+    "apps/quiz/e2e/o1/INSTA/**",
+    "docs/insta/**",
+    "docs/pending-migrations/insta/**",
+    "docs/o1/contracts/flags-env.md"
   ]
 }
