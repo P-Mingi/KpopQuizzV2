@@ -26,7 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     # 15 (owner, 2026-11-17): the suite takes 5 to 10 minutes on a runner (the PGlite files of KpopCards); at 10 a slow runner cancelled a
     # green run of #234 with 610 of 616 files done.
-    timeout-minutes: 15
+    # 25 (CI-HOOKS-1, owner 2026-12-09): the unit job of #260 was cancelled at 15 min 17 s and the pull_request run of #261 at 15 min 16 s
+    # while the suite passes (12,670 and 12,787 tests locally; the push run of #261 passed in 13 min 13 s).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

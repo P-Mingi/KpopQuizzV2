@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/hooks/guard.py"
+            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/guard.py"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/hooks/stop-gate.sh"
+            "command": "bash $CLAUDE_PROJECT_DIR/.claude/hooks/stop-gate.sh"
           }
         ]
       }
