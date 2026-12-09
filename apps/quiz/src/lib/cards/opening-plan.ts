@@ -183,7 +183,7 @@ export const STAMP_MS = 2400;
 /* ------------------------------------------------------------------ the pack and the tear */
 
 export const TEAR = { cutMs: 450, cutMsReduced: 60, tearAfter: 470, pileAfter: 950, pileAfterReduced: 220, burst: { n: 40, speed: 9, g: 0.1, size: 2.6 }, drag: 0.62 } as const;
-/** The first screen warns of a big pull: Gold or Full Art in the pack, a halo behind the pack and a short buzz. */
+/** The first screen glows for a big pull: Gold or Full Art in the pack, a coloured halo behind the pack and a short buzz. No sentence says so (CARDS-WEEK1). */
 export function warnLevel(best: Rarity): 'UR' | 'L' | null {
   return best === 'UR' || best === 'L' ? best : null;
 }

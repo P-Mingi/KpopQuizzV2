@@ -524,6 +524,7 @@
     "apps/quiz/src/**",
     "apps/quiz/e2e/o1/ADS/**",
     "docs/ads/**",
+    "docs/o1/contracts/flags-env.md",
     "apps/quiz/scripts/cards/**",
     "apps/quiz/e2e/o1/CARDS/**",
     "apps/quiz/vitest.config.ts",

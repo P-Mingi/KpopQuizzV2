@@ -40,19 +40,36 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
   const load = useCallback(async (): Promise<void> => {
     if (!kc) return;
     const r = await kc.friends();
     if (!isApiError(r)) setData(r);
   }, [kc]);
+  // The effect depends on `open` only: a new `load` while the panel is open must not move the focus again.
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => {
     if (!open) return undefined;
-    void load();
+    void loadRef.current();
+    // The focus goes into the dialog, Tab and Shift+Tab stay inside it, Escape closes it, and the focus goes back to the button that opened it.
+    const opener = openerRef.current;
     closeRef.current?.focus();
-    const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') setOpen(false); };
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const items = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || !dialogRef.current.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !dialogRef.current.contains(at))) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [open, load]);
+    return () => { document.removeEventListener('keydown', key); opener?.focus(); };
+  }, [open]);
 
   const makeCode = async (): Promise<void> => {
     if (!kc || busy) return;
@@ -86,11 +103,11 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
           <input id="friend-in-top" className="search-in" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Friend's code" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={32} />
           <button type="submit" className="btn-outline" disabled={busy || !typed.trim()}>Add</button>
         </form>
-        <button type="button" className="btn-outline" id="friends-open" onClick={() => setOpen(true)}><Ico name="goals" />Friends</button>
+        <button type="button" className="btn-outline" id="friends-open" ref={openerRef} onClick={() => setOpen(true)}><Ico name="goals" />Friends</button>
       </div>
       {msg && !open ? <p className="fr-err" role="alert" style={{ flexBasis: '100%' }}>{msg}</p> : null}
       {open ? (
-        <div className="dt" id="friends-dt" role="dialog" aria-modal="true" aria-label="Friends" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+        <div className="dt" id="friends-dt" ref={dialogRef} role="dialog" aria-modal="true" aria-label="Friends" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="adbox fr-box">
             <div className="ad-top"><span>Friends</span><button type="button" className="close in" aria-label="Close" ref={closeRef} onClick={() => setOpen(false)}><Ico name="x" /></button></div>
             <div className="fr-body">

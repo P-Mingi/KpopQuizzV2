@@ -42,6 +42,8 @@ export interface CardsCtx {
   protoExample: boolean;
   /** Point A18: the server can draw a demo pack for a signed-out visitor (a secret is set); false: the sign-in call to action only. */
   demo: boolean;
+  /** NET_CARDS_SOCIAL_HIDDEN (server flag, read by the layout): the friends panel and the "Everyone" ranking are hidden. */
+  socialHidden: boolean;
   lastPack: OpenedCard[] | null;
   newSet: ReadonlySet<number>;
   clearNew: (n?: number) => void;
@@ -60,7 +62,7 @@ export function useCards(): CardsCtx {
   return c;
 }
 
-export function CardsProvider({ catalog: base, fixture, demo = false, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; children: React.ReactNode }): React.ReactElement {
+export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; children: React.ReactNode }): React.ReactElement {
   const [api, setApi] = useState<CardsApi | null>(null);
   const [kc, setKc] = useState<KpopCardsApi | null>(null);
   const [status, setStatus] = useState<CardsStatus>('loading');
@@ -196,8 +198,8 @@ export function CardsProvider({ catalog: base, fixture, demo = false, children }
   }, [api]);
 
   const value = useMemo<CardsCtx>(() => ({
-    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
-  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
+    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
+  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
 
   return (
     <Ctx.Provider value={value}>

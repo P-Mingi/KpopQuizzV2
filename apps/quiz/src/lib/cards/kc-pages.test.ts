@@ -50,11 +50,14 @@ describe('the pack looks (v6 values)', () => {
 });
 
 describe('small helpers', () => {
-  it('whenLabel: Today, Yesterday, then a date (Paris time)', () => {
+  it('whenLabel: Today, Yesterday, then a date (in the zone it is given)', () => {
     const now = Date.UTC(2026, 10, 13, 12, 0);
-    expect(whenLabel(Date.UTC(2026, 10, 13, 9, 5), now)).toBe('Today, 10:05');
-    expect(whenLabel(Date.UTC(2026, 10, 12, 9, 5), now)).toBe('Yesterday, 10:05');
-    expect(whenLabel(Date.UTC(2026, 10, 4, 17, 10), now)).toBe('4 November 2026, 18:10');
+    expect(whenLabel(Date.UTC(2026, 10, 13, 9, 5), now, 'Europe/Paris')).toBe('Today, 10:05');
+    expect(whenLabel(Date.UTC(2026, 10, 12, 9, 5), now, 'Europe/Paris')).toBe('Yesterday, 10:05');
+    expect(whenLabel(Date.UTC(2026, 10, 4, 17, 10), now, 'Europe/Paris')).toBe('4 November 2026, 18:10');
+    // the same instants for a player in Los Angeles: the day moves with the zone
+    expect(whenLabel(Date.UTC(2026, 10, 13, 9, 5), now, 'America/Los_Angeles')).toBe('Today, 01:05');
+    expect(whenLabel(Date.UTC(2026, 10, 13, 5, 5), now, 'America/Los_Angeles')).toBe('Yesterday, 21:05');
   });
   it('the week of the box: days left, or tonight', () => {
     const w = { endsAt: '2026-11-16T00:00:00Z', items: [{ key: 'packs', label: 'Open 20 packs', value: 12, goal: 20 }], done: false, claimed: false, rewardPacks: 2, rewardShards: 25 };

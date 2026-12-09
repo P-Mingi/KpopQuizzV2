@@ -2,7 +2,7 @@
 // the timer cap in walletAt, the quiet hours, the craft costs, the main button, the sentences and the settings.
 import { describe, expect, it } from 'vitest';
 
-import { WISHLIST_MAX, craftView, economySentences, mainButton, pityLine, pityProgress, restingLine, timerLine, timerResting } from './economy';
+import { WISHLIST_MAX, craftView, economySentences, mainButton, pityLine, pityProgress, restingLine, timerResting } from './economy';
 import { adsPerDay, timerPerDay } from './flags';
 import {
   CRAFT_COST, PACK_SIZE, PERIOD_MS, PITY_UR, QUIET_HOURS, RARITY_LABEL, TIMER_PACKS_PER_DAY, craftCost, drawPack, indexPool, inQuietHours, walletAt,
@@ -116,12 +116,11 @@ describe('A13, the timer cap in walletAt (the twin of cards_roll)', () => {
     expect(timerPerDay({ env: { CARDS_TIMER_PER_DAY: '9999' } })).toBe(500);
   });
   it('the lines of the state', () => {
-    expect(timerLine({ timerUsed: 14, timerCap: 40 })).toBe('14 of 40 timer packs today');
-    expect(timerLine({})).toBeNull();
     expect(timerResting({ timerLeft: 0 })).toBe(true);
     expect(timerResting({ timerLeft: 3 })).toBe(false);
     expect(timerResting({})).toBe(false);
-    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 })).toMatch(/midnight, Paris time/);
+    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 }, '01:00')).toBe('The timer has added all its packs for today (40 a day). Your stack fills up again at 01:00, your time.');
+    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 })).toBe('The timer has added all its packs for today (40 a day).');
     expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 5, cap: 5 })).toBeNull();
     expect(restingLine({ timerLeft: 3, timerCap: 40, stock: 0, cap: 5 })).toBeNull();
   });

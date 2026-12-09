@@ -7,22 +7,17 @@ import type { Rarity, WalletState } from './types';
 /** The wishlist holds at most this many cards (the SQL twin is cards_wish). */
 export const WISHLIST_MAX = 50;
 
-/** "14 of 40 timer packs today", or null for an older payload without the timer fields. */
-export function timerLine(s: Pick<WalletState, 'timerUsed' | 'timerCap'>): string | null {
-  if (s.timerUsed === undefined || s.timerCap === undefined) return null;
-  return `${s.timerUsed} of ${s.timerCap} timer packs today`;
-}
-
 /** True when the day's timer refills are all used: the stack adds nothing until Paris midnight (the packs in it still open). */
 export function timerResting(s: Pick<WalletState, 'timerLeft'>): boolean {
   return s.timerLeft !== undefined && s.timerLeft <= 0;
 }
 
-/** The line under the stack when the timer has added its share for the day, or null. */
-export function restingLine(s: Pick<WalletState, 'timerLeft' | 'timerCap' | 'stock' | 'cap'>): string | null {
+/** The line under the stack when the timer has added its share for the day, or null. `time` is the player's own clock time of the next
+ *  reset ("01:00", worked out in the browser after the mount); without it the sentence stops before the time. */
+export function restingLine(s: Pick<WalletState, 'timerLeft' | 'timerCap' | 'stock' | 'cap'>, time: string | null = null): string | null {
   if (!timerResting(s) || s.stock >= s.cap) return null;
   const cap = s.timerCap !== undefined ? ` (${s.timerCap} a day)` : '';
-  return `The timer has added all its packs for today${cap}. The stack fills up again at midnight, Paris time.`;
+  return `The timer has added all its packs for today${cap}.${time ? ` Your stack fills up again at ${time}, your time.` : ''}`;
 }
 
 /** The note about the guarantee: "Gold within N packs", or null while no Gold card is in packs. */
@@ -96,7 +91,7 @@ export function economySentences(
   return {
     pity: `After ${PITY_UR - 1} packs in a row without a ${gold} or a ${RARITY_LABEL.L} card, the last card of the next pack is ${gold}.`,
     half: 'If you own one half of a group card, drawing that group edition gives you the other half.',
-    timer: `The timer adds at most ${timerCap} packs a day, Paris time. A pack already in your stack always opens.`,
+    timer: `The timer adds at most ${timerCap} packs a day. A pack already in your stack always opens.`,
     craft: `A card you are missing can be crafted with shards: ${craftable.map((r) => `${RARITY_LABEL[r]} ${CRAFT_COST[r]}`).join(', ')}. ${RARITY_LABEL.L} cards can't be crafted.`,
     ad: `A rewarded ad you choose to watch gives 1 pack, up to ${adsPerDay} a day. Packs and cards won this way cannot be traded or given.`,
   };

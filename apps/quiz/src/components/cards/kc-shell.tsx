@@ -150,7 +150,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
                 {signedIn ? (
                   <Link className="srow linkrow" href={kcPath.ranking}><span><b>Your profile and ranking</b><small>Showcase, badges, friends</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
                 ) : null}
-                <a className="srow linkrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><span><b>kpopquiz.org</b><small>Your passport, quizzes and Kpopdle</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>
+                <a className="srow linkrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><span><b>kpopquiz.org</b><small>Your account, quizzes and Kpopdle</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>
               </div>
             </div>
           </div>

@@ -12,6 +12,7 @@ import { newKey } from '@/lib/kpopcards/registry';
 
 import { Gem, Ico } from './card-art';
 import { useCards } from './cards-provider';
+import { useLocalWhen } from './use-local-time';
 import { WeekList } from './lobby-view';
 import { flyReward } from './reward-fly';
 
@@ -33,6 +34,8 @@ export function MissionsView(): React.ReactElement {
   }, [kc]);
   useEffect(() => { if (status === 'ready') void load(); }, [status, load]);
   const week = useMemo(() => (m ? weekOf(m.week, now ?? 0) : null), [m, now]);
+  // The list turns over at Paris Monday 00:00 (the server's week); the player reads that moment on their own clock, after the mount.
+  const reset = useLocalWhen(m ? Date.parse(m.week.endsAt) : null);
   // The groups of a debut year set, in catalog order: "Stray Kids and ATEEZ" (the prototype's line under the name).
   const yearSub = (id: string): string | null => {
     const y = Number(id.replace('year:', ''));
@@ -61,13 +64,13 @@ export function MissionsView(): React.ReactElement {
     <div className="wrap page">
       <h1 className="h1" id="t-goals">Missions</h1>
       <p className="lede">Each set gives its reward once. The weekly list starts over every Monday, and missing a week costs nothing.</p>
-      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse passport to see your missions.</p> : null}
+      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse account to see your missions.</p> : null}
       <div className="box week" id="week">
         <div className="week-head"><h2 className="h2"><Ico name="goals" />This week</h2><span>{week?.leftLabel ?? ''}</span></div>
         <WeekList week={week} />
         {week && m ? (
           <div className="week-foot">
-            <p><b>Reward: {week.rewardLabel}.</b> The list starts over on Monday at midnight, Paris time. There is no streak to keep.</p>
+            <p><b>Reward: {week.rewardLabel}.</b> The list starts over{reset ? ` on ${reset.weekday} at ${reset.time}, your time` : ' every Monday'}. There is no streak to keep.</p>
             {week.claimed ? <span className="claimed"><Ico name="check" />Claimed this week</span> : <button type="button" className="btn-primary" id="wk-claim" disabled={!week.done || busy !== null} onClick={() => void claim('week', 'Week', 0)}>{week.done ? 'Claim the reward' : 'Finish the list to claim'}</button>}
           </div>
         ) : null}
