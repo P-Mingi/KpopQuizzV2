@@ -53,6 +53,18 @@ describe('hub description', () => {
     expect(groupHubDescription({ ...base, levels: 2 })).toContain('from easy to hard');
     expect(groupHubDescription({ ...base, fandomName: 'Fan', levels: 2 })).not.toMatch(/real Fan\b/);
   });
+  it('SEO-2B A4-14: the wording with albums comes first whenever it fits the range ("{group} discography quiz")', () => {
+    expect(groupHubDescription({ name: 'ENHYPEN', fandomName: 'ENGENE', quizCount: 16, levels: 3 }))
+      .toBe("Play 16 free ENHYPEN quizzes made by fans, from easy to hard. Test your knowledge of ENHYPEN's members, songs and albums, then prove you are a real ENGENE.");
+    expect(groupHubDescription({ name: 'LE SSERAFIM', fandomName: 'FEARNOT', quizCount: 12, levels: 3 }))
+      .toContain("LE SSERAFIM's members, songs");
+    expect(groupHubDescription({ name: 'LE SSERAFIM', fandomName: 'FEARNOT', quizCount: 12, levels: 3 })).toContain('albums');
+    let withAlbums = 0;
+    for (const g of groups) for (const quizCount of [2, 9, 14, 99, 457]) for (const levels of [1, 3]) {
+      if (groupHubDescription({ name: g.name, fandomName: g.fandom, quizCount, levels }).includes('albums and eras')) withAlbums += 1;
+    }
+    expect(withAlbums).toBeGreaterThan(groups.length * 5);
+  });
   it('fitDescription picks the longest wording that fits, else clips on a word', () => {
     const w = (n: number): string => `${'word '.repeat(Math.ceil(n / 5))}`.slice(0, n - 1) + '.';
     expect(fitDescription(w(100), w(150), w(160))).toBe(w(150));

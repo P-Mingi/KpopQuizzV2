@@ -1,45 +1,38 @@
 // Audit 04 section 2.4: the heads of the frozen top pages are exactly what main rendered before audit 04 (4d865c7). These are
 // main's builders, kept under a legacy name and used for a frozen path only; the list is top-clicks-freeze.ts. Pure, so the tests
-// can pin them for fixture data. Delete a line in the list and the page gets the audit 04 builder (group-meta.ts, index-pages-meta.ts).
+// can pin them for fixture data. Delete a line in the list and the page gets the audit 04 builder (group-meta.ts, index-pages-meta.ts),
+// or the head audit A4 wrote for it (hub-heads.ts).
+// SEO-2B (owner's decision of 2026-11-27, merged from 3 December 2026): the hubs lifted from the list lose their legacy wording here; the hubs still frozen
+// keep main's wording, and their count is the published count the hub body prints (lib/seo/hub-count.ts, the S5 follow-up of requests/SEO2.md), through
+// the shared atLeast helper (rulebook 4.2: one value per page).
 
 import { atLeast } from '@/lib/stats/site-stats';
 import { groupHubDescription, groupHubTitle, type GroupMetaInput } from './group-meta';
 import { isTopClicksFrozen } from './top-clicks-freeze';
 import type { PageMeta } from './index-pages-meta';
 
-interface LegacyHubOverride { title: string; hook: string; description?: string }
+interface LegacyHubOverride { title: string; hook: string }
 
-/** Main's per-group hub wordings (CTR sprint), as they were before audit 04 P1-1. */
+/** Main's per-group hub wordings (CTR sprint), as they were before audit 04 P1-1, for the hubs still frozen. */
 const LEGACY_HUB_OVERRIDES: Readonly<Record<string, LegacyHubOverride>> = {
-  seventeen: { title: 'SEVENTEEN Quiz: Can You Name All 13 Members?', hook: 'Name all 13 members, guess the era, and prove you are a real CARAT' },
-  bts: {
-    title: 'BTS Quiz: How Well Do You Know BTS? Easy to Hard',
-    hook: 'Pick a quiz by level, from easy member questions to hard era deep cuts, and prove you are a real ARMY',
-    description: 'Take a BTS quiz at your level, from easy member questions to hard era deep cuts, ranked by how fans really score. Free, no sign-up, with a sourced BTS profile.',
-  },
-  aespa: { title: 'aespa Quiz: Name All 4 Members and More (2026)', hook: 'Name all 4 members, guess the era, and prove you are a real MY' },
-  twice: { title: 'TWICE Quiz: Can You Name All 9 Members? (2026)', hook: 'Name all 9 members, guess the era, and prove you are a real ONCE' },
-  'stray-kids': { title: 'Stray Kids Quiz: Name All 8 Members and More', hook: 'Name all 8 members, guess the song, and prove you are a real STAY' },
-  illit: { title: 'ILLIT Quiz: Free Fan-Made Tests for GLLIT (2026)', hook: "Test your knowledge of ILLIT's members, songs, and eras, then prove you are a real GLLIT" },
-  cortis: { title: 'Cortis Quiz: Test How Well You Know the Rookies', hook: "Test your knowledge of Cortis's members, songs, and 2025 debut" },
   babymonster: { title: 'BABYMONSTER Quiz: Free Tests for the YG Rookies', hook: "Test your knowledge of BABYMONSTER's members, songs, and eras" },
 };
 
+/** `quiz_count`: the count the page prints, the published list of the hub when it was read (generateGroupQuizMetadata passes it), else the counter. */
 export interface HubHeadGroup { slug: string; name: string; fandom_name: string | null | undefined; quiz_count: number }
 
-/** Main's group hub title and description (before audit 04 P1-1). `category`: the General K-pop category branch. */
+/** Main's group hub title and description (before audit 04 P1-1), every count through atLeast. `category`: the General K-pop category branch. */
 export function legacyGroupHubMeta(group: HubHeadGroup, category: boolean, topicsText: string): PageMeta {
   const o = LEGACY_HUB_OVERRIDES[group.slug];
   const n = group.quiz_count;
-  const title = o?.title ?? (n >= 2 ? `${group.name} Quiz: ${n} Free Fan-Made Tests` : `${group.name} Quiz: Free Fan-Made Trivia Test`);
-  const description = o?.description
-    ? o.description
-    : category
-    ? `Play ${n} free ${group.name} quizzes by topic: ${topicsText}. No sign-up.`
+  const c = atLeast(n);
+  const title = o?.title ?? (n >= 2 ? `${group.name} Quiz: ${c} Free Fan-Made Tests` : `${group.name} Quiz: Free Fan-Made Trivia Test`);
+  const description = category
+    ? `Play ${c} free ${group.name} quizzes by topic: ${topicsText}. No sign-up.`
     : o
-    ? `Play ${atLeast(n)} free ${group.name} quizzes made by fans. ${o.hook}. Start now, no sign-up.`
+    ? `Play ${c} free ${group.name} quizzes made by fans. ${o.hook}. Start now, no sign-up.`
     : n >= 2
-    ? `Play ${n} free ${group.name} quizzes made by fans. Test your knowledge of ${group.name}'s members, songs, eras, and history, then prove you are a real ${group.fandom_name}.`
+    ? `Play ${c} free ${group.name} quizzes made by fans. Test your knowledge of ${group.name}'s members, songs, eras, and history, then prove you are a real ${group.fandom_name}.`
     : `Play the free ${group.name} quiz made by fans. Test your knowledge of ${group.name}'s members, songs, eras, and history, then prove you are a real ${group.fandom_name}.`;
   return { title, description };
 }

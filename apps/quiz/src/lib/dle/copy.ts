@@ -87,7 +87,7 @@ const EN: DleCopy = {
   streakChip: (l, n) => `${l} streak: ${n} ${n === 1 ? 'day' : 'days'}`, bars: 'Right cells on each guess', shareTitle: 'Your share, without the answer', copy: 'Copy', copied: 'Copied', share: 'Share',
   whatNow: 'What next', backToBurrow: 'Back to the daily games', allDone: 'All done today', allDoneLine: 'New puzzles at midnight UTC.', onKpopQuiz: 'On KpopQuiz', photoBy: (a, l) => `Photo: ${a}, ${l}`, source: 'Source', noPhoto: 'No licensed photo yet, so we show a card with the name.',
   whatIsTitle: (brand) => `What is ${brand}?`,
-  yesterdayLine: 'Yesterday’s idol:', howTitle: 'How to play Kpopdle Idol?',
+  yesterdayLine: 'Yesterday’s idol:', howTitle: 'How to play Kpopdle?',
   how1: 'Type an idol’s name and confirm. Each cell compares one clue with the idol of the day: full when right, yellow when close, grey when wrong. An arrow says whether the answer’s year is more recent or older. Hints open after 5 and 10 mistakes.',
   how2: 'Only adult idols of major groups are in the game. Every photo is licensed and credited; without a licence, we show a card with the name.',
   thCell: 'Cell', thNear: 'Close if', thSource: 'Source',
@@ -134,7 +134,7 @@ const FR: DleCopy = {
   streakChip: (l, n) => `Série ${l} : ${n} ${n === 1 ? 'jour' : 'jours'}`, bars: 'Cases justes à chaque essai', shareTitle: 'Ton partage, sans la réponse', copy: 'Copier', copied: 'Copié', share: 'Partager',
   whatNow: 'Et maintenant', backToBurrow: 'Retour aux jeux du jour', allDone: 'Tout est fait aujourd’hui', allDoneLine: 'Nouvelles énigmes à minuit UTC.', onKpopQuiz: 'Sur KpopQuiz', photoBy: (a, l) => `Photo : ${a}, ${l}`, source: 'Source', noPhoto: 'Pas encore de photo sous licence : on montre une carte avec le nom.',
   whatIsTitle: (brand) => `Qu’est-ce que ${brand} ?`,
-  yesterdayLine: 'L’idol d’hier :', howTitle: 'Comment jouer à Kpopdle Idol ?',
+  yesterdayLine: 'L’idol d’hier :', howTitle: 'Comment jouer à Kpopdle ?',
   how1: 'Tape le nom d’une idol et valide. Chaque case compare un indice avec l’idol du jour : pleine si c’est juste, jaune si c’est proche, grise si c’est faux. Une flèche indique si l’année de la réponse est plus récente ou plus ancienne. Les indices s’ouvrent après 5 et 10 erreurs.',
   how2: 'Seules les idols adultes des groupes majeurs entrent dans le jeu. Les photos sont toutes sous licence et créditées ; sans licence, on affiche une carte avec le nom.',
   thCell: 'Case', thNear: 'Proche si', thSource: 'Source',
@@ -265,7 +265,8 @@ export interface DleGameCopy {
 const idolWords = (locale: DleLocale): DleGameCopy => {
   const t = dleCopy(locale);
   return {
-    h1: locale === 'fr' ? 'Devine l’idol K-pop du jour' : 'Guess the K-pop idol of the day',
+    // SEO-2B, B4-02 (rulebook 2.1): the brand TARGETS names as the main query ("kpopdle") opens the H1, as it opens the title.
+    h1: locale === 'fr' ? 'Kpopdle : devine l’idol K-pop du jour' : 'Kpopdle: guess the K-pop idol of the day',
     marquee: (no) => (locale === 'fr'
       ? ['IDOL DU JOUR', '오늘의 아이돌', `KPOPDLE N° ${no}`, 'MÊME IDOL POUR TOUT LE MONDE', 'ESSAIS ILLIMITÉS', 'NOUVELLE IDOL À MINUIT UTC']
       : ['IDOL OF THE DAY', '오늘의 아이돌', `KPOPDLE NO. ${no}`, 'THE SAME IDOL FOR EVERYONE', 'UNLIMITED GUESSES', 'NEW IDOL AT MIDNIGHT UTC']),
@@ -311,7 +312,7 @@ const otakudleWords = (locale: DleLocale): DleGameCopy => {
   if (locale === 'fr') {
     return {
       ...base,
-      h1: 'Devine le personnage d’anime du jour',
+      h1: 'Otakudle : devine le personnage d’anime du jour',
       marquee: (no) => ['PERSONNAGE DU JOUR', '今日のキャラクター', `OTAKUDLE N° ${no}`, 'MÊME PERSONNAGE POUR TOUT LE MONDE', 'SANS SPOILER', 'NOUVEAU PERSONNAGE À MINUIT UTC'],
       proposeLabel: 'Proposer un personnage', placeholder: 'Nom, prénom ou surnom, toutes séries', rowHead: 'Personnage', tableCaption: 'Comparaison de chaque essai avec le personnage du jour',
       empty: 'Propose un premier personnage pour voir les cases se remplir.', nextIn: 'nouveau personnage dans',
@@ -327,7 +328,8 @@ const otakudleWords = (locale: DleLocale): DleGameCopy => {
   }
   return {
     ...base,
-    h1: 'Guess the anime character of the day',
+    // SEO-2B, B4-02 (rulebook 2.1): the brand opens the H1, as it opens the title.
+    h1: 'Otakudle: guess the anime character of the day',
     marquee: (no) => ['CHARACTER OF THE DAY', '今日のキャラクター', `OTAKUDLE NO. ${no}`, 'THE SAME CHARACTER FOR EVERYONE', 'NO SPOILERS', 'NEW CHARACTER AT MIDNIGHT UTC'],
     proposeLabel: 'Propose a character', placeholder: 'Name or nickname, all series', rowHead: 'Character', tableCaption: 'Each guess compared with the character of the day',
     empty: 'Propose a first character to see the cells fill up.', nextIn: 'next character in',

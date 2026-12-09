@@ -12,6 +12,7 @@ import { getSeriesHub, seriesCard, groupCard } from '@/lib/anime/series';
 import { getGroupBySlug } from '@/lib/db/queries/groups';
 import { ANIME_MIX_SLUG } from '@/lib/anime/types';
 import { hubPublishedCount } from '@/lib/seo/hub-count';
+import { withOfficialName } from '@/lib/seo/official-name';
 import { groupAbbreviation, kpopCard } from '@/lib/og/kpop-card';
 
 import type { NextRequest } from 'next/server';
@@ -66,7 +67,8 @@ export async function GET(
     return new Response('Not found', { status: 404 });
   }
 
-  const row = group as { id: number; name: string; slug: string; display_color: string | null; text_color: string | null };
+  // SEO-2B (A1-04, A4-03): the card writes the official stylization the hub head writes (CORTIS), before and after the owner renames the row.
+  const row = withOfficialName(group as { id: number; name: string; slug: string; display_color: string | null; text_color: string | null });
   const published = await hubPublishedCount(row.id);
 
   return new ImageResponse(

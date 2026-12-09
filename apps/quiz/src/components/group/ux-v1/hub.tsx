@@ -32,9 +32,17 @@ import { loadCardsGroup } from '@/lib/cards-bridge/group';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
-import { buildAnswerChunks, buildAnswerFirst } from '@/lib/seo/answer-first';
+import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo/answer-first';
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
+import { gamesSectionProps } from '@/lib/seo/games-lead';
+import { activeHubEvents } from '@/lib/seo/hub-events';
+import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
+import { SONGS_SECTION_ID, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
+import { atLeast } from '@/lib/stats/site-stats';
+import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
+import { getWmaGroupSlugs } from '@/lib/personality/data';
+import { whichMemberPath } from '@/lib/personality/view';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
@@ -46,7 +54,6 @@ import {
   categoryTexts,
   commentLine,
   coarseAge,
-  debutYearOf,
   hubCommunityDoor,
   hubEyebrow,
   hubFacts,
@@ -129,6 +136,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     index: () => read(slots ? Promise.resolve([]) : getGroupsIndex(), '[group-hub v11] getGroupsIndex'),
     playable: () => read(slots ? Promise.resolve({} as Record<string, number>) : getPlayableSongs(), '[group-hub v11] getPlayableSongs'),
     comments: () => read(getGroupCommentsWithTeam(g.id), '[group-hub v11] getGroupComments'),
+    // SEO-2B, A4-04 (check S2B-G6): the SEVENTEEN opening ends on its A4 draft's "Find out which SEVENTEEN member you are" when that page is
+    // served; read only for such a hub with no curated seo_intro (getWmaGroupSlugs never throws: an empty list keeps the other closer).
+    wmaSlugs: () => read(!slots && !g.seo_intro && introLinksWhichMember(g.slug) ? getWmaGroupSlugs() : Promise.resolve([] as string[]), '[group-hub v11] getWmaGroupSlugs'),
   };
   // SEO-2 T-02: the launch blocks (the Kpopdle card, the Cards block) start with the hub reads and are awaited together with them, instead of one after the other behind them.
   // Neither is a health read: a card that is down is no card, never a lost page (the loaders catch their own errors). The Kpopdle line needs the member count the hub reads
@@ -186,6 +196,15 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const asOf = new Date().toISOString();
   const scored = plus ? rankByMeasuredScore(quizzes) : null;
   const pooled = plus ? pooledScore(quizzes) : null;
+  // SEO-2B, A4-04 (rulebook 1.4, 5.4): a group hub with no curated seo_intro opens with its own paragraph (lib/seo/hub-intro.ts): what the act is,
+  // in a sentence its Wikipedia article and its Wikidata item agree on, with both linked; what its published quizzes cover; where to start.
+  // Read only when the published list was read (a failed read keeps today's default sentence on the counter).
+  const hubIntro = slots || cat || plus || g.seo_intro || got.quizzes === READ_FAILED
+    ? null
+    : buildHubIntro({
+      slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
+      whichMember: ok(got.wmaSlugs, []).includes(g.slug) ? whichMemberPath(g.slug) : null, asOfMonth: monthYear(asOf),
+    });
   const intro = slots
     ? slots.intro
     : cat
@@ -193,7 +212,16 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     : plus && pooled
       ? hubPlusAnswer({ name: g.name, scope: plus.scope, published, pooledAvg: pooled.avg, attempts: pooled.attempts, songs, asOfMonth: monthYear(asOf) })
       // SEO-2 R1-G3 (rule 4.2): the default intro of a hub with no curated one counts the published list too (gc), like the lead and the FAQ; only a failed read keeps the counter.
-      : g.seo_intro || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
+      : g.seo_intro || hubIntro?.text || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
+  // The sources of the opening sentence, linked right after it (rulebook 3.8); none for a curated or default intro.
+  const introSources = hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
+  // SEO-2B, A4-04 (check S2B-G6): a page the opening names (SEVENTEEN's Which member page) is linked on its words; the text stays the same.
+  const introLink = hubIntro && intro === hubIntro.text ? hubIntro.link ?? null : null;
+  const introNode = introLink && intro.includes(introLink.anchor)
+    ? <>{intro.slice(0, intro.indexOf(introLink.anchor))}<Link href={introLink.href} prefetch={false}>{introLink.anchor}</Link>{intro.slice(intro.indexOf(introLink.anchor) + introLink.anchor.length)}</>
+    : intro;
+  // SEO-2B, A6-06: the dated, sourced lines of the year-end shows the group is announced for (lib/seo/hub-events.ts), until each show's day.
+  const events = slots || cat ? [] : activeHubEvents(g.slug, new Date());
   const hasQuizzes = published > 0;
   const isEmptyGroup = !hasQuizzes;
   const mostPlayedSlug = initialQuizzes[0]?.slug ?? quizzes[0]?.slug ?? null;
@@ -208,7 +236,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const genShort = genRec ? (genRec.label ? generationShort(genRec.label) : null) : (g.generation ?? null);
   // No label until it is sourced (see lib/seo/answer-first.ts; owner, 2026-10-14).
   const eyebrow = slots ? slots.eyebrow : hubEyebrow({ fandom: g.fandom_name, generation: genShort, label: null, quizzes: published });
-  const facts = hubFacts({ members: memberCount, debutYear: debutYearOf(g.inception_date), quizzes: published, songs });
+  // SEO-2B, check S2B-ADV-01 (A4-06, rulebook 5.4): the facts strip states the debut year only where Wikidata and the generations file agree, as the About answer and the FAQ do.
+  const facts = hubFacts({ members: memberCount, debutYear: sourcedDebutYear(g), quizzes: published, songs });
 
   // Today's locked texts, from today's builders.
   // The category hub has its own lead and FAQ (the same array feeds the FAQPage JSON-LD).
@@ -276,11 +305,42 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const groupingProp = slots?.grouping ? { grouping: slots.grouping } : {};
   // Same rule for the words of the growth blocks (Run O1): a given set becomes a prop, kpop passes none.
   const growthWordsProp = slots?.growthWords ? { words: slots.growthWords } : {};
+  // SEO-2B (lib/seo/games-lead.ts, check S2B-G7): A6-15 option A, the audit's default pending the owner's choice, moves the "{Group} games" section
+  // first on ILLIT and CORTIS; A6-09 only opens it with its formats, so on Stray Kids it keeps its place.
+  const gamesLeadProp = slots ? {} : gamesSectionProps(g.slug);
+  // SEO-2B, A1-08, A4-05 and A4-14 (lib/seo/hub-songs.ts): the "{Group} songs and albums quizzes" section, right after the quiz list, the place on the
+  // hub of the "{group} discography quiz" cluster (TARGETS.md, #songs; check S2B-ADV-02). Each quiz is linked by its own card title, never by the
+  // cluster words (rulebook 15); the sentence names an album quiz only when one names its albums or discography. Only on a group hub with two song or
+  // album quizzes or more. The count goes through atLeast, the shared rounding of every count of the hub (rulebook 4.2, check S2B-ADV-12); the
+  // singular or plural form reads the raw value.
+  const songsSec = slots || category || plus ? null : songsSection(g.name, quizzes);
+  const songsBlock = songsSec ? (
+    <section className="ux-sec p3-songs" id={SONGS_SECTION_ID} aria-labelledby="p3-songs-h">
+      <SectionHeader id="p3-songs-h" title={songsSec.title} icon="music" />
+      <p>
+        {`${atLeast(songsSec.total)} ${g.name} ${songsSec.total === 1 ? 'quiz is' : 'quizzes are'} about songs, albums and music videos`}
+        {songsSec.discography ? (
+          <>
+            {'. For the discography, start with '}
+            <Link href={`/q/${songsSec.discography.slug}`} prefetch={false}>{cardAnchorTitle({ title: songsSec.discography.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: songsSec.discography.quiz_type, difficulty: songsSec.discography.difficulty })}</Link>
+            {'.'}
+          </>
+        ) : ', most played first.'}
+      </p>
+      <ul className="p3-songs-list">
+        {songsSec.quizzes.map((q) => (
+          <li key={q.slug}>
+            <Link href={`/q/${q.slug}`} prefetch={false}>{cardAnchorTitle({ title: q.title, groupName: g.name, groupSlug: g.slug, fandomName: g.fandom_name ?? undefined, quizType: q.quiz_type, difficulty: q.difficulty })}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
   // The quizzes list with, above it, whatever the slots put there. Built here and mounted at the same place as before.
   const quizzesBlock = isUxV12() ? (
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
-    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp}>
+    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp}>
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
@@ -296,7 +356,18 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const aboutSection = hasAbout ? (
     <section aria-labelledby="p3-about-h">
       <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2>
-      {answerLead ? (
+      {answerLead && events.length > 0 ? (
+        <div className="p3-prose">
+          <p>{answerLead}</p>
+          {g.seo_intro && !category ? <p>{g.seo_intro}</p> : null}
+          {events.map((e) => (
+            <p key={e.until} className="p3-event">
+              {e.line(g.name)}{' '}
+              <SourceLinks sources={e.sources} />
+            </p>
+          ))}
+        </div>
+      ) : answerLead ? (
         <div className="p3-prose">
           <p>{answerLead}</p>
           {g.seo_intro && !category ? <p>{g.seo_intro}</p> : null}
@@ -397,7 +468,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               {slots?.h1 ? <span className="p3-h1-tail">{slots.h1.tail}</span> : <span className="p3-h1-tail">Test How Well You Know {knowSubject(g.slug, g.name)}</span>}
             </h1>
           )}
-          <p className="p3-lead">{intro}</p>
+          {introSources.length > 0 ? (
+            <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
+          ) : <p className="p3-lead">{intro}</p>}
           <div className="p3-actions" id="ghub-play">
             {isEmptyGroup ? (
               <>
@@ -434,7 +507,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
       {/* Every quiz of the group is a real, server-rendered <a href> (12 cards, the
           rest in a native <details> "Show all N"): no link lives only in <noscript>. */}
-      {topicsSection ? <>{topicsSection}{quizzesBlock}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesBlock}</> : quizzesBlock}
+      {topicsSection ? <>{topicsSection}{quizzesBlock}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesBlock}</> : songsBlock ? <>{quizzesBlock}{songsBlock}</> : quizzesBlock}
 
       {plus && scored && pooled ? (
         <HubPlusFacts name={g.name} plus={plus} generation={g.generation ?? null} pooled={pooled} ranked={scored.ranked} asOf={asOf} />
@@ -655,6 +728,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         })),
       })}
     </UxPage>
+  );
+}
+
+/** SEO-2B (rulebook 3.8): the sources of a fact, linked right after it, as the sourced trivia pages print them. */
+function SourceLinks({ sources }: { sources: ReadonlyArray<{ label: string; url: string }> }): React.ReactElement {
+  return (
+    <span className="p3-src">
+      {sources.length > 1 ? 'Sources: ' : 'Source: '}
+      {sources.map((s, i) => (
+        <span key={s.url}>{i > 0 ? ', ' : null}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></span>
+      ))}
+      .
+    </span>
   );
 }
 

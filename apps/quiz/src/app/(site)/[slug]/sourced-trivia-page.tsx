@@ -6,6 +6,7 @@ import { TriviaShareButton } from '@/components/trivia/trivia-share-button';
 import { getGroupBlindtestInfo } from '@/lib/db/queries/group-hub';
 import { safeFetch } from '@/lib/error-handling';
 import { jsonLdString } from '@/lib/seo/json-ld';
+import { officialGroupName } from '@/lib/seo/official-name';
 import { shownFacts } from '@/lib/trivia/sourced/store';
 import {
   SITE_URL,
@@ -100,6 +101,9 @@ export async function SourcedTriviaPage({ group, file }: { group: Group; file: S
         )}
         <h1 className="trivia-title">{h1}</h1>
         <p className="st-answer-block">{answer}</p>
+        {/* SEO-2B, A7-09 (rulebook 8.2): the quiz intent goes to the hub that owns it, from the first screen, with the exact anchor "{Group} quiz"
+            (the hub's own name, lib/seo/official-name.ts). The answer block above stays the JSON-LD description, word for word. */}
+        <p className="st-hub-link">Want to be tested instead? Play the <Link href={`/${group.slug}-quiz`}>{`${officialGroupName(group.slug, group.name)} quiz`}</Link>.</p>
         <p className="st-reviewed">
           Reviewed <time dateTime={file.reviewed}>{longDate(file.reviewed)}</time>
           {' · '}

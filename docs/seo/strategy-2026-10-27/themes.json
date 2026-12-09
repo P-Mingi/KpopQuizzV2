@@ -802,14 +802,14 @@
     {
       "slug": "kpop-awards-quiz",
       "url": "/kpop-awards-quiz",
-      "title": "K-pop Awards Quiz: Records, Charts and Wins",
-      "title_rendered_length": 54,
+      "title": "K-pop Awards Quiz and Year-End Shows Calendar",
+      "title_rendered_length": 56,
       "h1": "K-pop awards quiz",
       "primary_phrase": "K-pop awards quiz",
-      "description": "Take a K-pop awards quiz on music show wins, chart firsts, streaming and album sales records, and the milestones fans still talk about. Free, no sign-up.",
-      "description_length": 153,
-      "intro": "This K-pop awards quiz page gathers {count} free quizzes about wins and records: music show programs, award milestones, chart firsts, streaming numbers, music video views and albums that sold millions. They mix many groups, so any fan can play. Start with the easy ones at the top and end with the hardest.",
-      "intro_words": 52,
+      "description": "Take the K-pop awards quiz on music show wins, chart records and award milestones, with a sourced calendar of MAMA, MMA, Golden Disc and the year-end shows.",
+      "description_length": 156,
+      "intro": "This K-pop awards quiz page gathers {count} free quizzes about wins and records: music show programs, award milestones, chart firsts, streaming numbers and albums that sold millions. Below them, a sourced calendar dates the year-end shows of winter 2026 to 2027, from the 2026 Melon Music Awards to the 41st Golden Disc Awards. Start with the easy ones.",
+      "intro_words": 58,
       "count_today": 9,
       "held_today": [],
       "count_if_single_group_quizzes_move": 9,
@@ -846,7 +846,7 @@
         "k-pop-goes-west",
         "k-pop-concert-tours"
       ],
-      "content_date": "2026-10-10",
+      "content_date": "2026-11-28",
       "gsc_page_impressions_of_its_quizzes": 3,
       "gsc_query_evidence": "No query yet. Named gap: records and music show quizzes have no topic page.",
       "cluster_owner_links": [
@@ -905,7 +905,8 @@
           "where": "related topics line under the list"
         }
       ],
-      "route": "apps/quiz/src/app/(site)/kpop-awards-quiz/page.tsx (static segment, wins over (site)/[slug]); no route-allowlist entry: the path ends in -quiz, which isKnownRouteWith() and the middleware matcher already pass; add the slug to RESERVED_SLUGS in (site)/[slug]/page.tsx"
+      "route": "apps/quiz/src/app/(site)/kpop-awards-quiz/page.tsx (static segment, wins over (site)/[slug]); no route-allowlist entry: the path ends in -quiz, which isKnownRouteWith() and the middleware matcher already pass; add the slug to RESERVED_SLUGS in (site)/[slug]/page.tsx",
+      "changed": "SEO-2B A6-05 (owner, 2026-11-27; written 2026-11-28): the year-end awards page with a sourced calendar of the shows (apps/quiz/src/lib/hubs/award-shows.ts)."
     },
     {
       "slug": "kpop-drama-variety-quiz",

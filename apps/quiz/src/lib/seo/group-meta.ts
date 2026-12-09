@@ -70,7 +70,17 @@ export function groupHubDescription(g: GroupMetaInput): string {
   }
   const n = atLeast(g.quizCount);
   const range = g.levels >= 2 ? ', from easy to hard' : '';
-  return fitDescription(...(join(`Play ${n} free ${name} quizzes made by fans${range}.`, [
+  const lead = `Play ${n} free ${name} quizzes made by fans${range}.`;
+  // SEO-2B, A4-14 (owner's decision of 2026-11-27): "{group} discography quiz" ranks well and clicks little, and no hub description said albums. The wording
+  // with albums comes first: the longest of its forms that keeps the description in the house range wins; only when none fits do the older wordings below apply.
+  const albums = join(lead, [
+    ` Test your knowledge of ${name}'s members, songs, albums and eras${prove}.`,
+    ` Test your knowledge of ${name}'s members, songs and albums${prove}.`,
+    ...(prove ? [` Test your knowledge of ${name}'s members, songs, albums and eras.`, ` Test your knowledge of ${name}'s members, songs and albums.`] : []),
+  ], ['', ...closers]);
+  const withAlbums = albums.filter((w) => w.length >= HUB_DESCRIPTION_MIN && w.length <= HUB_DESCRIPTION_MAX);
+  if (withAlbums.length > 0) return fitDescription(...(withAlbums as [string, ...string[]]));
+  return fitDescription(...(join(lead, [
     ` Test your knowledge of ${name}'s members, songs, eras and history${prove}.`,
     ` Test your knowledge of ${name}'s members, songs and eras${prove}.`,
     ` Test your knowledge of ${name}'s members, songs, eras and history.`,

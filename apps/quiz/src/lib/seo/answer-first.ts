@@ -58,6 +58,25 @@ export function debutYear(group: { inception_date?: string | null }): number | n
   return m ? Number(m[1]) : null;
 }
 
+/**
+ * The debut year a page of the group may state (SEO-2B, check S2B-ADV-01; audit A4-06; rulebook 5.4 and 5.6): the year of
+ * groups.inception_date, which the weekly refresh writes from Wikidata (P571, inception, lib/verse/refresh.ts), only when the generations
+ * file, whose debut year comes from the act's Wikipedia article, gives the same year. Two agreeing sources, one of them Wikidata. When they
+ * disagree the page states no debut year, the vaguer true page rule 5.4 asks for: Stray Kids was formed in 2017 (Wikidata) and officially
+ * debuted on March 25, 2018 (Wikipedia; the generations file: 2018, "formed in 2017"), and the hub said "Debut 2017" in its facts strip,
+ * "They debuted in 2017." in its About answer and in the FAQ (and FAQPage) answer to "When did Stray Kids debut?", above a lead that says
+ * "formed by JYP Entertainment in 2017" and beside an article that says it debuted in 2018. The same gap holds for ARTMS, Dreamcatcher and
+ * PURPLE KISS. The check reads the stored value at render time, so an owner correction of the row is not needed, and none would last: the
+ * refresh writes P571 back unless a non-Wikidata entity_sources row holds the field. An act the generations file does not cover keeps
+ * today's year.
+ */
+export function sourcedDebutYear(group: { slug: string; inception_date?: string | null }): number | null {
+  const year = debutYear(group);
+  if (year === null) return null;
+  const rec = groupGeneration(group.slug);
+  return rec && rec.debutYear !== year ? null : year;
+}
+
 export function countWords(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
@@ -80,6 +99,15 @@ export function generationSentence(g: { slug: string; name: string; generation?:
 }
 
 /**
+ * True for a solo act: the generations file records it without a label as "solo" (the same field generationSentence reads, and the same 18
+ * acts lib/seo/hub-intro-facts.json types "solo artist" from Wikidata). Check S2B-R1-03: the hub lead says "{Name} is a K-pop artist", so the
+ * About answer of the same page never calls the act a group (rulebook 5.6).
+ */
+export function isSoloAct(slug: string): boolean {
+  return groupGeneration(slug)?.unlabelled === 'solo';
+}
+
+/**
  * The 40-60 word direct answer, built from whatever is actually known.
  *
  * Clauses are added in descending order of how often a fan asks them, and the builder
@@ -89,20 +117,23 @@ export function generationSentence(g: { slug: string; name: string; generation?:
  */
 export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
   const g = group as Group & GroupExtras;
-  const year = debutYear(g);
+  const year = sourcedDebutYear(g);
   const parts: string[] = [];
 
+  const solo = isSoloAct(g.slug);
   parts.push(
-    facts.memberCount !== null
-      ? `${g.name} is a K-pop group with ${facts.memberCount} members.`
-      : `${g.name} is a K-pop group.`,
+    solo
+      ? `${g.name} is a K-pop artist.`
+      : facts.memberCount !== null
+        ? `${g.name} is a K-pop group with ${facts.memberCount} members.`
+        : `${g.name} is a K-pop group.`,
   );
   if (year) parts.push(`They debuted in ${year}.`);
   const fandom = realFandom(g.fandom_name);
   if (fandom) parts.push(`Their fandom is called ${fandom}.`);
   const genLead = generationSentence(g, 'lead');
   if (genLead) parts.push(genLead);
-  if (g.origin_country) parts.push(`The group is from ${g.origin_country}.`);
+  if (g.origin_country) parts.push(solo ? `${g.name} is from ${g.origin_country}.` : `The group is from ${g.origin_country}.`);
 
   // No count when the quiz list could not be read: never a false "0 free quizzes" (a group that truly has none keeps its sentence).
   if (facts.quizzesRead !== false) {
@@ -130,10 +161,10 @@ export function buildAnswerFirst(group: Group, facts: GroupFacts): string {
  */
 export function buildAnswerChunks(group: Group, facts: GroupFacts): AnswerChunk[] {
   const g = group as Group & GroupExtras;
-  const year = debutYear(g);
+  const year = sourcedDebutYear(g);
   const chunks: AnswerChunk[] = [];
 
-  if (facts.memberCount !== null) {
+  if (facts.memberCount !== null && !isSoloAct(g.slug)) {
     chunks.push({
       question: `How many members does ${g.name} have?`,
       answer: `${g.name} has ${facts.memberCount} members.`,

@@ -7,39 +7,41 @@ import { blindtestMeta, quizzesIndexMeta } from './index-pages-meta';
 import { freshGroupHubMeta, groupHubHead, legacyBlindtestHead, legacyQuizzesMeta, type HubHeadGroup } from './frozen-heads';
 import { quizSeoTitle, quizTitle } from './quiz-meta';
 import { quizPageTitle } from './quiz-title-overrides';
-import { TOP_CLICKS_FROZEN, isTopClicksFrozen } from './top-clicks-freeze';
+import { LIFTED_2026_11_27, TOP_CLICKS_FROZEN, isTopClicksFrozen } from './top-clicks-freeze';
 
 // Audit 04 section 2.4: the 20 pages with the most clicks keep main's head. The expected strings below are written out from main
 // (4d865c7, group-quiz-page.tsx, quizzes/page.tsx, blindtest/page.tsx), not computed by the code under test.
+// SEO-2B (owner's decision of 2026-11-27, the SEO-2 prompt; merged from 3 December 2026): the hubs A4 and A1 retitle leave the list (A4-02, A4-03, A4-05,
+// A4-06, A4-07, A4-09, A4-14, A1-04, A1-06); their heads are pinned in hub-heads.test.ts and group-meta.test.ts. The hubs still frozen keep main's wording,
+// with the published count of the hub body (the S5 follow-up of requests/SEO2.md).
+const TOP_20 = [
+  '/', '/illit-quiz', '/cortis-quiz', '/blindtest', '/seventeen-quiz', '/stray-kids-quiz', '/articles/guess-the-kpop-idol-guide', '/bts-quiz', '/q/babymonster-quiz',
+  '/cortis-trivia', '/babymonster-quiz', '/aespa-quiz', '/newjeans-quiz', '/q/illit-quiz', '/quizzes', '/ateez-quiz', '/twice-quiz', '/ive-quiz', '/enhypen-quiz', '/q/cortis-quiz',
+];
 
 const hub = (slug: string, name: string, fandom: string | null, n: number): HubHeadGroup => ({ slug, name, fandom_name: fandom, quiz_count: n });
 const head = (g: HubHeadGroup, levels = 3) => groupHubHead(g, false, 'topics', freshGroupHubMeta({ name: g.name, fandomName: g.fandom_name, quizCount: g.quiz_count, levels }));
 
 describe('the list', () => {
-  it('holds 20 unique paths, no count, no dash', () => {
-    expect(TOP_CLICKS_FROZEN).toHaveLength(20);
-    expect(new Set(TOP_CLICKS_FROZEN).size).toBe(20);
+  it('holds the top 20 unique paths, frozen or lifted on a dated owner decision, no count, no dash', () => {
+    expect([...TOP_CLICKS_FROZEN, ...LIFTED_2026_11_27].sort()).toEqual([...TOP_20].sort());
+    expect(new Set([...TOP_CLICKS_FROZEN, ...LIFTED_2026_11_27]).size).toBe(20);
+    for (const p of LIFTED_2026_11_27) expect(isTopClicksFrozen(p), p).toBe(false);
     const src = readFileSync(fileURLToPath(new URL('./top-clicks-freeze.ts', import.meta.url)), 'utf8');
-    expect(src).not.toMatch(/[–—]/);
+    expect(src).not.toMatch(/[\u2013\u2014]/);
     expect(src).toContain('Search Console export of 2026-11-09');
+    expect(src).toContain("owner's decision of 2026-11-27");
+    expect(src).toContain('3 December 2026');
     expect(src).not.toMatch(/\b\d{3,}\b.*clicks|clicks.*\b\d{3,}\b/i);
   });
 });
 
 describe('group hubs: a frozen hub equals main', () => {
   const cases: Array<[HubHeadGroup, string, string]> = [
-    [hub('illit', 'ILLIT', 'GLLIT', 12), 'ILLIT Quiz: Free Fan-Made Tests for GLLIT (2026)', "Play 12 free ILLIT quizzes made by fans. Test your knowledge of ILLIT's members, songs, and eras, then prove you are a real GLLIT. Start now, no sign-up."],
-    [hub('cortis', 'Cortis', 'FANDOM', 9), 'Cortis Quiz: Test How Well You Know the Rookies', "Play 9 free Cortis quizzes made by fans. Test your knowledge of Cortis's members, songs, and 2025 debut. Start now, no sign-up."],
-    [hub('seventeen', 'SEVENTEEN', 'CARAT', 20), 'SEVENTEEN Quiz: Can You Name All 13 Members?', 'Play 20 free SEVENTEEN quizzes made by fans. Name all 13 members, guess the era, and prove you are a real CARAT. Start now, no sign-up.'],
-    [hub('stray-kids', 'Stray Kids', 'STAY', 20), 'Stray Kids Quiz: Name All 8 Members and More', 'Play 20 free Stray Kids quizzes made by fans. Name all 8 members, guess the song, and prove you are a real STAY. Start now, no sign-up.'],
-    [hub('bts', 'BTS', 'ARMY', 40), 'BTS Quiz: How Well Do You Know BTS? Easy to Hard', 'Take a BTS quiz at your level, from easy member questions to hard era deep cuts, ranked by how fans really score. Free, no sign-up, with a sourced BTS profile.'],
     [hub('babymonster', 'BABYMONSTER', 'MONSTIEZ', 15), 'BABYMONSTER Quiz: Free Tests for the YG Rookies', "Play 15 free BABYMONSTER quizzes made by fans. Test your knowledge of BABYMONSTER's members, songs, and eras. Start now, no sign-up."],
-    [hub('aespa', 'aespa', 'MY', 20), 'aespa Quiz: Name All 4 Members and More (2026)', 'Play 20 free aespa quizzes made by fans. Name all 4 members, guess the era, and prove you are a real MY. Start now, no sign-up.'],
-    [hub('twice', 'TWICE', 'ONCE', 20), 'TWICE Quiz: Can You Name All 9 Members? (2026)', 'Play 20 free TWICE quizzes made by fans. Name all 9 members, guess the era, and prove you are a real ONCE. Start now, no sign-up.'],
     [hub('newjeans', 'NewJeans', 'Bunnies', 14), 'NewJeans Quiz: 14 Free Fan-Made Tests', "Play 14 free NewJeans quizzes made by fans. Test your knowledge of NewJeans's members, songs, eras, and history, then prove you are a real Bunnies."],
     [hub('ateez', 'ATEEZ', 'ATINY', 18), 'ATEEZ Quiz: 18 Free Fan-Made Tests', "Play 18 free ATEEZ quizzes made by fans. Test your knowledge of ATEEZ's members, songs, eras, and history, then prove you are a real ATINY."],
     [hub('ive', 'IVE', 'DIVE', 11), 'IVE Quiz: 11 Free Fan-Made Tests', "Play 11 free IVE quizzes made by fans. Test your knowledge of IVE's members, songs, eras, and history, then prove you are a real DIVE."],
-    [hub('enhypen', 'ENHYPEN', 'ENGENE', 16), 'ENHYPEN Quiz: 16 Free Fan-Made Tests', "Play 16 free ENHYPEN quizzes made by fans. Test your knowledge of ENHYPEN's members, songs, eras, and history, then prove you are a real ENGENE."],
   ];
   for (const [g, title, description] of cases) {
     it(`/${g.slug}-quiz`, () => {
@@ -49,6 +51,18 @@ describe('group hubs: a frozen hub equals main', () => {
       expect(head(g, 1)).toEqual(head(g, 4));
     });
   }
+  it('a frozen hub prints its count through the shared atLeast helper (rulebook 4.2)', () => {
+    expect(head(hub('newjeans', 'NewJeans', 'Bunnies', 457)).title).toBe('NewJeans Quiz: 450+ Free Fan-Made Tests');
+    expect(head(hub('newjeans', 'NewJeans', 'Bunnies', 457)).description).toContain('Play 450+ free NewJeans quizzes');
+  });
+  it('the hubs lifted on 2026-11-27 get the audit 04 builder or the head of hub-heads.ts, never a "(2026)" or a typed member count', () => {
+    for (const [slug, name, fandom] of [['illit', 'ILLIT', 'GLLIT'], ['seventeen', 'SEVENTEEN', 'CARAT'], ['aespa', 'aespa', 'MY'], ['twice', 'TWICE', 'ONCE'], ['stray-kids', 'Stray Kids', 'STAY'], ['enhypen', 'ENHYPEN', 'ENGENE']] as const) {
+      expect(isTopClicksFrozen(`/${slug}-quiz`), slug).toBe(false);
+      const h = head(hub(slug, name, fandom, 20));
+      expect(h).toEqual(freshGroupHubMeta({ name, fandomName: fandom, quizCount: 20, levels: 3 }));
+      expect(`${h.title} ${h.description}`).not.toMatch(/\(2026\)|All \d+|\d+ Members/);
+    }
+  });
   it('a hub that is not frozen keeps the audit 04 output', () => {
     const g = hub('blackpink', 'BLACKPINK', 'BLINK', 20);
     expect(isTopClicksFrozen('/blackpink-quiz')).toBe(false);
@@ -56,18 +70,18 @@ describe('group hubs: a frozen hub equals main', () => {
     expect(head(g).title).toBe('BLACKPINK Quiz: 20 Free Tests, Easy to Hard');
   });
   it('lifting a line gives the audit 04 output for that page only', () => {
-    const i = TOP_CLICKS_FROZEN.indexOf('/illit-quiz');
+    const i = TOP_CLICKS_FROZEN.indexOf('/newjeans-quiz');
     const mutable = TOP_CLICKS_FROZEN as string[];
     mutable.splice(i, 1);
     try {
-      const g = hub('illit', 'ILLIT', 'GLLIT', 12);
-      expect(head(g)).toEqual(freshGroupHubMeta({ name: 'ILLIT', fandomName: 'GLLIT', quizCount: 12, levels: 3 }));
-      expect(head(g).title).not.toContain('(2026)');
-      expect(head(hub('cortis', 'Cortis', 'FANDOM', 9)).title).toBe('Cortis Quiz: Test How Well You Know the Rookies');
+      const g = hub('newjeans', 'NewJeans', 'Bunnies', 14);
+      expect(head(g)).toEqual(freshGroupHubMeta({ name: 'NewJeans', fandomName: 'Bunnies', quizCount: 14, levels: 3 }));
+      expect(head(g).title).not.toContain('Fan-Made');
+      expect(head(hub('babymonster', 'BABYMONSTER', 'MONSTIEZ', 15)).title).toBe('BABYMONSTER Quiz: Free Tests for the YG Rookies');
     } finally {
-      mutable.splice(i, 0, '/illit-quiz');
+      mutable.splice(i, 0, '/newjeans-quiz');
     }
-    expect(head(hub('illit', 'ILLIT', 'GLLIT', 12)).title).toContain('(2026)');
+    expect(head(hub('newjeans', 'NewJeans', 'Bunnies', 14)).title).toBe('NewJeans Quiz: 14 Free Fan-Made Tests');
   });
 });
 

@@ -19,7 +19,8 @@ import { getGroupContentDate, formatContentMonth } from '@/lib/db/queries/group-
 import { atLeast } from '@/lib/stats/site-stats';
 import { groupHubDescription, groupHubTitle } from '@/lib/seo/group-meta';
 import { groupHubHead } from '@/lib/seo/frozen-heads';
-import { isTopClicksFrozen } from '@/lib/seo/top-clicks-freeze';
+import { liftedHubHead } from '@/lib/seo/hub-heads';
+import { withOfficialName } from '@/lib/seo/official-name';
 import { GENERAL_THEMES } from '@/lib/hubs/general-themes';
 import { topicList } from '@/lib/hubs/theme-view';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
@@ -37,7 +38,9 @@ export function generateDefaultIntro(group: Group): string {
   // W3: lead with the exact "{group} quizzes" anchor (body-copy keyword prominence).
   // Only used when a group has no curated seo_intro, so the high-value hubs that
   // carry their own intro are untouched.
-  return `${group.name} quizzes, made by fans who actually know ${group.name}: play ${atLeast(group.quiz_count)} free tests, from easy trivia to impossible deep cuts, and prove you're a real ${group.fandom_name}. ${group.total_plays.toLocaleString('en-US')} plays and counting.`;
+  // SEO-2B, A4-04 step 2 (rulebook 3.7, 4.2): no unanchored superlative ("impossible deep cuts") and no exact play count outside the helper
+  // ("N plays and counting"). The UX hub opens with lib/seo/hub-intro.ts and keeps this sentence only when its quiz list could not be read.
+  return `${group.name} quizzes made by fans: ${atLeast(group.quiz_count)} free tests about ${group.name}. Start with the most played one.`;
 }
 
 // W2: hub FAQ built from REAL group facts only, reusing the hero's gates so a
@@ -87,48 +90,40 @@ export function buildGroupFaqs(
 
 // Audit 04 P1-1 (owner, 2026-11-09): every hub title and description comes from lib/seo/group-meta.ts, one pattern for all
 // groups ("{Group} Quiz: {atLeast(n)} Free Tests{ for Fandom}, Easy to Hard"): no year, no typed member count, the fandom only
-// when it is a real name, the live count through the shared helper. The nine per-group overrides of the CTR sprint (typed
-// "Name all 13 Members", "(2026)", hard-coded fandoms) are gone; the pattern stays within 49 characters for the page part.
-// SEO Mission 2 part B (owner, 2026-10-14): /bts-quiz is the strengthened hub (lib/hubs/hub-plus.ts).
-// Its title, H1 ("BTS quiz") and description share the primary phrase, and they carry no count,
-// so no number can differ between the metadata and the page. An entry with `description` uses
-// it as is (meta and Open Graph).
-const GROUP_SEO_OVERRIDES: Record<string, { title: string; description: string; ogDescription: string }> = {
-  bts: {
-    title: 'BTS Quiz: How Well Do You Know BTS? Easy to Hard',
-    description: 'Take a BTS quiz at your level, from easy member questions to hard era deep cuts, ranked by how fans really score. Free, no sign-up, with a sourced BTS profile.',
-    ogDescription: 'Pick a BTS quiz by level, ranked by real fan scores. Can you pass them all?',
-  },
-};
+// when it is a real name, the live count through the shared helper.
+// SEO-2B (owner's decision of 2026-11-27, merged from 3 December 2026): the hubs audit A4 wrote a head for (ILLIT, CORTIS, Stray Kids, SEVENTEEN, aespa,
+// TWICE, and the strengthened BTS hub, lib/hubs/hub-plus.ts) take it from lib/seo/hub-heads.ts, with the same count, fandom and level rules; BTS keeps no
+// count in its head, so no number can differ between the metadata and the page.
 
 /**
  * `levels`: the distinct difficulty levels among the group's quizzes (1 when unknown, so "Easy to Hard" is never claimed by default).
  * `published`: the published quizzes the hub lists (lib/seo/hub-count.ts, the read of the hub body), null when that read failed, omitted on the
  * flag-off page (its body still prints groups.quiz_count).
  */
-export function generateGroupQuizMetadata(group: Group, levels = 1, published?: number | null): Metadata {
-  const override = GROUP_SEO_OVERRIDES[group.slug];
-  // SEO-2 R1-G3 (rulebook 4.2, one value per page): a hub whose head is not frozen says the count its body says (the answer lead, the FAQ, the
-  // FAQPage, numberOfItems and the share card read the published list, SEO-2 S5), in its title, meta description, og:description and robots (a hub
-  // that lists no quiz is the empty "be the first" page: noindex, as the sitemap already leaves it out). A failed read keeps the counter, so a
-  // database blip never noindexes a hub or drops its count. A frozen hub (top-clicks-freeze.ts) keeps main's head, groups.quiz_count, until SEO-2B.
-  const frozen = isTopClicksFrozen(`/${group.slug}-quiz`);
-  const n = !frozen && typeof published === 'number' ? published : group.quiz_count;
+export function generateGroupQuizMetadata(row: Group, levels = 1, published?: number | null): Metadata {
+  // SEO-2B, A1-04 and A4-03 (rulebook 2.5): the official stylization of the name, before and after the owner renames the row (lib/seo/official-name.ts).
+  const group = withOfficialName(row);
+  // SEO-2 R1-G3 and the S5 follow-up of SEO-2B (rulebook 4.2, one value per page): every hub, frozen or not, says the count its body says (the answer
+  // lead, the FAQ, the FAQPage, numberOfItems and the share card read the published list, SEO-2 S5), in its title, meta description, og:description and
+  // robots (a hub that lists no quiz is the empty "be the first" page: noindex, as the sitemap already leaves it out). A failed read keeps the counter, so a
+  // database blip never noindexes a hub or drops its count. A frozen hub (top-clicks-freeze.ts) keeps main's wording, with this count.
+  const n = typeof published === 'number' ? published : group.quiz_count;
   const input = { name: group.name, fandomName: group.fandom_name, quizCount: n, levels };
+  const lifted = liftedHubHead(group.slug, input);
 
   // W2 PART D (owner ruling): `seo_intro` does not touch the meta description (it is the visible intro paragraph only).
   // SEO phase 1, PR 16: the General K-pop category is not a group (no members, no fandom); its description names
   // its theme pages (the same topic names as the hub's FAQ).
   const fresh = {
-    title: override?.title ?? groupHubTitle(input),
-    description: override?.description
-      ? override.description
+    title: lifted?.title ?? groupHubTitle(input),
+    description: lifted
+      ? lifted.description
       : isCategoryGroup(group.slug)
       ? `Play ${atLeast(n)} free ${group.name} quizzes by topic: ${topicList(GENERAL_THEMES)}. No sign-up.`
       : groupHubDescription(input),
   };
   // Audit 04 section 2.4: a top-clicks page (lib/seo/top-clicks-freeze.ts) keeps main's title and description.
-  const { title, description } = groupHubHead(group, isCategoryGroup(group.slug), topicList(GENERAL_THEMES), fresh);
+  const { title, description } = groupHubHead({ ...group, quiz_count: n }, isCategoryGroup(group.slug), topicList(GENERAL_THEMES), fresh);
 
   const ogImage = `https://kpopquiz.org/api/og/group/${group.slug}`;
 
@@ -138,7 +133,7 @@ export function generateGroupQuizMetadata(group: Group, levels = 1, published?: 
     alternates: { canonical: `/${group.slug}-quiz` },
     openGraph: {
       title: `${group.name} Quiz | KpopQuiz`,
-      description: override?.ogDescription ?? `${atLeast(n)} free ${group.name} quizzes. Can you pass them all?`,
+      description: lifted?.ogDescription ?? `${atLeast(n)} free ${group.name} quizzes. Can you pass them all?`,
       url: `https://kpopquiz.org/${group.slug}-quiz`,
       images: [{ url: ogImage, width: 1200, height: 630, alt: `${group.name} Quiz` }],
     },

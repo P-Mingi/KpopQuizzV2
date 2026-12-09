@@ -1,0 +1,55 @@
+[
+ {
+  "page": "anime.html",
+  "ldBlocks": 4,
+  "ldParsed": 4,
+  "ldBad": [],
+  "visibleDashes": 0,
+  "homeAnswer": "OtakuQuiz is a free anime quiz site where fans play quizzes about their series, from Naruto to Demon Slayer: Kimetsu no Yaiba, and write their own. As of November 2026 it has 26 quizzes and a directory of 4 series, a quiz of the day and a spoiler shield for what you have not watched or read.",
+  "homeAnswerWords": 57,
+  "homeH2": "What is OtakuQuiz?",
+  "title": "Anime Quiz - 26 Free Fan-Made Quizzes for Every Series",
+  "titleLen": 54,
+  "description": "Play 26 free anime quizzes made by real fans, with a spoiler shield that hides what you have not watched. Test your knowledge of your favourite series.",
+  "descLen": 151,
+  "h1": [
+   "Anime QuizAre you a real fan?"
+  ]
+ },
+ {
+  "page": "anime_demon-slayer-quiz.html",
+  "ldBlocks": 6,
+  "ldParsed": 6,
+  "ldBad": [],
+  "visibleDashes": 0,
+  "lead": "Test what you know about Demon Slayer: Kimetsu no Yaiba. 6 fan-made quizzes, with a spoiler shield so you only see what you have already watched or read.",
+  "leadWords": 28,
+  "leadEqualsLd": true,
+  "leadSources": [],
+  "title": "Demon Slayer Quiz: 6 Spoiler-Free Fan Tests | OtakuQuiz",
+  "titleLen": 55,
+  "description": "Play 6 free Demon Slayer quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.",
+  "descLen": 130,
+  "h1": [
+   "Demon Slayer Quiz - Test How Well You Know Demon Slayer: Kimetsu no Yaiba"
+  ]
+ },
+ {
+  "page": "anime_naruto-quiz.html",
+  "ldBlocks": 6,
+  "ldParsed": 6,
+  "ldBad": [],
+  "visibleDashes": 0,
+  "lead": "Test what you know about Naruto. 8 fan-made quizzes, with a spoiler shield so you only see what you have already watched or read.",
+  "leadWords": 24,
+  "leadEqualsLd": true,
+  "leadSources": [],
+  "title": "Naruto Quiz: 8 Fan-Made Tests Without Spoilers | OtakuQuiz",
+  "titleLen": 58,
+  "description": "Play 8 free Naruto quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.",
+  "descLen": 124,
+  "h1": [
+   "Naruto Quiz - Test How Well You Know Naruto"
+  ]
+ }
+]

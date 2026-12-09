@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getGroupBySlug } from '@/lib/db/queries/groups';
 import { getQuizzesByGroup } from '@/lib/db/queries/quizzes';
 import { hubPublishedCount } from '@/lib/seo/hub-count';
+import { withOfficialName } from '@/lib/seo/official-name';
 import { safeFetch } from '@/lib/error-handling';
 import { getOverriddenFacts } from '@/lib/trivia/facts';
 import { TRIVIA_MIN_FACTS } from '@/lib/db/queries/trivia';
@@ -104,7 +105,8 @@ export default async function SlugPage({ params }: SlugPageProps): Promise<React
   // UX v11 (NEXT_PUBLIC_UX_V1, default off): the v11 hub, same metadata, H1, intro,
   // FAQ, JSON-LD and links. Flag off renders exactly today's page. The -trivia
   // pages keep today's content inside the v11 shell.
-  if (parsed.type === 'quiz') return UX_V1 ? GroupHubV11({ group }) : GroupQuizPage({ group });
+  // SEO-2B (A1-04, A4-03): the hub writes the group's official stylization, as its head does (lib/seo/official-name.ts), before and after the owner renames the row.
+  if (parsed.type === 'quiz') return UX_V1 ? GroupHubV11({ group: withOfficialName(group) }) : GroupQuizPage({ group: withOfficialName(group) });
   const sourced = getSourcedTrivia(group.slug);
   if (sourced) return SourcedTriviaPage({ group, file: sourced });
   return GroupTriviaPage({ group });

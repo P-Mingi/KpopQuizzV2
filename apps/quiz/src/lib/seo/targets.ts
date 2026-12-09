@@ -23,8 +23,11 @@ export const TARGET_CLUSTERS: readonly TargetCluster[] = [
   { cluster: 'bts quiz', url: '/bts-quiz', intent: 'play BTS quizzes', label: 'BTS quiz', status: 'live' },
   { cluster: 'bts army test', url: '/q/bts-army-level-test', intent: 'test BTS knowledge level', label: 'BTS ARMY test', status: 'planned' },
   { cluster: 'bts trivia', url: '/bts-trivia', intent: 'read BTS facts and questions', label: 'BTS trivia', status: 'live' },
-  { cluster: 'kpop games', url: '/kpop-games', intent: 'find and play free K-pop games', label: 'K-pop games', status: 'planned' },
+  // SEO-2B, check S2B-ADV-03: /kpop-games is live since PR #107 (bb0492a, 2026-10-25) and in the sitemap; TARGETS.md says the same, so /llms.txt lists it.
+  { cluster: 'kpop games', url: '/kpop-games', intent: 'find and play free K-pop games', label: 'K-pop games', status: 'live' },
   { cluster: 'kpop generations', url: '/articles/kpop-generations-explained', intent: 'learn the K-pop generations', label: 'K-pop generations explained', status: 'live' },
+  // SEO-2B A1-09: the CORTIS article owns the questions about the group (docs/seo/TARGETS.md); "cortis quiz" stays with its hub.
+  { cluster: 'who is cortis', url: '/articles/who-is-cortis', intent: 'learn who CORTIS are: members, debut and what the name means, with sources', label: 'Who is CORTIS', status: 'live' },
   { cluster: 'kpop trivia', url: '/trivia', intent: 'read K-pop facts and questions', label: 'K-pop trivia', status: 'live' },
   { cluster: 'kpop test', url: '/kpop-test', intent: 'test K-pop knowledge', label: 'K-pop test', status: 'planned' },
   { cluster: 'blind test kpop', url: '/blindtest', intent: 'play a K-pop blind test, guessing songs from short clips', label: 'K-pop blind test', status: 'live' },
