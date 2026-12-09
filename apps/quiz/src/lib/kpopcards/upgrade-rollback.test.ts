@@ -119,28 +119,43 @@ describe('the rollbacks of 131 to 138 (invariant 12)', () => {
     await db.close();
   });
 
-  it('the 131 rollback is also refused while 135, 136 or 137 is applied without 132', async () => {
-    for (const f of ['135-welcome-week', '137-invites']) {
+  it('the 131 rollback is also refused while 135, 136 or 137 is applied without 132 (review R2-3: 136 uses cards_credit and cards_local_day)', async () => {
+    for (const f of ['135-welcome-week', '136-wait-game', '137-invites']) {
       const db = await clone127();
       await run(db, text('131-zone-and-group.sql'));
       await run(db, text(`${f}.sql`));
-      expect(await fails(db, text('131-zone-and-group.rollback.sql')), f).toMatch(/131-zone-and-group.rollback: 135-welcome-week or 137-invites is still applied/);
+      expect(await fails(db, text('131-zone-and-group.rollback.sql')), f).toMatch(/131-zone-and-group.rollback: 135-welcome-week, 136-wait-game or 137-invites is still applied/);
+      expect(await one(db, `select to_regprocedure('public.cards_credit(uuid, integer, integer, timestamptz, integer)') is not null`), f).toBe(true);
+      expect(await one(db, `select to_regprocedure('public.cards_local_day(uuid, timestamptz)') is not null`), f).toBe(true);
       await db.close();
     }
   });
 
-  it('the 131 rollback refuses a stored zone, a chosen group and a starter claim; the 132 rollback is refused over a foreign body', async () => {
+  it('the 133 rollback is refused while 138 is applied (review R2-4: cards_wishlist calls cards_craft_price), and works once 138 is rolled back', async () => {
+    const db = await clone127();
+    await applyUp(db);
+    expect(await fails(db, text('133-craft-prices.rollback.sql'))).toMatch(/133-craft-prices.rollback: 138-collector is still applied/);
+    expect(await one(db, `select to_regprocedure('public.cards_craft_price(text)') is not null`)).toBe(true);
+    for (const f of ['138-collector', '137-invites', '136-wait-game', '135-welcome-week', '134-convert-once']) await down(db, f);
+    expect((await down(db, '133-craft-prices')).join(' ')).toMatch(/is undone|again|rolled back/);
+    expect(await one(db, `select to_regprocedure('public.cards_craft_price(text)') is null`)).toBe(true);
+    await db.close();
+  });
+
+  it('the 131 rollback drops a stored zone with a notice (a preference), and refuses a chosen group and a starter claim; the 132 rollback is refused over a foreign body', async () => {
     const db = await clone127();
     await world(db);
     await applyUp(db, '131-zone-and-group');
     const u = await mkUser(db, 1);
     await db.query(`select public.cards_tz_set($1, 'Asia/Seoul', $2)`, [u, T0]);
-    expect(await fails(db, text('131-zone-and-group.rollback.sql'))).toMatch(/refused, it would lose player data \(0 groups chosen, 0 starter claims, 1 zones stored\)/);
-    await db.query(`update public.cards_prefs set tz = null, tz_set_at = null`);
+    // review R2-5: a zone alone does not stop the rollback; the notice says how many are dropped
     await db.query(`select public.cards_my_group_set($1, 'group:wg1', $2)`, [u, T0]);
-    expect(await fails(db, text('131-zone-and-group.rollback.sql'))).toMatch(/\(1 groups chosen, 0 starter claims, 0 zones stored\)/);
+    expect(await fails(db, text('131-zone-and-group.rollback.sql'))).toMatch(/refused, it would lose player data \(1 groups chosen, 0 starter claims\), nothing changed/);
+    expect(await one(db, `select count(*) from public.cards_prefs where tz is not null`)).toBeGreaterThan(0);
     await db.query(`delete from public.cards_my_group`);
-    await down(db, '131-zone-and-group');
+    const notes = await down(db, '131-zone-and-group');
+    expect(notes.join(' | ')).toMatch(/1 stored time zones are dropped/);
+    expect(await one(db, `select count(*) from information_schema.columns where table_name = 'cards_prefs' and column_name = 'tz'`)).toBe(0);
     await applyUp(db, '132-open-upgrade');
     await db.exec(`create or replace function public.cards_open(p_user uuid, p_key text, p_source text, p_theme text, p_focus text, p_draws jsonb, p_now timestamptz default now(),
                    p_ads_limit integer default 10, p_bonus_cap integer default 3, p_timer_cap integer default 40, p_auto boolean default false, p_new_types boolean default false)

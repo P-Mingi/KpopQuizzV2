@@ -103,6 +103,7 @@ describe.skipIf(!HAVE_PG)('131 to 138 under concurrency (throwaway Postgres)', (
     for (const f of ['120-cap-7.sql', '121-ad-packs.sql', '125-cap-5.sql', '126-dup-bias.sql', '128-admin-stats.sql']) apply(at(rd(f), '12:00'), f);
     apply(at(readCardsFile(L41), '12:00'), 'L41');
     apply(at(rd('127-trade-provenance.sql'), '12:00'), '127');
+    apply("alter table auth.users add column if not exists created_at timestamptz not null default '2026-12-10T10:00:00Z';", 'auth-created-at');
     for (const f of UP_FILES) apply(at(rd(`${f}.sql`), '12:00'), f);
     apply(W.sql, 'world');
   }, 600_000);
@@ -249,12 +250,18 @@ describe.skipIf(!HAVE_PG)('131 to 138 under concurrency (throwaway Postgres)', (
       expect(q(`select count(*) from public.cards_wait_rounds where user_id = '${p}'`)).toBe('1');
     });
 
-    it('a wait answer given 6 times at once is counted once', async () => {
+    it('a wait answer given 6 times at once is counted once (review R2-6: the retries get the same result back, the shards are credited once)', async () => {
       const p = uuid(9);
       const round = q(`select id from public.cards_wait_rounds where user_id = '${p}' limit 1`);
       const rs = await Promise.all(Array.from({ length: 6 }, () => call(`select public.cards_wait_answer('${p}', '${round}', 'idol:wg1i1', '${T0}')`)));
-      expect(rs.filter((r) => r.code === 0)).toHaveLength(1);
-      expect(rs.filter((r) => r.code !== 0).every((r) => /cards: wait_done/.test(r.out))).toBe(true);
+      expect(rs.map((r) => r.code)).toEqual(Array(6).fill(0));
+      expect(rs.filter((r) => !/"replayed": true/.test(r.out))).toHaveLength(1);
+      const won = q(`select won::int from public.cards_wait_rounds where id = '${round}'`);
+      expect(q(`select count(*) from public.cards_audit where user_id = '${p}' and kind = 'claim' and detail ->> 'target' = 'wait:${round}'`)).toBe(won);
+      expect(q(`select shards from public.cards_wallets where user_id = '${p}'`)).toBe(String(Number(won) * 5));
+      const other = q(`select id from public.cards_entities where kind = 'idol' and id <> 'idol:wg1i1' limit 1`);
+      const diff = await call(`select public.cards_wait_answer('${p}', '${round}', '${other}', '${T0}')`);
+      expect(diff.code !== 0 && /cards: wait_done/.test(diff.out)).toBe(true);
     });
   });
 

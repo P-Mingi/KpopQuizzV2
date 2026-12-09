@@ -2,7 +2,8 @@
 --
 -- What:   in ONE DO block, puts the body of 127 back into cards_craft (md5 da2772fe0c9eb7ed270457bbdacf06e3 checked after) and drops cards_craft_price. The prices are the old ones again
 --         (200, 400, 800, 1600, 3200) and a Full Art card cannot be crafted. Crafts already made keep their row (cards_crafts.cost is what the player paid).
--- Why:    the lever back. Refuses (exception, nothing changed) when cards_craft is not the body of 133 (md5 checked first), and once a Full Art card was crafted (the
+-- Why:    the lever back. Refuses (exception, nothing changed) when cards_craft is not the body of 133 (md5 checked first), while 138-collector.sql is applied
+--         (cards_wishlist calls cards_craft_price: roll 138 back first), and once a Full Art card was crafted (the
 --         rarity check of cards_crafts goes back to C to UR and the row would break it; the message names the count).
 -- Rows:   0 rows changed.
 -- Verify: select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = 'da2772fe0c9eb7ed270457bbdacf06e3' from pg_proc where oid = to_regprocedure('public.cards_craft(uuid, text, integer, timestamptz, integer)');   expect t
@@ -30,6 +31,9 @@ begin
   select count(*) into v_l from public.cards_crafts where rarity = 'L';
   if v_l > 0 then
     raise exception '133-craft-prices.rollback: refused, % Full Art cards were crafted, nothing changed', v_l;
+  end if;
+  if exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'cards_wishlist') then
+    raise exception '133-craft-prices.rollback: 138-collector is still applied (cards_wishlist calls cards_craft_price): roll 138 back first, nothing changed';
   end if;
 
   create or replace function public.cards_craft(p_user uuid, p_key text, p_card_no integer, p_now timestamptz default now(), p_timer_cap integer default 40)

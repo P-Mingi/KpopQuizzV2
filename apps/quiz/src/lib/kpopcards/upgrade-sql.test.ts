@@ -448,12 +448,20 @@ describe('134 to 138 (production as of 127, then the lot)', () => {
       expect(a).toMatchObject({ won: true, late: false, shards: 5, left: 2, shards_after: 12 });
       expect(a.answer.id).toBe(r.answer);
       expect(await wallet(db, u)).toMatchObject({ shards: 12, shards_kept: 3 });
-      expect(await fails(db, `select public.cards_wait_answer($1, $2, $3, $4)`, [u, r.id, r.answer, plus(T0, 5000)])).toBe('wait_done');
+      // review R2-6: a network retry of the same answer gets the same result back (replayed), nothing is credited twice
+      const retry = await ans(r.id, r.answer, plus(T0, 5000));
+      expect(retry).toMatchObject({ won: true, late: false, shards: 5, left: 2, shards_after: 12, replayed: true });
+      expect(retry.answer.id).toBe(r.answer);
+      expect((await wallet(db, u)).shards).toBe(12);
+      // another answer on the finished round stays refused, and so does the right one after a wrong one
+      expect(await fails(db, `select public.cards_wait_answer($1, $2, $3, $4)`, [u, r.id, r.wrong, plus(T0, 5000)])).toBe('wait_done');
       expect((await wallet(db, u)).shards).toBe(12);
       // wrong
       r = await round(plus(T0, 20_000));
       a = await ans(r.id, r.wrong, plus(T0, 21_000));
       expect(a).toMatchObject({ won: false, late: false, shards: 0, shards_after: 12 });
+      expect(await ans(r.id, r.wrong, plus(T0, 22_000))).toMatchObject({ won: false, shards: 0, replayed: true });
+      expect(await fails(db, `select public.cards_wait_answer($1, $2, $3, $4)`, [u, r.id, r.answer, plus(T0, 22_000)])).toBe('wait_done');
       // a pick that is no option, and a null pick
       r = await round(plus(T0, 40_000));
       a = await ans(r.id, 'idol:nobody', plus(T0, 41_000));
@@ -488,6 +496,26 @@ describe('134 to 138 (production as of 127, then the lot)', () => {
       expect(new Set(ids).size).toBe(4);
       expect(ids.filter((x: string) => !girls.includes(x))).toHaveLength(1); // the 2 other girls of the game, then the catalog fills the third option
       expect(s.options.every((o: any) => typeof o.name === 'string' && o.name.length > 0)).toBe(true);
+      await db.exec(`drop table public.dle_entities`);
+    });
+  });
+
+  describe('136 review R3-6: a locked pocket never shows as a wrong answer', () => {
+    it('an age-locked idol of the Kpopdle game is never an option, not even when the game has no other idol to give', async () => {
+      await db.exec(`create table if not exists public.dle_entities (game_id text not null, entity_id text not null, name text not null, attrs jsonb not null default '{}')`);
+      await db.exec(`delete from public.dle_entities`);
+      const u = await mkUser(db, 44);
+      await give(db, u, w.card('idol:wg2i1', 'C'));
+      const name = async (id: string): Promise<string> => one<string>(db, `select name from public.cards_entities where id = $1`, [id]);
+      // the answer, the locked idol and two others, all of one gender: without the lock the game gives exactly these three as options
+      for (const g of ['idol:wg2i1', 'idol:wg2i2', 'idol:wg2i3', 'idol:wg2i4']) await db.query(`insert into public.dle_entities (game_id, entity_id, name, attrs) values ('kpopdle-idol', $1, $2, $3::jsonb)`, [g, await name(g), JSON.stringify({ gender: { v: 'female' }, group: { v: ['WG2'] } })]);
+      await db.exec(`update public.cards_entities set age_lock = true where id = 'idol:wg2i2'`);
+      for (let i = 0; i < 6; i++) {
+        const s = await js(db, `select public.cards_wait_start($1, $2, $3)`, [u, key('wt'), plus(T0, i * D)]);
+        expect(s.options).toHaveLength(4);
+        expect(s.options.map((o: any) => o.id)).not.toContain('idol:wg2i2');
+      }
+      await db.exec(`update public.cards_entities set age_lock = false where id = 'idol:wg2i2'`);
       await db.exec(`drop table public.dle_entities`);
     });
   });

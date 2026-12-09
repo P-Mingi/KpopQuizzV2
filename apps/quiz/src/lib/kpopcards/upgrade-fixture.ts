@@ -18,6 +18,8 @@ export const md5fold = (db: PGlite, sig: string): Promise<string> =>
 /** Production once 127 is applied (the state the lot starts from). */
 export async function build127(): Promise<PGlite> {
   const db = await prodDb();
+  // the harness stand-in of auth.users has the id only; production has created_at (137 reads it): a column with a default, no existing row changes
+  await db.exec(`alter table auth.users add column if not exists created_at timestamptz not null default '2026-12-10T10:00:00Z'`);
   await run(db, build([]).sql);
   for (const f of ['120-cap-7.sql', '121-ad-packs.sql', '125-cap-5.sql', '126-dup-bias.sql', '128-admin-stats.sql']) await run(db, rd(f));
   await run(db, readFileSync(L41, 'utf8'));
@@ -125,12 +127,15 @@ export async function open(db: Db, u: string, w: World, o: OpenArgs = {}, n = 1,
 }
 export const wallet = (db: Db, u: string): Promise<{ stock: number; shards: number; shards_kept: number; packs_opened: number }> =>
   rows<{ stock: number; shards: number; shards_kept: number; packs_opened: number }>(db, `select stock, shards, shards_kept, packs_opened from public.cards_wallets where user_id = $1`, [u]).then((r) => r[0]!);
-export const setWallet = (db: Db, u: string, f: Partial<{ stock: number; shards: number; shards_kept: number; packs_opened: number; created_at: string }>): Promise<unknown> =>
-  db.query(`insert into public.cards_wallets (user_id, stock, anchor, paris_day, shards, shards_kept, packs_opened, created_at, seen_at)
+/** created_at is the age of the player: the wallet row and the auth.users row (137 reads the account) get it. */
+export const setWallet = async (db: Db, u: string, f: Partial<{ stock: number; shards: number; shards_kept: number; packs_opened: number; created_at: string }>): Promise<unknown> => {
+  if (f.created_at) await db.query(`update auth.users set created_at = $2::timestamptz where id = $1`, [u, f.created_at]);
+  return db.query(`insert into public.cards_wallets (user_id, stock, anchor, paris_day, shards, shards_kept, packs_opened, created_at, seen_at)
             values ($1, $2, $3::timestamptz, ($3::timestamptz at time zone 'Europe/Paris')::date, $4, $5, $6, coalesce($7::timestamptz, $3::timestamptz), $3::timestamptz)
             on conflict (user_id) do update set stock = excluded.stock, shards = excluded.shards, shards_kept = excluded.shards_kept, packs_opened = excluded.packs_opened,
                                               created_at = excluded.created_at, anchor = excluded.anchor, paris_day = excluded.paris_day, seen_at = excluded.seen_at`,
     [u, f.stock ?? 5, T0, f.shards ?? 0, f.shards_kept ?? 0, f.packs_opened ?? 0, f.created_at ?? null]);
+};
 export const give = (db: Db, u: string, card: number, copies = 1, bound = 0, locked = false): Promise<unknown> =>
   db.query(`insert into public.cards_owned (user_id, card_no, copies, first_at, last_at, first_pack_no, first_source, seen, bound, locked)
             values ($1, $2, $3, $4::timestamptz, $4::timestamptz, 1, 'pack', true, $5, $6)
