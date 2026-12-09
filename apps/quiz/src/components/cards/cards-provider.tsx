@@ -7,8 +7,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { isError } from '@/lib/cards/ui-api';
 import { createHttpApi } from '@/lib/kpopcards/http-api';
+import { createHttpUpgradeApi } from '@/lib/kpopcards/http-upgrade';
 import { legacyApi } from '@/lib/kpopcards/legacy';
 import { setKcApi } from '@/lib/kpopcards/registry';
+import { UPGRADE_FLAGS_OFF } from '@/lib/kpopcards/upgrade-contract';
 
 import { syncPrefs } from './opening-prefs-sync';
 import { ownedMap, withOwnedRetired } from '@/lib/cards/ui-model';
@@ -17,6 +19,7 @@ import { clearPendingDemo, deviceId, pendingDemo } from './demo-store';
 
 import type { CardsApi, RecycleResult } from '@/lib/cards/ui-api';
 import type { KpopCardsApi, LobbyState } from '@/lib/kpopcards/contract';
+import type { KpopCardsUpgradeApi, UpgradeFlags } from '@/lib/kpopcards/upgrade-contract';
 import type { OpenResult, OpenedCard, OwnedEntry, WalletState } from '@/lib/cards/types';
 import type { SlimCard, SlimCatalog, SlimPano } from '@/lib/cards/ui-types';
 
@@ -44,6 +47,12 @@ export interface CardsCtx {
   demo: boolean;
   /** NET_CARDS_SOCIAL_HIDDEN (server flag, read by the layout): the friends panel and the "Everyone" ranking are hidden. */
   socialHidden: boolean;
+  /** CARDS-UPGRADE-1 (hour 0, seam S0): the lot's six flags, read on the server by the layout (lib/cards/upgrade-flags.ts). All off: today's UI.
+   *  Screens read it with use-upgrade.ts useUpgrade(), never directly. */
+  upgrade: UpgradeFlags;
+  /** CARDS-UPGRADE-1: the client of the lot's new routes (upgrade-contract.ts KpopCardsUpgradeApi). Lane A wires it (checkpoint A0); absent or null
+   *  until then. Screens read it with use-upgrade.ts useUpgradeApi(). */
+  kcu?: KpopCardsUpgradeApi | null;
   lastPack: OpenedCard[] | null;
   newSet: ReadonlySet<number>;
   clearNew: (n?: number) => void;
@@ -62,9 +71,15 @@ export function useCards(): CardsCtx {
   return c;
 }
 
-export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; children: React.ReactNode }): React.ReactElement {
+export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, upgrade = UPGRADE_FLAGS_OFF, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; upgrade?: UpgradeFlags; children: React.ReactNode }): React.ReactElement {
   const [api, setApi] = useState<CardsApi | null>(null);
   const [kc, setKc] = useState<KpopCardsApi | null>(null);
+  const [kcu, setKcu] = useState<KpopCardsUpgradeApi | null>(null);
+  const [upgradeOverride, setUpgradeOverride] = useState<UpgradeFlags | null>(null);
+  // The flags the screens see: the server's (the layout), or the fixture's `?kcflags=` override (development fixture only).
+  const flags = upgradeOverride ?? upgrade;
+  const upgradeRef = useRef<UpgradeFlags>(upgrade);
+  upgradeRef.current = flags;
   const [status, setStatus] = useState<CardsStatus>('loading');
   const [state, setState] = useState<WalletState | null>(null);
   const [now, setNow] = useState<number | null>(null);
@@ -86,7 +101,7 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
     let alive = true;
     void (async () => {
       // NODE_ENV is inlined by the build: in production this branch (and the mock with its fixture) is dead code and leaves the bundle.
-      const [mock, fx, ex] = process.env.NODE_ENV !== 'production' && fixture ? await Promise.all([import('@/lib/kpopcards/mock-api'), import('@/lib/cards/ui-fixture'), import('./proto-example')]) : [null, null, null];
+      const [mock, fx, ex, mockUp] = process.env.NODE_ENV !== 'production' && fixture ? await Promise.all([import('@/lib/kpopcards/mock-api'), import('@/lib/cards/ui-fixture'), import('./proto-example'), import('@/lib/kpopcards/mock-upgrade')]) : [null, null, null, null];
       const world = mock && fx ? mock.fixtureWorld(fx.fixtureCatalog()) : null;
       const themes = fx ? fx.fixtureThemes(fx.fixtureCatalog()) : null;
       if (world && themes) for (const [id, t] of themes) world.themeOf.set(id, t);
@@ -97,7 +112,19 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
       // Development fixture only: the prototype controls on window.__kcMock and the ?kcpack= pattern of the next pack (agent A's
       // installDevHooks), so the QA harness opens the same pack as the prototype's seed. Dead code in production, like the mock.
       if (mock && world) mock.installDevHooks(k as Parameters<typeof mock.installDevHooks>[0], window as unknown as Record<string, unknown>, window.location.search);
+      // CARDS-UPGRADE-1 (checkpoint A0): the client of the lot's new routes. Production: fetch. Development fixture: the in-memory twin on the same player, with the
+      // flags of `?kcflags=v7,rhythm,auto,invites,collector,types` when given (the provider's flags follow, so the screens and the mock agree) and `?kcup=` (mock-upgrade.ts).
+      let ku: KpopCardsUpgradeApi = createHttpUpgradeApi();
+      let kuFlags: UpgradeFlags | null = null;
+      if (mock && world && mockUp) {
+        kuFlags = mockUp.parseUpgradeFlags(window.location.search);
+        const mu = mockUp.createMockUpgrade(k as Parameters<typeof mockUp.createMockUpgrade>[0], kuFlags ?? upgradeRef.current);
+        mockUp.installUpgradeDevHooks(mu, window as unknown as Record<string, unknown>, window.location.search, k as Parameters<typeof mockUp.installUpgradeDevHooks>[3]);
+        ku = mu;
+      }
       if (!alive) return;
+      if (kuFlags) setUpgradeOverride(kuFlags);
+      setKcu(ku);
       setKcApi(k);
       setKc(k);
       const a = legacyApi(k);
@@ -198,8 +225,8 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
   }, [api]);
 
   const value = useMemo<CardsCtx>(() => ({
-    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
-  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
+    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, upgrade: flags, kcu, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
+  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, flags, kcu, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
 
   return (
     <Ctx.Provider value={value}>

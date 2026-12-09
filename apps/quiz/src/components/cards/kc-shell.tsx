@@ -23,6 +23,8 @@ import type { SiteSwitchModel } from '@/lib/site-switch/model';
 import { Ico } from './card-art';
 import { previewTick } from './opening-output';
 import { useCards } from './cards-provider';
+import { RhythmInviteAsk } from './rhythm-invite-ask';
+import { usePendingInvite, useZonePost } from './rhythm-zone';
 
 
 type TabId = 'lobby' | 'collection' | 'missions' | 'ranking' | 'help';
@@ -49,7 +51,7 @@ export function tabOf(path: string): TabId | null {
 // on the other sites: the button holds the rabbit and the KPOPCARDS wordmark. The model is read on the server (the layout); with none the bar keeps the
 // plain brand link to the lobby, which the Lobby tab and the phone tab bar reach anyway.
 export function KcShell({ children, switcher = null }: { children: React.ReactNode; switcher?: SiteSwitchModel | null }): React.ReactElement {
-  const { status, lobby: w, newSet } = useCards();
+  const { status, lobby: w, newSet, refresh, toast } = useCards();
   const path = usePathname() ?? '';
   const tab = tabOf(path);
   const me = useMe();
@@ -92,6 +94,11 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   const badges: Partial<Record<TabId, number>> = { collection: Math.max(newSet.size, w?.newCards ?? 0), missions: w?.claimable ?? 0 };
   const toggle = useCallback((which: 'bell' | 'profile' | 'wallet') => setOpen((o) => (o === which ? null : which)), []);
   const signedIn = status === 'ready' && !!w;
+  // CARDS-UPGRADE-1 (NET_CARDS_RHYTHM): the browser's zone goes to the server once per visit, so the days of the rhythm are the player's own.
+  useZonePost(signedIn, () => { void refresh(); });
+  // NET_CARDS_INVITES: a friendship a visitor left waiting on an invite page is made once they are signed in (the sign-in button), or asked for once
+  // (the free pack, review R3-3); a waiting invite older than a day is dropped.
+  const pendingInvite = usePendingInvite(signedIn, (friend) => { toast(`You and ${friend} are friends.`); void refresh(); });
 
   const badge = (id: TabId): React.ReactElement | null => ((badges[id] ?? 0) > 0 ? <span className="badge" aria-label={`${badges[id]} ${id === 'collection' ? 'new' : 'to claim'}`}>{badges[id]}</span> : null);
 
@@ -171,7 +178,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
           </div>
         </div>
       </header>
-      <div className="kc-main" id="kc-main">{children}</div>
+      <div className="kc-main" id="kc-main">{pendingInvite.ask ? <RhythmInviteAsk invite={pendingInvite.ask} onAdd={pendingInvite.accept} onDismiss={pendingInvite.dismiss} /> : null}{children}</div>
       <nav className="bottomnav" aria-label="KpopCards">
         {TABS.map((t) => (
           <Link key={t.id} href={t.href} {...(t.id === 'collection' ? { 'data-kc-target': 'collection' } : {})} aria-current={tab === t.id ? 'page' : undefined}><Ico name={t.icon} />{t.label}{t.id === 'collection' || t.id === 'missions' ? badge(t.id) : null}</Link>

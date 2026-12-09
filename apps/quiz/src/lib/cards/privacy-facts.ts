@@ -8,6 +8,8 @@ export const CARDS_PRIVACY_FACTS = {
   friendCodeHours: 24,
   /** The most friends one player can have (112-social.sql, cards_friend_redeem). */
   maxFriends: 100,
+  /** CARDS-UPGRADE-1: the players one invite link can add (137-invites.sql, cards_invite_accept; lib/kpopcards/upgrade-contract.ts INVITE.linkUseCap). */
+  inviteLinkUses: 50,
   /** The most push subscriptions one player keeps, the oldest goes (108-push.sql, cards_push_upsert). */
   maxPush: 5,
   /** The claims of the demo pack are deleted after this many days, the IP hash with them (106-demo.sql, cards_demo_claim). */

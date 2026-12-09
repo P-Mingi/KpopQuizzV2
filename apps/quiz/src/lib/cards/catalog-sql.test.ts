@@ -188,7 +188,12 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '128-admin-stats.sql')) ? ['128-admin-stats.rollback.sql', '128-admin-stats.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '129-push-zone.sql')) ? ['129-push-zone.rollback.sql', '129-push-zone.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '130-ranking-optout.sql')) ? ['130-ranking-optout.rollback.sql', '130-ranking-optout.sql'] : []),
-      // PHOTO-DATA-1 (owner, 2026-12-09): 142, one stem one row, and the card whose Commons file names another member
+      // CARDS-UPGRADE-1 (2026-12-09): 131 to 138 (lane A) and their rollbacks; 141 is lane E's new-types file; 139 and 140 are the spares (names not fixed here: any file of those numbers)
+      ...['131-zone-and-group', '132-open-upgrade', '133-craft-prices', '134-convert-once', '135-welcome-week', '136-wait-game', '137-invites', '138-collector', '141-new-types']
+        .filter((f) => existsSync(path.join(CARDS_SQL, `${f}.sql`)))
+        .flatMap((f) => [`${f}.rollback.sql`, `${f}.sql`]),
+      ...readdirSync(CARDS_SQL).filter((f) => /^(139|140)-.+\.sql$/.test(f)),
+      // PHOTO-DATA-1 (owner, 2026-12-09): 142, one stem one row, and the card whose Commons file names another member (RELEASE-1: 142 is this file, not a CU1 spare)
       ...(existsSync(path.join(CARDS_SQL, '142-photo-data-1.sql')) ? ['142-photo-data-1.rollback.sql', '142-photo-data-1.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });

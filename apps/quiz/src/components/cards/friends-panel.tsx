@@ -13,6 +13,8 @@ import { newKey } from '@/lib/kpopcards/registry';
 
 import { Ico } from './card-art';
 import { useCards } from './cards-provider';
+import { RhythmInviteCard } from './rhythm-invite';
+import { useUpgrade } from './use-upgrade';
 
 import type { CardRef, FriendsState } from '@/lib/kpopcards/contract';
 
@@ -34,6 +36,8 @@ export function wishText(w: readonly CardRef[]): string {
 
 export function FriendsPanel({ onChange }: { onChange?: () => void }): React.ReactElement {
   const { kc, toast } = useCards();
+  // CARDS-UPGRADE-1 (NET_CARDS_INVITES, decision D-15): the invite link stands in this dialog in place of the 24-hour code; a code a friend gives still works in "Add a friend".
+  const inviteOn = useUpgrade().invites;
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<FriendsState | null>(null);
   const [typed, setTyped] = useState('');
@@ -111,12 +115,22 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
           <div className="adbox fr-box">
             <div className="ad-top"><span>Friends</span><button type="button" className="close in" aria-label="Close" ref={closeRef} onClick={() => setOpen(false)}><Ico name="x" /></button></div>
             <div className="fr-body">
-              <p className="fr-note">Friends see each other&rsquo;s completion and wishlist. There is no chat and no message. You add a friend with a one-time code.</p>
-              <h3>Your code</h3>
-              {code ? (
-                <p className="fr-code"><b id="friend-code">{code.code}</b><small>Runs out {new Date(code.expiresAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. A new code replaces this one.</small></p>
-              ) : <p className="fr-note">Make a code and give it to a friend. It works once.</p>}
-              <button type="button" className="btn-outline" id="friend-make" disabled={busy} onClick={() => void makeCode()}>{code ? 'Make a new code' : 'Make a code'}</button>
+              {inviteOn ? (
+                <>
+                  <p className="fr-note">Friends see each other&rsquo;s completion and wishlist. There is no chat and no message.</p>
+                  <h3>Your invite link</h3>
+                  <RhythmInviteCard />
+                </>
+              ) : (
+                <>
+                  <p className="fr-note">Friends see each other&rsquo;s completion and wishlist. There is no chat and no message. You add a friend with a one-time code.</p>
+                  <h3>Your code</h3>
+                  {code ? (
+                    <p className="fr-code"><b id="friend-code">{code.code}</b><small>Runs out {new Date(code.expiresAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. A new code replaces this one.</small></p>
+                  ) : <p className="fr-note">Make a code and give it to a friend. It works once.</p>}
+                  <button type="button" className="btn-outline" id="friend-make" disabled={busy} onClick={() => void makeCode()}>{code ? 'Make a new code' : 'Make a code'}</button>
+                </>
+              )}
               <h3>Add a friend</h3>
               <form className="fr-add" onSubmit={(e) => { e.preventDefault(); void redeem(); }}>
                 <label className="sr-only" htmlFor="friend-in">Your friend&rsquo;s code</label>

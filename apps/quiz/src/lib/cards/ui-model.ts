@@ -47,6 +47,7 @@ export function slimCard(c: UiCard, entityType: string | null = null, rate: stri
     ...(c.part && c.parts ? { parts: c.parts } : {}), ...(c.part && c.setNs ? { setNs: c.setNs } : {}), ...(c.part && c.pano !== undefined ? { pano: c.pano } : {}),
     ...(c.endYear ? { endYear: c.endYear } : {}),
     ...(rate && c.rarity === 'L' ? { rate } : {}),
+    ...(c.variant ? { variant: c.variant } : {}),
   };
 }
 
@@ -544,8 +545,8 @@ export function partLabel(c: Pick<SlimCard, 'part'> & { parts?: SlimCard['parts'
 
 /** Lot 7: the panoramas the Panoramas section shows under the binder's filters. A panorama is a group edition: the type filter keeps it for
  *  All and Group photos, the edition filter reads its rarity, "Owned" and "Missing" read the player's panoramas, and no panorama is a favorite
- *  or on the wishlist (those two are about one card). */
-export function filterPanos(panos: readonly SlimPano[], f: Filters, owned: ReadonlySet<number>): SlimPano[] {
+ *  or on the wishlist (those two are about one card), unless the caller passes `starred` (NET_CARDS_COLLECTOR). */
+export function filterPanos(panos: readonly SlimPano[], f: Filters, owned: ReadonlySet<number>, starred?: ReadonlySet<number>): SlimPano[] {
   const q = f.q.trim().toLowerCase();
   const anyR = RARITIES.some((r) => f.rar[r]);
   return panos.filter((p) => {
@@ -553,7 +554,8 @@ export function filterPanos(panos: readonly SlimPano[], f: Filters, owned: Reado
     if (anyR && !f.rar[p.rarity]) return false;
     if (f.show === 'owned' && !owned.has(p.p)) return false;
     if (f.show === 'missing' && owned.has(p.p)) return false;
-    if (f.show === 'fav') return false;
+    // NET_CARDS_COLLECTOR (C2#9): when the caller gives the starred panoramas, Favorites shows them; without it a panorama is no favorite, as before.
+    if (f.show === 'fav' && !starred?.has(p.p)) return false;
     return !q || p.name.toLowerCase().includes(q);
   });
 }

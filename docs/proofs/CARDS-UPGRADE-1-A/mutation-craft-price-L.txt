@@ -1,0 +1,7 @@
+# mutation: craft-price-L (133-craft-prices.sql: sed 's/when 'L' then 6400/when 'L' then 6000/')
+     × every Verify line of the files returns its expected value on a fresh database, in apply order; a second run changes nothing 1998ms
+       × the prices, in the function and in a craft; Full Art is craftable; a card out of the packs is not 3ms
+       × kept shards never craft, at every price, Full Art included 46ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 38 passed (41)

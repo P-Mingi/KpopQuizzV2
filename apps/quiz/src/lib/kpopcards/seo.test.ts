@@ -110,7 +110,7 @@ describe('the answer block of /kpopcards/odds', () => {
     expect(a).toMatch(/Cards 1 to 4: Standard \d+\.\d\d%, Stage \d+\.\d\d%/);
     // Review fix 8: the answer block reuses the words of dupBiasRule ("when you own one") and names the two exempt cards; the guarantee is one short sentence.
     expect(a).toContain(`A Gold card is sure by pack ${KC.GOLD_BY_PACK}.`);
-    expect(a).toContain(`${Math.round(KC.DUP_BIAS * 100)}% chance to be a card you already own, when you own one, except the Gold guarantee and the golden fifth card`);
+    expect(a).toContain(`${Math.round(KC.DUP_BIAS * 100)}% chance to be a card you already own, when you own one, except the guarantees and the golden fifth card`);
     expect(dupBiasRule()).toContain('when you own one');
     expect(wordCount(a)).toBeGreaterThanOrEqual(40);
     expect(wordCount(a)).toBeLessThanOrEqual(60);

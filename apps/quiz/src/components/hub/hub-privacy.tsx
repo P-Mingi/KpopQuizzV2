@@ -5,17 +5,18 @@
 // network page.
 import { HubShares } from '@/components/hub/hub-shares';
 import { UxPage } from '@/components/ux-v1/page';
-import { HUB_EMAIL, ht } from '@/lib/site/hub/copy';
-import { POLICY_CLASS, PRIVACY_PAGE, PRIVACY_SECTIONS, signInItems } from '@/lib/site/hub/network-page';
+import { upgradeFlags } from '@/lib/cards/upgrade-flags';
+import { HUB_EMAIL, PRIVACY_REVISED_UPGRADE, ht } from '@/lib/site/hub/copy';
+import { POLICY_CLASS, PRIVACY_PAGE, privacySectionsFor, PRIVACY_SECTIONS, signInItems } from '@/lib/site/hub/network-page';
 import { formatLaunchDate, INDEXING_OPEN } from '@/lib/site/indexing';
 
-import type { PrivacyBlock, PrivacyKey, PrivacySection } from '@/lib/site/hub/network-page';
+import type { PrivacyBlock, PrivacyKey, PrivacySection, PrivacyUpKey } from '@/lib/site/hub/network-page';
 
 // Bunnyverse: this build's base path, inlined by Next at build time ('' on kpop and hub, so the code is today's; '/anime' on the anime build).
 const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 
 /** A copy line with the hub mailbox turned into a mailto link. */
-function Text({ k }: { k: PrivacyKey }): React.ReactElement {
+function Text({ k }: { k: PrivacyKey | PrivacyUpKey }): React.ReactElement {
   const parts = ht(k).split(HUB_EMAIL);
   return (
     <>
@@ -51,6 +52,9 @@ export function HubPrivacy(): React.ReactElement {
   // see generateMetadata of the page).
   const draft = !INDEXING_OPEN;
   const date = INDEXING_OPEN ? formatLaunchDate(process.env.NET_LAUNCH_DATE) : null;
+  // CARDS-UPGRADE-1 (review R3-1): the KpopCards lines follow the flags of the upgrade, and so does the revision day; all off, today's page.
+  const sections = privacySectionsFor(upgradeFlags());
+  const upgraded = sections !== PRIVACY_SECTIONS;
   return (
     <UxPage width="text" className={`${POLICY_CLASS}-privacy`}>
       {draft ? (
@@ -64,10 +68,10 @@ export function HubPrivacy(): React.ReactElement {
         <h1>{ht(PRIVACY_PAGE.h1)}</h1>
         <p>{ht(PRIVACY_PAGE.lede)}</p>
         {date ? <p>{ht(PRIVACY_PAGE.updated)}</p> : null}
-        <p>{ht(PRIVACY_PAGE.revised)}</p>
+        <p>{upgraded ? ht(PRIVACY_PAGE.revised, { revised: formatLaunchDate(PRIVACY_REVISED_UPGRADE) ?? '' }) : ht(PRIVACY_PAGE.revised)}</p>
       </div>
 
-      {PRIVACY_SECTIONS.map((section) => <Section key={section.title} section={section} />)}
+      {sections.map((section) => <Section key={section.title} section={section} />)}
     </UxPage>
   );
 }

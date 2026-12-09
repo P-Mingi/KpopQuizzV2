@@ -19,7 +19,12 @@ export const kcPath = {
   help: `${KC}/help`,
   credits: `${KC}/credits`,
   report: `${KC}/report`,
-  open: (theme: ThemeId | 'daily' | 'bonus', packs: 1 | 5 = 1): string => `${KC}/open/${theme}${packs === 5 ? '?packs=5' : ''}`,
+  // CARDS-UPGRADE-1 (hour 0, upgrade-contract.ts UPGRADE_PAGES): the group pack (/open/group) and Open all of 2 to 5 packs; 1 and 5 give the same address as before.
+  open: (theme: ThemeId | 'daily' | 'bonus' | 'group', packs: 1 | 2 | 3 | 4 | 5 = 1): string => `${KC}/open/${theme}${packs > 1 ? `?packs=${packs}` : ''}`,
+  /** CARDS-UPGRADE-1: the landing of an invite link (NET_CARDS_INVITES; lane C's page, never indexed). */
+  add: (code: string): string => `${KC}/add/${encodeURIComponent(code)}`,
+  /** CARDS-UPGRADE-1: the wishlist page (NET_CARDS_COLLECTOR; lane D's page, never indexed). */
+  wishlist: `${KC}/wishlist`,
 } as const;
 
 /**
@@ -29,6 +34,8 @@ export const kcPath = {
 export const KC_ROUTE_PATTERNS: readonly string[] = [
   KC, `${KC}/open/{theme}`, `${KC}/collection`, `${KC}/collection/{group}`, `${KC}/c/{num}`, `${KC}/idol/{name}`,
   `${KC}/missions`, `${KC}/ranking`, `${KC}/u/{nickname}`, `${KC}/odds`, `${KC}/help`, `${KC}/credits`, `${KC}/report`,
+  // CARDS-UPGRADE-1 (hour 0): the invite landing and the wishlist page; a flag off answers 404 from the page itself
+  `${KC}/add/{code}`, `${KC}/wishlist`,
   '/cards', '/cards/**',
 ];
 

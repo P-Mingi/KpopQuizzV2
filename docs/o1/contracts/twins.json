@@ -2353,6 +2353,44 @@
       "owner": "H1",
       "body": "local",
       "notes": "A player's page: showcase of three cards, badges, the wishlist for friends. noindex. A 404 with NET_CARDS off."
+    },
+    {
+      "id": "75",
+      "site": "hub",
+      "route": "/kpopcards/add/[code] (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/kpopcards/add/[code]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/[slug]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/cards/rhythm-invite-landing.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "The invite link of a player: the inviter and up to 3 cards, Add friend. noindex. A 404 with NET_CARDS or NET_CARDS_INVITES off."
+    },
+    {
+      "id": "76",
+      "site": "hub",
+      "route": "/kpopcards/wishlist (with the flags)",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/kpopcards/wishlist/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/[slug]/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/cards/collector-wishlist-view.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "Looking for: the wished cards and the shards to craft them. noindex. A 404 with NET_CARDS or NET_CARDS_COLLECTOR off."
     }
   ]
 }

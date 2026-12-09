@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { WISHLIST_MAX, craftView, economySentences, mainButton, pityLine, pityProgress, restingLine, timerResting } from './economy';
 import { adsPerDay, timerPerDay } from './flags';
 import {
-  CRAFT_COST, PACK_SIZE, PERIOD_MS, PITY_UR, QUIET_HOURS, RARITY_LABEL, TIMER_PACKS_PER_DAY, craftCost, drawPack, indexPool, inQuietHours, walletAt,
+  CRAFT_COST, PACK_SIZE, PERIOD_MS, PITY_UR, QUIET_HOURS, TIMER_PACKS_PER_DAY, craftCost, drawPack, indexPool, inQuietHours, walletAt,
 } from './rules';
 
 import type { PoolCard, Rarity } from './types';
@@ -142,26 +142,25 @@ describe('A13, the quiet hours (no push from 22:00 to 08:00 Paris)', () => {
 });
 
 describe('A14, craft', () => {
-  it('Standard 200, Stage 400, Holo 800, Era 1600, Gold 3200 (owner request of 2026-11-25); a Full Art is not craftable', () => {
-    expect(CRAFT_COST).toEqual({ C: 200, U: 400, R: 800, SR: 1600, UR: 3200 });
-    expect(craftCost('L')).toBeNull();
-    expect(craftCost('UR')).toBe(3200);
+  it('Standard 100, Stage 150, Holo 300, Era 600, Gold 1500, Full Art 6400 (CARDS-UPGRADE-1, decision 3, on purpose: it was 200 to 3200 and no Full Art)', () => {
+    expect(CRAFT_COST).toEqual({ C: 100, U: 150, R: 300, SR: 600, UR: 1500, L: 6400 });
+    expect(craftCost('L')).toBe(6400);
+    expect(craftCost('UR')).toBe(1500);
   });
   it('the button: short of shards, owned, a Full Art, ready', () => {
-    expect(craftView('R', 200, false)).toEqual({ cost: 800, reason: 'You need 600 more shards (800 in all).' });
-    expect(craftView('R', 800, false)).toEqual({ cost: 800, reason: null });
+    expect(craftView('R', 100, false)).toEqual({ cost: 300, reason: 'You need 200 more shards (300 in all).' });
+    expect(craftView('R', 300, false)).toEqual({ cost: 300, reason: null });
     // ADS-READY-1: kept shards (from ads) open packs only, so a craft counts the free ones.
-    expect(craftView('R', 800, false, 50)).toEqual({ cost: 800, reason: 'You need 50 more free shards (800 in all). Kept shards only open packs.' });
-    expect(craftView('R', 850, false, 50)).toEqual({ cost: 800, reason: null });
+    expect(craftView('R', 300, false, 50)).toEqual({ cost: 300, reason: 'You need 50 more free shards (300 in all). Kept shards only open packs.' });
+    expect(craftView('R', 350, false, 50)).toEqual({ cost: 300, reason: null });
     expect(craftView('R', 500, true).reason).toMatch(/already have/);
     // A failed read of the kept shards: no craft is offered (the server decides which shards pay it).
-    expect(craftView('R', 5000, false, 0, true)).toEqual({ cost: 800, reason: 'Your shards are still loading. Try again in a moment.' });
-    const l = craftView('L', 5000, false);
-    expect(l.cost).toBeNull();
-    expect(l.reason).toContain(RARITY_LABEL.L);
+    expect(craftView('R', 5000, false, 0, true)).toEqual({ cost: 300, reason: 'Your shards are still loading. Try again in a moment.' });
+    expect(craftView('L', 7000, false)).toEqual({ cost: 6400, reason: null });
+    expect(craftView('L', 6000, false).reason).toBe('You need 400 more shards (6400 in all).');
   });
-  it('the wishlist holds 50', () => {
-    expect(WISHLIST_MAX).toBe(50);
+  it('the wishlist holds 100 (138-collector.sql; it was 50)', () => {
+    expect(WISHLIST_MAX).toBe(100);
   });
 });
 
@@ -220,8 +219,9 @@ describe('the odds page sentences', () => {
     expect(s.pity).toBe('After 29 packs in a row without a Gold or a Full Art card, the last card of the next pack is Gold.');
     expect(s.half).toMatch(/other half/);
     expect(s.timer).toContain('40 packs a day');
-    expect(s.craft).toContain('Gold 3200');
-    expect(s.craft).not.toMatch(/Full Art \d/);
+    expect(s.craft).toContain('Gold 1500');
+    expect(s.craft).toContain('Full Art 6400');
+    expect(s.fullArt).toBe('Every 100th pack since your last Full Art card holds a Full Art card as its last card. Crafting one does not move the count.');
     expect(s.ad).toBe("A rewarded ad you choose to watch gives 50 shards, up to 3 a day. Shards from ads open packs only, and the cards in those packs can't be traded or sold.");
     expect(economySentences(12, ['C', 'U'], 40).timer).toContain('12 packs');
   });

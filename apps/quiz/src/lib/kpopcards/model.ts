@@ -26,6 +26,8 @@ export interface World {
   panoramas?: UiPanorama[];
   /** Owner decision 2026-11-18: the cards out of packs. A player who owns one keeps it (the binder, the card page, a showcase, the idol page); it is never drawn, counted or in the odds, so it is not in `cards`. */
   retired?: UiCard[];
+  /** CARDS-UPGRADE-1 lane E (file 141): the cards of a new type that may be drawn today (the catalog lists them only with NET_CARDS_NEW_TYPES on). Never in `cards`. */
+  variants?: UiCard[];
 }
 
 export const slugify = (s: string): string =>

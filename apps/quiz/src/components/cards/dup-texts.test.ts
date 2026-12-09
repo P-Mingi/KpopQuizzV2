@@ -19,10 +19,11 @@ describe('the duplicate rule in the texts', () => {
   it('the figure comes from KC.DUP_BIAS', () => {
     expect(dupBiasPct()).toBe(`${Math.round(KC.DUP_BIAS * 100)}%`);
     expect(dupBiasPct()).toBe('35%');
+    expect(dupBiasRule()).toContain('Your first 100 packs have no bias. From your 101st pack');
     expect(dupBiasRule()).toContain('a 35% chance that it is a card of that rarity you already own, when you own one');
     expect(dupBiasRule()).toContain('Otherwise it is any card of that rarity');
     expect(dupBiasRule()).toContain('The odds of each rarity do not change');
-    expect(dupBiasExempt()).toContain('The Gold guarantee and the fifth card of a golden pack never work this way');
+    expect(dupBiasExempt()).toContain('The Gold guarantee, the Full Art guarantee and the fifth card of a golden pack never work this way');
     expect(dupBiasExempt()).toContain('A pack never holds the same card twice, when its rarity has other cards.');
     expect(dupBiasExempt()).toContain('Duplicates still give shards and can be recycled');
     expect(dupBiasRule() + dupBiasExempt()).not.toMatch(DASH);

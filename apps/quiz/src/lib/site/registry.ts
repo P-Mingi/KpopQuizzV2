@@ -291,7 +291,10 @@ export const DLE_BUILT_GAMES: readonly { readonly id: string; readonly path: str
 // Spelled here (not imported from lib/cards/kc-paths.ts, which a test keeps equal) so the kpop pages keep their module graph.
 export const CARDS_PATHS: readonly string[] = [
   '/kpopcards', '/kpopcards/open/{theme}', '/kpopcards/collection', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/idol/{name}',
-  '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards', '/cards/**',
+  '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report',
+  // CARDS-UPGRADE-1 (hour 0): the invite landing and the wishlist page
+  '/kpopcards/add/{code}', '/kpopcards/wishlist',
+  '/cards', '/cards/**',
 ];
 
 /** Every page of the Terrier that exists, in both locales, the French credits with them. */
@@ -481,6 +484,13 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
   // CARDS-WEEK1 point 10: hides the KpopCards friends panel and the "Everyone" ranking. Off by default (today's screens).
   { name: 'NET_CARDS_SOCIAL_HIDDEN', scope: 'server', lane: 'CARDS', reserved: false },
+  // CARDS-UPGRADE-1 (owner request 2026-12-08): the six flags of the lot, off by default, read only by lib/cards/upgrade-flags.ts
+  { name: 'NET_CARDS_V7_OPENING', scope: 'server', lane: 'CARDS', reserved: false },
+  { name: 'NET_CARDS_RHYTHM', scope: 'server', lane: 'CARDS', reserved: false },
+  { name: 'NET_CARDS_AUTO_SHARDS', scope: 'server', lane: 'CARDS', reserved: false },
+  { name: 'NET_CARDS_INVITES', scope: 'server', lane: 'CARDS', reserved: false },
+  { name: 'NET_CARDS_COLLECTOR', scope: 'server', lane: 'CARDS', reserved: false },
+  { name: 'NET_CARDS_NEW_TYPES', scope: 'server', lane: 'CARDS', reserved: false },
   // SEO-2A A7-06 (owner request of 2026-11-27): the quality floor of the fan quizzes on kpopquiz.org, set by the owner.
   { name: 'NET_UGC_FLOOR', scope: 'server', lane: 'SEO2', reserved: false },
 ];

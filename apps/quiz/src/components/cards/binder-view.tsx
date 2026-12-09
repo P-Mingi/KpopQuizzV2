@@ -8,31 +8,46 @@
 // Complete. On a phone the filters open in a panel from the bottom (the Filters button), and the active filters show as chips under the tools.
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { kcPath } from '@/lib/cards/kc-paths';
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { isError } from '@/lib/cards/ui-api';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { NO_FILTERS, PANO_SECTION, SORTS, countByKind, countedCards, extras, filterItems, filterPanos, gridCells, gridPages, ownedCount, pageWords, paginate, panoCount, partLabel, partWord, sortItems } from '@/lib/cards/ui-model';
+import { numberLine, reviewButton, reviewFromConvert, reviewFromOwned, seriesTotals } from '@/lib/cards/ui-model-collector';
 import { BinderBanner } from '@/components/cards-bridge/ads-client';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 
 import { CardFront, Gem, Ico, LOCK_ICON } from './card-art';
 import { useCards } from './cards-provider';
 import { PocketFoot } from './fav-star';
+import { PanoStarContext } from './collector-pano';
+import { ReviewSheet } from './collector-review-sheet';
+import { CollectorSets } from './collector-sets';
 import { PanoOpenContext, PanoPocket, PanoSheet } from './pano-pocket';
+import { RhythmGroupPin } from './rhythm-group-pin';
+import { useUpgrade, useUpgradeApi } from './use-upgrade';
+import { TypesQuizShelf } from './types-quiz-shelf';
+import { hiddenInBinder, variantView } from '@/lib/cards/ui-model-ext';
 import { WishHeart } from './wish-toggle';
 import { reducedMotion } from './fx';
 import { flyReward } from './reward-fly';
 
+import '@/styles/cards/cards-collector.css';
+
 import type { AdsContext } from '@/lib/cards/ads';
 import type { Filters, SortKey } from '@/lib/cards/ui-model';
 import type { BinderItem, SlimPano } from '@/lib/cards/ui-types';
+import type { ConvertPreview } from '@/lib/kpopcards/upgrade-contract';
 import type { CardKind, Rarity } from '@/lib/cards/types';
+
+/** NET_CARDS_COLLECTOR (lane D): what the pockets and page heads read: the flag, the series totals (D-18) and the position of each group ("Group 03 of 24"). */
+const ColCtx = createContext<{ on: boolean; totals: ReadonlyMap<number, number>; pos: ReadonlyMap<string, string> }>({ on: false, totals: new Map(), pos: new Map() });
 
 const GRID_PER_PAGE = 36;
 const PER_PAGE = 9;
+const EVENTS_ID = 'events';
 
 /** A card's address with the binder's own query kept (view, sort, filters), so the sheet opens over the same binder and closing comes back to it. */
 function cardHref(num: string, sp: URLSearchParams, lock?: string): string {
@@ -61,6 +76,7 @@ export function SoonPocket({ name }: { name: string }): React.ReactElement {
 
 function Pocket({ item }: { item: BinderItem }): React.ReactElement {
   const { owned, newSet, clearNew } = useCards();
+  const col = useContext(ColCtx);
   const sp = useSearchParams();
   if (item.locked && item.soon) return <SoonPocket name={item.name} />;
   if (item.locked) {
@@ -84,13 +100,15 @@ function Pocket({ item }: { item: BinderItem }): React.ReactElement {
   const o = owned.get(d.n);
   const ed = RARITY_LABEL[d.rarity];
   const half = partWord(d) ? `, ${partWord(d)} of the group photo` : '';
+  // CARDS-UPGRADE-1 lane I: the label of a new type (variantView); a card with no variant has none and reads as today.
+  const vlabel = variantView(d)?.label ?? null;
   if (o) {
     return (
       <div className="pw">
-        <Link className="pocket" href={cardHref(d.num, sp)} onClick={() => clearNew(d.n)} aria-label={`${d.name}${half}, ${ed}, ${o.copies} ${o.copies > 1 ? 'copies' : 'copy'}${newSet.has(d.n) ? ', new' : ''}`}>
-          <CardFront card={d} />
+        <Link className="pocket" href={cardHref(d.num, sp)} onClick={() => clearNew(d.n)} aria-label={`${d.name}${half}, ${ed}${vlabel ? `, ${vlabel}` : ''}, ${o.copies} ${o.copies > 1 ? 'copies' : 'copy'}${newSet.has(d.n) ? ', new' : ''}`}>
+          <CardFront card={d} {...(col.on ? { numberLine: numberLine(d.num, col.totals), era: true as const } : {})} />
         </Link>
-        <PocketFoot n={d.n} name={d.name} edition={ed} isNew={newSet.has(d.n)} copies={o.copies} />
+        <PocketFoot n={d.n} name={d.name} edition={ed} isNew={newSet.has(d.n)} copies={o.copies} variant={vlabel} />
       </div>
     );
   }
@@ -98,14 +116,16 @@ function Pocket({ item }: { item: BinderItem }): React.ReactElement {
   // a heart under the missing cards; WishHeart draws nothing for a signed-out visitor).
   return (
     <div className="pw">
-      <Link className="pocket" href={cardHref(d.num, sp)} aria-label={`${d.name}${half}, ${ed}, missing`}>
+      <Link className="pocket" href={cardHref(d.num, sp)} aria-label={`${d.name}${half}, ${ed}${vlabel ? `, ${vlabel}` : ''}, missing`}>
+        {col.on && !d.soon ? <CardFront card={d} missing numberLine={numberLine(d.num, col.totals)} era={true} /> : (
         <span className="miss">
           <span className="mno">{d.num}</span>
           <span className={`mic gc-${d.rarity}`}><Gem r={d.rarity} className="" /></span>
           <span><span className="mnm">{d.name}</span><span className="med">{ed}{d.part ? <> &middot; {partLabel(d)}</> : null}</span></span>
         </span>
+        )}
       </Link>
-      <PocketFoot n={d.n} name={d.name} edition={ed} slot={<WishHeart n={d.n} name={d.name} edition={ed} />} />
+      <PocketFoot n={d.n} name={d.name} edition={ed} slot={<WishHeart n={d.n} name={d.name} edition={ed} />} variant={vlabel} />
     </div>
   );
 }
@@ -139,11 +159,12 @@ function PageOf({ page, index, sections, done }: { page: ReturnType<typeof pagin
     );
   }
   const sec = sections.get(page.sec);
+  const gpos = useContext(ColCtx).pos.get(page.sec);
   return (
     <div className={`page2${done ? ' done' : ''}`} data-p={index}>
       <div className="p-head">
         <b>{sec ? <><i style={{ background: sec.color }} />{sec.name}{page.cont ? <> <small>continued</small></> : null}{done ? <span className="p-done"><Ico name="check" />Complete</span> : null}</> : 'No card matches these filters'}</b>
-        <span>Page {index + 1}</span>
+        <span>{gpos ? `${gpos} \u00B7 ` : ''}Page {index + 1}</span>
       </div>
       <div className="pockets">
         <Cells cells={page.cells} hung={page.hung} />
@@ -156,6 +177,9 @@ function PageOf({ page, index, sections, done }: { page: ReturnType<typeof pagin
 export function BinderView({ ads, only = null }: { ads: AdsContext; /** One group: its section id (a group's slug); null: every group. */ only?: string | null }): React.ReactElement {
   const c = useCards();
   const { status, state, catalog, owned, toast, panoOwned } = c;
+  const up = useUpgrade();
+  const upApi = useUpgradeApi();
+  const col = up.collector;
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -202,7 +226,11 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   const sections = useMemo(() => new Map(catalog.sections.map((s) => [s.id, { name: s.name, color: s.color }])), [catalog.sections]);
   const sec = only ? catalog.sections.find((s) => s.id === only) ?? null : null;
   const wishSet = useMemo(() => new Set(state?.wishlist ?? []), [state?.wishlist]);
-  const scoped = useMemo(() => (only ? catalog.items.filter((i) => i.sec === only) : catalog.items), [catalog.items, only]);
+  // CARDS-UPGRADE-1 lane I: a missing card of a variant that hides when missing (variantView) has no pocket; a card with no variant is never touched.
+  const scoped = useMemo(() => {
+    const l = only ? catalog.items.filter((i) => i.sec === only) : catalog.items;
+    return l.some((i) => !i.locked && i.card.variant) ? l.filter((i) => i.locked || !hiddenInBinder(i.card, owned.has(i.card.n))) : l;
+  }, [catalog.items, only, owned]);
   // Owner decision 2026-11-18: his cards that are out of packs are in his collection, so they are in every count of the head.
   const counted = useMemo(() => countedCards(catalog, owned), [catalog, owned]);
   const scopedCards = useMemo(() => (only ? counted.filter((cd) => (sec?.ns ?? []).includes(cd.n)) : counted), [counted, only, sec]);
@@ -213,7 +241,14 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   // Lot 7: the Panoramas section (its own page, /collection/panoramas, and the last pages of the whole binder). A panorama is never in the card list: the
   // ones that hang under their parts ride with the last part, the section lists them all, one a row, under the same filters.
   const isPano = only === PANO_SECTION;
-  const panoShow = useMemo(() => (only === null || isPano ? filterPanos(catalog.panos, { ...f, show: show === 'want' ? 'fav' : show }, panoOwned) : []), [catalog.panos, f, show, only, isPano, panoOwned]);
+  // NET_CARDS_COLLECTOR (C2#9): Favorites shows the starred panoramas, and Wishlist no longer hides every panorama: it keeps the ones the player lacks and has a wished part of.
+  const [starred, setStarred] = useState<ReadonlySet<number>>(new Set());
+  const panoShow = useMemo(() => {
+    if (only !== null && !isPano) return [];
+    if (!col) return filterPanos(catalog.panos, { ...f, show: show === 'want' ? 'fav' : show }, panoOwned);
+    if (show === 'want') return filterPanos(catalog.panos, { ...f, show: 'missing' }, panoOwned).filter((p) => p.cards.some((n) => wishSet.has(n)));
+    return filterPanos(catalog.panos, { ...f, show }, panoOwned, starred);
+  }, [catalog.panos, f, show, only, isPano, panoOwned, col, starred, wishSet]);
   const pages = useMemo(() => paginate(list, PER_PAGE, 3, panoShow), [list, panoShow]);
   const gridList = useMemo(() => (view === 'grid' ? gridPages(sortItems(list, sort, owned), GRID_PER_PAGE) : []), [list, sort, owned, view]);
   const pc0 = useMemo(() => panoCount(catalog.panos, panoOwned), [catalog.panos, panoOwned]);
@@ -236,6 +271,45 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   // The server's figure (locked cards, Gold and Full Art extras left out); the local one until it answers.
   const local = useMemo(() => extras([...catalog.cards, ...catalog.retired], owned, true), [catalog.cards, catalog.retired, owned]);
   const ex = preview ? { n: preview.extras, shards: preview.shards } : local;
+  // NET_CARDS_COLLECTOR and NET_CARDS_AUTO_SHARDS (C2#8, D7): "Review N extras" opens a sheet. The one-time conversion (autoShards, until it is done) reads its list from
+  // GET /api/cards/convert; otherwise the list is the local one of the plain recycle.
+  const [conv, setConv] = useState<ConvertPreview | null>(null);
+  const [review, setReview] = useState(false);
+  const [reviewTick, setReviewTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    if (!up.autoShards || !upApi || status !== 'ready') { setConv(null); return undefined; }
+    void upApi.convertPreview().then((r) => { if (live) setConv(isApiError(r) ? null : r); });
+    return () => { live = false; };
+  }, [up.autoShards, upApi, status, reviewTick, owned]);
+  const reviewOn = col || up.autoShards;
+  const convMode = up.autoShards && conv !== null && !conv.done && conv.lines.length > 0;
+  const reviewLines = useMemo(() => (convMode ? reviewFromConvert(conv!.lines, c.byN) : reviewFromOwned(counted, owned)), [convMode, conv, c.byN, counted, owned]);
+  const reviewCount = reviewLines.reduce((a, l) => a + l.extras, 0);
+  // After the one-time conversion no copy is left to recycle, and the button goes with them.
+  const reviewHidden = up.autoShards && !convMode && reviewCount === 0;
+  // The series totals (D-18) and the position of each group, for the plates and the page heads.
+  const colCtx = useMemo(() => {
+    const groupsOnly = catalog.sections.filter((x) => x.id !== EVENTS_ID && !x.panos && !x.soon);
+    const pos = new Map(groupsOnly.map((x, k) => [x.id, 'Group ' + String(k + 1).padStart(2, '0') + ' of ' + groupsOnly.length] as const));
+    return { on: col, totals: col ? seriesTotals(catalog) : new Map<number, number>(), pos: col ? pos : new Map<string, string>() };
+  }, [col, catalog]);
+  // The starred panoramas: read once from the collection (PanoItem.starred), changed by POST /api/cards/pano-star.
+  useEffect(() => {
+    let live = true;
+    if (!col || !c.kc || status !== 'ready') return undefined;
+    void c.kc.collection({ per: 1 }).then((r) => { if (live && !isApiError(r) && r.panoramas) setStarred(new Set(r.panoramas.items.filter((x) => x.starred).map((x) => x.p))); });
+    return () => { live = false; };
+  }, [col, c.kc, status]);
+  const toggleStar = useCallback((pn: number): void => {
+    if (!upApi) return;
+    const on = !starred.has(pn);
+    setStarred((prev) => { const n = new Set(prev); if (on) n.add(pn); else n.delete(pn); return n; });
+    void upApi.panoStar({ p: pn, on }).then((r) => {
+      if (isApiError(r)) { setStarred((prev) => { const n = new Set(prev); if (on) n.delete(pn); else n.add(pn); return n; }); toast('Could not save the favorite. Try again.'); }
+    });
+  }, [upApi, starred, toast]);
+  const starCtx = useMemo(() => (col && upApi ? { starred, toggle: toggleStar } : null), [col, upApi, starred, toggleStar]);
   const pc = Math.max(1, pages.length);
   const step = single ? 1 : 2;
   const pg = Math.max(0, Math.min(single ? page : page - (page % 2), pc - 1));
@@ -337,12 +411,16 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   );
   const kindsLine = isPano ? 'Never counted in your cards' : (['idol', 'group', 'event'] as CardKind[]).filter((k) => kinds[k].all > 0).map((k) => `${({ idol: 'Idols', group: 'Group photos', event: 'Events' })[k]} ${kinds[k].own} of ${kinds[k].all}`).join(' \u00B7 ');
   // Lot 7: this group's panoramas, with their own count (a panorama is no card: it is in no total above).
+  // R1-2: the section of My group (a group's section id is its slug), counted like its row of the section list.
+  const pinSec = up.rhythm && only === null ? catalog.sections.find((s) => s.id === c.lobby?.up?.myGroup?.group.slug) : undefined;
   const scopePanos = only !== null && !isPano ? catalog.panos.filter((p) => scopedCards.some((cd) => p.cards.includes(cd.n))) : catalog.panos;
   const panoOwn = scopePanos.filter((p) => panoOwned.has(p.p)).length;
 
   return (
     <PanoOpenContext.Provider value={setViewPano}>
-    <div className="wrap page">
+    <ColCtx.Provider value={colCtx}>
+    <PanoStarContext.Provider value={starCtx}>
+    <div className={`wrap page${col ? ' kcu-col' : ''}`}>
       <div className="b-head">
         <div>
           <h1 className="h1" id="t-binder">{sec ? sec.name : 'Collection'}</h1>
@@ -354,6 +432,8 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
           <div className="b-kinds" id="b-kinds">{kindsLine}{lockedCount ? `${kindsLine ? ' \u00B7 ' : ''}${lockedCount} editions not issued yet` : ''}{!isPano && scopePanos.length ? `${kindsLine || lockedCount ? ' \u00B7 ' : ''}Panoramas ${panoOwn} of ${scopePanos.length}` : ''}</div>
         </div>
       </div>
+      {up.rhythm && only === null && !guest ? <RhythmGroupPin group={c.lobby?.up?.myGroup} own={pinSec?.ns.filter((n) => owned.has(n)).length ?? 0} total={pinSec?.ns.length ?? 0} /> : null}
+      {col && sec && !isPano ? <CollectorSets name={sec.name} cards={scopedCards} owned={owned} /> : null}
       {guest ? (
         <p className="b-note" id="b-note">You are not signed in, so every pocket is empty. <button type="button" className="btn-outline sm" onClick={() => signIn({ title: 'Sign in to see your binder', sub: 'Your collection lives with your account.' })}>Sign in</button></p>
       ) : c.protoExample ? (
@@ -371,7 +451,12 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
         </label>
         <button type="button" ref={fbtn} className="btn-quiet fbtn" id="fbtn" aria-expanded={panel} aria-controls="fpanel" onClick={() => setPanel(true)}><Ico name="filter" />Filters{nFilters > 0 ? <span className="badge" id="fcount">{nFilters}</span> : null}</button>
         <div className="b-actions">
-          <button type="button" className="btn-outline" id="recycle" onClick={() => void recycle()} disabled={!ex.n || !state}>{ex.n ? <>Recycle {ex.n} extras <span className="long">(+{ex.shards} shards)</span></> : 'No extras to recycle'}</button>
+          {reviewOn ? (
+            reviewHidden ? null : <button type="button" className="btn-outline" id="recycle" onClick={() => setReview(true)} disabled={!reviewCount || !state}>{reviewCount ? reviewButton(reviewCount) : 'No extras to review'}</button>
+          ) : (
+            <button type="button" className="btn-outline" id="recycle" onClick={() => void recycle()} disabled={!ex.n || !state}>{ex.n ? <>Recycle {ex.n} extras <span className="long">(+{ex.shards} shards)</span></> : 'No extras to recycle'}</button>
+          )}
+          {col && status === 'ready' ? <Link className="btn-quiet" id="wishlist-link" href={kcPath.wishlist}>Wishlist{wishSet.size ? ' (' + wishSet.size + ')' : ''}</Link> : null}
         </div>
         <span className="brk" aria-hidden="true" />
         <div className={`fpanel${panel ? ' open' : ''}`} id="fpanel" aria-label="Filters" {...(panel ? { role: 'dialog', 'aria-modal': true } : {})}>
@@ -454,8 +539,12 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
       )}
       {panel ? <div className="fscrim" id="fscrim" onClick={closePanel} /> : null}
       {viewPano ? <PanoSheet pano={viewPano} onClose={() => setViewPano(null)} /> : null}
+      {review ? <ReviewSheet mode={convMode ? 'convert' : 'recycle'} lines={reviewLines} onClose={() => setReview(false)} onDone={() => setReviewTick((v) => v + 1)} /> : null}
+      {up.newTypes && only === null ? <TypesQuizShelf /> : null}
       <footer className="foot"><Link href={kcPath.credits}>Photo credits</Link><Link href={kcPath.report}>Report a photo</Link><span>Every photo is free to reuse, credited on the card.</span></footer>
     </div>
+    </PanoStarContext.Provider>
+    </ColCtx.Provider>
     </PanoOpenContext.Provider>
   );
 }

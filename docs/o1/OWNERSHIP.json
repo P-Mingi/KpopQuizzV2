@@ -534,6 +534,7 @@
     "docs/design/cards/**",
     "docs/o1/evidence/cards/**",
     "docs/o1/reports/CARDS/**",
+    "docs/proofs/CARDS-UPGRADE-1-*/**",
     ".github/workflows/cards-publish.yml"
   ],
   "BOG1": [
