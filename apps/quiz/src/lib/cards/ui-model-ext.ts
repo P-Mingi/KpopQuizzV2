@@ -3,6 +3,8 @@
 // or the card has no variant (every card of today), nothing renders differently. Pure, no import with a side effect.
 import type { CardVariant } from '@/lib/kpopcards/upgrade-contract';
 
+import { DAY_ONLY_LINE, VARIANT_LABEL, factFor, quizFor } from '@/lib/kpopcards/new-types-data';
+
 import type { SlimCard } from './ui-types';
 
 /** What the pages need to know about one variant. Every field is optional: an entry may say only what it changes. */
@@ -17,8 +19,13 @@ export interface VariantView {
   hideWhenMissing?: boolean;
 }
 
-/** Lane E fills this map in wave 2. Empty in wave 1. */
-export const VARIANT_VIEW: Partial<Record<CardVariant, VariantView>> = {};
+/** Lane E (wave 2): what the binder and the detail page say about a card of a new type. A new type shows in the binder only for a player who owns it (hideWhenMissing). */
+export const VARIANT_VIEW: Partial<Record<CardVariant, VariantView>> = {
+  birthday: { label: VARIANT_LABEL.birthday, detailLine: () => `Birthday edition. ${DAY_ONLY_LINE}`, hideWhenMissing: true },
+  debut: { label: VARIANT_LABEL.debut, detailLine: () => `Debut anniversary edition. ${DAY_ONLY_LINE}`, hideWhenMissing: true },
+  fact: { label: VARIANT_LABEL.fact, detailLine: (c) => factFor(c.entity, c.rarity)?.text ?? null, noCredit: true, hideWhenMissing: true },
+  quiz: { label: VARIANT_LABEL.quiz, detailLine: (c) => quizFor(c.entity, c.rarity)?.question ?? null, noCredit: true, hideWhenMissing: true },
+};
 
 /** The view of a card's variant, or null when it has none or the variant has no entry. */
 export function variantView(card: Pick<SlimCard, 'variant'>): VariantView | null {

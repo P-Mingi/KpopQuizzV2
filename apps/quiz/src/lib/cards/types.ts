@@ -160,6 +160,8 @@ export interface CatalogPayload {
   panoramas?: CatalogPanorama[];
   /** Cards out of packs (their photo left, rights or the photo check): the "New photo coming" cards of the players who own them. Never drawn, never counted, never in the odds. Absent when there is none. */
   retired?: CatalogCard[];
+  /** CARDS-UPGRADE-1 lane E: the cards of a new type that may be drawn today (birthday, debut anniversary, fact), only with NET_CARDS_NEW_TYPES on. Never in `cards`, so the sets, the totals and the odds are the ones of today. Absent when there is none. */
+  variants?: CatalogCard[];
 }
 
 /** One line of the player's binder as the API returns it. */

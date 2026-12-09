@@ -1,0 +1,28 @@
+import { writeFileSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { it } from 'vitest';
+import { TypesFace } from '@/components/cards/types-face';
+import { TypesQuizShelf } from '@/components/cards/types-quiz-shelf';
+import { FACT_CARDS, QUIZ_CARDS } from './new-types';
+import type { SlimCard } from '@/lib/cards/ui-types';
+
+const svg = (c: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='600'><rect width='400' height='600' fill='${c}'/><circle cx='200' cy='230' r='90' fill='rgba(255,255,255,.35)'/><rect x='90' y='340' width='220' height='260' rx='110' fill='rgba(255,255,255,.3)'/></svg>`)}`;
+const base = (o: Partial<SlimCard>): SlimCard => ({ n: 1, num: 'BV1-0001', entity: 'idol:Qtest-1', kind: 'idol', rarity: 'R', edition: 'holo', name: 'Mira Test', group: 'Invented Group', debutYear: 2019, img: { src: svg('#6a4cc0'), srcSet: null } as never, fx: 50, fy: 30, sub: null, ...o });
+it('writes the proof page', () => {
+  const f = FACT_CARDS.find((x) => x.rarity === 'U')!;
+  const q = QUIZ_CARDS[0]!;
+  const faces = [
+    base({ n: 11, variant: 'birthday' }),
+    base({ n: 12, variant: 'debut', name: 'Invented Group', kind: 'group', entity: 'group:Qtest-1', rarity: 'SR', edition: 'era', debutYear: 2019 }),
+    base({ n: 13, variant: 'fact', kind: 'group', entity: f.entity, name: 'Invented Group', rarity: f.rarity, edition: 'stage', img: null }),
+    base({ n: 14, variant: 'quiz', kind: 'group', entity: q.entity, name: 'Invented Group', rarity: 'U', edition: 'stage', img: null }),
+  ];
+  const html = (c: SlimCard, missing = false) => renderToStaticMarkup(createElement(TypesFace, { card: c, className: '', missing }));
+  const cells = [...faces.map((c) => html(c)), html(faces[3]!, true)].map((h) => `<div style="width:200px">${h}</div>`).join('');
+  const shelf = renderToStaticMarkup(createElement(TypesQuizShelf, { initial: [{ n: 14, entity: q.entity, name: 'Invented Group', question: q.question, unlocked: false, triesLeft: 2 }] }));
+  const dir = path.join(__dirname, '../../styles/cards');
+  const css = ['cards-tokens.css', 'kpopcards.css', 'cards-photo.css', 'cards-new-types.css'].map((n) => readFileSync(path.join(dir, n), 'utf8')).join('\n');
+  writeFileSync(process.env.PROOF_HTML!, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lane E faces</title><style>body{margin:0;background:#120C24;color:#F5F1FF;font-family:system-ui}${css}</style></head><body><main class="bvc" style="padding:16px;background:#120C24;min-height:100vh"><h1>New card types</h1><div style="display:flex;flex-wrap:wrap;gap:16px">${cells}</div>${shelf}</main></body></html>`);
+});
