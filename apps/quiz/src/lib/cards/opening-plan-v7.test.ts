@@ -82,7 +82,7 @@ describe('scenario: copies, all copies, wished', () => {
   });
   it('all copies: "No new cards, +N shards" when converted, "Only copies this time" when not', () => {
     const t = summaryText(dups, { multi: false, demo: false });
-    expect(t.title).toBe('No new cards, +6 shards'); expect(t.dupValue).toBe(6); expect(t.totals[1]!.text).toContain('+6 shards');
+    expect(t.title).toBe('No new cards, +6 shards'); expect(t.dupValue).toBe(6); expect(t.totals[1]!.parts[1]!.t).toContain('+6 shards');
     expect(summaryText(pack(['C', 'C'], { isNew: false, copy: 2 }), { multi: false, demo: false }).title).toBe('Only copies this time');
   });
   it('wished toast uses the spec words', () => { expect(wishedToast('Vega', 'R')).toBe('Wishlist card: Vega, Holo. Off your list.'); });

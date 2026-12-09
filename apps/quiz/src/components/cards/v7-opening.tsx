@@ -1,0 +1,210 @@
+'use client';
+
+// KpopCards CARDS-UPGRADE-1, lane B: the v7 opening (NET_CARDS_V7_OPENING). The same props as PackOpening, so the mount only picks one of the two. React owns
+// the shell (the room layers, the bar, the buttons, the words of the summary, the panorama reveal); the stage is the imperative engine (v7-engine.tsx).
+// The old opening (pack-opening.tsx, opening-plan.ts, cards-opening.css) is untouched: it is the way back when the flag is off.
+import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import { analytics } from '@/lib/analytics';
+import { AD_KEPT_PACK_LINE } from '@/lib/cards/ads';
+import { kcPath } from '@/lib/cards/kc-paths';
+import { meetIdol } from '@/lib/cards/kc-idol';
+import { useKcPrefs } from '@/lib/cards/kc-prefs';
+import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
+import { PACK_SIZE } from '@/lib/cards/rules';
+import { paletteFor } from '@/lib/cards/ui-palette';
+import { withBasePath } from '@/lib/site/base-path';
+import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
+
+import { useCards } from './cards-provider';
+import { PanoReveal, panoLine } from './pano-reveal';
+import { useUpgrade } from './use-upgrade';
+import { Engine } from './v7-engine';
+
+import '@/styles/cards/cards-opening-v7.css';
+
+import type { OpeningCard, OpeningProps } from './pack-opening';
+import type { EngineRow, SumInfo, Then } from './v7-engine';
+import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
+
+/** What an opening card carries once the lot's server fields are on (opening-input.ts fills them; every one is optional). */
+export interface OpeningCardV7 extends OpeningCard { copy?: number; converted?: boolean; shards?: number; kept?: boolean; wished?: boolean; fullArtGuarantee?: boolean }
+export type OpeningPropsV7 = Omit<OpeningProps, 'cards'> & { cards: OpeningCardV7[]; bonusLeft?: number };
+
+/** The sound chip shows once per device (WEEK1 gap 2): the first opening that makes a sound, then never again. */
+export const SOUND_CHIP_KEY = 'kpc:v7:sound-chip';
+function chipSeen(): boolean {
+  try { return localStorage.getItem(SOUND_CHIP_KEY) === '1'; } catch { return true; }
+}
+function markChipSeen(): void {
+  try { localStorage.setItem(SOUND_CHIP_KEY, '1'); } catch { /* private mode: it shows again, which is harmless */ }
+}
+
+const BOKEH: [string, string][] = [
+  ['rgba(255,92,158,.55)', 'left:-6%;top:6%;width:46vmax;height:46vmax;--t:44s;--dx:40px;--dy:30px'],
+  ['rgba(124,92,255,.5)', 'right:-10%;top:-4%;width:52vmax;height:52vmax;--t:52s;--dx:-30px;--dy:40px'],
+  ['rgba(76,201,255,.35)', 'left:30%;top:52%;width:40vmax;height:40vmax;--t:47s;--dx:-40px;--dy:-20px'],
+  ['rgba(255,194,75,.18)', 'right:12%;top:40%;width:22vmax;height:22vmax;--t:39s;--dx:24px;--dy:-30px'],
+  ['rgba(255,118,182,.25)', 'left:8%;bottom:-8%;width:30vmax;height:30vmax;--t:58s;--dx:30px;--dy:-26px'],
+];
+const styleOf = (s: string): React.CSSProperties => Object.fromEntries(s.split(';').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k!.startsWith('--') ? k : k!.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()), v]; })) as React.CSSProperties;
+
+export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
+  const ctx = useCards();
+  const flags = useUpgrade();
+  const [prefs, setPrefs] = useKcPrefs();
+  const root = useRef<HTMLDivElement>(null);
+  const engine = useRef<Engine | null>(null);
+  const [sum, setSum] = useState<SumInfo | null>(null);
+  const [panoQ, setPanoQ] = useState<{ pano: SlimPano; done: () => void } | null>(null);
+  const [chipGone, setChipGone] = useState(true);
+  const [leaving, setLeaving] = useState(false);
+  const multi = packs === 5;
+  const golden = (goldenProp ?? look?.golden ?? false) && !multi;
+  const hrefOf = cardHref ?? ((c: SlimCard) => `/kpopcards/c/${c.num}`);
+
+  const rows: EngineRow[] = useMemo(() => cards.flatMap((c) => {
+    const card = ctx.byN.get(c.n);
+    if (!card) return [];
+    const p = paletteFor(card.entity);
+    const pano = c.pano !== undefined ? ctx.panoByP.get(c.pano) : undefined;
+    return [{
+      card, pal: [p.a, p.b, p.c] as const, group: card.group ?? '', r: card.rarity, isNew: c.isNew, copy: c.copy ?? 0, converted: c.converted === true && flags.autoShards, shards: c.shards ?? 0, kept: c.kept === true,
+      wished: c.wished === true, fullArtGuarantee: c.fullArtGuarantee === true, pity: c.pity === true, pair: c.completesPair === true, name: card.name, ...(pano ? { pano } : {}),
+    } as EngineRow & { pano?: SlimPano }];
+  }), [cards, ctx.byN, ctx.panoByP, flags.autoShards]);
+  const meet = useMemo(() => meetIdol(rows.map((r) => ({ isNew: r.isNew, card: r.card })), ctx.catalog.cards, ctx.owned, !!demo), [rows, ctx.catalog.cards, ctx.owned, demo]);
+  const newPanos = useMemo(() => (rows as (EngineRow & { pano?: SlimPano })[]).flatMap((r) => (r.pano ? [r.pano] : [])).filter((p, k, a) => a.findIndex((x) => x.p === p.p) === k), [rows]);
+  const live = useRef({ onClose, demo, newPanos, rows });
+  live.current = { onClose, demo, newPanos, rows };
+  const stockLeft = ctx.state?.stock ?? 0;
+
+  useEffect(() => {
+    const host = root.current;
+    if (!host || !rows.length) return;
+    const html = document.documentElement;
+    const scope = host.closest('.bvc');
+    html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
+    setChipGone(chipSeen());
+    const e = new Engine({
+      root: host, rows, multi, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      onSummary: (s) => {
+        setSum(s);
+        if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
+      },
+      onLeave: (then: Then) => live.current.onClose(then),
+      onCard: (r) => { window.location.assign(withBasePath(hrefOf(r.card))); },
+      pano: (i, done) => {
+        const p = (live.current.rows[i] as (EngineRow & { pano?: SlimPano }) | undefined)?.pano;
+        if (!p) return false;
+        setPanoQ({ pano: p, done });
+        return true;
+      },
+    });
+    engine.current = e;
+    return () => { e.destroy(); engine.current = null; html.style.overflow = ''; html.classList.remove('ovopen'); scope?.classList.remove('ovopen'); };
+    // The engine is built once per opening: the props it reads at start are the cards of this opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (sum) engine.current?.sumTextIn(); }, [sum]);
+
+  const leave = (then: Then): void => { if (leaving) return; setLeaving(true); engine.current?.leave(then); };
+  const showChip = prefs.sound && !chipGone && !sum;
+  const dismissChip = (off: boolean): void => { markChipSeen(); setChipGone(true); if (off) setPrefs({ sound: false }); };
+  const best = sum?.best;
+  const share = flags.invites && !demo && best && ri(best.r) >= 4 ? withBasePath(`/api/cards/share/${best.card.n}?f=story`) : null;
+  const onShare = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+    if (!share || typeof navigator === 'undefined' || !navigator.share) return;
+    e.preventDefault();
+    const url = new URL(share, window.location.origin).toString();
+    void navigator.share({ url }).catch(() => { window.location.assign(share); });
+  };
+
+  return (
+    <div ref={root} className="kcu-v7" data-testid="cards-opening-v7">
+      <div className="v7-room" aria-hidden="true">
+        <div className="v7-r-far">{BOKEH.map(([c, s]) => <i key={s} style={{ '--c': c, ...styleOf(s) } as React.CSSProperties} />)}</div>
+        <div className="v7-r-spot" />
+        <div className="v7-r-floor" />
+      </div>
+      <div className="v7-r-tint" aria-hidden="true" />
+      <div className="v7-takeover" aria-hidden="true"><i className="v7-prism" /><i className="v7-prism2" /></div>
+      <div className="v7-rays" aria-hidden="true"><i /></div>
+      <div className="v7-r-dim" aria-hidden="true" />
+      <div className="v7-cam"><div className="v7-scene" role="main" aria-label="Pack opening" /></div>
+      <div className="v7-to-name" aria-live="polite" />
+      <div className="v7-label" aria-live="polite" />
+      <p className="v7-hint" aria-live="polite" />
+      <div className="v7-tray" aria-label="Cards pulled" />
+      <canvas className="v7-fx" aria-hidden="true" />
+      <div className="v7-shards" aria-hidden="true" />
+      <div className="v7-flash" aria-hidden="true" />
+
+      <header className="v7-hud">
+        <div className="v7-hud-l"><span className="v7-path">{look?.title ?? 'KpopCards'}</span></div>
+        <div className="v7-hud-r">
+          <span className="v7-pill" hidden={!!demo} title="What the spares of this opening are worth in shards">
+            <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></svg>
+            <b className="v7-shard-n">0</b><small>shards</small>
+          </span>
+          <button className="v7-icon-btn" type="button" data-v7-binder="" aria-label="Binder" disabled={!sum || leaving} onClick={() => leave('none')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M5 7h2M5 12h2M5 17h2M10 8h6M10 12h6" /></svg>
+          </button>
+          <button className="v7-icon-btn" type="button" aria-pressed={prefs.sound} aria-label={prefs.sound ? 'Sound on. Turn it off' : 'Sound off. Turn it on'} onClick={() => setPrefs({ sound: !prefs.sound })}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />{prefs.sound ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}</svg>
+          </button>
+        </div>
+      </header>
+
+      <div className="v7-ctrls">
+        <button className="v7-ff" type="button" aria-label={UPGRADE_COPY.holdToSpeedUp}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l9 6-9 6zM12 6l9 6-9 6z" /></svg><span>{UPGRADE_COPY.holdToSpeedUp}</span></button>
+        <button className="v7-ghost" type="button">{UPGRADE_COPY.revealAll}</button>
+      </div>
+      <div className="v7-toast" role="status" />
+      {showChip ? (
+        <div className="v7-chip-sound" role="status">
+          <span>Sound on</span>
+          <button type="button" onClick={() => dismissChip(true)}>Turn off</button>
+          <button type="button" aria-label="Keep the sound on" onClick={() => dismissChip(false)}>OK</button>
+        </div>
+      ) : null}
+
+      {sum ? (
+        <div className="v7-sum v7-sum-text" style={{ '--sumTitleY': `${sum.vars.titleY}px`, '--sumTotY': `${sum.vars.totY}px`, '--sumActY': `${sum.vars.actY}px` } as React.CSSProperties}>
+          <h2 className="v7-sum-title">{sum.text.title}</h2>
+          <div className="v7-sum-tot">
+            {sum.text.totals.map((t) => (
+              <span key={t.kind} className="v7-tot">{t.parts.map((p, k) => (p.b ? <b key={k} className={p.cls}>{p.t}</b> : <span key={k}>{p.t}</span>))}</span>
+            ))}
+            {newPanos.length && !demo ? <span className="v7-tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
+            {finished.map((s) => <span key={s.id} className="v7-tot">You finished {s.name}. +{s.packs ?? 1} pack{(s.packs ?? 1) > 1 ? 's' : ''} in Missions</span>)}
+          </div>
+          <div className="v7-sum-act">
+            {demo ? (
+              <>
+                <button type="button" className="v7-btn-primary" onClick={demo.onSignIn}>Sign in to keep these cards</button>
+                <button type="button" className="v7-btn-outline" onClick={() => leave('none')} disabled={leaving}>Close</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="v7-btn-primary" onClick={() => leave('none')} disabled={leaving}>Done</button>
+                {stockLeft > 0 ? <button type="button" className="v7-btn-outline" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
+                {bonusLeft > 0 && flags.rhythm ? <Link className="v7-offer" href={kcPath.open('bonus')}>{BONUS_OFFER}</Link> : null}
+                {share ? <a className="v7-btn-outline" href={share} onClick={onShare}>Share {LABEL[best!.r]}</a> : null}
+              </>
+            )}
+          </div>
+          {kept && !demo ? <p className="v7-note" data-testid="cards-kept-line">{AD_KEPT_PACK_LINE}</p> : null}
+          {meet ? <p className="v7-meet"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
+          {newPanos.length && !demo ? (
+            <div className="v7-note">{newPanos.map((p) => <span key={p.p}>{panoLine(p)} </span>)}</div>
+          ) : null}
+        </div>
+      ) : null}
+      {panoQ ? (
+        <PanoReveal key={panoQ.pano.p} pano={panoQ.pano} parts={panoQ.pano.cards.map((n) => ctx.byN.get(n)).filter((c): c is SlimCard => !!c)} from="pack" onDone={() => { const q = panoQ; setPanoQ(null); q.done(); }} />
+      ) : null}
+    </div>
+  );
+}

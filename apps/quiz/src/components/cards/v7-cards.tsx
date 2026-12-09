@@ -3,6 +3,7 @@
 // shows the same card as the binder. The pack is drawn here (the prototype's face: ring, sparks, word, title, crimps, foil), under the v7- classes.
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 import { TEAR_V7 } from '@/lib/cards/opening-plan-v7';
 
 import { CardBack, CardFront } from './card-art';
@@ -70,7 +71,7 @@ export function cardHTML(card: SlimCard, wished = false): string {
   }
   if (!wished) return html;
   const at = html.lastIndexOf('</div>');
-  return `${html.slice(0, at)}<span class="v7-ribbon">Wished!</span>${html.slice(at)}`;
+  return `${html.slice(0, at)}<span class="v7-ribbon">${UPGRADE_COPY.wished}</span>${html.slice(at)}`;
 }
 export function backHTML(): string {
   if (!back) back = renderToStaticMarkup(<CardBack />);

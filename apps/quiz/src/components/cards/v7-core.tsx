@@ -4,7 +4,7 @@
 
 export interface Sim { step: (dt: number) => void; end: () => void }
 export interface Timer { due: number; fn: () => void; dead: boolean }
-export interface AnimOpts extends KeyframeAnimationOptions { duration?: number }
+export type AnimOpts = KeyframeAnimationOptions;
 
 const _sp: Record<number, string> = {};
 /** A spring as a CSS linear() easing (damping ratio z, settles to 0.1 % at the end), with a cubic-bezier fallback. */
@@ -34,6 +34,25 @@ export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 export const pick = <T,>(a: readonly T[]): T => a[(Math.random() * a.length) | 0]!;
+
+/* Class names: every class of the opening is v7- prefixed, except the real card art's own. */
+const KEEP = /^(card|cback|bm|bt|gem|ico|c-.*|ed-.*|k-.*|h[123]|half|p3|r-[CURSL]{1,2})$/;
+/** 'pk-strip torn' becomes 'v7-pk-strip v7-torn'; the card art's classes stay. */
+export const cx = (s: string): string => s.split(/\s+/).filter(Boolean).map((n) => (KEEP.test(n) ? n : `v7-${n}`)).join(' ');
+/** '.pk-front .card' becomes '.v7-pk-front .card'. */
+export const pfx = (s: string): string => s.replace(/\.([A-Za-z_][\w-]*)/g, (m, n: string) => (KEEP.test(n) ? m : `.v7-${n}`));
+export function $(sel: string, root: ParentNode): HTMLElement {
+  return root.querySelector(pfx(sel)) as HTMLElement;
+}
+export function $$(sel: string, root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(pfx(sel)));
+}
+export function el(tag: string, cls = '', html?: string): HTMLElement {
+  const n = document.createElement(tag);
+  if (cls) n.className = cx(cls);
+  if (html != null) n.innerHTML = html;
+  return n;
+}
 
 export class Core {
   t = 0;

@@ -322,6 +322,8 @@ export function chargeHint(r: Rarity): string {
   return ri(r) >= 5 ? `<b>${LABEL.L}</b> on its way` : ri(r) === 4 ? `<b>${LABEL.UR}</b> or better` : ri(r) === 3 ? `<b>${LABEL.SR}</b> or better` : '';
 }
 
+/** A piece of a total chip: bold number or word, or plain text; `cls` colours the best rarity. */
+export interface TotPart { t: string; b?: boolean; cls?: string }
 export interface SummaryText {
   title: string;
   newN: number;
@@ -330,7 +332,7 @@ export interface SummaryText {
   dupValue: number;
   best: Rarity;
   conv: boolean;
-  totals: { kind: 'new' | 'dup' | 'best'; text: string }[];
+  totals: { kind: 'new' | 'dup' | 'best'; parts: TotPart[] }[];
 }
 /** The summary's words. `multi` says "cards" and "spares"; `conv` says the shards were added. The title of a pull with no new card says what happened to the copies. */
 export function summaryText(rows: readonly RowV7[], opts: { multi: boolean; demo: boolean }): SummaryText {
@@ -345,14 +347,14 @@ export function summaryText(rows: readonly RowV7[], opts: { multi: boolean; demo
   else title = conv ? fill(UPGRADE_COPY.noNewCards, { n: dupValue }) : 'Only copies this time';
   const totals: SummaryText['totals'] = [];
   if (!opts.demo) {
-    totals.push({ kind: 'new', text: `<b>${newN}</b>new` });
+    totals.push({ kind: 'new', parts: [{ t: String(newN), b: true }, { t: 'new' }] });
     if (dups.length) {
-      totals.push({ kind: 'dup', text: conv
-        ? `<b>${dups.length}</b>${plural(dups.length, 'copy', 'copies')}, +${dupValue} shard${dupValue > 1 ? 's' : ''}`
-        : `<b>${dups.length}</b>spare${dups.length > 1 ? 's' : ''}, worth ${dupValue} shard${dupValue > 1 ? 's' : ''}` });
+      totals.push({ kind: 'dup', parts: conv
+        ? [{ t: String(dups.length), b: true }, { t: `${plural(dups.length, 'copy', 'copies')}, +${dupValue} shard${dupValue > 1 ? 's' : ''}` }]
+        : [{ t: String(dups.length), b: true }, { t: `spare${dups.length > 1 ? 's' : ''}, worth ${dupValue} shard${dupValue > 1 ? 's' : ''}` }] });
     }
   }
-  totals.push({ kind: 'best', text: `Best: <b class="v7-rt-${best}">${LABEL[best]}</b>` });
+  totals.push({ kind: 'best', parts: [{ t: 'Best: ' }, { t: LABEL[best], b: true, cls: `v7-rt-${best}` }] });
   return { title, newN, dupN: dups.length, dupValue, best, conv, totals };
 }
 /** The chip over a summary card: New, or what the copy did. */
