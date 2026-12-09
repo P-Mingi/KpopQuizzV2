@@ -183,6 +183,8 @@ and security, your data) with Leave a world and Delete my passport (S6 steps).
 | 72 | /kpopcards/ranking (with the flag) | `app/sites/[site]/(hub)/kpopcards/ranking/page.tsx` | `app/(site)/[slug]/page.tsx` | (none) | components/cards/ranking-view.tsx | Tn Bf C | H1 | local | Ranking by completion only, friends first, nicknames only; friends by one-time code. noindex. A 404 with NET_CARDS off. |
 | 73 | /kpopcards/report (with the flag) | `app/sites/[site]/(hub)/kpopcards/report/page.tsx` | `app/(site)/[slug]/page.tsx` | (none) | components/cards/report-form.tsx | Tn Bf C | H1 | local | Report a photo: removal within 48 hours. noindex. A 404 with NET_CARDS off. |
 | 74 | /kpopcards/u/[nickname] (with the flag) | `app/sites/[site]/(hub)/kpopcards/u/[nickname]/page.tsx` | `app/(site)/[slug]/page.tsx` | (none) | components/cards/ranking-view.tsx | Tn Bf C | H1 | local | A player's page: showcase of three cards, badges, the wishlist for friends. noindex. A 404 with NET_CARDS off. |
+| 75 | /kpopcards/add/[code] (with the flags) | `app/sites/[site]/(hub)/kpopcards/add/[code]/page.tsx` | `app/(site)/[slug]/page.tsx` | (none) | components/cards/rhythm-invite-landing.tsx | Tn Bf C | H1 | local | The invite link of a player: the inviter and up to 3 cards, Add friend. noindex. A 404 with NET_CARDS or NET_CARDS_INVITES off. |
+| 76 | /kpopcards/wishlist (with the flags) | `app/sites/[site]/(hub)/kpopcards/wishlist/page.tsx` | `app/(site)/[slug]/page.tsx` | (none) | components/cards/collector-wishlist-view.tsx | Tn Bf C | H1 | local | Looking for: the wished cards and the shards to craft them. noindex. A 404 with NET_CARDS or NET_CARDS_COLLECTOR off. |
 
 ## 5. kpopquiz.org deltas (flagged, not twins)
 
