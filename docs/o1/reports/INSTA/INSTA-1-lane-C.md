@@ -35,9 +35,10 @@ Seulement YG Life (RSS), hello82 (Atom) et GDELT DOC ; Soompi exclu par hôte m�
 
 - `tsc --noEmit` : propre.
 - vitest ciblé (compose, ideas, ai, week, actions) : tous verts (compose 30, ideas 9, ai 25, cron 5, week 12, actions 8).
-- Suite complète : voir la remise à l'ORCH.
+- Suite complète (verrou) : 13131 réussis, 41 échecs, tous dans `admin-lock.refusal.test.ts` et `admin-lock.static.test.ts`. Après correction de la structure (pas de layout imbriqué, `requireAdmin()` dans chaque page, routes qui répondent à toutes les méthodes), il ne reste que des compteurs figés et deux listes de ces deux fichiers (voir demandes). Les deux fichiers rejoués seuls : 6 échecs, tous de ce type.
+- Build kpop (verrou, env offline) : réussi.
 - `check-route-allowlist.mts` : passe, aucune ligne d'allowlist nécessaire pour /admin/insta. `check-docs-secrets.mts` : passe.
-- Playwright : `e2e/o1/INSTA/panel/panel.o1.ts`. Le volet « porte » (404 et en-têtes noindex pour un visiteur) tourne hors ligne. Le volet « panneau » (390 et 1280, mouvement réduit, axe, captures) exige un admin aal2 et un magasin Supabase qui répond : il ne peut pas tourner hors ligne ; il est écrit mais non exécuté.
+- Playwright : `e2e/o1/INSTA/panel/panel.o1.ts`. Le volet « porte » (visiteur : même statut que la page témoin /admin/songs, en-têtes noindex) a tourné hors ligne contre `next start` du build : 8 réussis, 12 ignorés. Hors ligne le proxy répond 500 au lieu de 404 sur toute page admin (témoin compris), d'où la comparaison au témoin. Le volet « panneau » (390 et 1280, mouvement réduit, axe, captures) exige un admin aal2 et un magasin Supabase qui répond : il ne peut pas tourner hors ligne ; il est écrit mais non exécuté.
 
 ## Demandes à l'ORCH
 
@@ -47,6 +48,7 @@ Seulement YG Life (RSS), hello82 (Atom) et GDELT DOC ; Soompi exclu par hôte m�
 4. Gabarits bday-1, bday-3, bday-4, bday-5 non dessinés (seul bday-2 l'est).
 5. Rendu des médias à l'approbation : le panneau rend les JPEG dans le bucket `insta-media` pour les posts en mode api quand `media_ready` est faux ; les posts manuels (débat, article sans image) passent `media_ready = true` avec médias vides. À coordonner avec la lane D.
 6. Aucune ligne d'allowlist de routes nécessaire.
+7. Garde admin (`admin-lock.*.test.ts`, que je n'ai pas le droit de modifier) : passer les compteurs 22 à 29 pages kpop, 30 à 37 pages (refusal), 51 à 54 routes (static et refusal), et ajouter `app/api/cron/insta-birthdays/route.ts` et `app/api/cron/insta-ideas/route.ts` à la liste des portes cron de `OTHER_SITES` (même motif CRON_GATE que les autres).
 
 ## Points ouverts
 

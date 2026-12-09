@@ -4,7 +4,8 @@
 //   O1_INSTA_URL=http://127.0.0.1:<port> npx playwright test -c playwright.o1.config.ts e2e/o1/INSTA/panel/panel.o1.ts --project=lanes
 //
 // Door (needs only O1_INSTA_URL): a visitor gets the same 404 on every page and route of the panel, with the admin headers; the upload route
-// refuses a cross-origin or anonymous POST. Works offline: the session cannot be verified, so the answer is the 404 of the admin lock.
+// refuses a cross-origin or anonymous POST. Works offline: the session cannot be verified, so the answer is the one of the admin lock. A control page of
+// another admin tree (/admin/songs) gives the expected status: 404 online, and the same 500 on an offline server whose middleware cannot reach its 404 rewrite.
 // Panel (also needs O1_INSTA_COOKIE, the cookie header of a signed-in aal2 admin on a server whose INSTA_ENABLED is on and whose store answers):
 // every page at 390 and 1280 with reduced motion, axe (serious and critical), no sideways scroll, captures to O1_INSTA_CAPTURES.
 // Prints nothing but outcomes. Never reads or prints a cookie value.
@@ -29,21 +30,23 @@ const PAGES: ReadonlyArray<[string, string]> = [
 
 test.describe('door', () => {
   test.skip(!BASE, 'needs O1_INSTA_URL');
+  let control = 404;
+  test.beforeAll(async ({ request }) => { control = (await request.get(`${BASE}/admin/songs`, { maxRedirects: 0 })).status(); expect(control).not.toBe(200); });
   for (const [name, path] of [...PAGES, ['fiche', '/admin/insta/p/1']] as ReadonlyArray<[string, string]>) {
     test(`a visitor gets a 404 on ${name}`, async ({ request }) => {
       const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
-      expect(res.status()).toBe(404);
+      expect(res.status()).toBe(control);
       expect(res.headers()['x-robots-tag'] ?? '').toContain('noindex');
     });
   }
   test('routes answer 404 to a visitor', async ({ request }) => {
     for (const path of ['/admin/insta/p/1/slide/1', '/admin/insta/p/1/zip?kind=kit', '/admin/insta/upload']) {
-      expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
+      expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(control);
     }
     const post = await request.post(`${BASE}/admin/insta/upload`, { multipart: { kind: 'owner_upload', author: 'x' }, maxRedirects: 0 });
-    expect(post.status()).toBe(404);
+    expect(post.status()).toBe(control);
     const cross = await request.post(`${BASE}/admin/insta/upload`, { headers: { origin: 'https://evil.example' }, multipart: { kind: 'owner_upload', author: 'x' }, maxRedirects: 0 });
-    expect(cross.status()).toBe(404);
+    expect(cross.status()).toBe(control);
   });
 });
 
