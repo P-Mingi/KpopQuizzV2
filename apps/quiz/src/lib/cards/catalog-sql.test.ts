@@ -186,6 +186,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '128-admin-stats.sql')) ? ['128-admin-stats.rollback.sql', '128-admin-stats.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '129-push-zone.sql')) ? ['129-push-zone.rollback.sql', '129-push-zone.sql'] : []),
       ...(existsSync(path.join(CARDS_SQL, '130-ranking-optout.sql')) ? ['130-ranking-optout.rollback.sql', '130-ranking-optout.sql'] : []),
+      // PHOTO-DATA-1 (owner, 2026-12-09): 142, one stem one row, and the card whose Commons file names another member
+      ...(existsSync(path.join(CARDS_SQL, '142-photo-data-1.sql')) ? ['142-photo-data-1.rollback.sql', '142-photo-data-1.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {
