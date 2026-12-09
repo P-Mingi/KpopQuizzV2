@@ -1,0 +1,31 @@
+{
+ "vh": 844,
+ "pack": {
+  "top": 182,
+  "bottom": 522
+ },
+ "open": {
+  "top": 602,
+  "bottom": 654
+ },
+ "timer": {
+  "top": 698,
+  "bottom": 718
+ },
+ "daily": {
+  "top": 730,
+  "bottom": 774
+ },
+ "group": {
+  "top": 786,
+  "bottom": 830
+ },
+ "chips": {
+  "top": 0,
+  "bottom": 0
+ },
+ "welcome": {
+  "top": 859,
+  "bottom": 1050
+ }
+}
