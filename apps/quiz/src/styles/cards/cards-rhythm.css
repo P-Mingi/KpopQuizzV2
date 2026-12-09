@@ -1,0 +1,105 @@
+/* KpopCards CARDS-UPGRADE-1, lane C: the rhythm screens (My group, the welcome week, "Your next packs", "Play while you wait", the phone lobby, the invite card and its page).
+   Every rule is scoped under .bvc and, for the lobby, under .kcu-rhythm (the class the lobby gets only while NET_CARDS_RHYTHM is on), so with the flags off this file changes nothing.
+   Only the tokens of cards-tokens.css; transform and opacity are the only things that move. */
+
+/* the blocks the rhythm adds under the stage */
+.bvc .kcu-below{max-width:760px;margin:18px auto 0;display:grid;gap:14px}
+.bvc .kcu-below > section{padding:16px 18px;border-radius:22px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-card);display:grid;gap:10px;min-width:0}
+.bvc .kcu-below .mx-head{margin-bottom:0}
+.bvc .kcu-below .h2{font-size:18px}
+.bvc .kcu-below .sec-head{margin:0}
+.bvc .kcu-below p{font-size:14.5px;color:var(--txt2);line-height:1.4}
+.bvc .kcu-below p b{color:var(--txt1)}
+.bvc .kcu-below .mx-ico{background:var(--brand-light);color:var(--brand-ink)}
+.bvc .kcu-below .btn-primary,.bvc .kcu-below .btn-outline,.bvc .kcu-below .btn-quiet{justify-self:start}
+
+/* one line of timer, then the packs of today (phone first screen) */
+.bvc .kcu-below > section.kcu-today{display:none}
+.bvc .kcu-timer{font-size:15px;font-weight:700;color:var(--txt1)!important}
+.bvc .kcu-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bvc .kcu-rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.bvc .kcu-tx{display:grid;gap:1px;min-width:0}
+.bvc .kcu-tx b{font-size:15px;font-weight:800;color:var(--txt1)}
+.bvc .kcu-tx small{font-size:13px;color:var(--txt2)}
+.bvc .kcu-done{font-size:13px;font-weight:700;color:var(--txt2);white-space:nowrap}
+.bvc .kcu-rows li.ready .kcu-tx b{color:var(--brand-ink)}
+
+/* the guarantees, under the fold on a phone */
+.bvc .kcu-counters{display:none;list-style:none;margin:0;padding:12px 18px;border-radius:18px;background:var(--surface-alt);font-size:14px;color:var(--txt1);gap:4px}
+.bvc .kcu-fa .moon.fa{background:var(--brand-light)}
+.bvc .kcu-fa .moon.fa .gem{width:16px;height:16px;color:var(--g-l)}
+.bvc .ichip.fa b{color:var(--brand-ink)}
+
+/* welcome week */
+.bvc .kcu-dots{list-style:none;margin:0;padding:0;display:flex;gap:8px}
+.bvc .kcu-dots li{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-h);background:var(--surface-alt)}
+.bvc .kcu-dots li.done{background:var(--ok);border-color:var(--ok)}
+.bvc .kcu-dots li.now{border-color:var(--brand-btn);background:var(--brand-light)}
+
+/* My group */
+.bvc .kcu-group .bar{display:block;height:8px;border-radius:99px;background:var(--surface-alt);overflow:hidden}
+.bvc .kcu-group .bar i{display:block;height:100%;background:var(--brand-btn);border-radius:99px}
+.bvc .kcu-starter{display:grid;gap:8px}
+.bvc .kcu-starter-line{font-weight:700;color:var(--txt1)!important}
+.bvc .kcu-grp-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.bvc .kcu-grp-links .why{margin:0;text-align:left}
+.bvc .kcu-grp-pack{display:grid;gap:10px}
+
+/* the group picker */
+.bvc .kcu-picker{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(52vh,420px);overflow:auto}
+.bvc .kcu-pick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--border-h);background:var(--surface);color:var(--txt1);text-align:left;cursor:pointer;font:inherit}
+.bvc .kcu-pick:hover{background:var(--surface-alt)}
+.bvc .kcu-pick[aria-pressed="true"]{border-color:var(--brand-btn);background:var(--brand-light)}
+.bvc .kcu-pick small{font-size:13px;color:var(--txt2)}
+.bvc .kcu-pick:disabled{opacity:.55;cursor:not-allowed}
+
+/* play while you wait */
+.bvc .kcu-wait-head{display:flex;align-items:center}
+.bvc .kcu-wait-photo{width:min(220px,60vw);aspect-ratio:5.5/8.5;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+.bvc .kcu-wait-photo img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(16px) saturate(.9);transform:scale(1.15)}
+.bvc .kcu-wait-photo.open img{filter:none;transform:none}
+.bvc .kcu-wait-none{display:grid;place-items:center;height:100%;color:var(--txt2);font-size:14px}
+.bvc .kcu-wait-time{text-align:center;font-weight:800;color:var(--txt1)}
+.bvc .kcu-wait-bar{display:block;height:6px;border-radius:99px;background:var(--surface-alt);overflow:hidden}
+.bvc .kcu-wait-bar i{display:block;height:100%;background:var(--brand-btn);transform-origin:left}
+.bvc .kcu-wait-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bvc .kcu-wait-opts .btn-quiet{width:100%;white-space:normal;min-height:48px;line-height:1.2}
+.bvc .kcu-wait-result{text-align:center;font-weight:800;font-size:16px;color:var(--txt1)}
+.bvc .kcu-wait-result.won{color:var(--ok)}
+.bvc .kcu-wait-act{display:flex;justify-content:center}
+
+/* the invite card */
+.bvc .kcu-invite{display:grid;gap:10px;margin-top:6px}
+.bvc .kcu-invite-line{font-size:14.5px;color:var(--txt1);font-weight:600}
+.bvc .kcu-url{width:100%;font-size:14px}
+.bvc .kcu-invite-act{display:flex;flex-wrap:wrap;gap:8px}
+.bvc .kcu-invite .why{margin:0;text-align:left}
+.bvc .kcu-invite-lobby{padding-top:4px}
+
+/* the invite page */
+.bvc .kcu-landing{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:24px;padding-bottom:40px}
+.bvc .kcu-landing .lede{max-width:520px}
+.bvc .kcu-fan{list-style:none;margin:6px 0 0;padding:0;display:flex;justify-content:center;gap:12px}
+.bvc .kcu-fan li{width:min(28vw,150px)}
+.bvc .kcu-landing-act,.bvc .kcu-landing-done{display:grid;gap:10px;justify-items:center;max-width:420px}
+.bvc .kcu-landing-act .btn-primary.xl{width:100%}
+.bvc .kcu-landing-act .btn-outline{width:100%}
+
+/* the phone lobby: the first screen holds the pack, "Open", one timer line and the pack of the day (C1 #7, O1 #8). Everything else goes below. */
+@media (max-width:519px){
+  .bvc .kcu-rhythm .p-head2 .lede,
+  .bvc .kcu-rhythm .stage .golden-chip,
+  .bvc .kcu-rhythm .stage .ichips,
+  .bvc .kcu-rhythm .stage .hint{display:none}
+  .bvc .kcu-rhythm .stage{padding-bottom:16px}
+  .bvc .kcu-rhythm .kcu-below > section.kcu-today{display:grid}
+  .bvc .kcu-rhythm .kcu-counters{display:grid}
+  .bvc .kcu-rhythm .kcu-below{margin-top:12px;gap:12px}
+  .bvc .kcu-rhythm .kcu-below > section{padding:14px 16px;border-radius:20px}
+}
+@media (min-width:520px){
+  .bvc .kcu-rhythm .stage .ichips{max-width:640px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bvc .kcu-wait-bar i{transition:none}
+}

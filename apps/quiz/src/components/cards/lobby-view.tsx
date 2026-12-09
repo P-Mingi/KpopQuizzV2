@@ -24,6 +24,7 @@ import { weekOf } from '@/lib/cards/kc-views';
 import { PERIOD_MS, RARITIES, RARITY_LABEL, SHARD_PACK_COST, nextParisMidnight } from '@/lib/cards/rules';
 import { countedCards, fmtClock, fmtHours, ownedCount } from '@/lib/cards/ui-model';
 import { pushState, turnOff, turnOn } from '@/lib/cards/push-client';
+import { openAllCount, openAllLabel, timerLine } from '@/lib/cards/rhythm-view';
 
 import { CardFront, Gem, Ico } from './card-art';
 import { AD_GRANTED_EVENT } from './kc-shell';
@@ -32,6 +33,10 @@ import { PocketFoot } from './fav-star';
 import { flyReward } from './reward-fly';
 import { tilt } from './kc-tilt';
 import { OddsBox } from './odds-box';
+import { RhythmInviteCard } from './rhythm-invite';
+import { RhythmBelow } from './rhythm-lobby';
+import { RhythmFullArtChip } from './rhythm-today';
+import { friendsPanelOn, useUpgrade } from './use-upgrade';
 import { demoUsed } from './demo-store';
 import { OpenDemo } from './open-demo';
 import { useLocalWhen } from './use-local-time';
@@ -76,6 +81,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const c = useCards();
   const { status, now, catalog, owned, lastPack, byN, toast, kc, socialHidden } = c;
   const w = c.lobby;
+  // CARDS-UPGRADE-1 (lane C): the lot's flags. All off: today's lobby, to the character (components/cards/upgrade-flags-off.test.ts).
+  const upg = useUpgrade();
+  const rhythm = upg.rhythm;
   // The box shows only what the server grants: the quiz of the day gives a pack (inside the daily bonus cap, once a Paris day) while bridges.quizOfDay.enabled is true.
   const quizOn = w?.bridges?.quizOfDay?.enabled === true;
   const dleOn = w?.bridges?.kpopdle.enabled !== false;
@@ -125,12 +133,15 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
 
   const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, adReward: w?.adReward, nextMs: w?.nextAt ? nextMs : null });
   const hasPack = stock > 0;
+  // Open all: today from a full stack of five; from 2 packs with the rhythm (the server takes 1 to 5 draws, CARDS-WEEK1 gap 1).
+  const openN = rhythm ? openAllCount(stock) : stock >= KC.OPEN_MANY ? KC.OPEN_MANY : null;
+  const openLabel = rhythm ? openAllLabel(stock) : stock > KC.OPEN_MANY ? `Open ${KC.OPEN_MANY}` : `Open all (${stock})`;
   const canShards = (w?.shards ?? 0) >= SHARD_PACK_COST;
 
-  const goOpen = useCallback((kind: 'stock' | 'shards' | 'bonus', packs: 1 | 5 = 1): void => {
+  const goOpen = useCallback((kind: 'stock' | 'shards' | 'bonus', packs: 1 | 2 | 3 | 4 | 5 = 1): void => {
     if (kind === 'bonus') { router.push(kcPath.open('bonus')); return; }
     const q = kind === 'shards' ? '?from=shards' : '';
-    router.push(packs === 5 ? kcPath.open(themeBy(theme).id, 5) : `${kcPath.open(themeBy(theme).id)}${q}`);
+    router.push(packs > 1 ? kcPath.open(themeBy(theme).id, packs) : `${kcPath.open(themeBy(theme).id)}${q}`);
   }, [router, theme]);
 
   // A02: the answer of a claim. Granted: the shards fly into the pill, the toast, the chip on the pill; the cap reached or a claim too soon give nothing and say so.
@@ -180,9 +191,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     if (!kc || !ready) return;
     let live = true;
     void kc.almost(4).then((r) => { if (live && !isApiError(r)) setAlmost(r.items); });
-    if (!socialHidden) void kc.ranking('friends').then((r) => { if (live && !isApiError(r)) { const i = r.rows.findIndex((x) => x.me); const top = i >= 4 ? [...r.rows.slice(0, 3), r.rows[i]!] : r.rows.slice(0, 4); setFriends(top.map((x) => ({ pos: x.pos, nickname: x.nickname, pct: x.pct, me: x.me }))); } });
+    if (friendsPanelOn(socialHidden, upg)) void kc.ranking('friends').then((r) => { if (live && !isApiError(r)) { const i = r.rows.findIndex((x) => x.me); const top = i >= 4 ? [...r.rows.slice(0, 3), r.rows[i]!] : r.rows.slice(0, 4); setFriends(top.map((x) => ({ pos: x.pos, nickname: x.nickname, pct: x.pct, me: x.me }))); } });
     return () => { live = false; };
-  }, [kc, ready, w?.stock, w?.shards, own, socialHidden]);
+  }, [kc, ready, w?.stock, w?.shards, own, socialHidden, upg.invites]);
   const last = useMemo(() => {
     if (lastPack) return lastPack.map((p) => ({ card: byN.get(p.n), isNew: p.isNew })).filter((x) => x.card);
     if (w?.last) return w.last.cards.map((p) => ({ card: byN.get(p.n), isNew: p.isNew })).filter((x) => x.card);
@@ -201,7 +212,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const guestText = guest ? (c.demo ? <><b>Not signed in yet?</b> Open one demo pack, no account needed. Sign in with your Bunnyverse account to keep the cards.</> : <><b>Not signed in yet?</b> Sign in with your Bunnyverse account to keep a stack of packs and your collection.</>) : null;
 
   return (
-    <div className="wrap page packs2 lobby">
+    <div className={`wrap page packs2 lobby${rhythm ? ' kcu-rhythm' : ''}`}>
       <div className="p-head2">
         {/* The one H1 of /kpopcards is in the server HTML above (CardsIntro); "Your packs" is the H2 of this section. */}
         <h2 className="h1" id="t-lobby">Your packs</h2>
@@ -241,7 +252,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || (!guest && (!ready || main.disabled))}><span id="open-label">{guest ? (c.demo && !demoDone ? 'Open a free pack, no account needed' : 'Open a pack') : !ready ? 'Open a pack' : main.label}</span></button>
           {/* "Open all (N)": N is what the opening really takes in one go. The database opens one pack or exactly five (cards_open), so the button
               is there from a full stack of five; above five it opens five, and says so. */}
-          {guest ? <button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button> : ready && stock >= KC.OPEN_MANY ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', KC.OPEN_MANY)}>{stock > KC.OPEN_MANY ? `Open ${KC.OPEN_MANY}` : `Open all (${stock})`}</button> : null}
+          {guest ? <button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button> : ready && openN !== null ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', openN)}>{openLabel}</button> : null}
         </div>
         {guest ? <span className="why" id="open5-why">Sign in to open several packs at once.</span> : null}
         {ready && bonusLeft > 0 ? (
@@ -287,9 +298,11 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
                 <span className="pity" aria-hidden="true"><i id="pity-bar" style={{ width: `${pityProgress(pityLeft).toFixed(1)}%` }} /></span>
               </span>
             ) : null}
+            {rhythm ? <RhythmFullArtChip up={w?.up} /> : null}
           </div>
         ) : null}
       </div>
+      {rhythm && ready ? <RhythmBelow up={w?.up} line={timerLine({ full, rested, nextMs: w?.nextAt ? nextMs : null, resetTime: reset?.time ?? null, stock, cap })} daily={daily ? { name: daily.name } : null} dailyUsed={dailyUsed} goldLeft={toGolden} endOfStack={stock === 0} /> : null}
 
       <section className="shelf" aria-labelledby="t-shelf">
         <div className="shelf-head"><h2 className="h2" id="t-shelf">Choose your pack</h2><span>Same odds in every pack</span></div>
@@ -416,12 +429,13 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             <WeekList week={guest ? guestWeek(now ?? Date.now()) : weekView} />
             <Link href={kcPath.missions} className="mx-btn">All missions and sets</Link>
           </div>
-          {socialHidden ? null : <div className="mx m-rank">
+          {!friendsPanelOn(socialHidden, upg) ? null : <div className="mx m-rank">
             <div className="mx-head"><span className="mx-ico"><Ico name="trophy" /></span><h2 className="h2">Friends</h2><span className="mx-aside">By completion</span></div>
             <ol className="rk-mini" id="rk-mini">
               {guest ? [1, 2, 3, 4].map((k) => <li key={k} className={k === 4 ? 'me' : undefined}><span className="pos">-</span><span className="av sm" /><b>{k === 4 ? 'You' : '-'}</b><span className="num">-</span></li>) : null}
               {friends.map((x) => <li key={`${x.pos}-${x.nickname}`} className={x.me ? 'me' : undefined}><span className="pos">{x.pos}</span><span className="av sm">{x.nickname.charAt(0).toUpperCase()}</span><b>{x.me ? 'You' : x.nickname}</b><span className="num">{x.pct}%</span></li>)}
             </ol>
+            {upg.invites && ready ? <RhythmInviteCard className="kcu-invite-lobby" /> : null}
             <Link href={kcPath.ranking} className="mx-btn">Full ranking</Link>
           </div>}
           {/* The prototype's three rows, always, with its words ("Finish it for a pack, opened here.") while the server grants the pack
