@@ -222,9 +222,37 @@ select count(*) from public.cards_wallets where shards_kept > shards;   expect 0
 
 ### 141-new-types.sql (lane E)
 
-La lane E écrit ce fichier (les lignes de catalogue anniversaire, anniversaire de début, quiz et fait). Il n'existe pas encore dans cette
-branche. Quand il arrive, ORCH ajoute ici son chemin, son lien raw, ses lignes Verify et son retour arrière, comme pour les huit autres. Applique-le
-seulement juste avant l'étape 9, pas avant.
+- Chemin : `docs/pending-migrations/cards/141-new-types.sql`. Lien raw : ORCH le donne, figé sur un SHA, quand la branche est poussée après le GO ADS.
+- Ce qu'il fait : les quatre nouveaux types de cartes, derrière `NET_CARDS_NEW_TYPES` (éteint) : la colonne `variant` du catalogue, deux tables pour les cartes quiz, les fonctions du tirage du jour, et les lignes de catalogue (fait, quiz, anniversaire de début, anniversaire), jamais dans les packs. Aucune date de naissance n'est stockée : le jour d'anniversaire viendra d'INSTA-1, et tant que sa table n'existe pas, ce type reste éteint.
+- Il lui faut : 102, 105, 116 et la table `groups` ; 131 à 138 appliqués avant. S'il manque quelque chose, le fichier s'arrête sans rien changer et dit quoi appliquer (message qui commence par « 141-new-types: »).
+- Quand : seulement juste avant l'étape 9, après avoir regardé les captures de la lane E. Rien ne change pour les joueurs tant que le drapeau est éteint.
+- Si ça échoue : rien n'a changé (un seul bloc DO). Une seconde exécution ne change rien et dit « already applied ».
+- Retour arrière : `docs/pending-migrations/cards/141-new-types.rollback.sql`.
+
+Lignes Verify, telles que le fichier les écrit (colle chaque requête, compare au `expect`) :
+
+```sql
+select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cards_catalog' and column_name = 'variant';   expect 1
+select count(*) from pg_constraint where conrelid = 'public.cards_catalog'::regclass and conname = 'cards_catalog_entity_rarity_part_key';   expect 0
+select count(*) from pg_indexes where schemaname = 'public' and indexname = 'cards_catalog_entity_rarity_part_variant_key';   expect 1
+select count(*) from pg_trigger where tgname = 'cards_variant_guard' and not tgisinternal;   expect 1
+select count(*) from public.cards_catalog where variant is not null and in_packs;   expect 0
+select count(*) from public.cards_catalog where variant = 'quiz' and not exists (select 1 from public.cards_quiz_answers a where a.card_no = cards_catalog.card_no);   expect 0
+select count(*) from pg_tables where schemaname = 'public' and tablename in ('cards_quiz_answers', 'cards_quiz_tries') and rowsecurity;   expect 2
+select count(*) from information_schema.role_table_grants where table_schema = 'public' and table_name in ('cards_quiz_answers', 'cards_quiz_tries') and grantee in ('anon', 'authenticated');   expect 0
+select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = 'd2492f767d02ec6d6604d47ab11100df' from pg_proc where oid = to_regprocedure('public.cards_quiz_norm(text)');   expect t
+select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '4ffe8d27261256f2b761323b3f641ce6' from pg_proc where oid = to_regprocedure('public.cards_variant_guard()');   expect t
+select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = 'f8f42c8c4e76305b31185221eb3b4ab0' from pg_proc where oid = to_regprocedure('public.cards_variant_today(date, boolean)');   expect t
+select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '7593d0116850b72d4f2685df4ad5e974' from pg_proc where oid = to_regprocedure('public.cards_variant_open(integer, date, boolean)');   expect t
+select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '9d920016845441b35a46696421b91f08' from pg_proc where oid = to_regprocedure('public.cards_quiz_unlock(uuid, text, integer, text, timestamptz)');   expect t
+select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_quiz_norm', 'cards_variant_guard', 'cards_variant_today', 'cards_variant_open', 'cards_quiz_unlock');   expect f
+select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_quiz_norm', 'cards_variant_guard', 'cards_variant_today', 'cards_variant_open', 'cards_quiz_unlock');   expect t
+select count(*) from public.cards_variant_today(current_date, false);   expect 0 (the flag argument false draws nothing, whatever the day)
+select count(*) from public.cards_variant_today(current_date, true) t where t.variant = 'birthday' and to_regclass('public.idol_birth_facts') is null;   expect 0 (no INSTA-1 table, no birthday card)
+select count(*) from public.cards_wallets where shards_kept > shards;   expect 0
+select count(*) from public.cards_owned where bound > copies;   expect 0
+select variant, rarity, count(*) from public.cards_catalog where variant is not null group by 1, 2 order by 1, 2;   expect the counts of the notices (information)
+```
 
 ### 3. Fusionne la PR
 
