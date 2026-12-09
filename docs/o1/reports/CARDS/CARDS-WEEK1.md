@@ -27,7 +27,7 @@ Ecarts a connaitre :
 
 ### 129-push-zone.sql
 Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/129-push-zone.sql
-Rollback : .../129-push-zone.rollback.sql
+Rollback : meme dossier, fichier 129-push-zone.rollback.sql
 Verify (attendu) :
 - `select count(*) from information_schema.columns where table_schema='public' and table_name='cards_push_subs' and column_name='tz';` : 1
 - `select count(*) from public.cards_push_subs where tz is not null;` : 0 au premier passage
@@ -38,12 +38,12 @@ Garde md5 de l'ancien corps de 108 : eee82cbe0f1dbfe5c4ba2c8d0cf9a0b5.
 
 ### 130-ranking-optout.sql
 Raw : https://raw.githubusercontent.com/P-Mingi/KpopQuizzV2/SHA_ORCH/docs/pending-migrations/cards/130-ranking-optout.sql
-Rollback : .../130-ranking-optout.rollback.sql
+Rollback : meme dossier, fichier 130-ranking-optout.rollback.sql
 Verify (attendu) :
 - colonne `cards_prefs.show_in_ranking` : 1
 - `select count(*) from public.cards_prefs where show_in_ranking is false;` : 0 au premier passage
 - md5 de `cards_ranking(uuid, text, integer)` = '13837add9f637748b2419057755c6dae' : t
-- `select count(*) from pg_proc ... proname in ('cards_ranking_pref_get','cards_ranking_pref_set');` : 2
+- `select count(*) from pg_proc where proname in ('cards_ranking_pref_get','cards_ranking_pref_set');` : 2
 - `select public.cards_ranking_pref_get('00000000-0000-0000-0000-000000000000');` : t
 - aucun droit anon/authenticated sur les trois fonctions : f
 Garde md5 de l'ancien corps (124) : d1b841542217541797c7828c9d95ab24.
