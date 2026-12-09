@@ -16,6 +16,10 @@
 
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
+import { AD_SHARDS } from './rules';
+
+import type { AdReward } from './ad-reward';
+
 export const AD_SCRIPT_BASE = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
 /** Unconfirmed attribute names (see above). One place to change. */
 export const ATTR_UNDER_AGE = 'data-tag-for-under-age-of-consent';
@@ -49,9 +53,57 @@ export function adMinSeconds(raw: string | undefined): number {
   return Math.min(120, Math.max(5, Number(raw)));
 }
 
-/** What the screen before each ad says (the player chooses to watch: Google's rewarded rule) and where its odds link goes. */
-export const AD_INTRO_TITLE = 'Watch an ad, get 1 pack';
+/** What the screen before each ad says (the player chooses to watch: Google's rewarded rule) and where its odds link goes.
+ *  ADS-READY-1 (PLAN-auction 1.4 and the board A01 to A04): an ad gives AD_SHARDS kept shards, never a pack and never free shards. Every number is a constant. */
+export const AD_INTRO_TITLE = `Watch an ad, get ${AD_SHARDS} shards`;
+export const AD_INTRO_BODY = "That's one pack. Shards from ads open packs, and the cards in those packs stay with you.";
 export const AD_INTRO_ODDS_PATH = '/kpopcards/odds';
+export const AD_INTRO_ODDS_LABEL = 'See the odds of a pack';
+export const AD_KEPT_CHIP = 'Stays with you';
+/** The line of the sheet under the chip: "2 of 3 ads left today", and "Your last ad today" for the last one. */
+export const adLeftLine = (left: number, cap: number): string => (left <= 1 ? 'Your last ad today' : `${left} of ${cap} ads left today`);
+/** The lobby box under the title (A04), and the same line signed out, and when none is left. */
+export const AD_BOX_LINE = `Watch an ad, get ${AD_SHARDS} shards. You choose to watch.`;
+export const AD_BOX_SIGNED_OUT = `Watch an ad, get ${AD_SHARDS} shards. Sign in to watch.`;
+export const AD_BOX_NONE = 'No ads left today. More after midnight.';
+/** The toasts (A02): given, the daily cap reached during the ad (nothing given), the claim too soon (nothing given), and the chip on the shards pill for 4 seconds. */
+export const AD_TOAST_GRANTED = `+${AD_SHARDS} shards from the ad.`;
+export const AD_TOAST_CAP = 'No more ads today. Back after midnight, Paris time.';
+export const AD_TOAST_SOON = "That ad ended too soon to count. Nothing was given.";
+export const AD_PILL_CHIP = `${AD_SHARDS} from ads`;
+export const AD_PILL_CHIP_MS = 4000;
+/** The line under the five cards of a pack that used kept shards (OpenedPack.bound). */
+export const AD_KEPT_PACK_LINE = 'From shards that stay with you: these cards stay with you too.';
+
+/** The texts of an ad for the reward the SERVER gives (LobbyState.adReward). 'shards' is the rule; 'pack' is the emergency lever CARDS_AD_REWARD=pack (file 121 again),
+ *  where an ad gives one pack and the screens must say so: the texts are the "Today" column of PLAN-auction 1.4 (the pre-127 ones). A rewarded ad delivers the reward it states. */
+export interface AdCopy {
+  title: string;
+  /** The line of the sheet under the title, and the chip with it: null in pack mode (nothing is kept apart there). */
+  body: string | null;
+  chip: string | null;
+  boxLine: string;
+  boxSignedOut: string;
+  boxNone: string;
+  toastGranted: string;
+  toastCap: string;
+  /** The big number and unit of the lobby tile, the pill the reward flies into and how much flies. */
+  tile: { n: string; unit: string };
+  flyTo: 'pill-shards' | 'pill-packs';
+  flyAmount: number;
+}
+export const AD_COPY: Readonly<Record<AdReward, AdCopy>> = {
+  shards: {
+    title: AD_INTRO_TITLE, body: AD_INTRO_BODY, chip: AD_KEPT_CHIP, boxLine: AD_BOX_LINE, boxSignedOut: AD_BOX_SIGNED_OUT, boxNone: AD_BOX_NONE,
+    toastGranted: AD_TOAST_GRANTED, toastCap: AD_TOAST_CAP, tile: { n: `+${AD_SHARDS}`, unit: 'shards' }, flyTo: 'pill-shards', flyAmount: AD_SHARDS,
+  },
+  pack: {
+    title: 'Watch an ad, get 1 pack', body: null, chip: null, boxLine: 'Watch an ad, get 1 pack. You choose to watch.', boxSignedOut: 'Watch an ad, get 1 pack. Sign in to watch.',
+    boxNone: 'No ads left today. More after midnight.', toastGranted: '+1 pack from the ad.', toastCap: 'No more ad packs today. Back after midnight.',
+    tile: { n: '+1', unit: 'pack' }, flyTo: 'pill-packs', flyAmount: 1,
+  },
+};
+export const adCopy = (mode: AdReward | undefined): AdCopy => AD_COPY[mode === 'pack' ? 'pack' : 'shards'];
 
 export interface AdsContext {
   /** False: nothing loads, the button and the banner stay hidden. */
@@ -168,7 +220,7 @@ export interface RewardDeps {
 
 /**
  * probe(): ask Google for a rewarded ad; the button shows only if `beforeReward` fires (an ad is available). The probe never shows an ad. agree() is the
- * player's yes on the screen that says "Watch an ad, get 1 pack": it is valid for ONE ad. click(): without that yes it does nothing at all (no ticket, no ad,
+ * player's yes on the screen that says "Watch an ad, get 50 shards": it is valid for ONE ad. click(): without that yes it does nothing at all (no ticket, no ad,
  * never an automatic start); with it, ticket first, then show the ad. The grant call is made in `adViewed` and nowhere else, so a dismissed ad grants nothing.
  */
 export function createRewardController(d: RewardDeps): { probe: () => void; agree: () => void; click: () => Promise<void> } {

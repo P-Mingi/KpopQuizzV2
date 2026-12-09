@@ -65,6 +65,21 @@ Reading a reserved flag in code is a review finding (R-SEC).
 which the owner refused for O1 on 18 October 2026 (LEDGER D-027), backlog after launch. The name is not reserved;
 reading it in code is a review finding.
 
+### Ads on kpopquiz.org (lot ADS-READY-1, 2026-12-07)
+
+Project `kpopquiz` only; every switch is off by default, and a value on another project is ignored. These are not rows of the O1_FLAGS table above: they are listed here, with their format, default and effect, so `contract.test.ts` (the table equals `O1_FLAGS`) is unchanged. The AdSense account itself is `NEXT_PUBLIC_ADSENSE_PUB_ID` (already set). Never Auto ads: the script pushes only the one block of the rail, and the owner switches off Auto ads and automatic optimisation in AdSense.
+
+| variable | scope | format | default | effect |
+|---|---|---|---|---|
+| `NET_QUIZ_SIDE_AD` | server | `1` or `true` | off | the server half of the side ad test: `GET /api/ads/side-eligibility` answers (country from `x-vercel-ip-country`, the session). Off: the route answers 404, so nobody is eligible and no ad appears. Set to `0` and redeploy to stop the test at once |
+| `NEXT_PUBLIC_NET_QUIZ_SIDE_AD` | public | `1` or `true` | off | the public half, inlined at build (redeploy): the test code of `/q/[slug]` (classic and relaxed modes, desktop wide enough). Off: the code is not in the bundle |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SLOT` | public | 6 to 20 digits (the ad unit `kpopquiz-side-rail`, display, fixed 300 x 600) | unset | the unit of the rail. Unset or malformed: no rail, nothing drawn |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` | public | whole number 0 to 100 | 50 | the percentage of eligible visits drawn into the `ad` arm at the 2nd distinct quiz; the rest are `control` |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST` | public | `1` | off | adds `data-adtest="on"` to the ad (Google test ads); for the first try only |
+| `QUIZ_SIDE_AD_CONSENT_REGIONS` | server | `1` or `true` | off | phase 2, only with the separate phase 2 patch (not in ADS-KPOPQUIZ-1; until it is merged the variable does nothing): visits from consent regions (`CONSENT_COUNTRIES` of `lib/cards/ads.ts`, and an unknown country) become eligible; Google's consent message loads at the draw, only in the `ad` arm, and the ad is requested only if `consentAllows()`; before consent nothing is written in the browser. Off: those regions are excluded |
+| `NET_AFFILIATE` | server | `1` or `true` | off | with its public twin, kpopquiz.org group pages: the "Get the album" block under the quiz list (`lib/affiliate`, links from `lib/affiliate/album-links.ts`, empty by default; each link `rel="sponsored nofollow noopener"` and `target="_blank"` with the sentence "Affiliate link: we may earn a commission if you buy."). Off, or an empty file: nothing rendered, the page keeps its bytes |
+| `NEXT_PUBLIC_NET_AFFILIATE` | public | `1` or `true` | off | the public twin of `NET_AFFILIATE`, set together with it (redeploy) |
+
 ### Untouched
 
 | flag | note |
@@ -78,7 +93,7 @@ Every other variable the app reads today (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_B
 `COMMUNITY_FEATURES_ENABLED`, `SONGS_IS_CURATED`, `CRON_SECRET`, `ADMIN_USER_IDS`, `DEV_LOGIN_*`, the Discord,
 Spotify, YouTube and Reddit keys, `UX_P4_CHALLENGE_SECRET`, `INDEXNOW_TRIGGER_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`)
 keeps its meaning on kpop. The anime and hub projects set only what their routes read (L1 lists them per project).
-Bunnyverse Cards adds settings that are not switches: `CARDS_AD_PACKS_PER_DAY` (server, the one daily cap of the rewarded ad, default 3, 0 turns the ad off, at most 20; it replaces `CARDS_ADS_PER_DAY` and `CARDS_AD_SHARDS`, lot LAUNCH-POLISH), `CARDS_AD_MIN_SECONDS` (server, default 15, 5 to 120: the shortest time between an ad ticket and its claim),
+Bunnyverse Cards adds settings that are not switches: `CARDS_AD_PACKS_PER_DAY` (server, the one daily cap of the rewarded ad, default 3, 0 turns the ad off, at most 20; it replaces `CARDS_ADS_PER_DAY` and `CARDS_AD_SHARDS`, lot LAUNCH-POLISH), `CARDS_AD_REWARD` (server, lot ADS-READY-1, hub project `fandomverse`: `shards` or `pack`, default `shards`; with `shards` one rewarded ad gives `KC.AD_SHARDS` = 50 kept shards, never a pack and never free shards; `pack` is the emergency lever that gives a pack through SQL 121 again; any other value reads as `shards`), `CARDS_AD_REWARDS_PER_DAY` (server, lot ADS-READY-1, project `fandomverse`: whole number 0 to 20, default 3, the daily cap of the rewarded ad, with `CARDS_AD_PACKS_PER_DAY` as its fallback while it is unset), `CARDS_AD_MIN_SECONDS` (server, default 15, 5 to 120: the shortest time between an ad ticket and its claim),
 `CARDS_BONUS_PER_DAY` (server, default 3 until the owner rules, 0 turns bonus packs off, at most 20), the development-only
 `CARDS_UI_FIXTURE` (never honoured in a production build), and the AdSense names `NEXT_PUBLIC_ADSENSE_PUB_ID` (hub, `ca-pub-` and 16 digits;
 set alone it only serves the verification meta tag and `/ads.txt`; it replaces `NEXT_PUBLIC_CARDS_ADSENSE_CLIENT`), `NEXT_PUBLIC_CARDS_AD_PROVIDER`

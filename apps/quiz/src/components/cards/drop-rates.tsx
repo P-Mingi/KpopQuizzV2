@@ -2,6 +2,7 @@
 // words. Server component, no state. The percentages are those of the real catalog (the server's computeOdds of lib/cards/rules.ts, sent with the catalog): only the rarities that have
 // a card are listed, because an edition with no card can never come out.
 import { RARITY_LABEL } from '@/lib/cards/rules';
+import { adRewardMode } from '@/lib/cards/ad-reward';
 import { economySentences } from '@/lib/cards/economy';
 import { adsPerDay, timerPerDay } from '@/lib/cards/flags';
 import { oddsView } from '@/lib/cards/ui-model';
@@ -19,7 +20,7 @@ const pct = (v: number | undefined): string => `${(v ?? 0).toFixed(2)}%`;
  */
 export function DropRates({ odds, rules = null }: { odds: CatalogOdds | null; rules?: React.ReactNode }): React.ReactElement {
   const t = oddsView(odds);
-  const econ = economySentences(timerPerDay(), t.present, adsPerDay());
+  const econ = economySentences(timerPerDay(), t.present, adsPerDay(), adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD }));
   return (
     <div className="rates" id="rates">
       {/* Lot 3 point A10: one table, one row per edition that exists in packs (computeOdds of the real pool), the first four cards and the fifth. */}

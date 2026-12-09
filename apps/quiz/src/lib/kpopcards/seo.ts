@@ -5,6 +5,7 @@
 // Every other KpopCards page stays noindex for good (/c, /idol, /collection, /open, /missions, /ranking, /u, /report) and /kpopcards/credits is a
 // noindex duplicate of /credits: none of them is in this file.
 import { adsPerDay, timerPerDay } from '@/lib/cards/flags';
+import { adRewardMode } from '@/lib/cards/ad-reward';
 import { economySentences } from '@/lib/cards/economy';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { CARDS_PRIVACY_FACTS } from '@/lib/cards/privacy-facts';
@@ -160,7 +161,7 @@ export interface LandingQuestion { readonly id: string; readonly q: string; read
 /** The H2 questions of /kpopcards, each answered in its first sentence (`lead`), then the detail. The links (odds, help, credits) are drawn by the component. */
 export function landingQuestions(): readonly LandingQuestion[] {
   const adsLine = `A few ads on bunnyverse.org pay for the game, and a rewarded ad (up to ${adsPerDay()} a day) is only watched if you choose.`;
-  const econ = economySentences(timerPerDay(), undefined, adsPerDay());
+  const econ = economySentences(timerPerDay(), undefined, adsPerDay(), adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD }));
   return [
     {
       id: 'how', q: 'How do you play KpopCards?',

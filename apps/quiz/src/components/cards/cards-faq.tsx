@@ -3,9 +3,10 @@
 // lib/cards/rules.ts. No FAQPage JSON-LD (the pages are closed to search engines while the hub is private).
 import Link from 'next/link';
 
+import { adRewardMode } from '@/lib/cards/ad-reward';
 import { adsPerDay } from '@/lib/cards/flags';
 import { kcPath } from '@/lib/cards/kc-paths';
-import { CRAFT_COST, RARITY_LABEL, SHARDS, SHARD_PACK_COST, TIMER_PACKS_PER_DAY } from '@/lib/cards/rules';
+import { AD_SHARDS, CRAFT_COST, RARITY_LABEL, SHARDS, SHARD_PACK_COST, TIMER_PACKS_PER_DAY } from '@/lib/cards/rules';
 import { KC } from '@/lib/kpopcards/contract';
 import { editionCount } from '@/lib/kpopcards/seo';
 import { dupBiasExempt, dupBiasRule } from '@/lib/kpopcards/dup-text';
@@ -18,13 +19,21 @@ const CAP = KC.STACK_CAP;
 
 /** The packs a day a rewarded ad can give (CARDS_AD_PACKS_PER_DAY, default 3), read when the page renders. */
 function AdsAnswer(): React.ReactElement {
-  return <>Only if you choose: a rewarded ad gives 1 pack, up to {adsPerDay()} a day. Packs and cards won this way cannot be traded or given. Ads never show in front of a pack, and kpopquiz.org has none.</>;
+  return <>Only if you choose: a rewarded ad gives 1 pack, up to {adsPerDay()} a day. Packs and cards won this way cannot be traded or given. Ads never show in front of a pack.</>;
 }
 
 export interface FaqItem { id: string; q: string; a: React.ReactNode }
 
 const shardLine = (['C', 'U', 'R', 'SR', 'UR', 'L'] as const).map((r) => `${RARITY_LABEL[r]} ${SHARDS[r]}`).join(', ');
 const craftLine = (['C', 'U', 'R', 'SR', 'UR'] as const).map((r) => `${RARITY_LABEL[r]} ${CRAFT_COST[r]}`).join(', ');
+
+/** ADS-READY-1: the answer to "Why are there ads?". By default a rewarded ad gives AD_SHARDS kept shards, up to the rewarded ads a day (CARDS_AD_REWARDS_PER_DAY,
+ * else CARDS_AD_PACKS_PER_DAY, default 3), read when the page renders. With CARDS_AD_REWARD=pack (the emergency lever) an ad gives one pack, and the answer is
+ * AdsAnswer above. AdsAnswer keeps its own lines so the kpopquiz.org patch can edit its sentence without touching this one (owner decision of 2026-12-08, point 2). */
+function AdRewardAnswer(): React.ReactElement {
+  if (adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD }) === 'pack') return <AdsAnswer />;
+  return <>Only if you choose: a rewarded ad gives {AD_SHARDS} shards, up to {adsPerDay()} a day. Shards from ads open packs only, and the cards in those packs can&apos;t be traded or sold. Ads never show in front of a pack.</>;
+}
 
 export const FAQ: readonly FaqItem[] = [
   { id: 'free', q: 'Is it free?', a: <>Yes. Packs are never sold, and cards can&apos;t be sold or turned into money. The game pays for itself with a few ads on bunnyverse.org.</> },
@@ -36,7 +45,7 @@ export const FAQ: readonly FaqItem[] = [
   },
   {
     id: 'shards', q: 'What are shards?',
-    a: <>Extra copies become shards when you recycle them: {shardLine}. {SHARD_PACK_COST} shards open a pack. You can also craft a card you&apos;re missing: {craftLine}. {RARITY_LABEL.L} only comes from packs.</>,
+    a: <>Extra copies become shards when you recycle them: {shardLine}. {SHARD_PACK_COST} shards open a pack. You can also craft a card you&apos;re missing: {craftLine}. {RARITY_LABEL.L} only comes from packs. Shards from ads ({AD_SHARDS} an ad) only open packs, and the cards in those packs stay with you.</>,
   },
   {
     id: 'locked', q: 'Why is a card locked?',
@@ -47,7 +56,7 @@ export const FAQ: readonly FaqItem[] = [
     id: 'photos', q: 'Where do the photos come from?',
     a: <>Only photos under a free licence, mostly from Wikimedia Commons, with everyone in them 18 or older on the day. The author and licence are on every card and on the credits page. <b>Report a photo</b> and it leaves the game within 48 hours. {REMOVAL_PROMISE}</>,
   },
-  { id: 'ads', q: 'Why are there ads?', a: <AdsAnswer /> },
+  { id: 'ads', q: 'Why are there ads?', a: <AdRewardAnswer /> },
   {
     id: 'notify', q: 'Will it send me notifications?',
     a: <>Only if you turn them on: one when your stack of {CAP} is full, never between 22:00 and 08:00 in your time zone. The timer gives up to {TIMER_PACKS_PER_DAY} packs a day, so leaving a tab open all day brings nothing more.</>,

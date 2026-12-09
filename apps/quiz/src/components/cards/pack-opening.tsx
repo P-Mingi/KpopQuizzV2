@@ -16,6 +16,7 @@ import { analytics } from '@/lib/analytics';
 import {
   FINISH_COLORS, MULTI, SPOT_GLOW, TEAR, TEAR_COLORS, multiDelays, multiDoneAfter, multiFlipAfter, multiOrder, rarityIndex, revealPlan, summaryPlan, warnLevel,
 } from '@/lib/cards/opening-plan';
+import { AD_KEPT_PACK_LINE } from '@/lib/cards/ads';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { slugOf } from '@/lib/cards/kc-idol';
@@ -67,6 +68,8 @@ export interface OpeningProps {
   /** The server's headline for the summary ("3 new cards for your collection") and what the copies are worth in shards; computed here when absent. */
   headline?: string;
   copiesShards?: number;
+  /** ADS-READY-1: the pack used kept shards (OpenedPack.bound): the summary says the cards stay with the player. */
+  kept?: boolean;
   /** The Full Art odds in percent (the stamp says "0.3% of cards"). null or absent: the stamp says only FULL ART. */
   fullArtOdds?: number | null;
   /** Called when the player leaves the screen; `then` says what comes next. */
@@ -107,7 +110,7 @@ function PackFace({ id, look, golden, dealt }: { id: string; look: PackLook; gol
   );
 }
 
-export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, golden: goldenProp, goldenPacks = 0, finished = [], headline, copiesShards, fullArtOdds = null, onClose, demo, cardHref }: OpeningProps): React.ReactElement {
+export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, golden: goldenProp, goldenPacks = 0, finished = [], headline, copiesShards, kept = false, fullArtOdds = null, onClose, demo, cardHref }: OpeningProps): React.ReactElement {
   const ctx = useCards();
   const router = useRouter();
   const rows = useMemo(
@@ -667,6 +670,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
         {(phase === 'grid' || (phase === 'summary' && multi)) ? (
           <>
             <div className="ov-title" id="m-title" aria-live="polite">{phase === 'summary' ? title : `${len} cards`}</div>
+            {phase === 'summary' && kept ? <p className="kept-line" data-testid="cards-kept-line">{AD_KEPT_PACK_LINE}</p> : null}
             <div className={`mgrid${dealt ? ' dealt' : ''}${turned ? ' flip' : ''}${phase === 'summary' && spot ? ' spot' : ''}`} id="mgrid" ref={gridRef} style={{ '--spot': SPOT_GLOW[bestRarity] } as Vars}>
               {order.map((o, pos) => {
                 const x = o.row.card;
@@ -733,6 +737,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
               <span className="tot">Best: <b className={`rt-${RARITIES[best]}`}>{RARITY_LABEL[RARITIES[best]!]}</b></span>
               {newPanos.length && !demo ? <span className="tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             </div>
+            {kept && !demo ? <p className="kept-line" data-testid="cards-kept-line">{AD_KEPT_PACK_LINE}</p> : null}
             {meet ? <p className="meet" id="meet-idol"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
             {panoSum}
           </>

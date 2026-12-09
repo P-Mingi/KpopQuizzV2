@@ -34,7 +34,7 @@ const ERRORS: Record<string, string> = {
   network: 'The connection dropped. Try again.', failed: 'Something went wrong. Try again.',
 };
 
-interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; extra: Partial<Pick<OpeningInput, 'golden' | 'goldenPacks' | 'finished' | 'headline' | 'copiesShards'>> }
+interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; extra: Partial<Pick<OpeningInput, 'golden' | 'goldenPacks' | 'finished' | 'headline' | 'copiesShards' | 'kept'>> }
 
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
@@ -85,7 +85,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       const cards = inp.cards as unknown as OpenedCard[];
       // The source names the pack in the opening's step line (the prototype's #ov-step: "Pack of the day", "Pack bought with shards").
       const source: OpeningSource = spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.kind === 'theme' && spec.from === 'shards' ? 'shards' : 'stock';
-      setDealt({ cards, source, demo: false, extra: { golden: inp.golden, goldenPacks: inp.goldenPacks, finished: inp.finished, headline: inp.headline, copiesShards: inp.copiesShards } });
+      setDealt({ cards, source, demo: false, extra: { golden: inp.golden, goldenPacks: inp.goldenPacks, finished: inp.finished, headline: inp.headline, copiesShards: inp.copiesShards, ...(inp.kept ? { kept: true } : {}) } });
       return;
 
     })();

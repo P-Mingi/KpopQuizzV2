@@ -470,6 +470,9 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .turner{position:absolute;z-index:20;pointer-events:none;transition:transform .7s cubic-bezier(.45,.05,.3,1),filter .7s;box-shadow:0 18px 36px rgba(26,23,20,.18)}
 .bvc .adslot{margin-top:28px;display:grid;place-items:center;gap:6px;min-height:110px;border:1px dashed var(--border-h);border-radius:12px;color:var(--txt2);font-size:13px;text-align:center;padding:12px}
 .bvc .adslot b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+/* the real banner: a visible label, and at least 48px (56px here) between the page buttons and the box, label included */
+.bvc .ad-banner{margin-top:56px;text-align:center}
+.bvc .ad-banner-lbl{display:block;margin-bottom:6px;font-size:12px;line-height:16px;letter-spacing:.06em;color:var(--txt2)}
 /* ---------- detail ---------- */
 .bvc .dt{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;overflow:auto;background:rgba(26,23,20,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .bvc .dt[hidden]{display:none}
@@ -1015,7 +1018,6 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
   .bvc .pill{padding:0 9px}
 }
 @media (max-width:420px){
-  .bvc #pill-shards{display:none}
   .bvc .kc-word{font-size:21px}
 }
 .bvc .iconbtn .dot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
@@ -1350,14 +1352,58 @@ html.rm .bvc .c-rim{animation:none}
 .bvc .c-soon{position:absolute;left:0;right:0;top:20%;display:flex;flex-direction:column;align-items:center;gap:1.4cqi;color:rgba(255,255,255,.88);font-family:var(--f-mono);font-stretch:80%;font-size:5.6cqi;letter-spacing:.14em;text-transform:uppercase;text-align:center;z-index:1}
 .bvc .c-soon svg{width:15cqi;height:15cqi;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85;margin-bottom:2cqi}
 .bvc .c-soon b{font-weight:600}
-/* Launch polish (ads): the screen before each rewarded ad. Nothing starts until its Watch button is pressed. */
-.bvc .ad-intro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,380px);padding:22px 22px 18px;border-radius:20px;background:#fff;color:#2a1740;box-shadow:0 0 0 100vmax rgba(20,0,40,.55),0 24px 60px -12px rgba(20,0,40,.6);text-align:left}
-.bvc .ad-intro h2{margin:0 0 8px;font-size:20px;font-weight:800}
-.bvc .ad-intro p{margin:0 0 10px;font-size:15px;line-height:1.45}
-.bvc .ad-intro a{color:#B5345F;font-weight:700;text-decoration:underline}
-.bvc .ad-intro div{display:flex;gap:10px;margin-top:14px}
-.bvc .ad-intro button{flex:1;min-height:46px;border:0;border-radius:999px;font:inherit;font-weight:800;cursor:pointer;background:#f1e8f7;color:#2a1740}
-.bvc .ad-intro button:first-child{background:linear-gradient(135deg,#FF3E86,#C55BFF);color:#fff}
+/* Launch polish (ads), ADS-READY-1 (board A01): the screen before each rewarded ad. Nothing starts until its Watch button is pressed. A modal on a desktop, a
+   sheet from the bottom edge on a phone. The scrim is its own element (a tap on it closes the screen). */
+.bvc .ad-scrim{position:fixed;inset:0;z-index:79;background:rgba(26,23,20,.45)}
+.bvc .ad-intro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,460px);box-sizing:border-box;padding:26px;border-radius:24px;background:#fff;color:#2a1740;box-shadow:0 24px 60px rgba(26,23,20,.25);text-align:left;display:flex;flex-direction:column;gap:14px}
+.bvc .ad-intro h2{margin:0;padding-right:44px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.bvc .ad-intro h2:focus{outline:none}
+.bvc .ad-intro h2:focus-visible{outline:2px solid #E8457A;outline-offset:4px;border-radius:6px}
+.bvc .ad-intro p{margin:0;font-size:15.5px;line-height:1.5}
+.bvc .ad-intro .ad-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--txt2)}
+.bvc .ad-intro a{color:#B5345F;font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;min-height:32px}
+.bvc .ad-lock{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;min-height:26px;padding:3px 10px;box-sizing:border-box;border-radius:999px;background:var(--surface-alt);color:var(--txt1);font-size:12.5px;font-weight:700}
+.bvc .ad-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bvc .ad-x{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:var(--surface-alt);color:var(--txt1);display:grid;place-items:center;cursor:pointer}
+.bvc .ad-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bvc .ad-acts{display:flex;gap:10px}
+.bvc .ad-acts button{flex:1;min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;background:#f1e8f7;color:#2a1740}
+.bvc .ad-acts .ad-go{flex:1.4;background:var(--brand-btn);color:#fff;order:2}
+.bvc .ad-acts .ad-go:hover{background:var(--brand-btn-h)}
+.bvc .ad-intro button:focus-visible,.bvc .ad-intro a:focus-visible{outline:2px solid #E8457A;outline-offset:2px}
+@media (max-width:760px){
+  .bvc .ad-intro{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+  .bvc .ad-acts{flex-direction:column}
+  .bvc .ad-acts .ad-go{order:0}
+}
+/* ADS-READY-1 (board A03): the shards pill is a button that opens the wallet; on a phone it stays in the bar. */
+.bvc .pill.pillbtn{font:inherit;font-size:14px;color:var(--txt2);cursor:pointer}
+.bvc .pill.pillbtn:hover{background:var(--surface-alt)}
+.bvc .pill.pillbtn[aria-expanded="true"]{background:var(--surface-alt);border-color:var(--border-h,var(--border))}
+.bvc .pill.pillbtn:focus-visible{outline:2px solid #E8457A;outline-offset:2px}
+.bvc .walletwrap{display:inline-flex}
+.bvc .pillchip{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:3;height:20px;padding:0 7px;border-radius:10px;background:var(--g-sr,#7B3FA8);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;white-space:nowrap;pointer-events:none}
+.bvc .walletpop{position:absolute;right:0;top:calc(100% + 10px);z-index:60;width:min(430px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:0 18px 40px rgba(26,23,20,.16);display:flex;flex-direction:column;gap:12px;color:var(--txt1);text-align:left}
+.bvc .wallet-scrim{display:none}
+.bvc .walletpop .wp-h{margin:0;font-size:22px;font-weight:800}
+.bvc .walletpop .wp-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--border)}
+.bvc .walletpop .wp-ico{flex:none;width:36px;height:36px;border-radius:50%;background:var(--surface-alt);display:grid;place-items:center}
+.bvc .walletpop .wp-row.free .wp-ico{background:var(--brand-light)}
+.bvc .walletpop .wp-ico .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bvc .walletpop .wp-ico .gem{width:18px;height:18px;color:var(--g-sr)}
+.bvc .walletpop .wp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.bvc .walletpop .wp-tx b{font-size:15px}
+.bvc .walletpop .wp-msg{margin:0;padding:12px 14px;border-radius:14px;background:#FEF3C7;font-size:14px;line-height:1.45}
+.bvc .walletpop .wp-sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.bvc .walletpop ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.42}
+.bvc .walletpop .wp-links{display:flex;gap:16px;padding-top:4px;border-top:1px solid var(--border)}
+.bvc .walletpop .wp-links a{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;color:var(--brand-ink)}
+.bvc .kept-line{margin:8px 0 0;font-size:14.5px;line-height:1.45;font-weight:600;text-align:center;color:inherit}
+@media (max-width:760px){
+  .bvc .walletpop{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));gap:10px;z-index:81}
+  .bvc .wallet-scrim{display:block;position:fixed;inset:0;z-index:80;background:rgba(26,23,20,.45)}
+  .bvc .walletpop .wp-tx{font-size:13.5px}
+}
 /* Site switcher in the KpopCards bar (owner, 2026-11-23). The switcher's own rules ship with the component; here only its colours: the Cards pages are
    light only (color-scheme:light), so the switcher takes the Cards tokens, also when the visitor's theme is dark. */
 html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-surface:var(--surface-alt);--ux-raised:var(--surface);--ux-edge:var(--border);--sw-edge:var(--border);--sw-chip-hub:#1F1B17;--sw-chip-hub-ink:#fff}

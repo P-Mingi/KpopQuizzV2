@@ -5,6 +5,7 @@ import { randomInt } from 'node:crypto';
 
 import { loadCatalog } from '../cards/catalog';
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { adRewardMode } from '../cards/ad-reward';
 import { adsPerDay, bonusPerDay, cardsAdsOn, cardsBridgesOn, timerPerDay } from '../cards/flags';
 import { EDITIONS, SHARDS } from '../cards/rules';
 import { ERROR_STATUS, KC, THEME_IDS, levelOf, titleOf } from './contract';
@@ -26,6 +27,9 @@ import type {
 import type { OwnedRow, PlayerData, PlayerSummary, World } from './model';
 
 type ServiceDb = ReturnType<typeof createServiceRoleClient>;
+
+/** What an ad gives on this server (CARDS_AD_REWARD): in the state so the screens promise what the claim route delivers. */
+const adRewardNow = (): 'shards' | 'pack' => adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD });
 
 export const serverRng: Rng = (max) => randomInt(max);
 
@@ -161,6 +165,8 @@ export async function loadPlayer(c: Ctx): Promise<PlayerData> {
   const day = (data as PlayerJson).wallet.paris_day;
   const nick = await nicknameOf(c.db, c.userId);
   const p = playerFrom(data as PlayerJson, nick, [], day);
+  const kept = await loadShardsKept(c);
+  if (kept === null) p.keptUnknown = true; else p.shardsKept = kept;
   p.panos = await loadPanos(c);
   const today = new Date(c.now).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
   if (p.dailyDay) p.dailyDay = today;
@@ -173,6 +179,19 @@ export async function loadPlayer(c: Ctx): Promise<PlayerData> {
   }
   return p;
 }
+
+/** ADS-READY-1: the kept part of the wallet (cards_wallets.shards_kept, file 127), read with the service role next to cards_player (which does not return it).
+ *  A database without file 127 (no such column) answers 0. Any other failed read answers null = unknown: the page then offers no craft (the server decides which
+ *  shards pay a craft and would refuse one that kept shards cannot cover), never an error page. */
+export async function loadShardsKept(c: Ctx): Promise<number | null> {
+  try {
+    const { data, error } = await c.db.from('cards_wallets').select('shards_kept').eq('user_id', c.userId).maybeSingle();
+    if (error) return noColumn(error) ? 0 : null;
+    const v = Number((data as { shards_kept?: number } | null)?.shards_kept ?? 0);
+    return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  } catch { return null; }
+}
+const noColumn = (e: { code?: string; message?: string }): boolean => e.code === '42703' || /shards_kept/i.test(e.message ?? '') && /does not exist|schema cache/i.test(e.message ?? '');
 
 /** Lot 7: the panoramas the player holds (cards_panoramas_owned, read with the service role, paged). Only when the catalog has panoramas; a failed read, or a database
  *  without file 118, answers none (fail soft: never an error page). */
@@ -194,7 +213,7 @@ async function lobbyOf(c: Ctx, w: World, p?: PlayerData, quizDone?: boolean): Pr
   // The recording comes first: cards_player (read by loadPlayer) counts the rows it writes.
   const done = quizDone ?? (p ? false : await recordBonus(c));
   const pd = p ?? (await loadPlayer(c));
-  return lobbyState({ w, p: pd, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), bonusPerDay: bonusCap(), quizDone: done });
+  return lobbyState({ w, p: pd, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone: done });
 }
 
 /**
@@ -370,6 +389,8 @@ export async function friendRemove(c: Ctx, nickname: string) {
 interface OpenJson {
   replayed: boolean;
   packs: { id: string; pack_no: number; source: OpenRequest['source']; theme: PackKind | null; group: string | null; golden: boolean; guarantee: boolean; new_count: number;
+    /** 127: true when the pack used kept shards. */
+    bound?: boolean;
     /** Lot 7 (118): the pano_no of the panorama a card gave, and the pack's list of them. */
     panoramas?: number[];
     cards: { n: number; isNew: boolean; completesPair: boolean; golden: boolean; guarantee: boolean; pano?: number | null }[] }[];
@@ -399,7 +420,7 @@ export function openResponseFrom(w: World, j: OpenJson, state: LobbyState, retir
     const best = cards.reduce<Edition>((m, x) => (EDITION_ORDER.indexOf(x.edition) > EDITION_ORDER.indexOf(m) ? x.edition : m), 'std');
     const g = p.group ? sections.find((s) => s.id === p.group) : null;
     return { id: p.id, packNo: p.pack_no, source: p.source, theme, group: g ? groupRef(g) : null, golden: p.golden, guarantee: p.guarantee, cards, newCount: p.new_count, best,
-      ...(w.panoramas || p.panoramas ? { panoramas: (p.panoramas ?? []).map(panoOf).filter((x): x is PanoRef => x !== null) } : {}) };
+      ...(p.bound === true ? { bound: true } : {}), ...(w.panoramas || p.panoramas ? { panoramas: (p.panoramas ?? []).map(panoOf).filter((x): x is PanoRef => x !== null) } : {}) };
   });
   const all = packs.flatMap((p) => p.cards);
   const newCards = all.filter((x) => x.isNew).length;
@@ -470,7 +491,7 @@ export async function open(c: Ctx, req: OpenRequest): Promise<ApiResult<OpenResp
   });
   if (error || !data) return fail(errorOf(error?.message) ?? 'server');
   const p = await loadPlayer(c);
-  return openResponseFrom(w, data as OpenJson, lobbyState({ w, p, now: c.now, timerCap: lim.timer, adsPerDay: lim.ads, adsEnabled: cardsAdsOn(), bonusPerDay: bonusCap(), quizDone }), ownedRetired(w, p).length);
+  return openResponseFrom(w, data as OpenJson, lobbyState({ w, p, now: c.now, timerCap: lim.timer, adsPerDay: lim.ads, adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone }), ownedRetired(w, p).length);
 }
 
 export async function claim(c: Ctx, key: string, target: string): Promise<ApiResult<ClaimResponse>> {
@@ -482,7 +503,7 @@ export async function claim(c: Ctx, key: string, target: string): Promise<ApiRes
   const d = data as { replayed: boolean; target: string; packs: number; shards: number };
   const quizDone = await recordBonus(c);
   const [w, p] = await Promise.all([loadWorld(c.db, c.now), loadPlayer(c)]);
-  return { target: d.target, packs: d.packs, shards: d.shards, replayed: d.replayed, missions: missionsState(w, p, c.now), state: lobbyState({ w, p, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), bonusPerDay: bonusCap(), quizDone }) };
+  return { target: d.target, packs: d.packs, shards: d.shards, replayed: d.replayed, missions: missionsState(w, p, c.now), state: lobbyState({ w, p, now: c.now, timerCap: timerPerDay(), adsPerDay: adsPerDay(), adsEnabled: cardsAdsOn(), adReward: adRewardNow(), bonusPerDay: bonusCap(), quizDone }) };
 }
 
 export async function craft(c: Ctx, key: string, n: number): Promise<ApiResult<CraftResponse>> {
