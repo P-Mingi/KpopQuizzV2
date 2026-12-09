@@ -29,6 +29,7 @@ import { themeCounts, topicList } from '@/lib/hubs/theme-view';
 import { monthYear, pooledScore, rankByMeasuredScore } from '@/lib/hubs/hub-scores';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { loadCardsGroup } from '@/lib/cards-bridge/group';
+import { loadAlbumBlock } from '@/lib/affiliate/album-loader';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
@@ -178,6 +179,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const kpopdleCard = promos ? await promos.kpopdle : null;
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): "<group> cards". Null while off: the tree below is today's.
   const cardsCard = promos ? await promos.cards : null;
+  // ADS-READY-1 part C (NET_AFFILIATE, off, and an empty data file): the "Get the album" block, under the quiz list. Null while off: the tree below is today's.
+  const albumBlock = slots || category ? null : await loadAlbumBlock(g.slug);
   // The full published list (read fail-closed): its length is the real count.
   const published = quizzes.length;
   // SEO phase 1 (PR 15): the category hub links its 10 theme pages, each with its count of listed quizzes.
@@ -344,6 +347,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
+  // ADS-READY-1 part C: the album block joins the quizzes list only when it exists, so the tree without it gains no empty slot (o1-kpop-tree.test.ts).
+  const quizzesAndAlbum = albumBlock ? <>{quizzesBlock}{albumBlock}</> : quizzesBlock;
   const hasFk = showMastered || showAccuracy || showFans;
   // "From the community" is a group-with-quizzes block (the prototype's empty hub
   // hides the lower band; what stays there on an empty hub is today's SEO text and
@@ -507,7 +512,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
       {/* Every quiz of the group is a real, server-rendered <a href> (12 cards, the
           rest in a native <details> "Show all N"): no link lives only in <noscript>. */}
-      {topicsSection ? <>{topicsSection}{quizzesBlock}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesBlock}</> : songsBlock ? <>{quizzesBlock}{songsBlock}</> : quizzesBlock}
+      {topicsSection ? <>{topicsSection}{quizzesAndAlbum}</> : slots?.beforeQuizzes ? <>{slots.beforeQuizzes}{quizzesAndAlbum}</> : songsBlock ? <>{quizzesAndAlbum}{songsBlock}</> : quizzesAndAlbum}
 
       {plus && scored && pooled ? (
         <HubPlusFacts name={g.name} plus={plus} generation={g.generation ?? null} pooled={pooled} ranked={scored.ranked} asOf={asOf} />

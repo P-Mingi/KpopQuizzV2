@@ -6,6 +6,8 @@ import { useAnnounce, useUxToast } from '@/components/ux-v1/toast';
 import { useShellMode } from '@/components/ux-v1/use-shell-mode';
 import { refreshUxMe, useUxMe } from '@/components/ux-v1/use-ux-me';
 import { analytics, quizRunMode, readFrom } from '@/lib/analytics';
+import { QuizSideAdMount } from '@/components/ads/quiz-side-ad-mount';
+import { SIDE_AD_BUILT, sideAdComplete, sideAdStart } from '@/lib/ads/quiz-side-ad-hook';
 import { getAnonId } from '@/lib/anon-id';
 import { completeDaily, markDailyScore } from '@/lib/daily-played';
 import { recordGuestDaily } from '@/lib/guest-streak';
@@ -169,6 +171,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         dispatch({ type: 'RESUME', run: saved.run, now: Date.now() });
         runMode.current = 'resume';
         analytics.gameStart({ game: 'quiz', mode: 'resume', kind: saved.run.quizType });
+        sideAdStart(quiz.id, 'resume');
         toast(`Back at question ${saved.run.questionIndex + 1}`);
       }
     }
@@ -281,6 +284,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       dispatch({ type: 'START', questions: ch ? ch.questions : data.questions, settings, quizType: ((data.quiz_type as QuizType) ?? quiz.quizType) });
       runMode.current = quizRunMode({ challenge: Boolean(ch), daily: new URLSearchParams(window.location.search).get('daily') === 'quiz', relaxed: useRelaxed });
       analytics.gameStart({ game: 'quiz', mode: runMode.current, kind: (data.quiz_type as QuizType) ?? quiz.quizType, from: readFrom() });
+      sideAdStart(quiz.id, runMode.current);
       window.scrollTo(0, 0);
     } catch {
       toast("Couldn't load the questions. Try again.");
@@ -357,6 +361,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     setSaving(false);
     savingRef.current = false;
     analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
+    sideAdComplete(quiz.id, runMode.current);
     window.scrollTo(0, 0);
     clearContinueRun(quiz.id);
     announce(`Quiz finished. ${state.score} out of ${max}.${percentile !== null ? ` You beat ${percentile} percent of players.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
@@ -597,6 +602,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           />
         ) : null}
       </div>
+      {SIDE_AD_BUILT ? <QuizSideAdMount quizId={quiz.id} phase={phase} /> : null}
       {ui ? (
         <ui.ConfirmSheet
           open={confirmOpen}
