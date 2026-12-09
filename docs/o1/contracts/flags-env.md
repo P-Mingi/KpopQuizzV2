@@ -128,3 +128,22 @@ values are set by the owner at launch. Unit tests use obviously fake literals bu
   127.0.0.1:9). Run variables `O1_ENV`, `O1_KPQ`, `O1_BRANCH_REF`, `O1_DB_URL`, `O1_MIGRATION_LOG` belong to the run's
   scripts: app code never reads an `O1_*` variable.
 - No lane worktree has an `.env.local`.
+
+## 7. INSTA-1 (Instagram lot: kpopVerse account, panel, publishing, birthdays)
+
+Not part of the three code lists above (the contract test reads sections 3 to 5 only). Read at call time on the server, kpopquiz.org only, all off or safe by
+default. Code: `apps/quiz/src/lib/insta/flags.ts` (lane A). The Instagram token is read in one module only, `lib/insta/env.ts` (lane D). Lanes B, C and D append
+their own lines to this block.
+
+| name | kind | default | when on or set | when off or unset |
+|---|---|---|---|---|
+| `INSTA_ENABLED` | flag | off | the panel `/admin/insta` and the Instagram crons run | no panel, every insta cron answers `{ ok: true, skipped: 'disabled' }` and touches nothing |
+| `BIRTHDAYS_IMPORT` | flag | off | with `INSTA_ENABLED`: the weekly cron `/api/cron/insta-birthdays` imports idol birthdays (Wikidata, checked on MusicBrainz) into the closed table `idol_birth_facts` | the cron answers `skipped: 'disabled'` |
+| `INSTA_MODE` | value | `kit` | `api`: the publish cron may call Meta (still subject to the dry run and the pause) | `kit` (or anything else): Meta is never called, the panel gives the kit to download |
+| `INSTA_DRY_RUN` | value | on | `0` is the only value that ends the dry run (and `insta_settings.dry_run` must be false too) | everything runs except the two Meta write calls |
+| `INSTA_AI_DRAFTS` | flag | off in code (the owner sets 1 at the merge, decision of 2026-12-07) | the "Brouillon IA" button fills an article title and summary | the button is hidden |
+| `INSTA_AI_MONTHLY_CAP` | value (USD) | 5 | AI drafts stop when the month's `insta_log.cost_usd` reaches it; the panel says so | cap of 5 |
+| `INSTA_HANDLE` | value | unset | the account name the owner chose (panel links only; the visuals always say "kpopVerse") | links without a name |
+| `INSTA_IG_USER_ID`, `INSTA_ACCESS_TOKEN` | secret | unset | set by the owner only (Sensitive, Production only); lane D reads them in `lib/insta/env.ts` | no Meta call |
+
+Database switches (not environment): `insta_settings.paused` (true by default, the general pause) and `insta_settings.dry_run` (true by default).
