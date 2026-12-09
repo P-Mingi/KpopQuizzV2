@@ -25,6 +25,10 @@ export const TOLERANCE = 48;
 export const MAX_DIFF_PERCENT = 2;
 /** Each pixel may match any pixel within this many pixels of the other image (sub-pixel anti-aliasing and glyph placement differ between Chrome and resvg). */
 export const RADIUS = 2;
+/** The whole-image share hides a local defect (one cell of text that wraps differently moves about 1% of the pixels). The image is also cut into BLOCK x BLOCK pixel
+ *  blocks and a case fails when any block has more than MAX_BLOCK_PERCENT of its pixels differing. Calibrated on the validated templates (worst block 7% or less). */
+export const BLOCK = 120;
+export const MAX_BLOCK_PERCENT = 20;
 
 const PROTOTYPE = '/Users/louis/IT/Dev/projects/KpopQuizzV2/Claude outputs/insta/prototype';
 const DEFAULT_OUT = '/Users/louis/IT/Dev/projects/KpopQuizzV2/Claude outputs/insta-1-captures';
@@ -127,9 +131,9 @@ async function raw(png: Buffer): Promise<{ data: Buffer; width: number; height: 
   return { data, width: info.width, height: info.height };
 }
 
-export interface Result { id: string; board: string; template: string; width: number; height: number; differing: number; total: number; percent: number; pass: boolean }
+export interface Result { id: string; board: string; template: string; width: number; height: number; differing: number; total: number; percent: number; pass: boolean; worstBlockPercent: number }
 
-export async function compare(boardPng: Buffer, mine: Buffer): Promise<{ differing: number; total: number; mask: Buffer; width: number; height: number }> {
+export async function compare(boardPng: Buffer, mine: Buffer): Promise<{ differing: number; total: number; mask: Buffer; width: number; height: number; worstBlockPercent: number }> {
   const a = await raw(boardPng);
   const b = await raw(mine);
   if (a.width !== b.width || a.height !== b.height) throw new Error(`size mismatch ${a.width}x${a.height} vs ${b.width}x${b.height}`);
@@ -154,17 +158,20 @@ export async function compare(boardPng: Buffer, mine: Buffer): Promise<{ differi
     return best;
   };
   let differing = 0;
+  const bw = Math.ceil(w / BLOCK);
+  const blocks = new Array<number>(bw * Math.ceil(h / BLOCK)).fill(0);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const p = (y * w + x) * 3;
       const i = (y * w + x) * 4;
       const direct = Math.max(Math.abs(a.data[i]! - b.data[i]!), Math.abs(a.data[i + 1]! - b.data[i + 1]!), Math.abs(a.data[i + 2]! - b.data[i + 2]!));
       const d = direct <= TOLERANCE ? direct : Math.max(near(a.data, b.data, x, y), near(b.data, a.data, x, y));
-      if (d > TOLERANCE) { differing++; mask[p] = 220; mask[p + 1] = 20; mask[p + 2] = 60; }
+      if (d > TOLERANCE) { differing++; blocks[Math.floor(y / BLOCK) * bw + Math.floor(x / BLOCK)]!++; mask[p] = 220; mask[p + 1] = 20; mask[p + 2] = 60; }
       else { const g = 255 - Math.min(60, direct); mask[p] = g; mask[p + 1] = g; mask[p + 2] = g; }
     }
   }
-  return { differing, total: a.width * a.height, mask, width: a.width, height: a.height };
+  const worst = Math.max(...blocks);
+  return { differing, total: a.width * a.height, mask, width: a.width, height: a.height, worstBlockPercent: Math.round((worst / (BLOCK * BLOCK)) * 10000) / 100 };
 }
 
 async function sideBySide(boardPng: Buffer, mine: Buffer, mask: Buffer, w: number, h: number): Promise<Buffer> {
@@ -195,7 +202,7 @@ export async function runComparison(only: readonly string[] | null, outDir: stri
       try { mine = await renderPng(c.spec); } catch (e) { console.log(`ERROR ${c.id}: ${(e as Error).message.split("\n")[0]}`); continue; }
       const r = await compare(boardPng, mine);
       const percent = Math.round((r.differing / r.total) * 10000) / 100;
-      results.push({ id: c.id, board: c.board, template: c.spec.template, width: size.width, height: size.height, differing: r.differing, total: r.total, percent, pass: percent <= MAX_DIFF_PERCENT });
+      results.push({ id: c.id, board: c.board, template: c.spec.template, width: size.width, height: size.height, differing: r.differing, total: r.total, percent, pass: percent <= MAX_DIFF_PERCENT && r.worstBlockPercent <= MAX_BLOCK_PERCENT, worstBlockPercent: r.worstBlockPercent });
       if (out) {
         writeFileSync(join(out, `${c.id}.png`), await sideBySide(boardPng, mine, r.mask, r.width, r.height));
         writeFileSync(join(out, `${c.id}.template.png`), mine);
@@ -214,9 +221,9 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const only = onlyArg >= 0 ? argv[onlyArg + 1]!.split(',') : null;
   const out = outArg >= 0 ? resolve(argv[outArg + 1]!) : DEFAULT_OUT;
   if (!existsSync(PROTOTYPE)) throw new Error(`prototype folder not found: ${PROTOTYPE}`);
-  console.log(`threshold: a pixel differs above ${TOLERANCE}/255 on any channel; a case passes at ${MAX_DIFF_PERCENT}% differing pixels or less`);
+  console.log(`threshold: a pixel differs above ${TOLERANCE}/255 on any channel; a case passes at ${MAX_DIFF_PERCENT}% differing pixels or less and no ${BLOCK}px block above ${MAX_BLOCK_PERCENT}%`);
   const results = await runComparison(only, out);
-  for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.id.padEnd(18)} board ${r.board.padEnd(26)} ${r.width}x${r.height} diff ${r.percent.toFixed(2)}% (${r.differing}/${r.total})`);
-  writeFileSync(join(out, 'results.json'), JSON.stringify({ tolerance: TOLERANCE, maxDiffPercent: MAX_DIFF_PERCENT, results }, null, 2));
+  for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.id.padEnd(18)} board ${r.board.padEnd(26)} ${r.width}x${r.height} diff ${r.percent.toFixed(2)}% (${r.differing}/${r.total}) worst ${BLOCK}px block ${r.worstBlockPercent.toFixed(2)}%`);
+  writeFileSync(join(out, 'results.json'), JSON.stringify({ tolerance: TOLERANCE, maxDiffPercent: MAX_DIFF_PERCENT, block: BLOCK, maxBlockPercent: MAX_BLOCK_PERCENT, results }, null, 2));
   if (results.some((r) => !r.pass)) process.exit(1);
 }

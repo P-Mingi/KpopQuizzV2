@@ -61,6 +61,6 @@ export function judge(asset: InstaAssetRow): void {
 /** The photo of the slot as a data URI (resized, metadata dropped), after the guard. */
 export async function photoFromAsset(asset: InstaAssetRow, bytes: Uint8Array): Promise<PhotoInput> {
   judge(asset);
-  const jpeg = await sharp(Buffer.from(bytes)).rotate().resize({ width: 1080, height: 1080, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 86 }).toBuffer();
+  const jpeg = await sharp(Buffer.from(bytes), { limitInputPixels: 40_000_000 }).rotate().resize({ width: 1080, height: 1080, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 86 }).toBuffer();
   return { dataUri: `data:image/jpeg;base64,${jpeg.toString('base64')}`, credit: creditLineOf(asset) };
 }

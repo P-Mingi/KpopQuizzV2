@@ -7,7 +7,7 @@ import { INPUT, LABEL, HINT } from './ui';
 const MAX = 2200;
 const MAX_TAGS = 5;
 // The same marks lane B's lint refuses (em dash, en dash, ellipsis, emoji). The server re-checks everything, including numbers without a source.
-const FORBIDDEN = /[—–…]|\.\.\.|\p{Extended_Pictographic}|\u{FE0F}/u;
+const FORBIDDEN = /[\u2014\u2013\u2026]|\.\.\.|\p{Extended_Pictographic}|\u{FE0F}/u;
 
 /** The caption box with its live checks. Advice only: the save action runs the real lint. */
 export function CaptionEditor({ initial }: { initial: string }): React.ReactElement {

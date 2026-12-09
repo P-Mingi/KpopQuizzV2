@@ -111,6 +111,8 @@ export async function patchPost(db: Db, id: number, statuses: readonly PostStatu
 export async function editPost(db: Db, id: number, patch: PostPatch): Promise<InstaPostRow | null> {
   return patchPost(db, id, ['draft', 'to_approve', 'scheduled', 'failed'], {
     ...patch, status: 'draft', approved_by: null, approved_at: null, claim_token: null, claimed_at: null, media_ready: patch.media_ready ?? false,
+    // A staged Meta container holds the OLD content: it must never be published after an edit.
+    ig_container_id: null, ig_child_ids: [], attempts: 0, next_attempt_at: null, last_error: null,
   });
 }
 

@@ -25,6 +25,7 @@
 -- Verify: select count(*) from information_schema.role_table_grants where table_schema = 'public' and table_name like 'insta_%' and grantee in ('anon','authenticated');   expect 0
 -- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'insta_%';   expect false
 -- Verify: select public, file_size_limit from storage.buckets where id = 'insta-media';   expect false | 15728640
+-- Verify: select count(*) from pg_policy where polrelid = 'storage.objects'::regclass and (pg_get_expr(polqual, polrelid) like '%insta-media%' or pg_get_expr(polwithcheck, polrelid) like '%insta-media%');   expect 0
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
 do $c001$

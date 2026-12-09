@@ -123,6 +123,8 @@ async function templates(): Promise<Array<{ id: string; label: string; file: str
   mkdirSync(dir, { recursive: true });
   const out: Array<{ id: string; label: string; file: string }> = [];
   const put = async (id: string, label: string, png: Buffer): Promise<void> => { writeFileSync(join(dir, `${id}.png`), png); out.push({ id, label, file: `templates/${id}.png` }); };
+  await put('quiz-answers', 'Quiz, diapo des réponses (sans planche : à valider par le propriétaire)', await renderPng(SAMPLES.quizAnswers));
+  await put('dle-story', 'Kpopdle, Story (sans planche : à valider par le propriétaire)', await renderPng(SAMPLES.dleStory));
   const photo = await PHOTO_PNG();
   const bday = SAMPLES.birthday as { template: 'birthday'; input: Record<string, unknown> };
   await put('birthday-photo', 'Anniversaire bday-2, version photo (photo inventée, crédit)', await renderPng({ template: 'birthday', input: { ...bday.input, slot: { mode: 'photo', photo: { dataUri: photo, credit: 'Photo: Invented Author, CC BY, via Wikimedia Commons' } } } } as never));
@@ -178,7 +180,7 @@ async function main(): Promise<void> {
   writeFileSync(join(OUT, 'axe.json'), `${JSON.stringify({ rule: 'serious and critical only, axe-core as in e2e/ux-v1/helpers/a11y.ts runAxe', pages: axe }, null, 2)}\n`);
 
   const tpl = await templates();
-  type Cmp = { id: string; board: string; percent: number; pass: boolean };
+  type Cmp = { id: string; board: string; percent: number; pass: boolean; worstBlockPercent?: number };
   const results: Cmp[] = existsSync(join(OUT, 'results.json')) ? (JSON.parse(readFileSync(join(OUT, 'results.json'), 'utf8')) as { results: Cmp[] }).results : [];
   const files = readdirSync(OUT);
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -195,7 +197,8 @@ async function main(): Promise<void> {
 <div class="grid">${shots.map((s) => `<figure><figcaption>${esc(s.title)}, ${s.width} px</figcaption><img src="${s.file}" alt="${esc(s.title)} à ${s.width} pixels" loading="lazy"></figure>`).join('')}</div>
 <h2>Gabarits contre leur planche</h2>
 <p>Chaque image : planche du prototype | gabarit | différence. Seuil fixe imprimé par render-compare.mts.</p>
-<table><tr><th>Gabarit</th><th>Planche</th><th>Écart</th><th>Seuil</th></tr>${results.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.board)}</td><td>${r.percent}%</td><td>${r.pass ? 'sous le seuil' : 'AU-DESSUS'}</td></tr>`).join('')}</table>
+<table><tr><th>Gabarit</th><th>Planche</th><th>Écart</th><th>Pire bloc de 120 px</th><th>Seuil</th></tr>${results.map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.board)}</td><td>${r.percent}%</td><td>${r.worstBlockPercent ?? ''}%</td><td>${r.pass ? 'sous le seuil' : 'AU-DESSUS'}</td></tr>`).join('')}</table>
+<p>Deux seuils : 2 % des pixels sur l'image entière, et 20 % dans aucun bloc de 120 px (un texte qui passe à la ligne autrement fait peu sur l'image entière mais beaucoup dans son bloc). Les polices sont les mêmes des deux côtés (substituts), donc la comparaison prouve la mise en page, pas le dessin de Caveat, Gaegu et Fraunces.</p>
 <div class="grid">${results.map((r) => `<figure><figcaption>${esc(r.id)} (${esc(r.board)}) : ${r.percent}%</figcaption><img src="${r.id}.png" alt="${esc(r.id)} à côté de sa planche ${esc(r.board)}" loading="lazy"></figure>`).join('')}</div>
 <h2>Gabarits sans planche validée, et variantes</h2>
 <div class="grid">${[...files.filter((f) => f.endsWith('.template.png') && !results.some((r) => `${r.id}.template.png` === f)).map((f) => ({ label: f.replace('.template.png', ''), file: f })), ...tpl].map((t) => `<figure><figcaption>${esc(t.label)}</figcaption><img src="${t.file}" alt="${esc(t.label)}" loading="lazy"></figure>`).join('')}</div>

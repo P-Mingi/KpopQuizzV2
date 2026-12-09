@@ -185,6 +185,14 @@ describe('photo slot: rights guard', () => {
   });
 });
 
+describe('photo slot: decode bomb', () => {
+  it('refuses a small flat PNG that would decode to more than 40 million pixels', async () => {
+    const bomb = await sharp({ create: { width: 7000, height: 7000, channels: 3, background: '#ffffff' } }).png({ compressionLevel: 9 }).toBuffer();
+    expect(bomb.length).toBeLessThan(1_000_000);
+    await expect(photoFromAsset(asset(), bomb)).rejects.toThrow(/pixel/i);
+  }, 30_000);
+});
+
 describe('kit and Canva export (real renderer, one cheap card)', () => {
   it('the kit holds a JPEG per slide and the caption; the Canva export PNGs with the caption', async () => {
     const post = like('debate', DEBATE, 'story');

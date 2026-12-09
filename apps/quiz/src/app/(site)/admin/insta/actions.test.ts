@@ -128,6 +128,15 @@ describe('approval and the caption', () => {
   });
 });
 
+describe('unscheduling', () => {
+  it('clears a staged Meta container, so a re-approval stages the new content', async () => {
+    db.tables.insta_posts!.push(row({ status: 'scheduled', scheduled_at: '2099-01-01T12:00:00.000Z', ig_container_id: 'c9', ig_child_ids: ['c7', 'c8'], attempts: 2, last_error: 'x' }));
+    const r = await actions.unscheduleAction(IDLE, fd({ postId: '1' }));
+    expect(r.ok).toBe(true);
+    expect(db.tables.insta_posts![0]).toMatchObject({ status: 'to_approve', ig_container_id: null, ig_child_ids: [], attempts: 0, last_error: null });
+  });
+});
+
 describe('explainer slides written in the panel', () => {
   it('saves the slides the owner wrote (up to 4), sends the post back to draft, and refuses a slide with no text', async () => {
     const ex = { type: 'explainer', topic: '', slides: [], source: { name: 'Invented', url: 'https://example.org/a' }, hubPath: 'kpopquiz.org', image: null, draftedBy: 'owner' };

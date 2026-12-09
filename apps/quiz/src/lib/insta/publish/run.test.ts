@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { builtInRightsGate } from './guard';
 import { runPublisher } from './run';
-import { DEFAULT_SETTINGS, FAKE_TOKEN, fakeInstagram, seedPost, testDb } from './testkit';
+import { approvePost, editPost, getPost, transitionPost } from '../store';
+
+import { DEFAULT_SETTINGS, FAKE_TOKEN, attachApprovedMedia, fakeInstagram, seedPost, testDb } from './testkit';
 
 import type { PublishDeps } from './run';
 import type { FakeInstagram, TestDb } from './testkit';
@@ -82,6 +84,36 @@ describe('publisher: the normal path', () => {
     expect((await runPublisher(deps())).outcome).toBe('published');
     expect(ig.publishCalls()).toBe(1);
     expect(ig.calls.filter((c) => c === 'createImageContainer')).toHaveLength(1);
+  });
+
+  it('a post edited after its container was staged never publishes the old content: the edit clears the container, the next run stages a new one with the new caption', async () => {
+    seedPost(db, { scheduled_at: new Date(db.clock.t + 30 * 60_000).toISOString() });
+    expect((await runPublisher(deps())).outcome).toBe('staged');
+    const oldContainer = post().ig_container_id;
+    expect(oldContainer).toBeTruthy();
+    // The owner edits the caption, then approves again (the panel's sequence).
+    expect(await editPost(db.client, 1, { caption: 'Edited caption after staging #kpopquiz' })).toMatchObject({ ig_container_id: null, ig_child_ids: [], attempts: 0 });
+    attachApprovedMedia(db, post(), 1);
+    expect(await transitionPost(db.client, 1, ['draft'], 'to_approve')).not.toBeNull();
+    expect(await approvePost(db.client, 1, 'admin-1', new Date(db.clock.t + 30 * 60_000).toISOString(), db.clock.now())).toMatchObject({ status: 'scheduled', ig_container_id: null });
+    db.clock.t += 31 * 60_000;
+    expect((await runPublisher(deps())).outcome).toBe('published');
+    expect(ig.calls.filter((c) => c === 'createImageContainer')).toHaveLength(2);
+    expect(ig.media[0]?.caption).toBe('Edited caption after staging #kpopquiz');
+    expect((await getPost(db.client, 1))?.ig_container_id).not.toBe(oldContainer);
+  });
+
+  it('a Meta status the client does not know (UNKNOWN) keeps the container and retries: a Story is never staged twice', async () => {
+    seedPost(db, { format: 'story', post_type: 'kpopdle', caption: '', payload: { type: 'kpopdle' } as never, scheduled_at: new Date(db.clock.t + 30 * 60_000).toISOString() });
+    expect((await runPublisher(deps())).outcome).toBe('staged');
+    const id = post().ig_container_id as string;
+    ig.containers.get(id)!.status = 'UNKNOWN' as never;
+    db.clock.t += 31 * 60_000;
+    const r = await runPublisher(deps());
+    expect(r.outcome).toBe('failed');
+    expect(post()).toMatchObject({ ig_container_id: id, attempts: 1, claim_token: null });
+    expect(ig.calls.filter((c) => c === 'createStoryContainer')).toHaveLength(1);
+    expect(ig.publishCalls()).toBe(0);
   });
 
   it('does not pick a slot more than 45 minutes ahead, a manual post, or a post that is not scheduled', async () => {

@@ -133,7 +133,9 @@ async function work(d: PublishDeps, post: InstaPostRow, now: Date): Promise<RunR
     if (post.ig_container_id) {
       const st = await d.meta.containerStatus(post.ig_container_id);
       if (st.status === 'PUBLISHED') return await markPublished(d, post, await findPublishedMedia(d, post));
-      if (st.status === 'ERROR' || st.status === 'EXPIRED' || st.status === 'UNKNOWN') {
+      // UNKNOWN is a status Meta did not name: not proof the container is dead. Keep it, count an attempt, retry later (3 attempts end it).
+      if (st.status === 'UNKNOWN') return await failAttempt(d, post, `container_${st.raw ?? st.status}`, 'container_error');
+      if (st.status === 'ERROR' || st.status === 'EXPIRED') {
         // A new container replaces a dead one only after the recent-media match found nothing.
         const found = await findPublishedMedia(d, post);
         if (found) return await markPublished(d, post, found);
@@ -251,7 +253,7 @@ async function publishStep(d: PublishDeps, post: InstaPostRow, now: Date): Promi
       return res('waiting', 'container_in_progress', post.id);
     }
     if (st.status === 'PUBLISHED') return await markPublished(d, post, await findPublishedMedia(d, post));
-    return await failAttempt(d, post, `container_${st.raw ?? st.status}`, 'container_error', true);
+    return await failAttempt(d, post, `container_${st.raw ?? st.status}`, 'container_error', st.status === 'ERROR' || st.status === 'EXPIRED');
   }
   // The quota of Meta, read before each post.
   const q = await d.meta.publishingLimit();

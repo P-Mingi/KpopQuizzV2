@@ -16,9 +16,9 @@ function Cell({ c, accent }: { c: ExplainerCell; accent: string }): ReactElement
   const beat = c.kind === 'beat';
   const box = final ? { background: accent, color: '#fff' } : beat ? { border: `2px solid ${accent}`, background: '#FFE3EC', color: '#8A93A6' } : { border: '2px solid #D5DEEA', color: '#8A93A6' };
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: CELL_W, height: 132, borderRadius: 10, padding: '8px 10px', boxSizing: 'border-box', fontWeight: 800, fontSize: 15, ...box }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: CELL_W, height: 132, borderRadius: 10, padding: '8px 6px 8px 10px', boxSizing: 'border-box', fontWeight: 800, fontSize: 15, ...box }}>
       <div style={{ display: 'flex' }}>{c.day}</div>
-      {c.note ? <div style={{ display: 'flex', fontFamily: 'Caveat', fontWeight: 700, fontSize: hs(final ? 30 : 26), lineHeight: 1, marginTop: 10, whiteSpace: 'nowrap', color: final ? '#fff' : accent }}>{c.note}</div> : null}
+      {c.note ? <div style={{ display: 'flex', fontFamily: 'Caveat', fontWeight: 700, fontSize: hs(final ? 30 : 26), lineHeight: 1, marginTop: 10, color: final ? '#fff' : accent }}>{c.note}</div> : null}
     </div>
   );
 }

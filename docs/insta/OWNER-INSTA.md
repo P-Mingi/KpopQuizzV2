@@ -18,6 +18,7 @@ Tout est éteint par défaut. Rien ne change sur les sites tant que tu n'allumes
 | `INSTA_GRAPH_VERSION` | valeur | facultatif, `v23.0` par défaut | version de l'API |
 | `INSTA_AI_DRAFTS` | drapeau | `1` | bouton "Brouillon IA" des articles (décision du 7 décembre) |
 | `INSTA_AI_MONTHLY_CAP` | valeur | `5` par défaut (USD) | plafond mensuel des brouillons IA |
+| `INSTA_AI_MODEL` | valeur | facultatif, `anthropic/claude-haiku-4.5` par défaut | modèle des brouillons IA |
 | `AI_GATEWAY_API_KEY` | secret | seulement si l'authentification du projet ne suffit pas | passerelle IA de Vercel |
 | `BIRTHDAYS_IMPORT` | drapeau | `1` | import hebdomadaire des anniversaires (a besoin de `INSTA_ENABLED`) |
 
@@ -35,19 +36,19 @@ Pose les secrets en Production seulement, avec la case Sensitive.
 ## Étape 2. Créer l'app Meta et te mettre testeur
 
 1. Va sur developers.facebook.com avec ton compte.
-2. Créer une app. Cas d'usage : Autre. Type : Business. Nom : "kpopquiz publisher".
+2. Créer une app. Cas d'usage : Autre. Type : Business. Nom : "kpopquiz publisher". Email de contact : `hello@kpopquiz.org`.
 3. Ne publie pas l'app. Elle reste en mode développement.
 4. Ajoute le produit Instagram, puis "API setup with Instagram business login".
 5. Garde les permissions `instagram_business_basic`, `instagram_business_content_publish` et `instagram_business_manage_insights`. Retire les commentaires et les messages si l'écran le permet.
 6. Réglages de base de l'app : mets l'adresse de la page de confidentialité de kpopquiz.org.
-7. "Add account" : ajoute ton compte Instagram. Cela te rend testeur. Si Instagram affiche une invitation de testeur, accepte-la dans Instagram.
+7. "Add account" : ajoute ton compte Instagram. Cela te rend testeur. Si Instagram affiche une invitation de testeur, accepte-la dans Instagram : Réglages, Sites web et apps (Website permissions, Apps and websites), Invitations de testeur. Les noms exacts de ces menus peuvent changer : vérifie à l'écran.
 
 ## Étape 3. Générer le jeton
 
 1. Sur le même écran, "Generate access tokens", puis "Generate token".
 2. Connecte-toi à Instagram quand on te le demande.
 3. Copie le jeton une seule fois, et va tout de suite à l'étape 4.
-4. Note l'identifiant numérique du compte que l'écran affiche.
+4. Note l'identifiant numérique du compte que l'écran affiche. Le panneau n'a pas de bouton "Vérifier la connexion" : tu lis cet identifiant sur l'écran de Meta et tu le colles dans `INSTA_IG_USER_ID`.
 
 ## Étape 4. Poser les variables dans Vercel
 
@@ -152,6 +153,13 @@ Du plus rapide au plus lent :
 ## Le jeton
 
 Il dure 60 jours. Le panneau montre son âge, orange à 45 jours, rouge à 52. Tous les 50 jours : App Dashboard, Instagram, API setup, Generate token, colle-le dans `INSTA_ACCESS_TOKEN`, mets à jour `INSTA_TOKEN_SET_ON`, redéploie. Compte 2 minutes.
+
+## Décision à prendre : les polices des visuels
+
+Les visuels utilisent des polices de remplacement du dépôt : DM Sans à la place de Caveat et de Gaegu, Unbounded 700, Gelasio à la place de Fraunces. Les captures prouvent la mise en page, pas le dessin des polices d'origine. Deux choix :
+
+1. Accepter les polices de remplacement pour le lancement.
+2. Ajouter les fichiers OFL d'origine (Caveat 600 et 700, Gaegu, Fraunces) dans `apps/quiz/public/fonts/og/`, ajouter leur licence à côté, déclarer les fichiers dans `apps/quiz/src/lib/insta/render/fonts.ts`, puis régénérer `apps/quiz/src/lib/insta/render/kerning-data.ts` avant le lancement. Un agent peut le faire une fois les fichiers posés par toi.
 
 ## Question ouverte
 

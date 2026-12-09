@@ -19,6 +19,8 @@ import type { NewAsset } from '@/lib/insta/store';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
+/** A small flat PNG can declare 16000x16000 and decode to about 1 GB: refuse anything above 40 million pixels before decoding. */
+const MAX_INPUT_PIXELS = 40_000_000;
 const MAX_BYTES = 4_000_000;
 const LICENCES = ['cc0', 'public_domain', 'cc_by', 'cc_by_sa'] as const;
 
@@ -32,6 +34,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const db = instaDb();
   // The Origin header, when the browser sends one, must be this server's own host (the session cookie is also SameSite). Checked here, after the
   // guard, as the admin lock wants (admin-lock.static.test.ts: no origin check outside a guarded function).
+  // A missing Origin is accepted on purpose: same-origin form posts and some browsers omit it, and the admin session cookie is SameSite, so a cross-site post carries no session.
   const origin = req.headers.get('origin');
   if (origin !== null) {
     let own = false;
@@ -78,9 +81,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   let height: number;
   try {
     const input = Buffer.from(await file.arrayBuffer());
-    const info = await sharp(input).metadata();
+    const info = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
     if (!['jpeg', 'png', 'webp'].includes(info.format ?? '')) return reply(false, 'Format refusé : JPEG, PNG ou WebP seulement.', 415);
-    const out = await sharp(input).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true });
+    const out = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).rotate().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true });
     jpeg = out.data;
     width = out.info.width;
     height = out.info.height;

@@ -6,6 +6,7 @@ import { adminNotFound } from '@/lib/admin/guard';
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
 import { runBirthdayImport } from '@/lib/insta/birthdays/import';
 import { birthdaysImportOn } from '@/lib/insta/flags';
+import { isProductionDeploy } from '@/lib/insta/env';
 import { instaDb, instaLive, logRun } from '@/lib/insta/store';
 
 import type { NextRequest } from 'next/server';
@@ -27,6 +28,8 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   const skip = cronForSite(['kpop']);
   if (skip) return skip;
   if (!birthdaysImportOn()) return NextResponse.json({ ok: true, skipped: 'disabled' });
+  // Preview builds never import or read feeds into the shared database (the three publishing crons do the same in cronPreflight).
+  if (!isProductionDeploy()) return NextResponse.json({ ok: true, skipped: 'not_production' });
 
   const db = instaDb();
   const runId = randomUUID();

@@ -78,7 +78,7 @@ async function placePost(c: Ctx, post: InstaPostRow, at: Date, slotId: number | 
   let row: InstaPostRow | null;
   try {
     if (post.status === 'scheduled') row = await patchPost(c.db, post.id, ['scheduled'], { scheduled_at: iso, slot_id: slotId });
-    else if (post.status === 'failed') row = await transitionPost(c.db, post.id, ['failed'], 'scheduled', { scheduled_at: iso, slot_id: slotId, attempts: 0, last_error: null, next_attempt_at: null, claim_token: null, claimed_at: null });
+    else if (post.status === 'failed') row = await transitionPost(c.db, post.id, ['failed'], 'scheduled', { scheduled_at: iso, slot_id: slotId, ig_container_id: null, ig_child_ids: [], attempts: 0, next_attempt_at: null, last_error: null, claim_token: null, claimed_at: null });
     else if (post.status === 'draft' || post.status === 'to_approve') row = await patchPost(c.db, post.id, ['draft', 'to_approve'], { scheduled_at: iso, slot_id: slotId });
     else return refused('Ce post ne peut plus être déplacé.');
   } catch (e) {
@@ -158,7 +158,7 @@ async function approveAt(c: Ctx, post: InstaPostRow, reviewed: boolean, when: 's
   const format = formatFor(post.format, ready.slides.length);
   // The one media path: the approved slides are rendered and stored NOW, with their hash. The publisher sends these files and renders nothing.
   const media = mode === 'api' ? await storeMedia(c.db, { ...post, format }) : [];
-  const patch = { media, media_ready: true, publish_mode: mode, slot_id: slotId, format };
+  const patch = { media, media_ready: true, publish_mode: mode, slot_id: slotId, format, ig_container_id: null, ig_child_ids: [], attempts: 0, next_attempt_at: null, last_error: null };
   const staged = post.status === 'draft' ? await transitionPost(c.db, post.id, ['draft'], 'to_approve', patch) : await patchPost(c.db, post.id, ['to_approve'], patch);
   if (!staged) return refused('Le post a changé entre-temps : rechargez la page.');
   let row: InstaPostRow | null;
@@ -223,7 +223,7 @@ export async function unscheduleAction(_prev: ActionState, fd: FormData): Promis
   return guarded(async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
-    const row = await transitionPost(c.db, id, ['scheduled'], 'to_approve', { scheduled_at: null, slot_id: null, approved_by: null, approved_at: null, claim_token: null, claimed_at: null });
+    const row = await transitionPost(c.db, id, ['scheduled'], 'to_approve', { scheduled_at: null, slot_id: null, approved_by: null, approved_at: null, claim_token: null, claimed_at: null, ig_container_id: null, ig_child_ids: [], attempts: 0, next_attempt_at: null, last_error: null });
     if (!row) return refused('Ce post n\'est plus programmé.');
     await audit(c.db, 'unschedule', id);
     return done('Retiré du créneau : il repasse dans « À approuver ».');

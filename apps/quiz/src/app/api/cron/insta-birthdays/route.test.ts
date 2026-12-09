@@ -35,10 +35,17 @@ beforeEach(() => {
   state.db = fakeDb({ insta_settings: [{ id: 1 }], idols: [{ id: 1, wikidata_qid: 'Q900001' }], idol_birth_facts: [], insta_log: [] });
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'kpop');
+  vi.stubEnv('VERCEL_ENV', 'production');
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('/api/cron/insta-birthdays', () => {
+  it('does nothing on a preview deployment (no database opened)', async () => {
+    vi.stubEnv('INSTA_ENABLED', '1'); vi.stubEnv('BIRTHDAYS_IMPORT', '1');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect(await (await call()).json()).toEqual({ ok: true, skipped: 'not_production' });
+    expect(state.created).toBe(0);
+  });
   it('404 without the secret, whatever the flags', async () => {
     state.authorized = false;
     vi.stubEnv('INSTA_ENABLED', '1'); vi.stubEnv('BIRTHDAYS_IMPORT', '1');

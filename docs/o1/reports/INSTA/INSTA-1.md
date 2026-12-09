@@ -64,3 +64,22 @@ Tout est dans `docs/insta/OWNER-INSTA.md` : compte, app Meta, jeton, variables V
 ## 7. Contrôle de ponctuation
 
 Recherche faite sur toutes les lignes ajoutées depuis aba75f6 (tiret long, demi-cadratin, points de suspension, emoji) : aucune trouvaille.
+
+## 8. Corrections de la relecture
+
+Bloquant
+- B1 : un post modifié après la mise en place du conteneur Meta publiait l'ancien contenu. Corrigé : `editPost` (`lib/insta/store.ts`), `unscheduleAction`, l'étape d'approbation (`approveAt`) et la branche "échec" de `placePost` (`app/(site)/admin/insta/actions.ts`) remettent `ig_container_id` à null, `ig_child_ids` à vide, `attempts` à 0, `next_attempt_at` et `last_error` à null. Tests : `publish/run.test.ts` (mise en place, modification, nouvelle approbation, le créneau publie un NOUVEAU conteneur avec la nouvelle légende) et `actions.test.ts` (retrait du créneau). Je n'ai pas ajouté le lien conteneur et empreinte des médias : il demande une colonne de plus dans le SQL 001. À décider par l'ORCH. La remise à zéro à chaque changement ferme le cas.
+
+À corriger
+- S1 : `limitInputPixels: 40_000_000` dans `app/api/admin/insta/upload/route.ts` et `compose/photo.ts`. Test : un PNG plat de 7000x7000 est refusé (`compose.test.ts`). La route répond "Image illisible" (415).
+- S2 : un statut Meta inconnu (UNKNOWN) garde le conteneur, compte une tentative et réessaie (3 tentatives au plus). Seuls ERROR et EXPIRED effacent le conteneur. Test : une Story n'est jamais mise en place deux fois.
+- S3 : `insta-ideas` et `insta-birthdays` répondent `{ ok: true, skipped: 'not_production' }` hors production. Un test par route (les tests existants posent `VERCEL_ENV=production`).
+- S4 : la cellule "MV teaser" passe maintenant à la ligne comme sur la planche (suppression de `nowrap`, marge droite de 6 px dans la cellule), "Track list" reste sur une ligne. Le comparateur a un second seuil : aucun bloc de 120 px au-dessus de 20 % de pixels différents (pires blocs mesurés : 5 à 15 %). Documenté dans `render-compare.mts` et dans `index.html`. Le surlignage sous "schedule" est à la même place que sur la planche : l'écart rouge vient du dessin des lettres. Le décalage de "7 December" (environ 8 px) n'est pas corrigé.
+- S5 : `CaptionEditor.tsx` écrit les marques interdites en échappements Unicode. La recherche des tirets longs et demi-cadratins dans `apps/quiz/src` ne trouve rien.
+- S6 : les diapos `quiz-answers` et `dle-story` sont dans `insta-captures/templates/` et listées dans `index.html`.
+- S7 : les polices sont les mêmes des deux côtés de la comparaison (substituts). Les captures prouvent la mise en page, pas le dessin de Caveat, Gaegu et Fraunces. Décision du propriétaire écrite dans `OWNER-INSTA.md` : accepter les substituts, ou poser les fichiers OFL dans `apps/quiz/public/fonts/og/`, les déclarer dans `render/fonts.ts` et régénérer `render/kerning-data.ts` avant le lancement. Rien n'a été téléchargé.
+
+Détails
+- `OWNER-INSTA.md` : `INSTA_AI_MODEL` listé, email de contact de l'app, chemin de l'invitation de testeur, note sur l'absence de bouton "Vérifier la connexion".
+- Route d'envoi : un commentaire explique pourquoi un en-tête Origin absent est accepté.
+- SQL 001 : une ligne `-- Verify:` de plus (aucune politique de `storage.objects` ne vise `insta-media`, attendu 0). Commentaire seulement, le comportement du fichier ne change pas.
