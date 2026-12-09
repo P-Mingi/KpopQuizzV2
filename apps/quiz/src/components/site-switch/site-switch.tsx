@@ -39,7 +39,7 @@ const CSS = [
   '.ux-sw[data-open] .ux-sw-btn .ux-sw-chev{transform:rotate(180deg)}',
   '.ux-sw-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;width:340px;max-width:calc(100vw - 20px);z-index:70;box-sizing:border-box;padding:8px;background:var(--ux-raised);border:1px solid var(--sw-edge);border-radius:20px;box-shadow:0 16px 40px rgba(31,27,23,.12),0 2px 8px rgba(31,27,23,.06)}',
   '.ux-sw[data-open] .ux-sw-menu{display:block}',
-  '.ux-sw-lab{margin:0;padding:8px 12px 6px;font-family:var(--font-dm-mono),"DM Mono",ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-muted)}',
+  '.ux-sw-lab{margin:0;padding:8px 12px 6px;font-family:var(--font-dm-mono),"DM Mono",ui-monospace,monospace;font-size:12.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-muted)}',
   '.ux-sw-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}',
   '.ux-sw-sep{height:1px;margin:6px 4px;border:0;background:var(--sw-edge);list-style:none}',
   '.ux-sw-i{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:14px;color:var(--ux-ink);text-decoration:none}',

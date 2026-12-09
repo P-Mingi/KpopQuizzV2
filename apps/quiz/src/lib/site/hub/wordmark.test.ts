@@ -33,8 +33,13 @@ describe('the one value of the hub wordmark\'s second colour', () => {
   it('is the token --hub-brand-tail, declared once on the hub scope (both themes read it), and the tail class reads only it', () => {
     expect(vars(h2, 'html.ux-v1[data-site="hub"]')['hub-brand-tail']).toBe(HUB_WORDMARK_TAIL);
     expect(h2.match(/--hub-brand-tail:/g) ?? []).toHaveLength(1);
+    // POLISH-1, under the owner's decision 9.7 of 2026-12-09: the pin grows from one rule to two, the plain one (unchanged) and the small-text one of the
+    // site switcher's button (17 px bold, which needs 4.5:1), that reads its own token --hub-brand-tail-sm, declared once per theme.
     const rules = h2.split('\n').filter((l) => l.includes('.hub-h2-brand-tail'));
-    expect(rules).toEqual(['html.ux-v1[data-site="hub"] .hub-h2-brand-tail { color: var(--hub-brand-tail); }']);
+    expect(rules).toEqual([
+      'html.ux-v1[data-site="hub"] .hub-h2-brand-tail { color: var(--hub-brand-tail); }',
+      'html.ux-v1[data-site="hub"] .ux-sw-btn .hub-h2-brand-tail { color: var(--hub-brand-tail-sm); }',
+    ]);
   });
 
   it('gives the tail that class on the hub only, and the colour to images on the hub only', () => {
@@ -113,5 +118,59 @@ describe('the wordmark colour on the hub grounds', () => {
     const ratios = Object.fromEntries(Object.entries(grounds).map(([k, g]) => [k, Math.round(contrast(HUB_WORDMARK_TAIL, g ?? '') * 100) / 100]));
     expect(ratios).toEqual({ light: 4.36, white: 4.62, dark: 4.01 });
     for (const r of Object.values(ratios)) expect(r).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// POLISH-1, under the owner's decision 9.7 of 2026-12-09: axe (color-contrast, serious) failed on the "verse" of the site switcher's button (17 px
+// bold is not large text): #D13A6E is 4.36:1 on the light page and 4.01:1 on the dark one. The big wordmarks keep the owner's pink (it passes
+// the 3:1 of large text); the button's tail has its own token, same hue, pinned here with the AA threshold of small text.
+function lum(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+}
+const ratio = (a: string, b: string): number => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi! + 0.05) / (lo! + 0.05); };
+
+describe('the "verse" of the site switcher\'s button passes AA as small text, in both themes', () => {
+  const SC = 'html.ux-v1[data-site="hub"]';
+  const light = REGISTRY.hub.theme.light as Record<string, string>;
+  const dark = REGISTRY.hub.theme.dark as Record<string, string>;
+  const tokenLight = vars(h2, SC)['hub-brand-tail-sm'];
+  const tokenDark = vars(h2, 'html.ux-v1.dark[data-site="hub"]')['hub-brand-tail-sm'];
+  const tokenSystemDark = vars(h2, `${SC}:not(.light)`)['hub-brand-tail-sm'];
+
+  it('pins the values of the token', () => {
+    expect(tokenLight).toBe('#BE2C5E');
+    expect(tokenDark).toBe('#DA5F89');
+    expect(tokenSystemDark).toBe('#DA5F89');
+    expect(h2.match(/--hub-brand-tail-sm:/g) ?? []).toHaveLength(3);
+  });
+
+  it('is at least 4.5:1 on the page, the hover ground and the deepest surface of each theme (the plain pink is not)', () => {
+    for (const [name, token, theme] of [['light', tokenLight, light], ['dark', tokenDark, dark]] as const) {
+      for (const ground of ['page', 'surface', 'surface-2', 'raised']) {
+        const bg = theme[ground];
+        expect(bg, `${name} ${ground}`).toMatch(/^#[0-9A-Fa-f]{6}$/);
+        expect(ratio(token!, bg!), `${name}: ${token} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(ratio(HUB_WORDMARK_TAIL, light.page!)).toBeLessThan(4.5);
+    expect(ratio(HUB_WORDMARK_TAIL, dark.page!)).toBeLessThan(4.5);
+  });
+
+  it('keeps the hue of the owner\'s pink', () => {
+    const hue = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+      const d = Math.max(r, g, b) - Math.min(r, g, b);
+      const h = Math.max(r, g, b) === r ? ((g - b) / d) % 6 : Math.max(r, g, b) === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    for (const token of [tokenLight!, tokenDark!]) expect(Math.abs(hue(token) - hue(HUB_WORDMARK_TAIL))).toBeLessThan(6);
+  });
+
+  it('gives the game and site titles a dark-theme ink under 620 px (18 px bold: the pink and the orange fail 4.5:1 on the dark card)', () => {
+    expect(h2).toContain('@media (max-width: 620px) {\n  html.ux-v1.dark[data-site="hub"] .hub-h2-tail { color: var(--hub-s-ink); }\n}');
+    expect(h2).toContain('@media (max-width: 620px) and (prefers-color-scheme: dark) {\n  html.ux-v1[data-site="hub"]:not(.light) .hub-h2-tail { color: var(--hub-s-ink); }\n}');
+    const inks = vars(h2, 'html.ux-v1.dark[data-site="hub"]');
+    for (const key of ['hub-k-ink', 'hub-a-ink']) expect(ratio(inks[key]!, dark.raised!), key).toBeGreaterThanOrEqual(4.5);
   });
 });

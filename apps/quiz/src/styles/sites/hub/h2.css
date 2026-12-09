@@ -22,6 +22,10 @@ html.ux-v1[data-site="hub"] {
      footer all give the tail the class hub-h2-brand-tail. Owner, 2026-10-29: the pink of the mockups, in both themes; equal to
      HUB_WORDMARK_TAIL of lib/site/brand.ts (a test compares them). */
   --hub-brand-tail: #D13A6E;
+  /* The same pink as small text (POLISH-1, owner's decision 9.7 of 2026-12-09): in the site switcher's button the tail is 17 px bold, which is
+     under the 24 px / 18.66 px bold of large text, so it needs 4.5:1. Same hue, darker on the light ground (5.34:1 on the page, 4.92 on the
+     hover, 4.58 on the deepest surface), lighter on the dark one. The big wordmarks (bar, footer) keep --hub-brand-tail; images keep HUB_WORDMARK_TAIL. */
+  --hub-brand-tail-sm: #BE2C5E;
 }
 html.ux-v1.dark[data-site="hub"] {
   --hub-ink-2: #C9C2B8; --hub-ink-3: #DDD7CF; --hub-row: #262422; --hub-hover: #201E1C; --hub-thead: #1F1D1B;
@@ -32,6 +36,7 @@ html.ux-v1.dark[data-site="hub"] {
   --hub-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
   --hub-seg-on: #3A3631;
   --hub-pnl-edge: #35312E; --hub-pnl-hover: #201E1C;
+  --hub-brand-tail-sm: #DA5F89;
 }
 @media (prefers-color-scheme: dark) {
   html.ux-v1[data-site="hub"]:not(.light) {
@@ -43,6 +48,7 @@ html.ux-v1.dark[data-site="hub"] {
     --hub-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
     --hub-seg-on: #3A3631;
     --hub-pnl-edge: #35312E; --hub-pnl-hover: #201E1C;
+    --hub-brand-tail-sm: #DA5F89;
   }
 }
 
@@ -72,6 +78,7 @@ html.ux-v1[data-site="hub"] .hub-h2-brand { display: flex; align-items: center; 
 html.ux-v1[data-site="hub"] .hub-h2-brand-mk { width: 40px; height: 40px; display: block; object-fit: contain; }
 html.ux-v1[data-site="hub"] .hub-h2-brand-name { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--ux-ink); }
 html.ux-v1[data-site="hub"] .hub-h2-brand-tail { color: var(--hub-brand-tail); }
+html.ux-v1[data-site="hub"] .ux-sw-btn .hub-h2-brand-tail { color: var(--hub-brand-tail-sm); }
 html.ux-v1[data-site="hub"] .hub-h2-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 auto; }
 html.ux-v1[data-site="hub"] .hub-h2-tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; }
 html.ux-v1[data-site="hub"] .hub-h2-home .hub-h2-tab { color: var(--hub-ink-2); }
@@ -101,6 +108,14 @@ html.ux-v1[data-site="hub"] .hub-h2-body { margin: 0; font-size: 15px; line-heig
 html.ux-v1[data-site="hub"] .hub-h2-meta { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 500; color: var(--ux-muted); }
 html.ux-v1[data-site="hub"] .hub-h2-eyebrow { margin: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-dm-mono), "DM Mono", ui-monospace, monospace; font-weight: 500; font-size: 13px; line-height: 1.2; text-transform: uppercase; letter-spacing: .06em; }
 html.ux-v1[data-site="hub"] .hub-h2-tail { color: var(--hub-s); }
+/* POLISH-1 (owner's decision 9.7 of 2026-12-09): under 620 px the game and site titles are 18 px bold (small text, 4.5:1); on the dark ground the
+   pink (3.72:1) and the orange (3.32:1) of the tail fail it, so the tail takes the dark ink of its site (the light pink, 8.85:1, and the light orange, 10.21:1). */
+@media (max-width: 620px) {
+  html.ux-v1.dark[data-site="hub"] .hub-h2-tail { color: var(--hub-s-ink); }
+}
+@media (max-width: 620px) and (prefers-color-scheme: dark) {
+  html.ux-v1[data-site="hub"]:not(.light) .hub-h2-tail { color: var(--hub-s-ink); }
+}
 
 /* Buttons and links: one solid button per band (ink for the hero, the colour of the site for a game or a site), outline for the second, a link for the rest. */
 html.ux-v1[data-site="hub"] .hub-h2-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; }
