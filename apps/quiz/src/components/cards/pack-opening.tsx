@@ -16,6 +16,8 @@ import { analytics } from '@/lib/analytics';
 import {
   FINISH_COLORS, MULTI, SPOT_GLOW, TEAR, TEAR_COLORS, multiDelays, multiDoneAfter, multiFlipAfter, multiOrder, rarityIndex, revealPlan, summaryPlan, warnLevel,
 } from '@/lib/cards/opening-plan';
+import { useKcPrefs } from '@/lib/cards/kc-prefs';
+import { meetIdol } from '@/lib/cards/kc-idol';
 import { PACK_SIZE, RARITIES, RARITY_LABEL, SHARDS } from '@/lib/cards/rules';
 
 import { CardBack, CardFront, Gem, PanoFront } from './card-art';
@@ -29,6 +31,9 @@ import '@/styles/cards/cards-opening.css';
 
 import type { OpenedCard, PackSource, Rarity } from '@/lib/cards/types';
 import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
+
+/** The "Sound on" chip is shown once a visit: set when it is dismissed or the player turns the sound off. */
+let soundChipSeen = false;
 
 type Phase = 'pack' | 'tearing' | 'torn' | 'reveal' | 'multi' | 'grid' | 'summary' | 'pano';
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -116,6 +121,14 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
   const warn = warnLevel(bestRarity);
   const golden = (goldenProp ?? look.golden) && !multi;
   const hrefOf = cardHref ?? ((c: SlimCard) => `/kpopcards/c/${c.num}`);
+  // CARDS-WEEK1 point 8: the first time the opening makes a sound, a chip says so and offers to turn it off (the existing Sound preference).
+  const [kcPrefs, setKcPrefs] = useKcPrefs();
+  const [chipGone, setChipGone] = useState(soundChipSeen);
+  const showSoundChip = kcPrefs.sound && !chipGone;
+  // The chip shows through this opening only: once it closes, the next openings of the visit stay quiet about it.
+  useEffect(() => () => { soundChipSeen = true; }, []);
+  // CARDS-WEEK1 point 7: an idol seen for the first time gets a link to its page (meetIdol; the same answer whether ctx.owned already holds the new cards or not).
+  const meet = useMemo(() => meetIdol(rows, ctx.catalog.cards, ctx.owned, !!demo), [rows, ctx.catalog.cards, ctx.owned, demo]);
 
   const [phase, setPhaseState] = useState<Phase>(multi ? 'multi' : 'pack');
   const [idx, setIdxState] = useState(0);
@@ -203,7 +216,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
     if (multi) {
       document.querySelectorAll<HTMLElement>('.mp .pk.top-part').forEach((e) => { e.style.clipPath = zig(14, 22, true); });
       document.querySelectorAll<HTMLElement>('.mp .pk.main-part').forEach((e) => { e.style.clipPath = zig(14, 22, false); });
-      setHint(bestRarity && warn ? <><b>Something shines</b> in these packs</> : <><b>{packs} packs</b> opening</>);
+      setHint(<><b>{packs} packs</b> opening</>);
       // Five packs rip together, one rip sound after another, then the grid is dealt.
       for (let j = 0; j < packs; j++) later(() => { if (m.current.phase === 'multi') out().cue({ kind: 'rip' }); }, j * MULTI.ripStagger);
       if (warn) out().vibrate([12, 80, 12]);
@@ -218,7 +231,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
     if (top) top.style.clipPath = zig(14, 22, true);
     if (main) main.style.clipPath = zig(14, 22, false);
     packRef.current?.focus();
-    setHint(warn ? <><b>Something shines</b> in this pack. Tap to open it</> : golden ? <><b>A golden pack:</b> its fifth card is Holo or better</> : <><b>Tap the pack</b> to open it</>);
+    setHint(golden ? <><b>A golden pack:</b> its fifth card is Holo or better</> : <><b>Tap the pack</b> to open it</>);
     if (warn) out().vibrate([12, 80, 12]);
     return attachTilt(packRef.current, 10);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -531,7 +544,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
   /* ---- render ---- */
   const newCount = rows.filter((r) => r.isNew).length;
   const dupShards = copiesShards ?? rows.filter((r) => !r.isNew).reduce((s, r) => s + SHARDS[r.card.rarity], 0);
-  const title = headline ?? (newCount ? `${newCount} new card${newCount > 1 ? 's' : ''} for your collection` : 'Only copies this time');
+  const title = headline ?? (newCount ? `${newCount} new card${newCount > 1 ? 's' : ''} for your collection` : 'No new cards this time');
   const best = RARITIES.indexOf(bestRarity);
   const narrow = typeof window !== 'undefined' && innerWidth < 520;
   const spreadPct = narrow ? 42 : 62;
@@ -566,6 +579,12 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
         <span className="ov-step"><span className="ov-path" id="ov-path">{path}</span><span id="ov-step">{stepText}</span></span>
         {phase !== 'summary' ? <button type="button" id="ov-skip" className="btn-quiet skip" onClick={skip}>Reveal all</button> : <span />}
       </div>
+      {showSoundChip && phase !== 'summary' ? (
+        <div className="sound-chip" id="sound-chip" role="status">
+          <span>Sound on</span><span aria-hidden="true"> {'\u00B7'} </span>
+          <button type="button" id="sound-off" onClick={() => { soundChipSeen = true; setChipGone(true); setKcPrefs({ sound: false }); }}>Turn off</button>
+        </div>
+      ) : null}
       <div id="ov-mid" className={`ov-mid${phase === 'grid' || (phase === 'summary' && (multi || panoSum)) ? ' scroll' : ''}`} onClick={multi && phase !== 'summary' ? () => skipAnim() : undefined}>
         {phase === 'multi' ? (
           <>
@@ -669,6 +688,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
                 {finLines}
               </div>
             ) : null}
+            {phase === 'summary' && meet ? <p className="meet" id="meet-idol"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
             {phase === 'summary' ? panoSum : null}
           </>
         ) : null}
@@ -703,6 +723,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
               <span className="tot">Best: <b className={`rt-${RARITIES[best]}`}>{RARITY_LABEL[RARITIES[best]!]}</b></span>
               {newPanos.length && !demo ? <span className="tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             </div>
+            {meet ? <p className="meet" id="meet-idol"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
             {panoSum}
           </>
         ) : null}
@@ -719,7 +740,7 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
         ) : null}
         {phase === 'summary' && !demo ? (
           <>
-            <button type="button" ref={addRef} id="ov-add" className="btn-primary lg" onClick={() => fly('none')} disabled={leaving}>Add to collection</button>
+            <button type="button" ref={addRef} id="ov-add" className="btn-primary lg" onClick={() => fly('none')} disabled={leaving}>Done</button>
             {stockLeft > 0 ? <button type="button" id={multi && stockLeft >= 5 ? 'ov-again5' : 'ov-again'} className="btn-outline again" onClick={() => fly(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{againLabel}</button> : null}
           </>
         ) : null}

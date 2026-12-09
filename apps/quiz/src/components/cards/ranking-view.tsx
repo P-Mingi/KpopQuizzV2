@@ -37,8 +37,9 @@ export function MeCard({ me, own = false }: { me: MeView; own?: boolean }): Reac
 }
 
 export function RankingView(): React.ReactElement {
-  const { status, kc, lobby } = useCards();
+  const { status, kc, lobby, socialHidden, toast } = useCards();
   const [all, setAll] = useState(false);
+  const [show, setShow] = useState(true);
   const [rows, setRows] = useState<RankRow[] | null>(null);
   const [me, setMe] = useState<MeView | null>(null);
   const [failed, setFailed] = useState(false);
@@ -46,10 +47,23 @@ export function RankingView(): React.ReactElement {
   useEffect(() => {
     let live = true;
     setRows(null);
-    if (!kc) return undefined;
+    if (!kc || socialHidden) return undefined;
     void kc.ranking(all ? 'all' : 'friends').then((r) => { if (!live) return; if (!isApiError(r)) { setRows(r.rows); setFailed(false); } else setFailed(true); });
     return () => { live = false; };
-  }, [all, kc, reload]);
+  }, [all, kc, reload, socialHidden]);
+  // "Show me in the Everyone ranking": on by default, read once, saved on each change.
+  useEffect(() => {
+    if (!kc || status !== 'ready' || socialHidden) return;
+    let live = true;
+    void kc.prefs({}).then((r) => { if (live && !isApiError(r)) setShow(r.prefs.showInRanking !== false); });
+    return () => { live = false; };
+  }, [kc, status, socialHidden]);
+  const saveShow = async (on: boolean): Promise<void> => {
+    if (!kc) return;
+    setShow(on);
+    const r = await kc.prefs({ showInRanking: on });
+    if (isApiError(r)) { setShow(!on); toast('Could not save that. Try again.'); }
+  };
   useEffect(() => {
     if (!kc || !lobby?.nickname) return;
     void kc.player(lobby.nickname).then((r) => { if (!isApiError(r)) setMe(r); });
@@ -58,10 +72,13 @@ export function RankingView(): React.ReactElement {
   return (
     <div className="wrap page">
       <h1 className="h1" id="t-ranking">Ranking</h1>
-      <p className="lede">Ranked by how complete each collection is, never by packs opened. Only nicknames show, and you choose who sees you.</p>
-      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse passport to see where you stand.</p> : null}
+      <p className="lede">{socialHidden ? 'Your level, your showcase and your badges.' : 'Ranked by how complete each collection is, never by packs opened. Only nicknames show, and you choose who sees you.'}</p>
+      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse account to see where you stand.</p> : null}
       <div className="rk-layout">
-        <div>
+        {socialHidden ? <div /> : <div>
+          {status === 'ready' ? (
+            <label className="privacy-row" htmlFor="rk-show"><span><b>Show me in the Everyone ranking</b><small className="why">Only your nickname, level and completion. Friends can still see you.</small></span><input type="checkbox" className="switch" id="rk-show" checked={show} onChange={(e) => void saveShow(e.target.checked)} /></label>
+          ) : null}
           <div className="rk-top">
             <div className="seg" id="rk-tab" role="group" aria-label="Who">
               <button type="button" data-v="friends" aria-pressed={!all} onClick={() => setAll(false)}>Friends</button>
@@ -82,7 +99,7 @@ export function RankingView(): React.ReactElement {
           </ol>
           {failed ? <p className="emptyline" style={{ marginTop: 14 }}>The ranking is not available right now. Try again in a few minutes.</p> : null}
           {rows && rows.length === 0 ? <p className="emptyline" style={{ marginTop: 14 }}>{all ? 'Nobody is ranked yet.' : 'Add friends to see them here.'}</p> : null}
-        </div>
+        </div>}
         {me ? <MeCard me={me} own /> : <aside className="me-card" id="me-card" aria-busy="true" />}
       </div>
       <footer className="foot"><Link href={kcPath.help}>How it works</Link><span>Only nicknames are shown.</span></footer>

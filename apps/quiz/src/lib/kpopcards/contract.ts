@@ -208,6 +208,8 @@ export interface Prefs {
   vibration: boolean;
   /** The theme of the pack in the centre. */
   theme: ThemeId;
+  /** "Show me in the Everyone ranking" (CARDS-WEEK1, point 10): on by default. Only the prefs answer carries it; absent in an older answer, which reads as on. */
+  showInRanking?: boolean;
 }
 
 export interface WeekMini {
@@ -327,7 +329,7 @@ export interface OpenSummary {
   finished: FinishedSetV[];
   /** Set when the openings raised the level. */
   levelUp: { from: number; to: number; title: string } | null;
-  /** "3 new cards for your collection" or "Only copies this time". */
+  /** "3 new cards for your collection" or "No new cards this time". */
   headline: string;
   /** Lot 7: every panorama these packs gave. */
   panoramas?: PanoRef[];
@@ -516,11 +518,11 @@ export interface IdolPage {
   kind: 'idol';
   group: GroupRef | null;
   debutYear: number | null;
-  /** Unlocked by owning at least one card of the idol (or of the group, for a group page). A locked page says only the name and how to unlock. */
+  /** True once the player owns at least one card of the idol (or of the group, for a group page): only then do the editions show. */
   unlocked: boolean;
   /** One entry per edition that exists, with what the player owns. Empty while locked. */
   editions: { edition: Edition; n: number; owned: boolean; copies: number }[];
-  /** The idol's quizzes on kpopquiz.org (the group's quiz page, the Kpopdle). Empty while locked. */
+  /** The idol's quizzes on kpopquiz.org (the idol's page, then the group's). Open to every player, owned card or not. */
   quizzes: IdolQuiz[];
 }
 
@@ -557,7 +559,7 @@ export interface CardMoment {
 /** POST /api/cards-bridge/bonus { source: 'kpopdle' } (sent by the Kpopdle win line; the server reads the wins itself): the bonus packs recorded for the Paris day. */
 export interface BonusAnswer { signedIn: boolean; earned?: number; bonusLeft?: number }
 
-export interface PrefsRequest { sound?: boolean; vibration?: boolean; theme?: ThemeId }
+export interface PrefsRequest { sound?: boolean; vibration?: boolean; theme?: ThemeId; showInRanking?: boolean }
 export interface PrefsResponse { prefs: Prefs }
 
 export interface LockRequest { n: number; on: boolean }

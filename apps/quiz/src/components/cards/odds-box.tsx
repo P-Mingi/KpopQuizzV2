@@ -19,11 +19,12 @@ export function OddsBox({ odds, pityLeft = null }: { odds: CatalogOdds | null; p
         {odds ? live.map((r) => <i key={r} style={{ width: `${odds.card[r]}%`, background: `var(--g-${r.toLowerCase()})` }} title={`${RARITY_LABEL[r]} ${fmtP(odds.card[r])}`} />) : null}
       </div>
       <table id="odds">
-        <thead><tr><th>Edition</th><th>Cards 1 to 4</th><th>Card 5</th></tr></thead>
+        <caption className="sr-only">Chance of each edition, for the first four cards of a pack and for the fifth card</caption>
+        <thead><tr><th scope="col">Edition</th><th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th></tr></thead>
         <tbody>
           {odds ? live.map((r) => (
             <tr key={r}>
-              <td><span className="rname"><Gem r={r} className={`gem gc-${r}`} /><span>{RARITY_LABEL[r]}</span></span></td>
+              <th scope="row"><span className="rname"><Gem r={r} className={`gem gc-${r}`} /><span>{RARITY_LABEL[r]}</span></span></th>
               <td>{fmtP(odds.card[r])}</td>
               <td className={odds.fifth[r] <= 0 ? 'zero' : undefined}>{fmtP(odds.fifth[r])}</td>
             </tr>

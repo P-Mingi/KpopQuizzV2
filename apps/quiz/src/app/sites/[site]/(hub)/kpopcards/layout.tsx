@@ -15,6 +15,7 @@ import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
 import { loadCatalog } from '@/lib/cards/ui-catalog';
+import { cardsSocialHidden } from '@/lib/cards/social-flag';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
 import { buildSlim } from '@/lib/cards/ui-model';
 import { siteSwitchCards } from '@/lib/site-switch/model';
@@ -36,7 +37,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
       <CardsSprite />
       {cat ? (
-        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()}>
+        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()}>
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>
       ) : (

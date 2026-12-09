@@ -19,7 +19,7 @@ export const kcPath = {
   help: `${KC}/help`,
   credits: `${KC}/credits`,
   report: `${KC}/report`,
-  open: (theme: ThemeId | 'daily', packs: 1 | 5 = 1): string => `${KC}/open/${theme}${packs === 5 ? '?packs=5' : ''}`,
+  open: (theme: ThemeId | 'daily' | 'bonus', packs: 1 | 5 = 1): string => `${KC}/open/${theme}${packs === 5 ? '?packs=5' : ''}`,
 } as const;
 
 /**

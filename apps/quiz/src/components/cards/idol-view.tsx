@@ -1,10 +1,11 @@
 'use client';
 
-// KpopCards (lot 5): the idol page. Unlocked by owning a card of the idol: the editions the player has, the silhouettes of the ones missing, the facts, and the way
-// to that idol's quizzes on kpopquiz.org. Locked, it says how to open it and shows only silhouettes (no card art of an idol the player does not own).
+// KpopCards (lot 5, opened to everyone in CARDS-WEEK1): the idol page. The facts and the way to the idol's and the group's quizzes on kpopquiz.org are open to every
+// visitor, signed in or not. The pictures are not: an edition shows its card only to the player who owns it, the others are silhouettes (no card art of an idol the
+// player does not own). An idol locked for age is not in the catalog, so it stays entirely locked ("Idol not found").
 import Link from 'next/link';
 
-import { findIdol } from '@/lib/cards/kc-idol';
+import { findIdol, idolQuizLinks } from '@/lib/cards/kc-idol';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { useEffect, useState } from 'react';
 
@@ -24,18 +25,16 @@ export function IdolView({ slug }: { slug: string }): React.ReactElement {
     return <div className="wrap page"><h1 className="h1">Idol not found</h1><p className="page-note">No idol of this name is in the game. <Link href={kcPath.collection}>Back to the collection</Link></p></div>;
   }
   const open = page ? page.unlocked : info.cards.some((c) => owned.has(c.n));
-  const quizzes = page?.quizzes ?? [];
+  const { links: quizzes, cta } = idolQuizLinks(catalog, info);
   const have = info.cards.filter((c) => owned.has(c.n)).length;
   return (
     <div className="wrap page">
       <p><Link className="back-link" href={info.group ? kcPath.group(info.group.toLowerCase().replace(/[^a-z0-9]+/g, '-')) : kcPath.collection}><span aria-hidden="true">&larr;</span> {info.group ?? 'Collection'}</Link></p>
       <h1 className="h1" id="t-idol">{info.name}</h1>
       <p className="lede">{info.group ?? 'Soloist'}{info.debutYear ? ` · debut ${info.debutYear}` : ''}</p>
-      {!open ? (
-        <p className="page-note" role="status" id="idol-locked">{status === 'guest' ? 'Sign in and open a pack to find a card of ' : 'Own a card of '}{info.name} to open this page.</p>
-      ) : (
-        <div className="tags"><span className="tag num">{have} of {info.cards.length} cards</span>{quizzes.map((q) => <a key={q.url} className="btn-outline sm" href={q.url} target="_blank" rel="noopener">{q.title}</a>)}</div>
-      )}
+      <div className="tags"><span className="tag num">{open ? `${have} of ${info.cards.length} cards` : `${info.cards.length} cards`}</span>{quizzes.map((q) => <a key={q.url} className="btn-outline sm" href={q.url} target="_blank" rel="noopener">{q.title}</a>)}</div>
+      <p><a className="btn-primary idol-quiz" id="idol-quiz" href={cta.url} target="_blank" rel="noopener">{cta.text}</a></p>
+      {!open ? <p className="page-note" role="status" id="idol-locked">{status === 'guest' ? 'Sign in and open a pack to see the cards of ' : 'Own a card of '}{info.name}{status === 'guest' ? '.' : ' to see its pictures.'}</p> : null}
       <h2 className="ladder-h" style={{ marginTop: 22 }}>All editions of {info.name}</h2>
       <div className="ladder" id="ladder">
         {RARITIES.map((r) => {

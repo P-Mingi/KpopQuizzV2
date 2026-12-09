@@ -338,7 +338,7 @@ export function createMockApi(opts: MockOptions): MockApi {
         packs, replayed: false,
         summary: { newCards, copies, copiesShards, best, goldenPacks, guaranteePacks, finished, levelUp: after > before ? { from: before, to: after, title: titleOf(after) } : null,
           ...(w.panoramas ? { panoramas: givenPanos } : {}),
-          headline: newCards > 0 ? `${newCards} new card${newCards > 1 ? 's' : ''} for your collection` : 'Only copies this time' },
+          headline: newCards > 0 ? `${newCards} new card${newCards > 1 ? 's' : ''} for your collection` : 'No new cards this time' },
         state: view(),
       };
       idem.set(req.key, { op: `open:${req.source}:${n}`, res });
@@ -438,7 +438,8 @@ export function createMockApi(opts: MockOptions): MockApi {
       if (req.sound !== undefined) p.prefs.sound = !!req.sound;
       if (req.vibration !== undefined) p.prefs.vibration = !!req.vibration;
       if (req.theme !== undefined) { if (!THEME_IDS.includes(req.theme)) return err('pref'); p.prefs.theme = req.theme; }
-      return { prefs: { ...p.prefs } };
+      if (req.showInRanking !== undefined) p.prefs.showInRanking = !!req.showInRanking;
+      return { prefs: { ...p.prefs, showInRanking: p.prefs.showInRanking !== false } };
     },
     async lock(req) {
       touch();

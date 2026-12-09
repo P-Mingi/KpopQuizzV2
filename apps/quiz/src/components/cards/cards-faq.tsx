@@ -10,6 +10,7 @@ import { KC } from '@/lib/kpopcards/contract';
 import { editionCount } from '@/lib/kpopcards/seo';
 import { dupBiasExempt, dupBiasRule } from '@/lib/kpopcards/dup-text';
 
+import { LocalReset } from './local-reset';
 import { REMOVAL_PROMISE } from './report-form';
 
 // The stack of KpopCards holds KC.STACK_CAP packs; CAP of lib/cards/rules.ts is the old Bunnyverse Cards stack of 5.
@@ -27,7 +28,7 @@ const craftLine = (['C', 'U', 'R', 'SR', 'UR'] as const).map((r) => `${RARITY_LA
 
 export const FAQ: readonly FaqItem[] = [
   { id: 'free', q: 'Is it free?', a: <>Yes. Packs are never sold, and cards can&apos;t be sold or turned into money. The game pays for itself with a few ads on bunnyverse.org.</> },
-  { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one demo pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in with your free Bunnyverse passport, the same one as kpopquiz.org.</> },
+  { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one demo pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in with your free Bunnyverse account, the same one as kpopquiz.org. KpopCards is for players aged 15 and up.</> },
   { id: 'crypto', q: 'Is there crypto, NFTs or a marketplace?', a: <>No. Cards have no money value, there is no market and no auction, and no card is ever numbered to look scarce.</> },
   {
     id: 'odds', q: 'How do the odds work?',
@@ -49,7 +50,7 @@ export const FAQ: readonly FaqItem[] = [
   { id: 'ads', q: 'Why are there ads?', a: <AdsAnswer /> },
   {
     id: 'notify', q: 'Will it send me notifications?',
-    a: <>Only if you turn them on: one when your stack of {CAP} is full, never between 22:00 and 08:00. The timer gives up to {TIMER_PACKS_PER_DAY} packs a day, so leaving a tab open all day brings nothing more.</>,
+    a: <>Only if you turn them on: one when your stack of {CAP} is full, never between 22:00 and 08:00 in your time zone. The timer gives up to {TIMER_PACKS_PER_DAY} packs a day, so leaving a tab open all day brings nothing more.</>,
   },
   { id: 'home', q: 'Can I put it on my home screen?', a: <>Yes. On iPhone, tap Share and then Add to Home Screen. On Android, open the browser menu and tap Install app.</> },
 ];
@@ -60,7 +61,7 @@ export function CardsFaq({ children }: { children?: React.ReactNode }): React.Re
   return (
     <>
       <div className="steps" aria-labelledby="faq-how">
-        <div className="stepc"><span className="n">1</span><b>Open</b><p>A free pack every {KC.PERIOD_MIN} minutes, up to {CAP} waiting. The stack fills up again at midnight, Paris time.</p></div>
+        <div className="stepc"><span className="n">1</span><b>Open</b><p>A free pack every {KC.PERIOD_MIN} minutes, up to {CAP} waiting. <LocalReset before="The stack fills up again at " after=", your time." fallback="The stack fills up again once a day." /></p></div>
         <div className="stepc"><span className="n">2</span><b>Collect</b><p>Every idol has up to {editionCount()} editions, from {RARITY_LABEL.C} to {RARITY_LABEL.L}, and each edition uses its own photo.</p></div>
         <div className="stepc"><span className="n">3</span><b>Complete</b><p>Sets and the weekly list give packs. Extra copies turn into shards, and shards craft the cards you miss.</p></div>
       </div>

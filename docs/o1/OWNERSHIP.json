@@ -522,6 +522,7 @@
   ],
   "CARDS": [
     "apps/quiz/src/**",
+    "docs/o1/contracts/flags-env.md",
     "apps/quiz/scripts/cards/**",
     "apps/quiz/e2e/o1/CARDS/**",
     "apps/quiz/vitest.config.ts",
