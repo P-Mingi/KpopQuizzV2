@@ -13,7 +13,7 @@
 -- Errors: exceptions starting "134-convert-once:". The functions raise 'cards: user', key, nothing_to_convert, idem_conflict. A second run changes nothing.
 -- Verify: select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'cards_convert_log';   expect 1
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_convert_preview', 'cards_convert');   expect 2
--- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_convert_preview', 'cards_convert');   expect @@MD5_134@@
+-- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_convert_preview', 'cards_convert');   expect 31dc3d72a250c3ff0cd4224672ffed4c
 -- Verify: select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) = '6f1306476880efe6e5ddbd56c668f9ec' from pg_proc where oid = to_regprocedure('public.cards_recycle(uuid, text, integer, timestamptz, integer)');   expect t
 -- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_convert_preview', 'cards_convert');   expect f
 -- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_convert_preview', 'cards_convert');   expect t

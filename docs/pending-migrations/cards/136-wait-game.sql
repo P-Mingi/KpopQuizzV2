@@ -12,7 +12,7 @@
 -- Errors: exceptions starting "136-wait-game:". The functions raise 'cards: user', key, wait_limit, wait_none, wait_unknown, wait_done, idem_conflict. A second run changes nothing.
 -- Verify: select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'cards_wait_rounds';   expect 1
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_wait_start', 'cards_wait_answer');   expect 2
--- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_wait_start', 'cards_wait_answer');   expect @@MD5_136@@
+-- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_wait_start', 'cards_wait_answer');   expect 592c29aaf9827b535bf8e7ee11de2948
 -- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_wait_start', 'cards_wait_answer');   expect f
 -- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_wait_start', 'cards_wait_answer');   expect t
 -- Verify: select count(*) from pg_tables where schemaname = 'public' and tablename = 'cards_wait_rounds' and rowsecurity;   expect 1

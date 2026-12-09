@@ -14,6 +14,7 @@ import {
   applyUp, badRows, clone127, D, fails, give, H, js, key, mkUser, one, plus, rows, setWallet, T0, UP_FILES, wallet, world, type Db, type World,
 } from './upgrade-fixture';
 
+const BANNED = new RegExp(`[${String.fromCharCode(0x2013, 0x2014, 0x2026)}\\u{1F300}-\\u{1FAFF}]`, 'u');
 const text = (f: string): string => readFileSync(path.join(CARDS_SQL, f), 'utf8');
 
 /** The Verify lines of a file: the statement and the expected value. */
@@ -40,7 +41,7 @@ describe('the files of 131 to 138: form, Verify lines, second run', () => {
     expect(t).not.toMatch(/create (temp|temporary) table/i);
     expect(t).toContain('-- o1-transaction: single, ONE DO block');
     expect(t).toMatch(rollback ? /already rolled back/ : /already applied/);
-    expect(t, 'no em dash, en dash, ellipsis or emoji').not.toMatch(/[–—…\u{1F300}-\u{1FAFF}]/u);
+    expect(t, 'no em dash, en dash, ellipsis or emoji').not.toMatch(BANNED);
     expect(t).not.toMatch(/\bbirth/i);
     const v = verifies(t);
     expect(v.length, 'Verify lines').toBeGreaterThan(1);
