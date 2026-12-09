@@ -22,7 +22,8 @@ Les textes de l'aide (FAQ de /kpopcards/help) disent déjà ces règles. Avec le
 ## Avant de commencer
 
 - Ton « GO ADS » est donné, ORCH a poussé la branche, la PR existe et sa CI est verte.
-- Les SQL 127 à 130 sont déjà appliqués en prod (127 : shards gardes ; 129 et 130 : CARDS-WEEK1). Si 129 ou 130 manque, applique-le d'abord, avec la page de CARDS-WEEK1.
+- Le SQL 127 (shards gardés, `127-trade-provenance.sql`) doit être appliqué : c'est l'étape GO ADS CARDS de docs/o1/OWNER-TODO.md (section 8.2), pas ce lot. Il n'est pas en prod aujourd'hui. 131 et 132 s'arrêtent sans rien changer tant qu'il manque.
+- Les SQL 129 et 130 (CARDS-WEEK1) sont appliqués. Si l'un manque, applique-le d'abord, avec la page de CARDS-WEEK1.
 - Jamais entre 23:50 et 00:30 UTC.
 - Les agents n'ont rien appliqué. Les valeurs md5 des lignes Verify viennent des fichiers : si un fichier change avant le push, ORCH rafraîchit cette page.
 
@@ -52,7 +53,7 @@ Les numéros 139 et 140 sont réservés et inutilisés. Il n'y a pas de 142 : la
 
 - Chemin : `docs/pending-migrations/cards/131-zone-and-group.sql`. Lien raw : ORCH le donne, figé sur un SHA, quand la branche est poussée après le GO ADS.
 - Ce qu'il fait : Le fuseau du joueur, les jours locaux, Mon groupe et l'objectif de départ. 10 fonctions, 2 tables, 2 colonnes de `cards_prefs`.
-- Il lui faut : Rien d'autre que 127, 107 et 110 (déjà en prod).
+- Il lui faut : 127 (étape GO ADS CARDS, voir plus haut), puis 107 et 110 (déjà en prod).
 - Si ça échoue : rien n'a changé (un seul bloc DO). Une seconde exécution ne change rien et dit « already applied ».
 - Retour arrière : `docs/pending-migrations/cards/131-zone-and-group.rollback.sql`.
 
