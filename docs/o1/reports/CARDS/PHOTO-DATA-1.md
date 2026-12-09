@@ -124,6 +124,7 @@ Les 260 photos qui ne sont pas en ligne et portent un stem rendent `storage_path
 2. **Nettoyage du bucket.** Lancer la publication des cartes (`pnpm --filter quiz owner:cards`) et taper `delete` au nettoyage.
    - Il propose les fichiers des 62 stems refusés et, après 142, ceux de `chaeryeong-itzy-s4-50-30`.
    - La liste s'affiche avant toute suppression.
+   - Ou à la main, avec les noms exacts : section 5.
 3. **16 fichiers 2x à supprimer à la main.** Dans Supabase Storage, bucket `cards`, ce sont d'anciennes découpes de photos refusées, sous un stem en ligne :
 
 ```text
@@ -151,5 +152,1012 @@ yugyeom-got7-s2-50-30-2x.webp
   - supprimer le 2x d'une photo `small_2x` ;
   - ou mettre l'id de la photo dans le stem.
 - **Les licences rouvertes.** La licence de 321 a été rouverte sur Commons après notre contrôle. Piste : relancer la vérification Commons (verify-harvest) sur les photos en ligne.
+
+## 5. Supprimer à la main les fichiers des 62 stems refusés et de la photo 321 (après SQL 142)
+
+C'est la voie à la main, à la place du nettoyage du workflow (section 3, point 2) : l'un ou l'autre, pas les deux. Les noms viennent de requêtes HEAD sur les fichiers publics du bucket `cards` le 9 décembre (16 noms possibles par stem : `-1x`, `-2x`, et les moitiés, tiers et panoramas), et la liste des photos en ligne de l'export du même jour. Aucune lecture de la base n'a été refaite.
+
+En tout : 63 stems (les 62 refusés et `chaeryeong-itzy-s4-50-30`), 117 fichiers à supprimer, en 50 recherches. Les 18 stems de la règle des mineurs sont dans les recherches 1 à 17, à faire en premier.
+
+**Quand.** Après SQL 142 et ses Verify, jamais avant : tant que 142 n'est pas appliqué, la carte BV1-0518 affiche encore les fichiers de `chaeryeong-itzy-s4-50-30`.
+
+**Étape 0, le contrôle (SQL Editor, lecture seule).** Il dit qu'aucune photo ne porte plus ces stems. Attendu : 0 ligne. S'il rend une ligne, arrête-toi et dis-le moi.
+
+```sql
+select id, status, storage_path from public.cards_photos where storage_path = any (array['ahyeon-babymonster-50-30', 'asa-babymonster-50-30', 'beomgyu-txt-s5-50-30', 'daesung-bigbang-50-30', 'daniela-katseye-50-30', 'dino-seventeen-s2-50-30', 'ej-team-s2-50-30', 'eunchae-le-sserafim-50-30', 'gahyun-dreamcatcher-s3-50-30', 'hongjoong-ateez-s2-50-30', 'hyungwon-monsta-x-s3-50-30', 'i-m-monsta-x-s5-50-30', 'jay-park-s5-78-40', 'jinsoul-loona-s5-50-30', 'jisoo-blackpink-50-30', 'jisoo-blackpink-s3-50-30', 'jiu-dreamcatcher-s6-50-30', 'jiwoong-zerobaseone-s5-50-30', 'joohoney-monsta-x-s6-50-30', 'joshua-seventeen-s3-50-30', 'jungwon-enhypen-s2-50-30', 'k-team-s2-50-30', 'k-team-s3-50-30', 'k-team-s4-50-30', 'k-team-s5-50-30', 'k-team-s6-50-30', 'katseye-50-50', 'kihyun-monsta-x-50-30', 'kim-lip-loona-s5-50-30', 'lara-katseye-s3-50-30', 'lay-exo-s3-50-30', 'manon-katseye-s3-50-30', 'megan-katseye-s3-50-30', 'mingi-ateez-s2-50-30', 'mingi-ateez-s3-50-30', 'mj-astro-s4-50-30', 'nicholas-team-50-30', 'rora-babymonster-50-30', 'sakura-le-sserafim-s6-50-30', 'seonghwa-ateez-50-30', 'seonghwa-ateez-s2-50-30', 'shownu-monsta-x-50-30', 'shownu-monsta-x-s2-50-30', 'siyeon-dreamcatcher-s3-50-30', 'suhyun-akmu-s5-50-30', 'suhyun-akmu-s6-50-30', 'sunghoon-enhypen-s3-50-30', 'taeyang-50-30', 'taeyang-s5-50-30', 'taeyang-s6-50-30', 'tzuyu-twice-s4-50-30', 'vernon-seventeen-s6-50-30', 'wonhee-illit-s2-50-30', 'wonhee-illit-s3-50-30', 'wooyoung-ateez-s2-50-30', 'yeojin-loona-50-30', 'yeosang-ateez-50-30', 'yoohyeon-dreamcatcher-s3-50-30', 'yoohyeon-dreamcatcher-s5-50-30', 'yuha-hearts2hearts-50-30', 'yunho-ateez-s2-50-30', 'yves-loona-50-30', 'chaeryeong-itzy-s4-50-30']);
+```
+
+**Étape 1, pour chaque recherche ci-dessous.** Supabase, Storage, bucket `cards`.
+1. Tape la recherche dans le champ de recherche du bucket.
+2. Coche exactement les fichiers « À supprimer », puis supprime-les.
+3. Les fichiers « À garder » sont ceux de photos en ligne : ne les coche pas. Si la recherche montre un fichier qui n'est dans aucune des deux listes, ne le touche pas et dis-le moi.
+
+**Étape 2, la vérification.** Dis-moi quand c'est fait : je refais les requêtes HEAD sur les 117 noms (attendu : plus aucun en 200) et sur les fichiers à garder (attendu : tous en 200).
+
+### A. Les recherches qui portent une photo refusée pour la règle des mineurs (en premier)
+
+**1. Recherche `ahyeon-babymonster-`** : `ahyeon-babymonster-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+ahyeon-babymonster-50-30-1x.webp
+ahyeon-babymonster-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+ahyeon-babymonster-s2-50-30-1x.webp
+ahyeon-babymonster-s2-50-30-2x.webp
+ahyeon-babymonster-s4-50-30-1x.webp
+ahyeon-babymonster-s4-50-30-2x.webp
+```
+
+**2. Recherche `asa-babymonster-`** : `asa-babymonster-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+asa-babymonster-50-30-1x.webp
+asa-babymonster-50-30-2x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+asa-babymonster-s2-50-30-1x.webp
+asa-babymonster-s2-50-30-2x.webp
+```
+
+**3. Recherche `daniela-katseye-`** : `daniela-katseye-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+daniela-katseye-50-30-1x.webp
+daniela-katseye-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+daniela-katseye-s3-50-30-1x.webp
+daniela-katseye-s4-50-30-1x.webp
+daniela-katseye-s5-50-30-1x.webp
+daniela-katseye-s5-50-30-2x.webp
+```
+
+**4. Recherche `dino-seventeen-`** : `dino-seventeen-s2-50-30` (règle des mineurs).
+
+À supprimer (1) :
+
+```text
+dino-seventeen-s2-50-30-1x.webp
+```
+
+À garder (1, photos en ligne) :
+
+```text
+dino-seventeen-50-30-1x.webp
+```
+
+**5. Recherche `eunchae-le-sserafim-`** : `eunchae-le-sserafim-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+eunchae-le-sserafim-50-30-1x.webp
+eunchae-le-sserafim-50-30-2x.webp
+```
+
+À garder (3, photos en ligne) :
+
+```text
+eunchae-le-sserafim-s2-50-30-1x.webp
+eunchae-le-sserafim-s2-50-30-2x.webp
+eunchae-le-sserafim-s3-50-30-1x.webp
+```
+
+**6. Recherche `gahyun-dreamcatcher-`** : `gahyun-dreamcatcher-s3-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+gahyun-dreamcatcher-s3-50-30-1x.webp
+gahyun-dreamcatcher-s3-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+gahyun-dreamcatcher-50-30-1x.webp
+gahyun-dreamcatcher-50-30-2x.webp
+gahyun-dreamcatcher-s2-50-30-1x.webp
+gahyun-dreamcatcher-s2-50-30-2x.webp
+```
+
+**7. Recherche `jiu-dreamcatcher-`** : `jiu-dreamcatcher-s6-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+jiu-dreamcatcher-s6-50-30-1x.webp
+jiu-dreamcatcher-s6-50-30-2x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+jiu-dreamcatcher-50-30-1x.webp
+jiu-dreamcatcher-50-30-2x.webp
+jiu-dreamcatcher-s2-50-30-1x.webp
+jiu-dreamcatcher-s2-50-30-2x.webp
+jiu-dreamcatcher-s3-50-30-1x.webp
+jiu-dreamcatcher-s3-50-30-2x.webp
+jiu-dreamcatcher-s4-50-30-1x.webp
+jiu-dreamcatcher-s4-50-30-2x.webp
+jiu-dreamcatcher-s5-50-30-1x.webp
+jiu-dreamcatcher-s5-50-30-2x.webp
+```
+
+**8. Recherche `kihyun-monsta-x-`** : `kihyun-monsta-x-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+kihyun-monsta-x-50-30-1x.webp
+kihyun-monsta-x-50-30-2x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+kihyun-monsta-x-s2-50-30-1x.webp
+kihyun-monsta-x-s2-50-30-2x.webp
+```
+
+**9. Recherche `lay-exo-`** : `lay-exo-s3-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+lay-exo-s3-50-30-1x.webp
+lay-exo-s3-50-30-2x.webp
+```
+
+À garder (5, photos en ligne) :
+
+```text
+lay-exo-50-30-1x.webp
+lay-exo-50-30-2x.webp
+lay-exo-s2-50-30-1x.webp
+lay-exo-s4-50-30-1x.webp
+lay-exo-s4-50-30-2x.webp
+```
+
+**10. Recherche `rora-babymonster-`** : `rora-babymonster-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+rora-babymonster-50-30-1x.webp
+rora-babymonster-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+rora-babymonster-s2-50-30-1x.webp
+rora-babymonster-s2-50-30-2x.webp
+rora-babymonster-s3-50-30-1x.webp
+rora-babymonster-s3-50-30-2x.webp
+```
+
+**11. Recherche `shownu-monsta-x-`** : `shownu-monsta-x-50-30` (règle des mineurs), `shownu-monsta-x-s2-50-30` (règle des mineurs).
+
+À supprimer (4) :
+
+```text
+shownu-monsta-x-50-30-1x.webp
+shownu-monsta-x-50-30-2x.webp
+shownu-monsta-x-s2-50-30-1x.webp
+shownu-monsta-x-s2-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+shownu-monsta-x-s3-50-30-1x.webp
+shownu-monsta-x-s3-50-30-2x.webp
+shownu-monsta-x-s4-50-30-1x.webp
+shownu-monsta-x-s4-50-30-2x.webp
+```
+
+**12. Recherche `siyeon-dreamcatcher-`** : `siyeon-dreamcatcher-s3-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+siyeon-dreamcatcher-s3-50-30-1x.webp
+siyeon-dreamcatcher-s3-50-30-2x.webp
+```
+
+À garder (8, photos en ligne) :
+
+```text
+siyeon-dreamcatcher-50-30-1x.webp
+siyeon-dreamcatcher-50-30-2x.webp
+siyeon-dreamcatcher-s2-50-8-1x.webp
+siyeon-dreamcatcher-s2-50-8-2x.webp
+siyeon-dreamcatcher-s4-50-30-1x.webp
+siyeon-dreamcatcher-s4-50-30-2x.webp
+siyeon-dreamcatcher-s5-50-30-1x.webp
+siyeon-dreamcatcher-s5-50-30-2x.webp
+```
+
+**13. Recherche `wonhee-illit-`** : `wonhee-illit-s2-50-30` (refusée), `wonhee-illit-s3-50-30` (règle des mineurs).
+
+À supprimer (4) :
+
+```text
+wonhee-illit-s2-50-30-1x.webp
+wonhee-illit-s2-50-30-2x.webp
+wonhee-illit-s3-50-30-1x.webp
+wonhee-illit-s3-50-30-2x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+wonhee-illit-50-30-1x.webp
+wonhee-illit-50-30-2x.webp
+```
+
+**14. Recherche `yeosang-ateez-`** : `yeosang-ateez-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+yeosang-ateez-50-30-1x.webp
+yeosang-ateez-50-30-2x.webp
+```
+
+À garder (5, photos en ligne) :
+
+```text
+yeosang-ateez-s2-50-30-1x.webp
+yeosang-ateez-s2-50-30-2x.webp
+yeosang-ateez-s3-50-30-1x.webp
+yeosang-ateez-s3-50-30-2x.webp
+yeosang-ateez-s4-50-30-1x.webp
+```
+
+**15. Recherche `yoohyeon-dreamcatcher-`** : `yoohyeon-dreamcatcher-s3-50-30` (règle des mineurs), `yoohyeon-dreamcatcher-s5-50-30` (refusée).
+
+À supprimer (4) :
+
+```text
+yoohyeon-dreamcatcher-s3-50-30-1x.webp
+yoohyeon-dreamcatcher-s3-50-30-2x.webp
+yoohyeon-dreamcatcher-s5-50-30-1x.webp
+yoohyeon-dreamcatcher-s5-50-30-2x.webp
+```
+
+À garder (8, photos en ligne) :
+
+```text
+yoohyeon-dreamcatcher-50-30-1x.webp
+yoohyeon-dreamcatcher-50-30-2x.webp
+yoohyeon-dreamcatcher-s2-50-30-1x.webp
+yoohyeon-dreamcatcher-s2-50-30-2x.webp
+yoohyeon-dreamcatcher-s4-50-30-1x.webp
+yoohyeon-dreamcatcher-s4-50-30-2x.webp
+yoohyeon-dreamcatcher-s6-50-30-1x.webp
+yoohyeon-dreamcatcher-s6-50-30-2x.webp
+```
+
+**16. Recherche `yuha-hearts2hearts-`** : `yuha-hearts2hearts-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+yuha-hearts2hearts-50-30-1x.webp
+yuha-hearts2hearts-50-30-2x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+yuha-hearts2hearts-s2-50-30-1x.webp
+yuha-hearts2hearts-s2-50-30-2x.webp
+```
+
+**17. Recherche `yunho-ateez-`** : `yunho-ateez-s2-50-30` (règle des mineurs).
+
+À supprimer (2) :
+
+```text
+yunho-ateez-s2-50-30-1x.webp
+yunho-ateez-s2-50-30-2x.webp
+```
+
+À garder (9, photos en ligne) :
+
+```text
+yunho-ateez-50-30-1x.webp
+yunho-ateez-50-30-2x.webp
+yunho-ateez-s3-50-30-1x.webp
+yunho-ateez-s3-50-30-2x.webp
+yunho-ateez-s4-50-30-1x.webp
+yunho-ateez-s4-50-30-2x.webp
+yunho-ateez-s5-50-30-1x.webp
+yunho-ateez-s5-50-30-2x.webp
+yunho-ateez-s6-50-30-1x.webp
+```
+
+### B. Les photos qui ne montrent pas le sujet
+
+**18. Recherche `jungwon-enhypen-`** : `jungwon-enhypen-s2-50-30` (pas le sujet).
+
+À supprimer (2) :
+
+```text
+jungwon-enhypen-s2-50-30-1x.webp
+jungwon-enhypen-s2-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+jungwon-enhypen-50-30-1x.webp
+jungwon-enhypen-50-30-2x.webp
+jungwon-enhypen-s3-50-30-1x.webp
+jungwon-enhypen-s3-50-30-2x.webp
+```
+
+**19. Recherche `taeyang-`** : `taeyang-50-30` (refusée), `taeyang-s5-50-30` (pas le sujet), `taeyang-s6-50-30` (pas le sujet).
+
+À supprimer (3) :
+
+```text
+taeyang-50-30-1x.webp
+taeyang-s5-50-30-1x.webp
+taeyang-s6-50-30-1x.webp
+```
+
+À garder (5, photos en ligne) :
+
+```text
+taeyang-s2-50-25-1x.webp
+taeyang-s2-50-25-2x.webp
+taeyang-s3-50-22-1x.webp
+taeyang-s4-50-30-1x.webp
+taeyang-s4-50-30-2x.webp
+```
+
+### C. La photo 321 (Chaeryeong), seulement après 142
+
+**20. Recherche `chaeryeong-itzy-`** : `chaeryeong-itzy-s4-50-30` (photo 321, libre après 142).
+
+À supprimer (2) :
+
+```text
+chaeryeong-itzy-s4-50-30-1x.webp
+chaeryeong-itzy-s4-50-30-2x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+chaeryeong-itzy-50-30-1x.webp
+chaeryeong-itzy-50-30-2x.webp
+chaeryeong-itzy-s2-50-30-1x.webp
+chaeryeong-itzy-s2-50-30-2x.webp
+chaeryeong-itzy-s3-50-30-1x.webp
+chaeryeong-itzy-s3-50-30-2x.webp
+chaeryeong-itzy-s5-50-30-1x.webp
+chaeryeong-itzy-s5-50-30-2x.webp
+chaeryeong-itzy-s6-50-30-1x.webp
+chaeryeong-itzy-s6-50-30-2x.webp
+```
+
+### D. Les autres photos refusées
+
+**21. Recherche `beomgyu-txt-`** : `beomgyu-txt-s5-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+beomgyu-txt-s5-50-30-1x.webp
+```
+
+À garder (7, photos en ligne) :
+
+```text
+beomgyu-txt-50-30-1x.webp
+beomgyu-txt-50-30-2x.webp
+beomgyu-txt-s2-50-30-1x.webp
+beomgyu-txt-s2-50-30-2x.webp
+beomgyu-txt-s3-50-30-1x.webp
+beomgyu-txt-s3-50-30-2x.webp
+beomgyu-txt-s4-50-30-1x.webp
+```
+
+**22. Recherche `daesung-bigbang-`** : `daesung-bigbang-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+daesung-bigbang-50-30-1x.webp
+```
+
+À garder : aucun fichier.
+
+**23. Recherche `ej-team-`** : `ej-team-s2-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+ej-team-s2-50-30-1x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+ej-team-s3-50-30-1x.webp
+ej-team-s3-50-30-2x.webp
+```
+
+**24. Recherche `hongjoong-ateez-`** : `hongjoong-ateez-s2-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+hongjoong-ateez-s2-50-30-1x.webp
+hongjoong-ateez-s2-50-30-2x.webp
+```
+
+À garder (5, photos en ligne) :
+
+```text
+hongjoong-ateez-50-30-1x.webp
+hongjoong-ateez-50-30-2x.webp
+hongjoong-ateez-s3-50-30-1x.webp
+hongjoong-ateez-s5-50-30-1x.webp
+hongjoong-ateez-s5-50-30-2x.webp
+```
+
+**25. Recherche `hyungwon-monsta-x-`** : `hyungwon-monsta-x-s3-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+hyungwon-monsta-x-s3-50-30-1x.webp
+hyungwon-monsta-x-s3-50-30-2x.webp
+```
+
+À garder (6, photos en ligne) :
+
+```text
+hyungwon-monsta-x-50-30-1x.webp
+hyungwon-monsta-x-50-30-2x.webp
+hyungwon-monsta-x-s2-50-30-1x.webp
+hyungwon-monsta-x-s2-50-30-2x.webp
+hyungwon-monsta-x-s5-50-30-1x.webp
+hyungwon-monsta-x-s6-50-30-1x.webp
+```
+
+**26. Recherche `i-m-monsta-x-`** : `i-m-monsta-x-s5-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+i-m-monsta-x-s5-50-30-1x.webp
+i-m-monsta-x-s5-50-30-2x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+i-m-monsta-x-50-30-1x.webp
+i-m-monsta-x-50-30-2x.webp
+i-m-monsta-x-s2-50-30-1x.webp
+i-m-monsta-x-s2-50-30-2x.webp
+i-m-monsta-x-s3-50-30-1x.webp
+i-m-monsta-x-s3-50-30-2x.webp
+i-m-monsta-x-s4-50-30-1x.webp
+i-m-monsta-x-s4-50-30-2x.webp
+i-m-monsta-x-s6-50-30-1x.webp
+i-m-monsta-x-s6-50-30-2x.webp
+```
+
+**27. Recherche `jay-park-`** : `jay-park-s5-78-40` (refusée).
+
+À supprimer (2) :
+
+```text
+jay-park-s5-78-40-1x.webp
+jay-park-s5-78-40-2x.webp
+```
+
+À garder (12, photos en ligne) :
+
+```text
+jay-park-34-30-1x.webp
+jay-park-34-30-2x.webp
+jay-park-s2-50-28-1x.webp
+jay-park-s2-50-28-2x.webp
+jay-park-s3-22-35-1x.webp
+jay-park-s3-22-35-2x.webp
+jay-park-s4-60-35-1x.webp
+jay-park-s4-60-35-2x.webp
+jay-park-s5-50-30-1x.webp
+jay-park-s5-50-30-2x.webp
+jay-park-s6-50-25-1x.webp
+jay-park-s6-50-25-2x.webp
+```
+
+**28. Recherche `jinsoul-loona-`** : `jinsoul-loona-s5-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+jinsoul-loona-s5-50-30-1x.webp
+jinsoul-loona-s5-50-30-2x.webp
+```
+
+À garder (7, photos en ligne) :
+
+```text
+jinsoul-loona-50-30-1x.webp
+jinsoul-loona-50-30-2x.webp
+jinsoul-loona-s2-50-30-1x.webp
+jinsoul-loona-s3-50-30-1x.webp
+jinsoul-loona-s4-50-30-1x.webp
+jinsoul-loona-s4-50-30-2x.webp
+jinsoul-loona-s6-50-30-1x.webp
+```
+
+Aussi dans cette recherche, un fichier de la liste des 16 (section 3, point 3), à supprimer s'il est encore là : `jinsoul-loona-s2-50-30-2x.webp`.
+
+**29. Recherche `jisoo-blackpink-`** : `jisoo-blackpink-50-30` (refusée), `jisoo-blackpink-s3-50-30` (refusée).
+
+À supprimer (4) :
+
+```text
+jisoo-blackpink-50-30-1x.webp
+jisoo-blackpink-50-30-2x.webp
+jisoo-blackpink-s3-50-30-1x.webp
+jisoo-blackpink-s3-50-30-2x.webp
+```
+
+À garder (6, photos en ligne) :
+
+```text
+jisoo-blackpink-s2-50-30-1x.webp
+jisoo-blackpink-s2-50-30-2x.webp
+jisoo-blackpink-s4-50-30-1x.webp
+jisoo-blackpink-s4-50-30-2x.webp
+jisoo-blackpink-s5-50-30-1x.webp
+jisoo-blackpink-s5-50-30-2x.webp
+```
+
+**30. Recherche `jiwoong-zerobaseone-`** : `jiwoong-zerobaseone-s5-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+jiwoong-zerobaseone-s5-50-30-1x.webp
+```
+
+À garder (7, photos en ligne) :
+
+```text
+jiwoong-zerobaseone-50-30-1x.webp
+jiwoong-zerobaseone-50-30-2x.webp
+jiwoong-zerobaseone-s2-50-30-1x.webp
+jiwoong-zerobaseone-s2-50-30-2x.webp
+jiwoong-zerobaseone-s3-50-30-1x.webp
+jiwoong-zerobaseone-s3-50-30-2x.webp
+jiwoong-zerobaseone-s4-50-30-1x.webp
+```
+
+**31. Recherche `joohoney-monsta-x-`** : `joohoney-monsta-x-s6-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+joohoney-monsta-x-s6-50-30-1x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+joohoney-monsta-x-50-30-1x.webp
+joohoney-monsta-x-50-30-2x.webp
+joohoney-monsta-x-s2-50-30-1x.webp
+joohoney-monsta-x-s2-50-30-2x.webp
+joohoney-monsta-x-s3-50-30-1x.webp
+joohoney-monsta-x-s3-50-30-2x.webp
+joohoney-monsta-x-s4-50-30-1x.webp
+joohoney-monsta-x-s4-50-30-2x.webp
+joohoney-monsta-x-s5-50-30-1x.webp
+joohoney-monsta-x-s5-50-30-2x.webp
+```
+
+**32. Recherche `joshua-seventeen-`** : `joshua-seventeen-s3-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+joshua-seventeen-s3-50-30-1x.webp
+joshua-seventeen-s3-50-30-2x.webp
+```
+
+À garder (9, photos en ligne) :
+
+```text
+joshua-seventeen-50-30-1x.webp
+joshua-seventeen-50-30-2x.webp
+joshua-seventeen-s2-50-30-1x.webp
+joshua-seventeen-s4-50-30-1x.webp
+joshua-seventeen-s4-50-30-2x.webp
+joshua-seventeen-s5-50-30-1x.webp
+joshua-seventeen-s5-50-30-2x.webp
+joshua-seventeen-s6-50-30-1x.webp
+joshua-seventeen-s6-50-30-2x.webp
+```
+
+Aussi dans cette recherche, un fichier de la liste des 16 (section 3, point 3), à supprimer s'il est encore là : `joshua-seventeen-s2-50-30-2x.webp`.
+
+**33. Recherche `k-team-`** : `k-team-s2-50-30` (refusée), `k-team-s3-50-30` (refusée), `k-team-s4-50-30` (refusée), `k-team-s5-50-30` (refusée), `k-team-s6-50-30` (refusée).
+
+À supprimer (10) :
+
+```text
+k-team-s2-50-30-1x.webp
+k-team-s2-50-30-2x.webp
+k-team-s3-50-30-1x.webp
+k-team-s3-50-30-2x.webp
+k-team-s4-50-30-1x.webp
+k-team-s4-50-30-2x.webp
+k-team-s5-50-30-1x.webp
+k-team-s5-50-30-2x.webp
+k-team-s6-50-30-1x.webp
+k-team-s6-50-30-2x.webp
+```
+
+À garder (2, photos en ligne) :
+
+```text
+k-team-50-30-1x.webp
+k-team-50-30-2x.webp
+```
+
+**34. Recherche `katseye-50-50`** : `katseye-50-50` (refusée).
+
+À supprimer (10) :
+
+```text
+katseye-50-50-1x.webp
+katseye-50-50-2x.webp
+katseye-50-50-p3-1x.webp
+katseye-50-50-p3-2x.webp
+katseye-50-50-t1-1x.webp
+katseye-50-50-t1-2x.webp
+katseye-50-50-t2-1x.webp
+katseye-50-50-t2-2x.webp
+katseye-50-50-t3-1x.webp
+katseye-50-50-t3-2x.webp
+```
+
+À garder : aucun fichier.
+
+**35. Recherche `kim-lip-loona-`** : `kim-lip-loona-s5-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+kim-lip-loona-s5-50-30-1x.webp
+```
+
+À garder (7, photos en ligne) :
+
+```text
+kim-lip-loona-50-30-1x.webp
+kim-lip-loona-50-30-2x.webp
+kim-lip-loona-s2-50-30-1x.webp
+kim-lip-loona-s2-50-30-2x.webp
+kim-lip-loona-s3-50-30-1x.webp
+kim-lip-loona-s3-50-30-2x.webp
+kim-lip-loona-s4-50-30-1x.webp
+```
+
+**36. Recherche `lara-katseye-`** : `lara-katseye-s3-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+lara-katseye-s3-50-30-1x.webp
+```
+
+À garder (3, photos en ligne) :
+
+```text
+lara-katseye-50-30-1x.webp
+lara-katseye-50-30-2x.webp
+lara-katseye-s2-50-30-1x.webp
+```
+
+**37. Recherche `manon-katseye-`** : `manon-katseye-s3-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+manon-katseye-s3-50-30-1x.webp
+```
+
+À garder (5, photos en ligne) :
+
+```text
+manon-katseye-s2-50-30-1x.webp
+manon-katseye-s2-50-30-2x.webp
+manon-katseye-s4-50-30-1x.webp
+manon-katseye-s5-50-30-1x.webp
+manon-katseye-s5-50-30-2x.webp
+```
+
+**38. Recherche `megan-katseye-`** : `megan-katseye-s3-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+megan-katseye-s3-50-30-1x.webp
+```
+
+À garder (3, photos en ligne) :
+
+```text
+megan-katseye-50-30-1x.webp
+megan-katseye-50-30-2x.webp
+megan-katseye-s2-50-30-1x.webp
+```
+
+**39. Recherche `mingi-ateez-`** : `mingi-ateez-s2-50-30` (refusée), `mingi-ateez-s3-50-30` (refusée).
+
+À supprimer (3) :
+
+```text
+mingi-ateez-s2-50-30-1x.webp
+mingi-ateez-s2-50-30-2x.webp
+mingi-ateez-s3-50-30-1x.webp
+```
+
+À garder (3, photos en ligne) :
+
+```text
+mingi-ateez-50-30-1x.webp
+mingi-ateez-50-30-2x.webp
+mingi-ateez-s4-50-30-1x.webp
+```
+
+**40. Recherche `mj-astro-`** : `mj-astro-s4-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+mj-astro-s4-50-30-1x.webp
+mj-astro-s4-50-30-2x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+mj-astro-50-30-1x.webp
+mj-astro-50-30-2x.webp
+mj-astro-s2-50-30-1x.webp
+mj-astro-s2-50-30-2x.webp
+mj-astro-s3-50-30-1x.webp
+mj-astro-s3-50-30-2x.webp
+mj-astro-s5-50-30-1x.webp
+mj-astro-s5-50-30-2x.webp
+mj-astro-s6-50-30-1x.webp
+mj-astro-s6-50-30-2x.webp
+```
+
+**41. Recherche `nicholas-team-`** : `nicholas-team-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+nicholas-team-50-30-1x.webp
+nicholas-team-50-30-2x.webp
+```
+
+À garder (1, photos en ligne) :
+
+```text
+nicholas-team-s4-50-30-1x.webp
+```
+
+**42. Recherche `sakura-le-sserafim-`** : `sakura-le-sserafim-s6-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+sakura-le-sserafim-s6-50-30-1x.webp
+sakura-le-sserafim-s6-50-30-2x.webp
+```
+
+À garder (10, photos en ligne) :
+
+```text
+sakura-le-sserafim-50-30-1x.webp
+sakura-le-sserafim-50-30-2x.webp
+sakura-le-sserafim-s2-50-30-1x.webp
+sakura-le-sserafim-s2-50-30-2x.webp
+sakura-le-sserafim-s3-50-30-1x.webp
+sakura-le-sserafim-s3-50-30-2x.webp
+sakura-le-sserafim-s4-50-30-1x.webp
+sakura-le-sserafim-s4-50-30-2x.webp
+sakura-le-sserafim-s5-50-30-1x.webp
+sakura-le-sserafim-s5-50-30-2x.webp
+```
+
+**43. Recherche `seonghwa-ateez-`** : `seonghwa-ateez-50-30` (refusée), `seonghwa-ateez-s2-50-30` (refusée).
+
+À supprimer (4) :
+
+```text
+seonghwa-ateez-50-30-1x.webp
+seonghwa-ateez-50-30-2x.webp
+seonghwa-ateez-s2-50-30-1x.webp
+seonghwa-ateez-s2-50-30-2x.webp
+```
+
+À garder (1, photos en ligne) :
+
+```text
+seonghwa-ateez-s4-50-30-1x.webp
+```
+
+**44. Recherche `suhyun-akmu-`** : `suhyun-akmu-s5-50-30` (refusée), `suhyun-akmu-s6-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+suhyun-akmu-s5-50-30-1x.webp
+suhyun-akmu-s6-50-30-1x.webp
+```
+
+À garder (8, photos en ligne) :
+
+```text
+suhyun-akmu-50-30-1x.webp
+suhyun-akmu-50-30-2x.webp
+suhyun-akmu-s2-50-30-1x.webp
+suhyun-akmu-s2-50-30-2x.webp
+suhyun-akmu-s3-50-30-1x.webp
+suhyun-akmu-s3-50-30-2x.webp
+suhyun-akmu-s4-50-30-1x.webp
+suhyun-akmu-s4-50-30-2x.webp
+```
+
+**45. Recherche `sunghoon-enhypen-`** : `sunghoon-enhypen-s3-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+sunghoon-enhypen-s3-50-30-1x.webp
+sunghoon-enhypen-s3-50-30-2x.webp
+```
+
+À garder (6, photos en ligne) :
+
+```text
+sunghoon-enhypen-50-30-1x.webp
+sunghoon-enhypen-50-30-2x.webp
+sunghoon-enhypen-s2-50-30-1x.webp
+sunghoon-enhypen-s2-50-30-2x.webp
+sunghoon-enhypen-s4-50-30-1x.webp
+sunghoon-enhypen-s5-50-30-1x.webp
+```
+
+**46. Recherche `tzuyu-twice-`** : `tzuyu-twice-s4-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+tzuyu-twice-s4-50-30-1x.webp
+tzuyu-twice-s4-50-30-2x.webp
+```
+
+À garder (7, photos en ligne) :
+
+```text
+tzuyu-twice-50-30-1x.webp
+tzuyu-twice-50-30-2x.webp
+tzuyu-twice-s2-50-30-1x.webp
+tzuyu-twice-s3-50-30-1x.webp
+tzuyu-twice-s3-50-30-2x.webp
+tzuyu-twice-s5-50-30-1x.webp
+tzuyu-twice-s5-50-30-2x.webp
+```
+
+Aussi dans cette recherche, un fichier de la liste des 16 (section 3, point 3), à supprimer s'il est encore là : `tzuyu-twice-s2-50-30-2x.webp`.
+
+**47. Recherche `vernon-seventeen-`** : `vernon-seventeen-s6-50-30` (refusée).
+
+À supprimer (1) :
+
+```text
+vernon-seventeen-s6-50-30-1x.webp
+```
+
+À garder (6, photos en ligne) :
+
+```text
+vernon-seventeen-50-30-1x.webp
+vernon-seventeen-s2-50-30-1x.webp
+vernon-seventeen-s3-50-30-1x.webp
+vernon-seventeen-s3-50-30-2x.webp
+vernon-seventeen-s4-50-30-1x.webp
+vernon-seventeen-s5-50-30-1x.webp
+```
+
+Aussi dans cette recherche, 3 fichiers de la liste des 16 (section 3, point 3), à supprimer s'il est encore là : `vernon-seventeen-50-30-2x.webp`, `vernon-seventeen-s2-50-30-2x.webp`, `vernon-seventeen-s4-50-30-2x.webp`.
+
+**48. Recherche `wooyoung-ateez-`** : `wooyoung-ateez-s2-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+wooyoung-ateez-s2-50-30-1x.webp
+wooyoung-ateez-s2-50-30-2x.webp
+```
+
+À garder (4, photos en ligne) :
+
+```text
+wooyoung-ateez-50-30-1x.webp
+wooyoung-ateez-50-30-2x.webp
+wooyoung-ateez-s3-50-30-1x.webp
+wooyoung-ateez-s4-50-30-1x.webp
+```
+
+**49. Recherche `yeojin-loona-`** : `yeojin-loona-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+yeojin-loona-50-30-1x.webp
+yeojin-loona-50-30-2x.webp
+```
+
+À garder : aucun fichier.
+
+**50. Recherche `yves-loona-`** : `yves-loona-50-30` (refusée).
+
+À supprimer (2) :
+
+```text
+yves-loona-50-30-1x.webp
+yves-loona-50-30-2x.webp
+```
+
+À garder (8, photos en ligne) :
+
+```text
+yves-loona-s2-50-30-1x.webp
+yves-loona-s2-50-30-2x.webp
+yves-loona-s3-50-30-1x.webp
+yves-loona-s3-50-30-2x.webp
+yves-loona-s4-50-30-1x.webp
+yves-loona-s5-50-30-1x.webp
+yves-loona-s5-50-30-2x.webp
+yves-loona-s6-50-30-1x.webp
+```
+
 
 Notes et données brutes de la vérification : `/Users/louis/kpq-o1/notes/photo-data-1/` (hors dépôt).
