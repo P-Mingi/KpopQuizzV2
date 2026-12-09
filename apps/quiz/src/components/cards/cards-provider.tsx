@@ -9,6 +9,7 @@ import { isError } from '@/lib/cards/ui-api';
 import { createHttpApi } from '@/lib/kpopcards/http-api';
 import { legacyApi } from '@/lib/kpopcards/legacy';
 import { setKcApi } from '@/lib/kpopcards/registry';
+import { UPGRADE_FLAGS_OFF } from '@/lib/kpopcards/upgrade-contract';
 
 import { syncPrefs } from './opening-prefs-sync';
 import { ownedMap, withOwnedRetired } from '@/lib/cards/ui-model';
@@ -17,6 +18,7 @@ import { clearPendingDemo, deviceId, pendingDemo } from './demo-store';
 
 import type { CardsApi, RecycleResult } from '@/lib/cards/ui-api';
 import type { KpopCardsApi, LobbyState } from '@/lib/kpopcards/contract';
+import type { KpopCardsUpgradeApi, UpgradeFlags } from '@/lib/kpopcards/upgrade-contract';
 import type { OpenResult, OpenedCard, OwnedEntry, WalletState } from '@/lib/cards/types';
 import type { SlimCard, SlimCatalog, SlimPano } from '@/lib/cards/ui-types';
 
@@ -44,6 +46,12 @@ export interface CardsCtx {
   demo: boolean;
   /** NET_CARDS_SOCIAL_HIDDEN (server flag, read by the layout): the friends panel and the "Everyone" ranking are hidden. */
   socialHidden: boolean;
+  /** CARDS-UPGRADE-1 (hour 0, seam S0): the lot's six flags, read on the server by the layout (lib/cards/upgrade-flags.ts). All off: today's UI.
+   *  Screens read it with use-upgrade.ts useUpgrade(), never directly. */
+  upgrade: UpgradeFlags;
+  /** CARDS-UPGRADE-1: the client of the lot's new routes (upgrade-contract.ts KpopCardsUpgradeApi). Lane A wires it (checkpoint A0); absent or null
+   *  until then. Screens read it with use-upgrade.ts useUpgradeApi(). */
+  kcu?: KpopCardsUpgradeApi | null;
   lastPack: OpenedCard[] | null;
   newSet: ReadonlySet<number>;
   clearNew: (n?: number) => void;
@@ -62,7 +70,7 @@ export function useCards(): CardsCtx {
   return c;
 }
 
-export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; children: React.ReactNode }): React.ReactElement {
+export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, upgrade = UPGRADE_FLAGS_OFF, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; upgrade?: UpgradeFlags; children: React.ReactNode }): React.ReactElement {
   const [api, setApi] = useState<CardsApi | null>(null);
   const [kc, setKc] = useState<KpopCardsApi | null>(null);
   const [status, setStatus] = useState<CardsStatus>('loading');
@@ -198,8 +206,8 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
   }, [api]);
 
   const value = useMemo<CardsCtx>(() => ({
-    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
-  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
+    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, upgrade, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
+  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, upgrade, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
 
   return (
     <Ctx.Provider value={value}>

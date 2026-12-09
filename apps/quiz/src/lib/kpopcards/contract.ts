@@ -17,7 +17,10 @@
 //  - Player text is English, no em dash or en dash.
 import { AD_SHARDS } from '../cards/rules';
 
+import { UPGRADE_ERROR_STATUS } from './upgrade-contract';
+
 import type { CardKind, Edition, OpenedCard as LegacyOpenedCard, OwnedEntry, PackSource, Rarity, RecentPack, WalletState } from '../cards/types';
+import type { UpgradeErrorCode } from './upgrade-contract';
 
 export type { CardKind, Edition, OwnedEntry, Rarity, RecentPack };
 
@@ -90,7 +93,9 @@ export type ErrorCode =
   // idol
   | 'idol_unknown' | 'idol_locked'
   // prefs
-  | 'pref';
+  | 'pref'
+  // CARDS-UPGRADE-1 (upgrade-contract.ts UPGRADE_ERROR_STATUS)
+  | UpgradeErrorCode;
 
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   bad_request: 400, unauthorized: 401, not_found: 404, origin: 403, editorial_account: 403, rate_limited: 429, server: 500,
@@ -103,6 +108,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   code_invalid: 404, code_expired: 410, code_used: 409, friend_limit: 409, self_friend: 400, not_friend: 404, no_nickname: 409, player_unknown: 404,
   idol_unknown: 404, idol_locked: 403,
   pref: 400,
+  ...UPGRADE_ERROR_STATUS,
 };
 
 export interface ApiError { error: ErrorCode; message?: string }
@@ -281,12 +287,13 @@ export interface OpenRequest {
   /** UUID, one per intention (Idempotency-Key header or this field). */
   key: string;
   /** 'stock' a pack of the stack (theme), 'daily' the pack of the day (free once a Paris day),
-   *  'shards' a pack bought with 50 shards, 'bonus' the pack a Kpopdle win earned (LobbyState.bridges.kpopdle.left > 0; not from the stack). */
-  source: 'stock' | 'daily' | 'shards' | 'bonus';
+   *  'shards' a pack bought with 50 shards, 'bonus' the pack a Kpopdle win earned (LobbyState.bridges.kpopdle.left > 0; not from the stack).
+   *  CARDS-UPGRADE-1: 'focus' the group pack of My group (NET_CARDS_RHYTHM; lane A's route refuses it while the flag is off). */
+  source: 'stock' | 'daily' | 'shards' | 'bonus' | 'focus';
   /** The theme, for 'stock', 'shards' and 'bonus'; default: the player's saved theme. */
   theme?: ThemeId;
-  /** 1 or 5. 5 is only for 'stock' and needs five packs in the stack. */
-  packs?: 1 | 5;
+  /** 1 or 5. 5 is only for 'stock' and needs five packs in the stack. CARDS-UPGRADE-1: 1 to 5 for 'stock' under NET_CARDS_RHYTHM ("Open all (N)"). */
+  packs?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface OpenedCardV {
@@ -308,7 +315,8 @@ export interface OpenedPack {
   id: string;
   /** The player's pack number (every pack counts, whatever its source). */
   packNo: number;
-  source: 'stock' | 'daily' | 'shards' | 'bonus';
+  /** CARDS-UPGRADE-1: 'focus' is the group pack of My group. */
+  source: 'stock' | 'daily' | 'shards' | 'bonus' | 'focus';
   theme: PackKind;
   /** The group of a daily pack. */
   group: GroupRef | null;
