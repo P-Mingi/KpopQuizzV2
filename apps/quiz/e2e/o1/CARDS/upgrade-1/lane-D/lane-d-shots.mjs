@@ -43,7 +43,7 @@ const structural = () => {
   for (const im of document.querySelectorAll('img:not([alt])')) bad.push('img without alt');
   return { bad, hscroll: document.documentElement.scrollWidth > window.innerWidth + 1 };
 };
-const em = /[—–…]/;
+const em = /[\u2014\u2013\u2026]/;
 
 const browser = await chromium.launch(process.env.KC_CHROMIUM ? { executablePath: process.env.KC_CHROMIUM } : {});
 for (const [w, h] of [[390, 844], [1280, 860]]) {

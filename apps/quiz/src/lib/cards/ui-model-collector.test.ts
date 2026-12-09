@@ -15,7 +15,7 @@ import type { ReviewLine } from './ui-model';
 import type { SlimCard } from './ui-types';
 
 const slim = buildSlim(buildFixtureCatalog());
-const BAD = /[—–…]/u;
+const BAD = /[\u2014\u2013\u2026]/u;
 
 describe('card numbers (C2#5, D-18)', () => {
   it('reads the series and the serial of a set number', () => {

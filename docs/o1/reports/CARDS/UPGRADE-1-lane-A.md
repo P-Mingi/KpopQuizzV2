@@ -61,7 +61,7 @@ Toutes les lignes `-- Verify:` de 131 a 138 sont rejouees par `upgrade-sql.test.
 - Apres le changement de 132: `src/lib/kpopcards/upgrade-*` + `src/lib/cards`: 100 fichiers, 1343 passes, 8 ignores.
 - Suite complete via `scripts/o1/build-lock.sh run cu1-a-full`: 777 fichiers, 13260 passes, 1 echec (`dle-step4`, limite de debit, charge) repasse seul en 36/36 avec `--testTimeout=60000`. (Lancee avant le changement de 132; ce changement est couvert par la ligne precedente.)
 - `upgrade-flags-off.test.ts`: 6 passes, jamais modifie.
-- Controle des tirets (`grep -rn $'—\|–' apps/quiz/src`): vide.
+- Controle des tirets (grep des tirets longs et moyens dans apps/quiz/src) : vide.
 - Nouveaux fichiers de test: `upgrade-sql` (41), `upgrade-open-sql` (19), `upgrade-invites-sql` (9), `upgrade-rollback` (5), `upgrade-concurrency` (12, vrai Postgres), `upgrade-variant-sql` (9, dont 6 sautes tant que 141 n'est pas dans le dossier), `app/api/cards/upgrade.routes.test.ts` (107).
 - Preuves d'echec sur copie cassee (fichiers SQL restaures ensuite, md5 verifies), dans `docs/proofs/CARDS-UPGRADE-1-A/` (non commitees, comme demande par ORCH): `mutation-craft-price-L.txt` (prix L 6400 vers 6000: 3 echecs), `mutation-zone-20h.txt` (20 h vers 2 h: 2 echecs), `mutation-copy-shards-L.txt` (L 80 vers 81: 2 echecs). Seules 3 invariants sur 12 ont une preuve d'echec ecrite; les autres tests sont verts mais sans mutation documentee (point ouvert).
 

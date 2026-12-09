@@ -42,7 +42,7 @@ const structural = () => {
   }
   const small = [...document.querySelectorAll('[class*=kcu-]')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12.5 && getComputedStyle(e).display !== 'none').map((e) => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}:${getComputedStyle(e).fontSize}`);
   const text = document.body.innerText;
-  return { bad, small: small.slice(0, 8), hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, dash: /[—–…]/.test(text) };
+  return { bad, small: small.slice(0, 8), hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, dash: /[\u2014\u2013\u2026]/.test(text) };
 };
 
 const browser = await chromium.launch(process.env.KC_CHROMIUM ? { executablePath: process.env.KC_CHROMIUM } : {});

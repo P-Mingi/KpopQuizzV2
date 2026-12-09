@@ -34,7 +34,7 @@ import { RhythmMyGroup } from './rhythm-group';
 const ADS_OFF: AdsContext = { enabled: false, client: null, bannerSlot: null, country: null, knownMinor: false, consentRequired: true, test: false };
 const on = (o: Partial<UpgradeFlags>): UpgradeFlags => ({ ...UPGRADE_FLAGS_OFF, ...o });
 const html = (el: React.ReactElement): string => renderToStaticMarkup(el);
-const OPEN = ['—', '–', '…'];
+const OPEN = ['\u2014', '\u2013', '\u2026'];
 
 const up = (o: Partial<LobbyUpgrade> = {}): LobbyUpgrade => ({
   fullArt: { since: 40, left: 60, every: 100, pick: 'missing' }, zone: 'Europe/Paris',

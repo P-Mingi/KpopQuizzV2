@@ -23,7 +23,7 @@ const axe = async (page, name, scope) => {
   }, scope ?? null);
   note(`axe ${name}: no serious or critical violation`, v.length === 0, v.join('; '));
 };
-const em = /[—–…]/;
+const em = /[\u2014\u2013\u2026]/;
 const QUIZ = [
   { n: 9001, entity: 'group:Qtest-1', name: 'Invented Group', question: 'Which season is the title of the first invented album?', unlocked: false, triesLeft: 3 },
   { n: 9002, entity: 'group:Qtest-2', name: 'Sample Crew', question: 'In which year did the made-up crew first stand on a stage?', unlocked: false, triesLeft: 1 },

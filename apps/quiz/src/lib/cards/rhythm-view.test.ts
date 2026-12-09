@@ -11,7 +11,7 @@ import {
 import type { MyGroupMini, NextPack, StarterGoal, WelcomeMini } from '@/lib/kpopcards/upgrade-contract';
 
 const NOW = Date.parse('2026-12-09T15:00:00Z');
-const BAD = /[—–…]/;
+const BAD = /[\u2014\u2013\u2026]/;
 const gift = (d: number) => WELCOME_GIFTS[d - 1]!;
 const w = (o: Partial<WelcomeMini>): WelcomeMini => ({ claimed: 0, readyNow: false, next: gift(1), done: false, ...o });
 const starter = (o: Partial<StarterGoal>): StarterGoal => ({ owned: 0, total: 6, done: false, claimed: false, rewardPacks: 2, missing: [], ...o });

@@ -20,7 +20,7 @@ import { CARD_VARIANTS } from './upgrade-contract';
 import type { SlimCard } from '@/lib/cards/ui-types';
 import type { CatalogCard } from '@/lib/cards/types';
 
-const BAD = /[–—…]|\p{Extended_Pictographic}/u;
+const BAD = /[\u2013\u2014\u2026]|\p{Extended_Pictographic}/u;
 const files = new Map(allSourcedTriviaFiles().map((f) => [f.group, f]));
 
 describe('the content is the verified content of the repository', () => {

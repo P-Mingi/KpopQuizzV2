@@ -14,7 +14,7 @@ import { CardsFaq, FAQ, faqFor } from './cards-faq';
 import type { UpgradeFlags } from '@/lib/kpopcards/upgrade-contract';
 
 const ON: UpgradeFlags = { v7Opening: true, rhythm: true, autoShards: true, invites: true, collector: true, newTypes: true };
-const DASH = /[—–…]/;
+const DASH = /[\u2014\u2013\u2026]/;
 const text = (html: string): string => html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;/g, "'");
 const html = (flags: UpgradeFlags): string => text(renderToStaticMarkup(createElement(CardsFaq, { flags })));
 

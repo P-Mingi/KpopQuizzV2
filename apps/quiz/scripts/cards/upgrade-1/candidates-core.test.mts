@@ -101,9 +101,9 @@ describe('rosterOf on the repository data', () => {
 
 describe('publicJson', () => {
   it('writes the em dash, the en dash and the ellipsis as escapes', () => {
-    const t = publicJson({ a: 'x—y–z…' });
-    assert.ok(!/[–—…]/.test(t));
-    assert.equal(JSON.parse(t).a, 'x—y–z…');
+    const t = publicJson({ a: 'x\u2014y\u2013z\u2026' });
+    assert.ok(!/[\u2013\u2014\u2026]/.test(t));
+    assert.equal(JSON.parse(t).a, 'x\u2014y\u2013z\u2026');
   });
 });
 
@@ -113,7 +113,7 @@ describe('the lane F data files', () => {
     const bad: string[] = [];
     for (const f of files) {
       const text = readFileSync(f, 'utf8');
-      if (/[–—…]/.test(text)) bad.push(`${path.basename(f)}: a dash or an ellipsis`);
+      if (/[\u2013\u2014\u2026]/.test(text)) bad.push(`${path.basename(f)}: a dash or an ellipsis`);
       if (f.endsWith('.json')) for (const m of text.matchAll(/"([A-Za-z0-9_]+)"\s*:/g)) if (/birth|born|open|eighteen|age_lock/i.test(m[1]!)) bad.push(`${path.basename(f)}: key ${m[1]}`);
       text.split('\n').forEach((l, i) => { if (/birth|born|18th|eighteenth|turns? 18/i.test(l) && /\b(19|20)\d{2}-\d{2}/.test(l)) bad.push(`${path.basename(f)}:${i + 1}`); });
     }
