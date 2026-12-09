@@ -658,4 +658,5 @@ spec's sections.
 
 | Commit | By | What |
 |---|---|---|
-| hour 0 (this commit) | contract lane | the contract, the types, the flags, the flags-off proof |
+| `2be3b55` (hour 0) | contract lane | the contract, the types, the flags, the flags-off proof |
+| the commit that names `2be3b55` here | contract lane | this row only |
