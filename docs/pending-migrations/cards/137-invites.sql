@@ -7,7 +7,7 @@
 --           cards_invite_set(user, action, code, now)   NEW, 'new' revokes the active link and stores the code the server made (3 new links a Paris day), 'revoke' revokes it
 --           cards_invite_peek(code)        NEW, public: is the link valid, the nickname of its owner and up to 3 of the owner's best cards; never an error
 --           cards_invite_accept(user, key, code, now)   NEW, makes the friendship of 112 (both ways, 100 friends at most each) and counts a use (50 at most);
---                                          reward: 1 pack in both stacks when the invited player's wallet is at most 48 hours old and the owner has fewer than 10 rewards
+--                                          reward: 1 pack in both stacks when the invited player's account (auth.users.created_at, not the wallet: accepting creates one) is at most 48 hours old and the owner has fewer than 10 rewards
 --                                          (paid and pending count), paid at once when the invited player has opened a pack, else pending
 --           cards_invite_settle(user, now) NEW, pays a pending reward of this invited player once, after a pack was opened (the server calls it after each open)
 --         A player is invited once: accepting a second link makes the friendship only (reward none). The 24 hour friend codes of 112 are not touched.
@@ -18,7 +18,7 @@
 --         invite_new_limit, pack, idem_conflict. A second run changes nothing.
 -- Verify: select count(*) from information_schema.tables where table_schema = 'public' and table_name in ('cards_invites', 'cards_invite_uses');   expect 2
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_invite_get', 'cards_invite_set', 'cards_invite_peek', 'cards_invite_accept', 'cards_invite_settle');   expect 5
--- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_invite_get', 'cards_invite_set', 'cards_invite_peek', 'cards_invite_accept', 'cards_invite_settle');   expect ed72175f738946fb27dd9593e0ab25c1
+-- Verify: select md5(string_agg(md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')), ',' order by proname)) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cards_invite_get', 'cards_invite_set', 'cards_invite_peek', 'cards_invite_accept', 'cards_invite_settle');   expect 48e772d3735c33d1b91410957a8f3913
 -- Verify: select bool_or(has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_invite_get', 'cards_invite_set', 'cards_invite_peek', 'cards_invite_accept', 'cards_invite_settle');   expect f
 -- Verify: select bool_and(has_function_privilege('service_role', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('cards_invite_get', 'cards_invite_set', 'cards_invite_peek', 'cards_invite_accept', 'cards_invite_settle');   expect t
 -- Verify: select count(*) from pg_tables where schemaname = 'public' and tablename in ('cards_invites', 'cards_invite_uses') and rowsecurity;   expect 2
@@ -203,9 +203,10 @@ begin
     insert into public.cards_friends (user_id, friend_id, created_at) values (p_user, l.user_id, p_now), (l.user_id, p_user, p_now) on conflict do nothing;
     update public.cards_invites set uses = uses + 1 where code = v_norm;
     if not exists (select 1 from public.cards_invite_uses u where u.invited = p_user) then
-      select w.created_at, w.packs_opened into v_created, v_opened from public.cards_wallets w where w.user_id = p_user;
+      select u.created_at into v_created from auth.users u where u.id = p_user;
+      select w.packs_opened into v_opened from public.cards_wallets w where w.user_id = p_user;
       select count(*) into v_rewards from public.cards_invite_uses u where u.inviter = l.user_id and u.reward in ('paid', 'pending');
-      if v_created >= p_now - interval '48 hours' and v_rewards < 10 then
+      if coalesce(v_created >= p_now - interval '48 hours', false) and v_rewards < 10 then
         v_reward := case when v_opened >= 1 then 'paid' else 'pending' end;
       end if;
       insert into public.cards_invite_uses (invited, inviter, code, accepted_at, reward, paid_at)

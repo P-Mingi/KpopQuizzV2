@@ -24,7 +24,7 @@ begin
     raise exception '132-open-upgrade.rollback: no cards_open at all, run 127-trade-provenance.sql, nothing changed';
   end if;
   select md5(regexp_replace(prosrc, '[ \t\n\r\f\v]+', ' ', 'g')) into v_md5 from pg_proc where oid = to_regprocedure('public.cards_open(uuid, text, text, text, text, jsonb, timestamptz, integer, integer, integer, boolean, boolean)');
-  if v_md5 <> 'c4e68bbf2391a938d9403c6c5b9d4a73' then
+  if v_md5 <> 'dab1e35d8f17c6bff5b6a0e0cb096128' then
     raise exception '132-open-upgrade.rollback: the 12-argument cards_open is not the body of 132 (md5 %), nothing changed', v_md5;
   end if;
 

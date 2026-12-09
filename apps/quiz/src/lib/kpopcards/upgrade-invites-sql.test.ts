@@ -158,7 +158,27 @@ describe('137: invites', () => {
       expect(await one(db, `select count(*) from public.cards_friends where user_id = $1`, [fresh])).toBe(2);
     });
 
-    it('an inviter is rewarded 10 times at most (paid and pending count); the 11th link use still makes the friendship', async () => {
+    it('review R2-7: the age of the player is the age of the ACCOUNT, not of the wallet that accepting creates', async () => {
+    const inviter = await mkUser(db, 280);
+    await mk(inviter, code(70));
+    // an old account that never had a wallet: accepting creates the wallet now, the account is 3 days old: friendship only
+    const old = await mkUser(db, 281);
+    await db.query(`update auth.users set created_at = $2::timestamptz where id = $1`, [old, plus(T0, -3 * D)]);
+    expect(await one(db, `select count(*) from public.cards_wallets where user_id = $1`, [old])).toBe(0);
+    expect((await accept(old, code(70))).reward).toBe('none');
+    expect(await one(db, `select count(*) from public.cards_friends where user_id = $1`, [old])).toBe(1);
+    expect(await one(db, `select count(*) from public.cards_invite_uses where invited = $1 and reward = 'none'`, [old])).toBe(1);
+    // a new account without a wallet is still a new player (pending until the first pack)
+    const fresh = await mkUser(db, 282);
+    await db.query(`update auth.users set created_at = $2::timestamptz where id = $1`, [fresh, plus(T0, -H)]);
+    expect((await accept(fresh, code(70))).reward).toBe('pending');
+    // the 48 hour edge
+    const edge = await mkUser(db, 283);
+    await db.query(`update auth.users set created_at = $2::timestamptz where id = $1`, [edge, plus(T0, -48 * H - 1000)]);
+    expect((await accept(edge, code(70))).reward).toBe('none');
+  });
+
+  it('an inviter is rewarded 10 times at most (paid and pending count); the 11th link use still makes the friendship', async () => {
       const inviter = await mkUser(db, 260);
       await mk(inviter, code(50));
       const got: string[] = [];
