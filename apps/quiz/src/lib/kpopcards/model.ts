@@ -104,6 +104,12 @@ export interface PlayerData {
   owned: Map<number, OwnedRow>;
   wishlist: Set<number>;
   shards: number;
+  /** ADS-READY-1: the kept part of `shards` (cards_wallets.shards_kept). Absent reads as 0 (a database without file 127). */
+  shardsKept?: number;
+  /** The kept part could not be read (a failed read, not a database without 127): no craft is offered until it can. */
+  keptUnknown?: boolean;
+  /** Development fixture only (?kcreward=pack): the mock plays the CARDS_AD_REWARD=pack lever. */
+  adRewardPack?: boolean;
   stock: number;
   /** ms of the refill anchor. */
   anchor: number;
@@ -322,7 +328,7 @@ export function missionsState(w: World, p: PlayerData, now: number): MissionsSta
 
 /* ------------------------------------------------------------------ lobby */
 
-export interface LobbyInput { w: World; p: PlayerData; now: number; bonusPerDay?: number; /** The quiz of the day's pack is among the bonus packs earned today (cards_bonus_sync). */ quizDone?: boolean; timerCap?: number; adsPerDay?: number; adsEnabled?: boolean; odds?: boolean }
+export interface LobbyInput { w: World; p: PlayerData; now: number; bonusPerDay?: number; /** The quiz of the day's pack is among the bonus packs earned today (cards_bonus_sync). */ quizDone?: boolean; timerCap?: number; adsPerDay?: number; adsEnabled?: boolean; adReward?: 'shards' | 'pack'; odds?: boolean }
 
 export function lobbyState(i: LobbyInput): LobbyState {
   const { w, p, now } = i;
@@ -359,7 +365,7 @@ export function lobbyState(i: LobbyInput): LobbyState {
   const adsPer = i.adsPerDay ?? KC.ADS_PER_DAY;
   return {
     stock: wal.stock, cap: KC.STACK_CAP, nextAt: wal.nextAt === null ? null : new Date(wal.nextAt).toISOString(), midnightAt: new Date(wal.midnightAt).toISOString(),
-    adsLeft: Math.max(0, adsPer - wal.adsToday), adsEnabled: i.adsEnabled ?? true, shards: p.shards, bonusLeft, owned: [...p.owned].map(([n, o]) => ({ n, copies: o.copies, fav: o.fav, at: new Date(o.lastAt).toISOString() })),
+    adsLeft: Math.max(0, adsPer - wal.adsToday), adsCap: adsPer, adsEnabled: i.adsEnabled ?? true, adReward: i.adReward === 'pack' ? 'pack' : 'shards', shards: p.shards, shardsKept: Math.max(0, Math.min(p.shards, p.shardsKept ?? 0)), bonusLeft, owned: [...p.owned].map(([n, o]) => ({ n, copies: o.copies, fav: o.fav, at: new Date(o.lastAt).toISOString() })),
     timerCap, timerUsed: wal.timerToday, timerLeft: Math.max(0, timerCap - wal.timerToday), pityLeft: guarantee.left, wishlist: [...p.wishlist].sort((a, b) => a - b),
     recent: p.recent.slice(0, 10).map((r) => ({ at: new Date(r.at).toISOString(), best: EDITIONS[r.best].edition, source: r.source, newCount: r.newCount })),
     odds: i.odds === false ? null : computeOdds(poolCards(w)),
@@ -480,7 +486,7 @@ export function almostState(world: World, p: PlayerData, limit = 4): AlmostState
   const items: (AlmostItem & { left: number })[] = [];
   const mk = (c: UiCard): AlmostItem['craft'] => {
     const cost = craftCost(c.rarity);
-    return cost === null ? null : { cost, canAfford: p.shards >= cost };
+    return cost === null ? null : { cost, canAfford: p.keptUnknown !== true && p.shards - Math.max(0, Math.min(p.shards, p.shardsKept ?? 0)) >= cost };
   };
   for (const s of secs) {
     const cs = w.cards.filter((c) => s.ids.includes(c.entity));

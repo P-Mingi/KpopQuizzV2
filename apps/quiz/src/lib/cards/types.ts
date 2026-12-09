@@ -179,6 +179,12 @@ export interface WalletState {
   adsLeft: number;
   adsEnabled: boolean;
   shards: number;
+  /** ADS-READY-1: the kept part of `shards` (ads and recycled kept copies): it opens packs only. Free shards = shards - shardsKept. Absent before file 127. */
+  shardsKept?: number;
+  /** ADS-READY-1: the ads a player can watch a Paris day (the daily cap), for "2 of 3 ads left today" and the wallet. Absent on an older payload. */
+  adsCap?: number;
+  /** The kept shards could not be read: no craft is offered until they can (the server decides which shards pay a craft). */
+  keptUnknown?: boolean;
   bonusLeft: number;
   owned: OwnedEntry[];
   /** Lot 3 A13: packs the timer may add a Paris day (TIMER_PACKS_PER_DAY, or CARDS_TIMER_PER_DAY). Optional for older payloads. */
@@ -237,12 +243,15 @@ export interface AdResult {
   state: WalletState;
 }
 
-/** POST /api/cards/ad/claim (launch polish): a rewarded ad that was viewed gives 1 pack, once per ticket, within the daily cap. `granted` false: the ticket was
+/** POST /api/cards/ad/claim (launch polish): a rewarded ad that was viewed gives 50 kept shards (1 pack with CARDS_AD_REWARD=pack), once per ticket, within the daily cap. `granted` false: the ticket was
  *  spent for nothing (reason 'daily_cap'), or this is a replay of an earlier answer. */
 export interface AdClaimResult {
   granted: boolean;
   replayed: boolean;
   reason?: string;
+  /** ADS-READY-1: the wallet after a shard grant (cards_ad_shards_grant). */
+  shards?: number;
+  shardsKept?: number;
   /** The stack after the claim, when a pack was given. */
   stock?: number;
 }

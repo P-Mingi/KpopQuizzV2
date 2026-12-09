@@ -10,10 +10,10 @@ export function helpData(): HelpData {
   const ads = adsPerDay();
   return {
     how: [
-      { title: 'Open a pack', text: `Every ${KC.PERIOD_MIN} minutes a free pack of 5 cards lands in your stack, which holds ${KC.STACK_CAP}. Tap the pack to rip it open. If you choose, a rewarded ad gives 1 pack, up to ${ads} a day.` },
+      { title: 'Open a pack', text: `Every ${KC.PERIOD_MIN} minutes a free pack of 5 cards lands in your stack, which holds ${KC.STACK_CAP}. Tap the pack to rip it open. If you choose, a rewarded ad gives ${KC.AD_SHARDS} shards, up to ${ads} a day.` },
       { title: 'Choose your pack', text: 'Pick All idols, Girl groups, Boy groups or Soloists. The pack of the day is one group, free once a day.' },
       { title: 'Golden packs and the Gold guarantee', text: `Every ${KC.GOLDEN_EVERY}th pack is golden and its fifth card is Holo or better. A Gold card is sure by the ${KC.GOLD_BY_PACK}th pack.` },
-      { title: 'Shards', text: `Extra copies recycle into shards. ${KC.SHARD_PACK} shards open a pack, and a card you miss can be crafted.` },
+      { title: 'Shards', text: `Extra copies recycle into shards. ${KC.SHARD_PACK} shards open a pack, and a card you miss can be crafted. Shards from ads open packs only, and the cards in those packs stay with you.` },
       { title: 'Collect and compare', text: 'Finish groups and sets for reward packs, climb the level every 10 cards, and compare completion with friends. Nobody can buy a pack for money.' },
     ],
     faq: [

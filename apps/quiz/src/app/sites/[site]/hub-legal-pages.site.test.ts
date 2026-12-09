@@ -67,11 +67,11 @@ describe('the hub serves /terms, /contact and /dmca', () => {
     for (const s of ['How to request a takedown', 'What we do', 'Counter-notice', 'Repeat claims', 'within 48 hours']) expect(t, s).toContain(s);
   });
 
-  it('terms: accounts, public profiles, KpopCards (no money value, nothing to buy, packs for an ad), photos and reports, minors', async () => {
+  it('terms: accounts, public profiles, KpopCards (no money value, nothing to buy, 50 shards for an ad), photos and reports, minors', async () => {
     const t = text(html(await load('hub', 'terms')));
     for (const s of [
       'Your account', 'Your public profile', 'KpopCards', 'Photos on the cards', 'Minors', 'Advertising',
-      'There is nothing to buy', 'have no money value', 'rewarded ad for a pack.', 'report form', 'within 48 hours',
+      'There is nothing to buy', 'have no money value', 'rewarded ad for 50 shards.', 'Shards from ads stay with you: they only open packs', 'report form', 'within 48 hours',
       'at least 15 years old', 'under 18', 'Card coming', 'Google or Discord', 'French law applies',
     ]) expect(t, s).toContain(s);
     // Terms of the other two sites are named as theirs, from the registry.

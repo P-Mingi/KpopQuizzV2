@@ -26,7 +26,7 @@ export function CraftButton({ n, rarity, name, after = null }: { n: number; rari
     ? createPortal(<PanoReveal pano={reveal} parts={reveal.cards.map((x) => byN.get(x)).filter((c): c is SlimCard => !!c)} from="craft" onDone={() => setReveal(null)} />, document.querySelector('.bvc') ?? document.body)
     : null;
   if (status !== 'ready' || !state || owned.has(n)) return overlay;
-  const v = craftView(rarity, state.shards, false);
+  const v = craftView(rarity, state.shards, false, state.shardsKept ?? 0, state.keptUnknown === true);
   const click = async (): Promise<void> => {
     if (busy || v.reason) return;
     setBusy(true);

@@ -15,6 +15,8 @@
 //  - Times are ISO strings (UTC). Midnight, the pack of the day and the week are Europe/Paris. Rarities travel as `Edition` words (the one
 //    name per rarity: Standard, Stage, Holo, Era, Gold, Full Art) AND as the code letters where the older types need them.
 //  - Player text is English, no em dash or en dash.
+import { AD_SHARDS } from '../cards/rules';
+
 import type { CardKind, Edition, OpenedCard as LegacyOpenedCard, OwnedEntry, PackSource, Rarity, RecentPack, WalletState } from '../cards/types';
 
 export type { CardKind, Edition, OwnedEntry, Rarity, RecentPack };
@@ -42,6 +44,8 @@ export const KC = {
   /** Kpopdle bonus packs a Paris day (CARDS_BONUS_PER_DAY, default 3), each earned by one won Kpopdle play. */
   BONUS_PER_DAY: 3,
   ADS_PER_DAY: 3,
+  /** Kept shards one rewarded ad gives (one ad is one pack). Shards from ads open packs only and the cards of such a pack stay with the player (PLAN-auction 1.2). */
+  AD_SHARDS,
   /** One level every 10 distinct cards. */
   CARDS_PER_LEVEL: 10,
   SHOWCASE: 3,
@@ -230,6 +234,10 @@ export interface LastPull {
 
 /** GET /api/cards/state: everything the lobby, the top bar and the bell show. It extends the wallet of lots 1 to 4 (same field names). */
 export interface LobbyState extends WalletState {
+  /** ADS-READY-1: the part of `shards` that came from ads or from recycling a kept copy (cards_wallets.shards_kept, 127). It opens packs only; free shards = shards - shardsKept. */
+  shardsKept: number;
+  /** What a rewarded ad gives on this server (CARDS_AD_REWARD): the screens say the same. 'shards' is the rule, 'pack' the emergency lever. */
+  adReward: 'shards' | 'pack';
   /** The packs the stack holds now (stock) can pass `cap` (rewards): the dots show max(cap, stock). */
   cap: number;
   /** Timer packs left to earn today (timerLeft), and the "40 of 40 today" line comes from timerUsed and timerCap. */
@@ -311,6 +319,8 @@ export interface OpenedPack {
   cards: OpenedCardV[];
   newCount: number;
   best: Edition;
+  /** ADS-READY-1: true when the pack used at least 1 kept shard (cards_open answer key `bound`): its cards stay with the player. */
+  bound?: boolean;
   /** Lot 7: the panoramas this pack gave, in the order of the cards that completed them. */
   panoramas?: PanoRef[];
 }
@@ -607,7 +617,7 @@ export interface CraftResponse {
 
 export interface AdTicketResponse { ticket: string }
 export interface AdGrantRequest { key: string; ticket: string }
-export interface AdGrantResponse { gained: number; shards: number; replayed: boolean; state: LobbyState }
+export interface AdGrantResponse { gained: number; shards: number; shardsKept: number; replayed: boolean; state: LobbyState }
 
 export interface DemoDrawResponse { token: string; cards: LegacyOpenedCard[] }
 export interface DemoClaimRequest { token: string; device: string }

@@ -21,6 +21,8 @@ export interface OpeningInput {
   headline: string;
   copiesShards: number;
   levelUp: OpenResponse['summary']['levelUp'];
+  /** ADS-READY-1: true when a pack of this opening used kept shards (OpenedPack.bound): the summary says its cards stay with the player. */
+  kept?: boolean;
 }
 
 const RARITY_OF: Record<Edition, Rarity> = { std: 'C', stage: 'U', holo: 'R', era: 'SR', gold: 'UR', full: 'L' };
@@ -36,5 +38,6 @@ export function openingInput(res: OpenResponse): OpeningInput {
   return {
     cards, packs: five ? 5 : 1, golden: !five && first.golden, goldenPacks: res.summary.goldenPacks, source: first.source, theme: first.theme, group: first.group,
     finished: res.summary.finished, headline: res.summary.headline, copiesShards: res.summary.copiesShards, levelUp: res.summary.levelUp,
+    ...(res.packs.some((p) => p.bound === true) ? { kept: true } : {}),
   };
 }
