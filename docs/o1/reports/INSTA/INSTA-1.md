@@ -1,6 +1,6 @@
 # INSTA-1, rapport d'intégration
 
-Branche `insta-1`, worktree `lane-insta`. Tout est local, rien n'est poussé.
+Branche `insta-1`, worktree `lane-insta`. Poussée par ORCH avec l'autorisation du propriétaire (portes vertes) ; le propriétaire fusionne.
 
 ## 1. Ce que chaque voie a apporté
 
@@ -23,7 +23,7 @@ Branche `insta-1`, worktree `lane-insta`. Tout est local, rien n'est poussé.
 10. Test de bout en bout hors ligne (`publish/e2e-dry-run.test.ts`) : planificateur, brouillon, légende, approbation (7 diapos rangées avec empreintes), essai à blanc sans envoi, publication sur le faux Meta, puis "publié". Deux crons en même temps publient une seule fois. Second test : fichier modifié ou absent refusé, modification renvoyée en brouillon.
 11. Test épinglé suivi (loi du cliquet) : `run.test.ts` attendait `carousel_size` seul. L'erreur est maintenant enveloppée en `media_invalid: carousel_size`, j'ai donc mis `toContain`. Le comportement demandé a changé, le contrôle reste aussi strict.
 
-Commits : `2c1b5c2` (chemin média, droits, charges, barrière de site), `cf5c1f3` (anniversaires bday-2), puis le commit des captures, du guide et de ce rapport.
+Commits : `5fe11c9` (chemin média, droits, charges, barrière de site), `f40c15d` (anniversaires bday-2), puis le commit des captures, du guide et de ce rapport.
 
 ## 3. Portes
 
@@ -54,16 +54,16 @@ Tout est dans `docs/insta/OWNER-INSTA.md` : compte, app Meta, jeton, variables V
 
 ## 6. Points ouverts
 
-- Build hub : échec du téléchargement de la police Google "Big Shoulders" (`components/hub/home/home-font.ts`, lot HUB-HOT-B), car ce bac à sable n'a pas de réseau. Mon lot ne touche ni ce fichier ni le hub. Le même build avec `NEXT_PUBLIC_SITE_ID=hub` a besoin du réseau ou d'un cache de police. À rejouer par l'ORCH sur une machine avec réseau.
+- Build hub : le premier essai de la voie avait échoué sur le téléchargement de la police Google "Big Shoulders" (panne réseau, fichier hors lot). Relancé par ORCH sur 63233d3 : rc 0.
 - Polices OFL réelles (Caveat, Gaegu, Fraunces d'origine) absentes hors ligne : des polices du dépôt les remplacent (DM Sans, Unbounded 700, Gelasio). Les écarts aux planches restent sous le seuil.
 - La revue d'application Meta (App Review) n'est pas vérifiée. Le premier post en mode api donne la réponse. Repli : le kit.
 - Stock de quiz réduit par le filtre à 4 choix, non mesuré.
-- `docs/insta/` est ignoré par `.gitignore` (règle `docs/*`) : `OWNER-INSTA.md` est ajouté avec `git add -f`. Demande à l'ORCH : ajouter `!docs/insta/` au `.gitignore`.
-- Demandes déjà connues : comptes du verrou admin (demande 7 de la voie C), si pas encore faits.
+- `docs/insta/` : `!docs/insta/` ajouté au `.gitignore` par ORCH (107d5a8).
+- Comptes du verrou admin : faits par ORCH (320d00a, les trois routes du panneau sous `api/admin`).
 
 ## 7. Contrôle de ponctuation
 
-Recherche faite sur toutes les lignes ajoutées depuis aba75f6 (tiret long, demi-cadratin, points de suspension, emoji) : aucune trouvaille.
+Recherche faite sur toutes les lignes ajoutées depuis eeb7b5f (tiret long, demi-cadratin, points de suspension, emoji) : aucune trouvaille.
 
 ## 8. Corrections de la relecture
 
@@ -83,3 +83,13 @@ Détails
 - `OWNER-INSTA.md` : `INSTA_AI_MODEL` listé, email de contact de l'app, chemin de l'invitation de testeur, note sur l'absence de bouton "Vérifier la connexion".
 - Route d'envoi : un commentaire explique pourquoi un en-tête Origin absent est accepté.
 - SQL 001 : une ligne `-- Verify:` de plus (aucune politique de `storage.objects` ne vise `insta-media`, attendu 0). Commentaire seulement, le comportement du fichier ne change pas.
+
+## 9. Portes et actions d'ORCH
+
+- Build hub (ORCH, 63233d3, hors ligne, par le verrou) : rc 0.
+- Parité kpop (`scripts/o1/parity.sh ad3d16a 63233d3`, 60 URL) : 50 pages signalées, dont 44 seulement par le CSS. Ce lot ne touche aucun CSS, aucune config Tailwind, aucun layout et aucun fichier hors INSTA dans `apps/quiz/src` (sauf les tests du verrou admin et du contrat). Le CSS global gagne seulement les classes utilitaires du panneau (par exemple `.-mx-1`), qu'aucune page publique n'utilise : leur HTML est identique. Après normalisation du bruit connu (renumérotation RSC, heure relative), 54 pages sont identiques. Les 6 autres sont les pages /q/ à données vivantes (compteur de parties, grille "autres quiz"), le même écart que sur un arbre identique. Sitemap, robots et llms.txt identiques. Preuves : `~/kpq-o1/evidence/insta-1/` (`normalised.txt`, normaliseur `~/kpq-o1/evidence/rsc-norm.cjs`).
+- check-indexability (parcours complet, 1241 URL) et check-metadata-dupes (1241 URL) : verts sur le build gardé de 63233d3. L'URL de plus qu'au matin vient des données (le sitemap est identique entre base et tête).
+- Les commits après 63233d3 ne touchent que des fichiers INSTA (publication, envoi, crons INSTA, gabarit explicatif, panneau, docs) : la parité et les deux portes valent pour la tête.
+- Mentions de co-auteur : trois commits de voie portaient "Sonnet 5.5" ; messages réécrits avant le push (`git filter-branch --msg-filter`), arbres identiques (vérifié par `git diff`), fusions conservées.
+- Deux relecteurs indépendants (fidélité et règles ; sécurité et données) : un bloquant (B1) et sept points, tous corrigés en 294def2 sauf le décalage de 8 px du "7 December" de la carte anniversaire. La liaison du conteneur Meta à l'empreinte des médias (défense en plus de B1) demanderait une colonne de plus dans 001 : non faite, B1 est fermé par la remise à zéro du conteneur sur chaque chemin de modification.
+- Liens raw des SQL figés sur 294def2 (`docs/insta/OWNER-INSTA.md`, rapport de la voie A).
