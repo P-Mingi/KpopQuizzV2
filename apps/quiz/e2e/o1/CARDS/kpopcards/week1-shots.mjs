@@ -31,7 +31,7 @@ const runAxe = async (page, screen, w) => {
   axeResults.push({ screen, width: w, violations: v });
   note(`axe ${screen} ${w}: no serious or critical violation`, v.length === 0, v.map((x) => `${x.id}/${x.impact} x${x.count} ${x.targets.join(' | ')}`).join('; '));
 };
-const note = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(ok ? 'PASS' : 'FAIL', name, detail); };
+const note = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(ok === null ? 'SKIP' : ok ? 'PASS' : 'FAIL', name, detail); };
 
 const structural = () => {
   const bad = [];
@@ -71,6 +71,16 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await check('guest lobby', async () => {
     const t = await page.locator('body').innerText();
     note(`guest lobby ${w}: demo button text`, t.includes('Open a free pack, no account needed'));
+    // the main button and Open all must not be clipped: the label fits its button and both sit inside the viewport
+    const box = await page.evaluate(() => {
+      const f = (id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { sw: e.scrollWidth, cw: e.clientWidth, l: r.left, r: r.right, w: window.innerWidth }; };
+      return { main: f('open-btn'), all: f('open5-btn'), label: document.getElementById('open-label')?.getBoundingClientRect() ? (() => { const r = document.getElementById('open-label').getBoundingClientRect(); const b = document.getElementById('open-btn').getBoundingClientRect(); return { l: r.left - b.left, r: b.right - r.right }; })() : null };
+    });
+    for (const k of ['main', 'all']) {
+      const x = box[k];
+      note(`guest lobby ${w}: ${k} button not clipped`, !!x && x.sw <= x.cw + 1 && x.l >= 0 && x.r <= x.w + 0.5, JSON.stringify(x));
+    }
+    note(`guest lobby ${w}: main label inside its button`, !!box.label && box.label.l >= -0.5 && box.label.r >= -0.5, JSON.stringify(box.label));
     note(`guest lobby ${w}: age line`, t.includes('KpopCards is for players aged 15 and up.'));
     note(`guest lobby ${w}: no banned words`, !/Paris time|passport|Something shines|timer packs today/i.test(t));
   });
@@ -81,7 +91,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await page.goto(`${BASE}/kpopcards?kcstate=example`, { waitUntil: 'domcontentloaded' }).catch(() => {});
   await go('');
   const hasBonus = await page.locator('#bonus-line').count();
-  note(`lobby ${w}: bonus line (reload resets the in-memory mock, so it shows only when the mock keeps the win)`, true, `bonus-line count ${hasBonus}`);
+  note(`lobby ${w}: bonus line NOT CAPTURED (the in-memory mock resets on reload; proven by week1-ui.test.ts)`, hasBonus === 0 ? null : true, `bonus-line count ${hasBonus}`);
   await check('lobby', async () => {
     const t = await page.locator('body').innerText();
     note(`lobby ${w}: local time sentence`, /Full again at \d\d:\d\d, your time\./.test(t) || /every \d+ minutes/.test(t), t.match(/A free pack every[^.]*\.[^.]*\./)?.[0] ?? '');
@@ -113,6 +123,17 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   note(`opening summary ${w}: button reads Done`, done.trim() === 'Done', done);
   await shot('opening-summary');
 
+  // the summary of a first pack for a new player: "New to you: meet {name}" links to the idol page
+  await go('/open/all', 'empty');
+  await page.waitForTimeout(1200);
+  const sk = page.locator('#ov-skip');
+  if (await sk.count()) { await sk.click().catch(() => {}); await page.waitForTimeout(1500); }
+  const meet = page.locator('#meet-idol a');
+  const mc = await meet.count();
+  const mh = mc ? await meet.first().getAttribute('href') : null;
+  note(`opening summary ${w}: New to you link`, mc > 0 && /^\/kpopcards\/idol\/[a-z0-9-]+$/.test(mh ?? ''), `${mc} ${mh} ${mc ? await meet.first().innerText() : ''}`);
+  await shot('opening-summary-meet');
+
   // the idol page as a guest
   await go('/idol/jisoo', 'guest');
   const body = await page.locator('body').innerText();
@@ -140,4 +161,4 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
 fs.writeFileSync(path.join(OUT, 'axe.json'), JSON.stringify(axeResults, null, 1));
-console.log(`${results.filter((r) => r.ok).length} pass, ${results.filter((r) => !r.ok).length} fail`);
+console.log(`${results.filter((r) => r.ok).length} pass, ${results.filter((r) => r.ok === false).length} fail, ${results.filter((r) => r.ok === null).length} not captured`);

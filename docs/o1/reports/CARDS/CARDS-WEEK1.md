@@ -51,7 +51,12 @@ Garde md5 de l'ancien corps (124) : d1b841542217541797c7828c9d95ab24.
 Preuves PGlite : `apps/quiz/src/lib/cards/week1-sql.test.ts` (14 tests : un seul bloc DO, md5, idempotence, rollback octet pour octet, zone Los Angeles, un rappel par jour, roles navigateur sans droit). Sans 130 appliquee, l'ecriture de la preference repond une erreur serveur et la lecture repond "on". Sans 129, la route push ignore l'echec de `cards_push_set_zone` (le rappel reste en heure de Paris).
 
 ## 4. Cause du pack bonus
-Aucun chemin du lobby vers une ouverture "bonus" : `lib/cards/kc-open.ts` (`OpenSpec`/`specOf`) n'avait pas de segment "bonus", `opening-mount.tsx` (source) l'ignorait et `lobby-view.tsx` (`goOpen`) ne l'offrait pas, alors que `server.ts` (recordBonus, source 'bonus') et `mock-api.ts` (source 'bonus') l'acceptent. Ce n'est pas une variable d'environnement. Preuve : `components/cards/week1-ui.test.ts` (specOf, chemin, mock : bonus ouvre une fois puis erreur "bonus", et la ligne du lobby).
+Le chemin du lobby vers une ouverture "bonus" manquait (corrige) : `lib/cards/kc-open.ts` (`OpenSpec`/`specOf`) n'avait pas de segment "bonus", `opening-mount.tsx` (source) l'ignorait et `lobby-view.tsx` (`goOpen`) ne l'offrait pas, alors que `server.ts` (recordBonus, source 'bonus') et `mock-api.ts` l'acceptent. Preuves : `components/cards/week1-ui.test.ts` (specOf, chemin, mock : bonus ouvre une fois puis erreur "bonus", ligne du lobby) et `app/api/cards/cards.routes.test.ts` (cas "CARDS-WEEK1 point 2" : source bonus repond 200 avec un pack, et 409 `bonus` quand aucun pack bonus n'attend ; le test voisin existant verifie `cards_bonus_sync` puis `cards_open` avec le plafond du jour).
+
+Verifications proprietaire (valeurs de production NON verifiees par moi) : un pack bonus n'existe que si ces trois valeurs sont bonnes :
+1. `CARDS_BONUS_PER_DAY` au dessus de 0 (`recordBonus` rend la main plus tot sinon, `server.ts:206-207`) ;
+2. `NET_CARDS_BRIDGES` active cote serveur (flags-env.md:52 : sans lui l'allocation vaut 0) ;
+3. `NEXT_PUBLIC_NET_CARDS_BRIDGES` active au moment du build (la ligne de victoire Kpopdle, `dle-game.tsx:44`).
 
 ## 5. Fichiers aussi touches par les patches ADS
 ADS-READY-1-kpopquiz.patch :
@@ -77,6 +82,16 @@ ADS-READY-1-cards.patch :
 - apps/quiz/src/styles/cards/kpopcards.css
 - docs/o1/contracts/flags-env.md
 
+## 5b. Precisions
+- Le drapeau `NET_CARDS_SOCIAL_HIDDEN` ne cache que l'interface, comme demande : `kc-shell.tsx:150` dit encore "Showcase, badges, friends" et les routes API des amis restent ouvertes.
+- "Open all (N)" apparait des 5 packs car `cards_open` prend 1 ou 5 (ecart a "des 2", deja indique).
+- Dans `results.json`, la ligne "lobby: bonus line" est maintenant "NOT CAPTURED" (ok = null), plus un succes vide.
+
+## 5c. Corrections de revue
+- Bouton principal invite coupe a 390 px : la phrase "Sign in to open several packs at once." sortie de `.openrow` (le lien `aria-describedby` reste valide), bouton qui passe a la ligne (`white-space: normal`, marges reduites) ; controle Playwright "bouton non coupe" a 390 et 1280 (scrollWidth <= clientWidth, dans la fenetre).
+- Lien "New to you: meet {name}" : logique extraite dans `meetIdol` (`lib/cards/kc-idol.ts`), qui ignore les cartes de l'ouverture elle-meme, donc meme resultat que `ctx.owned` soit deja a jour ou non. Tests : lien avec le bon href pour une carte nouvelle, aucun lien pour une carte non nouvelle, un idol deja possede ou un pack demo. Capture du resume avec le lien (`opening-summary-meet`).
+- Nits : `friends-panel.tsx` dependait de `[open, load]` (focus qui saute), maintenant `open` seul ; `ranking-view.tsx` lisait via `kc.prefs({})` qui ecrivait : une requete vide est maintenant une lecture (`cards_prefs_get`) dans `server.ts`.
+
 ## 6. Points ouverts
 - NEEDS BUILD : builds kpop et hub, Playwright 390 et 1280 avec reduced motion et axe (mode mock), captures.
 - `check-indexability` et `check-metadata-dupes` demandent un serveur sur :3021 : non lancables sans build.
@@ -88,8 +103,8 @@ ADS-READY-1-cards.patch :
 - Lint : ne tourne pas : pas de configuration eslint dans apps/quiz (constat valable pour tout le depot, pas propre a ce lot).
 - Build kpop : EXIT 0. Build hub (NET_CARDS=1) : EXIT 0. `.next` supprime apres chaque build.
 - Playwright : `apps/quiz/e2e/o1/CARDS/kpopcards/week1-shots.mjs`, 390 et 1280, reduced motion, fuseau America/Los_Angeles, sur `next dev` en mode fixture avec le mock (port 3320). Pas sur un `next start` : le mock est coupe en production (`ui-flag.ts`). Chromium 1243 absent du cache : chromium headless shell 1255 deja installe (aucun telechargement).
-- axe : axe-core 4.11.1, resolu comme `e2e/ux-v1/helpers/a11y.ts` runAxe (eslint-config-next, eslint-plugin-jsx-a11y, axe-core ; aucune dependance ajoutee), execute sur chaque ecran capture avant la photo. Violations serious et critical enregistrees par ecran dans `axe.json` (dossier des captures). Premiere passe : 1 violation, `color-contrast` (serious, 1 noeud, `.you`, la pastille du joueur dans le classement et le panneau Friends, a 390 et 1280). Corrigee dans `styles/cards/kpopcards.css` (fond `--brand-btn-h`). Passe finale : 0 violation serious ou critical sur 20 ecrans (guest-lobby, lobby, missions, help, odds, ranking, opening, opening-summary, idol-guest, friends-panel, a 390 et 1280). Seuls serious et critical sont releves, comme le helper.
-- Controles structurels du script : 84 reussis, 14 en echec, tous sur la regle "pas de texte sous 12.5 px". Hors du perimetre de la consigne 11 px (limitee a `styles/cards`) :
+- axe : axe-core 4.11.1, resolu comme `e2e/ux-v1/helpers/a11y.ts` runAxe (eslint-config-next, eslint-plugin-jsx-a11y, axe-core ; aucune dependance ajoutee), execute sur chaque ecran capture avant la photo. Violations serious et critical enregistrees par ecran dans `axe.json` (dossier des captures). Premiere passe : 1 violation, `color-contrast` (serious, 1 noeud, `.you`, la pastille du joueur dans le classement et le panneau Friends, a 390 et 1280). Corrigee dans `styles/cards/kpopcards.css` (fond `--brand-btn-h`). Passe finale : 0 violation serious ou critical sur 22 ecrans (guest-lobby, lobby, missions, help, odds, ranking, opening, opening-summary, opening-summary-meet, idol-guest, friends-panel, a 390 et 1280). Seuls serious et critical sont releves, comme le helper.
+- Controles structurels du script : 92 reussis, 14 en echec, 2 non captures (ligne bonus), tous sur la regle "pas de texte sous 12.5 px". Hors du perimetre de la consigne 11 px (limitee a `styles/cards`) :
   - hors lot : le libelle du commutateur de site `p.ux-sw-lab` 11 px (fichier `apps/quiz/src/components/site-switch/site-switch.tsx`, non modifie) ;
   - hors lot : le texte mis a l'echelle des cartes et packs dessines (`b.c-name`, `span.c-no`, `span.pk-count`, dimensionne par le conteneur), pas un libelle.
   Corriges dans `styles/cards` : 11, 11.5 et 10.5 px portes a 12.5 px ; `.kc-sub` et `.rung .st` de 12 a 12.5 px.
@@ -97,3 +112,5 @@ ADS-READY-1-cards.patch :
 - Non capturee : la ligne "Bonus pack ready". Le mock est en memoire et se reinitialise a chaque chargement, donc le gain injecte n'atteint pas le lobby. Elle est prouvee par `components/cards/week1-ui.test.ts`.
 - Captures : /Users/louis/IT/Dev/projects/KpopQuizzV2/Claude outputs/cards-week1-captures/ (ecrans a 390 et 1280, results.json, axe.json).
 - check-indexability et check-metadata-dupes : laisses a ORCH (donnees de production).
+
+- Apres la revue : tsc propre ; vitest de src/components/cards, src/lib/cards, src/lib/kpopcards, src/app/api/cards, src/app/api/cron : 138 fichiers, 1952 tests passes, 2 ignores (skipped). Controles du bouton invite non coupe : passes a 390 (bouton 223 px, Open all 97 px dans la fenetre) et 1280.

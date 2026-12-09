@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { meetIdol } from '@/lib/cards/kc-idol';
 import { specOf } from '@/lib/cards/kc-open';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { clockIn, weekdayIn } from '@/lib/cards/local-time';
@@ -106,5 +107,20 @@ describe('point 4: quiet hours in the player zone', () => {
     expect(pushQuiet(at)).toBe(false);
     expect(pushQuiet(at, 'Not/AZone')).toBe(false);
     expect(mayPush(at, null, '2026-12-10', 'America/Los_Angeles')).toBe(false);
+  });
+});
+
+describe('point 7: "New to you: meet {name}"', () => {
+  const cards = [{ n: 1, entity: 'idol:a' }, { n: 2, entity: 'idol:a' }, { n: 3, entity: 'idol:b' }];
+  const row = (n: number, entity: string, isNew: boolean, name: string) => ({ isNew, card: { n, kind: 'idol' as const, entity, name } });
+  it('a new idol gets the link to its page, whether or not owned already holds the new card', () => {
+    const rows = [row(1, 'idol:a', true, 'Jisoo Kim')];
+    expect(meetIdol(rows, cards, { has: () => false }, false)).toEqual({ name: 'Jisoo Kim', href: '/kpopcards/idol/jisoo-kim' });
+    expect(meetIdol(rows, cards, { has: (n: number) => n === 1 }, false)).toEqual({ name: 'Jisoo Kim', href: '/kpopcards/idol/jisoo-kim' });
+  });
+  it('no link for a card that is not new, an idol already owned through another card, or a demo pack', () => {
+    expect(meetIdol([row(1, 'idol:a', false, 'Jisoo Kim')], cards, { has: () => true }, false)).toBeNull();
+    expect(meetIdol([row(2, 'idol:a', true, 'Jisoo Kim')], cards, { has: (n: number) => n === 1 || n === 2 }, false)).toBeNull();
+    expect(meetIdol([row(1, 'idol:a', true, 'Jisoo Kim')], cards, { has: () => false }, true)).toBeNull();
   });
 });

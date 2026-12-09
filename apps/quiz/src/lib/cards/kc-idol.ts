@@ -43,3 +43,22 @@ export function idolQuizLinks(cat: Pick<SlimCatalog, 'cards'>, info: IdolInfo): 
   links.push(grp);
   return { links, cta: { text: grp.cta, url } };
 }
+
+/** CARDS-WEEK1 point 7: the idol of an opening seen for the first time, for the "New to you: meet {name}" link. A row counts when it is a new idol card and the
+ *  player owned no other card of that idol before this opening: the cards of the opening itself are left out of the count, so the answer is the same whether
+ *  `owned` already holds them or not. null for a demo pack or when no idol is new. */
+export function meetIdol(
+  rows: readonly { isNew: boolean; card: Pick<SlimCard, 'n' | 'kind' | 'entity' | 'name'> }[],
+  cards: readonly Pick<SlimCard, 'n' | 'entity'>[],
+  owned: { has(n: number): boolean },
+  demo: boolean,
+): { name: string; href: string } | null {
+  if (demo) return null;
+  const fresh = new Set(rows.filter((r) => r.isNew).map((r) => r.card.n));
+  for (const r of rows) {
+    if (!r.isNew || r.card.kind !== 'idol') continue;
+    if (cards.some((c) => c.entity === r.card.entity && owned.has(c.n) && !fresh.has(c.n))) continue;
+    return { name: r.card.name, href: `/kpopcards/idol/${slugOf(r.card.name)}` };
+  }
+  return null;
+}

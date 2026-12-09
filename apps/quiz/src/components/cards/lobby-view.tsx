@@ -225,8 +225,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || (!guest && (!ready || main.disabled))}><span id="open-label">{guest ? (c.demo && !demoDone ? 'Open a free pack, no account needed' : 'Open a pack') : !ready ? 'Open a pack' : main.label}</span></button>
           {/* "Open all (N)": N is what the opening really takes in one go. The database opens one pack or exactly five (cards_open), so the button
               is there from a full stack of five; above five it opens five, and says so. */}
-          {guest ? <><button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button><span className="why" id="open5-why">Sign in to open several packs at once.</span></> : ready && stock >= KC.OPEN_MANY ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', KC.OPEN_MANY)}>{stock > KC.OPEN_MANY ? `Open ${KC.OPEN_MANY}` : `Open all (${stock})`}</button> : null}
+          {guest ? <button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button> : ready && stock >= KC.OPEN_MANY ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', KC.OPEN_MANY)}>{stock > KC.OPEN_MANY ? `Open ${KC.OPEN_MANY}` : `Open all (${stock})`}</button> : null}
         </div>
+        {guest ? <span className="why" id="open5-why">Sign in to open several packs at once.</span> : null}
         {ready && bonusLeft > 0 ? (
           // The pack a Kpopdle win or the quiz of the day earned. It is not in the stack: it opens from here, on its own button.
           <div className="bonus-line" id="bonus-line" role="status">
