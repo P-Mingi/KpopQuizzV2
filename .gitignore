@@ -85,6 +85,7 @@ docs/*
 !docs/o1/
 !docs/design/
 !docs/anime/
+!docs/insta/
 !docs/launch/
 !docs/verse-project.md
 !docs/VERSE-LEDGER.md
