@@ -160,7 +160,7 @@ export function takeoverScale(L: Layout): { s: number; dy: number } {
 
 export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number }
 /** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. */
-export function summaryGeom(L: Layout, n: number, bestPos: number): SummaryGeom {
+export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): SummaryGeom {
   const desk = L.desk;
   const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(124, L.vw * 0.3));
   const h = Math.round(w / 0.647);
@@ -170,7 +170,7 @@ export function summaryGeom(L: Layout, n: number, bestPos: number): SummaryGeom 
   const titleH = 64;
   const chipsH = L.vw < 420 ? 80 : 42;
   const actH = 56;
-  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + 30 + chipsH + 18 + actH;
+  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + 30 + chipsH + 18 + actH + extra;
   const top = Math.max(L.hudH + 10, L.hudH + (L.vh - L.hudH - 20 - block) / 2);
   const rowY = top + titleH + 26 + (h * bs - h) / 2 + lift + h / 2;
   const pos: SummaryGeom['pos'] = [];
@@ -191,14 +191,15 @@ export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPo
 
 export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number }
 /** Open 5: 25 cards in a grid of 5 columns on phones and 10 on desktop; it shrinks to fit the height. */
-export function gridGeom(L: Layout, n: number): GridGeom {
+/** `extra`: px kept under the buttons for the lines the summary adds (a second row of buttons, the idol link). 0 is the prototype's own layout. */
+export function gridGeom(L: Layout, n: number, extra = 0): GridGeom {
   const desk = L.desk;
   const cols = desk ? 10 : 5;
   const rows = Math.ceil(n / cols);
   const gapX = desk ? 14 : 8;
   const gapY = desk ? 22 : 13;
   const titleH = 50;
-  const below = L.vw < 420 ? 80 + 18 + 56 : 42 + 18 + 56;
+  const below = (L.vw < 420 ? 80 + 18 + 56 : 42 + 18 + 56) + extra;
   const availH = L.vh - L.hudH - titleH - below - 40;
   let w = Math.min(desk ? 100 : 68, (L.vw - 32 - (cols - 1) * gapX) / cols);
   const hFor = (ww: number): number => rows * (ww / 0.647) + (rows - 1) * gapY;

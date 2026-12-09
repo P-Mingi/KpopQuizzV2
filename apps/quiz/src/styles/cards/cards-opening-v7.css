@@ -275,3 +275,8 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 .v7-rm .v7-r-spot,.v7-rm .v7-perf,.v7-rm .v7-perf i,.v7-rm .v7-halo,.v7-rm .v7-rays i,.v7-rm .v7-takeover .v7-prism{animation:none}
 .v7-rm .v7-r-far{transform:none !important}
 @media (prefers-reduced-motion:reduce){.kcu-v7 *{animation-iteration-count:1 !important}}
+.v7-sum-extra{position:absolute;left:12px;right:12px;top:calc(var(--sumActY) + 62px);display:grid;gap:6px;justify-items:center;opacity:1}
+.v7-sum-extra .v7-row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.v7-sum-extra .v7-meet{position:static;margin:0}
+.v7-sum-extra .v7-note{margin:0}
+.v7-btn-outline.v7-small{height:34px;padding:0 13px;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none}

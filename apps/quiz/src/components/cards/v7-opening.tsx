@@ -80,6 +80,9 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const live = useRef({ onClose, demo, newPanos, rows });
   live.current = { onClose, demo, newPanos, rows };
   const stockLeft = ctx.state?.stock ?? 0;
+  const share0 = flags.invites && !demo && rows.some((r) => ri(r.r) >= 4);
+  const bonus0 = flags.rhythm && bonusLeft > 0 && !demo;
+  const reserve = (share0 || bonus0 ? 48 : 0) + 24 * ((meet ? 1 : 0) + (kept && !demo ? 1 : 0) + (newPanos.length && !demo ? 1 : 0));
 
   useEffect(() => {
     const host = root.current;
@@ -89,7 +92,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
     setChipGone(chipSeen());
     const e = new Engine({
-      root: host, rows, multi, packCount: packs, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
       onSummary: (s) => {
         setSum(s);
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
@@ -137,7 +140,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
       <div className="v7-to-name" aria-live="polite" />
       <div className="v7-label" aria-live="polite" />
       <p className="v7-hint" aria-live="polite" />
-      <div className="v7-tray" aria-label="Cards pulled" />
+      <div className="v7-tray" role="group" aria-label="Cards pulled" />
       <canvas className="v7-fx" aria-hidden="true" />
       <div className="v7-shards" aria-hidden="true" />
       <div className="v7-flash" aria-hidden="true" />
@@ -191,16 +194,20 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
               <>
                 <button type="button" className="v7-btn-primary" onClick={() => leave('none')} disabled={leaving}>Done</button>
                 {stockLeft > 0 ? <button type="button" className="v7-btn-outline" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
-                {bonusLeft > 0 && flags.rhythm ? <Link className="v7-offer" href={kcPath.open('bonus')}>{BONUS_OFFER}</Link> : null}
-                {share ? <a className="v7-btn-outline" href={share} onClick={onShare}>Share {LABEL[best!.r]}</a> : null}
               </>
             )}
           </div>
-          {kept && !demo ? <p className="v7-note" data-testid="cards-kept-line">{AD_KEPT_PACK_LINE}</p> : null}
-          {meet ? <p className="v7-meet"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
-          {newPanos.length && !demo ? (
-            <div className="v7-note">{newPanos.map((p) => <span key={p.p}>{panoLine(p)} </span>)}</div>
-          ) : null}
+          <div className="v7-sum-extra" style={{ '--sumRow2': share || bonus0 ? '48px' : '0px' } as React.CSSProperties}>
+            {bonus0 || share ? (
+              <div className="v7-row2">
+                {bonus0 ? <Link className="v7-offer" href={kcPath.open('bonus')}>{BONUS_OFFER}</Link> : null}
+                {share ? <a className="v7-btn-outline v7-small" href={share} onClick={onShare}>Share {LABEL[best!.r]}</a> : null}
+              </div>
+            ) : null}
+            {kept && !demo ? <p className="v7-note" data-testid="cards-kept-line">{AD_KEPT_PACK_LINE}</p> : null}
+            {meet ? <p className="v7-meet"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}
+            {newPanos.length && !demo ? <p className="v7-note">{newPanos.map((p) => <span key={p.p}>{panoLine(p)} </span>)}</p> : null}
+          </div>
         </div>
       ) : null}
       {panoQ ? (

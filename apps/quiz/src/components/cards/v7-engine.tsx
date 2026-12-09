@@ -25,6 +25,8 @@ export interface EngineOpts {
   root: HTMLElement;
   rows: EngineRow[];
   multi: boolean;
+  /** Px the summary keeps under its buttons for the extra lines of the lot (0: the prototype's layout). */
+  reserve?: number;
   /** Packs of this opening (1 to 5): the mini packs of Open all. */
   packCount?: number;
   demo: boolean;
@@ -936,7 +938,7 @@ export class Engine {
     this.fade(this.n.tray, 0, red ? RM_FADE : 260, red ? 0 : 200);
     const rars = this.rows.map((r) => r.r);
     const { order, bestPos } = summaryOrder(rars);
-    const geo = summaryGeom(L, this.rows.length, bestPos);
+    const geo = summaryGeom(L, this.rows.length, bestPos, this.o.reserve ?? 0);
     const sum = el('div', 'sum');
     const cone = el('i', 'sum-cone');
     const pool = el('i', 'sum-pool');
@@ -1147,7 +1149,7 @@ export class Engine {
     (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
     this.later(() => { if (R.mwrap) (R.mwrap as HTMLElement).remove(); }, red ? 220 : 800);
     const order = gridOrder(this.rows);
-    const geo = gridGeom(L, order.length);
+    const geo = gridGeom(L, order.length, this.o.reserve ?? 0);
     const grid = el('div', 'mgrid');
     grid.style.setProperty('--mcW', `${geo.w}px`);
     this.n.scene.appendChild(grid);

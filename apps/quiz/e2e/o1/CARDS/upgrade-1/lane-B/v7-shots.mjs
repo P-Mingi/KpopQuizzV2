@@ -36,7 +36,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/_next/static/chunks/')) errors.push(r.status() + ' ' + r.url().replace(BASE, '')); });
     await page.goto(BASE + url, { waitUntil: 'domcontentloaded' });
     const ok = await page.waitForSelector('.kcu-v7', { timeout: 20000 }).then(() => true).catch(() => false);
     note(`${name} ${w}: the v7 opening mounts`, ok);
@@ -48,14 +48,18 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     if (name === 'five') { await page.mouse.click(w / 2, h / 2); } else { await page.locator('.v7-packzone').first().focus(); await page.keyboard.press('Enter'); }
     await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(OUT, `${name}-${w}-2-card1.png`) });
+    let wishToast = '';
+    if (name === 'wished') note(`wished ${w}: the Wished! ribbon is on exactly one card of the pile`, (await page.locator('.v7-pile .v7-ribbon').count()) === 1);
     if (name !== 'five') {
       for (let i = 0; i < 5; i++) {
         await page.waitForTimeout(700);
+        if (name === 'wished') { const t = await page.locator('.v7-toast').first().textContent(); if (/Wishlist card/.test(t || '')) wishToast = t; }
         const pile = page.locator('.v7-pile').first();
         if (await pile.count()) { await pile.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(250); await page.keyboard.press('Enter'); }
         if (i === 1) await page.screenshot({ path: path.join(OUT, `${name}-${w}-3-card${i + 2}.png`) });
       }
     }
+    if (name === 'wished') note(`wished ${w}: the toast says the card is off the list`, /Wishlist card: .*\. Off your list\./.test(wishToast), wishToast);
     await page.waitForSelector('.v7-sum-text', { timeout: 15000 }).then(() => note(`${name} ${w}: reaches the summary`, true)).catch(() => note(`${name} ${w}: reaches the summary`, false));
     await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(OUT, `${name}-${w}-4-summary.png`) });
