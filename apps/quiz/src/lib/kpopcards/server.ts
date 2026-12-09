@@ -537,7 +537,11 @@ export async function prefs(c: Ctx, req: PrefsRequest) {
   if (req.vibration !== undefined) patch.vibration = req.vibration;
   if (req.theme !== undefined) patch.theme = req.theme;
   if (req.showInRanking !== undefined && typeof req.showInRanking !== 'boolean') return fail('bad_request');
-  const { data, error } = await c.db.rpc('cards_prefs_set', { p_user: c.userId, p_patch: patch, p_now: new Date(c.now).toISOString() });
+  // An empty request is a read (the Ranking page asks for the ranking choice): cards_prefs_get writes nothing.
+  const readOnly = Object.keys(patch).length === 0 && req.showInRanking === undefined;
+  const { data, error } = readOnly
+    ? await c.db.rpc('cards_prefs_get', { p_user: c.userId })
+    : await c.db.rpc('cards_prefs_set', { p_user: c.userId, p_patch: patch, p_now: new Date(c.now).toISOString() });
   if (error || !data) return fail(errorOf(error?.message) ?? 'server');
   // "Show me in the Everyone ranking" (130-ranking-optout.sql): its own two functions, so the 107 prefs functions are left as they are. Without 130 applied the
   // read fails and the answer says "on" (the default); a write then answers an error rather than pretend it was saved.

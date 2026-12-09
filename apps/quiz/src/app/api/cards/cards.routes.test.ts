@@ -392,6 +392,16 @@ describe('POST /api/cards/open', () => {
     expect(res.status).toBe(400);
     expect(h.rpcCalls.filter((c) => c.fn === 'cards_open')).toHaveLength(1);
   });
+  it('CARDS-WEEK1 point 2: the lobby opens the bonus pack through source bonus: one pack answered (200), and with no bonus pack waiting the refusal is 409 bonus and no pack comes out', async () => {
+    const ok = await open(withKey('/api/cards/open', { source: 'bonus' }));
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).packs).toHaveLength(1);
+    expect(h.rpcCalls.filter((c) => c.fn === 'cards_open')).toHaveLength(1);
+    h.rpcCalls = [];
+    h.rpcResult.cards_open = { error: { message: 'cards: bonus' } };
+    const no = await open(withKey('/api/cards/open', { source: 'bonus' }));
+    expect([no.status, await no.json()]).toEqual([409, { error: 'bonus' }]);
+  });
   it('a Kpopdle bonus pack: the database re-reads the wins first, then opens with the day cap; bridges off means cap 0', async () => {
     await open(withKey('/api/cards/open', { source: 'bonus' }));
     expect(h.rpcCalls.map((c) => c.fn).filter((f) => f === 'cards_bonus_sync' || f === 'cards_open')).toEqual(['cards_bonus_sync', 'cards_open']);

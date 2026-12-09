@@ -47,9 +47,12 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
     const r = await kc.friends();
     if (!isApiError(r)) setData(r);
   }, [kc]);
+  // The effect depends on `open` only: a new `load` while the panel is open must not move the focus again.
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => {
     if (!open) return undefined;
-    void load();
+    void loadRef.current();
     // The focus goes into the dialog, Tab and Shift+Tab stay inside it, Escape closes it, and the focus goes back to the button that opened it.
     const opener = openerRef.current;
     closeRef.current?.focus();
@@ -66,7 +69,7 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
     };
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('keydown', key); opener?.focus(); };
-  }, [open, load]);
+  }, [open]);
 
   const makeCode = async (): Promise<void> => {
     if (!kc || busy) return;

@@ -17,9 +17,8 @@ import {
   FINISH_COLORS, MULTI, SPOT_GLOW, TEAR, TEAR_COLORS, multiDelays, multiDoneAfter, multiFlipAfter, multiOrder, rarityIndex, revealPlan, summaryPlan, warnLevel,
 } from '@/lib/cards/opening-plan';
 import { AD_KEPT_PACK_LINE } from '@/lib/cards/ads';
-import { kcPath } from '@/lib/cards/kc-paths';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
-import { slugOf } from '@/lib/cards/kc-idol';
+import { meetIdol } from '@/lib/cards/kc-idol';
 import { PACK_SIZE, RARITIES, RARITY_LABEL, SHARDS } from '@/lib/cards/rules';
 
 import { CardBack, CardFront, Gem, PanoFront } from './card-art';
@@ -131,17 +130,8 @@ export function PackOpening({ cards, source, look = DEFAULT_LOOK, packs = 1, gol
   const showSoundChip = kcPrefs.sound && !chipGone;
   // The chip shows through this opening only: once it closes, the next openings of the visit stay quiet about it.
   useEffect(() => () => { soundChipSeen = true; }, []);
-  // CARDS-WEEK1 point 7: an idol seen for the first time (a new card, and no other card of that idol was owned before this opening) gets a link to its page.
-  const meet = useMemo(() => {
-    if (demo) return null;
-    const fresh = new Set(rows.filter((r) => r.isNew).map((r) => r.card.n));
-    for (const r of rows) {
-      if (!r.isNew || r.card.kind !== 'idol') continue;
-      const mine = ctx.catalog.cards.filter((c) => c.entity === r.card.entity && ctx.owned.has(c.n));
-      if (mine.length > 0 && mine.every((c) => fresh.has(c.n))) return { name: r.card.name, href: kcPath.idol(slugOf(r.card.name)) };
-    }
-    return null;
-  }, [rows, ctx.catalog.cards, ctx.owned, demo]);
+  // CARDS-WEEK1 point 7: an idol seen for the first time gets a link to its page (meetIdol; the same answer whether ctx.owned already holds the new cards or not).
+  const meet = useMemo(() => meetIdol(rows, ctx.catalog.cards, ctx.owned, !!demo), [rows, ctx.catalog.cards, ctx.owned, demo]);
 
   const [phase, setPhaseState] = useState<Phase>(multi ? 'multi' : 'pack');
   const [idx, setIdxState] = useState(0);
