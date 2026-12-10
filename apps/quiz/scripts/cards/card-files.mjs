@@ -1,6 +1,6 @@
 // Bunnyverse Cards lot 2: the pure parts of the owner's script (publish-card-files.mjs), in plain node with no build step so the script and
 // the tests share them: what to cut for a subject, the age rule, and the exact-name matcher of the bucket cleanup.
-import { MIN_2X, cardBox, groupBox, panoSuffix, partSuffix, splitParts } from './card-geometry.mjs';
+import { MIN_2X, cardBox, groupBox, panoSuffix, partSuffix, splitParts, zoomOf } from './card-geometry.mjs';
 
 /** Only a subject that PASSED the age rule (every person in the photo 18 or older today and on the photo date) is cut and kept. No verdict
  *  (the age check was not run) fails closed, like gen-rebuild-sql.mts, which writes no card without one. */
@@ -14,9 +14,9 @@ export const isGroup = (s) => s.kind !== 'idol';
  * (2: the two halves of the 11:8.5 window, as before lot 7; 3: the thirds of the 16.5:8.5 window) and the panorama, the whole window.
  * `has2x` per part: only when that part is at least MIN_2X px wide; the panorama has its 2x only when every part has it. A person has no panorama.
  */
-export function cutPlan(group, w, h, fx, fy, parts = 2) {
+export function cutPlan(group, w, h, fx, fy, parts = 2, zoom = null) {
   if (!group) {
-    const box = cardBox(w, h, fx, fy);
+    const box = cardBox(w, h, fx, fy, zoom);
     return { window: box, parts: [{ part: 0, ...box, cropWidth: box.width, has2x: box.width >= MIN_2X }], pano: null };
   }
   const n = parts === 3 ? 3 : 2;
@@ -60,10 +60,13 @@ const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Lot 3 (one edition, one photo): the stem of a photo's files. Slot 1, the photo of lots 1 and 2, keeps `<slug>-<fx>-<fy>` (its published
  *  files stay valid); a lot 3 photo is `<slug>-s<slot>-<fx>-<fy>`. */
-export const stemOf = (slug, slot, fx, fy) => (slot > 1 ? `${slug}-s${slot}-${fx}-${fy}` : `${slug}-${fx}-${fy}`);
+export const stemOf = (slug, slot, fx, fy, zoom = null) => {
+  const z = zoomOf(zoom) > 100 ? `-z${zoomOf(zoom)}` : '';
+  return slot > 1 ? `${slug}-s${slot}-${fx}-${fy}${z}` : `${slug}-${fx}-${fy}${z}`;
+};
 
-/** An exact matcher of the card file names of the known slugs: `<slug>[-s<slot>]-<fx>-<fy>[-h1|-h2|-t1..-t3|-p2|-p3]-1x|2x.webp`. Longest slugs first; the
- *  whole name is anchored. Groups: 1 slug, 2 slot (undefined for slot 1), 3 fx, 4 fy, 5 half (only for -h; use fileKind for the rest), 6 size. */
+/** An exact matcher of the card file names of the known slugs: `<slug>[-s<slot>]-<fx>-<fy>[-z<zoom>][-h1|-h2|-t1..-t3|-p2|-p3]-1x|2x.webp`. Longest slugs first; the
+ *  whole name is anchored. Groups: 1 slug, 2 slot (undefined for slot 1), 3 fx, 4 fy, 5 half (only for -h; use fileKind for the rest), 6 size. The zoom (-z120) is not captured: read it with zoomInName. */
 /** What a matched card file is: 'whole', 'half' / 'third' (with its part) or 'pano' (with the number of cards it was cut for). */
 export function fileKind(m) {
   const t = /-(?:([ht])([123])|p([23]))-(?:1x|2x)\.webp$/.exec(m[0]);
@@ -72,9 +75,12 @@ export function fileKind(m) {
   return { kind: t[1] === 'h' ? 'half' : 'third', part: Number(t[2]) };
 }
 
+/** The zoom of a card file name (100 when it has none: the widest window). */
+export const zoomInName = (name) => { const z = /-z(\d{3})(?:-[htp][123])?-(?:1x|2x)\.webp$/.exec(name); return z ? zoomOf(Number(z[1])) : 100; };
+
 export function cardFileRegex(slugs) {
   const alt = [...slugs].sort((a, b) => b.length - a.length).map(escapeRe).join('|');
-  return new RegExp(`^(${alt || '(?!)'})(?:-s([2-6]))?-(\\d{1,3})-(\\d{1,3})(?:-h([12])|-t[123]|-p[23])?-(1x|2x)\\.webp$`);
+  return new RegExp(`^(${alt || '(?!)'})(?:-s([2-6]))?-(\\d{1,3})-(\\d{1,3})(?:-z\\d{3})?(?:-h([12])|-t[123]|-p[23])?-(1x|2x)\\.webp$`);
 }
 
 /**
@@ -116,6 +122,7 @@ export function planRemovals(names, { known, current, only = null, skip = new Se
     if (k.kind === 'third' && now === 2) { remove.push({ name, why: 'third file of a photo now in 2 cards' }); continue; }
     if (k.kind === 'pano' && k.parts !== now) { remove.push({ name, why: `panorama file for ${k.parts} cards of a photo now in ${now}` }); continue; }
     if (Number(m[3]) !== cur.fx || Number(m[4]) !== cur.fy) { remove.push({ name, why: `old focal point (now ${cur.fx}/${cur.fy})` }); continue; }
+    if (zoomInName(name) !== zoomOf(cur.zoom ?? null)) { remove.push({ name, why: `old zoom (now ${zoomOf(cur.zoom ?? null)})` }); continue; }
     keep.push(name);
   }
   return { keep, remove };

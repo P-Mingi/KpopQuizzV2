@@ -175,7 +175,7 @@ function ask(prompt) {
 
 /** Cuts a subject at a focal point (card-cut.mjs): the photo is read upright (its EXIF Orientation applied, lane PHOTOCHECK 2026-11-17), a person
  *  gives one part (0), a group its `n` parts and its panorama. `onlyPano`: no part is encoded (a pair cut before lot 7). */
-const cut = (src, s, fx, fy, n = 2, onlyPano = false) => cutImage(sharp, src, isGroup(s), fx, fy, n, onlyPano);
+const cut = (src, s, fx, fy, n = 2, onlyPano = false, zoom = null) => cutImage(sharp, src, isGroup(s), fx, fy, n, onlyPano, zoom);
 
 function readSecret(prompt) {
   return new Promise((resolve, reject) => {
@@ -212,8 +212,8 @@ async function preview() {
       const p = l7 ? { ...p0, focal: l7.focal ?? p0.focal } : p0;
       const src = await original(s, p);
       const n = (l7?.parts ?? p0.parts) === 3 ? 3 : 2;
-      const { parts, pano } = await cut(src, s, p.focal.x, p.focal.y, n);
-      const stem = stemOf(s.slug, p.slot, p.focal.x, p.focal.y);
+      const { parts, pano } = await cut(src, s, p.focal.x, p.focal.y, n, false, p.zoom ?? null);
+      const stem = stemOf(s.slug, p.slot, p.focal.x, p.focal.y, p.zoom ?? null);
       for (const q of parts) for (const [k, buf] of Object.entries(q.files)) writeFileSync(path.join(dir, partFileName(stem, q.part, k, n)), buf);
       if (pano) for (const [k, buf] of Object.entries(pano.files)) writeFileSync(path.join(dir, panoFileName(stem, n, k)), buf);
       for (const q of parts) {
@@ -343,14 +343,14 @@ async function publish() {
     const slug = slugOf(row);
     if (!hit) { console.log(`${slug} photo ${row.slot}: not in photos.json, skipped`); skipped++; report.photos.notInData++; continue; }
     const { s, p } = hit;
-    const stem = stemOf(slug, row.slot, row.focal_x, row.focal_y);
+    const stem = stemOf(slug, row.slot, row.focal_x, row.focal_y, row.zoom ?? null);
     // select=* gives the lot 7 columns (parts, file_parts, file_pano) only once file 118 is applied; before it the script is what it was.
     const { parts: n, action } = fileAction(row, stem, isGroup(s));
     if (action === 'skip') { console.log(`${slug} photo ${row.slot}: already cut at ${row.focal_x}/${row.focal_y}${isGroup(s) && 'file_pano' in row ? ` in ${n}, with its panorama` : ''}`); skipped++; report.photos.upToDate++; continue; }
     let parts, pano;
     try {
       const src = await original(s, p);
-      ({ parts, pano } = await cut(src, s, row.focal_x, row.focal_y, n, action === 'pano'));
+      ({ parts, pano } = await cut(src, s, row.focal_x, row.focal_y, n, action === 'pano', row.zoom ?? null));
     } catch (e) {
       // --keep-going: this photo's original failed (download, sha1, image); its row is left as it is and the run goes on
       const reason = redact(e?.message ?? e);
@@ -407,7 +407,7 @@ async function publish() {
   for (const row of rows) {
     const slug = slugOf(row);
     const list = current.get(slug) ?? [];
-    list.push({ slot: row.slot, group: row.entity_id.startsWith('group:'), fx: row.focal_x, fy: row.focal_y, parts: row.parts === 3 ? 3 : 2 });
+    list.push({ slot: row.slot, group: row.entity_id.startsWith('group:'), fx: row.focal_x, fy: row.focal_y, zoom: row.zoom ?? null, parts: row.parts === 3 ? 3 : 2 });
     current.set(slug, list);
   }
   const names = await listBucket(origin, H);

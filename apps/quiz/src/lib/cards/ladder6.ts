@@ -45,6 +45,8 @@ export function subjectsOf(entities: L6Entity[], cards: L6Card[]): Subject[] {
   const out: Subject[] = [];
   for (const e of entities) {
     if (e.age_lock) continue;
+    // ORCH decision 2 (2026-12-10): an inactive group stays inactive and out of the SQL (activating it also opens its focus pack in 104)
+    if (e.kind === 'group' && !e.active) continue;
     const mine = cards.filter((c) => c.entity_id === e.id);
     const packs = editionsInPacks(mine, e.id);
     const missing = e.kind === 'idol' ? RARITIES.filter((r) => !packs.includes(r)) : packs.includes('UR') ? [] : (['UR'] as Rarity[]);
