@@ -20,7 +20,7 @@ const SHEETS = path.join(OUT, 'sheets');
 const only = (arg('--only') ?? '').split(',').filter(Boolean);
 const reserve = process.argv.includes('--reserve');
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s: string): string => s.replace(/[^\u0020-\u024F]/g, '?').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 interface Pick {
   key: string; title: string; page: string; thumb: string | null; url: string; w: number; h: number; date: string | null; licence: string | null; author: string | null;

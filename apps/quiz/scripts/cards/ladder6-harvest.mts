@@ -169,6 +169,14 @@ const subjectFile = (entity: string): string => path.join(OUT, 'files', `${entit
  *  item must say it is Korean. */
 async function resolveRoot(e: L6Entity, groupName: string | null): Promise<{ root: string | null; qid: string | null; note?: string }> {
   let qid = e.qid;
+  if (!qid && e.kind === 'group') {
+    // a group has no qid in the export: the Wikidata item whose label is its name and whose description says a Korean group
+    const found = await wd({ action: 'wbsearchentities', search: e.name, language: 'en', type: 'item', limit: '10' });
+    const same = (found.search ?? []).filter((x: any) => String(x.label ?? '').toLowerCase() === e.name.toLowerCase() || (x.aliases ?? []).some((a: string) => a.toLowerCase() === e.name.toLowerCase()));
+    const hit = same.find((x: any) => /korea/i.test(x.description ?? '') && /group|band|duo|trio/i.test(x.description ?? ''));
+    if (hit) qid = hit.id as string;
+    else return { root: null, qid: null, note: 'no Wikidata item found for the group by name' };
+  }
   if (qid) {
     const j = await wd({ action: 'wbgetentities', ids: qid, props: 'claims|sitelinks' });
     const ent = j.entities?.[qid];
@@ -177,15 +185,18 @@ async function resolveRoot(e: L6Entity, groupName: string | null): Promise<{ roo
     const cw = ent?.sitelinks?.commonswiki?.title as string | undefined;
     if (cw?.startsWith('Category:')) return { root: cw, qid };
   }
+  if (e.kind === 'group') return { root: null, qid, note: 'the Wikidata item has no Commons category' };
   const n = e.name;
   const guesses = e.kind === 'group'
     ? [n, `${n} (group)`, `${n} (band)`, `${n} (South Korean group)`, `${n} (South Korean band)`, `${n} (girl group)`, `${n} (boy band)`, `${n} (K-pop group)`]
     : [n, `${n} (singer)`, `${n} (rapper)`, `${n} (dancer)`, `${n} (entertainer)`, `${n} (${groupName ?? ''})`, `${n} (South Korean singer)`, `${n} (musician)`];
-  const title = (x: string): string => x.toLowerCase().replace(/(^|[ -])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
-  const names = [...new Set(guesses.flatMap((g) => [g, title(g), g.charAt(0).toUpperCase() + g.slice(1).toLowerCase()]))];
+    const cap = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase();
+  const names = [...new Set(guesses.flatMap((g) => [g, cap(g.replace(/\s*\(.*$/, '')) + (/\(.*$/.exec(g)?.[0] ? ` ${/\(.*$/.exec(g)![0]}` : '')]))];
   // a category found by a Commons search of the name is tried last
-  const found = await capi({ action: 'query', list: 'search', srsearch: `${n} ${e.kind === 'group' ? 'K-pop group' : groupName ?? ''}`.trim(), srnamespace: '14', srlimit: '10' });
-  for (const x of found.query?.search ?? []) names.push(String(x.title).replace(/^Category:/, ''));
+  for (const q of [`${n} ${groupName ?? ''}`.trim(), n]) {
+    const found = await capi({ action: 'query', list: 'search', srsearch: q, srnamespace: '14', srlimit: '10' });
+    for (const x of found.query?.search ?? []) names.push(String(x.title).replace(/^Category:/, ''));
+  }
   for (let i = 0; i < names.length; i += 10) {
     const j = await capi({ action: 'query', titles: names.slice(i, i + 10).map((g) => `Category:${g}`).join('|'), prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1' });
     for (const pg of j.query?.pages ?? []) {
@@ -297,6 +308,8 @@ async function stepScreen(): Promise<void> {
   for (const s of list) { const q = entOf.get(s.entity)!.qid; if (q && s.kind === 'idol') qids.push(q); }
   await loadPeople(qids);
   const lineups = new Map<string, Lineup | null>();
+  const wdF = path.join(NOV, 'refill/groups-wd.json');
+  const groupsWd: Record<string, { item: string }> = existsSync(wdF) ? readJson(wdF) : {};
 
   const summary: Array<Record<string, unknown>> = [];
   let n = 0;
@@ -305,6 +318,7 @@ async function stepScreen(): Promise<void> {
     const f = subjectFile(s.entity);
     if (!existsSync(f)) { console.log(`[${n}/${list.length}] ${s.entity}: not discovered`); continue; }
     const sf = readJson<SubjectFiles>(f);
+    if (!sf.qid && s.kind === 'group') sf.qid = groupsWd[s.entity]?.item ?? null;
     const e = entOf.get(s.entity)!;
     const live = exp.photos.filter((p) => p.entity_id === s.entity && isLive(p));
     const fixedParts = s.kind === 'group' ? (new Set(cards.filter((c) => c.entity_id === s.entity && c.rarity === 'UR').map((c) => c.part)).size || null) : null;
