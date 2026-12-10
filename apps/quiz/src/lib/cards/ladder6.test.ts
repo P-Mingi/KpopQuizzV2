@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  cardWidth, checkPending, editionsInPacks, fileDay, keyOf, orderSubjects, pickToView, planExisting, screenFile, sizeVerdict, subjectsOf, textDay, unusedLivePhotos,
+  cardWidth, checkPending, editionsInPacks, fileDay, identityOf, keyOf, orderSubjects, pickToView, planExisting, screenFile, sizeVerdict, subjectsOf, textDay, unusedLivePhotos,
   type Facts, type HarvestFile, type L6Card, type L6Entity, type L6Photo, type PendingFacts,
 } from './ladder6';
 
@@ -171,5 +171,30 @@ describe('a pending photo', () => {
   it('sends a floor-size window to the review sheet', () => {
     const r = checkPending({ ...facts0(), photo: photo(9, 'idol:x', { status: 'pending', source_width: 290, source_height: 900 }) });
     expect(r.verdict).toBe('review');
+  });
+});
+
+describe('identity of a file (the harvest hole of 2026-12-11)', () => {
+  const f = (title: string, desc = '', cats: string[] = []) => ({ title, desc, cats });
+  const names = ['EJ', 'Nicholas', '니콜라스'];
+  const others = ['K', 'Yuma', 'Jo', 'Fuma', 'EJ', 'Nicholas'];
+  it('names the subject only, another member only, both, nobody', () => {
+    expect(identityOf(f('File:Nicholas at an event.jpg'), names, others)).toBe('named');
+    expect(identityOf(f('File:2023-11-25 &TEAM airport departure-12.jpg', 'Yuma of &Team at Incheon Airport', ['Category:&TEAM in 2023']), names, others)).toBe('others');
+    expect(identityOf(f('File:EJ and Yuma.jpg'), names, others)).toBe('named-with-others');
+    expect(identityOf(f('File:Airport.jpg', 'a group at an airport', ['Category:&TEAM']), names, others)).toBe('none');
+    expect(identityOf(f('File:x.jpg', '', ['Category:니콜라스']), names, others)).toBe('named');
+  });
+  it('a one or two letter name needs its own case and a whole word', () => {
+    expect(identityOf(f('File:K at an event.jpg'), ['K'], [])).toBe('named');
+    expect(identityOf(f('File:kpop at an event.jpg'), ['K'], [])).toBe('none');
+    expect(identityOf(f('File:Seoul k-pop concert.jpg'), ['K'], [])).toBe('none');
+  });
+  it('screenFile refuses a file of another member and a file that names nobody', () => {
+    const base = { title: 'File:x airport.jpg', page: 'p', url: 'u', thumb: 't', w: 1700, h: 2200, sha1: 's', mime: 'image/jpeg', author: 'A', licence: 'CC BY 4.0', date: '2025-01-01', desc: 'Yuma at the airport', cats: [] as string[] } as never;
+    const facts = { knownPages: new Set<string>(), knownSha1: new Set<string>(), liveDays: [], leftOut: new Set<string>(), refused: new Set<string>(), names, others };
+    expect(screenFile('idol', base, facts).reasons.join()).toMatch(/not the subject/);
+    expect(screenFile('idol', { ...(base as object), desc: 'at the airport' } as never, facts).reasons.join()).toMatch(/is not named/);
+    expect(screenFile('idol', { ...(base as object), desc: 'Nicholas at the airport' } as never, facts).reasons.join()).not.toMatch(/named|subject/);
   });
 });

@@ -15,6 +15,7 @@ export function orientedSize(meta) {
 
 /** Cuts a photo at a focal point: a person gives one part (0), a group its `n` parts (halves 1-2 or thirds 1-3), each with its 1x and 2x WebP,
  *  and its panorama (the whole window; `pano.files['2x']` only when every part has its 2x). `onlyPano`: no part is encoded (a pair cut before lot 7). */
+/** @param {number | null} [zoom] */
 export async function cutImage(sharp, src, group, fx, fy, n = 2, onlyPano = false, zoom = null) {
   const { width, height } = orientedSize(await sharp(src).metadata());
   const plan = cutPlan(group, width, height, fx, fy, n, zoom);

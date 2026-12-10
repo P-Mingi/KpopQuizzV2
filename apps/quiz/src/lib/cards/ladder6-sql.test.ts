@@ -131,6 +131,16 @@ async function data(db: PGlite): Promise<L6Data> {
 
 afterEach(() => vi.useRealTimers());
 
+const SQL141 = readFileSync(path.join(CARDS_SQL, '141-new-types.sql'), 'utf8');
+/** The tables 141 reads besides the cards (public.groups and public.idols of 124, the stand-ins of its own proof). */
+const GROUPS = `
+create table if not exists public.groups (id serial primary key, name text not null unique, slug text not null unique, inception_date date);
+create table if not exists public.idols (id serial primary key, group_id integer not null references public.groups(id), name text not null, birth_date date, wikidata_qid text, active boolean not null default true, ord integer not null default 0);
+insert into public.groups (name, slug, inception_date) values ('GG', 'l6-gg', make_date(2016, 3, 5));
+-- a group of the seed of 141: it gives fact and quiz cards, numbered by 141 at its own apply time
+insert into public.cards_entities (id, kind, name, sort_key, active) values ('group:aespa', 'group', 'aespa', 'zzz-aespa', true);
+`;
+
 describe('143-ladder6.sql on the state production has', () => {
   it('builds a file of the house form, without a dash', async () => {
     const db = await world();
@@ -200,6 +210,28 @@ describe('143-ladder6.sql on the state production has', () => {
     expect(await one<string>(db, STATE)).toBe(before);
     expect(await one<unknown>(db, `select to_regclass('public.cards_ladder6_log')`)).toBeNull();
     expect(await one<number>(db, `select count(*) from information_schema.columns where table_name = 'cards_photos' and column_name = 'zoom'`)).toBe(0);
+  });
+
+  it('both orders with 141 give the same cards (numbers are max + 1 at apply time, a card of another type is never renumbered)', async () => {
+    const shape = async (db: PGlite): Promise<string> => JSON.stringify(await rows(db, `select entity_id, rarity, part, photo_id from public.cards_catalog c where to_jsonb(c) ->> 'variant' is null and entity_id like '%l6-%' order by entity_id, rarity, part`));
+    const a = await world();
+    await a.exec(GROUPS);
+    const dA = await data(a);
+    await run(a, buildLadder6(dA).sql);
+    await run(a, SQL141);
+    const b = await world();
+    await b.exec(GROUPS);
+    const dB = await data(b);
+    await run(b, SQL141);
+    await run(b, buildLadder6(dB).sql);
+    expect(await shape(a)).toBe(await shape(b));
+    for (const db of [a, b]) expect(await one<number>(db, `select count(*) from public.cards_catalog c where to_jsonb(c) ->> 'variant' is not null`)).toBeGreaterThan(0);
+    for (const db of [a, b]) {
+      expect(await one<number>(db, 'select count(*) = max(card_no) and min(card_no) = 1 from public.cards_catalog')).toBe(true);
+      expect(await one<number>(db, `select count(*) from public.cards_catalog c where to_jsonb(c) ->> 'variant' is not null and in_packs`)).toBe(0);
+    }
+    // 141 first: its cards were numbered before, so 143 numbers above them
+    expect(await one<number>(b, `select min(card_no) from public.cards_catalog where entity_id = '${BO}'`)).toBeGreaterThan(await one<number>(a, `select min(card_no) from public.cards_catalog where entity_id = '${BO}'`));
   });
 
   it('a subject whose rows changed is left alone while the rest applies', async () => {

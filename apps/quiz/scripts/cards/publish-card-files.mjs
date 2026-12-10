@@ -116,7 +116,11 @@ const LOT7 = new Map(existsSync(lot7File) ? JSON.parse(readFileSync(lot7File, 'u
 // a row of 123 is found by its source page like any other (never "not in photos.json").
 const lot8Dir = DATA_DIR ? path.join(DATA_DIR, 'lot8') : path.join(REPO, 'docs/design/cards/data/lot8');
 const lot8Photos = existsSync(path.join(lot8Dir, 'photos.json')) ? JSON.parse(readFileSync(path.join(lot8Dir, 'photos.json'), 'utf8')) : null;
-const photosFile = mergePhotoFiles(mergePhotoFiles(JSON.parse(readFileSync(dataFile('photos.json'), 'utf8')), lot6Photos), lot8Photos);
+// Lot CARDS-LADDER-6 (2026-12-11): lot9/photos.json, the new photos and the fallback rows (a second framing of a photo, with its zoom) of 143-ladder6.sql,
+// read the same way after lot 8.
+const lot9Dir = DATA_DIR ? path.join(DATA_DIR, 'lot9') : path.join(REPO, 'docs/design/cards/data/lot9');
+const lot9Photos = existsSync(path.join(lot9Dir, 'photos.json')) ? JSON.parse(readFileSync(path.join(lot9Dir, 'photos.json'), 'utf8')) : null;
+const photosFile = mergePhotoFiles(mergePhotoFiles(mergePhotoFiles(JSON.parse(readFileSync(dataFile('photos.json'), 'utf8')), lot6Photos), lot8Photos), lot9Photos);
 /** Every slug lots 2, 3 and 6 know: the cleanup proposes the files of a known slug that has no live photo (a subject left out, a locked pocket). */
 const KNOWN = [...new Set([...JSON.parse(readFileSync(dataFile('subjects.json'), 'utf8')).map((s) => s.slug), ...lot6Slugs, ...(lot6Photos?.subjects ?? []).map((s) => s.slug), ...photosFile.subjects.map((s) => s.slug)])];
 const chosen = photosFile.subjects.filter((s) => !ONLY || ONLY.has(s.slug));

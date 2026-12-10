@@ -109,7 +109,7 @@ export function dataLiteral(data: L6Data): string {
     entities.add(u.entity);
     const group = u.entity.startsWith('group:');
     const keys = new Set<string>();
-    const slots = new Map<number, string>(u.photos.map((p) => [p.slot, `photo ${p.id}`]));
+    const slots = new Map<number, string>(u.photos.filter((p) => p.status === 'auto' || p.status === 'approved').map((p) => [p.slot, `photo ${p.id}`]));
     const add = u.add.map((n, j) => {
       const w = `${at}.add[${j}]`;
       if (typeof n.key !== 'string' || !/^[a-z0-9-]{3,60}$/.test(n.key) || keys.has(n.key)) throw new Error(`ladder6 data: ${w}.key must be a short unique name`);

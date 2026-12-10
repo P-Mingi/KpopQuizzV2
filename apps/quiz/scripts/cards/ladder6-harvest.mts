@@ -311,6 +311,8 @@ async function stepScreen(): Promise<void> {
   const wdF = path.join(NOV, 'refill/groups-wd.json');
   const groupsWd: Record<string, { item: string }> = existsSync(wdF) ? readJson(wdF) : {};
 
+  const labelsF = path.join(OUT, 'labels.json');
+  const labelsOf: Record<string, string[]> = existsSync(labelsF) ? readJson(labelsF) : {};
   const summary: Array<Record<string, unknown>> = [];
   let n = 0;
   for (const s of list) {
@@ -322,7 +324,10 @@ async function stepScreen(): Promise<void> {
     const e = entOf.get(s.entity)!;
     const live = exp.photos.filter((p) => p.entity_id === s.entity && isLive(p));
     const fixedParts = s.kind === 'group' ? (new Set(cards.filter((c) => c.entity_id === s.entity && c.rarity === 'UR').map((c) => c.part)).size || null) : null;
-    const facts: Facts = { knownPages, knownSha1, liveDays: live.map((p) => ({ day: p.event_date ?? '', event: p.event_name })), leftOut, refused };
+    // identity (2026-12-11): the names of the subject and of the other people of its group, from labels.json (ladder6-labels.mts)
+    const idNames = labelsOf[s.entity] ?? [e.name];
+    const idOthers = [...entOf.values()].filter((o) => o.kind === 'idol' && o.id !== s.entity && e.group_id && o.group_id === e.group_id).flatMap((o) => labelsOf[o.id] ?? [o.name]);
+    const facts: Facts = { knownPages, knownSha1, liveDays: live.map((p) => ({ day: p.event_date ?? '', event: p.event_name })), leftOut, refused, ...(s.kind === 'idol' && labelsOf[s.entity] ? { names: idNames, others: idOthers } : {}) };
     let lineup: Lineup | null = null;
     if (s.kind === 'group' && sf.qid) {
       if (!lineups.has(sf.qid)) lineups.set(sf.qid, await lineupOf(sf.qid));

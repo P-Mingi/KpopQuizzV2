@@ -203,6 +203,32 @@ export interface Facts {
   liveDays: Array<{ day: string; event: string | null }>;
   /** Pages the lots 3 and 6 left out for the minors rule, and the November eyes' REPLACE verdicts (page set). */
   leftOut: Set<string>; refused: Set<string>;
+  /** CARDS-LADDER-6 identity check (2026-12-11): the names of the subject (Wikidata labels and aliases, the Hangul name, the card name) and of the
+   *  other people of its group. Absent: no identity check (a group, or the tests of the older rules). */
+  names?: string[]; others?: string[];
+}
+
+/** Who a file names: the subject, other people of its group, both, or nobody. */
+export type Identity = 'named' | 'named-with-others' | 'others' | 'none';
+
+const norm = (s: string): string => ` ${s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+/** True when the text holds the name as a whole word. A name of fewer than 3 Latin letters (K, EJ, Jo) must also match in its own case. */
+export function namesIn(text: string, name: string): boolean {
+  const n = norm(name);
+  if (n.trim().length === 0) return false;
+  if (!norm(text).includes(n)) return false;
+  if (/^[A-Za-z]{1,2}$/.test(name.trim())) return new RegExp(`(^|[^\\p{L}\\p{N}])${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+  return true;
+}
+
+/** The identity of a file for a subject, read from its title, description and categories only. A name the subject shares with another person of the
+ *  group counts for the subject (the subject's own names are tried first). */
+export function identityOf(f: { title: string; desc: string; cats: string[] }, names: string[], others: string[]): Identity {
+  const text = `${f.title} ${f.desc} ${f.cats.join(' ')}`;
+  const own = names.some((n) => namesIn(text, n));
+  const ownSet = new Set(names.map((n) => norm(n)));
+  const other = others.filter((n) => !ownSet.has(norm(n))).some((n) => namesIn(text, n));
+  return own ? (other ? 'named-with-others' : 'named') : other ? 'others' : 'none';
 }
 
 export interface Screen { ok: boolean; reasons: string[]; doubts: string[]; floor: boolean; posed: boolean; stagey: boolean; crowdy: boolean; score: number }
@@ -225,6 +251,12 @@ export function screenFile(kind: 'idol' | 'group', f: HarvestFile, facts: Facts,
   if (KDH.test(text)) reasons.push('KPop Demon Hunters');
   if (LOGO.test(f.title) || /^Category:.*\blogos?\b/im.test(f.cats.join('\n'))) reasons.push('logo, poster or cover');
   if (facts.knownPages.has(f.page) || facts.knownSha1.has(f.sha1)) reasons.push('already in the game');
+  if (kind === 'idol' && facts.names) {
+    const id = identityOf(f, facts.names, facts.others ?? []);
+    if (id === 'others') reasons.push('not the subject: the file names another person of the group');
+    else if (id === 'none') reasons.push('the subject is not named in the title, description or categories');
+    else if (id === 'named-with-others') doubts.push('the file names other people as well: the window must show one person');
+  }
   if (facts.leftOut.has(f.page)) reasons.push('left out by lot 3 or lot 6 (minors rule)');
   if (facts.refused.has(f.page)) reasons.push('refused by the eyes of November');
   if (f.date && facts.liveDays.some((l) => l.day === f.date)) reasons.push(`the same day as a live photo of the subject (${f.date})`);

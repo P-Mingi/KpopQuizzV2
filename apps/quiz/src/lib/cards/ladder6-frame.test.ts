@@ -1,5 +1,8 @@
 // Lot CARDS-LADDER-6: the fallback framings, proven on the geometry the owner's script really cuts (cutPlan), with invented photo sizes.
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
+
+import { cutImage } from '../../../scripts/cards/card-cut.mjs';
 
 import { cutPlan, cardFileRegex, planRemovals, stemOf } from '../../../scripts/cards/card-files.mjs';
 
@@ -61,5 +64,35 @@ describe('the stem and the bucket cleanup know the zoom', () => {
     const r = planRemovals(['x-y-s3-50-30-z120-1x.webp', 'x-y-s3-50-30-1x.webp', 'x-y-s3-50-30-z130-2x.webp'], { known: ['x-y'], current });
     expect(r.keep).toEqual(['x-y-s3-50-30-z120-1x.webp']);
     expect(r.remove.length).toBe(2);
+  });
+});
+
+describe('the script cuts the zoomed framing it plans', () => {
+  it('a zoomed cut is the smaller window at the same sizes; a shifted cut shows the other side', async () => {
+    // a 1200 x 1800 photo: a red stripe on the left sixth, a blue one on the right sixth, grey between
+    const w = 1200, h = 1800;
+    const px = Buffer.alloc(w * h * 3, 128);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 3; if (x < 200) { px[i] = 240; px[i + 1] = 20; px[i + 2] = 20; } else if (x >= 1000) { px[i] = 20; px[i + 1] = 20; px[i + 2] = 240; } }
+    const src = await sharp(px, { raw: { width: w, height: h, channels: 3 } }).jpeg({ quality: 95 }).toBuffer();
+    const wide = await cutImage(sharp, src, false, 50, 30, 2, false, null);
+    const zoomed = await cutImage(sharp, src, false, 50, 30, 2, false, 130);
+    expect(wide.window.width).toBeGreaterThan(zoomed.window.width);
+    expect(zoomed.window.width).toBe(Math.floor((wide.window.width * 100) / 130));
+    for (const c of [wide, zoomed]) {
+      const m = await sharp(c.parts[0]!.files['1x' as keyof object] as Buffer).metadata();
+      expect([m.width, m.height]).toEqual([320, 495]);
+    }
+    // the widest window of this photo is 1164 wide (the photo is 1200): both stripes show; the zoomed window (895 wide, centred) shows neither
+    const side = async (buf: Buffer): Promise<{ r: number; b: number }> => {
+      const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let r = 0, b = 0;
+      for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) { const i = (y * info.width + x) * 3; if (data[i]! > 200 && data[i + 2]! < 80) r++; if (data[i + 2]! > 200 && data[i]! < 80) b++; }
+      return { r, b };
+    };
+    const a = await side(wide.parts[0]!.files['1x' as keyof object] as Buffer);
+    const z = await side(zoomed.parts[0]!.files['1x' as keyof object] as Buffer);
+    expect(a.r).toBeGreaterThan(1000);
+    expect(a.b).toBeGreaterThan(1000);
+    expect(z.r + z.b).toBeLessThan(a.r + a.b);
   });
 });

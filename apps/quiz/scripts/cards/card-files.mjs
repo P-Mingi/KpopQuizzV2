@@ -14,6 +14,7 @@ export const isGroup = (s) => s.kind !== 'idol';
  * (2: the two halves of the 11:8.5 window, as before lot 7; 3: the thirds of the 16.5:8.5 window) and the panorama, the whole window.
  * `has2x` per part: only when that part is at least MIN_2X px wide; the panorama has its 2x only when every part has it. A person has no panorama.
  */
+/** @param {number | null} [zoom] */
 export function cutPlan(group, w, h, fx, fy, parts = 2, zoom = null) {
   if (!group) {
     const box = cardBox(w, h, fx, fy, zoom);
@@ -60,6 +61,7 @@ const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Lot 3 (one edition, one photo): the stem of a photo's files. Slot 1, the photo of lots 1 and 2, keeps `<slug>-<fx>-<fy>` (its published
  *  files stay valid); a lot 3 photo is `<slug>-s<slot>-<fx>-<fy>`. */
+/** @param {number | null} [zoom] */
 export const stemOf = (slug, slot, fx, fy, zoom = null) => {
   const z = zoomOf(zoom) > 100 ? `-z${zoomOf(zoom)}` : '';
   return slot > 1 ? `${slug}-s${slot}-${fx}-${fy}${z}` : `${slug}-${fx}-${fy}${z}`;

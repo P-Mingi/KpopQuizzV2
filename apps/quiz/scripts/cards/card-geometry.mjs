@@ -10,6 +10,7 @@ export const MIN_2X = 640;
 export const SIZES = { '1x': [320, 495], '2x': [640, 989] };
 
 /** The widest window of `ratio` (width / height) in a w x h photo, placed by the focal point (fx, fy, 0 to 100). */
+/** @param {number | null} [zoom] */
 export function windowBox(w, h, ratio, fx, fy, zoom = null) {
   let cw = Math.floor(Math.min(w, h * ratio));
   let ch = Math.round(cw / ratio);
@@ -23,9 +24,11 @@ export function windowBox(w, h, ratio, fx, fy, zoom = null) {
 /** Lot CARDS-LADDER-6 (owner yes, 2026-12-10): the zoom of a second framing of one photo, in percent of the widest window (100 or null: the widest window,
  *  as every card of today). Whole numbers from 101 to ZOOM_MAX; anything else reads as no zoom. */
 export const ZOOM_MAX = 250;
-export const zoomOf = (z) => (Number.isInteger(z) && z > 100 && z <= ZOOM_MAX ? z : 100);
+/** @param {unknown} z @returns {number} */
+export const zoomOf = (z) => (typeof z === 'number' && Number.isInteger(z) && z > 100 && z <= ZOOM_MAX ? z : 100);
 
 /** A person's card: the 5.5:8.5 window (zoom: optional, see zoomOf). */
+/** @param {number | null} [zoom] */
 export const cardBox = (w, h, fx, fy, zoom = null) => windowBox(w, h, CARD_RATIO, fx, fy, zoom);
 
 /** A group's pair: the 11:8.5 window. */

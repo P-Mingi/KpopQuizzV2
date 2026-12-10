@@ -195,6 +195,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...readdirSync(CARDS_SQL).filter((f) => /^(139|140)-.+\.sql$/.test(f)),
       // PHOTO-DATA-1 (owner, 2026-12-09): 142, one stem one row, and the card whose Commons file names another member (RELEASE-1: 142 is this file, not a CU1 spare)
       ...(existsSync(path.join(CARDS_SQL, '142-photo-data-1.sql')) ? ['142-photo-data-1.rollback.sql', '142-photo-data-1.sql'] : []),
+      // CARDS-LADDER-6 (owner, 2026-12-10): 143, every active idol its six editions, every active group its Gold
+      ...(existsSync(path.join(CARDS_SQL, '143-ladder6.sql')) ? ['143-ladder6.rollback.sql', '143-ladder6.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {
