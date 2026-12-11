@@ -119,3 +119,38 @@ describe.skipIf(!have)('143-ladder6.sql on the export of production', () => {
     expect(oddsChip(Math.round(o1.card.L * 10) / 10)).toMatch(/^[\d.]+% of cards · 1 in \d+$/);
   });
 });
+
+describe('lot9/photos.json, read by the publish workflow', () => {
+  const DATA = path.resolve(__dirname, '../../../../../docs/design/cards/data');
+  const sql = readFileSync(path.join(CARDS_SQL, '143-ladder6.sql'), 'utf8');
+  const data = JSON.parse(/\$l6\$(.*)\$l6\$/s.exec(sql)![1]!) as { units: Array<{ entity: string; add: Array<{ page: string; slot: number; fx: number; fy: number; zoom: number | null; sha1: string; twin: boolean }> }> };
+  const lot9 = JSON.parse(readFileSync(path.join(DATA, 'lot9/photos.json'), 'utf8')) as { subjects: Array<{ slug: string; photos: Array<{ page: string; slot: number; focal: { x: number; y: number }; zoom?: number; sha1: string; url: string; age: { ok: boolean } }> }> };
+  it('holds every new photo and every fallback row of 143, with its slot, focal point and zoom, so the workflow finds its original by source page', () => {
+    for (const u of data.units) {
+      const s = lot9.subjects.find((x) => `idol:${x.slug}` === u.entity || `group:${x.slug}` === u.entity);
+      if (u.add.length === 0) continue;
+      expect(s, u.entity).toBeDefined();
+      for (const a of u.add) {
+        const p = s!.photos.find((x) => x.slot === a.slot);
+        expect(p, `${u.entity} slot ${a.slot}`).toBeDefined();
+        expect(p!.page).toBe(a.page);
+        expect(p!.sha1).toBe(a.sha1);
+        expect(p!.focal).toEqual({ x: a.fx, y: a.fy });
+        expect(p!.zoom ?? null).toBe(a.zoom);
+        expect(p!.age.ok).toBe(true);
+        expect(p!.url).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+      }
+    }
+    expect(lot9.subjects.reduce((n, s) => n + s.photos.length, 0)).toBe(data.units.reduce((n, u) => n + u.add.length, 0));
+  });
+  it('the files of a fallback row have their own stem (the zoom is in it) and the cleanup keeps it', async () => {
+    const { stemOf, planRemovals } = await import('../../../scripts/cards/card-files.mjs');
+    const tw = data.units.flatMap((u) => u.add.filter((a) => a.zoom !== null).map((a) => ({ slug: u.entity.split(':')[1]!, a })))[0]!;
+    const zStem = stemOf(tw.slug, tw.a.slot, tw.a.fx, tw.a.fy, tw.a.zoom);
+    expect(zStem).toMatch(/-z\d{3}$/);
+    const current = new Map([[tw.slug, [{ slot: tw.a.slot, group: false, fx: tw.a.fx, fy: tw.a.fy, zoom: tw.a.zoom }]]]);
+    const r = planRemovals([`${zStem}-1x.webp`, `${zStem}-2x.webp`, `${stemOf(tw.slug, tw.a.slot, tw.a.fx, tw.a.fy)}-1x.webp`], { known: [tw.slug], current });
+    expect(r.keep).toEqual([`${zStem}-1x.webp`, `${zStem}-2x.webp`]);
+    expect(r.remove).toHaveLength(1);
+  });
+});
