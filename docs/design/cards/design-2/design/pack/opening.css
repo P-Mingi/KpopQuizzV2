@@ -1,0 +1,208 @@
+/* KpopCards DESIGN-2, D2: the opening room, the pile, the lines, the summary, Open 5. Positions come from layout() (CSS vars set on .op).
+   Only transform and opacity animate; big light layers are display:none until lit. */
+:root{--o-ink:#F4F1EA;--o-ink2:rgba(244,241,234,.74);--o-ink3:rgba(244,241,234,.52);--o-line:rgba(255,255,255,.12);
+  --f-card:"Archivo","Arial Narrow",system-ui,sans-serif;--f-ui:"DM Sans",system-ui,sans-serif;--f-mono:"Martian Mono",ui-monospace,monospace}
+.op{position:absolute;inset:0;overflow:hidden;color:var(--o-ink);font-family:var(--f-ui);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none;background:#08070A}
+.op *,.op *::before,.op *::after{box-sizing:border-box}
+.op i{font-style:normal}
+.op button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.op button:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:3px}
+.prebuilt{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.op svg.gem{width:1em;height:1em;fill:currentColor;flex:none}
+
+/* ------------------------------------------------------------------ the room: a product studio, one key light from above */
+.room,.room > i{position:absolute;inset:0;pointer-events:none}
+.r-base{background:radial-gradient(115% 72% at 50% var(--packCY),#1D1B23 0%,#121117 44%,#09080C 78%,#060508 100%)}
+.r-spot{left:50% !important;right:auto !important;top:-2% !important;width:960px;height:104%;margin-left:-480px;
+  background:radial-gradient(16% 16% at 50% 0%,rgba(255,240,222,.2),transparent 72%),
+    conic-gradient(from 158deg at 50% 0%,transparent 0deg,rgba(255,240,222,.05) 9deg,rgba(255,242,228,.1) 22deg,rgba(255,240,222,.05) 35deg,transparent 44deg,transparent 360deg);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 92%)}
+.r-floor{top:var(--floorY) !important;background:linear-gradient(180deg,rgba(255,255,255,.05) 0,rgba(255,255,255,0) 1px,rgba(0,0,0,.25) 30%,rgba(0,0,0,.6) 100%)}
+.r-floor::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 30%,rgba(255,255,255,.16) 70%,transparent)}
+.r-floor::after{content:"";position:absolute;left:50%;top:-40px;width:520px;height:160px;margin-left:-260px;background:radial-gradient(closest-side,rgba(255,236,214,.08),transparent)}
+.r-tone{opacity:0;background:radial-gradient(62% 44% at 50% var(--cardCY),rgba(var(--tc,255,255,255),.34),rgba(var(--tc,255,255,255),.1) 52%,transparent 82%)}
+.r-warm{opacity:0;background:radial-gradient(72% 56% at 50% 42%,rgba(255,190,90,.32),rgba(120,70,10,.2) 60%,rgba(24,12,0,.4))}
+.r-dim{opacity:0;background:rgba(3,2,6,.82)}
+
+/* ------------------------------------------------------------------ the Full Art world (the photo continues past the card) */
+.world{position:absolute;inset:0;opacity:0;display:none;pointer-events:none;overflow:hidden}
+.world.on{display:block}
+.w-photo{position:absolute;inset:-6%;background-size:cover;background-position:50% 30%;will-change:transform}
+.w-shade{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 42%,rgba(8,4,12,.6),rgba(8,4,12,.74) 70%,rgba(6,3,9,.92)),linear-gradient(180deg,rgba(0,0,0,.4),transparent 24%,transparent 72%,rgba(0,0,0,.7))}
+.w-beam{position:absolute;top:-10%;left:50%;width:48vmax;height:120%;margin-left:-24vmax;transform-origin:50% 0;background-size:100% 100%;will-change:transform}
+
+/* ------------------------------------------------------------------ the camera (pack, pile, light) */
+.cam{position:absolute;inset:0;transform-origin:50% var(--cardCY)}
+.packzone{position:absolute;inset:0}
+.rays{position:absolute;left:var(--cx);top:var(--cardCY);width:112vmax;height:112vmax;display:none;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.rays.on{display:block}
+.rays i{position:absolute;inset:0;animation:d2-spin 28s linear infinite;background-size:100% 100%;will-change:transform}
+@keyframes d2-spin{to{transform:rotate(360deg)}}
+.beams{position:absolute;left:var(--cx);top:-30px;width:0;height:0;pointer-events:none}
+.beams .bm{position:absolute;top:-40px;width:200px;height:calc(var(--cardH) + 220px);transform-origin:50% 0;opacity:0;
+  clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(200,255,228,.85),rgba(110,240,180,.38) 30%,rgba(75,227,163,.12) 62%,rgba(75,227,163,0) 88%)}
+.beams .bm.l{left:calc(var(--cardW) * -.62 - 95px)}
+.beams .bm.r{left:calc(var(--cardW) * .62 - 95px)}
+.ring{position:absolute;left:var(--cx);top:var(--cardCY);width:calc(var(--cardW) * 1.25);height:calc(var(--cardW) * 1.25);border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%);
+  box-shadow:0 0 0 3px rgba(var(--rc,255,255,255),.9),0 0 26px 6px rgba(var(--rc,255,255,255),.5),inset 0 0 26px 6px rgba(var(--rc,255,255,255),.4)}
+.slit{position:absolute;left:var(--cx);top:var(--cardCY);width:3px;height:calc(var(--cardH) * 1.08);opacity:0;pointer-events:none;transform:translate(-50%,-50%);border-radius:2px;
+  background:linear-gradient(180deg,transparent,#fff 14%,#fff 86%,transparent);box-shadow:0 0 12px 3px rgba(var(--sc,255,255,255),.9),0 0 36px 8px rgba(var(--sc,255,255,255),.45)}
+
+/* ------------------------------------------------------------------ the pile */
+.pile{position:absolute;inset:0;pointer-events:none}
+.rc{position:absolute;perspective:1500px}
+.rc.top{will-change:transform}
+.rc-lift,.rc-flip{position:absolute;inset:0;transform-style:preserve-3d}
+/* the flip is drawn into the lift's plane (its own perspective), so the shine and sweep layers never cut through the turning card */
+.rc-lift{transform-style:flat;perspective:1500px}
+.rc.top .rc-lift,.rc.top .rc-flip{will-change:transform}
+.rc-face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pk .pk-emerge > *{position:absolute;left:0;top:0}
+.rc-face.front{transform:rotateY(180deg)}
+.rc-face.front.rmflip{transform:none;opacity:0}
+.rc-face > *{position:absolute;left:0;top:0}
+.rc:not(.top) .rc-face.front{display:none}
+/* the tell: the back of an Era or better glows in its edition colour before the flip */
+.rc-edge{position:absolute;inset:-2px;border-radius:5.4% / 3.6%;opacity:0;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(var(--er),.95),0 0 22px 6px rgba(var(--er),.7),0 0 70px 20px rgba(var(--er),.32)}
+.rc.r-L .rc-edge{box-shadow:0 0 0 2px #fff,-12px 0 34px 6px rgba(255,120,180,.75),12px 0 34px 6px rgba(110,196,255,.75),0 -14px 34px 6px rgba(255,206,110,.6),0 14px 34px 6px rgba(130,255,190,.6),0 0 90px 24px rgba(255,170,215,.3)}
+/* the stack tell: a foil edge on every Holo or better, peeking out of the pile */
+.rc-glint{position:absolute;left:3%;right:3%;bottom:-4px;height:7px;border-radius:0 0 4px 4px;overflow:hidden;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,#8E97A6,#E9EEF6 30%,#A9B1BE 55%,#F4F7FB 80%,#8E97A6);box-shadow:0 2px 10px rgba(220,230,255,.45)}
+.rc-glint i{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translate3d(-120%,0,0)}
+.rc-shine{position:absolute;inset:0;border-radius:5.2% / 3.4%;opacity:0;pointer-events:none;
+  box-shadow:inset 0 0 0 calc(var(--cardW) * .03) rgba(255,255,255,.95),inset 0 0 16px 6px rgba(255,255,255,.55),0 0 30px 8px rgba(255,255,255,.45)}
+.rc-sweep{position:absolute;inset:0;border-radius:5.2% / 3.4%;overflow:hidden;opacity:0;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 44% 30% at 50% 35%,transparent 78%,#000 100%);mask-image:radial-gradient(ellipse 44% 30% at 50% 35%,transparent 78%,#000 100%)}
+.rc-sweep i,.sum-sweep i{position:absolute;top:-30%;bottom:-30%;left:35%;width:30%;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.12) 30%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 100%);transform:translate3d(-130%,0,0) rotate(18deg)}
+.sum-sweep{position:absolute;inset:0;border-radius:5.2% / 3.4%;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 44% 30% at 50% 35%,transparent 78%,#000 100%);mask-image:radial-gradient(ellipse 44% 30% at 50% 35%,transparent 78%,#000 100%)}
+/* the NEW stamp (Holo and up): an ink stamp with a double rule, quieter than the rarity chip */
+.stamp{position:absolute;right:-5%;top:-2.2%;z-index:4;pointer-events:none;font:900 13px/1 var(--f-card);font-stretch:110%;letter-spacing:.16em;text-transform:uppercase;
+  padding:6px 7px 5px 9px;color:rgba(255,255,255,.95);border:1.5px solid currentColor;border-radius:5px;outline:1px solid rgba(255,255,255,.6);outline-offset:2px;
+  background:rgba(12,10,16,.42);transform:rotate(-10deg);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.crack{position:absolute;inset:0;opacity:0;z-index:5;pointer-events:none}
+.crack svg{width:100%;height:100%;display:block}
+
+/* ------------------------------------------------------------------ the line under the card */
+.line{position:absolute;left:0;right:0;top:var(--lineY);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none;text-align:center;z-index:13}
+.line.r-UR,.line.r-L{top:calc(var(--lineY) + 8px)}
+.line.r-UR::before,.line.r-L::before{content:"";position:absolute;left:50%;top:-18px;width:360px;height:110px;margin-left:-180px;z-index:-1;background:radial-gradient(closest-side,rgba(8,5,12,.72),rgba(8,5,12,.4) 60%,transparent)}
+.line.on{opacity:1}
+.line .l1{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:600 13px/1 var(--f-ui);color:var(--o-ink2)}
+.op .ed{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 9px;border-radius:99px;background:var(--ec);color:#111014;font:800 12.5px/1 var(--f-ui);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.op .ed svg{width:16px;height:16px;fill:currentColor}
+.op .ed.lo{background:rgba(255,255,255,.06);color:var(--ec);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.line .rk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.line .pips{display:inline-flex;gap:2px}
+.line .pips i{width:4px;height:11px;border-radius:1px;background:rgba(255,255,255,.18)}
+.line .pips i.on{background:var(--o-ink)}
+.line .odds{white-space:nowrap;color:var(--o-ink)}
+.line .nw{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38);font:700 10.5px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--o-ink)}
+.line .cp{font:500 12.5px/1.3 var(--f-ui);color:var(--o-ink2)}
+.line .lad{display:flex;justify-content:center}
+.op .d2-lad{font-size:12.5px}
+.op .d2-lad .d2-cur{outline:1.5px solid rgba(255,255,255,.9);outline-offset:2px;border-radius:50%}
+.op .d2-ladder{display:inline-flex;align-items:center;gap:9px;font:600 12.5px/1.2 var(--f-ui);color:var(--o-ink2)}
+.op .d2-ladder b{color:var(--o-ink);font-weight:800}
+.op .d2-ladder .g{display:inline-flex;gap:4px;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.op .d2-ladder .g i{display:inline-grid;place-items:center;width:16px;height:16px}
+.op .d2-ladder .g i svg{width:15px;height:15px}
+.op .d2-ladder .g i.on{color:var(--ec)}
+.op .d2-ladder .g i.off svg{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.6}
+.sum .sub-lad{display:flex;justify-content:center;margin-top:10px}
+.line .first{font:700 15.5px/1.2 var(--f-ui);color:var(--ec);letter-spacing:.005em}
+.hint{position:absolute;left:16px;right:16px;top:calc(var(--vh) - 168px);margin:0;text-align:center;font:500 14px/1.35 var(--f-ui);color:var(--o-ink2);pointer-events:none}
+.hint b{color:var(--o-ink);font-weight:700}
+.op.fa .hint{opacity:.0}
+.fa-name{position:absolute;left:0;right:0;top:calc(var(--cardCY) - var(--cardH) / 2 - 70px);text-align:center;opacity:0;pointer-events:none;z-index:13}
+.fa-name.on{opacity:1}
+.fa-name b{display:block;font:900 38px/1 var(--f-card);font-stretch:112%;letter-spacing:.01em;color:#fff;text-shadow:0 2px 22px rgba(255,140,200,.55),0 0 2px rgba(0,0,0,.4);white-space:nowrap}
+.fa-name b i{display:inline-block}
+.fa-name span{display:block;margin-top:7px;font:700 11.5px/1 var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.tray{position:absolute;left:50%;top:calc(var(--vh) - 132px);transform:translateX(-50%);display:flex;gap:9px;height:58px;pointer-events:none}
+.tray .slot{position:relative;width:36px;height:56px}
+.tray .slot em{position:absolute;left:50%;top:60px;transform:translateX(-50%);font:700 8.5px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--o-ink3);white-space:nowrap}
+
+/* ------------------------------------------------------------------ HUD and controls */
+.hud{position:absolute;left:max(10px,calc(var(--cx) - var(--col) / 2 + 10px));right:max(10px,calc(var(--cx) - var(--col) / 2 + 10px));top:10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;z-index:20}
+.hud .snd{justify-self:start}
+.hud .all{justify-self:end}
+.hbtn{height:44px;min-width:44px;border:0;border-radius:22px;padding:0 16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);font:650 14px/1 var(--f-ui) !important;letter-spacing:.01em;color:var(--o-ink) !important}
+.hbtn.snd{width:44px;padding:0;display:grid;place-items:center}
+.hbtn.snd svg{width:22px;height:22px}
+.hbtn.snd .w{display:none}
+.hbtn.snd.on .w{display:block}
+.hbtn.snd.on .x{display:none}
+.hbtn[hidden]{display:none}
+.shards{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border-radius:17px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:600 12.5px/1 var(--f-ui);color:var(--o-ink2)}
+.shards b{color:var(--o-ink);font-weight:800;font-variant-numeric:tabular-nums}
+.shards svg{width:14px;height:14px;fill:#9FD0FF}
+.shards.lit{box-shadow:inset 0 0 0 1px rgba(159,208,255,.5)}
+.hold{position:absolute;left:max(10px,calc(var(--cx) - var(--col) / 2 + 10px));bottom:14px;height:44px;border:0;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 16px 0 13px;z-index:20;
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);font:600 13.5px/1 var(--f-ui) !important;color:var(--o-ink2) !important;touch-action:none}
+.hold svg{width:16px;height:16px}
+.hold.on{background:rgba(255,255,255,.2);color:var(--o-ink) !important}
+.hold[hidden]{display:none}
+.flash{position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:radial-gradient(circle at var(--cx) var(--cardCY),rgba(255,240,214,0) 0,rgba(255,240,214,0) calc(var(--cardW) * .38),rgba(255,236,204,.6) calc(var(--cardH) * .56),rgba(255,226,190,.22) 38vmax,rgba(255,226,190,0) 70vmax)}
+.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+.toast{position:absolute;left:50%;top:62px;z-index:21;padding:9px 14px;border-radius:99px;background:rgba(22,20,28,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font:600 13px/1 var(--f-ui);color:var(--o-ink);white-space:nowrap;pointer-events:none}
+
+/* ------------------------------------------------------------------ summary (U1 W1) */
+.sum{position:absolute;inset:0;display:none;z-index:14}
+.sum.on{display:block}
+.op.summary .cam .pile,.op.summary .tray{display:none}
+.sum .s-top{position:absolute;left:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));right:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));top:76px;text-align:center}
+.sum h2{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:800 22px/1.15 var(--f-card);font-stretch:100%;letter-spacing:-.005em}
+.sum h2 .ed{height:30px;font-size:13.5px}
+.sum h2 .who{white-space:nowrap}
+.sum h2.plain{font:800 22px/1.2 var(--f-ui)}
+.sum .sub{margin:9px 0 0;font:500 14px/1.35 var(--f-ui);color:var(--o-ink2)}
+.sum .fan{position:absolute;inset:0;pointer-events:none}
+.sum .fc{position:absolute}
+.sum .fc > .kc-card,.sum .fc > *:not(em):not(.spot):not(.sum-sweep){position:absolute;left:0;top:0}
+.sum .fc > em{position:absolute;left:50%;top:calc(100% + 9px);transform:translateX(-50%);font:700 10px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px;white-space:nowrap}
+.sum .fc > em.nw{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);color:var(--o-ink)}
+.sum .fc > em.cp{color:var(--o-ink3)}
+.sum .fc .spot{position:absolute;left:50%;bottom:58%;width:300%;height:330%;transform:translate(-50%,0);transform-origin:50% 100%;opacity:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(180deg,rgba(255,244,230,0),rgba(255,244,230,.13) 70%,rgba(255,244,230,.2));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.sum .fc.best::after{content:"";position:absolute;left:-40%;right:-40%;bottom:-16%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,220,.18),transparent);z-index:-1}
+.sum .s-mid{position:absolute;left:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));right:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));top:calc(var(--vh) * .39 + 160px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.sum .tot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.sum .tc{height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:600 12.5px/1 var(--f-ui);color:var(--o-ink2);white-space:nowrap}
+.sum .tc b{display:inline-flex;align-items:center;gap:5px;color:var(--ec);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
+.sum .tc svg{width:13px;height:13px;fill:currentColor}
+.sum .tc.sh{color:#B9DCFF}
+.sum .prog{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sum .pc{height:40px;padding:0 14px;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font:600 12.5px/1 var(--f-ui) !important;color:var(--o-ink) !important}
+.sum .sbtn{height:44px;padding:0 18px;border:0;border-radius:22px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font:650 14px/1 var(--f-ui) !important}
+.sum .sbtn svg{width:18px;height:18px}
+.sum .s-act{position:absolute;left:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));right:max(16px,calc(var(--cx) - var(--col) / 2 + 16px));bottom:52px;display:flex;gap:10px}
+.sum .btn{height:54px;border:0;border-radius:27px;font:700 16px/1 var(--f-ui) !important;flex:1}
+.sum .btn.pri{flex:1.6;background:var(--o-ink);color:#121016 !important}
+.sum .btn.done{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sum .quiet{position:absolute;left:16px;right:16px;bottom:18px;margin:0;text-align:center;font:500 12.5px/1.3 var(--f-ui);color:var(--o-ink3)}
+/* Open 5 summary: the top row, the tally, the grid */
+.sum.m{display:none}
+.sum.m.on{display:flex;flex-direction:column;align-items:center;padding:68px 16px 0;gap:12px}
+.sum.m .s-top,.sum.m .s-mid{position:static}
+.sum.m .toprow{display:flex;gap:12px;justify-content:center;margin-top:4px}
+.sum.m .tp{position:relative}
+.sum.m .tally{margin:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;font:600 13px/1 var(--f-ui);color:var(--o-ink2)}
+.sum.m .tally b{display:inline-flex;align-items:center;gap:5px;color:var(--ec);font-weight:800}
+.sum.m .tally b svg{width:13px;height:13px;fill:currentColor}
+.sum.m .tally i{color:var(--o-ink3)}
+.sum.m .mgrid{display:grid;grid-template-columns:repeat(6,auto);gap:14px 7px;justify-content:center}
+.sum.m .tally.t2{font-size:12.5px;color:var(--o-ink3);margin-top:2px}
+.sum.m .tally .sh{color:#B9DCFF}
+.sum.m .mg{position:relative}
+.sum.m .mg em{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font:700 8px/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--o-ink3)}
+.multi{position:absolute;inset:0;display:none}
+.multi.on{display:block}
+.op.is-multi .tray,.op.is-multi .line{display:none}
+.mc{position:absolute;perspective:900px}
+.mc-flip{position:absolute;inset:0;transform-style:preserve-3d}
+.mc.turned .mc-flip{transform:rotateY(180deg)}
+.mc-glow{position:absolute;inset:-2px;border-radius:7px;opacity:0;pointer-events:none;box-shadow:0 0 0 1.5px rgba(var(--er),.95),0 0 16px 4px rgba(var(--er),.6)}

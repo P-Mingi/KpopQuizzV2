@@ -1,0 +1,41 @@
+/* The lobby block (light, as the product's lobby): only "Your packs" is D2's design; the bar and tabs are context. */
+.lb{position:absolute;inset:0;display:flex;flex-direction:column;background:#F7F4EF;color:#17151C;font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.lb *{box-sizing:border-box}
+.lb button{font:inherit;cursor:pointer}
+.lb-top{height:58px;flex:none;display:flex;align-items:center;gap:10px;padding:0 max(14px,calc(50% - 201px));border-bottom:1px solid rgba(23,21,28,.08);background:#FFFDF9}
+.lb-top .brand{display:flex;align-items:center;gap:7px;font:900 15px/1 "Archivo",sans-serif;font-stretch:118%;letter-spacing:-.005em;margin-right:auto}
+.lb-top .pill{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(23,21,28,.14);font:700 13px/1 "DM Sans";color:#3A3640}
+.lb-top .pill svg{width:15px;height:15px}
+.lb-top .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#E8457A;color:#fff;font:800 14px/1 "DM Sans"}
+.lb-main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;position:relative;
+  background:radial-gradient(70% 38% at 50% 40%,rgba(42,69,216,.08),transparent 70%)}
+.lb-head{text-align:center}
+.lb-head h1{margin:0;font:800 26px/1.1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:-.01em}
+.lb-head p{margin:6px 0 0;font:500 14px/1.3 "DM Sans";color:#5D5862}
+.lb-head p b{color:#17151C}
+.hand{position:relative;width:100%;max-width:398px;margin-top:14px;cursor:pointer;outline:none}
+.hand:focus-visible{outline:2px solid #2A45D8;outline-offset:6px;border-radius:12px}
+.hand .hp{position:absolute;transform-origin:50% 100%}
+.hand .hp .pk-shadow{opacity:.55}
+.hand .hp:not(.front) .pk{filter:none}
+.hand .tag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);height:24px;padding:0 10px;display:inline-flex;align-items:center;border-radius:12px;background:#17151C;color:#fff;font:700 11.5px/1 "DM Sans";letter-spacing:.04em;white-space:nowrap;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.hand .tag.g{left:50%;top:-30px;transform:translateX(-50%) rotate(-5deg);background:#FBF6EA;color:#17130D;box-shadow:0 0 0 1px rgba(23,19,13,.3),0 4px 10px rgba(0,0,0,.14)}
+.hand .hp.aside .pk-shadow{opacity:.5}
+.dots{display:flex;gap:6px;margin-top:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(23,21,28,.14)}
+.dots i.on{background:#2A45D8}
+.dots i.on.g{background:#D9CBAE;box-shadow:0 0 0 1.5px #17130D inset}
+.lb-golden{margin:12px 0 0;display:flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 10px;border-radius:17px;background:#FFFDF8;box-shadow:inset 0 0 0 1px rgba(23,19,13,.16);font:500 13px/1 "DM Sans";color:#4B4650}
+.lb-golden b{color:#17151C;font-weight:700}
+.lb-golden svg{width:16px;height:16px;fill:#3F7FD9;flex:none}
+.lb-act{display:flex;gap:10px;width:100%;max-width:370px;margin-top:16px}
+.lb-act .pri{flex:1.6;height:54px;border:0;border-radius:27px;background:#E8457A;color:#fff;font:700 16px/1 "DM Sans";box-shadow:0 6px 16px rgba(232,69,122,.28)}
+.lb-act .sec{flex:1;height:54px;border:0;border-radius:27px;background:#fff;color:#17151C;font:700 16px/1 "DM Sans";box-shadow:inset 0 0 0 1px rgba(23,21,28,.16)}
+.lb-chips{display:flex;gap:8px;margin-top:12px}
+.lb-chips .ch{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(23,21,28,.1);font:500 12.5px/1 "DM Sans";color:#5D5862}
+.lb-chips .ch b{color:#17151C}
+.lb-chips .ring{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(23,21,28,.12);border-top-color:#E8457A;border-right-color:#E8457A}
+.lb-tabs{height:64px;flex:none;display:flex;justify-content:space-around;align-items:center;padding:0 max(6px,calc(50% - 201px)) 8px;border-top:1px solid rgba(23,21,28,.08);background:#FFFDF9}
+.lb-tabs span{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11px/1 "DM Sans";color:#77716A;min-width:56px}
+.lb-tabs span i{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.8px currentColor}
+.lb-tabs span.on{color:#E8457A}

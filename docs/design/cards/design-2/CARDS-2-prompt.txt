@@ -1,0 +1,208 @@
+CARDS-2 : le grand lot KpopCards (le redesign des cartes, du booster et de l'ouverture, et des cartes en plus pour tous les idols)
+10 decembre 2026. Integrateur : Claude (Cowork). Proprietaire : Mingi.
+Ce prompt remplace CARDS-DESIGN-2-prompt.txt.
+
+DEUX PARTIES, DEUX VOIES
+- Partie A, CARDS-DESIGN-2 (du code) : a lancer apres le deploiement de RELEASE-1. Elle n'entre pas dans RELEASE-1.
+- Partie B, CARDS-LADDER-6 (des donnees : des photos et des cartes) : a lancer des maintenant si une voie est libre. Elle
+  ne touche pas au code de RELEASE-1 et ne demande aucun deploiement.
+
+Regles des deux parties :
+- Commits locaux OK.
+- Pas de push, de fusion ni de deploiement sans le mot du proprietaire.
+- guard.py reste intact.
+- Au plus 4 agents en parallele, et LANE-RULES pour chaque agent de voie.
+
+==================================================================================================================
+PARTIE A : CARDS-DESIGN-2, porter le redesign dans apps/quiz
+==================================================================================================================
+
+A0. La source
+- Le paquet "Claude outputs/cards-design2/KPOPCARDS-DESIGN-2.zip". Dezippe-le dans ~/kpq-o1/notes/cards-design2/, jamais
+  dans git.
+- A lire dans cet ordre :
+  1. design/cards/F/DESIGN-F.md : LA VERSION CHOISIE PAR LE PROPRIETAIRE. Standard, Stage, Gold, Full Art et le dos
+     viennent de B, "Collector Foil". Holo et Era viennent de A, "Photocard Atelier", comme sur
+     review/owner-pick-holo-era-A.jpg.
+  2. design/cards/B/DESIGN-B.md, sections Round 1 et Round 2. Le detail des editions de B.
+  3. design/cards/A/DESIGN-A.md, sections Holo et Era seulement.
+  4. design/pack/DESIGN-PACK.md, avec sa section Round 2 et son guide de portage vers pack-opening.tsx et reveal-steps.ts.
+  5. review/C1-REVIEW.md, ux/U1-UX.md (section 4 : les contraintes dures), BRIEF.md et CONTRACT.md.
+- Les prototypes tournent en local : sers le dossier dezippe en http, puis ouvre design/cards/F/index.html et
+  design/pack/index.html (F par defaut).
+- La page de revue publiee du proprietaire montre le resultat attendu.
+- Tout ce code a ete ecrit par nos agents : pas de code GPL, rien de l'habillage de Pokemon TCG Pocket, pas de logo de
+  groupe. Tu le reecris en React et en CSS du produit, sans jamais coller un fichier entier.
+
+A1. Les decisions du proprietaire
+a. Le design final, c'est F, decide le 10 decembre. Les rendus de Holo et d'Era de F sont identiques a ceux de A au pixel
+   pres. Ne "corrige" pas les points de la Holo sur le visage ni les stries de l'Era : le proprietaire les a choisis
+   tels quels.
+b. La gemme Gold passe de la couronne au lingot (GEM_NEW.UR de F), partout : carte, odds, lobby, aide. C'est la
+   recommandation. Si le proprietaire ecrit "couronne" en lancant le lot, garde la couronne.
+c. Le nom "Golden pack" reste, meme si le pack est perle.
+d. Une seule couche en blend mode, sur la Holo live au premier plan, avec un repli alpha. A verifier sur un vrai telephone.
+
+A2. Ce que tu portes
+1. Les six editions et le dos (card-art.tsx, kpopcards.css, kc-tilt.ts) :
+   - les materiaux, couches, couleurs, tailles et polices de F ;
+   - les unites cqi ;
+   - les masques visage de B pour Standard, Stage, Gold et Full Art (point focal du nom de fichier, marges du Round 2) ;
+   - pour Holo et Era, le comportement de A tel que F le reproduit ;
+   - la mise en page du classeur sous 150 px ;
+   - le fantome "Missing" ;
+   - le tilt au pointeur et au gyroscope ;
+   - la version fixe en mouvement reduit (classe .rm et media query) ;
+   - un classeur qui ne coute rien par image : ni animation, ni blend mode, ni variable mise a jour par image sur les
+     cartes de grille.
+   Adapte les groupes, les panoramas et les events a la meme echelle, avec une capture par cas.
+2. L'Era affiche l'annee de la photo : l'annee de cards_photos.event_date, sinon l'annee de debut. Le catalogue public
+   n'expose que l'annee, jamais la date complete.
+3. L'image deux encres de l'Era est calculee depuis les pixels de la photo.
+   - Il faut des photos servies avec CORS : verifie le bucket public cards. Si ce n'est pas le cas, la carte retombe sur
+     le rendu en filtre CSS.
+   - Le calcul prend environ 120 ms par photo et ne doit jamais bloquer une revelation. Fais-le dans un Worker
+     (OffscreenCanvas), ou prepare-le avant la dechirure comme le prototype.
+   - Propose dans le rapport, pour plus tard, de le precalculer au moment du publish des fichiers.
+4. ladderEl devient un composant React : six gemmes, allumees ou creuses, avec "3 of 6 editions". Il va dans la ligne de
+   rarete de l'ouverture, dans le resume et sur la page de la carte.
+5. Le booster :
+   - le pack normal en film imprime, avec le code BV1 argent, la mer de points, les sertis, et l'odds et le lot sur la
+     couture du dos ;
+   - le Golden pack en perle, avec une bande noire ;
+   - la main de packs du lobby, avec le Golden pack visible a sa place.
+6. L'ouverture (pack-opening.tsx, reveal-steps.ts, fx.ts, reward-fly.ts), selon le guide de portage de DESIGN-PACK.md :
+   - les cartes sont revelees par rarete montante ;
+   - indices vrais seulement : jamais une promesse plus haute que la carte ;
+   - l'escalade et les timings par edition ;
+   - le NEW plus discret que la rarete ;
+   - jamais d'eclatement pour une copie Gold ou Full Art ;
+   - la ligne de rarete, par exemple "Gold, 1 in 83 cards", "Your first Gold" et la ligne d'echelle ;
+   - le resume selon le W1 de U1 ;
+   - zero particule sur un visage ;
+   - le flash derriere la carte ;
+   - Reveal all et Hold to speed up ;
+   - au plus 7 gestes par pack ;
+   - le son synthetise, coupe par defaut ;
+   - la vibration la ou elle existe ;
+   - le mouvement reduit.
+7. Pas de nouvelle donnee dans cette partie. Les propositions des rapports vont dans le rapport, pour plus tard : nombre
+   de proprietaires, numero d'impression, cadre du visage par photo, date de tirage au dos.
+
+A3. Regles
+- Texte joueur en anglais : pas de tiret long ou moyen, pas de points de suspension, pas d'emoji.
+- Pas de logo de groupe. Rien de KPop Demon Hunters en image.
+- Les tests qui decrivent l'ancien CSS (cards-opening-css.test.ts, cards-ui.test.ts, fx-particles.test.ts et les autres)
+  sont mis a jour pour le nouveau comportement, sans jamais affaiblir une garantie : mouvement reduit, accessibilite,
+  budget de particules, admins sans pub, etc.
+- Performance, avec le CPU ralenti 4x :
+  - classeur : 60 fps ;
+  - carte live et ouverture Full Art : 50 fps ou plus ;
+  - une image de plus de 100 ms pendant une revelation est un bug.
+- Le proprietaire teste sur son telephone par le serveur local (next dev sur 0.0.0.0, meme Wi-Fi). Donne-lui l'adresse et
+  la liste de ce qu'il doit regarder.
+
+A4. Livraison
+- Branche locale o1/cards-design2.
+- Portes :
+  - tsc (NODE_OPTIONS=--max-old-space-size=7000) ;
+  - test:unit dans apps/quiz ;
+  - le build hub, et kpop si un fichier partage bouge ;
+  - check:routes, check:indexability, check:metadata-dupes, check:docs-secrets ;
+  - la parite ;
+  - des captures axe des ecrans touches.
+- Captures avant/apres a 390 x 844, dpr 2 :
+  - les six editions a 360, 150 et 95 px ;
+  - une page de classeur ;
+  - le pack et le Golden pack ;
+  - le lobby ;
+  - les sequences Holo, Era, Gold et Full Art, une image toutes les 150 ms.
+- Rapport : docs/o1/reports/CARDS/CARDS-DESIGN-2.md.
+- Etiquette de deploiement a proposer : [deploy: hub], plus kpop si un fichier partage le demande.
+- Message final : "Pret pour GO PUSH CARDS-DESIGN-2".
+
+==================================================================================================================
+PARTIE B : CARDS-LADDER-6, les six editions pour chaque idol
+==================================================================================================================
+
+B0. Le constat (lu en production par l'integrateur le 10 decembre, en lecture seule)
+- 238 idols au total :
+  - 197 ont des cartes ;
+  - 93 seulement ont les six editions dans les packs ;
+  - 138 idols sans age_lock ont moins de six editions, soit 486 editions manquantes ;
+  - 41 idols n'ont aucune carte. Parmi eux : Jake, Jay, Sunoo et Ni-ki (ENHYPEN), Haerin et Hanni (NewJeans), des membres
+    de TREASURE, ZEROBASEONE et P1Harmony, Minnie ((G)I-DLE).
+- La cause : la regle "une edition, une photo" de planSubject (119). Un idol avec 3 bonnes photos n'a que 3 editions ;
+  les autres sont dans lock_reasons avec 'photo'.
+- Exemples de grands idols incomplets :
+  - Jisoo : C U R ;
+  - RM : C U R ;
+  - Suga : C U ;
+  - J-Hope : C U R SR ;
+  - Han : C U R ;
+  - Sana : C U ;
+  - Seulgi, D.O., Hongjoong, Wooyoung : C U R ;
+  - Tzuyu, Beomgyu : Gold hors des packs.
+- Felix a deja ses six editions (son Gold est BV1-1082).
+- 61 groupes sur 63 n'ont pas de Gold.
+- Ce qui existe deja :
+  - 19 idols ont des photos live qui ne servent a aucune carte ;
+  - 79 photos 'pending' attendent pour 53 idols incomplets.
+
+B1. Le but du proprietaire
+Chaque idol actif, hors age_lock, a ses six editions dans les packs. Un idol inactif dont on trouve assez de photos
+devient actif. Chaque groupe a son Gold quand une photo de groupe convient. On commence par les plus grands idols.
+
+B2. Les etapes
+1. Les 19 idols qui ont deja des photos live sans carte : attribue les photos avec planSubject, puis cree les cartes
+   manquantes.
+2. Les 79 photos 'pending' : fais-les passer par les controles habituels :
+   - l'age : 18 ans ou plus a la date de la photo ;
+   - la licence ;
+   - la qualite et le cadrage ;
+   - les doublons par sha1 ;
+   - le lock 'sameday'.
+   Celles qui passent deviennent 'auto'. Les douteuses vont dans une planche de revue pour le proprietaire, dans
+   "Claude outputs/cards-ladder6/" : vignettes, raison du doute, et jamais de date de naissance.
+3. La recolte, avec le pipeline de REFILL (commons-io, fetch-originals, verify-harvest, harvest-checks, age-check) :
+   - de nouvelles photos sur Commons pour chaque idol encore incomplet, puis pour les groupes (le Gold de groupe) ;
+   - les memes licences et les memes regles qu'aujourd'hui : regle des mineurs, pas de logo ni de filigrane, date de
+     l'evenement connue, pas deux editions de la meme seance ;
+   - l'ordre : les groupes et idols les plus joues sur kpopquiz.org sur 90 jours, puis les voeux de cartes (wishlist).
+4. Le SQL : une unite par sujet, comme 123-refill.
+   - Un seul bloc DO, avec des lignes -- Verify et un rollback, additif, numeros BV1 a la suite.
+   - Le proprietaire l'applique apres une sauvegarde, hors de 23:50 a 00:30 UTC, depuis un lien raw epingle sur un SHA.
+     Pour le lien, le push de la branche de donnees se fait sur son mot "GO PUSH LADDER6".
+   - Les fichiers des cartes sont publies par le proprietaire avec publish-card-files.mjs (il tape la cle service
+     lui-meme), puis l'integrateur verifie.
+5. Le repli. DECISION DU PROPRIETAIRE, recommandee "oui" : si un idol reste incomplet apres la recolte, une photo peut
+   servir a deux editions au plus.
+   - Le cadrage doit changer d'au moins 12 % autour du point focal.
+   - Jamais deux fois le meme cadrage.
+   - La Full Art garde une photo a elle des qu'il en existe une.
+   Le nouveau design distingue deja quatre editions de la meme photo a 95 px, flou compris. Sans "oui" du proprietaire,
+   tu ne l'appliques pas et tu listes ces idols.
+6. Les effets a verifier :
+   - les chances par rarete ne changent pas (computeOdds lit le pool) ;
+   - chaque carte d'une rarete devient un peu plus rare ;
+   - la pitie ne change pas ;
+   - le "1 in N" de la ligne de rarete reste juste ;
+   - le total de la serie change partout ou il est affiche.
+
+B3. Regles des donnees
+- Aucune ecriture en base par un agent.
+- Exception du proprietaire pour ce lot seulement, ORCH seulement : la lecture seule du connecteur Supabase pour le
+  recensement (select uniquement).
+- Dates de naissance : en base seulement, jamais dans le code, les tests, les commits, les rapports ou le chat.
+- Jamais 116b ni 116c.
+- La cle service n'est jamais ecrite ni affichee.
+- Pas de recalcul d'XP, de niveaux, de series ou de badges.
+
+B4. Livraison
+- Branche locale o1/cards-ladder6.
+- Rapport docs/o1/reports/CARDS/CARDS-LADDER-6.md, avec :
+  - un tableau par groupe : editions avant et apres, par idol ;
+  - les idols encore incomplets et pourquoi ;
+  - les liens SQL avec leurs Verify ;
+  - les commandes de publish des fichiers pour le proprietaire.
+- Message final : 15 lignes au plus.

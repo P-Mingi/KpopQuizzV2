@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack Before After</title>
+<link rel="stylesheet" href="../../context/kit/kit.css">
+<link rel="stylesheet" href="./pack.css">
+<style>
+html,body{margin:0;background:#0B0A0F;color:#F4F1EA;font-family:"DM Sans",system-ui,sans-serif}
+#s{display:flex;align-items:flex-start;justify-content:center;gap:30px;padding:64px 30px 40px;background:radial-gradient(60% 70% at 50% 45%,#211F28,#0B0A0F 80%)}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+.box{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.box img{display:block}
+.lab{max-width:236px;white-space:normal;margin:0;font:700 12px/1.25 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,241,234,.55);text-align:center}
+.lab b{display:block;font:800 18px/1.2 "Archivo",sans-serif;letter-spacing:0;text-transform:none;color:#F4F1EA;margin-bottom:4px}
+.sep{align-self:stretch;width:1px;background:rgba(255,255,255,.12)}
+.tag{position:absolute;top:-34px;left:0;right:0;text-align:center;font:800 12px/1 "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,234,.5)}
+</style></head><body><div id="s"></div>
+<script type="module">
+import { packNode, kitReady } from '../../context/kit/kit.js';
+import { createPack } from './pack.js';
+const s = document.getElementById('s');
+const W = 230, H = Math.round(W / 0.6);
+const cell = (node, t1, t2, tag) => {
+  const c = document.createElement('div'); c.className = 'cell';
+  const b = document.createElement('div'); b.className = 'box'; b.style.cssText = `width:${W + 24}px;height:${H + 8}px`; b.append(node); c.append(b);
+  c.insertAdjacentHTML('beforeend', `${tag ? `<span class="tag">${tag}</span>` : ''}<p class="lab"><b>${t1}</b>${t2}</p>`); s.append(c);
+};
+const sep = () => { const i = document.createElement('i'); i.className = 'sep'; s.append(i); };
+// today
+const t1 = packNode({ w: W, floor: false }); t1.kcPack.setTilt(0.35, -0.2); t1.style.position = 'relative';
+cell(t1, 'Today', 'one gradient, sparkles, a ring', 'before');
+// round 1, from its own shot (same light)
+const r1 = new Image(); r1.src = './shots/round1/pack-r1-regular-crop.png'; r1.style.width = `${Math.round((576 * W) / 572)}px`;
+cell(r1, 'Round 1', 'screen blue, gradient type, outline cards');
+sep();
+// round 2
+const live = (opts, lx, ly, back) => { const p = createPack({ w: W, floor: false, ...opts }); p.pose(0.3, -0.18, 0, 1, true); p.light(lx, ly); p.el.style.position = 'relative'; if (back) p.parts.obj.style.transform = 'rotateY(180deg)'; return p; };
+const a = live({ kind: 'regular' }, 0.25, -0.2);
+cell(a.el, 'Round 2', 'film ink, silver code, Lightstick Sea', 'after');
+const b = live({ kind: 'regular', lot: 'A' }, -0.2, 0.1, true);
+cell(b.el, 'Round 2, back seam', 'edition key, odds, lot code');
+const c = live({ kind: 'golden', lot: 'B' }, 0.25, -0.2);
+cell(c.el, 'Golden pack', 'pearl foil, black obi, Holo star');
+await Promise.all([a.ready, b.ready, c.ready, r1.decode().catch(() => null)]); await kitReady(s);
+window.__ready = true;
+</script></body></html>

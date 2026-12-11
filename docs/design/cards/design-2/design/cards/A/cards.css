@@ -1,0 +1,365 @@
+/* KpopCards DESIGN-2, direction A "Photocard Atelier" (designer D1-A).
+   Every card is a printed photocard: a paper stock, a print process and a finish per edition.
+   Rules kept here: light layers move with transform and opacity only; the only CSS variables that change at run time
+   (--lx --ly --lo) feed transforms and opacities; grid cards never change them, so they cost nothing per frame.
+   Units: cqi of the card (the card root is the container). The card is 100cqi wide and 154.5cqi high. */
+
+@font-face{font-family:"PA Archivo";src:url("./fonts/archivo-latin-wdth.woff2") format("woff2-variations"),url("./fonts/archivo-latin-wdth.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"PA Mono";src:url("./fonts/martian-mono-latin-wdth.woff2") format("woff2-variations"),url("./fonts/martian-mono-latin-wdth.woff2") format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-display:block}
+@font-face{font-family:"PA Fraunces";src:url("./fonts/Fraunces-600-latin.woff2") format("woff2");font-weight:600;font-display:block}
+
+/* ------------------------------------------------------------------ the object */
+.pa{--lx:0;--ly:0;--lo:0;--s:1;--nk:1;position:relative;display:block;flex:none;container-type:inline-size;color:#fff;text-align:left;
+  line-height:1;font-synthesis:none;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pa *,.pa *::before,.pa *::after{box-sizing:border-box}
+.pa i{display:block;font-style:normal}
+.pa-tilt{position:absolute;inset:0;border-radius:5.4cqi;box-shadow:0 .4cqi .8cqi rgba(0,0,0,.30),0 2.6cqi 6cqi -1.4cqi rgba(0,0,0,.5)}
+.pa--live .pa-tilt,.pa--lit .pa-tilt{transform:perspective(270cqi) rotateY(calc(var(--lx) * 12deg)) rotateX(calc(var(--ly) * -9deg))}
+.pa-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate;background:#121016}
+.pa-win{position:absolute;inset:0;overflow:hidden;z-index:1}
+.pa-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--fx) var(--fy);transform-origin:var(--fx) var(--fy);transform:scale(var(--s))}
+.pa-fill{position:absolute;inset:0;pointer-events:none}
+/* a layer that slides with the light: oversized, moved by transform only */
+.pa-mv{position:absolute;pointer-events:none}
+.pa--live .pa-mv,.pa--live .pa-par,.pa--live .pa-plate,.pa--live .pa-spot{will-change:transform}
+
+/* ------------------------------------------------------------------ type (the album insert) */
+.pa-plate{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:0 7.5cqi 7cqi 9cqi}
+.pa-miss{display:none}
+.pa-name{font-family:"PA Archivo",system-ui,sans-serif;font-weight:900;font-stretch:70%;font-size:calc(var(--nk) * 10.6cqi);line-height:.9;
+  letter-spacing:.004em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.06em}
+.pa-ed{display:flex;align-items:center;gap:1.8cqi;margin-top:2.4cqi;white-space:nowrap;min-width:0}
+.pa-gem{width:6.4cqi;height:6.4cqi;flex:none;fill:currentColor;overflow:visible}
+.pa-edw{font-family:"PA Archivo",system-ui,sans-serif;font-weight:760;font-stretch:116%;font-size:4.6cqi;letter-spacing:.17em;text-transform:uppercase;line-height:1;overflow:hidden;text-overflow:ellipsis}
+.pa-rate{flex:none;font-family:"PA Mono",ui-monospace,monospace;font-style:normal;font-weight:600;font-stretch:85%;font-size:3.9cqi;letter-spacing:.02em;line-height:1;
+  padding:1cqi 2cqi .9cqi;border-radius:9cqi;background:#fff;color:#16101f;margin-left:.6cqi}
+.pa-meta{display:flex;justify-content:space-between;align-items:baseline;gap:3cqi;margin-top:2.7cqi;font-family:"PA Mono",ui-monospace,monospace;font-weight:500;font-stretch:82%;
+  font-size:3.9cqi;line-height:1.1;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.pa-meta span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pa-no{flex:none;font-variant-numeric:tabular-nums}
+
+/* the light: a soft white sprite, two times the speed of the finish */
+.pa-glare{position:absolute;inset:-50%;z-index:30;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,.16) 13%,transparent 30%);
+  opacity:calc(var(--lo) * .55);transform:translate(calc(var(--lx) * 25%),calc(var(--ly) * 25%))}
+.pa--live .pa-glare{will-change:transform,opacity}
+
+/* ================================================================== C  STANDARD  matte art paper */
+.pa--C .pa-face{background:#F2EDE2}
+.pa--C .pa-grain{z-index:0;opacity:.55;background-size:64cqi 64cqi}
+.pa--C .pa-win{inset:4.4cqi 4.4cqi 38cqi;border-radius:1.2cqi;box-shadow:0 0 0 .18cqi rgba(40,30,10,.14)}
+.pa--C .pa-tilt{box-shadow:0 0 0 .2cqi rgba(160,148,120,.55),0 .4cqi .8cqi rgba(0,0,0,.28),0 2.6cqi 6cqi -1.4cqi rgba(0,0,0,.5)}
+.pa--C .pa-plate{color:#1D1A22}
+.pa--C .pa-ed{color:#555A69}
+.pa--C .pa-meta{color:#53576A}
+.pa--C .pa-rule{position:absolute;left:9cqi;right:7.5cqi;bottom:35.2cqi;height:.18cqi;z-index:19;background:rgba(40,34,26,.0)}
+/* satin: one wide soft band, no colour */
+.pa--C .pa-satin{inset:-40%;z-index:18;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.13) 50%,transparent 60%);transform:translate(calc(var(--lx) * 16% - 6%),calc(var(--ly) * 6%))}
+.pa--C .pa-glare{background:radial-gradient(circle at 50% 50%,rgba(255,252,244,.42),rgba(255,252,244,.1) 16%,transparent 34%)}
+
+/* ================================================================== U  STAGE  gloss print, spot UV stage lights, lacquer band */
+.pa--U{--s:1.04}
+.pa--U .pa-face{background:#0A0B0E}
+.pa--U .pa-lacq{z-index:15;left:0;right:0;bottom:0;top:auto;height:37cqi;background:linear-gradient(180deg,#14161B 0%,#08090B 55%,#050607 100%)}
+.pa--U .pa-lacq::before{content:"";position:absolute;left:0;right:0;top:0;height:.95cqi;background:linear-gradient(90deg,#3FD497,#4BE3A3 40%,#7BF0C0 70%,#3FD497)}
+.pa--U .pa-lacq::after{content:"";position:absolute;left:0;right:0;top:.95cqi;height:3cqi;background:linear-gradient(180deg,rgba(75,227,163,.18),transparent)}
+/* clear varnish beams: invisible ink until the gloss passes over them */
+.pa--U .pa-uv{z-index:12}
+.pa--U .pa-uv .pa-mv{inset:-60%;background:linear-gradient(115deg,transparent 41%,rgba(255,255,255,.62) 48%,rgba(255,255,255,.62) 50%,transparent 57%);
+  transform:translate(calc(var(--lx) * 26% - 12%),calc(var(--ly) * 10% - 5%))}
+.pa--U .pa-uvrest{z-index:11;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 55%,transparent 75%)}
+.pa--U .pa-gloss{inset:-60%;z-index:17;background:linear-gradient(115deg,transparent 45%,rgba(255,255,255,.1) 46.8%,rgba(255,255,255,.4) 47.9%,rgba(255,255,255,.4) 48.1%,rgba(255,255,255,.1) 49.2%,transparent 51%),
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 46%,transparent 62%);transform:translate(calc(var(--lx) * 30% - 15%),calc(var(--ly) * 12% - 7%));opacity:calc(.6 + var(--lo) * .4)}
+.pa--U .pa-ed{color:#5BEBB0}
+.pa--U .pa-meta{color:rgba(236,240,238,.78)}
+
+/* ================================================================== R  HOLO  chrome board + Light Ocean holo film */
+.pa--R{--s:1.26}
+.pa--R .pa-face{background:linear-gradient(128deg,#F5F8FC 0%,#B9C5D6 18%,#EEF2F8 34%,#93A3BA 52%,#E4EAF3 70%,#A9B7CB 86%,#F2F5FA 100%)}
+.pa--R .pa-brush{z-index:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 .22cqi,rgba(60,80,110,.06) .22cqi .5cqi,transparent .5cqi .8cqi)}
+.pa--R .pa-win{inset:4.6cqi;border-radius:2.4cqi;box-shadow:0 0 0 .3cqi rgba(70,90,120,.35)}
+.pa--R .pa-navy{z-index:15;left:4.6cqi;right:4.6cqi;bottom:4.6cqi;top:auto;height:32cqi;border-radius:0 0 2.4cqi 2.4cqi;background:linear-gradient(180deg,rgba(9,16,36,.86),rgba(6,10,24,.94) 40%,rgba(5,8,20,.97))}
+.pa--R .pa-navy::before{content:"";position:absolute;left:0;right:0;top:0;height:.3cqi;background:linear-gradient(90deg,rgba(220,232,250,.2),rgba(235,243,255,.85) 50%,rgba(220,232,250,.2))}
+/* film: holo pattern on hair, clothes, background and board, never on the face */
+.pa--R .pa-wash{z-index:3}
+.pa--R .pa-film{z-index:9}
+/* the one blend layer, on a live (focused) card only: the film dodges the print under it, so dots burn bright on dark hair and
+   background. Grid cards keep plain alpha. */
+.pa--live.pa--R .pa-film{mix-blend-mode:color-dodge}
+.pa--R .pa-filmbase{background:linear-gradient(150deg,rgba(255,190,225,.30) 0%,rgba(255,240,190,.22) 22%,rgba(190,255,220,.24) 44%,rgba(180,220,255,.30) 66%,rgba(220,195,255,.28) 88%)}
+.pa-rb{background:repeating-linear-gradient(112deg,#FF6FB1 0%,#FFB067 3.2%,#FFF07A 6.4%,#8CF5A4 9.6%,#5ED8FF 12.8%,#8D8CFF 16%,#E07BFF 19.2%,#FF6FB1 22.4%)}
+.pa--R .pa-film .pa-rb{inset:-70%;-webkit-mask-image:linear-gradient(112deg,transparent 33%,#000 42%,#000 50%,transparent 59%);mask-image:linear-gradient(112deg,transparent 33%,#000 42%,#000 50%,transparent 59%);
+  transform:translate(calc(var(--lx) * 22% - 4%),calc(var(--ly) * 14% - 3%));opacity:calc(.78 + var(--lo) * .22)}
+.pa--R .pa-wash .pa-rb{inset:-70%;-webkit-mask-image:linear-gradient(112deg,transparent 35%,#000 43%,#000 49%,transparent 57%);mask-image:linear-gradient(112deg,transparent 35%,#000 43%,#000 49%,transparent 57%);
+  transform:translate(calc(var(--lx) * 22% - 4%),calc(var(--ly) * 14% - 3%));opacity:calc(.2 + var(--lo) * .24)}
+.pa--R .pa-hot{inset:-50%;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,255,255,.95) 5%,rgba(255,240,250,.7) 9%,rgba(255,170,220,.42) 13%,rgba(255,236,140,.36) 16%,rgba(140,240,190,.3) 19%,rgba(120,200,255,.26) 22%,rgba(180,150,255,.16) 25%,transparent 30%);
+  transform:translate(calc(var(--lx) * 26% - 9%),calc(var(--ly) * 26% - 12%));opacity:calc(.22 + var(--lo) * .78)}
+/* chrome board: silver sparkle only (the rainbow edge is the Full Art's), one mirror streak runs round the frame */
+.pa--R .pa-ring{z-index:8;border-radius:inherit;padding:4.6cqi;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pa--R .pa-fdbase{background:rgba(255,255,255,.42)}
+.pa--R .pa-fdots .pa-hot{opacity:calc(.3 + var(--lo) * .7)}
+.pa--R .pa-streak{inset:-60%;background:linear-gradient(112deg,transparent 43%,rgba(255,255,255,.9) 48.6%,rgba(255,255,255,.9) 49.4%,transparent 55%);transform:translate(calc(var(--lx) * 34% + 6%),calc(var(--ly) * 14%))}
+.pa--R .pa-ed{color:#86C8FF}
+.pa--R .pa-meta{color:rgba(226,236,250,.78)}
+.pa--R .pa-plate{padding-left:9cqi;padding-right:8.5cqi;padding-bottom:8.6cqi}
+
+/* ================================================================== SR  ERA  pearl lenticular: a two-ink era poster that turns to colour */
+.pa--SR{--s:1.05}
+.pa--SR .pa-face{background:#140A2E}
+.pa--SR .pa-duo{transform:scale(calc(var(--s) * 1.04))}
+.pa--SR .pa-duo.pa-cssduo{filter:grayscale(1) sepia(.5) hue-rotate(220deg) saturate(2.4) contrast(1.05) brightness(.95)}
+.pa--SR .pa-alt{z-index:2}
+.pa--SR .pa-alt .pa-img{transform:scale(var(--s))}
+.pa--SR .pa-alt1{opacity:clamp(0,calc(min((var(--lx) + .02) * 7, (.52 - var(--lx)) * 7)),1);
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 .8cqi,transparent .8cqi 1.6cqi);mask-image:repeating-linear-gradient(90deg,#000 0 .8cqi,transparent .8cqi 1.6cqi)}
+.pa--SR .pa-alt2{opacity:clamp(0,calc((var(--lx) - .3) * 5),1)}
+.pa--SR .pa-year{z-index:16;right:6cqi;bottom:37cqi;font-family:"PA Archivo",system-ui,sans-serif;font-weight:900;font-stretch:62%;font-size:37cqi;line-height:.8;letter-spacing:-.035em;
+  background:linear-gradient(170deg,#FFFFFF 0%,#EADBFF 28%,#D3F2EC 52%,#FFD9EC 76%,#F1E5FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.25cqi rgba(255,255,255,.5);opacity:clamp(0,calc(1 - (var(--lx) - .05) * 3.4),1)}
+.pa--SR .pa-ridge{z-index:6;background:repeating-linear-gradient(90deg,rgba(255,255,255,.085) 0 .28cqi,rgba(255,255,255,0) .28cqi .7cqi,rgba(0,0,0,.11) .7cqi 1.05cqi,rgba(0,0,0,0) 1.05cqi 1.4cqi)}
+.pa--SR .pa-lcol{z-index:7;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 .45cqi,rgba(0,0,0,.25) .45cqi 1.6cqi);mask-image:repeating-linear-gradient(90deg,#000 0 .45cqi,rgba(0,0,0,.25) .45cqi 1.6cqi)}
+.pa--SR .pa-lcol .pa-mv{inset:-10% -100%;background:linear-gradient(90deg,transparent 40%,rgba(246,236,255,.0) 42%,rgba(246,236,255,.5) 47%,rgba(255,255,255,.75) 50%,rgba(246,236,255,.5) 53%,transparent 60%);
+  transform:translate(calc(var(--lx) * 30%),0);opacity:calc(.35 + var(--lo) * .65)}
+.pa--SR .pa-vio{z-index:15;left:0;right:0;bottom:0;top:auto;height:44cqi;background:linear-gradient(0deg,rgba(17,7,40,.96) 0,rgba(17,7,40,.93) 29cqi,rgba(17,7,40,.55) 36cqi,rgba(17,7,40,0) 44cqi)}
+.pa--SR .pa-pearl{z-index:22;border-radius:inherit;padding:1cqi;background:linear-gradient(160deg,#FFFFFF,#E3D2FF 30%,#CFEFEA 55%,#FFD6EA 78%,#EFE3FF);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.85}
+.pa--SR .pa-ed{color:#CDB0FF}
+.pa--SR .pa-meta{color:rgba(238,228,255,.8)}
+
+/* ================================================================== UR  GOLD  gold foil board, engraved guilloche, black lacquer plaque */
+.pa--UR{--s:1.5}
+.pa--UR .pa-face{background:linear-gradient(124deg,#5A3C08 0%,#B8862A 9%,#F6DC92 18%,#FFF6D8 22%,#D2A23F 31%,#7A5512 45%,#B88A2C 55%,#F4D688 65%,#FFF1C4 69%,#A87A22 80%,#5E400A 100%)}
+.pa--UR .pa-guil{z-index:0;background-size:100% 100%;opacity:.8}
+.pa--UR .pa-bev{z-index:1;inset:5.6cqi 5.6cqi 40cqi;background:linear-gradient(135deg,#FFF4CF 0%,#E0B656 30%,#4A3207 70%,#2A1C04 100%);
+  clip-path:polygon(4.4cqi 0,calc(100% - 4.4cqi) 0,100% 4.4cqi,100% calc(100% - 4.4cqi),calc(100% - 4.4cqi) 100%,4.4cqi 100%,0 calc(100% - 4.4cqi),0 4.4cqi)}
+.pa--UR .pa-win{inset:6.8cqi 6.8cqi 41.2cqi;z-index:2;clip-path:polygon(3.9cqi 0,calc(100% - 3.9cqi) 0,100% 3.9cqi,100% calc(100% - 3.9cqi),calc(100% - 3.9cqi) 100%,3.9cqi 100%,0 calc(100% - 3.9cqi),0 3.9cqi)}
+.pa--UR .pa-plqb{z-index:14;left:5.6cqi;right:5.6cqi;bottom:5cqi;height:33.4cqi;top:auto;background:linear-gradient(135deg,#FFF4CF 0%,#E0B656 30%,#4A3207 70%,#2A1C04 100%);
+  clip-path:polygon(3.4cqi 0,calc(100% - 3.4cqi) 0,100% 3.4cqi,100% calc(100% - 3.4cqi),calc(100% - 3.4cqi) 100%,3.4cqi 100%,0 calc(100% - 3.4cqi),0 3.4cqi)}
+.pa--UR .pa-plq{z-index:15;left:6.8cqi;right:6.8cqi;bottom:6.2cqi;height:31cqi;top:auto;background:radial-gradient(120% 90% at 30% 0%,#221A10 0%,#0F0B06 55%,#070503 100%);
+  clip-path:polygon(2.9cqi 0,calc(100% - 2.9cqi) 0,100% 2.9cqi,100% calc(100% - 2.9cqi),calc(100% - 2.9cqi) 100%,2.9cqi 100%,0 calc(100% - 2.9cqi),0 2.9cqi)}
+.pa--UR .pa-plq::before{content:"";position:absolute;inset:1.3cqi;border:.18cqi solid rgba(236,198,108,.42);clip-path:inherit}
+/* mirror sweep on the metal only (the board ring and the plaque bevel), never on the photo */
+.pa--UR .pa-ring{z-index:13}
+.pa--UR .pa-ring .pa-mv{inset:-60%;background:linear-gradient(120deg,transparent 40%,rgba(255,250,226,.0) 44%,rgba(255,252,236,.85) 48.6%,#fff 49.2%,rgba(255,252,236,.85) 49.8%,transparent 55%),
+  linear-gradient(120deg,transparent 30%,rgba(255,240,200,.16) 45%,transparent 60%);transform:translate(calc(var(--lx) * 32% + 10%),calc(var(--ly) * 14% + 3%))}
+.pa--UR .pa-plate{padding-left:10.4cqi;padding-bottom:10.4cqi}
+.pa--UR .pa-name{font-stretch:76%;font-weight:850;letter-spacing:.03em;
+  background:linear-gradient(176deg,#FFF6D4 10%,#F6D57E 45%,#C9962E 62%,#F9DF94 86%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pa--UR .pa-ed{color:#F4CD6A}
+.pa--UR .pa-edw{background:linear-gradient(180deg,#FFF0C2,#E9BE5A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pa--UR .pa-meta{color:#D7C08C}
+/* foil glint on the stamped name: a window slides across, its copy of the name slides back (two transforms, no repaint).
+   The copy is a sibling of the name (inside .pa-nwrap), so the name's clipped gradient is never repainted. */
+.pa-nwrap{position:relative}
+.pa-glint{display:none}
+.pa--live .pa-glint,.pa--lit .pa-glint{display:block;position:absolute;left:0;top:0;bottom:0;width:26cqi;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(90deg,transparent,#000 42%,#000 58%,transparent);
+  transform:translate(calc(var(--lx) * 40cqi + 14cqi),0);opacity:calc(.35 + var(--lo) * .65)}
+.pa .pa-glint .pa-gname{position:relative;display:inline-block;overflow:visible;text-overflow:clip;background:none;color:#FFFCEB;-webkit-text-fill-color:#FFFCEB;text-shadow:0 0 1.4cqi rgba(255,236,170,.9);
+  transform:translate(calc(var(--lx) * -40cqi - 14cqi),0)}
+/* Full Art: the name's glint is prism foil, not gold */
+.pa--L .pa-glint{width:34cqi}
+.pa--L .pa-glint .pa-gname{color:#fff;-webkit-text-fill-color:#fff;text-shadow:-.4cqi 0 rgba(80,200,255,.95),.4cqi 0 rgba(255,100,180,.95),0 0 1.8cqi rgba(255,236,200,.55)}
+.pa--live .pa-glint,.pa--live .pa-gname{will-change:transform}
+.pa .pa-glint.pa-name{background:none;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;text-overflow:clip}
+html.rm .pa-glint{display:none!important}
+
+/* ================================================================== L  FULL ART  borderless prism, spotlight, depth */
+.pa--L{--s:1.1}
+.pa--L .pa-face{background:#07060B}
+.pa--L .pa-par{position:absolute;inset:0;transform:translate(calc(var(--lx) * -2.4%),calc(var(--ly) * -1.6%))}
+.pa--L .pa-push{position:absolute;inset:0}
+/* the spotlight: a beam from above the card; where it enters, its edges split into a spectrum; it fades out above the eyes.
+   The room round the idol is a little darker, so the face is the brightest, sharpest plane. */
+.pa--L .pa-room{z-index:3;background:radial-gradient(ellipse 70% 56% at var(--fx) 34%,transparent 0 40%,rgba(5,3,14,.36) 68%,rgba(5,3,14,.62) 100%)}
+.pa--L .pa-beam{z-index:4;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 8%,rgba(0,0,0,.55) 17%,transparent 27%);mask-image:linear-gradient(180deg,#000 0,#000 8%,rgba(0,0,0,.55) 17%,transparent 27%)}
+.pa--L .pa-spot{left:var(--fx);top:-40%;width:0;height:0;transform:rotate(calc(var(--lx) * -9deg));transform-origin:0 0}
+.pa--L .pa-cone{position:absolute;left:-110cqi;top:0;width:220cqi;height:150cqi;
+  background:conic-gradient(from 160deg at 50% 0,
+    rgba(120,80,255,0) 0deg,rgba(130,90,255,.42) .8deg,rgba(80,170,255,.42) 1.7deg,rgba(90,240,170,.40) 2.6deg,rgba(255,236,110,.40) 3.5deg,rgba(255,150,90,.40) 4.4deg,rgba(255,90,150,.32) 5.2deg,
+    rgba(255,246,228,.2) 6.2deg,rgba(255,246,228,.12) 20deg,rgba(255,246,228,.2) 33.8deg,
+    rgba(255,90,150,.32) 34.8deg,rgba(255,150,90,.40) 35.6deg,rgba(255,236,110,.40) 36.5deg,rgba(90,240,170,.40) 37.4deg,rgba(80,170,255,.42) 38.3deg,rgba(130,90,255,.42) 39.2deg,rgba(120,80,255,0) 40deg,
+    transparent 40.5deg,transparent 359.5deg,rgba(120,80,255,0) 360deg);opacity:calc(.7 + var(--lo) * .3)}
+.pa--L .pa-motes{z-index:6;inset:-8%;background-size:100% 100%;transform:translate(calc(var(--lx) * 3.2%),calc(var(--ly) * 2.4%));opacity:calc(.55 + var(--lo) * .45)}
+/* aura film: fine rings around the idol light up in the spectrum and turn with the light; the face stays clean */
+.pa--L .pa-aura{z-index:5}
+.pa--L .pa-aura .pa-mv{left:calc(var(--fx) - 122cqi);top:calc(var(--fy) - 122cqi);width:244cqi;height:244cqi;border-radius:50%;
+  background:conic-gradient(from 0deg,#FF6FB1,#FFB067,#FFF07A,#8CF5A4,#5ED8FF,#8D8CFF,#E07BFF,#FF6FB1,#FFB067,#FFF07A,#8CF5A4,#5ED8FF,#8D8CFF,#E07BFF,#FF6FB1);
+  transform:rotate(calc(var(--lx) * 70deg + var(--ly) * 30deg));opacity:calc(.4 + var(--lo) * .6)}
+.pa--L .pa-scrim{z-index:14;left:0;right:0;bottom:0;top:auto;height:62cqi;background:linear-gradient(0deg,rgba(6,4,12,.93) 0,rgba(6,4,12,.86) 20cqi,rgba(6,4,12,.5) 36cqi,rgba(6,4,12,0) 62cqi)}
+/* prism leaks: a glass prism held at the lens throws spectra at the frame edges; front plane, they slide the most */
+.pa--L .pa-flares{z-index:13;inset:0;transform:translate(calc(var(--lx) * 4cqi),calc(var(--ly) * 3cqi));opacity:calc(.8 + var(--lo) * .2)}
+.pa--L .pa-flare{position:absolute;border-radius:50%;
+  background:linear-gradient(90deg,transparent 0,rgba(255,80,150,.0) 10%,rgba(255,80,150,.55) 22%,rgba(255,170,80,.6) 34%,rgba(255,240,120,.6) 45%,rgba(120,245,160,.55) 56%,rgba(80,190,255,.55) 68%,rgba(150,110,255,.5) 80%,transparent 92%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
+.pa--L .pa-flare.f1{left:-24cqi;top:12cqi;width:56cqi;height:13cqi;transform:rotate(-62deg)}
+.pa--L .pa-flare.f2{right:-22cqi;top:66cqi;width:52cqi;height:10cqi;transform:rotate(-58deg);opacity:.85}
+.pa--L .pa-flare.f3{right:-6cqi;top:-3cqi;width:30cqi;height:6cqi;transform:rotate(28deg);opacity:.7}
+/* a hairline glass frame floats in front of the photo, with printer's crop marks at its corners */
+.pa--L .pa-float{z-index:21;inset:5.6cqi;transform:translate(calc(var(--lx) * 1.8cqi),calc(var(--ly) * 1.4cqi))}
+.pa--L .pa-float::before{content:"";position:absolute;inset:0;border:.22cqi solid rgba(255,255,255,.42);border-radius:2.6cqi}
+.pa--L .pa-crop{position:absolute;width:4cqi;height:4cqi;border-color:rgba(255,255,255,.75);border-style:solid;border-width:0}
+.pa--L .pa-crop.c1{left:-2.4cqi;top:-2.4cqi;border-left-width:.22cqi;border-top-width:.22cqi}
+.pa--L .pa-crop.c2{right:-2.4cqi;top:-2.4cqi;border-right-width:.22cqi;border-top-width:.22cqi}
+.pa--L .pa-crop.c3{left:-2.4cqi;bottom:-2.4cqi;border-left-width:.22cqi;border-bottom-width:.22cqi}
+.pa--L .pa-crop.c4{right:-2.4cqi;bottom:-2.4cqi;border-right-width:.22cqi;border-bottom-width:.22cqi}
+/* the acrylic edge: light enters the thick clear block at its rim and glows a little way in, split by colour per side */
+.pa--L .pa-edge{z-index:23;border-radius:inherit;box-shadow:inset 1.6cqi 0 3.4cqi -1.4cqi rgba(255,110,180,.55),inset -1.6cqi 0 3.4cqi -1.4cqi rgba(90,200,255,.55),
+  inset 0 1.6cqi 3.4cqi -1.4cqi rgba(255,214,110,.5),inset 0 -1.6cqi 3.4cqi -1.4cqi rgba(170,130,255,.55)}
+/* the rainbow rim: exclusive to this edition */
+.pa--L .pa-rim{z-index:24;border-radius:inherit;padding:1.25cqi;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pa--L .pa-rim .pa-mv{left:calc(50% - 94cqi);top:calc(50% - 94cqi);width:188cqi;height:188cqi;
+  background:conic-gradient(from 0deg,#FF5C9E,#FFC24B,#7CF29A,#4FC3FF,#A77BFF,#FF5C9E,#FFC24B,#7CF29A,#4FC3FF,#A77BFF,#FF5C9E);transform:rotate(calc(var(--lx) * 90deg + var(--ly) * 40deg))}
+.pa--L .pa-plate{transform:translate(calc(var(--lx) * 1.2cqi),calc(var(--ly) * 1cqi));padding-bottom:8.4cqi}
+.pa--L .pa-name{font-size:calc(var(--nk) * 12.2cqi);font-stretch:68%;text-shadow:0 .3cqi 2cqi rgba(0,0,0,.45)}
+.pa--L .pa-edw{background:linear-gradient(90deg,#FF8CC0,#FFD77A 30%,#9CF7B6 52%,#7ED6FF 74%,#C3A8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pa--L .pa-ed{color:#FFD9A0}
+.pa--L .pa-meta{color:rgba(240,236,250,.82)}
+.pa--L .pa-gem path{fill:url(#pa-spec)}
+
+/* ================================================================== the missing ghost: frame and plate in colour, photo dimmed */
+.pa--ghost .pa-img,.pa--ghost .pa-duo{filter:grayscale(1) brightness(.75)}
+.pa--ghost .pa-alt,.pa--ghost .pa-glare,.pa--ghost .pa-hot{display:none}
+.pa--ghost .pa-film,.pa--ghost .pa-wash,.pa--ghost .pa-aura,.pa--ghost .pa-motes,.pa--ghost .pa-flares{opacity:.4}
+.pa--ghost .pa-win::after{content:"";position:absolute;inset:0;background:rgba(14,12,20,.28)}
+.pa--ghost .pa-miss{display:block;position:absolute;z-index:25;left:6.4cqi;top:6.4cqi;font-family:"PA Archivo",system-ui,sans-serif;font-weight:780;font-stretch:110%;font-size:3.6cqi;
+  letter-spacing:.16em;text-transform:uppercase;line-height:1;padding:1.3cqi 2.2cqi 1.1cqi;border-radius:1.4cqi;color:#F4EFE6;background:rgba(14,12,20,.78);border:.25cqi dashed rgba(244,239,230,.7)}
+.pa--ghost.pa--C .pa-miss{color:#1D1A22;background:rgba(242,237,226,.92);border-color:rgba(29,26,34,.6);left:7.6cqi;top:7.6cqi}
+.pa--ghost.pa--UR .pa-miss{left:9.4cqi;top:9.4cqi}
+.pa--ghost.pa--R .pa-miss{left:8cqi;top:8cqi}
+
+/* ================================================================== sizes */
+/* 150 to 286 px: name, edition, group */
+@container (max-width:286px){
+  .pa--C .pa-win{bottom:42cqi}
+  .pa--U .pa-lacq{height:41cqi}
+  .pa--R .pa-navy{height:36cqi}
+  .pa--UR .pa-bev{bottom:44.2cqi}
+  .pa--UR .pa-win{bottom:45.4cqi}
+  .pa--UR .pa-plqb{height:37.6cqi}
+  .pa--UR .pa-plq{height:35.2cqi}
+  .pa--UR .pa-plate{padding-bottom:8.8cqi}
+  .pa--SR .pa-year{bottom:42cqi}
+  .pa-name{font-size:max(13px,calc(var(--nk) * 10.4cqi))}
+  .pa--L .pa-name{font-size:max(13px,calc(var(--nk) * 11.4cqi))}
+  .pa-ed{gap:max(3px,1.8cqi);margin-top:max(3px,2.2cqi)}
+  .pa-edw{font-size:max(10.5px,5.2cqi);letter-spacing:.12em}
+  .pa-gem{width:max(14px,7.2cqi);height:max(14px,7.2cqi)}
+  .pa-meta{font-size:max(9.5px,4.6cqi);margin-top:max(3px,2.4cqi)}
+  .pa-meta .pa-no{display:none}
+  .pa-rate{font-size:max(9px,4.2cqi)}
+}
+/* binder, 85 to 149 px: name, gem and edition word only */
+@container (max-width:149px){
+  .pa-meta,.pa-rate{display:none}
+  .pa-plate{padding:0 5cqi 7.6cqi 8cqi}
+  .pa-name{font-size:max(11px,calc(var(--nk) * 12cqi));letter-spacing:0}
+  .pa--L .pa-name{font-size:max(11px,calc(var(--nk) * 12.6cqi))}
+  .pa-ed{gap:max(3px,2.6cqi);margin-top:max(3px,3cqi)}
+  .pa-edw{font-size:max(9.5px,8.8cqi);letter-spacing:.075em;font-stretch:104%}
+  .pa-gem{width:max(14px,13.4cqi);height:max(14px,13.4cqi)}
+  .pa-tilt{box-shadow:0 .5cqi 1cqi rgba(0,0,0,.3),0 2cqi 3cqi -1cqi rgba(0,0,0,.45)}
+  .pa--C .pa-tilt{box-shadow:0 0 0 .5px rgba(160,148,120,.6),0 .5cqi 1cqi rgba(0,0,0,.3),0 2cqi 3cqi -1cqi rgba(0,0,0,.45)}
+  .pa--C .pa-win{bottom:41cqi}
+  .pa--U .pa-lacq{height:41cqi}
+  .pa--U .pa-lacq::before{height:max(2px,1.4cqi)}
+  .pa--R .pa-navy{height:36.5cqi}
+  .pa--SR .pa-year{bottom:44cqi;font-size:34cqi}
+  .pa--R .pa-plate{padding-left:9cqi;padding-bottom:9cqi}
+  .pa--UR .pa-plate{padding-left:10cqi;padding-bottom:9.6cqi}
+  .pa--UR .pa-bev{bottom:46.2cqi}
+  .pa--UR .pa-win{bottom:47.4cqi}
+  .pa--UR .pa-plqb{height:39.6cqi}
+  .pa--UR .pa-plq{height:37.2cqi}
+  .pa--UR .pa-name{letter-spacing:.01em;background:none;color:#F8DE92;-webkit-text-fill-color:#F8DE92}
+  .pa--L .pa-plate{padding-bottom:7.6cqi}
+  .pa--L .pa-float{display:none}
+  .pa--L .pa-rim{padding:max(1.5px,1.6cqi)}
+  .pa--SR .pa-ridge,.pa--SR .pa-lcol{display:none}
+  /* small Holo: the dots fall under a pixel, so the frozen band carries the colour */
+  .pa--R .pa-wash .pa-rb{opacity:.46}
+  .pa--R .pa-film .pa-rb{opacity:1}
+  .pa--SR .pa-pearl{padding:max(1px,1.1cqi)}
+  .pa--ghost .pa-miss{font-size:max(8.5px,7.6cqi);letter-spacing:.08em;padding:2px 4px 1.5px;border-width:1px;border-radius:3px}
+  .pa--R .pa-wash .pa-rb{opacity:.42}
+}
+/* 62 px (Open 5): photo, frame, gem, name */
+@container (max-width:84px){
+  .pa-edw,.pa-miss{display:none}
+  .pa-plate{padding:0 4cqi 6cqi 8cqi}
+  .pa-name,.pa--L .pa-name{font-size:max(9px,calc(var(--nk) * 14.5cqi))}
+  .pa-gem{width:max(12px,19cqi);height:max(12px,19cqi)}
+  .pa-ed{margin-top:max(2px,3cqi)}
+  .pa--C .pa-win{bottom:48cqi}
+  .pa--U .pa-lacq{height:48cqi}
+  .pa--R .pa-navy{height:43cqi}
+  .pa--R .pa-plate{padding-bottom:7.6cqi}
+  .pa--UR .pa-plq{height:41.2cqi}
+  .pa--UR .pa-plqb{height:43.6cqi}
+  .pa--UR .pa-bev{bottom:50.2cqi}
+  .pa--UR .pa-win{bottom:51.4cqi}
+  .pa--UR .pa-plate{padding-bottom:9.4cqi;padding-left:10cqi}
+  .pa--SR .pa-vio{height:56cqi;background:linear-gradient(0deg,rgba(17,7,40,.96) 0,rgba(17,7,40,.94) 44cqi,rgba(17,7,40,0) 56cqi)}
+  .pa--SR .pa-year{bottom:54cqi;font-size:28cqi}
+}
+/* 36 px (tray): frame and gem */
+@container (max-width:48px){
+  .pa-name{display:none}
+  .pa-plate{padding:0 0 8cqi 9cqi}
+  .pa-gem{width:max(10px,28cqi);height:max(10px,28cqi)}
+  .pa-gem path,.pa-gem circle{stroke:rgba(0,0,0,.7);stroke-width:2.4px;paint-order:stroke;vector-effect:non-scaling-stroke}
+  .pa--C .pa-win{bottom:44cqi}
+  .pa--U .pa-lacq{height:44cqi}
+  .pa--R .pa-navy{height:40cqi}
+  .pa--SR .pa-year{display:none}
+}
+
+/* ================================================================== the back: midnight board, embossed light ocean, the rabbit seal */
+.pa-back .pa-face{background:radial-gradient(120% 80% at 50% 38%,#2A1F4C 0%,#1A1333 55%,#120D24 100%)}
+.pa-bk-emb{z-index:1;background:#3A2E66;opacity:.55}
+.pa-bk-emb2{z-index:0;background:#05030C;opacity:.7;transform:translate(0,.35cqi)}
+.pa-bk-fade{z-index:2;background:radial-gradient(60% 40% at 50% 42%,rgba(26,19,51,.95),rgba(26,19,51,.6) 60%,rgba(26,19,51,0) 100%)}
+.pa-bk-key{z-index:3;inset:4.2cqi;border:.3cqi solid rgba(240,228,204,.5);border-radius:3cqi}
+.pa-bk-key::before{content:"";position:absolute;inset:1.4cqi;border:.18cqi solid rgba(240,228,204,.22);border-radius:2cqi}
+.pa-bk-seal{position:absolute;z-index:4;left:50%;top:42%;width:46cqi;height:46cqi;margin:-23cqi 0 0 -23cqi;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#FFFDF8,#EFE7D7 70%,#D9CDB4);box-shadow:0 0 0 .5cqi rgba(240,228,204,.9),0 0 0 1.6cqi rgba(26,19,51,1),0 0 0 1.85cqi rgba(240,228,204,.45),0 1.5cqi 4cqi rgba(0,0,0,.45)}
+.pa-bk-seal img{position:absolute;left:12%;top:10%;width:76%;height:76%;object-fit:contain}
+.pa-bk-word{position:absolute;z-index:4;left:0;right:0;bottom:21cqi;text-align:center;font-family:"PA Archivo",system-ui,sans-serif;font-weight:800;font-stretch:122%;font-size:6.4cqi;letter-spacing:.34em;padding-left:.34em;color:#F1E8D6}
+.pa-bk-small{position:absolute;z-index:4;left:0;right:0;bottom:14.4cqi;text-align:center;font-family:"PA Mono",ui-monospace,monospace;font-weight:500;font-stretch:80%;font-size:2.9cqi;letter-spacing:.26em;padding-left:.26em;color:rgba(241,232,214,.58);text-transform:uppercase}
+.pa-bk-top{position:absolute;z-index:4;left:0;right:0;top:11cqi;text-align:center;font-family:"PA Fraunces",Georgia,serif;font-weight:600;font-size:4.2cqi;letter-spacing:.06em;color:rgba(241,232,214,.72)}
+.pa-bk-glint{z-index:6;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.18) 49%,rgba(255,255,255,.26) 50%,transparent 58%);transform:translate(-30%,0);opacity:0}
+.pa-bk-tell{z-index:7;border-radius:inherit;padding:1.4cqi;opacity:0;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pa-back[data-tell] .pa-bk-tell{opacity:1}
+.pa-back[data-tell] .pa-bk-glint{opacity:1}
+.pa-back[data-tell="R"] .pa-bk-tell{background:linear-gradient(135deg,#F4F8FF,#8FB9EE 40%,#E8F1FF 60%,#7EA6DA)}
+.pa-back[data-tell="SR"] .pa-bk-tell{background:linear-gradient(135deg,#F6EEFF,#B48CFF 40%,#EBDDFF 60%,#9A6BEF)}
+.pa-back[data-tell="UR"] .pa-bk-tell{background:linear-gradient(135deg,#FFF3C9,#D7AA45 35%,#FBE6A4 55%,#8C6417 80%,#E7C46C)}
+.pa-back[data-tell="L"] .pa-bk-tell{background:conic-gradient(from 30deg,#FF5C9E,#FFC24B,#7CF29A,#4FC3FF,#A77BFF,#FF5C9E)}
+.pa-back[data-tell] .pa-tilt{box-shadow:0 0 0 .2cqi rgba(255,255,255,.1),0 .4cqi .8cqi rgba(0,0,0,.3),0 2.6cqi 6cqi -1.4cqi rgba(0,0,0,.5),0 0 5cqi -1cqi var(--tc,transparent)}
+.pa-back[data-tell="R"]{--tc:rgba(120,180,255,.65)}
+.pa-back[data-tell="SR"]{--tc:rgba(190,146,255,.7)}
+.pa-back[data-tell="UR"]{--tc:rgba(255,201,77,.75)}
+.pa-back[data-tell="L"]{--tc:rgba(255,130,200,.7)}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.rm) .pa-back[data-tell].pa--anim .pa-bk-glint{animation:pa-glint 2.6s cubic-bezier(.45,.05,.3,1) .4s infinite}
+  html:not(.rm) .pa--L.pa--live .pa-push{animation:pa-push 9s ease-in-out infinite alternate}
+  html:not(.rm) .pa--L.pa--live .pa-motes{animation:pa-drift 14s linear infinite}
+}
+@keyframes pa-glint{0%{transform:translate(-36%,0)}55%,100%{transform:translate(36%,0)}}
+@keyframes pa-push{from{transform:scale(1)}to{transform:scale(1.055)}}
+@keyframes pa-drift{from{translate:0 0}to{translate:0 -4%}}
+@container (max-width:149px){
+  .pa-bk-word{font-size:max(7px,7cqi);letter-spacing:.2em;bottom:16cqi}
+  .pa-bk-small,.pa-bk-top{display:none}
+  .pa-bk-seal{width:54cqi;height:54cqi;margin:-27cqi 0 0 -27cqi}
+}
+@container (max-width:84px){.pa-bk-word{display:none}}
+
+/* reduced motion: the rest pose, no lean, no idle motion */
+html.rm .pa .pa-tilt,.pa--rm .pa-tilt{transform:none!important}
+@media (prefers-reduced-motion:reduce){.pa .pa-tilt{transform:none!important}}
+
+/* low-end fallback for the one focused Full Art (add .pa--lite to the card): the aura, the beam and the rim stop turning, the idle
+   push-in and dust drift stop; parallax, glare and the name glint stay. About half the composited area per frame. */
+.pa--lite.pa--L .pa-aura .pa-mv,.pa--lite.pa--L .pa-spot,.pa--lite.pa--L .pa-rim .pa-mv{transform:none!important;will-change:auto!important}
+.pa--lite.pa--L .pa-push,.pa--lite.pa--L .pa-motes{animation:none!important}
+.pa--lite.pa--R .pa-film{mix-blend-mode:normal!important}

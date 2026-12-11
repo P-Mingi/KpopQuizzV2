@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collector Foil · KpopCards cards B</title>
+<style>
+  :root{--ink:#0C0A12;--ink2:#15121D;--line:rgba(255,255,255,.09);--txt:#F1ECF8;--txt2:#A9A2BA;--txt3:#7D768D;--accent:#FF5C98}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--txt)}
+  body{font:15px/1.5 "KB Sans",system-ui,sans-serif;background:
+    radial-gradient(1200px 520px at 30% -120px,rgba(120,90,200,.20),transparent 70%),
+    radial-gradient(900px 600px at 90% 20%,rgba(255,92,152,.07),transparent 70%),var(--ink)}
+  .wrap{max-width:1344px;margin:0 auto;padding:44px 48px 64px}
+  header{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:end;padding-bottom:26px;border-bottom:1px solid var(--line)}
+  .kick{font:600 12px/1 "KB Mono",monospace;font-stretch:90%;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:10px 0 0;font:880 64px/.9 "KB Archivo",sans-serif;font-stretch:118%;letter-spacing:-.01em}
+  h1 span{font-stretch:62%;font-weight:900;color:transparent;-webkit-text-stroke:1.2px var(--txt)}
+  .lede{max-width:640px;margin:14px 0 0;color:var(--txt2);font-size:16px}
+  .ladder{display:flex;flex-direction:column;gap:6px;font:500 12px/1.2 "KB Mono",monospace;font-stretch:88%;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em}
+  .ladder div{display:grid;grid-template-columns:18px 76px 1fr 46px;gap:10px;align-items:center}
+  .ladder svg{width:16px;height:16px}
+  .ladder b{color:var(--txt);font-weight:600}
+  .ladder em{font-style:normal;text-align:right;color:var(--txt3)}
+  h2{margin:52px 0 6px;font:800 13px/1 "KB Mono",monospace;font-stretch:90%;letter-spacing:.2em;text-transform:uppercase;color:var(--txt)}
+  h2 small{margin-left:12px;font-weight:500;letter-spacing:.06em;color:var(--txt3);text-transform:none;font-family:"KB Sans",sans-serif;font-size:13.5px}
+  .grid{display:flex;flex-wrap:wrap;gap:40px 36px;margin-top:22px}
+  .g360{display:grid;grid-template-columns:repeat(3,360px);gap:44px 48px;justify-content:start;margin-top:26px}
+  .cell{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .lab{display:flex;flex-direction:column;gap:3px;font:500 12px/1.25 "KB Mono",monospace;font-stretch:88%;letter-spacing:.05em;color:var(--txt3);text-transform:uppercase}
+  .lab b{font:800 15px/1.1 "KB Archivo",sans-serif;font-stretch:100%;letter-spacing:.04em;color:var(--txt)}
+  .stage{perspective:none}
+  .matrix{display:grid;grid-template-columns:70px repeat(6,150px);gap:22px 28px;align-items:end;margin-top:22px}
+  .matrix .rh{font:600 12px/1.2 "KB Mono",monospace;color:var(--txt3);letter-spacing:.08em;align-self:center}
+  .matrix .ch{font:800 12px/1 "KB Archivo",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2)}
+  .twocol{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:start;margin-top:22px}
+  /* the binder page, as the product draws it: a light sheet with 95 px pockets */
+  .phone{width:390px;background:#FAF8F5;color:#1D1A22;border-radius:30px;padding:22px 0 26px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 8px #1d1a24,0 0 0 9px #2c2836}
+  .phone .ph-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 24px 4px;font:800 22px/1.1 "KB Sans",sans-serif;letter-spacing:-.01em}
+  .phone .ph-h small{font:500 14px/1 "KB Sans",sans-serif;color:#6E6878}
+  .phone .ph-s{padding:0 24px 14px;font:500 13px/1.3 "KB Sans",sans-serif;color:#6E6878}
+  .sheet{margin:0 12px;background:#fff;border:1px solid #ECE7DF;border-radius:22px;padding:18px 0 8px}
+  .pockets{display:grid;grid-template-columns:repeat(3,95px);justify-content:center;gap:4px 18px}
+  .pocket{position:relative;display:flex;flex-direction:column;align-items:center}
+  .pocket .well{padding:4px;border-radius:9px;background:#F3F0EA;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+  .pocket .well{margin:0 -4px}
+  .pocket .foot{height:30px;width:95px;display:flex;justify-content:space-between;align-items:center;padding:0 2px;font:700 12.5px/1 "KB Sans",sans-serif;color:#4A4553}
+  .foot .chip{padding:4px 8px;border-radius:99px;background:#F1EEE8}
+  .foot .new{background:#D9336E;color:#fff}
+  .foot .heart{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#C9C3CF;border:1px solid #E6E1D9}
+  .foot .heart.on{color:#E8457A;background:#FCE8EF;border-color:transparent}
+  .foot .heart svg{width:12px;height:12px;fill:currentColor}
+  /* toploader sleeve (U1 proposal 9): static, owned Era and up, the pocket lifted 2 px */
+  .pocket.sleeve .well{transform:translateY(-2px);background:linear-gradient(160deg,#fff,#EEF1F6);box-shadow:0 0 0 1px rgba(160,170,190,.55),inset 0 0 0 1px rgba(255,255,255,.9),0 3px 6px -2px rgba(40,30,60,.25)}
+  .pocket.sleeve .well::after{content:"";position:absolute;inset:0 0 auto 0;height:40%;border-radius:9px 9px 0 0;background:linear-gradient(170deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);pointer-events:none}
+  .pocket .well{position:relative}
+  .four{display:flex;gap:14px;margin-top:10px}
+  .four.blur .kb{filter:blur(2px)}
+  .note{max-width:560px;color:var(--txt2);font-size:14px;margin-top:8px}
+  .credits{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--txt3);font-size:12.5px;line-height:1.6}
+  .credits b{color:var(--txt2);font-weight:600}
+  .ladders{display:flex;flex-wrap:wrap;gap:22px 34px;margin-top:34px;padding:20px 22px;border-radius:18px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line)}
+  .lcell{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .lcell .kb-ladder-light{background:#FAF8F5;padding:8px 10px;border-radius:12px}
+  .backs{display:flex;gap:36px;align-items:flex-end;flex-wrap:wrap;margin-top:22px}
+  body.solo .wrap > *:not(#solo){display:none}
+  #solo{display:none}
+  body.solo #solo{display:flex;justify-content:center;align-items:center;min-height:100vh;margin:-44px -48px -64px}
+  body.binder{background:#2a2633}
+  body.binder .wrap{padding:0;max-width:none}
+  body.binder .wrap > *:not(#binderSec){display:none}
+  body.binder #binderSec{margin:0}
+  body.binder #binderSec h2,body.binder #binderSec .side{display:none}
+  body.binder #binderSec .twocol{display:block;margin:0}
+  body.binder .phone{border-radius:0;box-shadow:none;min-height:844px;padding-top:28px;margin:0!important;width:100%}
+  @media (max-width:760px){
+    .wrap{padding:28px 15px 40px}
+    header{grid-template-columns:1fr}
+    h1{font-size:44px}
+    .g360{grid-template-columns:360px;gap:36px;justify-content:center}
+    .matrix{grid-template-columns:repeat(3,auto);}
+    .matrix .rh,.matrix .ch{display:none}
+    .twocol{grid-template-columns:1fr}
+    .phone{margin:0 -15px;width:390px;max-width:100vw}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kick">KpopCards · Design 2 · Direction B</div>
+      <h1>Collector <span>Foil</span></h1>
+      <p class="lede">Six editions, six print materials. Every step up the ladder adds a material that catches light its own way: paper, spun steel, lightstick foil, etched ink, engraved gold, and a borderless prism stage.</p>
+    </div>
+    <div class="ladder" id="ladder"></div>
+  </header>
+
+  <section>
+    <h2>Live, 360 px <small id="hint">Move the pointer over a card, or tilt your phone. Add ?auto=1 for a light loop, ?still=1 for reduced motion, ?gem=new for the proposed Gold gem.</small></h2>
+    <div class="g360" id="live"></div>
+    <div class="ladders" id="ladders"></div>
+  </section>
+
+  <section>
+    <h2>Reveal size, 287 px <small>the opening close-up, still (light at rest)</small></h2>
+    <div class="grid" id="s287"></div>
+  </section>
+
+  <section>
+    <h2>Down the ladder <small>150 px grid, 105 px binder, 62 px Open 5 summary, 36 px tray</small></h2>
+    <div class="matrix" id="matrix"></div>
+  </section>
+
+  <section>
+    <h2>The back <small>the rabbit seal; the opening may ask for a pre-flip tell in the edition colour</small></h2>
+    <div class="backs" id="backs"></div>
+  </section>
+
+  <section id="binderSec">
+    <h2>Binder page and the silhouette test <small>3 x 3 at 95 px, two missing pockets, toploader sleeves on owned Era and up</small></h2>
+    <div class="twocol">
+      <div class="phone" id="binder">
+        <div class="ph-h">Collection <small>Page 4</small></div>
+        <div class="ph-s">9 pockets · 7 owned</div>
+        <div class="sheet"><div class="pockets" id="pockets"></div></div>
+      </div>
+      <div class="side">
+        <div class="lab"><b>Four editions of the same photo, 95 px</b>Standard, Stage, Holo, Gold of Felix</div>
+        <div class="four" id="four"></div>
+        <div class="lab" style="margin-top:26px"><b>The same four, blurred 2 px</b>the silhouette rule: frame, crop and plate all change</div>
+        <div class="four blur" id="fourBlur"></div>
+        <p class="note">Standard: ivory paper with a printed strip. Stage: a steel frame with a chamfered window and a slanted plate. Holo: a night-blue foil body around an arched window. Gold: a thick gold frame, notched corners and a black enamel plate. The crop changes too: x1.00, x1.13, x1.18 inside the arch, and x1.12 inside the 8.5 cqi gold frame.</p>
+        <div class="lab" style="margin-top:26px"><b>Missing ghosts, 105 px</b>the frame and plate keep their colour, only the photo dims</div>
+        <div class="four" id="ghosts"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="credits" id="credits"></p>
+  <div id="solo"></div>
+</div>
+
+<script type="module">
+import { cardEl as cardEl0, cardBackEl, setLight, ready, ladderEl, DIRECTION, LABEL, GEM_NEW } from './cards.js';
+
+const q = new URLSearchParams(location.search);
+const GEMSET = q.get('gem') === 'new' ? 'new' : undefined;
+const cardEl = (c, o = {}) => cardEl0(c, { gemSet: GEMSET, ...o });
+const AUTO = q.get('auto') === '1', STILL = q.get('still') === '1', SOLO = q.get('solo'), VIEW = q.get('view');
+if (STILL) document.documentElement.classList.add('rm');
+const rows = await (await fetch('../../../context/photos.json')).json();
+const by = (r) => rows.find((x) => x.rarity === r);
+const as = (row, r) => ({ ...row, rarity: r });
+const RS = ['C', 'U', 'R', 'SR', 'UR', 'L'];
+const MAT = { C: 'Matte art paper', U: 'Spun steel, stage rays', R: 'Lightstick Sea reverse holo', SR: 'Frameless etched ink', UR: 'Engraved gold', L: 'Borderless prism stage' };
+const ODDS = { C: '60%', U: '24%', R: '10%', SR: '4.5%', UR: '1.2%', L: '0.3%' };
+const GEMC = { C: '#C9CEDB', U: '#4BE3A3', R: '#8FD0FF', SR: '#CFB2FF', UR: '#F3C95E', L: '#FF9CC4' };
+const GEMP0 = { C: '<circle cx="12" cy="12" r="6.5"/>', U: '<path d="M12 3.5l7.5 8.5-7.5 8.5L4.5 12z"/>', R: '<path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z"/>', SR: '<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>', UR: '<path d="M3.5 18.5h17l-1.4-10-4.6 4.2L12 5.5l-2.5 7.2-4.6-4.2zM4 20h16v1.5H4z"/>', L: '<path d="M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9zM18.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>' };
+const GEMP = GEMSET ? { ...GEMP0, UR: GEM_NEW.UR } : GEMP0;
+const $ = (id) => document.getElementById(id);
+const div = (cls, html = '') => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; };
+const label = (r, extra = '') => div('lab', `<b>${LABEL[r]}</b>${r} · ${ODDS[r]} of cards · ${MAT[r]}${extra}`);
+
+$('ladder').innerHTML = RS.map((r) => `<div><svg viewBox="0 0 24 24" fill="${GEMC[r]}">${GEMP[r]}</svg><b>${LABEL[r]}</b><span>${MAT[r]}</span><em>${ODDS[r]}</em></div>`).join('');
+const lives = [];
+
+if (SOLO) {
+  document.body.classList.add('solo');
+  const r = RS.includes(SOLO) ? SOLO : 'L';
+  const c = cardEl(by(r), { w: 360, live: !STILL });
+  $('solo').append(c); lives.push(c);
+} else if (VIEW === 'binder') {
+  document.body.classList.add('binder');
+}
+
+if (!SOLO) {
+  // live row
+  for (const r of RS) {
+    const c = cardEl(by(r), { w: 360, live: !STILL });
+    const cell = div('cell'); cell.append(c, label(r)); $('live').append(cell); lives.push(c);
+  }
+  // the ladder strip: one idol's six editions (the bias rainbow), for the card page and the opening's rarity line
+  const L = $('ladders');
+  const lad = (owned, o, cap) => { const d = div('lcell'); d.append(ladderEl(owned, { gemSet: GEMSET, ...o }), div('lab', cap)); L.append(d); };
+  lad(['C', 'U', 'R'], { name: 'Felix' }, 'Card page, dark case: 3 of 6');
+  lad(['C', 'U', 'R', 'SR', 'UR'], { name: 'Yeji', size: 20 }, '5 of 6: the missing Full Art is the named chase');
+  lad(['C', 'U', 'R', 'SR', 'UR', 'L'], { name: 'Bang Chan' }, 'the full rainbow');
+  lad(['C', 'R'], { theme: 'light', size: 14 }, 'light theme, 14 px gems (binder foot, odds page)');
+  lad(['U', 'UR'], { compact: true, size: 16 }, 'compact (gems only, the count in aria-label)');
+  // 287 row
+  for (const r of RS) { const cell = div('cell'); cell.append(cardEl(by(r), { w: 287 }), div('lab', `<b>${LABEL[r]}</b>287 px`)); $('s287').append(cell); }
+  // matrix
+  const m = $('matrix');
+  m.append(div('rh', ''));
+  for (const r of RS) m.append(div('ch', LABEL[r]));
+  for (const w of [150, 105, 62, 36]) {
+    m.append(div('rh', `${w} px`));
+    for (const r of RS) { const d = div(''); d.append(cardEl(by(r), { w })); m.append(d); }
+  }
+  // backs
+  const bk = $('backs');
+  { const cell = div('cell'); cell.append(cardBackEl({ w: 287, live: !STILL }), div('lab', '<b>Back</b>287 px, live')); bk.append(cell); }
+  { const cell = div('cell'); cell.append(cardBackEl({ w: 150 }), div('lab', '<b>Back</b>150 px')); bk.append(cell); }
+  for (const t of ['R', 'SR', 'UR', 'L']) { const cell = div('cell'); cell.append(cardBackEl({ w: 105, tell: t, live: !STILL }), div('lab', `<b>Tell</b>${LABEL[t]}`)); bk.append(cell); }
+  // four editions of Felix, sharp and blurred
+  const felix = by('R');
+  for (const id of ['four', 'fourBlur']) for (const r of ['C', 'U', 'R', 'UR']) $(id).append(cardEl(as(felix, r), { w: 95 }));
+  for (const r of ['C', 'R', 'UR', 'L']) $('ghosts').append(cardEl(as(by(r === 'C' ? 'U' : r === 'R' ? 'SR' : r), r), { w: 105, owned: false }));
+}
+
+// the binder page (always built, shown alone with ?view=binder)
+const heart = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg>';
+const page = [
+  [by('C'), 'C', true, '<span class="chip">x3</span>'],
+  [by('U'), 'U', true, ''],
+  [by('R'), 'R', true, '<span class="chip">x2</span>'],
+  [by('SR'), 'SR', true, '<span class="chip new">New</span>'],
+  [by('UR'), 'UR', false, ''],
+  [by('L'), 'L', true, ''],
+  [as(by('R'), 'C'), 'C', true, ''],
+  [as(by('SR'), 'R'), 'R', false, ''],
+  [as(by('UR'), 'U'), 'U', true, '<span class="chip">x2</span>'],
+];
+for (const [row, r, owned, left] of page) {
+  const p = div(`pocket${owned && ['SR', 'UR', 'L'].includes(r) ? ' sleeve' : ''}`);
+  const well = div('well'); well.append(cardEl(as(row, r), { w: 95, owned }));
+  p.append(well, div('foot', `${left || '<span></span>'}<span class="heart${owned ? '' : ' on'}">${heart}</span>`));
+  $('pockets').append(p);
+}
+
+$('credits').innerHTML = `<b>Photos</b>, Wikimedia Commons: ${rows.map((x) => `${x.name} (${x.group}) by ${x.author}, ${x.licence}`).join('; ')}. Cropped and colour treated on the card faces. Fonts: Archivo, Martian Mono and DM Sans, SIL Open Font License 1.1. Direction ${DIRECTION.id}, ${DIRECTION.name}.`;
+
+await ready(document.body);
+window.__ready = true;
+
+if (AUTO && !STILL) {
+  lives.forEach((c) => { c.dataset.auto = '1'; });
+  const t0 = performance.now();
+  const loop = (t) => {
+    const s = (t - t0) / 1000;
+    lives.forEach((c, i) => {
+      const a = s * 0.62 + i * 1.1;
+      setLight(c, Math.sin(a) * 0.95, Math.sin(a * 0.73 + 1.2) * 0.75, 0.8 + 0.2 * Math.sin(a * 1.3));
+    });
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+window.__cards = { cardEl, cardBackEl, setLight, rows, ready, ladderEl };
+</script>
+</body>
+</html>

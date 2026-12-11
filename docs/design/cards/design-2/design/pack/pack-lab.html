@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pack Lab</title>
+<link rel="stylesheet" href="../../context/kit/fonts.css">
+<link rel="stylesheet" href="./pack.css">
+<style>
+:root{--bg:#0C0B10}
+html,body{margin:0;height:100%;background:var(--bg);color:#EEE;font-family:"DM Sans",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(70% 55% at 50% 40%,#23212A 0%,#121117 55%,#08070B 100%)}
+#stage::after{content:"";position:absolute;left:0;right:0;top:var(--floor,78%);height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+.slot{position:absolute}
+.cap{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:600 11px/1.5 "Martian Mono",monospace;letter-spacing:.12em;color:rgba(255,255,255,.45);text-transform:uppercase}
+.cap b{display:block;font:800 16px/1.3 "Archivo",sans-serif;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.88)}
+.lab{position:absolute;font:600 12px/1.2 "Martian Mono",monospace;letter-spacing:.08em;color:rgba(255,255,255,.5);text-transform:uppercase;white-space:nowrap}
+</style></head>
+<body><div id="stage"></div>
+<script type="module">
+import { createPack, PACK_RATIO } from './pack.js';
+const Q = new URLSearchParams(location.search);
+const kinds = (Q.get('kinds') || 'regular').split(',');
+const theme = Q.get('theme') || 'all';
+const w = +(Q.get('w') || 244);
+const lx = +(Q.get('lx') || 0), ly = +(Q.get('ly') || 0), tx = +(Q.get('tx') || 0), ty = +(Q.get('ty') || 0);
+const tear = +(Q.get('tear') || 0);
+const stage = document.getElementById('stage');
+if (Q.get('cap')) { const c = document.createElement('p'); c.className = 'cap'; const [a, b] = Q.get('cap').split('|'); c.innerHTML = `<b>${a}</b>${b || ''}`; document.body.append(c); }
+const cy0 = +(Q.get('cy') || 0.46);
+const W = innerWidth, H = innerHeight, n = kinds.length;
+const packs = [];
+kinds.forEach((k, i) => {
+  const [kind, th] = k.split(':');
+  const p = createPack({ w, kind, theme: th || theme, lot: 'ABCDE'[i] });
+  const cx = (W * (i + 0.5)) / n, cy = H * cy0;
+  p.el.style.left = `${cx - p.W / 2}px`; p.el.style.top = `${cy - p.H / 2}px`;
+  stage.appendChild(p.el);
+  p.pose(tx, ty, 0, 1, true); p.light(lx, ly);
+  if (tear) p.setTear(tear, 1);
+  if (Q.get('leak')) p.leak(1);
+  packs.push(p);
+});
+await Promise.all(packs.map((p) => p.ready));
+await document.fonts.ready;
+await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+window.__packs = packs;
+window.__ready = true;
+</script></body></html>

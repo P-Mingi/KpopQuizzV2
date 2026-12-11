@@ -1,0 +1,19 @@
+/* KpopCards reel UI kit: the three faces of the game, local files only (no network at render time).
+   Variable latin subsets from npm (@fontsource-variable/*, 5.x): the card name needs Archivo's width axis (font-stretch 62% to 125%),
+   the card number Martian Mono's (75% to 112.5%), the UI DM Sans with its optical size. font-display:block so a frame is never
+   captured in a fallback face. */
+@font-face{
+  font-family:"DM Sans";
+  src:url("./fonts/dm-sans-latin-opsz.woff2") format("woff2-variations"),url("./fonts/dm-sans-latin-opsz.woff2") format("woff2");
+  font-weight:100 1000;font-style:normal;font-display:block;
+}
+@font-face{
+  font-family:"Archivo";
+  src:url("./fonts/archivo-latin-wdth.woff2") format("woff2-variations"),url("./fonts/archivo-latin-wdth.woff2") format("woff2");
+  font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:block;
+}
+@font-face{
+  font-family:"Martian Mono";
+  src:url("./fonts/martian-mono-latin-wdth.woff2") format("woff2-variations"),url("./fonts/martian-mono-latin-wdth.woff2") format("woff2");
+  font-weight:100 800;font-stretch:75% 112.5%;font-style:normal;font-display:block;
+}

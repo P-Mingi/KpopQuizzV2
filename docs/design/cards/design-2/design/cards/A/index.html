@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photocard Atelier</title>
+<style>
+  :root{--ink:#0E0C12;--ink2:#17141D;--paper:#F1EADB;--mute:rgba(241,234,219,.62);--line:rgba(241,234,219,.14)}
+  html,body{margin:0;background:var(--ink);color:var(--paper)}
+  body{font-family:"PA Archivo",system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 50% at 50% 0%,rgba(120,90,170,.10),transparent 70%)}
+  .wrap{max-width:1400px;margin:0 auto;padding:34px 20px 40px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:26px}
+  .kick{font-family:"PA Mono",monospace;font-stretch:85%;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+  h1{margin:6px 0 0;font-weight:800;font-stretch:122%;font-size:34px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+  h1 em{font-family:"PA Fraunces",Georgia,serif;font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;font-stretch:100%;color:#E9D9B8}
+  .lede{max-width:520px;font-family:"PA Mono",monospace;font-stretch:85%;font-size:12.5px;line-height:1.6;color:var(--mute);text-align:right}
+  h2{display:flex;align-items:baseline;gap:14px;margin:34px 0 18px;font-weight:760;font-stretch:118%;font-size:15px;letter-spacing:.2em;text-transform:uppercase}
+  h2 b{font-family:"PA Mono",monospace;font-weight:500;font-stretch:85%;font-size:12px;letter-spacing:.1em;color:var(--mute)}
+  .live{display:grid;grid-template-columns:repeat(3,360px);gap:22px 40px;justify-content:center}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .lab{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:8px}
+  .lab b{font-weight:760;font-stretch:118%;font-size:13px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+  .lab span{font-family:"PA Mono",monospace;font-stretch:85%;font-size:11.5px;letter-spacing:.04em;color:var(--mute);text-align:right}
+  .sizes{display:flex;gap:26px;justify-content:center;align-items:flex-start}
+  .g287{display:grid;grid-template-columns:repeat(3,287px);gap:20px 16px}
+  .gsmall{display:flex;flex-direction:column;gap:8px}
+  .g150{display:grid;grid-template-columns:repeat(3,150px);gap:12px 10px}
+  .g105{display:grid;grid-template-columns:repeat(4,105px);gap:10px 10px}
+  .g62{display:flex;gap:9px}
+  .tag{font-family:"PA Mono",monospace;font-stretch:85%;font-size:10.5px;letter-spacing:.08em;color:var(--mute);margin-top:4px}
+  .flex{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+  .backs{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+  .panel{background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .two{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:start}
+  .credits{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-family:"PA Mono",monospace;font-stretch:85%;font-size:11px;line-height:1.7;color:var(--mute)}
+  .credits a{color:var(--paper)}
+  .note{font-family:"PA Mono",monospace;font-stretch:85%;font-size:11.5px;line-height:1.6;color:var(--mute);max-width:460px}
+  /* binder: a collect-book page, clear PVC pockets, a foot row of 30 px under each pocket */
+  .binder{width:390px;box-sizing:border-box;padding:18px 16px 20px;background:linear-gradient(180deg,#1A1622,#141119);border-radius:22px;border:1px solid var(--line)}
+  .bhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 14px}
+  .bhead b{font-weight:800;font-stretch:112%;font-size:19px;letter-spacing:.02em}
+  .bhead span{font-family:"PA Mono",monospace;font-stretch:85%;font-size:12px;letter-spacing:.06em;color:var(--mute)}
+  .bstrip{display:flex;justify-content:space-between;gap:4px;margin:0 2px 16px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-family:"PA Mono",monospace;font-stretch:85%;font-size:12px;color:var(--paper)}
+  .bstrip .es{display:inline-flex;align-items:center;gap:5px;min-height:28px}
+  .bstrip svg{width:16px;height:16px}
+  .bpager{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .bpager i{width:6px;height:6px;border-radius:3px;background:rgba(241,234,219,.25)}
+  .bpager i.on{width:18px;background:var(--paper)}
+  .bgrid{display:grid;grid-template-columns:repeat(3,111px);gap:8px 9px;justify-content:center}
+  .pocket{position:relative;width:111px;height:163px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .pocket::before{content:"";position:absolute;left:5px;right:5px;top:6px;height:1px;background:rgba(255,255,255,.14)}
+  .pocket::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.07),transparent 30%,transparent 70%,rgba(255,255,255,.04))}
+  .pocket .pa{transform:translateY(0)}
+  .pocket.top{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))}
+  .pocket.top .tl{position:absolute;left:5px;right:5px;top:4px;bottom:4px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(235,240,255,.38),0 0 0 1px rgba(0,0,0,.25);pointer-events:none;z-index:2}
+  .pocket.top .tl::before{content:"";position:absolute;left:6px;top:3px;width:30px;height:1.5px;border-radius:2px;background:rgba(255,255,255,.55)}
+  .pocket.top .pa{transform:translateY(-2px)}
+  .foot{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-family:"PA Mono",monospace;font-stretch:85%;font-size:11.5px;color:var(--mute)}
+  .chip{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 7px;border-radius:11px;background:rgba(255,255,255,.08);color:var(--paper);font-size:11.5px}
+  .star{width:22px;height:22px;display:grid;place-items:center;color:var(--mute)}
+  .star svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+  /* solo + sil views */
+  body.solo .wrap,body.binderv .wrap,body.silv .wrap{padding:0;max-width:none}
+  .solo-stage{min-height:100vh;display:grid;place-items:center}
+  .silrow{display:flex;gap:14px;padding:16px;background:#141119;width:max-content}
+  .silrow .pa{filter:var(--blur,none)}
+  body.binderv{background:#0E0C12}
+  body.binderv .binder{border-radius:0;border:0;width:390px;min-height:844px}
+  .rm-note{display:none}
+  html.rm .rm-note{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script type="module">
+import { DIRECTION, cardEl, cardBackEl, setLight, attachTilt, ready } from './cards.js';
+const q = new URLSearchParams(location.search);
+const AUTO = q.get('auto') === '1', STILL = q.get('still') === '1', VIEW = q.get('view') || 'gallery';
+if (STILL) document.documentElement.classList.add('rm');
+const rows = await (await fetch('../../../context/photos.json')).json();
+const by = (n) => rows.find((r) => r.num === n);
+const P = { C: by('BV1-0060'), U: by('BV1-0002'), R: by('BV1-1080'), SR: by('BV1-1090'), UR: by('BV1-0539'), L: by('BV1-1072') };
+const ORDER = ['C', 'U', 'R', 'SR', 'UR', 'L'];
+const MAT = { C: ['Standard', 'Matte art paper'], U: ['Stage', 'Gloss print, spot UV, lacquer band'], R: ['Holo', 'Light Ocean holo film on chrome board'],
+  SR: ['Era', 'Pearl lenticular, two-ink era poster'], UR: ['Gold', 'Gold foil board, engraved guilloche, lacquer plaque'], L: ['Full Art', 'Borderless prism, spotlight, floating glass'] };
+const as = (r, row = P[r]) => ({ ...row, rarity: r });
+const app = document.getElementById('app');
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const live = [];
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 3.4l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.93l-5.3 2.79 1.01-5.9-4.29-4.18 5.93-.86z"/></svg>';
+
+function binder() {
+  const b = h('div', 'binder');
+  b.append(h('div', 'bhead', '<b>Stray Kids</b><span>Page 4 · 7 of 9</span>'));
+  const G = { C: ['<circle cx="12" cy="12" r="7"/>', '#B9BFCC', '5/8'], U: ['<path d="M12 3.2l8 8.8-8 8.8-8-8.8z"/>', '#4BE3A3', '4/8'], R: ['<path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z"/>', '#86C8FF', '3/7'],
+    SR: ['<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>', '#CDB0FF', '1/6'], UR: ['<path d="M3.5 18.5h17l-1.4-10-4.6 4.2L12 5.5l-2.5 7.2-4.6-4.2zM4 20h16v1.5H4z"/>', '#F4CD6A', '0/5'], L: ['<path d="M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9zM18.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>', '#FFB3D6', '1/4'] };
+  b.append(h('div', 'bstrip', ORDER.map((r) => `<span class="es"><svg viewBox="0 0 24 24" style="fill:${G[r][1]}">${G[r][0]}</svg>${G[r][2]}</span>`).join('')));
+  const grid = h('div', 'bgrid');
+  const felix = P.R, hyun = P.SR, chan = P.L;
+  const items = [
+    [as('C', felix), { owned: true, n: 3 }], [as('U', felix), { owned: true }], [as('R', felix), { owned: true, n: 2, fav: 1 }],
+    [as('UR', felix), { owned: false }], [as('SR', hyun), { owned: true, top: 1 }], [as('L', chan), { owned: true, top: 1, fav: 1 }],
+    [as('U', hyun), { owned: true }], [as('R', chan), { owned: true }], [as('L', hyun), { owned: false }],
+  ];
+  for (const [c, o] of items) {
+    const cell = h('div');
+    const p = h('div', 'pocket' + (o.top ? ' top' : ''));
+    p.append(cardEl(c, { w: 95, owned: o.owned }));
+    if (o.top) p.append(h('i', 'tl'));
+    cell.append(p);
+    cell.append(h('div', 'foot', `${o.n ? `<span class="chip">x${o.n}</span>` : '<span></span>'}<span class="star" style="${o.fav ? 'color:#F4CD6A' : ''}">${STAR}</span>`));
+    grid.append(cell);
+  }
+  b.append(grid);
+  b.append(h('div', 'bpager', '<i></i><i></i><i></i><i class="on"></i><i></i>'));
+  return b;
+}
+
+if (VIEW === 'solo') {
+  document.body.classList.add('solo');
+  const r = q.get('r') || 'L'; const w = +(q.get('w') || 360);
+  const st = h('div', 'solo-stage');
+  const c = cardEl(as(r), { w, live: true });
+  st.append(c); app.append(st); live.push(c);
+  window.__card = c;
+} else if (VIEW === 'binder') {
+  document.body.classList.add('binderv');
+  app.append(binder());
+} else if (VIEW === 'sil') {
+  document.body.classList.add('silv');
+  const row = h('div', 'silrow');
+  if (q.get('blur')) row.style.setProperty('--blur', `blur(${q.get('blur')}px)`);
+  for (const r of ['C', 'U', 'R', 'UR']) row.append(cardEl(as(r, P.R), { w: 95 }));
+  app.append(row);
+} else if (VIEW === 'backs') {
+  document.body.classList.add('silv');
+  const row = h('div', 'silrow'); row.style.alignItems = 'flex-end';
+  row.append(cardBackEl({ w: 287 }));
+  for (const t of ['R', 'SR', 'UR', 'L']) row.append(cardBackEl({ w: 150, tell: t }));
+  app.append(row);
+} else if (VIEW === 'one') {
+  // one static card for the legibility probe
+  document.body.classList.add('solo');
+  const st = h('div', 'solo-stage'); st.append(cardEl(as(q.get('r') || 'C', by(q.get('num') || 'BV1-0060')), { w: +(q.get('w') || 95), owned: q.get('owned') !== '0' })); app.append(st);
+} else {
+  const top = h('header', 'top');
+  top.append(h('div', '', `<div class="kick">KpopCards Design 2 · direction ${DIRECTION.id}</div><h1>Photocard <em>Atelier</em></h1>`));
+  top.append(h('div', 'lede', 'Every edition is a different print job: a paper stock, a process and a finish. Matte paper, then gloss, then holo film, then lenticular, then gold foil, then a borderless prism. Move the pointer over a card, or tilt the phone.<span class="rm-note">Reduced motion: every card shows its still rest pose.</span>'));
+  app.append(top);
+  app.append(h('h2', '', 'The six editions, live <b>360 px · pointer tilt, gyroscope on phones</b>'));
+  const lv = h('div', 'live');
+  for (const r of ORDER) {
+    const cell = h('div', 'cell'); const c = cardEl(as(r), { w: 360, live: true }); live.push(c);
+    cell.append(c); cell.append(h('div', 'lab', `<b>${MAT[r][0]}</b><span>${MAT[r][1]}</span>`)); lv.append(cell);
+  }
+  app.append(lv);
+  app.append(h('h2', '', 'Every size <b>287 reveal · 150 · 105 binder grid · 62 open 5</b>'));
+  const sz = h('div', 'sizes');
+  const g287 = h('div', 'g287'); for (const r of ORDER) g287.append(cardEl(as(r), { w: 287 }));
+  const gsm = h('div', 'gsmall');
+  const g150 = h('div', 'g150'); for (const r of ORDER) g150.append(cardEl(as(r), { w: 150 }));
+  const g105 = h('div', 'g105'); for (const r of ORDER) g105.append(cardEl(as(r), { w: 105 }));
+  const g62 = h('div', 'g62'); for (const r of ORDER) g62.append(cardEl(as(r), { w: 62 }));
+  gsm.append(h('div', 'tag', '150 px'), g150, h('div', 'tag', '105 px'), g105, h('div', 'tag', '62 px'), g62);
+  sz.append(g287, gsm);
+  app.append(sz);
+  const two = h('div', 'two');
+  const left = h('div');
+  left.append(h('h2', '', 'Binder page <b>3 x 3 · 95 px · two missing</b>'));
+  left.append(binder());
+  const right = h('div');
+  right.append(h('h2', '', 'The back <b>plain, then the four tells</b>'));
+  const bk = h('div', 'backs');
+  bk.append(cardBackEl({ w: 287 }));
+  for (const t of ['R', 'SR', 'UR', 'L']) { const d = h('div', 'cell'); d.append(cardBackEl({ w: 105, tell: t })); d.append(h('div', 'tag', `tell ${MAT[t][0]}`)); bk.append(d); }
+  right.append(bk);
+  right.append(h('h2', '', 'Same photo, four editions <b>95 px, sharp and blurred 2 px</b>'));
+  const s1 = h('div', 'silrow'); const s2 = h('div', 'silrow'); s2.style.setProperty('--blur', 'blur(2px)');
+  for (const r of ['C', 'U', 'R', 'UR']) { s1.append(cardEl(as(r, P.R), { w: 95 })); s2.append(cardEl(as(r, P.R), { w: 95 })); }
+  right.append(s1); right.append(h('div', '', '&nbsp;')); right.append(s2);
+  right.append(h('h2', '', 'Tray and missing <b>36 px · ghosts at 150</b>'));
+  const tray = h('div', 'flex'); for (const r of ORDER) tray.append(cardEl(as(r), { w: 36 }));
+  for (const r of ['UR', 'L']) tray.append(cardEl(as(r), { w: 150, owned: false }));
+  right.append(tray);
+  two.append(left); two.append(right);
+  app.append(two);
+  const cr = h('div', 'credits');
+  cr.innerHTML = 'Photos, Wikimedia Commons: ' + rows.map((r) => `${r.name} (${r.group}) by ${r.author}, <a href="${r.source}">${r.licence}</a>`).join(' · ') + '. Textures drawn in code. Fonts: Archivo, Martian Mono, Fraunces (SIL OFL 1.1). The rabbit is the Bunnyverse mascot.';
+  app.append(cr);
+}
+
+await ready(document);
+if (AUTO && !STILL) {
+  const t0 = performance.now();
+  const loop = (t) => {
+    const s = (t - t0) / 1000;
+    live.forEach((c, i) => { const p = s * 0.55 + i * 0.9; setLight(c, Math.sin(p) * 0.92, Math.sin(p * 0.71 + 1.3) * 0.7, 0.55 + 0.45 * Math.abs(Math.sin(p * 0.5 + 0.4))); });
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+window.__ready = true;
+</script>
+</body>
+</html>
