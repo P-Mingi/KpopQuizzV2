@@ -10,6 +10,8 @@
 // his console (the list names it); the parameters this code reads are isolated in SSV below.
 import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 
+import { adRewardsPerDay } from './ad-reward';
+
 import type { AdPersonalisation } from './ads';
 
 export const VERIFIER_KEYS_URL = 'https://www.gstatic.com/admob/reward/verifier-keys.json';
@@ -29,7 +31,10 @@ export const SSV = {
 
 export interface AdPackEnv {
   NET_CARDS_AD_PACKS?: string | undefined;
+  CARDS_AD_REWARDS_PER_DAY?: string | undefined;
   CARDS_AD_PACKS_PER_DAY?: string | undefined;
+  /** 'shards' (default) or 'pack': which grant function the callback calls (ad-reward.ts). */
+  CARDS_AD_REWARD?: string | undefined;
   CARDS_AD_SSV_AD_UNIT?: string | undefined;
 }
 const on = (v: string | undefined): boolean => v === '1' || v === 'true';
@@ -42,11 +47,9 @@ export function adPacksOn(env: AdPackEnv): boolean {
   return on(env.NET_CARDS_AD_PACKS) && adPacksPerDay(env) > 0 && adUnitOf(env) !== null;
 }
 
-/** Ad packs a user can earn in a Paris day (CARDS_AD_PACKS_PER_DAY, default 3, 0 turns them off, at most 20). */
+/** Rewarded ads a user can earn in a Paris day (ADS-READY-1): CARDS_AD_REWARDS_PER_DAY, else CARDS_AD_PACKS_PER_DAY, else 3; 0 turns them off, at most 20. One helper (ad-reward.ts). */
 export function adPacksPerDay(env: AdPackEnv): number {
-  const raw = env.CARDS_AD_PACKS_PER_DAY;
-  if (raw === undefined || !/^\s*\d{1,3}\s*$/.test(raw)) return AD_PACKS_PER_DAY_DEFAULT;
-  return Math.min(AD_PACKS_PER_DAY_MAX, Number(raw));
+  return adRewardsPerDay(env);
 }
 
 /** The ad unit the callback must name (CARDS_AD_SSV_AD_UNIT), or null. */

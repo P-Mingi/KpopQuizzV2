@@ -173,6 +173,15 @@ The KpopCards API adds, under the same guards (session where it writes, Team acc
 `GET` and `POST /api/cards/prefs`, `POST /api/cards/still-there`, `POST /api/cards/demo` and `POST /api/cards/demo/claim` (the guest demo pack,
 404 without `CARDS_DEMO_SECRET`), `POST` and `DELETE /api/cards/push` (404 while NET_CARDS_PUSH is off), the cron `GET /api/cron/cards-push`
 (CRON_SECRET, every 10 minutes, quiet from 22:00 to 08:00 Paris); `POST /api/cards/ad/grant` now gives 25 shards (CARDS_AD_SHARDS), not a pack.
+CARDS-UPGRADE-1 (owner request 2026-12-08, every flag off by default, hub build only, under the same guards; each page and route a 404 while its flag is off):
+pages, noindex and out of the sitemap: `/kpopcards/open/group` (NET_CARDS_RHYTHM), `/kpopcards/add/{code}` (NET_CARDS_INVITES), `/kpopcards/wishlist`
+(NET_CARDS_COLLECTOR); `/kpopcards/open/{theme}` also takes `?packs=2` to `4` (NET_CARDS_RHYTHM). API: `POST /api/cards/zone`, `GET` and
+`POST /api/cards/group`, `POST /api/cards/group/claim`, `GET /api/cards/welcome`, `POST /api/cards/welcome/claim`, `POST /api/cards/wait/start`,
+`POST /api/cards/wait/answer` (NET_CARDS_RHYTHM); `GET` and `POST /api/cards/invite`, `POST /api/cards/invite/accept` (NET_CARDS_INVITES);
+`GET` and `POST /api/cards/convert` (NET_CARDS_AUTO_SHARDS with NET_CARDS_V7_OPENING); `GET /api/cards/wishlist`, `POST /api/cards/toploaders`,
+`POST /api/cards/pano-star` (NET_CARDS_COLLECTOR); `GET /api/cards/share/{n}?f=story|og` (NET_CARDS_INVITES, no session, a PNG of a Gold or
+Full Art card in packs, no nickname, `public, max-age=86400`); `POST /api/cards/open` also takes `source: 'focus'` (the group pack) and
+`packs` 1 to 5 (NET_CARDS_RHYTHM).
 Daily games pictures (lot 3 part E): `POST /api/admin/images/non-free` (anime build, `requireAdmin`, same origin, `{ action: 'preview' | 'delete',
 confirm, expect }`, no-store) and `GET /api/admin/dle-preview`, `GET /api/admin/dle-preview/img?id=&s=tile|full` (hub build only, `requireAdmin`,
 404 unless `PRIVATE_LAUNCH` is exactly `1`, `private, no-store`, never in a sitemap).

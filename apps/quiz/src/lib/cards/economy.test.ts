@@ -2,10 +2,10 @@
 // the timer cap in walletAt, the quiet hours, the craft costs, the main button, the sentences and the settings.
 import { describe, expect, it } from 'vitest';
 
-import { WISHLIST_MAX, craftView, economySentences, mainButton, pityLine, pityProgress, restingLine, timerLine, timerResting } from './economy';
+import { WISHLIST_MAX, craftView, economySentences, mainButton, pityLine, pityProgress, restingLine, timerResting } from './economy';
 import { adsPerDay, timerPerDay } from './flags';
 import {
-  CRAFT_COST, PACK_SIZE, PERIOD_MS, PITY_UR, QUIET_HOURS, RARITY_LABEL, TIMER_PACKS_PER_DAY, craftCost, drawPack, indexPool, inQuietHours, walletAt,
+  CRAFT_COST, PACK_SIZE, PERIOD_MS, PITY_UR, QUIET_HOURS, TIMER_PACKS_PER_DAY, craftCost, drawPack, indexPool, inQuietHours, walletAt,
 } from './rules';
 
 import type { PoolCard, Rarity } from './types';
@@ -116,12 +116,11 @@ describe('A13, the timer cap in walletAt (the twin of cards_roll)', () => {
     expect(timerPerDay({ env: { CARDS_TIMER_PER_DAY: '9999' } })).toBe(500);
   });
   it('the lines of the state', () => {
-    expect(timerLine({ timerUsed: 14, timerCap: 40 })).toBe('14 of 40 timer packs today');
-    expect(timerLine({})).toBeNull();
     expect(timerResting({ timerLeft: 0 })).toBe(true);
     expect(timerResting({ timerLeft: 3 })).toBe(false);
     expect(timerResting({})).toBe(false);
-    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 })).toMatch(/midnight, Paris time/);
+    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 }, '01:00')).toBe('The timer has added all its packs for today (40 a day). Your stack fills up again at 01:00, your time.');
+    expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 0, cap: 5 })).toBe('The timer has added all its packs for today (40 a day).');
     expect(restingLine({ timerLeft: 0, timerCap: 40, stock: 5, cap: 5 })).toBeNull();
     expect(restingLine({ timerLeft: 3, timerCap: 40, stock: 0, cap: 5 })).toBeNull();
   });
@@ -143,21 +142,25 @@ describe('A13, the quiet hours (no push from 22:00 to 08:00 Paris)', () => {
 });
 
 describe('A14, craft', () => {
-  it('Standard 200, Stage 400, Holo 800, Era 1600, Gold 3200 (owner request of 2026-11-25); a Full Art is not craftable', () => {
-    expect(CRAFT_COST).toEqual({ C: 200, U: 400, R: 800, SR: 1600, UR: 3200 });
-    expect(craftCost('L')).toBeNull();
-    expect(craftCost('UR')).toBe(3200);
+  it('Standard 100, Stage 150, Holo 300, Era 600, Gold 1500, Full Art 6400 (CARDS-UPGRADE-1, decision 3, on purpose: it was 200 to 3200 and no Full Art)', () => {
+    expect(CRAFT_COST).toEqual({ C: 100, U: 150, R: 300, SR: 600, UR: 1500, L: 6400 });
+    expect(craftCost('L')).toBe(6400);
+    expect(craftCost('UR')).toBe(1500);
   });
   it('the button: short of shards, owned, a Full Art, ready', () => {
-    expect(craftView('R', 200, false)).toEqual({ cost: 800, reason: 'You need 600 more shards (800 in all).' });
-    expect(craftView('R', 800, false)).toEqual({ cost: 800, reason: null });
+    expect(craftView('R', 100, false)).toEqual({ cost: 300, reason: 'You need 200 more shards (300 in all).' });
+    expect(craftView('R', 300, false)).toEqual({ cost: 300, reason: null });
+    // ADS-READY-1: kept shards (from ads) open packs only, so a craft counts the free ones.
+    expect(craftView('R', 300, false, 50)).toEqual({ cost: 300, reason: 'You need 50 more free shards (300 in all). Kept shards only open packs.' });
+    expect(craftView('R', 350, false, 50)).toEqual({ cost: 300, reason: null });
     expect(craftView('R', 500, true).reason).toMatch(/already have/);
-    const l = craftView('L', 5000, false);
-    expect(l.cost).toBeNull();
-    expect(l.reason).toContain(RARITY_LABEL.L);
+    // A failed read of the kept shards: no craft is offered (the server decides which shards pay it).
+    expect(craftView('R', 5000, false, 0, true)).toEqual({ cost: 300, reason: 'Your shards are still loading. Try again in a moment.' });
+    expect(craftView('L', 7000, false)).toEqual({ cost: 6400, reason: null });
+    expect(craftView('L', 6000, false).reason).toBe('You need 400 more shards (6400 in all).');
   });
-  it('the wishlist holds 50', () => {
-    expect(WISHLIST_MAX).toBe(50);
+  it('the wishlist holds 100 (138-collector.sql; it was 50)', () => {
+    expect(WISHLIST_MAX).toBe(100);
   });
 });
 
@@ -183,8 +186,8 @@ describe('B4, the main button', () => {
     expect(mainButton({ ...base, shards: 50 })).toMatchObject({ kind: 'shards', label: 'Open with 50 shards', disabled: false });
     expect(mainButton({ ...base, shards: 49 }).kind).toBe('ad');
   });
-  it('else an ad is left: Watch an ad, get 1 pack (launch polish: an ad gives a pack, the same words as the screen before the ad)', () => {
-    expect(mainButton(base)).toMatchObject({ kind: 'ad', label: 'Watch an ad, get 1 pack', disabled: false });
+  it('else an ad is left: Watch an ad, get 50 shards (ADS-READY-1: an ad gives kept shards, the same words as the screen before the ad)', () => {
+    expect(mainButton(base)).toMatchObject({ kind: 'ad', label: 'Watch an ad, get 50 shards', disabled: false });
   });
   it('else the timer: Next pack in 7:12', () => {
     expect(mainButton({ ...base, adsLeft: 0 })).toEqual({ kind: 'wait', label: 'Next pack in 7:12', disabled: true });
@@ -194,11 +197,13 @@ describe('B4, the main button', () => {
   it('no refill coming today: the timer line says midnight', () => {
     expect(mainButton({ ...base, adsLeft: 0, nextMs: null })).toEqual({ kind: 'wait', label: 'More packs at midnight', disabled: true });
   });
-  it('an ad gives 1 pack, up to CARDS_AD_PACKS_PER_DAY a day (default 3): the one cap, and the odds page says it', () => {
+  it('an ad gives 50 shards, up to CARDS_AD_REWARDS_PER_DAY (else CARDS_AD_PACKS_PER_DAY) a day (default 3): the one cap, and the odds page says it', () => {
     expect(adsPerDay({ env: {} })).toBe(3);
     expect(adsPerDay({ env: { CARDS_AD_PACKS_PER_DAY: '5' } })).toBe(5);
-    expect(economySentences(40, undefined, adsPerDay({ env: { CARDS_AD_PACKS_PER_DAY: '5' } })).ad).toContain('gives 1 pack, up to 5 a day');
-    expect(economySentences(40).ad).not.toMatch(/shard/i);
+    expect(economySentences(40, undefined, adsPerDay({ env: { CARDS_AD_PACKS_PER_DAY: '5' } })).ad).toContain('gives 50 shards, up to 5 a day');
+    expect(economySentences(40).ad).toMatch(/50 shards/);
+    expect(economySentences(40).ad).not.toMatch(/gives 1 pack/);
+    expect(adsPerDay({ env: { CARDS_AD_REWARDS_PER_DAY: '7', CARDS_AD_PACKS_PER_DAY: '5' } })).toBe(7);
   });
   it('PERIOD_MS is the 10 minute timer the label counts down', () => {
     expect(PERIOD_MS).toBe(600_000);
@@ -214,9 +219,23 @@ describe('the odds page sentences', () => {
     expect(s.pity).toBe('After 29 packs in a row without a Gold or a Full Art card, the last card of the next pack is Gold.');
     expect(s.half).toMatch(/other half/);
     expect(s.timer).toContain('40 packs a day');
-    expect(s.craft).toContain('Gold 3200');
-    expect(s.craft).not.toMatch(/Full Art \d/);
-    expect(s.ad).toBe('A rewarded ad you choose to watch gives 1 pack, up to 3 a day. Packs and cards won this way cannot be traded or given.');
+    expect(s.craft).toContain('Gold 1500');
+    expect(s.craft).toContain('Full Art 6400');
+    expect(s.fullArt).toBe('Every 100th pack since your last Full Art card holds a Full Art card as its last card. Crafting one does not move the count.');
+    expect(s.ad).toBe("A rewarded ad you choose to watch gives 50 shards, up to 3 a day. Shards from ads open packs only, and the cards in those packs can't be traded or sold.");
     expect(economySentences(12, ['C', 'U'], 40).timer).toContain('12 packs');
+  });
+});
+
+describe('ADS-READY-1 review fix 1: the main button and the odds sentence follow the reward the server gives', () => {
+  const base = { stock: 0, shards: 0, adsLeft: 2, adsAvailable: true, nextMs: null } as const;
+  it('shards mode (default): "Watch an ad, get 50 shards"; pack mode: "Watch an ad, get 1 pack"', () => {
+    expect(mainButton(base)).toMatchObject({ kind: 'ad', label: 'Watch an ad, get 50 shards' });
+    expect(mainButton({ ...base, adReward: 'shards' }).label).toBe('Watch an ad, get 50 shards');
+    expect(mainButton({ ...base, adReward: 'pack' })).toMatchObject({ kind: 'ad', label: 'Watch an ad, get 1 pack' });
+  });
+  it('the odds page sentence: 50 shards by default, one pack in pack mode (with the old no-trade line)', () => {
+    expect(economySentences(40, undefined, 3).ad).toBe("A rewarded ad you choose to watch gives 50 shards, up to 3 a day. Shards from ads open packs only, and the cards in those packs can't be traded or sold.");
+    expect(economySentences(40, undefined, 3, 'pack').ad).toBe('A rewarded ad you choose to watch gives 1 pack, up to 3 a day. Packs and cards won this way cannot be traded or given.');
   });
 });

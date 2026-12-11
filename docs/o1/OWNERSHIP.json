@@ -50,7 +50,8 @@
     "5": [
       "SEO2",
       "BOG1",
-      "BOG2"
+      "BOG2",
+      "INSTA"
     ]
   },
   "ORCH": [
@@ -58,6 +59,7 @@
     "docs/o1/*.json",
     "docs/o1/*.txt",
     "docs/o1/*.tsv",
+    "docs/o1/reports/RELEASE-1.md",
     "!docs/o1/REPORT.md",
     "docs/o1/briefs/**",
     "docs/o1/reviews/**",
@@ -522,6 +524,9 @@
   ],
   "CARDS": [
     "apps/quiz/src/**",
+    "apps/quiz/e2e/o1/ADS/**",
+    "docs/ads/**",
+    "docs/o1/contracts/flags-env.md",
     "apps/quiz/scripts/cards/**",
     "apps/quiz/e2e/o1/CARDS/**",
     "apps/quiz/vitest.config.ts",
@@ -530,6 +535,7 @@
     "docs/design/cards/**",
     "docs/o1/evidence/cards/**",
     "docs/o1/reports/CARDS/**",
+    "docs/proofs/CARDS-UPGRADE-1-*/**",
     ".github/workflows/cards-publish.yml"
   ],
   "BOG1": [
@@ -570,5 +576,14 @@
     "docs/o1/reports/SEO2/**",
     "docs/pending-migrations/multisite/launch/L*-seo2-*",
     "docs/o1/requests/SEO2.md"
+  ],
+  "INSTA": [
+    "apps/quiz/src/**",
+    "apps/quiz/scripts/insta/**",
+    "apps/quiz/public/insta/**",
+    "apps/quiz/e2e/o1/INSTA/**",
+    "docs/insta/**",
+    "docs/pending-migrations/insta/**",
+    "docs/o1/contracts/flags-env.md"
   ]
 }

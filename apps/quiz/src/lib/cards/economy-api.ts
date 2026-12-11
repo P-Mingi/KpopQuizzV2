@@ -26,10 +26,10 @@ export async function wishCard(n: number, on: boolean): Promise<{ on: boolean; c
   const r = await api.wish({ n, on });
   return isApiError(r) ? toErr(r) : { on: r.on, count: r.count };
 }
-/** What the player is told when the server refuses. */
+/** What the player is told when the server refuses. The two texts that name a rule follow the SQL, not a flag (CARDS-UPGRADE-1 contract 6.4): they say nothing a later cap or price would make false. */
 export const ECON_ERRORS: Record<string, string> = {
-  shards: 'Not enough shards.', owned: 'You already have this card.', card: 'This card is not in packs.', no_craft: "A Full Art card can't be crafted.",
-  wish_limit: 'Your wishlist is full (50 cards). Remove one first.', empty: 'No pack left in your stack.',
+  shards: 'Not enough shards.', owned: 'You already have this card.', card: 'This card is not in packs.', no_craft: "This card can't be crafted right now.",
+  wish_limit: 'Your wishlist is full. Remove a card first.', empty: 'No pack left in your stack.',
   daily_used: 'The pack of the day is already opened.', stack_short: 'You need 5 packs in your stack for Open 5.', server: 'Something went wrong. Try again.', ad_limit: 'No ads left today.',
   bad_request: 'Something went wrong. Try again.', network: 'The connection dropped. Try again.', failed: 'Something went wrong. Try again.', forbidden: 'This account cannot do that.',
 };

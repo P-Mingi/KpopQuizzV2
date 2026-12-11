@@ -1,0 +1,477 @@
+[
+ {
+  "name": "lobby rhythm 390: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 390: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 390: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "phone lobby: the pack, Open, the timer line and the pack of the day sit in the first screen",
+  "ok": true,
+  "detail": "{\"vh\":844,\"pack\":{\"top\":182,\"bottom\":522},\"open\":{\"top\":602,\"bottom\":654},\"timer\":{\"top\":698,\"bottom\":718},\"daily\":{\"top\":730,\"bottom\":774},\"group\":{\"top\":786,\"bottom\":830},\"chips\":{\"top\":0,\"bottom\":0},\"welcome\":{\"top\":859,\"bottom\":1050}}"
+ },
+ {
+  "name": "phone lobby: the chips and the welcome week are below the first screen or hidden",
+  "ok": true,
+  "detail": "{\"vh\":844,\"pack\":{\"top\":182,\"bottom\":522},\"open\":{\"top\":602,\"bottom\":654},\"timer\":{\"top\":698,\"bottom\":718},\"daily\":{\"top\":730,\"bottom\":774},\"group\":{\"top\":786,\"bottom\":830},\"chips\":{\"top\":0,\"bottom\":0},\"welcome\":{\"top\":859,\"bottom\":1050}}"
+ },
+ {
+  "name": "axe lobby-rhythm 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 390: Full Art counter and welcome line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "open all 390: shows from 2 packs (\"Open all (5)\")",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe open-all 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe group-picker 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 390: the picker saves a group and the card shows the starter line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe my-group 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 390: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 390: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 390: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "welcome 390: after the claim the line says to come back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe welcome-claimed 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 390: the stack is 0, \"Your next packs\" is shown",
+  "ok": true,
+  "detail": "stock 0"
+ },
+ {
+  "name": "end of stack 390: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 390: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 390: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe end-of-stack 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 390: a round opens with 4 names",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe wait-round 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 390: an answer shows its result",
+  "ok": true,
+  "detail": "Not this time. It was Jisoo."
+ },
+ {
+  "name": "axe wait-result 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 390: the dialog text has no name before the answer",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bonus 390: the \"Bonus pack ready\" line and its Open button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe bonus-line 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 390: the line and the link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 390: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 390: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 390: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-card 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "friends box 390: with INVITES off the lobby has no invite card",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 390: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 390: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 390: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 390: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "landing 390: one H1, noindex",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-guest 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-player 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "landing 390: Add friend answers",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-done 390: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 1280: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 1280: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 1280: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe lobby-rhythm 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "lobby rhythm 1280: Full Art counter and welcome line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "open all 1280: shows from 2 packs (\"Open all (5)\")",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe open-all 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe group-picker 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 1280: the picker saves a group and the card shows the starter line",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe my-group 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 1280: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 1280: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "my group 1280: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "welcome 1280: after the claim the line says to come back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe welcome-claimed 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 1280: the stack is 0, \"Your next packs\" is shown",
+  "ok": true,
+  "detail": "stock 0"
+ },
+ {
+  "name": "end of stack 1280: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 1280: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "end of stack 1280: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe end-of-stack 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 1280: a round opens with 4 names",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe wait-round 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 1280: an answer shows its result",
+  "ok": true,
+  "detail": "Not this time. It was Jisoo."
+ },
+ {
+  "name": "axe wait-result 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "wait game 1280: the dialog text has no name before the answer",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "bonus 1280: the \"Bonus pack ready\" line and its Open button",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe bonus-line 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 1280: the line and the link",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 1280: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 1280: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite card 1280: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-card 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "friends box 1280: with INVITES off the lobby has no invite card",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 1280: names and labels",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 1280: no horizontal scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 1280: no text under 12.5px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "invite landing guest 1280: no dash or ellipsis in the text",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "landing 1280: one H1, noindex",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-guest 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-player 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "landing 1280: Add friend answers",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "axe invite-landing-done 1280: no serious or critical violation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "share image: a card answers 200 PNG or 404 by edition",
+  "ok": true,
+  "detail": "404"
+ }
+]

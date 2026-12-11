@@ -1,9 +1,10 @@
-// KpopCards: /kpopcards/open/all, /girls, /boys, /solo, /daily (?packs=5 opens five, ?from=shards pays with 50 shards, ?demo=1 is the guest's demo pack). The page is the
+// KpopCards: /kpopcards/open/all, /girls, /boys, /solo, /daily, /bonus (the pack a Kpopdle win or the quiz of the day earned) (?packs=5 opens five, ?from=shards pays with 50 shards, ?demo=1 is the guest's demo pack). The page is the
 // mount of the opening (components/cards/opening-mount.tsx). Not indexed.
 import { notFound } from 'next/navigation';
 
 import { OpeningMount } from '@/components/cards/opening-mount';
 import { specOf } from '@/lib/cards/kc-open';
+import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { robotsFor } from '@/lib/site/indexing';
 import { siteStaticParams } from '@/lib/site/routing';
 
@@ -15,7 +16,7 @@ export const dynamicParams = true;
 // The site param comes from the build (siteStaticParams: none on kpop, so nothing under /sites is generated there; the hub's own on the hub):
 // a list without it fails the kpop build ("the param site is missing from the generated route params").
 export function generateStaticParams(): { site: string; theme: string }[] {
-  return siteStaticParams().flatMap(({ site }) => ['all', 'girls', 'boys', 'solo', 'daily'].map((theme) => ({ site, theme })));
+  return siteStaticParams().flatMap(({ site }) => ['all', 'girls', 'boys', 'solo', 'daily', 'bonus', 'group'].map((theme) => ({ site, theme })));
 }
 
 export const metadata: Metadata = { title: 'Opening a pack', robots: robotsFor(false) };
@@ -25,7 +26,7 @@ const one = (v: string | string[] | undefined): string | null => (typeof v === '
 
 export default async function OpenPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const [{ theme }, q] = await Promise.all([params, searchParams]);
-  const spec = specOf({ segments: [theme], packs: one(q.packs), from: one(q.from), demo: one(q.demo) });
+  const spec = specOf({ segments: [theme], packs: one(q.packs), from: one(q.from), demo: one(q.demo), rhythm: upgradeFlags().rhythm });
   if (!spec) notFound();
   return <OpeningMount spec={spec} />;
 }

@@ -1,0 +1,211 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "ateez",
+ "name": "ATEEZ",
+ "members": [
+  {
+   "slug": "hongjoong-ateez",
+   "name": "Hongjoong",
+   "status": "adult",
+   "commons_category": "Category:Kim Hong-joong",
+   "held_live": 3,
+   "held_pending": 2,
+   "free_slots": 1,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Hongjoong signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "jongho-ateez",
+   "name": "Jongho",
+   "status": "adult",
+   "commons_category": "Category:Choi Jong-ho",
+   "held_live": 3,
+   "held_pending": 1,
+   "free_slots": 2,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Jongho (Ateez) signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "mingi-ateez",
+   "name": "Mingi",
+   "status": "adult",
+   "commons_category": "Category:Song Min-gi",
+   "held_live": 3,
+   "held_pending": 2,
+   "free_slots": 1,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "san-ateez",
+   "name": "San",
+   "status": "adult",
+   "commons_category": "Category:Choi San",
+   "held_live": 8,
+   "held_pending": 1,
+   "free_slots": 0,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "seonghwa-ateez",
+   "name": "Seonghwa",
+   "status": "adult",
+   "commons_category": "Category:Park Seong-hwa",
+   "held_live": 3,
+   "held_pending": 1,
+   "free_slots": 2,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Seonghwa's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 206 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "wooyoung-ateez",
+   "name": "Wooyoung",
+   "status": "adult",
+   "commons_category": "Category:Jung Woo-young (singer)",
+   "held_live": 4,
+   "held_pending": 3,
+   "free_slots": 0,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Ateez Wooyoung signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 128 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "yeosang-ateez",
+   "name": "Yeosang",
+   "status": "adult",
+   "commons_category": "Category:Kang Yeo-sang",
+   "held_live": 4,
+   "held_pending": 1,
+   "free_slots": 1,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "yunho-ateez",
+   "name": "Yunho",
+   "status": "adult",
+   "commons_category": "Category:Jeong Yun-ho",
+   "held_live": 6,
+   "held_pending": 0,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 2
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Jeong Yunho signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 204 px window)"
+     ]
+    },
+    {
+     "file": "Yunho signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 253 px window)"
+     ]
+    }
+   ]
+  }
+ ]
+}

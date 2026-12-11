@@ -17,10 +17,32 @@
  * Scope honesty: it checks EVERY url in the sitemap (the indexable set we
  * advertise). Pages that do not return 200 are reported as skipped with their
  * status, never silently dropped - a shrinking checked-set must be visible.
+ *
+ * A sitemap index is read as an index (METADUPES-HUB-1, owner 2026-12-09): the
+ * hub's /sitemap.xml lists /sitemap-hub.xml and /anime/sitemap.xml, which are
+ * sitemaps, so their pages are checked, never the child files themselves. A
+ * child that does not answer 200 is listed as skipped, like a page. A urlset
+ * (kpopquiz.org) is read exactly as before.
+ *
+ * One host per site (SEO-3 2.4, owner, RELEASE-1): METADUPE_SITE (else
+ * NEXT_PUBLIC_SITE_ID, else kpop) names the site, its URL origin and the path
+ * of its sitemap on the server read (src/lib/seo/sitemap-paths.ts CHECK_SITES):
+ *   METADUPE_SITE=hub   METADUPE_BASE_URL=http://localhost:3023 ...
+ *   METADUPE_SITE=anime METADUPE_BASE_URL=http://localhost:3022 ...  (reads /anime/sitemap.xml)
+ * A loc on another host is listed as skipped (NOT checked), never fetched from
+ * this server under the wrong host. kpopquiz.org reads the same paths as before.
  */
 
+import { CHECK_SITES, checkSiteOf, onOrigin, sitemapLocs } from '../src/lib/seo/sitemap-paths.ts';
+
 const BASE = (process.env.METADUPE_BASE_URL ?? 'http://localhost:3021').replace(/\/$/, '');
-const SITE_URL = 'https://kpopquiz.org';
+const SITE = checkSiteOf(process.env);
+if (SITE === null) {
+  console.error('\nDuplicate-metadata gate FAILED: METADUPE_SITE (or NEXT_PUBLIC_SITE_ID) must be kpop, anime or hub.\n');
+  process.exit(1);
+}
+const SITE_URL = CHECK_SITES[SITE].origin;
+const SITEMAP_PATH = CHECK_SITES[SITE].sitemap;
 const FETCH_TIMEOUT_MS = 45000;
 const CONCURRENCY = Number(process.env.METADUPE_CONCURRENCY ?? 8);
 
@@ -73,20 +95,38 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 }
 
 // ---- 1. the indexable set = the sitemap -------------------------------------
-const smRes = await fetch(`${BASE}/sitemap.xml`).catch(() => null);
+const smRes = await fetch(`${BASE}${SITEMAP_PATH}`).catch(() => null);
 if (!smRes || smRes.status !== 200) {
-  console.error(`\nDuplicate-metadata gate FAILED: could not fetch ${BASE}/sitemap.xml (status ${smRes?.status ?? 'no response'}).`);
+  console.error(`\nDuplicate-metadata gate FAILED: could not fetch ${BASE}${SITEMAP_PATH} (status ${smRes?.status ?? 'no response'}).`);
   console.error(`Is the server running? Set METADUPE_BASE_URL or start the dev server on :3021.\n`);
   process.exit(1);
 }
 const xml = await smRes.text();
-const paths = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => pathOf(m[1]!.replace(SITE_URL, ''))))];
+// A loc on the site's origin keeps the path the gate always read; any other host is null (listed below, never fetched here).
+const toPath = (loc: string): string | null => (onOrigin(loc, SITE_URL) ? pathOf(loc.replace(SITE_URL, '')) : null);
+const read = await sitemapLocs(xml, async (p) => {
+  const r = await fetch(`${BASE}${p}`).catch(() => null);
+  return { status: r?.status ?? 0, body: r && r.status === 200 ? await r.text() : '' };
+}, toPath);
+if (read.children.length > 0) {
+  console.log(`Sitemap index: ${read.children.length} child sitemap(s), read as sitemaps, not pages:`);
+  for (const c of read.children) {
+    if (c.skipped) console.warn(`  ! ${c.path} - ${c.skipped} (its pages are NOT checked)`);
+    else console.log(`  ${c.path}: ${c.locs} URLs`);
+  }
+}
+const foreign = read.locs.filter((l) => toPath(l) === null);
+if (foreign.length > 0) {
+  console.warn(`\nSkipped ${foreign.length} sitemap URL(s) on another host than ${SITE_URL} (NOT checked for duplicates):`);
+  for (const l of foreign) console.warn(`  ! ${l}`);
+}
+const paths = [...new Set(read.locs.map(toPath).filter((p): p is string => p !== null))];
 if (paths.length === 0) {
   console.error('\nDuplicate-metadata gate FAILED: the sitemap has zero <loc> entries.\n');
   process.exit(1);
 }
 
-console.log(`Duplicate-metadata gate: fetching ${paths.length} sitemap URLs from ${BASE} (concurrency ${CONCURRENCY})...`);
+console.log(`Duplicate-metadata gate (${SITE}): fetching ${paths.length} sitemap URLs from ${BASE} (concurrency ${CONCURRENCY})...`);
 const pages = await mapLimit(paths, CONCURRENCY, fetchPage);
 
 // ---- 2. split checked vs skipped, loudly ------------------------------------

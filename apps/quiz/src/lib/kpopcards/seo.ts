@@ -5,6 +5,7 @@
 // Every other KpopCards page stays noindex for good (/c, /idol, /collection, /open, /missions, /ranking, /u, /report) and /kpopcards/credits is a
 // noindex duplicate of /credits: none of them is in this file.
 import { adsPerDay, timerPerDay } from '@/lib/cards/flags';
+import { adRewardMode } from '@/lib/cards/ad-reward';
 import { economySentences } from '@/lib/cards/economy';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { CARDS_PRIVACY_FACTS } from '@/lib/cards/privacy-facts';
@@ -160,13 +161,13 @@ export interface LandingQuestion { readonly id: string; readonly q: string; read
 /** The H2 questions of /kpopcards, each answered in its first sentence (`lead`), then the detail. The links (odds, help, credits) are drawn by the component. */
 export function landingQuestions(): readonly LandingQuestion[] {
   const adsLine = `A few ads on bunnyverse.org pay for the game, and a rewarded ad (up to ${adsPerDay()} a day) is only watched if you choose.`;
-  const econ = economySentences(timerPerDay(), undefined, adsPerDay());
+  const econ = economySentences(timerPerDay(), undefined, adsPerDay(), adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD }));
   return [
     {
       id: 'how', q: 'How do you play KpopCards?',
       lead: 'You open a free pack, keep the cards you draw and complete sets for more packs.',
       more: [
-        `Open: a free pack of ${PACK_SIZE} cards every ${packPeriodMin()} minutes, up to ${CONTRACT.STACK_CAP} waiting. The stack fills up again at midnight, Paris time.`,
+        `Open: a free pack of ${PACK_SIZE} cards every ${packPeriodMin()} minutes, up to ${CONTRACT.STACK_CAP} waiting. The stack fills up again once a day.`,
         `Collect: every idol has up to ${numberWord(editionCount())} editions, from ${RARITY_LABEL.C} to ${RARITY_LABEL.L}, and each edition uses its own photo.`,
         'Complete: sets and the weekly list give packs. Extra copies turn into shards, and shards craft the cards you miss.',
       ],
@@ -174,7 +175,7 @@ export function landingQuestions(): readonly LandingQuestion[] {
     {
       id: 'free', q: 'Is KpopCards free?',
       lead: 'Yes, KpopCards is free to play: packs are never sold, and cards cannot be sold or turned into money.',
-      more: ['Sign in with your free Bunnyverse passport to keep your cards.', adsLine],
+      more: ['Sign in with your free Bunnyverse account to keep your cards. KpopCards is for players aged 15 and up.', adsLine],
     },
     {
       id: 'gacha', q: 'Is it a gacha game?',

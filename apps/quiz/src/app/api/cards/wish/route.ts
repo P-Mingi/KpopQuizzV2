@@ -1,4 +1,4 @@
-// KpopCards: POST /api/cards/wish { n, on } -> { n, on, count }: adds a MISSING card to the wishlist or removes one (at most 50 cards).
+// KpopCards: POST /api/cards/wish { n, on } -> { n, on, count }: adds a MISSING card to the wishlist or removes one (at most 100 cards, 138-collector.sql; 50 before).
 import { cardNo, run } from '@/lib/kpopcards/route';
 import { errorOf, fail } from '@/lib/kpopcards/server';
 

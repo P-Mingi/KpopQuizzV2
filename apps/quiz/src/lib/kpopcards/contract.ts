@@ -15,7 +15,12 @@
 //  - Times are ISO strings (UTC). Midnight, the pack of the day and the week are Europe/Paris. Rarities travel as `Edition` words (the one
 //    name per rarity: Standard, Stage, Holo, Era, Gold, Full Art) AND as the code letters where the older types need them.
 //  - Player text is English, no em dash or en dash.
+import { AD_SHARDS } from '../cards/rules';
+
+import { UPGRADE_ERROR_STATUS } from './upgrade-contract';
+
 import type { CardKind, Edition, OpenedCard as LegacyOpenedCard, OwnedEntry, PackSource, Rarity, RecentPack, WalletState } from '../cards/types';
+import type { UpgradeErrorCode } from './upgrade-contract';
 
 export type { CardKind, Edition, OwnedEntry, Rarity, RecentPack };
 
@@ -42,12 +47,14 @@ export const KC = {
   /** Kpopdle bonus packs a Paris day (CARDS_BONUS_PER_DAY, default 3), each earned by one won Kpopdle play. */
   BONUS_PER_DAY: 3,
   ADS_PER_DAY: 3,
+  /** Kept shards one rewarded ad gives (one ad is one pack). Shards from ads open packs only and the cards of such a pack stay with the player (PLAN-auction 1.2). */
+  AD_SHARDS,
   /** One level every 10 distinct cards. */
   CARDS_PER_LEVEL: 10,
   SHOWCASE: 3,
   FRIENDS_MAX: 100,
   CODE_TTL_HOURS: 24,
-  WISHLIST_MAX: 50,
+  WISHLIST_MAX: 100,
 } as const;
 
 /** The titles of the levels: the first level that wears each one (prototype LEVELS). */
@@ -86,7 +93,9 @@ export type ErrorCode =
   // idol
   | 'idol_unknown' | 'idol_locked'
   // prefs
-  | 'pref';
+  | 'pref'
+  // CARDS-UPGRADE-1 (upgrade-contract.ts UPGRADE_ERROR_STATUS)
+  | UpgradeErrorCode;
 
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   bad_request: 400, unauthorized: 401, not_found: 404, origin: 403, editorial_account: 403, rate_limited: 429, server: 500,
@@ -99,6 +108,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   code_invalid: 404, code_expired: 410, code_used: 409, friend_limit: 409, self_friend: 400, not_friend: 404, no_nickname: 409, player_unknown: 404,
   idol_unknown: 404, idol_locked: 403,
   pref: 400,
+  ...UPGRADE_ERROR_STATUS,
 };
 
 export interface ApiError { error: ErrorCode; message?: string }
@@ -208,6 +218,8 @@ export interface Prefs {
   vibration: boolean;
   /** The theme of the pack in the centre. */
   theme: ThemeId;
+  /** "Show me in the Everyone ranking" (CARDS-WEEK1, point 10): on by default. Only the prefs answer carries it; absent in an older answer, which reads as on. */
+  showInRanking?: boolean;
 }
 
 export interface WeekMini {
@@ -228,6 +240,10 @@ export interface LastPull {
 
 /** GET /api/cards/state: everything the lobby, the top bar and the bell show. It extends the wallet of lots 1 to 4 (same field names). */
 export interface LobbyState extends WalletState {
+  /** ADS-READY-1: the part of `shards` that came from ads or from recycling a kept copy (cards_wallets.shards_kept, 127). It opens packs only; free shards = shards - shardsKept. */
+  shardsKept: number;
+  /** What a rewarded ad gives on this server (CARDS_AD_REWARD): the screens say the same. 'shards' is the rule, 'pack' the emergency lever. */
+  adReward: 'shards' | 'pack';
   /** The packs the stack holds now (stock) can pass `cap` (rewards): the dots show max(cap, stock). */
   cap: number;
   /** Timer packs left to earn today (timerLeft), and the "40 of 40 today" line comes from timerUsed and timerCap. */
@@ -271,12 +287,13 @@ export interface OpenRequest {
   /** UUID, one per intention (Idempotency-Key header or this field). */
   key: string;
   /** 'stock' a pack of the stack (theme), 'daily' the pack of the day (free once a Paris day),
-   *  'shards' a pack bought with 50 shards, 'bonus' the pack a Kpopdle win earned (LobbyState.bridges.kpopdle.left > 0; not from the stack). */
-  source: 'stock' | 'daily' | 'shards' | 'bonus';
+   *  'shards' a pack bought with 50 shards, 'bonus' the pack a Kpopdle win earned (LobbyState.bridges.kpopdle.left > 0; not from the stack).
+   *  CARDS-UPGRADE-1: 'focus' the group pack of My group (NET_CARDS_RHYTHM; lane A's route refuses it while the flag is off). */
+  source: 'stock' | 'daily' | 'shards' | 'bonus' | 'focus';
   /** The theme, for 'stock', 'shards' and 'bonus'; default: the player's saved theme. */
   theme?: ThemeId;
-  /** 1 or 5. 5 is only for 'stock' and needs five packs in the stack. */
-  packs?: 1 | 5;
+  /** 1 or 5. 5 is only for 'stock' and needs five packs in the stack. CARDS-UPGRADE-1: 1 to 5 for 'stock' under NET_CARDS_RHYTHM ("Open all (N)"). */
+  packs?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface OpenedCardV {
@@ -298,7 +315,8 @@ export interface OpenedPack {
   id: string;
   /** The player's pack number (every pack counts, whatever its source). */
   packNo: number;
-  source: 'stock' | 'daily' | 'shards' | 'bonus';
+  /** CARDS-UPGRADE-1: 'focus' is the group pack of My group. */
+  source: 'stock' | 'daily' | 'shards' | 'bonus' | 'focus';
   theme: PackKind;
   /** The group of a daily pack. */
   group: GroupRef | null;
@@ -309,6 +327,8 @@ export interface OpenedPack {
   cards: OpenedCardV[];
   newCount: number;
   best: Edition;
+  /** ADS-READY-1: true when the pack used at least 1 kept shard (cards_open answer key `bound`): its cards stay with the player. */
+  bound?: boolean;
   /** Lot 7: the panoramas this pack gave, in the order of the cards that completed them. */
   panoramas?: PanoRef[];
 }
@@ -327,7 +347,7 @@ export interface OpenSummary {
   finished: FinishedSetV[];
   /** Set when the openings raised the level. */
   levelUp: { from: number; to: number; title: string } | null;
-  /** "3 new cards for your collection" or "Only copies this time". */
+  /** "3 new cards for your collection" or "No new cards this time". */
   headline: string;
   /** Lot 7: every panorama these packs gave. */
   panoramas?: PanoRef[];
@@ -516,11 +536,11 @@ export interface IdolPage {
   kind: 'idol';
   group: GroupRef | null;
   debutYear: number | null;
-  /** Unlocked by owning at least one card of the idol (or of the group, for a group page). A locked page says only the name and how to unlock. */
+  /** True once the player owns at least one card of the idol (or of the group, for a group page): only then do the editions show. */
   unlocked: boolean;
   /** One entry per edition that exists, with what the player owns. Empty while locked. */
   editions: { edition: Edition; n: number; owned: boolean; copies: number }[];
-  /** The idol's quizzes on kpopquiz.org (the group's quiz page, the Kpopdle). Empty while locked. */
+  /** The idol's quizzes on kpopquiz.org (the idol's page, then the group's). Open to every player, owned card or not. */
   quizzes: IdolQuiz[];
 }
 
@@ -557,7 +577,7 @@ export interface CardMoment {
 /** POST /api/cards-bridge/bonus { source: 'kpopdle' } (sent by the Kpopdle win line; the server reads the wins itself): the bonus packs recorded for the Paris day. */
 export interface BonusAnswer { signedIn: boolean; earned?: number; bonusLeft?: number }
 
-export interface PrefsRequest { sound?: boolean; vibration?: boolean; theme?: ThemeId }
+export interface PrefsRequest { sound?: boolean; vibration?: boolean; theme?: ThemeId; showInRanking?: boolean }
 export interface PrefsResponse { prefs: Prefs }
 
 export interface LockRequest { n: number; on: boolean }
@@ -605,7 +625,7 @@ export interface CraftResponse {
 
 export interface AdTicketResponse { ticket: string }
 export interface AdGrantRequest { key: string; ticket: string }
-export interface AdGrantResponse { gained: number; shards: number; replayed: boolean; state: LobbyState }
+export interface AdGrantResponse { gained: number; shards: number; shardsKept: number; replayed: boolean; state: LobbyState }
 
 export interface DemoDrawResponse { token: string; cards: LegacyOpenedCard[] }
 export interface DemoClaimRequest { token: string; device: string }

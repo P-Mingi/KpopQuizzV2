@@ -26,6 +26,8 @@ export interface World {
   panoramas?: UiPanorama[];
   /** Owner decision 2026-11-18: the cards out of packs. A player who owns one keeps it (the binder, the card page, a showcase, the idol page); it is never drawn, counted or in the odds, so it is not in `cards`. */
   retired?: UiCard[];
+  /** CARDS-UPGRADE-1 lane E (file 141): the cards of a new type that may be drawn today (the catalog lists them only with NET_CARDS_NEW_TYPES on). Never in `cards`. */
+  variants?: UiCard[];
 }
 
 export const slugify = (s: string): string =>
@@ -104,6 +106,12 @@ export interface PlayerData {
   owned: Map<number, OwnedRow>;
   wishlist: Set<number>;
   shards: number;
+  /** ADS-READY-1: the kept part of `shards` (cards_wallets.shards_kept). Absent reads as 0 (a database without file 127). */
+  shardsKept?: number;
+  /** The kept part could not be read (a failed read, not a database without 127): no craft is offered until it can. */
+  keptUnknown?: boolean;
+  /** Development fixture only (?kcreward=pack): the mock plays the CARDS_AD_REWARD=pack lever. */
+  adRewardPack?: boolean;
   stock: number;
   /** ms of the refill anchor. */
   anchor: number;
@@ -322,7 +330,7 @@ export function missionsState(w: World, p: PlayerData, now: number): MissionsSta
 
 /* ------------------------------------------------------------------ lobby */
 
-export interface LobbyInput { w: World; p: PlayerData; now: number; bonusPerDay?: number; /** The quiz of the day's pack is among the bonus packs earned today (cards_bonus_sync). */ quizDone?: boolean; timerCap?: number; adsPerDay?: number; adsEnabled?: boolean; odds?: boolean }
+export interface LobbyInput { w: World; p: PlayerData; now: number; bonusPerDay?: number; /** The quiz of the day's pack is among the bonus packs earned today (cards_bonus_sync). */ quizDone?: boolean; timerCap?: number; adsPerDay?: number; adsEnabled?: boolean; adReward?: 'shards' | 'pack'; odds?: boolean }
 
 export function lobbyState(i: LobbyInput): LobbyState {
   const { w, p, now } = i;
@@ -359,7 +367,7 @@ export function lobbyState(i: LobbyInput): LobbyState {
   const adsPer = i.adsPerDay ?? KC.ADS_PER_DAY;
   return {
     stock: wal.stock, cap: KC.STACK_CAP, nextAt: wal.nextAt === null ? null : new Date(wal.nextAt).toISOString(), midnightAt: new Date(wal.midnightAt).toISOString(),
-    adsLeft: Math.max(0, adsPer - wal.adsToday), adsEnabled: i.adsEnabled ?? true, shards: p.shards, bonusLeft, owned: [...p.owned].map(([n, o]) => ({ n, copies: o.copies, fav: o.fav, at: new Date(o.lastAt).toISOString() })),
+    adsLeft: Math.max(0, adsPer - wal.adsToday), adsCap: adsPer, adsEnabled: i.adsEnabled ?? true, adReward: i.adReward === 'pack' ? 'pack' : 'shards', shards: p.shards, shardsKept: Math.max(0, Math.min(p.shards, p.shardsKept ?? 0)), bonusLeft, owned: [...p.owned].map(([n, o]) => ({ n, copies: o.copies, fav: o.fav, at: new Date(o.lastAt).toISOString() })),
     timerCap, timerUsed: wal.timerToday, timerLeft: Math.max(0, timerCap - wal.timerToday), pityLeft: guarantee.left, wishlist: [...p.wishlist].sort((a, b) => a - b),
     recent: p.recent.slice(0, 10).map((r) => ({ at: new Date(r.at).toISOString(), best: EDITIONS[r.best].edition, source: r.source, newCount: r.newCount })),
     odds: i.odds === false ? null : computeOdds(poolCards(w)),
@@ -480,7 +488,7 @@ export function almostState(world: World, p: PlayerData, limit = 4): AlmostState
   const items: (AlmostItem & { left: number })[] = [];
   const mk = (c: UiCard): AlmostItem['craft'] => {
     const cost = craftCost(c.rarity);
-    return cost === null ? null : { cost, canAfford: p.shards >= cost };
+    return cost === null ? null : { cost, canAfford: p.keptUnknown !== true && p.shards - Math.max(0, Math.min(p.shards, p.shardsKept ?? 0)) >= cost };
   };
   for (const s of secs) {
     const cs = w.cards.filter((c) => s.ids.includes(c.entity));
@@ -567,7 +575,7 @@ export function oddsState(w: World, now: number, dailyOfDay?: Section | null): O
       { id: 'gold', text: `After ${KC.GOLD_BY_PACK - 1} packs in a row without a ${RARITY_LABEL.UR} or a ${RARITY_LABEL.L} card, the last card of the next pack is ${RARITY_LABEL.UR}.` },
       { id: 'golden', text: `Every ${KC.GOLDEN_EVERY}th pack is golden: its fifth card is ${RARITY_LABEL.R} or better.` },
       { id: 'pair', text: 'If you own one half of a group card, drawing that group edition gives you the other half.' },
-      { id: 'daily', text: 'The pack of the day is free once a day and holds one group, chosen by the date (Paris time).' },
+      { id: 'daily', text: 'The pack of the day is free once a day and holds one group, chosen by the date.' },
     ],
   };
 }
@@ -605,7 +613,7 @@ export function quizSlug(e: UiEntity): string {
 
 export const QUIZ_BASE = 'https://kpopquiz.org';
 
-/** The idol page: locked until the player owns a card of the idol; then the editions and the idol's quizzes on kpopquiz.org. */
+/** The idol page: the facts and the idol's quizzes on kpopquiz.org are open to everyone (CARDS-WEEK1); the editions (and their pictures) only once the player owns a card of the idol. */
 export function idolPage(w: World, p: PlayerData, slug: string): IdolPage | null {
   const slugs = entitySlugs(w.entities);
   const e = w.entities.find((x) => x.kind === 'idol' && !x.locked && slugs.get(x.id) === slug);
@@ -622,7 +630,7 @@ export function idolPage(w: World, p: PlayerData, slug: string): IdolPage | null
   return {
     slug, name: e.name, kind: 'idol', group: gs ? groupRef(gs) : null, debutYear: e.debutYear, unlocked,
     editions: unlocked ? cs.map((c) => ({ edition: c.edition, n: c.n, owned: p.owned.has(c.n), copies: p.owned.get(c.n)?.copies ?? 0 })) : [],
-    quizzes: unlocked ? quizzes : [],
+    quizzes,
   };
 }
 

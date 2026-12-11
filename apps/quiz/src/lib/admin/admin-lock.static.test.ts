@@ -72,10 +72,10 @@ function pageGuarded(f: string, seen: Set<string> = new Set()): boolean {
 }
 
 describe('every admin page calls requireAdmin', () => {
-  it('finds the 22 kpop pages and the anime ones of ADMIN-0, plus the two MFA pages on each build', () => {
+  it('finds the 22 kpop pages and the anime ones of ADMIN-0, the 7 of the INSTA-1 panel (2026-12-09, /admin/insta), plus the two MFA pages on each build', () => {
     const kpop = adminPages.filter((f) => f.startsWith(KPOP_ADMIN) && !isMfa(f));
     const anime = adminPages.filter((f) => f.startsWith(ANIME_ADMIN) && !isMfa(f));
-    expect(kpop.length).toBe(22);
+    expect(kpop.length).toBe(29);
     expect(anime.length).toBe(4);
     expect(adminPages.filter(isMfa).sort()).toEqual([
       `${KPOP_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${KPOP_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
@@ -149,8 +149,8 @@ function importedBody(text: string, name: string, file: string): string | null {
 }
 
 describe('every route under api/admin is guarded, method by method', () => {
-  it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), all under api/admin (a route in a page tree would need its own review)', () => {
-    expect(adminRoutes.length).toBe(51);
+  it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), the three of the INSTA-1 panel (2026-12-09: upload, slide, zip), all under api/admin (a route in a page tree would need its own review)', () => {
+    expect(adminRoutes.length).toBe(54);
     expect(adminRoutes.filter((f) => !f.startsWith(`${API_ADMIN}/`))).toEqual([]);
   });
 
@@ -280,11 +280,32 @@ describe('no admin list outside the guard', () => {
     expect(sources.filter((f) => f !== 'lib/admin/list.ts' && /\badminEnrolOpen\b/.test(strip(read(f))))).toEqual(['lib/admin/guard.ts']);
   });
 
-  it('the list grants nothing: outside the guard only the publisher (a stored id) and the middleware (a narrowing 404) use it', () => {
-    const users = sources.filter((f) => !['lib/admin/guard.ts', 'lib/admin/list.ts'].includes(f) && /\bisListedAdminId\b/.test(strip(read(f))));
+  // Owner decision of 2026-12-08 (ADS-READY-1 point 9): no admin ever sees an ad, second factor or not, because an admin's click on an ad is an invalid click
+  // for Google. The two files that decide "no ad" may therefore READ the list, for that one answer only: the side ad eligibility route of kpopquiz.org and the
+  // KpopCards ad exclusion (lib/cards/ads-exclude.ts, which the cards patch adds). Each one's use is pinned by the next test: an import and one call whose
+  // true can only turn the ads off. The list still grants nothing anywhere.
+  const AD_EXCLUSION: Record<string, RegExp> = {
+    'app/api/ads/side-eligibility/route.ts': /^\s*return \{ admin: isListedAdminId\(u\.user\.id\), team: await isTeamAccountStrict\(u\.user\.id\) \};$/m,
+    'lib/cards/ads-exclude.ts': /^\s*try \{ if \(isListedAdminId\(userId\)\) return true; \} catch \{ return true; \}$/m,
+  };
+
+  it('the list grants nothing: outside the guard only the publisher (a stored id), the middleware (a narrowing 404) and the two ad exclusions (no ad) use it', () => {
+    const users = sources.filter((f) => !['lib/admin/guard.ts', 'lib/admin/list.ts', ...Object.keys(AD_EXCLUSION)].includes(f) && /\bisListedAdminId\b/.test(strip(read(f))));
     expect(users).toEqual(['app/api/cron/editorial-publish/route.ts']);
     const narrowing = sources.filter((f) => f !== 'lib/admin/list.ts' && /\bmayReachAdminPages\b/.test(strip(read(f))));
     expect(narrowing).toEqual(['lib/supabase/middleware.ts']);
+  });
+
+  it('the two ad exclusions read the list only to turn the ads off: one import from lib/admin/list.ts and the one pinned call, nothing else', () => {
+    const present = Object.keys(AD_EXCLUSION).filter((f) => existsSync(join(SRC, f)));
+    expect(present).toContain('app/api/ads/side-eligibility/route.ts');
+    for (const f of present) {
+      const text = strip(read(f));
+      expect(text, f).toMatch(/^import \{ isListedAdminId \} from '@\/lib\/admin\/list';$/m);
+      expect(text, f).toMatch(AD_EXCLUSION[f]!);
+      expect([...text.matchAll(/\bisListedAdminId\b/g)].length, f).toBe(2);
+      expect(text, f).not.toMatch(/\b(?:requireAdmin|mayReachAdminPages|adminEnrolOpen)\b|ADMIN_USER_IDS/);
+    }
   });
 });
 

@@ -2,10 +2,13 @@
 // read with the service role (the tables hold no browser grant), paged past the 1,000-row cap, cached for 5 minutes per instance.
 // A card whose photo is not live (refused or removed) is out of packs (trigger cards_photo_retire) and therefore out of this list.
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { CARD_VARIANTS } from '@/lib/kpopcards/upgrade-contract';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
 import { computeOdds } from './rules';
+import { upgradeFlags } from './upgrade-flags';
 
+import type { CardVariant } from '@/lib/kpopcards/upgrade-contract';
 import type { CardImage, CardKind, CardPart, CatalogCard, CatalogEntity, CatalogPanorama, CatalogPayload, Edition, GroupParts, LockReason, PanoImage, PhotoCredit, PhotoSource, Rarity } from './types';
 
 export const CATALOG_TTL_MS = 5 * 60 * 1000;
@@ -14,6 +17,8 @@ export const CATALOG_TTL_MS = 5 * 60 * 1000;
 interface CardRow {
   card_no: number; num: string; entity_id: string; rarity: Rarity; edition: Edition; photo_id: number | null;
   part?: number | null; small_2x?: boolean | null;
+  /** CARDS-UPGRADE-1 lane E (file 141): the new type of the row. Absent before 141. */
+  variant?: string | null;
 }
 /** end_year comes with file 102 (lot 2): absent before it. */
 interface EntityRow {
@@ -31,6 +36,12 @@ interface PhotoRow {
 }
 /** Lot 7: a row of cards_panoramas (file 118). */
 export interface PanoramaRow { pano_no: number; num: string; entity_id: string; rarity: Rarity; edition: Edition; photo_id: number | null; parts: number; first_card?: number }
+
+/** CARDS-UPGRADE-1 lane E: how buildCatalog treats the rows of a new type. Off (the default, and every flag-off request): a variant row is dropped, the payload is the one of today.
+ *  On: a variant row is listed with the retired cards (the players who own it keep it in the binder) and, when `today` holds its number, in `variants` (the cards that may be drawn today). */
+export interface VariantOpts { on: boolean; today: ReadonlySet<number> }
+const NO_VARIANTS: VariantOpts = { on: false, today: new Set() };
+const variantOf = (v: unknown): CardVariant | null => (typeof v === 'string' && (CARD_VARIANTS as readonly string[]).includes(v) ? (v as CardVariant) : null);
 
 const LOCKS = new Set<string>(['one', 'sameday', 'newg', 'hiatus', 'crop', 'photo', 'size']);
 const RAR = new Set<string>(['C', 'U', 'R', 'SR', 'UR', 'L']);
@@ -119,7 +130,7 @@ export function panoImage(p: ImagePhotoRow, parts: GroupParts, someSmall2x: bool
 }
 
 /** Builds the payload from the table reads (pure, tested without a database). */
-export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: PhotoRow[], generatedAt: string, base?: string, locked: ReadonlySet<string> = new Set(), panoramaRows: readonly PanoramaRow[] | null = null, retiredRows: readonly CardRow[] = []): CatalogPayload {
+export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: PhotoRow[], generatedAt: string, base?: string, locked: ReadonlySet<string> = new Set(), panoramaRows: readonly PanoramaRow[] | null = null, retiredRows: readonly CardRow[] = [], variantOpts: VariantOpts = NO_VARIANTS): CatalogPayload {
   const ent = new Map(entities.map((e) => [e.id, e]));
   const photo = new Map(photos.map((p) => [p.id, p]));
   const outEntities: CatalogEntity[] = entities.map((e) => {
@@ -151,6 +162,8 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
   for (const c of cards) {
     const e = ent.get(c.entity_id);
     if (!e) continue;
+    // Lane E: a variant row is never in packs (141); if one came here anyway it is not a card of the pool (fail closed).
+    if (variantOf(c.variant)) continue;
     // Lot 6: a locked subject has no card in the payload, whatever the database holds (fail closed).
     if (locked.has(c.entity_id)) continue;
     const p = c.photo_id === null ? undefined : photo.get(c.photo_id);
@@ -190,20 +203,29 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
   // panorama (it is one frame); a card whose photo is live again (photo_id set and in packs) is in `cards` and is not listed here.
   const inPool = new Set(outCards.map((c) => c.n));
   const retired: CatalogCard[] = [];
+  const todayVariants: CatalogCard[] = [];
   for (const c of retiredRows) {
     const e = ent.get(c.entity_id);
     if (!e || locked.has(c.entity_id) || inPool.has(c.card_no)) continue;
+    const variant = variantOf(c.variant);
+    if (variant && !variantOpts.on) continue;
     const p = c.photo_id === null ? undefined : photo.get(c.photo_id);
-    retired.push({
+    const row: CatalogCard = {
       n: c.card_no, num: c.num, entity: c.entity_id, kind: e.kind, rarity: c.rarity, edition: c.edition, name: e.name,
       group: e.group_id ? (ent.get(e.group_id)?.name ?? null) : e.kind === 'group' ? e.name : null,
       debutYear: e.debut_year, ...(typeof e.end_year === 'number' ? { endYear: e.end_year } : {}),
       photo: p ? { id: p.id, slot: p.slot, author: p.author, authorUrl: p.author_url, licence: p.licence, licenceUrl: p.licence_url, source: p.source, sourcePage: p.source_page, shareAlike: p.share_alike, modified: p.modified } : null,
       image: p ? cardImage(p, base) : null, retired: true,
-    });
+      ...(variant ? { variant } : {}),
+    };
+    retired.push(row);
+    if (variant && variantOpts.today.has(c.card_no)) {
+      const { retired: _r, ...live } = row;
+      todayVariants.push(live);
+    }
   }
   const pool = outCards.map((c) => ({ n: c.n, kind: c.kind, rarity: c.rarity, entity: c.entity }));
-  return { generatedAt, odds: pool.length > 0 ? computeOdds(pool) : null, cards: outCards, entities: outEntities, ...(panoramas ? { panoramas } : {}), ...(retired.length > 0 ? { retired } : {}) };
+  return { generatedAt, odds: pool.length > 0 ? computeOdds(pool) : null, cards: outCards, entities: outEntities, ...(panoramas ? { panoramas } : {}), ...(retired.length > 0 ? { retired } : {}), ...(todayVariants.length > 0 ? { variants: todayVariants } : {}) };
 }
 
 /** One row of cards_age_locks() (file 116). opens_month is read by the admin only: it never enters the payload. */
@@ -223,10 +245,16 @@ export function lockedIds(entities: readonly EntityRow[], answer: readonly AgeLo
   return out;
 }
 
-let cached: { at: number; payload: CatalogPayload } | null = null;
+let cached: { at: number; key: string; payload: CatalogPayload } | null = null;
+
+const parisDay = (now: number): string => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
 
 export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayload> {
-  if (cached && now - cached.at < CATALOG_TTL_MS) return cached.payload;
+  // Lane E: with NET_CARDS_NEW_TYPES on, the cache is per Paris day (the day decides which dated cards may be drawn). Off: no change, no extra read.
+  const typesOn = upgradeFlags().newTypes;
+  const day = parisDay(now);
+  const key = typesOn ? day : '';
+  if (cached && cached.key === key && now - cached.at < CATALOG_TTL_MS) return cached.payload;
   const db = createServiceRoleClient();
   const [cards, entities, photos, retiredRows] = await Promise.all([
     fetchAllRows<CardRow>(() =>
@@ -256,8 +284,14 @@ export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayl
   } catch {
     panoramas = null;
   }
-  const payload = buildCatalog(cards, entities, photos, new Date(now).toISOString(), undefined, lockedIds(entities, answer), panoramas, retiredRows);
-  cached = { at: now, payload };
+  // Lane E (file 141): the variant cards that may be drawn today. A database without 141, or a failed read, lists none: the catalog stays whole.
+  const today = new Set<number>();
+  if (typesOn) {
+    const r = await db.rpc('cards_variant_today', { p_day: day, p_new_types: true });
+    if (!r.error && Array.isArray(r.data)) for (const x of r.data as Array<{ card_no?: unknown }>) if (typeof x.card_no === 'number') today.add(x.card_no);
+  }
+  const payload = buildCatalog(cards, entities, photos, new Date(now).toISOString(), undefined, lockedIds(entities, answer), panoramas, retiredRows, { on: typesOn, today });
+  cached = { at: now, key, payload };
   return payload;
 }
 

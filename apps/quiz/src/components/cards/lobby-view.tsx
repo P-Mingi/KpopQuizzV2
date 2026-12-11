@@ -9,7 +9,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import { RewardedAdButton } from '@/components/cards-bridge/ads-client';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
-import { mainButton, pityProgress } from '@/lib/cards/economy';
+import { AD_TOAST_SOON, adCopy } from '@/lib/cards/ads';
+import { mainButton, pityProgress, restingLine } from '@/lib/cards/economy';
 import { ECON_ERRORS, craftCard, isEconError, wishCard } from '@/lib/cards/economy-api';
 import { KC, isApiError } from '@/lib/kpopcards/contract';
 import { WEEK_GOALS } from '@/lib/cards/goals';
@@ -20,19 +21,28 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { THEMES, THEME_KEY, isThemeId, packLook, themeBy } from '@/lib/cards/kc-themes';
 import { whenLabel } from '@/lib/cards/kc-time';
 import { weekOf } from '@/lib/cards/kc-views';
-import { PERIOD_MS, RARITIES, RARITY_LABEL, SHARD_PACK_COST } from '@/lib/cards/rules';
+import { PERIOD_MS, RARITIES, RARITY_LABEL, SHARD_PACK_COST, nextParisMidnight } from '@/lib/cards/rules';
 import { countedCards, fmtClock, fmtHours, ownedCount } from '@/lib/cards/ui-model';
 import { pushState, turnOff, turnOn } from '@/lib/cards/push-client';
+import { openAllCount, openAllLabel, timerLine } from '@/lib/cards/rhythm-view';
 
 import { CardFront, Gem, Ico } from './card-art';
+import { AD_GRANTED_EVENT } from './kc-shell';
 import { useCards } from './cards-provider';
 import { PocketFoot } from './fav-star';
 import { flyReward } from './reward-fly';
 import { tilt } from './kc-tilt';
 import { OddsBox } from './odds-box';
+import { RhythmInviteCard } from './rhythm-invite';
+import { RhythmBelow } from './rhythm-lobby';
+import { RhythmFullArtChip } from './rhythm-today';
+import { friendsPanelOn, useUpgrade } from './use-upgrade';
+import { demoUsed } from './demo-store';
 import { OpenDemo } from './open-demo';
+import { useLocalWhen } from './use-local-time';
 
 import type { AdsContext } from '@/lib/cards/ads';
+import type { AdClaimResult } from '@/lib/cards/types';
 import type { AlmostItem } from '@/lib/kpopcards/contract';
 import type { PushState } from '@/lib/cards/push-client';
 import type { Rarity } from '@/lib/cards/types';
@@ -69,8 +79,11 @@ export interface LobbyProps { ads: AdsContext; odds: CatalogOdds | null; dailyGu
 
 export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.ReactElement {
   const c = useCards();
-  const { status, now, catalog, owned, lastPack, byN, toast, kc } = c;
+  const { status, now, catalog, owned, lastPack, byN, toast, kc, socialHidden } = c;
   const w = c.lobby;
+  // CARDS-UPGRADE-1 (lane C): the lot's flags. All off: today's lobby, to the character (components/cards/upgrade-flags-off.test.ts).
+  const upg = useUpgrade();
+  const rhythm = upg.rhythm;
   // The box shows only what the server grants: the quiz of the day gives a pack (inside the daily bonus cap, once a Paris day) while bridges.quizOfDay.enabled is true.
   const quizOn = w?.bridges?.quizOfDay?.enabled === true;
   const dleOn = w?.bridges?.kpopdle.enabled !== false;
@@ -88,6 +101,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const adBtn = useRef<HTMLButtonElement | null>(null);
   const packRef = useRef<HTMLButtonElement | null>(null);
   const [push, setPush] = useState<PushState>('unsupported');
+  const [demoDone, setDemoDone] = useState(false);
+  useEffect(() => { setDemoDone(demoUsed()); }, []);
 
   useEffect(() => { if (w) setThemeState(w.theme); else { try { const t = localStorage.getItem(THEME_KEY); if (isThemeId(t)) setThemeState(t); } catch { /* private mode */ } } }, [w?.theme]);
   useEffect(() => { void pushState().then(setPush); }, []);
@@ -106,6 +121,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const cap = w?.cap ?? KC.STACK_CAP;
   const nextMs = w?.nextAt && now !== null ? Math.max(0, Date.parse(w.nextAt) - now) : 0;
   const midMs = w && now !== null ? Math.max(0, Date.parse(w.midnightAt) - now) : 0;
+  // The reset of the day is at Paris midnight (the server's day). The player reads it on their own clock, worked out here after the mount (`now` is null before it).
+  const resetAt = now === null ? null : w ? Date.parse(w.midnightAt) : nextParisMidnight(now);
+  const reset = useLocalWhen(resetAt);
   const full = ready && stock >= cap;
   const rested = ready && (w?.timerLeft ?? 1) <= 0 && !full;
   const golden = w?.golden.next === true;
@@ -113,16 +131,34 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const look = packLook({ theme, golden });
   const face = PackFace({ c: look.c, title: look.title, golden: look.golden });
 
-  const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, nextMs: w?.nextAt ? nextMs : null });
+  const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, adReward: w?.adReward, nextMs: w?.nextAt ? nextMs : null });
   const hasPack = stock > 0;
+  // Open all: today from a full stack of five; from 2 packs with the rhythm (the server takes 1 to 5 draws, CARDS-WEEK1 gap 1).
+  const openN = rhythm ? openAllCount(stock) : stock >= KC.OPEN_MANY ? KC.OPEN_MANY : null;
+  const openLabel = rhythm ? openAllLabel(stock) : stock > KC.OPEN_MANY ? `Open ${KC.OPEN_MANY}` : `Open all (${stock})`;
   const canShards = (w?.shards ?? 0) >= SHARD_PACK_COST;
 
-  const goOpen = useCallback((kind: 'stock' | 'shards', packs: 1 | 5 = 1): void => {
+  const goOpen = useCallback((kind: 'stock' | 'shards' | 'bonus', packs: 1 | 2 | 3 | 4 | 5 = 1): void => {
+    if (kind === 'bonus') { router.push(kcPath.open('bonus')); return; }
     const q = kind === 'shards' ? '?from=shards' : '';
-    router.push(packs === 5 ? kcPath.open(themeBy(theme).id, 5) : `${kcPath.open(themeBy(theme).id)}${q}`);
+    router.push(packs > 1 ? kcPath.open(themeBy(theme).id, packs) : `${kcPath.open(themeBy(theme).id)}${q}`);
   }, [router, theme]);
 
+  // A02: the answer of a claim. Granted: the shards fly into the pill, the toast, the chip on the pill; the cap reached or a claim too soon give nothing and say so.
+  // The texts and the pill the reward flies into follow the reward the SERVER gives (w.adReward): shards by default, one pack with CARDS_AD_REWARD=pack.
+  const ad = adCopy(w?.adReward);
+  const onAdGranted = (r: AdClaimResult): void => {
+    if (r.granted) {
+      toast(ad.toastGranted);
+      flyReward(document.getElementById(ad.flyTo), ad.flyAmount, adBtn.current);
+      if (w?.adReward !== 'pack') window.dispatchEvent(new Event(AD_GRANTED_EVENT));
+    } else if (r.reason === 'too_soon') toast(AD_TOAST_SOON);
+    else if (!r.replayed) toast(ad.toastCap);
+    void c.refresh();
+  };
+
   const primary = (): void => {
+    if (guest && c.demo && !demoDone) { router.push(`${kcPath.open('all')}?demo=1`); return; }
     if (guest) { signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }); return; }
     if (!ready) return;
     if (main.kind === 'open') goOpen('stock');
@@ -145,7 +181,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     try {
       const next = push === 'on' ? await turnOff() : await turnOn();
       setPush(next);
-      toast(next === 'on' ? "You'll get one notification when your packs are ready, never between 22:00 and 08:00." : next === 'denied' ? 'Notifications are blocked in your browser settings.' : 'Notifications off.');
+      toast(next === 'on' ? "You'll get one notification when your packs are ready, never between 22:00 and 08:00, your time." : next === 'denied' ? 'Notifications are blocked in your browser settings.' : 'Notifications off.');
     } finally { setBusy(false); }
   };
 
@@ -155,9 +191,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     if (!kc || !ready) return;
     let live = true;
     void kc.almost(4).then((r) => { if (live && !isApiError(r)) setAlmost(r.items); });
-    void kc.ranking('friends').then((r) => { if (live && !isApiError(r)) { const i = r.rows.findIndex((x) => x.me); const top = i >= 4 ? [...r.rows.slice(0, 3), r.rows[i]!] : r.rows.slice(0, 4); setFriends(top.map((x) => ({ pos: x.pos, nickname: x.nickname, pct: x.pct, me: x.me }))); } });
+    if (friendsPanelOn(socialHidden, upg)) void kc.ranking('friends').then((r) => { if (live && !isApiError(r)) { const i = r.rows.findIndex((x) => x.me); const top = i >= 4 ? [...r.rows.slice(0, 3), r.rows[i]!] : r.rows.slice(0, 4); setFriends(top.map((x) => ({ pos: x.pos, nickname: x.nickname, pct: x.pct, me: x.me }))); } });
     return () => { live = false; };
-  }, [kc, ready, w?.stock, w?.shards, own]);
+  }, [kc, ready, w?.stock, w?.shards, own, socialHidden, upg.invites]);
   const last = useMemo(() => {
     if (lastPack) return lastPack.map((p) => ({ card: byN.get(p.n), isNew: p.isNew })).filter((x) => x.card);
     if (w?.last) return w.last.cards.map((p) => ({ card: byN.get(p.n), isNew: p.isNew })).filter((x) => x.card);
@@ -170,18 +206,17 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const dailyUsed = w?.daily.used === true;
   // The development fixture has no push service (no VAPID key), yet it draws the tile as the prototype does: there it reads as "not turned on yet".
   const hl = ready && (w?.golden.opened ?? 0) > 0 && (push === 'off' || (c.fixture && push === 'unsupported'));
-  const timerCap = w?.timerCap ?? 40;
   const weekView = useMemo(() => (w ? weekOf(w.week, now ?? 0) : null), [w, now]);
-  const timerUsed = w?.timerUsed ?? 0;
+  const bonusLeft = w?.bonusLeft ?? 0;
 
-  const guestText = guest ? (c.demo ? <><b>Not signed in yet?</b> Open one demo pack, no account needed. Sign in with your Bunnyverse passport to keep the cards.</> : <><b>Not signed in yet?</b> Sign in with your Bunnyverse passport to keep a stack of packs and your collection.</>) : null;
+  const guestText = guest ? (c.demo ? <><b>Not signed in yet?</b> Open one demo pack, no account needed. Sign in with your Bunnyverse account to keep the cards.</> : <><b>Not signed in yet?</b> Sign in with your Bunnyverse account to keep a stack of packs and your collection.</>) : null;
 
   return (
-    <div className="wrap page packs2 lobby">
+    <div className={`wrap page packs2 lobby${rhythm ? ' kcu-rhythm' : ''}`}>
       <div className="p-head2">
         {/* The one H1 of /kpopcards is in the server HTML above (CardsIntro); "Your packs" is the H2 of this section. */}
         <h2 className="h1" id="t-lobby">Your packs</h2>
-        <p className="lede">A free pack every {KC.PERIOD_MIN} minutes, up to {cap} waiting. The stack is full again at midnight, Paris time.</p>
+        <p className="lede">A free pack every {KC.PERIOD_MIN} minutes, up to {cap} waiting.{reset ? ` Full again at ${reset.time}, your time.` : ''}</p>
       </div>
       {guest ? (
         <div className="guest" id="guest">
@@ -214,10 +249,20 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           </div>
         ) : null}
         <div className="openrow">
-          <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || (!guest && (!ready || main.disabled))}><span id="open-label">{guest || !ready ? 'Open a pack' : main.label}</span></button>
-          {ready || guest ? <button type="button" className="btn-x5" id="open5-btn" disabled={guest || stock < KC.OPEN_MANY} title={stock < KC.OPEN_MANY ? `Needs ${KC.OPEN_MANY} packs ready` : `Open ${KC.OPEN_MANY} packs at once`} onClick={() => goOpen('stock', KC.OPEN_MANY)}>Open {KC.OPEN_MANY}</button> : null}
+          <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || (!guest && (!ready || main.disabled))}><span id="open-label">{guest ? (c.demo && !demoDone ? 'Open a free pack, no account needed' : 'Open a pack') : !ready ? 'Open a pack' : main.label}</span></button>
+          {/* "Open all (N)": N is what the opening really takes in one go. The database opens one pack or exactly five (cards_open), so the button
+              is there from a full stack of five; above five it opens five, and says so. */}
+          {guest ? <button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button> : ready && openN !== null ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', openN)}>{openLabel}</button> : null}
         </div>
-        <p className="hint" id="cta-sub">{guest ? 'Packs belong to your account.' : !ready ? '' : hasPack ? 'You can also tap the pack.' : rested ? 'The timer is done for today. Midnight brings the stack back to full.' : main.kind === 'wait' && w?.nextAt ? `Or wait ${fmtClock(nextMs)} for a free pack.` : ''}</p>
+        {guest ? <span className="why" id="open5-why">Sign in to open several packs at once.</span> : null}
+        {ready && bonusLeft > 0 ? (
+          // The pack a Kpopdle win or the quiz of the day earned. It is not in the stack: it opens from here, on its own button.
+          <div className="bonus-line" id="bonus-line" role="status">
+            <span className="bonus-txt"><b>Bonus pack ready</b></span>
+            <button type="button" className="btn-primary" id="bonus-btn" onClick={() => goOpen('bonus')}>Open</button>
+          </div>
+        ) : null}
+        <p className="hint" id="cta-sub">{guest ? 'Packs belong to your account.' : !ready ? '' : hasPack ? 'You can also tap the pack.' : rested ? restingLine({ timerLeft: w?.timerLeft ?? 0, stock, cap }, reset?.time ?? null) ?? '' : main.kind === 'wait' && w?.nextAt ? `Or wait ${fmtClock(nextMs)} for a free pack.` : ''}</p>
         {guest ? (
           // A visitor has no wallet: the chips state the rules (no number of a player), and no pity chip.
           <div className="ichips">
@@ -227,7 +272,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             </span>
             <span className="ichip">
               <span className="moon"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg></span>
-              <span className="ct"><b className="num">Midnight</b><small>to the midnight refill</small></span>
+              <span className="ct"><b className="num">{reset ? reset.time : 'Midnight'}</b><small>{reset ? 'refill, your time' : 'to the midnight refill'}</small></span>
             </span>
             <span className="ichip gold">
               <span className="moon gold"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg></span>
@@ -240,11 +285,11 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           <div className="ichips">
             <span className="ichip">
               <span className="ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle className="bg" cx="24" cy="24" r="20" /><circle className="fg" id="ring-fg" cx="24" cy="24" r="20" strokeDasharray="125.66" strokeDashoffset={full ? 0 : rested ? 125.66 : (125.66 * (nextMs / PERIOD_MS)).toFixed(2)} /></svg></span>
-              <span className="ct"><b className="num" id="timer-t">{full ? 'Stack full' : rested ? 'Daily limit' : fmtClock(nextMs)}</b><small id="timer-l">{full ? 'open one to start the timer' : rested ? `${timerCap} of ${timerCap} today, back at midnight` : `next pack · ${timerUsed} of ${timerCap} today`}</small></span>
+              <span className="ct"><b className="num" id="timer-t">{full ? 'Stack full' : rested ? 'Daily limit' : fmtClock(nextMs)}</b><small id="timer-l">{full ? 'open one to start the timer' : rested ? (reset ? `back at ${reset.time}, your time` : 'back later today') : 'next pack'}</small></span>
             </span>
             <span className="ichip">
               <span className="moon"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg></span>
-              <span className="ct"><b className="num" id="mid-t">{fmtHours(midMs)}</b><small>to the midnight refill</small></span>
+              <span className="ct"><b className="num" id="mid-t">{fmtHours(midMs)}</b><small>{reset ? `to the refill at ${reset.time}` : 'to the midnight refill'}</small></span>
             </span>
             {pityLeft !== null ? (
               <span className="ichip gold">
@@ -253,9 +298,11 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
                 <span className="pity" aria-hidden="true"><i id="pity-bar" style={{ width: `${pityProgress(pityLeft).toFixed(1)}%` }} /></span>
               </span>
             ) : null}
+            {rhythm ? <RhythmFullArtChip up={w?.up} /> : null}
           </div>
         ) : null}
       </div>
+      {rhythm && ready ? <RhythmBelow up={w?.up} line={timerLine({ full, rested, nextMs: w?.nextAt ? nextMs : null, resetTime: reset?.time ?? null, stock, cap })} daily={daily ? { name: daily.name } : null} dailyUsed={dailyUsed} goldLeft={toGolden} endOfStack={stock === 0} /> : null}
 
       <section className="shelf" aria-labelledby="t-shelf">
         <div className="shelf-head"><h2 className="h2" id="t-shelf">Choose your pack</h2><span>Same odds in every pack</span></div>
@@ -266,7 +313,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="sp-pack"><span>{daily.name}</span></span>
               <b>Pack of the day</b>
               <small>{daily.name} only {'·'} {dailyUsed ? 'a new one at midnight' : ready ? `${fmtHours(midMs)} left` : 'free once a day'}</small>
-              <button type="button" className="sp-go" id="daily-btn" disabled={!guest && (!ready || dailyUsed)} onClick={() => (guest ? signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }) : router.push(kcPath.open('daily')))}>{dailyUsed ? 'Opened' : guest ? 'Sign in to open' : 'Open free'}</button>
+              <button type="button" className="sp-go" id="daily-btn" disabled={!guest && (!ready || dailyUsed)} onClick={() => (guest ? signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }) : router.push(kcPath.open('daily')))}>{dailyUsed ? 'Opened' : guest ? 'Sign in to open' : 'Open free'}</button>{dailyUsed ? <span className="why" id="daily-why">You opened today's pack. A new one comes tomorrow.</span> : null}
             </div>
           ) : null}
           {THEMES.map((t) => (
@@ -288,8 +335,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>
-              <p className="big"><span>+1</span><small>pack</small></p>
-              <p id="ad-s">Watch an ad, get 1 pack. Sign in to watch.</p>
+              <p className="big"><span>{ad.tile.n}</span><small>{ad.tile.unit}</small></p>
+              <p id="ad-s">{ad.boxSignedOut}</p>
               <div className="t-act"><button type="button" className="btn-ad" onClick={() => signIn({ title: 'Sign in to watch an ad', sub: 'Shards belong to your account.' })}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Sign in to watch</span></button></div>
             </div>
           ) : null}
@@ -298,14 +345,14 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>
-              <p className="big"><span>+1</span><small>pack</small></p>
-              <p id="ad-s">{adsLeft > 0 ? 'Watch an ad, get 1 pack. You choose to watch.' : 'No ads left today. More after midnight.'}</p>
+              <p className="big"><span>{ad.tile.n}</span><small>{ad.tile.unit}</small></p>
+              <p id="ad-s">{adsLeft > 0 ? ad.boxLine : ad.boxNone}</p>
               <div className="t-act">
-                {adsLeft > 0 && c.fixture ? (
-                  // Development fixture only: no ad provider here, so the button draws the same and grants through the mock.
-                  <button type="button" className="btn-ad" ref={adBtn} onClick={() => { void c.kc?.adTicket().then((t) => (isApiError(t) ? null : c.kc!.adGrant({ key: newKey(), ticket: t.ticket }))).then((r) => { if (r && !isApiError(r)) { toast('+1 pack from the ad.'); flyReward(document.getElementById('pill-packs'), 1, adBtn.current); void c.refresh(); } }); }}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad, get 1 pack</span></button>
+                {adsLeft > 0 && c.fixture && !ads.enabled ? (
+                  // Development fixture without an ad context: no ad provider here, so the button draws the same and grants through the mock.
+                  <button type="button" className="btn-ad" ref={adBtn} onClick={() => { void c.kc?.adTicket().then((t) => (isApiError(t) ? null : c.kc!.adGrant({ key: newKey(), ticket: t.ticket }))).then((r) => { if (r && !isApiError(r)) onAdGranted({ granted: true, replayed: false, shards: r.shards, shardsKept: r.shardsKept }); }); }}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></button>
                 ) : adsLeft > 0 ? (
-                  <RewardedAdButton ctx={ads} className="btn-ad" buttonRef={adBtn} onAvailable={setAdReady} onGranted={(r) => { if (r.granted) { toast('+1 pack from the ad.'); flyReward(document.getElementById('pill-packs'), 1, adBtn.current); } else if (!r.replayed) toast('No more ad packs today. Back after midnight.'); void c.refresh(); }} label={<><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></>} />
+                  <RewardedAdButton ctx={ads} className="btn-ad" buttonRef={adBtn} onAvailable={setAdReady} left={adsLeft} cap={w?.adsCap ?? KC.ADS_PER_DAY} reward={w?.adReward ?? 'shards'} onGranted={(r) => { if (c.fixture && r.granted) { void c.kc?.adGrant({ key: newKey(), ticket: 'fixture' }).then(() => onAdGranted(r)); } else onAdGranted(r); }} label={<><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Watch an ad</span></>} />
                 ) : <button type="button" className="btn-ad" disabled><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Back at midnight</span></button>}
               </div>
             </div>
@@ -323,7 +370,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               {hl ? <span className="rec" id="nt-rec">Suggested</span> : null}
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></span>
               <h3>Notify me</h3>
-              <p>One notification when your {cap} packs are ready. Never between 22:00 and 08:00.</p>
+              <p>One notification when your {cap} packs are ready. Never between 22:00 and 08:00, your time.</p>
               <div className="t-act"><button type="button" className="btn-nt" id="notify" aria-pressed={push === 'on'} disabled={busy || push === 'denied' || push === 'unsupported' || !ready} onClick={() => void togglePush()}><Ico name="check" /><span id="nt-lbl">{push === 'denied' ? 'Blocked' : push === 'on' ? 'On' : 'Turn on'}</span></button></div>
             </div>
           ) : null}
@@ -382,20 +429,21 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             <WeekList week={guest ? guestWeek(now ?? Date.now()) : weekView} />
             <Link href={kcPath.missions} className="mx-btn">All missions and sets</Link>
           </div>
-          <div className="mx m-rank">
+          {!friendsPanelOn(socialHidden, upg) ? null : <div className="mx m-rank">
             <div className="mx-head"><span className="mx-ico"><Ico name="trophy" /></span><h2 className="h2">Friends</h2><span className="mx-aside">By completion</span></div>
             <ol className="rk-mini" id="rk-mini">
               {guest ? [1, 2, 3, 4].map((k) => <li key={k} className={k === 4 ? 'me' : undefined}><span className="pos">-</span><span className="av sm" /><b>{k === 4 ? 'You' : '-'}</b><span className="num">-</span></li>) : null}
               {friends.map((x) => <li key={`${x.pos}-${x.nickname}`} className={x.me ? 'me' : undefined}><span className="pos">{x.pos}</span><span className="av sm">{x.nickname.charAt(0).toUpperCase()}</span><b>{x.me ? 'You' : x.nickname}</b><span className="num">{x.pct}%</span></li>)}
             </ol>
+            {upg.invites && ready ? <RhythmInviteCard className="kcu-invite-lobby" /> : null}
             <Link href={kcPath.ranking} className="mx-btn">Full ranking</Link>
-          </div>
+          </div>}
           {/* The prototype's three rows, always, with its words ("Finish it for a pack, opened here.") while the server grants the pack
               (bridges.quizOfDay.enabled); with the bridges off the rows promise nothing and the aside names the source of packs that is on. */}
           <div className="mx m-quiz">
             <div className="mx-head"><span className="mx-ico"><Ico name="help" /></span><h2 className="h2">On kpopquiz.org</h2>{quizAside ? <span className="mx-aside">{quizAside}</span> : null}</div>
             <a className="qrow" href="https://kpopquiz.org/daily" target="_blank" rel="noopener"><b>Quiz of the day</b><span>{quizOn ? 'Finish it for a pack, opened here.' : "Today's quiz, on kpopquiz.org."}</span></a>
-            <a className="qrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><b>Your passport</b><span>One account for kpopquiz.org and KpopCards.</span></a>
+            <a className="qrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><b>Your account</b><span>One account for kpopquiz.org and KpopCards.</span></a>
           </div>
           {/* A3-03: Kpopdle lives on bunnyverse.org/kpopdle (kpopquiz.org has no /kpopdle: that link was a dead end), so it is a same-site link in its own box. */}
           <div className="mx m-quiz m-bv">
@@ -421,7 +469,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       </div>
 
       {ProtoControls && c.fixture ? <Suspense fallback={null}><ProtoControls /></Suspense> : null}
-      <footer className="foot"><Link href={kcPath.credits}>Photo credits</Link><Link href={kcPath.report}>Report a photo</Link><span>KpopCards is free. Packs are never sold. bunnyverse.org/kpopcards, part of Bunnyverse.</span></footer>
+      <footer className="foot"><Link href={kcPath.credits}>Photo credits</Link><Link href={kcPath.report}>Report a photo</Link><span>KpopCards is free. Packs are never sold. bunnyverse.org/kpopcards, part of Bunnyverse.</span><span id="age-note">KpopCards is for players aged 15 and up.</span></footer>
     </div>
   );
 }
