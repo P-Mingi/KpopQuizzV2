@@ -123,7 +123,7 @@ describe.skipIf(!have)('143-ladder6.sql on the export of production', () => {
 describe('lot9/photos.json, read by the publish workflow', () => {
   const DATA = path.resolve(__dirname, '../../../../../docs/design/cards/data');
   const sql = readFileSync(path.join(CARDS_SQL, '143-ladder6.sql'), 'utf8');
-  const data = JSON.parse(/\$l6\$(.*)\$l6\$/s.exec(sql)![1]!) as { units: Array<{ entity: string; add: Array<{ page: string; slot: number; fx: number; fy: number; zoom: number | null; sha1: string; twin: boolean }> }> };
+  const data = JSON.parse(/\$l6\$([\s\S]*)\$l6\$/.exec(sql)![1]!) as { units: Array<{ entity: string; add: Array<{ page: string; slot: number; fx: number; fy: number; zoom: number | null; sha1: string; twin: boolean }> }> };
   const lot9 = JSON.parse(readFileSync(path.join(DATA, 'lot9/photos.json'), 'utf8')) as { subjects: Array<{ slug: string; photos: Array<{ page: string; slot: number; focal: { x: number; y: number }; zoom?: number; sha1: string; url: string; age: { ok: boolean } }> }> };
   it('holds every new photo and every fallback row of 143, with its slot, focal point and zoom, so the workflow finds its original by source page', () => {
     for (const u of data.units) {
