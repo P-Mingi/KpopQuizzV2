@@ -125,12 +125,15 @@ describe('lot9/photos.json, read by the publish workflow', () => {
   const sql = readFileSync(path.join(CARDS_SQL, '143-ladder6.sql'), 'utf8');
   const data = JSON.parse(/\$l6\$([\s\S]*)\$l6\$/.exec(sql)![1]!) as { units: Array<{ entity: string; add: Array<{ page: string; slot: number; fx: number; fy: number; zoom: number | null; sha1: string; twin: boolean }> }> };
   const lot9 = JSON.parse(readFileSync(path.join(DATA, 'lot9/photos.json'), 'utf8')) as { subjects: Array<{ slug: string; photos: Array<{ page: string; slot: number; focal: { x: number; y: number }; zoom?: number; sha1: string; url: string; age: { ok: boolean } }> }> };
+  // 143c-photo-swap.sql (2026-12-13) replaced two of these rows and added one: photo-swap-143c.test.ts checks those three against their SQL.
+  const SWAPPED = new Set(['idol:yeosang-ateez 5', 'idol:mingi-ateez 3']);
   it('holds every new photo and every fallback row of 143, with its slot, focal point and zoom, so the workflow finds its original by source page', () => {
     for (const u of data.units) {
       const s = lot9.subjects.find((x) => `idol:${x.slug}` === u.entity || `group:${x.slug}` === u.entity);
       if (u.add.length === 0) continue;
       expect(s, u.entity).toBeDefined();
       for (const a of u.add) {
+        if (SWAPPED.has(`${u.entity} ${a.slot}`)) continue;
         const p = s!.photos.find((x) => x.slot === a.slot);
         expect(p, `${u.entity} slot ${a.slot}`).toBeDefined();
         expect(p!.page).toBe(a.page);
@@ -141,7 +144,7 @@ describe('lot9/photos.json, read by the publish workflow', () => {
         expect(p!.url).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
       }
     }
-    expect(lot9.subjects.reduce((n, s) => n + s.photos.length, 0)).toBe(data.units.reduce((n, u) => n + u.add.length, 0));
+    expect(lot9.subjects.reduce((n, s) => n + s.photos.length, 0)).toBe(data.units.reduce((n, u) => n + u.add.length, 0) + 1);
   });
   it('the files of a fallback row have their own stem (the zoom is in it) and the cleanup keeps it', async () => {
     const { stemOf, planRemovals } = await import('../../../scripts/cards/card-files.mjs');
