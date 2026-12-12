@@ -6,6 +6,8 @@
 import { RARITIES } from '@/lib/cards/rules';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
+import { AFTER_HIT, SPEC, hitMs, shownMs, tapAdvances } from './opening-plan-d2';
+
 import type { Rarity } from '@/lib/cards/types';
 
 export const RAR = RARITIES;
@@ -26,30 +28,20 @@ export const TONE: Record<Rarity, string> = { C: '201,206,219', U: '75,227,163',
 export type Warn = 'UR' | 'L' | null;
 export const TEARCOL: Record<'none' | 'UR' | 'L', readonly string[]> = { none: ['#FFFFFF', '#FFD6EC', '#FF8DB8', '#C9B8FF', '#9EE7FF'], UR: ['#FFF1B8', '#FFC94D', '#FF9E5E', '#FFFFFF'], L: RCOL.L };
 /** The light that escapes the pack (MOTION-SPEC section 2 and 3), the warnLevel rule of today. */
-export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,236,246', UR: '255,206,96', L: '255,150,214' };
+export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,242,228', UR: '255,206,118', L: '255,206,118' };
 export const GOLD_PACK: readonly [string, string, string] = ['#FFF1B8', '#F2B53A', '#B77A0E'];
 
 /* ------------------------------------------------------------------ timings per edition (prototype TL) */
 
 export interface Timeline { charge: number; flip: number; hit: number; stamp: number; dwell: number }
-export const TL: Record<Rarity, Timeline> = {
-  C: { charge: 0, flip: 380, hit: 0.5, stamp: 90, dwell: 150 },
-  U: { charge: 0, flip: 440, hit: 0.5, stamp: 110, dwell: 150 },
-  R: { charge: 140, flip: 540, hit: 0.5, stamp: 150, dwell: 150 },
-  SR: { charge: 420, flip: 700, hit: 0.46, stamp: 220, dwell: 450 },
-  UR: { charge: 1000, flip: 1150, hit: 0.6, stamp: 320, dwell: 700 },
-  L: { charge: 1200, flip: 900, hit: 0.42, stamp: 1500, dwell: 900 },
-};
-/** The first rarity whose moment a tap only finishes (it never moves on): Era and up. */
-export const TAP_ONLY_FINISHES_FROM = 3;
-export const tapAlsoAdvances = (r: Rarity): boolean => ri(r) < TAP_ONLY_FINISHES_FROM;
+/** CARDS-DESIGN-2: the timings are the SPEC table of opening-plan-d2.ts (charge, flip, hit, shown, dwell); `stamp` is when the NEW mark comes after the hit. */
+export const TL: Record<Rarity, Timeline> = Object.fromEntries(RARITIES.map((r) => [r, { charge: SPEC[r].charge, flip: SPEC[r].flip, hit: SPEC[r].hit, stamp: AFTER_HIT[r].mark, dwell: SPEC[r].dwell }])) as Record<Rarity, Timeline>;
+/** A tap only finishes the moment from Era up; below Era it also moves on. */
+export const tapAlsoAdvances = tapAdvances;
 /** ms from the card becoming the top card to the hit (the face is seen). */
-export const hitAt = (r: Rarity): number => TL[r].charge + TL[r].flip * TL[r].hit;
-/** ms from the card becoming the top card to "shown" (it can be swiped): flip end + stamp + 420 for a new card, flip end + 200 for a copy. */
-export function shownAt(r: Rarity, isNew: boolean): number {
-  const t = TL[r];
-  return t.charge + t.flip + (isNew ? t.stamp + 420 : 200);
-}
+export const hitAt = hitMs;
+/** ms from the card becoming the top card to "shown" (it can be swiped): the same for a new card and a copy. */
+export const shownAt = (r: Rarity, _isNew = true): number => shownMs(r);
 /** Under reduced motion the wait of a charge is a still pause of at most 600 ms, then a 200 ms cross-fade; the card is shown 200 ms later. */
 export const RM_FADE = 200;
 export const rmShownAt = (r: Rarity): number => (TL[r].charge ? Math.min(TL[r].charge, 600) : 0) + RM_FADE;
@@ -59,8 +51,8 @@ export const SLOWMO = { from: 0.7, factor: 0.3 } as const;
 /** The flip of Gold (slow motion: a quick start, a long slow pass through the edge, then a snap with overshoot). */
 export const GOLD_FLIP = [
   { transform: 'rotateY(0deg)', easing: 'cubic-bezier(.3,.6,.4,1)' },
-  { transform: 'rotateY(68deg)', offset: 0.2, easing: 'linear' },
-  { transform: 'rotateY(106deg)', offset: 0.6, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
+  { transform: 'rotateY(70deg)', offset: 0.22, easing: 'linear' },
+  { transform: 'rotateY(108deg)', offset: 0.62, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
   { transform: 'rotateY(180deg)' },
 ] as const;
 /** The spring (damping ratio) of the flip of each edition; Gold uses GOLD_FLIP. */

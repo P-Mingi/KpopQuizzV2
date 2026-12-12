@@ -15,15 +15,15 @@ const row = (r: Rarity, o: Partial<RowV7> = {}): RowV7 => ({ r, isNew: true, cop
 const pack = (rs: Rarity[], o: Partial<RowV7> = {}): RowV7[] => rs.map((r) => row(r, o));
 
 describe('the timeline of each edition (MOTION-SPEC section 4)', () => {
-  it('the card is shown at 890, 970, 1250, 1760, 2890 and about 4000 ms', () => {
-    expect((['C', 'U', 'R', 'SR', 'UR', 'L'] as Rarity[]).map((r) => shownAt(r, true))).toEqual([890, 970, 1250, 1760, 2890, 4020]);
+  it('the card is shown at 470, 550, 700, 1240, 2700 and 3700 ms (CARDS-DESIGN-2)', () => {
+    expect((['C', 'U', 'R', 'SR', 'UR', 'L'] as Rarity[]).map((r) => shownAt(r, true))).toEqual([470, 550, 700, 1240, 2700, 3700]);
   });
-  it('a copy is shown 200 ms after the flip', () => { expect(shownAt('C', false)).toBe(380 + 200); expect(shownAt('UR', false)).toBe(1000 + 1150 + 200); });
-  it('the hit of Gold is at 1000 + 690, of Full Art at 1200 + 378', () => { expect(hitAt('UR')).toBe(1690); expect(hitAt('L')).toBeCloseTo(1578, 5); });
+  it('a copy is shown at the same time as a new card', () => { expect(shownAt('C', false)).toBe(470); expect(shownAt('UR', false)).toBe(2700); });
+  it('the hit of Gold is at 950 + 700, of Full Art at 1150 + 522', () => { expect(hitAt('UR')).toBe(1650); expect(hitAt('L')).toBeCloseTo(1672, 5); });
   it('a tap only moves on below Era; from Era up it only finishes the moment', () => {
     expect((['C', 'U', 'R', 'SR', 'UR', 'L'] as Rarity[]).map(tapAlsoAdvances)).toEqual([true, true, true, false, false, false]);
   });
-  it('the dwell of Gold is 700 and of Full Art 900', () => { expect(TL.UR.dwell).toBe(700); expect(TL.L.dwell).toBe(900); });
+  it('the dwell of Gold is 650 and of Full Art 900', () => { expect(TL.UR.dwell).toBe(650); expect(TL.L.dwell).toBe(900); });
 });
 
 describe('the tear', () => {
