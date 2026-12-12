@@ -39,6 +39,7 @@ export function slimCard(c: UiCard, entityType: string | null = null, rate: stri
   const img = photoPicture(c.photo);
   return {
     n: c.n, num: c.num, entity: c.entity, kind: c.kind, rarity: c.rarity, edition: c.edition, name: c.name, group: c.group, debutYear: c.debutYear,
+    ...(typeof c.photoYear === 'number' ? { photoYear: c.photoYear } : {}),
     img, fx: c.photo?.focalX ?? 50, fy: c.photo?.focalY ?? 30, sub: entityType,
     // Owner decision 2026-11-18: out of packs with no picture now = the "New photo coming" frame; with a picture again it is an ordinary card.
     ...(c.retired && !img ? { soon: true as const } : {}),
