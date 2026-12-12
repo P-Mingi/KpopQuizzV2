@@ -310,3 +310,8 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 .bvc .v7-sum-sub{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:0}
 .bvc .v7-rm .v7-slit,.bvc .v7-rm .v7-flash{display:none}
 .v7-rm .v7-slit,.v7-rm .v7-flash{display:none}
+
+/* the printed pack (Pack3D) sits in its host; the five cards rising out of its mouth are the opening's own card backs */
+.bvc .v7-p3{position:absolute}
+.bvc .kp-emerge .v7-eb{position:absolute;left:0;top:0}
+.bvc .kp-emerge .cback{position:absolute;left:0;top:0}

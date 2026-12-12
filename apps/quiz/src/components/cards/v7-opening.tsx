@@ -14,6 +14,7 @@ import { meetIdol } from '@/lib/cards/kc-idol';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
 import { EditionLadder } from './edition-ladder';
+import { groupInks, themeInks } from './pack-inks';
 import { firstLine, headline, ladderAt, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
 import { PACK_SIZE } from '@/lib/cards/rules';
 import { shareImagePath } from '@/lib/cards/rhythm-view';
@@ -107,7 +108,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
     setChipGone(chipSeen());
     const e = new Engine({
-      root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', inks: look ? (look.path === 'daily' ? groupInks(look.title, look.c[0], look.c[2]) : themeInks(look.path)) : null, lot: 'A', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
       lineInfo: (i) => live.current.lineInfo(i),
       ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: true, className: 'v7-ladder' })),
       onSummary: (s) => {
