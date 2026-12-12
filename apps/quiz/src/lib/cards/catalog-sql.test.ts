@@ -197,6 +197,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '142-photo-data-1.sql')) ? ['142-photo-data-1.rollback.sql', '142-photo-data-1.sql'] : []),
       // CARDS-LADDER-6 (owner, 2026-12-10): 143, every active idol its six editions, every active group its Gold
       ...(existsSync(path.join(CARDS_SQL, '143-ladder6.sql')) ? ['143-ladder6.rollback.sql', '143-ladder6.sql'] : []),
+      // 143b (2026-12-12): the two subjects 143 left alone because 142 had refused a pending photo of each
+      ...(existsSync(path.join(CARDS_SQL, '143b-ladder6.sql')) ? ['143b-ladder6.rollback.sql', '143b-ladder6.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {

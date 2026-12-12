@@ -491,6 +491,16 @@ Verify lines (also in the file header; the counts are on the export of 2026-12-1
 8. No photo on two editions of one subject (standard cards), panorama photo equals its first card photo, no age-locked entity with a card in the packs, no owned card without a catalog row: expect 0 each.
 9. The log table exists, RLS on, no select for anon.
 
+## 143b: Seungkwan and The8 (2026-12-12)
+
+The owner applied 143 on the production of 2026-12-12: 109 subjects of 111, 173 new cards (1264 to 1436), 107 zoom rows. Two subjects were left alone.
+
+- Cause: 143 was planned on the export of 2026-12-10, before 142. 142 refused the pending photos 1020 (Seungkwan) and 1165 (The8), two duo photos with no card and no file. The rows of both subjects no longer matched the export, so the guard of 143 left them alone, as it must.
+- The plan never used these two photos, so the two units of 143 stand. `143b-ladder6.sql` takes them word for word and only expects the two photos refused. It writes in the same log table.
+- It gives 5 cards: Seungkwan Gold and Full Art, The8 Era, Gold and Full Art (1437 to 1441). Both idols reach six editions.
+- Proof (`ladder6b.test.ts`, PGlite on the export): 142, then 143 gives exactly what the owner saw (109 applied, 2 left alone, 173 cards, 107 zoom rows), then 143b gives the 5 cards, a second run changes nothing, its rollback gives the state after 143 back, and the 5 cards enter the packs once their files are cut.
+- The files: `docs/pending-migrations/cards/143b-ladder6.sql` (the Verify lines are in its header) and `143b-ladder6.rollback.sql`. The owner applies it after a backup, outside 23:50 to 00:30 UTC, then runs Cards publish again. `lot9/photos.json` already lists the 5 photos.
+
 ## The owner's publish steps (after the SQL)
 
 The new photos have no file yet, so their cards enter the packs only after the publish workflow has cut them. The workflow finds each new photo through `docs/design/cards/data/lot9/photos.json` (219 entries by source page: url, sha1, author, licence, date, focal point, slot, zoom).
