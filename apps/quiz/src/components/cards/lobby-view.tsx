@@ -310,7 +310,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       <section className="boost" aria-labelledby="t-boost">
         <div className="boost-head"><h2 className="h2" id="t-boost">Can&apos;t wait?</h2><span>Three ways to get more</span></div>
         <div className="tiles">
-          {guest && (ads.enabled || c.fixture) ? (
+          {/* Nothing offers a rewarded ad before Google approved H5 Games Ads (ads.rewarded); a signed-in player sees the tile once an ad is there to watch. */}
+          {guest && (ads.rewarded || (c.fixture && !ads.enabled)) ? (
             <div className="tile ad" id="tile-ad">
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
@@ -320,8 +321,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <div className="t-act"><button type="button" className="btn-ad" onClick={() => signIn({ title: 'Sign in to watch an ad', sub: 'Shards belong to your account.' })}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Sign in to watch</span></button></div>
             </div>
           ) : null}
-          {ready && w && w.adsEnabled ? (
-            <div className="tile ad" id="tile-ad">
+          {ready && w && w.adsEnabled && (ads.rewarded || (c.fixture && !ads.enabled)) ? (
+            <div className="tile ad" id="tile-ad" hidden={ads.rewarded === true && adsLeft > 0 && !adReady}>
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>

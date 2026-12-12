@@ -19,7 +19,7 @@ import { SHARD_PACK_COST } from './rules';
 import { KC } from '@/lib/kpopcards/contract';
 
 import {
-  AD_BOX_LINE, AD_BOX_NONE, AD_COPY, adCopy, AD_BOX_SIGNED_OUT, AD_INTRO_BODY, AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_KEPT_CHIP, AD_KEPT_PACK_LINE, AD_PILL_CHIP, AD_TOAST_CAP, AD_TOAST_GRANTED, AD_TOAST_SOON, adLeftLine, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, cmpSrc, createRewardController, isKnownMinor,
+  AD_BOX_LINE, AD_BOX_NONE, AD_COPY, adCopy, AD_BOX_SIGNED_OUT, AD_INTRO_BODY, AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_KEPT_CHIP, AD_KEPT_PACK_LINE, AD_PILL_CHIP, AD_TOAST_CAP, AD_TOAST_GRANTED, AD_TOAST_SOON, adLeftLine, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, ATTR_AGE_TREATMENT, createRewardController, isKnownMinor,
   scriptAttributes,
 } from './ads';
 
@@ -103,7 +103,7 @@ describe('R2 the player chooses to watch: a screen before each ad says "Watch an
     expect(src).toContain('onClick={onClose}');
     expect(src).toContain('onClose={close}');
     expect(src.match(/\.click\(\)/g)).toHaveLength(1);
-    expect(src.slice(src.indexOf('const watch = useCallback'), src.indexOf('if (!ctx.enabled || state'))).toContain('ctl.current?.agree(); void ctl.current?.click()');
+    expect(src.slice(src.indexOf('const watch = useCallback'), src.indexOf('if (!ctx.enabled || !shown'))).toContain('ctl.current?.agree(); void ctl.current?.click()');
   });
   it('a click without the player\'s yes does nothing: no ticket, no ad; the yes is good for one ad only', async () => {
     const s = setup();
@@ -208,17 +208,32 @@ describe('R6 one consent tool only: Google\'s (TCF)', () => {
     const hits = files(SRC, isSource).filter((f) => vendors.test(readFileSync(f, 'utf8')));
     expect(hits.map((f) => path.relative(SRC, f))).toEqual([]);
   });
-  it('the only CMP address is Google\'s Funding Choices, and the TCF API is read in one component', () => {
-    const ctx = adsContext(ENV_ON, 'FR', 'hub');
-    expect(cmpSrc(ctx)).toBe('https://fundingchoicesmessages.google.com/i/pub-1234567890123456?ers=1');
+  // Owner's note of 2026-12-12: Google's page (developers.google.com/funding-choices/fc-api-docs) says the AdSense code already on the page shows the message
+  // published in AdSense. The separate script this layer loaded is gone; the message still is the only consent tool, and an ad still waits for its answer.
+  it('no consent script of ours: the AdSense code carries the message, and the TCF API is read in one component', () => {
+    expect(files(SRC, isSource).filter((f) => /fundingchoicesmessages/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f))).toEqual([]);
     const users = files(SRC, isSource).filter((f) => /__tcfapi/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f));
     expect(users).toEqual(['components/cards-bridge/ads-client.tsx']);
   });
-  it('the CMP loads in every country (Google decides who sees a message), and an ad waits for its answer in the consent regions', () => {
-    expect(cmpSrc(adsContext(ENV_ON, 'JP', 'hub'))).not.toBeNull();
+  it('the AdSense code loads in every country (Google decides who sees a message), and in the consent regions every ad request is paused before the script and until the answer', () => {
+    for (const c of ['FR', 'JP', null]) expect(scriptAttributes(adsContext(ENV_ON, c, 'hub')), String(c)).not.toBeNull();
     expect(adsContext(ENV_ON, 'FR', 'hub').consentRequired).toBe(true);
+    expect(adsContext(ENV_ON, null, 'hub').consentRequired).toBe(true);
     const src = read('components/cards-bridge/ads-client.tsx');
-    expect(src.slice(src.indexOf('export function useAdConsent'), src.indexOf('function useAdScript'))).not.toMatch(/if \(!ctx\.consentRequired\) \{ setOk\(true\); return; \}/);
+    const consent = src.slice(src.indexOf('export function useAdConsent'), src.indexOf('function useAdScript'));
+    expect(consent).not.toMatch(/if \(!ctx\.consentRequired\) \{ setOk\(true\); return; \}/);
+    const pause = consent.indexOf('if (ctx.consentRequired) q.pauseAdRequests = 1;');
+    expect(pause).toBeGreaterThan(0);
+    expect(consent.indexOf('q.requestNonPersonalizedAds = 1;')).toBeGreaterThan(0);
+    expect(consent.indexOf('addScript(attrs)')).toBeGreaterThan(pause);
+    expect(consent).not.toContain('pauseAdRequests = 0');
+    // The requests resume in one place, after the test of the answer; the H5 preload and the unit come after it too.
+    const run = src.slice(src.indexOf('function useAdScript'), src.indexOf('async function post('));
+    const gate = run.indexOf('if (!allowed) { if (ctx.consentRequired) q.pauseAdRequests = 1; return; }');
+    expect(gate).toBeGreaterThan(0);
+    for (const later of ['q.pauseAdRequests = 0;', 'w.adConfig({', 'setLoaded(true)']) expect(run.indexOf(later), later).toBeGreaterThan(gate);
+    expect(src.match(/pauseAdRequests = 0/g)).toHaveLength(1);
+    expect(run).toContain('return loaded && allowed;');
   });
 });
 
@@ -242,10 +257,11 @@ describe('R8 a player the site KNOWS to be under 18 is tagged (no personalised a
   it('a known minor is tagged under age on the tag and never personalised, even with every consent', () => {
     const minor = adsContext(ENV_ON, 'FR', 'hub', { knownMinor: true });
     expect(scriptAttributes(minor)![ATTR_UNDER_AGE]).toBe('1');
+    expect(scriptAttributes(minor)![ATTR_AGE_TREATMENT]).toBe('1');
     expect(adPersonalisation({ gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true, '3': true, '4': true } } }, { knownMinor: minor.knownMinor })).toBe('non_personalised');
   });
   it('an adult, an unknown age and every country carry no under age tag', () => {
-    for (const c of ['FR', 'US', 'JP', null]) expect(ATTR_UNDER_AGE in scriptAttributes(adsContext(ENV_ON, c, 'hub'))!, String(c)).toBe(false);
+    for (const c of ['FR', 'US', 'JP', null]) for (const t of [ATTR_UNDER_AGE, ATTR_AGE_TREATMENT]) expect(t in scriptAttributes(adsContext(ENV_ON, c, 'hub'))!, String(c)).toBe(false);
   });
   it('isKnownMinor: under 18 in whole years only; an age the site does not hold is not a minor', () => {
     expect(isKnownMinor(17)).toBe(true);
@@ -283,11 +299,10 @@ describe('R9 the flags off give nothing: no script, no CMP, no tag, no button, n
     ['both flags, a malformed publisher id', { NET_CARDS_ADS: '1', NEXT_PUBLIC_NET_CARDS_ADS: '1', NEXT_PUBLIC_ADSENSE_PUB_ID: 'pub-1234567890123456' }],
     ['the publisher id alone (the verification variable never turns ads on)', { NEXT_PUBLIC_ADSENSE_PUB_ID: 'ca-pub-1234567890123456' }],
   ];
-  it.each(offs)('%s: disabled, no script attributes, no CMP address, nothing rendered', (_n, env) => {
+  it.each(offs)('%s: disabled, no script attributes, nothing rendered', (_n, env) => {
     const c = adsContext(env, 'FR', 'hub');
     expect(c.enabled).toBe(false);
     expect(scriptAttributes(c)).toBeNull();
-    expect(cmpSrc(c)).toBeNull();
     expect(renderToStaticMarkup(createElement(RewardedAdButton, { ctx: c, onGranted: () => undefined }))).toBe('');
     expect(renderToStaticMarkup(createElement(BinderBanner, { ctx: c }))).toBe('');
   });
@@ -295,7 +310,7 @@ describe('R9 the flags off give nothing: no script, no CMP, no tag, no button, n
     expect(adsContext(ENV_ON, 'FR', 'kpop').enabled).toBe(false);
     expect(adsContext(ENV_ON, 'FR', 'anime').enabled).toBe(false);
   });
-  it('no layout, page or head loads the ad script or the CMP by itself: only lib/cards/ads.ts holds their addresses (ads-client.tsx writes the tag from them)', () => {
+  it('no layout, page or head loads the ad script by itself: only lib/cards/ads.ts holds their addresses (ads-client.tsx writes the tag from them)', () => {
     const hits = files(SRC, (f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f)).filter((f) => /googlesyndication|fundingchoices|adsbygoogle\.js/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f));
     expect(hits).toEqual(['lib/cards/ads.ts']);
   });

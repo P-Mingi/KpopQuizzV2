@@ -70,9 +70,9 @@ describe('each claim is true of the code', () => {
   const ads = read('lib/cards/ads.ts');
   const client = read('components/cards-bridge/ads-client.tsx');
 
-  it('AdSense and the certified consent tool through TCF: no ad request before the answer in the consent regions or when the country is unknown', () => {
+  it('AdSense and its certified consent message through TCF: no ad request before the answer in the consent regions or when the country is unknown', () => {
     expect(ads).toContain('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
-    expect(ads).toContain("https://fundingchoicesmessages.google.com/i/");
+    expect(client).toContain('if (ctx.consentRequired) q.pauseAdRequests = 1;');
     expect(ads).toContain('country === null || CONSENT_COUNTRIES.includes(country)');
     for (const c of ['GB', 'CH', 'FR', 'IS', 'LI', 'NO']) expect(ads).toContain(`'${c}'`);
     expect(client).toContain('__tcfapi');
@@ -82,7 +82,7 @@ describe('each claim is true of the code', () => {
   it('a refusal means no ad request and no button', () => {
     expect(ads).toContain("if (!tc) return false;");
     expect(ads).toContain("tc.purpose?.consents?.['1'] === true");
-    expect(client).toContain("if (!ctx.enabled || state === 'hidden') return null;");
+    expect(client).toContain("if (!ctx.enabled || !shown) return null;");
   });
 
   // Owner, 2026-11-20 (lot LAUNCH-POLISH): no general teen tagging. No country is marked child directed; only a player the site knows to be under 18
@@ -90,7 +90,7 @@ describe('each claim is true of the code', () => {
   it('no country is marked child directed; only a player known to be under 18 is tagged under the age of consent', () => {
     expect(ads).not.toContain("country === 'US'");
     expect(ads).not.toContain('ATTR_CHILD_DIRECTED');
-    expect(ads).toContain("if (ctx.knownMinor) a[ATTR_UNDER_AGE] = '1';");
+    expect(ads).toContain("if (ctx.knownMinor) { a[ATTR_AGE_TREATMENT] = '1'; a[ATTR_UNDER_AGE] = '1'; }");
   });
 
   it('the site asks no age: nothing in the cards or the ads code reads an age or a birth date of the player', () => {

@@ -472,6 +472,7 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .adslot b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
 /* the real banner: a visible label, and at least 48px (56px here) between the page buttons and the box, label included */
 .bvc .ad-banner{margin-top:56px;text-align:center}
+.bvc .ad-banner[hidden],.bvc .tile[hidden]{display:none}
 .bvc .ad-banner-lbl{display:block;margin-bottom:6px;font-size:12px;line-height:16px;letter-spacing:.06em;color:var(--txt2)}
 /* ---------- detail ---------- */
 .bvc .dt{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;overflow:auto;background:rgba(26,23,20,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}

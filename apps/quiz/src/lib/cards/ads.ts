@@ -10,9 +10,15 @@
 //                   breakStatus: notReady, timeout, invalid, error, noAdPreloaded, frequencyCapped, ignored, other, dismissed, viewed.
 //   /apis/adconfig  adConfig({ preloadAdBreaks: 'on' | 'auto', sound: 'on' | 'off', onReady() }); preloadAdBreaks can be set once.
 //   /docs/preload-ads  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-..." crossorigin="anonymous">
-// NOT confirmed by a page I could fetch (404 on the guessed pages): the exact data attribute that marks ad requests as for a user under the age of
-// consent, the test-mode attribute and the CMP script address. They are isolated in the three constants below for the owner to check against his AdSense
-// console.
+// Names confirmed on Google's own pages (read again on 2026-12-12):
+//   support.google.com/adsense/answer/9955214   the H5 tag: data-adbreak-test="on" (test mode) and data-tag-for-under-age-of-consent="1".
+//   support.google.com/adsense/answer/9009582   data-tag-for-age-treatment (1 child, 2 teen) replaces the two older age tags, "in every tag"; with an old and
+//                                               a new one together, Google applies the most conservative treatment.
+//   developers.google.com/funding-choices/fc-api-docs   the AdSense code already on the page shows the European message once it is published in the AdSense
+//                                               console: no tag to add (only the ad blocking recovery message needs one). So no consent script of ours.
+//   support.google.com/adsense/answer/9042142   adsbygoogle.pauseAdRequests = 1 holds every ad request while the visitor answers the message, 0 resumes.
+//   support.google.com/adsense/answer/10762946  data-ad-status on the unit: "filled", "unfilled" or "unfill-optimized".
+//   support.google.com/adsense/answer/1705831   H5 Games Ads (the rewarded ad) is "a by-application product": see CARDS_H5_ADS below.
 
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
@@ -21,14 +27,13 @@ import { AD_SHARDS } from './rules';
 import type { AdReward } from './ad-reward';
 
 export const AD_SCRIPT_BASE = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
-/** Unconfirmed attribute names (see above). One place to change. */
+/** The age tags, for a player the site KNOWS to be under 18 only. The current one goes in every tag; the older one stays on the H5 script tag, because the
+ *  H5 page documents that one only. Value 1 (child) is the most protective, and what Google calls equivalent to the older tag. */
+export const ATTR_AGE_TREATMENT = 'data-tag-for-age-treatment';
 export const ATTR_UNDER_AGE = 'data-tag-for-under-age-of-consent';
 export const ATTR_TEST = 'data-adbreak-test';
 /** Documented AdSense attribute: with no consent signal at all the request is non personalised. */
 export const ATTR_NPA_UNKNOWN = 'data-npa-on-unknown-consent';
-export const CMP_BASE = 'https://fundingchoicesmessages.google.com/i/';
-/** The three values the owner checks against his AdSense console before NET_CARDS_ADS goes on (review 1 finding 14, docs/o1/requests/CARDS.md). */
-export const UNCONFIRMED_FOR_OWNER: readonly string[] = [ATTR_UNDER_AGE, ATTR_TEST, CMP_BASE];
 
 export const SLOT_RE = /^\d{6,20}$/;
 
@@ -115,6 +120,9 @@ export interface AdsContext {
   knownMinor: boolean;
   consentRequired: boolean;
   test: boolean;
+  /** Google approved H5 Games Ads for this account (CARDS_H5_ADS=1, set by the owner). Absent or false: no rewarded ad is ever asked for, and nothing on a
+   *  screen offers one. The banner does not depend on it. */
+  rewarded?: boolean;
 }
 
 export interface AdsEnv {
@@ -123,6 +131,7 @@ export interface AdsEnv {
   NEXT_PUBLIC_ADSENSE_PUB_ID?: string | undefined;
   NEXT_PUBLIC_CARDS_BANNER_SLOT?: string | undefined;
   NEXT_PUBLIC_CARDS_ADS_TEST?: string | undefined;
+  CARDS_H5_ADS?: string | undefined;
 }
 
 const on = (v: string | undefined): boolean => v === '1' || v === 'true';
@@ -141,15 +150,17 @@ export const consentRequired = (country: string | null): boolean => country === 
 export function adsContext(env: AdsEnv, countryHeader: string | null | undefined, site: string, opts: { knownMinor?: boolean } = {}): AdsContext {
   const country = normalizeCountry(countryHeader);
   const client = parseAdsenseAccount(env.NEXT_PUBLIC_ADSENSE_PUB_ID)?.client ?? null;
+  const enabled = site === 'hub' && on(env.NET_CARDS_ADS) && on(env.NEXT_PUBLIC_NET_CARDS_ADS) && client !== null;
   const slot = SLOT_RE.test(env.NEXT_PUBLIC_CARDS_BANNER_SLOT ?? '') ? env.NEXT_PUBLIC_CARDS_BANNER_SLOT! : null;
   return {
-    enabled: site === 'hub' && on(env.NET_CARDS_ADS) && on(env.NEXT_PUBLIC_NET_CARDS_ADS) && client !== null,
+    enabled,
     client,
     bannerSlot: slot,
     country,
     knownMinor: opts.knownMinor === true,
     consentRequired: consentRequired(country),
     test: on(env.NEXT_PUBLIC_CARDS_ADS_TEST),
+    rewarded: enabled && on(env.CARDS_H5_ADS),
   };
 }
 
@@ -157,16 +168,25 @@ export function adsContext(env: AdsEnv, countryHeader: string | null | undefined
 export function scriptAttributes(ctx: AdsContext): Record<string, string> | null {
   if (!ctx.enabled || !ctx.client) return null;
   const a: Record<string, string> = { src: `${AD_SCRIPT_BASE}?client=${ctx.client}`, crossorigin: 'anonymous', 'data-ad-client': ctx.client, [ATTR_NPA_UNKNOWN]: 'true' };
-  if (ctx.knownMinor) a[ATTR_UNDER_AGE] = '1';
+  if (ctx.knownMinor) { a[ATTR_AGE_TREATMENT] = '1'; a[ATTR_UNDER_AGE] = '1'; }
   if (ctx.test) a[ATTR_TEST] = 'on';
   return a;
 }
 
-/** The address of Google's certified CMP (Funding Choices) for this publisher, or null. */
-export function cmpSrc(ctx: AdsContext): string | null {
-  if (!ctx.enabled || !ctx.client) return null;
-  return `${CMP_BASE}${ctx.client.replace(/^ca-/, '')}?ers=1`;
+/** The attributes of the binder banner (one display unit), or null without a publisher id or a slot id. It does not need H5 Games Ads. */
+export function bannerAttributes(ctx: AdsContext): Record<string, string> | null {
+  if (!ctx.enabled || !ctx.client || !ctx.bannerSlot) return null;
+  const a: Record<string, string> = { 'data-ad-client': ctx.client, 'data-ad-slot': ctx.bannerSlot, 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' };
+  if (ctx.knownMinor) a[ATTR_AGE_TREATMENT] = '1';
+  if (ctx.test) a['data-adtest'] = 'on';
+  return a;
 }
+
+/** What the unit answered (data-ad-status). An empty answer hides the box and its label, and so does no answer after BANNER_WAIT_MS (a site that is not ready
+ *  yet, a blocked script): no "Advertisement" over nothing. A late "filled" shows them again. */
+export const BANNER_WAIT_MS = 8000;
+export type BannerState = 'waiting' | 'filled' | 'empty';
+export const bannerState = (status: string | null): BannerState => (status === null ? 'waiting' : status === 'filled' ? 'filled' : 'empty');
 
 /** The slice of the IAB TCF v2 `tcData` this layer reads. */
 export interface TcData { gdprApplies?: boolean; eventStatus?: string; purpose?: { consents?: Record<string, boolean> } }
@@ -244,9 +264,10 @@ export function createRewardController(d: RewardDeps): { probe: () => void; agre
         },
         adDismissed: () => { ticket = null; },
         adBreakDone: () => {
-          // Never offered (no ad available, capped, not ready): hide. Offered and then shown or dismissed: look for the next one.
+          // Never offered (notReady, noAdPreloaded, frequencyCapped and the others: no approval yet, no ad, not ready): hide. Offered, then viewed, dismissed or
+          // failed while showing (error, timeout, other: neither adViewed nor adDismissed came, so the ticket is dropped and nothing is given): look for the next one.
           if (!offered) { busy = false; d.onState('hidden'); return; }
-          if (show === null && ticket === null) { busy = false; probe(); }
+          if (show === null) { ticket = null; busy = false; probe(); }
         },
       });
     } catch {
