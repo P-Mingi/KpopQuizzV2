@@ -4,23 +4,15 @@
 // (with its source) or the question. No birth date, no age, no group logo, no member under 18 is ever printed here.
 import '@/styles/cards/cards-new-types.css';
 
-import { RARITY_LABEL } from '@/lib/cards/rules';
-import { nameSize, paletteFor } from '@/lib/cards/ui-palette';
+import { paletteFor } from '@/lib/cards/ui-palette';
 import { VARIANT_LABEL, factFor, quizFor } from '@/lib/kpopcards/new-types-data';
 
+import { artOf } from './card-art';
+import { EditionFace, eraYear, faceVars } from './card-face';
+
+import type { FaceArt } from './card-face';
 import type { CardFaceProps } from './card-face-ext';
 import type { SlimCard } from '@/lib/cards/ui-types';
-
-type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
-
-function Photo({ card }: { card: SlimCard }): React.ReactElement | null {
-  const img = card.img;
-  if (!img) return null;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="c-photo" src={img.src} srcSet={img.srcSet ?? undefined} sizes={img.srcSet ? '320px' : undefined} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: `${card.fx}% ${card.fy}%` }} />
-  );
-}
 
 /** What the art area holds, by type. */
 function ArtBody({ card, missing }: { card: SlimCard; missing: boolean }): React.ReactElement {
@@ -44,7 +36,7 @@ function ArtBody({ card, missing }: { card: SlimCard; missing: boolean }): React
       </span>
     );
   }
-  return <Photo card={card} />;
+  return <></>;
 }
 
 /** The meta line under the name. */
@@ -57,30 +49,21 @@ function metaOf(card: SlimCard): string {
   }
 }
 
-/** The face of a card of a new type. `card.variant` is set (card-art.tsx only calls a registered face for a card that has one). */
+/** The face of a card of a new type, in the edition's own frame (card-face.tsx). `card.variant` is set (card-art.tsx only calls a registered face for a card that has one). */
 export function TypesFace({ card, className, numberLine, missing }: CardFaceProps): React.ReactElement {
   const v = card.variant ?? 'fact';
   const p = paletteFor(card.entity);
-  const label = VARIANT_LABEL[v];
+  const note = v === 'fact' || v === 'quiz';
+  const base = artOf(card);
+  const art: FaceArt = note ? { photo: () => null, drawn: <><i className="c-bg" /><ArtBody card={card} missing={missing === true} /></> } : base;
   return (
-    <div className={`card r-${card.rarity} ed-${card.edition} k-${card.kind} kcu-types kcu-t-${v}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={{ '--a': p.a, '--b': p.b, '--c': p.c } as Vars} data-variant={v}>
-      <div className="c-in">
-        <div className="c-art">
-          <i className="c-bg" />
-          <ArtBody card={card} missing={missing === true} />
-          <i className="c-foil" />
-          <span className="kcu-t-sticker">{label}</span>
-        </div>
-        <div className="c-plate">
-          <b className="c-name" style={{ '--nf': `${nameSize(card.name)}cqi` } as Vars}>{card.name}</b>
-          <div className={`c-rar rc-${card.rarity}`}><span>{RARITY_LABEL[card.rarity]}</span>{missing ? <b className="c-miss">Missing</b> : null}</div>
-          <div className="c-meta">
-            <span>{metaOf(card)}</span>
-            <span className={`c-no${numberLine ? ' c-no-s' : ''}`}>{numberLine ?? card.num.slice(4)}</span>
-          </div>
-        </div>
-        <i className="c-frame" /><i className="c-sheen" /><i className="c-glare" />
-      </div>
+    <div className={`card kb-card r-${card.rarity} ed-${card.edition} k-${card.kind} kcu-types kcu-t-${v}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={faceVars(p, card.fx, card.fy, card.name)} data-variant={v} data-fx={card.fx} data-fy={card.fy}>
+      <EditionFace
+        rarity={card.rarity} fx={card.fx} fy={card.fy} art={art} missing={missing === true} chip={<span className="kcu-t-sticker">{VARIANT_LABEL[v]}</span>}
+        year={card.rarity === 'SR' ? eraYear(card) : null}
+        text={{ name: card.name, meta: metaOf(card), numLong: numberLine ?? card.num, numShort: numberLine ?? card.num.slice(4), rate: card.rarity === 'L' ? card.rate : undefined }}
+      />
+      <i className="c-sheen" />
     </div>
   );
 }
