@@ -268,6 +268,9 @@ const nextConfig: NextConfig = {
         source: '/((?!embed/).*)',
         headers: frameSelfHeaders(),
       },
+      // SEO-2 T-10: the passport, sign-in and session answers keep Referrer-Policy: no-referrer (docs/o1/contracts/apis.md 1.1 rule 2); their routes set it
+      // themselves, and these rules come after the one above so that a later matching rule wins whatever order the platform applies them in.
+      ...noReferrerRules(),
       // COMMUNITY-1 (plan 17.10, lane CMC, committed by ORCH): the community pages keep the frame policy and forbid any video from another origin
       // (GIFs are loaded through our own /api/community/gifs/m/ route, never from a provider). Listed after the general rule so these values win
       // for their paths. On the anime build the base path is added by Next ('/anime/community'). No img-src change, nothing added for any GIF host.

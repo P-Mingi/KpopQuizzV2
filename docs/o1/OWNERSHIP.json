@@ -50,6 +50,12 @@
       "CMB",
       "CMC",
       "CMD"
+    ],
+    "5": [
+      "SEO2",
+      "BOG1",
+      "BOG2",
+      "INSTA"
     ]
   },
   "ORCH": [
@@ -587,5 +593,31 @@
     "apps/quiz/e2e/community/**",
     "apps/quiz/e2e/fixtures/gifs/**",
     "docs/community/**"
+  ],
+  "SEO2": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/ux-v1/p5.spec.ts",
+    "apps/quiz/e2e/ux-v12/a1.spec.ts",
+    "apps/quiz/e2e/ux-v12/community-posts.spec.ts",
+    "apps/quiz/e2e/ux-v12/g5.spec.ts",
+    "scripts/verse/02-wikidata-backfill.mjs",
+    "scripts/apply-idol-images.ts",
+    "docs/design/ux-dashboard-v1/v11/reports/P5/sample-draft.mjs",
+    "apps/quiz/public/*.txt",
+    "docs/seo/**",
+    "apps/quiz/e2e/o1/SEO2/**",
+    "docs/o1/reports/SEO2/**",
+    "docs/pending-migrations/multisite/launch/L*-seo2-*",
+    "docs/o1/requests/SEO2.md"
+  ],
+  "INSTA": [
+    "apps/quiz/src/**",
+    "apps/quiz/scripts/insta/**",
+    "apps/quiz/scripts/trace-guard.mts",
+    "apps/quiz/public/insta/**",
+    "apps/quiz/e2e/o1/INSTA/**",
+    "docs/insta/**",
+    "docs/pending-migrations/insta/**",
+    "docs/o1/contracts/flags-env.md"
   ]
 }
