@@ -29,7 +29,7 @@ export function animeHowItems(): readonly HowItem[] {
     {
       id: 'make',
       q: 'Can you make your own quiz?',
-      a: 'Yes. Sign in with a free account, choose a quiz type, add your questions and publish. Every quiz is made by a fan, and mistakes can be reported.',
+      a: 'Yes. Sign in with a free account, choose a quiz type, add your questions and publish. Quizzes are made by fans and by the labelled Team accounts, and you can report a mistake on any of them.',
     },
   ];
 }
