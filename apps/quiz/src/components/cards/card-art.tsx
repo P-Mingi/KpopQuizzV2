@@ -2,6 +2,7 @@
 // Server-safe: no hook, no state. The finishes (silver keyline, spotlight beams, holo film, era, gold foil, full art) are CSS, in
 // styles/cards/cards-art.css, keyed by the classes ed-* and k-*. A card with a photo (an idol or a group) shows it as a cover crop at its
 // focal point; a card without one (an event, a subject whose photo is not readable) keeps the drawn figure.
+import { CardBakeMount } from './card-bake-mount';
 import '@/styles/cards/cards-face-tex.css';
 import '@/styles/cards/cards-face.css';
 
@@ -30,6 +31,8 @@ export function Ico({ name, className = 'ico' }: { name: string; className?: str
 /** The symbols the pages use, drawn once per page. */
 export function CardsSprite(): React.ReactElement {
   return (
+    <>
+    <CardBakeMount />
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
         {/* The ladder gems: the Stage steel, the Gold ingot and the Full Art prism, on the dark plate and on the light sheet. */}
@@ -60,6 +63,7 @@ export function CardsSprite(): React.ReactElement {
         <symbol id="bvc-i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></symbol>
       </defs>
     </svg>
+    </>
   );
 }
 
