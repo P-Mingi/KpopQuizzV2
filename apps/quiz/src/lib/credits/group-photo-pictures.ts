@@ -1,6 +1,7 @@
 // SEO-2 P1 (rulebook 0 and 6.5: CC-licensed images only with a visible credit; CR-021 of 2026-11-02: /credits is the one place a credit is
-// printed). The group photos kpopquiz.org shows are the Wikimedia Commons files of group-photo-credits.ts (groupPhotoUrl serves no other
-// since SEO-2 A7-04), all CC BY or CC BY-SA. Their credits live in the code, not in the stored rows /credits reads, so the page never listed
+// printed). The group photos kpopquiz.org shows are the Wikimedia Commons files of group-photo-credits.ts (groupPhotoUrl puts them
+// first), all CC BY or CC BY-SA, and the 33 group files of public/idols, whose source is not recorded and which are not credited here.
+// The Commons credits live in the code, not in the stored rows /credits reads, so the page never listed
 // them: this module turns each one the site actually serves into a line of the Groups section. Pure, no import of a read: the caller passes
 // the names of the groups table (rule 2.5), and a group it does not name is left out. Both sites list them: kpopquiz.org, and the hub since
 // the owner's answer of 2026-12-07 (SEO-2A answers point 5, R2-08: the hub home shows them too; names read by ./kpop-group-names.ts).
