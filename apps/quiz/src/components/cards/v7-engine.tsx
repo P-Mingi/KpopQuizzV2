@@ -593,8 +593,10 @@ export class Engine {
     const glow = $('.rc-glow', rc);
     const aura = $('.rc-aura', rc);
     const card = rc.querySelector('.v7-front .card') as HTMLElement;
-    if (G.topCard) G.topCard.classList.remove('v7-live');
-    G.topCard = card; card.classList.add('v7-live');
+    if (G.topCard) G.topCard.classList.remove('v7-live', 'kb-live', 'kb-lit', 'kb-blend');
+    // Only the one foreground card moves: it alone gets the live hints (will-change, and the Holo blend with its alpha fallback in the face css).
+    G.topCard = card; card.classList.add('v7-live', 'kb-live', 'kb-lit');
+    if (c.r === 'R') card.classList.add('kb-blend');
     rc.classList.add('v7-top');
     this.n.app.style.setProperty('--tone', TONE[c.r]);
     this.n.tint.style.setProperty('--tc', TONE[c.r]);
@@ -932,6 +934,7 @@ export class Engine {
     const tok = G.token;
     const ri = RI(c.r);
     const doAfter = (): void => {
+      G.topCard?.classList.remove('kb-live', 'kb-lit', 'kb-blend');
       G.shown = false; G.phase = 'leaving'; G.dragCard = null; G.topCard = null;
       this.core.cancel();
       this.n.label.innerHTML = '';

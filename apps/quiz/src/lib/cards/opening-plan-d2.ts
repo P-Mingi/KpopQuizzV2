@@ -143,7 +143,8 @@ export function copyFate(x: CopyRow): Fate {
 
 /** "1 in N cards" for an edition, from the real odds in percent (rules.ts ODDS). `odds` overrides it with the catalog's own rate when known (a Full Art). */
 export function oneIn(r: Rarity, odds?: number | null): number {
-  const p = odds && odds > 0 ? odds : ODDS[r];
+  // `odds` is the published Full Art odds (the server's table can move it): it never changes the line of another edition.
+  const p = r === 'L' && odds && odds > 0 ? odds : ODDS[r];
   return Math.max(1, Math.round(100 / p));
 }
 /** The rarity line of Holo and up: "Gold, 1 in 83 cards". null below Holo (a Standard and a Stage card show their name only). */

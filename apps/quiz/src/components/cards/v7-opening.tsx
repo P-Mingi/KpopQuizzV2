@@ -13,6 +13,7 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { meetIdol } from '@/lib/cards/kc-idol';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
+import { Gem } from './card-art';
 import { EditionLadder } from './edition-ladder';
 import { groupInks, themeInks } from './pack-inks';
 import { firstLine, headline, ladderAt, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
@@ -199,7 +200,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
         <div className="v7-sum v7-sum-text" style={{ '--sumTitleY': `${sum.vars.titleY}px`, '--sumTotY': `${sum.vars.totY}px`, '--sumActY': `${sum.vars.actY}px` } as React.CSSProperties}>
           <h2 className="v7-sum-title">
             <span className="v7-sum-line">
-              {head.chip ? <span className={`v7-tag v7-t-${head.chip} v7-ed`}><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href={`#bvc-g-${head.chip}`} /></svg>{LABEL[head.chip]}</span> : null}
+              {head.chip ? <span className={`v7-tag v7-t-${head.chip} v7-ed`}><Gem r={head.chip} />{LABEL[head.chip]}</span> : null}
               <span className="v7-sum-name">{head.title}</span>
             </span>
             <small className="v7-sum-sub">{head.sub}</small>
