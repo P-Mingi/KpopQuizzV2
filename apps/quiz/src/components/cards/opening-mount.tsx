@@ -21,11 +21,9 @@ import { isError } from '@/lib/cards/ui-api';
 
 import { useCards } from './cards-provider';
 import { markDemoUsed, demoUsed } from './demo-store';
-import { PackOpening } from './pack-opening';
-import { useUpgrade } from './use-upgrade';
 import { PackOpeningV7 } from './v7-opening';
 import type { OpeningCardV7 } from './v7-opening';
-import type { OpeningSource } from './pack-opening';
+import type { OpeningSource } from './opening-types';
 
 import type { ThemeId } from '@/lib/kpopcards/contract';
 import type { OpenSpec } from '@/lib/cards/kc-open';
@@ -41,7 +39,6 @@ interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; ext
 
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
-  const v7 = useUpgrade().v7Opening;
   const { status, api, kc, catalog, toast, now } = c;
   const router = useRouter();
   const signIn = useSignIn();
@@ -106,8 +103,8 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
   const faRate = catalog.cards.find((x) => x.rate)?.rate;
   const extra = { look, packs: spec.kind === 'theme' ? spec.packs : 1, ...dealt.extra, fullArtOdds: faRate ? Number.parseFloat(faRate) : null };
   // The opening sits in the `.bvc` root, OUTSIDE `.kc-main`: while it is open the page area is hidden (visibility), so inside it nothing would show.
-  // CARDS-UPGRADE-1: NET_CARDS_V7_OPENING picks the opening; off, it is the one of today, untouched.
-  const Opening = (v7 ? PackOpeningV7 : PackOpening) as typeof PackOpeningV7;
+  // CARDS-DESIGN-2: the new opening is THE opening, whatever NET_CARDS_V7_OPENING says (the flag keeps only its other meaning: the automatic shards).
+  const Opening = PackOpeningV7;
   return createPortal(
     <Opening
       cards={dealt.cards as OpeningCardV7[]} source={dealt.source} {...extra}

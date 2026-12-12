@@ -59,7 +59,7 @@ describe('scenario: golden pack and Gold', () => {
     expect(warnOf(rars)).toBe('UR'); expect(bestIndex(rars)).toBe(4);
     expect(summaryOrder(rars)).toEqual({ order: [0, 1, 4, 2, 3], bestPos: 2 });
   });
-  it('the Gold guarantee joins the tags', () => { expect(cardTags(row('UR', { pity: true }), false).map((t) => t.text)).toEqual(['Gold', 'New', 'Gold guarantee']); });
+  it('the Gold guarantee joins the tags', () => { expect(cardTags(row('UR', { pity: true }), false).map((t) => t.text)).toEqual(['Gold', 'Gold guarantee']); });
 });
 describe('scenario: Full Art and the Full Art guarantee', () => {
   it('warns L; the guarantee card says so and the odds chip is the same as today', () => {
@@ -78,7 +78,7 @@ describe('scenario: copies, all copies, wished', () => {
   });
   it('a copy that stays says copy, x and what it is worth, and the chip says spare', () => {
     const c = row('U', { isNew: false, copy: 2 });
-    expect(cardTags(c, false)[1]!.text).toBe('+1 copy · x2 · worth 2 shards'); expect(chipText(c).text).toBe('x2 spare');
+    expect(cardTags(c, false)[1]!.text).toBe('Spare kept · x2 · worth 2 shards'); expect(chipText(c).text).toBe('x2 spare');
   });
   it('all copies: "No new cards, +N shards" when converted, "Only copies this time" when not', () => {
     const t = summaryText(dups, { multi: false, demo: false });

@@ -6,7 +6,7 @@
 import { RARITIES } from '@/lib/cards/rules';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
-import { AFTER_HIT, SPEC, hitMs, shownMs, tapAdvances } from './opening-plan-d2';
+import { AFTER_HIT, FAN, SPEC, hitMs, shownMs, tapAdvances } from './opening-plan-d2';
 
 import type { Rarity } from '@/lib/cards/types';
 
@@ -100,7 +100,7 @@ export const NEXT_AFTER = { fling: 300, shatter: 420, reduced: 220 } as const;
 
 export const VIBE_V7 = {
   tearTick: 6, tear: [18], C: null, U: [8], R: [12], SR: [16, 40, 16], SRcharge: [10, 40, 10], URcharge: [8, 70, 8, 70, 8, 70, 8], UR: [30, 40, 60],
-  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
+  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], cannon: [20], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
 } as const;
 
 /** The warn level of a pack: Gold or Full Art in it (today's rule). */
@@ -154,11 +154,11 @@ export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number
 /** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. */
 export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): SummaryGeom {
   const desk = L.desk;
-  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(124, L.vw * 0.3));
+  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(FAN.card, L.vw * 0.27));
   const h = Math.round(w / 0.647);
   const gap = desk ? w * 1.14 : Math.min(w * 0.58, (L.vw / 2 - 14 - w * 0.56) / 2);
-  const lift = desk ? 44 : 34;
-  const bs = desk ? 1.16 : 1.22;
+  const lift = desk ? 44 : FAN.lift;
+  const bs = desk ? 1.16 : FAN.best / FAN.card;
   const titleH = 64;
   const chipsH = L.vw < 420 ? 80 : 42;
   const actH = 56;
@@ -169,7 +169,7 @@ export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): S
   for (let k = 0; k < n; k++) {
     const o = k - (n - 1) / 2;
     const best = k === bestPos;
-    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * 5, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
+    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * FAN.tilt, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
   }
   return { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 14), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 14), rowY, lift };
 }
@@ -291,9 +291,10 @@ export const plural = (n: number, one: string, many: string): string => (n === 1
 export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string }[] {
   const t: { kind: string; text: string }[] = [{ kind: `t-${x.r}`, text: LABEL[x.r] }];
   if (demo) return t;
-  if (x.isNew) t.push({ kind: 'new', text: 'New' });
+  // CARDS-DESIGN-2: New is quieter than the rarity: a small chip below Holo, an ink stamp from Holo (the engine draws it after the rarity line), never a tag here.
+  if (x.isNew) { if (ri(x.r) < 2) t.push({ kind: 'new', text: 'New' }); }
   else if (x.converted) t.push({ kind: 'dup', text: fill(UPGRADE_COPY.copyShards, { n: x.shards }) });
-  else t.push({ kind: 'dup', text: `+1 copy · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else t.push({ kind: 'dup', text: `Spare kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });
