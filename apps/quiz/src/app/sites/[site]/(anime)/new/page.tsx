@@ -5,12 +5,16 @@ import { InfiniteQuizList } from '@/components/home/infinite-quiz-list';
 import { safeFetch } from '@/lib/error-handling';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 
+import { robotsFor } from '@/lib/site/indexing';
+
 import type { Metadata } from 'next';
 
 // ISR: refresh newest quiz list every 5 minutes.
 export const revalidate = 300;
 
+// BUNNYVERSE-CONTENT-1 (AdSense low value content, 2026-12-10): noindex, follow. Reason: a changing list of quiz titles with no text of its own (80 to 100 words live on 2026-12-12; the page of "most liked" had 16), the same quizzes are indexed on their series hubs and on /quizzes, and the page is in no sitemap. It stays playable and linked.
 export const metadata: Metadata = {
+  robots: robotsFor(false),
   title: 'New anime Quizzes',
   description: 'The newest anime quizzes just published by fans, updated as they go live. Fresh trivia about your favorite series: be the first to play.',
   openGraph: {
