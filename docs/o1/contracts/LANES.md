@@ -105,7 +105,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | C2 | none | none | none | none | none | none | none |
 | C3 | none | none | none | none | none | none | none |
 | RPT | none | none | none | none | none | none | none |
-| CARDS | none | none | none | none | none | NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
+| CARDS | none | none | none | none | none | CARDS_H5_ADS, NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
 | SEO2 | none | none | none | none | none | NET_UGC_FLOOR | none |
 | BOG1 | none | none | none | none | none | none | none |
 | BOG2 | none | none | none | none | none | none | none |
@@ -214,7 +214,7 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **C3**: `registry.md` (`routes.allow`, SEO fields), `routes.md` 3 to 5, `flags-env.md` 1 and 2,
   `link-allowlist.md`, `TWINS.md` 1.
 - **RPT**: `manifest.md` 2 (the exact SQL order for the owner).
-- **CARDS**: `flags-env.md` 3 (the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08); its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
+- **CARDS**: `flags-env.md` 3 (the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08, and CARDS_H5_ADS, owner request of 2026-12-12); its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
 - **SEO2**: `flags-env.md` 3 (the flag NET_UGC_FLOOR, audit A7-06); lot SEO-2 (the SEO of kpopquiz.org and bunnyverse.org after the November 2026 Google update, PRs SEO-2A and SEO-2B), spec `Claude outputs/seo2/SEO-2-prompt.txt` and its audits A1 to A7 (owner request of 2026-11-27).
 - **BOG1**: nothing beyond the four; BRAND-OG-1 lane 1 (the hub icons, the Big mark share images, the og routes), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **BOG2**: nothing beyond the four; BRAND-OG-1 lane 2 (the unverified picture paths A and D, the og tests 1 to 6), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
