@@ -13,6 +13,7 @@ import {
   MOUTH_LIGHT,
   AFTER_HIT, FLIP_STOPS, LEAK_HINT, SWEEP, announce, copyFate, edgeLightMs, ladderLine, rarityLine, tellsOf,
 } from '@/lib/cards/opening-plan-d2';
+import { cardsReady } from './card-light';
 import { reducedMotion } from './fx';
 import { backHTML, cardHTML, faceHTML, polyBody, polyStrip, polyTop, polyWhole, SH } from './v7-cards';
 import { $, $$, Core, EASE, EXPO_IN, EXPO_OUT, INOUT, clamp, cx, el, lerp, rnd, spring } from './v7-core';
@@ -523,7 +524,7 @@ export class Engine {
     if (reduced || this.rm) {
       pile.style.opacity = '0'; this.fade(pile, 1, RM_FADE);
       if (R.zone) this.fade(R.zone, 0, RM_FADE);
-      this.core.at(RM_FADE + 20, () => { if (tok === G.token) { if (R.zone) R.zone.remove(); this.startCard(0); } });
+      this.core.at(RM_FADE + 20, () => { if (tok === G.token) { if (R.zone) R.zone.remove(); this.whenReady(pile, () => this.startCard(0)); } });
       return;
     }
     const src = (R.emerge.lastElementChild as HTMLElement).getBoundingClientRect();
@@ -538,7 +539,13 @@ export class Engine {
     this.fade(R.shadow, 0, 300); this.fade(R.refl, 0, 260);
     this.snd.whoosh(0.5, 0.05);
     this.core.at(660, () => { if (tok === G.token && R.zone) { R.zone.remove(); R.zone = null; } });
-    this.core.at(560, () => { if (tok === G.token) this.startCard(0); });
+    this.core.at(560, () => { if (tok === G.token) this.whenReady(pile, () => this.startCard(0)); });
+  }
+
+  /** Every card of the pack is prepared (photos decoded, Era two-ink made) before the first one turns; the wait is capped, so a slow photo never holds the reveal. */
+  private whenReady(pile: HTMLElement, go: () => void): void {
+    const tok = this.G.token;
+    void cardsReady(pile, 2500).then(() => { if (tok === this.G.token) go(); }, () => { if (tok === this.G.token) go(); });
   }
 
   /* ------------------------------------------------------------------ each card: the edition sets its moment */

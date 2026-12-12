@@ -4,7 +4,8 @@
 // the shell (the room layers, the bar, the buttons, the words of the summary, the panorama reveal); the stage is the imperative engine (v7-engine.tsx).
 // The flag NET_CARDS_V7_OPENING no longer picks the opening: this one always runs. It keeps its other meaning (the automatic shards need it).
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 import { analytics } from '@/lib/analytics';
 import { AD_KEPT_PACK_LINE } from '@/lib/cards/ads';
@@ -12,6 +13,7 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { meetIdol } from '@/lib/cards/kc-idol';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
+import { EditionLadder } from './edition-ladder';
 import { firstLine, headline, ladderAt, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
 import { PACK_SIZE } from '@/lib/cards/rules';
 import { shareImagePath } from '@/lib/cards/rhythm-view';
@@ -107,6 +109,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     const e = new Engine({
       root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
       lineInfo: (i) => live.current.lineInfo(i),
+      ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: true, className: 'v7-ladder' })),
       onSummary: (s) => {
         setSum(s);
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
