@@ -167,6 +167,23 @@ export const getSeriesHub = unstable_cache(
   { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes', 'series'] },
 );
 
+/**
+ * What the share card of a series prints (app/api/og/group/[slug], lot BRAND-OG-1 gap 2): the name and the number of PUBLISHED quizzes, the very
+ * number the page prints (hub.quizzes.length: the title, og:description, eyebrow and FAQ of series-model.ts). groups.quiz_count is not used: it counts
+ * drafts and never goes down (092_activity_emit.sql). One read for the page and the card (getSeriesHub), one count.
+ */
+export function seriesCard(hub: SeriesHub): { readonly name: string; readonly quizCount: number } {
+  return { name: hub.group.name, quizCount: hub.quizzes.length };
+}
+
+/**
+ * The card of a group that is not a published series (the catalog hub anime-mix, or a group a which-character or name-all page names). Same rule as seriesCard: the number the page
+ * prints. /anime-mix-quiz prints getGroupBySlug(...).quiz_count, which that read already sets to the published count of the group (not the stored counter).
+ */
+export function groupCard(group: { readonly name: string; readonly quiz_count: number | null }): { readonly name: string; readonly quizCount: number } {
+  return { name: group.name, quizCount: group.quiz_count ?? 0 };
+}
+
 /** Other published series for "Related series": most quizzes first, the current one left out. [] on any error. */
 export async function loadRelatedSeries(db: SeriesDb, groupId: number, limit = 4): Promise<RelatedSeries[]> {
   try {

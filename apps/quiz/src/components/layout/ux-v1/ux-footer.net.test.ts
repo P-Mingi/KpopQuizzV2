@@ -30,7 +30,7 @@ describe('UxFooter network line', () => {
       expect(await footer(site, 'yes')).toBe(off);
     });
   }
-  for (const site of ['kpop', 'anime'] as const) {
+  for (const site of ['anime'] as const) {
     it(`${site}: flag on: exactly one followed link to the hub home, no query`, async () => {
       const html = await footer(site, '1');
       const links = hubLinks(html);
@@ -43,10 +43,7 @@ describe('UxFooter network line', () => {
   it('hub: flag on adds nothing', async () => {
     expect(await footer('hub', '1')).toBe(await footer('hub', null));
   });
-  it('kpop with the flag on only adds the line to the markup of the flag off', async () => {
-    const on = await footer('kpop', '1');
-    const off = await footer('kpop', null);
-    expect(on.length).toBeGreaterThan(off.length);
-    expect(on.replace(/<div class="ux-ftop"><b>[^<]*<\/b><a href="https:\/\/bunnyverse\.org\/">[^<]*<\/a><\/div>/, '')).toBe(off);
+  it('kpop with the flag on adds nothing (NETLINKS-1, SKILL rule 16: no sister site in the footer of kpopquiz.org)', async () => {
+    expect(await footer('kpop', '1')).toBe(await footer('kpop', null));
   });
 });

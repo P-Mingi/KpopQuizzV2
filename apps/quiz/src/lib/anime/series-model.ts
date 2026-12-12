@@ -382,16 +382,36 @@ export function hubIntro(name: string, published: number, seoIntro: string | nul
 
 const OG_IMAGE = (origin: string, slug: string): string => `${origin}/api/og/group/${slug}`;
 
+/**
+ * SEO-2B, B4-03 (audit A4): the short English title of a series, for the hub's title, H1 and description, when its official English title has a subtitle
+ * after a colon: the main title before the colon, only when the series row's own aliases hold it (L04-K1 stores them from the Wikidata alias list; two
+ * agreeing sources, the official title and Wikidata). "Demon Slayer: Kimetsu no Yaiba" has the alias "Demon Slayer"; a series without such an alias keeps its
+ * full title. The full title stays in the H1 tail, the About text and the JSON-LD.
+ */
+export function seriesShortTitle(series: Pick<SeriesRow, 'title_en'> & { readonly aliases?: readonly string[] | null }): string {
+  const full = series.title_en.trim();
+  const colon = full.indexOf(': '); // a subtitle after a colon and a space ("Re:Zero" is one word)
+  if (colon <= 0) return full;
+  const main = full.slice(0, colon).trim();
+  const aliases = Array.isArray(series.aliases) ? series.aliases : [];
+  return aliases.some((a) => typeof a === 'string' && a.trim().toLowerCase() === main.toLowerCase()) ? main : full;
+}
+
 /** Metadata of /{series}-quiz: the clean URL is the canonical (?arc, ?q, ?role and ?progress never index), noindex,follow under 3 quizzes. */
 export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string): Metadata {
-  const name = hub.series.title_en;
+  const name = seriesShortTitle(hub.series);
   const slug = hub.group.slug;
   const n = hub.quizzes.length;
-  const title = fitTitle(
+  // Rulebook 2.2: 60 characters with the site's own suffix (" | OtakuQuiz" is one character longer than " | KpopQuiz", so the shared 49 would allow 61).
+  // SEO-2B, B4-03: the spoiler shield, the series hub's own asset, stays in the title in the shorter "Spoiler-Free" wording when the long one does not fit.
+  const max = 60 - ` | ${brand}`.length;
+  const wordings = [
     n >= 2 ? `${name} Quiz: ${n} Fan-Made Tests Without Spoilers` : `${name} Quiz: Fan-Made Tests Without Spoilers`,
+    n >= 2 ? `${name} Quiz: ${n} Spoiler-Free Fan Tests` : `${name} Quiz: Spoiler-Free Fan Tests`,
     n >= 2 ? `${name} Quiz: ${n} Fan-Made Tests` : `${name} Quiz: Fan-Made Tests`,
     `${name} Quiz`,
-  );
+  ];
+  const title = wordings.find((w) => w.length <= max) ?? wordings[wordings.length - 1]!;
   const description = n >= 2
     ? `Play ${n} free ${name} quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.`
     : `Play the free ${name} quiz made by fans. Set how far you have watched or read, and only get questions that are safe for you.`;

@@ -23,13 +23,16 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
+// SEO-2 P1-G4 (owner rule: no idol photo without a verified licence; rulebook 0, 6.5 and 6.6): the page used to hot-link the picture of each
+// headline (the feed's media, enclosure or first img, else the article's og:image, fetched for every item): press photos of idols that the
+// news sites licensed for themselves, not for us. It draws none of them now, and no group logo: every card shows the group named in the
+// headline on its colour (no fabricated imagery, no stock photo), else the mascot. Nothing is fetched from the articles.
 interface FeedItem {
   title: string;
   link: string;
   /** The feed's raw pubDate ('' when absent); may be unparseable, read via ./feed-date. */
   date: string;
   source: string;
-  image: string | null;
 }
 
 const FEEDS: Array<{ url: string; source: string }> = [
@@ -66,45 +69,6 @@ function extractTag(xml: string, tag: string): string {
   return decodeEntities(val);
 }
 
-function extractImage(itemXml: string): string | null {
-  const mediaMatch = itemXml.match(
-    /url="([^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"/i,
-  );
-  if (mediaMatch) return mediaMatch[1]!;
-  const enclosureMatch = itemXml.match(/<enclosure[^>]+url="([^"]+)"/);
-  if (enclosureMatch) return enclosureMatch[1]!;
-  const imgMatch = itemXml.match(/<img[^>]+src="([^"]+)"/);
-  if (imgMatch) return imgMatch[1]!;
-  const srcMatch = itemXml.match(/src=&quot;(https?:\/\/[^&]+\.(?:jpg|jpeg|png|webp)[^&]*)&quot;/i);
-  if (srcMatch) return decodeEntities(srcMatch[1]!);
-  const rawUrl = itemXml.match(/(https?:\/\/[^\s<>"']+\.(?:jpg|jpeg|png|webp))/i);
-  if (rawUrl) return rawUrl[1]!;
-  return null;
-}
-
-async function fetchOgImage(articleUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(articleUrl, {
-      next: { revalidate: 3600 },
-      headers: { 'User-Agent': 'KpopQuiz/1.0 (news aggregator)' },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return null;
-    const html = await res.text();
-    const ogMatch = html.match(
-      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-    );
-    if (ogMatch) return ogMatch[1]!;
-    const ogAlt = html.match(
-      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-    );
-    if (ogAlt) return ogAlt[1]!;
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 async function fetchFeed(url: string, source: string): Promise<FeedItem[]> {
   try {
     const res = await fetch(url, {
@@ -136,7 +100,6 @@ async function fetchFeed(url: string, source: string): Promise<FeedItem[]> {
         // No pubDate stays '' (no time label, sorted last), never a made-up "now".
         date: pubDate,
         source,
-        image: extractImage(itemXml),
       });
     }
     return items;
@@ -145,29 +108,9 @@ async function fetchFeed(url: string, source: string): Promise<FeedItem[]> {
   }
 }
 
-async function enrichWithOgImages(items: FeedItem[]): Promise<FeedItem[]> {
-  const needsImage = items.filter((it) => !it.image);
-  if (needsImage.length === 0) return items;
-
-  const BATCH = 6;
-  for (let i = 0; i < needsImage.length; i += BATCH) {
-    const batch = needsImage.slice(i, i + BATCH);
-    const results = await Promise.allSettled(
-      batch.map((it) => fetchOgImage(it.link)),
-    );
-    results.forEach((r, idx) => {
-      if (r.status === 'fulfilled' && r.value) {
-        batch[idx]!.image = r.value;
-      }
-    });
-  }
-  return items;
-}
-
 interface GroupMatch {
   name: string;
   slug: string;
-  logoUrl: string | null;
   color: string;
 }
 
@@ -213,54 +156,21 @@ function FeedTime({ date }: { date: string }): React.ReactElement | null {
   return label ? <span className="nw-time">{label}</span> : null;
 }
 
-function ArticleImage({
-  src,
-  alt,
-  priority,
-  fallbackGroup,
-}: {
-  src: string | null;
-  alt: string;
-  priority?: boolean;
-  fallbackGroup?: GroupMatch | null;
-}): React.ReactElement {
-  if (src) {
+// The picture slot of a headline: the group it names, on the group's colour, else the mascot. Never the article's own picture (P1-G4).
+function ArticleArt({ group }: { group: GroupMatch | null }): React.ReactElement {
+  if (group) {
     return (
-      <div className="nw-img-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt={alt}
-          className="nw-img"
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          referrerPolicy="no-referrer"
-        />
+      <div
+        className="nw-img-wrap nw-img-branded"
+        style={{ background: `linear-gradient(135deg, ${group.color}, color-mix(in srgb, ${group.color} 55%, #17121d))` }}
+      >
+        <span className="nw-img-branded-name">{group.name}</span>
       </div>
     );
   }
-  if (fallbackGroup) return <BrandedFallback group={fallbackGroup} />;
   return (
     <div className="nw-img-wrap nw-img-fallback">
       <Mascot variant="think" size={48} alt="" />
-    </div>
-  );
-}
-
-// Branded fallback when the article has no photo but mentions a group: the real
-// group logo on a colored band. No fabricated imagery, no stock photos.
-function BrandedFallback({ group }: { group: GroupMatch }): React.ReactElement {
-  return (
-    <div
-      className="nw-img-wrap nw-img-branded"
-      style={{ background: `linear-gradient(135deg, ${group.color}, color-mix(in srgb, ${group.color} 55%, #17121d))` }}
-    >
-      {group.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={group.logoUrl} alt={`${group.name} logo`} className="nw-img-branded-logo" width={60} height={60} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-      ) : (
-        <span className="nw-img-branded-name">{group.name}</span>
-      )}
     </div>
   );
 }
@@ -361,17 +271,14 @@ export default async function NewsPage(): Promise<React.ReactElement> {
     safeFetch(getAllGroups(), [], '[news] getAllGroups'),
   ]);
 
-  const allItems = await enrichWithOgImages(
-    feedResults
-      .flat()
-      .sort((a, b) => compareFeedDatesDesc(a.date, b.date))
-      .slice(0, 40),
-  );
+  const allItems = feedResults
+    .flat()
+    .sort((a, b) => compareFeedDatesDesc(a.date, b.date))
+    .slice(0, 40);
 
   const groupMatches: GroupMatch[] = allGroups.map((g) => ({
     name: g.name,
     slug: g.slug,
-    logoUrl: g.logo_url ?? null,
     color: g.display_color ?? '#E8457A',
   }));
 
@@ -427,7 +334,7 @@ export default async function NewsPage(): Promise<React.ReactElement> {
               rel="noopener noreferrer nofollow"
               className="nw-hero"
             >
-              <ArticleImage src={hero.image} alt={hero.title} priority fallbackGroup={heroMentions[0] ?? null} />
+              <ArticleArt group={heroMentions[0] ?? null} />
               <div className="nw-hero-overlay">
                 <div className="nw-hero-meta">
                   <SourceBadge source={hero.source} />
@@ -465,7 +372,7 @@ export default async function NewsPage(): Promise<React.ReactElement> {
                     rel="noopener noreferrer nofollow"
                     className="nw-card"
                   >
-                    <ArticleImage src={item.image} alt={item.title} fallbackGroup={mentions[0] ?? null} />
+                    <ArticleArt group={mentions[0] ?? null} />
                     <div className="nw-card-body">
                       <div className="nw-card-meta">
                         <SourceBadge source={item.source} />

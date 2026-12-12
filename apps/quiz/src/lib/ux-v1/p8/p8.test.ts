@@ -230,8 +230,16 @@ describe('feed', () => {
   });
   it('blog cover: own asset, album art, else the group photo, else none', () => {
     expect(blogCover({ mbid: '12345678-1234-1234-1234-123456789012' }, 'bts')).toContain('coverartarchive.org/release-group/12345678-1234-1234-1234-123456789012');
-    expect(blogCover({ mbid: 'javascript:alert(1)' }, 'bts')).toBe('/idols/BTS.jpg');
-    expect(blogCover({}, 'bts')).toBe('/idols/BTS.jpg');
+    // SEO-2 A7-04: the group photo is the credited Commons one (CORTIS); BTS had only a file of public/idols (no recorded source): none.
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
+    try {
+      expect(blogCover({ mbid: 'javascript:alert(1)' }, 'cortis')).toBe('https://example.supabase.co/storage/v1/object/public/images/group-photos/cortis.jpg');
+      expect(blogCover({}, 'cortis')).toBe('https://example.supabase.co/storage/v1/object/public/images/group-photos/cortis.jpg');
+      expect(blogCover({ mbid: 'javascript:alert(1)' }, 'bts')).toBeNull();
+      expect(blogCover({}, 'bts')).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
     expect(blogCover(null, 'no-photo-group')).toBeNull();
   });
   it('a daily debate closes at the next UTC midnight', () => {

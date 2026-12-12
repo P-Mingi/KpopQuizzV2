@@ -291,7 +291,10 @@ export const DLE_BUILT_GAMES: readonly { readonly id: string; readonly path: str
 // Spelled here (not imported from lib/cards/kc-paths.ts, which a test keeps equal) so the kpop pages keep their module graph.
 export const CARDS_PATHS: readonly string[] = [
   '/kpopcards', '/kpopcards/open/{theme}', '/kpopcards/collection', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/idol/{name}',
-  '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards', '/cards/**',
+  '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/{nickname}', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report',
+  // CARDS-UPGRADE-1 (hour 0): the invite landing and the wishlist page
+  '/kpopcards/add/{code}', '/kpopcards/wishlist',
+  '/cards', '/cards/**',
 ];
 
 /**
@@ -344,8 +347,8 @@ const HUB: SiteConfig = {
     name: 'Bunnyverse',
     shortName: 'Bunnyverse',
     mascot: null,
-    // Owner decision D-099: kpopquiz's logo, favicon, touch and manifest icons for now (copies in public/brand/hub/);
-    // the default share image says Bunnyverse (e2e/o1/L1/brand-og.mjs).
+    // Owner decision D-133 (2026-11-27): the logo, favicon, touch and manifest icons are the pink rabbit (public/brand/hub/, made by
+    // scripts/gen-kpop-icons.mjs --site hub), never kpopquiz.org's star; the default share image is the Big mark (e2e/o1/H1/H2a/brand-marks.mjs).
     logo: '/brand/hub/logo-512.png',
     favicon: '/brand/hub/favicon.svg',
     ogTemplate: '/brand/hub/og-default.png',
@@ -406,7 +409,7 @@ export const PLACEHOLDERS: Readonly<Record<SiteId, readonly string[]>> = {
     'vocabulary.* text (O1)', 'daily.systemUserId (launch L02)',
   ],
   hub: [
-    'brand.logo (kpopquiz file, owner D-099)', 'brand.favicon (kpopquiz file, owner D-099)', 'vocabulary.* text (H1)',
+    'vocabulary.* text (H1)',
     'theme.light and theme.dark (H1)', 'levelTitles (H1)',
   ],
 };

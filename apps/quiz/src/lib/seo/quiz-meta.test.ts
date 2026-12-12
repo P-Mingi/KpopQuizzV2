@@ -131,7 +131,7 @@ describe('quiz page SEO title (audit 04 P1-2)', () => {
 
 describe('quiz JSON-LD author (audit 04 P0-2)', () => {
   it('a Team quiz is authored by the Team organization, a fan quiz by the fan', () => {
-    expect(quizAuthorJsonLd('njeansstan', true)).toEqual({ '@type': 'Organization', name: 'KpopQuiz Team', url: 'https://kpopquiz.org/about' });
+    expect(quizAuthorJsonLd('njeansstan', true)).toEqual({ '@type': 'Organization', name: 'KpopQuiz Team', url: 'https://kpopquiz.org/about', parentOrganization: { '@id': 'https://kpopquiz.org/#organization' } }); // SEO-2 S11: the Team names the site Organization as its parent
     expect(quizAuthorJsonLd('mina', false)).toEqual({ '@type': 'Person', name: 'mina', url: 'https://kpopquiz.org/u/mina' });
   });
 });

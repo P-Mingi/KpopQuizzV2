@@ -53,7 +53,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (groupError || !group) return answer(null);
   const g = group as { id: number; name: string; fandom_name: string | null };
 
-  if (isGenericGroupTitle(title, g.name, groupSlug)) return answer('hub');
+  if (isGenericGroupTitle(title, g.name, groupSlug, g.fandom_name)) return answer('hub');
   try {
     const others = await getHubQuizzes(g.id);
     if (seriesSiblings({ slug: '', title }, others, { name: g.name, fandom: g.fandom_name }, 1).length > 0) return answer('near');

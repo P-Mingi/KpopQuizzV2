@@ -76,12 +76,14 @@ interface UxRowProps {
   sub?: React.ReactNode;
   end?: React.ReactNode;
   className?: string;
+  /** SEO-2 T-04: a row of a long list of quizzes passes false, so a page view never fans out into server renders of cold /q/ pages. Default: the link's own. */
+  prefetch?: boolean;
 }
 
 /** List row (All time best, New quizzes, From the community, history): title
  *  15/600 (pink-ink on hover when it is a link), muted 13 sub line, end slot. Put
  *  rows inside <div className="ux-rows"> for the hairline dividers. */
-export function UxRow({ href, lead, title, sub, end, className }: UxRowProps): React.ReactElement {
+export function UxRow({ href, lead, title, sub, end, className, prefetch }: UxRowProps): React.ReactElement {
   const body = (
     <>
       {lead}
@@ -93,5 +95,5 @@ export function UxRow({ href, lead, title, sub, end, className }: UxRowProps): R
     </>
   );
   const cls = ['ux-row', className ?? ''].filter(Boolean).join(' ');
-  return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
+  return href ? <Link href={href} className={cls} {...(prefetch === undefined ? {} : { prefetch })}>{body}</Link> : <div className={cls}>{body}</div>;
 }

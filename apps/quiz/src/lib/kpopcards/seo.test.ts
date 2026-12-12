@@ -110,7 +110,7 @@ describe('the answer block of /kpopcards/odds', () => {
     expect(a).toMatch(/Cards 1 to 4: Standard \d+\.\d\d%, Stage \d+\.\d\d%/);
     // Review fix 8: the answer block reuses the words of dupBiasRule ("when you own one") and names the two exempt cards; the guarantee is one short sentence.
     expect(a).toContain(`A Gold card is sure by pack ${KC.GOLD_BY_PACK}.`);
-    expect(a).toContain(`${Math.round(KC.DUP_BIAS * 100)}% chance to be a card you already own, when you own one, except the Gold guarantee and the golden fifth card`);
+    expect(a).toContain(`${Math.round(KC.DUP_BIAS * 100)}% chance to be a card you already own, when you own one, except the guarantees and the golden fifth card`);
     expect(dupBiasRule()).toContain('when you own one');
     expect(wordCount(a)).toBeGreaterThanOrEqual(40);
     expect(wordCount(a)).toBeLessThanOrEqual(60);
@@ -135,8 +135,9 @@ describe('metadata: self canonical, robots, share image', () => {
     expect(m.robots).toEqual(robotsFor(true));
     const og = m.openGraph as { url: string; images: { url: string }[] };
     expect(og.url).toBe(`https://bunnyverse.org${path}`);
-    // never a photo of a person: the Bunnyverse rabbit card of the hub
-    expect(og.images[0]!.url).toBe('https://bunnyverse.org/brand/hub/og-default.png');
+    // never a photo of a person: the KpopCards card of the family "Big mark" (BRAND-OG.md 4.3), in openGraph and in twitter
+    expect(og.images[0]!.url).toBe('https://bunnyverse.org/brand/hub/og-kpopcards.png');
+    expect((m.twitter as { images: string[] }).images).toEqual(['https://bunnyverse.org/brand/hub/og-kpopcards.png']);
     expect(JSON.stringify(m)).not.toMatch(DASH);
   });
 });

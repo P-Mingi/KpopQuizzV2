@@ -37,16 +37,18 @@ describe('NetLink', () => {
 });
 
 describe('NetFooterLine', () => {
-  it('kpop and anime: one followed link to the hub home, no query, no K-pop word on anime', async () => {
-    for (const site of ['kpop', 'anime'] as const) {
-      const { NetFooterLine } = await load(site);
-      const html = renderToString(h(NetFooterLine));
-      expect([...html.matchAll(/<a\b[^>]*>/g)]).toHaveLength(1);
-      expect(html).toContain('href="https://bunnyverse.org/"');
-      expect(html).not.toMatch(/rel=|\?|nofollow/);
-      expect(html).not.toMatch(/[\u2013\u2014]/);
-      if (site === 'anime') expect(html).not.toMatch(/k-?pop/i);
-    }
+  it('anime: one followed link to the hub home, no query, no K-pop word', async () => {
+    const { NetFooterLine } = await load('anime');
+    const html = renderToString(h(NetFooterLine));
+    expect([...html.matchAll(/<a\b[^>]*>/g)]).toHaveLength(1);
+    expect(html).toContain('href="https://bunnyverse.org/"');
+    expect(html).not.toMatch(/rel=|\?|nofollow/);
+    expect(html).not.toMatch(/[\u2013\u2014]/);
+    expect(html).not.toMatch(/k-?pop/i);
+  });
+  it('kpop: nothing, whatever the variable says (NETLINKS-1, SKILL rule 16)', async () => {
+    const { NetFooterLine } = await load('kpop');
+    expect(renderToString(h(NetFooterLine))).toBe('');
   });
   it('hub: nothing', async () => {
     const { NetFooterLine } = await load('hub');

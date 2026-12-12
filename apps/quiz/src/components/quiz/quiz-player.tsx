@@ -28,6 +28,7 @@ import {
 import { haptic } from '@/lib/haptics';
 import { celebrate } from '@/lib/celebrate';
 import { IntruderQuestionView } from '@/components/quiz/intruder-question';
+import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { QuizMyRank } from '@/components/quiz/quiz-my-rank';
 import { GroupPill } from '@/components/ui/group-pill';
 import { DifficultyBadge } from '@/components/ui/difficulty-badge';
@@ -90,7 +91,6 @@ interface QuizIntroData {
   groupSlug: string;
   displayColor: string;
   textColor: string;
-  logoUrl: string | null;
   coverImageUrl: string | null;
   fandomName: string;
   creatorId: string | null;
@@ -721,7 +721,6 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
             <div className="relative">
               <GroupLogo
                 groupName={quiz.groupName}
-                logoUrl={quiz.logoUrl}
                 displayColor={quiz.displayColor}
                 textColor={quiz.textColor}
                 size={72}
@@ -950,7 +949,8 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
           )}
 
           {/* Image (image type) - shown above the question */}
-          {isImageQuiz && 'image_url' in question && (
+          {/* SEO-2 A7-04: a file of public/idols (no recorded source) is never drawn. */}
+          {isImageQuiz && 'image_url' in question && !isUnrecordedPhoto((question as { image_url: string }).image_url) && (
             <div className="w-full max-h-[280px] rounded-[14px] overflow-hidden mb-4 bg-surface-alt flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

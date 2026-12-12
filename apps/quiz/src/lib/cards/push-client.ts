@@ -1,6 +1,7 @@
 // Bunnyverse Cards, lot 4: the browser half of "Notify me". The packs page tile (another lane) reads pushState() and calls turnOn() / turnOff();
 // components/cards/notify-button.tsx is the minimal button over them. The browser permission is asked ONLY inside turnOn(), which the player's
 // tap calls: nothing in this file runs a prompt on load. Browser only.
+import { localZone } from './local-time';
 import { withBasePath } from '@/lib/site/base-path';
 
 import { cardsPushPublicOn } from './push-flags';
@@ -69,7 +70,8 @@ export async function turnOn(): Promise<PushState> {
     const reg = await navigator.serviceWorker.ready;
     const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToBytes(publicKey()) }));
     const json = sub.toJSON();
-    const ok = await post('POST', { endpoint: sub.endpoint, keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' } });
+    // The browser's own time zone goes with the subscription: the quiet hours (22:00 to 08:00) are the player's, not Paris's.
+    const ok = await post('POST', { endpoint: sub.endpoint, keys: { p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' }, tz: localZone() });
     if (!ok) {
       await sub.unsubscribe();
       return 'off';

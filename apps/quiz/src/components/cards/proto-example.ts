@@ -2,6 +2,8 @@
 // v6 prototype (fresh(true) of docs/design/cards/kpopcards-prototype-v6.html), rebuilt on the same catalog shape, so a screen of the app and the same
 // screen of the prototype hold the same cards. Same seeded generator (rng(23)), same goals by edition, all of aespa, three Holo or better cards starred,
 // three Holo cards of TWICE wished, the last four cards new, 14 of 40 timer packs used, 17 packs without a Gold.
+import { KC } from '@/lib/kpopcards/contract';
+
 import type { PlayerData } from '@/lib/kpopcards/model';
 import type { Rarity } from '@/lib/cards/types';
 import type { UiCard } from '@/lib/cards/ui-types';
@@ -75,5 +77,13 @@ export function applyDevOwn(p: PlayerData, cards: UiCard[], search: string, now:
     if (pn !== undefined) (p.panos ??= new Map()).set(pn, { at: now - 3600000, source: 'pack', seen: true });
   }
   const sh = Number(q.get('kcshards'));
-  if (Number.isFinite(sh) && sh > 0) p.shards = sh;
+  if (q.get('kcshards') !== null && Number.isFinite(sh) && sh >= 0) p.shards = sh;
+  // ADS-READY-1: ?kckept=N sets the kept part of the shards (never above the total), ?kcads=N the ads left today, ?kcstock=N the packs in the stack.
+  const kept = Number(q.get('kckept'));
+  if (Number.isFinite(kept) && kept >= 0 && q.get('kckept') !== null) p.shardsKept = Math.min(p.shards, kept);
+  const stk = Number(q.get('kcstock'));
+  if (q.get('kcstock') !== null && Number.isFinite(stk) && stk >= 0) p.stock = Math.floor(stk);
+  if (q.get('kcreward') === 'pack') p.adRewardPack = true;
+  const ads = Number(q.get('kcads'));
+  if (Number.isFinite(ads) && ads >= 0 && q.get('kcads') !== null) p.adsToday = Math.max(0, KC.ADS_PER_DAY - ads);
 }

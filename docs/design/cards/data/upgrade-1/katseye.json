@@ -1,0 +1,1178 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "katseye",
+ "name": "KATSEYE",
+ "members": [
+  {
+   "slug": "daniela-katseye",
+   "name": "Daniela",
+   "status": "adult",
+   "commons_category": "Category:Daniela Avanzini",
+   "held_live": 3,
+   "held_pending": 2,
+   "free_slots": 1,
+   "files_read": 28,
+   "candidates": 3,
+   "candidates_review": 1,
+   "out": 24,
+   "within_free_slots": 1,
+   "new_cards_possible": 1,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 10,
+    "age on the photo date not proven": 7,
+    "already in the catalog data of the game": 5,
+    "same photo occasion as a larger candidate": 4,
+    "too small for a card": 2,
+    "the title says it is not a photo of a person": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Daniela Avanzini solo shot.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Daniela_Avanzini_solo_shot.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee",
+     "author_url": null,
+     "credit_line": "Photo 6 by David Lee, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2026-11-17",
+     "date_precision": "day",
+     "width": 4123,
+     "height": 3298,
+     "window_width": 2134,
+     "small_2x": false,
+     "sha1": "89576ba0598fb2f078c698b51f24bd918a7715b6",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "Katseye in Seattle - KATSEYE (54976228499).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Katseye_in_Seattle_-_KATSEYE_(54976228499).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee from Redmond, WA, USA",
+     "author_url": "https://www.flickr.com/people/46192164@N06",
+     "credit_line": "Photo 6 by David Lee from Redmond, WA, USA, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-09",
+     "date_precision": "day",
+     "width": 2095,
+     "height": 2619,
+     "window_width": 1694,
+     "small_2x": false,
+     "sha1": "f11cdd1a88681ed2cd9c258adfee2112dc76776f",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 11.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2025-12-13_Katseye_Beautiful_Chaos_Tour_11.jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "the CwE",
+     "author_url": null,
+     "credit_line": "Photo 6 by the CwE, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-13",
+     "date_precision": "day",
+     "width": 1080,
+     "height": 1920,
+     "window_width": 1080,
+     "small_2x": false,
+     "sha1": "163125838d2bd8f090e5d067f31a4b4e96e6b570",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "the licence review is still open on Commons"
+     ]
+    },
+    {
+     "rank": 4,
+     "file": "Daniela 240913.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Daniela_240913.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "티비텐 TV10",
+     "author_url": null,
+     "credit_line": "Photo 6 by 티비텐 TV10, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2024-09-13",
+     "date_precision": "day",
+     "width": 467,
+     "height": 724,
+     "window_width": 467,
+     "small_2x": true,
+     "sha1": "fc0ef83113f638110bcdeb82ef00d518b1afca19",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 01.jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 16.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 13 September 2024.png",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 1 (face).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "too small for a card (a 270 px window)"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 1.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 2 (face).jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 2.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 3.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Daniela (Katseye) Music Bank 2024 4.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Daniela Avanzini solo shot (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-11-17)"
+     ]
+    },
+    {
+     "file": "Daniela Avanzini's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 123 px window)"
+     ]
+    },
+    {
+     "file": "Katseye Daniela in Seattle (cropped).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Katseye Daniela in Seattle (face).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Climate Pledge Arena 2026.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975089157).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975979771).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191) (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976226479) (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976227879).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976278575).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "KATSEYE performing Hooti Frutti.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "KATSEYE performs “Animal”.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "캣츠아이(KATSEYE) 뮤직뱅크 출근길, 분위기로 올킬.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "listed under 5 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "lara-katseye",
+   "name": "Lara",
+   "status": "adult",
+   "commons_category": "Category:Lara Raj",
+   "held_live": 3,
+   "held_pending": 0,
+   "free_slots": 3,
+   "files_read": 27,
+   "candidates": 3,
+   "candidates_review": 2,
+   "out": 22,
+   "within_free_slots": 3,
+   "new_cards_possible": 3,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 16,
+    "already in the catalog data of the game": 6,
+    "same photo occasion as a larger candidate": 2,
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Lara Raj in 2026.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Lara_Raj_in_2026.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee",
+     "author_url": null,
+     "credit_line": "Photo 4 by David Lee, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2026-11-17",
+     "date_precision": "day",
+     "width": 4009,
+     "height": 3207,
+     "window_width": 2075,
+     "small_2x": false,
+     "sha1": "aa34ef86b4dc10263092b7bbed39386312984b3c",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 09.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2025-12-13_Katseye_Beautiful_Chaos_Tour_09.jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "the CwE",
+     "author_url": null,
+     "credit_line": "Photo 5 by the CwE, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-13",
+     "date_precision": "day",
+     "width": 2160,
+     "height": 3840,
+     "window_width": 2160,
+     "small_2x": false,
+     "sha1": "348d37ec1878c1f6ce423357baf7ac6f42e08b56",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "the licence review is still open on Commons"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "Katseye in Seattle - KATSEYE (54976226979).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Katseye_in_Seattle_-_KATSEYE_(54976226979).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee from Redmond, WA, USA",
+     "author_url": "https://www.flickr.com/people/46192164@N06",
+     "credit_line": "Photo 6 by David Lee from Redmond, WA, USA, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-09",
+     "date_precision": "day",
+     "width": 2471,
+     "height": 1977,
+     "window_width": 1279,
+     "small_2x": false,
+     "sha1": "b9dde501bd5db3d2bb01877aba61b66057b6dc1b",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 4,
+     "file": "KATSEYE in 2024.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:KATSEYE_in_2024.jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "K-POPIT 케이팝잇 TV10",
+     "author_url": "https://www.youtube.com/channel/UCY9QGuU9mBLBp_OCRNKeVSw",
+     "credit_line": "Photo 6 by K-POPIT 케이팝잇 TV10, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2024-09-12",
+     "date_precision": "day",
+     "width": 998,
+     "height": 636,
+     "window_width": 411,
+     "small_2x": true,
+     "sha1": "510d6dd7944dae43b6521e7813542f4e34a66bb5",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "Commons shows a personality rights warning on the file"
+     ]
+    },
+    {
+     "rank": 5,
+     "file": "Lara Raj 240913 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Lara_Raj_240913_2.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "티비텐 TV10",
+     "author_url": null,
+     "credit_line": "Photo 6 by 티비텐 TV10, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2024-09-13",
+     "date_precision": "day",
+     "width": 580,
+     "height": 820,
+     "window_width": 530,
+     "small_2x": true,
+     "sha1": "e6e05bbccbc030b3e5e3ae4669f849274121bf9c",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 01.jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 03.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 04.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 05.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 10.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-13)"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 15.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 16.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "KATSEYE 2024.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Katseye in Climate Pledge Arena 2026.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975091387).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976156253).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976227879).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976227894).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976278085).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye Lara in Seattle (cropped) cropped 45% horizontally, 48% vertically, 72% areawise using CropTool2.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye Lara in Seattle (cropped).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "KATSEYE performing Hooti Frutti.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "KATSEYE performs “Animal”.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Lara Raj 240913 1.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Lara Raj's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 157 px window)"
+     ]
+    },
+    {
+     "file": "캣츠아이(KATSEYE) 뮤직뱅크 출근길, 분위기로 올킬.jpg",
+     "reasons": [
+      "listed under 5 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "manon-katseye",
+   "name": "Manon",
+   "status": "adult",
+   "commons_category": "Category:Manon Bannerman",
+   "held_live": 3,
+   "held_pending": 2,
+   "free_slots": 1,
+   "files_read": 17,
+   "candidates": 3,
+   "candidates_review": 1,
+   "out": 13,
+   "within_free_slots": 1,
+   "new_cards_possible": 1,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 6,
+    "already in the catalog data of the game": 6,
+    "too small for a card": 3,
+    "age on the photo date not proven": 2,
+    "same photo occasion as a larger candidate": 1,
+    "file type audio/wav": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 06 (cropped).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2025-12-13_Katseye_Beautiful_Chaos_Tour_06_(cropped).jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "the CwE",
+     "author_url": null,
+     "credit_line": "Photo 6 by the CwE, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-13",
+     "date_precision": "day",
+     "width": 1123,
+     "height": 1335,
+     "window_width": 863,
+     "small_2x": false,
+     "sha1": "14f169ad705ba7a2b1b510817cf4ecb5f7c134b6",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "the licence review is still open on Commons"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "Manon Bannerman 2025.jpeg",
+     "page": "https://commons.wikimedia.org/wiki/File:Manon_Bannerman_2025.jpeg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "GRAMMY Museum LA",
+     "author_url": "https://youtube.com/@grammymuseumla?si=KL2NNE8GkfznaEC5",
+     "credit_line": "Photo 6 by GRAMMY Museum LA, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2026-02-07",
+     "date_precision": "day",
+     "width": 930,
+     "height": 1542,
+     "window_width": 930,
+     "small_2x": false,
+     "sha1": "6462005f9854f34fb0cea83ea516efcafcad669b",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "Katseye in Seattle - KATSEYE (54975982971).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Katseye_in_Seattle_-_KATSEYE_(54975982971).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee from Redmond, WA, USA",
+     "author_url": "https://www.flickr.com/people/46192164@N06",
+     "credit_line": "Photo 6 by David Lee from Redmond, WA, USA, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-09",
+     "date_precision": "day",
+     "width": 646,
+     "height": 964,
+     "window_width": 623,
+     "small_2x": true,
+     "sha1": "62d8b2214476f186218608b817f6fb10fcca8e50",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 4,
+     "file": "Manon 240913 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Manon_240913_2.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 3.0",
+     "licence_url": "https://creativecommons.org/licenses/by/3.0",
+     "share_alike": false,
+     "author": "티비텐 TV10",
+     "author_url": null,
+     "credit_line": "Photo 6 by 티비텐 TV10, CC BY 3.0, via Wikimedia Commons, cropped",
+     "date": "2024-09-13",
+     "date_precision": "day",
+     "width": 508,
+     "height": 842,
+     "window_width": 508,
+     "small_2x": true,
+     "sha1": "f732d39dc9034eb1d149c2f2534a6ed74e8ed6a8",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 01.jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 06.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 07.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 08.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 15 (cropped).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 15.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975982476).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Manon 2024.png",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "already in the catalog data of the game",
+      "too small for a card (a 280 px window)"
+     ]
+    },
+    {
+     "file": "Manon 240913 (cropped).jpg",
+     "reasons": [
+      "too small for a card (a 310 px window)"
+     ]
+    },
+    {
+     "file": "Manon 240913.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Manon Bannerman 2025 (cropped).jpeg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-02-07)"
+     ]
+    },
+    {
+     "file": "Manon voice 2025.wav",
+     "reasons": [
+      "file type audio/wav",
+      "too small for a card (a 0 px window)"
+     ]
+    },
+    {
+     "file": "캣츠아이(KATSEYE) 뮤직뱅크 출근길, 분위기로 올킬.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "listed under 5 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "megan-katseye",
+   "name": "Megan",
+   "status": "adult",
+   "commons_category": "Category:Megan Skiendiel",
+   "held_live": 2,
+   "held_pending": 2,
+   "free_slots": 2,
+   "files_read": 24,
+   "candidates": 2,
+   "candidates_review": 1,
+   "out": 21,
+   "within_free_slots": 2,
+   "new_cards_possible": 2,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 13,
+    "already in the catalog data of the game": 4,
+    "age on the photo date not proven": 3,
+    "same photo occasion as a larger candidate": 3,
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Megan Skiendiel in November 2026.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Megan_Skiendiel_in_November_2026.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee",
+     "author_url": null,
+     "credit_line": "Photo 5 by David Lee, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2026-11-17",
+     "date_precision": "day",
+     "width": 2432,
+     "height": 3648,
+     "window_width": 2360,
+     "small_2x": false,
+     "sha1": "7911e8cede3cb148a71d52f6356c7d436490c5b0",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 12.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2025-12-13_Katseye_Beautiful_Chaos_Tour_12.jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "the CwE",
+     "author_url": null,
+     "credit_line": "Photo 6 by the CwE, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-13",
+     "date_precision": "day",
+     "width": 2160,
+     "height": 3840,
+     "window_width": 2160,
+     "small_2x": false,
+     "sha1": "b20c9dd4fcce1940c73bd8bb0c9d7f2c504aa8eb",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "the licence review is still open on Commons"
+     ]
+    },
+    {
+     "rank": 3,
+     "file": "Katseye Megan in Seattle (cropped) cropped 29% horizontally, 39% vertically, 57% areawise using CropTool2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Katseye_Megan_in_Seattle_(cropped)_cropped_29%_horizontally,_39%_vertically,_57%_areawise_using_CropTool2.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee",
+     "author_url": null,
+     "credit_line": "Photo 6 by David Lee, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-09",
+     "date_precision": "day",
+     "width": 774,
+     "height": 962,
+     "window_width": 622,
+     "small_2x": true,
+     "sha1": "64a6e6a52ece0464220088fcc5aae87a65280733",
+     "fits_free_slots": false,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 03.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 04.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 05.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 06.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 07.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 08.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 13.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Climate Pledge Arena 2026.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976156253).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye Megan in Seattle (cropped).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "KATSEYE performing Hooti Frutti.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "KATSEYE performs “Animal”.jpg",
+     "reasons": [
+      "listed under 3 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Megan (Katseye) Music Bank 2024 1.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Megan (Katseye) Music Bank 2024 2.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Megan 240913.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Megan in 2026 (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-11-17)"
+     ]
+    },
+    {
+     "file": "Megan Skiendiel in November 2026 (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-11-17)"
+     ]
+    },
+    {
+     "file": "Megan Skiendiel's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 168 px window)"
+     ]
+    },
+    {
+     "file": "Yoonchae and Megan in 2026.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2026-11-17)"
+     ]
+    },
+    {
+     "file": "캣츠아이(KATSEYE) 뮤직뱅크 출근길, 분위기로 올킬.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "listed under 5 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sophia-katseye",
+   "name": "Sophia",
+   "status": "adult",
+   "commons_category": "Category:Sophia Laforteza",
+   "held_live": 1,
+   "held_pending": 1,
+   "free_slots": 4,
+   "files_read": 20,
+   "candidates": 1,
+   "candidates_review": 1,
+   "out": 18,
+   "within_free_slots": 2,
+   "new_cards_possible": 2,
+   "out_by_reason": {
+    "listed under several members of these groups: not a solo photo": 9,
+    "same photo occasion as a larger candidate": 4,
+    "age on the photo date not proven": 4,
+    "already in the catalog data of the game": 3,
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 2,
+    "file type image/svg+xml": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 14.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2025-12-13_Katseye_Beautiful_Chaos_Tour_14.jpg",
+     "verdict": "candidate_review",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "the CwE",
+     "author_url": null,
+     "credit_line": "Photo 3 by the CwE, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-13",
+     "date_precision": "day",
+     "width": 2160,
+     "height": 3840,
+     "window_width": 2160,
+     "small_2x": false,
+     "sha1": "868eb38426e73f0175f54e573a3efdac5666bd5e",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)",
+      "the licence review is still open on Commons"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "Katseye in Seattle - KATSEYE (54976157003).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Katseye_in_Seattle_-_KATSEYE_(54976157003).jpg",
+     "verdict": "candidate",
+     "licence": "CC BY 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by/4.0",
+     "share_alike": false,
+     "author": "David Lee from Redmond, WA, USA",
+     "author_url": "https://www.flickr.com/people/46192164@N06",
+     "credit_line": "Photo 4 by David Lee from Redmond, WA, USA, CC BY 4.0, via Wikimedia Commons, cropped",
+     "date": "2025-12-09",
+     "date_precision": "day",
+     "width": 2846,
+     "height": 2277,
+     "window_width": 1473,
+     "small_2x": false,
+     "sha1": "f55890e2e04c0e2e57d350c4ff9190e720ed3383",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 01.jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "2025-12-13 Katseye Beautiful Chaos Tour 13.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975089157).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975091387).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975979771).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191) (cropped)2.jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54975981191).jpg",
+     "reasons": [
+      "listed under 4 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976156633) (cropped).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976156633).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976226844).jpg",
+     "reasons": [
+      "same photo occasion as a larger candidate (2025-12-09)"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976227894).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye in Seattle - KATSEYE (54976278085).jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo"
+     ]
+    },
+    {
+     "file": "Katseye Sophia in Seattle (cropped).jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Katseye Sophia.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Sophia Katseye.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Sophia Laforteza Signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 185 px window)"
+     ]
+    },
+    {
+     "file": "Sophia Laforteza Signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "too small for a card (a 165 px window)"
+     ]
+    },
+    {
+     "file": "캣츠아이(KATSEYE) 뮤직뱅크 출근길, 분위기로 올킬.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "listed under 5 members of these groups: not a solo photo"
+     ]
+    }
+   ]
+  }
+ ]
+}

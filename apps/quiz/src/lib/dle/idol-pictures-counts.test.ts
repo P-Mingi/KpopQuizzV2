@@ -1,10 +1,12 @@
 // The count of the Kpopdle idols by picture source, from the data the repository holds (not production). Which data:
 //   - the idols: the 218 people of docs/design/cards/data/lot6/subjects.json that carry a public.idols id (the integrator's export of the Kpopdle idols; the game holds 216 in production);
 //   - the KpopCards photos: docs/design/cards/data/lot6/photos.json, the "auto" ones (live when file 116 is applied), and the October photos of docs/design/cards/data/subjects.json (live since file 101);
-//   - the trivia pictures: none can be read here (entity_images is production data). What the site's member pages show are the files of apps/quiz/public/idols, with no licence and no
-//     credit on record: they never resolve by themselves. The second scenario counts them as if the owner's script (scripts/cards/kpopdle-photos) had published them as verified rows.
+//   - the trivia pictures: none can be read here (entity_images is production data). The member photos of apps/quiz/public/idols had no licence and no credit on record and never
+//     resolved by themselves; the third scenario counted them as if the owner's script (scripts/cards/kpopdle-photos) had published them as verified rows. Owner, 2026-12-07
+//     (SEO-2A answers point 3, option A): the folder is deleted, so that scenario changed under this decision: the script finds no folder and no file, and the counts are the
+//     published harvest's.
 // The numbers are pinned: they move only with the data.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -53,11 +55,11 @@ function build(opts: { cutFilesPublished: boolean }): { entities: CardsEntityRow
 const pool = (): PoolIdol[] => idolsOf.map((s) => ({ id: String(s.idol_id), name: s.name, thumb: null, qid: s.qid }));
 const locked = new Set(subjects.filter((s) => s.locked === true).map((s) => `idol:${s.slug}`));
 
-/** The idols that public/idols has a member photo for, by the owner's own matcher (scripts/cards/kpopdle-photos). */
+/** The idols that public/idols has a member photo for, by the owner's own matcher (scripts/cards/kpopdle-photos): none, the folder is deleted (owner, 2026-12-07). */
 async function filesMatched(): Promise<Set<string>> {
   const dir = '../../../scripts/cards/kpopdle-photos';
   const kp = (await import(/* @vite-ignore */ `${dir}/kpopdle-photos.mjs`)) as unknown as { matchPhotos: (i: unknown[], f: string[]) => { idol: { id: number }; file?: string }[] };
-  const files = readdirSync(path.join(REPO, 'apps/quiz/public/idols')).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  const files: string[] = [];
   const idols = idolsOf.map((s) => ({ id: s.idol_id, name: s.name, group: groupName.get(s.group ?? '') ?? '', photo_url: null }));
   return new Set(kp.matchPhotos(idols, files).filter((m) => m.file).map((m) => String(m.idol.id)));
 }
@@ -81,14 +83,16 @@ describe('Kpopdle idols by picture source, from the repository data', () => {
     expect(r.counts).toEqual({ trivia: 0, cards: 199, none: 19 });
   });
 
-  it('and with the member photos of public/idols published as verified rows by the owner\'s script: trivia first, KpopCards for the rest', async () => {
+  it('public/idols is deleted (owner, 2026-12-07, A7-04 option A): the owner\'s script has no member photo to publish, so the counts are the published harvest\'s', async () => {
+    expect(existsSync(path.join(REPO, 'apps/quiz/public/idols'))).toBe(false);
     const matched = await filesMatched();
+    expect(matched.size).toBe(0);
     const { entities, photos } = build({ cutFilesPublished: true });
     const r = resolveIdolPictures({ idols: pool(), trivia: [...matched].map(triviaRow), entities, photos, locked, base: 'https://p.supabase.co' });
     console.info(`[count] member photos published too: trivia ${r.counts.trivia}, KpopCards ${r.counts.cards}, initials ${r.counts.none} (files matched ${matched.size})`);
     expect(r.counts.trivia).toBe(matched.size);
     expect(r.counts.trivia + r.counts.cards + r.counts.none).toBe(218);
-    expect(r.counts).toEqual(expect.objectContaining({ trivia: matched.size }));
+    expect(r.counts).toEqual({ trivia: 0, cards: 199, none: 19 });
   });
 
   it('no locked subject and no pending photo ever resolves, whatever the data says', () => {

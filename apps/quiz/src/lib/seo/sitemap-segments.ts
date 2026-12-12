@@ -50,3 +50,15 @@ export function sitemapXml(entries: MetadataRoute.Sitemap): string {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${rows.join('')}</urlset>\n`;
 }
+
+/** SEO-2 A7-11: where the sitemap index of the segments lives, and the file name its route answers to. */
+export const SITEMAP_INDEX_PATH = '/sitemaps/index.xml';
+
+/**
+ * A sitemap index naming the segments (`origin` + /sitemaps/<segment>.xml), so a crawler that reads robots.txt finds each template's sitemap without a hand submission.
+ * It lists the files, never a URL of a page; /sitemap.xml stays the whole list.
+ */
+export function sitemapIndexXml(origin: string, segments: readonly SitemapSegment[] = SITEMAP_SEGMENTS): string {
+  const rows = segments.map((s) => `<sitemap><loc>${esc(`${origin}/sitemaps/${s}.xml`)}</loc></sitemap>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${rows.join('')}</sitemapindex>\n`;
+}

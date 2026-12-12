@@ -78,12 +78,13 @@ export interface EntityImage {
 }
 
 /**
- * The safety net of the character pictures (owner, 2026-11-20): of the rows, every series row stays, and a character row stays only when its
- * slug is in the verified set (the slugs of public.entity_images_public). An unverified picture is never shown; the page then draws its
- * no-image fallback. Pure, so the server read and the browser read share it.
+ * The safety net of the owner's pictures (owner, 2026-11-20 for the characters; BRAND-OG-1, 2026-11-27, for the series too): a row stays only
+ * when its slug is in the verified set (the slugs of public.entity_images_public, of both kinds: a series slug has no slash, a character
+ * slug is '<series>/<character>', so the two never collide). An unverified picture is never shown; the page then draws its no-image
+ * fallback (the bundled photo for a series). Pure, so the server read and the browser read share it.
  */
-export function onlyVerifiedCharacters<T extends { readonly kind: string; readonly slug: string }>(rows: readonly T[], verified: ReadonlySet<string>): T[] {
-  return rows.filter((r) => r.kind !== 'character' || verified.has(r.slug));
+export function onlyVerified<T extends { readonly kind: string; readonly slug: string }>(rows: readonly T[], verified: ReadonlySet<string>): T[] {
+  return rows.filter((r) => verified.has(r.slug));
 }
 
 /** What the owner types before an image is saved. */

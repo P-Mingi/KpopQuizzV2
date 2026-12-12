@@ -89,7 +89,7 @@ export function SpaceHero({ space, buildToggle }: { space: Space; buildToggle?: 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarUrl} alt="" width={64} height={64} className="block h-16 w-16 rounded-full object-cover" style={{ border: '1px solid var(--v-hairline)' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             ) : (
-              <GroupLogo groupName={group.name} logoUrl={group.logo_url} displayColor={group.display_color ?? 'var(--verse-accent)'} textColor={group.text_color ?? '#fff'} size={64} />
+              <GroupLogo groupName={group.name} displayColor={group.display_color ?? 'var(--verse-accent)'} textColor={group.text_color ?? '#fff'} size={64} />
             )}
           </span>
           <div className="min-w-0 flex-1">

@@ -7,9 +7,12 @@
 // of the side, transparent outside, the same pixels inside. apple-touch-icon and android-chrome stay the full opaque square (owner, 2026-11-01): iOS and
 // Android cut their own shape, a maskable icon is full bleed, and Google cuts a circle that the rounded square holds whole.
 //
-// Writes public/brand/kpop/, served at the root addresses by kpopIconRewrites (lib/site/routing.ts). The root files stay the files of anime and hub (D-099).
-//   node apps/quiz/scripts/gen-kpop-icons.mjs           writes the files
-//   node apps/quiz/scripts/gen-kpop-icons.mjs --check   exit 1 when a file differs from a fresh render
+// Writes public/brand/kpop/, served at the root addresses by kpopIconRewrites (lib/site/routing.ts). The root files stay the files of anime (D-099).
+// --site hub (owner decision D-133, 2026-11-27, BRAND-OG.md 1.3): the same mask, the same pink and the same master, written to public/brand/hub/ for
+// bunnyverse.org: the tab icons, favicon-48x48.png and icon-192.png (the stable URL linked for Google), the app icons of site.webmanifest and the Organization logos.
+//   node apps/quiz/scripts/gen-kpop-icons.mjs                      writes the files of kpopquiz.org
+//   node apps/quiz/scripts/gen-kpop-icons.mjs --check              exit 1 when a file differs from a fresh render
+//   node apps/quiz/scripts/gen-kpop-icons.mjs --site hub [--check] the same for public/brand/hub/
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -17,15 +20,35 @@ import { fileURLToPath } from 'node:url';
 
 const QUIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sharp = createRequire(join(QUIZ, 'package.json'))('sharp');
-const OUT = join(QUIZ, 'public', 'brand', 'kpop');
+const siteArg = process.argv.indexOf('--site');
+const SITE = siteArg === -1 ? 'kpop' : process.argv[siteArg + 1];
+if (SITE !== 'kpop' && SITE !== 'hub') { console.error('--site takes kpop or hub'); process.exit(2); }
+const OUT = join(QUIZ, 'public', 'brand', SITE);
 
 const PINK = [0xd1, 0x3a, 0x6e];
 const MASTER = 1024;
 const SAFE_RADIUS = 0.4;
 const CORNER = 0.22;
-const ICO_SIZES = [16, 32, 48, 96, 144];
-const PNG_FILES = { 'favicon-16x16.png': 16, 'favicon-32x32.png': 32, 'apple-touch-icon.png': 180, 'android-chrome-192x192.png': 192, 'android-chrome-512x512.png': 512 };
-const ROUNDED = new Set(['favicon-16x16.png', 'favicon-32x32.png']);
+const KPOP = {
+  ico: [16, 32, 48, 96, 144],
+  svgSize: 128,
+  png: { 'favicon-16x16.png': 16, 'favicon-32x32.png': 32, 'apple-touch-icon.png': 180, 'android-chrome-192x192.png': 192, 'android-chrome-512x512.png': 512 },
+  rounded: ['favicon-16x16.png', 'favicon-32x32.png'],
+};
+const HUB = {
+  ico: [16, 32, 48],
+  svgSize: 192,
+  png: {
+    'favicon-16x16.png': 16, 'favicon-32x32.png': 32, 'favicon-48x48.png': 48, 'icon-192.png': 192, 'apple-touch-icon.png': 180,
+    'android-chrome-192x192.png': 192, 'android-chrome-512x512.png': 512, 'pwa-192.png': 192, 'pwa-512.png': 512, 'pwa-maskable-512.png': 512,
+    'logo-512.png': 512, 'logo-192.png': 192, 'logo-96.png': 96,
+  },
+  rounded: ['favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png'],
+};
+const CFG = SITE === 'hub' ? HUB : KPOP;
+const ICO_SIZES = CFG.ico;
+const PNG_FILES = CFG.png;
+const ROUNDED = new Set(CFG.rounded);
 
 /** The rabbit of the source as a coverage mask: dark is 255, the cream is 0 (the pink stars fall between, so they read as tinted on the white). */
 async function rabbitMask() {
@@ -187,8 +210,9 @@ const raw = await master();
 const files = {};
 for (const [name, size] of Object.entries(PNG_FILES)) files[name] = await png(raw, size, ROUNDED.has(name));
 files['favicon.ico'] = ico(await Promise.all(ICO_SIZES.map(async (size) => ({ size, file: await png(raw, size, true) }))));
-// The SVG icon the head links first: the rounded picture at 128 px (the art has no vector).
-files['favicon.svg'] = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><image href="data:image/png;base64,${(await png(raw, 128, true)).toString('base64')}" width="128" height="128"/></svg>\n`);
+// The SVG icon the head links: the rounded picture (128 px for kpopquiz.org, 192 px for the hub; the art has no vector).
+const SV = CFG.svgSize;
+files['favicon.svg'] = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SV}" height="${SV}" viewBox="0 0 ${SV} ${SV}"><image href="data:image/png;base64,${(await png(raw, SV, true)).toString('base64')}" width="${SV}" height="${SV}"/></svg>\n`);
 
 const check = process.argv.includes('--check');
 let bad = 0;

@@ -1,5 +1,6 @@
 // Bunnyverse Cards: shared types (lane C CORE owns this file; lanes U and B import it).
 // Contract: docs/o1/briefs/CARDS-CONTRACT.md sections 2 and 3.
+import type { CardVariant } from '../kpopcards/upgrade-contract';
 import type { FinishedSet } from './goals';
 
 export type Rarity = 'C' | 'U' | 'R' | 'SR' | 'UR' | 'L';
@@ -125,6 +126,8 @@ export interface CatalogCard {
   pano?: number;
   /** Owner decision 2026-11-18: true on a card that is out of packs (no live photo now). It is in `CatalogPayload.retired`, never in `cards`; a player who owns it keeps it in the binder as the "New photo coming" frame. */
   retired?: true;
+  /** CARDS-UPGRADE-1 (lane D seam, filled by lane E in wave 2): the new type of this row (cards_catalog.variant, file 141). Absent or null on every card of today. */
+  variant?: CardVariant | null;
 }
 
 /** An idol, a group or an event, with the reasons its missing editions are missing (LOCK_SENTENCES keys). */
@@ -157,6 +160,8 @@ export interface CatalogPayload {
   panoramas?: CatalogPanorama[];
   /** Cards out of packs (their photo left, rights or the photo check): the "New photo coming" cards of the players who own them. Never drawn, never counted, never in the odds. Absent when there is none. */
   retired?: CatalogCard[];
+  /** CARDS-UPGRADE-1 lane E: the cards of a new type that may be drawn today (birthday, debut anniversary, fact), only with NET_CARDS_NEW_TYPES on. Never in `cards`, so the sets, the totals and the odds are the ones of today. Absent when there is none. */
+  variants?: CatalogCard[];
 }
 
 /** One line of the player's binder as the API returns it. */
@@ -179,6 +184,12 @@ export interface WalletState {
   adsLeft: number;
   adsEnabled: boolean;
   shards: number;
+  /** ADS-READY-1: the kept part of `shards` (ads and recycled kept copies): it opens packs only. Free shards = shards - shardsKept. Absent before file 127. */
+  shardsKept?: number;
+  /** ADS-READY-1: the ads a player can watch a Paris day (the daily cap), for "2 of 3 ads left today" and the wallet. Absent on an older payload. */
+  adsCap?: number;
+  /** The kept shards could not be read: no craft is offered until they can (the server decides which shards pay a craft). */
+  keptUnknown?: boolean;
   bonusLeft: number;
   owned: OwnedEntry[];
   /** Lot 3 A13: packs the timer may add a Paris day (TIMER_PACKS_PER_DAY, or CARDS_TIMER_PER_DAY). Optional for older payloads. */
@@ -237,12 +248,15 @@ export interface AdResult {
   state: WalletState;
 }
 
-/** POST /api/cards/ad/claim (launch polish): a rewarded ad that was viewed gives 1 pack, once per ticket, within the daily cap. `granted` false: the ticket was
+/** POST /api/cards/ad/claim (launch polish): a rewarded ad that was viewed gives 50 kept shards (1 pack with CARDS_AD_REWARD=pack), once per ticket, within the daily cap. `granted` false: the ticket was
  *  spent for nothing (reason 'daily_cap'), or this is a replay of an earlier answer. */
 export interface AdClaimResult {
   granted: boolean;
   replayed: boolean;
   reason?: string;
+  /** ADS-READY-1: the wallet after a shard grant (cards_ad_shards_grant). */
+  shards?: number;
+  shardsKept?: number;
   /** The stack after the claim, when a pack was given. */
   stock?: number;
 }

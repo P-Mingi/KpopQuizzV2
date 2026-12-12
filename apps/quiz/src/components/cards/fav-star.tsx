@@ -30,12 +30,13 @@ export function FavStar({ n, name, edition, className = '' }: { n: number; name:
  * Every control in the band keeps a 44 px hit area (the band is 30 px; the hit area overflows it, see .pw-foot in cards-ui.css).
  * `n`, `name` and `edition` are the card's, for the star's label.
  */
-export function PocketFoot({ n, name, edition, isNew = false, copies = 1, slot = null }: { n: number; name: string; edition: string; isNew?: boolean; copies?: number; slot?: React.ReactNode }): React.ReactElement {
+export function PocketFoot({ n, name, edition, isNew = false, copies = 1, slot = null, variant = null }: { n: number; name: string; edition: string; isNew?: boolean; copies?: number; slot?: React.ReactNode; /** CARDS-UPGRADE-1 lane I: the short name of a new type ("Birthday"), from variantView; null for every card of today. */ variant?: string | null }): React.ReactElement {
   // The prototype's foot: the copies count and the New chip on the left, then the heart (a missing card) and the star (an owned one) on the right.
   return (
     <div className="pw-foot">
       {copies > 1 ? <span className="chip-n" aria-hidden="true">&times;{copies}</span> : null}
       {isNew ? <span className="chip-new">New</span> : null}
+      {variant ? <span className="chip-var">{variant}</span> : null}
       {slot}
       <FavStar n={n} name={name} edition={edition} />
     </div>

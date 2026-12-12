@@ -22,9 +22,12 @@ const HEAVY_MARK = /PGlite|pg_ctl|initdb/;
 const HEAVY_NAMES = ['src/lib/kpopcards/simulation.test.ts', 'src/lib/cards/draw.test.ts'];
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+// Test files outside src/ that the suite runs too (CARDS-UPGRADE-1 lane G: the seeded simulation, about 1 s).
+const OUTSIDE_SRC = ['scripts/cards/upgrade-1-sim/sim.test.ts'];
 const all = readdirSync(root + 'src', { recursive: true, encoding: 'utf8' })
   .filter((f) => f.endsWith('.test.ts'))
   .map((f) => 'src/' + f.split('\\').join('/'))
+  .concat(OUTSIDE_SRC)
   .sort();
 // include entries are globs: escape the characters a route folder such as (site) or [slug] carries.
 const asGlob = (f: string): string => f.replace(/[()[\]{}!*?+@]/g, '\\$&');

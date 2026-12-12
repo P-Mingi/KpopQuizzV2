@@ -76,7 +76,7 @@
 .bvc .tabs a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;color:var(--txt2);text-decoration:none;font-weight:700;font-size:15px;transition:background-color .15s,color .15s}
 .bvc .tabs a:hover{background:var(--surface-alt);color:var(--txt1)}
 .bvc .tabs a[aria-current="page"]{background:var(--brand-btn);color:#fff}
-.bvc .badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;line-height:1;box-sizing:border-box}
+.bvc .badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:700;display:inline-grid;place-items:center;line-height:1;box-sizing:border-box}
 .bvc .tabs a[aria-current="page"] .badge{background:#fff;color:var(--brand-btn)}
 .bvc .badge[hidden]{display:none}
 .bvc .wallet{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -126,7 +126,7 @@
 .bvc .kc-h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .bvc .kc-wm{font-size:32px;color:var(--txt1)}
 .bvc .kc-wm b{color:var(--brand);font-weight:800}
-.bvc .kc-sub{font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
+.bvc .kc-sub{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
 .bvc .kc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bvc #kc-answer{margin:6px auto 0;max-width:620px;font-size:13px;line-height:1.5}
 html[data-kc-in] .bvc #kc-answer{display:none}
@@ -415,7 +415,7 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .pocket::after{content:"";position:absolute;inset:-3px;border-radius:7% / 5%;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.55),rgba(255,255,255,0) 26%,rgba(255,255,255,0) 72%,rgba(255,255,255,.3));box-shadow:inset 0 0 0 1px rgba(26,23,20,.07);z-index:8}
 .bvc .pocket .card{box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .bvc .pocket .cnt{position:absolute;right:-6px;bottom:-6px;z-index:9;min-width:26px;height:22px;padding:0 6px;border-radius:11px;background:var(--txt1);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.bvc .pocket .newb{position:absolute;left:-6px;top:-6px;z-index:9;height:22px;padding:0 8px;border-radius:11px;background:var(--brand-btn);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em;display:grid;place-items:center}
+.bvc .pocket .newb{position:absolute;left:-6px;top:-6px;z-index:9;height:22px;padding:0 8px;border-radius:11px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.02em;display:grid;place-items:center}
 .bvc .miss{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;justify-content:space-between;padding:9% 9% 8%;container-type:inline-size;color:var(--txt2);text-align:left}
 .bvc .miss .mno{font-size:max(10px,7.4cqi);font-variant-numeric:tabular-nums}
 .bvc .miss .mic{align-self:center}
@@ -470,6 +470,9 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .turner{position:absolute;z-index:20;pointer-events:none;transition:transform .7s cubic-bezier(.45,.05,.3,1),filter .7s;box-shadow:0 18px 36px rgba(26,23,20,.18)}
 .bvc .adslot{margin-top:28px;display:grid;place-items:center;gap:6px;min-height:110px;border:1px dashed var(--border-h);border-radius:12px;color:var(--txt2);font-size:13px;text-align:center;padding:12px}
 .bvc .adslot b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+/* the real banner: a visible label, and at least 48px (56px here) between the page buttons and the box, label included */
+.bvc .ad-banner{margin-top:56px;text-align:center}
+.bvc .ad-banner-lbl{display:block;margin-bottom:6px;font-size:12px;line-height:16px;letter-spacing:.06em;color:var(--txt2)}
 /* ---------- detail ---------- */
 .bvc .dt{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;overflow:auto;background:rgba(26,23,20,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .bvc .dt[hidden]{display:none}
@@ -517,7 +520,7 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .rung .lk{width:100%;aspect-ratio:55/85;border-radius:5.2% / 3.8%;border:1.5px dashed var(--border-h);display:grid;place-items:center;color:var(--txt3);background:repeating-linear-gradient(135deg,rgba(26,23,20,.035) 0 6px,transparent 6px 12px)}
 .bvc .rung .lk .ico{width:20px;height:20px}
 .bvc .rung .rn{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--txt1);white-space:nowrap}
-.bvc .rung .st{font-size:12px;white-space:nowrap}
+.bvc .rung .st{font-size:12.5px;white-space:nowrap}
 .bvc .rung.owned .st{color:var(--ok);font-weight:700}
 .bvc .reason{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--amber-bg);font-size:14.5px;color:var(--txt1)}
 .bvc .reason b{display:flex;align-items:center;gap:8px;color:var(--amber);font-weight:800;margin-bottom:4px}
@@ -863,7 +866,7 @@ html.rm .bvc .card,html.rm .bvc .pack{transform:none!important}
 .bvc .tile.ad h3,.bvc .tile.ad .big{color:#fff}
 .bvc .tile.ad p{color:rgba(255,255,255,.9)}
 .bvc .tile.ad .t-ico{background:rgba(255,255,255,.22);color:#fff}
-.bvc .ribbon{position:absolute;top:18px;right:18px;padding:5px 11px;border-radius:999px;background:#fff;color:#B5345F;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.bvc .ribbon{position:absolute;top:18px;right:18px;padding:5px 11px;border-radius:999px;background:#fff;color:#B5345F;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .bvc .btn-ad{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#B5345F;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -8px rgba(40,0,60,.55),0 0 0 4px rgba(255,255,255,.22);transition:transform .12s ease}
 .bvc .btn-ad .play{width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(135deg,#FF3E86,#C55BFF);display:grid;place-items:center}
 .bvc .btn-ad .play svg{width:15px;height:15px;fill:#fff;margin-left:2px}
@@ -888,7 +891,7 @@ html.rm .bvc .card,html.rm .bvc .pack{transform:none!important}
 .bvc .btn-nt[aria-pressed="true"]{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
 .bvc .btn-nt[aria-pressed="true"] .ico{display:block}
 .bvc .tile.nt.hl{box-shadow:0 0 0 2px var(--brand-btn),var(--shadow-lift)}
-.bvc .rec{position:absolute;top:18px;right:18px;padding:5px 11px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bvc .rec{position:absolute;top:18px;right:18px;padding:5px 11px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .bvc .craft-hint{margin-top:12px;font-size:14px;color:var(--txt2);text-align:center}
 .bvc .packs2 .col{max-width:1000px;margin:0 auto}
 .bvc .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:44px;align-items:start}
@@ -958,7 +961,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
   .bvc .ichip .ring,.bvc .ichip .moon{width:24px;height:24px;flex:none}
   .bvc .ichip .moon .ico,.bvc .ichip .moon.gold .gem{width:13px;height:13px}
   .bvc .ichip .ct b{font-size:13.5px;white-space:nowrap}
-  .bvc .ichip .ct small{font-size:11px;line-height:1.2}
+  .bvc .ichip .ct small{font-size:12.5px;line-height:1.2}
 }
 @supports (height:100svh){
   @media (max-width:760px){
@@ -1002,7 +1005,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 @media (max-width:900px){
   .bvc .tabs{display:none}
   .bvc .bottomnav{display:grid;grid-template-columns:repeat(5,1fr)!important;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--border);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-  .bvc .bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--txt2);text-decoration:none;font-size:11.5px;font-weight:700;position:relative}
+  .bvc .bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--txt2);text-decoration:none;font-size:12.5px;font-weight:700;position:relative}
   .bvc .bottomnav a[aria-current="page"]{color:var(--brand-btn)}
   .bvc .bottomnav .badge{position:absolute;top:4px;left:calc(50% + 6px)}
   .bvc .kc-main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
@@ -1015,10 +1018,9 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
   .bvc .pill{padding:0 9px}
 }
 @media (max-width:420px){
-  .bvc #pill-shards{display:none}
   .bvc .kc-word{font-size:21px}
 }
-.bvc .iconbtn .dot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand-btn);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
+.bvc .iconbtn .dot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
 .bvc .avatar{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font:inherit;color:var(--txt1)}
 .bvc .avatar:hover{background:var(--surface-alt)}
 .bvc .av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FF3E86,#C55BFF);color:#fff;font-weight:800;font-size:15px}
@@ -1062,7 +1064,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .golden-chip.now{animation:kc-goldpulse 1.8s ease-in-out infinite}
 @keyframes kc-goldpulse{50%{transform:scale(1.07)}}
 @media (max-width:620px){
-  .bvc .golden-chip{top:10px;left:10px;height:26px;padding:0 9px;font-size:11.5px}
+  .bvc .golden-chip{top:10px;left:10px;height:26px;padding:0 9px;font-size:12.5px}
   .bvc .golden-chip .lg{display:none}
   .bvc .golden-chip .sh{display:inline}
 }
@@ -1074,8 +1076,9 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .btn-x5[disabled]{opacity:.45;cursor:not-allowed}
 @media (max-width:760px){
   .bvc .openrow{width:100%;margin-top:10px}
-  .bvc .openrow .btn-primary.xl{flex:1;width:auto}
-  .bvc .btn-x5{min-height:52px;padding:0 16px}
+  .bvc .openrow .btn-primary.xl{flex:1 1 0;width:auto;min-width:0;white-space:normal;line-height:1.2;padding-left:14px;padding-right:14px}
+  .bvc .openrow .btn-primary.xl span{white-space:normal}
+  .bvc .btn-x5{flex:none;min-height:52px;padding:0 16px}
 }
 .bvc .stackrow .stack i{width:16px;height:25px}
 .bvc .stackrow .stack{gap:4px}
@@ -1103,7 +1106,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .sp-pack::before,.bvc .sp-pack::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 2px,rgba(255,255,255,.08) 2px 5px)}
 .bvc .sp-pack::before{top:0}
 .bvc .sp-pack::after{bottom:0}
-.bvc .sp-pack span{font-family:var(--f-card);font-weight:900;font-stretch:66%;font-size:11px;letter-spacing:.06em;line-height:1.05;color:#fff;text-align:center;padding:0 4px;text-shadow:0 1px 6px rgba(60,0,80,.4)}
+.bvc .sp-pack span{font-family:var(--f-card);font-weight:900;font-stretch:66%;font-size:12.5px;letter-spacing:.06em;line-height:1.05;color:#fff;text-align:center;padding:0 4px;text-shadow:0 1px 6px rgba(60,0,80,.4)}
 .bvc button.sp:hover .sp-pack{transform:translateY(-3px) rotate(-3deg)}
 .bvc .sp b{font-size:14.5px;font-weight:800;line-height:1.2}
 .bvc .sp small{font-size:12.5px;color:var(--txt2);line-height:1.3}
@@ -1111,7 +1114,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .sp-sel .ico{width:14px;height:14px;stroke-width:2.6}
 .bvc .sp[aria-checked="true"] .sp-sel{background:var(--brand-btn);color:#fff}
 .bvc .sp.daily{cursor:default;background:linear-gradient(160deg,#FFF6E3,#FFE6F0);border-color:#FFC6DA}
-.bvc .ribbon2{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bvc .ribbon2{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:var(--brand-btn);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .bvc .sp-go{margin-top:6px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--brand-btn);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px -8px rgba(209,58,110,.7)}
 .bvc .sp-go[disabled]{background:var(--surface-2);color:var(--txt2);box-shadow:none;cursor:default}
 /* almost there */
@@ -1203,7 +1206,7 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
 .bvc .rank .who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bvc .rank .who small{display:block;font-size:12.5px;color:var(--txt2)}
 .bvc .rank .who .bar{height:6px;margin-top:6px}
-.bvc .you{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--brand-btn);color:#fff;font-size:11px;font-weight:800;vertical-align:2px}
+.bvc .you{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--brand-btn-h);color:#fff;font-size:12.5px;font-weight:800;vertical-align:2px}
 .bvc .rank .sc{display:flex;gap:4px}
 .bvc .rank .sc span{width:30px}
 .bvc .rank .pct{font-weight:800;font-size:16px;min-width:52px;text-align:right}
@@ -1260,7 +1263,7 @@ html.rm .bvc .c-rim{animation:none}
 @media (min-width:901px) and (max-width:1000px){
   .bvc .tabs{display:none}
   .bvc .bottomnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--border);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-  .bvc .bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--txt2);text-decoration:none;font-size:11.5px;font-weight:700;position:relative}
+  .bvc .bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--txt2);text-decoration:none;font-size:12.5px;font-weight:700;position:relative}
   .bvc .bottomnav a[aria-current="page"]{color:var(--brand-btn)}
   .bvc .bottomnav .badge{position:absolute;top:4px;left:calc(50% + 6px)}
   .bvc .kc-main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
@@ -1350,14 +1353,58 @@ html.rm .bvc .c-rim{animation:none}
 .bvc .c-soon{position:absolute;left:0;right:0;top:20%;display:flex;flex-direction:column;align-items:center;gap:1.4cqi;color:rgba(255,255,255,.88);font-family:var(--f-mono);font-stretch:80%;font-size:5.6cqi;letter-spacing:.14em;text-transform:uppercase;text-align:center;z-index:1}
 .bvc .c-soon svg{width:15cqi;height:15cqi;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85;margin-bottom:2cqi}
 .bvc .c-soon b{font-weight:600}
-/* Launch polish (ads): the screen before each rewarded ad. Nothing starts until its Watch button is pressed. */
-.bvc .ad-intro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,380px);padding:22px 22px 18px;border-radius:20px;background:#fff;color:#2a1740;box-shadow:0 0 0 100vmax rgba(20,0,40,.55),0 24px 60px -12px rgba(20,0,40,.6);text-align:left}
-.bvc .ad-intro h2{margin:0 0 8px;font-size:20px;font-weight:800}
-.bvc .ad-intro p{margin:0 0 10px;font-size:15px;line-height:1.45}
-.bvc .ad-intro a{color:#B5345F;font-weight:700;text-decoration:underline}
-.bvc .ad-intro div{display:flex;gap:10px;margin-top:14px}
-.bvc .ad-intro button{flex:1;min-height:46px;border:0;border-radius:999px;font:inherit;font-weight:800;cursor:pointer;background:#f1e8f7;color:#2a1740}
-.bvc .ad-intro button:first-child{background:linear-gradient(135deg,#FF3E86,#C55BFF);color:#fff}
+/* Launch polish (ads), ADS-READY-1 (board A01): the screen before each rewarded ad. Nothing starts until its Watch button is pressed. A modal on a desktop, a
+   sheet from the bottom edge on a phone. The scrim is its own element (a tap on it closes the screen). */
+.bvc .ad-scrim{position:fixed;inset:0;z-index:79;background:rgba(26,23,20,.45)}
+.bvc .ad-intro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,460px);box-sizing:border-box;padding:26px;border-radius:24px;background:#fff;color:#2a1740;box-shadow:0 24px 60px rgba(26,23,20,.25);text-align:left;display:flex;flex-direction:column;gap:14px}
+.bvc .ad-intro h2{margin:0;padding-right:44px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.bvc .ad-intro h2:focus{outline:none}
+.bvc .ad-intro h2:focus-visible{outline:2px solid #E8457A;outline-offset:4px;border-radius:6px}
+.bvc .ad-intro p{margin:0;font-size:15.5px;line-height:1.5}
+.bvc .ad-intro .ad-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--txt2)}
+.bvc .ad-intro a{color:#B5345F;font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;min-height:32px}
+.bvc .ad-lock{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;min-height:26px;padding:3px 10px;box-sizing:border-box;border-radius:999px;background:var(--surface-alt);color:var(--txt1);font-size:12.5px;font-weight:700}
+.bvc .ad-lock svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bvc .ad-x{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:var(--surface-alt);color:var(--txt1);display:grid;place-items:center;cursor:pointer}
+.bvc .ad-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bvc .ad-acts{display:flex;gap:10px}
+.bvc .ad-acts button{flex:1;min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;background:#f1e8f7;color:#2a1740}
+.bvc .ad-acts .ad-go{flex:1.4;background:var(--brand-btn);color:#fff;order:2}
+.bvc .ad-acts .ad-go:hover{background:var(--brand-btn-h)}
+.bvc .ad-intro button:focus-visible,.bvc .ad-intro a:focus-visible{outline:2px solid #E8457A;outline-offset:2px}
+@media (max-width:760px){
+  .bvc .ad-intro{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+  .bvc .ad-acts{flex-direction:column}
+  .bvc .ad-acts .ad-go{order:0}
+}
+/* ADS-READY-1 (board A03): the shards pill is a button that opens the wallet; on a phone it stays in the bar. */
+.bvc .pill.pillbtn{font:inherit;font-size:14px;color:var(--txt2);cursor:pointer}
+.bvc .pill.pillbtn:hover{background:var(--surface-alt)}
+.bvc .pill.pillbtn[aria-expanded="true"]{background:var(--surface-alt);border-color:var(--border-h,var(--border))}
+.bvc .pill.pillbtn:focus-visible{outline:2px solid #E8457A;outline-offset:2px}
+.bvc .walletwrap{display:inline-flex}
+.bvc .pillchip{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:3;height:20px;padding:0 7px;border-radius:10px;background:var(--g-sr,#7B3FA8);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;white-space:nowrap;pointer-events:none}
+.bvc .walletpop{position:absolute;right:0;top:calc(100% + 10px);z-index:60;width:min(430px,calc(100vw - 32px));box-sizing:border-box;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:0 18px 40px rgba(26,23,20,.16);display:flex;flex-direction:column;gap:12px;color:var(--txt1);text-align:left}
+.bvc .wallet-scrim{display:none}
+.bvc .walletpop .wp-h{margin:0;font-size:22px;font-weight:800}
+.bvc .walletpop .wp-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--border)}
+.bvc .walletpop .wp-ico{flex:none;width:36px;height:36px;border-radius:50%;background:var(--surface-alt);display:grid;place-items:center}
+.bvc .walletpop .wp-row.free .wp-ico{background:var(--brand-light)}
+.bvc .walletpop .wp-ico .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bvc .walletpop .wp-ico .gem{width:18px;height:18px;color:var(--g-sr)}
+.bvc .walletpop .wp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.bvc .walletpop .wp-tx b{font-size:15px}
+.bvc .walletpop .wp-msg{margin:0;padding:12px 14px;border-radius:14px;background:#FEF3C7;font-size:14px;line-height:1.45}
+.bvc .walletpop .wp-sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.bvc .walletpop ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.42}
+.bvc .walletpop .wp-links{display:flex;gap:16px;padding-top:4px;border-top:1px solid var(--border)}
+.bvc .walletpop .wp-links a{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:700;color:var(--brand-ink)}
+.bvc .kept-line{margin:8px 0 0;font-size:14.5px;line-height:1.45;font-weight:600;text-align:center;color:inherit}
+@media (max-width:760px){
+  .bvc .walletpop{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));gap:10px;z-index:81}
+  .bvc .wallet-scrim{display:block;position:fixed;inset:0;z-index:80;background:rgba(26,23,20,.45)}
+  .bvc .walletpop .wp-tx{font-size:13.5px}
+}
 /* Site switcher in the KpopCards bar (owner, 2026-11-23). The switcher's own rules ship with the component; here only its colours: the Cards pages are
    light only (color-scheme:light), so the switcher takes the Cards tokens, also when the visitor's theme is dark. */
 html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-surface:var(--surface-alt);--ux-raised:var(--surface);--ux-edge:var(--border);--sw-edge:var(--border);--sw-chip-hub:#1F1B17;--sw-chip-hub-ink:#fff}
@@ -1369,3 +1416,16 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
 @media (max-width:420px){
   .bvc .ux-sw-btn{gap:4px;padding:0 4px 0 6px;margin-left:-6px}
 }
+
+/* CARDS-WEEK1: the bonus pack line of the lobby, the "Sound on" chip of the opening, the "meet" link of the summary, and the reasons under a disabled button. */
+.bvc .bonus-line{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px auto 0;padding:10px 16px;max-width:420px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--border),0 8px 20px -14px rgba(209,58,110,.5);color:var(--txt1);font-size:15px}
+.bvc .bonus-line .btn-primary{min-height:40px;padding:0 22px}
+.bvc .sound-chip{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(20,16,32,.82);color:#fff;font-size:13px;white-space:nowrap}
+.bvc .sound-chip button{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:#fff;color:#1b1530;font:inherit;font-weight:700;cursor:pointer}
+.bvc .sound-chip button:focus-visible{outline:3px solid #FFC24B;outline-offset:2px}
+.bvc .meet{margin:12px 0 0;text-align:center;font-size:14px}
+.bvc .meet a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.bvc .why{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;color:var(--txt2);text-align:center}
+.bvc .age-note,.bvc #age-note{flex-basis:100%}
+.bvc .idol-quiz{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 4px}
+.bvc .privacy-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}

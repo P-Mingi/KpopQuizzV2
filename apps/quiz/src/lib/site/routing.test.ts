@@ -525,11 +525,17 @@ describe('brand files of anime and hub (lane L1, owner decision D-099)', () => {
     }
   });
 
-  it.each(['anime', 'hub'] as const)('%s: the icons, logos and favicons are kpopquiz\'s bytes, the share image and manifest are not', (site) => {
+  // D-133 (owner, 2026-11-27): D-099 no longer applies to the icons and logos of public/brand/hub (the pink rabbit; hub-icons.test.ts holds them to more).
+  it('anime: the icons, logos and favicons are kpopquiz\'s bytes, the share image and manifest are not', () => {
+    const site = 'anime';
     for (const f of PER_SITE_BRAND_FILES.filter((x) => !KPOP_ART.includes(x) && !OWN.includes(x))) {
       expect(readFileSync(join(folder(site), f)).equals(readFileSync(join(PUBLIC_DIR, f))), `${site} ${f}`).toBe(true);
     }
     expect(readFileSync(join(folder(site), 'og-default.png')).equals(readFileSync(join(PUBLIC_DIR, 'og-default.png')))).toBe(false);
+  });
+
+  it('hub: the share image is not kpopquiz\'s (its icons and logos are held by hub-icons.test.ts, D-133)', () => {
+    expect(readFileSync(join(folder('hub'), 'og-default.png')).equals(readFileSync(join(PUBLIC_DIR, 'og-default.png')))).toBe(false);
   });
 
   it.each(['anime', 'hub'] as const)('%s: og-default.png is 1200 by 630 and the manifest names the site and points at existing icons', (site) => {
@@ -683,13 +689,15 @@ describe('middleware step and the sites/[site] guard', () => {
     const cards = new Set([
       '/kpopcards', '/kpopcards/open/xtheme', '/kpopcards/collection', '/kpopcards/collection/xgroup', '/kpopcards/c/xnum', '/kpopcards/idol/xname',
       '/kpopcards/missions', '/kpopcards/ranking', '/kpopcards/u/xnickname', '/kpopcards/odds', '/kpopcards/help', '/kpopcards/credits', '/kpopcards/report', '/cards/x[...rest]',
+      // CARDS-UPGRADE-1: the invite landing and the wishlist page, closed with the family while NET_CARDS is off
+      '/kpopcards/add/xcode', '/kpopcards/wishlist',
     ]);
     for (const p of cards) {
       expect(pages, `cards page ${p}`).toContain(p);
-      expect(middlewareStep('hub', p.replace('xtheme', 'all').replace('xgroup', 'twice').replace('xnum', 'BV1-0001').replace('xname', 'jennie').replace('xnickname', 'mingi').replace('x[...rest]', 'binder')), `hub ${p} with NET_CARDS off`).toBe('not-found');
+      expect(middlewareStep('hub', p.replace('xtheme', 'all').replace('xgroup', 'twice').replace('xnum', 'BV1-0001').replace('xname', 'jennie').replace('xnickname', 'mingi').replace('xcode', 'ABCD2345').replace('x[...rest]', 'binder')), `hub ${p} with NET_CARDS off`).toBe('not-found');
     }
     expect(hubRouteAllow({ dailyGuess: true }, false)).not.toContain('/kpopcards');
-    expect(hubRouteAllow({ dailyGuess: true }, true)).toEqual(expect.arrayContaining(['/kpopcards', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/help', '/kpopcards/report', '/cards', '/cards/**']));
+    expect(hubRouteAllow({ dailyGuess: true }, true)).toEqual(expect.arrayContaining(['/kpopcards', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/help', '/kpopcards/report', '/kpopcards/add/{code}', '/kpopcards/wishlist', '/cards', '/cards/**']));
     for (const p of pages.filter((q) => !closed.has(q) && !cards.has(q))) expect(middlewareStep('hub', p), `hub ${p}`).not.toBe('not-found');
   });
 

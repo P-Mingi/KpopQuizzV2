@@ -15,10 +15,21 @@ import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
 import { loadCatalog } from '@/lib/cards/ui-catalog';
+import { cardsSocialHidden } from '@/lib/cards/social-flag';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
+import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { buildSlim } from '@/lib/cards/ui-model';
 import { siteSwitchCards } from '@/lib/site-switch/model';
 import { UxPage } from '@/components/ux-v1/page';
+
+import type { Metadata } from 'next';
+
+// The share image of every KpopCards page that sets none of its own (the [site] layout closes openGraph and twitter): the family "Big mark" (BRAND-OG.md 2.3, lot BRAND-OG-1), 1200 x 630.
+const KPOPCARDS_OG = '/brand/hub/og-kpopcards.png';
+export const metadata: Metadata = {
+  openGraph: { images: [{ url: KPOPCARDS_OG, width: 1200, height: 630, alt: 'KpopCards' }] },
+  twitter: { card: 'summary_large_image', images: [KPOPCARDS_OG] },
+};
 
 export default async function KpopCardsLayout({ children }: { children: React.ReactNode }): Promise<React.ReactElement> {
   if (!cardsOn()) notFound();
@@ -27,7 +38,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
       <CardsSprite />
       {cat ? (
-        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()}>
+        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()}>
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>
       ) : (

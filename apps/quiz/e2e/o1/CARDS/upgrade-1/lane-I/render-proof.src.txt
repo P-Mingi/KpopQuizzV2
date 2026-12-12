@@ -1,0 +1,34 @@
+// Copy to apps/quiz/src/components/cards/zz-render-proof.test.ts, run `PROOF_HTML=<file.html> node_modules/.bin/vitest run src/components/cards/zz-render-proof.test.ts`, then delete the copy.
+// A static page of the real BinderView (mocked provider) with invented cards: one owned birthday card, one owned fact card, one missing quiz card (hidden), plain cards around.
+import { writeFileSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { it, vi } from 'vitest';
+import { buildFixtureCatalog } from '@/lib/cards/ui-fixture';
+import { buildSlim } from '@/lib/cards/ui-model';
+import { UPGRADE_FLAGS_OFF } from '@/lib/kpopcards/upgrade-contract';
+import type { SlimCard } from '@/lib/cards/ui-types';
+
+const slim = buildSlim(buildFixtureCatalog());
+const idols = slim.cards.filter((c) => c.kind === 'idol');
+const [bd, fact, quiz] = [idols[0]!, idols[1]!, idols[2]!];
+const map = new Map<number, SlimCard['variant']>([[bd.n, 'birthday'], [fact.n, 'fact'], [quiz.n, 'quiz']]);
+const tag = (c: SlimCard): SlimCard => (map.has(c.n) ? { ...c, variant: map.get(c.n)! } : c);
+const catalog = { ...slim, cards: slim.cards.map(tag), items: slim.items.map((i) => (i.locked ? i : { ...i, card: tag(i.card) })) };
+const ctx: Record<string, unknown> = {
+  status: 'ready', now: 0, catalog, owned: new Map([bd.n, fact.n, idols[3]!.n, idols[4]!.n].map((n) => [n, { copies: 1, fav: false }])), lastPack: null, byN: new Map(catalog.cards.map((c) => [c.n, c])),
+  toast: vi.fn(), kc: null, lobby: null, state: null, fixture: false, demo: false, protoExample: false, refresh: vi.fn(), applyResult: vi.fn(), clearNew: vi.fn(), toggleFav: vi.fn(), recycle: vi.fn(),
+  api: null, newSet: new Set(), socialHidden: false, panoByP: new Map(), panoOwned: new Set(), upgrade: UPGRADE_FLAGS_OFF, kcu: null,
+};
+vi.mock('@/components/cards/cards-provider', () => ({ useCards: () => ctx }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => '/kpopcards/collection' }));
+vi.mock('@/components/ux-v1/sign-in-sheet', () => ({ useSignIn: () => vi.fn() }));
+
+it('writes the proof page', async () => {
+  const { BinderView } = await import('@/components/cards/binder-view');
+  const body = renderToStaticMarkup(createElement(BinderView, { ads: { enabled: false, client: null, bannerSlot: null, country: null, knownMinor: false, consentRequired: true, test: false }, only: null }));
+  const dir = path.join(__dirname, '../../styles/cards');
+  const css = ['cards-tokens.css', 'kpopcards.css', 'cards-photo.css', 'cards-pano.css', 'cards-collector.css', 'cards-new-types.css'].map((n) => readFileSync(path.join(dir, n), 'utf8')).join('\n');
+  writeFileSync(process.env.PROOF_HTML!, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lane I binder</title><style>body{margin:0}${css}</style></head><body><div class="bvc"><main>${body}</main></div></body></html>`);
+});

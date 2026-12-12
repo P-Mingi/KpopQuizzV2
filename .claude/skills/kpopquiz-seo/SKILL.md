@@ -153,6 +153,15 @@ JSON-LD values come from the same functions as the visible text. Validate before
    with "{Group} blind test".
 3. A new game type is added to /kpop-games and the main nav the day it ships.
 4. No orphans: the orphan check must pass.
+5. Hub and quiz page: both are self canonical, never a cross canonical. The hub owns '{group}
+   quiz', '{group} test', '{group} quizzes' and '{group} games'. A fan quiz page whose creator
+   title is only one of those phrases (the bare group name, '{group} quiz', 'quizz', 'trivia', a
+   number, 'kpop', the fandom name with a quiz word) shows a qualified title instead
+   (lib/seo/generic-title.ts, quiz-meta.ts), and every card or list that links to it says the
+   qualified title (lib/seo/card-title.ts). A page whose head is frozen (top-clicks-freeze.ts)
+   keeps the narrow test until the owner lifts it. Each /q/ page carries one in-body followed link
+   to its hub right under the intro, anchor '{Group} quiz'; the 'More {Group} quizzes' section
+   action uses the same anchor.
 
 ## 9. Indexing controls
 1. Indexable by default: hubs, quizzes, games, trivia, articles, data pages, reviewed localized
@@ -160,6 +169,11 @@ JSON-LD values come from the same functions as the visible text. Validate before
 2. Noindex allowlist: search, create, login, profile, settings, onboarding, admin, auth, embeds,
    daily leaderboards, profiles under the threshold, unreviewed translations, empty hubs,
    unbounded facets. Any other noindex needs a written reason in the PR.
+   UGC quizzes under the quality floor (audit A7-06): under 5 questions, or older than 90 days with
+   0 clicks and under 10 impressions in 90 days, under 25 completed plays, no verified explanation
+   and not a Team quiz. They answer noindex,follow and leave the sitemap; they stay playable and
+   linked. Behind NET_UGC_FLOOR=1 (lib/seo/ugc-quality-floor.ts), set by the owner. A page of
+   top-clicks-freeze.ts is never floored.
 3. Missing content returns a real 404 (410 when removed with no successor). Never a 200 page
    that says "not found".
 4. Redirects: 301 to the exact successor. Never many specific URLs to one generic page. No

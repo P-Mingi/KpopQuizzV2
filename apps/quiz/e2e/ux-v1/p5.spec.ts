@@ -786,7 +786,7 @@ signedInTest.describe('P5 signed in (test user; publish answered locally)', () =
     const body = JSON.parse(posts[0]!.body ?? '{}') as Record<string, unknown>;
     expect(typeof body.group_id).toBe('number');
     expect(Object.keys(body)).toEqual(['group_id', 'title', 'quiz_type', 'difficulty', 'language', 'cover_image_url', 'questions', 'settings']);
-    expect(body).toMatchObject(expected('/idols/BTS.jpg'));
+    expect(body).toMatchObject(expected(SAMPLE_DRAFT.cover));
     // done: heading, URL, copy (tracked link, POST /api/share/generate stubbed), links
     await expect(page.locator('.p5-ph h1')).toHaveText('Your quiz is live!');
     await expect(page.locator('.p5-ph h1')).toBeFocused();

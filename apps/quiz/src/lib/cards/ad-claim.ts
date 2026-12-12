@@ -9,7 +9,7 @@
 // Honest limit: the server cannot prove the ad played, only that a ticket was asked for, waited for and not reused. A signed callback (AppLixir, later) is the
 // other path: /api/cards/ad/ssv, NET_CARDS_AD_PACKS, off.
 import { adMinSeconds, adProviderOf, AD_PROVIDER_PATH } from './ads';
-import { adPacksPerDay } from './ad-packs';
+import { adRewardsPerDay } from './ad-reward';
 import { cardsAdsOn } from './flags';
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
@@ -18,6 +18,7 @@ export const AD_WEB_AD_UNIT = 'adsense-web';
 export interface AdClaimEnv {
   NEXT_PUBLIC_CARDS_AD_PROVIDER?: string | undefined;
   NEXT_PUBLIC_ADSENSE_PUB_ID?: string | undefined;
+  CARDS_AD_REWARDS_PER_DAY?: string | undefined;
   CARDS_AD_PACKS_PER_DAY?: string | undefined;
   CARDS_AD_MIN_SECONDS?: string | undefined;
 }
@@ -27,6 +28,7 @@ export function adClaimEnv(): AdClaimEnv {
   return {
     NEXT_PUBLIC_CARDS_AD_PROVIDER: process.env.NEXT_PUBLIC_CARDS_AD_PROVIDER,
     NEXT_PUBLIC_ADSENSE_PUB_ID: process.env.NEXT_PUBLIC_ADSENSE_PUB_ID,
+    CARDS_AD_REWARDS_PER_DAY: process.env.CARDS_AD_REWARDS_PER_DAY,
     CARDS_AD_PACKS_PER_DAY: process.env.CARDS_AD_PACKS_PER_DAY,
     CARDS_AD_MIN_SECONDS: process.env.CARDS_AD_MIN_SECONDS,
   };
@@ -36,7 +38,7 @@ export function adClaimEnv(): AdClaimEnv {
  *  publisher id is set, and at least one ad pack a day is allowed. Otherwise they answer like an unknown URL. */
 export function adClaimOn(env: AdClaimEnv = adClaimEnv()): boolean {
   return cardsAdsOn() && AD_PROVIDER_PATH[adProviderOf(env.NEXT_PUBLIC_CARDS_AD_PROVIDER)] === 'claim'
-    && parseAdsenseAccount(env.NEXT_PUBLIC_ADSENSE_PUB_ID) !== null && adPacksPerDay(env) > 0;
+    && parseAdsenseAccount(env.NEXT_PUBLIC_ADSENSE_PUB_ID) !== null && adRewardsPerDay(env) > 0;
 }
 
 /** The transaction id of a web claim: one per ticket, so a retried claim cannot give a second pack. */

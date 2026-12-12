@@ -202,11 +202,41 @@ export function fixtureThemes(cat: UiCatalog): Map<string, 'girls' | 'boys' | 's
   return out;
 }
 
+/** CARDS-UPGRADE-1 review fix R1-3 (CARDS_UI_FIXTURE_UPGRADE=1, dev and tests only): two cards appended at the end of the catalog (no existing number moves), so the v7
+ *  opening and the new types have something to show. A Full Art (L) card of the first idol that has none, and a fact card (variant "fact", Era edition) of the next one.
+ *  The fact has no entry of its own in new-types-data for an invented entity, so its face shows the subject's name. Without the flag nothing here runs. */
+export function withUpgradeCards(cat: UiCatalog): UiCatalog {
+  const idols = cat.entities.filter((e) => e.kind === 'idol' && cat.cards.some((c) => c.entity === e.id && c.photo));
+  const noL = idols.filter((e) => !cat.cards.some((c) => c.entity === e.id && c.rarity === 'L'));
+  const fa = noL[0];
+  const fact = noL.find((e) => e.id !== fa?.id && !cat.cards.some((c) => c.entity === e.id && c.rarity === 'SR'));
+  if (!fa || !fact) return cat;
+  const cards = [...cat.cards];
+  const entities = cat.entities.map((e) => {
+    if (e.id !== fa.id && e.id !== fact.id) return e;
+    const lock = { ...e.lockReasons };
+    delete lock[e.id === fa.id ? 'L' : 'SR'];
+    return { ...e, lockReasons: lock };
+  });
+  let n = Math.max(...cards.map((c) => c.n));
+  const add = (e: UiEntity, r: Rarity, extra: Partial<UiCard>): void => {
+    const first = cat.cards.find((c) => c.entity === e.id)!;
+    n += 1;
+    cards.push({ n, num: `BV1-${String(n).padStart(4, '0')}`, entity: e.id, kind: e.kind, rarity: r, edition: EDITIONS[r].edition, name: e.name, group: e.group, debutYear: e.debutYear, photo: first.photo, ...extra });
+  };
+  add(fa, 'L', {});
+  add(fact, 'SR', { variant: 'fact' });
+  return { ...cat, cards, entities, odds: computeOdds(cards.map((c) => ({ n: c.n, kind: c.kind, rarity: c.rarity, entity: c.entity }))) };
+}
+
 let memo: UiCatalog | null = null;
 export function fixtureCatalog(): UiCatalog {
   // The browser's mock world reads this catalog too, and a browser bundle only inlines NEXT_PUBLIC_ variables: the dev server sets both spellings.
   const pano = process.env.NODE_ENV !== 'production' && (process.env.CARDS_UI_FIXTURE_PANO === '1' || process.env.NEXT_PUBLIC_CARDS_UI_FIXTURE_PANO === '1');
-  if (process.env.NODE_ENV === 'development' && process.env.CARDS_UI_FIXTURE_SHAPE !== 'small') return (memo ??= buildProtoCatalog({ pano }));
-  memo ??= buildFixtureCatalog({ pairs: pano || (process.env.NODE_ENV !== 'production' && process.env.CARDS_UI_FIXTURE_PAIRS === '1'), full: process.env.NODE_ENV !== 'production' && process.env.CARDS_UI_FIXTURE_FULL === '1', pano });
+  // R1-3: two extra cards (a Full Art and a fact card), only with CARDS_UI_FIXTURE_UPGRADE=1 (both spellings, like the panorama flag).
+  const upgrade = process.env.NODE_ENV !== 'production' && (process.env.CARDS_UI_FIXTURE_UPGRADE === '1' || process.env.NEXT_PUBLIC_CARDS_UI_FIXTURE_UPGRADE === '1');
+  const lift = (c: UiCatalog): UiCatalog => (upgrade ? withUpgradeCards(c) : c);
+  if (process.env.NODE_ENV === 'development' && process.env.CARDS_UI_FIXTURE_SHAPE !== 'small') return (memo ??= lift(buildProtoCatalog({ pano })));
+  memo ??= lift(buildFixtureCatalog({ pairs: pano || (process.env.NODE_ENV !== 'production' && process.env.CARDS_UI_FIXTURE_PAIRS === '1'), full: process.env.NODE_ENV !== 'production' && process.env.CARDS_UI_FIXTURE_FULL === '1', pano }));
   return memo;
 }

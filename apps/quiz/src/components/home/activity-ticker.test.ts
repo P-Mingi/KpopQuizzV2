@@ -16,3 +16,12 @@ describe('ticker online count', () => {
     expect(realOnline('12')).toBeNull();
   });
 });
+
+describe('ticker online line (SEO-2 A4-17)', () => {
+  it('is singular for one fan and plural otherwise', async () => {
+    const { onlineLine } = await import('./activity-ticker');
+    expect(onlineLine(1)).toBe('1 fan playing now');
+    expect(onlineLine(2)).toBe('2 fans playing now');
+    expect(onlineLine(1212)).toBe(`${(1212).toLocaleString()} fans playing now`);
+  });
+});

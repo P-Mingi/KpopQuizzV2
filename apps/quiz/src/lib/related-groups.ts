@@ -48,7 +48,7 @@ export const RELATED_GROUP_NAMES: Record<string, string> = {
   'got7': 'GOT7',
   'mamamoo': 'MAMAMOO',
   'nct': 'NCT',
-  'cortis': 'Cortis',
+  'cortis': 'CORTIS', // SEO-2B A4-03: the official stylization (lib/seo/official-name.ts), right before and after the owner renames the row
   'illit': 'ILLIT',
   'babymonster': 'BABYMONSTER',
 };

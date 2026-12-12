@@ -1,0 +1,6 @@
+# mutation: copy-shards-L (132-open-upgrade.sql line 70: L 80 -> 81)
+     × every Verify line of the files returns its expected value on a fresh database, in apply order; a second run changes nothing 2110ms
+       × the preview lists the extras of the unlocked cards, counts the locked ones apart, and splits the kept copies as a recycle does 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 58 passed (60)

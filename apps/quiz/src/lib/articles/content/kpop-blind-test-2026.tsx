@@ -34,7 +34,7 @@ export function ArticleBody(): React.ReactElement {
       <h2 id="which-groups">Which groups will you hear in a 2026 blind test?</h2>
       <p>
         The pool spans every generation, but a current test leans on the acts carrying 2026. The
-        newest breakout rookies, groups like Cortis, ILLIT and BABYMONSTER, have moved fast from
+        newest breakout rookies, groups like CORTIS, ILLIT and BABYMONSTER, have moved fast from
         debut to daily rotation, which is exactly why their songs now show up in a fresh blind test
         the way established acts do. Getting a rookie clip right is often the difference between a good
         score and a great one, because most players have logged fewer listens on a new group.
@@ -83,7 +83,7 @@ export function ArticleBody(): React.ReactElement {
       </p>
       <div className="art-cta-inline">
         <Link href="/blindtest" className="art-cta-btn">Pick a group and play</Link>
-        <Link href="/cortis-quiz" className="art-cta-btn art-cta-secondary">Cortis quiz</Link>
+        <Link href="/cortis-quiz" className="art-cta-btn art-cta-secondary">CORTIS quiz</Link>
       </div>
 
       <h2 id="where">Where can I play the 2026 K-pop blind test?</h2>

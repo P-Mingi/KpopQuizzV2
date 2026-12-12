@@ -35,7 +35,7 @@ export function FandomWarMap({ entries }: { entries: WarMapEntry[] }): React.Rea
           <Link key={g.slug} href={`/${g.slug}-quiz`} className={`wm-pod wm-pod-${i + 1}`}>
             <span className="wm-medal" aria-hidden="true">{i + 1}</span>
             <span className="wm-pod-logo">
-              <GroupLogo groupName={g.name} logoUrl={g.logoUrl} displayColor={g.color} textColor="#ffffff" size={48} />
+              <GroupLogo groupName={g.name} displayColor={g.color} textColor="#ffffff" size={48} />
             </span>
             <span className="wm-pod-name">{g.name}</span>
             {g.generation && <span className="wm-gen">{g.generation}</span>}
@@ -56,7 +56,7 @@ export function FandomWarMap({ entries }: { entries: WarMapEntry[] }): React.Rea
             <Link key={g.slug} href={`/${g.slug}-quiz`} className="wm-tile">
               <span className="wm-rank">{i + 4}</span>
               <span className="wm-tile-logo">
-                <GroupLogo groupName={g.name} logoUrl={g.logoUrl} displayColor={g.color} textColor="#ffffff" size={30} />
+                <GroupLogo groupName={g.name} displayColor={g.color} textColor="#ffffff" size={30} />
               </span>
               <span className="wm-tile-body">
                 <span className="wm-tile-name">{g.name}</span>

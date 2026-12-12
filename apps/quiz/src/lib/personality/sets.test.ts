@@ -71,7 +71,8 @@ describe('the anime sitemap lists the quiz of a series', () => {
     const db = recordingDb({ series: [], groups: [], quizzes: [], personality_profiles: [] });
     const { REGISTRY } = await import('@/lib/site/registry');
     const { sitemapEntriesFor } = await import('@/lib/site/root-files');
-    expect((await sitemapEntriesFor(REGISTRY.anime, db)).map((e) => e.path)).toEqual(['/', '/series']);
+    // SEO-2 A7-13: /faq and /editorial-policy are listed whatever the catalog holds.
+    expect((await sitemapEntriesFor(REGISTRY.anime, db)).map((e) => e.path)).toEqual(['/', '/series', '/faq', '/editorial-policy']);
   });
 });
 

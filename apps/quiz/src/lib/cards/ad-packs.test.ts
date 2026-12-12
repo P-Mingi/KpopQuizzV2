@@ -180,12 +180,23 @@ describe('GET /api/cards/ad/ssv', () => {
     expect((await call(signed())).status).toBe(400);
     expect(h.rpcCalls).toHaveLength(0);
   });
-  it('a valid callback calls the database once with the verified values, the daily cap and the ad unit', async () => {
+  it('a valid callback calls cards_ad_shards_grant once with the verified values, the daily cap and the ad unit (ADS-READY-1: shards, never a pack)', async () => {
     const res = await call(signed());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ granted: true, replayed: false });
     expect(h.rpcCalls).toHaveLength(1);
-    expect(h.rpcCalls[0]).toMatchObject({ fn: 'cards_ad_pack_grant', args: { p_ticket: TICKET, p_tx: 'tx-0001', p_ad_unit: '/1234/rewarded-pack', p_daily_cap: 3, p_timer_cap: 40 } });
+    expect(h.rpcCalls[0]).toMatchObject({ fn: 'cards_ad_shards_grant', args: { p_ticket: TICKET, p_tx: 'tx-0001', p_ad_unit: '/1234/rewarded-pack', p_daily_cap: 3, p_timer_cap: 40 } });
+  });
+  it('CARDS_AD_REWARD=pack is the lever: the callback calls cards_ad_pack_grant of 121; CARDS_AD_REWARDS_PER_DAY is the cap, CARDS_AD_PACKS_PER_DAY its fallback', async () => {
+    process.env.CARDS_AD_REWARD = 'pack';
+    process.env.CARDS_AD_REWARDS_PER_DAY = '7';
+    expect((await call(signed())).status).toBe(200);
+    expect(h.rpcCalls[0]).toMatchObject({ fn: 'cards_ad_pack_grant', args: { p_daily_cap: 7 } });
+    delete process.env.CARDS_AD_REWARD;
+    delete process.env.CARDS_AD_REWARDS_PER_DAY;
+    process.env.CARDS_AD_PACKS_PER_DAY = '4';
+    await call(signed());
+    expect(h.rpcCalls[1]).toMatchObject({ fn: 'cards_ad_shards_grant', args: { p_daily_cap: 4 } });
   });
   it('the database answers: at the cap or a repeat is a 200 granted false, a spent ticket a 400, a fault a 500', async () => {
     h.rpcResult = { data: { granted: false, replayed: false, reason: 'daily_cap' }, error: null };

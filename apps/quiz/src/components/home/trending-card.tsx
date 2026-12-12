@@ -49,7 +49,6 @@ export function TrendingCard({ quiz, priority = false }: Props) {
           >
             <GroupLogo
               groupName={quiz.group_name}
-              logoUrl={quiz.logo_url}
               displayColor={quiz.display_color}
               textColor={quiz.text_color}
               size={56}

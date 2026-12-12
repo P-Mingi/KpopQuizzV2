@@ -6,6 +6,7 @@ import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { timeAgo } from '@/lib/ux-v1/p8/format';
 
 import type { NextRequest } from 'next/server';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 // GET /api/ux-v1/p8/my-results[?quiz=<slug>]: the signed-in fan's 5 latest quiz runs
 // (their own plays rows), for the editor's "Your score to beat" picker (Challenge
@@ -66,7 +67,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       id: r.id,
       label: `${r.score}/${outOf} · ${q.title}`,
       sub: [timeAgo(r.created_at, now), clock(r.time_taken_seconds)].filter(Boolean).join(' · '),
-      thumb: q.cover_image_url ?? groupPhotoUrl(q.group_id !== null ? slug.get(q.group_id) : null),
+      // SEO-2 R2-02 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover.
+      thumb: recordedPhotoOrNull(q.cover_image_url) ?? groupPhotoUrl(q.group_id !== null ? slug.get(q.group_id) : null),
     };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
   return NextResponse.json({ results, ...quizOut }, noStore);

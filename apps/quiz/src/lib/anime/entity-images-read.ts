@@ -12,7 +12,7 @@ import { forSite } from '@/lib/site/scope';
 import { IMAGES_LIST_TAG } from '@/lib/entity-images/constants';
 import { createPublicReadClient } from '@/lib/supabase/server';
 
-import { characterImageSlug, isLicenseCode, onlyVerifiedCharacters, ownerCreditRows, ownerPictureOf } from './entity-images-rules';
+import { characterImageSlug, isLicenseCode, onlyVerified, ownerCreditRows, ownerPictureOf } from './entity-images-rules';
 import { setOwnerSeriesPictures } from './entity-images-store';
 
 import type { EntityImage, OwnerCreditRow, OwnerPicture } from './entity-images-rules';
@@ -31,28 +31,37 @@ export interface ImagesDb {
 export const VERIFIED_VIEW = 'entity_images_public';
 
 /**
- * The slugs of the characters whose picture the owner verified (license_verified). The table's own column is not readable by the browser
- * roles, so the view says it. Throws on a failed read: the caller then shows no character picture (fail closed), never an unverified one.
+ * The slugs of the pictures of one kind (character or series) the owner verified (license_verified). The table's own column is not readable
+ * by the browser roles, so the view says it. Throws on a failed read: the caller then shows no picture of that kind (fail closed), never an
+ * unverified one.
  */
-export async function loadVerifiedCharacterSlugs(db: ImagesDb): Promise<Set<string>> {
-  const rows = await fetchAllRows<{ slug: string }>(() => forSite(db.from(VERIFIED_VIEW).select('slug'), 'anime').eq('kind', 'character').order('slug', { ascending: true }));
+export async function loadVerifiedSlugs(db: ImagesDb, kind: 'character' | 'series'): Promise<Set<string>> {
+  const rows = await fetchAllRows<{ slug: string }>(() => forSite(db.from(VERIFIED_VIEW).select('slug'), 'anime').eq('kind', kind).order('slug', { ascending: true }));
   return new Set(rows.map((r) => r.slug));
 }
 
-/** Every image row of the anime site, or [] when the read fails. A character picture is kept only when it is license_verified (owner, 2026-11-20); a series picture is kept as before. */
+/** The slugs of the characters whose picture the owner verified. */
+export const loadVerifiedCharacterSlugs = (db: ImagesDb): Promise<Set<string>> => loadVerifiedSlugs(db, 'character');
+
+/**
+ * Every image row of the anime site, or [] when the read fails. A picture, of a character or of a series, is kept only when it is
+ * license_verified (owner, 2026-11-20 for the characters, 2026-11-27 for the series). A series without a verified picture shows its bundled
+ * photo; a failed read of the verified list drops that kind's pictures (fail closed).
+ */
 export async function loadEntityImageRows(db: ImagesDb): Promise<EntityImage[]> {
   try {
     const rows = await fetchAllRows<EntityImage>(() => forSite(db.from('entity_images').select(ENTITY_IMAGE_COLUMNS), 'anime').order('slug', { ascending: true }));
     const valid = rows.filter((r) => (r.kind === 'series' || r.kind === 'character') && isLicenseCode(r.license) && typeof r.path === 'string' && r.path !== '');
-    if (!valid.some((r) => r.kind === 'character')) return valid;
-    let verified: Set<string>;
-    try {
-      verified = await loadVerifiedCharacterSlugs(db);
-    } catch (err) {
-      console.error('[entity-images] verified read failed:', (err as Error)?.message ?? err);
-      verified = new Set();
+    const verified = new Set<string>();
+    for (const kind of ['character', 'series'] as const) {
+      if (!valid.some((r) => r.kind === kind)) continue;
+      try {
+        for (const slug of await loadVerifiedSlugs(db, kind)) verified.add(slug);
+      } catch (err) {
+        console.error(`[entity-images] verified ${kind} read failed:`, (err as Error)?.message ?? err);
+      }
     }
-    return onlyVerifiedCharacters(valid, verified);
+    return onlyVerified(valid, verified);
   } catch (err) {
     console.error('[entity-images] read failed:', (err as Error)?.message ?? err);
     return [];
@@ -69,7 +78,7 @@ export const getEntityImageRows = unstable_cache(
     }
     return loadEntityImageRows(db);
   },
-  ['db:anime:entity-images:v3'],
+  ['db:anime:entity-images:v4'],
   { revalidate: CACHE_TTL.stats, tags: [ENTITY_IMAGES_TAG] },
 );
 

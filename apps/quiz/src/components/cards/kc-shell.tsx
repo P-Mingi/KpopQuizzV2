@@ -6,9 +6,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useMe } from '@/lib/auth/use-me';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
+import { AD_PILL_CHIP, AD_PILL_CHIP_MS, AD_KEPT_CHIP } from '@/lib/cards/ads';
+import { walletView } from '@/lib/cards/economy';
 import { KC } from '@/lib/kpopcards/contract';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { withBasePath } from '@/lib/site/base-path';
@@ -20,6 +23,8 @@ import type { SiteSwitchModel } from '@/lib/site-switch/model';
 import { Ico } from './card-art';
 import { previewTick } from './opening-output';
 import { useCards } from './cards-provider';
+import { RhythmInviteAsk } from './rhythm-invite-ask';
+import { usePendingInvite, useZonePost } from './rhythm-zone';
 
 
 type TabId = 'lobby' | 'collection' | 'missions' | 'ranking' | 'help';
@@ -46,12 +51,20 @@ export function tabOf(path: string): TabId | null {
 // on the other sites: the button holds the rabbit and the KPOPCARDS wordmark. The model is read on the server (the layout); with none the bar keeps the
 // plain brand link to the lobby, which the Lobby tab and the phone tab bar reach anyway.
 export function KcShell({ children, switcher = null }: { children: React.ReactNode; switcher?: SiteSwitchModel | null }): React.ReactElement {
-  const { status, lobby: w, newSet } = useCards();
+  const { status, lobby: w, newSet, refresh, toast } = useCards();
   const path = usePathname() ?? '';
   const tab = tabOf(path);
   const me = useMe();
   const [prefs, setPrefs] = useKcPrefs();
-  const [open, setOpen] = useState<'bell' | 'profile' | null>(null);
+  const [open, setOpen] = useState<'bell' | 'profile' | 'wallet' | null>(null);
+  // ADS-READY-1 (A02): the chip "50 from ads" under the shards pill for 4 seconds after a rewarded ad gave its shards (the lobby sends the event).
+  const [adChip, setAdChip] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const on = (): void => { setAdChip(true); if (t) clearTimeout(t); t = setTimeout(() => setAdChip(false), AD_PILL_CHIP_MS); };
+    window.addEventListener(AD_GRANTED_EVENT, on);
+    return () => { window.removeEventListener(AD_GRANTED_EVENT, on); if (t) clearTimeout(t); };
+  }, []);
   const bar = useRef<HTMLDivElement>(null);
 
   // Reduced motion: the prototype's `rm` class (short fades instead of motion) on <html>, read again when the setting changes.
@@ -67,7 +80,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   useEffect(() => { setOpen(null); }, [path]);
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event): void => { if (bar.current && !(e.target as Element | null)?.closest('.setwrap')) setOpen(null); };
+    const away = (e: Event): void => { if (bar.current && !(e.target as Element | null)?.closest('.setwrap, .walletpop, .wallet-scrim')) setOpen(null); };
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') setOpen(null); };
     document.addEventListener('click', away);
     document.addEventListener('keydown', key);
@@ -79,8 +92,13 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   const initial = (me?.profile?.display_name ?? nick ?? '?').trim().charAt(0).toUpperCase() || '?';
   const items = w?.bell ?? [];
   const badges: Partial<Record<TabId, number>> = { collection: Math.max(newSet.size, w?.newCards ?? 0), missions: w?.claimable ?? 0 };
-  const toggle = useCallback((which: 'bell' | 'profile') => setOpen((o) => (o === which ? null : which)), []);
+  const toggle = useCallback((which: 'bell' | 'profile' | 'wallet') => setOpen((o) => (o === which ? null : which)), []);
   const signedIn = status === 'ready' && !!w;
+  // CARDS-UPGRADE-1 (NET_CARDS_RHYTHM): the browser's zone goes to the server once per visit, so the days of the rhythm are the player's own.
+  useZonePost(signedIn, () => { void refresh(); });
+  // NET_CARDS_INVITES: a friendship a visitor left waiting on an invite page is made once they are signed in (the sign-in button), or asked for once
+  // (the free pack, review R3-3); a waiting invite older than a day is dropped.
+  const pendingInvite = usePendingInvite(signedIn, (friend) => { toast(`You and ${friend} are friends.`); void refresh(); });
 
   const badge = (id: TabId): React.ReactElement | null => ((badges[id] ?? 0) > 0 ? <span className="badge" aria-label={`${badges[id]} ${id === 'collection' ? 'new' : 'to claim'}`}>{badges[id]}</span> : null);
 
@@ -116,7 +134,11 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
             {signedIn && w ? (
               <>
                 <span className="pill" id="pill-packs" title="Free packs waiting"><Ico name="pack" /><span className="num"><b id="w-packs">{w.stock}</b>/{w.cap}</span><span className="lbl">packs</span></span>
-                <span className="pill" id="pill-shards" title="Shards"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-R" /></svg><b id="w-shards" className="num">{w.shards}</b><span className="lbl">shards</span></span>
+                <div className="setwrap walletwrap">
+                  <button type="button" className="pill pillbtn" id="pill-shards" title="Shards" aria-label={`Shards ${w.shards}, ${open === 'wallet' ? 'wallet open' : 'open the wallet'}`} aria-expanded={open === 'wallet'} aria-controls="wallet-pop" aria-haspopup="dialog" onClick={() => toggle('wallet')}><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-R" /></svg><b id="w-shards" className="num">{w.shards}</b><span className="lbl">shards</span></button>
+                  {adChip ? <span className="pillchip" role="status" data-testid="cards-ad-chip">{AD_PILL_CHIP}</span> : null}
+                  {open === 'wallet' ? <WalletPop shards={w.shards} kept={w.shardsKept ?? 0} adsEnabled={w.adsEnabled && w.adReward !== 'pack'} adsCap={w.adsCap ?? KC.ADS_PER_DAY} onClose={() => setOpen(null)} /> : null}
+                </div>
               </>
             ) : null}
             {signedIn || status === 'guest' ? (
@@ -150,13 +172,13 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
                 {signedIn ? (
                   <Link className="srow linkrow" href={kcPath.ranking}><span><b>Your profile and ranking</b><small>Showcase, badges, friends</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
                 ) : null}
-                <a className="srow linkrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><span><b>kpopquiz.org</b><small>Your passport, quizzes and Kpopdle</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>
+                <a className="srow linkrow" href="https://kpopquiz.org" target="_blank" rel="noopener"><span><b>kpopquiz.org</b><small>Your account, quizzes and Kpopdle</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>
               </div>
             </div>
           </div>
         </div>
       </header>
-      <div className="kc-main" id="kc-main">{children}</div>
+      <div className="kc-main" id="kc-main">{pendingInvite.ask ? <RhythmInviteAsk invite={pendingInvite.ask} onAdd={pendingInvite.accept} onDismiss={pendingInvite.dismiss} /> : null}{children}</div>
       <nav className="bottomnav" aria-label="KpopCards">
         {TABS.map((t) => (
           <Link key={t.id} href={t.href} {...(t.id === 'collection' ? { 'data-kc-target': 'collection' } : {})} aria-current={tab === t.id ? 'page' : undefined}><Ico name={t.icon} />{t.label}{t.id === 'collection' || t.id === 'missions' ? badge(t.id) : null}</Link>
@@ -164,4 +186,44 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
       </nav>
     </>
   );
+}
+
+/** The event the lobby sends when a rewarded ad gave its shards: the bar shows the chip "50 from ads" under the shards pill for a few seconds. */
+export const AD_GRANTED_EVENT = 'kc:ad-granted';
+
+/**
+ * A03, the shard wallet: a popover under the shards pill on a desktop, a sheet from the bottom edge on a phone (the same element, the sheet is CSS). Free shards
+ * and kept shards, where shards come from and where they go. It closes on Escape, on an outside tap and on a route change (the shell does that).
+ */
+function WalletPop({ shards, kept, adsEnabled, adsCap, onClose }: { shards: number; kept: number; adsEnabled: boolean; adsCap: number; onClose: () => void }): React.ReactElement {
+  const v = walletView({ shards, shardsKept: kept, adsEnabled, adsCap });
+  const box = useRef<HTMLDivElement>(null);
+  // The focus moves into the wallet when it opens, and back to the pill on Escape.
+  useEffect(() => { box.current?.focus(); }, []);
+  // On a phone the wallet is a sheet fixed to the screen: the bar has its own stacking context, so the sheet is drawn from a portal.
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const body = (
+    <>
+      <div className="wallet-scrim" aria-hidden="true" onClick={onClose} />
+      <div className="walletpop" id="wallet-pop" role="dialog" aria-label="Shards" data-testid="cards-wallet" tabIndex={-1} ref={box} onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); document.getElementById('pill-shards')?.focus(); } }}>
+        <h2 className="wp-h">Shards <span className="num" data-testid="cards-wallet-total">{v.total}</span></h2>
+        {v.rows.map((r) => (
+          <div className={`wp-row ${r.kind}`} key={r.kind} data-testid={`cards-wallet-${r.kind}`}>
+            <span className="wp-ico" aria-hidden="true">{r.kind === 'kept' ? <svg viewBox="0 0 24 24" className="ico"><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3" /></svg> : <svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg>}</span>
+            <span className="wp-tx"><span><b>{r.title}</b>{r.text}</span>{r.kind === 'kept' ? <span className="ad-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3" /></svg>{AD_KEPT_CHIP}</span> : null}</span>
+          </div>
+        ))}
+        {v.message ? <p className="wp-msg" data-testid="cards-wallet-msg">{v.message}</p> : null}
+        <b className="wp-sub">Where shards come from</b>
+        <ul>{v.comes.map((x) => <li key={x.a}><b>{x.a}</b>{x.b}</li>)}</ul>
+        <b className="wp-sub">Where they go</b>
+        <ul>{v.goes.map((x) => <li key={x.a}><b>{x.a}</b>{x.b}</li>)}</ul>
+        <div className="wp-links">
+          <Link href={kcPath.collection} onClick={onClose}>Recycle extras</Link>
+          <Link href={`${kcPath.collection}?show=want`} onClick={onClose}>Craft</Link>
+        </div>
+      </div>
+    </>
+  );
+  return phone ? createPortal(body, document.querySelector('.bvc') ?? document.body) : body;
 }

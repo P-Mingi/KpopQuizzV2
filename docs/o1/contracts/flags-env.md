@@ -70,6 +70,21 @@ Reading a reserved flag in code is a review finding (R-SEC).
 which the owner refused for O1 on 18 October 2026 (LEDGER D-027), backlog after launch. The name is not reserved;
 reading it in code is a review finding.
 
+### Ads on kpopquiz.org (lot ADS-READY-1, 2026-12-07)
+
+Project `kpopquiz` only; every switch is off by default, and a value on another project is ignored. These are not rows of the O1_FLAGS table above: they are listed here, with their format, default and effect, so `contract.test.ts` (the table equals `O1_FLAGS`) is unchanged. The AdSense account itself is `NEXT_PUBLIC_ADSENSE_PUB_ID` (already set). Never Auto ads: the script pushes only the one block of the rail, and the owner switches off Auto ads and automatic optimisation in AdSense.
+
+| variable | scope | format | default | effect |
+|---|---|---|---|---|
+| `NET_QUIZ_SIDE_AD` | server | `1` or `true` | off | the server half of the side ad test: `GET /api/ads/side-eligibility` answers (country from `x-vercel-ip-country`, the session). Off: the route answers 404, so nobody is eligible and no ad appears. Set to `0` and redeploy to stop the test at once |
+| `NEXT_PUBLIC_NET_QUIZ_SIDE_AD` | public | `1` or `true` | off | the public half, inlined at build (redeploy): the test code of `/q/[slug]` (classic and relaxed modes, desktop wide enough). Off: the code is not in the bundle |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SLOT` | public | 6 to 20 digits (the ad unit `kpopquiz-side-rail`, display, fixed 300 x 600) | unset | the unit of the rail. Unset or malformed: no rail, nothing drawn |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` | public | whole number 0 to 100 | 50 | the percentage of eligible visits drawn into the `ad` arm at the 2nd distinct quiz; the rest are `control` |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST` | public | `1` | off | adds `data-adtest="on"` to the ad (Google test ads); for the first try only |
+| `QUIZ_SIDE_AD_CONSENT_REGIONS` | server | `1` or `true` | off | phase 2, only with the separate phase 2 patch (not in ADS-KPOPQUIZ-1; until it is merged the variable does nothing): visits from consent regions (`CONSENT_COUNTRIES` of `lib/cards/ads.ts`, and an unknown country) become eligible; Google's consent message loads at the draw, only in the `ad` arm, and the ad is requested only if `consentAllows()`; before consent nothing is written in the browser. Off: those regions are excluded |
+| `NET_AFFILIATE` | server | `1` or `true` | off | with its public twin, kpopquiz.org group pages: the "Get the album" block under the quiz list (`lib/affiliate`, links from `lib/affiliate/album-links.ts`, empty by default; each link `rel="sponsored nofollow noopener"` and `target="_blank"` with the sentence "Affiliate link: we may earn a commission if you buy."). Off, or an empty file: nothing rendered, the page keeps its bytes |
+| `NEXT_PUBLIC_NET_AFFILIATE` | public | `1` or `true` | off | the public twin of `NET_AFFILIATE`, set together with it (redeploy) |
+
 ### Untouched
 
 | flag | note |
@@ -83,7 +98,7 @@ Every other variable the app reads today (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_B
 `COMMUNITY_FEATURES_ENABLED`, `SONGS_IS_CURATED`, `CRON_SECRET`, `ADMIN_USER_IDS`, `DEV_LOGIN_*`, the Discord,
 Spotify, YouTube and Reddit keys, `UX_P4_CHALLENGE_SECRET`, `INDEXNOW_TRIGGER_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`)
 keeps its meaning on kpop. The anime and hub projects set only what their routes read (L1 lists them per project).
-Bunnyverse Cards adds settings that are not switches: `CARDS_AD_PACKS_PER_DAY` (server, the one daily cap of the rewarded ad, default 3, 0 turns the ad off, at most 20; it replaces `CARDS_ADS_PER_DAY` and `CARDS_AD_SHARDS`, lot LAUNCH-POLISH), `CARDS_AD_MIN_SECONDS` (server, default 15, 5 to 120: the shortest time between an ad ticket and its claim),
+Bunnyverse Cards adds settings that are not switches: `CARDS_AD_PACKS_PER_DAY` (server, the one daily cap of the rewarded ad, default 3, 0 turns the ad off, at most 20; it replaces `CARDS_ADS_PER_DAY` and `CARDS_AD_SHARDS`, lot LAUNCH-POLISH), `CARDS_AD_REWARD` (server, lot ADS-READY-1, hub project `fandomverse`: `shards` or `pack`, default `shards`; with `shards` one rewarded ad gives `KC.AD_SHARDS` = 50 kept shards, never a pack and never free shards; `pack` is the emergency lever that gives a pack through SQL 121 again; any other value reads as `shards`), `CARDS_AD_REWARDS_PER_DAY` (server, lot ADS-READY-1, project `fandomverse`: whole number 0 to 20, default 3, the daily cap of the rewarded ad, with `CARDS_AD_PACKS_PER_DAY` as its fallback while it is unset), `CARDS_AD_MIN_SECONDS` (server, default 15, 5 to 120: the shortest time between an ad ticket and its claim),
 `CARDS_BONUS_PER_DAY` (server, default 3 until the owner rules, 0 turns bonus packs off, at most 20), the development-only
 `CARDS_UI_FIXTURE` (never honoured in a production build), and the AdSense names `NEXT_PUBLIC_ADSENSE_PUB_ID` (hub, `ca-pub-` and 16 digits;
 set alone it only serves the verification meta tag and `/ads.txt`; it replaces `NEXT_PUBLIC_CARDS_ADSENSE_CLIENT`), `NEXT_PUBLIC_CARDS_AD_PROVIDER`
@@ -135,3 +150,38 @@ values are set by the owner at launch. Unit tests use obviously fake literals bu
   127.0.0.1:9). Run variables `O1_ENV`, `O1_KPQ`, `O1_BRANCH_REF`, `O1_DB_URL`, `O1_MIGRATION_LOG` belong to the run's
   scripts: app code never reads an `O1_*` variable.
 - No lane worktree has an `.env.local`.
+
+## 7. INSTA-1 (Instagram lot: kpopVerse account, panel, publishing, birthdays)
+
+Not part of the three code lists above (the contract test reads sections 3 to 5 only). Read at call time on the server, kpopquiz.org only, all off or safe by
+default. Code: `apps/quiz/src/lib/insta/flags.ts` (lane A). The Instagram token is read in one module only, `lib/insta/env.ts` (lane D). Lanes B, C and D append
+their own lines to this block.
+
+| name | kind | default | when on or set | when off or unset |
+|---|---|---|---|---|
+| `INSTA_ENABLED` | flag | off | the panel `/admin/insta` and the Instagram crons run | no panel, every insta cron answers `{ ok: true, skipped: 'disabled' }` and touches nothing |
+| `BIRTHDAYS_IMPORT` | flag | off | with `INSTA_ENABLED`: the weekly cron `/api/cron/insta-birthdays` imports idol birthdays (Wikidata, checked on MusicBrainz) into the closed table `idol_birth_facts` | the cron answers `skipped: 'disabled'` |
+| `INSTA_MODE` | value | `kit` | `api`: the publish cron may call Meta (still subject to the dry run and the pause) | `kit` (or anything else): Meta is never called, the panel gives the kit to download |
+| `INSTA_DRY_RUN` | value | on | `0` is the only value that ends the dry run (and `insta_settings.dry_run` must be false too) | everything runs except the two Meta write calls |
+| `INSTA_AI_DRAFTS` | flag | off in code (the owner sets 1 at the merge, decision of 2026-12-07) | the "Brouillon IA" button fills an article title and summary | the button is hidden |
+| `INSTA_AI_MONTHLY_CAP` | value (USD) | 5 | AI drafts stop when the month's `insta_log.cost_usd` reaches it; the panel says so | cap of 5 |
+| `INSTA_HANDLE` | value | unset | the account name the owner chose (panel links only; the visuals always say "kpopVerse") | links without a name |
+| `INSTA_IG_USER_ID`, `INSTA_ACCESS_TOKEN` | secret | unset | set by the owner only (Sensitive, Production only); lane D reads them in `lib/insta/env.ts` | no Meta call |
+| `INSTA_TOKEN_SET_ON` | value (date `YYYY-MM-DD`) | unset | the day the owner generated the token; the insights cron raises the alert at 45 days of age (also read from `insta_settings.token_set_on`, which wins) | alert `token_date_missing` |
+| `INSTA_GRAPH_VERSION` | value | `v23.0` | the Graph API version of the Meta client (`vNN.N` only) | `v23.0` |
+| `VERCEL_ENV` | platform | set by Vercel | the three lane D crons act only when it is `production` | on a preview or locally they answer `skipped: 'not_production'` |
+
+Lane D crons (all closed without the cron secret, all no-ops without `INSTA_ENABLED`): `/api/cron/insta-publish` (`7,22,37,52 * * * *`, Meta only with `INSTA_MODE=api`, the pause off, a token; dry run on by default), `/api/cron/insta-schedule` (Sundays, drafts only, runs while paused, never calls Meta), `/api/cron/insta-insights` (`17 */6 * * *`, reads only, runs while paused).
+
+Database switches (not environment): `insta_settings.paused` (true by default, the general pause) and `insta_settings.dry_run` (true by default).
+
+Lane C additions (panel, ideas, AI drafts), INSTA-1:
+
+| Name | Kind | Default | Effect | Off or absent |
+|---|---|---|---|---|
+| `AI_GATEWAY_API_KEY` | secret | unset | key of the Vercel AI Gateway for "Brouillon IA", set by the owner only; used only when no project OIDC token is present (the OIDC token of the request wins) | no draft: the panel says the gateway has no credential |
+| `INSTA_AI_MODEL` | value | `anthropic/claude-haiku-4.5` | model id sent to the gateway (an unknown model is priced at the high rate in the spend tracker) | default model |
+
+- The month's AI spend is the sum of `insta_log.cost_usd` for `kind = 'ai'` since the first of the month (UTC); `INSTA_AI_MONTHLY_CAP` is compared before every call. The log row holds the cost and counts, never the source text.
+- Ideas cron: `/api/cron/insta-ideas` (gated by `INSTA_ENABLED`, same CRON_SECRET door as the other insta crons) reads YG Life (RSS), hello82 (Atom) and GDELT and stores title, link and date as `insta_ideas` rows, deduped by link. Soompi is excluded by host. The panel button "Actualiser les flux" runs the same reader.
+- The panel lives at `/admin/insta` (route group `(site)`), answers 404 with `INSTA_ENABLED` off, and every server action re-checks the flag and the admin lock.

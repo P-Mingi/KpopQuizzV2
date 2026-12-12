@@ -101,11 +101,15 @@ describe('the slot', () => {
 
   it('leaves a card with a picture of its own, and anything it does not know, as it is', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'anime');
+    // SEO-2 A7-04: a group photo is now the credited Commons one in Storage (BTS had only a file of public/idols, no longer served), so the
+    // card with a picture is a CORTIS card with the Storage address set.
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://rdkgouofytwfdpbxbzio.supabase.co');
     await import('./anime/register-art');
     const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
     const { SERIES_ART } = await import('@/lib/ux-v1/a0/group-photos');
-    const quiz = { slug: 's', title: 'T', group_name: 'BTS', group_slug: 'bts', quiz_type: 'multiple_choice', difficulty: 'easy', play_count: 1, cover_image_url: null } as const;
+    const quiz = { slug: 's', title: 'T', group_name: 'CORTIS', group_slug: 'cortis', quiz_type: 'multiple_choice', difficulty: 'easy', play_count: 1, cover_image_url: null } as const;
     const withPhoto = renderToStaticMarkup(h(UxQuizCard, { quiz }));
+    expect(withPhoto).toMatch(/group-photos(?:%2F|\/)cortis\.jpg/);
     expect(withPhoto).not.toContain('anime-o2-art');
     const odd = h('p', null, 'x');
     expect(SERIES_ART.dress!(odd, quiz)).toBe(odd);

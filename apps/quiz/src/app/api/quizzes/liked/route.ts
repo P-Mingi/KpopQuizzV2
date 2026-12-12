@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 
 import type { QuizCardData } from '@/lib/db/types';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 // Returns the signed-in user's liked quizzes. Hit by the client-side ProfileTabs
 // island so the public /u/[username] page never reads cookies and stays
@@ -37,7 +38,8 @@ function toCard(row: LikedQuizRow): QuizCardData {
     creator_avatar_url: p.avatar_url, creator_avatar_bg: p.avatar_bg,
     creator_avatar_text: p.avatar_text,
     question_count: Array.isArray(q.questions) ? q.questions.length : 0,
-    cover_image_url: q.cover_image_url ?? null,
+    // SEO-2 R2-02 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover.
+    cover_image_url: recordedPhotoOrNull(q.cover_image_url),
   };
 }
 

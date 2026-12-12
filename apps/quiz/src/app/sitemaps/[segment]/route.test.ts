@@ -58,6 +58,17 @@ describe('GET /sitemaps/[segment]', () => {
     for (const u of urls) expect(u).toContain('https://kpopquiz.org/q/');
   });
 
+  it('A7-11: /sitemaps/index.xml is a sitemap index naming the 8 segments, and robots.txt lists it beside /sitemap.xml', async () => {
+    const res = await get('index.xml');
+    expect(res.status).toBe(200);
+    const xml = await res.text();
+    expect(xml).toContain('<sitemapindex');
+    const { SITEMAP_SEGMENTS } = await import('@/lib/seo/sitemap-segments');
+    expect(locs(xml)).toEqual(SITEMAP_SEGMENTS.map((x) => `https://kpopquiz.org/sitemaps/${x}.xml`));
+    const robots = (await import('@/app/robots')).default();
+    expect(robots.sitemap).toEqual(['https://kpopquiz.org/sitemap.xml', 'https://kpopquiz.org/sitemaps/index.xml']);
+  });
+
   it('an unknown segment, or a name without .xml, is a 404', async () => {
     expect((await get('everything.xml')).status).toBe(404);
     expect((await get('quizzes')).status).toBe(404);

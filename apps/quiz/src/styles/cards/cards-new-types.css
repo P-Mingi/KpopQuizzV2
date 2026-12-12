@@ -1,0 +1,52 @@
+/* CARDS-UPGRADE-1 lane E (NET_CARDS_NEW_TYPES). Every rule sits under `.kcu-types` (the root class of a face of a new type) or `.kcu-types-ui` (the quiz shelf),
+   so a card of today and every screen with the flag off are untouched. The frozen kpopcards.css is not edited; these rules win by one more class. */
+
+/* ---- common: the sticker that names the type, the frame, the note area of a card without a photo ---- */
+.bvc .card.kcu-types .kcu-t-sticker{position:absolute;left:3cqi;top:3cqi;z-index:5;max-width:92%;padding:2.2cqi 4.2cqi 2.4cqi;border-radius:2.4cqi;background:rgba(8,5,16,.82);color:#fff;font-weight:800;font-size:max(9px,5.8cqi);letter-spacing:.07em;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bvc .card.kcu-types .c-frame{border-width:max(2px,1.6cqi);border-style:solid}
+.bvc .card.kcu-types .kcu-t-note{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:3cqi;padding:14cqi 8cqi 7cqi;text-align:left;color:#fff;background:linear-gradient(180deg,rgba(10,6,20,.55),rgba(10,6,20,.82))}
+.bvc .card.kcu-types .kcu-t-kicker{font-weight:800;font-size:max(9px,5.6cqi);letter-spacing:.08em;text-transform:uppercase;color:var(--c,#fff)}
+.bvc .card.kcu-types .kcu-t-text{font-size:max(10px,7.4cqi);line-height:1.28;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:9;overflow:hidden}
+.bvc .card.kcu-types .kcu-t-src{font-size:max(9px,5.6cqi);opacity:.92;letter-spacing:.03em}
+.bvc .card.kcu-types.kc-missing .c-miss{margin-left:auto}
+
+/* ---- Birthday: a warm confetti frame, a gold rim ---- */
+.bvc .card.kcu-t-birthday .c-frame{border-color:#FFD36B;box-shadow:inset 0 0 0 max(1px,.6cqi) rgba(255,255,255,.35),0 0 18px rgba(255,190,90,.35)}
+.bvc .card.kcu-t-birthday .c-art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5;mix-blend-mode:screen;
+  background-image:radial-gradient(circle at 12% 18%,#FF7BAC 0 1.4cqi,transparent 1.6cqi),radial-gradient(circle at 82% 12%,#7BE0FF 0 1.2cqi,transparent 1.4cqi),radial-gradient(circle at 70% 78%,#FFE27B 0 1.5cqi,transparent 1.7cqi),radial-gradient(circle at 20% 70%,#B58BFF 0 1.2cqi,transparent 1.4cqi),radial-gradient(circle at 92% 46%,#8BFFB5 0 1.1cqi,transparent 1.3cqi)}
+.bvc .card.kcu-t-birthday .kcu-t-sticker{background:linear-gradient(90deg,#FFB347,#FF6FA3);color:#1c0a14}
+
+/* ---- Debut anniversary: a cool silver and blue frame, a ribbon ---- */
+.bvc .card.kcu-t-debut .c-frame{border-color:#BFD8FF;box-shadow:inset 0 0 0 max(1px,.6cqi) rgba(255,255,255,.3),0 0 18px rgba(120,170,255,.35)}
+.bvc .card.kcu-t-debut .c-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgba(150,190,255,.5),transparent)}
+.bvc .card.kcu-t-debut .kcu-t-sticker{background:linear-gradient(90deg,#9CC3FF,#E6EEFF);color:#0b1230}
+
+/* ---- Fact card: the group's palette behind the text, no photo ---- */
+.bvc .card.kcu-t-fact .c-bg{background:linear-gradient(160deg,var(--b),var(--a))}
+.bvc .card.kcu-t-fact .c-frame{border-color:rgba(255,255,255,.55)}
+.bvc .card.kcu-t-fact .kcu-t-sticker{background:rgba(255,255,255,.92);color:#150c26}
+
+/* ---- Quiz card: a dark card with a large question mark, the question while locked ---- */
+.bvc .card.kcu-t-quiz .c-bg{background:radial-gradient(circle at 50% 30%,var(--a),var(--b) 70%)}
+.bvc .card.kcu-t-quiz .c-art::before{content:"?";position:absolute;right:5cqi;top:8cqi;z-index:2;font-weight:900;font-size:46cqi;line-height:1;color:rgba(255,255,255,.14);pointer-events:none}
+.bvc .card.kcu-t-quiz .c-frame{border-color:rgba(255,255,255,.5);border-style:dashed}
+.bvc .card.kcu-t-quiz .kcu-t-sticker{background:#fff;color:#150c26}
+
+/* ---- the quiz shelf (types-quiz-shelf.tsx) ---- */
+.bvc .kcu-types-ui{display:grid;gap:14px;color:var(--txt1,#1A1714);margin-top:24px}
+.bvc .kcu-types-ui h2,.bvc .kcu-types-ui p{margin:0;color:var(--txt1,#1A1714)}
+.bvc .kcu-types-ui .kcu-q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.bvc .kcu-types-ui .kcu-q{display:grid;gap:10px;align-content:start}
+.bvc .kcu-types-ui .kcu-q-card{width:min(200px,100%)}
+.bvc .kcu-types-ui .kcu-q form{display:grid;gap:8px}
+.bvc .kcu-types-ui .kcu-q label{font-size:13px;font-weight:700;color:var(--txt1,#1A1714)}
+.bvc .kcu-types-ui .kcu-q input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--txt3,#77716A);background:var(--surface,#fff);color:var(--txt1,#1A1714);font:inherit}
+.bvc .kcu-types-ui .kcu-q button{min-height:44px;padding:8px 14px;border-radius:10px;border:0;background:var(--txt1,#1A1714);color:#fff;font-weight:800;cursor:pointer}
+.bvc .kcu-types-ui .kcu-q button:disabled{opacity:.6;cursor:default}
+.bvc .kcu-types-ui .kcu-q-msg{font-size:13px;line-height:1.35;color:var(--txt1,#1A1714);min-height:1.35em}
+.bvc .kcu-types-ui .kcu-q-src a{color:#4A2FB0;text-decoration:underline}
+
+/* ---- lane I: where the screens say it (binder foot chip, detail tag and line). Only a card with a variant carries these classes. ---- */
+.bvc .pw-foot .chip-var{display:inline-block;min-width:0;max-width:100%;height:22px;line-height:22px;padding:0 7px;border-radius:11px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-alt);color:var(--txt1)}
+.bvc .tag.tag-var{background:var(--surface-alt);color:var(--txt1)}
+.bvc .d-variant{color:var(--txt1);margin-top:8px;font-size:15.5px;line-height:1.45}

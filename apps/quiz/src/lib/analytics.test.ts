@@ -187,3 +187,35 @@ describe('daily_complete: once per game per UTC day per browser', () => {
     expect(sent[0]!.props.from).toBe('result');
   });
 });
+
+describe('side_ad_test (ADS-READY-1 part B)', () => {
+  it('sends the arm, the region and the step with the site, nothing else', async () => {
+    const { analytics, SIDE_AD_STEPS } = await load();
+    for (const step of SIDE_AD_STEPS) expect(analytics.sideAdTest(step, 'ad', 'other')).toBe(true);
+    expect(sent).toHaveLength(7);
+    expect(sent.every((e) => e.name === 'side_ad_test')).toBe(true);
+    expect(sent[0]!.props).toEqual({ site: 'kpop', arm: 'ad', region: 'other', step: 'assigned' });
+    expect(SIDE_AD_STEPS).toEqual(['assigned', 'ad_shown', 'ad_unfilled', 'ad_blocked', 'q2_done', 'q3_start', 'q5_start']);
+  });
+  it('both arms and both regions are accepted', async () => {
+    const { analytics } = await load();
+    expect(analytics.sideAdTest('q3_start', 'control', 'consent')).toBe(true);
+    expect(sent[0]!.props).toEqual({ site: 'kpop', arm: 'control', region: 'consent', step: 'q3_start' });
+  });
+  it('buildEvent drops any value outside the enums, a slug, an id or a username included', async () => {
+    const { analytics, buildEvent } = await load();
+    const bad = (v: string) => v as never;
+    expect(analytics.sideAdTest(bad('shown'), 'ad', 'other')).toBe(false);
+    expect(analytics.sideAdTest('assigned', bad('both'), 'other')).toBe(false);
+    expect(analytics.sideAdTest('assigned', 'ad', bad('FR'))).toBe(false);
+    expect(analytics.sideAdTest(bad('bts-quiz-3'), 'ad', 'other')).toBe(false);
+    expect(buildEvent('side_ad_test', { step: 'assigned', arm: 'ad', region: 'other', site: 'example.com' })).toBeNull();
+    expect(buildEvent('side_ad_test', { step: 'assigned', arm: 'ad' })).toBeNull();
+    expect(sent).toEqual([]);
+  });
+  it('an extra property is never forwarded (no slug, no id, no username)', async () => {
+    const { buildEvent } = await load();
+    const p = buildEvent('side_ad_test', { step: 'assigned', arm: 'ad', region: 'other', slug: 'bts-quiz', quizId: 'abc', username: 'mingi' });
+    expect(p).toEqual({ site: 'kpop', arm: 'ad', region: 'other', step: 'assigned' });
+  });
+});

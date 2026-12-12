@@ -154,6 +154,19 @@ async function waitingRewardPacks(db: ServiceDb, userId: string): Promise<number
   }
 }
 
+/** ADS-READY-1: the kept part of the shards (cards_wallets.shards_kept, file 127; cards_wallet does not return it). A failed read, or a database without 127, is 0. */
+async function keptShards(db: ServiceDb, userId: string): Promise<number | null> {
+  try {
+    const { data, error } = await db.from('cards_wallets').select('shards_kept').eq('user_id', userId).maybeSingle();
+    // No such column = a database without file 127: nothing is kept. Any other failed read: unknown (null), and the page offers no craft.
+    if (error) return error.code === '42703' || (/shards_kept/i.test(error.message ?? '') && /does not exist|schema cache/i.test(error.message ?? '')) ? 0 : null;
+    const n = Number((data as { shards_kept?: number } | null)?.shards_kept ?? 0);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return null;
+  }
+}
+
 /** The odds of the real catalog, from the cached pool; null while the catalog is empty or unreadable. */
 async function oddsOrNull(): Promise<CatalogOdds | null> {
   try {
@@ -176,6 +189,7 @@ export async function loadState(db: ServiceDb, userId: string, now: Date = new D
     db.from('cards_wishlist').select('card_no').eq('user_id', userId).order('card_no', { ascending: true }),
   );
   const rewardPacks = await waitingRewardPacks(db, userId);
+  const kept = await keptShards(db, userId);
   const owned: OwnedEntry[] = rows.map((r) => ({ n: r.card_no, copies: r.copies, fav: r.favorite, at: new Date(r.last_at).toISOString() }));
   return {
     stock: w.stock,
@@ -185,6 +199,7 @@ export async function loadState(db: ServiceDb, userId: string, now: Date = new D
     adsLeft: w.ads_left,
     adsEnabled: cardsAdsOn(),
     shards: w.shards,
+    ...(kept === null ? { keptUnknown: true } : kept > 0 ? { shardsKept: Math.min(kept, w.shards) } : {}),
     bonusLeft: w.bonus_left,
     owned,
     timerCap: lim.timer,

@@ -1,0 +1,327 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "stray-kids",
+ "name": "Stray Kids",
+ "members": [
+  {
+   "slug": "bang-chan-stray-kids",
+   "name": "Bang Chan",
+   "status": "adult",
+   "commons_category": "Category:Bang Chan",
+   "held_live": 3,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "no readable photo date on Commons": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Bang Chan Signature 02.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "Bang Chan signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 181 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "changbin-stray-kids",
+   "name": "Changbin",
+   "status": "adult",
+   "commons_category": "Category:Seo Chang-bin",
+   "held_live": 4,
+   "held_pending": 2,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "no readable photo date on Commons": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Changbin Signature 02.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "Changbin signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 256 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "felix-stray-kids",
+   "name": "Felix",
+   "status": "adult",
+   "commons_category": "Category:Felix (rapper)",
+   "held_live": 2,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "age on the photo date not proven": 1,
+    "too small for a card": 1,
+    "file type image/svg+xml": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Felix signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "too small for a card (a 258 px window)"
+     ]
+    },
+    {
+     "file": "Signature of Felix Lee (Stray Kids).svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "han-stray-kids",
+   "name": "Han",
+   "status": "adult",
+   "commons_category": "Category:Han (rapper)",
+   "held_live": 2,
+   "held_pending": 1,
+   "free_slots": 3,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 1,
+    "no readable photo date on Commons": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Han signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 170 px window)"
+     ]
+    },
+    {
+     "file": "Stray Kids' Han Signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "hyunjin-stray-kids",
+   "name": "Hyunjin",
+   "status": "adult",
+   "commons_category": "Category:Hwang Hyun-jin",
+   "held_live": 3,
+   "held_pending": 3,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 2,
+    "file type image/svg+xml": 1,
+    "no readable photo date on Commons": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Hwang Hyun-jin Signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons",
+      "too small for a card (a 234 px window)"
+     ]
+    },
+    {
+     "file": "Hyunjin signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 234 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "i-n-stray-kids",
+   "name": "I.N",
+   "status": "adult",
+   "commons_category": "Category:I.N",
+   "held_live": 2,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "no readable photo date on Commons": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "I.N Signature 02.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "I.N signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 242 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "lee-know-stray-kids",
+   "name": "Lee Know",
+   "status": "adult",
+   "commons_category": "Category:Lee Know",
+   "held_live": 2,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 4,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 4,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 4,
+    "no readable photo date on Commons": 3,
+    "file type image/svg+xml": 2,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Lee Know Signature 01.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "Lee Know Signature SVG.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    },
+    {
+     "file": "Lee Know signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 185 px window)"
+     ]
+    },
+    {
+     "file": "Lee Know signature.svg",
+     "reasons": [
+      "file type image/svg+xml",
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "seungmin-stray-kids",
+   "name": "Seungmin",
+   "status": "adult",
+   "commons_category": "Category:Kim Seung-min",
+   "held_live": 5,
+   "held_pending": 2,
+   "free_slots": 0,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 2,
+    "too small for a card": 1,
+    "no readable photo date on Commons": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Seungmin signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 186 px window)"
+     ]
+    },
+    {
+     "file": "Stray Kids' Seungmin Signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    }
+   ]
+  }
+ ]
+}

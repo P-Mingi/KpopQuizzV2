@@ -4,6 +4,7 @@
 //   R3 never an automatic start                                                      R7 personalised only with consent
 //   R4 packs and cards won by an ad cannot be traded or transferred                  R8 a KNOWN minor is tagged; the site knows no age today
 //   R9 the flags off give nothing                                                    R10 the provider is interchangeable behind one interface
+//   R11 one ad gives 50 KEPT shards, never a pack, never free shards (ADS-READY-1)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
@@ -12,9 +13,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AdIntro, BinderBanner, RewardedAdButton } from '@/components/cards-bridge/ads-client';
+import { AD_GRANT_FN, AD_SHARDS, adRewardMode, adRewardsPerDay } from './ad-reward';
+import { craftView, economySentences, walletView } from './economy';
+import { SHARD_PACK_COST } from './rules';
+import { KC } from '@/lib/kpopcards/contract';
 
 import {
-  AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, cmpSrc, createRewardController, isKnownMinor,
+  AD_BOX_LINE, AD_BOX_NONE, AD_COPY, adCopy, AD_BOX_SIGNED_OUT, AD_INTRO_BODY, AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_KEPT_CHIP, AD_KEPT_PACK_LINE, AD_PILL_CHIP, AD_TOAST_CAP, AD_TOAST_GRANTED, AD_TOAST_SOON, adLeftLine, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, cmpSrc, createRewardController, isKnownMinor,
   scriptAttributes,
 } from './ads';
 
@@ -76,13 +81,17 @@ describe('R1 only the official rewarded formats: never a reward for a normal ad 
   });
 });
 
-describe('R2 the player chooses to watch: a screen before each ad says "Watch an ad, get 1 pack" with a link to the odds', () => {
+describe('R2 the player chooses to watch: a screen before each ad says "Watch an ad, get 50 shards" with a link to the odds', () => {
   it('the screen says it and links to the odds page, which exists', () => {
-    expect(AD_INTRO_TITLE).toBe('Watch an ad, get 1 pack');
+    expect(AD_INTRO_TITLE).toBe('Watch an ad, get 50 shards');
+    expect(AD_INTRO_BODY).toBe("That's one pack. Shards from ads open packs, and the cards in those packs stay with you.");
     expect(AD_INTRO_ODDS_PATH).toBe('/kpopcards/odds');
     expect(existsSync(path.join(SRC, 'app/sites/[site]/(hub)/kpopcards/odds/page.tsx'))).toBe(true);
-    const html = renderToStaticMarkup(createElement(AdIntro, { onWatch: () => undefined, onClose: () => undefined }));
-    expect(html).toContain('Watch an ad, get 1 pack');
+    const html = renderToStaticMarkup(createElement(AdIntro, { onWatch: () => undefined, onClose: () => undefined, left: 2, cap: 3 }));
+    expect(html).toContain('Watch an ad, get 50 shards');
+    expect(html).toContain('That&#x27;s one pack. Shards from ads open packs, and the cards in those packs stay with you.');
+    expect(html).toContain(AD_KEPT_CHIP);
+    expect(html).toContain('2 of 3 ads left today');
     expect(html).toMatch(/href="[^"]*\/kpopcards\/odds"/);
     expect(html).toContain('role="dialog"');
     expect(html).toContain('Not now');
@@ -92,7 +101,7 @@ describe('R2 the player chooses to watch: a screen before each ad says "Watch an
     expect(src).toContain('onClick={open}');
     expect(src).toContain('onClick={onWatch}');
     expect(src).toContain('onClick={onClose}');
-    expect(src).toContain('onClose={() => setIntro(false)}');
+    expect(src).toContain('onClose={close}');
     expect(src.match(/\.click\(\)/g)).toHaveLength(1);
     expect(src.slice(src.indexOf('const watch = useCallback'), src.indexOf('if (!ctx.enabled || state'))).toContain('ctl.current?.agree(); void ctl.current?.click()');
   });
@@ -114,12 +123,13 @@ describe('R2 the player chooses to watch: a screen before each ad says "Watch an
     expect(show).toHaveBeenCalledTimes(1);
     expect(s.ticket).toHaveBeenCalledTimes(1);
   });
-  it('the lobby says the same words and links to the odds from its tile', () => {
+  it('the lobby says the same words (from the constants of ads.ts) and the tile has no pack in it', () => {
     const lobby = read('components/cards/lobby-view.tsx');
-    expect(lobby).toContain('Watch an ad, get 1 pack');
+    expect(lobby).toContain('ad.boxLine');
+    expect(AD_BOX_LINE).toBe('Watch an ad, get 50 shards. You choose to watch.');
     expect(lobby).not.toMatch(/Two ads open a pack/);
     const live = lobby.split('\n').find((l) => l.includes('<RewardedAdButton'))!;
-    expect(live).not.toMatch(/shards/);
+    expect(live.replace(/reward=\{[^}]*\}/, '')).not.toMatch(/shards/);
   });
 });
 
@@ -312,34 +322,142 @@ describe('R10 the provider is interchangeable behind one interface', () => {
   });
 });
 
-describe('R11 every player-facing line says what the code does: an ad gives 1 pack, up to CARDS_AD_PACKS_PER_DAY a day, only if the player chooses', () => {
+describe('R11 one ad gives 50 KEPT shards: never a pack, never free shards, up to CARDS_AD_REWARDS_PER_DAY a day, only if the player chooses', () => {
   const SRC_FILES = files(SRC, isSource);
-  it('no file says an ad gives shards, or keeps the retired shard setting', () => {
-    const bad = /(ads?|advert\w*)[^.\n`'"]{0,30}\b(gives?|for|earns?)\b[^.\n`'"]{0,20}\bshards?\b|shards?\b[^.\n`'"]{0,20}\b(from|for) (an?|each|the) ads?\b|CARDS_AD_SHARDS|AD_SHARDS|adShards|CARDS_ADS_PER_DAY/i;
-    const hits = SRC_FILES.filter((f) => {
-      const t = readFileSync(f, 'utf8');
-      // the retirement note of the grant route and the rule comments of this layer may name the old thing
-      return bad.test(t.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''));
-    }).map((f) => path.relative(SRC, f));
+  it('the amount is one constant: KC.AD_SHARDS, AD_SHARDS and the price of a shard pack are 50, and every line of ads.ts is built from it', () => {
+    expect([KC.AD_SHARDS, AD_SHARDS, SHARD_PACK_COST, KC.SHARD_PACK]).toEqual([50, 50, 50, 50]);
+    expect(AD_INTRO_TITLE).toBe(`Watch an ad, get ${AD_SHARDS} shards`);
+    expect(AD_TOAST_GRANTED).toBe('+50 shards from the ad.');
+    expect(AD_PILL_CHIP).toBe('50 from ads');
+    expect(AD_BOX_SIGNED_OUT).toBe('Watch an ad, get 50 shards. Sign in to watch.');
+    expect(AD_BOX_NONE).toBe('No ads left today. More after midnight.');
+    expect(AD_TOAST_CAP).toBe('No more ads today. Back after midnight, Paris time.');
+    expect(AD_TOAST_SOON).toBe("That ad ended too soon to count. Nothing was given.");
+    expect(AD_KEPT_PACK_LINE).toBe('From shards that stay with you: these cards stay with you too.');
+    expect([adLeftLine(2, 3), adLeftLine(1, 3), adLeftLine(0, 3)]).toEqual(['2 of 3 ads left today', 'Your last ad today', 'Your last ad today']);
+    const ads = read('lib/cards/ads.ts');
+    const code = ads.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(code).not.toMatch(/\b(?:5|50)\b[^\n]*shards?|shards?[^\n]*\b50\b/);
+  });
+  it('no player-facing line says an ad gives a pack, and the retired shard settings are gone', () => {
+    const bad = /(ads?|advert\w*)[^.\n`'"]{0,30}\b(gives?|for|earns?)\b[^.\n`'"]{0,20}\b(1|one|a) packs?\b/i;
+    const retired = /\bCARDS_AD_SHARDS\b|\bCARDS_ADS_PER_DAY\b|\badShards\b/;
+    // The two places that may say "gives 1 pack" are the lever's own sentences (CARDS_AD_REWARD=pack), each inside a branch on the mode (checked by R12).
+    const LEVER = ['components/cards/cards-faq.tsx', 'lib/cards/economy.ts'];
+    for (const f of LEVER) expect(read(f), f).toMatch(/(?:adRewardMode\([^)]*\) === 'pack'|adReward === 'pack')/);
+    const hits = SRC_FILES.filter((f) => !LEVER.includes(path.relative(SRC, f))).filter((f) => [bad, retired].some((re) => re.test(readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')))).map((f) => path.relative(SRC, f));
     expect(hits).toEqual([]);
   });
-  it('the help data, the odds sentences and the FAQ state the cap from its flag helper', async () => {
+  it('the ad grant gives shards, not packs: both routes call cards_ad_shards_grant by default; the pack of 121 is the lever, CARDS_AD_REWARD=pack, and nothing else names it', () => {
+    expect(AD_GRANT_FN).toEqual({ shards: 'cards_ad_shards_grant', pack: 'cards_ad_pack_grant' });
+    expect([adRewardMode({}), adRewardMode({ CARDS_AD_REWARD: 'shards' }), adRewardMode({ CARDS_AD_REWARD: 'pack' }), adRewardMode({ CARDS_AD_REWARD: ' PACK ' }), adRewardMode({ CARDS_AD_REWARD: 'packs' })]).toEqual(['shards', 'shards', 'pack', 'pack', 'shards']);
+    for (const r of ['app/api/cards/ad/claim/route.ts', 'app/api/cards/ad/ssv/route.ts']) {
+      const src = read(r);
+      expect(src, r).toContain('AD_GRANT_FN[');
+      expect(src, r).not.toMatch(/rpc\('cards_ad_pack_grant'/);
+    }
+    const users = SRC_FILES.filter((f) => /cards_ad_pack_grant/.test(readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''))).map((f) => path.relative(SRC, f));
+    expect(users).toEqual(['lib/cards/ad-reward.ts']);
+  });
+  it('an ad never gives free shards: kept shards open packs only, so a craft is refused from the free ones alone (answer key free_shards in the SQL; the page says so)', () => {
+    // 50 shards, all kept: nothing is free, so the whole cost is still to find in free shards; 150 shards with 50 kept leave exactly 100 free.
+    expect(craftView('C', 50, false, 50).reason).toBe('You need 100 more free shards (100 in all). Kept shards only open packs.');
+    expect(craftView('C', 150, false, 50).reason).toBeNull();
+    expect(craftView('C', 149, false, 50).reason).toBe('You need 1 more free shards (100 in all). Kept shards only open packs.');
+    expect(craftView('C', 40, false, 0).reason).toBe('You need 60 more shards (100 in all).');
+    const w = walletView({ shards: 50, shardsKept: 50, adsEnabled: true, adsCap: 3 });
+    expect([w.free, w.kept, w.rows.map((r) => r.kind)]).toEqual([0, 50, ['kept']]);
+    expect(w.message).toBe('Your kept shards open packs. Recycle extras or finish missions to get free shards.');
+    expect(w.goes.map((x) => x.a)).toEqual(['Open a pack', 'Craft a missing card']);
+    expect(w.goes[1]!.b).toContain('free shards only');
+  });
+  it('the cap is one helper: CARDS_AD_REWARDS_PER_DAY, else CARDS_AD_PACKS_PER_DAY, else 3, at most 20; the ticket, the lobby count, the claim and the odds sentences all read it', () => {
+    expect([adRewardsPerDay({}), adRewardsPerDay({ CARDS_AD_PACKS_PER_DAY: '5' }), adRewardsPerDay({ CARDS_AD_REWARDS_PER_DAY: '4', CARDS_AD_PACKS_PER_DAY: '5' }), adRewardsPerDay({ CARDS_AD_REWARDS_PER_DAY: '0', CARDS_AD_PACKS_PER_DAY: '5' }),
+      adRewardsPerDay({ CARDS_AD_REWARDS_PER_DAY: '99' }), adRewardsPerDay({ CARDS_AD_REWARDS_PER_DAY: 'x', CARDS_AD_PACKS_PER_DAY: '6' }), adRewardsPerDay({ CARDS_AD_REWARDS_PER_DAY: 'x' })]).toEqual([3, 5, 4, 0, 20, 6, 3]);
+    expect(read('lib/cards/flags.ts')).toContain('CARDS_AD_REWARDS_PER_DAY: process.env.CARDS_AD_REWARDS_PER_DAY');
+    expect(read('lib/cards/flags.ts')).toContain('CARDS_AD_PACKS_PER_DAY: process.env.CARDS_AD_PACKS_PER_DAY');
+    expect(read('lib/cards/api.ts')).toContain('ads: adsPerDay()');
+    expect(read('app/api/cards/ad/ticket/route.ts')).toContain('adRewardsPerDay(');
+    expect(read('app/api/cards/ad/claim/route.ts')).toContain('adRewardsPerDay(env)');
+    expect(read('lib/cards/ad-claim.ts')).toContain('adRewardsPerDay(env) > 0');
+  });
+  it('the help data, the odds sentences and the FAQ state the amount and the cap from their helpers', async () => {
     const { helpData } = await import('@/lib/kpopcards/help-data');
-    const { economySentences } = await import('./economy');
     const h = helpData();
-    expect(JSON.stringify(h)).toContain('a rewarded ad gives 1 pack, up to 3 a day');
+    expect(JSON.stringify(h)).toContain('a rewarded ad gives 50 shards, up to 3 a day');
+    expect(JSON.stringify(h)).toContain('Shards from ads open packs only');
     expect(h.rules.adsPerDay).toBe(3);
-    expect(economySentences(40).ad).toContain('gives 1 pack, up to 3 a day');
+    expect(economySentences(40).ad).toContain('gives 50 shards, up to 3 a day');
+    expect(economySentences(40).ad).toContain("Shards from ads open packs only, and the cards in those packs can't be traded or sold.");
     const faq = readFileSync(path.join(SRC, 'components/cards/cards-faq.tsx'), 'utf8');
-    expect(faq).toContain('a rewarded ad gives 1 pack, up to {adsPerDay()} a day');
-    vi.stubEnv('CARDS_AD_PACKS_PER_DAY', '5');
+    expect(faq).toContain('a rewarded ad gives {AD_SHARDS} shards, up to {adsPerDay()} a day');
+    vi.stubEnv('CARDS_AD_REWARDS_PER_DAY', '5');
     expect(JSON.stringify(helpData())).toContain('up to 5 a day');
     vi.unstubAllEnvs();
   });
-  it('one cap: the ticket, the lobby count and the claim all read CARDS_AD_PACKS_PER_DAY', () => {
-    expect(read('lib/cards/flags.ts')).toContain('CARDS_AD_PACKS_PER_DAY: process.env.CARDS_AD_PACKS_PER_DAY');
-    expect(read('lib/cards/api.ts')).toContain('ads: adsPerDay()');
-    expect(read('app/api/cards/ad/ticket/route.ts')).toContain('adPacksPerDay(');
-    expect(read('app/api/cards/ad/claim/route.ts')).toContain('adPacksPerDay(env)');
+  it('the terms bullet names the shards, not a pack, and says the cards of those packs stay', () => {
+    const terms = read('components/hub/legal/hub-legal-pages.tsx');
+    expect(terms).toContain('rewarded ad for {AD_SHARDS} shards');
+    expect(terms).not.toContain('rewarded ad for a pack');
+  });
+});
+
+describe('R12 a rewarded ad delivers the reward its screens state: the texts follow the reward the SERVER gives (LobbyState.adReward, CARDS_AD_REWARD)', () => {
+  it('shards mode is the default and says 50 shards everywhere the player sees an ad offer', () => {
+    for (const m of [undefined, 'shards'] as const) {
+      const c = adCopy(m);
+      expect(c.title).toBe('Watch an ad, get 50 shards');
+      expect(c.toastGranted).toBe('+50 shards from the ad.');
+      expect(c.tile).toEqual({ n: '+50', unit: 'shards' });
+      expect([c.flyTo, c.flyAmount]).toEqual(['pill-shards', 50]);
+      expect(c.chip).toBe(AD_KEPT_CHIP);
+      expect(c.body).not.toBeNull();
+    }
+  });
+  it('pack mode (the lever) uses the "Today" column of PLAN-auction 1.4: one pack, no shards word, the pack pill', () => {
+    const c = adCopy('pack');
+    expect(c).toEqual({
+      title: 'Watch an ad, get 1 pack', body: null, chip: null,
+      boxLine: 'Watch an ad, get 1 pack. You choose to watch.', boxSignedOut: 'Watch an ad, get 1 pack. Sign in to watch.', boxNone: 'No ads left today. More after midnight.',
+      toastGranted: '+1 pack from the ad.', toastCap: 'No more ad packs today. Back after midnight.', tile: { n: '+1', unit: 'pack' }, flyTo: 'pill-packs', flyAmount: 1,
+    });
+    expect(Object.values({ ...c, tile: '', flyTo: '' }).filter((v) => typeof v === 'string').join(' ')).not.toMatch(/shard/i);
+    expect(AD_COPY.pack.boxNone).toBe(AD_COPY.shards.boxNone);
+  });
+  it('the sheet draws the texts of the mode: shards with the kept chip and body, pack with neither', () => {
+    const sh = renderToStaticMarkup(createElement(AdIntro, { onWatch: () => undefined, onClose: () => undefined, left: 2, cap: 3, reward: 'shards' }));
+    expect(sh).toContain('Watch an ad, get 50 shards');
+    expect(sh).toContain(AD_KEPT_CHIP);
+    const pk = renderToStaticMarkup(createElement(AdIntro, { onWatch: () => undefined, onClose: () => undefined, left: 2, cap: 3, reward: 'pack' }));
+    expect(pk).toContain('Watch an ad, get 1 pack');
+    expect(pk).not.toMatch(/shard|Stays with you|one pack\. /i);
+    expect(pk).toContain('2 of 3 ads left today');
+  });
+  it('the lobby reads the mode from the server state, not from a constant: toast, cap toast, fly target, tile, box lines and the main button', () => {
+    const lobby = read('components/cards/lobby-view.tsx');
+    expect(lobby).toContain('adCopy(w?.adReward)');
+    for (const k of ['ad.toastGranted', 'ad.toastCap', 'ad.flyTo', 'ad.flyAmount', 'ad.tile.n', 'ad.boxSignedOut', 'ad.boxLine', 'ad.boxNone', 'adReward: w?.adReward', "reward={w?.adReward ?? 'shards'}"]) expect(lobby, k).toContain(k);
+    expect(lobby).not.toMatch(/AD_TOAST_GRANTED|AD_BOX_LINE|AD_SHARDS/);
+    expect(lobby).toContain("if (w?.adReward !== 'pack') window.dispatchEvent(new Event(AD_GRANTED_EVENT))");
+    expect(read('lib/kpopcards/server.ts').match(/adReward: adRewardNow\(\)/g)).toHaveLength(3);
+    expect(read('lib/kpopcards/contract.ts')).toContain("adReward: 'shards' | 'pack'");
+  });
+  it('the wallet lists no ad as a source of shards in pack mode', () => {
+    expect(read('components/cards/kc-shell.tsx')).toContain("adsEnabled={w.adsEnabled && w.adReward !== 'pack'}");
+  });
+  it('the server state carries the mode: lobbyState says shards by default and pack only when told', () => {
+    expect(read('lib/kpopcards/model.ts')).toContain("adReward: i.adReward === 'pack' ? 'pack' : 'shards'");
+    expect(read('lib/kpopcards/server.ts')).toContain("adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD })");
+  });
+});
+
+describe('ADS-READY-1 review fixes: KC.AD_SHARDS is AD_SHARDS (one 50), and the too-soon line does not blame the player', () => {
+  it('contract.ts takes the amount from rules.ts, it does not write it twice', () => {
+    expect(read('lib/kpopcards/contract.ts')).toMatch(/import \{ AD_SHARDS \} from '\.\.\/cards\/rules'/);
+    expect(read('lib/kpopcards/contract.ts')).not.toMatch(/AD_SHARDS:\s*50/);
+    expect(KC.AD_SHARDS).toBe(AD_SHARDS);
+  });
+  it('the too-soon toast says the ad was too short, not that the player left it', () => {
+    expect(AD_TOAST_SOON).toBe('That ad ended too soon to count. Nothing was given.');
   });
 });

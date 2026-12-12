@@ -102,7 +102,6 @@ export function QuizCard({ quiz, isOwner, isLiked = false }: QuizCardProps): Rea
           ) : (
             <GroupLogo
               groupName={quiz.group_name}
-              logoUrl={quiz.logo_url}
               displayColor={quiz.display_color}
               textColor={quiz.text_color}
               size={52}

@@ -162,3 +162,36 @@ describe('the idol page links to the idol\'s cards', () => {
     expect(text).not.toContain(String.fromCharCode(0x2014));
   });
 });
+
+describe('SEO-2 T-01 and T-02: the group block of a guest or a crawler', () => {
+  it('T-01: one sentence and the links, data-nosnippet on the section, no list of card codes in the server HTML', async () => {
+    env('1');
+    const { cardsGroup } = await import('@/components/cards-bridge/cards-group');
+    const html = renderToStaticMarkup((await cardsGroup('BLACKPINK', 'blackpink')) as never);
+    expect(html).toMatch(/<section[^>]* data-nosnippet/);
+    expect(html).toContain('Collect BLACKPINK photocards for free on KpopCards, our sister site.');
+    expect(html).not.toContain('BV1-');
+    expect(html).not.toContain('<ul class="cb-grid"');
+    expect(html).toContain('BLACKPINK cards on Bunnyverse</a>');
+  });
+  it('T-01: a signed-in fan still gets the grid, after hydration', async () => {
+    env('1');
+    useMe.mockReturnValue({ signedIn: true, owned: [1] });
+    const { CardsGroupGrid } = await import('@/components/cards-bridge/cards-group-grid');
+    const { createElement } = await import('react');
+    const card = { n: 1, num: 'BV1-0001', name: 'Jennie', rarity: 'C', photoUrl: null, focalX: 50, focalY: 30 };
+    expect(renderToStaticMarkup(createElement(CardsGroupGrid, { cards: [card] }))).toContain('BV1-0001');
+    useMe.mockReturnValue({ signedIn: false });
+    expect(renderToStaticMarkup(createElement(CardsGroupGrid, { cards: [card] }))).toBe('');
+  });
+  it('T-02: the binder section is read at the same time as the catalog (both cards_entities reads start before the first answer)', async () => {
+    env('1');
+    const started: string[] = [];
+    from.mockImplementation((t: string) => { started.push(t); return fake(t); });
+    const { cardsGroup } = await import('@/components/cards-bridge/cards-group');
+    const pending = cardsGroup('BLACKPINK', 'blackpink');
+    // Synchronously after the call, before any await settles, the two readers have both asked for cards_entities.
+    expect(started.filter((t) => t === 'cards_entities')).toHaveLength(2);
+    await pending;
+  });
+});

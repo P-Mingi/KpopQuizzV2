@@ -1,0 +1,40 @@
+--- a/apps/quiz/scripts/check-metadata-dupes.mts
++++ b/apps/quiz/scripts/check-metadata-dupes.mts
+@@ -17,8 +17,16 @@
+  * Scope honesty: it checks EVERY url in the sitemap (the indexable set we
+  * advertise). Pages that do not return 200 are reported as skipped with their
+  * status, never silently dropped - a shrinking checked-set must be visible.
++ *
++ * A sitemap index is read as an index (METADUPES-HUB-1, owner 2026-12-09): the
++ * hub's /sitemap.xml lists /sitemap-hub.xml and /anime/sitemap.xml, which are
++ * sitemaps, so their pages are checked, never the child files themselves. A
++ * child that does not answer 200 is listed as skipped, like a page. A urlset
++ * (kpopquiz.org) is read exactly as before.
+  */
+ 
++import { sitemapLocs } from '../src/lib/seo/sitemap-paths.ts';
++
+ const BASE = (process.env.METADUPE_BASE_URL ?? 'http://localhost:3021').replace(/\/$/, '');
+ const SITE_URL = 'https://kpopquiz.org';
+ const FETCH_TIMEOUT_MS = 45000;
+@@ -80,7 +88,19 @@
+   process.exit(1);
+ }
+ const xml = await smRes.text();
+-const paths = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => pathOf(m[1]!.replace(SITE_URL, ''))))];
++const toPath = (loc: string): string => pathOf(loc.replace(SITE_URL, ''));
++const read = await sitemapLocs(xml, async (p) => {
++  const r = await fetch(`${BASE}${p}`).catch(() => null);
++  return { status: r?.status ?? 0, body: r && r.status === 200 ? await r.text() : '' };
++}, toPath);
++if (read.children.length > 0) {
++  console.log(`Sitemap index: ${read.children.length} child sitemap(s), read as sitemaps, not pages:`);
++  for (const c of read.children) {
++    if (c.skipped) console.warn(`  ! ${c.path} - ${c.skipped} (its pages are NOT checked)`);
++    else console.log(`  ${c.path}: ${c.locs} URLs`);
++  }
++}
++const paths = [...new Set(read.locs.map(toPath))];
+ if (paths.length === 0) {
+   console.error('\nDuplicate-metadata gate FAILED: the sitemap has zero <loc> entries.\n');
+   process.exit(1);

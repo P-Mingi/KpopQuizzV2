@@ -1,5 +1,8 @@
 import Link from 'next/link';
 
+import { NetEditorialLink } from '@/components/network/net-editorial-link';
+import { hubGameOpen } from '@/lib/passerelles/open';
+
 export function ArticleBody(): React.ReactElement {
   return (
     <>
@@ -9,6 +12,13 @@ export function ArticleBody(): React.ReactElement {
         multiple-choice answers, and the challenge of recognising faces, eras and concepts quickly.
         This guide covers how the format works, why it is harder than it looks, and the specific
         habits that turn lucky guesses into instant recognition.
+      </p>
+
+      {/* SEO-2 A6-02, A3-05: the article is the page Google chose for "guess the kpop idol by picture"; the playable page and the daily game are one line away,
+          in the first screen. The Kpopdle link is the one followed link of the page to bunnyverse.org (link-allowlist row, see docs/o1/requests/SEO2.md), only while the hub serves the game. */}
+      <p>
+        Want to play now? Try the <Link href="/guess-the-kpop-idol">Guess the K-pop idol quiz</Link>
+        {hubGameOpen('kpopdle-idol') ? <>, or <NetEditorialLink dst="hub" path="/kpopdle">Kpopdle</NetEditorialLink>, the daily idol game on our sister site Bunnyverse</> : null}.
       </p>
 
       <h2 id="how-it-works">How does a guess-the-idol quiz work?</h2>

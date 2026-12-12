@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { ARTICLES } from '@/lib/articles/registry';
+import { LIFTED_HUB_SLUGS, liftedHubHead } from './hub-heads';
 import { TITLE_MAX } from './quiz-meta';
 import { fitTitle } from './title-fit';
 
@@ -45,12 +46,18 @@ describe('typed titles fit', () => {
   });
 
   it('every group hub override title', () => {
+    // SEO-2B (owner's decision of 2026-11-27, A4-07 and A4 section 3): the overrides left group-quiz-page.tsx for lib/seo/hub-heads.ts, where each is built
+    // from the row (the name, the fandom, the published count, the levels). No literal override is left in the page: each built title fits at the widest
+    // inputs it can get (a three-digit count, the longest fandom realFandom keeps, two levels).
     const src = readFileSync(fileURLToPath(new URL('../../app/(site)/[slug]/group-quiz-page.tsx', import.meta.url)), 'utf8');
-    const block = src.slice(src.indexOf('const GROUP_SEO_OVERRIDES'), src.indexOf('export function generateGroupQuizMetadata'));
-    const titles = [...block.matchAll(/title: '([^']+)'/g)].map((m) => m[1]!);
-    // Audit 04 P1-1: the nine per-group overrides are replaced by one pattern (lib/seo/group-meta.ts, pinned for every group by
-    // group-meta.test.ts); only the strengthened /bts-quiz hub keeps a literal title.
-    expect(titles.length).toBeGreaterThanOrEqual(1);
-    for (const t of titles) expect(t.length, t).toBeLessThanOrEqual(TITLE_MAX);
+    expect(src).not.toContain('const GROUP_SEO_OVERRIDES');
+    const names: Record<string, string> = { illit: 'ILLIT', cortis: 'CORTIS', 'stray-kids': 'Stray Kids', seventeen: 'SEVENTEEN', aespa: 'aespa', twice: 'TWICE', bts: 'BTS' };
+    expect(LIFTED_HUB_SLUGS.length).toBeGreaterThanOrEqual(1);
+    for (const slug of LIFTED_HUB_SLUGS) {
+      for (const fandomName of ['X'.repeat(24), 'GLLIT', null]) for (const quizCount of [2, 99, 999, 9999]) for (const levels of [1, 2]) {
+        const t = liftedHubHead(slug, { name: names[slug]!, fandomName, quizCount, levels })!.title;
+        expect(t.length, t).toBeLessThanOrEqual(TITLE_MAX);
+      }
+    }
   });
 });

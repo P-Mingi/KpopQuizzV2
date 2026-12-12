@@ -7,7 +7,7 @@ interface StoryPreviewProps {
   tag?: string | undefined;
   /** White pill: "Play at kpopquiz.org". */
   cta?: string | undefined;
-  /** Picture behind the text (a quiz cover or a photo from `public/idols/`). */
+  /** Picture behind the text (a quiz cover or the group's credited photo, groupPhotoUrl). */
   image?: string | null | undefined;
   /** Two-colour ground when there is no picture (default: the share kit pink to violet). */
   gradient?: readonly [string, string] | undefined;

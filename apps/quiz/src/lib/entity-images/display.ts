@@ -61,7 +61,12 @@ async function readRow(kind: ImageKind, slug: string): Promise<EntityImageRow | 
   const { data, error } = await createPublicReadClient().from('entity_images').select(DISPLAY_COLUMNS)
     .eq('site_id', IMAGE_SITE).eq('kind', kind).eq('slug', slug).maybeSingle();
   if (error) throw new Error(`entity_images read: ${error.message}`);
-  return (data as EntityImageRow | null) ?? null;
+  if (!data) return null;
+  // BRAND-OG-1 (2026-11-27): a picture shows only when the owner verified its licence. The table's own column is not readable here, the view says it.
+  const verified = await createPublicReadClient().from('entity_images_public').select('slug')
+    .eq('site_id', IMAGE_SITE).eq('kind', kind).eq('slug', slug).maybeSingle();
+  if (verified.error) throw new Error(`entity_images_public read: ${verified.error.message}`);
+  return verified.data ? (data as EntityImageRow) : null;
 }
 
 /**

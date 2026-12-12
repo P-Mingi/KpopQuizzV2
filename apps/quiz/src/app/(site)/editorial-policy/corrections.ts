@@ -14,6 +14,12 @@ export interface Correction {
 
 export const CORRECTIONS: readonly Correction[] = [
   {
+    date: '2026-11-28',
+    page: 'Who is CORTIS?',
+    href: '/articles/who-is-cortis',
+    what: 'The group is now written CORTIS, the way it writes its name (Wikidata, Wikipedia), and every fact of the article links its source. The fandom name is no longer stated: among our allowed sources only Wikipedia gives it, and a fandom name needs two, one of them official or Wikidata. The article says the group announced a fandom name on Weverse, and its title and FAQ now cover what the name CORTIS means.',
+  },
+  {
     date: '2026-10-15',
     page: 'Group hubs, K-pop generations explained',
     href: '/articles/kpop-generations-explained',

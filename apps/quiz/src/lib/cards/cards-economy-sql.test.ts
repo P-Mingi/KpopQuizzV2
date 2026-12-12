@@ -430,8 +430,8 @@ describe('A17, the wishlist', () => {
     expect(await wish(u, 15, true)).toMatch(/cards: card/);
   });
 
-  it(`holds at most ${WISHLIST_MAX} cards`, async () => {
-    expect(WISHLIST_MAX).toBe(50);
+  it('holds at most 50 cards (the 104 body; 138-collector.sql raises it to 100, proved in kpopcards/upgrade-sql.test.ts)', async () => {
+    expect(WISHLIST_MAX).toBe(100); // the TypeScript twin follows 138 (CARDS-UPGRADE-1, on purpose)
     const u = await newUser(db);
     for (let g = 1; g <= 50; g++) expect(await wish(u, 100 + g, true)).toBeNull();
     expect(await wish(u, 111, true)).toBeNull(); // already there

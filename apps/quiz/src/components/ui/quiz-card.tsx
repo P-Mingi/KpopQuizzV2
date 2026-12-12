@@ -82,7 +82,6 @@ export function QuizCard({ quiz, index = 0, showScore = true }: Props): React.Re
         ) : (
           <GroupLogo
             groupName={quiz.group_name}
-            logoUrl={quiz.logo_url}
             displayColor={quiz.display_color}
             textColor={quiz.text_color}
             size={88}

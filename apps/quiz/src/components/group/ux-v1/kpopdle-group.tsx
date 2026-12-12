@@ -41,7 +41,7 @@ const CSS = `
 
 export function KpopdleGroupCard({ name, line }: { name: string; line: string }): React.ReactElement {
   return (
-    <section className="p5-kg" aria-labelledby="p5-kg-h">
+    <section className="p5-kg" aria-labelledby="p5-kg-h" data-nosnippet>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <h2 id="p5-kg-h">Do you really know {name}?</h2>
       <p>{line}. Guess today&apos;s idol from a row of clues, with unlimited tries. A free daily game on bunnyverse.org, our sister site.</p>
@@ -52,9 +52,10 @@ export function KpopdleGroupCard({ name, line }: { name: string; line: string })
   );
 }
 
-/** The card for one group, or null. A failed pool read answers null inside getDlePool; any other error goes to the loader. */
-export async function kpopdleGroup(name: string, roster: number | null): Promise<React.ReactElement | null> {
+/** The card for one group, or null (SEO-2 T-01: it is a promo, marked data-nosnippet). A failed pool read answers null inside getDlePool; any other error goes to the loader. */
+// SEO-2 T-02: `roster` may still be on its way (the hub reads its member count at the same time as the pool): it is awaited after the pool read, only for the line.
+export async function kpopdleGroup(name: string, roster: number | null | PromiseLike<number | null>): Promise<React.ReactElement | null> {
   if (!hubGameOpen(GAME)) return null;
   const n = kpopdleGroupCount(await getDlePool(GAME), name);
-  return n >= 1 ? <KpopdleGroupCard name={name} line={kpopdleGroupLine(name, n, roster)} /> : null;
+  return n >= 1 ? <KpopdleGroupCard name={name} line={kpopdleGroupLine(name, n, await roster)} /> : null;
 }

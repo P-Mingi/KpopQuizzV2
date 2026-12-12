@@ -9,7 +9,7 @@
 
 import { zoneChildrenOf } from '@/lib/site/base-path';
 import { SITE } from '@/lib/site/registry';
-import { sitemapEntriesFor, sitemapIndexXml, sitemapXml, zoneSitemaps } from '@/lib/site/root-files';
+import { sitemapEntriesFor, sitemapIndexXml, sitemapXml, zoneSitemapRows } from '@/lib/site/root-files';
 import { isServedSite } from '@/lib/site/routing';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ site: string }
   if (!isServedSite(site)) return new Response('Not found', { status: 404 });
   const children = zoneChildrenOf(SITE);
   if (children.length > 0) {
-    return new Response(sitemapIndexXml(zoneSitemaps(SITE, children)), {
+    return new Response(sitemapIndexXml(await zoneSitemapRows(SITE, children)), {
       headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
     });
   }

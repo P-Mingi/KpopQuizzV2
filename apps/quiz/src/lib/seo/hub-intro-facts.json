@@ -1,0 +1,658 @@
+{
+  "version": 1,
+  "checked": "2026-11-28",
+  "about": "Written by src/lib/seo/hub-intro-facts.cli.ts (SEO-2B, A4-04), never typed: the debut year, agency and kind of each act that its Wikipedia article (the generations file) and its Wikidata item agree on. A field that the two do not both give is null and the hub says nothing about it.",
+  "groups": {
+    "2ne1": {
+      "kind": "girl group",
+      "agency": "YG Entertainment",
+      "debutYear": 2009,
+      "wikipedia": "https://en.wikipedia.org/wiki/2NE1",
+      "wikidata": "Q171885"
+    },
+    "2pm": {
+      "kind": "group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2008,
+      "wikipedia": "https://en.wikipedia.org/wiki/2PM",
+      "wikidata": "Q222760"
+    },
+    "aespa": {
+      "kind": "group",
+      "agency": "SM Entertainment",
+      "debutYear": 2020,
+      "wikipedia": "https://en.wikipedia.org/wiki/Aespa",
+      "wikidata": "Q100877982"
+    },
+    "akmu": {
+      "kind": "duo",
+      "agency": "YG Entertainment",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/AKMU",
+      "wikidata": "Q10728972"
+    },
+    "apink": {
+      "kind": "girl group",
+      "agency": "A Cube Entertainment",
+      "debutYear": 2011,
+      "wikipedia": "https://en.wikipedia.org/wiki/Apink",
+      "wikidata": "Q483286"
+    },
+    "artms": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/Artms",
+      "wikidata": "Q119692734"
+    },
+    "astro": {
+      "kind": "boy band",
+      "agency": "Fantagio",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Astro_(South_Korean_band)",
+      "wikidata": "Q23004252"
+    },
+    "ateez": {
+      "kind": "group",
+      "agency": "KQ Entertainment",
+      "debutYear": 2018,
+      "wikipedia": "https://en.wikipedia.org/wiki/Ateez",
+      "wikidata": "Q59793088"
+    },
+    "babymonster": {
+      "kind": "group",
+      "agency": "YG Entertainment",
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Babymonster",
+      "wikidata": "Q115967938"
+    },
+    "bibi": {
+      "kind": "solo artist",
+      "agency": "Feel Ghood Music",
+      "debutYear": 2019,
+      "wikipedia": "https://en.wikipedia.org/wiki/Bibi_(singer)",
+      "wikidata": "Q65060693"
+    },
+    "bigbang": {
+      "kind": "group",
+      "agency": "YG Entertainment",
+      "debutYear": 2006,
+      "wikipedia": "https://en.wikipedia.org/wiki/BigBang_(South_Korean_band)",
+      "wikidata": "Q282104"
+    },
+    "billlie": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2021,
+      "wikipedia": "https://en.wikipedia.org/wiki/Billlie",
+      "wikidata": "Q108888399"
+    },
+    "blackpink": {
+      "kind": "girl group",
+      "agency": "YG Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Blackpink",
+      "wikidata": "Q25056945"
+    },
+    "boynextdoor": {
+      "kind": "boy band",
+      "agency": null,
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/BoyNextDoor",
+      "wikidata": "Q118178306"
+    },
+    "btob": {
+      "kind": "group",
+      "agency": "Cube Entertainment",
+      "debutYear": 2012,
+      "wikipedia": "https://en.wikipedia.org/wiki/BtoB_(band)",
+      "wikidata": "Q491067"
+    },
+    "bts": {
+      "kind": "boy band",
+      "agency": "Big Hit Entertainment",
+      "debutYear": 2013,
+      "wikipedia": "https://en.wikipedia.org/wiki/BTS",
+      "wikidata": "Q13580495"
+    },
+    "chungha": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Chung_Ha",
+      "wikidata": "Q26214034"
+    },
+    "cortis": {
+      "kind": "boy band",
+      "agency": "BigHit Music",
+      "debutYear": 2025,
+      "wikipedia": "https://en.wikipedia.org/wiki/Cortis",
+      "wikidata": "Q135668928"
+    },
+    "day6": {
+      "kind": "group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2015,
+      "wikipedia": "https://en.wikipedia.org/wiki/Day6",
+      "wikidata": "Q20898046"
+    },
+    "dreamcatcher": {
+      "kind": "group",
+      "agency": "Dreamcatcher Company",
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/Dreamcatcher_(group)",
+      "wikidata": "Q20684822"
+    },
+    "enhypen": {
+      "kind": "boy band",
+      "agency": "Belift Lab",
+      "debutYear": 2020,
+      "wikipedia": "https://en.wikipedia.org/wiki/Enhypen",
+      "wikidata": "Q99479445"
+    },
+    "exo": {
+      "kind": "group",
+      "agency": "SM Entertainment",
+      "debutYear": 2012,
+      "wikipedia": "https://en.wikipedia.org/wiki/Exo",
+      "wikidata": "Q494717"
+    },
+    "fifty-fifty": {
+      "kind": "girl group",
+      "agency": "Attrakt",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/Fifty_Fifty_(group)",
+      "wikidata": "Q116731010"
+    },
+    "fromis-9": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2018,
+      "wikipedia": "https://en.wikipedia.org/wiki/Fromis_9",
+      "wikidata": "Q41398331"
+    },
+    "fx": {
+      "kind": "girl group",
+      "agency": "SM Entertainment",
+      "debutYear": 2009,
+      "wikipedia": "https://en.wikipedia.org/wiki/F(x)_(group)",
+      "wikidata": "Q344286"
+    },
+    "g-i-dle": {
+      "kind": "girl group",
+      "agency": "Cube Entertainment",
+      "debutYear": 2018,
+      "wikipedia": "https://en.wikipedia.org/wiki/I-dle",
+      "wikidata": "Q51885404"
+    },
+    "girls-generation": {
+      "kind": "girl group",
+      "agency": "SM Entertainment",
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Girls'_Generation",
+      "wikidata": "Q20153"
+    },
+    "got7": {
+      "kind": "boy band",
+      "agency": "JYP Entertainment",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Got7",
+      "wikidata": "Q23772001"
+    },
+    "hearts2hearts": {
+      "kind": "girl group",
+      "agency": "SM Entertainment",
+      "debutYear": 2025,
+      "wikipedia": "https://en.wikipedia.org/wiki/Hearts2Hearts",
+      "wikidata": "Q131746784"
+    },
+    "heize": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Heize",
+      "wikidata": "Q24855768"
+    },
+    "hwasa": {
+      "kind": "solo artist",
+      "agency": "RBW",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Hwasa",
+      "wikidata": "Q19603912"
+    },
+    "hyuna": {
+      "kind": "solo artist",
+      "agency": "JYP Entertainment",
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Hyuna",
+      "wikidata": "Q234066"
+    },
+    "ikon": {
+      "kind": "group",
+      "agency": null,
+      "debutYear": 2015,
+      "wikipedia": "https://en.wikipedia.org/wiki/IKon",
+      "wikidata": "Q18161349"
+    },
+    "illit": {
+      "kind": "girl group",
+      "agency": "Belift Lab",
+      "debutYear": 2024,
+      "wikipedia": "https://en.wikipedia.org/wiki/Illit",
+      "wikidata": "Q122179261"
+    },
+    "itzy": {
+      "kind": "girl group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2019,
+      "wikipedia": "https://en.wikipedia.org/wiki/Itzy",
+      "wikidata": "Q60732823"
+    },
+    "iu": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2008,
+      "wikipedia": "https://en.wikipedia.org/wiki/IU_(entertainer)",
+      "wikidata": "Q20145"
+    },
+    "ive": {
+      "kind": "girl group",
+      "agency": "Starship Entertainment",
+      "debutYear": 2021,
+      "wikipedia": "https://en.wikipedia.org/wiki/Ive_(group)",
+      "wikidata": "Q109375061"
+    },
+    "jay-park": {
+      "kind": "solo artist",
+      "agency": "JYP Entertainment",
+      "debutYear": 2008,
+      "wikipedia": "https://en.wikipedia.org/wiki/Jay_Park",
+      "wikidata": "Q429046"
+    },
+    "jennie": {
+      "kind": "solo artist",
+      "agency": "YG Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Jennie_(singer)",
+      "wikidata": "Q26262599"
+    },
+    "jeon-somi": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Jeon_Somi",
+      "wikidata": "Q22910214"
+    },
+    "jimin": {
+      "kind": "solo artist",
+      "agency": "Big Hit Entertainment",
+      "debutYear": 2013,
+      "wikipedia": "https://en.wikipedia.org/wiki/Jimin",
+      "wikidata": "Q20947093"
+    },
+    "jungkook": {
+      "kind": "solo artist",
+      "agency": "Big Hit Entertainment",
+      "debutYear": 2013,
+      "wikipedia": "https://en.wikipedia.org/wiki/Jung_Kook",
+      "wikidata": "Q22338877"
+    },
+    "kara": {
+      "kind": "group",
+      "agency": "DSP Media",
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Kara_(South_Korean_group)",
+      "wikidata": "Q124459"
+    },
+    "katseye": {
+      "kind": "girl group",
+      "agency": "HYBE and Geffen Records",
+      "debutYear": 2024,
+      "wikipedia": "https://en.wikipedia.org/wiki/Katseye",
+      "wikidata": "Q123480242"
+    },
+    "kep1er": {
+      "kind": "girl group",
+      "agency": "WakeOne and Swing Entertainment",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/Kep1er",
+      "wikidata": "Q109077000"
+    },
+    "kickflip": {
+      "kind": "boy band",
+      "agency": "JYP Entertainment",
+      "debutYear": 2025,
+      "wikipedia": "https://en.wikipedia.org/wiki/KickFlip",
+      "wikidata": "Q131722593"
+    },
+    "kiiikiii": {
+      "kind": "girl group",
+      "agency": "Starship Entertainment",
+      "debutYear": 2025,
+      "wikipedia": "https://en.wikipedia.org/wiki/KiiiKiii",
+      "wikidata": "Q132526762"
+    },
+    "kiss-of-life": {
+      "kind": "girl group",
+      "agency": "S2 Entertainment",
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Kiss_of_Life_(group)",
+      "wikidata": "Q118314702"
+    },
+    "le-sserafim": {
+      "kind": "girl group",
+      "agency": "Source Music",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/Le_Sserafim",
+      "wikidata": "Q111381707"
+    },
+    "loona": {
+      "kind": "girl group",
+      "agency": "Blockberry Creative",
+      "debutYear": 2018,
+      "wikipedia": "https://en.wikipedia.org/wiki/Loona",
+      "wikidata": "Q28025953"
+    },
+    "loossemble": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Loossemble",
+      "wikidata": "Q121975741"
+    },
+    "mamamoo": {
+      "kind": "girl group",
+      "agency": "RBW",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Mamamoo",
+      "wikidata": "Q17278068"
+    },
+    "miss-a": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2010,
+      "wikipedia": "https://en.wikipedia.org/wiki/Miss_A",
+      "wikidata": "Q284740"
+    },
+    "monsta-x": {
+      "kind": "group",
+      "agency": "Starship Entertainment",
+      "debutYear": 2015,
+      "wikipedia": "https://en.wikipedia.org/wiki/Monsta_X",
+      "wikidata": "Q19855151"
+    },
+    "nct": {
+      "kind": "boy band",
+      "agency": "SM Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/NCT_(group)",
+      "wikidata": "Q23725822"
+    },
+    "nct-127": {
+      "kind": "boy band",
+      "agency": "SM Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/NCT_127",
+      "wikidata": "Q55624444"
+    },
+    "nct-dream": {
+      "kind": "boy band",
+      "agency": "SM Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/NCT_Dream",
+      "wikidata": "Q47002841"
+    },
+    "nct-wish": {
+      "kind": "group",
+      "agency": "SM Entertainment",
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/NCT_Wish",
+      "wikidata": "Q122575981"
+    },
+    "newjeans": {
+      "kind": "girl group",
+      "agency": "ADOR",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/NewJeans",
+      "wikidata": "Q113189277"
+    },
+    "nmixx": {
+      "kind": "girl group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/Nmixx",
+      "wikidata": "Q109307762"
+    },
+    "p1harmony": {
+      "kind": "group",
+      "agency": "FNC Entertainment",
+      "debutYear": 2020,
+      "wikipedia": "https://en.wikipedia.org/wiki/P1Harmony",
+      "wikidata": "Q101529383"
+    },
+    "pentagon": {
+      "kind": "boy band",
+      "agency": "Cube Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Pentagon_(South_Korean_band)",
+      "wikidata": "Q23936742"
+    },
+    "psy": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2001,
+      "wikipedia": "https://en.wikipedia.org/wiki/Psy",
+      "wikidata": "Q20150"
+    },
+    "purple-kiss": {
+      "kind": "girl group",
+      "agency": "RBW",
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/Purple_Kiss",
+      "wikidata": "Q97780109"
+    },
+    "red-velvet": {
+      "kind": "girl group",
+      "agency": "SM Entertainment",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Red_Velvet_(group)",
+      "wikidata": "Q17466114"
+    },
+    "rescene": {
+      "kind": "girl group",
+      "agency": "The Muze Entertainment",
+      "debutYear": 2024,
+      "wikipedia": "https://en.wikipedia.org/wiki/Rescene",
+      "wikidata": "Q124856415"
+    },
+    "riize": {
+      "kind": "group",
+      "agency": "SM Entertainment",
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Riize",
+      "wikidata": "Q121075203"
+    },
+    "rose": {
+      "kind": "solo artist",
+      "agency": "YG Entertainment",
+      "debutYear": 2016,
+      "wikipedia": "https://en.wikipedia.org/wiki/Ros%C3%A9_(singer)",
+      "wikidata": "Q27655344"
+    },
+    "seventeen": {
+      "kind": "group",
+      "agency": "Pledis Entertainment",
+      "debutYear": 2015,
+      "wikipedia": "https://en.wikipedia.org/wiki/Seventeen_(South_Korean_band)",
+      "wikidata": "Q14524548"
+    },
+    "shinee": {
+      "kind": "group",
+      "agency": "SM Entertainment",
+      "debutYear": 2008,
+      "wikipedia": "https://en.wikipedia.org/wiki/Shinee",
+      "wikidata": "Q269836"
+    },
+    "sistar": {
+      "kind": "girl group",
+      "agency": "Starship Entertainment",
+      "debutYear": 2010,
+      "wikipedia": "https://en.wikipedia.org/wiki/Sistar",
+      "wikidata": "Q223048"
+    },
+    "stayc": {
+      "kind": "girl group",
+      "agency": "High Up Entertainment",
+      "debutYear": 2020,
+      "wikipedia": "https://en.wikipedia.org/wiki/STAYC",
+      "wikidata": "Q101541493"
+    },
+    "stray-kids": {
+      "kind": "boy band",
+      "agency": "JYP Entertainment",
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/Stray_Kids",
+      "wikidata": "Q46134670"
+    },
+    "sunmi": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Sunmi",
+      "wikidata": "Q624995"
+    },
+    "t-ara": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2009,
+      "wikipedia": "https://en.wikipedia.org/wiki/T-ara",
+      "wikidata": "Q495383"
+    },
+    "taeyang": {
+      "kind": "solo artist",
+      "agency": "YG Entertainment",
+      "debutYear": 2006,
+      "wikipedia": "https://en.wikipedia.org/wiki/Taeyang",
+      "wikidata": "Q482991"
+    },
+    "taeyeon": {
+      "kind": "solo artist",
+      "agency": "SM Entertainment",
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Taeyeon",
+      "wikidata": "Q233371"
+    },
+    "team": {
+      "kind": "boy band",
+      "agency": null,
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/%26Team",
+      "wikidata": "Q112834233"
+    },
+    "the-boyz": {
+      "kind": "boy band",
+      "agency": "Cre.ker Entertainment",
+      "debutYear": 2017,
+      "wikipedia": "https://en.wikipedia.org/wiki/The_Boyz_(South_Korean_band)",
+      "wikidata": "Q41949104"
+    },
+    "treasure": {
+      "kind": "boy band",
+      "agency": "YG Entertainment",
+      "debutYear": 2020,
+      "wikipedia": "https://en.wikipedia.org/wiki/Treasure_(band)",
+      "wikidata": "Q61057550"
+    },
+    "triples": {
+      "kind": "girl group",
+      "agency": "Modhaus",
+      "debutYear": null,
+      "wikipedia": "https://en.wikipedia.org/wiki/TripleS",
+      "wikidata": "Q115099831"
+    },
+    "tuide": {
+      "kind": "group",
+      "agency": "ABD",
+      "debutYear": 2026,
+      "wikipedia": "https://en.wikipedia.org/wiki/Tuide",
+      "wikidata": "Q141030335"
+    },
+    "twice": {
+      "kind": "girl group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2015,
+      "wikipedia": "https://en.wikipedia.org/wiki/Twice",
+      "wikidata": "Q20645861"
+    },
+    "tws": {
+      "kind": "boy band",
+      "agency": "Pledis Entertainment",
+      "debutYear": 2024,
+      "wikipedia": "https://en.wikipedia.org/wiki/TWS_(group)",
+      "wikidata": "Q124091148"
+    },
+    "txt": {
+      "kind": "group",
+      "agency": "Big Hit Entertainment",
+      "debutYear": 2019,
+      "wikipedia": "https://en.wikipedia.org/wiki/Tomorrow_X_Together",
+      "wikidata": "Q60550265"
+    },
+    "v-bts": {
+      "kind": "solo artist",
+      "agency": "Big Hit Entertainment",
+      "debutYear": 2013,
+      "wikipedia": "https://en.wikipedia.org/wiki/V_(singer)",
+      "wikidata": "Q18388296"
+    },
+    "viviz": {
+      "kind": "girl group",
+      "agency": "BPM Entertainment",
+      "debutYear": 2022,
+      "wikipedia": "https://en.wikipedia.org/wiki/Viviz",
+      "wikidata": "Q108853211"
+    },
+    "winner": {
+      "kind": "boy band",
+      "agency": "YG Entertainment",
+      "debutYear": 2014,
+      "wikipedia": "https://en.wikipedia.org/wiki/Winner_(band)",
+      "wikidata": "Q15116397"
+    },
+    "wonder-girls": {
+      "kind": "girl group",
+      "agency": "JYP Entertainment",
+      "debutYear": 2007,
+      "wikipedia": "https://en.wikipedia.org/wiki/Wonder_Girls",
+      "wikidata": "Q476119"
+    },
+    "xikers": {
+      "kind": "group",
+      "agency": "KQ Entertainment",
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Xikers",
+      "wikidata": "Q117191573"
+    },
+    "young-posse": {
+      "kind": "girl group",
+      "agency": null,
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Young_Posse",
+      "wikidata": "Q123099728"
+    },
+    "zerobaseone": {
+      "kind": "boy band",
+      "agency": "WakeOne",
+      "debutYear": 2023,
+      "wikipedia": "https://en.wikipedia.org/wiki/Zerobaseone",
+      "wikidata": "Q117808633"
+    },
+    "zico": {
+      "kind": "solo artist",
+      "agency": null,
+      "debutYear": 2011,
+      "wikipedia": "https://en.wikipedia.org/wiki/Zico_(rapper)",
+      "wikidata": "Q7696122"
+    }
+  }
+}

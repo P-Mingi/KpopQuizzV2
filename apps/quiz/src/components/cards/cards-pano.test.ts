@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CardFront, PanoFront } from './card-art';
 import { buildFixtureCatalog, placeholderGroupPicture } from '@/lib/cards/ui-fixture';
@@ -168,7 +168,10 @@ describe('the other pages say 1/3 for a photo in 3 cards, never /2', () => {
     const c = (part: 0 | 1 | 2 | 3, parts?: 2 | 3) => ({ n: part, num: 'BV1-0001', name: 'TWICE', edition: 'holo' as const, kind: 'group' as const, group: null, part, ...(parts ? { parts } : {}) });
     expect(wishText([c(1, 3), c(3, 3), c(2, 2), c(0)])).toBe('TWICE 1/3, Holo · TWICE 3/3, Holo · TWICE 2/2, Holo · TWICE, Holo');
   });
+  // SEO-2 T-01 changes this test: the grid is for a signed-in fan only (a guest's server HTML has no list of card codes), so the fan is stood in for by the mocked hook.
   it('the group page of the hub: the tile of a missing part, from the group cards', async () => {
+    vi.resetModules();
+    vi.doMock('@/components/cards-bridge/use-cards-me', () => ({ useCardsMe: () => ({ signedIn: true, owned: [] }) }));
     const { CardsGroupGrid } = await import('@/components/cards-bridge/cards-group-grid');
     const base = { name: 'TWICE', rarity: 'R', photoUrl: 'https://p/a.jpg', focalX: 50, focalY: 50, css: true };
     const html = renderToStaticMarkup(createElement(CardsGroupGrid, { cards: [{ ...base, n: 1, num: 'BV1-0001', part: 1, parts: 3 }, { ...base, n: 2, num: 'BV1-0002', part: 3, parts: 3 }, { ...base, n: 3, num: 'BV1-0003', part: 2 }] }));
@@ -176,6 +179,7 @@ describe('the other pages say 1/3 for a photo in 3 cards, never /2', () => {
     expect(html).toContain('BV1-0002 · 3/3');
     expect(html).toContain('BV1-0003 · 2/2');
     expect(html).not.toContain('1/2');
+    vi.doUnmock('@/components/cards-bridge/use-cards-me');
   });
   it('the detail text names the three parts of a photo in 3, keeps the halves for a pair, and says both when mixed', async () => {
     const { splitWords } = await import('./card-detail');

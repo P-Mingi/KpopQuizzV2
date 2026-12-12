@@ -31,7 +31,7 @@ export function TextCard({ href, title, quizType, difficulty, plays, averagePct,
   // Without a note the card is the one it always was: no `{note}` slot, so the tree carries no undefined child.
   if (note === undefined) {
     return (
-      <Link href={href} className={['ux-tcard', className ?? ''].filter(Boolean).join(' ')}>
+      <Link href={href} className={['ux-tcard', className ?? ''].filter(Boolean).join(' ')} prefetch={false}>
         <span className="ux-tcard-ty">
           <Icon name={QUIZ_TYPE_ICON[quizType] ?? 't-classic'} size="sm" />
           {QUIZ_TYPE_LABEL[quizType] ?? 'Classic'} · {lv.label}
@@ -45,7 +45,7 @@ export function TextCard({ href, title, quizType, difficulty, plays, averagePct,
     );
   }
   return (
-    <Link href={href} className={['ux-tcard', className ?? ''].filter(Boolean).join(' ')}>
+    <Link href={href} className={['ux-tcard', className ?? ''].filter(Boolean).join(' ')} prefetch={false}>
       <span className="ux-tcard-ty">
         <Icon name={QUIZ_TYPE_ICON[quizType] ?? 't-classic'} size="sm" />
         {QUIZ_TYPE_LABEL[quizType] ?? 'Classic'} · {lv.label}

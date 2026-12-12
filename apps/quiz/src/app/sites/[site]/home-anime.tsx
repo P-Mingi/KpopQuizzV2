@@ -19,10 +19,11 @@ import { VerseHomeStrip } from '@/components/verse/verse-home-strip';
 import { QuizCard } from '@/components/ui/quiz-card';
 import { UxHome } from '@/components/home/ux-v1/ux-home';
 import { AnimeHomeSurprise } from '@/components/anime/home-surprise';
+import { HomeAnswer } from '@/components/home/ux-v1/home-answer';
 import { UX_V1 } from '@/lib/ux-v1';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { organizationId, websiteId } from '@/lib/site/jsonld';
-import { SITE } from '@/lib/site/registry';
+import { REGISTRY, SITE } from '@/lib/site/registry';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 
 import type { Metadata } from 'next';
@@ -263,6 +264,9 @@ const WEBSITE_JSON_LD = {
   // SEO-LAUNCH-1 (lane C's entity graph): the stable @id of this WebSite and its publisher, OtakuQuiz's Organization (whose parent is Bunnyverse).
   '@id': websiteId(),
   publisher: { '@id': organizationId() },
+  // SEO-2 S7: OtakuQuiz lives in a sub-folder of bunnyverse.org, so it is part of the Bunnyverse WebSite (Google does not support site names at the sub-folder level: the result line of /anime pages reads Bunnyverse).
+  isPartOf: { '@id': websiteId(REGISTRY.hub) },
+  inLanguage: 'en',
   name: SITE.brand.name,
   // Owner, 2026-10-14: the site name Google may show, and the brand fans type.
   alternateName: SITE.seo.organization.alternateName,
@@ -288,6 +292,8 @@ export default function HomePage(): React.ReactElement {
           </>
         )}
         afterHeader={<AnimeHomeSurprise />}
+        // SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (components/home/ux-v1/home-answer.tsx).
+        foot={<HomeAnswer />}
       />
     );
   }

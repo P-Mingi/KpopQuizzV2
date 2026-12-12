@@ -28,6 +28,11 @@ export function realOnline(n: unknown): number | null {
   return typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : null;
 }
 
+/** SEO-2 A4-17: the line of the online count, singular for one fan. */
+export function onlineLine(n: number): string {
+  return `${n.toLocaleString()} ${n === 1 ? 'fan' : 'fans'} playing now`;
+}
+
 export function ActivityTicker(): React.ReactElement | null {
   const [events, setEvents] = useState<TickerEvent[] | null>(null);
   const [online, setOnline] = useState<number | null>(null);
@@ -62,7 +67,7 @@ export function ActivityTicker(): React.ReactElement | null {
   if (events === null) return null;
   if (!hasEvents && online === null) return null;
 
-  const line = hasEvents ? events[idx % events.length]!.text : `${online!.toLocaleString()} fans playing now`;
+  const line = hasEvents ? events[idx % events.length]!.text : onlineLine(online!);
   const key = hasEvents ? events[idx % events.length]!.id : 'online';
 
   return (

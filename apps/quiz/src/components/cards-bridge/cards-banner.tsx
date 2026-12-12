@@ -32,11 +32,12 @@ function Arrow(): React.ReactElement {
   );
 }
 
-export function CardsBanner({ href }: { readonly href: string }): React.ReactElement {
+/** `nosnippet`: on kpopquiz.org (packs-home.tsx) the banner is a promo of the sister site and must never feed a snippet (SEO-2 T-03); on bunnyverse.org it is the home's own content. */
+export function CardsBanner({ href, nosnippet = false }: { readonly href: string; readonly nosnippet?: boolean }): React.ReactElement {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CARDS_BANNER_CSS }} />
-      <section id="kpopcards" aria-labelledby="kpopcards-h" data-testid="home-cards">
+      <section id="kpopcards" aria-labelledby="kpopcards-h" data-testid="home-cards" {...(nosnippet ? { 'data-nosnippet': true } : {})}>
         <div className="kcb-copy">
           <h2 id="kpopcards-h" className="kcb-h">KpopCards</h2>
           <p className="kcb-sub">Free K-pop photocards.</p>

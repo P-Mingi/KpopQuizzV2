@@ -15,7 +15,7 @@ export function HelpDemo(): React.ReactElement | null {
   if (status !== 'guest' || !demo || used) return null;
   return (
     <div className="demo" id="help-demo-box">
-      <p><b>No account yet?</b> Open one demo pack. Sign in with your Bunnyverse passport to keep the 5 cards.</p>
+      <p><b>No account yet?</b> Open one demo pack. Sign in with your Bunnyverse account to keep the 5 cards.</p>
       <OpenDemo className="btn-primary" id="help-demo" />
     </div>
   );

@@ -180,7 +180,8 @@ export function KitSheets(): React.ReactElement {
   const [confirm, setConfirm] = useState(false);
   const shareProps = {
     title: 'Share your score',
-    preview: { image: '/idols/BTS.jpg', line1: '8/8 on Ultimate BTS era quiz', line2: 'You beat 96% of players · #95 of 2,375' },
+    // SEO-2 A7-04: no file of public/idols (no recorded source), so the demo draws the plain story gradient.
+    preview: { image: null, line1: '8/8 on Ultimate BTS era quiz', line2: 'You beat 96% of players · #95 of 2,375' },
     url: 'https://kpopquiz.org/q/ultimate-bts-era-quiz-only-real-armys-survive',
     text: 'I got 8/8 on Ultimate BTS era quiz',
     challenge: { url: 'https://kpopquiz.org/c/7KQ2PX' },
@@ -201,7 +202,7 @@ export function KitSheets(): React.ReactElement {
         open={shareQuiz}
         onClose={() => setShareQuiz(false)}
         title="Share this quiz"
-        preview={{ image: '/idols/BTS.jpg', line1: 'Ultimate BTS era quiz - only real ARMYs survive', line2: '2,375 plays · average 52%' }}
+        preview={{ image: null, line1: 'Ultimate BTS era quiz - only real ARMYs survive', line2: '2,375 plays · average 52%' }}
         url="https://kpopquiz.org/q/ultimate-bts-era-quiz-only-real-armys-survive"
         text="Ultimate BTS era quiz - only real ARMYs survive"
       />

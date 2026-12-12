@@ -109,9 +109,20 @@ describe('v11 passport, personal (/me props)', () => {
     expect(html).toContain('Lv 7 · ');
   });
 
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): Stray Kids' file of public/idols is not served any more, so its band is
+  // the flat tint; the photo band is kept with a group whose credited Commons photo is served (CORTIS).
   it('band: main group photo over the default theme tint, with Change header for the owner', () => {
-    expect(html).toMatch(/class="p10-band is-group"[^>]*--p10-tint:#FCE8EF/);
-    expect(html).toContain('Stray%20Kids.jpg');
+    expect(html).toMatch(/class="p10-band is-flat"[^>]*--p10-tint:#FCE8EF/);
+    expect(html).not.toMatch(/idols(?:\/|%2F)/i);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://sb.example.supabase.co');
+    try {
+      const i = input('personal');
+      const credited = renderToStaticMarkup(createElement(UxPassport, buildPassport({ ...i, spine: { ...i.spine!, ult_groups: ['cortis', 'bts'] } })));
+      expect(credited).toMatch(/class="p10-band is-group"[^>]*--p10-tint:#FCE8EF/);
+      expect(credited).toContain('https://sb.example.supabase.co/storage/v1/object/public/images/group-photos/cortis.jpg');
+    } finally {
+      vi.unstubAllEnvs();
+    }
     expect(html).toContain('Change header');
     expect(html).toMatch(/<a[^>]+href="\/settings"[^>]*>.*Edit passport/);
   });

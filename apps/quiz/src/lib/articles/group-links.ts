@@ -26,6 +26,10 @@ const GROUP_ARTICLE_MAP: Record<string, GroupArticleLink[]> = {
   ateez: [
     { slug: 'stray-kids-vs-ateez', label: 'Stray Kids vs ATEEZ: The 4th-Gen Showdown' },
   ],
+  // SEO-2 A7-08: the article is linked only from /articles today; CORTIS is the second hub. The article already links the hub three times.
+  cortis: [
+    { slug: 'who-is-cortis', label: 'Who is CORTIS' },
+  ],
   aespa: [
     { slug: 'aespa-vs-newjeans-quiz', label: 'aespa vs NewJeans: The 4th-Gen Face-Off' },
   ],

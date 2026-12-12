@@ -63,7 +63,7 @@ export function HomeQotd({ quiz }: Props) {
           {timeLeft && <span className="daily-reset">Resets in {timeLeft}</span>}
           <div style={{ position: 'absolute', bottom: -20, right: 14, width: 64, height: 64, borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--surface)', boxShadow: '0 3px 10px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 0 }}>
             <div style={{ transform: 'scale(1.42)' }}>
-              <GroupLogo groupName={quiz.group_name} logoUrl={quiz.logo_url} displayColor={quiz.display_color} textColor={quiz.text_color} size={64} />
+              <GroupLogo groupName={quiz.group_name} displayColor={quiz.display_color} textColor={quiz.text_color} size={64} />
             </div>
           </div>
         </div>

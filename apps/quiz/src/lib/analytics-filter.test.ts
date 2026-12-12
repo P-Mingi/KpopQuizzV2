@@ -26,3 +26,17 @@ describe('Analytics beforeSend', () => {
     expect(a.visitDepth()).toBe('2-3');
   });
 });
+
+describe('Analytics beforeSend keeps side_ad_test (ADS-READY-1 part B)', () => {
+  it('an event of /q/ passes with its address cleaned, never dropped', async () => {
+    const { beforeSend } = await import('./analytics-filter');
+    const r = beforeSend({ type: 'event', url: 'https://kpopquiz.org/q/some-quiz?via=k.menu' });
+    expect(r).not.toBeNull();
+    expect(r?.url).toBe('https://kpopquiz.org/q/some-quiz');
+    expect(beforeSend({ type: 'event', url: 'https://kpopquiz.org/q/some-quiz' })?.type).toBe('event');
+  });
+  it('the filter never reads the event name, so no event of the test is filtered by name', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync(new URL('./analytics-filter.ts', import.meta.url), 'utf8')).not.toMatch(/side_ad_test|\.name\b/);
+  });
+});

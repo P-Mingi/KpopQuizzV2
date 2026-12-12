@@ -14,6 +14,19 @@ import type { Metadata, Viewport } from 'next';
 import type { SiteConfig } from './types';
 
 /**
+ * The icons of bunnyverse.org (owner decision D-133, BRAND-OG.md 1.3): the pink rabbit. Google wants a square that is a multiple of 48, at a stable URL,
+ * linked from the home page: icon-192.png (4 x 48). The hub is served at the root, so the addresses carry no base path.
+ */
+const HUB_ICONS: NonNullable<Metadata['icons']> = {
+  icon: [
+    { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+    { url: '/brand/hub/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { url: '/brand/hub/favicon.svg', type: 'image/svg+xml' },
+  ],
+  apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+};
+
+/**
  * The root metadata of `site`. `kpopMetadata` is the kpop object of app/layout.tsx, returned
  * untouched on the kpop build; every other site gets a root built from its registry entry.
  */
@@ -33,7 +46,7 @@ export function siteRootMetadata(kpopMetadata: Metadata, site: SiteConfig = SITE
     openGraph: { type: 'website', siteName: site.brand.name, images: [image] },
     twitter: { card: 'summary_large_image', images: [site.brand.ogTemplate] },
     // Next writes icon and manifest URLs as they are (no metadataBase): the anime build serves them under its base path.
-    icons: { icon: [{ url: withBasePath(site.brand.favicon), type: 'image/svg+xml' }] },
+    icons: site.id === 'hub' ? HUB_ICONS : { icon: [{ url: withBasePath(site.brand.favicon), type: 'image/svg+xml' }] },
     manifest: withBasePath('/site.webmanifest'),
     ...(Object.keys(other).length > 0 ? { other } : {}),
   };

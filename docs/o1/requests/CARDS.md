@@ -40,3 +40,36 @@ To ORCH
 1. Paths the guard refuses to CARDS. (a) `apps/quiz/scripts/kpopdle-photos/` (the brief's folder): the script, its `common.mjs` and its `.gitignore` are in `apps/quiz/scripts/cards/kpopdle-photos/` instead (CARDS owns `apps/quiz/scripts/cards/**`). To move them: `git mv apps/quiz/scripts/cards/kpopdle-photos apps/quiz/scripts/kpopdle-photos`, then in `common.mjs` drop one `'..'` from the `REPO` line, and in `src/lib/dle/kpopdle-photos-script.test.ts` change the import folder. Left in place, nothing else needs to move. (b) `docs/launch/o1/PRIVATE-LAUNCH.md` ("Ouvrir au public", new line 4, "0 image non libre" with its two Verify queries, expect 0 and 0) and `docs/launch/o1/RUNBOOK.md` (new L3f before L4): `docs/o1/reports/CARDS/DOCS-LAUNCH-LOT3-DLE.patch` holds both edits, `git apply` it. A test of lot 3 holds the SQL of the patch equal to the SQL the button's code uses.
 2. Routes (docs/o1/contracts/routes.md): `POST /api/admin/images/non-free` (anime build, requireAdmin, same origin, JSON `{ action: 'preview' | 'delete', confirm, expect }`, no-store); `GET /api/admin/dle-preview` and `GET /api/admin/dle-preview/img?id=&s=tile|full` (hub build only, requireAdmin, 404 unless `PRIVATE_LAUNCH` is exactly `1`, `private, no-store`, never in a sitemap). Hub env: `PRIVATE_LAUNCH=1` and `ADMIN_USER_IDS` on the hub project for the preview.
 3. No SQL file was needed (`license_verified` defaults to false, 022's check and trigger keep the rows out of `entity_images_public`, the source views of 023 and 024 filter on it): `src/lib/dle/non-free-pictures.test.ts` proves it on PGlite.
+
+# Requests of CARDS-UPGRADE-1, hour 0 (the contract lane, 2026-12-09, docs/design/cards/upgrade-1/CONTRACT.md section 11)
+
+To ORCH (files outside CARDS' ownership; the owner guard refuses them)
+1. `docs/o1/contracts/LANES.md`: the six flags of the lot (flags-env.md section 3, lane CARDS) in section 2 and in the CARDS note of section 3.
+   Without it `src/lib/site/contract.test.ts` fails ("section 2: CARDS flags is NET_CARDS_SOCIAL_HIDDEN; the files give" the seven names). With exactly
+   this diff the file passes 96 of 96 (checked on the hour-0 tree, then put back):
+   ```diff
+   -| CARDS | none | none | none | none | none | NET_CARDS_SOCIAL_HIDDEN | none |
+   +| CARDS | none | none | none | none | none | NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
+   ```
+   and in the CARDS note of section 3, `(the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, owner request of 2026-12-08)` becomes
+   `(the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08)`.
+2. `docs/o1/contracts/twins.json` and `TWINS.md`: two rows, the next free ids (75 and 76 on the hour-0 tree), the shape of row 68:
+   - site hub, route `/kpopcards/add/[code] (with the flags)`, file `apps/quiz/src/app/sites/[site]/(hub)/kpopcards/add/[code]/page.tsx`,
+     twin `apps/quiz/src/app/(site)/[slug]/page.tsx`, mustImport none, renders `components/cards/rhythm-invite-landing.tsx`, allowed `Tn Bf C`,
+     body local, notes "The invite link of a player: the inviter and up to 3 cards, Add friend. noindex. A 404 with NET_CARDS or NET_CARDS_INVITES off." (lane C)
+   - site hub, route `/kpopcards/wishlist (with the flags)`, file `apps/quiz/src/app/sites/[site]/(hub)/kpopcards/wishlist/page.tsx`,
+     twin `apps/quiz/src/app/(site)/[slug]/page.tsx`, mustImport none, renders `components/cards/collector-wishlist-view.tsx`, allowed `Tn Bf C`,
+     body local, notes "Looking for: the wished cards and the shards to craft them. noindex. A 404 with NET_CARDS or NET_CARDS_COLLECTOR off." (lane D)
+   The owner cell is ORCH's choice (the kpopcards rows say H1).
+3. `docs/o1/contracts/routes.md` section 2, the KpopCards lines:
+   - pages (noindex, out of the sitemap, 404 while their flag is off): `/kpopcards/open/group` (NET_CARDS_RHYTHM), `/kpopcards/add/{code}`
+     (NET_CARDS_INVITES), `/kpopcards/wishlist` (NET_CARDS_COLLECTOR); `/kpopcards/open/{theme}` also takes `?packs=2` to `4` (NET_CARDS_RHYTHM);
+   - API, under the same guards, each a 404 while its flag is off: `POST /api/cards/zone`, `GET` and `POST /api/cards/group`,
+     `POST /api/cards/group/claim`, `GET /api/cards/welcome`, `POST /api/cards/welcome/claim`, `POST /api/cards/wait/start`,
+     `POST /api/cards/wait/answer` (NET_CARDS_RHYTHM); `GET` and `POST /api/cards/invite`, `POST /api/cards/invite/accept` (NET_CARDS_INVITES);
+     `GET` and `POST /api/cards/convert` (NET_CARDS_AUTO_SHARDS with NET_CARDS_V7_OPENING); `GET /api/cards/wishlist`, `POST /api/cards/toploaders`,
+     `POST /api/cards/pano-star` (NET_CARDS_COLLECTOR); and `GET /api/cards/share/{n}?f=story|og` (NET_CARDS_INVITES, no session, a PNG of a
+     Gold or Full Art card in packs, no nickname, `public, max-age=86400`); `POST /api/cards/open` also takes `source: 'focus'` (the group pack)
+     and `packs` 1 to 5 (NET_CARDS_RHYTHM).
+4. SQL apply order for the owner (lane A will confirm with the md5 of each file): 131, 132, 133, 134, 135, 136, 137, 138, then 141 (lane E) and
+   142 (lane F, if any); undo in reverse with each `.rollback.sql`. A flag goes on only after the SQL is applied (CONTRACT.md section 6.2).

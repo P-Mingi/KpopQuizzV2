@@ -11,9 +11,12 @@ import type { Metadata } from 'next';
 const ogImage = (game: DleGameId, locale: DleLocale, r?: string): string =>
   `/api/og/dle?game=${game}&locale=${locale}${r ? `&r=${r}` : ''}`;
 
+export const DAILY_OG = '/brand/hub/og-daily.png';
+
 export async function burrowMetadata(locale: DleLocale): Promise<Metadata> {
   const days = await Promise.all(builtGames().map((g) => getDleDay(g.id, { strict: true })));
-  return dleMetadata(DAILY_PATH, locale, BURROW_SEO, days.some(Boolean), ogImage(builtGames()[0]!.id, locale));
+  // /daily is about both games, so its share image is the page's own (the family "Big mark", lot BRAND-OG-1), not the first game's card.
+  return dleMetadata(DAILY_PATH, locale, BURROW_SEO, days.some(Boolean), DAILY_OG);
 }
 
 export async function gameMetadata(game: DleGameId, locale: DleLocale, r?: string): Promise<Metadata> {

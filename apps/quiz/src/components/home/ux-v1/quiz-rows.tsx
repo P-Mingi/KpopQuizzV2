@@ -1,8 +1,10 @@
 import { UxRow } from '@/components/ux-v1/panel';
 import { levelOf } from '@/components/ux-v1/quiz-card';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
+import { cardAnchorOf } from '@/lib/seo/card-title';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { ageLabel, comma } from '@/lib/ux-v1/p1/format';
 
 import { NewThumb } from './new-thumb';
@@ -20,8 +22,9 @@ export function BestRows({ quizzes }: { quizzes: QuizCardData[] }): React.ReactE
         <UxRow
           key={q.id}
           href={`/q/${q.slug}`}
+          prefetch={false}
           lead={<span className={`ux-rn${i < 3 ? ' is-top' : ''}`} aria-hidden="true">{i + 1}</span>}
-          title={q.title}
+          title={cardAnchorOf(q)}
           sub={<span className="ux-num">{q.group_name} · {comma(q.play_count)} {q.play_count === 1 ? 'play' : 'plays'}</span>}
         />
       ))}
@@ -30,17 +33,17 @@ export function BestRows({ quizzes }: { quizzes: QuizCardData[] }): React.ReactE
 }
 
 /** New quiz thumb: the quiz card's cover rule (the quiz's own cover, else the group
- *  photo), then the group logo, over the type glyph, which shows alone when none
- *  exists or every picture fails (new-thumb.tsx). Owner requests 2026-10-03 (the
- *  picture instead of the glyph of 16.7) and 2026-10-04 (bigger, never grey). */
+ *  photo) over the type glyph, which shows alone when none exists or every picture
+ *  fails (new-thumb.tsx). Owner requests 2026-10-03 (the picture instead of the glyph
+ *  of 16.7) and 2026-10-04 (bigger, never grey). SEO-2 P1-G1 (rulebook 6.6, no group
+ *  logo): groups.logo_url is never a candidate; the glyph is the fallback. */
 function newThumbCandidates(q: QuizCardData): ThumbCandidate[] {
-  const own = q.cover_image_url && isConfiguredImageHost(q.cover_image_url) ? q.cover_image_url : null;
-  const logo = q.logo_url && isConfiguredImageHost(q.logo_url) ? q.logo_url : null;
+  const cover = recordedPhotoOrNull(q.cover_image_url);
+  const own = cover && isConfiguredImageHost(cover) ? cover : null;
   const group = groupPhotoUrl(q.group_slug);
   const out: ThumbCandidate[] = [];
   if (own) out.push({ src: own, position: 'center 25%' });
   if (group) out.push({ src: group, position: photoFocal(q.title) });
-  if (logo) out.push({ src: logo, position: 'center' });
   return out.filter((c, i) => out.findIndex((o) => o.src === c.src) === i);
 }
 
@@ -52,10 +55,11 @@ export function NewRows({ quizzes, now }: { quizzes: QuizCardData[]; now: Date }
         <UxRow
           key={q.id}
           href={`/q/${q.slug}`}
+          prefetch={false}
           lead={SERIES_ART.avatar && newThumbCandidates(q).length === 0
             ? <span className="anime-o2-art-thumb" aria-hidden="true">{SERIES_ART.avatar(q.group_slug, q.group_name)}</span>
             : <NewThumb candidates={newThumbCandidates(q)} icon={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} />}
-          title={q.title}
+          title={cardAnchorOf(q)}
           sub={`${q.group_name} · ${QUIZ_TYPE_LABEL[q.quiz_type] ?? 'Classic'} · ${levelOf(q.difficulty).label}`}
           end={<span className="ux-num">{ageLabel(q.created_at, now)}</span>}
         />

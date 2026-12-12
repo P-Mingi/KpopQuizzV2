@@ -41,7 +41,10 @@ describe('the KpopCards banner on kpopquiz.org', () => {
     const jump = '/auth/passport/out?to=hub&amp;next=%2Fkpopcards&amp;via=k.pp';
     expect(kpop).toContain(`href="${jump}"`);
     expect(hub).toContain('href="/kpopcards"');
-    expect(hub).toBe(`<div class="hub-h2-band hub-h2-wrap">${kpop.replace(jump, '/kpopcards')}</div>`);
+    // SEO-2 T-03: on kpopquiz.org the banner is a promo and carries data-nosnippet; the hub's own band does not. Nothing else differs.
+    expect(kpop).toContain('data-nosnippet');
+    expect(hub).not.toContain('data-nosnippet');
+    expect(hub).toBe(`<div class="hub-h2-band hub-h2-wrap">${kpop.replace(' data-nosnippet="true"', '').replace(jump, '/kpopcards')}</div>`);
     for (const text of ['KpopCards', 'Free K-pop photocards.', 'A free pack every', 'Open KpopCards', 'Holo', 'Gold', 'KPOPCARDS']) expect(kpop, text).toContain(text);
     expect(kpop).toMatch(/<style>[^<]*#kpopcards/);
   });

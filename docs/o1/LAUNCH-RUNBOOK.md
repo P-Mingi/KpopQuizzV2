@@ -61,10 +61,28 @@ Cards pages are `noindex` on every build (`robotsFor(false)`), so opening Cards 
 | `NEXT_PUBLIC_CARDS_AD_PROVIDER` | `fandomverse` | `adsense` (default) or `applixir` | `adsense`: the web claim path above; `applixir`: the signed server callback of LAUNCH-PREP (`NET_CARDS_AD_PACKS`), for a later provider; keep the default | build (inlined), `src/lib/cards/ads.ts` |
 | `CARDS_AD_PACKS_PER_DAY` | `fandomverse` | a whole number 0 to 20, default 3; 0 turns the ad off | the one daily cap of the rewarded ad (packs per player, Paris day); past it the ticket route refuses, so no ad is shown for nothing; the FAQ, help and odds texts print it | runtime, `src/lib/cards/ads-server.ts` |
 | `CARDS_AD_MIN_SECONDS` | `fandomverse` | a whole number 5 to 120, default 15 | the shortest time between the ticket and the claim | runtime, `src/lib/cards/ads-server.ts` |
+| `CARDS_AD_REWARD` | `fandomverse` | `shards` (default) or `pack`; any other value reads as `shards` | lot ADS-READY-1: what the rewarded ad gives. `shards`: 50 kept shards (`KC.AD_SHARDS`), never a pack, never free shards. `pack`: the emergency lever, one pack through SQL 121 as before. The rows above that say "pack" describe the ad before ADS-READY-1. Needs SQL 127 applied BEFORE the merge | runtime, `src/lib/cards/ad-reward.ts` |
+| `CARDS_AD_REWARDS_PER_DAY` | `fandomverse` | a whole number 0 to 20, default 3 | lot ADS-READY-1: the one daily cap of the rewarded ad (Paris day); while it is unset `CARDS_AD_PACKS_PER_DAY` is read instead | runtime, `src/lib/cards/ad-reward.ts` |
 | `CARDS_ADS_PER_DAY`, `CARDS_AD_SHARDS` | none | no longer exist (lot LAUNCH-POLISH): the shard ad is retired; the one daily cap of the ad is `CARDS_AD_PACKS_PER_DAY`. Remove them from Vercel if they are set | nothing reads them | none |
 | `NET_CARDS_AD_PACKS`, `CARDS_AD_SSV_AD_UNIT`, `CARDS_AD_PACKS_PER_DAY` | `fandomverse` | later and separate: the pack ad needs its own ad unit and SQL 121 (`docs/o1/reports/CARDS/LAUNCH-PREP-ADS.md`); the browser button for it is not built in main | not part of the opening | `src/app/api/cards/ad/ssv/route.ts:18-20` |
 
 Kept as they are, never set at opening: `NEXT_PUBLIC_SITE_URL` on the hub and on OtakuQuiz (never set), `NEXT_PUBLIC_NET_ORIGINS`, `SITE_ID`, any `DEV_LOGIN_*` (all listed in `docs/launch/o1/ENV.md` 1.6).
+
+### 1.4 Ads and affiliation on kpopquiz.org (lot ADS-READY-1, all OFF)
+
+Project `kpopquiz` only. The AdSense account is `NEXT_PUBLIC_ADSENSE_PUB_ID` (already set: meta tag and `/ads.txt`). The click-by-click order is `docs/ads/OWNER-ADS.md`; the reading of the test is `docs/ads/SIDE-AD-TEST.md`. Never Auto ads: the owner keeps Auto ads and automatic optimisation OFF in AdSense.
+
+| Variable | Project | Value | What it does | Read at |
+|---|---|---|---|---|
+| `NET_QUIZ_SIDE_AD` | `kpopquiz` | `1`; default off | server half of the side ad test: `GET /api/ads/side-eligibility` (404 while off, so nobody is eligible). `0` and redeploy stops the test | runtime, the route |
+| `NEXT_PUBLIC_NET_QUIZ_SIDE_AD` | `kpopquiz` | `1`; default off | public half: the test code on `/q/[slug]` (desktop only, classic and relaxed modes) | build (inlined) |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SLOT` | `kpopquiz` | 6 to 20 digits, the ad unit `kpopquiz-side-rail` (display, fixed 300 x 600); unset: nothing | the rail unit | build (inlined) |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` | `kpopquiz` | whole number 0 to 100; default 50 | the share of eligible visits in the `ad` arm | build (inlined) |
+| `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST` | `kpopquiz` | `1`; default off | `data-adtest="on"`, Google test ads, for the first try only, then remove | build (inlined) |
+| `QUIZ_SIDE_AD_CONSENT_REGIONS` | `kpopquiz` | `1`; default off | phase 2, NOT in ADS-KPOPQUIZ-1: read only once the separate phase 2 patch (lane-C-phase2) is merged, after the owner's yes; until then the variable does nothing. With it: consent regions become eligible with Google's consent message; leave unset until the TCF message of kpopquiz.org exists | runtime, the route |
+| `NET_AFFILIATE`, `NEXT_PUBLIC_NET_AFFILIATE` | `kpopquiz` | `1` each; default off | the "Get the album" block under the quiz list of group pages; shows only with a link in `lib/affiliate/album-links.ts` (empty by default) | runtime and build (inlined) |
+
+Rollback: `NET_QUIZ_SIDE_AD=0` (or remove it) and redeploy `kpopquiz` stops the test from that deployment (a tab that already got a yes keeps it until its visit ends); remove the other rows to take the code out. Remove `NET_AFFILIATE` and `NEXT_PUBLIC_NET_AFFILIATE` to take the block out.
 
 ## 2. The order, and why
 
@@ -250,6 +268,7 @@ Search Console (owner, after step B): submit `https://bunnyverse.org/sitemap.xml
 | B, Cards only | `fandomverse`: remove `NET_CARDS`, `NEXT_PUBLIC_NET_CARDS` |
 | C, kpopquiz bridges | `kpopquiz`: remove `NET_CARDS_BRIDGES`, `NEXT_PUBLIC_NET_CARDS_BRIDGES`, `NET_CARDS`, `NET_KPOPDLE_HOME`, `NET_KPOPDLE_QUIZEND`, `NET_KPOPDLE_GROUP`; also `fandomverse` and `otakuquiz`: remove `NET_CARDS_BRIDGES` |
 | D, ads | `fandomverse`: remove `NET_CARDS_ADS`, `NEXT_PUBLIC_NET_CARDS_ADS` (and `NEXT_PUBLIC_ADSENSE_PUB_ID` to drop the meta tag and ads.txt) |
+| E, kpopquiz ads | `kpopquiz`: `NET_QUIZ_SIDE_AD=0`, redeploy (stops the side ad test); remove `NEXT_PUBLIC_NET_QUIZ_SIDE_AD`, `NEXT_PUBLIC_QUIZ_SIDE_AD_SLOT`, `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE`, `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST`, `QUIZ_SIDE_AD_CONSENT_REGIONS`, `NET_AFFILIATE`, `NEXT_PUBLIC_NET_AFFILIATE` |
 | Emergency close | new `PRIVATE_LAUNCH_KEY`, `PRIVATE_LAUNCH=1` on both projects, redeploy both |
 
 SQL files each have a `.rollback.sql` beside them in `docs/pending-migrations/`; no step above needs one. 124 and 119 take no data away from players (owned cards are never touched).

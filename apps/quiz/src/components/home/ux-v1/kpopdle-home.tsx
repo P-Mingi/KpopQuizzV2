@@ -104,7 +104,7 @@ export function KpopdleHomeCard({ view, icon, mark }: { view: KpopdleHomeView; i
   ].filter((x): x is string => x !== null);
 
   return (
-    <section className="p1-kd" aria-labelledby="p1-kd-h">
+    <section className="p1-kd" aria-labelledby="p1-kd-h" data-nosnippet>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="p1-kd-card">
         {mark ? (

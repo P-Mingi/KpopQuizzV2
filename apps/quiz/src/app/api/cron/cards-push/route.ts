@@ -7,7 +7,6 @@ import { NextResponse } from 'next/server';
 
 import { json } from '@/lib/cards/api';
 import { cardsPushOpen } from '@/lib/cards/push-flags';
-import { pushQuiet } from '@/lib/cards/push-quiet';
 import { pushEndpointOk, sendPush, vapidFromEnv } from '@/lib/cards/web-push';
 import { isCronAuthorized, cronForSite } from '@/lib/cron-auth';
 import { isEditorialUser } from '@/lib/editorial/accounts';
@@ -35,7 +34,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (skipped) return skipped;
   if (!cardsPushOpen()) return json({ error: 'not_found' }, 404);
   const now = Date.now();
-  if (pushQuiet(now)) return json({ ok: true, skipped: 'quiet_hours' });
+  // The quiet hours are the player's own (22:00 to 08:00 in the zone stored with the subscription, Paris when none): cards_push_pick (129-push-zone.sql) holds them
+  // row by row, so a run that falls inside the quiet hours of Paris can still serve a player elsewhere.
   const keys = vapidFromEnv();
   if (!keys) return json({ ok: true, skipped: 'no_keys' });
 

@@ -6,6 +6,7 @@ import { Icon } from '@/components/ux-v1/icon';
 import { isSoundEnabled, setSoundEnabled } from '@/lib/sounds';
 import { challengeChip } from '@/lib/ux-v1/p4/challenge';
 import { getCorrectIndex, getEffectiveOptions, progressMarks, trailingStreak } from '@/lib/ux-v1/p4/engine';
+import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 import type { RunState } from '@/lib/ux-v1/p4/engine';
 import type { LoadedChallenge, P4RunQuiz } from './run-context';
@@ -159,7 +160,8 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
 
         <div key={state.questionIndex}>
           <p className="p4-qn">Question {state.questionIndex + 1} of {total}</p>
-          {state.quizType === 'image' && q.image_url ? (
+          {/* SEO-2 A7-04: a file of public/idols (no recorded source) is never drawn; the tile or the question keeps its text. */}
+          {state.quizType === 'image' && q.image_url && !isUnrecordedPhoto(q.image_url) ? (
             <div className="p4-qimg">
               {/* eslint-disable-next-line @next/next/no-img-element -- creator-supplied question image, any host, shown as is */}
               <img src={q.image_url} alt={q.question} loading="eager" />
@@ -177,7 +179,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
               {(q.options as unknown as Array<{ label: string; image_url: string }>).map((o, i) => (
                 <button key={i} type="button" className={`p4-ians${stateOf(i)}`} disabled={answered} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- creator-supplied option image */}
-                  <img src={o.image_url} alt="" loading="eager" />
+                  {o.image_url && !isUnrecordedPhoto(o.image_url) ? <img src={o.image_url} alt="" loading="eager" /> : null}
                   <span className="p4-il">
                     <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>
                     <span>{o.label}</span>

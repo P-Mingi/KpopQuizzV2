@@ -16,7 +16,7 @@ export interface ResultView {
   /** About the player (a member result) or why the group fits (the bridge quiz). */
   description: string;
   traits: string[];
-  /** A group photo from public/idols. A member result never has one. */
+  /** The group's credited Commons photo (groupPhotoUrl; never a file of public/idols, SEO-2 A7-04), or null. A member result never has one. */
   photo: string | null;
   /** CSS object-position of the photo (the focal point of an owner's portrait on bunnyverse.org/anime). Absent everywhere else, kpop included. */
   photoPosition?: string | undefined;

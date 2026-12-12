@@ -1,5 +1,7 @@
 'use client';
 
+import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
+
 interface IntruderOption {
   label: string;
   image_url: string;
@@ -62,13 +64,16 @@ export function IntruderQuestionView({ question, correctIndex, selectedAnswer, i
               disabled={isAnswered}
               className={`relative aspect-square rounded-lg overflow-hidden ${borderClass} transition-all active:scale-[0.97]`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={option.image_url}
-                alt={option.label}
-                className="w-full h-full object-cover"
-                loading="eager"
-              />
+              {/* SEO-2 A7-04: a file of public/idols (no recorded source) is never drawn; the tile keeps its label. */}
+              {option.image_url && !isUnrecordedPhoto(option.image_url) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={option.image_url}
+                  alt={option.label}
+                  className="w-full h-full object-cover"
+                  loading="eager"
+                />
+              ) : null}
               {overlay}
               {/* Label */}
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-2 py-1.5">

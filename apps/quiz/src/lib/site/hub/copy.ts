@@ -28,6 +28,8 @@ export const HUB_EMAIL = MAILBOX;
 
 /** The day the privacy text last changed: bump it with every change of a privacy.* string (the hub cookies, 2026-10-28; the Bunnyverse name and bunnyverse.org, 2026-10-29; the KpopCards and advertising sections, 2026-11-20). */
 export const PRIVACY_REVISED = '2026-11-20';
+/** CARDS-UPGRADE-1 (review R3-1): the day of the privacyUp.* lines, shown instead of PRIVACY_REVISED while a flag of the upgrade changes the page. */
+export const PRIVACY_REVISED_UPGRADE = '2026-12-09';
 
 /** The minimum age on the three sites (owner, 2026-10-24). */
 export const MIN_AGE = 15;
@@ -59,6 +61,9 @@ const BASE_VARS: HubCopyVars = {
   // KpopCards (privacy.cards.*, privacy.ads.*): the numbers the SQL and the code decide, from lib/cards/privacy-facts.ts.
   friendCodeHours: CF.friendCodeHours,
   maxFriends: CF.maxFriends,
+  // CARDS-UPGRADE-1: the players one invite link can add (lib/cards/privacy-facts.ts, kept equal to 137-invites.sql and INVITE by its test).
+  // Not imported from lib/kpopcards/upgrade-contract.ts: this file is in a client chunk of the kpopquiz.org pages, which must not grow.
+  inviteLinkUses: CF.inviteLinkUses,
   maxPush: CF.maxPush,
   demoClaimDays: CF.demoClaimDays,
   removalHours: CF.removalHours,

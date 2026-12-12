@@ -2880,6 +2880,9 @@ a.game-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px
    --------------------------------------------------------------------------- */
 .st-answer-block { font-size: 1rem; line-height: 1.6; color: var(--txt2); max-width: 36rem; margin: 0 auto; }
 .st-reviewed { font-size: 0.8rem; color: var(--txt3); margin: 10px 0 0; }
+/* SEO-2B, A7-09: the hub link of the first screen of a sourced trivia page. */
+.st-hub-link { font-size: 0.95rem; color: var(--txt2); margin: 10px 0 0; }
+.st-hub-link a { color: var(--txt1); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .st-reviewed a, .st-howto a, .st-sources a, .st-src a { color: var(--txt1); text-decoration: underline; text-underline-offset: 2px; }
 .st-reviewed a:hover, .st-howto a:hover, .st-sources a:hover, .st-src a:hover { color: var(--brand); }
 .st-toc ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 24px 0 32px; }

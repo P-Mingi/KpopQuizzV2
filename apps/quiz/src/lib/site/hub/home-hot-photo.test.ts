@@ -30,10 +30,10 @@ describe('the photos of Hot right now', () => {
     const hot = (await loadHomeHot())!;
     expect(primed.calls).toBe(1);
     const byGroup = (list: typeof hot.kpop, group: string) => list.find((q) => q.group === group)!;
-    // BTS has its own cover: the cover stays, and (lot HUB-HOT-B: the banner of the first place shows the group picture first) the photo of the group is given too.
-    expect(byGroup(hot.kpop, 'BTS')).toMatchObject({ cover: SAMPLE_COVER, photo: '/idols/BTS.jpg' });
-    // BLACKPINK: no cover; the group photo of kpopquiz.org.
-    expect(byGroup(hot.kpop, 'BLACKPINK')).toMatchObject({ cover: null, photo: '/idols/BLACKPINK.jpg' });
+    // BTS has its own cover: the cover stays. SEO-2 A7-04: its group photo was a file of public/idols (no recorded source), so none is given.
+    expect(byGroup(hot.kpop, 'BTS')).toMatchObject({ cover: SAMPLE_COVER, photo: null });
+    // BLACKPINK: no cover, and no credited group photo (A7-04): none.
+    expect(byGroup(hot.kpop, 'BLACKPINK')).toMatchObject({ cover: null, photo: null });
     // No photo under these group keys of the samples: none (the initials).
     expect(byGroup(hot.kpop, 'Stray Kids')).toMatchObject({ cover: null, photo: null });
     // Anime: the owner's upload, read before the photos are picked, as OtakuQuiz shows it.

@@ -54,11 +54,13 @@ export const SHARES_HIDES = ['shares.hidesEmail', 'shares.hidesSignIn', 'shares.
 /** One block of a section: a paragraph, a bullet list, the sign-in methods of the sites, the pointer to the legal notice, or the "What your passport shares" block. */
 export type PrivacyBlock =
   | { readonly kind: 'p'; readonly key: PrivacyKey }
-  | { readonly kind: 'list'; readonly keys: readonly PrivacyKey[] }
+  | { readonly kind: 'list'; readonly keys: readonly (PrivacyKey | PrivacyUpKey)[] }
   | { readonly kind: 'signins' }
   | { readonly kind: 'legal'; readonly key: PrivacyKey; readonly link: PrivacyKey }
   | { readonly kind: 'shares' };
 export type PrivacyKey = Extract<keyof typeof H1, `privacy.${string}`>;
+/** CARDS-UPGRADE-1 (review R3-1): the lines that replace or join the KpopCards lines while a flag of the upgrade is on. */
+export type PrivacyUpKey = Extract<keyof typeof H1, `privacyUp.${string}`>;
 
 export interface PrivacySection {
   readonly title: PrivacyKey;
@@ -135,6 +137,28 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   { title: 'privacy.law.title', blocks: [p('privacy.law.p1'), p('privacy.law.p2')] },
   { title: 'privacy.contact.title', blocks: [p('privacy.contact.p1')] },
 ];
+
+/** The flags of CARDS-UPGRADE-1 that change what KpopCards keeps or shows (lib/cards/upgrade-flags.ts). */
+export interface PrivacyUpFlags { readonly invites: boolean; readonly rhythm: boolean; readonly collector: boolean }
+
+/**
+ * CARDS-UPGRADE-1 (review R3-1): the privacy page for the flags of the upgrade. With all three off it is PRIVACY_SECTIONS itself, so the page is
+ * today's, byte for byte. With invites on, the friends line names the invite link and the nickname line its page; with any of the three on, a
+ * line after the game line names what those features keep.
+ */
+export function privacySectionsFor(f: PrivacyUpFlags): readonly PrivacySection[] {
+  if (!f.invites && !f.rhythm && !f.collector) return PRIVACY_SECTIONS;
+  const swap = (k: PrivacyKey | PrivacyUpKey): (PrivacyKey | PrivacyUpKey)[] => {
+    if (k === 'privacy.cards.i1') return ['privacy.cards.i1', 'privacyUp.cards.i1b'];
+    if (f.invites && k === 'privacy.cards.i2') return ['privacyUp.cards.i2'];
+    if (f.invites && k === 'privacy.cards.i3') return ['privacyUp.cards.i3'];
+    return [k];
+  };
+  return PRIVACY_SECTIONS.map((s) => s.title !== 'privacy.cards.title' ? s : {
+    ...s,
+    blocks: s.blocks.map((b) => (b.kind === 'list' ? { kind: 'list' as const, keys: b.keys.flatMap(swap) } : b)),
+  });
+}
 
 const PROVIDER_KEY = {
   google: 'privacy.account.google',

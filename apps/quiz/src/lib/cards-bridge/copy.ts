@@ -22,6 +22,11 @@ export function groupCardsTitle(name: string): string {
   return `${name} cards`;
 }
 
+/** SEO-2 T-01: the one sentence a guest and a crawler read in the group block (the grid of card codes is for signed-in fans only). */
+export function groupCardsSentence(name: string): string {
+  return `Collect ${name} photocards for free on KpopCards, our sister site.`;
+}
+
 /** The anchor to the group's own page of the binder. */
 export function groupCollectionLink(name: string): string {
   return `${name} cards on Bunnyverse`;

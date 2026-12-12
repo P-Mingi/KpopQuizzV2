@@ -1,5 +1,6 @@
 import { atBuildRetry } from '@/lib/build-retry';
 import { jsonLdString } from '@/lib/seo/json-ld';
+import { WEBSITE_ID } from '@/lib/seo/org';
 import Link from 'next/link';
 import { EmptyState } from '@/components/verse/primitives/empty-state';
 
@@ -65,7 +66,7 @@ function SpaceCard({ tile }: { tile: SpaceTile }): React.ReactElement {
           <span className="absolute right-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ background: 'var(--verse-cta, var(--verse-accent))', color: 'var(--verse-cta-text, var(--verse-accent-text))' }}>Launch space</span>
         ) : null}
         <div className="absolute -bottom-6 left-5">
-          <GroupLogo groupName={tile.name} logoUrl={tile.logo_url} displayColor={tile.display_color ?? 'var(--verse-accent)'} textColor={tile.text_color ?? '#ffffff'} size={52} />
+          <GroupLogo groupName={tile.name} displayColor={tile.display_color ?? 'var(--verse-accent)'} textColor={tile.text_color ?? '#ffffff'} size={52} />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 px-5 pb-4 pt-8">
@@ -127,7 +128,8 @@ export default async function VerseHomePage(): Promise<React.ReactElement> {
     name: 'KpopVerse',
     description: 'Fan-built home pages for every K-pop fandom.',
     url: 'https://kpopquiz.org/verse',
-    isPartOf: { '@type': 'WebSite', name: 'kpopquiz.org', url: 'https://kpopquiz.org', potentialAction: { '@type': 'SearchAction', target: 'https://kpopquiz.org/search?q={query}', 'query-input': 'required name=query' } },
+    // SEO-2 S8, S9: the one WebSite of the domain, by @id (the old inline WebSite was a second one, with a SearchAction the rulebook says not to invest in).
+    isPartOf: { '@id': WEBSITE_ID },
   };
 
   return (

@@ -5,6 +5,7 @@ import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { SITE } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 import type { QuizCardData, QuizWithGroup } from '@/lib/db/types';
 import type { SiteId } from '@/lib/site/types';
@@ -79,7 +80,8 @@ function toQuizCardData(row: RawQuizRow): QuizCardData {
     creator_avatar_text: row.profiles.avatar_text,
     creator_xp: row.profiles.xp ?? null,
     question_count: row.question_count ?? 0,
-    cover_image_url: row.cover_image_url ?? null,
+    // SEO-2 P1 (A7-04): a cover that names a file of public/idols (no recorded source) is read as no cover, so no card draws it.
+    cover_image_url: recordedPhotoOrNull(row.cover_image_url),
     first_question: teaserText(row.first_question),
   };
 }
@@ -125,6 +127,8 @@ export const getQuizBySlug = unstable_cache(
     const row = data as unknown as RawQuizRow;
     return {
       ...data,
+      // SEO-2 P1 (A7-04): the page, its embed and its share sheet never draw a cover that names a file of public/idols (no recorded source).
+      cover_image_url: recordedPhotoOrNull(row.cover_image_url),
       group_name: row.groups.name,
       group_slug: row.groups.slug,
       display_color: row.groups.display_color,

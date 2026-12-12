@@ -8,8 +8,8 @@ import type { RailGroup } from '@/lib/ux-v1/p1/home-data';
 /**
  * Groups rail (16.7: 10 groups, 80px avatars, "New quiz" as a word, never a dot
  * alone). Each group is a real link to its hub /{slug}-quiz. The count is the real
- * number of PUBLISHED quizzes (16.10). Photos from public/idols via next/image; a
- * group without a photo gets neutral initials.
+ * number of PUBLISHED quizzes (16.10). Photos from groupPhotoUrl via next/image (the
+ * credited Commons photos, SEO-2 A7-04); a group without a photo gets neutral initials.
  */
 export function GroupsRail({ groups }: { groups: RailGroup[] }): React.ReactElement {
   return (

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 
 import { BUCKET, MAX_OUTPUT_BYTES } from '@/lib/entity-images/constants';
 import { ImageError } from '@/lib/entity-images/errors';
+import { hostOf } from '@/lib/entity-images/non-free';
 import { assertEntity as assertAnimeEntity } from '@/lib/entity-images/store';
 
 import { ASSET_WIDTHS, KIND_SITE, PHOTO_BOX, SMALL_ASSET_LICENSES, SMALL_ASSET_WIDTHS, THUMB_BOX, photoFolder } from './slots';
@@ -213,6 +214,27 @@ export interface SaveAssetInput {
 
 interface AssetFileRow { path: string | null; mid_path: string | null; thumb_path: string | null; width: number | null; height: number | null; source_url: string | null; author: string | null; license: string | null; license_note: string | null; license_verified: boolean }
 
+/** The pages a banner or a card image of the Photos tab decorates: the home, the daily games page, and a game's own page (kpopdle, otakudle, otakudle/<series>). */
+const GAME_PAGE = /^(?:daily|home|kpopdle|otakudle(?:\/[a-z0-9-]+)?)$/;
+/** The hosts of a wiki: the picture of a film or a character found there is the studio's, never ours. Parsed with the host reader of non-free.ts. */
+const WIKI_HOSTS: readonly string[] = ['fandom.com', 'wikia.nocookie.net', 'wikipedia.org', 'wikimedia.org'];
+// One trailing dot is the same host in DNS (onepiece.fandom.com. is onepiece.fandom.com): it is taken off before the comparison.
+const isWikiHost = (host: string): boolean => { const h = host.replace(/\.$/, ''); return WIKI_HOSTS.some((w) => h === w || h.endsWith(`.${w}`)); };
+
+/**
+ * BRAND-OG-1 fix D (owner, 2026-11-27): "own photo" and "CC0" on a banner or a card image of the daily, home or game pages need a source
+ * page that is not a wiki. Without one the tick of the form is the only proof, and a film still can pass as our own picture. CC BY and
+ * CC BY-SA from Commons (the source of their credit) stay accepted. Returns the French message to refuse with, or null.
+ */
+export function sourceRefusal(slot: AssetSlotRef, meta: Pick<ImageMeta, 'license' | 'source_url'> | null): string | null {
+  if (!meta || (slot.type !== 'banner' && slot.type !== 'card_image') || !GAME_PAGE.test(slot.page)) return null;
+  if (meta.license !== 'own_photo' && meta.license !== 'cc0') return null;
+  const source = typeof meta.source_url === 'string' ? meta.source_url.trim() : '';
+  const host = source === '' ? null : hostOf(source);
+  if (host !== null && !isWikiHost(host)) return null;
+  return 'Indique la source de l\'image : une photo « à nous » ou CC0 sur une page de jeu doit citer une page source qui n\'est pas un wiki (Fandom, Wikipédia, Wikimedia). Une capture de film ou de série ne passe pas ici ; une image CC BY ou CC BY-SA de Wikimedia Commons reste acceptée.';
+}
+
 /** The folder of a key in the bucket: hub/<key with ':' as '/'> ('banner:kpopdle' is hub/banner/kpopdle). */
 export const assetFolder = (key: string): string => `hub/${key.replace(/:/g, '/')}`;
 
@@ -234,6 +256,8 @@ export async function saveAsset(db: Db, a: SaveAssetInput): Promise<{ id: number
   // Every refusal comes before a file is stored, so a refused version leaves nothing in the bucket.
   const hasFile = Boolean(checked ?? previous?.path);
   if (hasFile && !a.meta) throw new ImageError('bad_meta', 400, 'Le crédit et la licence sont obligatoires pour une image.');
+  const refusal = hasFile ? sourceRefusal(a.slot, a.meta) : null;
+  if (refusal) throw new ImageError('bad_meta', 422, refusal);
   if (hasFile && (a.slot.type === 'icon' || a.slot.type === 'sticker') && !SMALL_ASSET_LICENSES.includes(a.meta!.license)) {
     throw new ImageError('bad_meta', 422, 'Une icône ou un sticker est une illustration à nous ou sous accord écrit : pas de licence Creative Commons (la page Crédits ne les liste pas).');
   }
@@ -308,11 +332,14 @@ export async function retireAsset(db: Db, key: string): Promise<{ readonly retir
 
 /** Puts an older version back on the site: its published_at becomes now, so it is the latest one again (the history's "remettre"). */
 export async function restoreAsset(db: Db, id: number): Promise<void> {
-  const { data: row, error: readError } = await db.from('site_assets').select('id, path, license_verified, retired_at').eq('id', id).maybeSingle();
+  const { data: row, error: readError } = await db.from('site_assets').select('id, path, key, type, page, license, source_url, license_verified, retired_at').eq('id', id).maybeSingle();
   if (readError) throw DB_FAILED();
   if (!row) throw new ImageError('no_image', 404, 'Cette version n\'existe plus.');
   if (row.retired_at) throw new ImageError('no_image', 422, 'Cette version a été retirée.');
   if (row.path && !row.license_verified) throw new ImageError('bad_meta', 422, 'Cette version n\'a pas de licence vérifiée : elle ne peut pas être remise.');
+  // Fix D holds for a version put back too: an older own_photo or CC0 saved before the rule, with no source or a wiki source, does not go live again.
+  const refusal = row.path ? sourceRefusal({ key: String(row.key ?? ''), type: row.type as AssetType, page: String(row.page ?? '') }, { license: (row.license ?? null) as ImageMeta['license'], source_url: (row.source_url ?? null) as ImageMeta['source_url'] }) : null;
+  if (refusal) throw new ImageError('bad_meta', 422, refusal);
   const { error } = await db.from('site_assets').update({ published_at: new Date().toISOString() }).eq('id', id);
   if (error) throw DB_FAILED();
 }

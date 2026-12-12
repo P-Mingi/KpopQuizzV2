@@ -6,6 +6,8 @@ import { useAnnounce, useUxToast } from '@/components/ux-v1/toast';
 import { useShellMode } from '@/components/ux-v1/use-shell-mode';
 import { refreshUxMe, useUxMe } from '@/components/ux-v1/use-ux-me';
 import { analytics, quizRunMode, readFrom } from '@/lib/analytics';
+import { QuizSideAdMount } from '@/components/ads/quiz-side-ad-mount';
+import { SIDE_AD_BUILT, sideAdComplete, sideAdStart } from '@/lib/ads/quiz-side-ad-hook';
 import { getAnonId } from '@/lib/anon-id';
 import { completeDaily, markDailyScore } from '@/lib/daily-played';
 import { recordGuestDaily } from '@/lib/guest-streak';
@@ -14,6 +16,7 @@ import { prefetchResultDebate } from '@/lib/result-debate/decide';
 import { SITE } from '@/lib/site/registry';
 import { isUxV12 } from '@/lib/ux-v12';
 import { percentileShown } from '@/lib/quiz/result-levels';
+import { quizSharePicture } from '@/lib/quiz/share-picture';
 import { playCorrect, playShare, playTap, playWrong } from '@/lib/sounds';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
 import { challengeOutcome, parseChallengeParam } from '@/lib/ux-v1/p4/challenge';
@@ -168,6 +171,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         dispatch({ type: 'RESUME', run: saved.run, now: Date.now() });
         runMode.current = 'resume';
         analytics.gameStart({ game: 'quiz', mode: 'resume', kind: saved.run.quizType });
+        sideAdStart(quiz.id, 'resume');
         toast(`Back at question ${saved.run.questionIndex + 1}`);
       }
     }
@@ -280,6 +284,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       dispatch({ type: 'START', questions: ch ? ch.questions : data.questions, settings, quizType: ((data.quiz_type as QuizType) ?? quiz.quizType) });
       runMode.current = quizRunMode({ challenge: Boolean(ch), daily: new URLSearchParams(window.location.search).get('daily') === 'quiz', relaxed: useRelaxed });
       analytics.gameStart({ game: 'quiz', mode: runMode.current, kind: (data.quiz_type as QuizType) ?? quiz.quizType, from: readFrom() });
+      sideAdStart(quiz.id, runMode.current);
       window.scrollTo(0, 0);
     } catch {
       toast("Couldn't load the questions. Try again.");
@@ -356,6 +361,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     setSaving(false);
     savingRef.current = false;
     analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
+    sideAdComplete(quiz.id, runMode.current);
     window.scrollTo(0, 0);
     clearContinueRun(quiz.id);
     announce(`Quiz finished. ${state.score} out of ${max}.${percentile !== null ? ` You beat ${percentile} percent of players.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
@@ -529,6 +535,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     openShare,
   }), [quiz, start, loading, relaxed, setRelaxed, challenge, openShare]);
 
+  // SEO-2 A7-10, P1-G2: every share of the quiz page (its story card, the file for More apps and the mini card that previews it) carries the
+  // group's credited photo or none, never the quiz's cover (lib/quiz/share-picture.ts).
   const shareProps = (() => {
     if (!share) return null;
     const avg = quiz.averagePct;
@@ -538,10 +546,10 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         result.percentile !== null ? `You beat ${result.percentile}% of players` : null,
         rank ? `#${rank.rank.toLocaleString('en-US')} of ${rank.total.toLocaleString('en-US')}` : null,
       ].filter(Boolean).join(' · ') || null;
-      const story = { photo: quiz.groupPhoto, groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatPct: result.percentile, stamp: 'KpopQuiz' };
+      const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatPct: result.percentile, stamp: 'KpopQuiz' };
       return {
         title: 'Share your score',
-        preview: { image: quiz.photo, line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
+        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
         text: `I scored ${result.score}/${max} on "${quiz.title}". Can you beat me?`,
         onStoryImage: async () => { toast((await (await loadRunUi()).downloadStory(story)) ? 'Story image saved' : 'Could not make the story image'); },
         storyFile: async () => (await loadRunUi()).storyFile(story),
@@ -551,14 +559,14 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     if (share.kind === 'best') {
       return {
         title: 'Challenge a friend',
-        preview: { image: quiz.photo, line1: `Beat my ${share.score}/${share.total} on ${quiz.title}`, line2: `They get the same ${quiz.questionCount} questions and see your score at the end.` },
+        preview: { image: quizSharePicture(quiz), line1: `Beat my ${share.score}/${share.total} on ${quiz.title}`, line2: `They get the same ${quiz.questionCount} questions and see your score at the end.` },
         text: `Beat my ${share.score}/${share.total} on "${quiz.title}"`,
         challenge: challengeUrl ? { url: challengeUrl } : undefined,
       };
     }
     return {
       title: 'Share this quiz',
-      preview: { image: quiz.photo, line1: quiz.title, line2: `${quiz.playCount.toLocaleString('en-US')} plays${avg !== null ? ` · average ${avg}%` : ''}` },
+      preview: { image: quizSharePicture(quiz), line1: quiz.title, line2: `${quiz.playCount.toLocaleString('en-US')} plays${avg !== null ? ` · average ${avg}%` : ''}` },
       text: quiz.title,
     };
   })();
@@ -594,6 +602,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           />
         ) : null}
       </div>
+      {SIDE_AD_BUILT ? <QuizSideAdMount quizId={quiz.id} phase={phase} /> : null}
       {ui ? (
         <ui.ConfirmSheet
           open={confirmOpen}

@@ -17,6 +17,7 @@ import { forSite } from '@/lib/site/scope';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FeedPost, P8Features, P8Group } from './types';
 import type { VerseScope } from './verse-gate';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 // The /community feed (DESIGN-SPEC 16.7 community, 13.1, 17.7): every post is a real
 // row of an existing table, newest first.
@@ -156,7 +157,7 @@ async function readThreads(live: boolean, liveGroupIds: number[], community: boo
 /* ------------------------------------------------------------------ blogs --- */
 
 /** A blog's cover: the essay's own (a space asset or an album cover), else its
- *  group's photo from public/idols (16.8 fallback), else none (typographic). */
+ *  group's credited Commons photo (groupPhotoUrl, 16.8 fallback; SEO-2 A7-04), else none (typographic). */
 export function blogCover(cover: unknown, groupSlug: string | null): string | null {
   const c = (cover && typeof cover === 'object' ? cover : {}) as { assetPath?: unknown; mbid?: unknown };
   if (typeof c.assetPath === 'string') { const u = spaceAssetUrl(c.assetPath); if (u) return u; }
@@ -347,7 +348,7 @@ async function readChallengePosts(live: P8Features): Promise<FeedPost[]> {
       likes: likes ? likes.get(String(r.id)) ?? 0 : null,
       challenge: {
         score: r.score, total: r.total,
-        quiz: { slug: q.slug, title: q.title, type: q.quiz_type, difficulty: q.difficulty, plays: q.play_count ?? 0, coverUrl: q.cover_image_url },
+        quiz: { slug: q.slug, title: q.title, type: q.quiz_type, difficulty: q.difficulty, plays: q.play_count ?? 0, coverUrl: recordedPhotoOrNull(q.cover_image_url) }, // SEO-2 R2-02 (A7-04): no public/idols cover
         replyScores: sc.slice(0, 3), moreReplies: Math.max(0, sc.length - 3),
       },
     };

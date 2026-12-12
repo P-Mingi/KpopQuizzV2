@@ -1,0 +1,207 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "enhypen",
+ "name": "ENHYPEN",
+ "members": [
+  {
+   "slug": "jake-enhypen",
+   "name": "Jake",
+   "status": "adult",
+   "commons_category": "Category:Jake (vocalist)",
+   "held_live": 1,
+   "held_pending": 0,
+   "free_slots": 5,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Sim Jae-yun, 2022.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "jay-enhypen",
+   "name": "Jay",
+   "status": "adult",
+   "commons_category": "Category:Jay (vocalist)",
+   "held_live": 1,
+   "held_pending": 0,
+   "free_slots": 5,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "JAY (ENHYPEN) 220624.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "jungwon-enhypen",
+   "name": "Jungwon",
+   "status": "adult",
+   "commons_category": "Category:Yang Jung-won (singer)",
+   "held_live": 2,
+   "held_pending": 2,
+   "free_slots": 2,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Yang Jung-won.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ni-ki-enhypen",
+   "name": "Ni-Ki",
+   "status": "adult",
+   "commons_category": "Category:Ni-ki",
+   "held_live": 0,
+   "held_pending": 1,
+   "free_slots": 5,
+   "files_read": 4,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 4,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "age on the photo date not proven": 3,
+    "already in the catalog data of the game": 1,
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "NI-KI (ENHYPEN) 220624.jpg",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    },
+    {
+     "file": "Ni-Ki at Love Your W event October 14 2024.png",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Ni-Ki's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 188 px window)"
+     ]
+    },
+    {
+     "file": "Riki Nishimura attending a fan meeting for SBS Inkigayo at Gayang-do Cultural Park on August 7, 2022.png",
+     "reasons": [
+      "age on the photo date not proven (earlier than any photo the game holds)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sunghoon-enhypen",
+   "name": "Sunghoon",
+   "status": "adult",
+   "commons_category": "Category:Park Sung-hoon",
+   "held_live": 2,
+   "held_pending": 4,
+   "free_slots": 0,
+   "files_read": 1,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 1,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "the title says it is not a photo of a person": 1,
+    "the photo date is known to the year only": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Sunghoon signature.jpg",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "the photo date is known to the year only",
+      "too small for a card (a 221 px window)"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sunoo-enhypen",
+   "name": "Sunoo",
+   "status": "adult",
+   "commons_category": "Category:Sunoo",
+   "held_live": 1,
+   "held_pending": 0,
+   "free_slots": 5,
+   "files_read": 2,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 2,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 1,
+    "the title says it is not a photo of a person": 1,
+    "too small for a card": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "SUNOO (ENHYPEN) 220624.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Sunoo's signature.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "too small for a card (a 47 px window)"
+     ]
+    }
+   ]
+  }
+ ]
+}

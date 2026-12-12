@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'article',
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
-      authors: ['KpopQuiz Team'],
+      authors: [FOUNDER.url],
       url: `/articles/${article.slug}`,
       images: [
         article.ogImage
@@ -62,6 +62,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           : { url: `/api/og/page?title=${encodeURIComponent(article.title)}&subtitle=${encodeURIComponent(article.description.slice(0, 100))}`, width: 1200, height: 630, alt: article.coverAlt },
       ],
     },
+    // SEO-2 A4-16: the metadata names the same author as the visible byline and the JSON-LD (the founder, rule 12.4).
+    authors: [{ name: FOUNDER.name, url: FOUNDER.url }],
     robots: article.noindex ? { index: false, follow: true } : undefined,
     twitter: { card: 'summary_large_image' },
     alternates: { canonical: `/articles/${article.slug}` },

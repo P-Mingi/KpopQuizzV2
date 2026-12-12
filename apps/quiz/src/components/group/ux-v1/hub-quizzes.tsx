@@ -8,6 +8,7 @@ import { UxDropdown } from '@/components/ux-v1/dropdown';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { Segmented } from '@/components/ux-v1/segmented';
 import { TextCard, TextCardGrid } from '@/components/ux-v1/text-card';
+import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { useAnnounce } from '@/components/ux-v1/toast';
 import { useIsClient } from '@/components/ux-v1/use-is-client';
 import {
@@ -26,6 +27,9 @@ import type { HubQuizGrouping } from './hub-slots';
 
 interface HubQuizzesProps {
   groupName: string;
+  /** The group slug and fandom name: a title that is only the fandom name plus a quiz word is the hub's words too (SEO-2 A7-01, A7-02). */
+  groupSlug?: string;
+  fandomName?: string;
   /** Every published quiz of the group (its length is the real count). */
   quizzes: HubQuiz[];
   /** The list grouped in sections (a series: by arc), each card labelled by the reader's progress. Default: none. */
@@ -34,11 +38,11 @@ interface HubQuizzesProps {
 
 const ALL = 'all';
 
-function Card({ q, note }: { q: HubQuiz; note?: React.ReactNode }): React.ReactElement {
+function Card({ q, groupName, groupSlug, fandomName, note }: { q: HubQuiz; groupName: string; groupSlug?: string | undefined; fandomName?: string | undefined; note?: React.ReactNode }): React.ReactElement {
   return (
     <TextCard
       href={`/q/${q.slug}`}
-      title={q.title}
+      title={cardAnchorTitle({ title: q.title, groupName, groupSlug, fandomName, quizType: q.quiz_type, difficulty: q.difficulty })}
       quizType={q.quiz_type}
       difficulty={q.difficulty}
       plays={q.play_count}
@@ -49,7 +53,7 @@ function Card({ q, note }: { q: HubQuiz; note?: React.ReactNode }): React.ReactE
 }
 
 /** The quizzes in the sections of `grouping` (the order inside a section is the chosen sort), every card a real link. */
-function GroupedCards({ grouping, list, uid }: { grouping: HubQuizGrouping; list: HubQuiz[]; uid: string }): React.ReactElement {
+function GroupedCards({ grouping, list, uid, groupName, groupSlug, fandomName }: { grouping: HubQuizGrouping; list: HubQuiz[]; uid: string; groupName: string; groupSlug?: string | undefined; fandomName?: string | undefined }): React.ReactElement {
   const bySection = new Map<number, HubQuiz[]>();
   for (const q of list) {
     const ord = grouping.levels[q.slug]?.arc ?? 0;
@@ -70,6 +74,9 @@ function GroupedCards({ grouping, list, uid }: { grouping: HubQuizGrouping; list
                   <Card
                     key={q.slug}
                     q={q}
+                    groupName={groupName}
+                    groupSlug={groupSlug}
+                    fandomName={fandomName}
                     note={lv ? <ArcNote seriesSlug={grouping.seriesSlug} groupId={grouping.groupId} level={lv} labels={grouping.labels} /> : undefined}
                   />
                 );
@@ -92,7 +99,7 @@ function GroupedCards({ grouping, list, uid }: { grouping: HubQuizGrouping; list
  * opens without JavaScript, like P6's "Show all 79 groups"). Nothing lives only
  * in <noscript>.
  */
-export function HubQuizzes({ groupName, quizzes, grouping }: HubQuizzesProps): React.ReactElement {
+export function HubQuizzes({ groupName, groupSlug, fandomName, quizzes, grouping }: HubQuizzesProps): React.ReactElement {
   const uid = useId().replace(/:/g, '');
   const announce = useAnnounce();
   const live = useIsClient();
@@ -191,9 +198,9 @@ export function HubQuizzes({ groupName, quizzes, grouping }: HubQuizzesProps): R
         </div>
       ) : (
         <div id={`${uid}-grid`}>
-          {grouping ? <GroupedCards grouping={grouping} list={list} uid={uid} /> : (
+          {grouping ? <GroupedCards grouping={grouping} list={list} uid={uid} groupName={groupName} groupSlug={groupSlug} fandomName={fandomName} /> : (
             <TextCardGrid>
-              {first.map((q) => <Card key={q.slug} q={q} />)}
+              {first.map((q) => <Card key={q.slug} q={q} groupName={groupName} groupSlug={groupSlug} fandomName={fandomName} />)}
             </TextCardGrid>
           )}
           {!grouping && rest.length > 0 ? (
@@ -201,7 +208,7 @@ export function HubQuizzes({ groupName, quizzes, grouping }: HubQuizzesProps): R
               <summary className="ux-btn ux-btn-ghost">Show all {list.length.toLocaleString('en-US')}</summary>
               <div ref={restRef}>
                 <TextCardGrid>
-                  {rest.map((q) => <Card key={q.slug} q={q} />)}
+                  {rest.map((q) => <Card key={q.slug} q={q} groupName={groupName} groupSlug={groupSlug} fandomName={fandomName} />)}
                 </TextCardGrid>
               </div>
             </details>

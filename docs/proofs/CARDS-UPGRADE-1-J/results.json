@@ -1,0 +1,142 @@
+[
+ {
+  "name": "gold 390: the v7 opening mounts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 390: reaches the summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 390: the summary names the best card, Gold",
+  "ok": true,
+  "detail": "5 new cards for your collection | 5 | new | Best: | Gold | Done | Open another (6 left) | Share Gold"
+ },
+ {
+  "name": "gold 390: the share button is on the summary",
+  "ok": true,
+  "detail": "Share Gold"
+ },
+ {
+  "name": "gold 390: axe on the opening, no serious or critical",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 390: info, axe on the whole page",
+  "ok": true,
+  "detail": "color-contrast/serious x9: p:nth-child(1) > span:nth-child(2) ; p:nth-child(2)"
+ },
+ {
+  "name": "gold 390: no page error from the opening",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 390: the v7 opening mounts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 390: reaches the summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 390: the summary names the best card, Full Art",
+  "ok": true,
+  "detail": "5 new cards for your collection | 5 | new | Best: | Full Art | Done | Open another (6 left) | Share Full Art | New to yo"
+ },
+ {
+  "name": "fullart 390: the share button is on the summary",
+  "ok": true,
+  "detail": "Share Full Art"
+ },
+ {
+  "name": "fullart 390: axe on the opening, no serious or critical",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 390: info, axe on the whole page",
+  "ok": true,
+  "detail": "color-contrast/serious x9: p:nth-child(1) > span:nth-child(2) ; div:nth-child(1) > p:nth-child(2)"
+ },
+ {
+  "name": "fullart 390: no page error from the opening",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 1440: the v7 opening mounts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 1440: reaches the summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 1440: the summary names the best card, Gold",
+  "ok": true,
+  "detail": "5 new cards for your collection | 5 | new | Best: | Gold | Done | Open another (6 left) | Share Gold"
+ },
+ {
+  "name": "gold 1440: the share button is on the summary",
+  "ok": true,
+  "detail": "Share Gold"
+ },
+ {
+  "name": "gold 1440: axe on the opening, no serious or critical",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "gold 1440: info, axe on the whole page",
+  "ok": true,
+  "detail": "color-contrast/serious x5: p:nth-child(1) > span:nth-child(2) ; p:nth-child(2)"
+ },
+ {
+  "name": "gold 1440: no page error from the opening",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 1440: the v7 opening mounts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 1440: reaches the summary",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 1440: the summary names the best card, Full Art",
+  "ok": true,
+  "detail": "5 new cards for your collection | 5 | new | Best: | Full Art | Done | Open another (6 left) | Share Full Art | New to yo"
+ },
+ {
+  "name": "fullart 1440: the share button is on the summary",
+  "ok": true,
+  "detail": "Share Full Art"
+ },
+ {
+  "name": "fullart 1440: axe on the opening, no serious or critical",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "fullart 1440: info, axe on the whole page",
+  "ok": true,
+  "detail": "color-contrast/serious x5: p:nth-child(1) > span:nth-child(2) ; div:nth-child(1) > p:nth-child(2)"
+ },
+ {
+  "name": "fullart 1440: no page error from the opening",
+  "ok": true,
+  "detail": ""
+ }
+]

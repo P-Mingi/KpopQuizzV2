@@ -1,5 +1,6 @@
 import { UX_STYLESHEET_PATH } from '@/lib/ux-v1/a0/stylesheet-href';
-import { SITE } from '@/lib/site/registry';
+import { SITEMAP_INDEX_PATH } from '@/lib/seo/sitemap-segments';
+import { SITE, SITE_ID } from '@/lib/site/registry';
 
 import type { MetadataRoute } from 'next';
 
@@ -73,6 +74,23 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
       },
       {
+        // SEO-2 G4: the newer assistant user agents, named like the others (they fall under * and are allowed there; the groups make that explicit and independent of how a reader merges *).
+        // Same rules as *: Claude-SearchBot (Anthropic search), Claude-User (a visitor's own request through Claude), Perplexity-User (a visitor's own request through Perplexity).
+        userAgent: 'Claude-SearchBot',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
+        userAgent: 'Claude-User',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
+        userAgent: 'Perplexity-User',
+        allow: ['/', ...API_RENDER_ALLOW],
+        disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
+      },
+      {
         userAgent: 'Bytespider',
         allow: ['/', ...API_RENDER_ALLOW],
         disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
@@ -83,6 +101,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/auth/', '/admin/', '/settings/', '/onboarding/'],
       },
     ],
-    sitemap: `${SITE.url}/sitemap.xml`,
+    // SEO-2 A7-11: the whole sitemap, then (the kpop build only: the hub and anime builds serve this file too, and have no such route) the index of its segments.
+    sitemap: SITE_ID === 'kpop' ? [`${SITE.url}/sitemap.xml`, `${SITE.url}${SITEMAP_INDEX_PATH}`] : `${SITE.url}/sitemap.xml`,
   };
 }

@@ -57,6 +57,8 @@
     "docs/o1/*.json",
     "docs/o1/*.txt",
     "docs/o1/*.tsv",
+    "docs/o1/reports/RELEASE-1.md",
+    "docs/o1/reports/HOTFIX-1.md",
     "!docs/o1/REPORT.md",
     "docs/o1/briefs/**",
     "docs/o1/reviews/**",
@@ -96,7 +98,12 @@
     "docs/pending-migrations/photocards/**",
     ".claude/settings.json",
     ".claude/hooks/**",
-    "apps/quiz/scripts/o1/fixtures/**"
+    "apps/quiz/scripts/o1/fixtures/**",
+    ".claude/skills/kpopquiz-seo/SKILL.md",
+    "apps/quiz/vercel.json",
+    "apps/quiz/scripts/vercel-ignore-build.sh",
+    "apps/quiz/src/lib/deploy/vercel-ignore-build.test.ts",
+    "apps/quiz/src/lib/vercel-config.test.ts"
   ],
   "F0": [
     "docs/o1/contracts/**",
@@ -516,6 +523,9 @@
   ],
   "CARDS": [
     "apps/quiz/src/**",
+    "apps/quiz/e2e/o1/ADS/**",
+    "docs/ads/**",
+    "docs/o1/contracts/flags-env.md",
     "apps/quiz/scripts/cards/**",
     "apps/quiz/e2e/o1/CARDS/**",
     "apps/quiz/vitest.config.ts",
@@ -524,7 +534,24 @@
     "docs/design/cards/**",
     "docs/o1/evidence/cards/**",
     "docs/o1/reports/CARDS/**",
+    "docs/proofs/CARDS-UPGRADE-1-*/**",
     ".github/workflows/cards-publish.yml"
+  ],
+  "BOG1": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/brand/**",
+    "apps/quiz/public/fonts/og/**",
+    "apps/quiz/scripts/gen-kpop-icons.mjs",
+    "apps/quiz/scripts/gen-og-rabbit.mjs",
+    "apps/quiz/e2e/o1/H1/H2a/brand-marks.mjs",
+    "apps/quiz/e2e/o1/BOG/**",
+    ".github/workflows/seo-gates.yml",
+    "docs/o1/reports/BRAND-OG/**"
+  ],
+  "BOG2": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/o1/BOG/**",
+    "docs/o1/reports/BRAND-OG/**"
   ],
   "_sequenced": [
     [

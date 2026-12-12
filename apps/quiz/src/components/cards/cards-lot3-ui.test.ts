@@ -246,13 +246,14 @@ describe('the Help text (point A18)', () => {
     expect(html).toContain('Packs are never sold');
     expect(html).toContain('Wikimedia Commons');
     expect(html).toContain('We remove a reported photo within 48 hours.');
-    expect(html).toContain('a rewarded ad gives 1 pack, up to 3 a day');
-    expect(html).not.toMatch(/ad gives[^.]*shards/);
+    expect(html).toContain('a rewarded ad gives 50 shards, up to 3 a day');
+    expect(html).not.toMatch(/ad gives 1 pack/);
+    expect(html).toContain('Shards from ads (50 an ad) only open packs');
     expect(html).toContain('never between 22:00 and 08:00');
     expect(html).toContain('the fifth card of pack 30 is Gold');
     expect(html).toContain('50 shards open a pack');
     expect(html).toContain('Standard 1, Stage 2, Holo 5, Era 12, Gold 30, Full Art 80');
-    expect(html).toContain('Standard 200, Stage 400, Holo 800, Era 1600, Gold 3200');
+    expect(html).toContain('Standard 100, Stage 150, Holo 300, Era 600, Gold 1500');
     expect(html).toContain('Add to Home Screen');
   });
   it('has no retired rarity name and no dash', () => {

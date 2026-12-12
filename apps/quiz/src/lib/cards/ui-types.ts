@@ -1,6 +1,7 @@
 // Bunnyverse Cards, lane U: the shapes the pages read, built on lane C's types (types.ts). The catalog API of lane C gives CatalogCard
 // without the crop and the file of the photo, and does not name the entities' lock reasons: this file says what the pages need on
 // top (all optional, so a CatalogCard from the API is still a UiCard). Requests to lane C: docs/o1/requests/CARDS-U.md.
+import type { CardVariant } from '../kpopcards/upgrade-contract';
 import type { CardPart, CatalogCard, CatalogOdds, CatalogPanorama, Edition, GroupParts, LockReason, PhotoCredit, Rarity } from './types';
 
 /**
@@ -105,6 +106,8 @@ export interface SlimCard {
   rate?: string;
   /** Owner decision 2026-11-18: the card is out of packs and has no photo now. It is drawn as the "New photo coming" frame (its number, edition and name, no image), and it takes its photo back the day a new one arrives. */
   soon?: true;
+  /** CARDS-UPGRADE-1 (lane D seam for lane E): the card's new type, copied from the catalog row; absent for every card of today. */
+  variant?: CardVariant;
 }
 
 /** One pocket of the binder: a card, or an edition that cannot exist yet. */

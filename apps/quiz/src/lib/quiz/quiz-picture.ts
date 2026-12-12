@@ -12,7 +12,7 @@ export function quizGroupPhoto(site: QuizPictureSite, groupSlug: string | null |
   return groupPhotoOf(site, groupSlug);
 }
 
-/** The last picture before the typographic cover: General K-pop's fallback cover on kpopquiz.org, else null. */
+/** The last picture before the typographic cover: General K-pop's fallback cover on kpopquiz.org, null for every group since the owner's "Retire" of 2026-12-07 (R1-G6). */
 export function quizFallbackCover(site: QuizPictureSite, groupSlug: string | null | undefined): string | null {
   return site === 'kpop' ? generalKpopFallbackCover(groupSlug) : null;
 }

@@ -76,7 +76,7 @@ describe('which destinations are open', () => {
       expect(m.current, JSON.stringify(vars)).toBe('hub');
       expect(m.items.map((i) => [i.id, i.label])).toEqual([['kpop', 'KpopQuiz'], ['anime', 'OtakuQuiz'], ['hub', 'Bunnyverse']]);
       expect(m.items[0]!.href).toBe('/auth/passport/out?to=kpop&next=%2F&via=f.pp');
-      expect(m.items[1]!.href).toBe('https://bunnyverse.org/anime/');
+      expect(m.items[1]!.href).toBe('https://bunnyverse.org/anime'); // SEO-2 A3-08: the canonical address, no 308 hop
       expect(m.items[2]!.href).toBeNull();
     }
   });
@@ -130,7 +130,7 @@ describe('the markup', () => {
     expect(html.indexOf('role="separator"')).toBeGreaterThan(html.indexOf('data-site="anime"'));
     expect(html.indexOf('role="separator"')).toBeLessThan(html.indexOf('data-site="hub"'));
     expect(html).toMatch(/data-site="hub".*data-end="arrow"/);
-    expect(html).toContain('font-size:11px');
+    expect(html).toContain('font-size:12.5px');
     expect(html).toContain('width:340px');
     expect(html).toContain('border-radius:20px');
     expect(html).toContain('#E6E0D7');
@@ -138,7 +138,7 @@ describe('the markup', () => {
     expect(html).toContain('min-height:64px');
   });
   // LAUNCH-POLISH-3 A: on the hub the current row is Bunnyverse: after the separator, not a link (no arrow), the check, aria-current page.
-  it('the hub: the Bunnyverse row is the current one (span, check, no arrow), after the separator; KpopQuiz and OtakuQuiz are nofollow links', async () => {
+  it('the hub: the Bunnyverse row is the current one (span, check, no arrow), after the separator; KpopQuiz is a nofollow link, OtakuQuiz a followed one (same domain)', async () => {
     const html = await render('hub', {});
     expect((html.match(/aria-current="page"/g) ?? []).length).toBe(1);
     expect(html).toMatch(/<span class="ux-sw-i" aria-current="page" data-site="hub">.*data-chip="hub"[^>]*>B<\/span><span class="ux-sw-t"><b>Bunnyverse<\/b><small>Every site, one passport<\/small>.*data-end="check"/);
@@ -146,10 +146,16 @@ describe('the markup', () => {
     expect((html.match(/data-end="check"/g) ?? []).length).toBe(1);
     expect((html.match(/<a class="ux-sw-i"/g) ?? []).length).toBe(2);
     expect(html).toMatch(/<a class="ux-sw-i" href="\/auth\/passport\/out\?to=kpop[^"]*" rel="nofollow" data-site="kpop">/);
-    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime\/" rel="nofollow" data-site="anime">/);
+    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/anime" data-site="anime">/);
     expect(html.indexOf('role="separator"')).toBeGreaterThan(html.indexOf('data-site="anime"'));
     expect(html.indexOf('role="separator"')).toBeLessThan(html.indexOf('data-site="hub"'));
     expect(html.match(/<button[^>]*>.*?<\/button>/)![0]).toMatch(/Bunny<b[^>]*>verse<\/b>/);
+  });
+  // NETLINKS-1: bunnyverse.org and OtakuQuiz are one domain, so the link between them carries no nofollow; the link to kpopquiz.org keeps it.
+  it('OtakuQuiz: the Bunnyverse link is followed (no rel), the KpopQuiz jump stays nofollow', async () => {
+    const html = await render('anime', { NET_CARDS_BRIDGES: '1', PRIVATE_LAUNCH: '0' });
+    expect(html).toMatch(/<a class="ux-sw-i" href="https:\/\/bunnyverse\.org\/" data-site="hub">/);
+    expect(html).toMatch(/<a class="ux-sw-i" href="\/auth\/passport\/out\?to=kpop[^"]*" rel="nofollow" data-site="kpop">/);
   });
   it('the current row is not a link and carries the check; the other rows are links', async () => {
     const html = await render('kpop', ON);

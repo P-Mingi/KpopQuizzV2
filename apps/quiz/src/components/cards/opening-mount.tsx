@@ -22,6 +22,9 @@ import { isError } from '@/lib/cards/ui-api';
 import { useCards } from './cards-provider';
 import { markDemoUsed, demoUsed } from './demo-store';
 import { PackOpening } from './pack-opening';
+import { useUpgrade } from './use-upgrade';
+import { PackOpeningV7 } from './v7-opening';
+import type { OpeningCardV7 } from './v7-opening';
 import type { OpeningSource } from './pack-opening';
 
 import type { ThemeId } from '@/lib/kpopcards/contract';
@@ -30,14 +33,15 @@ import type { OpeningInput } from '@/lib/cards/opening-input';
 import type { OpenedCard } from '@/lib/cards/types';
 
 const ERRORS: Record<string, string> = {
-  empty: 'No pack left. The next one comes soon.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs.', limit: 'That pack was already opened today.',
+  empty: 'No pack left. The next one comes soon.', bonus: 'No bonus pack is waiting right now.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs.', limit: 'That pack was already opened today.',
   network: 'The connection dropped. Try again.', failed: 'Something went wrong. Try again.',
 };
 
-interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; extra: Partial<Pick<OpeningInput, 'golden' | 'goldenPacks' | 'finished' | 'headline' | 'copiesShards'>> }
+interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; extra: Partial<Pick<OpeningInput, 'golden' | 'goldenPacks' | 'finished' | 'headline' | 'copiesShards' | 'kept' | 'bonusLeft'>> }
 
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
+  const v7 = useUpgrade().v7Opening;
   const { status, api, kc, catalog, toast, now } = c;
   const router = useRouter();
   const signIn = useSignIn();
@@ -70,7 +74,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       if (status !== 'ready') { back(ERRORS.failed); return; }
       const r = await kc.open({
         key: newKey(),
-        source: spec.kind === 'daily' ? 'daily' : spec.from === 'shards' ? 'shards' : 'stock',
+        source: spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.kind === 'group' ? 'focus' : spec.from === 'shards' ? 'shards' : 'stock',
         ...(spec.kind === 'theme' ? { theme: spec.theme as ThemeId, packs: spec.packs } : { packs: 1 as const }),
       });
       if (isKcError(r)) {
@@ -84,8 +88,8 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
       const inp = openingInput(r);
       const cards = inp.cards as unknown as OpenedCard[];
       // The source names the pack in the opening's step line (the prototype's #ov-step: "Pack of the day", "Pack bought with shards").
-      const source: OpeningSource = spec.kind === 'daily' ? 'daily' : spec.kind === 'theme' && spec.from === 'shards' ? 'shards' : 'stock';
-      setDealt({ cards, source, demo: false, extra: { golden: inp.golden, goldenPacks: inp.goldenPacks, finished: inp.finished, headline: inp.headline, copiesShards: inp.copiesShards } });
+      const source: OpeningSource = spec.kind === 'daily' ? 'daily' : spec.kind === 'bonus' ? 'bonus' : spec.kind === 'theme' && spec.from === 'shards' ? 'shards' : 'stock';
+      setDealt({ cards, source, demo: false, extra: { golden: inp.golden, goldenPacks: inp.goldenPacks, finished: inp.finished, headline: inp.headline, copiesShards: inp.copiesShards, ...(inp.kept ? { kept: true } : {}), ...(inp.bonusLeft ? { bonusLeft: inp.bonusLeft } : {}) } });
       return;
 
     })();
@@ -102,9 +106,11 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
   const faRate = catalog.cards.find((x) => x.rate)?.rate;
   const extra = { look, packs: spec.kind === 'theme' ? spec.packs : 1, ...dealt.extra, fullArtOdds: faRate ? Number.parseFloat(faRate) : null };
   // The opening sits in the `.bvc` root, OUTSIDE `.kc-main`: while it is open the page area is hidden (visibility), so inside it nothing would show.
+  // CARDS-UPGRADE-1: NET_CARDS_V7_OPENING picks the opening; off, it is the one of today, untouched.
+  const Opening = (v7 ? PackOpeningV7 : PackOpening) as typeof PackOpeningV7;
   return createPortal(
-    <PackOpening
-      cards={dealt.cards} source={dealt.source} {...extra}
+    <Opening
+      cards={dealt.cards as OpeningCardV7[]} source={dealt.source} {...extra}
       onClose={(then) => {
         if (then === 'stock' || then === 'stock5') {
           // Draw the next pack now (new round, the old cards dropped) and keep the address in step with it.

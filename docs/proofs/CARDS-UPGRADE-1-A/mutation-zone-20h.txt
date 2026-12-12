@@ -1,0 +1,6 @@
+# mutation: zone-20h (131-zone-and-group.sql: sed 's/interval '20 hours'/interval '2 hours'/')
+     × every Verify line of the files returns its expected value on a fresh database, in apply order; a second run changes nothing 1977ms
+       × Paris until a zone is set; a zone is a name PostgreSQL knows; one change in 20 hours (invariant 7) 36ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 39 passed (41)

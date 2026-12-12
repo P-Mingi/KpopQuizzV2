@@ -11,6 +11,7 @@ import { awardXpForSite } from '@/lib/passport/xp';
 import { insertQuizForSite } from '@/lib/quiz/site-insert';
 import { SITE_ID } from '@/lib/site/registry';
 import { forSite, withSite } from '@/lib/site/scope';
+import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 
 import type { NextRequest } from 'next/server';
 
@@ -224,7 +225,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // auto-populate logic in create_quiz_bypass (see migration 048).
   let manualCoverUrl: string | null = null;
   if (typeof input.cover_image_url === 'string' && input.cover_image_url.trim().length > 0) {
-    manualCoverUrl = input.cover_image_url.trim();
+    // SEO-2 P1 (A7-04): a file of public/idols (no recorded source) is never stored as a cover.
+    manualCoverUrl = recordedPhotoOrNull(input.cover_image_url.trim());
   }
 
   // 6. Insert quiz via RPC to bypass PostgREST schema cache constraint validation.

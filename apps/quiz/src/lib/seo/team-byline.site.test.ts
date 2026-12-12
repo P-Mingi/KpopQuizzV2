@@ -32,7 +32,7 @@ describe('the Team byline of each site', () => {
   }
   it('kpop is unchanged: the same Organization and the same address as before', async () => {
     const { meta } = await onSite('kpop');
-    expect(meta.quizAuthorJsonLd('njeansstan', true)).toEqual({ '@type': 'Organization', name: 'KpopQuiz Team', url: 'https://kpopquiz.org/about' });
+    expect(meta.quizAuthorJsonLd('njeansstan', true)).toEqual({ '@type': 'Organization', name: 'KpopQuiz Team', url: 'https://kpopquiz.org/about', parentOrganization: { '@id': 'https://kpopquiz.org/#organization' } }); // SEO-2 S11
     expect(meta.quizAuthorJsonLd('mina', false)).toEqual({ '@type': 'Person', name: 'mina', url: 'https://kpopquiz.org/u/mina' });
   });
 });

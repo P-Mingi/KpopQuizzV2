@@ -1,0 +1,827 @@
+[
+  {
+    "name": "binder 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 390: card numbers \"S1 · 042/1050\" style",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 390: Missing in the plate",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 390: \"Review N extras\" button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-grid 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "group binder 390: sets view",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "group binder 390: group position in the page head",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-group 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder flags off 390: no collector markup",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-flags-off 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Stage 390: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Stage 390: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-stage"
+  },
+  {
+    "name": "card Stage 390: back carries the number line, the credit and the stamp",
+    "ok": true,
+    "detail": "S.COUPS STAGE S1 · 128/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped Pulled"
+  },
+  {
+    "name": "axe card-stage-back 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Gold 390: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Gold 390: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Gold 390: back carries the number line, the credit and the stamp",
+    "ok": false,
+    "detail": "S.COUPS STANDARD S1 · 127/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped"
+  },
+  {
+    "name": "axe card-gold-back 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Full Art 390: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Full Art 390: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Full Art 390: back carries the number line, the credit and the stamp",
+    "ok": false,
+    "detail": "S.COUPS STANDARD S1 · 127/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped"
+  },
+  {
+    "name": "axe card-fullart-back 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Standard 390: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Standard 390: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Standard 390: back carries the number line, the credit and the stamp",
+    "ok": true,
+    "detail": "WOOZI STANDARD S1 · 131/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 124, KOGL Type 1, via Wikimedia Commons, cropped Pul"
+  },
+  {
+    "name": "axe card-standard-back 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "backs 390: editions captured",
+    "ok": true,
+    "detail": "Stage, Gold, Full Art, Standard"
+  },
+  {
+    "name": "missing card 390: dimmed art with Missing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe card-missing 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 390: one H1",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 390: \"Looking for\" line",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe wishlist 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 390: button says Review N extras",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 390: sheet is a dialog with the toggles and the confirm",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe review-sheet 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 390: Escape closes it",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe review-sheet-recycle 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "player 390: toploader picker button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe player 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe toploaders-sheet 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "player 390: the chosen cards replace the showcase",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe player-after 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe panoramas 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "pano 390: a missing panorama opens on its parts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe pano-missing-sheet 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "pano 390: a star on an owned panorama",
+    "ok": null,
+    "detail": "no owned panorama in this fixture"
+  },
+  {
+    "name": "idol 390: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 390: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 390: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 390: missing editions show dimmed art",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe idol 390: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "console and page errors 390",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: card numbers \"S1 · 042/1050\" style",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: Missing in the plate",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder 1280: \"Review N extras\" button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-grid 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "group binder 1280: sets view",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "group binder 1280: group position in the page head",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-group 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "binder flags off 1280: no collector markup",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe binder-flags-off 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-stage 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Stage 1280: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Stage 1280: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-stage"
+  },
+  {
+    "name": "card Stage 1280: back carries the number line, the credit and the stamp",
+    "ok": true,
+    "detail": "S.COUPS STAGE S1 · 128/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped Pulled"
+  },
+  {
+    "name": "axe card-stage-back 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-gold 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Gold 1280: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Gold 1280: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Gold 1280: back carries the number line, the credit and the stamp",
+    "ok": false,
+    "detail": "S.COUPS STANDARD S1 · 127/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped"
+  },
+  {
+    "name": "axe card-gold-back 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-fullart 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Full Art 1280: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Full Art 1280: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Full Art 1280: back carries the number line, the credit and the stamp",
+    "ok": false,
+    "detail": "S.COUPS STANDARD S1 · 127/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 123, CC BY 4.0, via Wikimedia Commons, cropped"
+  },
+  {
+    "name": "axe card-fullart-back 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-standard 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Standard 1280: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Standard 1280: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-std"
+  },
+  {
+    "name": "card Standard 1280: back carries the number line, the credit and the stamp",
+    "ok": true,
+    "detail": "WOOZI STANDARD S1 · 131/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 124, KOGL Type 1, via Wikimedia Commons, cropped Pul"
+  },
+  {
+    "name": "axe card-standard-back 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-holo 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-holo 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card-holo 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Holo 1280: number tag with the series",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "card Holo 1280: its own back",
+    "ok": true,
+    "detail": "d-back kb kb-holo"
+  },
+  {
+    "name": "card Holo 1280: back carries the number line, the credit and the stamp",
+    "ok": true,
+    "detail": "HOSHI HOLO S1 · 138/298 GROUP SEVENTEEN DEBUT 2015, with the group PHOTO CREDIT Photo 1 by Photographer 125, CC BY-SA 4.0, via Wikimedia Commons, cropped. This "
+  },
+  {
+    "name": "axe card-holo-back 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "backs 1280: editions captured",
+    "ok": true,
+    "detail": "Stage, Gold, Full Art, Standard, Holo"
+  },
+  {
+    "name": "missing card 1280: dimmed art with Missing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe card-missing 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 1280: one H1",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "wishlist 1280: \"Looking for\" line",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe wishlist 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 1280: button says Review N extras",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 1280: sheet is a dialog with the toggles and the confirm",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review-sheet 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe review-sheet 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "review 1280: Escape closes it",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe review-sheet-recycle 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "player 1280: toploader picker button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe player 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "toploaders-sheet 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe toploaders-sheet 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "player 1280: the chosen cards replace the showcase",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe player-after 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panoramas 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe panoramas 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "pano 1280: a missing panorama opens on its parts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe pano-missing-sheet 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "pano 1280: a star on an owned panorama",
+    "ok": null,
+    "detail": "no owned panorama in this fixture"
+  },
+  {
+    "name": "idol 1280: names, labels, alt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 1280: no horizontal scroll",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 1280: no em dash, en dash or ellipsis in the text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "idol 1280: missing editions show dimmed art",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "axe idol 1280: no serious or critical violation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "console and page errors 1280",
+    "ok": true,
+    "detail": ""
+  }
+]

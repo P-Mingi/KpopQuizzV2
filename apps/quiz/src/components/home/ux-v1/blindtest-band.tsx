@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { UxButton, UxLink } from '@/components/ux-v1/button';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
+import { isUxV12 } from '@/lib/ux-v12';
 import { countdownLabel, fansLabel, hoursLeftLabel, minutesToUtcMidnight, utcDay } from '@/lib/ux-v1/p1/format';
 
 import { useNowMs, useStoredValue } from './use-client-values';
@@ -91,6 +92,8 @@ export function BlindtestBand({ fans, date }: Props): React.ReactElement {
               ? <UxButton href="/blindtest/leaderboard" size="lg" icon="trophy">See today&apos;s board</UxButton>
               : <UxButton href="/blindtest?daily=true" size="lg" icon="play">Play the daily</UxButton>}
             <UxLink href="/blindtest" icon="arrow">All blindtest modes</UxLink>
+            {/* SEO-2 A6-03: the landing that owns "guess the kpop song" (docs/seo/TARGETS.md), linked with its own anchor. It exists with the V12 flag. */}
+            {isUxV12() ? <UxLink href="/guess-the-kpop-song" icon="arrow">Guess the K-pop song</UxLink> : null}
             {/* SEO Mission 2 (owner, 2026-10-15): the page of every game. */}
             <UxLink href="/kpop-games" icon="arrow">K-pop games</UxLink>
           </div>

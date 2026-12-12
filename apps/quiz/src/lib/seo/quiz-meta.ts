@@ -11,8 +11,10 @@
 // "easy quiz", is not a description); else a sentence built from the quiz's real data.
 
 import { TEAM_AUTHOR_NAME, TEAM_BYLINE } from './team-byline';
+import { organizationId } from '@/lib/site/jsonld';
 import { SITE } from '@/lib/site/registry';
 import { contentTopics, TOPIC_QUALIFIER } from '@/lib/hubs/topics';
+import { TYPE_QUALIFIER, genericTitleNumber, isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle } from './generic-title';
 
 export const TITLE_MAX = 49;
 export const DESCRIPTION_MAX = 158;
@@ -143,7 +145,8 @@ export { TEAM_AUTHOR_NAME, TEAM_BYLINE };
 /** The JSON-LD author of a quiz: the Team as an Organization (link to /about), else the fan creator as a Person. */
 export function quizAuthorJsonLd(creator: string, creatorIsTeam: boolean): Record<string, unknown> {
   return creatorIsTeam
-    ? { '@type': 'Organization', name: TEAM_AUTHOR_NAME, url: `${SITE.url}/about` }
+    // SEO-2 S11: the Team is the editorial team of the site (its Organization by @id), so it is read as that and never as a fan.
+    ? { '@type': 'Organization', name: TEAM_AUTHOR_NAME, url: `${SITE.url}/about`, parentOrganization: { '@id': organizationId(SITE) } }
     : { '@type': 'Person', name: creator, url: `${SITE.url}/u/${creator}` };
 }
 
@@ -188,36 +191,21 @@ export function quizDescription(q: QuizDescriptionInput): string {
 // the page as the subtitle. Nothing is stored or rewritten: the slug and the stored title stay.
 // ---------------------------------------------------------------------------
 
-/** Lowercase, accents folded, every run of non-alphanumerics one space. */
-export function normalizeTitle(s: string): string {
-  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
+export { isGenericGroupTitle, isGenericGroupTitleNarrow, normalizeTitle };
 
-/** True when the title is only "{group} quiz", "{group} test" or "quiz {group}". */
-export function isGenericGroupTitle(title: string, groupName: string, groupSlug?: string | null): boolean {
-  const t = normalizeTitle(title);
-  const names = new Set([normalizeTitle(groupName), groupSlug ? normalizeTitle(groupSlug) : ''].filter(Boolean));
-  for (const n of names) {
-    if (t === `${n} quiz` || t === `${n} test` || t === `quiz ${n}`) return true;
-  }
-  return false;
-}
-
-const TYPE_QUALIFIER: Record<string, string> = {
-  true_false: 'true or false',
-  guess_from_clues: 'guess from clues',
-  image: 'picture',
-  intruder: 'odd one out',
-};
 
 export interface QualifierInput {
   title: string;
   groupName: string;
   groupSlug?: string | null;
+  /** The fandom name of the group (groups.fandom_name): "eyekon quiz" is the hub's words too (SEO-2 A7-01). */
+  fandomName?: string | null;
   quizType: string;
   difficulty: string;
   /** The question prompts (the quiz's own content). */
   prompts: readonly string[];
+  /** True for a page whose head is frozen (top-clicks-freeze.ts): it keeps the narrow test of audit 04, so its title and H1 do not change in SEO-2A. */
+  frozen?: boolean;
 }
 
 /**
@@ -230,10 +218,22 @@ export interface QualifierInput {
  */
 export function qualifiedQuizTitle(q: QualifierInput): string {
   const own = clean(q.title);
-  if (!isGenericGroupTitle(own, q.groupName, q.groupSlug)) return own;
+  const generic = q.frozen ? isGenericGroupTitleNarrow(own, q.groupName, q.groupSlug) : isGenericGroupTitle(own, q.groupName, q.groupSlug, q.fandomName);
+  if (!generic) return own;
   const topics = contentTopics(q.prompts);
   const qualifier = topics.length > 0
     ? topics.map((t) => TOPIC_QUALIFIER[t]).join(' and ')
     : TYPE_QUALIFIER[q.quizType] ?? (q.difficulty === 'easy' || q.difficulty === 'hard' ? `${q.difficulty} trivia` : 'fan trivia');
-  return `${clean(q.groupName)} ${qualifier} quiz`;
+  return `${clean(q.groupName)} ${qualifier} quiz${genericTitleNumber(own, q.groupName, q.groupSlug, q.fandomName)}`;
+}
+
+/**
+ * SEO-2 A7-10: qualifiedQuizTitle read from a quiz row, its prompts taken from its questions. The quiz page (title, H1, Quiz JSON-LD) and its
+ * share card (/api/og/{slug}) both call it, so the card prints the title the page shows. The caller passes the frozen flag (quiz-title-overrides.ts).
+ */
+export function quizShownTitle(q: Omit<QualifierInput, 'prompts'> & { readonly questions: unknown }): string {
+  const prompts = (Array.isArray(q.questions) ? (q.questions as Array<{ question?: unknown } | null>) : [])
+    .map((x) => (x && typeof x.question === 'string' ? x.question : ''))
+    .filter(Boolean);
+  return qualifiedQuizTitle({ ...q, prompts });
 }

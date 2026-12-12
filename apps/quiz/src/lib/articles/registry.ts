@@ -5,39 +5,45 @@ import type { ArticleMeta } from './types';
 export const ARTICLES: ArticleMeta[] = [
   {
     slug: 'who-is-cortis',
-    title: 'Who Is Cortis? Members, Debut and Fandom Name',
+    // SEO-2B, A1-09 (rulebook 2.5): the official stylization CORTIS (lib/seo/official-name.ts), every fact of the body linked to its source,
+    // the debut question answered in its first sentence; the description opens with the primary phrase of the title and the TARGETS row "who is
+    // cortis" (rulebook 2.1, check S2B-G5). The fandom name is a load-bearing fact that needs two agreeing sources, one official or Wikidata
+    // (rulebook 5.4): among the allowed sources only Wikipedia gives it (citing Topstarnews, a lead), Wikidata has no fandom claim on the item,
+    // the Weverse notice and the official site could not confirm it (check S2B-ADV-05). So no title, description, FAQ or body sentence states
+    // it: the body says the group announced a fandom name on Weverse, and the title promises the name meaning instead, which the body answers.
+    title: 'Who Is CORTIS? Members, Debut and Name Meaning',
     description:
-      'Cortis, explained: the five members, the August 2025 debut under BigHit Music, what the name means, and the Coer fandom, plus where to take a Cortis quiz.',
+      'Who is CORTIS? Meet the five members, the August 2025 debut under BigHit Music, what the name CORTIS means and where to take a CORTIS quiz.',
     category: 'guide',
     publishedAt: '2026-09-21',
-    updatedAt: '2026-09-21',
-    coverAlt: 'The five members of the rookie K-pop group Cortis',
-    tags: ['Cortis', 'rookies', 'new groups'],
+    updatedAt: '2026-11-28',
+    coverAlt: 'The five members of the rookie K-pop group CORTIS',
+    tags: ['CORTIS', 'rookies', 'new groups'],
     relatedLinks: [
-      { label: 'Take the Cortis quiz', href: '/cortis-quiz' },
+      { label: 'CORTIS quiz', href: '/cortis-quiz' },
       { label: 'K-pop blind test', href: '/blindtest' },
       { label: 'The 2026 blind test', href: '/articles/kpop-blind-test-2026' },
     ],
     faq: [
       {
-        question: 'Who is Cortis?',
+        question: 'Who is CORTIS?',
         answer:
-          "Cortis is a five-member boy group under BigHit Music, HYBE's label. They debuted on August 18, 2025 with the digital single 'What You Want'. The members are Martin, James, Juhoon, Seonghyeon and Keonho.",
+          "CORTIS is a five-member boy band formed by BigHit Music, the label of BTS and TOMORROW X TOGETHER. They debuted on August 18, 2025 with the single 'What You Want'. The members are James, Juhoon, Martin, Seonghyeon and Keonho.",
       },
       {
-        question: 'How many members does Cortis have?',
+        question: 'How many members does CORTIS have?',
         answer:
-          'Cortis has five members: Martin, James, Juhoon, Seonghyeon and Keonho. They debuted as a group with no prior lineup changes.',
+          'CORTIS has five members: James, Juhoon, Martin, Seonghyeon and Keonho.',
       },
       {
-        question: 'When did Cortis debut?',
+        question: 'When did CORTIS debut?',
         answer:
-          "Cortis debuted on August 18, 2025 under BigHit Music, HYBE's label, with the digital single 'What You Want'.",
+          "CORTIS debuted on August 18, 2025 under BigHit Music with the single 'What You Want'.",
       },
       {
-        question: 'What is the Cortis fandom name?',
+        question: 'What does the name CORTIS mean?',
         answer:
-          "Cortis's official fandom name is Coer. It combines 'Cor' from Cortis with '-er' for those who stand with the group, and echoes the word 'core'.",
+          "The name CORTIS is made of letters taken from the phrase 'Color Outside the Lines'. According to the group's agency, it stands for thinking freely, beyond the norms and expectations set by society.",
       },
     ],
   },
@@ -53,7 +59,7 @@ export const ARTICLES: ArticleMeta[] = [
     tags: ['blind test', '2026', 'guessing game'],
     relatedLinks: [
       { label: 'Play the K-pop blind test', href: '/blindtest' },
-      { label: 'Cortis quiz', href: '/cortis-quiz' },
+      { label: 'CORTIS quiz', href: '/cortis-quiz' },
       { label: 'How to recognize any song', href: '/articles/kpop-blind-test-guide' },
     ],
     faq: [
@@ -65,7 +71,7 @@ export const ARTICLES: ArticleMeta[] = [
       {
         question: 'What makes a 2026 blind test different?',
         answer:
-          'A 2026 blind test leans on the groups charting this year, so the pool weights toward current comebacks and breakout rookies like Cortis, ILLIT and BABYMONSTER alongside the all-time hits from BTS, BLACKPINK, aespa and other established groups. The questions shift with the year even when the game stays the same.',
+          'A 2026 blind test leans on the groups charting this year, so the pool weights toward current comebacks and breakout rookies like CORTIS, ILLIT and BABYMONSTER alongside the all-time hits from BTS, BLACKPINK, aespa and other established groups. The questions shift with the year even when the game stays the same.',
       },
       {
         question: 'Is the K-pop blind test free to play?',
@@ -126,9 +132,13 @@ export const ARTICLES: ArticleMeta[] = [
     // " | KpopQuiz" suffix (rulebook 2.2: 60 at most), so "1st to 5th" became "1st-5th".
     // The FAQ moved into the body as question headings, generated from
     // lib/generations/group-generations.json like every other generation claim on the site.
-    title: 'K-pop Generations Explained: 1st-5th Gen Timeline',
+    // SEO-2B, A4-10 and A1-03 (owner's decision of 2026-11-27): searchers ask when each generation started ("when did 5th gen kpop start" 405
+    // impressions, "kpop generations timeline" 145, "kpop generations years" 138; 14,633 impressions at 0.36% CTR), so the title promises the dates
+    // (A4-10's wording, 60 with the suffix; A1-03's "Years, 1st to 5th Gen" says the same with a weaker match for the question queries) and the
+    // description opens with the primary phrase (A1-03, rulebook 2.1). The H1 is the same field. The body does not change: updatedAt stays (3.5).
+    title: 'K-pop Generations Timeline: When Each Gen Started',
     description:
-      'K-pop generations explained: a sourced timeline from 1st to 5th gen, why the lines are debated, and the generation of every group we cover, with sources.',
+      'K-pop generations timeline: when each gen started, from 1st to 5th gen, why the lines are debated, and the generation of every group we cover, with sources.',
     category: 'guide',
     publishedAt: '2026-06-21',
     updatedAt: '2026-10-15',
@@ -685,7 +695,7 @@ export const ARTICLES: ArticleMeta[] = [
     tags: ['rookies', '2026', 'new groups'],
     relatedLinks: [
       { label: 'Browse the newest quizzes', href: '/quizzes' },
-      { label: 'Who is Cortis?', href: '/articles/who-is-cortis' },
+      { label: 'Who is CORTIS?', href: '/articles/who-is-cortis' },
       { label: 'Most-played this month', href: '/articles/most-played-kpop-quizzes' },
       { label: 'Live stats', href: '/stats' },
     ],

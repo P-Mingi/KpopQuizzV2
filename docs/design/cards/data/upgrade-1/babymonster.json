@@ -1,0 +1,358 @@
+{
+ "checked_on": "2026-12-09",
+ "rules": "Licences CC0, public domain, CC BY, CC BY-SA, KOGL Type 1 (never NC or ND), author named, no deletion request, jpeg png or webp, window at least 320 px; adult members only (the 18 rule of lot 2 unchanged: an adult subject of lot 6, and a photo date the data of the game proves adult); a file listed under two members is not a solo photo; one occasion keeps its largest file; a Commons personality rights warning or an open licence review is a candidate for the owner to decide; every candidate needs the owner's look (no thumbnail was fetched); nothing is approved or published",
+ "sources": "Wikimedia Commons public API (categorymembers, imageinfo, extmetadata, categories, templates, pageprops), metadata only, no image downloaded; the member is the Commons category whose Wikidata id is the member's; the age and the catalog come from the data already in the repository (lots 3, 6 and 8)",
+ "group": "babymonster",
+ "name": "BABYMONSTER",
+ "members": [
+  {
+   "slug": "ahyeon-babymonster",
+   "name": "Ahyeon",
+   "status": "adult",
+   "commons_category": "Category:Ahyeon",
+   "held_live": 3,
+   "held_pending": 1,
+   "free_slots": 2,
+   "files_read": 5,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 5,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 4,
+    "listed under several members of these groups: not a solo photo": 1,
+    "the title says it is not a photo of a person": 1,
+    "no readable photo date on Commons": 1
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Ahyeon 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Ahyeon 20260905 Manila 2.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Ahyeon 20260905 Manila.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Ahyeon Summer Sonic 2026.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Signature of Ahyeon.png",
+     "reasons": [
+      "the title says it is not a photo of a person (logo, cover, poster, screenshot, map...)",
+      "no readable photo date on Commons"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "asa-babymonster",
+   "name": "Asa",
+   "status": "adult",
+   "commons_category": "Category:Asa (Japanese singer)",
+   "held_live": 2,
+   "held_pending": 1,
+   "free_slots": 3,
+   "files_read": 4,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 4,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 4,
+    "listed under several members of these groups: not a solo photo": 2
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Ahyeon 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Asa 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "BABYMONSTER ASA BANILA CO.png",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "GIMPO DEPARTURE 20250312 ASA cropped.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "chiquita-babymonster",
+   "name": "Chiquita",
+   "status": "excluded by the age rule",
+   "commons_category": null,
+   "held_live": 0,
+   "held_pending": 0,
+   "free_slots": 6,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "pharita-babymonster",
+   "name": "Pharita",
+   "status": "adult",
+   "commons_category": "Category:Pharita",
+   "held_live": 2,
+   "held_pending": 1,
+   "free_slots": 3,
+   "files_read": 6,
+   "candidates": 1,
+   "candidates_review": 0,
+   "out": 5,
+   "within_free_slots": 1,
+   "new_cards_possible": 1,
+   "out_by_reason": {
+    "already in the catalog data of the game": 4,
+    "listed under several members of these groups: not a solo photo": 2,
+    "too small for a card": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Pharita at Adidas Orchard Incognition in Singapore 2026.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Pharita_at_Adidas_Orchard_Incognition_in_Singapore_2026.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY-SA 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "share_alike": true,
+     "author": "Izzatfikry99",
+     "author_url": "https://commons.wikimedia.org/w/index.php?title=User:Izzatfikry99&amp;action=edit&amp;redlink=1",
+     "credit_line": "Photo 4 by Izzatfikry99, CC BY-SA 4.0, via Wikimedia Commons, cropped. This card is shared under CC BY-SA 4.0.",
+     "date": "2026-08-30",
+     "date_precision": "day",
+     "width": 1602,
+     "height": 3480,
+     "window_width": 1602,
+     "small_2x": false,
+     "sha1": "1ffa85ff8dcc62acd2cdbd2c3ee1536d3d3695ff",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Pharita 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Ruka 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Images pharita.jpg",
+     "reasons": [
+      "too small for a card (a 167 px window)"
+     ]
+    },
+    {
+     "file": "Pharita SBS Gayo Daejeon 2025.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Pharita Summer Sonic 2026.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "rami-babymonster",
+   "name": "Rami",
+   "status": "adult",
+   "commons_category": null,
+   "held_live": 0,
+   "held_pending": 0,
+   "free_slots": 6,
+   "files_read": 0,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 0,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {},
+   "candidates_list": [],
+   "out_list": []
+  },
+  {
+   "slug": "rora-babymonster",
+   "name": "Rora",
+   "status": "adult",
+   "commons_category": "Category:Rora (Korean singer)",
+   "held_live": 3,
+   "held_pending": 0,
+   "free_slots": 3,
+   "files_read": 5,
+   "candidates": 2,
+   "candidates_review": 0,
+   "out": 3,
+   "within_free_slots": 2,
+   "new_cards_possible": 2,
+   "out_by_reason": {
+    "already in the catalog data of the game": 3,
+    "listed under several members of these groups: not a solo photo": 1
+   },
+   "candidates_list": [
+    {
+     "rank": 1,
+     "file": "Adidas Orchard Ignition Event X Babymonster - Rora 30082026.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Adidas_Orchard_Ignition_Event_X_Babymonster_-_Rora_30082026.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY-SA 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "share_alike": true,
+     "author": "Asalover2004",
+     "author_url": "https://commons.wikimedia.org/wiki/User:Asalover2004",
+     "credit_line": "Photo 4 by Asalover2004, CC BY-SA 4.0, via Wikimedia Commons, cropped. This card is shared under CC BY-SA 4.0.",
+     "date": "2026-08-30",
+     "date_precision": "day",
+     "width": 4640,
+     "height": 6960,
+     "window_width": 4503,
+     "small_2x": false,
+     "sha1": "ac6d5dc012041f2c1590fc5558b93cfa516718ab",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    },
+    {
+     "rank": 2,
+     "file": "Rora 20260905 Manila 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Rora_20260905_Manila_2.jpg",
+     "verdict": "candidate",
+     "licence": "CC BY-SA 4.0",
+     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "share_alike": true,
+     "author": "Farouk Azim",
+     "author_url": "https://commons.wikimedia.org/wiki/User:Ultron90",
+     "credit_line": "Photo 5 by Farouk Azim, CC BY-SA 4.0, via Wikimedia Commons, cropped. This card is shared under CC BY-SA 4.0.",
+     "date": "2026-09-05",
+     "date_precision": "day",
+     "width": 1499,
+     "height": 2099,
+     "window_width": 1358,
+     "small_2x": false,
+     "sha1": "54ef21171b5cb2ebc13b0cdf642ea9655c3c0738",
+     "fits_free_slots": true,
+     "look": [
+      "the number of people in the frame and their apparent age need a look (no thumbnail was fetched)"
+     ]
+    }
+   ],
+   "out_list": [
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Asa 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Rora 20260905 Manila.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Rora Summer Sonic 2026.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ruka-babymonster",
+   "name": "Ruka",
+   "status": "adult",
+   "commons_category": "Category:Ruka (Japanese singer)",
+   "held_live": 1,
+   "held_pending": 1,
+   "free_slots": 4,
+   "files_read": 3,
+   "candidates": 0,
+   "candidates_review": 0,
+   "out": 3,
+   "within_free_slots": 0,
+   "new_cards_possible": 0,
+   "out_by_reason": {
+    "already in the catalog data of the game": 3,
+    "listed under several members of these groups: not a solo photo": 2
+   },
+   "candidates_list": [],
+   "out_list": [
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Pharita 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Adidas Orchard Ignition Event X Babymonster - Ruka 30082026.jpg",
+     "reasons": [
+      "listed under 2 members of these groups: not a solo photo",
+      "already in the catalog data of the game"
+     ]
+    },
+    {
+     "file": "Ruka at KLIA 20-06-2025.jpg",
+     "reasons": [
+      "already in the catalog data of the game"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -115,11 +115,14 @@ describe('/api/cron/cards-push', () => {
     expect(h.rpc).toEqual([]);
   });
 
-  it('does nothing in the quiet hours or without keys', async () => {
+  it('leaves the quiet hours to the pick (the player\'s own 22:00 to 08:00, 129-push-zone.sql), and does nothing without keys', async () => {
     vapid();
     vi.useFakeTimers({ toFake: ['Date'] });
+    // 04:00 in Paris is quiet there, but not everywhere: the run asks the database, which holds the quiet hours row by row.
     vi.setSystemTime(new Date('2026-11-13T03:00:00Z'));
-    expect(await (await get()).json()).toEqual({ ok: true, skipped: 'quiet_hours' });
+    expect(await (await get()).json()).toMatchObject({ ok: true, picked: 0, sent: 0 });
+    expect(h.rpc[0]).toMatchObject({ fn: 'cards_push_pick', args: { p_now: '2026-11-13T03:00:00.000Z' } });
+    h.rpc.length = 0;
     vi.setSystemTime(NOON);
     vi.stubEnv('CARDS_VAPID_PRIVATE_KEY', '');
     expect(await (await get()).json()).toEqual({ ok: true, skipped: 'no_keys' });

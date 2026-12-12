@@ -1,3 +1,4 @@
+// CARDS-WEEK1: the guest button reads "Open all" (a signed-in player sees "Open 5" above 5 packs, "Open all (N)" at 5).
 // KpopCards LAUNCH-POLISH-2 (2026-11-23): the stack holds 5 packs (the owner's rule). Every player-facing text that names the number reads it from
 // KC.STACK_CAP, and the lobby says "x of 5 packs ready", "up to 5 waiting". "Open 5" stays: with a cap of 5 it takes the whole stack, and it is
 // disabled (guest, or under 5 packs) exactly as before.
@@ -34,11 +35,11 @@ describe('the stack cap of 5 in the texts', () => {
     expect(KC.OPEN_MANY).toBe(5);
     expect(KC.OPEN_MANY).toBeLessThanOrEqual(KC.STACK_CAP);
   });
-  it('the lobby says "up to 5 waiting" and "of 5 packs ready", and keeps its Open 5 button (disabled for a guest)', () => {
+  it('the lobby says "up to 5 waiting" and "of 5 packs ready", and keeps its open-many button (disabled "Open all" for a guest)', () => {
     expect(text(lobby)).toContain('up to 5 waiting');
     expect(lobby).toContain('of 5 packs ready');
     expect(lobby).not.toMatch(/of (7|10) packs ready/);
-    expect(lobby).toMatch(/<button[^>]*id="open5-btn"[^>]*disabled=""[^>]*>Open 5<\/button>/);
+    expect(lobby).toMatch(/<button[^>]*id="open5-btn"[^>]*disabled=""[^>]*>Open all<\/button>/);
     const stack = /id="stack"[^>]*>(.*?)<\/div>/.exec(lobby)?.[1] ?? '';
     expect(stack.match(/<i[ >]/g)?.length).toBe(KC.STACK_CAP);
   });

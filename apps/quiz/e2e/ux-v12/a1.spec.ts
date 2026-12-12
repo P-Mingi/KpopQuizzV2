@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 import { basicA11y, runAxe } from '../ux-v1/helpers/a11y';
+import { groupPhotoUrl } from '../../src/lib/ux-v1/a0/group-photos';
 import { loadTestEnv } from '../ux-v1/helpers/env';
 import { guardWrites } from '../ux-v1/helpers/guard';
 import { OWNER_DEVIATIONS } from '../ux-v1/helpers/landmarks';
@@ -309,8 +310,19 @@ for (const theme of THEMES) {
       expect(await rows.locator('.ux-dist-bar i').evaluateAll((els) => els.map((e) => (e as HTMLElement).style.width))).toEqual(['100%', '94%', '88%', '82%', '65%', '53%', '53%', '53%']);
 
       const group = page.locator('[data-kit="result-group"]');
-      await expect(group.locator('.ux-rescard-ph img')).toHaveAttribute('src', /^\/idols\//);
-      await expect(group.locator('.ux-rescard-ph img')).toHaveAttribute('alt', 'TWICE');
+      // NETLINKS-1: public/idols is gone (SEO-2A A7-04). The card reads groupPhotoUrl (lib/ux-v1/a0/group-photos.ts): the credited Commons photo of Storage when the
+      // group has one (group-photo-credits.ts) and the Storage address is set, else no picture (the typographic cover). Exact either way.
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||= env.supabaseUrl ?? '';
+      const twicePhoto = groupPhotoUrl('twice');
+      const groupImg = group.locator('.ux-rescard-ph img');
+      if (twicePhoto) {
+        await expect(groupImg).toHaveCount(1);
+        await expect(groupImg).toHaveAttribute('src', twicePhoto);
+        await expect(groupImg).toHaveAttribute('alt', 'TWICE');
+      } else {
+        await expect(groupImg).toHaveCount(0);
+      }
+      expect(await group.locator('.ux-rescard-ph').innerHTML()).not.toContain('/idols/');
       await expect(group.locator('.ux-same')).toHaveCount(0);
     });
 

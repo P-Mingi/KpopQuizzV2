@@ -30,13 +30,15 @@ describe('the entity graph', () => {
     expect(site.publisher).toEqual({ '@id': HUB_ORGANIZATION_ID });
   });
 
-  it('OtakuQuiz has its own @id and names Bunnyverse as parent', async () => {
-    const { organizationJsonLdFor, HUB_ORGANIZATION_ID } = await onSite('anime', () => import('./jsonld'));
+  it('OtakuQuiz prints the Bunnyverse Organization (NETLINKS-1): its name, origin, hub logo and mailbox, the hub @id, no parent, no kpopquiz.org profile', async () => {
+    const { organizationJsonLdFor, organizationId, HUB_ORGANIZATION_ID } = await onSite('anime', () => import('./jsonld'));
     const org = organizationJsonLdFor();
-    expect(org['@id']).toBe('https://bunnyverse.org/anime/#organization');
-    // SEO-LAUNCH-1 review fix 10: the parent is an inline Organization (type, id, name, url), not a bare @id reference.
-    expect(org.parentOrganization).toEqual({ '@type': 'Organization', '@id': HUB_ORGANIZATION_ID, name: 'Bunnyverse', url: 'https://bunnyverse.org' });
+    expect(org['@id']).toBe(HUB_ORGANIZATION_ID);
+    expect(organizationId()).toBe(HUB_ORGANIZATION_ID);
+    expect(org).toMatchObject({ '@type': 'Organization', name: 'Bunnyverse', url: 'https://bunnyverse.org', logo: 'https://bunnyverse.org/brand/hub/logo-512.png', email: 'hello@kpopquiz.org' });
+    expect(org).not.toHaveProperty('parentOrganization');
     expect(org).not.toHaveProperty('sameAs');
+    expect(org).not.toHaveProperty('founder');
   });
 
   it('kpopquiz.org has its own @id, names Bunnyverse as parent and keeps its own profiles only', async () => {

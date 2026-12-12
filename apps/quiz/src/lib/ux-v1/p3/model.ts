@@ -73,7 +73,7 @@ export interface IndexGroup {
   quizzes: number;
   /** Plays of its published quizzes (sum of quizzes.play_count). */
   plays: number;
-  /** /idols/<Group>.jpg when the group has a photo, else null (initials). */
+  /** The group's credited Commons photo (groupPhotoUrl) when it has one, else null (initials). */
   photo: string | null;
 }
 

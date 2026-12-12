@@ -1,6 +1,8 @@
 // KpopCards: the rate limits of the write routes. A small sliding-window counter per player and bucket, kept in memory of the server instance (the
 // same pattern as the report form's limit in lib/cards/report.ts). It is a brake against floods and runaway clients, NOT the guarantee: what
 // protects the economy is the database (the wallet lock, the idempotency key, the day caps), so a second instance or a restart never breaks a promise.
+import { UPGRADE_LIMITS } from './upgrade-contract';
+
 export interface Limit { max: number; windowMs: number }
 
 /** Per bucket: how many calls a player may make in a window. */
@@ -11,6 +13,8 @@ export const LIMITS: Record<string, Limit> = {
   friendRedeem: { max: 10, windowMs: 600_000 },
   craft: { max: 60, windowMs: 60_000 },
   recycle: { max: 20, windowMs: 60_000 },
+  // CARDS-UPGRADE-1 (upgrade-contract.ts UPGRADE_LIMITS): group, welcome, wait, invite, inviteAccept, convert.
+  ...UPGRADE_LIMITS,
 };
 
 const hits = new Map<string, number[]>();

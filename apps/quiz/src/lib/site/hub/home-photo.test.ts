@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setOwnerSeriesPictures } from '@/lib/anime/entity-images-store';
 import { seriesImageOf } from '@/lib/anime/series-images';
-import { GROUP_PHOTO_SLUGS, groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
+import { groupPhotoUrl, UNRECORDED_GROUP_PHOTO_SLUGS } from '@/lib/ux-v1/a0/group-photos';
 
 import { groupPhotoOf } from './home-photo';
 
@@ -19,10 +19,14 @@ const owner = (over: Partial<OwnerPicture> = {}): OwnerPicture => ({
 afterEach(() => { setOwnerSeriesPictures({}); vi.unstubAllEnvs(); });
 
 describe('a K-pop quiz', () => {
-  it('shows the group photo kpopquiz.org shows: the same function, for every group that has a file', () => {
-    for (const slug of GROUP_PHOTO_SLUGS) expect(groupPhotoOf('kpop', slug)).toBe(groupPhotoUrl(slug));
-    expect(groupPhotoOf('kpop', 'bts')).toBe('/idols/BTS.jpg');
-    expect(groupPhotoOf('kpop', 'stray-kids')).toBe('/idols/Stray%20Kids.jpg');
+  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): the files of public/idols are never served, here as on kpopquiz.org.
+  it('shows the group photo kpopquiz.org shows: the same function, and no file of public/idols for the groups that had one', () => {
+    for (const slug of UNRECORDED_GROUP_PHOTO_SLUGS) {
+      expect(groupPhotoOf('kpop', slug)).toBe(groupPhotoUrl(slug));
+      expect(groupPhotoOf('kpop', slug), slug).toBeNull();
+    }
+    expect(groupPhotoOf('kpop', 'bts')).toBeNull();
+    expect(groupPhotoOf('kpop', 'stray-kids')).toBeNull();
   });
 
   it('else the Commons photo in Storage, in the same order as kpopquiz.org; else none', () => {

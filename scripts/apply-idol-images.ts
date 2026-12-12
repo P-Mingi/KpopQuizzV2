@@ -1,6 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import * as fs from 'fs';
 
+// NETLINKS-1 (run O1, review fix): this script writes /idols/<file> photo paths with the service key, and public/idols is gone
+// (SEO-2A A7-04). It stops here, before any read or write, until the owner lifts this guard.
+console.error('apply-idol-images.ts is disabled: it writes /idols/ photo paths, which no longer exist (NETLINKS-1). Nothing was read or written.');
+process.exit(1);
+
 // Load env
 const envContent = fs.readFileSync('.env.local', 'utf-8');
 for (const line of envContent.split('\n')) {

@@ -1,0 +1,130 @@
+KpopCards CARDS-UPGRADE-1, lane G: economy simulation
+========================================================
+seed 20261209; 240 players per group size (x2 sizes) for the baseline and the two extremes; 60 per group size for each sensitivity run and control.
+A median is written "p50 (p10-p90)" over the players. Same seed, same file, byte for byte. No rule, price or contract value is changed here.
+
+1. What is real and what is assumed
+-------------------------------------
+Real (read from the code, never retyped):
+  draw           planKcPack + resolvePlan + applyDupBias (lib/kpopcards/draw.ts), rarity odds and subject pick of lib/cards/rules.ts (drawOne, no event cards: uniform subject)
+  golden pack    every 10th pack, Gold guarantee after 29 packs without Gold or Full Art, stack 5, a timer pack every 10 min, at most 40 a day
+  bias           0 up to pack 100, then 0.35 (decision 2; golden and guarantee 5th cards exempt)
+  craft prices   C 100, U 150, R 300, SR 600, UR 1500, L 6400 (free shards only; a shard pack is 50)
+  copy shards    C 1, U 2, R 5, SR 12, UR 30, L 80, a copy converts at once (decision 7); copies of bound packs give kept shards
+  Full Art       the 100th pack since the last pack holding a Full Art gives one as its 5th card (pick: my group missing, else any missing, else any; the wish rule is off, the wishlist is empty)
+  ads            50 kept shards an ad, kept shards only open packs (a 50-shard pack is bound: its copies give kept shards)
+  group pack     one a played day, cards 2 and 4 from the group (110); pack of the day: a random group's cards; My group chosen on day 1
+  welcome week   d1:2p d2:2p d3:0p+50s d4:3p d5:0p+100s d6:3p d7:5p+100s, one gift a played day
+  wait game      3 rounds a day, 5 free shards a win
+  invites        1 pack to the inviter per new player who opens a pack, at most 10; starter goal pays 2 packs once
+Assumed (the repo holds no catalog rows, the database does):
+  catalog        1050 cards in packs: C 264, U 239, R 179, SR 149, UR 124, L 95 (the live numbers of 2026-12-08 quoted by C3; the total is the one of REFILL.md)
+  shape          36 groups with 2 cards an edition (halves), 160 group members, 32 soloists; subjects reaching each rarity: groups 36/33/24/20/17/13, idols 192/173/131/109/90/69
+                 group sizes: 3 of 13, 10 of 5, 8 of 4, 9 of 3, 6 of 2 members. Editions are a ladder from Standard up, assigned by a fixed shuffle (seed 2026). Same shape as lib/kpopcards/simulation.test.ts (groups of 2 to 7 idols, halves), scaled to the live counts.
+  starter goal   the Standard of each member plus both halves of the group Standard (members + 2 cards); full set = every card of the group and its members
+  not modelled   weekly missions and set rewards (2 packs and 25 shards a week), the Kpopdle/Quiz of the day beyond the bonus packs, the wishlist, trading and the auction (paused), the one-time conversion (a new player holds no copies)
+  free shards    spent on crafts only: cheapest missing card of the group first, then of the catalog; never on shard packs. Kept shards (ads, bound copies) open bound packs as soon as they reach 50.
+  horizon        a player stops at 2500 packs, or when the group full set is done and 500 packs are open
+
+Behaviour assumptions (each a named constant of sim-core.ts, one value changed at a time in section 5):
+constant              low    mid   high                                                                                                        meaning and reason
+------------------  -----  -----  -----  ------------------------------------------------------------------------------------------------------------------------
+sessionsPerDay          1      2      4  visits a played day that each empty the stack (5 packs, 10 minutes a pack). C3: the median player opened 6 packs in total, so one visit is the floor of a player who stays; 4 visits is a daily habit. Timer packs a day = min(40, visits x 5).
+adsPerDay               0      1      3  rewarded ads watched a played day (each gives AD_SHARDS kept shards, enough for one bound pack). ads are off today and optional; the cap is KC.ADS_PER_DAY (3). A player who dislikes ads watches none.
+bonusPerDay             0      1      3  Kpopdle bonus packs earned a played day. C3: the bridge gave 0 packs in the brief, so low is 0; the cap is KC.BONUS_PER_DAY (3), earned by one won Kpopdle play each.
+waitRoundsPerDay        0      2      3  Play while you wait rounds played a played day. the game allows WAIT_GAME.roundsPerLocalDay (3) a local day; a round is 10 seconds in the lobby, so a player may skip it.
+waitWinRate          0.25    0.5    0.8  share of wait rounds answered right and in time. a blind guess among 4 options wins 25 percent; a fan who knows their own cards, 80 percent.
+invitesPerPlayer        0      1      3  new players that accept the player's link and open a pack (one pack each for the inviter, at most INVITE.rewardCap). C3: 0 friendships live today, so low is 0; three real new friends is a very social player.
+daysPerWeek             3      5      7  days of the week the player plays (only played days give the daily pack, the group pack, a stack refill, a welcome gift). the welcome week asks for no consecutive days; 3 is a casual fan, 7 a daily one. Only the calendar time changes, never the packs per played day.
+
+Packs a played day at mid: 10 stack + 1 daily + 1 group + 1 bonus + 1 ad-paid (kept shards) = 14, plus gifts and the packs the kept shards of copies buy.
+
+2. The player at 6, 30, 100 and 500 packs (baseline, all mid)
+-------------------------------------------------------------
+at pack                            6             30            100               500
+------------------------  ----------  -------------  -------------  ----------------
+players reaching it           100.0%         100.0%         100.0%            100.0%
+played day                   1 (1-1)        2 (2-2)        7 (7-7)        34 (34-35)
+calendar days                2 (2-2)        3 (3-3)     10 (10-10)        48 (48-49)
+distinct cards (of 1050)  29 (27-30)  133 (128-138)  352 (343-363)     689 (674-701)
+  of them pulled          29 (27-30)  133 (128-138)  348 (339-359)     674 (660-686)
+  share of the binder           2.8%          12.7%          33.5%             65.6%
+new cards, last 10 packs       95.8%          82.9%          48.6%              8.1%
+free shards earned          7 (1-12)     37 (26-50)  534 (502-572)  4229 (4025-4435)
+kept shards earned        50 (50-50)  100 (100-103)  366 (359-375)  2069 (2025-2135)
+free shards held            7 (1-12)     37 (26-50)    67 (14-143)     424 (51-1164)
+crafts made                  0 (0-0)        0 (0-0)        4 (3-5)         14 (9-25)
+crafts still affordable      0 (0-0)        0 (0-0)        0 (0-1)          4 (0-11)
+packs paid by ads (kept)        0.0%           3.3%           6.0%              8.0%
+"crafts made" are the policy crafts (the player crafts whenever a missing card of the group is affordable); "crafts still affordable" are further crafts the shards held could pay.
+
+3. Time to finish a group (baseline, all mid)
+---------------------------------------------
+group       cards                    goal                        packs               played days             calendar days
+----------  -----  ----------------------  ---------------------------  ------------------------  ------------------------
+5 members      30   starter set (7 cards)                   63 (45-74)                   5 (3-5)                   7 (5-7)
+5 members      30   full set, with crafts               703 (166-1000)                49 (11-69)                69 (16-97)
+13 members     57  starter set (15 cards)                  95 (81-116)                   7 (6-8)                 10 (9-12)
+13 members     57   full set, with crafts              1175 (931-1706)               82 (65-118)              115 (91-166)
+5 members      30  full set, never crafts   1201 (378-2293) 49.6% done    84 (26-159) 49.6% done   118 (37-223) 49.6% done
+13 members     57  full set, never crafts  2042 (1509-2446) 14.2% done  143 (105-170) 14.2% done  200 (148-238) 14.2% done
+The starter set counts both halves of the group Standard. Full set = every edition of every member and of the group, Full Art included. A player not done by the horizon is counted out of the median and shown as "x% done".
+
+4. What the rules change (baseline)
+-------------------------------------
+pack range  cards that are new
+----------  ------------------
+1-6                      95.8%
+7-30                     87.0%
+31-100                   61.5%
+101-130                  30.6%
+131-500                  15.1%
+501+                      4.1%
+Bias 0 holds to pack 100; after it the new-card share falls. Control with the bias at 0.35 from pack 1 (the rule before the upgrade): 1-6 72.4%, 7-30 61.3%, 31-100 48.4%, 101-130 37.2%, 131-500 18.0%, 501+ 4.4%.
+
+Full Art, with the guarantee: 100.0% of players hold a Full Art by pack 100 (78.3% got a natural one before pack 100, the rest got the guaranteed one at pack 100), 100.0% by pack 500; 4.3 guarantees fired per player over the run, 22.6% of all Full Art cards pulled; first Full Art at pack 43 (9-100).
+Without the guarantee: 74.2% hold a Full Art by pack 100, 100.0% by pack 500; first at pack 50 (13-167).
+
+control (mid)                                                          distinct@100  distinct@500  free earned@500  crafts@500  starter 5  full set 5 (calendar d)
+---------------------------------------------------------------------  ------------  ------------  ---------------  ----------  ---------  -----------------------
+baseline (all mid)                                                              352           689             4229          14   63 packs              69 (100.0%)
+control: never crafts                                                           350           682             4202           0  144 packs              118 (49.6%)
+control: bias 0.35 from pack 1 (before the upgrade)                             272           672             4311          16   63 packs              77 (100.0%)
+control: no Full Art guarantee                                                  352           686             4226          13   63 packs              153 (81.7%)
+control: Full Art guarantee at 50 packs (NOT the contract, a what-if)           352           691             4226          14   63 packs              70 (100.0%)
+The baseline and never-crafts rows run the full player count, the other controls run the sensitivity count: small gaps are noise.
+
+5. Sensitivity: one assumption at a time, the others at mid
+------------------------------------------------------------
+run                        dist@30  dist@100  dist@500  free sh@500  crafts@500  days to 500  starter 5 (cal d)  full set 5 (cal d)  full set 13 (cal d)
+-------------------------  -------  --------  --------  -----------  ----------  -----------  -----------------  ------------------  -------------------
+baseline (all mid)             133       352       689         4229          14           48            7 (5-7)          69 (16-97)         115 (91-166)
+sessionsPerDay low (1)         133       350       687         4125          14           75           7 (6-10)         90 (23-132)        181 (133-253)
+sessionsPerDay high (4)        134       353       687         4292          14           28            6 (5-6)          48 (10-63)           70 (54-97)
+adsPerDay low (0)              133       353       689         4547          14           54            7 (6-9)         83 (43-112)         117 (93-189)
+adsPerDay high (3)             133       352       686         3633          13           42            7 (6-7)          67 (17-94)         103 (82-135)
+bonusPerDay low (0)            133       352       689         4231          14           52            7 (5-9)         69 (17-107)        137 (101-185)
+bonusPerDay high (3)           133       352       687         4233          14           42            7 (5-7)          59 (14-83)         100 (75-139)
+waitRoundsPerDay low (0)       132       352       690         4047          13           48            7 (6-9)          70 (17-94)         113 (93-150)
+waitRoundsPerDay high (3)      134       352       687         4317          14           48            7 (6-7)         68 (16-107)         111 (87-154)
+waitWinRate low (0.25)         133       352       687         4152          14           48            7 (5-9)          73 (19-94)         112 (84-182)
+waitWinRate high (0.8)         133       353       688         4336          13           48            7 (6-7)          69 (13-96)         114 (89-167)
+invitesPerPlayer low (0)       132       352       689         4208          15           49            7 (6-7)         71 (16-100)         118 (87-159)
+invitesPerPlayer high (3)      133       353       686         4193          14           48            7 (5-7)          72 (16-98)         119 (93-180)
+daysPerWeek low (3)            132       351       688         4207          14           80         12 (10-14)        119 (39-164)        185 (150-297)
+daysPerWeek high (7)           134       353       688         4191          15           34            5 (4-6)          44 (11-74)          80 (65-120)
+all low                        132       348       686         4391          13          161         14 (12-17)        196 (42-294)        360 (266-523)
+all high                       133       352       687         4124          14           17            3 (3-4)           27 (7-39)           43 (32-64)
+Days are calendar days at the run's own days-a-week. Medians over the players that finished.
+
+6. Numbers to read twice (computed from the runs above, nothing is changed)
+---------------------------------------------------------------------------
+a) Free shards a pack late (packs 101 to 500, baseline): 9.2. A Full Art craft (6400) is 693 packs of shards; the guarantee gives one every 100 packs at most.
+b) Group of 5, full set with crafts: 69 (16-97) calendar days (703 (166-1000) packs). Group of 13: 115 (91-166) calendar days (1175 (931-1706) packs).
+c) All-high player: starter set of 5 in 3 (3-4) calendar days, full set of 5 in 27 (7-39), of 13 in 43 (32-64).
+d) All-low player: 6 packs on day 1, 30 packs on day 4, 100 packs on day 12 (calendar 28); distinct at 100 packs 348.
+e) Share of the binder at 500 packs: baseline 65.6%, all low 65.3%, all high 65.4%.
+f) Welcome week gives 15 packs and 250 free shards in 7 played days: 3 Standard crafts of shards.
+g) Ads at the cap (3 a day): 11.6% of the packs of the all-high player are paid by kept shards (ads and the copies of bound packs).
+h) Wait game at the cap and 80% right: 12 free shards a day, 0.1 of a Standard craft a day.
+

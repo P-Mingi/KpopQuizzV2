@@ -3,6 +3,7 @@
 // account refused, own site) plus NET_CARDS_PUSH: off, both answer the 404 of any unknown URL. The permission itself is asked by the browser on
 // the player's tap (lib/cards/push-client.ts), never here.
 import { closed, guard, json, readJson } from '@/lib/cards/api';
+import { isIanaZone } from '@/lib/cards/local-time';
 import { cardsPushOpen } from '@/lib/cards/push-flags';
 import { pushEndpointOk } from '@/lib/cards/web-push';
 
@@ -25,6 +26,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const auth = typeof k.auth === 'string' && KEY_RE.test(k.auth) ? k.auth : null;
   const { error } = await g.db.rpc('cards_push_upsert', { p_user: g.userId, p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_now: new Date().toISOString() });
   if (error) return json({ error: 'server' }, 500);
+  // The player's own zone (IANA) for the quiet hours. A name Intl does not know is dropped (the server then reads Europe/Paris). Best effort: the
+  // subscription is saved either way, and a database without 129-push-zone.sql answers an error that is ignored here.
+  const tz = body?.tz;
+  if (isIanaZone(tz)) await g.db.rpc('cards_push_set_zone', { p_user: g.userId, p_endpoint: endpoint, p_tz: tz });
   return json({ ok: true });
 }
 

@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import { SITE_ID } from '@/lib/site/registry';
 
 import { adsContext } from './ads';
+import { sessionUserId } from './api';
+import { adsOffFor } from './ads-exclude';
 
 import type { AdsContext } from './ads';
 
@@ -20,11 +22,16 @@ async function playerKnownMinor(): Promise<boolean> {
 export async function readAdsContext(): Promise<AdsContext> {
   let country: string | null = null;
   try { country = (await headers()).get('x-vercel-ip-country'); } catch { country = null; }
-  return adsContext({
+  const ctx = adsContext({
     NET_CARDS_ADS: process.env.NET_CARDS_ADS,
     NEXT_PUBLIC_NET_CARDS_ADS: process.env.NEXT_PUBLIC_NET_CARDS_ADS,
     NEXT_PUBLIC_ADSENSE_PUB_ID: process.env.NEXT_PUBLIC_ADSENSE_PUB_ID,
     NEXT_PUBLIC_CARDS_BANNER_SLOT: process.env.NEXT_PUBLIC_CARDS_BANNER_SLOT,
     NEXT_PUBLIC_CARDS_ADS_TEST: process.env.NEXT_PUBLIC_CARDS_ADS_TEST,
   }, country, SITE_ID, { knownMinor: await playerKnownMinor() });
+  // No ad for an admin and none for a Team account: nothing is drawn (the binder banner, the rewarded button) and the ticket route refuses the same people.
+  if (!ctx.enabled) return ctx;
+  let uid: string | null = null;
+  try { uid = await sessionUserId(); } catch { uid = null; }
+  return (await adsOffFor(uid)) ? { ...ctx, enabled: false } : ctx;
 }

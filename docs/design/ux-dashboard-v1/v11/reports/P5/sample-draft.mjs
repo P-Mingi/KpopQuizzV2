@@ -9,7 +9,7 @@ export const SAMPLE_DRAFT = {
   difficulty: 'medium',
   language: 'en',
   quiz_type: 'multiple_choice',
-  cover: '/idols/BTS.jpg',
+  cover: '/logo-512.png',
   coverRights: true,
   creatorNote: 'From the first Billboard 200 number one to the Grammy stage, eight questions across every era. Casuals will not survive.',
   questions: [

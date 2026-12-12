@@ -1,0 +1,51 @@
+▲ Next.js 16.2.1 (Turbopack)
+- Local:         http://localhost:3331
+- Network:       (redacted)
+✓ Ready in 915ms
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of <repo>/pnpm-workspace.yaml as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * <repo>/.claude/worktrees/lane-cu1-b/pnpm-workspace.yaml
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+- Experiments (use with caution):
+  ✓ multiZoneDraftMode
+
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+○ Compiling /sites/[site]/kpopcards ...
+ GET /kpopcards 200 in 7.5s (next.js: 7.0s, proxy.ts: 83ms, generate-params: 593ms, application-code: 480ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 73ms (next.js: 49ms, application-code: 24ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm 200 in 644ms (next.js: 296ms, proxy.ts: 4ms, generate-params: 265ms, application-code: 343ms)
+ GET /api/site-credits 200 in 49ms (next.js: 44ms, application-code: 5ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 22ms (next.js: 7ms, application-code: 16ms)
+ GET /kpopcards/open/all?packs=5&kcflags=v7,auto,invites,rhythm 200 in 243ms (next.js: 9ms, proxy.ts: 3ms, generate-params: 2ms, application-code: 231ms)
+ GET /api/site-credits 200 in 7ms (next.js: 3ms, application-code: 4ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 17ms (next.js: 1904µs, application-code: 15ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=copies 200 in 303ms (next.js: 6ms, proxy.ts: 2ms, generate-params: 1805µs, application-code: 294ms)
+ GET /api/site-credits 200 in 7ms (next.js: 3ms, application-code: 4ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 65ms (next.js: 7ms, application-code: 58ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=wished 200 in 482ms (next.js: 9ms, proxy.ts: 6ms, generate-params: 2ms, application-code: 467ms)
+ GET /api/site-credits 200 in 33ms (next.js: 7ms, application-code: 26ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 36ms (next.js: 5ms, application-code: 31ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=fa99 200 in 329ms (next.js: 10ms, proxy.ts: 2ms, generate-params: 1732µs, application-code: 317ms)
+ GET /api/site-credits 200 in 31ms (next.js: 11ms, application-code: 20ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 15ms (next.js: 4ms, application-code: 12ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm 200 in 208ms (next.js: 5ms, proxy.ts: 2ms, generate-params: 1669µs, application-code: 200ms)
+ GET /api/site-credits 200 in 6ms (next.js: 3ms, application-code: 3ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 29ms (next.js: 4ms, application-code: 25ms)
+ GET /kpopcards/open/all?packs=5&kcflags=v7,auto,invites,rhythm 200 in 278ms (next.js: 8ms, proxy.ts: 3ms, generate-params: 2ms, application-code: 266ms)
+ GET /api/site-credits 200 in 6ms (next.js: 3ms, application-code: 3ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 21ms (next.js: 5ms, application-code: 16ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=copies 200 in 210ms (next.js: 6ms, proxy.ts: 2ms, generate-params: 1769µs, application-code: 202ms)
+ GET /api/site-credits 200 in 5ms (next.js: 1933µs, application-code: 3ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 30ms (next.js: 4ms, application-code: 26ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=wished 200 in 218ms (next.js: 7ms, proxy.ts: 3ms, generate-params: 1980µs, application-code: 208ms)
+ GET /api/site-credits 200 in 5ms (next.js: 2ms, application-code: 3ms)
+ GET /api/ux-v1/a0/styles?v=7196e3f01f88 200 in 31ms (next.js: 6ms, application-code: 25ms)
+ GET /kpopcards/open/all?kcflags=v7,auto,invites,rhythm&kcup=fa99 200 in 238ms (next.js: 6ms, proxy.ts: 2ms, generate-params: 1675µs, application-code: 229ms)
+ GET /api/site-credits 200 in 5ms (next.js: 2ms, application-code: 3ms)
+[?25h

@@ -38,6 +38,10 @@ export const FROMS = ['home', 'result', 'nav', 'hub', 'share', 'direct'] as cons
 export const STREAK_BUCKETS = ['1', '2', '3-6', '7+'] as const;
 export const DEPTHS = ['1', '2-3', '4-7', '8+'] as const;
 export const SIGNIN_STATES = ['true', 'false'] as const;
+/** ADS-READY-1 part B, the side ad test of kpopquiz.org: the arm of the visit, the region of the visitor and the step reached. */
+export const SIDE_AD_ARMS = ['ad', 'control'] as const;
+export const SIDE_AD_REGIONS = ['other', 'consent'] as const;
+export const SIDE_AD_STEPS = ['assigned', 'ad_shown', 'ad_unfilled', 'ad_blocked', 'q2_done', 'q3_start', 'q5_start'] as const;
 
 export type Site = (typeof SITES)[number];
 export type Game = (typeof GAMES)[number];
@@ -48,6 +52,9 @@ export type Surface = (typeof SURFACES)[number];
 export type From = (typeof FROMS)[number];
 export type StreakBucket = (typeof STREAK_BUCKETS)[number];
 export type Depth = (typeof DEPTHS)[number];
+export type SideAdArm = (typeof SIDE_AD_ARMS)[number];
+export type SideAdRegion = (typeof SIDE_AD_REGIONS)[number];
+export type SideAdStep = (typeof SIDE_AD_STEPS)[number];
 
 // Kept for the callers that only say which play surface they are on.
 export type GameType = 'quiz' | 'blindtest';
@@ -271,6 +278,12 @@ export function buildEvent(name: string, input: Record<string, unknown>): Props 
       }
       return p;
     }
+    case 'side_ad_test': {
+      // The side ad A/B test (lib/ads/quiz-side-ad.ts). Three enums and the site, never a quiz slug, an id or a username.
+      const site = (input.site ?? currentSite()) as unknown;
+      if (!oneOf(SITES, site) || !oneOf(SIDE_AD_ARMS, input.arm) || !oneOf(SIDE_AD_REGIONS, input.region) || !oneOf(SIDE_AD_STEPS, input.step)) return null;
+      return { site, arm: input.arm, region: input.region, step: input.step };
+    }
     default:
       return null;
   }
@@ -317,4 +330,7 @@ export const analytics = {
     surface: ClaimSurface,
     detail?: { reason?: ClaimRefusal; moved?: number },
   ): boolean => ev('claim_funnel', { step, surface, reason: detail?.reason, moved: detail?.moved }),
+
+  /** The side ad test (ADS-READY-1 part B): a step of the visit, with the arm and the region. Enum values only. */
+  sideAdTest: (step: SideAdStep, arm: SideAdArm, region: SideAdRegion): boolean => ev('side_ad_test', { step, arm, region }),
 };

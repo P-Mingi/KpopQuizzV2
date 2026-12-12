@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   eqs: [] as Array<[string, unknown]>,
   caches: [] as Array<{ keys: string[]; tags: string[]; revalidate: number }>,
   throwCreate: false,
+  unverified: false,
 }));
 
 vi.mock('next/cache', () => ({
@@ -17,12 +18,17 @@ vi.mock('next/cache', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   createPublicReadClient: () => {
     if (state.throwCreate) throw new Error('supabaseUrl is required.');
-    const q: Record<string, unknown> = {
-      select: () => q,
-      eq: (c: string, v: unknown) => { state.eqs.push([c, v]); return q; },
-      maybeSingle: async () => ({ data: state.row, error: state.error }),
+    return {
+      from: (table: string) => {
+        const q: Record<string, unknown> = {
+          select: () => q,
+          eq: (c: string, v: unknown) => { state.eqs.push([c, v]); return q; },
+          // entity_images_public lists the verified rows only (BRAND-OG-1 fix A): with `unverified` the row is not in it.
+          maybeSingle: async () => ({ data: table === 'entity_images_public' && state.unverified ? null : state.row, error: state.error }),
+        };
+        return q;
+      },
     };
-    return { from: () => q };
   },
 }));
 vi.mock('@/lib/anime/series-images', () => ({
@@ -40,9 +46,16 @@ const row = (over: Partial<EntityImageRow> = {}): EntityImageRow => ({
   focal_x: '20.00', focal_y: '70.50', license: 'cc0', author: 'Jane', source_url: 'https://src.test/p', license_note: null, updated_at: '2026-10-26T00:00:00Z', ...over,
 });
 
-beforeEach(() => { state.row = null; state.error = null; state.eqs = []; state.caches = []; state.throwCreate = false; });
+beforeEach(() => { state.row = null; state.error = null; state.eqs = []; state.caches = []; state.throwCreate = false; state.unverified = false; });
 
 describe('the series image: owner image, else bundled photo, else null', () => {
+  it('a row the verified view does not list is not shown: the bundled photo, or the character placeholder', async () => {
+    state.row = row();
+    state.unverified = true;
+    expect((await getSeriesImage('one-piece'))!.source).toBe('bundled');
+    state.row = row({ kind: 'character', slug: 'one-piece/luffy' });
+    expect(await getCharacterImage('one-piece/luffy')).toBeNull();
+  });
   it('the owner image comes first, with its focal point as numbers', async () => {
     state.row = row();
     const img = await getSeriesImage('one-piece');

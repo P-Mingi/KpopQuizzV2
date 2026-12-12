@@ -6,14 +6,16 @@
 //                              the profile link and the passport section
 //   NET_CARDS_ADS              server, hub    the rewarded ad (ticket and grant routes)
 //   NEXT_PUBLIC_NET_CARDS_ADS  public, hub    the ad button, the binder banner, the consent banner (inlined at build)
-//   CARDS_AD_PACKS_PER_DAY     server         rewarded ads a Paris day, each gives 1 pack: the ONE cap of the ad, default 3, at most 20 (launch polish)
+//   CARDS_AD_REWARDS_PER_DAY   server         rewarded ads a Paris day, each gives 50 kept shards: the ONE cap of the ad, default 3, at most 20; unset, CARDS_AD_PACKS_PER_DAY is read
+//   CARDS_AD_REWARD            server         shards (default) or pack (the emergency lever, ad-reward.ts)
 //   CARDS_BONUS_PER_DAY        server         bonus packs a Paris day, default 3 until the owner rules (decision 1)
 //   CARDS_TIMER_PER_DAY        server         packs the timer adds a Paris day, default 40 (lot 3 A13)
 // kpopquiz.org never loads an ad script: every ads helper is false off the hub.
 
 import { flagOn, SITE_ID } from '@/lib/site/registry';
 
-import { ADS_PER_DAY_DEFAULT, ADS_PER_DAY_MAX, BONUS_PER_DAY_DEFAULT, TIMER_PACKS_PER_DAY } from './rules';
+import { adRewardsPerDay } from './ad-reward';
+import { BONUS_PER_DAY_DEFAULT, TIMER_PACKS_PER_DAY } from './rules';
 
 import type { SiteId } from '@/lib/site/types';
 
@@ -22,6 +24,7 @@ interface Env {
   readonly NET_CARDS_BRIDGES?: string | undefined;
   readonly NET_CARDS_ADS?: string | undefined;
   readonly NEXT_PUBLIC_NET_CARDS_ADS?: string | undefined;
+  readonly CARDS_AD_REWARDS_PER_DAY?: string | undefined;
   readonly CARDS_AD_PACKS_PER_DAY?: string | undefined;
   readonly CARDS_BONUS_PER_DAY?: string | undefined;
   readonly CARDS_TIMER_PER_DAY?: string | undefined;
@@ -40,6 +43,7 @@ function envOf(ctx: FlagCtx | undefined): Env {
       NET_CARDS_BRIDGES: process.env.NET_CARDS_BRIDGES,
       NET_CARDS_ADS: process.env.NET_CARDS_ADS,
       NEXT_PUBLIC_NET_CARDS_ADS: process.env.NEXT_PUBLIC_NET_CARDS_ADS,
+      CARDS_AD_REWARDS_PER_DAY: process.env.CARDS_AD_REWARDS_PER_DAY,
       CARDS_AD_PACKS_PER_DAY: process.env.CARDS_AD_PACKS_PER_DAY,
       CARDS_BONUS_PER_DAY: process.env.CARDS_BONUS_PER_DAY,
       CARDS_TIMER_PER_DAY: process.env.CARDS_TIMER_PER_DAY,
@@ -75,9 +79,9 @@ function intSetting(raw: string | undefined, fallback: number, max: number): num
   return Math.min(max, Number(raw));
 }
 
-/** Rewarded ads a Paris day, each worth 1 pack: CARDS_AD_PACKS_PER_DAY, default 3, 0 turns them off, at most 20. The one cap of the ad. */
+/** Rewarded ads a Paris day, each worth KC.AD_SHARDS kept shards: CARDS_AD_REWARDS_PER_DAY, else CARDS_AD_PACKS_PER_DAY, else 3; 0 turns them off, at most 20. The one cap of the ad. */
 export function adsPerDay(ctx?: FlagCtx): number {
-  return intSetting(envOf(ctx).CARDS_AD_PACKS_PER_DAY, ADS_PER_DAY_DEFAULT, ADS_PER_DAY_MAX);
+  return adRewardsPerDay(envOf(ctx));
 }
 
 /** Bonus packs a Paris day (CARDS_BONUS_PER_DAY, default 3, 0 turns them off, at most 20). */

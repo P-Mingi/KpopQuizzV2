@@ -197,7 +197,7 @@ export const getGroupComments = unstable_cache(
 // render read them from the database, one of the reads that failed in the bursts after a
 // deploy). A failed read throws and is not cached. A list, because a cache value is JSON.
 const getTeamUsernameList = unstable_cache(
-  async (): Promise<string[]> => [...(await teamUsernames())],
+  async (): Promise<string[]> => [...((await teamUsernames()) ?? [])],
   teamCacheKey(['db:ux-v1:p3:team-usernames:v1']),
   { revalidate: CACHE_TTL.stats, tags: ['community'] },
 );
@@ -207,7 +207,8 @@ const getTeamUsernameList = unstable_cache(
  *  getGroupComments' rows as they are. */
 export async function getGroupCommentsWithTeam(groupId: number): Promise<HubComment[]> {
   const [rows, team] = await Promise.all([getGroupComments(groupId), getTeamUsernameList()]);
-  return markTeamAuthors(rows, new Set(team));
+  // SEO-2 T-11: a cached list that came back as a non-array is "no team", never a throw in new Set().
+  return markTeamAuthors(rows, new Set(Array.isArray(team) ? team : []));
 }
 
 /** Pure: author.team on the rows whose author is in `team`. */

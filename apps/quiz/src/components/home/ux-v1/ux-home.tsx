@@ -33,14 +33,18 @@ const TOPICS_HREF = IS_KPOP ? '/groups' : '/series';
  * fail-soft (safeFetch): a failing read hides its section (min-gate), never the page,
  * and such a render is never kept in the page cache (render-health.ts, C3-003).
  */
-export async function UxHome({ head, afterHeader }: {
+export async function UxHome({ head, afterHeader, foot }: {
   head?: React.ReactNode;
+  /** SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (before the generations link on kpop). Absent: the tree as it was. */
+  foot?: React.ReactNode;
   /** A block right under the header, before the quiz of the day: the OtakuQuiz home passes its Surprise me there (TWINS row 1, A8),
    *  the kpopquiz.org home its own (CR-015). */
   afterHeader?: React.ReactNode;
 }): Promise<React.ReactElement> {
   const now = new Date();
   const health = new RenderHealth();
+  // SEO-2 T-02: the Kpopdle module (readDay, then the icons) starts with the health reads, not after them. loadKpopdleHome catches its own errors, so a failed health read leaves no unhandled rejection.
+  const kpopdlePromise = loadKpopdleHome();
   const [qotd, groups, community, band] = await Promise.all([
     health.read('qotd', getHomeQotd(now), null),
     health.read('groups', getHomeGroups(), { groups: [], visibleGroups: 0 }),
@@ -55,7 +59,7 @@ export async function UxHome({ head, afterHeader }: {
   // P5 (CR-025), link 10: on the OtakuQuiz build the same place holds the Daily games module instead (the two loaders are closed on the other site, so each build gets at most one).
   // Owner, 2026-11-23: "Put the daily game and daily quiz side by side". On kpopquiz.org the Kpopdle card sits next to the quiz of the day (p1-today:
   // two columns from 761px, the owner's "same row"; on a phone the quiz of the day is the header chip); the OtakuQuiz Daily games module keeps its place under Continue playing.
-  const kpopdle = await loadKpopdleHome();
+  const kpopdle = await kpopdlePromise;
   const animeDaily = kpopdle ? null : await loadAnimeDailyHome();
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): the KpopCards banner rides in the quiz-of-the-day slot, right under it, with a
   // gap above it (owner, 2026-11-23: the banner touched the quiz of the day). Null while off: the row is today's.
@@ -63,6 +67,14 @@ export async function UxHome({ head, afterHeader }: {
   const qotdOnly = qotd ? <QotdRow qotd={qotd} /> : null;
   const today = qotdOnly && kpopdle ? <div className="p1-today">{qotdOnly}{kpopdle}</div> : (qotdOnly ?? kpopdle);
   const qotdRow = cardsHome ? <>{today}<div className="p1-cards">{cardsHome}</div></> : today;
+
+  // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
+  const generationsNote = (
+    <p className="p1-note p1-gen">
+      <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name="arrow" size="sm" /></Link>{' '}
+      Which era each group belongs to, with sources.
+    </p>
+  );
 
   return (
     <UxPage width="wide" className="p1-home">
@@ -97,7 +109,7 @@ export async function UxHome({ head, afterHeader }: {
       ) : null}
 
       {lists.trending.length > 0 ? (
-        <section className="ux-sec ux-sec-lg" aria-labelledby="p1-trend-h">
+        <section className="ux-sec ux-sec-lg p1-trend-sec" aria-labelledby="p1-trend-h">
           <SectionHeader id="p1-trend-h" icon="flame" title="Trending this week" action={{ href: '/quizzes/popular-this-week', label: 'See all' }} />
           {/* Six cards as the live home (four in view at 1440 as the prototype, the
               rest in the same scrolling row, like the groups rail). v12: eight, in two
@@ -141,12 +153,7 @@ export async function UxHome({ head, afterHeader }: {
       {/* SEO Mission 2, part C: the generations hub, linked with its cluster anchor "K-pop generations" (Run O1: a kpop page, so
           kpop only). Owner, 2026-11-09: no longer a muted note under the groups, a real link at the foot of the home, right before the
           footer, in the link colour of "All N groups" (ux-lnk). Always rendered, like the community section above it. */}
-      {IS_KPOP ? (
-        <p className="p1-note p1-gen">
-          <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name="arrow" size="sm" /></Link>{' '}
-          Which era each group belongs to, with sources.
-        </p>
-      ) : null}
+      {IS_KPOP ? (foot ? <>{foot}{generationsNote}</> : generationsNote) : (foot ?? null)}
     </UxPage>
   );
 }

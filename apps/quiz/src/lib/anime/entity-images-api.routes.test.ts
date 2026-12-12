@@ -249,9 +249,13 @@ describe('every failure code of the routes reaches the UI in plain words', () =>
 });
 
 describe('what the display reads is what the admin wrote', () => {
+  /** What the owner's tick does in the database: the row is listed by the view of the verified pictures. */
+  const verifySeries = (slug: string): void => { (state.db as FakeDb).tables.entity_images_public = [{ site_id: 'anime', kind: 'series', slug }]; };
+
   it('the url and the 2x file of the answer are the paths the display builds from the row', async () => {
     const r = await upload({ kind: 'series', slug: 'death-note', file: await picture() });
     if (!r.ok) throw new Error(r.message);
+    verifySeries('death-note');
     const rows = await loadEntityImageRows(state.db as never);
     expect(rows).toHaveLength(1);
     const pic = ownerPictureOf(rows[0]!, SUPABASE);
@@ -262,9 +266,10 @@ describe('what the display reads is what the admin wrote', () => {
   });
 
   it('a focal point set in the admin is the object-position the display draws', async () => {
-    // A series picture: a character picture reaches the display only once its licence is verified (entity_images_public), which a fresh upload is not.
+    // A picture reaches the display only once its licence is verified (entity_images_public, BRAND-OG-1 fix A), which a fresh upload is not: the test ticks it.
     await upload({ kind: 'series', slug: 'death-note', file: await picture(700, 900) });
     await saveFocal(routedFetch(), { kind: 'series', slug: 'death-note', x: 20, y: 35 });
+    verifySeries('death-note');
     const rows = await loadEntityImageRows(state.db as never);
     expect(ownerPictureOf(rows[0]!, SUPABASE).position).toBe('20% 35%');
   });
