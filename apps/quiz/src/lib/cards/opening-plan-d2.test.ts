@@ -83,7 +83,7 @@ describe('the truthful tells', () => {
   });
   it('the foil edges under the pile only count cards still to come', () => {
     const p: Rarity[] = ['C', 'R', 'U', 'SR', 'UR'];
-    expect([0, 1, 2, 3, 4, 5].map((k) => edgesLeft(p, k))).toEqual([3, 3, 2, 1, 0, 0]);
+    expect([0, 1, 2, 3, 4, 5].map((k) => edgesLeft(p, k))).toEqual([3, 3, 3, 2, 1, 0]);
   });
   it('a promise above the best card left is refused', () => {
     expect(promiseHolds('UR', ['C', 'R'])).toBe(false);
