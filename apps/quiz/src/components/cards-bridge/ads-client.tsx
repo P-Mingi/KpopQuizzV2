@@ -2,19 +2,19 @@
 
 // Bunnyverse Cards, lane B: the ads layer in the browser (hub only; lane U places the components on /cards and /cards/binder). Everything starts from a
 // server-made AdsContext (lib/cards/ads-server.ts): a disabled context renders nothing and loads nothing. In the EEA, the UK and Switzerland (and
-// when the country is unknown) no ad request goes out before Google's certified CMP reports an answer (TCF v2).
+// when the country is unknown) no ad request goes out before Google's consent message reports an answer (TCF v2).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { withBasePath } from '@/lib/site/base-path';
-import { AD_INTRO_ODDS_LABEL, AD_INTRO_ODDS_PATH, adCopy, adLeftLine, adPersonalisation, cmpSrc, consentAllows, createRewardController, scriptAttributes } from '@/lib/cards/ads';
+import { AD_INTRO_ODDS_LABEL, AD_INTRO_ODDS_PATH, adCopy, adLeftLine, adPersonalisation, BANNER_WAIT_MS, bannerAttributes, bannerState, consentAllows, createRewardController, scriptAttributes } from '@/lib/cards/ads';
 
-import type { AdPersonalisation, AdsContext, RewardState, TcData } from '@/lib/cards/ads';
+import type { AdPersonalisation, AdsContext, BannerState, RewardState, TcData } from '@/lib/cards/ads';
 import type { AdReward } from '@/lib/cards/ad-reward';
 import type { AdClaimResult } from '@/lib/cards/types';
 
 type W = Window & {
-  adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number };
+  adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number; pauseAdRequests?: number };
   adBreak?: (o: unknown) => void;
   adConfig?: (o: unknown) => void;
   __tcfapi?: (cmd: string, v: number, cb: (d: TcData, ok: boolean) => void) => void;
@@ -28,18 +28,24 @@ function addScript(attrs: Record<string, string>): void {
   document.head.appendChild(s);
 }
 
-/** The one consent tool is Google's CMP (TCF v2), loaded on every visit of an ad-enabled page. `ok`: an ad request may go out (in the consent regions only
- *  once the CMP has an answer). `mode`: personalised only with the consent for purposes 1, 3 and 4 and no known minor, else non personalised. */
+/** The AdSense code is the one script of this layer, and it carries Google's certified consent message (TCF v2) by itself, once the owner published the
+ *  message in the AdSense console. It loads on every visit of an ad-enabled page, in every country (Google decides who sees a message), with every ad request
+ *  PAUSED in the consent regions until the visitor answered. `ok`: an ad request may go out. `mode`: personalised only with the consent for purposes 1, 3
+ *  and 4 and no known minor, else non personalised. No message published, or the script blocked: no answer ever comes and no ad is requested there. */
 export function useAdConsent(ctx: AdsContext): { ok: boolean; mode: AdPersonalisation } {
   const [ok, setOk] = useState(() => ctx.enabled && !ctx.consentRequired);
   const [mode, setMode] = useState<AdPersonalisation>('non_personalised');
   useEffect(() => {
-    if (!ctx.enabled) return;
+    const attrs = scriptAttributes(ctx);
+    if (!attrs) return;
     if (!ctx.consentRequired) setOk(true);
-    const src = cmpSrc(ctx);
-    if (src) addScript({ src });
-    let stop = false;
     const w = window as W;
+    // Before the script: non personalised, and paused where a consent is needed. useAdScript lifts both when the answer allows it.
+    const q = (w.adsbygoogle = w.adsbygoogle || []);
+    q.requestNonPersonalizedAds = 1;
+    if (ctx.consentRequired) q.pauseAdRequests = 1;
+    addScript(attrs);
+    let stop = false;
     const attach = (): boolean => {
       if (typeof w.__tcfapi !== 'function') return false;
       w.__tcfapi('addEventListener', 2, (tc, success) => {
@@ -56,24 +62,26 @@ export function useAdConsent(ctx: AdsContext): { ok: boolean; mode: AdPersonalis
   return { ok, mode };
 }
 
-/** Loads the ad script once consent allows, with the H5 bootstrap (adBreak and adConfig push to adsbygoogle). Returns true when loaded. */
+/** True once an ad may be asked for: the requests are resumed, and the H5 bootstrap is there (adBreak and adConfig push to adsbygoogle) when the owner has the
+ *  rewarded ads. A consent taken back pauses the requests again. */
 function useAdScript(ctx: AdsContext): boolean {
   const { ok: allowed, mode } = useAdConsent(ctx);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    if (!allowed) return;
-    const attrs = scriptAttributes(ctx);
-    if (!attrs) return;
     const w = window as W;
-    w.adsbygoogle = w.adsbygoogle || [];
-    // Non personalised unless Google's consent message said yes (and never for a known minor): set before the script, updated when the answer changes.
-    w.adsbygoogle.requestNonPersonalizedAds = mode === 'personalised' ? 0 : 1;
-    w.adBreak = w.adConfig = (o: unknown) => { (w.adsbygoogle as unknown[]).push(o); };
-    w.adConfig({ preloadAdBreaks: 'on' });
-    addScript(attrs);
+    const q = w.adsbygoogle;
+    if (!ctx.enabled || !q) return;
+    if (!allowed) { if (ctx.consentRequired) q.pauseAdRequests = 1; return; }
+    // Non personalised unless Google's consent message said yes (and never for a known minor): updated when the answer changes.
+    q.requestNonPersonalizedAds = mode === 'personalised' ? 0 : 1;
+    if (ctx.rewarded && !w.adBreak) {
+      w.adBreak = w.adConfig = (o: unknown) => { (w.adsbygoogle as unknown[]).push(o); };
+      w.adConfig({ preloadAdBreaks: 'on' });
+    }
+    q.pauseAdRequests = 0;
     setLoaded(true);
   }, [allowed, mode, ctx]);
-  return loaded;
+  return loaded && allowed;
 }
 
 async function post(path: string, body?: unknown): Promise<Response> {
@@ -83,7 +91,7 @@ async function post(path: string, body?: unknown): Promise<Response> {
   });
 }
 
-/** "Watch an ad, get 50 shards". Hidden with no publisher id, no consent, no ad available, or no ad left today. A press on the button never starts an ad: it opens
+/** "Watch an ad, get 50 shards". Hidden with no publisher id, no H5 Games Ads approval (ctx.rewarded), no consent, no ad available, or no ad left today. A press on the button never starts an ad: it opens
  *  the screen that says "Watch an ad, get 50 shards" (with the link to the odds), and only its own Watch button starts one (Google's rewarded rule: the player
  *  chooses). `onGranted` gets the answer of the claim. `onAvailable` says whether the button can play an ad now (the main button of the packs page reads it);
  *  `buttonRef` lets that main button press this one (which opens the same screen). */
@@ -102,9 +110,10 @@ export function RewardedAdButton({ ctx, onGranted, className, label, onAvailable
   cb.current = onGranted;
   const avail = useRef(onAvailable);
   avail.current = onAvailable;
-  useEffect(() => { avail.current?.(ctx.enabled && state !== 'hidden'); }, [ctx.enabled, state]);
+  const shown = loaded && ctx.rewarded === true && state !== 'hidden';
+  useEffect(() => { avail.current?.(shown); }, [shown]);
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !ctx.rewarded) return;
     const w = window as W;
     ctl.current = createRewardController({
       adBreak: (o) => { (w.adBreak as (x: unknown) => void)(o); },
@@ -123,13 +132,13 @@ export function RewardedAdButton({ ctx, onGranted, className, label, onAvailable
       onState: setState,
     });
     ctl.current.probe();
-  }, [loaded]);
+  }, [loaded, ctx.rewarded]);
   const opener = useRef<HTMLElement | null>(null);
   const open = useCallback(() => { opener.current = document.activeElement as HTMLElement | null; setIntro(true); }, []);
   // Esc, the scrim, "Not now" and the close button all land here: focus goes back to what opened the sheet.
   const close = useCallback(() => { setIntro(false); const o = opener.current; if (o) window.setTimeout(() => o.focus(), 0); }, []);
   const watch = useCallback(() => { setIntro(false); ctl.current?.agree(); void ctl.current?.click(); }, []);
-  if (!ctx.enabled || state === 'hidden') return null;
+  if (!ctx.enabled || !shown) return null;
   return (
     <>
       <button type="button" ref={buttonRef} className={className ?? 'ux-btn ux-btn-ghost'} disabled={state === 'busy'} onClick={open} data-testid="cards-ad-button">
@@ -183,20 +192,33 @@ export function AdIntro({ onWatch, onClose, left, cap, reward }: { onWatch: () =
   );
 }
 
-/** The one display banner of the binder pages. Never place it next to an Open button. Needs consent, a publisher id and a slot id. */
+/** The one display banner of the binder pages. Never place it next to an Open button. Needs consent, a publisher id and a slot id (NEXT_PUBLIC_CARDS_BANNER_SLOT),
+ *  and not H5 Games Ads. An empty unit takes no space and shows no label. */
 export function BinderBanner({ ctx }: { ctx: AdsContext }): React.ReactElement | null {
   const loaded = useAdScript(ctx);
   const pushed = useRef(false);
+  const unit = useRef<HTMLModElement>(null);
+  const [state, setState] = useState<BannerState>('waiting');
   useEffect(() => {
-    if (!loaded || pushed.current) return;
-    pushed.current = true;
-    try { ((window as W).adsbygoogle as unknown[]).push({}); } catch { /* no banner */ }
+    const ins = unit.current;
+    if (!loaded || !ins) return;
+    const read = (): void => setState(bannerState(ins.getAttribute('data-ad-status')));
+    const mo = new MutationObserver(read);
+    mo.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    read();
+    if (!pushed.current) {
+      pushed.current = true;
+      try { ((window as W).adsbygoogle as unknown[]).push({}); } catch { /* no banner */ }
+    }
+    const late = setTimeout(() => setState((s) => (s === 'waiting' ? 'empty' : s)), BANNER_WAIT_MS);
+    return () => { mo.disconnect(); clearTimeout(late); };
   }, [loaded]);
-  if (!loaded || !ctx.enabled || !ctx.client || !ctx.bannerSlot) return null;
+  const attrs = bannerAttributes(ctx);
+  if (!loaded || !attrs) return null;
   return (
-    <aside className="ad-banner" aria-label="Advertisement" data-testid="cards-banner">
+    <aside className="ad-banner" aria-label="Advertisement" data-testid="cards-banner" data-ad-state={state} hidden={state === 'empty'}>
       <span className="ad-banner-lbl" data-testid="cards-banner-label">Advertisement</span>
-      <ins className="adsbygoogle" style={{ display: 'block' }} data-ad-client={ctx.client} data-ad-slot={ctx.bannerSlot} data-ad-format="auto" data-full-width-responsive="true" />
+      <ins ref={unit} className="adsbygoogle" style={{ display: 'block' }} {...attrs} />
     </aside>
   );
 }

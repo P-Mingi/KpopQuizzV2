@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { adsContext, ATTR_UNDER_AGE, cmpSrc, consentAllows, createRewardController, scriptAttributes } from './ads';
+import { adsContext, ATTR_AGE_TREATMENT, ATTR_UNDER_AGE, bannerAttributes, bannerState, consentAllows, createRewardController, scriptAttributes } from './ads';
 
 import type { RewardBreak, RewardState } from './ads';
 
@@ -19,7 +19,7 @@ describe('context', () => {
     expect(adsContext(ENV, 'FR', 'anime').enabled).toBe(false);
     const off = adsContext({}, 'FR', 'hub');
     expect(scriptAttributes(off)).toBeNull();
-    expect(cmpSrc(off)).toBeNull();
+    expect(bannerAttributes(off)).toBeNull();
   });
   it('a bad banner slot is dropped, the rewarded button does not need it', () => {
     const c = adsContext({ ...ENV, NEXT_PUBLIC_CARDS_BANNER_SLOT: 'abc' }, 'FR', 'hub');
@@ -32,18 +32,40 @@ describe('context', () => {
       expect(u.knownMinor, String(c)).toBe(false);
       const a = scriptAttributes(u)!;
       expect(ATTR_UNDER_AGE in a, String(c)).toBe(false);
-      expect(Object.keys(a).some((k) => /child|teen|under-age/.test(k)), String(c)).toBe(false);
+      expect([...Object.keys(a), ...Object.keys(bannerAttributes(u)!)].some((k) => /child|teen|under-age|age-treatment/.test(k)), String(c)).toBe(false);
     }
     const minor = adsContext(ENV, 'JP', 'hub', { knownMinor: true });
     expect(minor.knownMinor).toBe(true);
+    // Both age tags on the H5 script tag (Google applies the most conservative one), the current one on the banner unit ("in every tag").
+    expect(scriptAttributes(minor)![ATTR_AGE_TREATMENT]).toBe('1');
     expect(scriptAttributes(minor)![ATTR_UNDER_AGE]).toBe('1');
+    expect(bannerAttributes(minor)![ATTR_AGE_TREATMENT]).toBe('1');
     expect(scriptAttributes(adsContext(ENV, 'JP', 'hub'))!.src).toBe('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456');
   });
-  it('the unconfirmed names stay in one place each, listed for the owner', async () => {
-    const { UNCONFIRMED_FOR_OWNER } = await import('./ads');
+  // Until 2026-12-12 three names were listed for the owner as unconfirmed. They are now read on Google's pages (the addresses are in the header of ads.ts).
+  it('the names Google documents, each in one place', async () => {
     const src = (await import('node:fs')).readFileSync('src/lib/cards/ads.ts', 'utf8');
-    expect(UNCONFIRMED_FOR_OWNER).toEqual(['data-tag-for-under-age-of-consent', 'data-adbreak-test', 'https://fundingchoicesmessages.google.com/i/']);
-    for (const v of UNCONFIRMED_FOR_OWNER) expect(src.split(`'${v}'`).length - 1, v).toBe(1);
+    for (const v of ['data-tag-for-age-treatment', 'data-tag-for-under-age-of-consent', 'data-adbreak-test']) expect(src.split(`'${v}'`).length - 1, v).toBe(1);
+    expect(ATTR_AGE_TREATMENT).toBe('data-tag-for-age-treatment');
+    expect(scriptAttributes(adsContext({ ...ENV, NEXT_PUBLIC_CARDS_ADS_TEST: '1' }, 'US', 'hub'))!['data-adbreak-test']).toBe('on');
+    expect('data-adbreak-test' in scriptAttributes(adsContext(ENV, 'US', 'hub'))!).toBe(false);
+    for (const page of ['answer/9955214', 'answer/9009582', 'answer/9042142', 'answer/10762946', 'funding-choices/fc-api-docs']) expect(src, page).toContain(page);
+  });
+  it('the binder banner: the slot of NEXT_PUBLIC_CARDS_BANNER_SLOT and nothing else is needed, approval of H5 Games Ads included', () => {
+    const c = adsContext(ENV, 'US', 'hub');
+    expect(c.rewarded).toBe(false);
+    expect(bannerAttributes(c)).toEqual({ 'data-ad-client': 'ca-pub-1234567890123456', 'data-ad-slot': '1234567890', 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' });
+    expect(bannerAttributes(adsContext({ ...ENV, NEXT_PUBLIC_CARDS_BANNER_SLOT: '' }, 'US', 'hub'))).toBeNull();
+    expect(bannerAttributes(adsContext({ ...ENV, NEXT_PUBLIC_CARDS_ADS_TEST: '1' }, 'US', 'hub'))!['data-adtest']).toBe('on');
+  });
+  it('an empty unit is hidden: unfilled and unfill-optimized are empty, filled shows, no answer waits', () => {
+    expect([null, 'filled', 'unfilled', 'unfill-optimized'].map(bannerState)).toEqual(['waiting', 'filled', 'empty', 'empty']);
+  });
+  it('the rewarded ad needs the owner\'s word that Google approved H5 Games Ads (CARDS_H5_ADS), on top of the ad flags', () => {
+    expect(adsContext({ ...ENV, CARDS_H5_ADS: '1' }, 'US', 'hub').rewarded).toBe(true);
+    for (const v of [undefined, '', '0', 'no']) expect(adsContext({ ...ENV, CARDS_H5_ADS: v }, 'US', 'hub').rewarded, String(v)).toBe(false);
+    expect(adsContext({ CARDS_H5_ADS: '1' }, 'US', 'hub').rewarded).toBe(false);
+    expect(adsContext({ ...ENV, CARDS_H5_ADS: '1' }, 'US', 'kpop').rewarded).toBe(false);
   });
   it('consent regions: EEA, UK, Switzerland and an unknown country need the CMP; the US and Japan do not', () => {
     for (const c of ['FR', 'DE', 'NO', 'IS', 'GB', 'CH', null]) expect(adsContext(ENV, c, 'hub').consentRequired, String(c)).toBe(true);
@@ -81,6 +103,42 @@ describe('rewarded flow', () => {
     expect(s.states).toEqual(['hidden']);
     expect(s.ticket).not.toHaveBeenCalled();
     expect(s.grant).not.toHaveBeenCalled();
+  });
+  it('H5 Games Ads not approved, or no ad: whatever status Google answers (notReady, noAdPreloaded and the others), the button stays hidden, no ticket, no grant, no loop', () => {
+    for (const breakStatus of ['notReady', 'noAdPreloaded', 'timeout', 'error', 'frequencyCapped', 'ignored', 'invalid', 'other', undefined]) {
+      const s = setup();
+      s.c.probe();
+      s.brk.adBreakDone(breakStatus === undefined ? {} : { breakStatus });
+      expect(s.states, String(breakStatus)).toEqual(['hidden']);
+      expect(s.adBreak, String(breakStatus)).toHaveBeenCalledTimes(1);
+      expect(s.ticket).not.toHaveBeenCalled();
+      expect(s.grant).not.toHaveBeenCalled();
+    }
+  });
+  it('Google never answers, or the API throws: nothing is ever offered, and a press does nothing', async () => {
+    const silent = setup();
+    silent.c.probe();
+    silent.c.agree();
+    await silent.c.click();
+    expect(silent.states).toEqual([]);
+    expect(silent.ticket).not.toHaveBeenCalled();
+    const states: RewardState[] = [];
+    const broken = createRewardController({ adBreak: () => { throw new Error('blocked'); }, ticket: async () => 't', grant: async () => undefined, onState: (x) => states.push(x) });
+    expect(() => broken.probe()).not.toThrow();
+    expect(states).toEqual(['hidden']);
+  });
+  it('an ad that fails while showing (error, timeout: neither viewed nor dismissed) gives nothing and the button looks for the next one, never stuck', async () => {
+    const s = setup();
+    s.c.probe();
+    s.brk.beforeReward(vi.fn());
+    s.c.agree();
+    await s.c.click();
+    expect(s.states.at(-1)).toBe('busy');
+    s.brk.adBreakDone({ breakStatus: 'error' });
+    expect(s.grant).not.toHaveBeenCalled();
+    expect(s.adBreak).toHaveBeenCalledTimes(2);
+    s.brk.adBreakDone({ breakStatus: 'noAdPreloaded' });
+    expect(s.states.at(-1)).toBe('hidden');
   });
   it('an ad is offered: ready; click takes a ticket, then shows; adViewed grants once with that ticket', async () => {
     const s = setup();
