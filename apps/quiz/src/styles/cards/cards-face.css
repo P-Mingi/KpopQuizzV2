@@ -49,6 +49,7 @@
 /* the info back of the card page: the printed back (CardBack) sits under the facts, dimmed, so the text keeps its contrast */
 .bvc .d-back .kb-backart{position:absolute;inset:0;z-index:0;pointer-events:none}
 .bvc .d-back .kb-backart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,30,.78),rgba(14,9,30,.9))}
+.bvc .d-back .kb-backart .bk-word,.bvc .d-back .kb-backart .bk-set{display:none}
 .bvc .d-back .kb-backart .cback{position:absolute;inset:0;width:100%;height:auto}
 .bvc .d-back.kb > :not(.kb-backart){position:relative;z-index:1}
 .bvc .cback *,.bvc .cback *::before,.bvc .cback *::after{box-sizing:border-box}
