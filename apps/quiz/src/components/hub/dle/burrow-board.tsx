@@ -290,6 +290,21 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
           </details>
         </aside>
       </div>
+
+      {/* BUNNYVERSE-CONTENT-1 (AdSense low value content): the rules of each daily game as plain visible text, the same sentences as the page of the game (lib/dle/copy.ts how1 and how2, English and French), in the server HTML. */}
+      <div className="hub-dle-guide">
+        {builtGames().filter((g) => !g.series).map((g) => {
+          const w = gameCopy(g.id, locale);
+          return (
+            <section key={g.id} aria-labelledby={`dle-how-${g.id}`}>
+              <h2 id={`dle-how-${g.id}`}>{w.howTitle}</h2>
+              <p>{w.how1}</p>
+              <p>{w.how2}</p>
+              <p><a href={withBasePath(localePath(g.path, locale))}>{g.brand}</a></p>
+            </section>
+          );
+        })}
+      </div>
     </main>
   );
 }
