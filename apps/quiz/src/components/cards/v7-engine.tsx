@@ -303,7 +303,7 @@ export class Engine {
       + `<div class="v7-holdring">${Array.from({ length: 20 }, (_, k) => `<i style="transform:rotate(${k * 18}deg) translateY(-28px)"></i>`).join('')}</div>`;
     this.mountPack3D(z, W, title);
     this.n.scene.appendChild(z);
-    Object.assign(this.R, { zone: z, float: $('.v7-p3', z), front: $('.v7-p3', z), shadow: el('div'), refl: el('div'), ring: $('.holdring', z), halo: $('.halo', z) });
+    Object.assign(this.R, { zone: z, float: z.querySelector('.v7-p3'), front: z.querySelector('.v7-p3'), shadow: el('div'), refl: el('div'), ring: $('.holdring', z), halo: $('.halo', z) });
     this.R.ringDots = $$('.holdring i', z);
     this.R.foils = [];
     this.buildTray();
