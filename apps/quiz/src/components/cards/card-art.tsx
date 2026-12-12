@@ -2,6 +2,8 @@
 // Server-safe: no hook, no state. The finishes (silver keyline, spotlight beams, holo film, era, gold foil, full art) are CSS, in
 // styles/cards/cards-art.css, keyed by the classes ed-* and k-*. A card with a photo (an idol or a group) shows it as a cover crop at its
 // focal point; a card without one (an event, a subject whose photo is not readable) keeps the drawn figure.
+import '@/styles/cards/cards-face.css';
+
 import { RARITY_LABEL } from '@/lib/cards/rules';
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
@@ -29,11 +31,18 @@ export function CardsSprite(): React.ReactElement {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
+        {/* The ladder gems: the Stage steel, the Gold ingot and the Full Art prism, on the dark plate and on the light sheet. */}
+        <linearGradient id="bvc-gg-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B8FFE2" /><stop offset=".55" stopColor="#4BE3A3" /><stop offset="1" stopColor="#1E9E6C" /></linearGradient>
+        <linearGradient id="bvc-gg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF3C4" /><stop offset=".5" stopColor="#F2C24E" /><stop offset="1" stopColor="#B07A12" /></linearGradient>
+        <linearGradient id="bvc-gg-prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FF8CB8" /><stop offset=".3" stopColor="#FFD37A" /><stop offset=".55" stopColor="#9CF7B6" /><stop offset=".78" stopColor="#8FD8FF" /><stop offset="1" stopColor="#C9A6FF" /></linearGradient>
+        <linearGradient id="bvc-gg-gold-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E8B21C" /><stop offset="1" stopColor="#9A6500" /></linearGradient>
+        <linearGradient id="bvc-gg-prism-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E8457A" /><stop offset=".35" stopColor="#D98A00" /><stop offset=".6" stopColor="#12A877" /><stop offset=".8" stopColor="#2F80ED" /><stop offset="1" stopColor="#9B59D9" /></linearGradient>
         <symbol id="bvc-g-C" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /></symbol>
         <symbol id="bvc-g-U" viewBox="0 0 24 24"><path d="M12 3.5l7.5 8.5-7.5 8.5L4.5 12z" /></symbol>
         <symbol id="bvc-g-R" viewBox="0 0 24 24"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></symbol>
         <symbol id="bvc-g-SR" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></symbol>
-        <symbol id="bvc-g-UR" viewBox="0 0 24 24"><path d="M3.5 18.5h17l-1.4-10-4.6 4.2L12 5.5l-2.5 7.2-4.6-4.2zM4 20h16v1.5H4z" /></symbol>
+        {/* Gold: the faceted ingot (D2: the crown is retired everywhere; "Golden pack" keeps its name). */}
+        <symbol id="bvc-g-UR" viewBox="0 0 24 24"><path d="M7.3 6.2h9.4l2.9 4.9H4.4z" /><path d="M3.9 12.4h16.2l1.9 6.2H2z" /></symbol>
         <symbol id="bvc-g-L" viewBox="0 0 24 24"><path d="M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9zM18.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" /></symbol>
         {/* the icons of the v6 prototype, ids prefixed bvc-i- */}
         <symbol id="bvc-i-pack" viewBox="0 0 24 24"><path d="M7 3h10l1 3v13l-1 2H7l-1-2V6z" /><path d="M6 7h12M6 17h12" /></symbol>
