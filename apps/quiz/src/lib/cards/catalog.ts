@@ -33,6 +33,14 @@ interface PhotoRow {
   source_path: string | null; file_focal_x: number | null; file_focal_y: number | null; small_2x: boolean;
   /** Lot 7 (file 118): the cards of the photo (null reads as 2), the parts its files were cut for (null reads as 2) and whether the panorama file exists. Absent before 118. */
   parts?: number | null; file_parts?: number | null; file_pano?: boolean | null;
+  /** The day the photo was taken (001-schema.sql, already read by select('*')). Only its YEAR leaves the server (photoYearOf). */
+  event_date?: string | null;
+}
+/** CARDS-DESIGN-2: the year of a photo for the Era plate, from the year part of event_date; a missing, malformed or out of range date gives null (the plate then shows the debut year). The full date never leaves this function. */
+export function photoYearOf(date: string | null | undefined): number | null {
+  const m = typeof date === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(date) : null;
+  const y = m ? Number(m[1]) : NaN;
+  return y >= 1990 && y <= 2100 ? y : null;
 }
 /** Lot 7: a row of cards_panoramas (file 118). */
 export interface PanoramaRow { pano_no: number; num: string; entity_id: string; rarity: Rarity; edition: Edition; photo_id: number | null; parts: number; first_card?: number }
@@ -180,6 +188,7 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
       n: c.card_no, num: c.num, entity: c.entity_id, kind: e.kind, rarity: c.rarity, edition: c.edition, name: e.name,
       group: e.group_id ? (ent.get(e.group_id)?.name ?? null) : e.kind === 'group' ? e.name : null,
       debutYear: e.debut_year, ...(typeof e.end_year === 'number' ? { endYear: e.end_year } : {}), photo: credit,
+      ...(p && photoYearOf(p.event_date) !== null ? { photoYear: photoYearOf(p.event_date) } : {}),
       image: p ? cardImage(p, base, c) : null,
       // pairN stays for a photo in 2 cards (the other half); a photo in 3 has none (setNs says every part).
       ...(part !== 0 ? { part, pairN: parts === 2 && part <= 2 ? (halves.get(`${c.entity_id}|${c.rarity}|${part === 1 ? 2 : 1}`) ?? null) : null, parts, setNs: setOf(c.entity_id, c.rarity, parts), ...(pr ? { pano: pr.pano_no } : {}) } : {}),
