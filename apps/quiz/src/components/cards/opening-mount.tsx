@@ -39,7 +39,7 @@ interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; ext
 
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
-  const { status, api, kc, catalog, toast, now } = c;
+  const { status, api, kc, catalog, toast } = c;
   const router = useRouter();
   const signIn = useSignIn();
   const [dealt, setDealt] = useState<Dealt | null>(null);
@@ -96,7 +96,7 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
     const golden = dealt ? dealt.extra.golden === true : w?.golden.next === true;
     if (spec.kind === 'daily') return packLook({ daily: w ? (() => { const p = paletteFor(`group:${w.daily.group.name}`); return { name: w.daily.group.name, a: p.a, c: p.c }; })() : null, golden });
     return packLook({ theme: spec.kind === 'theme' ? spec.theme : 'all', golden });
-  }, [spec, catalog, now, w?.golden.next, dealt]);
+  }, [spec, w, dealt]);
 
   if (!dealt) return <div className="wrap page" aria-busy="true"><p className="lede" role="status">Getting your pack.</p></div>;
   // `look` and `packs` are the opening's extra props (see scratchpad B-mounts.md); the existing ones are cards, source, onClose and demo.
