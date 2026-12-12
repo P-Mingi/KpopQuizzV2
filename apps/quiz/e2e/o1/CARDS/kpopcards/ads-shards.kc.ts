@@ -5,10 +5,11 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { runAxe } from '../../../ux-v1/helpers/a11y';
 
 // ADS-READY-1, lane B: the screens A01 to A04 of the board "au-a01-a04-ad-shards" (an ad gives 50 kept shards), on the development fixture of the hub, at 1280 and
-// 390, with reduced motion and axe. NO real request goes to Google: the ad script and the consent script are answered by a local stub, and the ticket and the claim
+// 390, with reduced motion and axe. NO real request goes to Google: the ad script (it carries the consent message, so its stub answers __tcfapi too) is a local stub, and the ticket and the claim
 // routes (the fake RPC of PLAN-auction 5.2) are answered here. Run (from apps/quiz), with the fixture dev server and the ad flags on, see the README of this folder:
 //   KC_BASE_URL=http://127.0.0.1:3171 ./node_modules/.bin/playwright test -c e2e/o1/CARDS/playwright.kpopcards.config.ts ads-shards
-// The binder banner test also needs a fake slot on the server, NEXT_PUBLIC_CARDS_BANNER_SLOT=1234567890 (without it the banner is never drawn and the test fails).
+// The server also needs CARDS_H5_ADS=1 (H5 Games Ads approved: without it no rewarded ad is offered and the A tests fail) and a fake slot for the binder banner,
+// NEXT_PUBLIC_CARDS_BANNER_SLOT=1234567890 (without it the banner is never drawn and the test fails).
 const BASE = process.env.KC_BASE_URL || 'http://127.0.0.1:3171';
 const OUT = process.env.ADS_CAPTURES || '';
 const T = '4c1f3e0a-6a5b-4d0f-9d79-0a8c2f1e7b11';
@@ -16,9 +17,10 @@ const VPS = [{ n: '1280', width: 1280, height: 860 }, { n: '390', width: 390, he
 
 /** The fake ad unit: the adsbygoogle queue answers a rewarded break the way Google does (beforeReward, then adViewed and adBreakDone once the ad is shown). */
 const AD_STUB = `(function(){var q=window.adsbygoogle=window.adsbygoogle||[];window.__adStub={shown:0,breaks:0};
-function h(o){if(!o||o.type!=='reward')return;window.__adStub.breaks++;setTimeout(function(){o.beforeReward(function(){window.__adStub.shown++;setTimeout(function(){o.adViewed();o.adBreakDone({breakStatus:'viewed'});},120);});},0);}
-var old=q.slice();q.push=function(o){h(o);return Array.prototype.push.call(q,o);};old.forEach(h);})();`;
-const CMP_STUB = `window.__tcfapi=function(c,v,cb){cb({gdprApplies:false,eventStatus:'tcloaded',purpose:{consents:{}}},true);};`;
+function unit(){var i=document.querySelector('ins.adsbygoogle:not([data-ad-status])');if(i)i.setAttribute('data-ad-status',window.__adFill||'filled');}
+function h(o){if(o&&!o.type&&!o.preloadAdBreaks){setTimeout(unit,0);return;}if(!o||o.type!=='reward')return;window.__adStub.breaks++;setTimeout(function(){o.beforeReward(function(){window.__adStub.shown++;setTimeout(function(){o.adViewed();o.adBreakDone({breakStatus:'viewed'});},120);});},0);}
+var old=q.slice();q.push=function(o){h(o);return Array.prototype.push.call(q,o);};old.forEach(h);
+window.__tcfapi=function(c,v,cb){window.__tcf=cb;if(!window.__gdpr)cb({gdprApplies:false,eventStatus:'tcloaded',purpose:{consents:{}}},true);};})();`;
 
 type Claim = { status: number; body: unknown };
 const GRANTED: Claim = { status: 200, body: { granted: true, replayed: false, shards: 170, shardsKept: 50 } };
@@ -29,7 +31,6 @@ async function arm(page: Page, claim: Claim = GRANTED): Promise<{ google: string
     const u = r.request().url();
     seen.google.push(u);
     if (/pagead2\.googlesyndication\.com/.test(u)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: AD_STUB });
-    if (/fundingchoicesmessages\.google\.com/.test(u)) return r.fulfill({ status: 200, contentType: 'application/javascript', body: CMP_STUB });
     return r.abort();
   });
   await page.route('**/api/cards/ad/ticket', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ticket: T }) }));
@@ -92,7 +93,7 @@ for (const vp of VPS) {
       }
       expect(seen.claims).toEqual([]);
       // Every request that left the page for another host went to the stub.
-      expect(seen.google.every((u) => /pagead2\.googlesyndication\.com|fundingchoicesmessages\.google\.com/.test(u) || !/google|gstatic|doubleclick/.test(u))).toBe(true);
+      expect(seen.google.every((u) => /pagead2\.googlesyndication\.com/.test(u) || !/google|gstatic|doubleclick/.test(u))).toBe(true);
     });
 
     test(`A01 states: signed out, last ad of the day, none left, no ad available (${vp.n})`, async ({ page }) => {
@@ -272,7 +273,39 @@ for (const vp of VPS) {
       await expect(box.locator('button, a')).toHaveCount(0);
       await page.evaluate(() => { window.scrollTo(0, document.querySelector('#pg-prev')!.getBoundingClientRect().top + window.scrollY - 360); });
       await shot(page, 'binder-banner', vp);
-      expect(seen.google.every((u) => /pagead2\.googlesyndication\.com|fundingchoicesmessages\.google\.com/.test(u) || !/google|gstatic|doubleclick/.test(u))).toBe(true);
+      expect(seen.google.every((u) => /pagead2\.googlesyndication\.com/.test(u) || !/google|gstatic|doubleclick/.test(u))).toBe(true);
+    });
+
+    test(`binder banner: an unfilled unit leaves no box and no "Advertisement" (${vp.n})`, async ({ page }) => {
+      await arm(page);
+      await page.addInitScript(() => { (window as unknown as { __adFill: string }).__adFill = 'unfilled'; });
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(`${BASE}/kpopcards/collection?kcads=2`, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByTestId('cards-banner')).toHaveAttribute('data-ad-state', 'empty', { timeout: 90_000 });
+      await expect(page.getByTestId('cards-banner')).toBeHidden();
+      await expect(page.getByTestId('cards-banner-label')).toBeHidden();
+    });
+
+    test(`Europe: the ad script loads paused, nothing is asked for before the answer, a yes starts the banner (${vp.n})`, async ({ browser }) => {
+      const context = await browser.newContext({ extraHTTPHeaders: { 'x-vercel-ip-country': 'FR' }, viewport: { width: vp.width, height: vp.height } });
+      const page = await context.newPage();
+      type W = { adsbygoogle?: { pauseAdRequests?: number; requestNonPersonalizedAds?: number }; __tcf?: (tc: unknown, ok: boolean) => void; __gdpr?: boolean };
+      const seen = await arm(page);
+      await page.addInitScript(() => { (window as unknown as W).__gdpr = true; });
+      await page.goto(`${BASE}/kpopcards/collection?kcads=2`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => typeof (window as unknown as W).__tcf === 'function', undefined, { timeout: 90_000 });
+      const read = (): Promise<[number | undefined, number | undefined]> => page.evaluate(() => { const q = (window as unknown as W).adsbygoogle; return [q?.pauseAdRequests, q?.requestNonPersonalizedAds] as [number | undefined, number | undefined]; });
+      expect(await read()).toEqual([1, 1]);
+      await expect(page.getByTestId('cards-banner')).toHaveCount(0);
+      const answer = (yes: boolean): Promise<void> => page.evaluate((y) => { (window as unknown as W).__tcf!({ gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: y ? { '1': true, '3': true, '4': true } : {} } }, true); }, yes);
+      await answer(false);
+      expect(await read()).toEqual([1, 1]);
+      await expect(page.getByTestId('cards-banner')).toHaveCount(0);
+      await answer(true);
+      await expect(page.getByTestId('cards-banner')).toBeVisible();
+      expect(await read()).toEqual([0, 0]);
+      expect(seen.google.some((u) => /fundingchoices/.test(u))).toBe(false);
+      await context.close();
     });
 
     test(`A04 the main button and the craft refusal with kept shards (${vp.n})`, async ({ page }) => {
