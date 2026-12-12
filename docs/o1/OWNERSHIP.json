@@ -60,6 +60,7 @@
     "docs/o1/*.txt",
     "docs/o1/*.tsv",
     "docs/o1/reports/RELEASE-1.md",
+    "docs/o1/reports/HOTFIX-1.md",
     "!docs/o1/REPORT.md",
     "docs/o1/briefs/**",
     "docs/o1/reviews/**",
@@ -580,6 +581,7 @@
   "INSTA": [
     "apps/quiz/src/**",
     "apps/quiz/scripts/insta/**",
+    "apps/quiz/scripts/trace-guard.mts",
     "apps/quiz/public/insta/**",
     "apps/quiz/e2e/o1/INSTA/**",
     "docs/insta/**",
