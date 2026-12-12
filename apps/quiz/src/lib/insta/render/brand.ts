@@ -2,17 +2,33 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// One literal constant per file and one read per constant (HOTFIX-1): readFileSync(ART[id]) is a path the bundler cannot resolve, so it traced the whole project,
+// apps/quiz/package.json ("type": "module") included, and every page that shared a function with the renderer answered 500 (ERR_REQUIRE_ESM).
+const RABBIT_WHITE_STARS = join(process.cwd(), 'public', 'insta', 'art', 'rabbit-white-stars.png');
+const RABBIT_PINK_TILE = join(process.cwd(), 'public', 'insta', 'art', 'rabbit-pink-tile.png');
+const MASCOT_DEFAULT = join(process.cwd(), 'public', 'insta', 'art', 'mascot-default.png');
+const MASCOT_CELEBRATE = join(process.cwd(), 'public', 'insta', 'art', 'mascot-celebrate.png');
+const MASCOT_THINK = join(process.cwd(), 'public', 'insta', 'art', 'mascot-think.png');
+
 const ART = {
-  'rabbit-white-stars': join(process.cwd(), 'public', 'insta', 'art', 'rabbit-white-stars.png'),
-  'rabbit-pink-tile': join(process.cwd(), 'public', 'insta', 'art', 'rabbit-pink-tile.png'),
-  'mascot-default': join(process.cwd(), 'public', 'insta', 'art', 'mascot-default.png'),
-  'mascot-celebrate': join(process.cwd(), 'public', 'insta', 'art', 'mascot-celebrate.png'),
-  'mascot-think': join(process.cwd(), 'public', 'insta', 'art', 'mascot-think.png'),
+  'rabbit-white-stars': RABBIT_WHITE_STARS,
+  'rabbit-pink-tile': RABBIT_PINK_TILE,
+  'mascot-default': MASCOT_DEFAULT,
+  'mascot-celebrate': MASCOT_CELEBRATE,
+  'mascot-think': MASCOT_THINK,
 } as const;
 
 export type ArtId = keyof typeof ART;
 export const ART_IDS = Object.keys(ART) as ArtId[];
 export const ART_FILES: Readonly<Record<ArtId, string>> = ART;
+
+const READ: Readonly<Record<ArtId, () => Buffer>> = {
+  'rabbit-white-stars': () => readFileSync(RABBIT_WHITE_STARS),
+  'rabbit-pink-tile': () => readFileSync(RABBIT_PINK_TILE),
+  'mascot-default': () => readFileSync(MASCOT_DEFAULT),
+  'mascot-celebrate': () => readFileSync(MASCOT_CELEBRATE),
+  'mascot-think': () => readFileSync(MASCOT_THINK),
+};
 
 const memo = new Map<ArtId, string>();
 
@@ -20,7 +36,7 @@ const memo = new Map<ArtId, string>();
 export function artDataUri(id: ArtId): string {
   let hit = memo.get(id);
   if (!hit) {
-    hit = `data:image/png;base64,${readFileSync(ART[id]).toString('base64')}`;
+    hit = `data:image/png;base64,${READ[id]().toString('base64')}`;
     memo.set(id, hit);
   }
   return hit;
