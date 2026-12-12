@@ -38,8 +38,9 @@ export function luminance(c: Rgb): number {
 export function deriveColorway(base: string): Colorway {
   let c = parse(base);
   // a very pale colour prints as a bone-coloured film with dark type, any other colour as a film with white type
-  const pale = luminance(c) > 0.55;
-  if (!pale && luminance(c) > 0.2) c = mix(c, BLACK, 0.22);
+  const pale = luminance(c) > 0.25;
+  // a colour that keeps white type is darkened until the contrast of white on it is 4.5 or more (luminance 0.18 or less)
+  for (let i = 0; !pale && luminance(c) > 0.18 && i < 12; i++) c = mix(c, BLACK, 0.1);
   const body = c;
   const type = pale ? '#16131C' : '#FFFFFF';
   return {

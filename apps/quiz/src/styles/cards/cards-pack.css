@@ -124,3 +124,20 @@
 /* one soft shadow on the floor, the only shadow of a pack */
 .bvc .kp-shadow{position:absolute;left:5%;width:90%;top:calc(100% + var(--H) * .035);height:calc(var(--H) * .07);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent);pointer-events:none}
 .bvc .kp.nofloor .kp-shadow{display:none}
+
+/* the print never overflows a narrow pack: a long group name is clipped, not wrapped */
+.bvc .kpf-print .ser{max-width:84cqw;overflow:hidden;text-overflow:ellipsis}
+
+/* ------------------------------------------------------------------ the lobby hand of packs (components/cards/pack-hand.tsx) */
+.bvc .kph{position:relative;width:100%;max-width:520px;margin:6px auto 0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bvc .kph:focus-visible{outline:2px solid var(--p2,#C55BFF);outline-offset:6px;border-radius:12px}
+.bvc .kph[aria-disabled="true"]{cursor:default}
+.bvc .kph-p{position:absolute;transform-origin:50% 100%}
+.bvc .kph-empty{opacity:.55}
+.bvc .kph-tag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);height:24px;padding:0 10px;display:inline-flex;align-items:center;border-radius:12px;background:#17151C;color:#fff;font:700 11.5px/1 var(--f-ui);letter-spacing:.04em;white-space:nowrap;z-index:30;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.bvc .kph-tag.g{top:-30px;transform:translateX(-50%) rotate(-5deg);background:#FBF6EA;color:#17130D;box-shadow:0 0 0 1px rgba(23,19,13,.3),0 4px 10px rgba(0,0,0,.14)}
+/* the small faces of "Choose your pack": the same printed pack, drawn once, still */
+.bvc .sp .sp-pack{position:relative;display:block;width:58px;height:97px;margin-bottom:4px;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.bvc .sp .sp-pack::before,.bvc .sp .sp-pack::after{content:none}
+@media (prefers-reduced-motion:reduce){.bvc button.sp:hover .sp-pack{transform:none}}
+.bvc.rm button.sp:hover .sp-pack{transform:none}
