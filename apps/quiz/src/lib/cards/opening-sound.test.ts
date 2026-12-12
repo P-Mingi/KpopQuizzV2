@@ -68,21 +68,22 @@ describe('the two switches are separate', () => {
 
 describe('the prefs store', () => {
   beforeEach(() => { resetPrefsForTest(); const mem = new Map<string, string>(); (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } }; });
-  it('both are on by default and are kept in local storage', () => {
-    expect(getPrefs()).toEqual({ sound: true, vibration: true });
-    setPref('sound', false);
-    resetPrefsForTest();
+  it('the sound is off by default, the vibration on, and a choice is kept in local storage', () => {
     expect(getPrefs()).toEqual({ sound: false, vibration: true });
+    setPref('sound', true);
+    resetPrefsForTest();
+    expect(getPrefs()).toEqual({ sound: true, vibration: true });
   });
   it('tells its listeners and the server sink, but the server\'s own values are not echoed back', () => {
     const seen: unknown[] = []; const sunk: unknown[] = [];
     subscribePrefs((p) => seen.push(p)); setPrefsSink((p) => sunk.push(p));
-    setPref('vibration', false); applyServerPrefs({ sound: false });
-    expect(seen).toHaveLength(2); expect(sunk).toEqual([{ sound: true, vibration: false }]);
+    setPref('vibration', false); applyServerPrefs({ sound: true });
+    expect(seen).toHaveLength(2); expect(sunk).toEqual([{ sound: false, vibration: false }]);
+    // the server never switches the sound on behind the player's back
     expect(getPrefs()).toEqual({ sound: false, vibration: false });
   });
-  it('a broken stored value falls back to on', () => {
+  it('a broken stored value falls back to the defaults', () => {
     (globalThis as { localStorage?: { setItem: (k: string, v: string) => void } }).localStorage!.setItem('kpopcards:prefs', '{nope');
-    expect(getPrefs()).toEqual({ sound: true, vibration: true });
+    expect(getPrefs()).toEqual({ sound: false, vibration: true });
   });
 });

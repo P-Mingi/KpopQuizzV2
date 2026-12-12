@@ -18,7 +18,7 @@ import { newKey } from '@/lib/kpopcards/registry';
 import { paletteFor } from '@/lib/cards/ui-palette';
 import { EDITION_RARITY } from '@/lib/cards/kc-editions';
 import { kcPath } from '@/lib/cards/kc-paths';
-import { THEMES, THEME_KEY, isThemeId, packLook, themeBy } from '@/lib/cards/kc-themes';
+import { THEMES, THEME_KEY, isThemeId, themeBy } from '@/lib/cards/kc-themes';
 import { whenLabel } from '@/lib/cards/kc-time';
 import { weekOf } from '@/lib/cards/kc-views';
 import { PERIOD_MS, RARITIES, RARITY_LABEL, SHARD_PACK_COST, nextParisMidnight } from '@/lib/cards/rules';
@@ -28,10 +28,12 @@ import { openAllCount, openAllLabel, timerLine } from '@/lib/cards/rhythm-view';
 
 import { CardFront, Gem, Ico } from './card-art';
 import { AD_GRANTED_EVENT } from './kc-shell';
+import { Pack3D } from './pack-3d';
+import { PackHand } from './pack-hand';
+import { groupInks, themeInks } from './pack-inks';
 import { useCards } from './cards-provider';
 import { PocketFoot } from './fav-star';
 import { flyReward } from './reward-fly';
-import { tilt } from './kc-tilt';
 import { OddsBox } from './odds-box';
 import { RhythmInviteCard } from './rhythm-invite';
 import { RhythmBelow } from './rhythm-lobby';
@@ -60,20 +62,6 @@ const QUIZ_ASIDE_DLE = 'Win: +1 pack';
 
 const SOURCE_LABEL: Record<string, string> = { stock: 'Pack', shards: 'Bought with shards', ad: 'Pack', bonus: 'Bonus pack', daily: 'Pack of the day', demo: 'Demo pack' };
 
-function PackFace({ c, title, golden, count = '5 CARDS' }: { c: readonly string[]; title: string; golden: boolean; count?: string }): { style: Vars; className: string; body: React.ReactElement } {
-  return {
-    style: { '--p1': c[0]!, '--p2': c[1]!, '--p3': c[2]! },
-    className: golden ? ' golden' : '',
-    body: (
-      <>
-        <span className="pk"><span className="pk-face" /><span className="pk-crimp t" /><span className="pk-crimp b" /></span>
-        <span className="pk-body"><span className="pk-word">Kpop<b>Cards</b></span><span className="pk-title">{title}</span></span>
-        <span className="pk-count">{count}</span>
-      </>
-    ),
-  };
-}
-
 /** `dailyGuest`: the group of today's pack of the day (server data, the same for everyone), for the signed-out visitor who has no wallet to read it from. */
 export interface LobbyProps { ads: AdsContext; odds: CatalogOdds | null; dailyGuest?: { slug: string; name: string } | null }
 
@@ -95,18 +83,15 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const ready = status === 'ready' && w !== null;
   const guest = status === 'guest';
   const [theme, setThemeState] = useState<string>('all');
-  const [swap, setSwap] = useState(0);
   const [adReady, setAdReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const adBtn = useRef<HTMLButtonElement | null>(null);
-  const packRef = useRef<HTMLButtonElement | null>(null);
   const [push, setPush] = useState<PushState>('unsupported');
   const [demoDone, setDemoDone] = useState(false);
   useEffect(() => { setDemoDone(demoUsed()); }, []);
 
   useEffect(() => { if (w) setThemeState(w.theme); else { try { const t = localStorage.getItem(THEME_KEY); if (isThemeId(t)) setThemeState(t); } catch { /* private mode */ } } }, [w?.theme]);
   useEffect(() => { void pushState().then(setPush); }, []);
-  useEffect(() => tilt(packRef.current, 12), []);
 
   // Owner decision 2026-11-18: his cards that are out of packs count in his number of cards and in his total.
   const counted = useMemo(() => countedCards(catalog, owned), [catalog, owned]);
@@ -128,8 +113,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const rested = ready && (w?.timerLeft ?? 1) <= 0 && !full;
   const golden = w?.golden.next === true;
   const toGolden = w ? w.golden.packsUntil : null;
-  const look = packLook({ theme, golden });
-  const face = PackFace({ c: look.c, title: look.title, golden: look.golden });
+  const inks = themeInks(theme);
 
   const main = mainButton({ stock, shards: w?.shards ?? 0, adsLeft: w?.adsLeft ?? 0, adsAvailable: adReady && !!w?.adsEnabled, adReward: w?.adReward, nextMs: w?.nextAt ? nextMs : null });
   const hasPack = stock > 0;
@@ -172,7 +156,6 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     setThemeState(id);
     try { localStorage.setItem(THEME_KEY, id); } catch { /* private mode */ }
     if (isThemeId(id)) void kc?.prefs({ theme: id });
-    setSwap((n) => n + 1);
   };
 
   const togglePush = async (): Promise<void> => {
@@ -238,10 +221,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg>
           {guest ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
         </span>
-        <button type="button" ref={packRef} key={swap} id="pack" className={`pack float${face.className}${swap ? ' swap' : ''}`} style={face.style} aria-label={guest ? 'Sign in to open a pack' : 'Open a pack'} aria-disabled={guest || !ready || hasPack || !main.disabled ? 'false' : 'true'} onClick={primary}>
-          {face.body}
-        </button>
-        <i className="stage-floor" aria-hidden="true" />
+        <PackHand id="pack" count={ready ? stock : 1} goldenIn={guest ? null : toGolden} theme={inks} empty={ready && !hasPack} label={guest ? 'Sign in to open a pack' : 'Open a pack'} disabled={!(guest || !ready || hasPack || !main.disabled)} onOpen={primary} />
         {ready || guest ? (
           <div className="stackrow">
             <div className="stack" id="stack" aria-hidden="true">{Array.from({ length: Math.max(cap, stock) }, (_, i) => <i key={i} className={i < stock ? 'on' : undefined} />)}</div>
@@ -310,7 +290,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           {daily ? (
             <div className="sp daily" style={{ '--p1': daily.a, '--p2': '#B48CFF', '--p3': daily.c } as Vars}>
               <span className="ribbon2">{dailyUsed ? 'Opened today' : 'Free today'}</span>
-              <span className="sp-pack"><span>{daily.name}</span></span>
+              <span className="sp-pack"><Pack3D kind="regular" w={58} theme={groupInks(daily.name, daily.a, daily.c)} lot="D" floor={false} /></span>
               <b>Pack of the day</b>
               <small>{daily.name} only {'·'} {dailyUsed ? 'a new one at midnight' : ready ? `${fmtHours(midMs)} left` : 'free once a day'}</small>
               <button type="button" className="sp-go" id="daily-btn" disabled={!guest && (!ready || dailyUsed)} onClick={() => (guest ? signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }) : router.push(kcPath.open('daily')))}>{dailyUsed ? 'Opened' : guest ? 'Sign in to open' : 'Open free'}</button>{dailyUsed ? <span className="why" id="daily-why">You opened today's pack. A new one comes tomorrow.</span> : null}
@@ -318,7 +298,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
           ) : null}
           {THEMES.map((t) => (
             <button key={t.id} type="button" className="sp" role="radio" aria-checked={theme === t.id} data-theme={t.id} style={{ '--p1': t.c[0], '--p2': t.c[1], '--p3': t.c[2] } as Vars} onClick={() => choose(t.id)}>
-              <span className="sp-pack"><span>{t.title}</span></span>
+              <span className="sp-pack"><Pack3D kind="regular" w={58} theme={themeInks(t.id)} lot="S" floor={false} /></span>
               <b>{t.name}</b>
               <small>{(w?.themes.find((x) => x.id === t.id)?.cards ?? (t.id === 'all' ? total : null)) !== null ? `${w?.themes.find((x) => x.id === t.id)?.cards ?? total} cards` : 'Themed pack'}</small>
               <span className="sp-sel">{theme === t.id ? <><Ico name="check" />Selected</> : 'Choose'}</span>
@@ -330,7 +310,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       <section className="boost" aria-labelledby="t-boost">
         <div className="boost-head"><h2 className="h2" id="t-boost">Can&apos;t wait?</h2><span>Three ways to get more</span></div>
         <div className="tiles">
-          {guest && (ads.enabled || c.fixture) ? (
+          {/* Nothing offers a rewarded ad before Google approved H5 Games Ads (ads.rewarded); a signed-in player sees the tile once an ad is there to watch. */}
+          {guest && (ads.rewarded || (c.fixture && !ads.enabled)) ? (
             <div className="tile ad" id="tile-ad">
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
@@ -340,8 +321,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <div className="t-act"><button type="button" className="btn-ad" onClick={() => signIn({ title: 'Sign in to watch an ad', sub: 'Shards belong to your account.' })}><span className="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></span><span id="ad-lbl">Sign in to watch</span></button></div>
             </div>
           ) : null}
-          {ready && w && w.adsEnabled ? (
-            <div className="tile ad" id="tile-ad">
+          {ready && w && w.adsEnabled && (ads.rewarded || (c.fixture && !ads.enabled)) ? (
+            <div className="tile ad" id="tile-ad" hidden={ads.rewarded === true && adsLeft > 0 && !adReady}>
               <span className="ribbon">Free</span>
               <span className="t-ico"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></svg></span>
               <h3>Watch an ad</h3>

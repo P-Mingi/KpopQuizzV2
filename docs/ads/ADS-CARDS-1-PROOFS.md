@@ -48,17 +48,15 @@ Result: 5/5 pass. The "adslot" placeholder at binder-view.tsx:439 and the lobby 
 - Precision on "first": the guard is not the literal first statement. Before it come only `set_config('lock_timeout')`, existence checks of the tables and functions (lines 61-67, each raising its own message) and the second-run and mixed-state checks (lines 81-91), which only read, raise or return. No column, function or row is touched before line 104. Putting the guard first would break the idempotent second run (a second run sees the 127 bodies, not L41's). With both missing, the L41 message comes first.
 - PGlite proofs of the guard (trade-provenance-sql.test.ts:405, :419, :431, :441): without L41, without 128, a wrong 128 body, both missing: each raises the exact message and changes nothing (no column, no function, no body); 128 applied after the refusal, the file runs. All pass.
 
-## 3. UNCONFIRMED_FOR_OWNER (apps/quiz/src/lib/cards/ads.ts:31)
+## 3. The three names that were unconfirmed: settled on 2026-12-12
 
-Three entries. They are names and addresses taken from memory of Google's documentation; the pages were not reachable when the lot was written. They sit in constants so one line changes each.
-None is used while ads are off. Questions for the owner (to check in the AdSense console before NET_CARDS_ADS goes on):
+`UNCONFIRMED_FOR_OWNER` is gone. Google's pages were read (addresses in the header of apps/quiz/src/lib/cards/ads.ts):
 
-1. ATTR_UNDER_AGE = 'data-tag-for-under-age-of-consent' (ads.ts:25). Attribute written on the ad script tag when the site knows a player is under 18 (ads.ts:160). Today the site knows no age, so it is never written.
-   Question: "Dans ta console AdSense, l'attribut qui marque une demande pour un mineur s'appelle-t-il bien data-tag-for-under-age-of-consent ? Sinon, quel est son nom exact ?"
-2. ATTR_TEST = 'data-adbreak-test' (ads.ts:26). Attribute written on the script tag when NEXT_PUBLIC_CARDS_ADS_TEST is on (ads.ts:161), to ask for test ads.
-   Question: "L'attribut pour afficher des pubs de test s'appelle-t-il bien data-adbreak-test, avec la valeur on ? Sinon, quel est le bon nom et la bonne valeur ?"
-3. CMP_BASE = 'https://fundingchoicesmessages.google.com/i/' (ads.ts:28). The address of Google's consent message for the publisher, loaded as a script (cmpSrc, ads.ts:166-169, ads-client.tsx:39) as CMP_BASE plus the publisher id without "ca-" plus "?ers=1".
-   Question: "Ton message de consentement Funding Choices est-il bien servi depuis cette adresse, avec le même identifiant d'éditeur, et l'as-tu publié pour bunnyverse.org ?"
+1. Test mode: `data-adbreak-test="on"` is right (support.google.com/adsense/answer/9955214).
+2. Known minor: `data-tag-for-age-treatment="1"` is the current name (answer/9009582), on the script and on the banner unit. The older `data-tag-for-under-age-of-consent="1"` stays on the H5 script tag only, because the H5 page lists that one. With both, Google applies the most conservative. The site knows no age today, so neither is written.
+3. Consent message: the AdSense code already shows the message published in AdSense (developers.google.com/funding-choices/fc-api-docs), so the separate script (`CMP_BASE`, `cmpSrc`) is removed. The AdSense code now loads first, with `pauseAdRequests = 1` in the consent regions until the visitor answers (answer/9042142).
+
+New since then: `CARDS_H5_ADS` (the rewarded ad waits for Google's approval), the empty banner unit that hides itself, and the button that no longer stays busy when an ad fails while showing. Proofs: ads.test.ts, ads-rules.test.ts, ads-off-state.test.ts, e2e/o1/CARDS/kpopcards/ads-shards.kc.ts.
 
 ## Requests to ORCH
 

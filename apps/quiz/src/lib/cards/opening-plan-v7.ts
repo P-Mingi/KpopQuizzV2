@@ -6,6 +6,8 @@
 import { RARITIES } from '@/lib/cards/rules';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
+import { AFTER_HIT, FAN, SPEC, hitMs, shownMs, tapAdvances } from './opening-plan-d2';
+
 import type { Rarity } from '@/lib/cards/types';
 
 export const RAR = RARITIES;
@@ -26,30 +28,20 @@ export const TONE: Record<Rarity, string> = { C: '201,206,219', U: '75,227,163',
 export type Warn = 'UR' | 'L' | null;
 export const TEARCOL: Record<'none' | 'UR' | 'L', readonly string[]> = { none: ['#FFFFFF', '#FFD6EC', '#FF8DB8', '#C9B8FF', '#9EE7FF'], UR: ['#FFF1B8', '#FFC94D', '#FF9E5E', '#FFFFFF'], L: RCOL.L };
 /** The light that escapes the pack (MOTION-SPEC section 2 and 3), the warnLevel rule of today. */
-export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,236,246', UR: '255,206,96', L: '255,150,214' };
+export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,242,228', UR: '255,206,118', L: '255,206,118' };
 export const GOLD_PACK: readonly [string, string, string] = ['#FFF1B8', '#F2B53A', '#B77A0E'];
 
 /* ------------------------------------------------------------------ timings per edition (prototype TL) */
 
 export interface Timeline { charge: number; flip: number; hit: number; stamp: number; dwell: number }
-export const TL: Record<Rarity, Timeline> = {
-  C: { charge: 0, flip: 380, hit: 0.5, stamp: 90, dwell: 150 },
-  U: { charge: 0, flip: 440, hit: 0.5, stamp: 110, dwell: 150 },
-  R: { charge: 140, flip: 540, hit: 0.5, stamp: 150, dwell: 150 },
-  SR: { charge: 420, flip: 700, hit: 0.46, stamp: 220, dwell: 450 },
-  UR: { charge: 1000, flip: 1150, hit: 0.6, stamp: 320, dwell: 700 },
-  L: { charge: 1200, flip: 900, hit: 0.42, stamp: 1500, dwell: 900 },
-};
-/** The first rarity whose moment a tap only finishes (it never moves on): Era and up. */
-export const TAP_ONLY_FINISHES_FROM = 3;
-export const tapAlsoAdvances = (r: Rarity): boolean => ri(r) < TAP_ONLY_FINISHES_FROM;
+/** CARDS-DESIGN-2: the timings are the SPEC table of opening-plan-d2.ts (charge, flip, hit, shown, dwell); `stamp` is when the NEW mark comes after the hit. */
+export const TL: Record<Rarity, Timeline> = Object.fromEntries(RARITIES.map((r) => [r, { charge: SPEC[r].charge, flip: SPEC[r].flip, hit: SPEC[r].hit, stamp: AFTER_HIT[r].mark, dwell: SPEC[r].dwell }])) as Record<Rarity, Timeline>;
+/** A tap only finishes the moment from Era up; below Era it also moves on. */
+export const tapAlsoAdvances = tapAdvances;
 /** ms from the card becoming the top card to the hit (the face is seen). */
-export const hitAt = (r: Rarity): number => TL[r].charge + TL[r].flip * TL[r].hit;
-/** ms from the card becoming the top card to "shown" (it can be swiped): flip end + stamp + 420 for a new card, flip end + 200 for a copy. */
-export function shownAt(r: Rarity, isNew: boolean): number {
-  const t = TL[r];
-  return t.charge + t.flip + (isNew ? t.stamp + 420 : 200);
-}
+export const hitAt = hitMs;
+/** ms from the card becoming the top card to "shown" (it can be swiped): the same for a new card and a copy. */
+export const shownAt = (r: Rarity, _isNew = true): number => shownMs(r);
 /** Under reduced motion the wait of a charge is a still pause of at most 600 ms, then a 200 ms cross-fade; the card is shown 200 ms later. */
 export const RM_FADE = 200;
 export const rmShownAt = (r: Rarity): number => (TL[r].charge ? Math.min(TL[r].charge, 600) : 0) + RM_FADE;
@@ -59,8 +51,8 @@ export const SLOWMO = { from: 0.7, factor: 0.3 } as const;
 /** The flip of Gold (slow motion: a quick start, a long slow pass through the edge, then a snap with overshoot). */
 export const GOLD_FLIP = [
   { transform: 'rotateY(0deg)', easing: 'cubic-bezier(.3,.6,.4,1)' },
-  { transform: 'rotateY(68deg)', offset: 0.2, easing: 'linear' },
-  { transform: 'rotateY(106deg)', offset: 0.6, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
+  { transform: 'rotateY(70deg)', offset: 0.22, easing: 'linear' },
+  { transform: 'rotateY(108deg)', offset: 0.62, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
   { transform: 'rotateY(180deg)' },
 ] as const;
 /** The spring (damping ratio) of the flip of each edition; Gold uses GOLD_FLIP. */
@@ -108,7 +100,7 @@ export const NEXT_AFTER = { fling: 300, shatter: 420, reduced: 220 } as const;
 
 export const VIBE_V7 = {
   tearTick: 6, tear: [18], C: null, U: [8], R: [12], SR: [16, 40, 16], SRcharge: [10, 40, 10], URcharge: [8, 70, 8, 70, 8, 70, 8], UR: [30, 40, 60],
-  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
+  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], cannon: [20], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
 } as const;
 
 /** The warn level of a pack: Gold or Full Art in it (today's rule). */
@@ -162,11 +154,11 @@ export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number
 /** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. */
 export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): SummaryGeom {
   const desk = L.desk;
-  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(124, L.vw * 0.3));
+  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(FAN.card, L.vw * 0.27));
   const h = Math.round(w / 0.647);
   const gap = desk ? w * 1.14 : Math.min(w * 0.58, (L.vw / 2 - 14 - w * 0.56) / 2);
-  const lift = desk ? 44 : 34;
-  const bs = desk ? 1.16 : 1.22;
+  const lift = desk ? 44 : FAN.lift;
+  const bs = desk ? 1.16 : FAN.best / FAN.card;
   const titleH = 64;
   const chipsH = L.vw < 420 ? 80 : 42;
   const actH = 56;
@@ -177,7 +169,7 @@ export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): S
   for (let k = 0; k < n; k++) {
     const o = k - (n - 1) / 2;
     const best = k === bestPos;
-    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * 5, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
+    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * FAN.tilt, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
   }
   return { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 14), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 14), rowY, lift };
 }
@@ -299,9 +291,10 @@ export const plural = (n: number, one: string, many: string): string => (n === 1
 export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string }[] {
   const t: { kind: string; text: string }[] = [{ kind: `t-${x.r}`, text: LABEL[x.r] }];
   if (demo) return t;
-  if (x.isNew) t.push({ kind: 'new', text: 'New' });
+  // CARDS-DESIGN-2: New is quieter than the rarity: a small chip below Holo, an ink stamp from Holo (the engine draws it after the rarity line), never a tag here.
+  if (x.isNew) { if (ri(x.r) < 2) t.push({ kind: 'new', text: 'New' }); }
   else if (x.converted) t.push({ kind: 'dup', text: fill(UPGRADE_COPY.copyShards, { n: x.shards }) });
-  else t.push({ kind: 'dup', text: `+1 copy · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else t.push({ kind: 'dup', text: `Spare kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });

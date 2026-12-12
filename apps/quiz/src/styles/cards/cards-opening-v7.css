@@ -280,3 +280,33 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 .v7-sum-extra .v7-meet{position:static;margin:0}
 .v7-sum-extra .v7-note{margin:0}
 .v7-btn-outline.v7-small{height:34px;padding:0 13px;font-size:13.5px;display:inline-flex;align-items:center;text-decoration:none}
+
+/* ---- CARDS-DESIGN-2 (lane OPEN) ---------------------------------------------------------------------------------------------------------------
+   The flash is a bloom UNDER the card (clear in the middle, warm at the card's edge); the light that flares from the edge of a Gold or Full Art card;
+   the foil edges of the stack tell; the rarity line and the ladder under the card; New quieter than the rarity; the summary headline of W1.
+   Only transform and opacity animate; no blend mode here. */
+.bvc .v7-flash{position:absolute;inset:0;z-index:auto;opacity:0;pointer-events:none;
+  background:radial-gradient(circle at 50% var(--cy),rgba(255,236,204,0) 0,rgba(255,236,204,0) calc(var(--cardW) * .38),rgba(255,236,204,.6) calc(var(--cardH) * .56),rgba(255,236,204,.22) 38vmax,rgba(255,236,204,0) 70vmax)}
+.bvc .v7-slit{position:absolute;left:50%;top:var(--cy);width:3px;height:calc(var(--cardH) * 1.15);margin:0;opacity:0;pointer-events:none;transform:translate3d(-50%,-50%,0);
+  background:linear-gradient(180deg,rgba(var(--sc,255,201,77),0),rgba(var(--sc,255,201,77),.95) 50%,rgba(var(--sc,255,201,77),0))}
+.bvc .v7-r-tint{background:radial-gradient(70% 55% at 50% 45%,rgba(var(--tc,255,196,80),.34),rgba(var(--tc,255,196,80),.14) 60%,rgba(10,6,16,.4))}
+.bvc .v7-rc.v7-foiled .v7-back::after{content:"";position:absolute;inset:0;border-radius:5.2% / 3.4%;box-shadow:0 0 0 1.5px rgba(222,229,242,.85);pointer-events:none}
+.bvc .v7-label{flex-direction:row;align-items:center}
+.bvc .v7-label.v7-plate{padding:10px 14px;background:linear-gradient(180deg,rgba(10,6,16,0),rgba(10,6,16,.74) 16%,rgba(10,6,16,.74) 84%,rgba(10,6,16,0))}
+.bvc .v7-el{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;opacity:0}
+.bvc .v7-odds1{font-size:14px;font-weight:600;color:#fff}
+.bvc .v7-el-lad,.bvc .v7-el-first,.bvc .v7-el-rest{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);opacity:0}
+.bvc .v7-el-lad b{color:#fff}
+.bvc .v7-el-first{font-weight:700;color:#fff}
+.bvc .v7-tag.v7-ed{height:30px;font-weight:800;color:#0B0A10}
+.bvc .v7-tag.v7-ed.v7-t-R{background:var(--r-r)} .bvc .v7-tag.v7-ed.v7-t-SR{background:var(--r-sr)} .bvc .v7-tag.v7-ed.v7-t-UR{background:var(--r-ur)}
+.bvc .v7-tag.v7-ed.v7-t-L{background:linear-gradient(90deg,#FF5C9E,#FFC24B,#7CF29A,#4FC3FF,#A77BFF)}
+.bvc .v7-tag.v7-ed svg{color:#0B0A10}
+.bvc .v7-tag.v7-new{background:transparent;border-color:var(--line-2);height:26px;font-size:12px;color:var(--ink-2)}
+.bvc .v7-stamp{font-size:calc(var(--cardW) * .1);opacity:0}
+.bvc .v7-sum-title{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bvc .v7-sum-line{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.bvc .v7-sum-name{font-family:var(--f-card);font-weight:800;font-size:22px}
+.bvc .v7-sum-sub{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:0}
+.bvc .v7-rm .v7-slit,.bvc .v7-rm .v7-flash{display:none}
+.v7-rm .v7-slit,.v7-rm .v7-flash{display:none}
