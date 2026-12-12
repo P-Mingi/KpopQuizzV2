@@ -22,7 +22,7 @@ const PackIco = (): React.ReactElement => <svg className="ico" viewBox="0 0 24 2
 const GEM: Partial<Record<MissionSet['kind'], 'R' | 'UR'>> = { holo: 'R', gold: 'UR' };
 
 export function MissionsView(): React.ReactElement {
-  const { catalog, now, status, toast, refresh, kc } = useCards();
+  const { catalog, now, status, toast, refresh, kc } = useCards({ clock: true });
   const [m, setM] = useState<MissionsState | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);

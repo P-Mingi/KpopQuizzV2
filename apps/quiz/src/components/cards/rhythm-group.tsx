@@ -78,7 +78,7 @@ function GroupPicker({ current, onClose, onPicked }: { current: string | null; o
 export function RhythmMyGroup({ up }: { up: LobbyUpgrade | undefined }): React.ReactElement | null {
   const router = useRouter();
   const kcu = useUpgradeApi();
-  const { now, refresh, toast, byN } = useCards();
+  const { now, refresh, toast, byN } = useCards({ clock: true });
   const zone = useLocalZone() ?? PARIS_TZ;
   const [picker, setPicker] = useState(false);
   const [busy, setBusy] = useState(false);

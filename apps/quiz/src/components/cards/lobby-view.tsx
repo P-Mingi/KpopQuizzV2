@@ -66,7 +66,7 @@ const SOURCE_LABEL: Record<string, string> = { stock: 'Pack', shards: 'Bought wi
 export interface LobbyProps { ads: AdsContext; odds: CatalogOdds | null; dailyGuest?: { slug: string; name: string } | null }
 
 export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.ReactElement {
-  const c = useCards();
+  const c = useCards({ clock: true });
   const { status, now, catalog, owned, lastPack, byN, toast, kc, socialHidden } = c;
   const w = c.lobby;
   // CARDS-UPGRADE-1 (lane C): the lot's flags. All off: today's lobby, to the character (components/cards/upgrade-flags-off.test.ts).
@@ -219,7 +219,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       <div className="stage" id="stage">
         <span className={`golden-chip${golden ? ' now' : ''}`} id="golden-chip" hidden={guest ? false : !ready || toGolden === null}>
           <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg>
-          {guest ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
+          {/* before the wallet is read nobody knows when the golden pack comes: the rule of the game is written (the server HTML said "in null packs") */}
+          {guest || toGolden === null ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
         </span>
         <PackHand id="pack" count={ready ? stock : 1} goldenIn={guest ? null : toGolden} theme={inks} empty={ready && !hasPack} label={guest ? 'Sign in to open a pack' : 'Open a pack'} disabled={!(guest || !ready || hasPack || !main.disabled)} onOpen={primary} />
         {ready || guest ? (
