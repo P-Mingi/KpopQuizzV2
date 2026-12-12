@@ -1,0 +1,37 @@
+/* CARDS-DESIGN-2, lane ART: the card faces, the back, the ladder and the light (the F design, rewritten for the product).
+   Everything is scoped under .bvc. The light is three numbers (--lx, --ly, --lo), registered as NOT inherited and written only on the moving
+   layers (class kb-mv) by components/cards/card-light.ts; a moving layer reads them inside transform or opacity only. */
+@property --lx{syntax:"<number>";inherits:false;initial-value:0}
+@property --ly{syntax:"<number>";inherits:false;initial-value:0}
+@property --lo{syntax:"<number>";inherits:false;initial-value:0}
+
+/* ---------------- the edition ladder: six gems in a pill, then "3 of 6 editions" */
+.bvc .kb-ladder{display:inline-flex;align-items:center;gap:10px;--lg:18px;font-weight:600;font-size:13px;line-height:1.2;color:#E9E3F5;letter-spacing:.01em}
+.bvc .kb-ladder-sm{--lg:14px;font-size:12px}
+.bvc .kb-lg-gems{display:inline-flex;align-items:center;gap:calc(var(--lg) * .28);padding:calc(var(--lg) * .3) calc(var(--lg) * .5);border-radius:99px;background:rgba(13,11,18,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.bvc .kb-lg-gem{width:var(--lg);height:var(--lg);flex:none;overflow:visible}
+.bvc .kb-lg-gem.off{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linejoin:round}
+.bvc .kb-lg-gem.on{filter:drop-shadow(0 0 calc(var(--lg) * .18) rgba(255,255,255,.25))}
+.bvc .kb-lg-gem.on.lg-C{fill:#C9CEDB}
+.bvc .kb-lg-gem.on.lg-U{fill:url(#bvc-gg-steel)}
+.bvc .kb-lg-gem.on.lg-R{fill:#86C8FF}
+.bvc .kb-lg-gem.on.lg-SR{fill:#CDB0FF}
+.bvc .kb-lg-gem.on.lg-UR{fill:url(#bvc-gg-gold)}
+.bvc .kb-lg-gem.on.lg-L{fill:url(#bvc-gg-prism)}
+.bvc .kb-lg-txt{white-space:nowrap}
+/* on a light sheet (the card page, the idol page, the binder foot) */
+.bvc .kb-ladder-light{color:var(--txt1)}
+.bvc .kb-ladder-light .kb-lg-gems{background:#F3F0EA;box-shadow:inset 0 0 0 1px #E4DED4}
+.bvc .kb-ladder-light .kb-lg-gem.off{stroke:rgba(40,32,52,.5)}
+.bvc .kb-ladder-light .kb-lg-gem.on{filter:none}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-C{fill:#6E7586}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-U{fill:#12A877}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-R{fill:#2F80ED}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-SR{fill:#9B59D9}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-UR{fill:url(#bvc-gg-gold-d)}
+.bvc .kb-ladder-light .kb-lg-gem.on.lg-L{fill:url(#bvc-gg-prism-d)}
+/* the edition just pulled: its gem lights once (the opening only) */
+@keyframes kb-lg-pop{0%{transform:scale(.4);opacity:.2}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
+.bvc .kb-lg-gem.fresh{animation:kb-lg-pop .7s var(--spring,ease-out) both;transform-origin:50% 50%}
+.bvc.rm .kb-lg-gem.fresh{animation:none}
+@media (prefers-reduced-motion:reduce){.bvc .kb-lg-gem.fresh{animation:none}}
