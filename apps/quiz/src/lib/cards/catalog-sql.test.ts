@@ -199,6 +199,8 @@ describe('101-catalog.sql on fixture groups and idols', () => {
       ...(existsSync(path.join(CARDS_SQL, '143-ladder6.sql')) ? ['143-ladder6.rollback.sql', '143-ladder6.sql'] : []),
       // 143b (2026-12-12): the two subjects 143 left alone because 142 had refused a pending photo of each
       ...(existsSync(path.join(CARDS_SQL, '143b-ladder6.sql')) ? ['143b-ladder6.rollback.sql', '143b-ladder6.sql'] : []),
+      // 143c (2026-12-13): the photos of Yeosang and Mingi that Cards publish #5 refused
+      ...(existsSync(path.join(CARDS_SQL, '143c-photo-swap.sql')) ? ['143c-photo-swap.rollback.sql', '143c-photo-swap.sql'] : []),
       'ALL-099-115.sql', 'ALL-rollback.sql', 'ALL-verify.sql']);
   });
   it('the rollback removes it all, and refuses while a player owns a card', async () => {
