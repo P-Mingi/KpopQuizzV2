@@ -45,7 +45,12 @@
 .bvc .card.pano.pano-3{--np:3;container:kbp3 / inline-size;aspect-ratio:16.5/8.5}
 .bvc .card *,.bvc .card *::before,.bvc .card *::after{box-sizing:border-box}
 .bvc .card i,.bvc .card b,.bvc .card em,.bvc .card span{font-style:normal}
-.bvc .cback{--q:1cqi;container:kbc / inline-size}
+.bvc .cback{--q:1cqi;container:kbc / inline-size;position:relative;display:block;width:100%;aspect-ratio:55/85}
+/* the info back of the card page: the printed back (CardBack) sits under the facts, dimmed, so the text keeps its contrast */
+.bvc .d-back .kb-backart{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bvc .d-back .kb-backart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,30,.78),rgba(14,9,30,.9))}
+.bvc .d-back .kb-backart .cback{position:absolute;inset:0;width:100%;height:auto}
+.bvc .d-back.kb > :not(.kb-backart){position:relative;z-index:1}
 .bvc .cback *,.bvc .cback *::before,.bvc .cback *::after{box-sizing:border-box}
 .bvc .cback i,.bvc .cback b,.bvc .cback span{font-style:normal}
 /* the reading of a small card: the words stay for a screen reader when they are no longer drawn */
