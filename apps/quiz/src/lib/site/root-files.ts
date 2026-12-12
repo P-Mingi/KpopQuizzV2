@@ -266,9 +266,31 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
+  // SEO-2 A7-13 (rule 9.6, the sitemap lists what is indexable): the /{series}-trivia pages that clear the floor of the page itself (SERIES_TRIVIA_MIN unique facts: below it
+  // the page is a 404), dated by their newest fact; /trivia, the list of those pages, only when there is one; /faq and /editorial-policy, indexable with a self canonical, no date of their own.
+  // OtakuQuiz has no blind test (owner, 2026-10-26): none is listed.
+  const factsOf = new Map<number, { fact: string; updated_at: string | null }[]>();
+  for (const f of facts) if (f.group_id !== null) factsOf.set(f.group_id, [...(factsOf.get(f.group_id) ?? []), { fact: f.fact, updated_at: f.updated_at }]);
+  const trivia = series.flatMap((row): SitemapEntry[] => {
+    const rows = factsOf.get(row.group.id) ?? [];
+    const unique = uniqueFacts(rows.map((r) => ({ fact: r.fact, category: 'fun' as const, source: '', source_url: null })));
+    if (unique.length < SERIES_TRIVIA_MIN) return [];
+    const dates = rows.flatMap((r) => (r.updated_at ? [r.updated_at] : [])).sort();
+    const newest = dates[dates.length - 1];
+    return [{ path: `/${row.group.slug}-trivia`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: 'monthly', priority: 0.6 }];
+  });
+  const statics: SitemapEntry[] = [
+    ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
+    { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
+    { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
+  ];
+  const home: SitemapEntry[] = [
+    { path: '/', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'daily', priority: 1 },
+    { path: '/series', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'weekly', priority: 0.8 },
+  ];
   // COMMUNITY-1: featured, eligible community posts of this site (nothing unless NET_COMMUNITY_INDEXING is on).
   const community = await communitySitemapEntries(site.id);
-  return [...home, ...hubs, ...characterQuizzes, ...plays, ...community];
+  return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays, ...community];
 }
 
 /**

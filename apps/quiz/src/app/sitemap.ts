@@ -551,6 +551,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // COMMUNITY-1: featured, eligible community posts only, and only with NET_COMMUNITY_INDEXING on (lib/community/seo/sitemap.ts).
   const communityPages: MetadataRoute.Sitemap = (await communitySitemapEntries('kpop')).map((e) => ({ url: `${SITE_URL}${e.path}`, lastModified: e.lastModified, changeFrequency: e.changeFrequency, priority: e.priority }));
 
+  // SEO-2 A7-15 (rule 9.6): STATIC_DATE is a stable placeholder, not the content date of the 25 pages that carried it (the blind test modes, /articles, /about,
+  // /faq, /contact, /data/pulse, the landing, the Verse covenant). A lastmod that is not a real edit date is left out, so Google keeps trusting the others.
+  const honest = (e: MetadataRoute.Sitemap[number]): MetadataRoute.Sitemap[number] => {
+    if (!(e.lastModified instanceof Date) || e.lastModified.getTime() !== STATIC_DATE.getTime()) return e;
+    const { lastModified: _placeholder, ...rest } = e;
+    return rest;
+  };
+
   return [
     ...listed,
     ...articlePages,
@@ -564,5 +572,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pulsePages,
     ...versePages,
     ...communityPages,
-  ];
+  ].map(honest);
 }
