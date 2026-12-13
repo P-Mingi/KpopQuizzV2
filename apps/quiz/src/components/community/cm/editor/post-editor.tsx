@@ -179,7 +179,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
         {saved ? <span className="cm-pill cm-pill-ok" role="status">Draft saved</span> : null}
         <UxButton variant="primary" disabled={busy} onClick={() => void publish()}>{edit ? 'Save' : 'Publish'}</UxButton>
       </div>
-      {newMember ? <Banner icon="clock"><p><b>Your first post may wait for a moderator.</b></p><p className="cm-small cm-muted">New accounts and accounts with no quiz played yet. Usually under 12 hours.</p></Banner> : null}
+      {newMember ? <Banner icon="clock"><p><b>Your first post may wait for a moderator.</b></p><p className="cm-small cm-muted">New accounts and accounts with no quiz played yet.</p></Banner> : null}
       {offerDraft ? <Banner icon="pen"><p>You have a draft on this device.</p><div className="cm-row-wrap"><UxButton size="sm" variant="ghost" onClick={() => { editor?.commands.setContent(offerDraft as object); setOfferDraft(null); }}>Continue your draft</UxButton><UxButton size="sm" variant="quiet" onClick={() => { try { localStorage.removeItem(draftKey(spaceId)); } catch { /* blocked */ } setOfferDraft(null); }}>Discard it</UxButton></div></Banner> : null}
       {filterMsg ? <Banner icon="alert" tone="no" role="alert"><p>{filterMsg}</p></Banner> : null}
       {care ? <Banner icon="heart" tone="ok"><p><b>{CARE_CARD.text}</b></p><p className="cm-small cm-muted">{CARE_CARD.note} {CARE_CARD.visibility}.</p></Banner> : null}

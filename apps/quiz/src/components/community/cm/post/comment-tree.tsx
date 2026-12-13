@@ -224,7 +224,7 @@ export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyT
       </div>
       {gifNote ? <p className="cm-hint" role="status">You are new here: GIFs unlock after your first days.</p> : null}
       {err ? <p className="cm-field-error" role="alert">{err}</p> : null}
-      {note === 'held' ? <Banner icon="clock">Waiting for a moderator. Usually under 12 hours. Only you can see it.</Banner> : null}
+      {note === 'held' ? <Banner icon="clock">Waiting for a moderator. Only you can see it.</Banner> : null}
       {note === 'care' ? <Banner icon="heart" tone="ok"><p><b>{CARE_CARD.text}</b></p><p className="cm-small cm-muted">{CARE_CARD.note} {CARE_CARD.visibility}.</p></Banner> : null}
     </form>
   );
