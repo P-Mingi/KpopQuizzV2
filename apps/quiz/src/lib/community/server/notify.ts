@@ -7,7 +7,7 @@ import { after } from 'next/server';
 
 import { SITE } from '@/lib/site/registry';
 
-import { emailOn } from '../flags';
+import { safetyMailOn } from '../flags';
 import { UNDO_WINDOW_SECONDS } from '../types';
 
 import { noticeLinkMail, noticeMail, sendAlert, sendTo } from './email';
@@ -113,7 +113,7 @@ export interface NoticeEmailJob {
 /** Waits for the undo window, then mails the notice of a heavy case to its target. Returns whether a mail left. */
 export async function sendNoticeEmailAfterUndo(job: NoticeEmailJob): Promise<boolean> {
   const r = job.result;
-  if (!emailOn() || !r.notify_email || r.notice_id === null || !r.target_user) return false;
+  if (!safetyMailOn() || !r.notify_email || r.notice_id === null || !r.target_user) return false;
   await sleep(job.waitMs ?? (UNDO_WINDOW_SECONDS + 1) * 1000);
   try {
     if (await bundleUndone(job.actor, job.space, r.bundle_id, job.target)) return false;

@@ -1,4 +1,5 @@
-// Community emails (plan 8.9, 9.3, 9.5, 11.9; owner click: weekly digest after the first clean week). Only with NET_COMMUNITY_EMAIL on,
+// Community emails (plan 8.9, 9.3, 9.5, 11.9; owner click: weekly digest after the first clean week). The digest only with
+// NET_COMMUNITY_EMAIL on; the safety mails (alerts, notices, the art. 16 form) as soon as NET_COMMUNITY is on (CM-1b MOD1). All go
 // through the sender the daily reminders use (Resend, same from address), plain links to our own pages, NO open or click tracking,
 // one-click HMAC unsubscribe on the digest (L27 pattern). Texts here are lane D's (the RPCs return structure, never prose).
 //
@@ -11,7 +12,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import { esc } from '@/lib/passport/email/render';
 
-import { emailOn } from '../flags';
+import { emailOn, safetyMailOn } from '../flags';
 
 import { buildStatement, formatUtc } from './notices';
 
@@ -169,9 +170,7 @@ async function defaultPort(): Promise<MailPort> {
 
 export const mailPort = async (): Promise<MailPort> => port ?? (await defaultPort());
 
-/** Sends one mail when NET_COMMUNITY_EMAIL is on. Never throws, never logs an address. */
-export async function sendTo(userId: string, mail: Mail): Promise<boolean> {
-  if (!emailOn()) return false;
+async function sendToUser(userId: string, mail: Mail): Promise<boolean> {
   try {
     const pt = await mailPort();
     const to = await pt.emailOf(userId);
@@ -181,9 +180,21 @@ export async function sendTo(userId: string, mail: Mail): Promise<boolean> {
   }
 }
 
-/** Sends one mail to an address the fan typed (the public notice form), when NET_COMMUNITY_EMAIL is on. */
-export async function sendToAddress(to: string, mail: Mail): Promise<boolean> {
+/** Sends one safety mail (a notice of a heavy case) when NET_COMMUNITY is on (MOD1). Never throws, never logs an address. */
+export async function sendTo(userId: string, mail: Mail): Promise<boolean> {
+  if (!safetyMailOn()) return false;
+  return sendToUser(userId, mail);
+}
+
+/** Sends one weekly digest when NET_COMMUNITY_EMAIL is on. Never throws, never logs an address. */
+export async function sendDigestTo(userId: string, mail: Mail): Promise<boolean> {
   if (!emailOn()) return false;
+  return sendToUser(userId, mail);
+}
+
+/** Sends one mail to an address the fan typed (the public notice form, DSA art. 16), when NET_COMMUNITY is on (MOD1). */
+export async function sendToAddress(to: string, mail: Mail): Promise<boolean> {
+  if (!safetyMailOn()) return false;
   try {
     return await (await mailPort()).send(to, mail);
   } catch {
@@ -191,9 +202,9 @@ export async function sendToAddress(to: string, mail: Mail): Promise<boolean> {
   }
 }
 
-/** The P0 alert to the owner and on-call staff. */
+/** The alert (P0, escalation, raid guard, lockdown) to the owner and on-call staff, when NET_COMMUNITY is on (MOD1). */
 export async function sendAlert(a: AlertInfo, origin: string, brand: string): Promise<number> {
-  if (!emailOn()) return 0;
+  if (!safetyMailOn()) return 0;
   try {
     const pt = await mailPort();
     const mail = p0AlertMail(a, origin, brand);

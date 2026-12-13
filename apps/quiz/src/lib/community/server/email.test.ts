@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ackMail, digestMail, digestUnsubToken, digestUnsubValid, noticeLinkMail, noticeMail, p0AlertMail, sendAlert, sendTo, useMailPort } from './email';
+import { ackMail, digestMail, digestUnsubToken, digestUnsubValid, noticeLinkMail, noticeMail, p0AlertMail, sendAlert, sendDigestTo, sendTo, sendToAddress, useMailPort } from './email';
 
 import type { Mail, MailPort } from './email';
 import type { CmNotice } from '../contract.types';
@@ -21,11 +21,21 @@ const notice: CmNotice = {
   active_until: '2026-11-24T18:40:00.000Z', lifted: false, automated: false,
 };
 
-describe('emails only with NET_COMMUNITY_EMAIL', () => {
+describe('safety mails with NET_COMMUNITY, the digest with NET_COMMUNITY_EMAIL too (CM-1b MOD1)', () => {
   it('sends nothing when the flags are off', async () => {
     expect(await sendTo('u1', noticeLinkMail(1, notice.at, 'https://kpopquiz.org', 'KpopQuiz'))).toBe(false);
+    expect(await sendToAddress('fan@example.test', ackMail('KpopQuiz', 'received', 'N-2612-0001'))).toBe(false);
     expect(await sendAlert({ kind: 'p0', space_name: 'STAY', ref: 'x' }, 'https://kpopquiz.org', 'KpopQuiz')).toBe(0);
+    expect(await sendDigestTo('u1', noticeLinkMail(1, notice.at, 'https://kpopquiz.org', 'KpopQuiz'))).toBe(false);
     expect(sent).toHaveLength(0);
+  });
+  it('NET_COMMUNITY alone: the P0 alert, the notice and the art. 16 mail leave, the digest does not', async () => {
+    vi.stubEnv('NET_COMMUNITY', '1');
+    expect(await sendAlert({ kind: 'p0', space_name: 'STAY', ref: 'x' }, 'https://kpopquiz.org', 'KpopQuiz')).toBe(2);
+    expect(await sendTo('u1', noticeLinkMail(1, notice.at, 'https://kpopquiz.org', 'KpopQuiz'))).toBe(true);
+    expect(await sendToAddress('notifier@example.test', ackMail('KpopQuiz', 'received', 'N-2612-0001'))).toBe(true);
+    expect(await sendDigestTo('u1', noticeLinkMail(1, notice.at, 'https://kpopquiz.org', 'KpopQuiz'))).toBe(false);
+    expect(sent.map((s) => s.to)).toEqual(['owner@example.test', 'mod@example.test', 'fan@example.test', 'notifier@example.test']);
   });
   it('sends to the fan and the staff when both flags are on, and not to an unknown fan', async () => {
     vi.stubEnv('NET_COMMUNITY', '1');
@@ -33,7 +43,8 @@ describe('emails only with NET_COMMUNITY_EMAIL', () => {
     expect(await sendTo('u1', ackMail('KpopQuiz', 'received', 'https://x.test/a'))).toBe(true);
     expect(await sendTo('nobody', ackMail('KpopQuiz', 'received', 'x'))).toBe(false);
     expect(await sendAlert({ kind: 'p0', space_name: 'STAY', ref: 'x' }, 'https://kpopquiz.org', 'KpopQuiz')).toBe(2);
-    expect(sent.map((s) => s.to)).toEqual(['fan@example.test', 'owner@example.test', 'mod@example.test']);
+    expect(await sendDigestTo('u1', noticeLinkMail(1, notice.at, 'https://kpopquiz.org', 'KpopQuiz'))).toBe(true);
+    expect(sent.map((s) => s.to)).toEqual(['fan@example.test', 'owner@example.test', 'mod@example.test', 'fan@example.test']);
   });
 });
 

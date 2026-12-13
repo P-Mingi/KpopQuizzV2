@@ -568,7 +568,7 @@ production ; ils sont passés sur o1-scratch au S4.
 | `NET_COMMUNITY` | les pages, routes et crons de la communauté | pages d'aujourd'hui, routes en 404, crons `disabled` |
 | `NEXT_PUBLIC_NET_COMMUNITY` | son jumeau public : la pastille du menu, les entrées depuis les quiz, les îlots client | rien n'est rendu, les pages gardent leurs octets |
 | `NET_COMMUNITY_CHAT` | les salons de chat et Realtime | des forums seulement |
-| `NET_COMMUNITY_EMAIL` | le résumé hebdomadaire et les e-mails de modération | rien n'est envoyé par e-mail |
+| `NET_COMMUNITY_EMAIL` | le résumé hebdomadaire seulement. Les alertes P0 et d'escalade, les avis de sanction lourde et les e-mails DSA art. 16 et 17 partent dès `NET_COMMUNITY` (CM-1b MOD1) | aucun résumé n'est envoyé |
 | `NET_COMMUNITY_INDEXING` | un post mis en avant et éligible est indexable, dans le sitemap et IndexNow | tout est noindex |
 | `NET_COMMUNITY_GIFS` | les GIF | routes GIF en 404, GIF existants en "GIF unavailable" |
 | `NET_COMMUNITY_GIF_PROVIDER` | `klipy` en production, `fixture` pour le développement et les tests | GIF éteints |

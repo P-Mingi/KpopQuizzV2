@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site/registry';
 
 import { communityOn, emailOn } from '../flags';
 
-import { digestMail, digestUnsubToken, sendTo } from './email';
+import { digestMail, digestUnsubToken, sendDigestTo } from './email';
 import { cmService } from './rpc';
 
 import type { SiteId } from '../types';
@@ -83,7 +83,7 @@ export async function runDigest(now = new Date(), o: DigestOpts): Promise<Record
     const unsub = `${o.origin}/api/community/digest/unsubscribe?u=${u.user_id}&t=${tok}`;
     // Marked before the send: a crash can lose one digest, never send two in a week.
     await cmService().call('cm_digest_mark', { p_user: u.user_id, p_week: week });
-    if (await sendTo(u.user_id, digestMail(u, o.origin, SITE.brand.name, unsub))) sent += 1;
+    if (await sendDigestTo(u.user_id, digestMail(u, o.origin, SITE.brand.name, unsub))) sent += 1;
   }
   return { ok: true, week, users: batch.users.length, sent };
 }

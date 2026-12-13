@@ -4,7 +4,7 @@
 
 import { SITE } from '@/lib/site/registry';
 
-import { emailOn } from '../flags';
+import { safetyMailOn } from '../flags';
 
 import { ackMail, sendToAddress } from './email';
 import { defer } from './notify';
@@ -18,7 +18,7 @@ export interface NotifierRef {
 /** The address and reference of the notifier of a report, or null (a fan report, no address, email off, the read failed). One read by report id through
  *  `cm_report_notifier` (service only): `notifier_email` is gone from the queue items. */
 export async function notifierOfReport(staff: string, report: number): Promise<NotifierRef | null> {
-  if (!emailOn()) return null;
+  if (!safetyMailOn()) return null;
   try {
     const r = await cmService().call('cm_report_notifier', { p_actor: staff, p_report: report });
     return r.email ? { email: r.email, reference: r.reference } : null;

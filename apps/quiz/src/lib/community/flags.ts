@@ -8,7 +8,8 @@
 //                                       crons answer `disabled`.
 //   NEXT_PUBLIC_NET_COMMUNITY   public  the twin: nav mention dot, entry points, client islands (inlined at build).
 //   NET_COMMUNITY_CHAT          server  chat rooms, Realtime topics, chat routes (needs NET_COMMUNITY).
-//   NET_COMMUNITY_EMAIL         server  digest and moderation emails (needs NET_COMMUNITY).
+//   NET_COMMUNITY_EMAIL         server  the weekly digest only (needs NET_COMMUNITY). The safety mails (staff alerts, DSA art. 16 and 17)
+//                                       go out with NET_COMMUNITY alone (CM-1b MOD1, safetyMailOn).
 //   NET_COMMUNITY_INDEXING      server  eligible featured posts are index, follow, in the sitemap (needs NET_COMMUNITY).
 //   NET_COMMUNITY_GIFS          server  the GIF button, picker, three GIF routes and GIF writes (needs NET_COMMUNITY and a provider).
 //   NET_COMMUNITY_GIF_PROVIDER  server  `klipy` or `fixture`; unset or anything else: GIFs act as off.
@@ -70,9 +71,18 @@ export function chatOn(ctx?: CommunityFlagCtx): boolean {
   return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_CHAT);
 }
 
-/** The weekly digest and the moderation notice emails. Needs NET_COMMUNITY. */
+/** The weekly digest, and only it (CM-1b MOD1). Needs NET_COMMUNITY. */
 export function emailOn(ctx?: CommunityFlagCtx): boolean {
   return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_EMAIL);
+}
+
+/**
+ * The safety mails (CM-1b MOD1, audit of 2026-12-13): the staff alerts (P0, escalation, raid guard, lockdown), the statement of reasons
+ * of a heavy case (DSA art. 17) and the acknowledgement and decision of a public notice (DSA art. 16). On as soon as NET_COMMUNITY is
+ * on, apart from the digest: a P0 never waits for NET_COMMUNITY_EMAIL.
+ */
+export function safetyMailOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx);
 }
 
 /** Eligible featured posts are index, follow and in the sitemap. Needs NET_COMMUNITY. */

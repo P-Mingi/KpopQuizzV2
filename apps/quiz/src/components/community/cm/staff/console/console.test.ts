@@ -389,7 +389,9 @@ describe('S32 escalations, appeals, filters, stats', () => {
     const html = R(h(EscalationsTab, { initial: { items: esc, spaces: SPACES }, nowMs: NOW }));
     clean(html);
     const t = text(html);
-    expect(t).toContain('P0 by email within minutes, others in a daily summary');
+    // CM-1b MOD1: no daily summary exists; P0 items and escalations each raise their own alert mail.
+    expect(t).toContain('P0 items and escalations reach you by email within minutes');
+    expect(t).not.toContain('daily summary');
     expect(t.indexOf('Held sasaeng')).toBeLessThan(t.indexOf('Age concern'));
     expect(t.indexOf('Age concern')).toBeLessThan(t.indexOf('Reports against a staff member'));
     expect(t).toContain('P0 · 42 min left');
@@ -399,7 +401,7 @@ describe('S32 escalations, appeals, filters, stats', () => {
     expect(html).toContain('>Resolve</button>');
   });
   it('state 7: empty escalations', () => {
-    expect(text(R(h(EscalationsTab, { initial: { items: [], spaces: [] }, nowMs: NOW })))).toContain('No escalations. P0 items also reach you by email within minutes.');
+    expect(text(R(h(EscalationsTab, { initial: { items: [], spaces: [] }, nowMs: NOW })))).toContain('No escalations. P0 items and escalations reach you by email within minutes.');
   });
   it('state 9: resolve sheet with the three outcomes for a P0', () => {
     const html = R(h(EscalationsTab, { initial: { items: esc, spaces: SPACES }, resolve: 'e1', nowMs: NOW }));
