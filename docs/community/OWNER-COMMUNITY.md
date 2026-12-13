@@ -33,7 +33,7 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 | K-05 | Vercel, projets kpopquiz, otakuquiz et fandomverse : `NET_COMMUNITY=1`, `NEXT_PUBLIC_NET_COMMUNITY=1`, `NET_COMMUNITY_CHAT=1`, puis redéployer (une variable `NEXT_PUBLIC_` ne prend effet qu'au build). | S6. |
 | K-06 | Lire et signer l'évaluation des risques du UK Online Safety Act : `docs/community/RISK-ASSESSMENT.md` (contenus illégaux, accès des enfants). | Avant S6. |
 | K-07 | Faire valider par ton conseil les brouillons des conditions et de la confidentialité des 3 sites : `docs/community/LEGAL-DRAFTS.md` (CM-1b MOD4 et MOD5 : 13 et 14 ans, accord parental, modération, recours, durées de conservation). Ils ne s'affichent qu'avec `NET_COMMUNITY` ; une correction du conseil se reporte dans `apps/quiz/src/lib/community/legal/` (un test vérifie que les deux disent la même chose). Mettre à jour les dates "last updated" le jour de la mise en ligne. Approuver aussi la page des règles (`PR-TEXT.md`, bloc c). | Avant S6, avant tout `NET_COMMUNITY`. |
-| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). Un espace de fandom n'ouvre jamais sans 2 bénévoles formés (O-3). Avec un seul bénévole, seules les Lounges de kpopquiz.org et de /anime peuvent ouvrir : BTS, Stray Kids et la Lounge du hub en demandent 2 (C01-core.sql:1496). Un bénévole en probation (30 jours) compte aujourd'hui : à toi de dire si cela te va. | Avant S6. |
+| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). Un espace de fandom n'ouvre jamais sans 2 bénévoles formés (O-3). Avec un seul bénévole, seules les Lounges de kpopquiz.org et de /anime peuvent ouvrir : BTS, Stray Kids et la Lounge du hub en demandent 2 (C01-core.sql:1503). Un bénévole en probation (30 jours) compte aujourd'hui : à toi de dire si cela te va. | Avant S6. |
 | K-09 | Vérifier que chaque modérateur nommé a activé la double authentification (TOTP) : colonne "Two-step" de l'onglet Roles de la console. Sans elle, un modérateur ne voit la file qu'en lecture, et depuis CM-1b il ne compte plus pour ouvrir un espace (il faut un facteur vérifié). | S6, avant d'ouvrir un espace. |
 | K-10 | Coller `launch/LC01-launch-spaces.sql` (ta ligne de propriétaire et les 5 espaces prévus, tous en `planned` et sur invitation) et lancer ses lignes Verify. Puis `launch/LC02-founding-badge.sql`, avant d'ouvrir le premier espace (fichier 10 ci-dessous). Créer les codes d'invitation dans la console (onglet Spaces ; un code ne s'affiche qu'une fois) et les envoyer au groupe de bêta. | S6. |
 | K-11 | Vercel Firewall, sur chacun des trois projets : une règle de limite de débit sur `/api/community/*`, par exemple 120 requêtes par minute et par IP (pas à pas dans `PR-TEXT.md`). | S6. |
@@ -636,10 +636,10 @@ Du plus léger au plus fort. Éteindre un drapeau n'est pas instantané : la var
 après un redéploiement complet du projet.
 
 1. **Un seul espace pose problème.** Console `/admin/community`, onglet Spaces : passe l'espace en `resting`. Tout reste
-   lisible, et chaque écriture est refusée (`space_resting`, C01-core.sql:987, C02-chat.sql:443, C03-posts.sql:562). Pour un
+   lisible, et chaque écriture est refusée (`space_resting`, C01-core.sql:988, C02-chat.sql:443, C03-posts.sql:566). Pour un
    salon ou un espace entier, le lockdown du menu de modération coupe les envois : 7 jours au plus pour toi ou un admin
-   global, 24 heures pour un admin d'espace, 15 minutes pour un modérateur (C04-safety.sql:817).
-   Ne choisis pas `closed` : un espace fermé ne rouvre jamais (C01-core.sql:1491).
+   global, 24 heures pour un admin d'espace, 15 minutes pour un modérateur (C04-safety.sql:820).
+   Ne choisis pas `closed` : un espace fermé ne rouvre jamais (C01-core.sql:1492).
 2. **Tout un site pose problème : Instant Rollback, projet par projet** (kpopquiz pour kpopquiz.org, otakuquiz pour
    bunnyverse.org/anime, fandomverse pour bunnyverse.org). Chaque projet se fait à part, dans cet ordre si les trois sont
    touchés : celui qui casse d'abord.
@@ -664,7 +664,7 @@ Source : documentation Vercel "Instant Rollback" et "Promoting a deployment", lu
 
 - Âge (ta décision du 13 décembre 2026, CM-1b MOD5) : la communauté est ouverte dès 15 ans. Les 13 et 14 ans gardent leur
   compte, avec l'accord d'un parent qu'ils confirment en utilisant le site, et la communauté reste verrouillée pour eux : ils
-  la lisent, mais ne rejoignent aucun espace, donc ne postent, ne commentent et ne chattent pas (C01-core.sql:974). Un fan qui
+  la lisent, mais ne rejoignent aucun espace, donc ne postent, ne commentent et ne chattent pas (C01-core.sql:975). Un fan qui
   déclare moins de 13 ans voit la communauté fermée, et la suppression de son passeport démarre avec la fenêtre d'annulation de
   7 jours qui existe déjà (O-2). Aucune étape ne demande ni n'enregistre l'accord du parent : si ton conseil l'exige, c'est un
   lot à part.
