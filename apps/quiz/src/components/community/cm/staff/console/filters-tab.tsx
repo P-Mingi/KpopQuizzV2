@@ -13,6 +13,7 @@ import {
 import { adminApi } from '@/lib/community/mod-client';
 
 import { Btn, Chip, Dialog, DialogFoot, ErrorLine, Field, Heading, Loaded, Panel, Table, TextInput, Toast, inputCls, tdCls, trCls, useToast } from './ui';
+import { RulesPanel } from './rules-panel';
 import { failText, useLoad } from './use-load';
 
 import type { CmAdminSpace, CmFilterTermRow, CmLinkAllowRow } from '@/lib/community/contract.types';
@@ -285,6 +286,8 @@ export function FiltersTab({ initial, cat: catIn = 'private_life', reveal: revea
           </Panel>
         </div>
       </Loaded>
+
+      <RulesPanel />
 
       {ask && askTerm ? (
         <Dialog title={`Remove "${maskTerm(askTerm.category, askTerm.term, reveal)}" from ${categoryMeta(askTerm.category).label}?`} onClose={() => setAsk(null)}>

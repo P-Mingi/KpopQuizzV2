@@ -10,6 +10,7 @@
 //   GET    requests?site=              cm_request_board
 //   GET    filters                     cm_filter_list           POST filters                  cm_filter_upsert    DELETE filters (same body)
 //   POST   filters/test                the write-route engine on a sentence, nothing saved
+//   GET    automod                     cm_automod_overview      POST automod/rules            cm_automod_rule_set (a mode: on, shadow, off)
 //   POST   links                       cm_link_upsert           DELETE links
 //   GET    sanctions?space=&active=    cm_sanction_list
 //   GET    stats?site=&from=&to=       cm_stats (+ KPI rows with floors in lib/community/kpis)
@@ -23,6 +24,7 @@ import { NextResponse } from 'next/server';
 import { SITE } from '@/lib/site/registry';
 
 import { filterText } from '../filters';
+import { ruleDef } from '../filters/rules';
 import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
 import { isNight } from '../filters/night';
 import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
@@ -68,6 +70,7 @@ const termBody = obj({
   near_name: opt(bool),
   note: opt(nullable(str(0, 200))),
 });
+const ruleModeBody = obj({ id: str(3, 60), mode: lit('on', 'shadow', 'off'), note: opt(nullable(str(0, 200))) });
 const testBody = obj({ sentence: str(1, 1000), space: int(1), channel: opt(lit('chat', 'board', 'comment')) });
 const linkBody = obj({ domain: str(3, 100), site: opt(nullable(lit(...SITES))), note: opt(nullable(str(0, 200))) });
 const resolveBody = obj({ key: str(3, 80), outcome: lit('action_taken', 'no_action', 'authorities'), note: str(1, 500) });
@@ -215,6 +218,16 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const sentence = x.sentence.replace(/\[member\]/gi, stage);
         const r = filterText(sentence, { site: space.site_id, channel: x.channel ?? 'chat', tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: isNight(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
         return json({ result: { verdict: r.verdict, category: r.category, rule: r.rule, priority: r.priority, reason: r.reason, message: r.message, care: r.care, hits: r.hits.map((h) => ({ category: h.category, verdict: h.verdict })) } });
+      }
+      case 'GET automod':
+        // The rules of the engine with their mode and their 7-day count (the SQL says who may read: owner and global admin only).
+        return json(await svc.call('cm_automod_overview', { p_actor: actor }));
+      case 'POST automod/rules': {
+        const x = await body(req, ruleModeBody);
+        if (!x || !ruleDef(x.id)) return bad();
+        const r = await svc.call('cm_automod_rule_set', { p_actor: actor, p_id: x.id, p_mode: x.mode, p_note: x.note ?? null });
+        dropFilterCache();
+        return json({ rule: r });
       }
       case 'POST links':
       case 'DELETE links': {
