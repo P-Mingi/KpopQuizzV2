@@ -68,22 +68,48 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
 export interface DigestOpts {
   origin: string;
   secret: string | undefined;
+  /** Fans per batch (default 90). */
   limit?: number;
+  /** Time budget of the whole run in ms (default 240 s, under the 300 s limit of the function). The run stops between two mails once it is spent. */
+  budgetMs?: number;
 }
 
+export const DIGEST_BUDGET_MS = 240_000;
+
+/**
+ * The weekly digest. One run loops over batches until `cm_digest_batch` returns nobody (every opted-in fan of the week was marked) or the time budget
+ * is spent: `cm_digest_mark` makes the next batch skip the fans already done this week, so a big list is never cut at the first 90 (CM-1b OPS7).
+ * A batch where nobody could be marked (no secret, so no unsubscribe link) ends the run instead of asking for the same fans again.
+ */
 export async function runDigest(now = new Date(), o: DigestOpts): Promise<Record<string, unknown>> {
   if (!communityOn()) return { ...DISABLED };
   if (!emailOn()) return { ok: true, skipped: 'email_off' };
   const week = weekStart(now);
-  const batch = await cmService().call('cm_digest_batch', { p_week: week, p_limit: o.limit ?? 90 });
+  const budget = o.budgetMs ?? DIGEST_BUDGET_MS;
+  const t0 = Date.now();
+  const spent = (): boolean => Date.now() - t0 >= budget;
   let sent = 0;
-  for (const u of batch.users) {
-    const tok = digestUnsubToken(u.user_id, o.secret);
-    if (!tok) continue; // no secret, no unsubscribe link, no mail
-    const unsub = `${o.origin}/api/community/digest/unsubscribe?u=${u.user_id}&t=${tok}`;
-    // Marked before the send: a crash can lose one digest, never send two in a week.
-    await cmService().call('cm_digest_mark', { p_user: u.user_id, p_week: week });
-    if (await sendDigestTo(u.user_id, digestMail(u, o.origin, SITE.brand.name, unsub))) sent += 1;
+  let users = 0;
+  let batches = 0;
+  let complete = false;
+  for (;;) {
+    const batch = await cmService().call('cm_digest_batch', { p_week: week, p_limit: o.limit ?? 90 });
+    if (batch.users.length === 0) { complete = true; break; }
+    batches += 1;
+    let marked = 0;
+    let stop = false;
+    for (const u of batch.users) {
+      users += 1;
+      const tok = digestUnsubToken(u.user_id, o.secret);
+      if (!tok) continue; // no secret, no unsubscribe link, no mail
+      const unsub = `${o.origin}/api/community/digest/unsubscribe?u=${u.user_id}&t=${tok}`;
+      // Marked before the send: a crash can lose one digest, never send two in a week.
+      await cmService().call('cm_digest_mark', { p_user: u.user_id, p_week: week });
+      marked += 1;
+      if (await sendDigestTo(u.user_id, digestMail(u, o.origin, SITE.brand.name, unsub))) sent += 1;
+      if (spent()) { stop = true; break; }
+    }
+    if (stop || marked === 0 || spent()) break;
   }
-  return { ok: true, week, users: batch.users.length, sent };
+  return { ok: true, week, users, sent, batches, complete };
 }

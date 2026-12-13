@@ -17,6 +17,7 @@
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_rest_dismiss','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 17
 -- Verify: select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');   expect t
+-- Verify: select pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%is_editorial(p.author_id)%' and pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%spoiler_arc_ord is not null%';   expect t (CM-1b REG1: indexable mirrors indexability.ts, no Team author, no spoiler, no lyrics flag)
 -- Undo:   C05-growth.rollback.sql (refused while any of the 5 tables holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -243,7 +244,8 @@ begin
    where r.site_id = p_site and r.target = p_target and r.withdrawn_at is null and now() - r.created_at < interval '60 days';
   if v_sp.id is not null then
     select count(*) into v_mods from public.cm_members m
-     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null;
+     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null
+       and coalesce(public.cm_c04_two_step(m.user_id), true); -- CM-1b: the same count as cm_space_set_status (probation counts, a verified two-step factor is needed when the database has the fact)
   else
     select count(*) into v_mods from public.cm_mod_applications x where x.site_id = p_site and x.target = p_target and x.status = 'accepted';
   end if;
@@ -722,12 +724,16 @@ begin
   update public.cm_channels set status = 'archived', updated_at = now() where kind = 'event' and status <> 'archived' and ends_at is not null and now() - ends_at > interval '7 days';
   get diagnostics v_arch = row_count;
   update public.cm_events set status = 'done' where status = 'scheduled' and ends_at <= now();
-  -- indexability (plan 10, conditions 1 to 4 and 6; the flag and the title-cluster check belong to the route)
+  -- indexability (plan 10, conditions 1 to 4 and 6, as indexability.ts: a Team author and a spoiler or lyrics post never qualify; the flag and the title-cluster check belong to the route)
   for v_p in select p.id, p.indexable, p.summary,
        (p.featured_at is not null and p.status = 'visible' and p.locked_at is null and p.author_kind = 'fan' and p.search_opt_in and p.word_count >= 300
         and exists (select 1 from public.cm_profiles pr where pr.user_id = p.author_id and pr.age_band = '18p')
+        and not public.is_editorial(p.author_id)
         and now() - p.created_at >= interval '7 days'
-        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.status = 'open')) as base
+        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.status = 'open')
+        -- CM-1b REG1, condition 6 of indexability.ts: no spoiler line in an anime space, no lyrics flag open or upheld
+        and not (p.site_id = 'anime' and p.spoiler_arc_ord is not null)
+        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.reason = 'lyrics' and r.status in ('open', 'actioned'))) as base
      from public.cm_posts p order by p.id loop
     v_sw := case when btrim(coalesce(v_p.summary, '')) = '' then 0 else cardinality(regexp_split_to_array(btrim(v_p.summary), '\s+')) end;
     v_open := v_p.base and v_sw >= 40 and v_sw <= 60;

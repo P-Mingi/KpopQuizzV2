@@ -26,6 +26,22 @@ describe('C06 notifications', () => {
     for (const f of [FILE, rollbackOf(FILE)]) { expect(readSql(f)).toContain(PROD_CONSTRAINT_MD5); expect(readSql(f)).toContain(PROD_GATE_MD5); }
   });
 
+  it('CM-1b SEC3: every check added to the existing creator_notifications goes in NOT VALID and is validated at the end', async () => {
+    for (const f of [FILE, rollbackOf(FILE), 'QC-quiz-corrections-schema.sql', 'QC-quiz-corrections-schema.rollback.sql']) {
+      const sql = readSql(f);
+      const adds = sql.split('add constraint creator_notifications_type_check').slice(1);
+      expect(adds.length, f).toBeGreaterThan(0);
+      for (const a of adds) expect(a.slice(0, a.indexOf(';')), f).toMatch(/\)\s*not valid$/);
+      expect(sql, f).toContain('validate constraint creator_notifications_type_check');
+    }
+    const db = await freshDb();
+    const m = await liveMd5(db);
+    await db.exec(forDb(readSql(FILE), m));
+    expect(await one(db, `select convalidated from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(true);
+    await db.exec(forDb(readSql(rollbackOf(FILE)), m));
+    expect(await one(db, `select convalidated from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(true);
+  });
+
   it('widens the type list, teaches the gate, and a second run changes nothing', async () => {
     const db = await freshDb();
     const m = await liveMd5(db);

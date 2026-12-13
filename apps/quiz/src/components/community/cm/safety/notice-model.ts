@@ -20,6 +20,10 @@ export const APPEAL_SUB_SHEET = 'Another moderator reviews it within 7 days.';
 export const APPEAL_LABEL = 'Why should we look again?';
 export const APPEAL_SENT_TITLE = 'Appeal sent';
 export const APPEAL_SENT_TEXT = 'Another moderator will review it within 7 days. You will get a notification: "Your appeal was decided."';
+/** CM-1b MOD3: the same three lines when the site owner took the decision under appeal. */
+export const OWNER_APPEAL_SUB = 'The site owner took this decision. The owner reviews your appeal again, within 7 days. One appeal per notice.';
+export const OWNER_APPEAL_SUB_SHEET = 'The site owner took this decision. The owner reviews your appeal again, within 7 days.';
+export const OWNER_APPEAL_SENT_TEXT = 'The owner will review it again within 7 days. You will get a notification: "Your appeal was decided."';
 
 export type NoticeState = CmNotice['appeal']['state'];
 
@@ -48,6 +52,8 @@ export interface NoticeView {
   decided: { iso: string; label: string } | null;
   /** Reversed: where the fan finds the restored content. */
   restore: { href: string; label: string } | null;
+  /** The site owner took the decision: the owner reviews the appeal again. */
+  ownerDecision: boolean;
 }
 
 /** `/community/rules#r2` for R1 to R10, the space rules block for S1 to S3, nothing for the law. */
@@ -90,6 +96,7 @@ export function noticeView(notice: CmNotice, statement: Statement, tz: string | 
     questions: a.state === 'open',
     decided: decidedIso ? { iso: decidedIso, label: `Decided ${formatDayMonth(decidedIso, tz)}` } : null,
     restore: restoreOf(notice),
+    ownerDecision: a.owner_decision === true,
   };
 }
 

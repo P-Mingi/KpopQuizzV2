@@ -148,7 +148,7 @@ export interface CmReportRow {
 export interface CmAppealRow {
   id: Id; /** Correction 2: unique on the bundle, not on the action. */ bundle_id: Id; action_id: Id; user_id: Uuid; body: string;
   status: AppealStatus; /** Correction 3. */ assigned_to: Uuid | null; due_at: Iso; decided_by: Uuid | null; decided_at: Iso | null;
-  decision_note: string | null; created_at: Iso;
+  decision_note: string | null; created_at: Iso; /** CM-1b MOD3: the decision under appeal was the site owner's. */ owner_decision?: boolean;
 }
 export interface CmBlockRow { id: Id; user_id: Uuid; other_id: Uuid; kind: BlockKind; created_at: Iso }
 export interface CmFilterTermRow {
@@ -302,6 +302,8 @@ export interface CmNotice {
   appeal: {
     state: 'open' | 'sent' | 'upheld' | 'reversed' | 'expired'; can_appeal: boolean; until: Iso; appeal_id: Id | null; sent_at: Iso | null;
     decided_at: Iso | null; note: string | null;
+    /** True when the site owner took the decision under appeal: the owner reviews it again and the notice says so (CM-1b MOD3). Always present in an answer. */
+    owner_decision?: boolean;
   };
   /** Set while a restriction is active. */ active_until: Iso | null; lifted: boolean; automated: boolean;
 }

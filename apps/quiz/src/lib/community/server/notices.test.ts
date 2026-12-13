@@ -103,3 +103,17 @@ describe('small helpers', () => {
     expect(bellLine(base([act('warn')]))).toBe('You received a warning. See why.');
   });
 });
+
+describe('CM-1b MOD3: an appeal against a decision of the site owner', () => {
+  const lines = (n: CmNotice): string => statementText(buildStatement(n));
+  it('says the owner reviews it again, at every stage, and keeps the moderator text otherwise', () => {
+    const ap = (state: CmNotice['appeal']['state'], owner: boolean): CmNotice => base([act('hide')], { appeal: { state, can_appeal: state === 'open', until: '2027-05-23T18:40:00.000Z', appeal_id: null, sent_at: '2026-11-24T10:00:00.000Z', decided_at: null, note: null, owner_decision: owner } });
+    expect(lines(ap('open', true))).toContain('The site owner took this decision. The owner reviews your appeal again, within 7 days. One appeal per notice.');
+    expect(lines(ap('open', true))).not.toContain('Another moderator');
+    expect(lines(ap('sent', true))).toContain('The site owner took this decision. The owner will review it again within 7 days.');
+    expect(lines(ap('upheld', true))).toContain('The site owner reviewed your appeal again.');
+    expect(lines(ap('reversed', true))).toContain('The site owner reviewed your appeal again. We reversed the decision.');
+    expect(lines(ap('open', false))).toContain('Another moderator reviews it within 7 days. One appeal per notice.');
+    expect(lines(ap('upheld', false))).toContain('Your appeal was reviewed by another moderator.');
+  });
+});

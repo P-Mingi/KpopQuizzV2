@@ -135,7 +135,7 @@ create table public.plays (
   id uuid primary key default gen_random_uuid(), player_id uuid references public.profiles(id) on delete set null, quiz_id uuid references public.quizzes(id) on delete set null,
   score integer not null default 0, total_questions integer not null default 10, created_at timestamptz not null default now()
 );
-create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, status text not null default 'unverified', factor_type text not null default 'totp');
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, friendly_name text, status text not null default 'unverified', factor_type text not null default 'totp', created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table public.notification_prefs (
   user_id uuid primary key references auth.users(id) on delete cascade, categories jsonb not null default '{}'::jsonb,
   quiz_mutes uuid[] not null default '{}', updated_at timestamptz not null default now()

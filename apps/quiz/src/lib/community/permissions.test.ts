@@ -284,3 +284,13 @@ describe('every role row is a role', () => {
     for (const a of ACTIONS) expect(Object.keys(MATRIX[a]).sort()).toEqual([...ROLES].sort() as Role[]);
   });
 });
+
+describe('CM-1b MOD3: the owner decides the appeal of his own decision', () => {
+  const f = { deciderIsActor: true, actionKind: 'ban_permanent', actorRole: 'owner' } as const;
+  it('only the owner, only when the decision was the owner\'s', () => {
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true })).toBe(true);
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner' })).toBe(false);
+    expect(canDecideAppeal({ ...f, deciderRole: 'global_admin', ownerDecision: true })).toBe(false);
+    expect(canDecideAppeal({ ...f, deciderRole: 'moderator', actorRole: 'moderator', ownerDecision: false })).toBe(false);
+  });
+});

@@ -51,10 +51,10 @@ export function noticeMail(n: CmNotice, origin: string, brand: string): Mail {
 export function noticeLinkMail(noticeId: number, at: string, origin: string, brand: string): Mail {
   const url = `${origin}${NOTICE_PATH(noticeId)}`;
   const t = 'A moderator took action on your account.';
-  const text = [t, '', 'Read what we did, why, and how to appeal (within 6 months, decided by another moderator within 7 days):', url, '', `Sent ${formatUtc(at)}. The same notice is in your bell on ${brand}.`].join('\n');
+  const text = [t, '', 'Read what we did, why, and how to appeal (within 6 months, decided within 7 days by another moderator, or by the site owner when the owner took the decision):', url, '', `Sent ${formatUtc(at)}. The same notice is in your bell on ${brand}.`].join('\n');
   return {
     subject: `A moderator acted on your ${brand} account`,
-    html: `${p(t)}${p('Read what we did, why, and how to appeal (within 6 months, decided by another moderator within 7 days).')}${link(url, 'Read the notice')}${small(`Sent ${esc(formatUtc(at))}. The same notice is in your bell on ${esc(brand)}.`)}`,
+    html: `${p(t)}${p('Read what we did, why, and how to appeal (within 6 months, decided within 7 days by another moderator, or by the site owner when the owner took the decision).')}${link(url, 'Read the notice')}${small(`Sent ${esc(formatUtc(at))}. The same notice is in your bell on ${esc(brand)}.`)}`,
     text,
     headers: {},
   };

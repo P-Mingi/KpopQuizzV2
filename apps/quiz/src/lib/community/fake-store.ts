@@ -1778,10 +1778,11 @@ export class FakeCommunity {
     if (this.appeals.some((p) => p.bundle_id === a.p_bundle && p.user_id === a.p_actor)) throw this.err('appeal_exists');
     if (!a.p_body.trim()) throw this.err('body_invalid');
     if (a.p_body.length > SIZES.appeal) throw this.err('too_long', { limit: SIZES.appeal });
-    const assignee = this.pickDecider(mine, a.p_actor);
+    const ownerDecision = mine.some((r) => r.actor_role === 'owner');
+    const assignee = ownerDecision ? this.must(this.staff.find((s) => s.role === 'owner')?.user_id, 'not_found') : this.pickDecider(mine, a.p_actor);
     const row: CmAppealRow = {
       id: this.next('appeals'), bundle_id: a.p_bundle, action_id: mine[0]!.id, user_id: a.p_actor, body: a.p_body, status: 'open', assigned_to: assignee,
-      due_at: this.iso(this.ms + APPEAL_DECIDE_DAYS * DAY), decided_by: null, decided_at: null, decision_note: null, created_at: this.iso(),
+      due_at: this.iso(this.ms + APPEAL_DECIDE_DAYS * DAY), decided_by: null, decided_at: null, decision_note: null, created_at: this.iso(), owner_decision: ownerDecision,
     };
     this.appeals.push(row);
     return { appeal_id: row.id, assigned_to: assignee, due_at: row.due_at };
@@ -1792,7 +1793,7 @@ export class FakeCommunity {
     const ap = this.must(this.appeals.find((p) => p.id === a.p_appeal), 'not_found');
     if (ap.status !== 'open') throw this.err('appeal_closed');
     const orig = this.bundleRows(ap.bundle_id).filter((r) => r.target_user === ap.user_id);
-    if (orig.some((r) => r.actor_id === a.p_actor)) throw this.err('forbidden', { reason: 'own_decision' });
+    if (orig.some((r) => r.actor_id === a.p_actor) && !(ap.owner_decision && this.globalRole(a.p_actor) === 'owner')) throw this.err('forbidden', { reason: 'own_decision' });
     const rankNow = this.rank(this.roleIn(orig[0]?.space_id ?? null, a.p_actor));
     if (rankNow < ROLE_RANK.moderator) throw this.err('forbidden', { reason: rankNow === ROLE_RANK.probation ? 'probation' : 'not_staff' });
     if (ap.assigned_to !== a.p_actor && this.globalRole(a.p_actor) !== 'owner') throw this.err('forbidden', { reason: 'not_assigned' });
@@ -1875,6 +1876,7 @@ export class FakeCommunity {
       appeal: {
         state: ap ? (ap.status === 'open' ? 'sent' : ap.status) : expired ? 'expired' : 'open', can_appeal: !ap && !expired, until: this.iso(this.t(head.at) + APPEAL_WINDOW_DAYS * DAY),
         appeal_id: ap?.id ?? null, sent_at: ap?.created_at ?? null, decided_at: ap?.decided_at ?? null, note: ap?.decision_note ?? null,
+        owner_decision: ap ? ap.owner_decision === true : rows.some((r) => r.actor_role === 'owner'),
       },
       active_until: active.length ? (active.some((s) => s.ends_at === null) ? null : this.iso(Math.max(...active.map((s) => this.t(s.ends_at))))) : null,
       lifted: sanc.length > 0 && sanc.every((s) => !!s.lifted_at), automated: rows.some((r) => r.automated),
@@ -2090,7 +2092,7 @@ export class FakeCommunity {
     const legal = (from === 'planned' && (to === 'open' || to === 'closed')) || (from === 'open' && (to === 'resting' || to === 'closed')) || (from === 'resting' && (to === 'open' || to === 'closed'));
     if (to !== from && !legal) throw this.err('action_invalid');
     if (to === 'open' && from !== 'open') {
-      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length;
+      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length; // CM-1b: a volunteer in probation counts, one without a verified two-step factor does not
       const need = sp.kind === 'fandom' || sp.site_id === 'hub' ? UNLOCK.mods : UNLOCK.loungeMods;
       if (mods < need) throw this.err('unlock_incomplete', { missing: [`moderators:${mods}/${need}`] });
     }
@@ -2421,7 +2423,7 @@ export class FakeCommunity {
     const active = (u: Uuid): boolean => !!this.profiles.get(u)?.played || this.recentlyPosted(u, UNLOCK.activeWindowDays);
     const sp = this.spaces.find((s) => s.site_id === site && (tg.group_id !== null ? s.group_id === tg.group_id : s.slug === tg.target && s.kind === 'lounge'));
     const mods = sp
-      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length
+      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length
       : this.applications.filter((x) => x.site_id === site && x.target === tg.target && x.status === 'accepted').length;
     const mine = viewer ? this.requests.filter((r) => r.site_id === site && r.user_id === viewer && !r.withdrawn_at).length : 0;
     const key = site === 'anime' ? UNLOCK.anime : UNLOCK.kpop;
