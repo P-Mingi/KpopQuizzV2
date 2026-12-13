@@ -23,12 +23,16 @@ const on = (id: string, category: FilterCategory): RuleDef => ({ id, category, v
 
 /** Every reason code the engine can emit. A test checks that the engine emits no other. */
 export const RULES: readonly RuleDef[] = [
+  // contact (CMD)
   on('contact_email', 'contact'),
   on('contact_phone', 'contact'),
   on('contact_host', 'contact'),
   on('contact_ask', 'contact'),
   on('contact_handle', 'contact'),
+  // A platform followed by a word that may be a handle: a hold, new in AUTOMOD-1, so it starts in shadow.
+  { id: 'contact_handle_weak', category: 'contact', version: 1, defaultMode: 'shadow' },
   on('contact_term', 'contact'),
+  // end contact (CMD)
   on('abuse_term', 'abuse'),
   on('sexual_idol_near_name', 'sexual_idol'),
   on('link_in_alt', 'link'),

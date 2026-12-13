@@ -1,19 +1,25 @@
-// The normaliser of the community filter (plan 9.2). Two views of one text:
+// The normaliser of the community filter (plan 9.2). Views of one text:
 //   fold()     a lower-case, accent-free, zero-width-free copy with an offset map back to the
 //              original, for the regex checks (contact, links, spam);
+//   skeleton(), leet(), despaced(), emojiTokens(), numbersAsDigits(), deobfuscateUrls(): more views for the
+//              regex rules, each with the same offset map (see the end of this file);
 //   hays()     the word tokens, normalised by lib/verse/banned-match (leetspeak, masking stars,
 //              repeated letters, spaced-out letters), each with its offsets in the original,
 //              for the list and proximity checks.
 // The word rules themselves (`words`, `joinedWords`, `wordMatches`) are banned-match's: reused,
 // not copied.
 
-import { joinedWords, words } from '@/lib/verse/banned-match';
+import { composeJamoSegments, isCompatJamo, joinedWords, nfkcKeepJamo, words } from '@/lib/verse/banned-match';
 
-// Invisible characters used to cut a word in two: soft hyphen, joiners, bidi marks, word
-// joiners, variation selectors, BOM, the Hangul fillers.
-const INVISIBLE_ONE = /^[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]$/u;
-const INVISIBLE_ALL = /[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/gu;
-const TOKEN = /[\p{L}\p{M}\p{N}@$!|*\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFEFF\uFFA0]+/gu;
+import { foldLookalikes, regionalLetter, skeletonOf, symbolLetter } from './confusables';
+
+// Invisible characters used to cut a word in two: soft hyphen, joiners, bidi marks, word joiners, variation
+// selectors (also the supplement), BOM, the Hangul fillers, the braille blank, the tag characters (U+E0000 to
+// U+E007F, "ins<tag space>ta") and the musical formatting characters.
+const INVISIBLE_SET = '\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\u{1D173}-\u{1D17A}\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}';
+const INVISIBLE_ONE = new RegExp('^[' + INVISIBLE_SET + ']$', 'u');
+const INVISIBLE_ALL = new RegExp('[' + INVISIBLE_SET + ']', 'gu');
+const TOKEN = new RegExp('[\\p{L}\\p{M}\\p{N}@$!|*' + INVISIBLE_SET + ']+', 'gu');
 
 export interface Folded {
   text: string;
@@ -22,8 +28,9 @@ export interface Folded {
   end: number[];
 }
 
-/** NFKC (fullwidth to plain), lower case, accents and combining marks removed (zalgo), invisible
- *  characters dropped. Hangul syllables stay whole. */
+/** NFKC (fullwidth to plain), lower case, accents and combining marks removed (zalgo), invisible characters dropped,
+ *  homoglyphs read as the Latin letter they imitate (Cyrillic, Greek, small capitals, enclosed letters), typed-out
+ *  Hangul jamo recomposed into syllables. Hangul syllables stay whole. */
 export function fold(original: string): Folded {
   let text = '';
   const start: number[] = [];
@@ -33,11 +40,32 @@ export function fold(original: string): Folded {
     const s = at;
     at += cp.length;
     if (INVISIBLE_ONE.test(cp)) continue;
-    const f = cp.normalize('NFKC').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+    const f = symbolLetter(cp.codePointAt(0)!) ?? (isCompatJamo(cp) ? cp : cp.normalize('NFKC').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC'));
     for (let k = 0; k < f.length; k++) {
       text += f[k];
       start.push(s);
       end.push(at);
+    }
+  }
+  return composeFolded(foldWords({ text, start, end }));
+}
+
+/** Cyrillic and Greek look-alikes inside words that have a Latin letter (one char for one char: offsets stay valid). */
+function foldWords(f: Folded): Folded {
+  const t = f.text.replace(/[\p{L}\p{N}]+/gu, (w) => foldLookalikes(w));
+  return t === f.text ? f : { text: t, start: f.start, end: f.end };
+}
+
+function composeFolded(f: Folded): Folded {
+  if (!/[ㄱ-ㆎ]/.test(f.text)) return f;
+  let text = '';
+  const start: number[] = [];
+  const end: number[] = [];
+  for (const g of composeJamoSegments(f.text)) {
+    text += g.text;
+    for (let k = 0; k < g.text.length; k++) {
+      start.push(f.start[g.from]!);
+      end.push(f.end[g.to - 1]!);
     }
   }
   return { text, start, end };
@@ -71,7 +99,7 @@ export interface Tok {
 export function tokenise(original: string): Tok[] {
   const out: Tok[] = [];
   for (const m of original.matchAll(TOKEN)) {
-    const raw = m[0].replace(INVISIBLE_ALL, '').normalize('NFKC');
+    const raw = nfkcKeepJamo(m[0].replace(INVISIBLE_ALL, ''));
     const ws = words(raw);
     const start = m.index ?? 0;
     const end = start + m[0].length;
@@ -103,4 +131,232 @@ export function hays(original: string): Tok[][] {
     out.push({ w, raw: w, start: base[from]!.start, end: base[i - 1]!.end });
   }
   return [base, out];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// AUTOMOD-1 piece 2: more views of one text, for the regex rules (contact, links). Every view is a `Folded`: its text is
+// what the regex reads, and `start`/`end` still point into the ORIGINAL text, so a hit's span is the author's own words.
+
+const asFolded = (x: string | Folded): Folded => (typeof x === 'string' ? fold(x) : x);
+
+/** Rebuild a view from pieces, each piece a string with the original range it stands for. */
+class Builder {
+  text = '';
+  start: number[] = [];
+  end: number[] = [];
+
+  copy(f: Folded, from: number, to: number): void {
+    this.text += f.text.slice(from, to);
+    for (let i = from; i < to; i++) {
+      this.start.push(f.start[i]!);
+      this.end.push(f.end[i]!);
+    }
+  }
+
+  /** `s` stands for the whole range [from, to) of `f`. */
+  put(s: string, f: Folded, from: number, to: number): void {
+    const a = f.start[from] ?? 0;
+    const b = f.end[Math.max(from, to - 1)] ?? a;
+    this.text += s;
+    for (let i = 0; i < s.length; i++) {
+      this.start.push(a);
+      this.end.push(b);
+    }
+  }
+
+  done(): Folded {
+    return { text: this.text, start: this.start, end: this.end };
+  }
+}
+
+/** Replace every match of the global `re`; the replacement keeps the span of what it replaced. */
+function rewrite(f: Folded, re: RegExp, fn: (m: RegExpMatchArray) => string): Folded {
+  const b = new Builder();
+  let last = 0;
+  for (const m of f.text.matchAll(re)) {
+    const i = m.index ?? 0;
+    if (!m[0]) continue;
+    b.copy(f, last, i);
+    b.put(fn(m), f, i, i + m[0].length);
+    last = i + m[0].length;
+  }
+  if (last === 0 && !b.text) return f;
+  b.copy(f, last, f.text.length);
+  return b.done();
+}
+
+/** The skeleton: every Cyrillic or Greek look-alike read as its Latin letter, whatever the rest of the word is. */
+export function skeleton(x: string | Folded): Folded {
+  const f = asFolded(x);
+  let t = '';
+  for (const c of f.text) t += skeletonOf(c);
+  return t === f.text ? f : { text: t, start: f.start, end: f.end };
+}
+
+const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', $: 's', '!': 'i', '|': 'l' };
+
+/** Leetspeak read as letters, only inside a word that already has a letter ("1nsta", "sn4p"), masking stars dropped, letters
+ *  repeated three times or more collapsed ("dddmmm"). A leading "@" stays: it marks a handle, not an "a". */
+export function leet(x: string | Folded): Folded {
+  const f = asFolded(x);
+  const b = new Builder();
+  let last = 0;
+  for (const m of f.text.matchAll(/[\p{L}\p{N}@$!|*]+/gu)) {
+    const i = m.index ?? 0;
+    const w = m[0];
+    if (!/\p{L}/u.test(w)) continue;
+    b.copy(f, last, i);
+    last = i + w.length;
+    let lo = 0;
+    let hi = w.length;
+    while (lo < hi && /[!|*]/.test(w[lo]!)) lo++;
+    while (hi > lo && /[!|*]/.test(w[hi - 1]!)) hi--;
+    b.copy(f, i, i + lo);
+    let run = 0;
+    let prev = '';
+    for (let k = lo; k < hi; k++) {
+      const c = w[k]!;
+      if (c === '*') continue;
+      const o = c === '@' && k === lo ? c : (LEET[c] ?? c);
+      run = o === prev ? run + 1 : 1;
+      prev = o;
+      if (run >= 3) {
+        // The third and later copies are dropped, and the second one too: "dddmmm" reads "dm".
+        if (run === 3) {
+          b.text = b.text.slice(0, -1);
+          b.start.pop();
+          b.end.pop();
+        }
+        continue;
+      }
+      b.put(o, f, i + k, i + k + 1);
+    }
+    b.copy(f, i + hi, i + w.length);
+  }
+  b.copy(f, last, f.text.length);
+  return b.done();
+}
+
+const GAP = /^[ \t.\-_*/|·•]{1,2}$/;
+
+/** Single letters joined into one word ("d m me" -> "dm me", "i.n.s.t.a" -> "insta", "카.톡" -> "카톡"). `min` is the shortest
+ *  run joined: 2 for the patterns, 3 for the lists (banned-match's own rule). `digits` lets single digits ride along, so a
+ *  leet view of the result still reads "1 n 5 t a". */
+export function despaced(x: string | Folded, min = 2, digits = false): Folded {
+  const f = asFolded(x);
+  const single = digits ? /^[\p{L}\p{N}]$/u : /^\p{L}$/u;
+  const toks = [...f.text.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ i: m.index ?? 0, w: m[0] }));
+  const b = new Builder();
+  let last = 0;
+  for (let k = 0; k < toks.length; ) {
+    const t = toks[k]!;
+    if (t.w.length !== 1 || !single.test(t.w)) { k++; continue; }
+    let e = k;
+    while (
+      e + 1 < toks.length &&
+      toks[e + 1]!.w.length === 1 &&
+      single.test(toks[e + 1]!.w) &&
+      GAP.test(f.text.slice(toks[e]!.i + 1, toks[e + 1]!.i)) &&
+      /\p{Script=Hangul}/u.test(toks[e + 1]!.w) === /\p{Script=Hangul}/u.test(t.w)
+    ) e++;
+    if (e - k + 1 >= min && (digits ? /\p{L}/u.test(toks.slice(k, e + 1).map((x) => x.w).join('')) : true)) {
+      b.copy(f, last, t.i);
+      for (let j = k; j <= e; j++) b.copy(f, toks[j]!.i, toks[j]!.i + 1);
+      last = toks[e]!.i + 1;
+    }
+    k = e + 1;
+  }
+  b.copy(f, last, f.text.length);
+  return b.done();
+}
+
+const EMOJI_TOKENS: Record<string, string> = {
+  '\u{1F47B}': 'snap',
+  '\u{1F4F8}': 'insta',
+  '\u{1F4F7}': 'insta',
+  '\u{1F4DE}': 'phone',
+  '☎': 'phone',
+  '\u{1F4E7}': 'email',
+  '✉': 'email',
+  '\u{1F4E9}': 'email',
+};
+
+/** Emoji as the word they stand for (ghost = snap, camera = insta, telephone = phone, e-mail = email), and the regional
+ *  indicator letters of a flag read as Latin letters ("🇩🇲" = "dm"). A token is padded with spaces so it stays a word. */
+export function emojiTokens(x: string | Folded): Folded {
+  const f = asFolded(x);
+  if (!/[\u{1F1E6}-\u{1F1FF}\u{1F47B}\u{1F4F7}\u{1F4F8}\u{1F4DE}☎\u{1F4E7}✉\u{1F4E9}]/u.test(f.text)) return f;
+  const b = new Builder();
+  let i = 0;
+  for (const c of f.text) {
+    const n = c.length;
+    const tok = EMOJI_TOKENS[c];
+    const reg = regionalLetter(c.codePointAt(0)!);
+    if (tok) b.put(' ' + tok + ' ', f, i, i + n);
+    else if (reg) b.put(reg, f, i, i + n);
+    else b.copy(f, i, i + n);
+    i += n;
+  }
+  return b.done();
+}
+
+const DIGIT_WORDS: Record<string, string> = {
+  zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9',
+  cero: '0', uno: '1', un: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9',
+  une: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', sept: '7', huit: '8', neuf: '9',
+  oh: '0',
+};
+const KO_DIGITS: Record<string, string> = { 공: '0', 영: '0', 일: '1', 이: '2', 삼: '3', 사: '4', 오: '5', 육: '6', 칠: '7', 팔: '8', 구: '9' };
+const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]{3,}$/u;
+
+/** Numbers written as words (EN, FR, ES, and the Korean digits) turned into digits, for the phone rules: a run of at least
+ *  seven number words, or Korean digit words of at least eight digits. Counting up ("one two three four ...") is left alone. */
+export function numbersAsDigits(x: string | Folded): Folded {
+  const f = asFolded(x);
+  const toks = [...f.text.matchAll(/[\p{L}]+/gu)].map((m) => ({ i: m.index ?? 0, w: m[0] }));
+  const digitsOf = (w: string): string | null => {
+    if (KO_DIGIT_WORD.test(w)) return [...w].map((c) => KO_DIGITS[c]!).join('');
+    const d = DIGIT_WORDS[w];
+    return d === undefined ? null : d;
+  };
+  const b = new Builder();
+  let last = 0;
+  for (let k = 0; k < toks.length; ) {
+    if (digitsOf(toks[k]!.w) === null) { k++; continue; }
+    let e = k;
+    while (e + 1 < toks.length && digitsOf(toks[e + 1]!.w) !== null && /^[\s,.\-/]{1,3}$/.test(f.text.slice(toks[e]!.i + toks[e]!.w.length, toks[e + 1]!.i))) e++;
+    let a = k;
+    let z = e;
+    while (a <= z && toks[a]!.w === 'oh') a++;
+    while (z >= a && toks[z]!.w === 'oh') z--;
+    const run = toks.slice(a, z + 1);
+    const digits = run.map((t) => digitsOf(t.w)!).join('');
+    const korean = run.every((t) => KO_DIGIT_WORD.test(t.w));
+    const counting = [...digits].every((c, j) => j === 0 || Number(c) === (Number(digits[j - 1]) + 1) % 10);
+    if (run.length && (korean ? digits.length >= 8 : run.length >= 7) && !counting) {
+      const from = run[0]!.i;
+      const to = run[run.length - 1]!.i + run[run.length - 1]!.w.length;
+      b.copy(f, last, from);
+      b.put(digits, f, from, to);
+      last = to;
+    }
+    k = e + 1;
+  }
+  if (last === 0 && !b.text) return f;
+  b.copy(f, last, f.text.length);
+  return b.done();
+}
+
+const DOT_TLD = 'com|net|org|io|gg|ly|app|dev|xyz|info|biz|shop|store|link|site|online|club|live|wiki|kr|jp|tv|me|co|fr|br|ru|cc|ws|gl';
+
+/** Disguised links read as links: "t dot me", "insta dot com", "example[.]com", "example(dot)com", "hxxp://", "[:]//", the
+ *  ideographic full stop. Run before any link or host scan. */
+export function deobfuscateUrls(x: string | Folded): Folded {
+  let f = asFolded(x);
+  f = rewrite(f, /\s*[[({<]\s*(?:\.|dot|punto|point|ponto)\s*[\])}>]\s*/g, () => '.');
+  f = rewrite(f, new RegExp('(?<=[a-z0-9])\\s+(?:dot|punto|ponto|point|titik)\\s+(?=(?:' + DOT_TLD + ')(?![a-z0-9]))', 'g'), () => '.');
+  f = rewrite(f, /(?<=[a-z0-9])。(?=[a-z0-9])/g, () => '.');
+  f = rewrite(f, /\bh(?:xx|tt|\*\*|\.\.)p(s?)\s*(?:[[({]?:[\])}]?|:)\s*\/\s*\/?/g, (m) => 'http' + m[1] + '://');
+  f = rewrite(f, /\s*[[({]\s*:\s*[\])}]\s*/g, () => ':');
+  return f;
 }
