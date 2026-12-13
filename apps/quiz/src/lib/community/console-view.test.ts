@@ -89,6 +89,8 @@ describe('legal status moves (cm_space_set_status)', () => {
     expect(spaceActions(sp({ status: 'open', access: 'invite' })).map((a) => a.id)).toContain('invite');
   });
   it('confirm texts of the board', () => {
+    expect(spaceConfirm('close', sp()).body).toContain('Closing is final. A closed space cannot reopen.'); // the database never reopens a closed space
+    expect(spaceConfirm('close', sp()).body).not.toContain('from this screen');
     expect(spaceConfirm('rest', sp())).toMatchObject({ title: 'Rest BTS space?', body: 'Chat closes, the board turns read-only, members and staff keep their place. Nothing is deleted. Reopen goal: 18 votes.', confirm: 'Rest' });
     expect(spaceConfirm('rest', sp({ site_id: 'anime' })).body).toContain('Reopen goal: 12 votes.');
   });
