@@ -35,6 +35,6 @@ describe('EditionLadder', () => {
   });
   it('has no em dash, en dash, ellipsis or emoji', () => {
     const html = renderToStaticMarkup(createElement(EditionLadder, { owned: [] }));
-    expect(html).not.toMatch(/[—–…]|\p{Extended_Pictographic}/u);
+    expect(html).not.toMatch(/[\u2014\u2013\u2026]|\p{Extended_Pictographic}/u);
   });
 });

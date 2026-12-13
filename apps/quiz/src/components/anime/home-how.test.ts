@@ -29,7 +29,7 @@ describe('the home block of OtakuQuiz', () => {
   });
 
   it('has no dash, ellipsis, emoji, superlative or FAQ markup', () => {
-    expect(plain).not.toMatch(/[–—…]|\.\.\./);
+    expect(plain).not.toMatch(/[\u2013\u2014\u2026]|\.\.\./);
     expect(plain).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(plain).not.toMatch(/\b(best|greatest|ultimate|number one)\b/i);
     expect(html).not.toMatch(/FAQPage|application\/ld\+json/);

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/image', () => ({ default: () => null }));
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-const BAD = /[–—…]|\.\.\./;
+const BAD = /[\u2013\u2014\u2026]|\.\.\./;
 const words = (h: string): number => h.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
 async function contact(site: 'hub' | 'anime'): Promise<string> {

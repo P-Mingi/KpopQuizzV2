@@ -96,6 +96,6 @@ describe('the pack on the server', () => {
     expect(h).toContain('Card 5 is Holo or better');
   });
   it('uses no em dash, en dash, ellipsis or emoji in what it prints', () => {
-    for (const k of ['regular', 'golden'] as const) expect(html(k)).not.toMatch(/[—–…]|\p{Extended_Pictographic}/u);
+    for (const k of ['regular', 'golden'] as const) expect(html(k)).not.toMatch(/[\u2014\u2013\u2026]|\p{Extended_Pictographic}/u);
   });
 });
