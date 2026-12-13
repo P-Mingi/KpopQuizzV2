@@ -1,0 +1,5509 @@
+{
+ "_source": "List of Dirty, Naughty, Obscene, and Otherwise Bad Words (LDNOOBW), https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words, commit 5faf2ba42d7b1c0977169ec3611df25a3c08eb13, files en fr es pt ko, licence CC BY 4.0 (LICENSE of that commit, https://creativecommons.org/licenses/by/4.0/). Changes: imported as abuse with action flag in shadow mode; removed the words v12 left out on purpose, the fan allowlist, entity names and terms already listed.",
+ "dropped": {
+  "already listed": 91,
+  "allowlist": 1,
+  "v12 excluded": 7
+ },
+ "rows": [
+  {
+   "term": "2g1c",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "2 girls 1 cup",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "acrotomophilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "alabama hot pocket",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "alaskan pipeline",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "anal",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "anilingus",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "anus",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "apeshit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "arsehole",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ass",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "assmunch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "auto erotic",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "autoerotic",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "babeland",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "baby batter",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "baby juice",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball gag",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball gravy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball kicking",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball licking",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball sack",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ball sucking",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bangbros",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bangbus",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bareback",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "barely legal",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "barenaked",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bastard",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bastardo",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bastinado",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bbw",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bdsm",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "beaner",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "beaners",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "beaver cleaver",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "beaver lips",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "beastiality",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bestiality",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "big black",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "big breasts",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "big knockers",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "big tits",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bimbos",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "birdlock",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bitches",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "black cock",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "blonde action",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "blonde on blonde action",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "blow your load",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "blue waffle",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "blumpkin",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bollocks",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bondage",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "boner",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "boob",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "boobs",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "booty call",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "brown showers",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "brunette action",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bulldyke",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bullet vibe",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bullshit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bung hole",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bunghole",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "busty",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "butt",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "buttcheeks",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "butthole",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "camel toe",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "camgirl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "camslut",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "camwhore",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "carpet muncher",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "carpetmuncher",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chocolate rosebuds",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cialis",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "circlejerk",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cleveland steamer",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clitoris",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clover clamps",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clusterfuck",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cock",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cocks",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "coprolagnia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "coprophilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cornhole",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "coon",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "coons",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cum",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cumming",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cumshots",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cunnilingus",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "darkie",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "date rape",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "daterape",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "deep throat",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dendrophilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dick",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dingleberry",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dingleberries",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dirty pillows",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dirty sanchez",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "doggie style",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "doggiestyle",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "doggy style",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "doggystyle",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dog style",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dolcett",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "domination",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dominatrix",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dommes",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "donkey punch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "double dong",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "double penetration",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dp action",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dry hump",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dvda",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "eat my ass",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ecchi",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ejaculation",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "erotic",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "erotism",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "escort",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "eunuch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fecal",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "felch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fellatio",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "feltch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "female squirting",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "femdom",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "figging",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fingerbang",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fingering",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fisting",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "foot fetish",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "footjob",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "frotting",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fuck buttons",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fuckin",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fucktards",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fudge packer",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fudgepacker",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "futanari",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gang bang",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gay sex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "genitals",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "giant cock",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "girl on",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "girl on top",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "girls gone wild",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "goatcx",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "goatse",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "god damn",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gokkun",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "golden shower",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "goodpoop",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "goo girl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "goregasm",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "grope",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "group sex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "g-spot",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "guro",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hand job",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hard core",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hardcore",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "homoerotic",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "honkey",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hooker",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hot carl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "hot chick",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "how to kill",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "how to murder",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "huge fat",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "humping",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "intercourse",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jail bait",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jelly donut",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jigaboo",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jiggaboo",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jiggerboo",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jizz",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "juggs",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "kinbaku",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "kinkster",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "kinky",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "knobbing",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "leather restraint",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "leather straight jacket",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "lemon party",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "livesex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "lolita",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "lovemaking",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "make me come",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "male squirting",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "menage a trois",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "milf",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "missionary position",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "mong",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "mound of venus",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "mr hands",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "muff diver",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "muffdiving",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nambla",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nawashi",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "negro",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "neonazi",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nig nog",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nimphomania",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nipple",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nipples",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nsfw images",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nude",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nudity",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nutten",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nympho",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nymphomania",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "octopussy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "omorashi",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "one cup two girls",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "one guy one jar",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "orgasm",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "orgy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "paedophile",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "paki",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "panties",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "panty",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pedobear",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pegging",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "penis",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "phone sex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "piece of shit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pikey",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pissing",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "piss pig",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pisspig",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "playboy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pleasure chest",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pole smoker",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ponyplay",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "poof",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "poon",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "poontang",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "punany",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "poop chute",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "poopchute",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "prince albert piercing",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pthc",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pubes",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "queaf",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "queef",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "quim",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "raghead",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "raging boner",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "raping",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "rectum",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "reverse cowgirl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "rimming",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "rosy palm",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "rosy palm and her 5 sisters",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "rusty trombone",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sadism",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "santorum",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "scat",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "schlong",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "scissoring",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "semen",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexcam",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexo",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexual",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexually",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sexuality",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shaved beaver",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shaved pussy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shemale",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shibari",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shitblimp",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shitty",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "shrimping",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "skeet",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "slanteye",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "s&m",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "smut",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "snatch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "snowballing",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sodomize",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sodomy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "spastic",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "splooge",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "splooge moose",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "spooge",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "spread legs",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "spunk",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "strap on",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "strapon",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "strappado",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "strip club",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "style doggy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "suck",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sucks",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "suicide girls",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sultry women",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "swastika",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "swinger",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tainted love",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "taste my",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tea bagging",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "threesome",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "throating",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "thumbzilla",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tied up",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tight white",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tit",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "titty",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tongue in a",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "topless",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tosser",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "towelhead",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tribadism",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tub girl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tubgirl",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tushy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "twink",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "twinkie",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "two girls one cup",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "undressing",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "urethra play",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "urophilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vagina",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "venus mound",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "viagra",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vibrator",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "violet wand",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vorarephilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "voyeur",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "voyeurweb",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "voyuer",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vulva",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "wet dream",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "white power",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "worldsex",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "wrapping men",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "wrinkled starfish",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "xx",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "xxx",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "yaoi",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "yellow showers",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "yiffy",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "zoophilia",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "🖕",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "baiser",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bander",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bigornette",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bitte",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bloblos",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bordel",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bourré",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bourrée",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "brackmard",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "branlage",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "branler",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "branleuse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "brouter le cresson",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "caca",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chatte",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chiasse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chier",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chiottes",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clito",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clitoris",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "conne",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "couilles",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cramouille",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cul",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "déconne",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "déconner",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "emmerdant",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "emmerder",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "emmerdeur",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "emmerdeuse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "enculée",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "enculeur",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "enculeurs",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "enfoirée",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "étron",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fille de pute",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "folle",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "foutre",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gerbe",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gerber",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "grande folle",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "grogniasse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gueule",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "jouir",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "la putain de ta mère",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "MALPT",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ménage à trois",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "merde",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "merdeuse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "merdeux",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "meuf",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "negro",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "nique ta race",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "palucher",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pédale",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "péter",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pipi",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pisser",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pouffiasse",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pousse-crotte",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ramoner",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sac à foutre",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sac à merde",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "suce",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tanche",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "teuch",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "tringler",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "trique",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "troncher",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "trou du cul",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "turlute",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "zigounette",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "zizi",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Asesinato",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "asno",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bastardo",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Bollera",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Caca",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Chupada",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Chupapollas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Chupetón",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "concha",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Concha de tu madre",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Coprofagía",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Drogas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Esperma",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Fiesta de salchichas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Follador",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Gilipichis",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Hacer una paja",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Haciendo el amor",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Heroína",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Hija de puta",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Hijaputa",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Hijoputa",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Idiota",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Imbécil",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "infierno",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Jilipollas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Kapullo",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Lameculos",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Maciza",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Macizorra",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "maldito",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Mamada",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Mariconazo",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "martillo",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Mierda",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Nazi",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Orina",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Pervertido",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Pezón",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Pinche",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Pis",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Prostituta",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Racista",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Ramera",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Sádico",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Semen",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Sexo",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Sexo oral",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Soplagaitas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Soplapollas",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Tetas grandes",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Tía buena",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Travesti",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Trio",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vete a la mierda",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "Vulva",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "aborto",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "amador",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ânus",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "aranha",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "ariano",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "balalao",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bastardo",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bicha",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "biscate",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bissexual",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "boceta",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "boob",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bosta",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "braulio de borracha",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "bumbum",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "burro",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cabrao",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cacete",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cagar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "camisinha",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cerveja",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chochota",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "chupar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "clitoris",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cocaína",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "coito",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "colhoes",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "comer",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cona",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "consolo",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "corno",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "cu",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dar o rabo",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "dum raio",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "esporra",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "fecal",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "foda",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "foda-se",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "foder",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "frango assado",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "gozar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "grelho",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "heroína",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "heterosexual",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "homem gay",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "homoerótico",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "homosexual",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "inferno",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "lésbica",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "lolita",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "mama",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "merda",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "paneleiro",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "passar um cheque",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pau",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "peidar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pênis",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "pinto",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "porra",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "puta que pariu",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "puta que te pariu",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "queca",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "sacanagem",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "saco",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "torneira",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "transar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vai-te foder",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vai tomar no cu",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "veado",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "vibrador",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "xana",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "xochota",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "개자식",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "개좆",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "개차반",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "거유",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "계집년",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "고자",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "근친",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "노모",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "니기미",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "뒤질래",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "딸딸이",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "때씹",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "또라이",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "뙤놈",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "로리타",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "망가",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "몰카",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "미친새끼",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "바바리맨",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "변태",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "불알",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "빠구리",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "사까시",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "스와핑",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "쌍놈",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씨발놈",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹물",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹빨",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹알",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹창",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "씹팔",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "암캐",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "애자",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "야사",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "야애니",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "엄창",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "에로",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "염병",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "옘병",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "유모",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "육갑",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "은꼴",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "자위",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "잡년",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "종간나",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "좆만",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "죽일년",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "쥐좆",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "직촬",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "하드코어",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "호로",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "화냥년",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "후레아들",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "후장",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  },
+  {
+   "term": "희쭈그리",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ldnoobw"
+  }
+ ]
+}
