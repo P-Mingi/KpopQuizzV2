@@ -613,6 +613,11 @@
   .bvc .ed-full .kb-txt{left:calc(calc(6 * var(--q)) - max(2.5px,calc(2.5 * var(--q))))}
 }
 
+/* a long name ("Manon Bannerman", "Girls' Generation") stays whole on a small card: the narrow cut, and a size that follows its length */
+@container kbc (max-width:149px){.bvc .kb-long .kb-name{font-stretch:62%;font-size:calc(84 * var(--q) / (var(--nl) * .56))!important}}
+@container kbp2 (max-width:298px){.bvc .kb-long .kb-name{font-stretch:62%;font-size:calc(84 * var(--q) / (var(--nl) * .56))!important}}
+@container kbp3 (max-width:447px){.bvc .kb-long .kb-name{font-stretch:62%;font-size:calc(84 * var(--q) / (var(--nl) * .56))!important}}
+
 /* reduced motion: every card is its still rest look (the class of the Cards root and the media query both give it) */
 .bvc.rm .card *,.bvc.rm .cback *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.bvc .card *,.bvc .cback *{animation:none!important}}
