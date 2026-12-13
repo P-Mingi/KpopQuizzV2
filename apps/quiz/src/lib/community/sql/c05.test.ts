@@ -100,6 +100,81 @@ describe('C05 behaviour the cases do not reach', () => {
     expect(await one(d.db, `select current_setting('cm.purge', true)`)).not.toBe('on');
   });
 
+  it('CM-1b RET: a hidden post and comment are wiped 183 days after the hide and not before, a restore clears wipe_at, an open appeal keeps message, post and comment', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    const daily = async (): Promise<{ purged: { hidden_text: number } }> => (await d.call('service', 'cm_daily', { p_day: day })) as { purged: { hidden_text: number } };
+    const body = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Some words.' }] }] };
+    let slugN = 0;
+    const post = async (k: string): Promise<number> => ((await d.call('service', 'cm_post_create', { p_actor: U(d, k), p_space: d.world.space.stay, p_flair: 'Discussion', p_title: `Title ${k} ${++slugN}`, p_slug: `ret-${slugN}`, p_body: body, p_body_text: `Some words ${slugN}.`, p_summary: 'A short summary.' })) as { post: { id: number } }).post.id;
+    const comment = async (k: string, postId: number): Promise<number> => ((await d.call('service', 'cm_comment', { p_actor: U(d, k), p_post: postId, p_body: uniqueText('c') })) as { comment: { id: number } }).comment.id;
+    const send = async (k: string): Promise<number> => ((await d.call('service', 'cm_send', { p_actor: U(d, k), p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText(k), p_nonce: nonce() })) as { message: { id: number } }).message.id;
+    const act = async (type: string, id: number, action = 'hide'): Promise<{ bundle_id: number }> => (await d.call('service', 'cm_mod_act', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_target_type: type, p_target_id: String(id), p_actions: [{ action }], p_rule: 'R1', p_reason: 'No.' })) as { bundle_id: number };
+    const wiped = async (): Promise<Record<string, boolean>> => ({
+      post: (await one(d.db, `select body_text is null and summary is null and body is null and title = '[removed]' from public.cm_posts where id = $1`, [hiddenPost])) as boolean,
+      comment: (await one(d.db, `select body is null from public.cm_comments where id = $1`, [hiddenComment])) as boolean,
+    });
+    const host = await post('hanbyul');
+    const hiddenPost = await post('mira');
+    const hiddenComment = await comment('sol', host);
+    const restoredPost = await post('noor');
+    await act('post', hiddenPost); await act('comment', hiddenComment); await act('post', restoredPost);
+    expect(await one(d.db, `select wipe_at between now() + interval '182 days' and now() + interval '184 days' from public.cm_posts where id = $1`, [hiddenPost])).toBe(true);
+    expect(await one(d.db, `select wipe_at is not null from public.cm_comments where id = $1`, [hiddenComment])).toBe(true);
+    await act('post', restoredPost, 'restore');
+    expect(await one(d.db, `select wipe_at is null and status = 'visible' from public.cm_posts where id = $1`, [restoredPost])).toBe(true);
+    // the appeal cases: yuna's message, post and comment are hidden and she appeals each
+    const yMsg = await send('yuna'); const yPost = await post('yuna'); const yCom = await comment('yuna', host);
+    const appeals: Record<string, number> = {};
+    for (const [type, id] of [['message', yMsg], ['post', yPost], ['comment', yCom]] as const) {
+      const b = await act(type, id);
+      appeals[type] = ((await d.call('service', 'cm_appeal', { p_actor: U(d, 'yuna'), p_bundle: b.bundle_id, p_body: 'Please look again.' })) as { appeal_id: number }).appeal_id;
+    }
+    await d.advance(182 * DAY);
+    await daily();
+    expect(await wiped()).toEqual({ post: false, comment: false }); // not before 183 days
+    await d.advance(2 * DAY);
+    await daily();
+    expect(await wiped()).toEqual({ post: true, comment: true });
+    expect(await one(d.db, `select status = 'visible' and title <> '[removed]' from public.cm_posts where id = $1`, [restoredPost])).toBe(true);
+    // the open appeals keep the three texts
+    expect(await one(d.db, `select (select body is not null from public.cm_messages where id = $1) and (select body_text is not null from public.cm_posts where id = $2) and (select body is not null from public.cm_comments where id = $3)`, [yMsg, yPost, yCom])).toBe(true);
+    const before = await daily();
+    expect(before.purged.hidden_text).toBe(0); // a second run changes nothing
+    for (const id of Object.values(appeals)) await d.db.query(`update public.cm_appeals set status = 'upheld', decided_at = now() where id = $1`, [id]);
+    expect((await daily()).purged.hidden_text).toBe(3); // decided: the next run wipes them
+    expect(await one(d.db, `select (select body is null from public.cm_messages where id = $1) and (select body_text is null from public.cm_posts where id = $2) and (select body is null from public.cm_comments where id = $3)`, [yMsg, yPost, yCom])).toBe(true);
+    expect((await daily()).purged.hidden_text).toBe(0);
+    // a row under legal hold is kept
+    const held = await comment('sol', host);
+    await d.call('service', 'cm_mod_act', { p_actor: U(d, 'mingi'), p_space: d.world.space.stay, p_target_type: 'comment', p_target_id: String(held), p_actions: [{ action: 'hide' }], p_rule: 'R1', p_reason: 'No.' }); // the seats decayed by now: the owner acts
+    await d.db.query(`update public.cm_comments set legal_hold = true where id = $1`, [held]);
+    await d.advance(184 * DAY);
+    await daily();
+    expect(await one(d.db, `select body is not null from public.cm_comments where id = $1`, [held])).toBe(true);
+  });
+
+  it('CM-1b RET: the name, email and ip_hash of a public notice are cleared 365 days after it is closed, not before, not under legal hold', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    const m = ((await d.call('service', 'cm_send', { p_actor: U(d, 'sol'), p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText('n'), p_nonce: nonce() })) as { message: { id: number } }).message.id;
+    const notify = async (hash: string): Promise<void> => { await d.call('service', 'cm_report', { p_actor: null, p_site: 'kpop', p_target_type: 'message', p_target_id: String(m), p_reason: 'illegal', p_notifier: { name: 'A reader', email: 'reader@example.test', explanation: 'It breaks the law.', good_faith: true }, p_ip_hash: hash }); };
+    await notify('a'.repeat(64)); await notify('b'.repeat(64));
+    await d.db.query(`update public.cm_reports set status = 'dismissed', resolved_at = now() where is_notice`);
+    await d.db.query(`update public.cm_reports set legal_hold = true where ip_hash = $1`, ['b'.repeat(64)]);
+    await d.advance(364 * DAY);
+    await d.call('service', 'cm_daily', { p_day: day });
+    await d.advance(2 * DAY);
+    const r = (await d.call('service', 'cm_daily', { p_day: day })) as { purged: { reports: number } };
+    expect(r.purged.reports).toBe(1);
+    expect(await one(d.db, `select notifier ? 'name' or notifier ? 'email' or ip_hash is not null from public.cm_reports where not legal_hold and is_notice`)).toBe(false);
+    expect(await one(d.db, `select notifier ->> 'explanation' from public.cm_reports where not legal_hold and is_notice`)).toBe('It breaks the law.');
+    expect(await one(d.db, `select notifier ? 'email' and ip_hash is not null from public.cm_reports where legal_hold and is_notice`)).toBe(true);
+    expect(((await d.call('service', 'cm_daily', { p_day: day })) as { purged: { reports: number } }).purged.reports).toBe(0); // a second run changes nothing
+  });
+
   it('cm_daily is idempotent: the day is replaced, the numbers are those of the day', async () => {
     const d = await SqlDriver.create(db);
     await seedWorld(d);

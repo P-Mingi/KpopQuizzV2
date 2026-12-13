@@ -10,12 +10,13 @@ Files, in this order, each with a `.rollback.sql` next to it. The owner pastes o
 | 4 | `C04-safety.sql` | reports, appeals, blocks, filters, link allowlist, GIF blocks and buckets; moderation, appeals, notices, audit reads |
 | 5 | `C05-growth.sql` | requests, applications, invites, stats, digest; votes, applications, invites, console reads, cron |
 | 6 | `C06-notifications.sql` | the notification types and the preference gate (md5 guarded) |
-| 7 | `C07-deletion.sql` | the account deletion path (md5 guarded) |
-| 8 | `launch/LC01-launch-spaces.sql` | the launch spaces and the owner row |
-| 9 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts |
-| 10 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
+| 7 | `C06v-validate.sql` | validates the notification check C06 added NOT VALID (its own paste: reads and writes keep going during the scan) |
+| 8 | `C07-deletion.sql` | the account deletion path (md5 guarded) |
+| 9 | `launch/LC01-launch-spaces.sql` | the launch spaces and the owner row |
+| 10 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts |
+| 11 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
 
-`QC-quiz-corrections-schema.sql` (the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it: it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied.
+`QC-quiz-corrections-schema.sql` (optional: the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it: it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied, then paste `C06v-validate.sql` again (QC adds the check NOT VALID again).
 
 `tests/*.sql` run on o1-dev only (`scripts/o1/migrate-dev.sh`): each is `begin; ... rollback;`, a failed assertion raises.
 `explain/hot-queries.sql` is the EXPLAIN ANALYZE script of the six hot queries.

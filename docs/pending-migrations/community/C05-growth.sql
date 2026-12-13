@@ -18,6 +18,7 @@
 -- Verify: select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');   expect t
 -- Verify: select pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%is_editorial(p.author_id)%' and pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%spoiler_arc_ord is not null%';   expect t (CM-1b REG1: indexable mirrors indexability.ts, no Team author, no spoiler, no lyrics flag)
+-- Verify: select pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%notifier - ''name'' - ''email'', ip_hash = null%' and pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%update public.cm_posts p set body = null%';   expect t (CM-1b RET: hidden posts and comments are wiped like messages; the notifier data goes with the snapshot)
 -- Undo:   C05-growth.rollback.sql (refused while any of the 5 tables holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -638,7 +639,7 @@ declare
   v_from timestamptz := (p_day::timestamp at time zone 'UTC'); v_to timestamptz := (p_day::timestamp at time zone 'UTC') + interval '1 day';
   v_stats integer := 0; v_tset integer := 0; v_tclr integer := 0; v_bands integer := 0; v_away integer := 0; v_seats integer := 0; v_arch integer := 0;
   v_quiet jsonb := '[]'::jsonb; v_idx bigint[] := '{}'; v_s record; v_m record; v_ok boolean; v_w integer; v_band text; v_sw integer; v_open boolean;
-  v_last timestamptz; v_p record; v_pm integer; v_ph integer; v_pe integer; v_pr integer; v_pa integer; v_psn integer; v_pap integer; v_pf integer; v_pg integer; v_pb integer;
+  v_last timestamptz; v_p record; v_pm integer; v_ph integer; v_pw integer; v_pe integer; v_pr integer; v_pa integer; v_psn integer; v_pap integer; v_pf integer; v_pg integer; v_pb integer;
   v_prq integer; v_papl integer; v_site text; v_mutes integer; v_sbans integer; v_cbans integer; v_removed jsonb;
 begin
   delete from public.cm_stats_daily where day = p_day;
@@ -742,15 +743,30 @@ begin
   -- retention (9.9 and 17.12)
   with d as (delete from public.cm_messages m where m.created_at < now() - interval '365 days' and not m.legal_hold
                and not exists (select 1 from public.cm_pins pn where pn.message_id = m.id) returning 1) select count(*) into v_pm from d;
-  update public.cm_messages set body = null, gif = null, entities = null where status = 'hidden' and wipe_at is not null and wipe_at <= now() and body is not null;
+  -- CM-1b RET: hidden text is wiped 183 days after the hide (wipe_at), for messages, posts and comments alike, except a row under legal hold and a row whose
+  -- moderation bundle still has an open appeal (the appeal can still restore it; the next run wipes it once the appeal is decided).
+  update public.cm_messages m set body = null, gif = null, entities = null where m.status = 'hidden' and m.wipe_at is not null and m.wipe_at <= now() and m.body is not null and not m.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(m.moderation ->> 'bundle_id', '')::bigint);
   get diagnostics v_ph = row_count;
+  update public.cm_comments c set body = null, gif = null, entities = null where c.status = 'hidden' and c.wipe_at is not null and c.wipe_at <= now() and (c.body is not null or c.gif is not null) and not c.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(c.moderation ->> 'bundle_id', '')::bigint);
+  get diagnostics v_pw = row_count;
+  v_ph := v_ph + v_pw;
+  -- a post keeps nothing of its text; the title (not null) becomes '[removed]'
+  update public.cm_posts p set body = null, body_text = null, summary = null, cover = null, title = '[removed]' where p.status = 'hidden' and p.wipe_at is not null and p.wipe_at <= now()
+     and (p.body is not null or p.body_text is not null or p.summary is not null or p.cover is not null or p.title <> '[removed]') and not p.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(p.moderation ->> 'bundle_id', '')::bigint);
+  get diagnostics v_pw = row_count;
+  v_ph := v_ph + v_pw;
   -- the edit histories of messages and of posts: 30 days (security review F7); the stamps of the light actions: 1 day; the counts of the notice form: 2 days
   with d as (delete from public.cm_message_edits where edited_at < now() - interval '30 days' returning 1),
        d2 as (delete from public.cm_post_edits where edited_at < now() - interval '30 days' returning 1)
   select (select count(*) from d) + (select count(*) from d2) into v_pe;
   delete from public.cm_rate_hits where at < now() - interval '1 day';
   delete from public.cm_notice_hits where window_start < now() - interval '2 days';
-  update public.cm_reports set snapshot = '{}'::jsonb where status <> 'open' and not legal_hold and resolved_at is not null and now() - resolved_at > interval '365 days' and snapshot <> '{}'::jsonb;
+  -- the snapshot and, for a public notice, the notifier's name and email (inside notifier) and the ip_hash go together, 365 days after the report is closed
+  update public.cm_reports set snapshot = '{}'::jsonb, notifier = notifier - 'name' - 'email', ip_hash = null where status <> 'open' and not legal_hold and resolved_at is not null and now() - resolved_at > interval '365 days'
+     and (snapshot <> '{}'::jsonb or notifier ?| array['name', 'email'] or ip_hash is not null);
   get diagnostics v_pr = row_count;
   with d as (delete from public.cm_sanctions where ends_at is not null and now() - ends_at > interval '730 days' returning 1) select count(*) into v_psn from d;
   with d as (delete from public.cm_appeals where now() - created_at > interval '730 days' returning 1) select count(*) into v_pap from d;

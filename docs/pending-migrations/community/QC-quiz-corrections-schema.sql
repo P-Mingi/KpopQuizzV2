@@ -35,9 +35,9 @@
 -- Guards: the CHECK and the gate function must be exactly one of these two pairs (a later migration that changed either
 -- would be undone by this file): otherwise nothing is applied. Running it twice fails on the guard of the CHECK (it already
 -- lists quiz_correction) and changes nothing.
--- Verify: select pg_get_constraintdef(oid) like '%quiz_correction%' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect t
+-- Verify: select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') like '%quiz_correction%' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect t
 -- Verify: select prosrc like '%IF NEW.type = ''quiz_correction'' THEN%' from pg_proc where oid = 'public.gate_notification_prefs()'::regprocedure;   expect t
--- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect t (CM-1b SEC3: added NOT VALID, then validated)
+-- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect f until C06v-validate.sql runs, then t (CM-1b SEC3: the check goes in NOT VALID and is validated by its own paste)
 -- Verify: select count(*) from public.quiz_correction_requests;   expect 0
 -- Verify: select has_table_privilege('anon', 'public.quiz_correction_requests', 'select') or has_table_privilege('authenticated', 'public.quiz_correction_requests', 'select');   expect f
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor).
@@ -51,7 +51,7 @@ declare
 begin
   perform set_config('lock_timeout', '5s', true);
 
-  select pg_get_constraintdef(oid) into v_def from pg_constraint
+  select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') into v_def from pg_constraint
   where conrelid = 'public.creator_notifications'::regclass and conname = 'creator_notifications_type_check';
   if v_def = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text])))' then
     v_cm := false;
@@ -76,10 +76,6 @@ begin
       check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'quiz_correction')) not valid;
   end if;
 
-  -- CM-1b SEC3: the check went in NOT VALID; validate it (a no-op when it is already valid, so a second run changes nothing).
-  if exists (select 1 from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass and not convalidated) then
-    alter table public.creator_notifications validate constraint creator_notifications_type_check;
-  end if;
 
   -- 2. The preference gate: the live text (its md5 was checked above) with one early return for quiz_correction.
   v_new := replace(v_src, E'BEGIN\n  cat := CASE NEW.type', E'BEGIN\n' || $n$  -- Quiz corrections (2026-10-27): a sourced correction to the recipient's own quiz always gets

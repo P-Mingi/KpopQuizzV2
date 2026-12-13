@@ -17,7 +17,7 @@ const DOWN = readSql(rollbackOf('QC-quiz-corrections-schema.sql'));
 const C06 = readSql('C06-notifications.sql');
 const U = '00000000-0000-4000-8000-0000000000a1';
 
-const state = (db: PGlite): Promise<string> => one<string>(db, `select md5((select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check') || pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`);
+const state = (db: PGlite): Promise<string> => one<string>(db, `select md5((select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') from pg_constraint where conname = 'creator_notifications_type_check') || pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`);
 const put = async (db: PGlite, type: string): Promise<number> => {
   await db.exec(`insert into public.creator_notifications (user_id, type, title) values ('${U}', '${type}', 'n')`);
   return one<number>(db, `select count(*) from public.creator_notifications where user_id = '${U}' and type = '${type}'`);
@@ -52,6 +52,24 @@ describe('the quiz corrections schema next to C06', () => {
       expect(await failure(db, C06)).toBeNull(); // C06 runs on what the rollback left
     });
   }
+
+  it('CM-1b SEC3: QC after a C06 that was not validated works, leaves the check NOT VALID, and C06v validates it; the rollbacks work in that state', async () => {
+    const valid = (db: PGlite): Promise<boolean> => one<boolean>(db, `select convalidated from pg_constraint where conname = 'creator_notifications_type_check'`);
+    const db = await freshDb();
+    await db.exec(C06);
+    expect(await valid(db)).toBe(false);
+    await db.exec(UP);
+    expect(await valid(db)).toBe(false);
+    await db.exec(readSql('C06v-validate.sql'));
+    expect(await valid(db)).toBe(true);
+    expect(await one(db, `select pg_get_constraintdef(oid) like '%quiz_correction%' from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(true);
+    const again = await freshDb();
+    await again.exec(C06);
+    await again.exec(UP); // still NOT VALID here
+    await again.exec(DOWN);
+    expect(await valid(again)).toBe(true);
+    expect(await failure(again, C06)).toBeNull();
+  });
 
   it('applied before C06, C06 refuses and writes nothing', async () => {
     const db = await freshDb();

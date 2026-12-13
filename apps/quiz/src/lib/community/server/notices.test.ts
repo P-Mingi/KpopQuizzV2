@@ -20,7 +20,7 @@ describe('the six parts of the statement of reasons (DSA art. 17(3)), one test p
 
   const cases: Array<[ModAction, CmNotice['what'], string, string]> = [
     ['hide', [act('hide')], 'We removed your message in #general of STAY space.', 'Removed.'],
-    ['delete', [act('delete')], 'We removed your message in #general of STAY space.', 'Removed. The text will be deleted after the 6 months of the appeal window.'],
+    ['delete', [act('delete')], 'We removed your message in #general of STAY space.', 'Removed. The text will be deleted after the 6 months of the appeal window, or once an open appeal is decided.'],
     ['warn', [act('warn')], 'You received a warning in STAY space.', 'This is a warning. Nothing else changes.'],
     ['mute', [act('mute', 86400, '2026-11-24T18:40:00.000Z')], 'You are muted in STAY space.', 'You are muted in STAY space for 24 hours, until 24 Nov 2026, 18:40 UTC.'],
     ['ban', [act('ban', 604800, '2026-11-30T18:40:00.000Z')], 'You cannot take part in STAY space.', 'You cannot take part in STAY space for 7 days, until 30 Nov 2026, 18:40 UTC.'],
@@ -75,7 +75,7 @@ describe('the six parts of the statement of reasons (DSA art. 17(3)), one test p
     expect(o('expired')).toContain('The appeal window closed on 23 May 2027.');
   });
   it('the content part carries the retention line, a wiped one says so', () => {
-    expect(buildStatement(base([act('hide')])).parts[4].lines).toContain('Visible only to you. Kept 6 months for your appeal, then wiped.');
+    expect(buildStatement(base([act('hide')])).parts[4].lines).toContain('Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided.');
     const gone = base([act('hide')], { content: null });
     expect(buildStatement({ ...gone, appeal: { ...gone.appeal, state: 'expired' } }).parts[4].lines).toEqual(['The content was wiped after the appeal window.']);
   });
