@@ -778,12 +778,14 @@ test.describe('P4 interactions', () => {
     await page.route(/\/api\/quiz\/[^/]+\/play$/, (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ play_id: null, percentile: 88, xp_earned: 30, pass_rate: 61, new_xp: 1200, leveled_up: true, new_level: 6, new_level_name: 'Stan' }),
+      body: JSON.stringify({ play_id: null, percentile: 88, plays: 4210, xp_earned: 30, pass_rate: 61, new_xp: 1200, leveled_up: true, new_level: 6, new_level_name: 'Stan' }),
     }));
     test.skip(!(await openQuiz(page, SLUG.classic)), 'flag off');
     await start(page);
     await playRun(page, qs.get, 'right');
-    await expect(page.locator('.p4-pc-b .p4-beat')).toContainText('You beat 88% of players');
+    // KQ-FIX-1 P7 (owner, 2026-12-13): this run answers every question right, and a perfect score says "Perfect score"
+    // instead of a percentile (lib/quiz/beat-line.ts; the percentile path is unit tested in beat-line.test.ts).
+    await expect(page.locator('.p4-pc-b .p4-beat')).toHaveText('Perfect score');
     await expect(page.getByText(/level 6|Lv\.? ?6/i).first()).toBeVisible();
   });
 

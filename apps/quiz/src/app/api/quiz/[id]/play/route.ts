@@ -258,7 +258,10 @@ export async function POST(
 
     const res = NextResponse.json({
       play_id: result?.play_id ?? null,
-      percentile: result?.percentile ?? 50,
+      // KQ-FIX-1 P7: no made-up 50 when record_play gives no percentile; the client shows a line only from 30 plays
+      // (lib/quiz/beat-line.ts), and `plays` (the quiz's play count after this play) tells it the first play.
+      percentile: typeof result?.percentile === 'number' ? result.percentile : null,
+      plays: typeof quizData?.play_count === 'number' ? quizData.play_count : null,
       xp_earned: xpEarned,
       pass_rate: passRate,
       new_xp: newXp,

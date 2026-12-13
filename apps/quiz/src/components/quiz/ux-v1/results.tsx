@@ -46,6 +46,7 @@ import type { P4CommentResume } from '@/lib/ux-v1/p4/comments';
 import type { RunState } from '@/lib/ux-v1/p4/engine';
 import type { P4Standing } from '@/lib/ux-v1/p4/standing';
 import type { RunExtras } from './quiz-run';
+import { beatLine } from '@/lib/quiz/beat-line';
 import type { P4RunQuiz } from './run-context';
 
 // Bunnyverse: this build's base path, inlined by Next at build time ('' on kpop and hub, so the code is today's; '/anime' on the anime build).
@@ -169,6 +170,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const streakSaved = streak && streak.state === 'played_today' ? streak.days : null;
   const levelTitle = result.leveledUp && result.newLevel !== null ? getTitleForLevel(result.newLevel) : null;
   const [first, ...rest] = quiz.keepPlaying;
+  const beat = beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true });
   const line = rankLine(standing);
   const chipScore = standing?.signedIn && typeof standing.bestScore === 'number' ? `${standing.bestScore}/${maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}` : `${result.score}/${max}`;
 
@@ -202,7 +204,10 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
             <div className="p4-k">{quiz.groupName} quiz</div>
             <div className="p4-t">{quiz.title}</div>
             <div className="p4-s" aria-hidden="true">{shown}<small>/{max}</small></div>
-            {result.percentile !== null ? <div className="p4-beat">You beat <b>{result.percentile}%</b> of players</div> : null}
+            {/* KQ-FIX-1 P7: Perfect score, First play of this quiz, or the percentile from 30 plays (lib/quiz/beat-line.ts). */}
+            {beat?.kind === 'perfect' ? <div className="p4-beat"><b>Perfect score</b></div>
+              : beat?.kind === 'first' ? <div className="p4-beat">First play of this quiz</div>
+              : beat?.kind === 'beat' ? <div className="p4-beat">You beat <b>{beat.pct}%</b> of players</div> : null}
           </div>
         </div>
         {/* Run C1: the sticker is the KpopQuiz bunny, so only kpop shows it. */}

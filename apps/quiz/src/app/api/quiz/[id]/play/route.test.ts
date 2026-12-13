@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // F6b (AU3-003, G8 request R2): a saved play that came through a creator's share
 // link (cookie kq_sl) is recorded once in share_link_plays, only with the v12
@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   linkThrows: false,
   upsertError: null as Record<string, unknown> | null,
   recordError: null as Record<string, unknown> | null,
+  recordPct: 64 as number | null,
 }));
 
 function fakeDb() {
@@ -21,7 +22,7 @@ function fakeDb() {
     rpc: async (fn: string) => {
       state.calls.push({ table: `rpc:${fn}`, op: 'rpc' });
       return fn === 'record_play' && !state.recordError
-        ? { data: [{ play_id: 'play-1', percentile: 64 }], error: null }
+        ? { data: [{ play_id: 'play-1', percentile: state.recordPct }], error: null }
         : { data: null, error: state.recordError };
     },
     from(table: string) {
@@ -136,5 +137,26 @@ describe('POST /api/quiz/[id]/play share link plays (R2)', () => {
     const r = await play('kq_sl=Ab12Cd34');
     expect(r.res.status).toBe(500);
     expect(linkCalls()).toEqual([]);
+  });
+});
+
+describe('POST /api/quiz/[id]/play, the percentile and the play count (KQ-FIX-1 P7)', () => {
+  beforeEach(() => {
+    Object.assign(state, { v12: false, calls: [], link: { ...LINK }, linkThrows: false, upsertError: null, recordError: null, recordPct: 64 });
+  });
+  afterEach(() => { state.recordPct = 64; });
+
+  it('passes the percentile of record_play and the quiz play count after this play', async () => {
+    const r = await play();
+    expect(r.res.status).toBe(200);
+    expect(r.body.percentile).toBe(64);
+    expect(r.body.plays).toBe(12);
+  });
+
+  it('no percentile from record_play gives null, never a made-up 50', async () => {
+    state.recordPct = null;
+    const r = await play();
+    expect(r.res.status).toBe(200);
+    expect(r.body.percentile).toBeNull();
   });
 });

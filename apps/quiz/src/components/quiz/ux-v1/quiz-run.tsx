@@ -16,6 +16,7 @@ import { prefetchResultDebate } from '@/lib/result-debate/decide';
 import { SITE } from '@/lib/site/registry';
 import { isUxV12 } from '@/lib/ux-v12';
 import { percentileShown } from '@/lib/quiz/result-levels';
+import { beatLine, beatText, isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
 import { quizSharePicture } from '@/lib/quiz/share-picture';
 import { playCorrect, playShare, playTap, playWrong } from '@/lib/sounds';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
@@ -47,6 +48,8 @@ export interface RunExtras {
   saved: boolean;
   /** outcome of a challenge run */
   outcome: ChallengeOutcome | null;
+  /** KQ-FIX-1 P7: this play is the quiz's first (the route's play count after it is 1). Absent on older saved runs. */
+  firstPlay?: boolean;
 }
 
 interface LastRun {
@@ -329,6 +332,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     let newLevelName: string | null = null;
     let playId: string | null = null;
     let saved = false;
+    let firstPlay = false;
     try {
       const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
         method: 'POST',
@@ -336,12 +340,13 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        const d = (await res.json()) as { play_id?: string | null; percentile?: number; xp_earned?: number; pass_rate?: number | null; leveled_up?: boolean; new_level?: number | null; new_level_name?: string | null };
+        const d = (await res.json()) as { play_id?: string | null; percentile?: number | null; plays?: number | null; xp_earned?: number; pass_rate?: number | null; leveled_up?: boolean; new_level?: number | null; new_level_name?: string | null };
         saved = true;
         playId = d.play_id ?? null;
-        // A level-result quiz shows its percentile only from 200 attempts (lib/quiz/result-levels.ts);
-        // every other quiz keeps it as before.
-        percentile = percentileShown(typeof d.percentile === 'number' ? d.percentile : null, quiz);
+        // KQ-FIX-1 P7: a percentile only from 30 plays of the quiz (lib/quiz/beat-line.ts); a level-result quiz keeps
+        // its own floor of 200 attempts on top (lib/quiz/result-levels.ts).
+        percentile = percentileShown(percentileFloor(d.percentile, d.plays), quiz);
+        firstPlay = isFirstPlay(d.plays);
         xpEarned = d.xp_earned ?? 0;
         passRate = d.pass_rate ?? null;
         leveledUp = d.leveled_up ?? false;
@@ -355,7 +360,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const max = maxScoreFor(state.quizType, state.questions.length);
     const ch = runChallenge.current;
     const outcome = ch ? challengeOutcome(state.score, ch) : null;
-    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome };
+    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay };
     setExtras(ex);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
     setSaving(false);
@@ -364,7 +369,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     sideAdComplete(quiz.id, runMode.current);
     window.scrollTo(0, 0);
     clearContinueRun(quiz.id);
-    announce(`Quiz finished. ${state.score} out of ${max}.${percentile !== null ? ` You beat ${percentile} percent of players.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
+    const said = beatText(beatLine({ score: state.score, max, percentile, firstPlay }));
+    announce(`Quiz finished. ${state.score} out of ${max}.${said ? ` ${said.replace('%', ' percent')}.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
     saveLastRun({
       quizId: quiz.id,
       at: Date.now(),
@@ -542,11 +548,13 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const avg = quiz.averagePct;
     if (share.kind === 'result' && result) {
       const max = maxScoreFor(result.quizType, result.totalQuestions);
+      // KQ-FIX-1 P7: the same line as the photocard (Perfect score, First play of this quiz, or the floored percentile).
+      const line = beatText(beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true }));
       const beat = [
-        result.percentile !== null ? `You beat ${result.percentile}% of players` : null,
+        line,
         rank ? `#${rank.rank.toLocaleString('en-US')} of ${rank.total.toLocaleString('en-US')}` : null,
       ].filter(Boolean).join(' · ') || null;
-      const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatPct: result.percentile, stamp: 'KpopQuiz' };
+      const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
       return {
         title: 'Share your score',
         preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
