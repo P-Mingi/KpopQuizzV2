@@ -5,6 +5,7 @@ import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { getLevelInfo } from '@/lib/constants';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { forSite } from '@/lib/site/scope';
+import { groupSlugsForQuery, withAliasRows } from '@/lib/groups/renamed';
 
 import type { NextRequest } from 'next/server';
 
@@ -42,7 +43,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .limit(8);
     if (team) peopleQ = peopleQ.not('id', 'in', pgList(team));
 
-    const [quizzesResult, groupsResult, creatorsResult, peopleResult] = await Promise.all([
+    // KQ-FIX-1 P3: a former spelling of a renamed group ("gidle", "(G)I-DLE") still finds it (lib/groups/renamed.ts).
+    const aliasSlugs = groupSlugsForQuery(query);
+    const [quizzesResult, groupsResult, creatorsResult, peopleResult, aliasGroupsResult] = await Promise.all([
       // Quizzes by title
       forSite(supabase
         .from('quizzes')
@@ -71,6 +74,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       orTerm.length >= 2
         ? peopleQ
         : Promise.resolve({ data: [] as unknown[] }),
+
+      aliasSlugs.length > 0
+        ? forSite(supabase.from('groups').select('id, name, slug, display_color, text_color, logo_url, quiz_count')).in('slug', aliasSlugs).limit(3)
+        : Promise.resolve({ data: [] }),
     ]);
 
     // Transform quiz results
@@ -106,7 +113,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json({
       quizzes,
-      groups: groupsResult.data ?? [],
+      groups: withAliasRows(aliasGroupsResult.data, groupsResult.data, 3),
       creators: creatorsResult.data ?? [],
       people,
     });

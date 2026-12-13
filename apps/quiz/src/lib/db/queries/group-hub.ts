@@ -7,6 +7,8 @@ import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { ROUND_SIZE } from '@/lib/blind-test-playlists';
 import { MASTERY, isMastered } from '@/lib/passport';
 import { forSite } from '@/lib/site/scope';
+import { withoutFormerMembers } from '@/lib/personality/rosters';
+import { activeLineup } from '@/lib/groups/lineup';
 import type { PersonCardData } from '@/components/profile/person-card';
 
 // Workstream G2 - per-group hub data. Every query is a cookie-free public read
@@ -30,9 +32,16 @@ export interface GroupNameAllGame {
 // TTL per group instead of once per hub render across the crawl wave. Roster,
 // blindtest qualification and comeback change rarely (catalog TTL); the mastery-
 // derived fan-knowledge and MV pulse tolerate ~1h (stats TTL).
-/** The group's published name-all-members game (roster + play slug), or null. */
+/**
+ * The group's published name-all-members game (roster + play slug), or null. KQ-FIX-1 P3: games.content is a copy written by hand in April
+ * 2026 and it went stale (NCT 127 kept Taeil, ENHYPEN Heeseung, NewJeans Danielle), while the hub's count and tiles read it. Now a group that
+ * has active idols shows only the members that match one of them (name or romanized name, case and punctuation ignored: idols.active is the
+ * truth the Name them all game reads, lib/name-all/server.ts); a group with no idol row keeps its list. A member the sourced roster lists as
+ * former is left out too (lib/personality/rosters.ts). docs/pending-migrations/KQ-FIX-1-P3.sql cleans the copy itself. Key v2: the first
+ * read after the deploy is fresh. A failed idols read throws, so the unfiltered list is never cached (ISR fail-closed).
+ */
 export const getGroupNameAllGame = unstable_cache(
-  async (groupId: number): Promise<GroupNameAllGame | null> => {
+  async (groupId: number, groupSlug: string): Promise<GroupNameAllGame | null> => {
   const db = createPublicReadClient();
   const { data } = await forSite(db
     .from('games')
@@ -44,13 +53,23 @@ export const getGroupNameAllGame = unstable_cache(
     .maybeSingle();
   if (!data) return null;
   const content = data.content as { members?: Array<{ name?: string; photo_url?: string | null }> } | null;
-  const members = (content?.members ?? [])
-    .filter((m) => typeof m?.name === 'string' && m.name.trim())
-    .map((m) => ({ name: m.name as string, photoUrl: (m.photo_url as string | null) ?? null }));
+  const { data: idols, error: iErr } = await db
+    .from('idols')
+    .select('name, name_romanized')
+    .eq('group_id', groupId)
+    .eq('active', true)
+    .is('detached_at', null);
+  if (iErr) throw new Error(`group-hub name-all ${groupId}: idols read: ${iErr.message}`);
+  const members = activeLineup(
+    withoutFormerMembers(groupSlug, (content?.members ?? [])
+      .filter((m) => typeof m?.name === 'string' && m.name.trim())
+      .map((m) => ({ name: m.name as string, photoUrl: (m.photo_url as string | null) ?? null }))),
+    (idols ?? []) as Array<{ name: string | null; name_romanized: string | null }>,
+  );
   if (members.length === 0) return null;
   return { slug: data.slug as string, members, count: members.length };
   },
-  ['db:group-hub:getGroupNameAllGame:v1'],
+  ['db:group-hub:getGroupNameAllGame:v2'],
   { revalidate: CACHE_TTL.catalog, tags: ['groups'] },
 );
 

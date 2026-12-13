@@ -75,3 +75,16 @@ describe('the CORTIS hub head, before and after the rename of the row', () => {
     expect(related).toContain("'cortis': 'CORTIS'");
   });
 });
+
+// KQ-FIX-1 P3: (G)I-DLE is i-dle now (lib/groups/renamed.ts). The pages write the new name before and after the row is renamed.
+describe('a renamed group', () => {
+  it('is written i-dle whether the row holds the old name or the new one', () => {
+    expect(officialGroupName('g-i-dle', '(G)I-DLE')).toBe('i-dle');
+    expect(officialGroupName('g-i-dle', 'i-dle')).toBe('i-dle');
+    expect(officialGroupName('g-i-dle', 'I-DLE')).toBe('i-dle');
+    expect(withOfficialName({ slug: 'g-i-dle', name: '(G)I-DLE' }).name).toBe('i-dle');
+  });
+  it('leaves a row renamed to anything else as it is', () => {
+    expect(officialGroupName('g-i-dle', 'Something Else')).toBe('Something Else');
+  });
+});

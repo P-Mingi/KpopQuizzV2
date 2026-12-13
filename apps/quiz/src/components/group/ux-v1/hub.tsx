@@ -38,6 +38,7 @@ import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { gamesSectionProps } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
+import { groupNameWithFormer } from '@/lib/groups/renamed';
 import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
 import { SONGS_SECTION_ID, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
@@ -130,7 +131,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5), '[group-hub v11] getNewestByGroup'),
     relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs), '[group-hub v11] getRelatedQuizzes'),
     triviaAvailable: () => read(slots ? Promise.resolve(slots.triviaAvailable) : hasTriviaPage(g.id, g.slug), '[group-hub v11] hasTriviaPage'),
-    nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id), '[group-hub v11] getGroupNameAllGame'),
+    nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id, g.slug), '[group-hub v11] getGroupNameAllGame'),
     blindtest: () => read(slots ? Promise.resolve({ qualifies: false, songs: 0 }) : getGroupBlindtestInfo(g.id), '[group-hub v11] getGroupBlindtestInfo'),
     warRank: () => read(slots ? Promise.resolve(null) : getGroupWarRank(g.slug), '[group-hub v11] getGroupWarRank'),
     fanKnowledge: () => read(getGroupFanKnowledge(g.id, g.slug), '[group-hub v11] getGroupFanKnowledge'),
@@ -210,7 +211,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const hubIntro = slots || cat || plus || g.seo_intro || got.quizzes === READ_FAILED
     ? null
     : buildHubIntro({
-      slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
+      slug: g.slug, name: g.name, actName: groupNameWithFormer(g.slug, g.name), quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
       whichMember: ok(got.wmaSlugs, []).includes(g.slug) ? whichMemberPath(g.slug) : null, asOfMonth: monthYear(asOf),
     });
   const intro = slots

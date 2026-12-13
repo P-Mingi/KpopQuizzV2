@@ -18,6 +18,8 @@ const ABBREVIATIONS: Record<string, string> = {
   'NewJeans': 'NJ',
   'SEVENTEEN': 'SVT',
   'EXO': 'EXO',
+  // KQ-FIX-1 P3: the group is i-dle now (lib/groups/renamed.ts); the old name stays until the table is renamed.
+  'i-dle': 'IDLE',
   '(G)I-DLE': 'IDLE',
   'IVE': 'IVE',
   'LE SSERAFIM': 'LSF',

@@ -38,7 +38,7 @@ export const RELATED_GROUP_NAMES: Record<string, string> = {
   'exo': 'EXO',
   'enhypen': 'ENHYPEN',
   'ateez': 'ATEEZ',
-  'g-i-dle': '(G)I-DLE',
+  'g-i-dle': 'i-dle',
   'ive': 'IVE',
   'itzy': 'ITZY',
   'red-velvet': 'Red Velvet',

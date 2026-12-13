@@ -203,6 +203,8 @@ export interface HubIntroInput {
   slug: string;
   /** The display name (official stylization, lib/seo/official-name.ts). */
   name: string;
+  /** KQ-FIX-1 P3: the name of the opening sentence when it differs ("i-dle (formerly (G)I-DLE)", lib/groups/renamed.ts); absent: `name`. */
+  actName?: string;
   /** The published quizzes the hub lists (titles and levels). */
   quizzes: ReadonlyArray<{ title: string; difficulty: string }>;
   /** The group has a playable blind test (the hub's Blindtest button). */
@@ -226,7 +228,7 @@ export function buildHubIntro(input: HubIntroInput): HubIntro | null {
   if (quizzes.length === 0) return null;
   // One quiz (check S2B-R1-02): the sentences are singular and the closer says "start with it", never "the most played one".
   const one = quizzes.length === 1;
-  const act = actSentence(slug, name);
+  const act = actSentence(slug, input.actName ?? name);
   const curated = CURATED[slug];
   const titles = quizzes.map((q) => q.title);
   const topics = curated ? withExtra(coveredTopics(titles), titles, curated.extra) : coveredTopics(titles);
