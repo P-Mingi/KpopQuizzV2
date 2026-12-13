@@ -22,6 +22,8 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 
 ## Les clics, dans l'ordre (K-01 à K-14 du plan 12.3, puis K-G1 à K-G7 du plan 17.15)
 
+**Les GIF restent éteints (ta décision du 12 décembre 2026 : non à KLIPY).** La clé de test est limitée à 100 appels par heure, ses conditions disent "personal and non-commercial" et KLIPY met ses pubs dans les résultats. Les clics K-G1 à K-G7 sont donc en attente : ne crée pas de compte KLIPY et ne pose ni `NET_COMMUNITY_GIFS` ni `NET_COMMUNITY_GIF_PROVIDER`. Sans eux, le bouton GIF n'existe pas et les routes GIF répondent 404. Ils restent décrits ici pour le jour où un autre fournisseur, ou une autre offre de KLIPY, sera choisi.
+
 | Clic | Ce que tu fais | Quand |
 |---|---|---|
 | K-01 | Valider les décisions D-01 à D-39 et répondre à O-1 à O-6. | S0 : fait le 24 novembre 2026. |
@@ -48,12 +50,11 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 
 ### Les mêmes clics, dans le temps
 
-- **Maintenant :** K-G1, puis K-G2 (la réponse de KLIPY peut prendre plusieurs jours).
-- **Avant S6 :** K-G2 répondu, K-06, K-07 avec K-G6, K-08.
+- **Maintenant :** rien pour les GIF (en attente, voir plus haut).
+- **Avant S6 :** K-06, K-07, K-08.
 - **S5 :** K-02, K-03 (C01 à C07), K-04.
-- **S6 :** K-10 (LC01, puis LC02 avant la première ouverture), K-09, K-05, K-11 avec K-G5, K-G3 seulement après le oui de
-  K-G2, K-G4 pendant la semaine de bêta ; K-12 chaque semaine dès S6.
-- **S7 :** K-13 (accès `open`), K-G7 ; K-14 chaque semaine dès S7.
+- **S6 :** K-10 (LC01, puis LC02 avant la première ouverture), K-09, K-05, K-11 ; K-12 chaque semaine dès S6.
+- **S7 :** K-13 (accès `open`) ; K-14 chaque semaine dès S7.
 - **S8 :** K-13 (`NET_COMMUNITY_EMAIL`, puis `NET_COMMUNITY_INDEXING`), et C08 en option.
 
 ## Le SQL, fichier par fichier
@@ -413,7 +414,7 @@ production ; ils sont passés sur o1-scratch au S4.
 
 **Quand :** S5 (K-03), juste après C05.
 
-**Ce qu'il crée :** Les 7 types de notification de la communauté dans `creator_notifications_type_check`, et la porte des préférences `gate_notification_prefs()` : mentions, réponses, commentaires et espaces vont dans la catégorie "community" (un fan peut la couper), rôles, modération et appels passent toujours. Protégé par les empreintes md5 de la production lues le 24 novembre 2026 : si la contrainte ou la porte a changé depuis, le fichier refuse et n'écrit rien. **Attention :** `docs/pending-migrations/quiz-corrections-schema.sql` (#140, pas encore collé) réécrit la même contrainte et la même porte sous la même empreinte. Celui des deux que tu colles en second refuse et doit être réécrit à partir des définitions en production. Dis lequel passe en premier (point ouvert).
+**Ce qu'il crée :** Les 7 types de notification de la communauté dans `creator_notifications_type_check`, et la porte des préférences `gate_notification_prefs()` : mentions, réponses, commentaires et espaces vont dans la catégorie "community" (un fan peut la couper), rôles, modération et appels passent toujours. Protégé par les empreintes md5 de la production lues le 24 novembre 2026 : si la contrainte ou la porte a changé depuis, le fichier refuse et n'écrit rien. **Avec les corrections de quiz :** `docs/pending-migrations/quiz-corrections-schema.sql` (#140, pas encore collé) touche la même contrainte et la même porte. C06 passe en premier. Pour les corrections, colle désormais `community/QC-quiz-corrections-schema.sql` à la place de l'ancien fichier, qui refuse après C06. Le nouveau accepte la base avant C06 comme après et garde les types de la communauté. Si l'ancien a déjà été collé avant C06, C06 refuse sans rien écrire : colle `community/QC-quiz-corrections-schema.rollback.sql` (il défait aussi l'ancien), puis C06, puis `QC-quiz-corrections-schema.sql`.
 
 **Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
 
