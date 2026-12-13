@@ -17,7 +17,7 @@ import type { CaseDriver } from '../contract-cases';
 import type { FakeCommunity } from '../fake-store';
 import type { GifAdapter } from '../gifs/provider';
 import type { QuizCardData, PlayRow, QuizReader } from './cards';
-import type { VerifiedUser } from './chat-kit';
+import type { FilterBase, VerifiedUser } from './chat-kit';
 
 export const ORIGIN = netOrigin('kpop', {});
 
@@ -35,7 +35,7 @@ export interface ChatWorld {
   done(): void;
 }
 
-export async function chatWorld(opts: { adapter?: GifAdapter } = {}): Promise<ChatWorld> {
+export async function chatWorld(opts: { adapter?: GifAdapter; filterBase?: FilterBase } = {}): Promise<ChatWorld> {
   const d = fakeDriver();
   await seedWorld(d);
   useFakeCommunity(d.store);
@@ -64,7 +64,7 @@ export async function chatWorld(opts: { adapter?: GifAdapter } = {}): Promise<Ch
     adapter: () => adapter,
     media: async () => fakeMediaStore(d.store),
     quizzes: async () => reader,
-    filterBase: async () => ({ terms: buildTermSet([{ term: 'idiotface', action: 'block' }]), linkAllow: undefined }),
+    filterBase: async () => opts.filterBase ?? ({ terms: buildTermSet([{ term: 'idiotface', action: 'block' }]), linkAllow: undefined }),
     names: async (s) => [s.name, 'Felix', 'Hyunjin', 'Bang Chan'],
     gifCache: new GifPageCache(),
   });

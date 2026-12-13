@@ -2,7 +2,8 @@
 // the verdict, and the 422 answer of a block (with the `cm_filter_hit` row). One place, so a post, a comment and an edit
 // cannot drift apart.
 
-import { blockBody, loadFilterContext, namesOfSpaces, recordHit, runFilters } from './guard';
+import { escalateBlock, journalDecision } from './automod';
+import { blockBody, loadFilterContext, namesOfSpaces, recordHit, runFiltersFull } from './guard';
 import { withFreshGif } from './gif-resolve';
 import { answer } from './route';
 
@@ -19,11 +20,17 @@ export async function guardText(c: RouteCtx<unknown>, o: { spaceId: number | nul
   const spaces = await c.read.call('cm_list_spaces', { p_site: c.site });
   const sp = o.spaceId === null ? undefined : spaces.spaces.find((x) => x.id === o.spaceId);
   const setup = await loadFilterContext({ site: c.site, tier, names: namesOfSpaces(spaces.spaces), ...(sp ? { space: { site_id: sp.site_id, kind: sp.kind, group_id: sp.group_id } } : {}) });
-  const v = runFilters(o.text, o.channel, setup);
+  const { verdict: v, result } = runFiltersFull(o.text, o.channel, setup);
+  const info = { site: c.site, spaceId: o.spaceId, surface: o.channel, authorId: c.user!.id, night: setup.ctx.night === true } as const;
   if (v.kind === 'block') {
     await recordHit(c.svc, c.user!.id, v, o.channel, o.spaceId);
+    // Grooming with contact: refused, but kept as evidence for a human (piece 4). A failure never changes the answer.
+    await escalateBlock(result, { site: c.site, spaceId: o.spaceId, authorId: c.user!.id, surface: o.channel, text: o.text });
+    await journalDecision(result, info);
     return { response: answer(422, blockBody(v)) };
   }
+  // Every decision that is not a plain pass, and every shadow hit, goes to the journal after the answer (piece 1).
+  await journalDecision(result, info);
   return v.kind === 'allow' ? { hold: v.hold, flag: v.flag, care: v.care } : { hold: null, flag: null, care: false };
 }
 

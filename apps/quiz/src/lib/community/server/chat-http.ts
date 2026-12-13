@@ -6,15 +6,21 @@ import { NextResponse } from 'next/server';
 import { siteOrigin } from '@/lib/auth/site-base';
 import { chatOn, gifsOn } from '../flags';
 import { filterText, PROTECTED_TITLES, compileNames, CARE_CARD } from '../filters';
+import { isNight } from '../filters/night';
 import { CM_ERRORS, CmError } from '../types';
 import { MENTIONS_PER_MESSAGE } from '../limits';
 import { cmService, cmUser, cmAnon, errorAnswer } from './rpc';
 import { kit } from './chat-kit';
+import { afterAnswer } from './after';
+import { escalateBlock, journalDecision, journalSurface } from './automod';
+import { recentTextsOf, rememberText } from './recent-texts';
 
 import type { CmErrorBody, CmSpaceView, Id, CmViewerSpace, CmViewerState } from '../contract.types';
 import type { FilterChannelKind, FilterContext, FilterResult, Tier } from '../filters';
 import type { FilterCategory, HitCategory, HitChannel } from '../types';
 import type { VerifiedUser } from './chat-kit';
+import type { CompiledNames } from '../filters';
+import type { DecisionTarget } from './automod';
 
 export const NO_STORE = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } as const;
 export const BODY_MAX_BYTES = 8 * 1024;
@@ -128,7 +134,7 @@ export async function channelInfo(user: VerifiedUser, channelId: Id, state?: CmV
   if (roomCache.size > 500) roomCache.clear();
   return info;
 }
-export function resetChatCaches(): void { infoCache.clear(); roomCache.clear(); }
+export function resetChatCaches(): void { infoCache.clear(); roomCache.clear(); compiledCache.clear(); }
 
 // ---------------------------------------------------------------------------------------------
 // The filter flow of a write (step 5, decision 5).
@@ -139,16 +145,40 @@ export interface Screened {
   care: boolean;
   /** The refusal to answer instead of writing, when the verdict is `block`. */
   refusal: NextResponse | null;
+  /** AUTOMOD-1 piece 1: writes the decision to the journal after the answer (once, with the target when the write made one). A plain pass writes nothing. */
+  journal: (target?: DecisionTarget | null) => Promise<void>;
 }
 
-const WRITE_CATEGORIES: readonly string[] = ['abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam'];
+const WRITE_CATEGORIES: readonly string[] = ['abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam', 'grooming', 'doxxing', 'scam', 'rumour'];
 const asWrite = (c: string | null): FilterCategory | null => (c && WRITE_CATEGORIES.includes(c) ? (c as FilterCategory) : null);
 
-export async function filterContextFor(info: Pick<ChannelInfo, 'space' | 'tier' | 'channelKind'> | null, channel: FilterChannelKind = 'chat', fallbackTier: Tier = 'member'): Promise<FilterContext> {
+/** The names of a space compiled once: the list is cached 5 minutes by chat-kit, so the compiled form is cached under the names themselves. */
+const compiledCache = new Map<string, CompiledNames>();
+export function compiledNamesOf(names: readonly string[]): CompiledNames {
+  const key = names.join('\u0001');
+  let c = compiledCache.get(key);
+  if (!c) {
+    if (compiledCache.size >= 200) compiledCache.clear();
+    c = compileNames([...names]);
+    compiledCache.set(key, c);
+  }
+  return c;
+}
+
+export async function filterContextFor(info: Pick<ChannelInfo, 'space' | 'tier' | 'channelKind'> & Partial<Pick<ChannelInfo, 'channelId'>> | null, channel: FilterChannelKind = 'chat', fallbackTier: Tier = 'member', who?: { userId: string }): Promise<FilterContext> {
   const k = kit();
   const base = await k.filterBase();
   const names = info ? await k.names(info.space) : [];
-  return { site: k.site, channel: info ? (channel === 'chat' ? info.channelKind : channel) : channel, tier: info?.tier ?? fallbackTier, terms: base.terms, names: compileNames([...names]), titles: PROTECTED_TITLES, ...(base.linkAllow ? { linkAllow: base.linkAllow } : {}) };
+  const now = k.now();
+  // The author's previous texts in this room (a chat text only): see recent-texts.ts for the cost.
+  const recent = who && info?.channelId !== undefined && (channel === 'chat' || channel === 'event' || channel === 'mod') ? recentTextsOf(who.userId, info.channelId, now) : [];
+  return {
+    site: k.site, channel: info ? (channel === 'chat' ? info.channelKind : channel) : channel, tier: info?.tier ?? fallbackTier, terms: base.terms, names: compiledNamesOf(names), titles: PROTECTED_TITLES,
+    ...(base.linkAllow ? { linkAllow: base.linkAllow } : {}),
+    ...(base.ruleModes ? { ruleModes: base.ruleModes } : {}),
+    night: isNight(now, base.night),
+    ...(recent.length ? { recentTexts: recent } : {}),
+  };
 }
 
 function errorCodeFor(r: FilterResult): 'blocked_term' | 'link_blocked' | 'contact_blocked' {
@@ -163,38 +193,33 @@ export async function recordHit(user: string, category: string | null, channel: 
   try { await cmService().call('cm_filter_hit', { p_actor: user, p_category: category as HitCategory, p_channel_kind: channel, p_space: space }); } catch { /* the refusal still stands */ }
 }
 
-/** Runs the text through lane D's engine and maps the verdict: block = 422 with message and spans, hold and flag go to the RPC. */
-export async function screenText(user: VerifiedUser, text: string, ctx: FilterContext, spaceId: Id | null): Promise<Screened> {
+/** Runs the text through lane D's engine and maps the verdict: block = 422 with message and spans, hold and flag go to the RPC. `room` is the channel, to remember the text for the next check. */
+export async function screenText(user: VerifiedUser, text: string, ctx: FilterContext, spaceId: Id | null, room?: Id): Promise<Screened> {
   const r = filterText(text, ctx);
+  const surface = journalSurface(ctx.channel);
+  const journal = (target?: DecisionTarget | null): Promise<void> =>
+    surface ? journalDecision(r, { site: ctx.site, spaceId, surface, authorId: user.id, night: ctx.night === true, target: target ?? null }) : Promise.resolve();
+  if (room !== undefined && surface !== 'gif_alt') rememberText(user.id, room, text, kit().now());
   switch (r.verdict) {
     case 'block': {
       await recordHit(user.id, r.category, ctx.channel === 'mod' ? 'mod' : ctx.channel === 'event' ? 'event' : 'chat', spaceId);
+      // A grooming attempt with contact is refused but must still reach a human: the text is kept as evidence (piece 4). A failure changes nothing for the fan.
+      if (surface) await escalateBlock(r, { site: ctx.site, spaceId, authorId: user.id, surface, text, ...(ctx.recentTexts ? { recentTexts: ctx.recentTexts } : {}) });
+      await journal();
       const body: CmErrorBody & Record<string, unknown> = { error: errorCodeFor(r), message: r.message, spans: r.spans.map((s) => ({ start: s.start, end: s.end })) };
       // The engine's structural spam checks that have their own contract code: too many mentions and a repeated text.
       if (r.reason === 'spam_mentions') { body.error = 'mention_limit'; body.limit = MENTIONS_PER_MESSAGE[ctx.tier]; }
       else if (r.reason === 'spam_duplicate') body.error = 'duplicate';
       if (r.care) { body.care = true; body.care_card = CARE_CARD; }
-      return { hold: null, flag: null, care: r.care, refusal: failBody(CM_ERRORS[body.error].status, body) };
+      return { hold: null, flag: null, care: r.care, refusal: failBody(CM_ERRORS[body.error].status, body), journal };
     }
-    case 'hold': return { hold: asWrite(r.category), flag: null, care: r.care, refusal: null };
-    case 'flag': return { hold: null, flag: asWrite(r.category), care: r.care, refusal: null };
-    case 'care': return { hold: null, flag: asWrite('self_harm'), care: true, refusal: null };
-    default: return { hold: null, flag: null, care: false, refusal: null };
+    case 'hold': return { hold: asWrite(r.category), flag: null, care: r.care, refusal: null, journal };
+    case 'flag': return { hold: null, flag: asWrite(r.category), care: r.care, refusal: null, journal };
+    case 'care': return { hold: null, flag: asWrite('self_harm'), care: true, refusal: null, journal };
+    default: return { hold: null, flag: null, care: false, refusal: null, journal };
   }
 }
 
 export { CmError };
 
-/**
- * Runs `fn` after the answer has gone (Next `after`), so a slow Realtime call does not make the sender wait: the write is already saved and
- * the broadcast never fails it. Outside a request (a unit test) it simply runs now. Never throws.
- */
-export async function afterAnswer(fn: () => Promise<unknown>): Promise<void> {
-  const safe = async (): Promise<void> => { try { await fn(); } catch { /* the client catches up by seq */ } };
-  try {
-    const { after } = await import('next/server');
-    after(safe);
-  } catch {
-    await safe();
-  }
-}
+export { afterAnswer };
