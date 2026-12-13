@@ -16,7 +16,7 @@ import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
 import { Gem } from './card-art';
 import { EditionLadder } from './edition-ladder';
 import { groupInks, themeInks } from './pack-inks';
-import { firstLine, headline, ladderAt, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
+import { firstLine, headline, ladderAt, ladderLine, ownedBeforeByRarity, progressChips, sortRows } from '@/lib/cards/opening-plan-d2';
 import { PACK_SIZE } from '@/lib/cards/rules';
 import { shareImagePath } from '@/lib/cards/rhythm-view';
 import { paletteFor } from '@/lib/cards/ui-palette';
@@ -101,6 +101,12 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const bonus0 = flags.rhythm && bonusLeft > 0 && !demo;
   const reserve = (share0 || bonus0 ? 48 : 0) + 24 * ((meet ? 1 : 0) + (kept && !demo ? 1 : 0) + (newPanos.length && !demo ? 1 : 0));
 
+  // U1 W1, the same counts as the binder: the ladder of the best idol (from Holo up) and where the best card takes its section.
+  const top = rows[rows.length - 1];
+  const topLadder = useMemo(() => { const l = lineInfo(rows.length - 1); return !demo && top && ri(top.r) >= 2 && l.exists.length ? l : null; }, [demo, top, rows.length, lineInfo]);
+  const progress = useMemo(() => (demo || multi || !top ? [] : progressChips({ n: top.card.n, rarity: top.r }, ctx.catalog.sections, (n) => ctx.byN.get(n)?.rarity, (n) => ctx.owned.has(n), fresh)), [demo, multi, top, ctx.catalog.sections, ctx.byN, ctx.owned, fresh]);
+  const more = { ladder: !!topLadder, progress: progress.length > 0, rows: finished.length + (newPanos.length && !demo ? 1 : 0) };
+
   useEffect(() => {
     const host = root.current;
     if (!host || !rows.length) return;
@@ -109,9 +115,9 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
     setChipGone(chipSeen());
     const e = new Engine({
-      root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', inks: look ? (look.path === 'daily' ? groupInks(look.title, look.c[0], look.c[2]) : themeInks(look.path)) : null, lot: 'A', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      root: host, rows, multi, packCount: packs, reserve, more, demo: !!demo, title: look?.title ?? 'ALL IDOLS', inks: look ? (look.path === 'daily' ? groupInks(look.title, look.c[0], look.c[2]) : themeInks(look.path)) : null, lot: 'A', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
       lineInfo: (i) => live.current.lineInfo(i),
-      ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: true, className: 'v7-ladder' })),
+      ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: false, className: 'v7-ladder' })),
       onSummary: (s) => {
         setSum(s);
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
@@ -204,13 +210,16 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
               <span className="v7-sum-name">{head.title}</span>
             </span>
             <small className="v7-sum-sub">{head.sub}</small>
+            {topLadder && top && sum.vars.full ? <span className="v7-sum-lad"><EditionLadder owned={topLadder.owned} exists={topLadder.exists} size="sm" label={false} /><span>{ladderLine(top.card.name, topLadder.owned.length, topLadder.exists.length)}</span></span> : null}
           </h2>
           <div className="v7-sum-tot">
-            {sum.text.totals.map((t) => (
+            {/* The best card is named by the headline: its own chip would say it twice. */}
+            {sum.text.totals.filter((t) => t.kind !== 'best').map((t) => (
               <span key={t.kind} className="v7-tot">{t.parts.map((p, k) => (p.b ? <b key={k} className={p.cls}>{p.t}</b> : <span key={k}>{p.t}</span>))}</span>
             ))}
             {newPanos.length && !demo ? <span className="v7-tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             {finished.map((s) => <span key={s.id} className="v7-tot">You finished {s.name}. +{s.packs ?? 1} pack{(s.packs ?? 1) > 1 ? 's' : ''} in Missions</span>)}
+            {progress.length && sum.vars.full ? <div className="v7-sum-prog">{progress.map((p) => <Link key={p.text} href={kcPath.group(p.section)}>{p.text}</Link>)}</div> : null}
           </div>
           <div className="v7-sum-act">
             {demo ? (
@@ -220,8 +229,8 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
               </>
             ) : (
               <>
-                <button type="button" className="v7-btn-primary" onClick={() => leave('none')} disabled={leaving}>Done</button>
-                {stockLeft > 0 ? <button type="button" className="v7-btn-outline" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
+                {stockLeft > 0 ? <button type="button" className="v7-btn-primary" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
+                <button type="button" className={stockLeft > 0 ? 'v7-btn-outline' : 'v7-btn-primary'} onClick={() => leave('none')} disabled={leaving}>Done</button>
               </>
             )}
           </div>

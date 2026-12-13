@@ -171,11 +171,9 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 
 /* ---------------- Full Art: the name types in ---------------- */
 .v7-to-name{position:absolute;left:0;right:0;top:calc(var(--hudH,60px) + 2vh);text-align:center;pointer-events:none;z-index:31;opacity:0}
-.v7-to-name .v7-nm{font-family:var(--f-card);font-weight:900;font-stretch:62%;font-size:clamp(54px,15vw,120px);line-height:.86;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;
-  background:linear-gradient(90deg,#FF7AB4,#FFD36B 30%,#8CF5A8 52%,#6FD0FF 74%,#B99BFF);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,92,158,.55))}
+.v7-to-name .v7-nm{font-family:var(--f-card);font-weight:900;font-stretch:112%;font-size:min(38px,calc(112vw / var(--tn,1)));line-height:38px;letter-spacing:.01em;text-transform:uppercase;white-space:pre;color:#fff;text-shadow:0 2px 22px rgba(255,140,200,.55),0 0 2px rgba(0,0,0,.4)}
 .v7-to-name .v7-nm span{display:inline-block;opacity:0}
-.v7-to-name .v7-sub{margin-top:8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:0}
-.v7-to-name .v7-odds{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;background:#fff;color:#140F24;font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.v7-to-name .v7-sub{margin-top:7px;font-family:var(--f-mono);font-size:12px;line-height:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:0}
 
 /* ---------------- HUD, hint, tray, controls ---------------- */
 .v7-hud{position:absolute;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));min-height:60px}
@@ -292,7 +290,8 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 .bvc .v7-r-tint{background:radial-gradient(70% 55% at 50% 45%,rgba(var(--tc,255,196,80),.34),rgba(var(--tc,255,196,80),.14) 60%,rgba(10,6,16,.4))}
 .bvc .v7-rc.v7-foiled .v7-back::after{content:"";position:absolute;inset:0;border-radius:5.2% / 3.4%;box-shadow:0 0 0 1.5px rgba(222,229,242,.85);pointer-events:none}
 .bvc .v7-label{flex-direction:row;align-items:center}
-.bvc .v7-label.v7-plate{padding:10px 14px;background:linear-gradient(180deg,rgba(10,6,16,0),rgba(10,6,16,.74) 16%,rgba(10,6,16,.74) 84%,rgba(10,6,16,0))}
+.bvc .v7-label.v7-plate:empty{background:none}
+.bvc .v7-label.v7-plate:not(:empty){padding:10px 14px;background:linear-gradient(180deg,rgba(10,6,16,0),rgba(10,6,16,.74) 16%,rgba(10,6,16,.74) 84%,rgba(10,6,16,0))}
 .bvc .v7-el{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;opacity:0}
 .bvc .v7-odds1{font-size:14px;font-weight:600;color:#fff}
 .bvc .v7-el-lad,.bvc .v7-el-first,.bvc .v7-el-rest{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);opacity:0}
@@ -303,9 +302,29 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 .bvc .v7-tag.v7-ed.v7-t-L{background:linear-gradient(90deg,#FF5C9E,#FFC24B,#7CF29A,#4FC3FF,#A77BFF)}
 .bvc .v7-tag.v7-ed svg{color:#0B0A10}
 .bvc .v7-tag.v7-new{background:transparent;border-color:var(--line-2);height:26px;font-size:12px;color:var(--ink-2)}
-.bvc .v7-stamp{font-size:calc(var(--cardW) * .1);opacity:0}
+/* New, Holo and up: an ink stamp pressed on the corner, dark with a white line, quieter than the rarity (the approved prototype). */
+.bvc .v7-stamp{right:-3%;top:-2.2%;font-stretch:110%;font-size:13px;letter-spacing:.16em;padding:7px 8px 6px 10px;border-radius:5px;color:#F4F1EA;background:rgba(12,10,16,.72);border:1.5px solid currentColor;outline:1px solid rgba(255,255,255,.6);outline-offset:2px;box-shadow:none;text-shadow:0 1px 2px rgba(0,0,0,.4);opacity:0}
 .bvc .v7-sum-title{display:flex;flex-direction:column;align-items:center;gap:2px}
 .bvc .v7-sum-line{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.bvc .v7-sum-line .v7-tag{opacity:1}
+/* On a phone the fan overlaps: the word of a card sits under it, where no neighbour covers it; the card held up keeps its pill on top. */
+@media (max-width:899px){
+  .bvc .v7-sc:not(.v7-sc-best) .v7-chip{top:calc(100% + 8px);height:12px;padding:0;border:0;background:none;box-shadow:none;font-size:10px;line-height:12px;color:var(--ink-2)}
+  .bvc .v7-sc:not(.v7-sc-best) .v7-chip.v7-new{color:#fff;background:none;box-shadow:none}
+}
+@media (max-height:600px){.bvc .v7-sum-extra .v7-meet{display:none}}
+.bvc .v7-slot .v7-mini-x.v7-new{background:#14101C;border-color:rgba(244,241,234,.55);color:#F4F1EA}
+.bvc .v7-sum-lad{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600;letter-spacing:0;line-height:1.2;color:var(--ink-2)}
+.bvc .v7-sum-prog{flex-basis:100%;display:flex;justify-content:center;gap:8px}
+.bvc .v7-sum-prog a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:12.5px;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap}
+.bvc .v7-sum-extra .v7-btn-outline.v7-small{min-height:44px;height:44px;color:#fff}
+.bvc .v7-sc .v7-chip.v7-new{background:rgba(14,11,18,.9);box-shadow:inset 0 0 0 1px rgba(244,241,234,.55);color:#F4F1EA}
+.bvc .v7-sum-act .v7-btn-primary{background:#F4F1EA;color:#121016;box-shadow:none}
+@media (max-width:374px){
+  .bvc .v7-sum-prog a + a{display:none}
+  .bvc .v7-sum-act{flex-wrap:nowrap;gap:8px}
+  .bvc .v7-sum-act button{padding:0 15px;font-size:15px;white-space:nowrap}
+}
 .bvc .v7-sum-name{font-family:var(--f-card);font-weight:800;font-size:22px}
 .bvc .v7-sum-sub{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:0}
 .bvc .v7-rm .v7-slit,.bvc .v7-rm .v7-flash{display:none}

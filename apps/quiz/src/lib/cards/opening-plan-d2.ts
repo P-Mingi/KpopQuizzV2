@@ -179,6 +179,23 @@ export function ladderAt(subject: readonly { n: number; rarity: Rarity }[], has:
   }
   return { owned: RARITIES.filter((r) => owned.has(r)), exists: RARITIES.filter((r) => exists.has(r)) };
 }
+export interface ProgressChip { text: string; section: string }
+/** The progress chips of one pack (U1 W1): "ITZY 4 of 31 (+2)" for the section of the best card, with the counts the binder prints, and from Holo up "Gold row 1 of 5 (+1)",
+ *  the cards of that edition in the section. A second chip that would not fit beside the first on a phone is left out. */
+export function progressChips(best: { n: number; rarity: Rarity }, sections: readonly { id: string; name: string; ns: readonly number[] }[], rarityOf: (n: number) => Rarity | undefined, has: (n: number) => boolean, fresh: ReadonlySet<number>): ProgressChip[] {
+  const s = sections.find((x) => x.ns.includes(best.n));
+  if (!s) return [];
+  const line = (label: string, ns: readonly number[]): string => {
+    const plus = ns.filter((n) => fresh.has(n)).length;
+    return `${label} ${ns.filter((n) => has(n) || fresh.has(n)).length} of ${ns.length}${plus ? ` (+${plus})` : ''}`;
+  };
+  const out = [{ text: line(s.name, s.ns), section: s.id }];
+  if (rIdx(best.rarity) >= 2) {
+    const row = line(`${editionName(best.rarity)} row`, s.ns.filter((n) => rarityOf(n) === best.rarity));
+    if (out[0]!.text.length + row.length <= 46) out.push({ text: row, section: s.id });
+  }
+  return out;
+}
 /** "Felix · 3 of 6 editions", from the editions the idol really has. */
 export function ladderLine(name: string, owned: number, exists: number): string {
   return `${name} · ${owned} of ${exists} edition${exists === 1 ? '' : 's'}`;

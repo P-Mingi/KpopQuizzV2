@@ -5,10 +5,11 @@
 // gives 200 ms fades with no shake, flash or particles.
 import {
   GLOW, LABEL, LC, NEXT_AFTER, RCOL, SHARDS_V7, SLOWMO, SWIPE, TEAR_V7, TEARCOL, TL, TONE, VIBE_V7, FLIP_SPRING, MULTI_V7, RM_FADE,
-  arrivalToast, autoTearMs, bestIndex, cardTags, chargeHint, chipText, gridGeom, gridOrder, hitAt, holdRate, inOut, isFling, layoutV7, miniPacks, oddsChip, packHint, releaseFinishes,
+  arrivalToast, autoTearMs, bestIndex, cardTags, chargeHint, chipText, gridGeom, gridOrder, hitAt, holdRate, inOut, isFling, layoutV7, miniPacks, packHint, releaseFinishes,
   ri as RI, rmShownAt, rowValue, shownAt, shownHint, stackPose, summaryGeom, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances,
-  tearSparks, triangles, warnOf, wishedToast, FULL_ART_GUARANTEED,
+  tearSparks, triangles, warnOf, wishedToast,
 } from '@/lib/cards/opening-plan-v7';
+import type { SummaryMore } from '@/lib/cards/opening-plan-v7';
 import {
   MOUTH_LIGHT,
   AFTER_HIT, FLIP_STOPS, LEAK_HINT, SWEEP, announce, copyFate, edgeLightMs, ladderLine, rarityLine, tellsOf,
@@ -16,7 +17,7 @@ import {
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { cardsReady } from './card-light';
+import { cardsReady, setLight } from './card-light';
 import { Pack3D } from './pack-3d';
 import { reducedMotion } from './fx';
 import { backHTML, cardHTML, faceHTML, polyBody, polyTop } from './v7-cards';
@@ -33,13 +34,15 @@ import type { SlimCard } from '@/lib/cards/ui-types';
 
 export interface EngineRow extends RowV7 { card: SlimCard; pal: readonly [string, string, string]; group: string }
 export type Then = 'none' | 'stock' | 'stock5';
-export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number }; multi: boolean; best: EngineRow; bestPos: number }
+export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number; full: boolean }; multi: boolean; best: EngineRow; bestPos: number }
 export interface EngineOpts {
   root: HTMLElement;
   rows: EngineRow[];
   multi: boolean;
   /** Px the summary keeps under its buttons for the extra lines of the lot (0: the prototype's layout). */
   reserve?: number;
+  /** What the summary adds under the headline and under the totals (U1 W1); it is left out on a screen too short for it. */
+  more?: SummaryMore;
   /** Packs of this opening (1 to 5): the mini packs of Open all. */
   packCount?: number;
   demo: boolean;
@@ -221,11 +224,8 @@ export class Engine {
       if (this.p3) { this.p3.pose(-ty * 12, tx * 16, t / 1000, calm, red); this.p3.light(tx, ty); }
     }
     const card = G.dragCard ? null : G.phase === 'reveal' && G.shown ? G.topCard : G.phase === 'summary' ? G.heldCard : null;
-    if (card && !red) {
-      card.style.setProperty('--rx', `${(-ty * 10).toFixed(2)}deg`); card.style.setProperty('--ry', `${(tx * 13).toFixed(2)}deg`);
-      card.style.setProperty('--fx', `${(tx * 16).toFixed(1)}%`); card.style.setProperty('--fy', `${(ty * 12).toFixed(1)}%`);
-      card.style.setProperty('--gx', `${(tx * 28).toFixed(1)}%`); card.style.setProperty('--gy', `${(ty * 22).toFixed(1)}%`); card.style.setProperty('--go', '1');
-    }
+    // The one light of a card (card-light.ts). Never write --fx or --fy here: on a card they are the place of the face in the photo.
+    if (card && !red) setLight(card, tx * 0.9, ty * 0.9, 1);
     this.fx.tick(sdt / 1000, tx, ty);
     if (++this.janitor % 20 === 0) for (const n of [this.n.rays, this.n.takeover]) if (n.classList.contains('v7-on') && !n.getAnimations().some((a) => a.playState === 'running') && +getComputedStyle(n).opacity < 0.01) n.classList.remove('v7-on');
     this.raf = requestAnimationFrame((t) => this.loop(t));
@@ -475,6 +475,7 @@ export class Engine {
     const L = this.L;
     if (G.phase === 'opening' || G.phase === 'reveal') return;
     G.phase = 'opening'; G.auto = false; G.holding = null;
+    this.setHint('');
     this.snd.tearStop(); this.snd.pop(); this.buzz(VIBE_V7.tear);
     const tok = G.token;
     const w = G.warn;
@@ -597,6 +598,8 @@ export class Engine {
     // Only the one foreground card moves: it alone gets the live hints (will-change, and the Holo blend with its alpha fallback in the face css).
     G.topCard = card; card.classList.add('v7-live', 'kb-live', 'kb-lit');
     if (c.r === 'R') card.classList.add('kb-blend');
+    // Lit while the card is still face down, so the first raster of its light never lands on the reveal.
+    if (!this.rm) setLight(card, 0, 0, 1);
     rc.classList.add('v7-top');
     this.n.app.style.setProperty('--tone', TONE[c.r]);
     this.n.tint.style.setProperty('--tc', TONE[c.r]);
@@ -755,16 +758,15 @@ export class Engine {
     const nm = this.n.toName;
     to.classList.add('v7-on');
     to.style.setProperty('--ta', c.pal[0]); to.style.setProperty('--tb', c.pal[1]);
-    const odds = c.fullArtGuarantee ? FULL_ART_GUARANTEED : oddsChip(this.o.odds);
-    nm.innerHTML = `<div class="v7-nm">${[...c.card.name].map((ch) => `<span>${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</div><div class="v7-sub">${c.group ? `${c.group} · ` : ''}${LABEL.L}</div>${odds ? `<span class="v7-odds">${odds}</span>` : ''}`;
+    nm.style.setProperty('--tn', String(Math.max(1, c.card.name.length)));
+    nm.innerHTML = `<div class="v7-nm">${[...c.card.name].map((ch) => `<span>${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</div><div class="v7-sub">${c.group ? `${c.group} · ` : ''}${LABEL.L}</div>`;
     nm.style.opacity = '1';
     this.n.label.style.opacity = '0';
     const sub = $('.sub', nm);
-    const oddsN = nm.querySelector('.v7-odds') as HTMLElement | null;
     if (reduced) {
       this.fade(to, 1, RM_FADE); this.fade(this.n.dim, 0, RM_FADE);
       $$('.nm span', nm).forEach((s) => { s.style.opacity = '1'; });
-      this.fade(sub, 0.85, RM_FADE); if (oddsN) this.fade(oddsN, 1, RM_FADE);
+      this.fade(sub, 0.85, RM_FADE);
       this.dimChrome(0, RM_FADE);
       return;
     }
@@ -778,7 +780,6 @@ export class Engine {
     });
     const n = c.card.name.length;
     this.fade(sub, 0.85, 400, 380 + n * 70 + 120);
-    if (oddsN) this.anim(oddsN, [{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 380 + n * 70 + 260, easing: EASE });
   }
   private takeoverOut(): void {
     this.fade(this.n.takeover, 0, 420); this.fade(this.n.toName, 0, 260); this.fade(this.n.rays, 0, 420);
@@ -886,7 +887,7 @@ export class Engine {
         d.vx = lerp(d.vx, (e.clientX - d.lx) / dt, 0.4); d.vy = lerp(d.vy, (e.clientY - d.ly) / dt, 0.4); d.lx = e.clientX; d.ly = e.clientY; d.lt = t;
         const rc = G.dragCard;
         if (rc && !this.rm) rc.style.transform = `translate3d(${dx}px,${dy * SWIPE.follow.y}px,0) rotate(${clamp(dx * SWIPE.follow.rot, -SWIPE.follow.rotMax, SWIPE.follow.rotMax)}deg)`;
-        if (G.topCard && !this.rm) { G.topCard.style.setProperty('--ry', `${clamp(dx * 0.05, -16, 16)}deg`); G.topCard.style.setProperty('--rx', `${clamp(-dy * 0.04, -10, 10)}deg`); }
+        if (G.topCard && !this.rm) setLight(G.topCard, clamp(dx / 200, -1, 1), clamp(-dy / 300, -1, 1), 1);
       }
     });
     const up = (e: PointerEvent): void => {
@@ -1097,14 +1098,14 @@ export class Engine {
     this.fade(this.n.tray, 0, red ? RM_FADE : 260, red ? 0 : 200);
     const rars = this.rows.map((r) => r.r);
     const { order, bestPos } = summaryOrder(rars);
-    const geo = summaryGeom(L, this.rows.length, bestPos, this.o.reserve ?? 0);
+    const geo = summaryGeom(L, this.rows.length, bestPos, this.o.reserve ?? 0, this.o.more);
     const sum = el('div', 'sum');
     const cone = el('i', 'sum-cone');
     const pool = el('i', 'sum-pool');
     sum.append(cone, pool);
     this.n.scene.appendChild(sum);
     R.sum = sum;
-    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
+    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, full: geo.full }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
     this.summaryNodes = [];
     order.forEach((ci, k) => {
       const c = this.rows[ci]!;
@@ -1113,6 +1114,7 @@ export class Engine {
       (b as HTMLButtonElement).type = 'button';
       b.setAttribute('aria-label', `${c.card.name}${c.group ? `, ${c.group}` : ''}, ${LABEL[c.r]}${this.o.demo ? '' : c.isNew ? ', new' : ', copy'}`);
       b.style.width = `${geo.w}px`; b.style.zIndex = String(p.z);
+      if (k === bestPos) b.classList.add('v7-sc-best');
       b.style.setProperty('--sg', GLOW[c.r]);
       const chip = chipText(c);
       b.innerHTML = `<i class="v7-sc-glow"></i>${cardHTML(c.card)}${this.o.demo ? '' : `<span class="v7-chip v7-${chip.cls}">${chip.text}</span>`}`;
@@ -1308,7 +1310,7 @@ export class Engine {
     (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
     this.later(() => { if (R.mwrap) (R.mwrap as HTMLElement).remove(); }, red ? 220 : 800);
     const order = gridOrder(this.rows);
-    const geo = gridGeom(L, order.length, this.o.reserve ?? 0);
+    const geo = gridGeom(L, order.length, this.o.reserve ?? 0, !!this.o.more?.ladder);
     const grid = el('div', 'mgrid');
     grid.style.setProperty('--mcW', `${geo.w}px`);
     this.n.scene.appendChild(grid);
@@ -1397,7 +1399,7 @@ export class Engine {
     const actY = totY + (L.vw < 420 ? 80 : 42) + 14;
     const text = summaryText(this.rows, { multi: true, demo: this.o.demo });
     G.sumT0 = 0;
-    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY }, multi: true, best: mcs[0]!.c, bestPos: 0 });
+    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY, full: geo.full }, multi: true, best: mcs[0]!.c, bestPos: 0 });
     // the copies stream their shards into the counter
     const target = this.n.pill.getBoundingClientRect();
     const tx = target.left + 18;

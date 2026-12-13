@@ -140,29 +140,35 @@ export function layoutV7(vw: number, vh: number): Layout {
   return { vw, vh, desk, hudH, botH, packW, packH, cardW, cardH, cy, labelY, hintY, slotW: desk ? 54 : 46, floorY: Math.round(cy + packH / 2 + packH * 0.07) };
 }
 
-/** The Full Art takeover: the card sits under the typed name, as big as the screen allows (scale between .8 and 1.3). */
+/** The Full Art takeover: the card sits under the typed name and above its four lines (rarity, ladder, first, tags), as big as the screen allows (scale between .8 and 1.3). */
 export function takeoverScale(L: Layout): { s: number; dy: number } {
-  const fs = Math.min(120, Math.max(54, L.vw * 0.15));
-  const nameBottom = L.hudH + L.vh * 0.02 + fs * 0.86 + 62;
-  const avail = L.vh - 24 - nameBottom - 14;
+  const nameBottom = L.hudH + L.vh * 0.02 + 57;
+  const avail = L.vh - 152 - nameBottom - 14;
   const s = Math.min(1.3, Math.max(0.8, Math.min(avail / L.cardH, (L.vw * 0.88) / L.cardW)));
   const centre = nameBottom + 14 + (L.cardH * s) / 2;
   return { s: +s.toFixed(3), dy: Math.round(centre - L.cy) };
 }
 
-export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number }
-/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. */
-export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): SummaryGeom {
+export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number; full: boolean }
+/** What U1 W1 adds to the summary: the idol ladder under the headline, the progress chips under the totals, and rows of totals beyond the first one. */
+export interface SummaryMore { ladder?: boolean; progress?: boolean; rows?: number }
+/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. On a screen too short for the ladder and the
+ *  progress chips they are left out (`full` false), so the buttons are never pushed off the screen. */
+export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0, more?: SummaryMore): SummaryGeom {
+  if (!more) return summaryAt(L, n, bestPos, extra, 64, L.vw < 420 ? 80 : 42, true).geom;
+  const totals = 42 + 42 * (more.rows ?? 0);
+  const whole = summaryAt(L, n, bestPos, extra, 64 + (more.ladder ? 34 : 0), totals + (more.progress ? 52 : 0), true);
+  return whole.fits ? whole.geom : summaryAt(L, n, bestPos, extra, 64, totals, false).geom;
+}
+function summaryAt(L: Layout, n: number, bestPos: number, extra: number, titleH: number, chipsH: number, full: boolean): { geom: SummaryGeom; fits: boolean } {
   const desk = L.desk;
   const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(FAN.card, L.vw * 0.27));
   const h = Math.round(w / 0.647);
   const gap = desk ? w * 1.14 : Math.min(w * 0.58, (L.vw / 2 - 14 - w * 0.56) / 2);
   const lift = desk ? 44 : FAN.lift;
   const bs = desk ? 1.16 : FAN.best / FAN.card;
-  const titleH = 64;
-  const chipsH = L.vw < 420 ? 80 : 42;
   const actH = 56;
-  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + 30 + chipsH + 18 + actH + extra;
+  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + (desk ? 30 : 60) + chipsH + 18 + actH + extra;
   const top = Math.max(L.hudH + 10, L.hudH + (L.vh - L.hudH - 20 - block) / 2);
   const rowY = top + titleH + 26 + (h * bs - h) / 2 + lift + h / 2;
   const pos: SummaryGeom['pos'] = [];
@@ -171,7 +177,7 @@ export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): S
     const best = k === bestPos;
     pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * FAN.tilt, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
   }
-  return { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 14), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 14), rowY, lift };
+  return { geom: { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 30), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 30), rowY, lift, full }, fits: L.hudH + 10 + block <= L.vh - 8 };
 }
 /** The order of the summary row: the best card in the centre, the others in draw order around it. */
 export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPos: number } {
@@ -181,22 +187,24 @@ export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPo
   return { order, bestPos: bi >= 0 ? order.indexOf(bi) : -1 };
 }
 
-export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number }
+export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number; full: boolean }
 /** Open 5: 25 cards in a grid of 5 columns on phones and 10 on desktop; it shrinks to fit the height. */
 /** `extra`: px kept under the buttons for the lines the summary adds (a second row of buttons, the idol link). 0 is the prototype's own layout. */
-export function gridGeom(L: Layout, n: number, extra = 0): GridGeom {
+export function gridGeom(L: Layout, n: number, extra = 0, ladder = false): GridGeom {
   const desk = L.desk;
   const cols = desk ? 10 : 5;
   const rows = Math.ceil(n / cols);
   const gapX = desk ? 14 : 8;
   const gapY = desk ? 22 : 13;
-  const titleH = 50;
+  const titleH = 50 + (ladder ? 34 : 0);
   const below = (L.vw < 420 ? 80 + 18 + 56 : 42 + 18 + 56) + extra;
   const availH = L.vh - L.hudH - titleH - below - 40;
   let w = Math.min(desk ? 100 : 68, (L.vw - 32 - (cols - 1) * gapX) / cols);
   const hFor = (ww: number): number => rows * (ww / 0.647) + (rows - 1) * gapY;
   while (hFor(w) > availH && w > 44) w -= 1;
   w = Math.floor(w);
+  // The idol ladder under the headline is left out before the grid is made to overflow.
+  if (ladder && hFor(w) > availH) return gridGeom(L, n, extra);
   const h = Math.round(w / 0.647);
   const gh = hFor(w);
   const top = L.hudH + titleH + Math.max(6, (availH - gh) / 2);
@@ -208,7 +216,7 @@ export function gridGeom(L: Layout, n: number, extra = 0): GridGeom {
     const rowW = inRow * w + (inRow - 1) * gapX;
     pos.push({ x: (L.vw - rowW) / 2 + col * (w + gapX), y: top + row * (h + gapY) });
   }
-  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols };
+  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols, full: ladder };
 }
 /** The mini packs of Open 5: width and spread. */
 export function miniPacks(L: Layout, n = 5): { mpW: number; spread: number } {
