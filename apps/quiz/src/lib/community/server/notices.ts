@@ -133,12 +133,27 @@ export const HOW_TEXT: Record<CmNotice['how'], string> = {
   auto_reports: 'Hidden automatically after 3 reports, waiting for a moderator.',
 };
 
+/** DSA art. 17(3)(c), AUTOMOD-1: a decision that was taken, or started, by automated means says so, in the "How we decided" part next to the reason. */
+export const AUTOMATED_LINE = 'This decision was taken by automated means.';
+export const FILTER_STEP_LINE = 'Holding it was decided by automated means. A moderator made the final decision.';
+/** An appeal against an automated decision is read by a person. */
+export const APPEAL_BY_PERSON_LINE = 'A person reads every appeal. It is never decided by a machine.';
+
+/** True when a machine took the decision (an auto-hide, a filter hide) or took the first step (a filter hold a moderator then decided). */
+export const isAutomated = (n: CmNotice): boolean => n.automated || n.how === 'auto_reports' || n.how === 'filter_then_moderator';
+
+function howLines(n: CmNotice): string[] {
+  if (n.how === 'filter_then_moderator' && !n.automated) return [HOW_TEXT[n.how], FILTER_STEP_LINE];
+  return isAutomated(n) ? [HOW_TEXT[n.how], AUTOMATED_LINE] : [HOW_TEXT[n.how]];
+}
+
 function optionsLines(n: CmNotice): string[] {
   const a = n.appeal;
   const out: string[] = [];
   switch (a.state) {
     case 'open':
       out.push(`${APPEAL_WINDOW_LINE}, until ${formatDayUtc(a.until)}.`, a.owner_decision ? `${OWNER_DECISION_LINE} One appeal per notice.` : 'Another moderator reviews it within 7 days. One appeal per notice.');
+      if (isAutomated(n)) out.push(APPEAL_BY_PERSON_LINE);
       break;
     case 'sent':
       out.push(`Appeal sent${a.sent_at ? ` on ${formatDayUtc(a.sent_at)}` : ''}.`, a.owner_decision ? 'The site owner took this decision. The owner will review it again within 7 days.' : 'Another moderator will review it within 7 days.');
@@ -188,7 +203,7 @@ export function buildStatement(n: CmNotice, many = 1): Statement {
       { key: 'what', label: 'What we did', lines: what.length ? what : ['A moderator took action.'] },
       { key: 'why', label: 'Why', lines: why },
       { key: 'facts', label: 'The facts', lines: [n.reason] },
-      { key: 'how', label: 'How we decided', lines: [HOW_TEXT[n.how]] },
+      { key: 'how', label: 'How we decided', lines: howLines(n) },
       { key: 'content', label: 'Your message (visible only to you)', lines: contentLines(n) },
       { key: 'options', label: 'Your options', lines: optionsLines(n) },
     ],
@@ -204,6 +219,8 @@ export function statementText(s: Statement): string {
 export function bellLine(n: CmNotice): string {
   const acts = n.what.map((w) => w.action as ModAction);
   if (acts.includes('gif_block')) return 'A moderator removed a GIF of yours. See why.';
+  // Said plainly when a machine did it (DSA art. 17): "automatically", never "a moderator".
+  if ((acts.includes('hide') || acts.includes('delete')) && n.automated) return `We removed your ${contentNoun(n)} automatically. See why.`;
   if (acts.includes('hide') || acts.includes('delete')) return `A moderator removed your ${contentNoun(n)}. See why.`;
   if (acts.includes('warn')) return 'You received a warning. See why.';
   return 'A moderator took action on your account. See why.';

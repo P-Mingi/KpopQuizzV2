@@ -24,6 +24,7 @@ import { SITE } from '@/lib/site/registry';
 
 import { filterText } from '../filters';
 import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
+import { isNight } from '../filters/night';
 import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 
@@ -212,7 +213,7 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         // U3 #10: `[member]` stands for a stage name of the chosen space (the first name after the group's own), chosen here, never in the browser.
         const stage = sp.rawNames[1] ?? sp.rawNames[0] ?? 'Felix';
         const sentence = x.sentence.replace(/\[member\]/gi, stage);
-        const r = filterText(sentence, { site: space.site_id, channel: x.channel ?? 'chat', tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow });
+        const r = filterText(sentence, { site: space.site_id, channel: x.channel ?? 'chat', tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: isNight(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
         return json({ result: { verdict: r.verdict, category: r.category, rule: r.rule, priority: r.priority, reason: r.reason, message: r.message, care: r.care, hits: r.hits.map((h) => ({ category: h.category, verdict: h.verdict })) } });
       }
       case 'POST links':
