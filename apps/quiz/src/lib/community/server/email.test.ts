@@ -86,3 +86,11 @@ describe('texts', () => {
     for (const m of all) expect(m.subject + m.text + m.html).not.toMatch(new RegExp('[' + String.fromCharCode(0x2013, 0x2014, 0x2026) + ']|\\p{Extended_Pictographic}', 'u'));
   });
 });
+
+describe('CM-1b MOD3: the notice pointer mail names the owner case', () => {
+  it('says another moderator, or the site owner when the owner took the decision', () => {
+    const m = noticeLinkMail(1, '2026-11-24T10:00:00.000Z', 'https://kpopquiz.org', 'KpopQuiz');
+    expect(m.text).toContain('decided within 7 days by another moderator, or by the site owner when the owner took the decision');
+    expect(m.html).toContain('or by the site owner when the owner took the decision');
+  });
+});

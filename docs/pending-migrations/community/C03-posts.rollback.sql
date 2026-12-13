@@ -1,4 +1,5 @@
 -- C03-posts.rollback.sql: undoes C03-posts.sql (COMMUNITY-1, lane A).
+-- Refused while C07 is still applied (roll back C07 first): C07 depends on the objects of this file.
 -- Refused while a post or a comment exists: dropping the tables would delete fans' writing. Delete or export them first.
 -- Drops the 15 RPCs, the cm_c03_* helpers, the hearts trigger, the policies and the six tables (cm_post_edits, cm_hearts, cm_polls and
 -- cm_poll_votes follow their posts). Touches nothing else. Idempotent: a second run changes nothing.
@@ -10,6 +11,10 @@ declare
   v_f text;
 begin
   perform set_config('lock_timeout', '5s', true);
+  -- CM-1b SEC1: C07 (the deletion trigger and cm_erase_user) calls the objects of this file; it must be rolled back first.
+  if exists (select 1 from pg_trigger where tgname = 'cm_profiles_before_delete' and not tgisinternal) or to_regprocedure('public.cm_erase_user(uuid)') is not null then
+    raise exception 'C03 rollback refused: C07 is still applied, roll back C07 first';
+  end if;
 
   if to_regclass('public.cm_posts') is not null then
     execute 'select count(*) from public.cm_posts' into v_n;

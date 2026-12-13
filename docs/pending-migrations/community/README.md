@@ -15,6 +15,8 @@ Files, in this order, each with a `.rollback.sql` next to it. The owner pastes o
 | 9 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts |
 | 10 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
 
+`QC-quiz-corrections-schema.sql` (the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it: it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied.
+
 `tests/*.sql` run on o1-dev only (`scripts/o1/migrate-dev.sh`): each is `begin; ... rollback;`, a failed assertion raises.
 `explain/hot-queries.sql` is the EXPLAIN ANALYZE script of the six hot queries.
 

@@ -13,6 +13,7 @@
 -- Needs:  122 (creator_notifications, notification_prefs, the gate trigger), the v12 widenings that added verse_watch, battle_beaten,
 --         community_reply, community_comment.
 -- Verify: select pg_get_constraintdef(oid) = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect t
+-- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect t (CM-1b SEC3: added NOT VALID, then validated)
 -- Verify: select prosrc like '%WHEN ''cm_mention'' THEN ''community''%' and prosrc like '%WHEN ''community_comment'' THEN ''social''%' from pg_proc where oid = 'public.gate_notification_prefs()'::regprocedure;   expect t
 -- Verify: select count(*) from pg_trigger where tgrelid = 'public.creator_notifications'::regclass and tgfoid = 'public.gate_notification_prefs()'::regprocedure and not tgisinternal;   expect 1
 -- Undo:   C06-notifications.rollback.sql (refused while a cm_* notification row exists; puts back the live constraint and the live gate text exactly)
@@ -35,9 +36,14 @@ begin
   if md5((select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass)) = '93713d79693d339a79f11c87aa819477' then
     alter table public.creator_notifications drop constraint creator_notifications_type_check;
     alter table public.creator_notifications add constraint creator_notifications_type_check
-      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal'));
+      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal')) not valid;
   elsif (select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass) <> 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' then
     raise exception 'C06: the live creator_notifications_type_check is not the one this file was written against (md5 differs); read the live definition and rewrite the list';
+  end if;
+
+  -- CM-1b SEC3: the check went in NOT VALID; validate it (a no-op when it is already valid, so a second run changes nothing).
+  if exists (select 1 from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass and not convalidated) then
+    alter table public.creator_notifications validate constraint creator_notifications_type_check;
   end if;
 
   -- The gate: the live text (md5 guard), or already the new one.

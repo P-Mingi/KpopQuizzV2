@@ -12,6 +12,8 @@ import type { ModAction } from '../types';
 
 export const COURT_LINE = 'You can also go to court in your country.';
 export const APPEAL_WINDOW_LINE = 'Appeal within 6 months';
+/** CM-1b MOD3: the decision was the site owner's, so nobody outranks the owner and the owner reviews it again. */
+export const OWNER_DECISION_LINE = 'The site owner took this decision. The owner reviews your appeal again, within 7 days.';
 export const RETENTION_LINE = 'Visible only to you. Kept 6 months for your appeal, then wiped.';
 
 export type PartKey = 'what' | 'why' | 'facts' | 'how' | 'content' | 'options';
@@ -136,18 +138,18 @@ function optionsLines(n: CmNotice): string[] {
   const out: string[] = [];
   switch (a.state) {
     case 'open':
-      out.push(`${APPEAL_WINDOW_LINE}, until ${formatDayUtc(a.until)}.`, 'Another moderator reviews it within 7 days. One appeal per notice.');
+      out.push(`${APPEAL_WINDOW_LINE}, until ${formatDayUtc(a.until)}.`, a.owner_decision ? `${OWNER_DECISION_LINE} One appeal per notice.` : 'Another moderator reviews it within 7 days. One appeal per notice.');
       break;
     case 'sent':
-      out.push(`Appeal sent${a.sent_at ? ` on ${formatDayUtc(a.sent_at)}` : ''}.`, 'Another moderator will review it within 7 days.');
+      out.push(`Appeal sent${a.sent_at ? ` on ${formatDayUtc(a.sent_at)}` : ''}.`, a.owner_decision ? 'The site owner took this decision. The owner will review it again within 7 days.' : 'Another moderator will review it within 7 days.');
       break;
     case 'upheld':
-      out.push('We kept the decision.', 'Your appeal was reviewed by another moderator.');
+      out.push('We kept the decision.', a.owner_decision ? 'The site owner reviewed your appeal again.' : 'Your appeal was reviewed by another moderator.');
       if (a.note) out.push(a.note);
       if (n.active_until) out.push(`Your restriction ends on ${formatUtc(n.active_until)}.`);
       break;
     case 'reversed':
-      out.push('Your appeal was reviewed by another moderator. We reversed the decision.');
+      out.push(a.owner_decision ? 'The site owner reviewed your appeal again. We reversed the decision.' : 'Your appeal was reviewed by another moderator. We reversed the decision.');
       if (n.content) out.push(`Your ${n.content.kind === 'gif' ? 'GIF' : n.content.kind} is back.`);
       if (n.what.some((w) => w.ends_at !== null || w.action === 'mute' || w.action === 'ban')) out.push('Your restriction was lifted. Sorry for the trouble.');
       else out.push('Sorry for the trouble.');

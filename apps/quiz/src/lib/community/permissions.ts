@@ -394,13 +394,15 @@ export interface AppealFacts {
   actionKind: keyof typeof ACTION_POWER | string;
   /** The role of the staff member who acted. */
   actorRole: StaffRole;
+  /** CM-1b MOD3: the decision under appeal was the site owner's. The owner then decides the appeal again, because nobody outranks the owner. */
+  ownerDecision?: boolean;
 }
 
 /** 9.6 and correction 3: not the staff member who acted; a power at least equal to the action's
  *  (a probation moderator never decides a ban appeal); an appeal against a space admin goes to a
  *  global admin or the owner, against a global admin to the owner. A probation moderator never decides. */
 export function canDecideAppeal(f: AppealFacts): boolean {
-  if (f.deciderIsActor) return false;
+  if (f.deciderIsActor && !(f.ownerDecision === true && f.deciderRole === 'owner')) return false;
   const p = STAFF_POWER[f.deciderRole];
   if (!can(f.deciderRole, 'decide_appeal').allowed) return false;
   if (p < (ACTION_POWER[f.actionKind] ?? STAFF_POWER.moderator)) return false;

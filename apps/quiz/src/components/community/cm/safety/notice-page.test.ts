@@ -153,3 +153,14 @@ describe('S21 appeal form (state 3 and the card)', () => {
     expect(appealTextView('hello').countLabel).toBe('5 / 1,000');
   });
 });
+
+describe('CM-1b MOD3: the appeal form when the site owner took the decision', () => {
+  const form = (p: Partial<Parameters<typeof AppealFormView>[0]> = {}): string =>
+    textOf(html(createElement(AppealFormView, { variant: 'card', text: '', phase: 'edit', error: null, idPrefix: 'ap', onText: () => {}, onSend: () => {}, ownerDecision: true, ...p })));
+  it('says the owner reviews it again, on the card, the sheet and the sent panel', () => {
+    expect(form()).toContain('The site owner took this decision. The owner reviews your appeal again, within 7 days. One appeal per notice.');
+    expect(form({ variant: 'sheet' })).toContain('The site owner took this decision. The owner reviews your appeal again, within 7 days.');
+    expect(form({ phase: 'sent' })).toContain('The owner will review it again within 7 days.');
+    expect(form()).not.toContain('Another moderator');
+  });
+});

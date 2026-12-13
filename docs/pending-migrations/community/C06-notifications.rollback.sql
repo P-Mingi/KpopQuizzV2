@@ -12,9 +12,13 @@ begin
   if (select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass) = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' then
     alter table public.creator_notifications drop constraint creator_notifications_type_check;
     alter table public.creator_notifications add constraint creator_notifications_type_check
-      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment'));
+      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment')) not valid;
   elsif md5((select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass)) <> '93713d79693d339a79f11c87aa819477' then
     raise exception 'C06 rollback: the type check is neither the one of C06 nor the live one';
+  end if;
+  -- CM-1b SEC3: the check went in NOT VALID; validate it (a no-op when it is already valid).
+  if exists (select 1 from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass and not convalidated) then
+    alter table public.creator_notifications validate constraint creator_notifications_type_check;
   end if;
   if position('WHEN ''cm_mention'' THEN ''community''' in pg_get_functiondef('public.gate_notification_prefs()'::regprocedure)) > 0 then
     execute $f$

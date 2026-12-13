@@ -65,6 +65,19 @@ describe('C07 files', () => {
     expect(await failure(await withStandIns(BEFORE.slice(0, 2)), readSql(FILE))).toMatch(/apply C01 to C05 first|not the live definition/);
   });
 
+  it('CM-1b SEC1: the rollbacks of C02, C03, C04 and C05 refuse while C07 is applied, and run once C07 is rolled back', async () => {
+    const d = await withStandIns(BEFORE);
+    await d.exec(await forDb(d, readSql(FILE)));
+    for (const f of ['C05-growth.sql', 'C04-safety.sql', 'C03-posts.sql', 'C02-chat.sql']) {
+      expect(await failure(d, readSql(rollbackOf(f))), f).toMatch(/rollback refused: C07 is still applied, roll back C07 first/);
+    }
+    expect(await one(d, `select count(*) from pg_trigger where tgname = 'cm_profiles_before_delete'`)).toBe(1); // the refusals changed nothing
+    expect(await one(d, `select to_regclass('public.cm_appeals') is not null`)).toBe(true);
+    await d.exec(readSql(rollbackOf(FILE)));
+    await d.exec(readSql(rollbackOf('C05-growth.sql')));
+    expect(await one(d, `select to_regclass('public.cm_space_requests') is null`)).toBe(true);
+  });
+
   it('the rollback drops the trigger and the functions, and the file applies again', async () => {
     const d = await withStandIns(BEFORE);
     await d.exec(await forDb(d, readSql(FILE)));

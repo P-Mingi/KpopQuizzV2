@@ -184,3 +184,12 @@ describe('D8: a public notice that names no space', () => {
     for (const id of ACTION_IDS) expect(appliesTo(id, t), id).toBe(false); // the sheet offers nothing else: Dismiss and Escalate are the two direct buttons
   });
 });
+
+describe('CM-1b MOD3: appeal routing when the owner took the decision', () => {
+  const row = [{ action: 'hide' as const, duration_s: null, actor_id: 'o', actor_role: 'owner' as const }];
+  it('the owner decides it, a moderator still waits for a higher role', () => {
+    expect(appealRouting({ id: 'o', role: 'owner' }, row, 'STAY space')).toEqual({ canDecide: true, block: null, message: null });
+    const mod = [{ action: 'hide' as const, duration_s: null, actor_id: 'a', actor_role: 'moderator' as const }];
+    expect(appealRouting({ id: 'a', role: 'moderator' }, mod, 'STAY space')).toMatchObject({ canDecide: false, block: 'actor' });
+  });
+});
