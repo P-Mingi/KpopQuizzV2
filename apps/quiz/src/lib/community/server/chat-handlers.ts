@@ -63,7 +63,8 @@ export function messagesGet(req: Request, ctx: { params: Params }): Promise<Next
       : await me.call('cm_history', { p_channel: id, ...(before !== undefined ? { p_before_seq: before } : {}), ...(after !== undefined ? { p_after_seq: after } : {}), p_limit: limit });
     // The pinned rows older than the page (text, author, date): the viewer is a member (the RPC above answered), so the public rows of the pins are safe.
     let pinned: unknown[] = [];
-    if (before === undefined && out.pins.length > 0) {
+    // Read on the first load (and when a pin change event asks for the room again), never on a catch-up (`after`) or an older page (`before`): CM-1b OPS3.
+    if (before === undefined && after === undefined && out.pins.length > 0) {
       const have = new Set(out.items.flatMap((it) => ('id' in it && typeof it.id === 'number' ? [it.id] : [])));
       const rows = await Promise.all(out.pins.filter((p) => !have.has(p)).slice(0, 5).map((p) => cmService().call('cm_message_out', { p_message: p }).catch(() => null)));
       pinned = rows.filter((r) => r && r.status === 'visible' && r.channel_id === id);

@@ -16,10 +16,11 @@ export function rulesDescription(brand: string): string {
  * The rules page is a trust page: indexable, follow (the sister sites follow `INDEXING_OPEN`). og:title and twitter:title are the page title, and the root's
  * og:image, og:site_name, og:type and og:locale stay (a page `openGraph` replaces the root's in Next 16, so `pageSocial` rebuilds it from the root values).
  */
-export function rulesMetadata(brand: string): Metadata {
+export function rulesMetadata(brand: string, indexable: boolean = true): Metadata {
   const title = 'Community rules';
   const description = rulesDescription(brand);
-  return { title, description, alternates: { canonical: RULES_PATH }, robots: robotsFor(true, true), ...pageSocial({ title, description, path: RULES_PATH }) };
+  // CM-1b REG2: one indexable rules URL per domain. The anime copy (bunnyverse.org/anime/community/rules) is noindex, follow; the hub copy is the indexable one.
+  return { title, description, alternates: { canonical: RULES_PATH }, robots: robotsFor(indexable, true), ...pageSocial({ title, description, path: RULES_PATH }) };
 }
 
 /** The public notice form: noindex, follow. */

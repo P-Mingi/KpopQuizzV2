@@ -5,6 +5,8 @@
 
 import { a11y, as, composerBox, expect, needs, openRoom, send, test, unique, WRITES } from './chat-helpers';
 
+import { precondition } from './run-mode';
+
 import type { Page } from '@playwright/test';
 
 const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: text });
@@ -26,7 +28,7 @@ test.describe('chat, two members', () => {
     await A.page.waitForLoadState('networkidle');
     expect(asked).toEqual([]);
     const others = A.page.locator('.cmc-row .cm-link-btn');
-    test.skip((await others.count()) === 0, 'no author name in the room yet');
+    precondition(test, (await others.count()) === 0, 'no author name in the room yet');
     await others.first().click();
     await expect(A.page.getByTestId('profile-card')).toBeVisible();
     await expect.poll(() => asked.length).toBeLessThanOrEqual(1);

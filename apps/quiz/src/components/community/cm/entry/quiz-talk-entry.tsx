@@ -12,6 +12,7 @@ import { UxButton } from '@/components/ux-v1/button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import { appHref } from '@/lib/community/client';
+import { talkPath } from '@/lib/community/entry-links';
 import { ShareScoreSheet } from '../chat/share-score-sheet';
 import { CmViewerProvider, useCmViewer } from '../viewer';
 import { SpaceInitials, initialsOf } from '../ui';
@@ -31,6 +32,8 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
   const target = s.label;
   const spaceHref = `/community/${s.slug}`;
   const chatHref = `${spaceHref}/chat/general`;
+  // A guest lands on the forum, and with the chat off there is no chat link nor score sheet (CM-1b UX2).
+  const talkHref = talkPath(s.slug, entry.chat, viewer.status === 'in');
 
   function share(): void {
     if (viewer.status !== 'in') { signIn({ title: 'Sign in to share your score', sub: `Your ${score}/${max} is kept while you sign in.`, returnTo: appHref(returnTo) }); return; }
@@ -48,11 +51,11 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
           </div>
         </div>
         <div className="cm-row-wrap">
-          <Link className="ux-btn ux-btn-primary ux-btn-sm" href={chatHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.word ?? s.name}`}</Link>
-          <UxButton variant="ghost" size="sm" icon="share" onClick={share}>Share my score</UxButton>
+          <Link className="ux-btn ux-btn-primary ux-btn-sm" href={talkHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.word ?? s.name}`}</Link>
+          {entry.chat ? <UxButton variant="ghost" size="sm" icon="share" onClick={share}>Share my score</UxButton> : null}
         </div>
       </div>
-      {playId ? (
+      {playId && entry.chat ? (
         <ShareScoreSheet
           open={open} onClose={() => setOpen(false)} playId={playId} quizTitle={quizTitle} score={score} total={max} handle={me?.profile?.username ?? ''}
           targets={[{ space: { id: s.id, displayName: target, initials: initialsOf(s.name), color: null, textColor: null }, roomName: '#general', roomHref: chatHref }]}

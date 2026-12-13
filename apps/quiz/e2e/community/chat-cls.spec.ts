@@ -5,6 +5,8 @@
 
 import { expect, FLAGS_OFF, openRoom, STATES, test } from './chat-helpers';
 
+import { precondition, requireEach } from './run-mode';
+
 import type { Page } from '@playwright/test';
 
 const SPACE = process.env.COMMUNITY_E2E_SPACE?.replace(/^\/?community\//, '') ?? 'stray-kids';
@@ -12,7 +14,8 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1440, heig
 const BUDGET = 0.05;
 
 test.use({ storageState: STATES.a || undefined });
-test.skip(FLAGS_OFF || !STATES.a, 'needs the flags on and COMMUNITY_E2E_STATE_A');
+test.skip(FLAGS_OFF, 'flags are off in this run');
+requireEach(test, !STATES.a, 'needs COMMUNITY_E2E_STATE_A');
 
 async function measure(page: Page, go: () => Promise<void>): Promise<number> {
   await page.addInitScript(() => {
@@ -38,7 +41,7 @@ for (const [size, vp] of Object.entries(SIZES)) {
         ['post', async (p) => {
           await p.goto(`/community/${SPACE}/posts`);
           const href = await p.locator('a[href*="/p/"]').first().getAttribute('href');
-          test.skip(!href, 'no post on the board');
+          precondition(test, !href, 'no post on the board');
           await p.goto(href!);
         }],
         ['chat', async (p) => { await openRoom(p); }],

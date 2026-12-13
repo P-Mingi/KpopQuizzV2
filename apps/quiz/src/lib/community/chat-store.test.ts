@@ -3,7 +3,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { ChatError, ChatStore, HIDDEN_UNSUBSCRIBE_MS, KEEP_MESSAGES, OfflineError, POLL_HIDDEN_MS, POLL_VISIBLE_MS, SOCKET_RETRY_LATER_MS, SOCKET_RETRY_MS } from './chat-store';
+import { ChatError, ChatStore, HIDDEN_UNSUBSCRIBE_MS, KEEP_MESSAGES, OfflineError, POLL_JITTER, POLL_MAX_MS, POLL_VISIBLE_MS, SOCKET_RETRY_LATER_MS, SOCKET_RETRY_MS } from './chat-store';
 
 import type { ChatTransport, Clock } from './chat-store';
 import type { CmHistory, CmMessageOut, CmMessageView } from './contract.types';
@@ -45,19 +45,19 @@ class FakeClock implements Clock {
 }
 const flush = async (): Promise<void> => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
-function rig(opts: { initial?: number[]; send?: ChatTransport['send']; visible?: boolean } = {}) {
+function rig(opts: { initial?: number[]; send?: ChatTransport['send']; visible?: boolean; random?: () => number; fail?: () => boolean } = {}) {
   const clock = new FakeClock();
   const server: number[] = [...(opts.initial ?? [1, 2, 3])];
   const calls: Array<Record<string, unknown>> = [];
   const t: ChatTransport = {
-    async history(q) { calls.push(q); const after = q.after ?? -1; const items = q.after !== undefined ? server.filter((s) => s > after) : server.slice(-50); return history(items, { last_seq: Math.max(0, ...server) }); },
+    async history(q) { calls.push(q); if (opts.fail?.()) throw new OfflineError(); const after = q.after ?? -1; const items = q.after !== undefined ? server.filter((s) => s > after) : server.slice(-50); return history(items, { last_seq: Math.max(0, ...server) }); },
     send: opts.send ?? (async (b) => { const seq = Math.max(0, ...server) + 1; server.push(seq); return { message: msg(seq, { author: author(ME, 'me'), body: b.body ?? null }), created: true, held: false }; }),
     async react(_id, _r, on) { return { counts: on ? { fire: 1 } : {}, mine: on ? ['fire'] : [] }; },
     async markRead() { /* ok */ },
   };
   const sockets: string[] = [];
   let n = 0;
-  const store = new ChatStore({ channelId: CH, me: ME, transport: t, clock, onSocket: (w) => sockets.push(w), nonce: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, visible: opts.visible ?? true });
+  const store = new ChatStore({ channelId: CH, me: ME, transport: t, clock, onSocket: (w) => sockets.push(w), nonce: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`, visible: opts.visible ?? true, random: opts.random ?? (() => 0) });
   return { store, clock, server, calls, sockets, t };
 }
 const seqs = (s: ChatStore): number[] => s.getSnapshot().rows.flatMap((r) => (r.kind === 'message' ? [r.m.seq] : []));
@@ -117,6 +117,34 @@ describe('events in order, gap, duplicate', () => {
     expect(r.calls.length).toBe(before); // known: no new request
     r.store.onEvent('p', { channel_id: CH, pins: [] });
     expect(r.store.getSnapshot().pinnedRows.size).toBe(0);
+  });
+  it('a catch-up never asks for the pinned rows again; a new pin it brings is asked for once (OPS3)', async () => {
+    const r = rig();
+    const old = msg(0, { id: 900, body: 'the old pinned line' });
+    await r.store.load({ ...history([1, 2, 3]), pins: [900], ...({ pinned: [old] } as object) } as CmHistory);
+    const plain = r.t.history.bind(r.t);
+    r.t.history = async (q) => ({ ...(await plain(q)), pins: [900] }); // the real answer lists the pins, without their rows
+    const calls = r.calls.length;
+    r.server.push(4);
+    await r.store.fillGap();
+    // one catch-up request, no second one for the pins, and the pinned text is still there
+    expect(r.calls.slice(calls)).toEqual([{ after: 3, limit: 100 }]);
+    expect(r.store.getSnapshot().pinnedRows.get(900)?.body).toBe('the old pinned line');
+  });
+  it('a pin that a catch-up brings, with no text yet, is asked for once (OPS3)', async () => {
+    const r = rig();
+    await r.store.load(history([1, 2, 3]));
+    const plain = r.t.history.bind(r.t);
+    const extra = view(msg(0, { id: 901, body: 'pinned while away' }));
+    r.t.history = async (q) => (q.limit === 1 ? (r.calls.push(q),  { ...history([3]), pins: [901], ...({ pinned: [extra] } as object) } as CmHistory) : { ...(await plain(q)), pins: [901] });
+    r.server.push(4);
+    await r.store.fillGap();
+    await flush();
+    expect(r.calls.filter((c) => c.limit === 1)).toHaveLength(1);
+    expect(r.store.getSnapshot().pinnedRows.get(901)?.body).toBe('pinned while away');
+    await r.store.fillGap(); // pins unchanged: no new request for them
+    await flush();
+    expect(r.calls.filter((c) => c.limit === 1)).toHaveLength(1);
   });
   it('applies reactions, pins, room state and a removed GIF', async () => {
     const r = rig();
@@ -261,14 +289,100 @@ describe('polling, retry and the hidden tab', () => {
     expect(r.calls.length).toBe(after);
     expect(r.store.getSnapshot().connection).toBe('live');
   });
-  it('polls every 20 s while the tab is hidden', async () => {
+  it('never polls while the tab is hidden (OPS2)', async () => {
     const r = rig({ visible: false });
     await r.store.load(history([1, 2, 3]));
     r.store.onSocketDown(true);
     const before = r.calls.length;
-    await r.clock.advance(POLL_HIDDEN_MS - 10);
+    await r.clock.advance(10 * 60_000);
     expect(r.calls.length).toBe(before);
-    await r.clock.advance(20);
+  });
+  it('a tab that goes hidden while polling stops polling at once (OPS2)', async () => {
+    const r = rig();
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    await r.clock.advance(POLL_VISIBLE_MS + 10);
+    r.store.setVisible(false);
+    const before = r.calls.length;
+    await r.clock.advance(10 * 60_000);
+    expect(r.calls.length).toBe(before);
+  });
+  it('back to visible: one catch-up at once, then the normal cadence (OPS2)', async () => {
+    const r = rig();
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    r.store.setVisible(false);
+    await r.clock.advance(5 * 60_000);
+    r.server.push(4);
+    const before = r.calls.length;
+    r.store.setVisible(true);
+    await flush();
+    expect(r.calls.length).toBe(before + 1);
+    expect(seqs(r.store)).toEqual([1, 2, 3, 4]);
+    await r.clock.advance(POLL_VISIBLE_MS + 10);
+    expect(r.calls.length).toBe(before + 2);
+  });
+  it('a tab that starts hidden and is shown later polls from then on (OPS2)', async () => {
+    const r = rig({ visible: false });
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    await r.clock.advance(60_000);
+    const before = r.calls.length;
+    r.store.setVisible(true);
+    await flush();
+    expect(r.calls.length).toBe(before + 1);
+    await r.clock.advance(POLL_VISIBLE_MS + 10);
+    expect(r.calls.length).toBe(before + 2);
+  });
+  it('the polling delay doubles on each empty round up to 60 s (OPS4)', async () => {
+    const r = rig();
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    const gaps: number[] = [];
+    let last = r.clock.t;
+    let seen = r.calls.length;
+    for (let i = 0; i < 400 && gaps.length < 8; i++) {
+      await r.clock.advance(1000);
+      if (r.calls.length > seen) { gaps.push(r.clock.t - last); last = r.clock.t; seen = r.calls.length; }
+    }
+    expect(gaps).toEqual([4000, 8000, 16000, 32000, 60000, 60000, 60000, 60000]);
+    expect(POLL_MAX_MS).toBe(60000);
+  });
+  it('a failed round doubles the delay too, and a round with messages starts again at 4 s (OPS4)', async () => {
+    let down = true;
+    const r = rig({ fail: () => down });
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    await r.clock.advance(4000 + 8000 + 100); // two failed rounds: the third waits 16 s
+    const afterTwo = r.calls.length;
+    down = false;
+    r.server.push(4);
+    await r.clock.advance(16_000);
+    expect(r.calls.length).toBe(afterTwo + 1);
+    expect(seqs(r.store)).toEqual([1, 2, 3, 4]);
+    const n = r.calls.length;
+    await r.clock.advance(POLL_VISIBLE_MS + 10); // back to 4 s after a round with news
+    expect(r.calls.length).toBe(n + 1);
+  });
+  it('the jitter adds up to 20 percent to each wait (OPS4)', async () => {
+    const r = rig({ random: () => 0.99 });
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    const before = r.calls.length;
+    await r.clock.advance(POLL_VISIBLE_MS + 10);
+    expect(r.calls.length).toBe(before); // 4 s plus the jitter has not passed
+    await r.clock.advance(Math.ceil(POLL_VISIBLE_MS * POLL_JITTER));
+    expect(r.calls.length).toBe(before + 1);
+  });
+  it('the delay starts again at 4 s once Realtime came back and is lost again (OPS4)', async () => {
+    const r = rig();
+    await r.store.load(history([1, 2, 3]));
+    r.store.onSocketDown(true);
+    await r.clock.advance(4000 + 8000 + 16000 + 100);
+    await r.store.onSubscribed();
+    r.store.onSocketDown(true);
+    const before = r.calls.length;
+    await r.clock.advance(POLL_VISIBLE_MS + 10);
     expect(r.calls.length).toBe(before + 1);
   });
   it('hidden for 2 minutes closes the socket; visible again opens it and fills the gap', async () => {

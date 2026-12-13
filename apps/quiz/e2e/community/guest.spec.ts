@@ -3,12 +3,13 @@
 import { expect, open, PATHS, setTheme, SPACE, test, THEMES, watchProviderRequests } from './helpers';
 import { runAxe } from '../ux-v1/helpers/a11y';
 import { horizontalOverflow, waitHydrated } from '../ux-v1/helpers/setup-page';
+import { precondition } from './run-mode';
 
 test.describe('guest', () => {
   for (const [name, path] of Object.entries(PATHS)) {
     test(`${name}: renders, noindex, no overflow, no provider request`, async ({ page }) => {
       const hits = watchProviderRequests(page);
-      test.skip(!(await open(page, path)), `${path} is not served here (flag or seed missing)`);
+      precondition(test, !(await open(page, path)), `${path} is not served here (flag or seed missing)`);
       await waitHydrated(page);
       const robots = await page.locator('meta[name="robots"]').first().getAttribute('content');
       expect(robots ?? '').toMatch(/noindex/);
@@ -18,7 +19,7 @@ test.describe('guest', () => {
   }
 
   test('the space overview: Join opens the sign-in sheet, the page holds no chat text and no age', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.space)), 'space not served');
+    precondition(test, !(await open(page, PATHS.space)), 'space not served');
     await waitHydrated(page);
     const join = page.getByRole('button', { name: /^Join / }).first();
     await expect(join).toBeVisible();
@@ -31,7 +32,7 @@ test.describe('guest', () => {
   });
 
   test('the board: sort and flair chips are links, a search is a GET form, a failed read is never "No posts"', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.board)), 'board not served');
+    precondition(test, !(await open(page, PATHS.board)), 'board not served');
     await expect(page.getByRole('link', { name: 'Hot' })).toHaveAttribute('href', /sort=hot/);
     await expect(page.getByRole('search')).toBeVisible();
     await page.goto(`${PATHS.board}?sort=top&window=month`);
@@ -39,16 +40,16 @@ test.describe('guest', () => {
   });
 
   test('requests: rows are readable, Vote asks a guest to sign in', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.requests)), 'requests not served');
+    precondition(test, !(await open(page, PATHS.requests)), 'requests not served');
     await waitHydrated(page);
     const vote = page.getByRole('button', { name: /^Vote for / }).first();
-    test.skip((await vote.count()) === 0, 'no request row in the seed');
+    precondition(test, (await vote.count()) === 0, 'no request row in the seed');
     await vote.click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
   test('a 15 and over line is the only thing the guest gets from the welcome page', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.welcome)), 'welcome not served');
+    precondition(test, !(await open(page, PATHS.welcome)), 'welcome not served');
     await expect(page.getByText('Sign in to continue.')).toBeVisible();
   });
 
@@ -56,10 +57,10 @@ test.describe('guest', () => {
     for (const [name, path] of Object.entries(PATHS)) {
       test(`axe, ${theme}: ${name}`, async ({ page }) => {
         await setTheme(page, theme);
-        test.skip(!(await open(page, path)), `${path} is not served here`);
+        precondition(test, !(await open(page, path)), `${path} is not served here`);
         await waitHydrated(page);
         const found = await runAxe(page);
-        test.skip(found === null, 'axe is not installed on this machine');
+        precondition(test, found === null, 'axe is not installed on this machine');
         expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), JSON.stringify(found)).toEqual([]);
       });
     }

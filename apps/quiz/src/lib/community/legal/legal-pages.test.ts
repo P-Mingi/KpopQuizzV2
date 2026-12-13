@@ -1,0 +1,115 @@
+// CM-1b MOD4 and MOD5: the terms and privacy pages of the three sites. With NET_COMMUNITY off they are today's (old sentences present, no community block, Contact keeps its
+// number); with it on they carry the community blocks, the replaced sentences are gone, and each site names itself.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { fill, legalNamesFor } from './names';
+import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from './privacy';
+import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS, TERMS_MODERATION_SENTENCE } from './terms';
+
+import type { SiteId } from '@/lib/site/types';
+
+vi.setConfig({ testTimeout: 30_000 });
+
+afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+
+type Kind = 'terms' | 'privacy';
+
+const text = (html: string): string => html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+async function page(site: SiteId, kind: Kind, community: boolean): Promise<{ html: string; plain: string }> {
+  vi.resetModules();
+  vi.unstubAllEnvs();
+  if (site !== 'kpop') vi.stubEnv('NEXT_PUBLIC_SITE_ID', site);
+  vi.stubEnv('NET_COMMUNITY', community ? '1' : '');
+  vi.stubEnv('NEXT_PUBLIC_NET_COMMUNITY', community ? '1' : '');
+  let element: React.ReactElement;
+  if (kind === 'terms') {
+    if (site === 'kpop') element = (await import('@/app/(site)/terms/page')).default();
+    else element = (await import('@/app/sites/[site]/terms/page')).default();
+  } else if (site === 'kpop') element = (await import('@/app/(site)/privacy/page')).default();
+  else {
+    const { HubPrivacy } = await import('@/components/hub/hub-privacy');
+    element = HubPrivacy();
+  }
+  const html = renderToStaticMarkup(element);
+  return { html, plain: text(html) };
+}
+
+async function names(site: SiteId) {
+  const { REGISTRY } = await import('@/lib/site/registry');
+  return legalNamesFor(REGISTRY[site]);
+}
+
+const SITES: readonly SiteId[] = ['kpop', 'anime', 'hub'];
+const termsBlocks = COMMUNITY_TERMS_SECTIONS.flatMap((s) => [s.heading, ...s.paragraphs]);
+const privacyBlocks = COMMUNITY_PRIVACY_SECTIONS.flatMap((s) => [s.heading, ...s.paragraphs]);
+
+describe('terms pages', () => {
+  const OLD_AGE: Record<SiteId, string> = { kpop: 'at least 15 years old to use KpopQuiz', anime: 'at least 13 years old to use OtakuQuiz', hub: 'at least 15 years old to have an account' };
+  const CONTACT: Record<SiteId, string> = { kpop: '11. Contact', anime: '11. Contact', hub: '14. Contact' };
+  const NEW_CONTACT: Record<SiteId, string> = { kpop: '13. Contact', anime: '13. Contact', hub: '16. Contact' };
+
+  for (const site of SITES) {
+    it(`${site}: flag off is today's page, with no community block`, async () => {
+      const { html, plain } = await page(site, 'terms', false);
+      expect(plain).toContain(OLD_AGE[site]);
+      expect(html).toContain(`>${CONTACT[site]}</h2>`);
+      if (site !== 'hub') expect(plain).toContain('Moderation decisions are final.');
+      const n = await names(site);
+      for (const t of [TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS, TERMS_MODERATION_SENTENCE, ...termsBlocks]) expect(plain.includes(fill(t, n))).toBe(false);
+    });
+
+    it(`${site}: flag on carries the community blocks and drops the clashing sentences`, async () => {
+      const { html, plain } = await page(site, 'terms', true);
+      const n = await names(site);
+      expect(plain).toContain(fill(TERMS_ACCOUNT_AGE, n));
+      for (const s of COMMUNITY_TERMS_SECTIONS) for (const p of s.paragraphs) expect(plain, p.slice(0, 50)).toContain(fill(p, n));
+      for (const s of COMMUNITY_TERMS_SECTIONS) expect(plain).toContain(fill(s.heading, n));
+      expect(html).toContain(`>${NEW_CONTACT[site]}</h2>`);
+      // OtakuQuiz already said 13: its first clause is unchanged, the parent clause is what is new.
+      if (site !== 'anime') expect(plain).not.toContain(OLD_AGE[site]);
+      expect(plain).not.toContain('Moderation decisions are final.');
+      if (site === 'hub') expect(plain).toContain(fill(TERMS_HUB_MINORS, n));
+      else expect(plain).toContain(fill(TERMS_MODERATION_SENTENCE, n));
+      expect(plain).toContain(n.rulesUrl);
+    });
+  }
+});
+
+describe('privacy pages', () => {
+  it('kpop: flag off is today\'s page, with no community block', async () => {
+    const { plain } = await page('kpop', 'privacy', false);
+    expect(plain).toContain('not directed at children under 15');
+    expect(plain).toContain('We do not ask your age.');
+    const n = await names('kpop');
+    for (const t of [PRIVACY_CHILDREN, PRIVACY_ADS_AGE, ...privacyBlocks]) expect(plain.includes(fill(t, n))).toBe(false);
+  });
+
+  it('kpop: flag on carries the community sections and drops the clashing sentences', async () => {
+    const { plain } = await page('kpop', 'privacy', true);
+    const n = await names('kpop');
+    for (const t of [PRIVACY_CHILDREN, PRIVACY_ADS_AGE, ...privacyBlocks]) expect(plain, t.slice(0, 50)).toContain(fill(t, n));
+    expect(plain).not.toContain('not directed at children under 15');
+    expect(plain).not.toContain('We do not ask your age.');
+  });
+
+  for (const site of ['anime', 'hub'] as const) {
+    it(`${site}: the network policy with the flag off has no community block`, async () => {
+      const { plain } = await page(site, 'privacy', false);
+      const n = await names(site);
+      const network = { ...n, site: n.sites };
+      for (const t of [PRIVACY_CHILDREN, PRIVACY_ADS_AGE, ...privacyBlocks]) expect(plain.includes(fill(t, network))).toBe(false);
+      expect(plain).toContain('We do not ask your age.');
+    });
+
+    it(`${site}: the network policy with the flag on carries the community sections before the rights section`, async () => {
+      const { plain } = await page(site, 'privacy', true);
+      const n = await names(site);
+      const network = { ...n, site: n.sites };
+      for (const t of [PRIVACY_CHILDREN, PRIVACY_ADS_AGE, ...privacyBlocks]) expect(plain, t.slice(0, 50)).toContain(fill(t, network));
+      expect(plain).not.toContain('We do not ask your age.');
+      expect(plain.indexOf(fill(COMMUNITY_PRIVACY_SECTIONS[3]!.heading, network))).toBeLessThan(plain.indexOf('Your rights'));
+    });
+  }
+});

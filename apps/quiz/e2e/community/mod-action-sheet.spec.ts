@@ -4,8 +4,9 @@
 import { expect, test } from '@playwright/test';
 
 import { SPACE_MOD, STAFF, WRITES } from './mod-helpers';
+import { requireEach } from './run-mode';
 
-test.skip(!STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
+requireEach(test, !STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
 test.use({ storageState: STAFF || undefined });
 
 async function openSheet(page: import('@playwright/test').Page): Promise<void> {

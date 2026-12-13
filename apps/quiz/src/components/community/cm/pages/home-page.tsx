@@ -10,6 +10,7 @@ import { P8ViewerProvider } from '@/components/community/ux-v1/viewer';
 import { UxPage } from '@/components/ux-v1/page';
 import { UxButton } from '@/components/ux-v1/button';
 import { safeFetch } from '@/lib/error-handling';
+import { chatOn } from '@/lib/community/flags';
 import { crossHref } from '@/lib/community/site';
 import { spaceLabelOf } from '@/lib/community/space-label';
 import { readBoard, readEvents, readRequests, readSpaces } from '@/lib/community/server/reads';
@@ -114,7 +115,7 @@ export async function CommunityHomePage({ site, team }: { site: Site; team?: Rea
                 {events === null ? <LoadError message="We could not load this. Try again." href="/community" /> : orderEvents(events, nowMs).length === 0 ? (
                   <p className="cm-muted">{site === 'anime' ? 'Episode night: not scheduled. Moderators post it here when one is planned.' : 'No event is scheduled. Moderators post them here.'}</p>
                 ) : (
-                  <div className="cm-stack">{orderEvents(events, nowMs).slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="home" roomHref={eventRoomHref(e, spaces?.find((s) => s.id === e.space_id)?.slug ?? '')} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(e).by} cancelNote={cancelInfo(e).note} />)}</div>
+                  <div className="cm-stack">{orderEvents(events, nowMs).slice(0, 3).map((e) => <EventCard key={e.id} event={e} nowMs={nowMs} context="home" roomHref={chatOn() ? eventRoomHref(e, spaces?.find((s) => s.id === e.space_id)?.slug ?? '') : null} spaceName={spaceLabelOf(spaces?.find((s) => s.id === e.space_id))} hostHandle={(spaces ?? []).find((s) => s.id === e.space_id)?.staff.find((x) => x.author.id === e.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(e).by} cancelNote={cancelInfo(e).note} />)}</div>
                 )}
               </section>
 

@@ -13,7 +13,7 @@ import type { Metadata } from 'next';
 export const revalidate = 3600;
 
 export function generateMetadata(): Metadata {
-  return communityOn() ? rulesMetadata(SITE.brand.name) : {};
+  return communityOn() ? rulesMetadata(SITE.brand.name, SITE.id !== 'anime') : {};
 }
 
 export default async function RulesPage(): Promise<React.ReactElement> {

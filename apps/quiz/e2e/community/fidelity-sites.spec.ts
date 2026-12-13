@@ -4,6 +4,7 @@
 import { expect, setTheme, test, THEMES } from './helpers';
 import { runAxe } from '../ux-v1/helpers/a11y';
 import { horizontalOverflow, waitHydrated } from '../ux-v1/helpers/setup-page';
+import { precondition } from './run-mode';
 
 const SITE = process.env.COMMUNITY_E2E_SITE;
 const PREFIX = SITE === 'anime' ? '/anime' : '';
@@ -24,12 +25,12 @@ test.describe(`the ${SITE ?? 'other'} build`, () => {
       test(`${p} ${theme}: axe clean, no overflow, one H1`, async ({ page }) => {
         await setTheme(page, theme);
         const res = await page.goto(`${PREFIX}${p}`, { waitUntil: 'domcontentloaded' });
-        test.skip(res?.status() !== 200, `${p} is not served`);
+        precondition(test, res?.status() !== 200, `${p} is not served`);
         await waitHydrated(page);
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
         await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         const found = await runAxe(page);
-        test.skip(found === null, 'axe is not installed on this machine');
+        precondition(test, found === null, 'axe is not installed on this machine');
         expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), JSON.stringify(found)).toEqual([]);
       });
     }

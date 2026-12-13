@@ -185,7 +185,7 @@ const MODERATION: Record<string, Row5> = {
   pin: ['Y', 'Y', 'Y', 'Y', 'N'],
   slow_temp: ['Y', 'Y', 'Y', 'Y', 'Y'], // up to 1 h
   slow_permanent: ['Y', 'Y', 'Y', 'N', 'N'],
-  lockdown: ['Y', 'Y', 'Y:1440/min', 'Y:15/min', 'N'], // always notifies the owner
+  lockdown: ['Y:10080/min', 'Y:10080/min', 'Y:1440/min', 'Y:15/min', 'N'], // always notifies the owner; the owner and a global admin stop at 7 days, like the database (CM-1b)
   feature_post: ['Y', 'Y', 'Y', 'S', 'S'],
   manage_rooms: ['Y', 'Y', 'Y', 'N', 'N'],
   edit_space_texts: ['Y', 'Y', 'Y', 'N', 'N'],
@@ -329,7 +329,7 @@ function conditionL6(c: Cell, ctx: CanContext): Decision {
   return decision(c, true, null);
 }
 
-/** Lockdown duration cap in minutes for a role (null: not allowed, Infinity: no cap). */
+/** Lockdown duration cap in minutes for a role (null: not allowed). Every role has a cap: 7 days at most, as `cm_mod_act` enforces (CM-1b). */
 export function lockdownCapMinutes(role: Role): number | null {
   const c = MATRIX.lockdown[role];
   if (c.code !== 'Y') return null;

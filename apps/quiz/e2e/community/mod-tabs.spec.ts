@@ -6,9 +6,10 @@ import { runAxe } from '../ux-v1/helpers/a11y';
 import { horizontalOverflow, waitHydrated } from '../ux-v1/helpers/setup-page';
 import { THEMES, setTheme } from './helpers';
 import { OWNER, SPACE_MOD, STAFF } from './mod-helpers';
+import { precondition, requireEach } from './run-mode';
 
 test.describe('staff tabs', () => {
-  test.skip(!STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
+  requireEach(test, !STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
   test.use({ storageState: STAFF || undefined });
 
   for (const tab of ['members', 'log', 'settings', 'stats', 'events']) {
@@ -45,7 +46,7 @@ test.describe('staff tabs', () => {
         await page.goto(`${SPACE_MOD}${tab}`);
         await waitHydrated(page);
         const found = await runAxe(page);
-        test.skip(found === null, 'axe is not installed on this machine');
+        precondition(test, found === null, 'axe is not installed on this machine');
         expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), JSON.stringify(found)).toEqual([]);
         const over = await horizontalOverflow(page);
         expect(over, 'a table scrolls inside its own box, the page does not').toBeFalsy();
@@ -63,7 +64,7 @@ test.describe('staff tabs', () => {
     await page.goto(SPACE_MOD);
     await waitHydrated(page);
     const item = page.getByRole('list', { name: 'Queue items' }).getByRole('button').first();
-    test.skip((await item.count()) === 0, 'no queue item in the seed');
+    precondition(test, (await item.count()) === 0, 'no queue item in the seed');
     await item.click();
     const act = page.getByRole('button', { name: 'Act', exact: true });
     await act.focus();
@@ -78,7 +79,7 @@ test.describe('staff tabs', () => {
 });
 
 test.describe('settings as the owner (aal2)', () => {
-  test.skip(!OWNER, 'needs CM_OWNER_STORAGE (seed/sessions.mts)');
+  requireEach(test, !OWNER, 'needs CM_OWNER_STORAGE (seed/sessions.mts)');
   test.use({ storageState: OWNER || undefined });
 
   // Board S33: the editor lives in the staff container, tab Events, at /mod?tab=events as the board draws it and at /mod/events like the other tabs.
@@ -192,7 +193,7 @@ test.describe('settings as the owner (aal2)', () => {
       const nav = page.getByRole('navigation', { name: 'Settings sections' });
       const check = async (label: string): Promise<void> => {
         const found = await runAxe(page);
-        test.skip(found === null, 'axe is not installed on this machine');
+        precondition(test, found === null, 'axe is not installed on this machine');
         expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), `${label}: ${JSON.stringify(found)}`).toEqual([]);
         expect(await horizontalOverflow(page), label).toBeFalsy();
       };

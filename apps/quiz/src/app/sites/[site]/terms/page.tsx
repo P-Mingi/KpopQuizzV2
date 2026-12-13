@@ -2,7 +2,11 @@
 // group: one path cannot have two files, as /credits and /legal). It dispatches on SITE_ID: anime keeps its page below, hub renders components/hub/legal/hub-legal-pages.tsx, any other build is a 404.
 import { notFound } from 'next/navigation';
 
+import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { HubTerms, hubTermsMetadata } from '@/components/hub/legal/hub-legal-pages';
+import { communityOn } from '@/lib/community/flags';
+import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
+import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_MODERATION_SENTENCE } from '@/lib/community/legal/terms';
 import { siteAddress } from '@/lib/site/brand';
 import { robotsFor } from '@/lib/site/indexing';
 import { SITE, SITE_ID } from '@/lib/site/registry';
@@ -18,6 +22,9 @@ const animeMetadata: Metadata = {
 };
 
 function AnimeTermsPage(): React.ReactElement {
+  // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and two sections join the page; off, the page is today's.
+  const community = communityOn();
+  const names = legalNamesFor(SITE);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-2xl font-medium mb-2">Terms of Service</h1>
@@ -35,12 +42,18 @@ function AnimeTermsPage(): React.ReactElement {
       </p>
 
       <h2 className="text-lg font-medium mt-8 mb-3">2. Your account</h2>
-      <p className="text-sm text-secondary leading-relaxed">
-        
-        You can sign in using Google or Discord. You are responsible for your account activity. You must
-        be at least 13 years old to use OtakuQuiz. If you are under 18, you confirm you have parental or
-        guardian consent.
-      </p>
+      {community ? (
+        <p className="text-sm text-secondary leading-relaxed">
+          {`You can sign in using Google or Discord. You are responsible for your account activity. ${fill(TERMS_ACCOUNT_AGE, names)} If you are under 18, you confirm you have parental or guardian consent.`}
+        </p>
+      ) : (
+        <p className="text-sm text-secondary leading-relaxed">
+          
+          You can sign in using Google or Discord. You are responsible for your account activity. You must
+          be at least 13 years old to use OtakuQuiz. If you are under 18, you confirm you have parental or
+          guardian consent.
+        </p>
+      )}
 
       <h2 className="text-lg font-medium mt-8 mb-3">3. Content you create</h2>
       <p className="text-sm text-secondary leading-relaxed">
@@ -94,10 +107,16 @@ function AnimeTermsPage(): React.ReactElement {
       </p>
 
       <h2 className="text-lg font-medium mt-8 mb-3">7. Moderation</h2>
-      <p className="text-sm text-secondary leading-relaxed">
-        We moderate content to maintain quality and safety. We may remove quizzes, edit content, or ban
-        users at our discretion. Moderation decisions are final.
-      </p>
+      {community ? (
+        <p className="text-sm text-secondary leading-relaxed">
+          {`We moderate content to maintain quality and safety. We may remove quizzes, edit content, or ban users at our discretion. ${fill(TERMS_MODERATION_SENTENCE, names)}`}
+        </p>
+      ) : (
+        <p className="text-sm text-secondary leading-relaxed">
+          We moderate content to maintain quality and safety. We may remove quizzes, edit content, or ban
+          users at our discretion. Moderation decisions are final.
+        </p>
+      )}
 
       <h2 className="text-lg font-medium mt-8 mb-3">8. Availability</h2>
       <p className="text-sm text-secondary leading-relaxed">
@@ -122,7 +141,9 @@ function AnimeTermsPage(): React.ReactElement {
         page.
       </p>
 
-      <h2 className="text-lg font-medium mt-8 mb-3">11. Contact</h2>
+      {community ? <CommunityLegalSections sections={fillSections(COMMUNITY_TERMS_SECTIONS, names)} first={11} h2="text-lg font-medium mt-8 mb-3" p="text-sm text-secondary leading-relaxed" /> : null}
+
+      <h2 className="text-lg font-medium mt-8 mb-3">{`${community ? 13 : 11}. Contact`}</h2>
       <p className="text-sm text-secondary leading-relaxed">
         For questions about these terms, reach out to us at{' '}
         <a href="mailto:hello@kpopquiz.org" className="text-primary underline hover:no-underline">

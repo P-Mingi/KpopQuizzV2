@@ -131,6 +131,11 @@ describe('metadata of the safety pages', () => {
     expect(m.alternates?.canonical).toBe('/community/rules');
     expect(m.robots).toEqual({ index: true, follow: true });
   });
+  it('the anime copy of the rules page is noindex, follow (CM-1b REG2): one indexable rules URL per domain', () => {
+    const m = rulesMetadata('OtakuQuiz', false);
+    expect(m.robots).toEqual({ index: false, follow: true });
+    expect(m.title).toBe('Community rules');
+  });
   it('report: noindex follow; notice and apply: noindex nofollow', () => {
     expect(reportMetadata('KpopQuiz').robots).toEqual({ index: false, follow: true });
     expect(noticeMetadata('KpopQuiz').robots).toEqual({ index: false, follow: false });

@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 
 import { AAL1, SPACE_MOD, STAFF } from './mod-helpers';
+import { requireEach } from './run-mode';
 
 test.describe('moderator queue', () => {
   test('a visitor who is not staff gets a 404', async ({ page }) => {
@@ -11,7 +12,7 @@ test.describe('moderator queue', () => {
   });
 
   test.describe('staff at aal2', () => {
-    test.skip(!STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
+    requireEach(test, !STAFF, 'needs COMMUNITY_E2E_STATE_STAFF (seed/sessions.mts)');
     test.use({ storageState: STAFF || undefined });
 
     test('the queue lists the most urgent first, filters by source and opens an item with its context', async ({ page }) => {
@@ -46,7 +47,7 @@ test.describe('moderator queue', () => {
   });
 
   test.describe('a moderator without two-step sign-in', () => {
-    test.skip(!AAL1, 'needs COMMUNITY_E2E_STATE_STAFF (the aal1 state sits next to it)');
+    requireEach(test, !AAL1, 'needs COMMUNITY_E2E_STATE_STAFF (the aal1 state sits next to it)');
     test.use({ storageState: AAL1 || undefined });
 
     test('sees the banner, the queue read-only and the way to turn it on', async ({ page }) => {
