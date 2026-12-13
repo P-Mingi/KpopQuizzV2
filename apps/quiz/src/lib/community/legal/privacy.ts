@@ -33,7 +33,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: [
       'When you first join the community we ask for your month and year of birth, not your day. You give it once, and it covers {sites}. We keep it in a private record, and from it we work out an age group: under 13, 13 or 14, 15 to 17, or 18 and over. The group changes by itself as you get older.',
       'We use the age group to decide who can take part in the community (15 and over), who can be a moderator or show a bio on the profile card (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).',
-      'We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may use the community only with the agreement of a parent or legal guardian, and it is locked for you. We keep your account and your birth month, so that the community can open when you turn 15.',
+      'We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. We keep your account and your birth month, so that the community can open when you turn 15.',
     ],
   },
   {

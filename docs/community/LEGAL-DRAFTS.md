@@ -57,7 +57,7 @@ _Rend les règles de la communauté applicables et dit qu'elles sont acceptées 
 
 _Dit qui peut participer : 15 ans et plus ; 13 et 14 ans dans une communauté verrouillée avec l'accord d'un parent ou tuteur ; fermé sous 13 ans._
 
-> You can take part in the community from the age of 15. People aged 13 or 14 are accepted in a locked community, and only with the agreement of a parent or legal guardian, which you confirm by using it. The community is closed to anyone under 13.
+> You can take part in the community from the age of 15. People aged 13 or 14 are accepted in a locked community, and only with the agreement of a parent or legal guardian, which you confirm by using it. Locked means that you can read the community but cannot join a space, so you cannot post, comment or chat. The community is closed to anyone under 13.
 
 _Dit que le mois et l'année de naissance sont demandés une fois, ne se changent pas seuls, et que sous 13 ans la suppression du compte démarre._
 
@@ -81,7 +81,7 @@ _Décrit l'avis motivé envoyé à la personne (DSA art. 17) et l'envoi par cour
 
 _Décrit l'appel : une fois par avis, 6 mois, un autre modérateur, 7 jours._
 
-> You can appeal a decision against you. Each notice can be appealed once, within 6 months of the decision. Another member of the moderation team, who took no part in the decision, reviews the appeal and is asked to answer within 7 days. If the appeal succeeds, we undo the decision.
+> You can appeal a decision against you. Each notice can be appealed once, within 6 months of the decision. Another member of the moderation team, who took no part in the decision, reviews the appeal and is asked to answer within 7 days. When the owner of the sites took the decision, the owner reviews it again, within the same 7 days, and the notice tells you so. If the appeal succeeds, we undo the decision.
 
 _Décrit le formulaire de notification ouvert à tous (DSA art. 16)._
 
@@ -153,7 +153,7 @@ _Dit à quoi sert la tranche d'âge (participer dès 15 ans ; modérateur, bio d
 
 _Dit que l'âge n'est pas vérifié, ce qui se passe sous 13 ans (suppression du compte) et à 13 ou 14 ans (accord d'un parent, communauté verrouillée, compte et mois de naissance gardés jusqu'aux 15 ans)._
 
-> We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may use the community only with the agreement of a parent or legal guardian, and it is locked for you. We keep your account and your birth month, so that the community can open when you turn 15.
+> We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. We keep your account and your birth month, so that the community can open when you turn 15.
 
 #### The community: moderation records
 
