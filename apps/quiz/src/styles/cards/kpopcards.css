@@ -699,7 +699,7 @@ html[data-kc-in] .bvc #kc-answer{display:none}
 .bvc .moment dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:10px 0 0;font-size:14.5px}
 .bvc .moment dt{color:var(--txt2)}
 .bvc .moment dd{margin:0;color:var(--txt1);min-width:0}
-.bvc .moment small{display:block;margin-top:10px;font-size:12.5px;color:var(--txt3)}
+.bvc .moment small{display:block;margin-top:10px;font-size:12.5px;color:var(--txt2)}
 /* The quiz link of "The moment" is a target of its own (not a link in running text): an inline block over its own lines, with a 44 px tall hit area
    (a transparent band above and below) that moves no pixel. */
 .bvc .moment dd a{display:inline-block;position:relative}
@@ -767,7 +767,7 @@ html.rm .bvc .card,html.rm .bvc .pack{transform:none!important}
 .bvc .tile h3{font-size:17px;font-weight:800;line-height:1.2}
 .bvc .tile p{font-size:14px;color:var(--txt2)}
 .bvc .tile .big{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-family:var(--f-card);font-weight:900;font-stretch:68%;font-size:46px;line-height:.92;color:var(--txt1)}
-.bvc .tile .big small{font-family:var(--f-ui);font-stretch:100%;font-size:15px;font-weight:700;color:inherit;opacity:.8}
+.bvc .tile .big small{font-family:var(--f-ui);font-stretch:100%;font-size:15px;font-weight:700;color:inherit;opacity:.9}
 .bvc .tile .t-act{margin-top:auto;padding-top:16px}
 .bvc .tile.ad{background:linear-gradient(150deg,#FF3E86 0%,#C55BFF 58%,#6C7BFF 100%);border:0;color:#fff;box-shadow:0 22px 44px -18px rgba(197,91,255,.8)}
 .bvc .tile.ad::before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.10) 14px 16px,rgba(255,255,255,0) 16px 30px)}
@@ -1266,7 +1266,9 @@ html.rm .bvc .btn-ad::after{animation:none!important;display:none}
   .bvc .ad-acts .ad-go{order:0}
 }
 /* ADS-READY-1 (board A03): the shards pill is a button that opens the wallet; on a phone it stays in the bar. */
-.bvc .pill.pillbtn{font:inherit;font-size:14px;color:var(--txt2);cursor:pointer}
+.bvc .pill.pillbtn{font:inherit;font-size:14px;color:var(--txt2);cursor:pointer;position:relative}
+/* The button is 34 to 38 px high: its touch area is 44 px or more. */
+.bvc .pill.pillbtn::after{content:"";position:absolute;inset:-6px 0}
 .bvc .pill.pillbtn:hover{background:var(--surface-alt)}
 .bvc .pill.pillbtn[aria-expanded="true"]{background:var(--surface-alt);border-color:var(--border-h,var(--border))}
 .bvc .pill.pillbtn:focus-visible{outline:2px solid #E8457A;outline-offset:2px}

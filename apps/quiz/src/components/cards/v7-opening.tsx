@@ -16,7 +16,7 @@ import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
 import { Gem } from './card-art';
 import { EditionLadder } from './edition-ladder';
 import { groupInks, themeInks } from './pack-inks';
-import { firstLine, headline, ladderAt, ladderLine, ownedBeforeByRarity, progressChips, sortRows } from '@/lib/cards/opening-plan-d2';
+import { firstLine, headline, ladderAt, ladderLine, openingTitle, ownedBeforeByRarity, progressChips, sortRows } from '@/lib/cards/opening-plan-d2';
 import { PACK_SIZE } from '@/lib/cards/rules';
 import { shareImagePath } from '@/lib/cards/rhythm-view';
 import { paletteFor } from '@/lib/cards/ui-palette';
@@ -57,7 +57,7 @@ const BOKEH: [string, string][] = [
 ];
 const styleOf = (s: string): React.CSSProperties => Object.fromEntries(s.split(';').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k!.startsWith('--') ? k : k!.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()), v]; })) as React.CSSProperties;
 
-export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
+export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
   const ctx = useCards();
   const flags = useUpgrade();
   const [prefs, setPrefs] = useKcPrefs();
@@ -174,7 +174,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
       <div className="v7-shards" aria-hidden="true" />
 
       <header className="v7-hud">
-        <div className="v7-hud-l"><span className="v7-path">{look?.title ?? 'KpopCards'}</span></div>
+        <div className="v7-hud-l"><span className="v7-path">{openingTitle({ demo: !!demo, source, title: look?.title })}</span></div>
         <div className="v7-hud-r">
           <span className="v7-pill" hidden={!!demo} title="What the spares of this opening are worth in shards">
             <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></svg>

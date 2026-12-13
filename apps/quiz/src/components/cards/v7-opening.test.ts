@@ -36,6 +36,11 @@ describe('the shell with the flag on', () => {
     expect(h).not.toMatch(/Something shines/);
     expect(h).toContain('class="kcu-v7"');
   });
+  it('names the pack by where it comes from: a visitor reads that it is a demo', () => {
+    expect(html({ demo: { onSignIn: vi.fn() } })).toContain('<span class="v7-path">DEMO PACK</span>');
+    expect(html({ source: 'daily' })).toContain('<span class="v7-path">PACK OF THE DAY</span>');
+    expect(html({ source: 'bonus' })).toContain('<span class="v7-path">BONUS PACK</span>');
+  });
   it('the demo hides the shard counter', () => { expect(html({ demo: { onSignIn: vi.fn() } })).toMatch(/class="v7-pill" hidden/); });
   it('shows no sound chip on the server render (it reads the device after mount)', () => { expect(html()).not.toContain('Sound on</span>'); });
 });

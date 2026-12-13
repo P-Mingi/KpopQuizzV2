@@ -171,14 +171,17 @@ export class Engine {
     mq?.addEventListener?.('change', onMq);
     this.offs.push(() => mq?.removeEventListener?.('change', onMq));
     this.n.app.classList.toggle('v7-rm', this.rm);
+    // The two buttons belong to React and outlive this engine: their listeners leave with it (development mounts the opening twice, and a stopped engine
+    // that still heard "Reveal all" built a second last screen).
+    const tap = (n: HTMLElement, t: string, f: (e: Event) => void): void => { n.addEventListener(t, f); this.offs.push(() => n.removeEventListener(t, f)); };
     const ff = this.n.ffBtn;
     const ffOn = (e: Event): void => { e.preventDefault(); try { ff.setPointerCapture((e as PointerEvent).pointerId); } catch { /* ignore */ } this.setFF(true); };
     const ffOff = (): void => this.setFF(false);
-    ff.addEventListener('pointerdown', ffOn);
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => ff.addEventListener(t, ffOff));
-    ff.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setFF(true); } });
-    ff.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') this.setFF(false); });
-    this.n.allBtn.addEventListener('click', () => this.revealAll());
+    tap(ff, 'pointerdown', ffOn);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => tap(ff, t, ffOff));
+    tap(ff, 'keydown', (ev) => { const e = ev as KeyboardEvent; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setFF(true); } });
+    tap(ff, 'keyup', (ev) => { const e = ev as KeyboardEvent; if (e.key === 'Enter' || e.key === ' ') this.setFF(false); });
+    tap(this.n.allBtn, 'click', () => this.revealAll());
   }
 
   setFF(on: boolean): void {

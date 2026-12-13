@@ -183,7 +183,7 @@ for (const vp of VPS) {
     test(`A02 a kept pack: the line under the five cards (${vp.n})`, async ({ page }) => {
       await arm(page);
       await page.goto(`${BASE}/kpopcards/open/all?from=shards&kcshards=50&kckept=50`, { waitUntil: 'domcontentloaded' });
-      const skip = page.locator('#ov-skip');
+      const skip = page.locator('.v7-ctrls .v7-ghost');
       await expect(skip).toBeVisible({ timeout: 90_000 });
       await skip.click();
       await expect(page.getByTestId('cards-kept-line')).toHaveText('From shards that stay with you: these cards stay with you too.', { timeout: 30_000 });

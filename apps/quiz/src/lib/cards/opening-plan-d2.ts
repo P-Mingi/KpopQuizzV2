@@ -249,3 +249,11 @@ export const FAN = { card: 104, best: 137, lift: 26, tilt: 4.5 } as const;
 
 /** One pack, the cards the opening shows: always PACK_SIZE. */
 export const CARDS_PER_PACK = PACK_SIZE;
+
+/** What the opening calls the pack, top left: where it comes from when that says more than its theme (a visitor must read that theirs is a demo), else its title. */
+export function openingTitle(o: { demo?: boolean; source?: string | undefined; title?: string | undefined }): string {
+  if (o.demo) return 'DEMO PACK';
+  if (o.source === 'daily') return 'PACK OF THE DAY';
+  if (o.source === 'bonus') return 'BONUS PACK';
+  return o.title ?? 'KpopCards';
+}
