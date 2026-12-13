@@ -298,6 +298,14 @@ describe('C01-core: identity, membership, roles, spaces', () => {
     const bts = (lone.r as { space: { id: number } }).space.id;
     const missing = await st(U.owner, bts, 'open');
     expect([missing.err, JSON.parse(missing.detail ?? '{}')]).toEqual(['cm:unlock_incomplete', { missing: ['moderators:0/2'] }]);
+    // CM-1b: the volunteers count (probation too) only with a verified two-step factor in auth.mfa_factors
+    const vols = (await db.query<{ user_id: string }>(`select user_id from public.cm_members where space_id = $1 and status = 'active' and role <> 'member' and not exists (select 1 from public.cm_staff s where s.user_id = cm_members.user_id) order by id`, [stay])).rows.map((r) => r.user_id);
+    expect(vols.length).toBeGreaterThanOrEqual(2);
+    const noFactor = await st(U.owner, stay, 'open', 'open');
+    expect([noFactor.err, JSON.parse(noFactor.detail ?? '{}')]).toEqual(['cm:unlock_incomplete', { missing: [`moderators:0/2`] }]);
+    await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified'), ($2, 'unverified')`, [vols[0], vols[1]]);
+    expect(JSON.parse((await st(U.owner, stay, 'open', 'open')).detail ?? '{}')).toEqual({ missing: ['moderators:1/2'] }); // an unverified factor is no fact
+    await db.query(`update auth.mfa_factors set status = 'verified' where user_id = $1`, [vols[1]]);
     const open = (await st(U.owner, stay, 'open', 'open')).r as { space: { status: string; access: string; opened_at: string } };
     expect([open.space.status, open.space.access, typeof open.space.opened_at]).toEqual(['open', 'open', 'string']);
     expect((await st(U.owner, lounge, 'open')).err).toBeUndefined();

@@ -244,7 +244,8 @@ begin
    where r.site_id = p_site and r.target = p_target and r.withdrawn_at is null and now() - r.created_at < interval '60 days';
   if v_sp.id is not null then
     select count(*) into v_mods from public.cm_members m
-     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null;
+     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null
+       and coalesce(public.cm_c04_two_step(m.user_id), true); -- CM-1b: the same count as cm_space_set_status (probation counts, a verified two-step factor is needed when the database has the fact)
   else
     select count(*) into v_mods from public.cm_mod_applications x where x.site_id = p_site and x.target = p_target and x.status = 'accepted';
   end if;

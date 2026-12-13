@@ -27,6 +27,7 @@
 -- Verify: select count(*) from pg_policies where schemaname = 'public' and tablename in ('cm_spaces','cm_channels','cm_members','cm_staff','cm_profiles','cm_sanctions');   expect 6
 -- Verify: select public.cm_min_rank('ban_permanent'), public.cm_const('chatBody'), public.cm_rank('moderator');   expect 3, 1000, 2
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\_%';   expect 50 or more (later files add more)
+-- Verify: in a rolled-back block, cm_space_set_status(open) on a planned fandom space with two volunteers (probation counts) and no verified row in auth.mfa_factors for them raises cm:unlock_incomplete with missing moderators:0/2; after a verified row for each it opens (CM-1b; c01.test.ts).
 -- Undo:   C01-core.rollback.sql (refused while any of the nine tables holds a row, or while a later community file is applied)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -1491,8 +1492,14 @@ begin
   v_legal := (v_from = 'planned' and p_status in ('open', 'closed')) or (v_from = 'open' and p_status in ('resting', 'closed')) or (v_from = 'resting' and p_status in ('open', 'closed'));
   if p_status <> v_from and not v_legal then perform public.cm_raise('action_invalid'); end if;
   if p_status = 'open' and v_from <> 'open' then
-    select count(*) into v_mods from public.cm_members m where m.space_id = p_space and m.status = 'active' and m.role <> 'member'
-       and not exists (select 1 from public.cm_staff s where s.user_id = m.user_id);
+    -- CM-1b: a volunteer counts only with a verified two-step factor (auth.mfa_factors, the fact the staff console shows as two_step). A volunteer still in
+    -- probation counts as before. A database without the factor table has no such fact: nothing is required then.
+    if to_regclass('auth.mfa_factors') is not null then
+      execute 'select count(*) from public.cm_members m where m.space_id = $1 and m.status = ''active'' and m.role <> ''member'' and not exists (select 1 from public.cm_staff s where s.user_id = m.user_id) and exists (select 1 from auth.mfa_factors f where f.user_id = m.user_id and f.status = ''verified'')' into v_mods using p_space;
+    else
+      select count(*) into v_mods from public.cm_members m where m.space_id = p_space and m.status = 'active' and m.role <> 'member'
+         and not exists (select 1 from public.cm_staff s where s.user_id = m.user_id);
+    end if;
     v_need := case when v_sp.kind = 'fandom' or v_sp.site_id = 'hub' then 2 else 1 end;
     if v_mods < v_need then perform public.cm_raise('unlock_incomplete', jsonb_build_object('missing', jsonb_build_array('moderators:' || v_mods || '/' || v_need))); end if;
   end if;

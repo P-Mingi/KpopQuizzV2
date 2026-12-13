@@ -2092,7 +2092,7 @@ export class FakeCommunity {
     const legal = (from === 'planned' && (to === 'open' || to === 'closed')) || (from === 'open' && (to === 'resting' || to === 'closed')) || (from === 'resting' && (to === 'open' || to === 'closed'));
     if (to !== from && !legal) throw this.err('action_invalid');
     if (to === 'open' && from !== 'open') {
-      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length;
+      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length; // CM-1b: a volunteer in probation counts, one without a verified two-step factor does not
       const need = sp.kind === 'fandom' || sp.site_id === 'hub' ? UNLOCK.mods : UNLOCK.loungeMods;
       if (mods < need) throw this.err('unlock_incomplete', { missing: [`moderators:${mods}/${need}`] });
     }
@@ -2423,7 +2423,7 @@ export class FakeCommunity {
     const active = (u: Uuid): boolean => !!this.profiles.get(u)?.played || this.recentlyPosted(u, UNLOCK.activeWindowDays);
     const sp = this.spaces.find((s) => s.site_id === site && (tg.group_id !== null ? s.group_id === tg.group_id : s.slug === tg.target && s.kind === 'lounge'));
     const mods = sp
-      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length
+      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length
       : this.applications.filter((x) => x.site_id === site && x.target === tg.target && x.status === 'accepted').length;
     const mine = viewer ? this.requests.filter((r) => r.site_id === site && r.user_id === viewer && !r.withdrawn_at).length : 0;
     const key = site === 'anime' ? UNLOCK.anime : UNLOCK.kpop;

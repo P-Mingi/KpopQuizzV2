@@ -188,6 +188,18 @@ describe('C05 behaviour the cases do not reach', () => {
     expect(await q()).toBe(false); // written by a Team account
   });
 
+  it('CM-1b: the request board counts the volunteers of a space as the opening does (probation counts, a verified two-step factor is needed)', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const ready = async (): Promise<number> => ((await d.call('anon', 'cm_request_board', { p_site: 'kpop' })) as { rows: Array<{ group_id: number | null; moderators_ready: number }> }).rows.find((r) => r.group_id === d.world.group['stray-kids'])!.moderators_ready;
+    expect(await ready()).toBe(0); // dawoon, lucie and teo (still in probation) are volunteers of the space, none has a verified factor
+    await d.setTwoStep('teo', true);
+    expect(await ready()).toBe(1); // a volunteer in probation counts once verified
+    await d.setTwoStep('lucie', true);
+    await d.setTwoStep('dawoon', true);
+    expect(await ready()).toBe(3);
+  });
+
   it('a redeemed invite that fills a space in 10 minutes raises the raid guard', async () => {
     const d = await SqlDriver.create(db);
     await seedWorld(d);
