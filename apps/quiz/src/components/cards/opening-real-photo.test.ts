@@ -80,16 +80,19 @@ describe('the last screen', () => {
 describe('the last screen follows W1: the headline, the ladder, the totals, the progress chips, the two buttons', () => {
   const sizes = [[320, 568], [360, 640], [375, 667], [390, 664], [390, 844], [430, 932], [1440, 900]] as const;
   it('the buttons and the lines under them stay on the screen, on every size, with everything the summary can add', () => {
-    for (const [w, h] of sizes) for (const extra of [0, 48, 72]) {
+    for (const [w, h] of [...sizes, [390, 620], [393, 659], [412, 730]] as const) for (const extra of [0, 24, 48, 72]) {
       const g = summaryGeom(layoutV7(w, h), 5, 2, extra, { ladder: true, progress: true, rows: 0 });
       if (h > 600) expect(g.actY + 56 + extra, `${w}x${h} +${extra}`).toBeLessThanOrEqual(h);
       expect(g.actY + 56, `${w}x${h}`).toBeLessThanOrEqual(h);
     }
   });
-  it('a tall phone gets the ladder and the chips, a short one keeps the buttons', () => {
+  it('a tall phone gets the ladder and the chips, Safari on an iPhone too, a very short one keeps the buttons', () => {
     const more = { ladder: true, progress: true, rows: 0 };
-    expect(summaryGeom(layoutV7(390, 844), 5, 2, 24, more).full).toBe(true);
-    expect(summaryGeom(layoutV7(320, 568), 5, 2, 24, more).full).toBe(false);
+    expect(summaryGeom(layoutV7(390, 844), 5, 2, 72, more)).toMatchObject({ ladder: true, progress: true, w: summaryGeom(layoutV7(390, 844), 5, 2).w });
+    // An iPhone in Safari: 664 px. The cards get smaller first, and the ladder is always there.
+    expect(summaryGeom(layoutV7(390, 664), 5, 2, 24, more)).toMatchObject({ ladder: true, progress: true });
+    expect(summaryGeom(layoutV7(390, 664), 5, 2, 72, more)).toMatchObject({ ladder: true });
+    expect(summaryGeom(layoutV7(320, 568), 5, 2, 24, more)).toMatchObject({ ladder: false, progress: false });
   });
   it('Open another is the first and main button when packs are left, and the best card is not said twice', () => {
     const src = read('v7-opening.tsx');

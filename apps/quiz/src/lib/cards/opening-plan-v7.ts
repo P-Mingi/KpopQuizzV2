@@ -149,20 +149,28 @@ export function takeoverScale(L: Layout): { s: number; dy: number } {
   return { s: +s.toFixed(3), dy: Math.round(centre - L.cy) };
 }
 
-export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number; full: boolean }
+export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number; ladder: boolean; progress: boolean }
 /** What U1 W1 adds to the summary: the idol ladder under the headline, the progress chips under the totals, and rows of totals beyond the first one. */
 export interface SummaryMore { ladder?: boolean; progress?: boolean; rows?: number }
-/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. On a screen too short for the ladder and the
- *  progress chips they are left out (`full` false), so the buttons are never pushed off the screen. */
+/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. A short screen (an iPhone in
+ *  Safari gives 664 px) first gets smaller cards, then loses the progress chips, then the ladder: the buttons are never pushed off the screen. */
 export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0, more?: SummaryMore): SummaryGeom {
-  if (!more) return summaryAt(L, n, bestPos, extra, 64, L.vw < 420 ? 80 : 42, true).geom;
+  if (!more) return summaryAt(L, n, bestPos, extra, 64, L.vw < 420 ? 80 : 42).geom;
   const totals = 42 + 42 * (more.rows ?? 0);
-  const whole = summaryAt(L, n, bestPos, extra, 64 + (more.ladder ? 34 : 0), totals + (more.progress ? 52 : 0), true);
-  return whole.fits ? whole.geom : summaryAt(L, n, bestPos, extra, 64, totals, false).geom;
+  const tries: [boolean, boolean, readonly number[]][] = [[!!more.ladder, !!more.progress, FIT], [!!more.ladder, false, FIT], [false, false, [...FIT, 0.75, 0.7]]];
+  let geom: SummaryGeom | null = null;
+  for (const [ladder, progress, scales] of tries) for (const k of scales) {
+    const at = summaryAt(L, n, bestPos, extra, 64 + (ladder ? 34 : 0), totals + (progress ? 52 : 0), k);
+    geom = { ...at.geom, ladder, progress };
+    if (at.fits) return geom;
+  }
+  return geom!;
 }
-function summaryAt(L: Layout, n: number, bestPos: number, extra: number, titleH: number, chipsH: number, full: boolean): { geom: SummaryGeom; fits: boolean } {
+/** The sizes the cards of the summary may take to make room, from the plain one down. */
+const FIT = [1, 0.95, 0.9, 0.85, 0.8] as const;
+function summaryAt(L: Layout, n: number, bestPos: number, extra: number, titleH: number, chipsH: number, k0 = 1): { geom: SummaryGeom; fits: boolean } {
   const desk = L.desk;
-  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(FAN.card, L.vw * 0.27));
+  const w = Math.round((desk ? Math.min(178, (L.vw - 260) / 5.6) : Math.min(FAN.card, L.vw * 0.27)) * k0);
   const h = Math.round(w / 0.647);
   const gap = desk ? w * 1.14 : Math.min(w * 0.58, (L.vw / 2 - 14 - w * 0.56) / 2);
   const lift = desk ? 44 : FAN.lift;
@@ -177,7 +185,7 @@ function summaryAt(L: Layout, n: number, bestPos: number, extra: number, titleH:
     const best = k === bestPos;
     pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * FAN.tilt, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
   }
-  return { geom: { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 30), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 30), rowY, lift, full }, fits: L.hudH + 10 + block <= L.vh - 8 };
+  return { geom: { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 30), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 30), rowY, lift, ladder: false, progress: false }, fits: L.hudH + 10 + block <= L.vh - 8 };
 }
 /** The order of the summary row: the best card in the centre, the others in draw order around it. */
 export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPos: number } {
@@ -187,7 +195,7 @@ export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPo
   return { order, bestPos: bi >= 0 ? order.indexOf(bi) : -1 };
 }
 
-export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number; full: boolean }
+export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number; ladder: boolean }
 /** Open 5: 25 cards in a grid of 5 columns on phones and 10 on desktop; it shrinks to fit the height. */
 /** `extra`: px kept under the buttons for the lines the summary adds (a second row of buttons, the idol link). 0 is the prototype's own layout. */
 export function gridGeom(L: Layout, n: number, extra = 0, ladder = false): GridGeom {
@@ -216,7 +224,7 @@ export function gridGeom(L: Layout, n: number, extra = 0, ladder = false): GridG
     const rowW = inRow * w + (inRow - 1) * gapX;
     pos.push({ x: (L.vw - rowW) / 2 + col * (w + gapX), y: top + row * (h + gapY) });
   }
-  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols, full: ladder };
+  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols, ladder };
 }
 /** The mini packs of Open 5: width and spread. */
 export function miniPacks(L: Layout, n = 5): { mpW: number; spread: number } {

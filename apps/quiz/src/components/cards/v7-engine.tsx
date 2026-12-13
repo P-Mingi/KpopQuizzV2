@@ -34,7 +34,7 @@ import type { SlimCard } from '@/lib/cards/ui-types';
 
 export interface EngineRow extends RowV7 { card: SlimCard; pal: readonly [string, string, string]; group: string }
 export type Then = 'none' | 'stock' | 'stock5';
-export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number; full: boolean }; multi: boolean; best: EngineRow; bestPos: number }
+export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number; ladder: boolean; progress: boolean }; multi: boolean; best: EngineRow; bestPos: number }
 export interface EngineOpts {
   root: HTMLElement;
   rows: EngineRow[];
@@ -1105,7 +1105,7 @@ export class Engine {
     sum.append(cone, pool);
     this.n.scene.appendChild(sum);
     R.sum = sum;
-    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, full: geo.full }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
+    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, ladder: geo.ladder, progress: geo.progress }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
     this.summaryNodes = [];
     order.forEach((ci, k) => {
       const c = this.rows[ci]!;
@@ -1399,7 +1399,7 @@ export class Engine {
     const actY = totY + (L.vw < 420 ? 80 : 42) + 14;
     const text = summaryText(this.rows, { multi: true, demo: this.o.demo });
     G.sumT0 = 0;
-    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY, full: geo.full }, multi: true, best: mcs[0]!.c, bestPos: 0 });
+    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY, ladder: geo.ladder, progress: false }, multi: true, best: mcs[0]!.c, bestPos: 0 });
     // the copies stream their shards into the counter
     const target = this.n.pill.getBoundingClientRect();
     const tx = target.left + 18;

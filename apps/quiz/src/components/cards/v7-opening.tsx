@@ -210,7 +210,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
               <span className="v7-sum-name">{head.title}</span>
             </span>
             <small className="v7-sum-sub">{head.sub}</small>
-            {topLadder && top && sum.vars.full ? <span className="v7-sum-lad"><EditionLadder owned={topLadder.owned} exists={topLadder.exists} size="sm" label={false} /><span>{ladderLine(top.card.name, topLadder.owned.length, topLadder.exists.length)}</span></span> : null}
+            {topLadder && top && sum.vars.ladder ? <span className="v7-sum-lad"><EditionLadder owned={topLadder.owned} exists={topLadder.exists} size="sm" label={false} /><span>{ladderLine(top.card.name, topLadder.owned.length, topLadder.exists.length)}</span></span> : null}
           </h2>
           <div className="v7-sum-tot">
             {/* The best card is named by the headline: its own chip would say it twice. */}
@@ -219,7 +219,7 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
             ))}
             {newPanos.length && !demo ? <span className="v7-tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             {finished.map((s) => <span key={s.id} className="v7-tot">You finished {s.name}. +{s.packs ?? 1} pack{(s.packs ?? 1) > 1 ? 's' : ''} in Missions</span>)}
-            {progress.length && sum.vars.full ? <div className="v7-sum-prog">{progress.map((p) => <Link key={p.text} href={kcPath.group(p.section)}>{p.text}</Link>)}</div> : null}
+            {progress.length && sum.vars.progress ? <div className="v7-sum-prog">{progress.map((p) => <Link key={p.text} href={kcPath.group(p.section)}>{p.text}</Link>)}</div> : null}
           </div>
           <div className="v7-sum-act">
             {demo ? (
