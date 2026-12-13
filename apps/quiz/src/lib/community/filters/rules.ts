@@ -1,0 +1,60 @@
+// AUTOMOD-1 piece 1: the registry of the engine's rules. A rule id is the stable `reason` code a hit carries (engine.ts), so
+// `cm_automod_rules.id`, `cm_automod_decisions.rules[].id` and the console all speak the same words. Add, never rename: a renamed
+// rule would silently lose its mode in the database.
+//
+// `defaultMode` applies when `cm_automod_rules` has no row for the id. The rules that existed before AUTOMOD-1 are `on`; every rule
+// AUTOMOD-1 adds starts `shadow` (owner, 13/12), and the owner turns it on, one by one, from the console. Term rows carry their own
+// mode (`cm_filter_terms.mode`); the reason they fire under (`abuse_term`, `grooming_term`) is still a rule here.
+
+import type { FilterCategory, RuleMode } from './types';
+
+/** Bumped when a rule's behaviour changes; logged with every decision (`cm_automod_decisions.engine_version`). */
+export const ENGINE_VERSION = 'am1-0';
+
+export interface RuleDef {
+  id: string;
+  category: FilterCategory;
+  /** Bumped when this rule's behaviour changes. */
+  version: number;
+  defaultMode: RuleMode;
+}
+
+const on = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'on' });
+
+/** Every reason code the engine can emit. A test checks that the engine emits no other. */
+export const RULES: readonly RuleDef[] = [
+  on('contact_email', 'contact'),
+  on('contact_phone', 'contact'),
+  on('contact_host', 'contact'),
+  on('contact_ask', 'contact'),
+  on('contact_handle', 'contact'),
+  on('contact_term', 'contact'),
+  on('abuse_term', 'abuse'),
+  on('sexual_idol_near_name', 'sexual_idol'),
+  on('link_in_alt', 'link'),
+  on('link_new_member', 'link'),
+  on('link_not_listed', 'link'),
+  on('spam_links', 'spam'),
+  on('spam_caps', 'spam'),
+  on('spam_run', 'spam'),
+  on('spam_mentions', 'spam'),
+  on('spam_term', 'spam'),
+  on('spam_duplicate', 'spam'),
+  on('sasaeng_near_name', 'sasaeng'),
+  on('sasaeng_pattern', 'sasaeng'),
+  on('private_life_near_name', 'private_life'),
+  on('self_harm_term', 'self_harm'),
+  on('lyrics_lines', 'lyrics'),
+  on('gif_blocked_word', 'gif_term'),
+];
+
+const BY_ID = new Map(RULES.map((r) => [r.id, r]));
+
+export function ruleDef(id: string): RuleDef | undefined {
+  return BY_ID.get(id);
+}
+
+/** The mode of a rule: the database override when there is one, else the registry default, else `on`. */
+export function ruleMode(id: string, overrides?: Readonly<Record<string, RuleMode>>): RuleMode {
+  return overrides?.[id] ?? BY_ID.get(id)?.defaultMode ?? 'on';
+}

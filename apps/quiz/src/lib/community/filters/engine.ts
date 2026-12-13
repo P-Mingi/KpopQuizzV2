@@ -54,6 +54,10 @@ const RULE: Record<FilterCategory, FilterRule | null> = {
   link: 'R7',
   spam: 'R9',
   gif_term: null,
+  grooming: 'R6',
+  doxxing: 'R2',
+  scam: 'R9',
+  rumour: 'R2',
 };
 
 /** Queue priority when the item is stored (hold, care, flag). A block stores nothing: no priority. */
@@ -68,6 +72,10 @@ const STORED_PRIORITY: Record<FilterCategory, QueuePriority> = {
   link: 'P3',
   spam: 'P2',
   gif_term: 'P3',
+  grooming: 'P1',
+  doxxing: 'P1',
+  scam: 'P2',
+  rumour: 'P2',
 };
 
 const REPEAT: Partial<Record<FilterCategory, FilterRepeat>> = {
@@ -75,7 +83,7 @@ const REPEAT: Partial<Record<FilterCategory, FilterRepeat>> = {
   spam: { hits: 2, hours: 24, priority: 'P2' },
 };
 
-const CATEGORY_ORDER: FilterCategory[] = ['contact', 'abuse', 'sexual_idol', 'link', 'spam', 'sasaeng', 'private_life', 'self_harm', 'lyrics', 'gif_term'];
+const CATEGORY_ORDER: FilterCategory[] = ['contact', 'grooming', 'abuse', 'sexual_idol', 'doxxing', 'link', 'scam', 'spam', 'sasaeng', 'private_life', 'rumour', 'self_harm', 'lyrics', 'gif_term'];
 const VERDICT_RANK: Record<Exclude<FilterVerdictKind, 'pass'>, number> = { block: 0, hold: 1, care: 2, flag: 3 };
 const PRIORITY_RANK: Record<QueuePriority, number> = { P0: 0, P1: 1, P2: 2, P3: 3 };
 

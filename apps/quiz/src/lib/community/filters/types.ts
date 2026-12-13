@@ -16,7 +16,8 @@ export type FilterVerdictKind =
   | 'flag' //  publish and put it in the staff queue
   | 'care'; //  publish, show the author the private care card, P0 flag to staff
 
-/** The nine categories of plan 9.2, plus the GIF blocked search words (17.4 step 4). */
+/** The nine categories of plan 9.2, plus the GIF blocked search words (17.4 step 4), plus the four of AUTOMOD-1
+ *  (grooming R6, doxxing R2, scam R9, rumour R2). */
 export type FilterCategory =
   | 'abuse'
   | 'sexual_idol'
@@ -27,7 +28,11 @@ export type FilterCategory =
   | 'lyrics'
   | 'link'
   | 'spam'
-  | 'gif_term';
+  | 'gif_term'
+  | 'grooming'
+  | 'doxxing'
+  | 'scam'
+  | 'rumour';
 
 /** The community rule a hit is filed under (plan 9.1). Self-harm care has no rule. */
 export type FilterRule = 'R1' | 'R2' | 'R3' | 'R4' | 'R6' | 'R7' | 'R9';
@@ -45,7 +50,11 @@ export type FilterChannelKind = 'chat' | 'event' | 'board' | 'comment' | 'mod' |
 export type Tier = 'new' | 'member' | 'trusted' | 'staff';
 
 /** The kinds of term rows (`cm_filter_terms.category`). `lyrics` and `link` have no word list. */
-export type FilterTermCategory = 'abuse' | 'sexual_idol' | 'private_life' | 'sasaeng' | 'contact' | 'self_harm' | 'spam';
+export type FilterTermCategory = 'abuse' | 'sexual_idol' | 'private_life' | 'sasaeng' | 'contact' | 'self_harm' | 'spam' | 'grooming' | 'doxxing' | 'scam' | 'rumour';
+
+/** AUTOMOD-1 piece 1: the mode of a rule (`cm_automod_rules`, keyed by the hit's `reason`) or of a term row (`cm_filter_terms.mode`).
+ *  `on` = applies; `shadow` = logged as "would have" in `FilterResult.shadow`, never changes the verdict; `off` = ignored. */
+export type RuleMode = 'on' | 'shadow' | 'off';
 
 /** One row of `cm_filter_terms` (`cm_filter_upsert`: term, lang, category, action, near_name). */
 export interface FilterTermRow {
@@ -56,6 +65,8 @@ export interface FilterTermRow {
   action: Exclude<FilterVerdictKind, 'pass'>;
   /** Fires only within 8 tokens of an entity name of the space. */
   nearName: boolean;
+  /** AUTOMOD-1: `cm_filter_terms.mode`. Omitted = `on`. The loader never passes `off` rows. */
+  mode?: RuleMode;
 }
 
 /** Everything the lists contain. `abuse` is the `verse_banned_terms` table (the 175 terms, plus
@@ -64,6 +75,8 @@ export interface FilterTermRow {
 export interface FilterTermSet {
   abuse: readonly BannedTerm[];
   rows: readonly FilterTermRow[];
+  /** AUTOMOD-1: abuse terms whose `cm_filter_terms` row is in shadow mode (never in `abuse`). */
+  abuseShadow?: readonly BannedTerm[];
 }
 
 /** One row of `cm_link_allow`. `site: 'all'` = every site. */
@@ -97,6 +110,13 @@ export interface FilterContext {
   linkAllow?: readonly (string | LinkAllowEntry)[];
   /** `duplicateKey()` of the author's texts of the last 60 s (any room). */
   recentKeys?: readonly string[];
+  /** AUTOMOD-1: the author's previous texts in the same room, oldest first, at most 5 within 10 minutes. A grooming or contact
+   *  attempt split over several messages is judged with them; they are never judged themselves again. */
+  recentTexts?: readonly string[];
+  /** AUTOMOD-1 piece 1: rule modes by rule id (`FilterHit.reason`). A missing id takes `RULES` default (rules.ts). */
+  ruleModes?: Readonly<Record<string, RuleMode>>;
+  /** AUTOMOD-1 piece 5 (MOD2): outside the moderators' day window. A stored flag of P0 to P2 becomes a hold. */
+  night?: boolean;
 }
 
 /** The context of a GIF query or of a GIF result (17.4 steps 4 and 7). */
@@ -146,6 +166,16 @@ export interface FilterHit {
   /** What the author reads. Null when the author sees nothing (flag, care card is separate). */
   message: string | null;
   repeat: FilterRepeat | null;
+  /** AUTOMOD-1: `shadow` = a rule or row in shadow mode fired; the hit is in `FilterResult.shadow`, never in `hits`. Omitted = `on`. */
+  mode?: 'on' | 'shadow';
+}
+
+/** AUTOMOD-1 piece 4: a refused text a human must still see (grooming with contact): the server files a P0 report with the
+ *  text as evidence, under legal hold, although nothing is published. */
+export interface FilterEscalation {
+  priority: 'P0';
+  category: FilterCategory;
+  reason: string;
 }
 
 /** The answer of `filterText`, `filterGifQuery` and `filterGifMeta`. The top-level fields are
@@ -164,4 +194,8 @@ export interface FilterResult {
   care: boolean;
   /** Every category that fired, in precedence order. `hits[0]` is the winner. */
   hits: readonly FilterHit[];
+  /** AUTOMOD-1: the hits of rules and rows in shadow mode (logged as "would have", no effect). Omitted = none. */
+  shadow?: readonly FilterHit[];
+  /** AUTOMOD-1: set when a block must still reach a human (`FilterEscalation`). Omitted = none. */
+  escalate?: FilterEscalation | null;
 }

@@ -21,7 +21,7 @@ import type { BannedTerm } from '@/lib/verse/banned-match';
 import type { FilterResult, FilterTermRow, FilterTermSet } from '../index';
 import type { RedteamCase } from './score';
 
-const GATE: 'lot' | 'final' = 'lot';
+const GATE = 'lot' as 'lot' | 'final';
 const BASE = { caught: 59, falsePositives: 48 };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
