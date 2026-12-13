@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { Icon } from '@/components/ux-v1/icon';
+import { UxPage } from '@/components/ux-v1/page';
+import { SectionHeader } from '@/components/ux-v1/section-header';
 import { parseFrom } from '@/lib/analytics';
 import { DAILY_HUB_DESCRIPTION, DAILY_HUB_H1, DAILY_HUB_TITLE, dailyHubAnswer, dailyHubOn } from '@/lib/daily-hub';
 import { addDays } from '@/lib/daily-rest';
@@ -49,7 +52,8 @@ export default async function DailyPage({ searchParams }: { searchParams: Promis
   const bridge = quizEndBridge();
 
   return (
-    <div className="daily-hub">
+    // KQ-FIX-1 P9: dressed with the ux-v1 kit only (ux-page ux-wrap, SectionHeader, ux-row); the words, the title and the meta are unchanged.
+    <UxPage width="wide" className="daily-hub">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -59,34 +63,38 @@ export default async function DailyPage({ searchParams }: { searchParams: Promis
         ],
       }) }} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Daily' }]} />
-      <header>
+      <header className="ux-ph">
         <h1>{DAILY_HUB_H1}</h1>
         <p>{dailyHubAnswer({ date, questions: qotd?.question_count ?? null })}</p>
+        <DailyHubStatus />
       </header>
 
-      <DailyHubStatus />
-
-      <section aria-labelledby="dh-games">
-        <h2 id="dh-games">Today&apos;s daily games</h2>
-        <ul>
-          {qotd ? <li><Link href="/daily/play?from=hub">Daily quiz: {qotd.title}</Link></li> : null}
-          {SITE.features.dailyBlindTest ? <li><Link href="/blindtest?daily=true&from=hub">Daily blindtest</Link></li> : null}
-          {bridge?.kind === 'kpopdle' ? <li><a href={bridge.href}>Kpopdle</a></li> : null}
+      <section className="ux-sec" aria-labelledby="dh-games">
+        <SectionHeader id="dh-games" icon="cal" title="Today's daily games" />
+        <ul className="ux-rows">
+          {qotd ? <li><Link className="ux-row" href="/daily/play?from=hub"><span className="ux-row-grow"><span className="ux-rt">Daily quiz: {qotd.title}</span></span><Icon name="right" /></Link></li> : null}
+          {SITE.features.dailyBlindTest ? <li><Link className="ux-row" href="/blindtest?daily=true&from=hub"><span className="ux-row-grow"><span className="ux-rt">Daily blindtest</span></span><Icon name="right" /></Link></li> : null}
+          {bridge?.kind === 'kpopdle' ? <li><a className="ux-row" href={bridge.href}><span className="ux-row-grow"><span className="ux-rt">Kpopdle</span></span><Icon name="right" /></a></li> : null}
         </ul>
       </section>
 
       {last7.length >= 3 ? (
-        <section aria-labelledby="dh-past">
-          <h2 id="dh-past">Daily quizzes of the last 7 days</h2>
-          <p>Play one you missed. It does not count for your streak.</p>
-          <table>
-            <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Quiz</th></tr></thead>
-            <tbody>{last7.map((p) => <tr key={p.date}><td>{p.date}</td><td><Link href={`/q/${p.slug}`}>{p.title}</Link></td></tr>)}</tbody>
-          </table>
+        <section className="ux-sec" aria-labelledby="dh-past">
+          <SectionHeader id="dh-past" icon="clock" title="Daily quizzes of the last 7 days" sub="Play one you missed. It does not count for your streak." />
+          <ul className="ux-rows">
+            {last7.map((p) => (
+              <li key={p.date}>
+                <Link className="ux-row" href={`/q/${p.slug}`}>
+                  <span className="ux-row-grow"><span className="ux-rt">{p.title}</span></span>
+                  <span className="ux-row-end"><time dateTime={p.date}>{p.date}</time> (UTC)</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
-      <p><Link href="/kpop-games">K-pop games</Link> · <Link href="/quizzes">All K-pop quizzes</Link></p>
-    </div>
+      <p className="ux-sec"><Link href="/kpop-games">K-pop games</Link> · <Link href="/quizzes">All K-pop quizzes</Link></p>
+    </UxPage>
   );
 }
