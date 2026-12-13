@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isMiniQuiz } from '@/lib/quiz/mini-quiz';
 import Image from 'next/image';
 
 import { formatCount } from '@/lib/utils';
@@ -40,7 +41,9 @@ export function levelOf(difficulty: string | null | undefined): { n: 1 | 2 | 3; 
 }
 
 export type UxQuizCardData = Pick<QuizCardData,
-  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined };
+  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined;
+  /** KQ-FIX-1 P4: the question count, when the caller has it; 1 to 4 shows the "Mini quiz" badge. */
+  question_count?: number | null | undefined };
 
 interface UxQuizCardProps {
   quiz: UxQuizCardData;
@@ -82,28 +85,33 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const level = levelOf(quiz.difficulty);
   const plays = quiz.play_count < NEW_QUIZ_PLAY_THRESHOLD ? 'New' : `${formatCount(quiz.play_count)} plays`;
 
+  const cover = (
+    local ? (
+      // eslint-disable-next-line @next/next/no-img-element -- a draft's data: / blob: cover (preview only)
+      <img src={local} alt="" className="ux-qcov-img" style={{ objectPosition: 'center 25%' }} />
+    ) : photo ? (
+      <Image
+        src={photo}
+        alt=""
+        fill
+        sizes={sizes}
+        priority={priority === true}
+        className="ux-qcov-img"
+        style={{ objectPosition: own ? 'center 25%' : general ? 'center' : photoFocal(quiz.title) }}
+      />
+    ) : (
+      <div className="ux-qcov-fb">
+        <span className="ux-fbn"><TypeGlyph quizType={quiz.quiz_type} />{quiz.group_name}</span>
+      </div>
+    )
+  );
   const body = (
     <>
-      <div className="ux-qcov">
-        {local ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a draft's data: / blob: cover (preview only)
-          <img src={local} alt="" className="ux-qcov-img" style={{ objectPosition: 'center 25%' }} />
-        ) : photo ? (
-          <Image
-            src={photo}
-            alt=""
-            fill
-            sizes={sizes}
-            priority={priority === true}
-            className="ux-qcov-img"
-            style={{ objectPosition: own ? 'center 25%' : general ? 'center' : photoFocal(quiz.title) }}
-          />
-        ) : (
-          <div className="ux-qcov-fb">
-            <span className="ux-fbn"><TypeGlyph quizType={quiz.quiz_type} />{quiz.group_name}</span>
-          </div>
-        )}
-      </div>
+      {/* KQ-FIX-1 P4: a quiz under 5 questions says "Mini quiz" on its cover (lib/quiz/mini-quiz.ts); otherwise the cover is the
+          one it always was (no extra child). */}
+      {isMiniQuiz(quiz.question_count)
+        ? <div className="ux-qcov">{cover}<span className="ux-mini ux-qmini">Mini quiz</span></div>
+        : <div className="ux-qcov">{cover}</div>}
       <div className="ux-qb">
         <span className="ux-qg">{quiz.group_name}</span>
         <T className="ux-qt">{preview ? quiz.title : cardAnchorTitle({ title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name, quizType: quiz.quiz_type, difficulty: quiz.difficulty })}</T>

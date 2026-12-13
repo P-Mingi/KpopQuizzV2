@@ -382,6 +382,9 @@ button.ux-chip[aria-pressed="true"] { background: var(--ux-ink); color: var(--ux
 .ux-tcard:hover { border-color: var(--ux-pink-line); background: var(--ux-raised); }
 .ux-tcard-ty { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ux-muted); font-weight: 500; }
 .ux-tcard-ty .ux-ico { color: var(--ux-pink); }
+/* KQ-FIX-1 P4: the "Mini quiz" badge (quizzes under 5 questions), after the type line of a text card and on a quiz card cover. */
+.ux-mini { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--ux-line); background: var(--ux-card-fill); color: var(--ux-ink); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.ux-qmini { position: absolute; top: 8px; left: 8px; z-index: 1; }
 .ux-tcard-t { font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ux-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: 13px; line-height: 1.5; color: var(--ux-muted); margin-top: 4px; }
 .ux-meta i { font-style: normal; white-space: nowrap; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useMemo, useRef, useState } from 'react';
+import { isMiniQuiz } from '@/lib/quiz/mini-quiz';
 
 import { ArcNote } from '@/components/spoilers/arc-note';
 import { UxButton } from '@/components/ux-v1/button';
@@ -48,6 +49,7 @@ function Card({ q, groupName, groupSlug, fandomName, note }: { q: HubQuiz; group
       plays={q.play_count}
       averagePct={averagePct(q)}
       note={note}
+      {...(isMiniQuiz(q.question_count) ? { mini: true } : {})}
     />
   );
 }

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { hubTopSlug } from '@/lib/quiz/mini-quiz';
 import Link from 'next/link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
@@ -231,7 +232,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const events = slots || cat ? [] : activeHubEvents(g.slug, new Date());
   const hasQuizzes = published > 0;
   const isEmptyGroup = !hasQuizzes;
-  const mostPlayedSlug = initialQuizzes[0]?.slug ?? quizzes[0]?.slug ?? null;
+  // KQ-FIX-1 P4: the top quiz is the most played one of 7 or more questions, else the most played one (lib/quiz/mini-quiz.ts).
+  const mostPlayedSlug = hubTopSlug(initialQuizzes) ?? quizzes[0]?.slug ?? null;
   const topSlug = plus ? flagshipSlug(plus, new Set(quizzes.map((q) => q.slug)), mostPlayedSlug) : mostPlayedSlug;
   const photo = groupPhotoUrl(g.slug);
   const fandom = realFandomName(g.fandom_name);
