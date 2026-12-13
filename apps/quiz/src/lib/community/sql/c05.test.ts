@@ -163,6 +163,31 @@ describe('C05 behaviour the cases do not reach', () => {
     expect(await q()).toBe(false);
   });
 
+  it('CM-1b REG1: a Team author, a spoiler post and a lyrics flag keep a post out of indexable; an eligible post stays in', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    const text = Array.from({ length: 320 }, (_, i) => `w${i}`).join(' ');
+    const summary = Array.from({ length: 45 }, (_, i) => `s${i}`).join(' ');
+    const doc = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] };
+    await d.db.query(`update public.cm_profiles set age_band = '18p' where user_id = $1`, [U(d, 'mira')]);
+    const p = (await d.call('service', 'cm_post_create', { p_actor: U(d, 'mira'), p_space: d.world.space.stay, p_flair: 'Blog', p_title: 'A long and careful blog', p_slug: 'a-long-blog-2', p_body: doc, p_body_text: text, p_summary: summary, p_search_opt_in: true })) as { post: { id: number } };
+    await d.call('service', 'cm_mod_act', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_target_type: 'post', p_target_id: String(p.post.id), p_actions: [{ action: 'feature' }] });
+    const q = async (): Promise<unknown> => { await d.call('service', 'cm_daily', { p_day: day }); return one(d.db, `select indexable from public.cm_posts where id = $1`, [p.post.id]); };
+    await d.advance(8 * DAY);
+    expect(await q()).toBe(true); // eligible
+    await d.db.query(`update public.cm_posts set site_id = 'anime', spoiler_arc_ord = 3 where id = $1`, [p.post.id]);
+    expect(await q()).toBe(false); // a spoiler line in an anime space
+    await d.db.query(`update public.cm_posts set site_id = 'kpop', spoiler_arc_ord = null where id = $1`, [p.post.id]);
+    expect(await q()).toBe(true);
+    await d.db.query(`insert into public.cm_reports (site_id, space_id, target_type, target_id, target_author, snapshot, reason, priority, status) values ('kpop', $1, 'post', $2, $3, '{}'::jsonb, 'lyrics', 3, 'actioned')`, [d.world.space.stay, String(p.post.id), U(d, 'mira')]);
+    expect(await q()).toBe(false); // a lyrics flag that was upheld, no open report left
+    await d.db.query(`delete from public.cm_reports where target_id = $1`, [String(p.post.id)]);
+    expect(await q()).toBe(true);
+    await d.db.query(`insert into public.editorial_accounts (user_id, display_name) values ($1, 'Team')`, [U(d, 'mira')]);
+    expect(await q()).toBe(false); // written by a Team account
+  });
+
   it('a redeemed invite that fills a space in 10 minutes raises the raid guard', async () => {
     const d = await SqlDriver.create(db);
     await seedWorld(d);
