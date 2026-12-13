@@ -89,3 +89,39 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
     expect(await one(db, `select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`)).toBe(40);
   });
 });
+
+// AUTOMOD-1: the same chain with AM01, AM01v and AM02 on top. The 40 tables become 44 (rules, settings, decisions, legacy screen).
+const AM_ORDER = [...ORDER, 'AM01-automod.sql', 'AM01v-validate.sql', 'AM02-terms.sql'] as const;
+
+describe('C01 to C07 and AM01 to AM02 in order, twice, and rolled back', () => {
+  let db: PGlite;
+  let liveGateMd5 = '';
+  beforeAll(async () => {
+    db = await freshDb();
+    await db.exec(STAND_INS);
+    liveGateMd5 = await one<string>(db, `select md5(pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`);
+    for (const f of AM_ORDER) await db.exec(await sqlFor(db, f));
+  });
+
+  it('creates the 44 tables with RLS on, and the four of AUTOMOD-1 have no policy', async () => {
+    const t = await rows<{ relname: string; relrowsecurity: boolean }>(db, `select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`);
+    expect(t.length).toBe(44);
+    expect(t.filter((x) => !x.relrowsecurity)).toEqual([]);
+    expect(await one(db, `select count(*) from pg_policies where tablename in ('cm_automod_rules', 'cm_automod_settings', 'cm_automod_decisions', 'cm_legacy_screen')`)).toBe(0);
+  });
+
+  it('every file a second time changes nothing', async () => {
+    const before = await catalogue(db);
+    for (const f of AM_ORDER) await db.exec(await sqlFor(db, f));
+    expect(await catalogue(db)).toEqual(before);
+  });
+
+  it('the rollbacks in reverse order empty the database of the community, and the files apply again', async () => {
+    for (const f of [...AM_ORDER].reverse()) await db.exec(readSql(rollbackOf(f)));
+    expect(await rows(db, `select relname from pg_class where relnamespace = 'public'::regnamespace and relname like 'cm\\_%'`)).toEqual([]);
+    expect(await rows(db, `select proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\\_%'`)).toEqual([]);
+    expect(await one<string>(db, `select md5(pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`)).toBe(liveGateMd5);
+    for (const f of AM_ORDER) await db.exec(await sqlFor(db, f));
+    expect(await one(db, `select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`)).toBe(44);
+  });
+});

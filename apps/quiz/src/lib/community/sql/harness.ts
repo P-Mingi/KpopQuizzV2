@@ -12,9 +12,10 @@ import { PGlite } from '@electric-sql/pglite';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../..');
 export const COMMUNITY_SQL = path.join(REPO, 'docs/pending-migrations/community');
 
-/** The files in application order (plan 11.12). */
+/** The files in application order (plan 11.12; AUTOMOD-1 adds AM01, AM01v and AM02 after C07, before the launch spaces). */
 export const FILES = [
   'C01-core.sql', 'C02-chat.sql', 'C03-posts.sql', 'C04-safety.sql', 'C05-growth.sql', 'C06-notifications.sql', 'C06v-validate.sql', 'C07-deletion.sql',
+  'AM01-automod.sql', 'AM01v-validate.sql', 'AM02-terms.sql',
   'launch/LC01-launch-spaces.sql', 'C08-legacy-import.sql', 'launch/LC02-founding-badge.sql',
 ] as const;
 export type SqlFile = (typeof FILES)[number];
