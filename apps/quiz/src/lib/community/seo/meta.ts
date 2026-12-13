@@ -7,6 +7,7 @@ import { indexingOn } from '../flags';
 import { postSchemaType, rowIndexable, seoTitle, titleIsCluster } from '../indexability';
 import { postPath } from '../slugs';
 import { pageSocial } from './og';
+import { postPlainText } from './post-text';
 import { SITE } from '@/lib/site/registry';
 
 import type { CmPostFull } from '../contract.types';
@@ -65,6 +66,8 @@ export function postJsonLd(post: CmPostFull, space: { slug: string; name: string
   const type = postSchemaType(post.flair);
   if (!type || !isPostIndexable(post) || !post.author) return null;
   const url = `${origin}${postPath(space.slug, post.id, post.slug)}`;
+  // CM-1b REG4: `text` is the body the page renders (post.body), only here, where the post is indexable.
+  const text = postPlainText(post.body);
   return {
     '@context': 'https://schema.org',
     '@type': type,
@@ -72,6 +75,7 @@ export function postJsonLd(post: CmPostFull, space: { slug: string; name: string
     url,
     mainEntityOfPage: url,
     ...(post.summary ? { description: post.summary } : {}),
+    ...(text ? { text } : {}),
     datePublished: post.created_at,
     ...(post.edited_at ? { dateModified: post.edited_at } : {}),
     author: { '@type': 'Person', name: post.author.handle, url: `${origin}/u/${post.author.handle}` },
