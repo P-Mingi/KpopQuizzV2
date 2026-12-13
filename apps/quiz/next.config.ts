@@ -176,7 +176,7 @@ const nextConfig: NextConfig = {
     const indexNowBlocks = [...keyFileBlocksFor('kpop')];
     const v12Rewrites = !UX_V12_ON ? [] : [
       {
-        source: '/:group(bts|blackpink|stray-kids|twice|aespa|newjeans|seventeen|exo|g-i-dle|ive|le-sserafim|red-velvet|ateez|enhypen|txt|itzy|shinee)-name-all-members',
+        source: '/:group(bts|blackpink|stray-kids|twice|aespa|newjeans|seventeen|exo|g-i-dle|ive|le-sserafim|red-velvet|ateez|enhypen|txt|itzy|shinee|illit|cortis|katseye|babymonster|hearts2hearts)-name-all-members',
         destination: '/name-all/:group?via=pretty',
       },
       { source: `/which-:group(${WMA})-member-are-you`, destination: '/personality/:group' },
