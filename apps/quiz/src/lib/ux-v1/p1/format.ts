@@ -92,14 +92,15 @@ export function ageLabel(iso: string, now: Date = new Date()): string {
 }
 
 /**
- * Initials for an avatar without a photo (the prototype's ini()), from letters only (KQ-FIX-1 P8):
- * "I.N" gives "IN", "J-Hope" "JH", "S.Coups" "SC", never "I." or "J-". Two words give their first
- * letters ("Red Velvet" gives "RV"); one word its first two letters; a name with no letter "K".
+ * Initials for an avatar without a photo (the prototype's ini()), from letters and digits only, never a
+ * punctuation mark (KQ-FIX-1 P8): "I.N" gives "IN", "J-Hope" "JH", "S.Coups" "SC", never "I." or "J-".
+ * Two words give their first characters ("Red Velvet" gives "RV", "Series 3" "S3"); one word its first
+ * two ("2NE1" gives "2N", as before P8); a name with neither "K".
  */
 export function groupInitials(name: string): string {
   if (name === 'General K-pop') return 'K';
-  const words = name.replace(/[^\p{L} ]/gu, '').trim().split(/\s+/).filter(Boolean);
-  const raw = words.length > 1 ? `${[...words[0]!][0]}${[...words[1]!][0]}` : [...name.replace(/[^\p{L}]/gu, '')].slice(0, 2).join('');
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).filter(Boolean);
+  const raw = words.length > 1 ? `${[...words[0]!][0]}${[...words[1]!][0]}` : [...name.replace(/[^\p{L}\p{N}]/gu, '')].slice(0, 2).join('');
   return (raw || 'K').toUpperCase();
 }
 
