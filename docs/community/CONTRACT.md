@@ -8,7 +8,7 @@ win over the plan text; the plan wins for rules, data and security everywhere el
 How to read it:
 
 - Section 1 lists the closed lists. Section 2 lists every table. Section 3 says who may read and execute what.
-- Section 4 is the RPC reference: 107 functions, each with its exact SQL signature, grant, checks in the order they run, effect
+- Section 4 is the RPC reference: 112 functions, each with its exact SQL signature, grant, checks in the order they run, effect
   and return shape. Section 5 maps every `cm:<code>` to an HTTP status and a JSON body. Section 6 lists every route.
 - Section 7 is Realtime, section 8 notifications, section 9 the constants (limits, floors, slugs, reasons, actions).
 - Section 10 walks the two flow boards step by step. Section 11 lists what this contract decided where the plan and the ten
@@ -127,6 +127,10 @@ The post doc: a GIF is a top-level node `gif` with `attrs {p, id, w, h, alt, spo
 | **new** `cm_filter_proposals` | `id`, `kind` (term or link), `by_user` FK set null, `term`, `lang`, `category`, `action`, `near_name`, `domain`, `site_id`, `note`, `status` (pending, approved, rejected), `decided_by`, `decided_at`, `created_at` | shape check per kind; index (status, id) |
 | **new** `cm_rest_dismissals` | `space_id` PK FK cascade, `until`, `by_user` FK set null, `created_at` | one row per space |
 | **new** `cm_rate_hits` | `id`, `user_id` FK cascade, `kind` (edit_message, edit_post, edit_comment, heart, join, leave), `at` | index (user_id, kind, at desc); purged after a day by `cm_daily` |
+| **new** `cm_automod_rules` | `id` text PK (a rule id of `filters/rules.ts`), `mode` (on, shadow, off), `note`, `updated_by`, `updated_at` | the owner's overrides only; no row = the default mode of the code |
+| **new** `cm_automod_settings` | `key` text PK, `value jsonb`, `updated_by`, `updated_at` | seeded: `night` (`day_start` 08:00, `day_end` 24:00, `tz` Europe/Paris), `report_tenure_days` 7, `minor_risk_reports_per_day` 3 |
+| **new** `cm_automod_decisions` | `id`, `at`, `site_id`, `space_id`, `surface`, `target_type`, `target_id`, `author_id`, `verdict`, `effect`, `rules jsonb` ([{id, version, mode, category}]), `engine_version`, `night`, `spans jsonb`, `legal_hold` | append only; never any text; purged after 730 days unless `legal_hold` (`cm_automod_purge`) |
+| **new** `cm_legacy_screen` | `source_table`, `source_id`, `verdict`, `category`, `reason`, `screened_at` | primary key (source_table, source_id); filled by the owner-run script `lib/community/legacy/screen-run.ts`, read by C08 |
 | **new** `cm_notice_hits` | `key` (an HMAC made by the route, 16 to 128 characters), `window_s`, `window_start`, `hits` | primary key (key, window_s, window_start); purged after 2 days by `cm_daily` |
 
 Retention of 9.9 and 17.12 is applied by `cm_daily` (section 4, `cm_daily`). `creator_notifications` (C06) holds the notification rows.
@@ -845,6 +849,46 @@ Checks, in order: preamble; global admin or the owner (`forbidden`).
 Effect: none.  
 Returns: `{ terms, links }`.
 
+#### `cm_automod_log`
+
+SQL: `cm_automod_log(p_rows jsonb)`  
+Grant: service role  
+Checks, in order: an array of at most 50 rows with exactly the columns of `cm_automod_decisions` and no text (`body_invalid`).  
+Effect: append the rows to `cm_automod_decisions`. The route calls it after the answer and never fails the write when it fails (AUTOMOD-1 piece 1).  
+Returns: the number of rows written.
+
+#### `cm_automod_escalate`
+
+SQL: `cm_automod_escalate(p_site text, p_space bigint, p_author uuid, p_category text, p_reason text, p_surface text, p_snapshot jsonb)`  
+Grant: service role  
+Checks, in order: the author exists (`not_found`).  
+Effect: a P0 `cm_reports` row (source `filter`, `legal_hold` true) with the refused text and the recent texts as the snapshot, and the p0 alert. The only case where a refused text is kept (AUTOMOD-1 piece 4).  
+Returns: `{ report_id }`.
+
+#### `cm_automod_rule_set`
+
+SQL: `cm_automod_rule_set(p_actor uuid, p_id text, p_mode text, p_note text = null)`  
+Grant: service role  
+Checks, in order: preamble; owner or global admin (`forbidden`); mode in (on, shadow, off) (`body_invalid`).  
+Effect: upsert `cm_automod_rules`; one `cm_mod_actions` row.  
+Returns: `{ id, mode, note }`.
+
+#### `cm_automod_overview`
+
+SQL: `cm_automod_overview(p_actor uuid)`  
+Grant: service role  
+Checks, in order: preamble; owner or global admin (`forbidden`).  
+Effect: none.  
+Returns: `{ rules, counts }`: the overrides of `cm_automod_rules` and, per rule and mode, the decisions of the last 7 days.
+
+#### `cm_automod_purge`
+
+SQL: `cm_automod_purge()`  
+Grant: service role  
+Checks, in order: none.  
+Effect: delete the `cm_automod_decisions` rows older than 730 days that are not under legal hold. The daily cron calls it after `cm_daily`.  
+Returns: `{ purged }`.
+
 ### Reads for a signed-in viewer (`auth.uid()`)
 
 #### `cm_viewer_state`
@@ -1142,7 +1186,7 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | POST | `/api/community/spaces/[id]/join` | signed_in | community | C | `cm_join`, `cm_redeem_invite` | `JoinBody` | calls ensure_membership first on anime and hub |
 | POST | `/api/community/spaces/[id]/leave` | member | community | C | `cm_leave` |  |  |
 | POST | `/api/community/invites/redeem` | signed_in | community | C | `cm_redeem_invite` | `InviteRedeemBody` |  |
-| GET, POST | `/api/community/channels/[id]/messages` | member | chat | B | `cm_history`, `cm_around`, `cm_send`, `cm_filter_hit` | `SendBody` | GET: before, after, around, limit |
+| GET, POST | `/api/community/channels/[id]/messages` | member | chat | B | `cm_history`, `cm_around`, `cm_send`, `cm_filter_hit`, `cm_automod_log`, `cm_automod_escalate` | `SendBody` | GET: before, after, around, limit |
 | PATCH, DELETE | `/api/community/messages/[id]` | author | chat | B | `cm_edit_message`, `cm_delete_message` | `EditMessageBody` |  |
 | GET, POST | `/api/community/messages/[id]/reactions` | member | chat | B | `cm_reactors`, `cm_react` | `ReactBody` |  |
 | POST | `/api/community/posts/[id]/pin` | staff_aal2 | community | C | `cm_post_pin` | `PinBody` | R-C-6: a post is pinned here, not through /api/community/mod/actions (pin is not a cm_mod_act action) |
@@ -1150,9 +1194,9 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | POST | `/api/community/messages/[id]/pin` | staff_aal2 | chat | B | `cm_pin` | `PinBody` |  |
 | POST | `/api/community/channels/[id]/read` | member | chat | B | `cm_mark_read` | `ReadBody` |  |
 | GET | `/api/community/spaces/[id]/members` | member | community | C | `cm_member_search` |  | q= mention search |
-| GET, POST | `/api/community/spaces/[id]/posts` | anyone | community | C | `cm_board`, `cm_post_create`, `cm_filter_hit` | `PostBodyIn` | POST: members |
+| GET, POST | `/api/community/spaces/[id]/posts` | anyone | community | C | `cm_board`, `cm_post_create`, `cm_filter_hit`, `cm_automod_log`, `cm_automod_escalate` | `PostBodyIn` | POST: members |
 | GET, PATCH, DELETE | `/api/community/posts/[id]` | anyone | community | C | `cm_get_post`, `cm_post_edit`, `cm_post_delete` | `PostBodyIn` | PATCH and DELETE: author |
-| GET, POST | `/api/community/posts/[id]/comments` | anyone | community | C | `cm_post_comments`, `cm_comment_children`, `cm_comment`, `cm_filter_hit` | `CommentBodyIn` | POST: members |
+| GET, POST | `/api/community/posts/[id]/comments` | anyone | community | C | `cm_post_comments`, `cm_comment_children`, `cm_comment`, `cm_filter_hit`, `cm_automod_log`, `cm_automod_escalate` | `CommentBodyIn` | POST: members |
 | PATCH, DELETE | `/api/community/comments/[id]` | author | community | C | `cm_comment_edit`, `cm_comment_delete` | `EditMessageBody` |  |
 | POST | `/api/community/hearts` | member | community | C | `cm_heart` | `HeartBody` |  |
 | POST | `/api/community/polls/[id]/vote` | member | community | C | `cm_poll_vote` | `PollVoteBody` |  |
@@ -1177,12 +1221,12 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | GET, POST | `/api/community/mod/filters/propose` | staff_aal2 | community | D | `cm_filter_propose` |  | a space staff member proposes a term or a link; global staff decide in the console |
 | GET, POST | `/api/community/mod/roles` | staff_aal2 | community | D | `cm_grant_role`, `cm_revoke_role`, `cm_staff_list` |  |  |
 | POST | `/api/community/mod/gifs/block` | staff_aal2 | gifs | D | `cm_gif_block` | `ModGifBlockBody` |  |
-| GET, POST, PATCH, DELETE | `/api/admin/community/[...path]` | owner_admin | community | D | `cm_space_create`, `cm_space_set_status`, `cm_staff_set`, `cm_filter_upsert`, `cm_link_upsert`, `cm_rules_extra_approve`, `cm_application_decide`, `cm_application_list`, `cm_admin_spaces`, `cm_site_facts`, `cm_stats`, `cm_sanction_list`, `cm_filter_list`, `cm_invite_create`, `cm_user_by_handle`, `cm_probation_review`, `cm_filter_proposals`, `cm_filter_decide`, `cm_rest_dismiss` |  | requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites |
+| GET, POST, PATCH, DELETE | `/api/admin/community/[...path]` | owner_admin | community | D | `cm_space_create`, `cm_space_set_status`, `cm_staff_set`, `cm_filter_upsert`, `cm_link_upsert`, `cm_rules_extra_approve`, `cm_application_decide`, `cm_application_list`, `cm_admin_spaces`, `cm_site_facts`, `cm_stats`, `cm_sanction_list`, `cm_filter_list`, `cm_invite_create`, `cm_user_by_handle`, `cm_probation_review`, `cm_filter_proposals`, `cm_filter_decide`, `cm_rest_dismiss`, `cm_automod_rule_set`, `cm_automod_overview` |  | requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites |
 | GET, POST, DELETE | `/api/admin/community/gifs` | owner_admin | gifs | D | `cm_gif_unblock`, `cm_gif_term_upsert`, `cm_gif_blocklist`, `cm_gif_block_list` |  | blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store |
 | GET | `/api/cron/community-daily-thread` | cron | community | D | `cm_daily_thread` |  | 20 0 * * * UTC, answers disabled when the flag is off |
 | GET | `/api/community/people/[id]/card` | anyone | community | C | `cm_profile_card` |  | R-C-19: the public card of a member; `space` in the query gives the site XP, the join date and the staff flair |
 | GET, POST | `/api/community/digest/unsubscribe` | anyone | community | D | `cm_set_prefs` |  | one-click unsubscribe of the weekly digest (RFC 8058); account id and an HMAC of it in the query, no session |
-| GET | `/api/cron/community-daily` | cron | community | D | `cm_daily` |  | 35 3 * * * UTC |
+| GET | `/api/cron/community-daily` | cron | community | D | `cm_daily`, `cm_automod_purge` |  | 35 3 * * * UTC |
 | GET | `/api/cron/community-digest` | cron | community | D | `cm_digest_batch`, `cm_digest_mark` |  | 17 8 * * 1 UTC, also needs NET_COMMUNITY_EMAIL |
 | POST | `/api/community/gifs/search` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist`, `cm_filter_hit` | `GifSearchBody` |  |
 | POST | `/api/community/gifs/trending` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist` | `GifTrendingBody` |  |

@@ -24,6 +24,10 @@ Décisions du propriétaire du 13 décembre 2026 : les jeunes de 13 et 14 ans so
 3. Table des signalements : seule la copie du contenu est vidée (365 jours après la clôture). La ligne du signalement (motif, détails, courriel et nom du formulaire public, empreinte de l'adresse réseau) n'a pas de durée de suppression dans le code. Le texte le dit sans inventer de durée.
 4. Un signalement sur un contenu garde une copie du texte même après la suppression du compte de son auteur (le lien est coupé, la copie reste jusqu'à 365 jours après la clôture).
 5. L'appel : le code attribue l'examen à un autre modérateur, et à défaut au propriétaire. Le cas d'une décision prise par le propriétaire lui-même est traité par un autre lot (MOD3).
+6. Journal des décisions du filtre (AUTOMOD-1) : proposition de 730 jours, comme le journal de modération, sauf gel légal. Il ne contient jamais le texte (règle, catégorie, effet, lieu, compte, heure, position des mots). Durée proposée par le code, pas encore arrêtée : à confirmer ou à raccourcir par le conseil.
+7. Preuve d'escalade (AUTOMOD-1) : quand le filtre refuse un texte qui peut mettre un enfant en danger, une copie du texte et des derniers messages de la même personne dans le même salon (au plus 5, sur 10 minutes) est gardée dans la file des signalements, sous gel légal. Aucune date de fin n'est fixée dans le code. Le conseil dit quand la lever et si un signalement aux autorités s'impose.
+8. Décisions automatisées (AUTOMOD-1) : l'avis dit désormais que la décision a été prise par des moyens automatisés (refus, retenue par le filtre, masquage automatique après signalements). Une personne lit toujours l'appel. Le conseil vérifie la formule au regard de l'article 17 du DSA.
+9. 13 et 14 ans (MOD12) : ils peuvent signaler (lecture seule ne veut pas dire muet). Le conseil confirme que cela reste compatible avec l'accord d'un parent.
 
 ## CGU (Terms of Service), les trois sites
 
@@ -57,7 +61,7 @@ _Rend les règles de la communauté applicables et dit qu'elles sont acceptées 
 
 _Dit qui peut participer : 15 ans et plus ; 13 et 14 ans dans une communauté verrouillée avec l'accord d'un parent ou tuteur ; fermé sous 13 ans._
 
-> You can take part in the community from the age of 15. People aged 13 or 14 are accepted in a locked community, and only with the agreement of a parent or legal guardian, which you confirm by using it. Locked means that you can read the community but cannot join a space, so you cannot post, comment or chat. The community is closed to anyone under 13.
+> You can take part in the community from the age of 15. People aged 13 or 14 are accepted in a locked community, and only with the agreement of a parent or legal guardian, which you confirm by using it. Locked means that you can read the community but cannot join a space, so you cannot post, comment or chat. You can still report content that breaks the rules. The community is closed to anyone under 13.
 
 _Dit que le mois et l'année de naissance sont demandés une fois, ne se changent pas seuls, et que sous 13 ans la suppression du compte démarre._
 
@@ -74,6 +78,10 @@ _Titre de section (numérotée par la page : KpopQuiz et OtakuQuiz 11 et 12, Bun
 _Décrit comment la modération décide (filtre, signalements, puis un modérateur)._
 
 > Moderators act on the community rules and on the law. Our filter can hold a message or a post until a moderator reads it, and content that several people report is hidden until a moderator decides. A moderator then makes the decision.
+
+_Dit que le filtre peut décider seul (refus, retenue, masquage après signalements), que l'avis le dit, et qu'un appel est toujours lu par une personne (DSA art. 17, paragraphe 3, point c). Ajout AUTOMOD-1 : à relire par le conseil._
+
+> Some decisions are taken by automated means. Our filter can refuse a text, hold it for a moderator, or hide a post or a comment that several people report, before any person has read it. When it refuses a text, it tells you at once and nothing is saved. When it holds or hides something, the notice says that the decision was taken by automated means. A person reads every appeal, and an appeal is never decided by a machine.
 
 _Décrit l'avis motivé envoyé à la personne (DSA art. 17) et l'envoi par courriel des décisions graves._
 
@@ -153,7 +161,7 @@ _Dit à quoi sert la tranche d'âge (participer dès 15 ans ; modérateur, bio d
 
 _Dit que l'âge n'est pas vérifié, ce qui se passe sous 13 ans (suppression du compte) et à 13 ou 14 ans (accord d'un parent, communauté verrouillée, compte et mois de naissance gardés jusqu'aux 15 ans)._
 
-> We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. We keep your account and your birth month, so that the community can open when you turn 15.
+> We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. You can still report content that breaks the rules. We keep your account and your birth month, so that the community can open when you turn 15.
 
 #### The community: moderation records
 
@@ -166,6 +174,18 @@ _Dit ce que garde le journal de modération et les notes privées des modérateu
 _Dit ce que garde le filtre (catégorie et heure, jamais les mots)._
 
 > When our filter holds or refuses a message, we record your account, the category and the time. We do not record the words.
+
+_Dit ce que garde le journal des décisions du filtre : règle, catégorie, effet, lieu, compte, heure, position des mots, jamais le texte ; 730 jours sauf gel légal (proposition AUTOMOD-1, voir point ouvert 6)._
+
+> Our filter also keeps a decision log. For each decision it records the rule, its category, whether the text was refused, held or flagged, where it happened, your account, the time and the place of the matched words in the text. It never records the text itself. An entry is deleted 730 days after the decision, unless a legal hold applies.
+
+_Dit que le refus d'un texte qui peut mettre un enfant en danger garde une copie du texte et des derniers messages de la personne dans le même salon, sous gel légal, sans date de fin fixée (proposition AUTOMOD-1, voir point ouvert 7)._
+
+> When our filter refuses a text that may put a child at risk, a person must read it, so we keep a copy of that text and of your last messages in the same room, as evidence. This copy is kept under a legal hold, and we have not set an end date for it.
+
+_Dit que le filtre décide par des moyens automatisés, comment, et qu'un appel est lu par une personne (DSA art. 17, paragraphe 3, point c)._
+
+> Our filter decides by automated means. It compares what you write with lists of words and patterns of text. A person reads every appeal.
 
 _Dit ce que garde un appel._
 
@@ -205,7 +225,7 @@ _Journal de modération : 730 jours, non effacé avec le compte (C05-growth.sql 
 
 _Filtre : 30 jours ; compteurs : 1 jour ; compteurs du formulaire public : 2 jours (C05-growth.sql lignes 757, 745, 759, 746)._
 
-> The records of our filter are deleted after 30 days. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.
+> The short filter records described above (account, category and time) are deleted after 30 days, and the decision log has its own period, given above. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.
 
 _Demandes d'espace : 365 jours ; candidatures refusées : 183 jours (C05-growth.sql lignes 760 et 761)._
 

@@ -11,6 +11,7 @@ import type {
   AppealBody, ApplyBody, CmAuditPage, CmBlockView, CmBoardPage, CmErrorBody, CmQueueDetail, CmQueuePage, CmReportSummary, CmStaffRowView, CmApplicationView,
   CmAdminSpace, CmSiteFacts, CmStatsRow, CmFilterTermRow, CmLinkAllowRow, CmNotice, ModActBody, ModGifBlockBody, NoticeFormBody, ReportBody, Id,
   CmSpaceRow, CmMemberRow, CmSanctionRow, CmAuthor, CmQueueItem, CmRequestRow, CmModApplicationRow, CmChannelRow, CmSpaceView, JsonObject, CmApplyStatus, CmFilterProposalView,
+  AutomodMode, AutomodOverview,
 } from './contract.types';
 import type { Statement } from './server/notices';
 import type { ModAction, RuleCode, SiteId } from './types';
@@ -144,6 +145,9 @@ export const adminApi = {
   saveTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action']; near_name?: boolean; note?: string | null }) => call<{ ok: true }>('POST', `${A}/filters`, b),
   removeTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action'] }) => call<{ ok: true }>('DELETE', `${A}/filters`, b),
   testSentence: (sentence: string, space: Id, channel?: 'chat' | 'board' | 'comment') => call<{ result: FilterTestResult }>('POST', `${A}/filters/test`, { sentence, space, ...(channel ? { channel } : {}) }),
+  /** AUTOMOD-1: the rules with their mode and 7-day count (owner and global admin). */
+  automod: () => call<AutomodOverview>('GET', `${A}/automod`),
+  setRuleMode: (id: string, mode: AutomodMode, note?: string) => call<{ rule: { id: string; mode: AutomodMode; note: string | null } }>('POST', `${A}/automod/rules`, { id, mode, ...(note ? { note } : {}) }),
   saveLink: (domain: string, site: SiteId | null, note?: string) => call<{ ok: true }>('POST', `${A}/links`, { domain, site, ...(note ? { note } : {}) }),
   removeLink: (domain: string, site: SiteId | null) => call<{ ok: true }>('DELETE', `${A}/links`, { domain, site }),
   sanctions: (p: { space?: Id; active?: boolean } = {}) => call<{ sanctions: Array<CmSanctionRow & { user: CmAuthor }> }>('GET', `${A}/sanctions${qs({ space: p.space, active: p.active ? 1 : undefined })}`),

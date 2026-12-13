@@ -1,6 +1,6 @@
 // The three community crons (plan 11.10), as functions the route files wrap, so tests drive them on the fake store.
 //   community-daily-thread  00:20 UTC  one daily thread per open Lounge of this build's site
-//   community-daily         03:35 UTC  cm_daily (stats, trusted, bands, quiet, role decay, archive, retention purge, indexability)
+//   community-daily         03:35 UTC  cm_daily (stats, trusted, bands, quiet, role decay, archive, retention purge, indexability), then cm_automod_purge (decision log, 730 days unless legal hold)
 //   community-digest        Monday 08:17 UTC  the weekly digest, opt-in only, needs NET_COMMUNITY_EMAIL
 // Flags off: every one answers `{ ok: true, skipped: 'disabled' }`. A site outside the cron's list answers `skipped`.
 // Lane D (CMD).
@@ -62,7 +62,14 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
   // The retention job of the contract computes the day that just ended.
   const y = new Date(now.getTime() - 86_400_000);
   const r = await cmService().call('cm_daily', { p_day: utcDay(y) });
-  return { ok: true, ...r };
+  // AUTOMOD-1: the decision log keeps 730 days unless a legal hold. A failure here (the SQL not applied yet) never fails the day's job.
+  let automodPurged: number | null = null;
+  try {
+    automodPurged = (await cmService().call('cm_automod_purge', {})).purged;
+  } catch (e) {
+    console.error('community-daily: cm_automod_purge failed', e instanceof Error ? e.message : String(e));
+  }
+  return { ok: true, ...r, automod_purged: automodPurged };
 }
 
 export interface DigestOpts {

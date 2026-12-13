@@ -29,7 +29,7 @@ import type {
   CmPollRow, CmPollVoteRow, CmPostCard, CmPostFull, CmPostRow, CmProfileRow, CmQueueItem, CmRateBucketRow,
   CmReactionRow, CmReadRow, CmReportRow, CmRequestRow, CmSanctionRow, CmSpaceRequestRow, CmSpaceRow, CmSpaceView,
   CmStaffRow, CmStaffRowView, CmFilterProposalRow, CmFilterProposalView, CmRestDismissalRow, CmDayKpi, CmStaffMessage, CmUserSpace, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
-  CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
+  AutomodDecisionIn, AutomodMode, CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
   RpcName, RpcResult, StaffFlair, Uuid,
 } from './contract.types';
 
@@ -125,6 +125,9 @@ export class FakeCommunity {
   /** Plays by user, group and time (the WAP who played a quiz in the same week). */
   readonly playLog: Array<{ user: Uuid; group_id: number; at: Iso }> = [];
   readonly filterHits: CmFilterHitRow[] = [];
+  /** AUTOMOD-1: `cm_automod_rules` (the owner's overrides only) and `cm_automod_decisions` (the append-only journal, never any text). */
+  readonly automodRules: Array<{ id: string; mode: AutomodMode; note: string | null; updated_by: Uuid; updated_at: Iso }> = [];
+  readonly automodDecisions: Array<AutomodDecisionIn & { id: Id; at: Iso }> = [];
   readonly linkAllow: CmLinkAllowRow[] = [];
   readonly requests: CmSpaceRequestRow[] = [];
   readonly applications: CmModApplicationRow[] = [];
@@ -1376,9 +1379,9 @@ export class FakeCommunity {
     if (actor) {
       if (author === actor) throw this.err('cannot_report_self');
       const prof = this.cmProfiles.get(actor);
-      // F3: the reporter is onboarded, 15 or more, and can read what they report (a members-only room is not theirs to report)
+      // F3, MOD12: the reporter is onboarded, 13 or more (fans of 13 and 14 may report), and can read what they report (a members-only room is not theirs to report)
       if (!prof?.onboarded_at) throw this.err('not_onboarded');
-      if (prof.age_band !== '15_17' && prof.age_band !== '18p') throw this.err('under_age');
+      if (prof.age_band === 'u13') throw this.err('under_age');
       if (a.p_target_type === 'message' && !this.canRead(this.channel((this.contentRow('message', a.p_target_id) as CmMessageRow).channel_id), actor)) throw this.err('not_found');
       if (prof?.reports_paused_until && this.t(prof.reports_paused_until) > this.ms) throw this.err('report_paused', { until: prof.reports_paused_until });
       if (this.reports.some((r) => r.reporter_id === actor && r.target_type === a.p_target_type && r.target_id === a.p_target_id)) throw this.err('already_reported');
@@ -3029,6 +3032,64 @@ export class FakeCommunity {
     if (!global) this.requireStaff(a.p_actor, a.p_space, null, ROLE_RANK.space_admin);
     const live = (s: CmSanctionRow): boolean => !s.lifted_at && (s.ends_at === null || this.t(s.ends_at) > this.ms);
     return { sanctions: this.sanctions.filter((s) => (a.p_space == null || s.space_id === a.p_space) && (!a.p_active || live(s)) && (global || (s.space_id !== null && this.staffRank(a.p_actor, s.space_id) >= ROLE_RANK.space_admin))).map((s) => ({ ...s, user: this.author(s.user_id, s.space_id)! })) };
+  }
+
+  /** AUTOMOD-1 piece 1: the journal. Append only; a row that carries a text, or lacks a field, is refused whole (nothing is half written). */
+  rpc_cm_automod_log(a: RpcArgs<'cm_automod_log'>): RpcResult<'cm_automod_log'> {
+    if (!Array.isArray(a.p_rows) || a.p_rows.length > 50) throw this.err('body_invalid');
+    const keys = ['site_id', 'space_id', 'surface', 'target_type', 'target_id', 'author_id', 'verdict', 'effect', 'rules', 'engine_version', 'night', 'spans', 'legal_hold'];
+    for (const r of a.p_rows) {
+      if (Object.keys(r).some((k) => !keys.includes(k)) || keys.some((k) => !(k in r))) throw this.err('body_invalid');
+    }
+    for (const r of a.p_rows) this.automodDecisions.push({ ...JSON.parse(JSON.stringify(r)) as AutomodDecisionIn, id: this.next('automodDecisions'), at: this.iso() });
+    return a.p_rows.length;
+  }
+
+  /** AUTOMOD-1 piece 4: a refused text that must reach a human. One P0 queue row (source filter), under legal hold, with the p0 alert. */
+  rpc_cm_automod_escalate(a: RpcArgs<'cm_automod_escalate'>): RpcResult<'cm_automod_escalate'> {
+    this.must(this.profiles.get(a.p_author), 'not_found');
+    const id = this.next('reports');
+    this.reports.push({
+      id, site_id: a.p_site, space_id: a.p_space ?? null, target_type: 'member', target_id: a.p_author, target_author: a.p_author, snapshot: { ...a.p_snapshot, kind: 'filter_block', surface: a.p_surface, reason: a.p_reason },
+      reporter_id: null, notifier: null, reason: 'minor_risk', details: null, priority: 0, status: 'open', is_notice: false, source: 'filter', filter_category: a.p_category,
+      ip_hash: null, assigned_to: null, resolved_by: null, resolved_at: null, action_id: null, legal_hold: true, created_at: this.iso(),
+    });
+    return { report_id: id };
+  }
+
+  rpc_cm_automod_rule_set(a: RpcArgs<'cm_automod_rule_set'>): RpcResult<'cm_automod_rule_set'> {
+    this.pre(a.p_actor);
+    if (!this.globalRole(a.p_actor)) throw this.err('forbidden', { reason: 'role' });
+    if (!['on', 'shadow', 'off'].includes(a.p_mode) || !/^[a-z0-9_]{1,64}$/.test(a.p_id)) throw this.err('body_invalid');
+    const i = this.automodRules.findIndex((r) => r.id === a.p_id);
+    const row = { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null, updated_by: a.p_actor, updated_at: this.iso() };
+    if (i >= 0) this.automodRules[i] = row; else this.automodRules.push(row);
+    this.audit({ actor: a.p_actor, role: this.actorRole(null, a.p_actor), site: 'kpop', space: null, action: 'filter_update', targetType: 'filter', targetId: `automod:${a.p_id}`, bundle: this.next('bundles'), detail: { mode: a.p_mode } });
+    return { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null };
+  }
+
+  rpc_cm_automod_overview(a: RpcArgs<'cm_automod_overview'>): RpcResult<'cm_automod_overview'> {
+    this.pre(a.p_actor);
+    if (!this.globalRole(a.p_actor)) throw this.err('forbidden', { reason: 'role' });
+    const since = this.ms - 7 * DAY;
+    const counts = new Map<string, { rule_id: string; mode: 'on' | 'shadow'; n_7d: number }>();
+    for (const d of this.automodDecisions) {
+      if (this.t(d.at) < since) continue;
+      for (const r of d.rules) {
+        const k = `${r.id}:${r.mode}`;
+        const c = counts.get(k) ?? { rule_id: r.id, mode: r.mode, n_7d: 0 };
+        c.n_7d += 1; counts.set(k, c);
+      }
+    }
+    return { rules: this.automodRules.map((r) => ({ id: r.id, mode: r.mode, note: r.note, updated_at: r.updated_at })), counts: [...counts.values()] };
+  }
+
+  /** The purge of the journal: 730 days, never a row under legal hold. */
+  rpc_cm_automod_purge(): RpcResult<'cm_automod_purge'> {
+    const keep = this.automodDecisions.filter((d) => d.legal_hold || this.ms - this.t(d.at) < 730 * DAY);
+    const purged = this.automodDecisions.length - keep.length;
+    this.automodDecisions.splice(0, this.automodDecisions.length, ...keep);
+    return { purged };
   }
 
   rpc_cm_filter_list(a: RpcArgs<'cm_filter_list'>): RpcResult<'cm_filter_list'> {

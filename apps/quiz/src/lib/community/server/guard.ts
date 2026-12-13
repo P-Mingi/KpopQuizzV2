@@ -8,6 +8,7 @@
 
 import { CARE_CARD, buildTermSet, compileNames, filterText } from '../filters';
 import { loadFilterData, loadSpaceNames } from '../filters/load';
+import { isNight } from '../filters/night';
 
 import type { FilterContext, FilterResult, Tier } from '../filters';
 import type { SpaceRef } from '../filters/load';
@@ -65,11 +66,11 @@ export async function loadFilterContext(o: { site: SiteId; tier: Tier; names: re
   if (o.lists || fixed) {
     const abuse = o.lists ? o.lists.abuse : await abuseTerms();
     const allow = o.lists ? o.lists.linkAllow : await linkAllow(o.site);
-    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), ...(allow && allow.length ? { linkAllow: allow } : {}) } };
+    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), night: isNight(Date.now()), ...(allow && allow.length ? { linkAllow: allow } : {}) } };
   }
   const data = await loadFilterData();
   const sp = o.space ? await loadSpaceNames(o.space) : null;
-  return { ctx: { site: o.site, tier: o.tier, terms: data.terms, names: compileNames([...new Set([...o.names, ...(sp?.rawNames ?? [])])]), ...(sp && sp.titles.length ? { titles: sp.titles } : {}), linkAllow: data.linkAllow } };
+  return { ctx: { site: o.site, tier: o.tier, terms: data.terms, names: compileNames([...new Set([...o.names, ...(sp?.rawNames ?? [])])]), ...(sp && sp.titles.length ? { titles: sp.titles } : {}), linkAllow: data.linkAllow, ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}), night: isNight(Date.now(), data.night) } };
 }
 
 const BLOCK_ERROR = (r: FilterResult): 'blocked_term' | 'link_blocked' | 'contact_blocked' =>
@@ -93,6 +94,12 @@ export function mapVerdict(r: FilterResult): GuardVerdict {
 /** The text of a title and a body together, so one verdict covers a post. */
 export function runFilters(text: string, channel: 'board' | 'comment', setup: FilterSetup): GuardVerdict {
   return mapVerdict(filterText(text, { ...setup.ctx, channel }));
+}
+
+/** The same, with the engine's whole answer (the journal and the escalation read the rules, the shadow hits and `escalate`). */
+export function runFiltersFull(text: string, channel: 'board' | 'comment', setup: FilterSetup): { verdict: GuardVerdict; result: FilterResult } {
+  const result = filterText(text, { ...setup.ctx, channel });
+  return { verdict: mapVerdict(result), result };
 }
 
 /** Writes the `cm_filter_hit` row of a block (no text, never the words). Failing to write never changes the answer. */
