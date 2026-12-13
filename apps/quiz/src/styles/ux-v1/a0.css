@@ -392,8 +392,8 @@ button.ux-chip[aria-pressed="true"] { background: var(--ux-ink); color: var(--ux
 .ux-rows > *:first-child { border-top: 0; }
 .ux-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; color: var(--ux-ink); }
 a.ux-row:hover .ux-rt { color: var(--ux-pink-ink); }
-.ux-rt { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; transition: color .15s; }
-.ux-rs { display: block; font-size: 13px; color: var(--ux-muted); margin-top: 2px; }
+.ux-rt { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; transition: color .15s; overflow-wrap: anywhere; }
+.ux-rs { display: block; font-size: 13px; color: var(--ux-muted); margin-top: 2px; overflow-wrap: anywhere; }
 .ux-row-grow { flex: 1; min-width: 0; }
 .ux-row-end { margin-left: auto; font-size: 13px; color: var(--ux-muted); white-space: nowrap; }
 .ux-thumb { width: 56px; height: 42px; border-radius: 8px; background: var(--ux-surface) center 25% / cover; flex: 0 0 auto; box-shadow: var(--ux-photo-edge); display: grid; place-items: center; font-size: 12px; font-weight: 700; overflow: hidden; }

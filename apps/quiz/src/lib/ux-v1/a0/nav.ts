@@ -202,8 +202,20 @@ export function activeNav(pathname: string, v12: boolean = isUxV12(), member: st
   return null;
 }
 
-/** Which bottom tab is active for a path (prototype TABMAP), or null. */
-export function activeTab(pathname: string, v12: boolean = isUxV12(), member: string = SITE.vocabulary.member, site: typeof SITE = SITE): TabKey | null {
+/** A profile page /u/<name> is the visitor's own only when <name> is their username (KQ-FIX-1 P8). */
+function isOwnProfile(p: string, own: string | null): boolean {
+  if (!own) return false;
+  let path = p;
+  try { path = decodeURIComponent(p); } catch { /* keep the raw path */ }
+  return under(path.toLowerCase(), `/u/${own.toLowerCase()}`);
+}
+
+/**
+ * Which bottom tab is active for a path (prototype TABMAP), or null. `own` is the signed-in
+ * username: "You" lights on /u/<name> only for one's own profile, and on no profile while it is
+ * unknown (signed out, or still loading).
+ */
+export function activeTab(pathname: string, v12: boolean = isUxV12(), member: string = SITE.vocabulary.member, site: typeof SITE = SITE, own: string | null = null): TabKey | null {
   const p = base(pathname);
   if (p === '/') return 'home';
   if (v12) {
@@ -215,7 +227,8 @@ export function activeTab(pathname: string, v12: boolean = isUxV12(), member: st
   if (under(p, '/community') || under(p, '/leaderboard')) return 'community';
   if (under(p, '/kpopcards') || under(p, '/cards')) return 'cards';
   if (site.id === 'hub' && isDaily(p)) return 'daily';
-  if (under(p, '/profile') || under(p, '/passport') || under(p, '/me') || under(p, '/u') || under(p, '/settings') || under(p, '/notifications')) return 'you';
+  if (under(p, '/u')) return isOwnProfile(p, own) ? 'you' : null;
+  if (under(p, '/profile') || under(p, '/passport') || under(p, '/me') || under(p, '/settings') || under(p, '/notifications')) return 'you';
   return null;
 }
 

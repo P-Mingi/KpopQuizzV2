@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Icon } from '@/components/ux-v1/icon';
+import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import dynamic from 'next/dynamic';
 
 import { COMMUNITY_DOT, activeTab, tabItemsFor } from '@/lib/ux-v1/a0/nav';
@@ -20,7 +21,10 @@ const CommunityDot = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.e
  * passport invitation (P10, /me signed out; prototype `go('you')` for every visitor).
  */
 export function UxTabBar(): React.ReactElement {
-  const active = activeTab(usePathname() || '/');
+  // The signed-in username (the shared /api/auth/me read, null on the server and while loading):
+  // "You" lights on a profile page only when it is one's own (KQ-FIX-1 P8).
+  const me = useUxMe();
+  const active = activeTab(usePathname() || '/', undefined, undefined, undefined, me?.profile?.username ?? null);
 
   return (
     <nav className="ux-tabbar ux-chrome" aria-label="Main mobile">

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { groupInitials } from '@/lib/ux-v1/p1/format';
 
 /** One tile of the members row: a face (photo or two-letter monogram) and a label. */
 export interface MemberTile {
@@ -44,7 +45,7 @@ export function MemberTiles({ label, groupName, tiles }: MemberTilesProps): Reac
           // eslint-disable-next-line @next/next/no-img-element -- a non-local roster photo keeps today's plain img
           <img className="p3-member-face" src={photo} alt={`${m.name} of ${groupName}`} width={80} height={80} loading="lazy" />
         ) : (
-          <span className={m.faceClass ? `p3-member-face is-ini ${m.faceClass}` : 'p3-member-face is-ini'} aria-hidden="true">{m.monogram ?? m.name.slice(0, 2).toUpperCase()}</span>
+          <span className={m.faceClass ? `p3-member-face is-ini ${m.faceClass}` : 'p3-member-face is-ini'} aria-hidden="true">{m.monogram ?? groupInitials(m.name)}</span>
         );
         // A plain tile (the kpop hub's) is the <li> it always was: no className prop, no lead slot, one text child.
         if (m.className === undefined && m.lead === undefined && m.note === undefined) {

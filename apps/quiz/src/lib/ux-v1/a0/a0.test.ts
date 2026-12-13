@@ -210,7 +210,8 @@ describe('nav model', () => {
     ['/community', 'community', 'community'],
     ['/leaderboard', 'leaderboard', 'community'],
     ['/profile', null, 'you'],
-    ['/u/someone', null, 'you'],
+    // KQ-FIX-1 P8: another fan's profile lights no tab; one's own is tested in nav-v12.test.ts.
+    ['/u/someone', null, null],
     ['/settings', null, 'you'],
     ['/notifications', null, 'you'],
     ['/create', null, null],

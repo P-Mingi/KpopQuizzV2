@@ -27,7 +27,8 @@ const V11: Array<[string, string | null, string | null]> = [
   ['/community', 'community', 'community'],
   ['/leaderboard', 'leaderboard', 'community'],
   ['/profile', null, 'you'],
-  ['/u/someone', null, 'you'],
+  // KQ-FIX-1 P8: another fan's profile lights no tab (own profile: see "the You tab" below).
+  ['/u/someone', null, null],
   ['/settings', null, 'you'],
   ['/notifications', null, 'you'],
   ['/create', null, null],
@@ -109,6 +110,22 @@ describe('nav model, V12 pages', () => {
     for (const p of ['/guess-the-kpop-song/extra', '/fr', '/fr/other', '/x/stray-kids-name-all-members', '/which-member-are-you', '/-name-all-members']) {
       expect(activeNav(p, true), p).toBeNull();
       expect(activeTab(p, true), p).toBeNull();
+    }
+  });
+});
+
+describe('nav model, the You tab (KQ-FIX-1 P8)', () => {
+  it('lights on a profile page only when it is the visitor\x27s own', () => {
+    for (const v12 of [true, false]) {
+      expect(activeTab('/u/mingo', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/Mingo', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/mingo/quizzes', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/someone', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/u/mingoo', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/u/mingo', v12, undefined, undefined, null)).toBeNull();
+      expect(activeTab('/u', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/profile', v12, undefined, undefined, null)).toBe('you');
+      expect(activeTab('/settings', v12, undefined, undefined, null)).toBe('you');
     }
   });
 });

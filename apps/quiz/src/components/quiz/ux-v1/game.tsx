@@ -138,7 +138,9 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
             ))}
           </div>
           {streak >= 3 ? <span className="p4-inrow" key={streak}><Icon name="flame" />{streak} in a row</span> : null}
-          <span className="p4-gscore"><span>{state.score}</span> <small>{state.quizType === 'guess_from_clues' ? 'pts' : 'correct'}</small></span>
+          {state.quizType === 'guess_from_clues'
+            ? <span className="p4-gscore"><span>{state.score}</span> <small>pts</small></span>
+            : <span className="p4-gscore"><span>{state.score}</span><small>/{state.questionIndex + (answered ? 1 : 0)}</small><span className="ux-sr"> correct</span></span>}
           <button type="button" className="ux-ib" onClick={toggleSound} aria-label={sound ? 'Sound on' : 'Sound off'} aria-pressed={!sound}>
             <Icon name={sound ? 'vol' : 'mute'} />
           </button>
