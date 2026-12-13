@@ -64,10 +64,10 @@ describe('the community legal templates', () => {
     const found = new Set<string>();
     for (const t of all) for (const m of t.matchAll(/\b(\d+) (days?|months?)\b/g)) found.add(m[0]);
     for (const d of found) expect(allowed.has(d), `a duration the code does not hold: ${d}`).toBe(true);
-    // the privacy text never states a duration for the report row or the notice form email
+    // the privacy text states no end date for the report row itself, and 365 days for the notifier data of the public form
     const report = COMMUNITY_PRIVACY_SECTIONS.flatMap((s) => s.paragraphs).filter((p) => /public form|The report itself/.test(p)).join(' ');
     expect(report).toContain('we have not set an end date for it');
-    expect(report).toContain('These details are kept with the notice.');
+    expect(report).toContain('Your name, your email address and that code are erased 365 days after the notice is closed, unless a legal hold applies.');
   });
   it('the terms give the ages of the decision of 2026-12-13: 13 and 14 with a parent, 15 and over, nothing under 13', () => {
     const text = COMMUNITY_TERMS_SECTIONS.flatMap((s) => s.paragraphs).join(' ');

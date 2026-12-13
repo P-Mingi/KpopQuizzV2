@@ -14,7 +14,7 @@ export const COURT_LINE = 'You can also go to court in your country.';
 export const APPEAL_WINDOW_LINE = 'Appeal within 6 months';
 /** CM-1b MOD3: the decision was the site owner's, so nobody outranks the owner and the owner reviews it again. */
 export const OWNER_DECISION_LINE = 'The site owner took this decision. The owner reviews your appeal again, within 7 days.';
-export const RETENTION_LINE = 'Visible only to you. Kept 6 months for your appeal, then wiped.';
+export const RETENTION_LINE = 'Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided.';
 
 export type PartKey = 'what' | 'why' | 'facts' | 'how' | 'content' | 'options';
 
@@ -70,7 +70,7 @@ export function whatLine(a: CmNotice['what'][number], n: CmNotice): string | nul
     case 'hide':
       return 'Removed.';
     case 'delete':
-      return 'Removed. The text will be deleted after the 6 months of the appeal window.';
+      return 'Removed. The text will be deleted after the 6 months of the appeal window, or once an open appeal is decided.';
     case 'warn':
       return 'This is a warning. Nothing else changes.';
     case 'mute':

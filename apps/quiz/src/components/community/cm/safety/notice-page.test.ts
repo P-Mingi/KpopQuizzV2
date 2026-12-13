@@ -27,7 +27,7 @@ describe('S21 notice page: the eight states', () => {
     expect(t).toContain('Your message said that a member was dating someone.');
     expect(t).toContain('A moderator decided.');
     expect(t).toContain("[a message about a member's private life]");
-    expect(t).toContain('Visible only to you. Kept 6 months for your appeal, then wiped.');
+    expect(t).toContain('Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided.');
     expect(t).toContain('Appeal within 6 months, until 23 May 2027.');
     expect(t).toContain('You can also go to court in your country.');
     expect(t).toContain('Questions? Read the rules or contact us.');

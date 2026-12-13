@@ -1,9 +1,9 @@
 // CM-1b MOD4 and MOD5: the privacy text of the community, one module for the three sites (templates: names.ts). DRAFT for counsel: docs/community/LEGAL-DRAFTS.md holds every
 // paragraph below word for word, and a test fails if one is missing there. The pages show it only when communityOn() is true; with the flag off the pages are today's.
 // Every duration is read from the SQL of docs/pending-migrations/community (the source file and line of each one is in the report of lane CMC):
-//   messages 365 days and edit histories 30 days: C05-growth.sql cm_daily; hidden message text 183 days: C04-safety.sql cm_mod_apply and C05-growth.sql cm_daily;
+//   messages 365 days and edit histories 30 days: C05-growth.sql cm_daily; hidden text of messages, posts and comments 183 days (wipe_at): C04-safety.sql cm_mod_apply and C05-growth.sql cm_daily, with the open appeal and legal hold exceptions; notifier name, email and ip_hash 365 days after closing: C05-growth.sql cm_daily;
 //   reports, sanctions, appeals, moderation log, filter records, counters, requests, applications: C05-growth.sql cm_daily; deletion: C07-deletion.sql and lib/passport/deletion/policy.ts.
-// A duration the code does not hold is not written here (the report itself, the email of the public notice form).
+// A duration the code does not hold is not written here (the report row itself: reason and details have no end date).
 
 import type { LegalSection } from './names';
 
@@ -25,7 +25,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
       'Other people who can read a space see what you write there, with your username and your avatar. Your email address, your birth month and your age group are not shown to other people.',
       'A post can be shown by search engines only if a moderator features it, its author is 18 or older, and the author agreed to it for that post. No post by someone under 18 is shown there.',
       'If you report something while you are signed in, the report keeps a link to your account.',
-      'If you send a notice with the public form, we keep what you wrote in it: your explanation, your name and your email address if you gave them, and a code made from your network address and the day, which we use to limit abuse. We do not keep the network address itself. We use your email address only to confirm that we got your notice and to tell you our decision. These details are kept with the notice.',
+      'If you send a notice with the public form, we keep what you wrote in it: your explanation, your name and your email address if you gave them, and a code made from your network address and the day, which we use to limit abuse. We do not keep the network address itself. We use your email address only to confirm that we got your notice and to tell you our decision. Your name, your email address and that code are erased 365 days after the notice is closed, unless a legal hold applies.',
     ],
   },
   {
@@ -49,9 +49,9 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: [
       'Chat messages are deleted 365 days after they were sent, unless a message is pinned or under a legal hold.',
       'When you delete a message, a post or a comment yourself, its text is erased at once, and an empty line stays so that the conversation keeps its order. Posts and comments stay until you delete them or your account is deleted.',
-      'When a moderator hides a chat message, its text is erased 183 days later, which is the time you have to appeal. The text of a post or a comment that a moderator hid is kept, hidden from other people, until it is deleted or your account is deleted.',
+      'When a moderator hides a chat message, a post or a comment, its text is erased 183 days later, which is the time you have to appeal. If an appeal is still open then, the text stays until the appeal is decided and is then erased. Text under a legal hold is not erased.',
       'The history of the edits of a message or a post is deleted 30 days after each edit.',
-      'A report keeps a copy of the content it is about. The copy is erased 365 days after the report is closed, unless a legal hold applies. Deleting an account does not remove it. A report you made, or that names you, loses its link to your account when your account is deleted. The report itself, with its reason and its details, is kept, and we have not set an end date for it.',
+      'A report keeps a copy of the content it is about. The copy is erased 365 days after the report is closed, unless a legal hold applies. Deleting an account does not remove it. A report you made, or that names you, loses its link to your account when your account is deleted. A notice sent with the public form also loses the name, the email address and the network code of the person who sent it 365 days after it is closed, unless a legal hold applies. The report itself, with its reason and its details, is kept, and we have not set an end date for it.',
       'A sanction (a mute or a ban) is deleted 730 days after it ends. A ban with no end date stays while it applies. An appeal is deleted 730 days after you sent it.',
       'The moderation log is deleted 730 days after each entry, unless a sanction, an appeal or a GIF block still refers to it. It is not erased when an account is deleted: the person it names then no longer has an account.',
       'The records of our filter are deleted after 30 days. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.',

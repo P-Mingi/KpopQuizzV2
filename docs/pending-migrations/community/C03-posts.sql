@@ -20,6 +20,7 @@
 -- Verify: select has_function_privilege('authenticated', 'public.cm_post_create(uuid,bigint,text,text,text,jsonb,text,text,jsonb,smallint,boolean,jsonb,text,text,integer)', 'execute'), has_function_privilege('anon', 'public.cm_board(bigint,text,text,text,text,text,integer)', 'execute');   expect f, t
 -- Verify: select count(*) from public.cm_posts;   expect 0
 -- Verify: inside a rolled-back block, cm_post_create with 4 top-level gif nodes raises cm:gif_limit, and an insert into cm_comments with gif = '{"p":"klipy","id":"a1","w":200,"h":200,"url":"https://x"}' raises cm_comments_gif_shape   (docs/pending-migrations/community/tests/t05-gifs.sql)
+-- Verify: select count(*) from information_schema.columns where table_schema = 'public' and table_name in ('cm_posts', 'cm_comments') and column_name = 'wipe_at';   expect 2 (CM-1b RET: the hide time of 183 days, set by C04, read by cm_daily of C05)
 -- Undo:   C03-posts.rollback.sql (refused while a post or a comment exists)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -86,6 +87,8 @@ begin
   end if;
   -- R-C-1: the series a Lounge post talks about (a database that ran an earlier C03 gets the column here).
   alter table public.cm_posts add column if not exists series_group_id integer;
+  -- CM-1b RET: when moderation hides a post its text is wiped 183 days later (cm_daily), unless an appeal is still open; a restore clears it.
+  alter table public.cm_posts add column if not exists wipe_at timestamptz;
   if to_regclass('public.series') is not null and not exists (select 1 from pg_constraint where conname = 'cm_posts_series_group_id_fkey' and conrelid = 'public.cm_posts'::regclass) then
     alter table public.cm_posts add constraint cm_posts_series_group_id_fkey foreign key (series_group_id) references public.series(group_id) on delete set null;
   end if;
@@ -127,6 +130,7 @@ begin
       moderation jsonb
     );
   end if;
+  alter table public.cm_comments add column if not exists wipe_at timestamptz; -- CM-1b RET: same as cm_posts.wipe_at
   create index if not exists cm_comments_post_idx on public.cm_comments (post_id, created_at);
   create index if not exists cm_comments_parent_idx on public.cm_comments (parent_id);
   create index if not exists cm_comments_author_idx on public.cm_comments (author_id, created_at desc);

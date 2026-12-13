@@ -137,7 +137,7 @@ _Dit que le signalement d'une personne connectée garde un lien vers son compte.
 
 _Dit ce que garde le formulaire de notification publique (explication, nom et courriel facultatifs, empreinte de l'adresse réseau, pas l'adresse). Aucune durée dans le code : voir point ouvert 3._
 
-> If you send a notice with the public form, we keep what you wrote in it: your explanation, your name and your email address if you gave them, and a code made from your network address and the day, which we use to limit abuse. We do not keep the network address itself. We use your email address only to confirm that we got your notice and to tell you our decision. These details are kept with the notice.
+> If you send a notice with the public form, we keep what you wrote in it: your explanation, your name and your email address if you gave them, and a code made from your network address and the day, which we use to limit abuse. We do not keep the network address itself. We use your email address only to confirm that we got your notice and to tell you our decision. Your name, your email address and that code are erased 365 days after the notice is closed, unless a legal hold applies.
 
 #### The community: your age
 
@@ -185,7 +185,7 @@ _Suppression par la personne : texte effacé aussitôt ; posts et commentaires g
 
 _Message masqué par un modérateur : texte effacé 183 jours après (C04-safety.sql ligne 576, C05-growth.sql ligne 739) ; post ou commentaire masqué : gardé (point ouvert 2)._
 
-> When a moderator hides a chat message, its text is erased 183 days later, which is the time you have to appeal. The text of a post or a comment that a moderator hid is kept, hidden from other people, until it is deleted or your account is deleted.
+> When a moderator hides a chat message, a post or a comment, its text is erased 183 days later, which is the time you have to appeal. If an appeal is still open then, the text stays until the appeal is decided and is then erased. Text under a legal hold is not erased.
 
 _Historique des modifications : 30 jours (C05-growth.sql lignes 742 et 743)._
 
@@ -193,7 +193,7 @@ _Historique des modifications : 30 jours (C05-growth.sql lignes 742 et 743)._
 
 _Signalements : copie vidée 365 jours après la clôture (C05-growth.sql ligne 747) ; la ligne elle-même sans durée (points ouverts 3 et 4)._
 
-> A report keeps a copy of the content it is about. The copy is erased 365 days after the report is closed, unless a legal hold applies. Deleting an account does not remove it. A report you made, or that names you, loses its link to your account when your account is deleted. The report itself, with its reason and its details, is kept, and we have not set an end date for it.
+> A report keeps a copy of the content it is about. The copy is erased 365 days after the report is closed, unless a legal hold applies. Deleting an account does not remove it. A report you made, or that names you, loses its link to your account when your account is deleted. A notice sent with the public form also loses the name, the email address and the network code of the person who sent it 365 days after it is closed, unless a legal hold applies. The report itself, with its reason and its details, is kept, and we have not set an end date for it.
 
 _Sanctions : 730 jours après la fin ; appels : 730 jours (C05-growth.sql lignes 749 et 750)._
 

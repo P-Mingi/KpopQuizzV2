@@ -586,10 +586,10 @@ begin
         if v_cm.status = 'visible' then
           update public.cm_posts set comment_count = greatest(0, comment_count - 1) where id = v_cm.post_id;
         end if;
-        update public.cm_comments set status = 'hidden', moderation = v_mod where id = v_cm.id;
+        update public.cm_comments set status = 'hidden', moderation = v_mod, wipe_at = now() + interval '183 days' where id = v_cm.id;
       end if;
     elsif p_target_type = 'post' then
-      update public.cm_posts set status = 'hidden', moderation = v_mod, indexable = false, pinned_at = null, featured_at = null, featured_by = null where id = p_target_id::bigint;
+      update public.cm_posts set status = 'hidden', moderation = v_mod, wipe_at = now() + interval '183 days', indexable = false, pinned_at = null, featured_at = null, featured_by = null where id = p_target_id::bigint;
     end if;
 
   elsif p_action in ('restore', 'approve') then
@@ -606,7 +606,7 @@ begin
       select * into v_cm from public.cm_comments where id = p_target_id::bigint;
       if found then
         v_was_held := v_cm.status = 'held';
-        update public.cm_comments set status = 'visible', moderation = null where id = v_cm.id;
+        update public.cm_comments set status = 'visible', moderation = null, wipe_at = null where id = v_cm.id;
         update public.cm_posts set comment_count = comment_count + 1 where id = v_cm.post_id;
         if v_was_held and v_cm.author_id is not null then perform public.cm_c04_touch(v_cm.space_id, v_cm.author_id, 'message'); end if;
       end if;
@@ -614,7 +614,7 @@ begin
       select * into v_post from public.cm_posts where id = p_target_id::bigint;
       if found then
         v_was_held := v_post.status = 'held';
-        update public.cm_posts set status = 'visible', moderation = null where id = v_post.id;
+        update public.cm_posts set status = 'visible', moderation = null, wipe_at = null where id = v_post.id;
         if v_was_held and v_post.author_id is not null then perform public.cm_c04_touch(v_post.space_id, v_post.author_id, 'post'); end if;
       end if;
     end if;

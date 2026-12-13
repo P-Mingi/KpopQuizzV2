@@ -33,7 +33,7 @@ export interface NoticePartView {
   lines: string[];
   /** The "Why" part links the rule to /community/rules#r2. */
   ruleHref: string | null;
-  /** "Visible only to you. Kept 6 months for your appeal, then wiped." */
+  /** "Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided." */
   retention: string | null;
 }
 
