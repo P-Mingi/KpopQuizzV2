@@ -42,16 +42,18 @@ Limites : serveur de développement, navigateur sans carte graphique, pas de vra
 - Cinq noms longs coupés sur les petites cartes (Manon Bannerman, Sophia Laforteza, Daniela Avanzini, Megan Skiendiel, Girls' Generation). 443 noms mesurés ensuite, aucun coupé.
 - Cote et nombre d'éditions écrits deux fois, bande sombre sur l'écran de fin.
 - Bouton des shards trop petit au doigt (36 px, maintenant plus de 44) et deux textes gris trop pâles (lobby, page de la carte). Ces trois défauts existent en production.
+- Sur un iPhone très ancien (Safari avant 15.4), aucun paquet ne pouvait s'ouvrir : la clé envoyée était toujours refusée. Défaut de production aussi.
 
 ## 4. Les contrôles
 
 | Contrôle | Résultat |
 |---|---|
 | Types (tsc) | propre |
-| Suite complète | 851 fichiers, 14 344 tests réussis, 4 sautés, 0 échec |
+| Suite complète | 851 fichiers, 14 344 tests réussis, 4 sautés, 0 échec. Après la toute dernière correction (la clé des vieux iPhone) : types, 907 tests des cartes et les 3 builds relancés, tous verts |
 | Builds hub, anime, kpop | réussis, aucun avertissement "whole project was traced" |
 | `check:routes`, `check:docs-secrets` | réussis |
 | Parcours joueur dans un navigateur (démo, 1 paquet, 5 paquets, paquet du jour, Golden, Gold, Full Art, Reveal all, sets, classement, recyclage) | 14 réussis, 1 sauté (aucune carte à fabriquer dans l'exemple) |
+| Moteur de Safari (WebKit 26.6), taille iPhone : lobby, classeur, carte, dos, ouvertures Full Art, Gold, Era et Holo | même rendu que Chrome, aucune erreur de page |
 | Accessibilité : 44 px, focus, noms, mouvement réduit | 15 sur 15 |
 | Rien ne dépasse, de 360 à 1920 px, et l'ouverture sur 13 tailles d'écran | 19 sur 19 |
 | Pubs KpopCards, avec un faux Google | 26 sur 26 |
