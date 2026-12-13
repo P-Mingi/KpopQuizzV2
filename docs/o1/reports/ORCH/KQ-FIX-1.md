@@ -69,7 +69,7 @@ Correction : le message de P5 dit "No __o1_kpop_tree__ snapshot changes". C'est 
 
 **P6. Limite de parties et temps impossibles.**
 - 30 parties par 10 min par joueur, 300 par adresse, au moins 1 s par question. [Verifie] `apps/quiz/src/lib/quiz/play-guard.ts:19-22`, `apps/quiz/src/app/api/quiz/[id]/play/route.ts:76`
-- Métrique (o1-dev) : 20 des 28 parties chronométrées sont sous 1 s par question (71,4 %, des tests de dev). Elles ne seraient plus enregistrées. Le top 10 du hall of fame change sur 3 des 20 quiz les plus joués. [Verifie]
+- Métrique (o1-dev) : 20 des 28 parties chronométrées sont sous 1 s par question (71,4 %, des tests de dev). Leur temps passerait à null : la partie compte toujours, mais elle sort du hall of fame. Le top 10 du hall of fame change sur 3 des 20 quiz les plus joués. [Verifie] `apps/quiz/src/lib/quiz/play-guard.ts:45`, `apps/quiz/src/app/api/quiz/[id]/play/route.ts:80`
 - Le compteur vit par instance (Fluid réutilise les instances) : c'est un frein aux rafales, pas un quota exact. [Verifie] en-tête de play-guard.ts
 - La clé par adresse a besoin de `NET_IP_HASH_SALT` sur kpopquiz, déjà lu par beacon et report. [Suppose] la variable existe
 
