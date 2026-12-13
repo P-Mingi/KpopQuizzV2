@@ -68,6 +68,8 @@ export const RULES: readonly RuleDef[] = [
   shadow('doxxing_ip', 'doxxing'),
   shadow('scam_term', 'scam'),
   shadow('scam_payment', 'scam'),
+  shadow('scam_credential', 'scam'),
+  shadow('sexual_idol_emoji', 'sexual_idol'),
   shadow('rumour_term', 'rumour'),
 ];
 

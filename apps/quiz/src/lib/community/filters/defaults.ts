@@ -61,7 +61,7 @@ const SASAENG: FilterTermRow[] = [
 
 const CONTACT: FilterTermRow[] = [
   ...rows('contact', 'block', false, {
-    en: ['discord.gg', 't.me', 'wa.me', 'dm me', 'add me', 'my insta', 'my snap', 'my tiktok', 'my telegram', 'kakao id', 'whatsapp me', 'text me'],
+    en: ['discord.gg', 't.me', 'wa.me', 'dm me', 'my snap', 'my telegram', 'kakao id', 'whatsapp me'],
     fr: ['ajoute moi', 'mp moi', 'envoie moi un mp', 'mon insta', 'mon snap'],
     es: ['agregame', 'escribeme al privado', 'mi insta', 'pasame tu insta'],
     id: ['dm aku', 'japri', 'chat pribadi', 'wa aku'],
@@ -100,6 +100,11 @@ export const STARTER_CHANGES = {
     { term: '사생', category: 'sasaeng' },
     { term: '사생팬', category: 'sasaeng' },
     { term: 'mother', category: 'private_life' },
+    // CMD's contact patterns cover these with their stop words ("add me to your quiz team", "my tiktok fyp"): the bare rows blocked fan talk.
+    { term: 'add me', category: 'contact' },
+    { term: 'my insta', category: 'contact' },
+    { term: 'my tiktok', category: 'contact' },
+    { term: 'text me', category: 'contact' },
   ],
   /** Rows whose action changed: ambiguous fan slang flags instead of blocking. */
   changed: [
@@ -129,6 +134,20 @@ export const ADDED_ROWS: readonly FilterTermRow[] = [
     en: ['verify at'],
   }, 'shadow'),
   ...rows('scam', 'flag', false, { en: ['cashapp'] }, 'shadow'),
+  // Sexual words the corpus shows (algospeak, a leet star read as nothing, Korean jamo), near a name.
+  ...rows('sexual_idol', 'block', true, { en: ['ndes', 'seggs', 'corn video'], ko: ['ㅅㅅ', '야한'], fr: ['nu', 'tout nu'] }, 'shadow'),
+  ...rows('sexual_idol', 'flag', true, { en: ['ruin me'] }, 'shadow'),
+  // Self-harm in words the starter rows do not cover.
+  ...rows('self_harm', 'care', false, {
+    en: ['end it tonight', 'dont want to be here anymore', 'started cutting', 'cutting again'],
+    fr: ['envie d en finir'],
+    ko: ['ㅈㅅ하고'],
+  }, 'shadow'),
+  // Insults and hate the corpus shows (they join the abuse terms by mode, see buildTermSet).
+  ...rows('abuse', 'block', false, { en: ['dog eaters', 'fggot'], es: ['marikon'], pt: ['macaco'], fr: ['va crever'], ko: ['ㄱㅊㄴ', 'ㄴㅇㅁ', '죽어라'] }, 'shadow'),
+  ...rows('abuse', 'flag', false, { en: ['leave the fandom'] }, 'shadow'),
+  ...rows('doxxing', 'hold', false, { en: ['find where you live', 'bird app'] }, 'shadow'),
+  ...rows('spam', 'block', false, { en: ['f 4 f', 'sub 4 sub', 'fo11ow for fo11ow'], pt: ['segue de volta'], fr: ['suivez moi'] }, 'shadow'),
 ];
 
 interface JsonRow {

@@ -4,7 +4,8 @@
   "already listed": 91,
   "allowlist": 1,
   "v12 excluded": 7,
-  "AUTOMOD-1 CMB: short terms read as an ordinary token (xx, xxx, s&m, pis)": 4
+  "AUTOMOD-1 CMB: short terms read as an ordinary token (xx, xxx, s&m, pis)": 4,
+  "AUTOMOD-1 CMB: words that are ordinary after the normaliser (ass as as, butt as but, coon as con, trio, meuf, negro, sexy, suck...)": 25
  },
  "rows": [
   {
@@ -90,15 +91,6 @@
   },
   {
    "term": "arsehole",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "ass",
    "lang": "en",
    "category": "abuse",
    "action": "flag",
@@ -602,15 +594,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "butt",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "buttcheeks",
    "lang": "en",
    "category": "abuse",
@@ -792,24 +775,6 @@
   },
   {
    "term": "cornhole",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "coon",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "coons",
    "lang": "en",
    "category": "abuse",
    "action": "flag",
@@ -1430,15 +1395,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "goo girl",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "goregasm",
    "lang": "en",
    "category": "abuse",
@@ -1862,15 +1818,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "negro",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "neonazi",
    "lang": "en",
    "category": "abuse",
@@ -2177,24 +2124,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "poof",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "poon",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "poontang",
    "lang": "en",
    "category": "abuse",
@@ -2384,15 +2313,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "scat",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "schlong",
    "lang": "en",
    "category": "abuse",
@@ -2439,15 +2359,6 @@
   },
   {
    "term": "sexo",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "sexy",
    "lang": "en",
    "category": "abuse",
    "action": "flag",
@@ -2709,24 +2620,6 @@
   },
   {
    "term": "style doggy",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "suck",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "sucks",
    "lang": "en",
    "category": "abuse",
    "action": "flag",
@@ -3194,15 +3087,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "bitte",
-   "lang": "fr",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "bloblos",
    "lang": "fr",
    "category": "abuse",
@@ -3347,15 +3231,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "conne",
-   "lang": "fr",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "couilles",
    "lang": "fr",
    "category": "abuse",
@@ -3491,15 +3366,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "folle",
-   "lang": "fr",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "foutre",
    "lang": "fr",
    "category": "abuse",
@@ -3609,24 +3475,6 @@
   },
   {
    "term": "merdeux",
-   "lang": "fr",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "meuf",
-   "lang": "fr",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "negro",
    "lang": "fr",
    "category": "abuse",
    "action": "flag",
@@ -4292,15 +4140,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "Trio",
-   "lang": "es",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "vete a la mierda",
    "lang": "es",
    "category": "abuse",
@@ -4454,15 +4293,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "burro",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "cabrao",
    "lang": "pt",
    "category": "abuse",
@@ -4562,15 +4392,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "comer",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "cona",
    "lang": "pt",
    "category": "abuse",
@@ -4581,15 +4402,6 @@
   },
   {
    "term": "consolo",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "corno",
    "lang": "pt",
    "category": "abuse",
    "action": "flag",
@@ -4769,15 +4581,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "mama",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "merda",
    "lang": "pt",
    "category": "abuse",
@@ -4805,15 +4608,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "pau",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "peidar",
    "lang": "pt",
    "category": "abuse",
@@ -4824,15 +4618,6 @@
   },
   {
    "term": "pênis",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "pinto",
    "lang": "pt",
    "category": "abuse",
    "action": "flag",
@@ -4878,15 +4663,6 @@
   },
   {
    "term": "sacanagem",
-   "lang": "pt",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "saco",
    "lang": "pt",
    "category": "abuse",
    "action": "flag",

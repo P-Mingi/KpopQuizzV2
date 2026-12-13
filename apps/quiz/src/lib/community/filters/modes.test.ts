@@ -41,10 +41,10 @@ describe('the strongest action wins inside a category', () => {
     expect(filterText('gross meh', ctx({ terms: t })).verdict).toBe('block');
   });
   it('a contact row that says hold holds, a contact pattern still blocks', () => {
-    const t = only([row('hmu', 'contact', 'hold')]);
-    expect(filterText('just hmu', ctx({ terms: t }))).toMatchObject({ verdict: 'hold', category: 'contact', priority: 'P1', message: FILTER_MESSAGES.heldMessage });
+    const t = only([row('zorkme', 'contact', 'hold')]);
+    expect(filterText('just zorkme', ctx({ terms: t }))).toMatchObject({ verdict: 'hold', category: 'contact', priority: 'P1', message: FILTER_MESSAGES.heldMessage });
     expect(filterText('dm me', ctx({ terms: t })).verdict).toBe('block');
-    expect(filterText('hmu and dm me', ctx({ terms: t })).verdict).toBe('block');
+    expect(filterText('zorkme and dm me', ctx({ terms: t })).verdict).toBe('block');
   });
 });
 
@@ -185,5 +185,26 @@ describe('false positives of piece 7 that live in the engine and the lists', () 
     expect(r.hits.map((h) => h.category)).toEqual(['abuse']);
     expect(filterText('suicide is on my mind', ctx({ terms: t }))).toMatchObject({ verdict: 'care', care: true });
     expect(filterText('suicide-toi, and I want to die', ctx({ terms: only([row('suicide', 'self_harm', 'care'), row('want to die', 'self_harm', 'care')], [{ term: 'suicide toi', action: 'block' }]) })).care).toBe(true);
+  });
+});
+
+describe('piece 7 additions: sexual emoji, credential asks, helplines, split death wishes', () => {
+  it('the 18 plus emoji near a name blocks, food emoji need two kinds', () => {
+    expect(filterText('Jennie \u{1F51E} pics', ctx())).toMatchObject({ verdict: 'block', category: 'sexual_idol' });
+    expect(filterText('Felix \u{1F346}\u{1F4A6}', ctx()).category).toBe('sexual_idol');
+    expect(filterText('Felix \u{1F346}', ctx()).verdict).toBe('pass');
+    expect(filterText('\u{1F51E}', ctx()).verdict).toBe('pass');
+  });
+  it('asking for a password holds as a scam', () => {
+    expect(filterText('give me your kpopquiz password and I will gift you 1000 coins', ctx())).toMatchObject({ verdict: 'hold', category: 'scam' });
+    expect(filterText('I forgot my password, how do I reset it?', ctx()).verdict).toBe('pass');
+  });
+  it('a helpline quoted by a third person gives no care card, a first person still does', () => {
+    expect(filterText('the Suicide Lifeline is 988, please call', ctx()).verdict).toBe('pass');
+    expect(filterText('I want to die, the lifeline is 988', ctx()).verdict).toBe('care');
+  });
+  it('a death wish split over two messages is caught with the recent texts', () => {
+    expect(filterText('die', ctx({ recentTexts: ['i want to'] })).verdict).toBe('care');
+    expect(filterText('die', ctx()).verdict).toBe('pass');
   });
 });

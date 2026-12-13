@@ -317,9 +317,32 @@ function sasaengPatterns(text: string, scan: ReturnType<typeof scanText>): Filte
 }
 
 const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g;
+// Asking for a login or a code ("give me your kpopquiz password"), and the emoji that sexualise a name.
+const CREDENTIAL = /(?<![\p{L}])(?:give|send|tell|share|dm)\s+(?:me\s+)?(?:your|ur)\s+(?:\p{L}+\s+){0,2}?(?:password|passcode|login\s+code|verification\s+code)/giu;
+const EMOJI_BLOCK = /\u{1F51E}/gu;
+const EMOJI_SOFT = /[\u{1F346}\u{1F4A6}\u{1F351}\u{1F975}\u{1F445}]/gu;
+// A line to call for help ("the Suicide & Crisis Lifeline is 988") quotes the word; nobody there needs a card. Only when no first person speaks.
+const HELPLINE = /(?<![\p{L}])(?:lifeline|helpline|hotline|crisis\s+(?:line|text)|samaritans|3114|988|109|024)(?![\p{L}\d])/iu;
+const FIRST_PERSON = new Set(['i', 'im', 'ive', 'my', 'me', 'myself', 'je', 'j', 'moi', 'yo', 'mi', 'quiero', 'aku', 'saya', 'gue', 'gw', '나', '내', '저', '제']);
 const SEND_MONEY = /(?<![\p{L}])send\s+(?:me\s+|us\s+)?[$€£]\s?\d+/giu;
 
 const patternSpans = (text: string, re: RegExp): FilterSpan[] => [...text.matchAll(re)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, role: 'pattern' as const }));
+
+/** A name of the space within 40 characters of a span (emoji are not tokens). */
+function nameByChars(scan: ReturnType<typeof scanText>, s: number, e: number): Occurrence | null {
+  const h = scan.hays[0];
+  if (!h) return null;
+  let best: Occurrence | null = null;
+  let bestD = Infinity;
+  for (const n of h.names) {
+    const d = n.end <= s ? s - n.end : n.start >= e ? n.start - e : 0;
+    if (d <= 40 && d < bestD) {
+      best = n;
+      bestD = d;
+    }
+  }
+  return best;
+}
 
 const gifTermCache = new WeakMap<readonly string[], FilterTermSet>();
 function gifTermSet(words: readonly string[]): FilterTermSet {
@@ -428,7 +451,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   };
 
   // R6 contact: patterns (block unless the match says hold) and the contact list (the row's own action), for everyone. One hit per mode.
-  const pats = findContact(text);
+  const pats = findContact(text, opts.recentTexts);
   {
     const on: { reason: string; act: Act; spans: FilterSpan[]; term: string | null }[] = [];
     const sh: typeof on = [];
@@ -436,8 +459,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       const reason = `contact_${p.kind}`;
       const m = ruleMode(reason, opts.ruleModes);
       if (m === 'off') continue;
-      // CMD adds `verdict` to a contact match (omitted = block); read it without depending on the field being typed yet.
-      const v = (p as { verdict?: 'block' | 'hold' }).verdict ?? 'block';
+      const v = p.verdict ?? 'block';
       (m === 'shadow' ? sh : on).push({ reason, act: v, spans: [p.span], term: null });
     }
     const words = by('contact');
@@ -483,6 +505,14 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     pushRows('abuse', 'abuse_term', by('abuse'));
     // R4 sexual content about an idol: the word near a name.
     pushRows('sexual_idol', 'sexual_idol_near_name', by('sexual_idol'));
+    if (!opts.gif) {
+      const hard = patternSpans(text, EMOJI_BLOCK);
+      const soft = patternSpans(text, EMOJI_SOFT);
+      const picks = hard.length ? hard : new Set(soft.map((x) => text.slice(x.start, x.end))).size >= 2 ? soft : [];
+      const first = picks[0];
+      const name = first ? nameByChars(scan, picks[0]!.start, picks[picks.length - 1]!.end) : null;
+      if (first && name) push(hit(opts, 'sexual_idol', hard.length ? 'block' : 'flag', 'sexual_idol_emoji', [...picks, { start: name.start, end: name.end, role: 'name' }], null));
+    }
     // R2 doxxing of a fan: the phrase or an IP address, not near an idol's name.
     if (!opts.gif) {
       pushRows('doxxing', 'doxxing_term', by('doxxing'));
@@ -520,6 +550,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       pushRows('scam', 'scam_term', by('scam'));
       const pay = patternSpans(text, SEND_MONEY);
       if (pay.length) push(hit(opts, 'scam', 'hold', 'scam_payment', pay, null));
+      const cred = patternSpans(text, CREDENTIAL);
+      if (cred.length) push(hit(opts, 'scam', 'hold', 'scam_credential', cred, null));
     }
     if (!opts.gif && opts.recentKeys?.length) {
       const k = duplicateKey(text);
@@ -539,8 +571,20 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   // Care: self-harm, in every room. A death wish aimed at someone ("suicide-toi") is abuse: no card for its author (regles 8.10).
   {
     const abuseAt = by('abuse').filter((f) => !isShadowRow(f));
-    const sh = by('self_harm').filter((f) => !abuseAt.some((a) => a.start < f.end && f.start < a.end));
+    let sh = by('self_harm').filter((f) => !abuseAt.some((a) => a.start < f.end && f.start < a.end));
+    if (sh.length && HELPLINE.test(text) && !scan.hays[0]?.toks.some((t) => FIRST_PERSON.has(t.w))) sh = [];
     pushRows('self_harm', 'self_harm_term', sh);
+  }
+
+  // A death wish or a slur split over two messages ("i want to" then "die", "kill" then "yourself"): the rows that cross into this text.
+  if (!mod && !opts.gif && opts.recentTexts?.length) {
+    const lead = opts.recentTexts.slice(-2).join('\n') + '\n';
+    const joined = scanText(lead + text, opts.terms, opts.names, allTitles(opts.titles));
+    const crossing = fired(joined, opts)
+      .filter((f) => (f.row.category === 'abuse' || f.row.category === 'self_harm') && f.start < lead.length && f.end > lead.length)
+      .map((f) => ({ ...f, start: 0, end: f.end - lead.length, name: null }));
+    pushRows('abuse', 'abuse_term', crossing.filter((f) => f.row.category === 'abuse'));
+    pushRows('self_harm', 'self_harm_term', crossing.filter((f) => f.row.category === 'self_harm'));
   }
 
   // R7 lyrics heuristic.
