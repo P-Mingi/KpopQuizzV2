@@ -9,6 +9,11 @@ import type { ReportReason } from '@/lib/community/types';
 
 export const DETAILS_MAX = 500;
 
+/** MOD12: fans of 13 and 14 (`under_15`) may report, so the button stays for them; under 13 (`under_13`) cannot, and a guest has the public form. */
+export function canReport(ageLock: 'none' | 'under_13' | 'under_15' | null | undefined): boolean {
+  return ageLock !== 'under_13';
+}
+
 export type ReportTarget = ReportBody['target_type'];
 
 export type ReportPhase = 'pick' | 'sending' | 'sent' | 'already' | 'paused' | 'error' | 'offline' | 'signedout';

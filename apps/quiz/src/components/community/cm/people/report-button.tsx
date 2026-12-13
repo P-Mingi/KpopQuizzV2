@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
 
+import { canReport } from '../safety/report-model';
 import { ReportSheet } from '../safety/report-sheet';
 import { useCmViewer } from '../viewer';
 
@@ -15,6 +16,8 @@ import type { ReportTarget } from '../safety/report-model';
 export function ReportButton({ targetType, targetId, spaceId, className, context }: { targetType: ReportTarget; targetId: string | number; spaceId?: number; className?: string; context?: ReportContext }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const v = useCmViewer();
+  // MOD12: a fan of 13 or 14 sees and uses the button (read only does not mean mute); a fan under 13 does not see it.
+  if (v.status === 'in' && !canReport(v.me.age_lock)) return <></>;
   return (
     <>
       <UxButton variant="quiet" size="sm" className={className} onClick={() => setOpen(true)}>Report</UxButton>
