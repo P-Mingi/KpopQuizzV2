@@ -18,17 +18,22 @@ export interface CommunityEntry {
   request: { target: string; name: string; votes: number; goal: number } | null;
 }
 
+/** An entry point shows only for a space fans can really walk into: status open AND access open. An invite-only beta space says "This space is in beta" (CM-1b UX1). */
+export function entryOpen(s: { status: string; access: string }): boolean {
+  return s.status === 'open' && s.access === 'open';
+}
+
 export async function communityEntry(site: SiteId, groupSlug: string, groupName: string): Promise<CommunityEntry | null> {
   if (!communityOn()) return null;
   try {
     const rpc = cmAnon();
     const own = await rpc.call('cm_get_space', { p_site: site, p_slug: groupSlug });
-    if (own && own.space.status === 'open') {
+    if (own && entryOpen(own.space)) {
       const s = own.space;
       return { space: { id: s.id, slug: s.slug, name: s.name, label: spaceLabel(s), word: fandomWord(s), lounge: false, members: memberLabel(s.member_count) }, request: null };
     }
     const lounge = await rpc.call('cm_get_space', { p_site: site, p_slug: 'lounge' });
-    if (!lounge || lounge.space.status !== 'open') return null;
+    if (!lounge || !entryOpen(lounge.space)) return null;
     const board = await rpc.call('cm_request_board', { p_site: site });
     const row = board.rows.find((r) => r.target === groupSlug && r.status !== 'open');
     const { REQUEST_GOAL } = await import('../request-goals');
