@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
 import { expect, test } from '@playwright/test';
+import { requireEach } from './run-mode';
 
 // The owner console of the community (/admin/community, boards S29 to S32), flags on, against o1-dev. Written, not run by lane D.
 //  - Anyone who is not a listed admin at aal2 gets the 404 of the admin lock, never a 401, 403 or redirect, on the page and on its API.
@@ -27,7 +28,7 @@ test.describe('community console: not an admin', () => {
 });
 
 test.describe('community console: the owner at aal2', () => {
-  test.skip(!OWNER || !fs.existsSync(OWNER), 'CM_OWNER_STORAGE (owner session saved after the TOTP step) is not set');
+  requireEach(test, !OWNER || !fs.existsSync(OWNER), 'CM_OWNER_STORAGE (owner session saved after the TOTP step) is not set');
   test.use({ storageState: OWNER || undefined });
 
   test('Spaces lists the sites and the wizard opens', async ({ page }) => {

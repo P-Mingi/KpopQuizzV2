@@ -5,7 +5,7 @@
 import { legalEmail, legalLaunchGate, legalPlaceholders, legalPrivacyUrl, lt } from '@/lib/site/hub/legal';
 import { robotsFor } from '@/lib/site/indexing';
 import { LEGAL, legalIsComplete } from '@/lib/legal-notice';
-import { SITE_ID } from '@/lib/site/registry';
+import { SITE, SITE_ID } from '@/lib/site/registry';
 
 import type { Metadata } from 'next';
 
@@ -21,6 +21,20 @@ export const metadata: Metadata = {
   robots: { index: legalIsComplete(), follow: true },
   alternates: { canonical: '/legal' },
 };
+
+// CM-1b MOD6: the single point of contact of articles 11 and 12 of the Digital Services Act. Shown on the three sites whatever the community flags say (the duty is the site's already).
+// It reuses the mailbox the page already publishes under Publisher.
+function DsaContact({ site, email }: { site: string; email: string }): React.ReactElement {
+  return (
+    <>
+      <h2 className={H2} id="dsa-contact">Point of contact (Digital Services Act)</h2>
+      <p className={P}>
+        {site} has one point of contact for the authorities of the Member States, the European Commission and the European Board for Digital Services (article 11 of the Digital Services Act, Regulation (EU) 2022/2065),
+        and for the people who use the service (article 12). It is the email address given above: <a href={`mailto:${email}`} className={LINK}>{email}</a>. You can write to us in English or in French.
+      </p>
+    </>
+  );
+}
 
 function KpopLegal(): React.ReactElement {
   return (
@@ -51,6 +65,8 @@ function KpopLegal(): React.ReactElement {
         <li>{LEGAL.host.address}</li>
         <li>Phone: {LEGAL.host.phone}</li>
       </ul>
+
+      <DsaContact site={LEGAL.site} email={LEGAL.email} />
 
       <h2 className={H2}>Personal data</h2>
       <p className={P}>
@@ -106,6 +122,8 @@ function NetworkLegal(): React.ReactElement {
         <li>{lt('legal.host.address')}</li>
         <li>{lt('legal.host.phoneLabel')} {lt('legal.host.phone')}</li>
       </ul>
+
+      <DsaContact site={SITE.brand.name} email={email} />
 
       <h2 className={H2}>{lt('legal.data.title')}</h2>
       <p className={P}>

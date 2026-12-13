@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { precondition } from './run-mode';
+
 import type { Page } from '@playwright/test';
 
 // S37 /community/report: the public notice form (no sign-in). Flags on (NET_COMMUNITY, NEXT_PUBLIC_NET_COMMUNITY); a flag-off build answers 404 and the
@@ -10,7 +12,7 @@ const PATH = '/community/report';
 
 async function open(page: Page): Promise<void> {
   const res = await page.goto(PATH);
-  test.skip(!res || res.status() === 404, 'the community flag is off on this build (404)');
+  precondition(test, !res || res.status() === 404, 'the community flag is off on this build (404)');
   await expect(page.getByRole('heading', { level: 1, name: 'Report content to us' })).toBeVisible();
 }
 
@@ -79,7 +81,7 @@ test.describe('public notice form', () => {
 
   test('?url= fills the link only for a link of our three sites', async ({ page }) => {
     const res = await page.goto(`${PATH}?url=${encodeURIComponent('https://kpopquiz.org/community/s/bts/posts/1')}`);
-    test.skip(!res || res.status() === 404, 'the community flag is off on this build (404)');
+    precondition(test, !res || res.status() === 404, 'the community flag is off on this build (404)');
     await expect(page.getByLabel('Link to the content')).toHaveValue('https://kpopquiz.org/community/s/bts/posts/1');
     await page.goto(`${PATH}?url=${encodeURIComponent('https://evil.example/x')}`);
     await expect(page.getByLabel('Link to the content')).toHaveValue('');

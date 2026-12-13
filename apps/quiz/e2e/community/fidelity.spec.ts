@@ -4,10 +4,11 @@
 import { expect, open, PATHS, setTheme, SPACE, test, THEMES } from './helpers';
 import { runAxe } from '../ux-v1/helpers/a11y';
 import { horizontalOverflow, waitHydrated } from '../ux-v1/helpers/setup-page';
+import { precondition } from './run-mode';
 
 test.describe('fidelity round (guest)', () => {
   test('the Lounge overview answers 200 (item 1), an unknown path is the plain 404 (item 14)', async ({ page }) => {
-    test.skip(!(await open(page, '/community/lounge')), 'the Lounge is not served here');
+    precondition(test, !(await open(page, '/community/lounge')), 'the Lounge is not served here');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const res = await page.goto('/community/this-space-does-not-exist-x', { waitUntil: 'domcontentloaded' });
     expect(res?.status()).toBe(404);
@@ -15,7 +16,7 @@ test.describe('fidelity round (guest)', () => {
   });
 
   test('the board: the Posting panel is drawn and a guest Write opens the sign-in sheet (item 20)', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.board)), 'board not served');
+    precondition(test, !(await open(page, PATHS.board)), 'board not served');
     await waitHydrated(page);
     await expect(page.getByTestId('posting-panel')).toContainText(/^Posting in /);
     await expect(page.getByTestId('posting-panel').getByRole('link', { name: 'Read the rules' })).toBeVisible();
@@ -28,10 +29,10 @@ test.describe('fidelity round (guest)', () => {
   });
 
   test('requests: Search a group narrows the list, the votes line is printed (item 21)', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.requests)), 'requests not served');
+    precondition(test, !(await open(page, PATHS.requests)), 'requests not served');
     await waitHydrated(page);
     const box = page.getByRole('searchbox', { name: 'Search a group' });
-    test.skip((await box.count()) === 0, 'no request list in the seed');
+    precondition(test, (await box.count()) === 0, 'no request list in the seed');
     await expect(page.getByTestId('votes-left')).toBeVisible();
     const before = await page.getByTestId('request-row').count();
     await box.fill('zzzz-no-such-group');
@@ -45,18 +46,18 @@ test.describe('fidelity round (guest)', () => {
     for (const [name, path] of [['board', PATHS.board], ['requests', PATHS.requests], ['overview', PATHS.space]] as const) {
       test(`${name} ${theme}: axe clean, no overflow`, async ({ page }) => {
         await setTheme(page, theme);
-        test.skip(!(await open(page, path)), `${path} is not served here`);
+        precondition(test, !(await open(page, path)), `${path} is not served here`);
         await waitHydrated(page);
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
         const found = await runAxe(page);
-        test.skip(found === null, 'axe is not installed on this machine');
+        precondition(test, found === null, 'axe is not installed on this machine');
         expect((found ?? []).filter((f) => f.impact === 'serious' || f.impact === 'critical'), JSON.stringify(found)).toEqual([]);
       });
     }
   }
 
   test(`a space page names the space with its label (item 8): ${SPACE}`, async ({ page }) => {
-    test.skip(!(await open(page, PATHS.space)), 'space not served');
+    precondition(test, !(await open(page, PATHS.space)), 'space not served');
     await waitHydrated(page);
     await expect(page.getByRole('button', { name: /^Join .* space$/ }).first()).toBeVisible();
   });

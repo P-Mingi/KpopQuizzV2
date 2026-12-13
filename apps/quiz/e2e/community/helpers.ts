@@ -1,6 +1,7 @@
 // COMMUNITY-1, lane C (CMC): shared pieces of the community specs. They run against o1-dev in S3 (PLAYWRIGHT_BASE_URL), on a build with
 // NET_COMMUNITY and NEXT_PUBLIC_NET_COMMUNITY on, after the SQL is applied and the cast of plan 14.1 is seeded. Guest and read-only
 // specs run anywhere the space exists; every spec that WRITES runs only with COMMUNITY_E2E_WRITES=1 and a signed-in storage state.
+// COMMUNITY_E2E=1 marks a community run: a missing precondition (flag, session, seeded row, axe) then FAILS instead of skipping (run-mode.ts, CM-1b REG3).
 // Only the invented handles of plan 14.1 and `mingi` appear. Never a real handle, never an email.
 import fs from 'node:fs';
 
