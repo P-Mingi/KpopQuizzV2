@@ -33,7 +33,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: [
       'When you first join the community we ask for your month and year of birth, not your day. You give it once, and it covers {sites}. We keep it in a private record, and from it we work out an age group: under 13, 13 or 14, 15 to 17, or 18 and over. The group changes by itself as you get older.',
       'We use the age group to decide who can take part in the community (15 and over), who can be a moderator or show a bio on the profile card (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).',
-      'We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. We keep your account and your birth month, so that the community can open when you turn 15.',
+      'We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. You can still report content that breaks the rules. We keep your account and your birth month, so that the community can open when you turn 15.',
     ],
   },
   {
@@ -41,6 +41,9 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
     paragraphs: [
       'When a moderator acts on your content or your account, we record the action: who acted, on what, which rule, the reason we show you, and whether a filter or a person decided. Moderators can also write private notes about a member, which the member does not see.',
       'When our filter holds or refuses a message, we record your account, the category and the time. We do not record the words.',
+      'Our filter also keeps a decision log. For each decision it records the rule, its category, whether the text was refused, held or flagged, where it happened, your account, the time and the place of the matched words in the text. It never records the text itself. An entry is deleted 730 days after the decision, unless a legal hold applies.',
+      'When our filter refuses a text that may put a child at risk, a person must read it, so we keep a copy of that text and of your last messages in the same room, as evidence. This copy is kept under a legal hold, and we have not set an end date for it.',
+      'Our filter decides by automated means. It compares what you write with lists of words and patterns of text. A person reads every appeal.',
       'If you appeal, we keep your appeal, who reviewed it and the answer.',
     ],
   },
@@ -54,7 +57,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
       'A report keeps a copy of the content it is about. The copy is erased 365 days after the report is closed, unless a legal hold applies. Deleting an account does not remove it. A report you made, or that names you, loses its link to your account when your account is deleted. A notice sent with the public form also loses the name, the email address and the network code of the person who sent it 365 days after it is closed, unless a legal hold applies. The report itself, with its reason and its details, is kept, and we have not set an end date for it.',
       'A sanction (a mute or a ban) is deleted 730 days after it ends. A ban with no end date stays while it applies. An appeal is deleted 730 days after you sent it.',
       'The moderation log is deleted 730 days after each entry, unless a sanction, an appeal or a GIF block still refers to it. It is not erased when an account is deleted: the person it names then no longer has an account.',
-      'The records of our filter are deleted after 30 days. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.',
+      'The short filter records described above (account, category and time) are deleted after 30 days, and the decision log has its own period, given above. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.',
       'A request to open a space is deleted 365 days after it was made. A declined application to become a moderator is deleted 183 days after the decision.',
       'Your month and year of birth, your age group and the rest of your community profile are kept while your account exists, and they are deleted with it.',
       'When you delete your account, you have 7 days to change your mind, as the section on leaving a site explains. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.',
