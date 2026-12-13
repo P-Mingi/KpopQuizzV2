@@ -53,5 +53,7 @@ export function eventShort(name: string): string {
 /** The font size of a card name, as a share of the card width, by its length (the prototype's nf). */
 export function nameSize(name: string): number {
   const l = name.length;
-  return l <= 7 ? 13 : l <= 9 ? 11.5 : l <= 11 ? 10 : 8.6;
+  return l <= 7 ? 13 : l <= 9 ? 11.5 : l <= 11 ? 10 : l <= 17 ? 8.6 : 150 / l;
 }
+/** From this length a name does not fit on a small card at the common size: it takes the narrow cut and a size that follows its length (cards-face.css, .kb-long). */
+export const LONG_NAME = 14;

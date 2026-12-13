@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 import { layoutV7, summaryGeom, takeoverScale } from '@/lib/cards/opening-plan-v7';
 
+import { faceVars, longClass } from './card-face';
+
 const read = (p: string): string => readFileSync(join(__dirname, p), 'utf8');
 const face = read('../../styles/cards/cards-face.css');
 const opening = read('../../styles/cards/cards-opening-v7.css');
@@ -94,5 +96,19 @@ describe('the last screen follows W1: the headline, the ladder, the totals, the 
     expect(src.indexOf('Open another (')).toBeLessThan(src.indexOf('>Done</button>'));
     expect(src).toMatch(/stockLeft > 0 \? <button type="button" className="v7-btn-primary"/);
     expect(src).toContain("t.kind !== 'best'");
+  });
+});
+
+describe('a long name stays whole on a small card', () => {
+  it('carries its length from 14 letters, and the three sizes of container read it', () => {
+    const c = { a: '#000', b: '#111', c: '#222' };
+    expect(faceVars(c, 50, 30, 'Manon Bannerman')).toMatchObject({ '--nl': 15 });
+    expect(faceVars(c, 50, 30, 'Song Eun-seok')).not.toHaveProperty('--nl');
+    expect(longClass("Girls' Generation")).toBe(' kb-long');
+    for (const q of ['kbc (max-width:149px)', 'kbp2 (max-width:298px)', 'kbp3 (max-width:447px)']) expect(face).toContain(`@container ${q}{.bvc .kb-long .kb-name{`);
+  });
+  it('the lines under the buttons come in with them, not before', () => {
+    expect(rule(opening, '.v7-sum-extra')).toContain('opacity:0');
+    expect(read('v7-engine.tsx')).toContain("['.sum-extra', 3]");
   });
 });

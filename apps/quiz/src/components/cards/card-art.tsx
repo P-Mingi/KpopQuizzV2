@@ -9,7 +9,7 @@ import '@/styles/cards/cards-face.css';
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
 import { faceOf } from './card-face-ext';
-import { EditionFace, eraYear, faceVars, plateMeta } from './card-face';
+import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
 import { eventShort, monogram, paletteFor } from '@/lib/cards/ui-palette';
 
 import type { Rarity } from '@/lib/cards/types';
@@ -180,7 +180,7 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
   const half = card.part === 1 || card.part === 2 || card.part === 3;
   return (
     <div
-      className={`card kb-card r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''} ${className}`.trim()}
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''} ${className}`.trim()}
       style={faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
     >
       <EditionFace
@@ -261,7 +261,7 @@ export function PanoFront({ pano, className = '' }: { pano: SlimPano; className?
   const p = paletteFor(pano.entity);
   const art: FaceArt = pano.img ? { photo: () => <><i className="c-bg" /><PanoPhoto pano={pano} /></> } : { photo: () => null, drawn: <><i className="c-bg" /><span className="c-mono">{monogram(pano.name)}</span></> };
   return (
-    <div className={`card kb-card pano pano-${pano.parts} r-${pano.rarity} ed-${pano.edition} k-group ${className}`.trim()} style={{ ...faceVars(p, pano.fx, pano.fy, pano.name), '--np': pano.parts } as Vars} data-pano={pano.p}>
+    <div className={`card kb-card${longClass(pano.name)} pano pano-${pano.parts} r-${pano.rarity} ed-${pano.edition} k-group ${className}`.trim()} style={{ ...faceVars(p, pano.fx, pano.fy, pano.name), '--np': pano.parts } as Vars} data-pano={pano.p}>
       <EditionFace
         rarity={pano.rarity} fx={pano.fx} fy={pano.fy} art={art} pano chip={<span className="c-kind"><span className="kw">Panorama</span></span>}
         year={pano.rarity === 'SR' ? eraYear({ photoYear: null, debutYear: pano.debutYear }) : null}

@@ -8,7 +8,7 @@ import { paletteFor } from '@/lib/cards/ui-palette';
 import { VARIANT_LABEL, factFor, quizFor } from '@/lib/kpopcards/new-types-data';
 
 import { artOf } from './card-art';
-import { EditionFace, eraYear, faceVars } from './card-face';
+import { EditionFace, eraYear, faceVars, longClass } from './card-face';
 
 import type { FaceArt } from './card-face';
 import type { CardFaceProps } from './card-face-ext';
@@ -57,7 +57,7 @@ export function TypesFace({ card, className, numberLine, missing }: CardFaceProp
   const base = artOf(card);
   const art: FaceArt = note ? { photo: () => null, drawn: <><i className="c-bg" /><ArtBody card={card} missing={missing === true} /></> } : base;
   return (
-    <div className={`card kb-card r-${card.rarity} ed-${card.edition} k-${card.kind} kcu-types kcu-t-${v}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={faceVars(p, card.fx, card.fy, card.name)} data-variant={v} data-fx={card.fx} data-fy={card.fy}>
+    <div className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind} kcu-types kcu-t-${v}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={faceVars(p, card.fx, card.fy, card.name)} data-variant={v} data-fx={card.fx} data-fy={card.fy}>
       <EditionFace
         rarity={card.rarity} fx={card.fx} fy={card.fy} art={art} missing={missing === true} chip={<span className="kcu-t-sticker">{VARIANT_LABEL[v]}</span>}
         year={card.rarity === 'SR' ? eraYear(card) : null}

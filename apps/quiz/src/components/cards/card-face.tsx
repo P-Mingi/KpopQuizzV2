@@ -5,7 +5,7 @@
 // same CSS (styles/cards/cards-face.css) draws a card, a half of a group photo and a panorama. The light is three numbers written by card-light.ts on the
 // layers marked `kb-mv` only. A layer that moves reads them in transform or opacity only.
 import { RARITY_LABEL } from '@/lib/cards/rules';
-import { eventShort, monogram, nameSize } from '@/lib/cards/ui-palette';
+import { LONG_NAME, eventShort, monogram, nameSize } from '@/lib/cards/ui-palette';
 import { SOLOIST } from '@/lib/cards/ui-model';
 
 import { HOLO, MODEL, ellipseIn, fullArtMasks, maskStyle, roundRectSvg, safeWash } from './face-masks';
@@ -203,8 +203,10 @@ export function EditionFace({ rarity: r, fx, fy, art, text, chip, year = null, m
 
 /** The inline variables a card carries: its palette, the focal point of its photo and the size of its name. */
 export function faceVars(base: { a: string; b: string; c: string }, fx: number, fy: number, name: string): Vars {
-  return { '--a': base.a, '--b': base.b, '--c': base.c, '--fx': `${fx}%`, '--fy': `${fy}%`, '--nf': nameSize(name) };
+  return { '--a': base.a, '--b': base.b, '--c': base.c, '--fx': `${fx}%`, '--fy': `${fy}%`, '--nf': nameSize(name), ...(name.length >= LONG_NAME ? { '--nl': name.length } : {}) };
 }
+/** The class of a card whose name is long ("Manon Bannerman"): on a small card the whole name must still be there. */
+export const longClass = (name: string): string => (name.length >= LONG_NAME ? ' kb-long' : '');
 
 /** The meta line of the plate for an idol, as card-art printed it: "Group · 2018". */
 export function plateMeta(card: Pick<SlimCard, 'kind' | 'group' | 'debutYear' | 'endYear' | 'sub'>): string {

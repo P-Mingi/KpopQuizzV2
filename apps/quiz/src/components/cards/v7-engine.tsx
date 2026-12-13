@@ -1172,7 +1172,7 @@ export class Engine {
   sumTextIn(): void {
     const red = this.rm;
     const t0 = this.G.sumT0;
-    ([['.sum-title', 0], ['.sum-tot', 1], ['.sum-act', 2]] as const).forEach(([s, k]) => {
+    ([['.sum-title', 0], ['.sum-tot', 1], ['.sum-act', 2], ['.sum-extra', 3]] as const).forEach(([s, k]) => {
       const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null;
       if (!n) return;
       if (red) this.fade(n, 1, RM_FADE);
@@ -1191,7 +1191,7 @@ export class Engine {
     const tx = target.left + target.width / 2;
     const ty = target.top + target.height / 2;
     const items = this.o.multi ? ((this.R.mcs ?? []) as { b: HTMLElement }[]).map((m) => m.b) : this.summaryNodes.map((s) => s.b);
-    ['.sum-act', '.sum-tot', '.sum-title'].forEach((s) => { const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null; if (n) this.fade(n, 0, RM_FADE); });
+    ['.sum-extra', '.sum-act', '.sum-tot', '.sum-title'].forEach((s) => { const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null; if (n) this.fade(n, 0, RM_FADE); });
     this.n.app.querySelectorAll('.v7-sum-cone,.v7-sum-pool').forEach((n) => this.fade(n, 0, RM_FADE));
     this.fade(this.n.rays, 0, RM_FADE);
     const per = this.o.multi ? 14 : 70;
