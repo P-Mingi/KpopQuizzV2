@@ -46,7 +46,7 @@ const WMA = ['stray-kids', 'bts', 'g-i-dle', 'le-sserafim'].map((g) => whichMemb
 describe('nav model, V12 pages', () => {
   it('the fixtures are the real paths', () => {
     expect(LANDINGS).toEqual(['/guess-the-kpop-song', '/fr/blind-test-kpop', '/es/adivina-la-cancion-kpop', '/id/tebak-lagu-kpop']);
-    expect(NAME_ALL).toHaveLength(17);
+    expect(NAME_ALL).toHaveLength(22); // 17 + the 5 groups of KQ-FIX-1 P10
     expect(NAME_ALL).toContain('/stray-kids-name-all-members');
     expect(WMA[0]).toBe('/which-stray-kids-member-are-you');
     expect(BRIDGE_PATH).toBe('/kpop-demon-hunters-quiz');

@@ -15,16 +15,38 @@
 // members for one more group, `nct`, but those 9 rows are the NCT 127 line-up under
 // the NCT group: "name all 9 NCT members" would be wrong, so it has no page (report
 // G6, owner decision 1).
+//
+// KQ-FIX-1 P10 (2026-12-13): ILLIT, CORTIS, KATSEYE, BABYMONSTER and Hearts2Hearts come from their sourced
+// line-ups, not from a production read: Wikidata (P527 "has part", no end time) and the group's English
+// Wikipedia article agree on every member, both read on 2026-12-13. Production held fewer active rows, so
+// docs/pending-migrations/KQ-FIX-1-P10.sql (owner) adds the missing ones. Until a group's active count
+// equals its line-up below, its page stays a 404 (SOURCED_LINEUP_GROUPS): never "Name all 4 ILLIT members".
+// Three of them have a member under 18 (rulebook 6.2, stage role only), so these five tables add stage names
+// and their Hangul only, never a birth name (KATSEYE: the database holds full names, all six are adults), and
+// their pages say "Stage names and Hangul" (STAGE_NAMES_ONLY).
 
 export const NAME_ALL_GROUPS = [
   'bts', 'blackpink', 'stray-kids', 'twice', 'aespa', 'newjeans', 'seventeen', 'exo',
   'g-i-dle', 'ive', 'le-sserafim', 'red-velvet', 'ateez', 'enhypen', 'txt', 'itzy', 'shinee',
+  'illit', 'cortis', 'katseye', 'babymonster', 'hearts2hearts',
 ] as const;
 
 export type NameAllGroupSlug = (typeof NAME_ALL_GROUPS)[number];
 
 export function isNameAllGroup(slug: string): slug is NameAllGroupSlug {
   return (NAME_ALL_GROUPS as readonly string[]).includes(slug);
+}
+
+/** KQ-FIX-1 P10: the groups whose page needs the database line-up to match their table below, member for member in count. */
+export const SOURCED_LINEUP_GROUPS: ReadonlySet<string> = new Set<NameAllGroupSlug>(['illit', 'cortis', 'katseye', 'babymonster', 'hearts2hearts']);
+
+/** KQ-FIX-1 P10: the groups whose table accepts stage names and their Hangul only (no birth name). */
+export const STAGE_NAMES_ONLY: ReadonlySet<string> = SOURCED_LINEUP_GROUPS;
+
+/** The sourced member count of a SOURCED_LINEUP_GROUPS group (its table's rows), or null for the others. */
+export function sourcedLineupSize(slug: string): number | null {
+  if (!SOURCED_LINEUP_GROUPS.has(slug) || !isNameAllGroup(slug)) return null;
+  return Object.keys(NAME_ALL_SPELLINGS[slug]).length;
 }
 
 export const NAME_ALL_SPELLINGS: Record<NameAllGroupSlug, Record<string, string[]>> = {
@@ -170,5 +192,49 @@ export const NAME_ALL_SPELLINGS: Record<NameAllGroupSlug, Record<string, string[
     Key: ['Kibum', 'Kim Kibum', '키', '기범', '김기범'],
     Minho: ['Choi Minho', '민호', '최민호'],
     Taemin: ['Lee Taemin', '태민', '이태민'],
+  },
+  // KQ-FIX-1 P10: stage names in the Wikipedia order, the Hangul of the Wikidata Korean label when it is the
+  // stage name, and one common romanization. CORTIS: the Wikidata Korean labels of Juhoon, Seonghyeon and Keonho
+  // are full birth names, so their Hangul is the stage name the Korean Wikipedia article gives (rev 42948286).
+  illit: {
+    Yunah: ['Yuna', '윤아'],
+    Minju: ['민주'],
+    Moka: ['모카'],
+    Wonhee: ['원희'],
+    Iroha: ['이로하'],
+  },
+  cortis: {
+    James: ['제임스'],
+    Juhoon: ['주훈'],
+    Martin: ['마틴'],
+    Seonghyeon: ['성현'],
+    Keonho: ['건호'],
+  },
+  katseye: {
+    'Daniela Avanzini': ['Daniela', '다니엘라'],
+    'Lara Raj': ['Lara', '라라'],
+    'Manon Bannerman': ['Manon', '마농'],
+    'Megan Skiendiel': ['Megan', '메간'],
+    'Sophia Laforteza': ['Sophia', '소피아'],
+    'Yoonchae Jeung': ['Yoonchae', '윤채'],
+  },
+  babymonster: {
+    Ruka: ['루카'],
+    Pharita: ['파리타'],
+    Asa: ['아사'],
+    Ahyeon: ['Ahyun', '아현'],
+    Rami: ['라미'],
+    Rora: ['로라'],
+    Chiquita: ['치키타'],
+  },
+  hearts2hearts: {
+    Carmen: ['카르멘'],
+    Jiwoo: ['지우'],
+    Yuha: ['유하'],
+    Stella: ['스텔라'],
+    Juun: ['Jueun', '주은'],
+    'A-na': ['에이나'],
+    Ian: ['이안'],
+    'Ye-on': ['예온'],
   },
 };

@@ -32,6 +32,15 @@ interface PageProps {
 
 const SITE = 'https://kpopquiz.org';
 
+// KQ-FIX-1 P10: a group whose table holds stage names and their Hangul only (lib/name-all/spellings.ts
+// STAGE_NAMES_ONLY) says exactly that. The other pages pass no words and keep the components' own.
+const STAGE_GAME_WORDS = {
+  member: 'member', members: 'members', host: 'kpopquiz.org', origin: SITE, acceptedIntro: 'Stage names and Hangul both count',
+} as const;
+const STAGE_ABOUT_WORDS = {
+  member: 'member', members: 'members', topic: 'group', brand: 'KpopQuiz', acceptedAbout: 'Stage names and Hangul are both accepted',
+} as const;
+
 async function load(slug: string): Promise<NameAllSet | null> {
   if (!isUxV12()) return null;
   return getNameAllSet(slug);
@@ -42,7 +51,7 @@ function titleOf(set: NameAllSet): string {
 }
 
 function descriptionOf(set: NameAllSet): string {
-  return `Can you name all ${set.members.length} ${set.group.name} members before the clock runs out? ${ROUND_SECONDS} seconds, type each name and press Enter. Stage names, real names and Hangul all count.`;
+  return `Can you name all ${set.members.length} ${set.group.name} members before the clock runs out? ${ROUND_SECONDS} seconds, type each name and press Enter. ${set.stageNamesOnly ? 'Stage names and Hangul both count.' : 'Stage names, real names and Hangul all count.'}`;
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
@@ -99,8 +108,16 @@ export default async function NameAllPage({ params }: PageProps): Promise<React.
         members={set.members}
         stats={stats}
         path={prettyPath(set.group.slug)}
+        {...(set.stageNamesOnly ? { words: STAGE_GAME_WORDS } : {})}
       />
-      <NameAllAbout set={set} stats={stats} wmaSlugs={wma} blindtestSlugs={(bt.value ?? []).map((g) => g.slug)} names={names} />
+      <NameAllAbout
+        set={set}
+        stats={stats}
+        wmaSlugs={wma}
+        blindtestSlugs={(bt.value ?? []).map((g) => g.slug)}
+        names={names}
+        {...(set.stageNamesOnly ? { words: STAGE_ABOUT_WORDS } : {})}
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumb) }} />
     </UxPage>
   );

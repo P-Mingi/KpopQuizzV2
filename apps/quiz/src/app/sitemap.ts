@@ -177,7 +177,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
     : [];
 
-  // V12 (flag only, requests G6 R2 and G5 R2): the 17 Name them all pages, the KPop
+  // V12 (flag only, requests G6 R2 and G5 R2): the Name them all pages, the KPop
   // Demon Hunters bridge quiz and one Which member are you page per group with a
   // profile set. Pretty URLs only, never /name-all/* or /personality/*. No lastmod:
   // these pages have no real edit date to report. Flag off: no read runs, no entry.

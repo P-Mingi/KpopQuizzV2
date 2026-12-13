@@ -6,8 +6,8 @@ import { prettyPath } from '@/lib/name-all/round';
 import { whichMemberPath } from '@/lib/personality/view';
 
 describe('demand gate', () => {
-  it('demotes exactly the variant pages of the 2026-11-09 export, of SEO-2A and of the owner decision of SEO-3', () => {
-    expect(Object.fromEntries(Object.entries(DEMAND_DEMOTED).map(([k, v]) => [k, v.length]))).toEqual({ 'bt-group': 80, 'name-all': 15, 'which-member': 11 });
+  it('demotes exactly the variant pages of the 2026-11-09 export, of SEO-2A, of the owner decision of SEO-3 and the new pages of KQ-FIX-1 P10', () => {
+    expect(Object.fromEntries(Object.entries(DEMAND_DEMOTED).map(([k, v]) => [k, v.length]))).toEqual({ 'bt-group': 80, 'name-all': 15 + 5, 'which-member': 11 });
     for (const [template, slugs] of Object.entries(DEMAND_DEMOTED)) {
       expect(new Set(slugs).size, template).toBe(slugs.length);
       for (const s of slugs) expect(isDemoted(template as 'bt-group', s), `${template} ${s}`).toBe(true);
@@ -18,6 +18,18 @@ describe('demand gate', () => {
     expect(isDemoted('bt-group', 'babymonster')).toBe(false);
     expect(demandRobots('name-all', 'twice')).toEqual({});
     expect(isDemotedPath('/blindtest/group-babymonster')).toBe(false);
+  });
+
+  // KQ-FIX-1 P10 (2026-12-13): a new Name them all page has no impression yet (rulebook 1.2 and 1.3): it starts demoted.
+  it('KQ-FIX-1 P10: the five new Name them all pages start noindex,follow and out of the sitemap', () => {
+    for (const s of ['illit', 'cortis', 'katseye', 'babymonster', 'hearts2hearts']) {
+      expect(isDemoted('name-all', s), s).toBe(true);
+      expect(demandRobots('name-all', s)).toEqual({ robots: { index: false, follow: true } });
+      expect(isDemotedPath(prettyPath(s)), s).toBe(true);
+    }
+    // the two pages the owner kept stay indexable
+    expect(isDemoted('name-all', 'twice')).toBe(false);
+    expect(isDemoted('name-all', 'ive')).toBe(false);
   });
 
   // SEO-3 (owner, 2026-12-09, A7-05): of the 37 variant pages with 1 or more clicks and under 300 impressions in 3 months

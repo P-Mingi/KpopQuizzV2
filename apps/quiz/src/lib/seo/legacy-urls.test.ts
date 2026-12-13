@@ -57,6 +57,9 @@ const SEEDED_GROUP_GAMES: Array<[string, string | 410]> = [
   ['name-all-itzy', '/itzy-name-all-members'],
   ['name-all-gidle', '/g-i-dle-name-all-members'],
   ['name-all-shinee', '/shinee-name-all-members'],
+  // KQ-FIX-1 P10: BABYMONSTER has a page now. The one URL of this family with clicks still goes to the hub first
+  // (CLICKED_LEGACY_REDIRECTS, owner 2026-11-09, pinned in the "retired URLs with clicks" block below).
+  ['name-all-babymonster', '/babymonster-name-all-members'],
   // No page: NCT has none (owner decision, lib/name-all/spellings.ts), the others never had one.
   ['name-all-nct-127', 410],
   ['name-all-nct-dream', 410],
@@ -64,7 +67,6 @@ const SEEDED_GROUP_GAMES: Array<[string, string | 410]> = [
   ['name-all-got7', 410],
   ['name-all-mamamoo', 410],
   ['name-all-treasure', 410],
-  ['name-all-babymonster', 410],
 ];
 const SEEDED_OTHER_GAMES = [
   'name-all-4th-gen-groups', 'name-all-3rd-gen-groups', 'name-all-2nd-gen-groups', 'name-all-4th-gen-gg',
