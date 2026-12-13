@@ -208,7 +208,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     // SEO-2 A3-07: the home shows the daily games of the day, so it changes with them: its lastmod is the date of the games (the same date as their own rows), none when no game answers.
     const home: SitemapEntry = live?.date ? { ...homeRow, lastModified: new Date(`${live.date}T00:05:00Z`) } : homeRow;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
-    // COMMUNITY-1: /community/rules is indexable on every site (nothing unless NET_COMMUNITY_INDEXING is on).
+    // COMMUNITY-1: /community/rules (hub copy) and the featured posts (nothing unless NET_COMMUNITY_INDEXING is on; CM-1b REG2).
     const community = await communitySitemapEntries('hub');
     return [
       home,
