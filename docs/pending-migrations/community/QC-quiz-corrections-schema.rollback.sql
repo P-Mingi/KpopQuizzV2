@@ -1,4 +1,5 @@
 -- QC-quiz-corrections-schema.rollback.sql: rollback of QC-quiz-corrections-schema.sql (and of the old quiz-corrections-schema.sql, which wrote
+-- Note: the inline validate below is kept on purpose (a rare emergency path); it also works when C06v-validate.sql never ran.
 -- the same definitions before C06). OWNER-GATED, like the file it undoes.
 -- It drops public.quiz_correction_requests, deletes the quiz_correction notifications (the CHECK
 -- without this file does not allow them), and takes its own value and its own lines out of the CHECK and of
@@ -31,7 +32,7 @@ begin
     end if;
   end if;
 
-  select pg_get_constraintdef(oid) into v_def from pg_constraint
+  select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') into v_def from pg_constraint
   where conrelid = 'public.creator_notifications'::regclass and conname = 'creator_notifications_type_check';
   if v_def = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''quiz_correction''::text])))' then
     v_cm := false;
