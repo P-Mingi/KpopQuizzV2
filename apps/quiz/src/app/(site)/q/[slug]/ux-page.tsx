@@ -114,7 +114,8 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
     commentCount: a.social.comments,
     keepPlaying: a.related
       .filter((r) => r.group_slug === quiz.group_slug)
-      .slice(0, 2)
+      // KQ-FIX-1 P5: the next one (the button under the score) and 2 more for Keep playing.
+      .slice(0, 3)
       .map((r) => ({ slug: r.slug, title: r.title, quizType: r.quiz_type, difficulty: r.difficulty, plays: r.play_count, photo: quizGroupPhoto(site, r.group_slug) ?? r.cover_image_url ?? quizFallbackCover(site, r.group_slug) })),
     playlist,
     // SEO Mission 2: a level-result quiz (the Team "BTS ARMY level test"); null for every other quiz.

@@ -226,6 +226,9 @@
 .p4-xpline .ux-lnk { font-size: 15px; }
 .p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.6; margin-top: 16px; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */
+.p4-next { display: grid; justify-items: center; gap: 8px; margin-top: 28px; text-align: center; }
+.p4-next .ux-rs { overflow-wrap: anywhere; }
 .p4-resact { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
 .p4-likeb { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ux-edge); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ux-ink); transition: all .2s var(--ux-spring); }
 /* the EXISTS Discord line + Brag (C2-003), in the v11 ink: legacy #5865F2 text is under AA on dark */

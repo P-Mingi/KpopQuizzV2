@@ -172,9 +172,13 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const line = rankLine(standing);
   const chipScore = standing?.signedIn && typeof standing.bestScore === 'number' ? `${standing.bestScore}/${maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}` : `${result.score}/${max}`;
 
-  // On a daily run the daily ending carries the primary share; Play again is demoted to a ghost button (audit 01 P1-5).
-  const shareBtn = <UxButton key="share" variant={isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
-  const againBtn = <UxButton key="again" variant={isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
+  // KQ-FIX-1 P5: the next quiz of the same group is the filled button under the score; Play again then Share follow as
+  // ghost buttons. Without a next quiz the old rule stands: on a daily run the daily ending carries the primary share and
+  // Play again is a ghost button (audit 01 P1-5); otherwise the primary button goes by score.
+  const nextFirst = Boolean(first);
+  const shareBtn = <UxButton key="share" variant={nextFirst || isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
+  const againBtn = <UxButton key="again" variant={nextFirst || isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
+  const nextLabel = isCategoryGroup(quiz.groupSlug) ? 'Next quiz' : `Next ${quiz.groupName} quiz`;
 
   return (
     <div className="ux-stage p4-res-in" data-standing={standingDone ? (line ? 'rank' : 'none') : undefined}>
@@ -247,10 +251,56 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {isDailyRun ? <DailyDone quiz={quiz} questions={result.questions} answers={result.answers} score={result.score} max={max} /> : null}
 
+      {/* KQ-FIX-1 P5: "Next {group} quiz" first, its title under it (same group). On a daily run the daily ending above
+          keeps the one primary button, so this one is a ghost button there. */}
+      {first ? (
+        <div className="p4-next" data-testid="p4-next">
+          <UxButton href={`/q/${first.slug}`} variant={isDailyRun ? 'ghost' : 'primary'} size="lg" icon="play" block>{nextLabel}</UxButton>
+          <span className="ux-rs">{first.title}</span>
+        </div>
+      ) : null}
+
       <div className="p4-resact">
-        {isDailyRun || good ? [shareBtn, againBtn] : [againBtn, shareBtn]}
+        {nextFirst ? [againBtn, shareBtn] : isDailyRun || good ? [shareBtn, againBtn] : [againBtn, shareBtn]}
         <P4LikePill quizId={quiz.id} initial={quiz.likeCount} />
       </div>
+
+      <section className="ux-sec p4-keep" aria-labelledby="p4-keep-h">
+        <SectionHeader id="p4-keep-h" title="Keep playing" icon="play" action={{ href: `/${quiz.groupSlug}-quiz`, label: `All ${quiz.groupName} quizzes` }} />
+        {/* KQ-FIX-1 P5: the other quizzes of the same group first (the next one is the button above). */}
+        {rest.length > 0 ? (
+          <div className="ux-rows">
+            {rest.map((q) => (
+              <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
+                <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
+                <span className="ux-row-grow">
+                  <span className="ux-rt">{q.title}</span>
+                  <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty} · {formatCount(q.plays)} plays</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {/* Audit 01 P0-3, after the group (KQ-FIX-1 P5): the quiz of the day (then the daily blindtest once it is played), until played on this browser. Not on a daily run: the ending above has it. */}
+        {isDailyRun ? null : <DailyKeepRow />}
+        {/* P5 (CR-025), links 2 and 13: the daily game, under the quiz of the day. Only when the quiz page gave it. */}
+        {quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}
+        {quiz.cardsBridge ? <div className="ux-rows"><QuizEndCards href={quiz.cardsBridge.href} /></div> : null}
+        {QuizTalkEntry && quiz.communityEntry ? <QuizTalkEntry entry={quiz.communityEntry} quizTitle={quiz.title} score={result.score} max={max} playId={extras.playId} returnTo={`/q/${quiz.slug}`} /> : null}
+        <div className="ux-rows">
+          {SITE.features.blindTest ? (
+            <Link className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
+              <span className="ux-thumb is-bt"><Icon name="music" /></span>
+              <span className="ux-row-grow">
+                <span className="ux-rt">{quiz.playlist ? `${quiz.groupName} blindtest` : SITE.id === 'kpop' ? 'K-pop blindtest' : 'Blindtest'}</span>
+                <span className="ux-rs">{quiz.playlist ? `${quiz.playlist.songs} songs · guess from a ten-second clip` : 'Guess the song from a ten-second clip'}</span>
+              </span>
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      {/* KQ-FIX-1 P5: the debate, the Discord line and This or that move to the bottom, under Keep playing. */}
       {/* O1: the daily debate, one result in three, once per visit, only if not yet voted (lib/result-debate). */}
       {debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
       {/* EXISTS (quiz-player.tsx K2 + K7, WIRING-MAP R117): the Discord line, and Brag on a good
@@ -266,50 +316,6 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       {/* V12 G7: the This or that bonus (songs of the quiz's group). Flag off: not rendered. */}
       {/* Not after a General K-pop quiz: a category has no songs of its own to pick (owner, 2026-10-06). */}
       {isUxV12() && !isCategoryGroup(quiz.groupSlug) ? <ThisOrThatBonus groupSlug={quiz.groupSlug} groupName={quiz.groupName} /> : null}
-
-      <section className="ux-sec p4-keep" aria-labelledby="p4-keep-h">
-        <SectionHeader id="p4-keep-h" title="Keep playing" icon="play" action={{ href: `/${quiz.groupSlug}-quiz`, label: `All ${quiz.groupName} quizzes` }} />
-        {/* Audit 01 P0-3: the quiz of the day first (then the daily blindtest once it is played), until played on this browser. Not on a daily run: the ending above has it. */}
-        {isDailyRun ? null : <DailyKeepRow />}
-        {first ? (
-          <Link className="p4-nextq" href={`/q/${first.slug}`}>
-            <span className="ux-thumb">
-              {/* eslint-disable-next-line @next/next/no-img-element -- group photo thumb */}
-              {first.photo ? <img src={first.photo} alt="" loading="lazy" /> : <Icon name={QUIZ_TYPE_ICON[first.quizType] ?? 't-classic'} />}
-            </span>
-            <span className="ux-row-grow">
-              <span className="p4-lbl">Next quiz</span>
-              <span className="ux-rt">{first.title}</span>
-              <span className="ux-rs">{QUIZ_TYPE_LABEL[first.quizType] ?? 'Classic'} · {LEVEL[first.difficulty] ?? first.difficulty} · {formatCount(first.plays)} plays</span>
-            </span>
-            <span className="p4-go" aria-hidden="true"><Icon name="play" /></span>
-          </Link>
-        ) : null}
-        {/* P5 (CR-025), links 2 and 13: the daily game, right under "Next quiz". Only when the quiz page gave it. */}
-        {quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}
-        {quiz.cardsBridge ? <div className="ux-rows"><QuizEndCards href={quiz.cardsBridge.href} /></div> : null}
-        {QuizTalkEntry && quiz.communityEntry ? <QuizTalkEntry entry={quiz.communityEntry} quizTitle={quiz.title} score={result.score} max={max} playId={extras.playId} returnTo={`/q/${quiz.slug}`} /> : null}
-        <div className="ux-rows">
-          {rest.map((q) => (
-            <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
-              <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
-              <span className="ux-row-grow">
-                <span className="ux-rt">{q.title}</span>
-                <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty} · {formatCount(q.plays)} plays</span>
-              </span>
-            </Link>
-          ))}
-          {SITE.features.blindTest ? (
-            <Link className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
-              <span className="ux-thumb is-bt"><Icon name="music" /></span>
-              <span className="ux-row-grow">
-                <span className="ux-rt">{quiz.playlist ? `${quiz.groupName} blindtest` : SITE.id === 'kpop' ? 'K-pop blindtest' : 'Blindtest'}</span>
-                <span className="ux-rs">{quiz.playlist ? `${quiz.playlist.songs} songs · guess from a ten-second clip` : 'Guess the song from a ten-second clip'}</span>
-              </span>
-            </Link>
-          ) : null}
-        </div>
-      </section>
 
       <section className="ux-sec">
         <P4Comments quizId={quiz.id} isClues={result.quizType === 'guess_from_clues'} count={quiz.commentCount} chip={`Your score ${chipScore} is shown`} pending={pendingComment} />
