@@ -573,6 +573,36 @@ production ; ils sont passés sur o1-scratch au S4.
 | `NET_COMMUNITY_GIFS` | les GIF | routes GIF en 404, GIF existants en "GIF unavailable" |
 | `NET_COMMUNITY_GIF_PROVIDER` | `klipy` en production, `fixture` pour le développement et les tests | GIF éteints |
 
+## Retour arrière d'urgence (CM-1b OPS6)
+
+Du plus léger au plus fort. Éteindre un drapeau n'est pas instantané : la variable ne prend effet qu'au build suivant, donc
+après un redéploiement complet du projet.
+
+1. **Un seul espace pose problème.** Console `/admin/community`, onglet Spaces : passe l'espace en `resting`. Tout reste
+   lisible, et chaque écriture est refusée (`space_resting`, C01-core.sql:987, C02-chat.sql:443, C03-posts.sql:562). Pour un
+   salon ou un espace entier, le lockdown du menu de modération coupe les envois : 7 jours au plus pour toi ou un admin
+   global, 24 heures pour un admin d'espace, 15 minutes pour un modérateur (C04-safety.sql:817).
+   Ne choisis pas `closed` : un espace fermé ne rouvre jamais (C01-core.sql:1491).
+2. **Tout un site pose problème : Instant Rollback, projet par projet** (kpopquiz pour kpopquiz.org, otakuquiz pour
+   bunnyverse.org/anime, fandomverse pour bunnyverse.org). Chaque projet se fait à part, dans cet ordre si les trois sont
+   touchés : celui qui casse d'abord.
+   - Vercel, le projet, page d'accueil du projet : sur la tuile "Production Deployment", bouton **Instant Rollback**.
+   - Choisis le dernier déploiement d'avant le problème. En plan Pro, **Choose another deployment** donne la liste de tous les
+     déploiements déjà passés en production ; en plan Hobby, seul le déploiement juste avant est possible. Pour couper la
+     communauté, prends un déploiement construit **avant** que tu poses `NET_COMMUNITY=1` : un retour arrière garde les
+     variables avec lesquelles l'ancien build a été fait, pas celles de tes réglages actuels.
+   - Vérifie la liste des domaines affichée, puis **Continue** et **Confirm Rollback**.
+   - Le SQL n'est pas annulé : il est additif, l'ancien code l'ignore. Ne lance aucun `.rollback.sql` dans l'urgence.
+   - Les crons suivent le déploiement choisi : ceux de la communauté disparaissent si tu reviens avant la fusion.
+3. **Après le retour arrière.** Vercel coupe l'attribution automatique des domaines de production : un nouveau push sur
+   `main` ne remplace plus le déploiement revenu en arrière. Quand le correctif est prêt et construit, sur la même tuile,
+   **Manage**, choisis le nouveau déploiement, **Confirm** : l'attribution automatique revient. Un seul retour arrière ou une
+   seule promotion à la fois par projet.
+4. Un déploiement supprimé par la politique de rétention ne peut plus servir de cible : garde au moins le déploiement de la
+   fusion de la communauté (S5), drapeaux éteints, tant que la communauté n'a pas passé S8.
+
+Source : documentation Vercel "Instant Rollback" et "Promoting a deployment", lue le 13 décembre 2026.
+
 ## Ce qu'il faut savoir
 
 - 15 ans et plus partout (O-1). Un fan qui déclare moins de 13 ans voit la communauté verrouillée, et la suppression de son
