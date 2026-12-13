@@ -116,6 +116,23 @@ describe('send, history and Realtime', () => {
     expect((await messagesGet(get(`${U}/channels/${general}/messages?before=3&after=2`), c)).status).toBe(400);
     expect((await messagesGet(get(`${U}/channels/${general}/messages?before=abc`), c)).status).toBe(400);
   });
+  it('reads the pinned rows on the first load and not on a catch-up (OPS3)', async () => {
+    const old = (await send('hanbyul', { body: 'an old line that will be pinned' })).json.message;
+    for (let i = 0; i < 4; i++) await send('hanbyul', { body: `filler line number ${i} for the room` });
+    w.as('lucie', 'aal2');
+    expect((await pinPost(post(`${U}/p`, { on: true }), ctx({ id: String(old.id) }))).status).toBe(200);
+    w.as('hanbyul');
+    const spy = vi.spyOn(w.store, 'rpc_cm_message_out');
+    const c = ctx({ id: String(general) });
+    const first = await (await messagesGet(get(`${U}/channels/${general}/messages?limit=2`), c)).json();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(first.pinned?.map((x: { id: number }) => x.id)).toEqual([old.id]);
+    spy.mockClear();
+    const gap = await (await messagesGet(get(`${U}/channels/${general}/messages?after=${old.seq}&limit=2`), c)).json();
+    expect(spy).not.toHaveBeenCalled();
+    expect(gap.pinned).toBeUndefined();
+    expect(gap.pins).toEqual([old.id]);
+  });
   it('turns a reply and a mention into rows and pings (never two for one fan)', async () => {
     const parent = await send('sol', { body: 'try the hard mode next today' });
     const r = await send('hanbyul', { body: '@sol_moa good idea, @yuna_dive too', reply_to: parent.json.message.id });
