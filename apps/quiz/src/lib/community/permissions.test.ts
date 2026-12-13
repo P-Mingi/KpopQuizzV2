@@ -158,8 +158,9 @@ describe('6.2 moderation table, cell by cell (the other roles are N)', () => {
       });
     });
   });
-  it('lockdown caps: space admin 24 h, moderator 15 min, none for probation', () => {
-    expect(lockdownCapMinutes('owner')).toBe(Infinity);
+  it('lockdown caps: owner and global admin 7 days (the database cap, no open end), space admin 24 h, moderator 15 min, none for probation', () => {
+    expect(lockdownCapMinutes('owner')).toBe(7 * 24 * 60);
+    expect(lockdownCapMinutes('global_admin')).toBe(7 * 24 * 60);
     expect(lockdownCapMinutes('space_admin')).toBe(1440);
     expect(lockdownCapMinutes('moderator')).toBe(15);
     expect(lockdownCapMinutes('probation')).toBeNull();
