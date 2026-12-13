@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { RARITIES } from '@/lib/cards/rules';
 
 import {
-  AFTER_HIT, EXTRA_BUDGET, MAX_GESTURES, SPEC, announce, chipsLine, copyFate, dwellMs, edgeLightMs, edgesLeft, extraMs, firstLine, gestureCount, headline, hitMs, ladderAt, ladderLine,
+  AFTER_HIT, EXTRA_BUDGET, MAX_GESTURES, SPEC, announce, chipsLine, copyFate, progressChips, dwellMs, edgeLightMs, edgesLeft, extraMs, firstLine, gestureCount, headline, hitMs, ladderAt, ladderLine,
   oneIn, ownedBeforeByRarity, promiseHolds, rarityLine, revealOrder, shownMs, tapAdvances, tellsOf,
 } from './opening-plan-d2';
 
@@ -153,5 +153,21 @@ describe('the summary', () => {
   it('leaves out the parts that are zero, and the guarantee reset line is gone', () => {
     expect(chipsLine([{ r: 'C', isNew: true }, { r: 'C', isNew: false, converted: true }, { r: 'R', isNew: false }], { demo: false })).toEqual(['1 new', '1 spare kept', '+1 shard']);
     expect(chipsLine([{ r: 'C', isNew: true }], { demo: true })).toEqual([]);
+  });
+});
+describe('the progress chips of the summary (U1 W1)', () => {
+  const sections = [{ id: 'itzy', name: 'ITZY', ns: [1, 2, 3, 4, 5, 6] }, { id: 'txt', name: 'TOMORROW X TOGETHER', ns: [10, 11] }];
+  const rarity = (n: number): Rarity => (n === 10 ? 'L' : n >= 5 ? 'UR' : 'C');
+  it('counts the section like the binder, with what this pack added, then the row of the edition', () => {
+    const owned = new Set([1, 2, 5]);
+    expect(progressChips({ n: 5, rarity: 'UR' }, sections, rarity, (n) => owned.has(n), new Set([2, 5]))).toEqual([{ text: 'ITZY 3 of 6 (+2)', section: 'itzy' }, { text: 'Gold row 1 of 2 (+1)', section: 'itzy' }]);
+  });
+  it('counts a card of this pack even before the binder has it, and writes no (+0)', () => {
+    expect(progressChips({ n: 1, rarity: 'C' }, sections, rarity, () => false, new Set([1]))).toEqual([{ text: 'ITZY 1 of 6 (+1)', section: 'itzy' }]);
+    expect(progressChips({ n: 1, rarity: 'C' }, sections, rarity, (n) => n === 1, new Set())).toEqual([{ text: 'ITZY 1 of 6', section: 'itzy' }]);
+  });
+  it('a second chip that would not fit beside the first is left out; a card with no section has no chip', () => {
+    expect(progressChips({ n: 10, rarity: 'L' }, sections, rarity, () => true, new Set([10]))).toHaveLength(1);
+    expect(progressChips({ n: 99, rarity: 'L' }, sections, rarity, () => true, new Set())).toEqual([]);
   });
 });
