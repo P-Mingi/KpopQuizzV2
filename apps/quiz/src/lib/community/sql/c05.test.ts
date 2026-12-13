@@ -124,7 +124,7 @@ describe('C05 behaviour the cases do not reach', () => {
     expect(await one(d.db, `select wipe_at is not null from public.cm_comments where id = $1`, [hiddenComment])).toBe(true);
     await act('post', restoredPost, 'restore');
     expect(await one(d.db, `select wipe_at is null and status = 'visible' from public.cm_posts where id = $1`, [restoredPost])).toBe(true);
-    // the appeal cases: yuna's message, post and comment are hidden and she appeals each
+    // the appeal cases: yuna's message, post and comment are hidden and each one is appealed
     const yMsg = await send('yuna'); const yPost = await post('yuna'); const yCom = await comment('yuna', host);
     const appeals: Record<string, number> = {};
     for (const [type, id] of [['message', yMsg], ['post', yPost], ['comment', yCom]] as const) {

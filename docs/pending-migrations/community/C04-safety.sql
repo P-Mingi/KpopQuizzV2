@@ -23,7 +23,7 @@
 -- Verify: select count(*) from pg_indexes where schemaname = 'public' and indexname in ('cm_reports_one_per_reporter_idx', 'cm_appeals_bundle_user_key', 'cm_gif_blocks_gif_active_idx', 'cm_gif_blocks_term_active_idx');   expect 4
 -- Verify: select pg_get_functiondef('public.cm_staff_list(uuid,bigint)'::regprocedure) like '%''appeals_against'', v_ap, ''appeals_reversed'', v_rev%';   expect t (R-D-31: each staff row carries the decided appeals against the fan's own actions and how many were reversed)
 -- Verify: inside a rolled-back block (tests/t05-gifs.sql does it): cm_gif_block on a fixture GIF used by 1 message, 1 comment and 1 post returns places = 3 and leaves 0 rows whose gif->>'id' is that id without removed.
--- Verify: select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cm_appeals' and column_name = 'owner_decision';   expect 1 (CM-1b MOD3: the owner reviews an appeal against his own decision; cm_my_notice carries appeal.owner_decision)
+-- Verify: select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cm_appeals' and column_name = 'owner_decision';   expect 1 (CM-1b MOD3: the owner reviews an appeal against a decision the owner took; cm_my_notice carries appeal.owner_decision)
 -- Undo:   C04-safety.rollback.sql (refused while cm_reports, cm_appeals, cm_blocks or cm_gif_blocks holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 

@@ -285,7 +285,7 @@ describe('every role row is a role', () => {
   });
 });
 
-describe('CM-1b MOD3: the owner decides the appeal of his own decision', () => {
+describe('CM-1b MOD3: the owner decides the appeal against a decision the owner took', () => {
   const f = { deciderIsActor: true, actionKind: 'ban_permanent', actorRole: 'owner' } as const;
   it('only the owner, only when the decision was the owner\'s', () => {
     expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true })).toBe(true);
