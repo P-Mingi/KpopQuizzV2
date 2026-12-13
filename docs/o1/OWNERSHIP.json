@@ -55,7 +55,8 @@
       "SEO2",
       "BOG1",
       "BOG2",
-      "INSTA"
+      "INSTA",
+      "KQFIX"
     ]
   },
   "ORCH": [
@@ -619,5 +620,12 @@
     "docs/insta/**",
     "docs/pending-migrations/insta/**",
     "docs/o1/contracts/flags-env.md"
+  ],
+  "KQFIX": [
+    "apps/quiz/src/**",
+    "apps/quiz/scripts/fetch-wma-rosters.mjs",
+    "apps/quiz/e2e/kq-fix/**",
+    "docs/pending-migrations/KQ-FIX-1-*",
+    "docs/seo/TARGETS.md"
   ]
 }
