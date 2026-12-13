@@ -2,7 +2,7 @@
 
 Rien ne s'ouvre tout seul. Le code arrive éteint : tous les drapeaux de la communauté sont absents par défaut, et sans eux
 kpopquiz.org et /anime gardent exactement leurs pages d'aujourd'hui, le `/community` du hub répond 404 et chaque nouvelle route
-`/api/community/*` répond 404. Tu ouvres étape par étape : S5 (SQL et fusion), S6 (bêta privée sur invitation), S7 (ouverture),
+`/api/community/*` répond 404. Tu ouvres étape par étape : S5 (fusion, sans SQL), S6 (bêta privée sur invitation), S7 (ouverture),
 S8 (e-mails puis indexation).
 
 Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une variable Vercel ou écrit en production.
@@ -27,9 +27,9 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 | Clic | Ce que tu fais | Quand |
 |---|---|---|
 | K-01 | Valider les décisions D-01 à D-39 et répondre à O-1 à O-6. | S0 : fait le 24 novembre 2026. |
-| K-02 | Vérifier que la sauvegarde quotidienne du jour existe et que l'usage est loin du quota (le plafond de dépense peut geler le projet). | S5, juste avant K-03. |
-| K-03 | Coller C01 à C07 dans le SQL Editor, un par un et dans l'ordre, lancer les lignes Verify de chacun, coller les résultats dans la PR. Le code reste inerte sans les drapeaux, donc le SQL peut passer avant la fusion : c'est l'ordre sûr. | S5, après K-02. |
-| K-04 | Fusionner la PR avec "Create a merge commit", vérifier le déploiement (drapeaux éteints), lire le rapport de parité. | S5, après K-03. |
+| K-02 | Vérifier que la sauvegarde quotidienne du jour existe et que l'usage est loin du quota (le plafond de dépense peut geler le projet). | Juste avant K-03. |
+| K-03 | Coller C01 à C07 dans le SQL Editor, un par un et dans l'ordre, lancer les lignes Verify de chacun, coller les résultats dans la PR. **Pas avant les lots CM-1b puis AUTOMOD-1** (décision du 13 décembre 2026) : ils changent encore ce SQL (contraintes en NOT VALID, gardes des retours arrière, nouvelles catégories du filtre). Le code fusionné sans le SQL reste fermé. | Après CM-1b et AUTOMOD-1, depuis les liens bruts de leur PR. |
+| K-04 | Fusionner la PR avec "Create a merge commit", titre `[deploy: kpop, anime, hub]`, sans aucun SQL et sans aucun drapeau `NET_COMMUNITY*`, vérifier le déploiement (drapeaux éteints), lire le rapport de parité. | S5, maintenant, après les cartes. |
 | K-05 | Vercel, projets kpopquiz, otakuquiz et fandomverse : `NET_COMMUNITY=1`, `NEXT_PUBLIC_NET_COMMUNITY=1`, `NET_COMMUNITY_CHAT=1`, puis redéployer (une variable `NEXT_PUBLIC_` ne prend effet qu'au build). | S6. |
 | K-06 | Lire et signer l'évaluation des risques du UK Online Safety Act : `docs/community/RISK-ASSESSMENT.md` (contenus illégaux, accès des enfants). | Avant S6. |
 | K-07 | Approuver le paragraphe des conditions (section communauté), les ajouts à la politique de confidentialité (contenus de la communauté, tranche d'âge, dossiers de modération, durées de conservation) et la page des règles. Les textes sont dans `docs/o1/reports/CMD/PR-TEXT.md`. | Avant S6. |
@@ -52,7 +52,8 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 
 - **Maintenant :** rien pour les GIF (en attente, voir plus haut).
 - **Avant S6 :** K-06, K-07, K-08.
-- **S5 :** K-02, K-03 (C01 à C07), K-04.
+- **S5 :** K-04 (fusion sans SQL, drapeaux éteints).
+- **Après CM-1b et AUTOMOD-1 :** K-02, K-03 (C01 à C07).
 - **S6 :** K-10 (LC01, puis LC02 avant la première ouverture), K-09, K-05, K-11 ; K-12 chaque semaine dès S6.
 - **S7 :** K-13 (accès `open`) ; K-14 chaque semaine dès S7.
 - **S8 :** K-13 (`NET_COMMUNITY_EMAIL`, puis `NET_COMMUNITY_INDEXING`), et C08 en option.
@@ -63,13 +64,13 @@ Dossier `docs/pending-migrations/community/`, dans cet ordre :
 
 | Ordre | Fichier | Quand |
 |---|---|---|
-| 1 | `C01-core.sql` | S5 (K-03) |
-| 2 | `C02-chat.sql` | S5 (K-03) |
-| 3 | `C03-posts.sql` | S5 (K-03) |
-| 4 | `C04-safety.sql` | S5 (K-03) |
-| 5 | `C05-growth.sql` | S5 (K-03) |
-| 6 | `C06-notifications.sql` | S5 (K-03) |
-| 7 | `C07-deletion.sql` | S5 (K-03) |
+| 1 | `C01-core.sql` | K-03, après CM-1b et AUTOMOD-1 |
+| 2 | `C02-chat.sql` | K-03 |
+| 3 | `C03-posts.sql` | K-03 |
+| 4 | `C04-safety.sql` | K-03 |
+| 5 | `C05-growth.sql` | K-03 |
+| 6 | `C06-notifications.sql` | K-03 |
+| 7 | `C07-deletion.sql` | K-03 |
 | 8 | `launch/LC01-launch-spaces.sql` | S6 (K-10) |
 | 9 | `C08-legacy-import.sql` (option) | S8, sur ton go |
 | 10 | `launch/LC02-founding-badge.sql` (option, oui à O-6) | S6 (K-10), juste après LC01 |
