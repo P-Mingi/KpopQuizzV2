@@ -66,14 +66,17 @@ Pas relancé, et pourquoi :
 - Tout arrive éteint : fusionné tel quel, aucune page des trois sites ne change pour un visiteur ou un robot.
 - Ordre : CARDS-DESIGN-2 d'abord. `o1/cm` ne touche que deux fichiers de documentation que la branche des cartes touche
   aussi (`docs/o1/contracts/LANES.md`, `docs/o1/contracts/flags-env.md`). Une fois les cartes fusionnées, je fusionne main
-  dans `o1/cm`, et je te donne la commande de push et les liens bruts du SQL au SHA final.
+  dans `o1/cm`, et je te donne la commande de push au SHA final.
+- **Aucun SQL avec cette fusion** (décision du 13 décembre 2026, audit `docs/challenge/2026-12-13/community-1/audit.md`) :
+  C01 à C07 attendent les lots CM-1b puis AUTOMOD-1, et aucun drapeau `NET_COMMUNITY*` n'est allumé. Sans SQL ni
+  drapeau, le code est fermé : les routes répondent 404 et les crons "disabled".
 - Étiquette du titre : `[deploy: kpop, anime, hub]`. Le code va sur les trois sites, mais rien ne change sans les drapeaux.
 - Fusion par "Create a merge commit".
 
 ## 5. Pour toi, dans l'ordre
 
 1. Après la fusion des cartes : pousser `o1/cm` (je te donne la commande).
-2. K-02 puis K-03 : sauvegarde, puis C01 à C07 dans l'ordre, depuis les liens bruts de la PR, jamais entre 23:50 et
-   00:30 UTC.
-3. Les corrections de quiz, si tu les veux : `community/QC-quiz-corrections-schema.sql`, jamais l'ancien fichier.
-4. Fusion de la PR, puis les étapes S6 du guide (K-05 à K-11), sans les GIF.
+2. Fusion de la PR ("Create a merge commit"), sans SQL et sans drapeau.
+3. Après CM-1b et AUTOMOD-1 seulement : K-02 puis K-03 (sauvegarde, puis C01 à C07 dans l'ordre, depuis les liens
+   bruts de leur PR, jamais entre 23:50 et 00:30 UTC), puis les corrections de quiz si tu les veux
+   (`community/QC-quiz-corrections-schema.sql` après C06, jamais l'ancien fichier), puis les étapes S6 du guide.
