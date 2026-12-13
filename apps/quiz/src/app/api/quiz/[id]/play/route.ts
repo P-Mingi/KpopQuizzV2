@@ -7,6 +7,8 @@ import { notifyMilestone } from '@/lib/notifications';
 import { getLevelInfo } from '@/lib/constants';
 import { checkTierBadges } from '@/lib/badges/award';
 import { recordTimeSample, timeSample } from '@/lib/quiz/time-stats';
+import { PLAY_WINDOW_MS, allowPlay, playKey, plausibleTime } from '@/lib/quiz/play-guard';
+import { clientIp, ipHash } from '@/lib/passport/ticket';
 import { LINK_COOKIE, recordLinkPlay } from '@/lib/creators/link-plays';
 import { isUxV12 } from '@/lib/ux-v12';
 import { ensureMembershipForWrite } from '@/lib/passport/membership';
@@ -66,6 +68,17 @@ export async function POST(
     if (!owned) return NextResponse.json({ error: 'Quiz not found' }, { status: 404 });
   }
 
+  // KQ-FIX-1 P6: 30 plays per 10 minutes per player (the user id, else the anon_id) and 300 per address (its salted hash,
+  // never the raw address), in memory per instance (lib/quiz/play-guard.ts). Over either limit nothing is recorded.
+  if (!allowPlay(playKey(playerId, anon_id), ipHash(clientIp(request.headers)))) {
+    return NextResponse.json(
+      { error: 'Too many plays. Try again in a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(PLAY_WINDOW_MS / 1000) } },
+    );
+  }
+  // KQ-FIX-1 P6: under 1 second per question the time is not a human run: stored as null, the play still counts.
+  const timeTaken = plausibleTime(time_taken_seconds, total_questions);
+
   // L1 anti-farm: play XP is earned only on a user's FIRST completion of a given
   // quiz. Check for any prior plays row for this user+quiz BEFORE record_play
   // inserts this one. Replays still record (stats/percentile/badges) but earn 0
@@ -90,7 +103,7 @@ export async function POST(
       p_player_id: playerId,
       p_score: score,
       p_total_questions: total_questions,
-      p_time_taken_seconds: typeof time_taken_seconds === 'number' ? time_taken_seconds : null,
+      p_time_taken_seconds: timeTaken,
     });
 
     if (error) {
@@ -192,8 +205,8 @@ export async function POST(
       }
     }
 
-    // Save per-question times if provided
-    if (Array.isArray(per_question_times)) {
+    // Save per-question times if provided (KQ-FIX-1 P6: not for a run whose total time is not plausible)
+    if (Array.isArray(per_question_times) && timeTaken !== null) {
       await supabase
         .from('plays')
         .update({ per_question_times })
@@ -202,7 +215,7 @@ export async function POST(
 
     // Update time stats cache. Written with the service role after validation: the
     // table has no public write policy (r1-rls-tighten.sql).
-    const sample = timeSample(score, total_questions, time_taken_seconds);
+    const sample = timeSample(score, total_questions, timeTaken);
     if (sample) await recordTimeSample(admin, id, sample);
 
     // Compute pass rate

@@ -4,6 +4,7 @@
 // NEXT_PUBLIC_UX_V1 is on: the flag-off page runs none of this.
 
 import { unstable_cache } from 'next/cache';
+import { plausibleHofRow } from '@/lib/quiz/play-guard';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
@@ -72,13 +73,16 @@ const hallOfFameV11 = unstable_cache(
       .eq('quiz_id', quizId);
     if (excludeRelaxed) q = q.eq('relaxed', false);
     const { data, error } = await q
+      // KQ-FIX-1 P6: plausible times only (at least 1 second per question, lib/quiz/play-guard.ts). The 3-second floor is the
+      // shortest quiz (3 questions); each row is checked against its own question count below.
+      .gte('time_taken_seconds', 3)
       .order('score', { ascending: false })
       .order('time_taken_seconds', { ascending: true, nullsFirst: false })
       .limit(40);
     if (error) throw new Error(`p4 hall of fame: ${error.message}`);
     const seen = new Set<string>();
     const out: P4HofRow[] = [];
-    for (const r of (data ?? []) as unknown as PlayRow[]) {
+    for (const r of ((data ?? []) as unknown as PlayRow[]).filter(plausibleHofRow)) {
       if (r.player_id) {
         if (seen.has(r.player_id)) continue;
         seen.add(r.player_id);
@@ -94,7 +98,7 @@ const hallOfFameV11 = unstable_cache(
     }
     return out;
   },
-  ['p4:hall-of-fame:v1'],
+  ['p4:hall-of-fame:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
 
@@ -111,13 +115,16 @@ const hallOfFameNoTeam = unstable_cache(
       .or(`player_id.is.null,player_id.not.in.${pgList(team)}`);
     if (excludeRelaxed) q = q.eq('relaxed', false);
     const { data, error } = await q
+      // KQ-FIX-1 P6: plausible times only (at least 1 second per question, lib/quiz/play-guard.ts). The 3-second floor is the
+      // shortest quiz (3 questions); each row is checked against its own question count below.
+      .gte('time_taken_seconds', 3)
       .order('score', { ascending: false })
       .order('time_taken_seconds', { ascending: true, nullsFirst: false })
       .limit(40);
     if (error) throw new Error(`p4 hall of fame: ${error.message}`);
-    return bestPerPlayer((data ?? []) as unknown as PlayRow[], limit);
+    return bestPerPlayer(((data ?? []) as unknown as PlayRow[]).filter(plausibleHofRow), limit);
   },
-  ['p4:hall-of-fame:v12-noteam'],
+  ['p4:hall-of-fame:v12-noteam:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
 

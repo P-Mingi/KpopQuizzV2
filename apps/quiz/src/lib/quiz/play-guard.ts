@@ -1,0 +1,54 @@
+// KQ-FIX-1 P6: the brakes of POST /api/quiz/[id]/play.
+//
+// 1. Rate limit, with the limiter of the duel routes (lib/duel/rate-limit.ts, in memory, per server instance: it stops a
+//    burst, not a patient farm; the counts that matter stay in the database):
+//    - PLAYS_PER_PLAYER plays per PLAY_WINDOW_MS per player: the signed-in user id, else the browser's anon_id;
+//    - PLAYS_PER_IP plays per PLAY_WINDOW_MS per address, keyed by the salted hash of lib/passport/ticket.ts (ipHash,
+//      NET_IP_HASH_SALT), never by the raw address; without a salt the address cap is skipped.
+//    Why 300 for an address: one address often carries many people (a school, a household, a mobile carrier's shared
+//    address, a K-pop fan event on one wifi). 300 is ten players at their own cap, each at one play every 20 seconds for
+//    10 minutes. A real player rarely passes 10 plays in 10 minutes; a script making plays to inflate a quiz hits 300
+//    from one address in minutes.
+// 2. A time under MIN_SECONDS_PER_QUESTION per question is not a human run: the play still counts, its time is stored as
+//    null, and it never feeds the time stats or the hall of fame.
+// 3. The hall of fame lists only rows with a plausible time (lib/ux-v1/p4/queries.ts).
+// Pure parts unit tested (play-guard.test.ts).
+import { isUuid } from '@/lib/anon-claim';
+import { createRateLimiter, type RateLimiter } from '@/lib/duel/rate-limit';
+
+export const PLAY_WINDOW_MS = 10 * 60_000;
+export const PLAYS_PER_PLAYER = 30;
+export const PLAYS_PER_IP = 300;
+export const MIN_SECONDS_PER_QUESTION = 1;
+
+export const playerPlayLimiter: RateLimiter = createRateLimiter({ limit: PLAYS_PER_PLAYER, windowMs: PLAY_WINDOW_MS, maxKeys: 20_000 });
+export const ipPlayLimiter: RateLimiter = createRateLimiter({ limit: PLAYS_PER_IP, windowMs: PLAY_WINDOW_MS, maxKeys: 20_000 });
+
+/** The player key of the per-player limit: the user id when signed in, else a valid anon_id, else null (address cap only). */
+export function playKey(playerId: string | null, anonId: unknown): string | null {
+  if (playerId) return `u:${playerId}`;
+  return isUuid(anonId) ? `a:${anonId as string}` : null;
+}
+
+/** True when this play may be recorded. Counts the play on both limiters it is keyed on. */
+export function allowPlay(
+  key: string | null,
+  ipKey: string | null,
+  limiters: { player: RateLimiter; ip: RateLimiter } = { player: playerPlayLimiter, ip: ipPlayLimiter },
+): boolean {
+  const playerOk = key ? limiters.player.hit(key) : true;
+  const ipOk = ipKey ? limiters.ip.hit(ipKey) : true;
+  return playerOk && ipOk;
+}
+
+/** The time the play stores: the sent seconds when they are a number of at least 1 per question, else null. */
+export function plausibleTime(seconds: unknown, totalQuestions: unknown): number | null {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return null;
+  if (typeof totalQuestions !== 'number' || !Number.isFinite(totalQuestions) || totalQuestions < 1) return null;
+  return seconds >= totalQuestions * MIN_SECONDS_PER_QUESTION ? seconds : null;
+}
+
+/** A hall of fame row is shown only with a plausible time. */
+export function plausibleHofRow(r: { time_taken_seconds: number | null; total_questions: number }): boolean {
+  return plausibleTime(r.time_taken_seconds, r.total_questions) !== null;
+}
