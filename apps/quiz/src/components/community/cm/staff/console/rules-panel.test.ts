@@ -48,7 +48,7 @@ describe('RulesPanel', () => {
     expect(html).toContain(`aria-label="Mode of ${first.id}"`);
     expect(t).toContain('1,250 hits in 7 days');
     expect(t).toContain('Changed');
-    expect(html).not.toMatch(/[–—…]/);
+    expect(html).not.toMatch(/[\u2013\u2014\u2026]/);
     expect(html).not.toMatch(/\p{Extended_Pictographic}/u);
   });
   it('turning a rule off asks first and says what off means', () => {
