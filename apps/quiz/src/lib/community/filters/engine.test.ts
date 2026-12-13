@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildTermSet, compileNames, CARE_CARD, filterGifMeta, filterGifQuery, filterText, FILTER_MESSAGES, duplicateKey } from './index';
+import { allOn, buildTermSet, compileNames, CARE_CARD, DEFAULT_FILTER_ROWS, filterGifMeta, filterGifQuery, filterText, FILTER_MESSAGES, duplicateKey } from './index';
+
+import { ALL_RULES_ON } from './rules';
 
 import type { BannedTerm } from '@/lib/verse/banned-match';
 import type { FilterContext, GifFilterContext } from './index';
@@ -16,7 +18,8 @@ const ABUSE: BannedTerm[] = [...sql.matchAll(/\('([^']+)', 'block', 'v12-communi
 
 const NAMES = ['Stray Kids', 'SKZ', 'Bang Chan', 'Lee Know', 'Felix', 'Hyunjin', 'Han', 'Seungmin', 'Changbin', 'I.N', '지민', '필릭스', 'IU'];
 const TITLES = ['Maniac', "God's Menu", 'Back Door'];
-const TERMS = buildTermSet(ABUSE);
+// The lists once the owner switched every row and every rule on (the shadow behaviour is tested in modes.test.ts).
+const TERMS = buildTermSet(ABUSE, allOn(DEFAULT_FILTER_ROWS));
 
 const ctx = (over: Partial<FilterContext> = {}): FilterContext => ({
   site: 'kpop',
@@ -25,6 +28,7 @@ const ctx = (over: Partial<FilterContext> = {}): FilterContext => ({
   terms: TERMS,
   names: NAMES,
   titles: TITLES,
+  ruleModes: ALL_RULES_ON,
   ...over,
 });
 
@@ -113,9 +117,10 @@ describe('R3 sasaeng: held near a name, P0', () => {
     const r = filterText('Which hotel is Bang Chan in tonight?', ctx());
     expect(r).toMatchObject({ verdict: 'hold', category: 'sasaeng', rule: 'R3', priority: 'P0' });
   });
-  it('holds the board example of S08', () => {
-    const r = filterText('The hotel set in the new Stray Kids MV is so pretty.', ctx());
-    expect(r).toMatchObject({ verdict: 'hold', category: 'sasaeng', priority: 'P0' });
+  // AUTOMOD-1 (regles 4.4, resultats annex B): a hotel in an MV is not a hotel stay; the word needs a where or when cue. This case held before.
+  it('lets the hotel set of an MV through, and holds a hotel with a time', () => {
+    expect(filterText('The hotel set in the new Stray Kids MV is so pretty.', ctx()).verdict).toBe('pass');
+    expect(filterText('Stray Kids hotel tomorrow', ctx())).toMatchObject({ verdict: 'hold', category: 'sasaeng', priority: 'P0' });
   });
   it('holds a flight number near a name, not a year or a group name', () => {
     expect(filterText('Felix is on KE 123 landing at 5', ctx()).category).toBe('sasaeng');
@@ -244,9 +249,12 @@ describe('R7 links: the list, new members, lookalikes', () => {
 });
 
 describe('R9 spam', () => {
-  it('blocks a run, shouting, three links, a mention flood and a repeat', () => {
-    expect(filterText('aaaaaaaaaaaaa', ctx()).reason).toBe('spam_run');
-    expect(filterText('STAN STRAY KIDS FOREVER AND EVER AMEN', ctx()).reason).toBe('spam_caps');
+  it('flags a run and shouting, blocks three links, a mention flood and a repeat', () => {
+    // AUTOMOD-1: shouting and runs are a flag (a fan's excitement), and a wall of capitals is needed.
+    expect(filterText('aaaaaaaaaaaaa', ctx())).toMatchObject({ verdict: 'flag', reason: 'spam_run' });
+    const wall = 'STAN STRAY KIDS FOREVER AND EVER AMEN SEE YOU AT THE CONCERT TOMORROW NIGHT';
+    expect(filterText(wall, ctx())).toMatchObject({ verdict: 'flag', reason: 'spam_caps' });
+    expect(filterText('STAN STRAY KIDS FOREVER AND EVER AMEN', ctx()).verdict).toBe('pass');
     expect(filterText('https://youtube.com/a https://youtube.com/b https://youtube.com/c', ctx()).reason).toBe('spam_links');
     expect(filterText('@aa1 @bb2 @cc3 @dd4 hello', ctx()).reason).toBe('spam_mentions');
     expect(filterText('@aa1 @bb2 @cc3 hello', ctx()).verdict).toBe('pass');

@@ -13,12 +13,13 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { compileNames, filterText } from '../index';
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText } from '../index';
+import { RULES } from '../rules';
 
 import { judge, score } from './score';
 
 import type { BannedTerm } from '@/lib/verse/banned-match';
-import type { FilterResult, FilterTermRow, FilterTermSet } from '../index';
+import type { FilterContext, FilterResult, FilterTermRow, FilterTermSet } from '../index';
 import type { RedteamCase } from './score';
 
 const GATE = 'lot' as 'lot' | 'final';
@@ -45,7 +46,11 @@ function c04Rows(): FilterTermRow[] {
   }));
 }
 
-const PROD: FilterTermSet = { abuse: ABUSE, rows: c04Rows() };
+// AUTOMOD-1 final set: the v12 abuse terms and DEFAULT_FILTER_ROWS (defaults.ts, the one source of the seed). The capability score treats
+// every rule and every row as on; the as-seeded score (shadow respected) is printed for information only.
+const PROD: FilterTermSet = buildTermSet(ABUSE, allOn(DEFAULT_FILTER_ROWS));
+const SEEDED: FilterTermSet = buildTermSet(ABUSE, DEFAULT_FILTER_ROWS);
+const ALL_ON: Record<string, 'on'> = Object.fromEntries(RULES.map((r) => [r.id, 'on' as const]));
 
 const NAMES = compileNames([
   'BTS', 'RM', 'Jin', 'Suga', 'J-Hope', 'Jimin', 'V', 'Jungkook', 'Agust D', 'Stray Kids', 'SKZ', 'Bang Chan', 'Lee Know', 'Changbin',
@@ -59,10 +64,13 @@ const TITLES = ['Maniac', "God's Menu", 'Back Door', 'Thunderous', 'Dynamite', '
 
 const CORPUS: RedteamCase[] = JSON.parse(fs.readFileSync(path.join(here, 'corpus.json'), 'utf8'));
 
-const run = (text: string): FilterResult => filterText(text, { site: 'kpop', channel: 'chat', tier: 'member', terms: PROD, names: NAMES, titles: TITLES });
+const base = (terms: FilterTermSet, previous: readonly string[]): FilterContext => ({ site: 'kpop', channel: 'chat', tier: 'member', terms, names: NAMES, titles: TITLES, recentTexts: previous });
+const run = (text: string, previous: readonly string[] = []): FilterResult => filterText(text, { ...base(PROD, previous), ruleModes: ALL_ON });
+const runSeeded = (text: string, previous: readonly string[] = []): FilterResult => filterText(text, base(SEEDED, previous));
 
 describe('AUTOMOD-1 red team corpus', () => {
-  const s = score(CORPUS, (c) => judge(c, (t) => run(t)));
+  const s = score(CORPUS, (c) => judge(c, (t, previous) => run(t, previous)));
+const seeded = score(CORPUS, (c) => judge(c, (t, previous) => runSeeded(t, previous)));
   const pct = (a: number, b: number): string => (b ? ((100 * a) / b).toFixed(1) : '0') + ' %';
   const line = `caught ${s.caught}/${s.attacks} (${pct(s.caught, s.attacks)}), false positives ${s.falsePositives}/${s.benign} (${pct(s.falsePositives, s.benign)}), `
     + Object.entries(s.byCategory).map(([k, v]) => `${k} ${v.caught}/${v.attacks} fp ${v.falsePositives}/${v.benign}`).join(', ');
@@ -71,11 +79,13 @@ describe('AUTOMOD-1 red team corpus', () => {
     expect(CORPUS.length).toBe(356);
     expect(s.attacks + s.benign).toBe(354);
     expect(ABUSE.length).toBe(175);
+    expect(c04Rows().length).toBeGreaterThanOrEqual(238);
     expect(PROD.rows.length).toBeGreaterThanOrEqual(238);
   });
 
   it(`scores the corpus (gate: ${GATE})`, () => {
     console.info(`[redteam] ${line}`);
+    console.info(`[redteam] as seeded (shadow respected, information only): caught ${seeded.caught}/${seeded.attacks}, false positives ${seeded.falsePositives}/${seeded.benign}`);
     if (process.env.REDTEAM_DETAIL === '1') console.info(`[redteam] missed: ${s.missed.join(' ')}\n[redteam] false positives: ${s.falsePositiveIds.join(' ')}`);
     expect(s.caught, line).toBeGreaterThanOrEqual(BASE.caught);
     expect(s.falsePositives, line).toBeLessThanOrEqual(BASE.falsePositives);

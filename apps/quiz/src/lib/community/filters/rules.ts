@@ -20,6 +20,8 @@ export interface RuleDef {
 }
 
 const on = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'on' });
+/** A rule AUTOMOD-1 adds: it starts in shadow (owner, 13/12) and the owner turns it on from the console. */
+const shadow = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'shadow' });
 
 /** Every reason code the engine can emit. A test checks that the engine emits no other. */
 export const RULES: readonly RuleDef[] = [
@@ -46,6 +48,23 @@ export const RULES: readonly RuleDef[] = [
   on('self_harm_term', 'self_harm'),
   on('lyrics_lines', 'lyrics'),
   on('gif_blocked_word', 'gif_term'),
+  // AUTOMOD-1 piece 3 (CMB): the four new categories, all in shadow until the owner switches them on.
+  shadow('grooming_term', 'grooming'),
+  shadow('grooming_age', 'grooming'),
+  shadow('grooming_place', 'grooming'),
+  shadow('grooming_alone', 'grooming'),
+  shadow('grooming_secret', 'grooming'),
+  shadow('grooming_photo', 'grooming'),
+  shadow('grooming_gift', 'grooming'),
+  shadow('grooming_meet', 'grooming'),
+  shadow('grooming_gap', 'grooming'),
+  shadow('grooming_repeat', 'grooming'),
+  shadow('grooming_contact', 'grooming'),
+  shadow('doxxing_term', 'doxxing'),
+  shadow('doxxing_ip', 'doxxing'),
+  shadow('scam_term', 'scam'),
+  shadow('scam_payment', 'scam'),
+  shadow('rumour_term', 'rumour'),
 ];
 
 const BY_ID = new Map(RULES.map((r) => [r.id, r]));
@@ -58,3 +77,6 @@ export function ruleDef(id: string): RuleDef | undefined {
 export function ruleMode(id: string, overrides?: Readonly<Record<string, RuleMode>>): RuleMode {
   return overrides?.[id] ?? BY_ID.get(id)?.defaultMode ?? 'on';
 }
+
+/** Every rule on: what tests and the red team capability score run with (the lists once the owner switched everything on). */
+export const ALL_RULES_ON: Readonly<Record<string, RuleMode>> = Object.fromEntries(RULES.map((r) => [r.id, 'on' as const]));

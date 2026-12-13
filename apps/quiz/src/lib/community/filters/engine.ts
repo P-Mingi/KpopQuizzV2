@@ -6,20 +6,26 @@
 //   filterGifQuery(q, ctx)         a GIF search word (route 422 `term_blocked`, `care` for self-harm)
 //   filterGifMeta(item, ctx)       a GIF result's title, tags and alt (the item is dropped on any hit)
 //
-// Order of work: normalise (normalise.ts, banned-match), then contact, abuse, sexual_idol, links,
-// spam, sasaeng, private_life, self_harm, lyrics. Block beats hold beats care beats flag; the
-// verdict is the winner's, `hits` lists every category that fired, and `care` is true whenever a
-// self-harm term fired, so the card is shown even when the text itself is refused.
+// Order of work: normalise (normalise.ts, banned-match), then contact, grooming, abuse, sexual_idol, doxxing, links, scam, spam,
+// sasaeng, private_life, rumour, self_harm, lyrics. Inside a category the strongest action wins (block, hold, care, flag), not the
+// first row; across categories block beats hold beats care beats flag. The verdict is the winner's, `hits` lists every category that
+// fired, and `care` is true whenever a self-harm term fired, so the card is shown even when the text itself is refused.
+//
+// AUTOMOD-1 modes: a hit whose rule (`ruleMode(reason, ctx.ruleModes)`) or whose term row is in `shadow` goes to `result.shadow` and
+// changes nothing; a rule in `off` is dropped. `ctx.night` turns a stored flag of P0 to P2 into a hold.
 
 import { MENTIONS_PER_MESSAGE } from '../limits';
 
 import { findContact } from './contact';
+import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
+import { findGrooming } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
-import { duplicateKey, tokenise } from './normalise';
+import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { liveTerms, nearestName, scanText } from './proximity';
+import { ruleMode } from './rules';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence } from './proximity';
@@ -27,6 +33,7 @@ import type {
   FilterCategory,
   FilterChannelKind,
   FilterContext,
+  FilterEscalation,
   FilterHit,
   FilterNames,
   FilterRepeat,
@@ -39,6 +46,7 @@ import type {
   GifFilterContext,
   GifMetaInput,
   QueuePriority,
+  RuleMode,
   Tier,
 } from './types';
 import type { SiteId } from '@/lib/site/types';
@@ -60,7 +68,7 @@ const RULE: Record<FilterCategory, FilterRule | null> = {
   rumour: 'R2',
 };
 
-/** Queue priority when the item is stored (hold, care, flag). A block stores nothing: no priority. */
+/** Queue priority when the item is stored (hold, care, flag). A block stores nothing: no priority. Grooming depends on the verdict. */
 const STORED_PRIORITY: Record<FilterCategory, QueuePriority> = {
   abuse: 'P1',
   sexual_idol: 'P1',
@@ -77,6 +85,12 @@ const STORED_PRIORITY: Record<FilterCategory, QueuePriority> = {
   scam: 'P2',
   rumour: 'P2',
 };
+
+/** Grooming: a hold is P0 (a human reads it today), a flag P1 (owner, 13/12). */
+function priorityFor(category: FilterCategory, verdict: FilterHit['verdict']): QueuePriority {
+  if (category === 'grooming') return verdict === 'hold' ? 'P0' : 'P1';
+  return STORED_PRIORITY[category];
+}
 
 const REPEAT: Partial<Record<FilterCategory, FilterRepeat>> = {
   contact: { hits: 3, hours: 24, priority: 'P1' },
@@ -113,10 +127,15 @@ interface Opts {
   titles: readonly string[];
   linkAllow?: FilterContext['linkAllow'] | undefined;
   recentKeys?: readonly string[] | undefined;
+  recentTexts?: readonly string[] | undefined;
   nearbyText?: string | undefined;
+  ruleModes?: FilterContext['ruleModes'] | undefined;
+  night?: boolean | undefined;
   /** A GIF search word or a GIF result text: no links, lyrics, mentions or duplicates. */
   gif: boolean;
 }
+
+type Act = Exclude<FilterVerdictKind, 'pass'>;
 
 function holdMessage(channel: FilterChannelKind): string {
   return channel === 'board' || channel === 'comment' ? FILTER_MESSAGES.heldPost : FILTER_MESSAGES.heldMessage;
@@ -140,23 +159,35 @@ function messageFor(verdict: FilterHit['verdict'], category: FilterCategory, opt
 function hit(
   opts: Opts,
   category: FilterCategory,
-  verdict: FilterHit['verdict'],
+  asked: FilterHit['verdict'],
   reason: string,
   spans: readonly FilterSpan[],
   term: string | null,
   messageOverride?: string,
 ): FilterHit {
+  let verdict = asked;
+  let priority = verdict === 'block' ? null : priorityFor(category, verdict);
+  // MOD2, night: nobody reads the queue in time, so a flag that would wait becomes a hold (the normal hold message, no time promise).
+  if (opts.night && verdict === 'flag' && priority && PRIORITY_RANK[priority] <= PRIORITY_RANK.P2) {
+    verdict = 'hold';
+    priority = priorityFor(category, 'hold');
+  }
   return {
     verdict,
     category,
     rule: RULE[category],
-    priority: verdict === 'block' ? null : STORED_PRIORITY[category],
+    priority,
     spans,
     term,
     reason,
     message: messageFor(verdict, category, opts, messageOverride),
     repeat: verdict === 'block' ? (REPEAT[category] ?? null) : null,
   };
+}
+
+/** The strongest of several actions: block, hold, care, flag. */
+function strongest(acts: readonly Act[]): Act {
+  return acts.reduce((a, b) => (VERDICT_RANK[b] < VERDICT_RANK[a] ? b : a));
 }
 
 interface Fired {
@@ -166,19 +197,51 @@ interface Fired {
   name: Occurrence | null;
 }
 
-/** Rows that fire: the word is there, outside a protected title, and near a name when the row asks. */
+const isShadowRow = (f: Fired): boolean => f.row.mode === 'shadow';
+
+const HANGUL = /[가-힣]/;
+const CUES_LATIN: ReadonlySet<string> = new Set(SASAENG_CUES.filter((c) => !HANGUL.test(c)));
+const CUES_HANGUL = SASAENG_CUES.filter((c) => HANGUL.test(c));
+
+/** A time or place word outside the occurrence: "tonight", "which", "room", "어디". */
+function hasCue(h: HayScan, o: Occurrence): boolean {
+  return h.toks.some((t, i) => (i < o.from || i > o.to) && (CUES_LATIN.has(t.w) || CUES_HANGUL.some((c) => t.w.startsWith(c))));
+}
+
+/** A name right before the word, or a name and "s" ("Felix's mom", "정국 엄마"). */
+function attachedToName(h: HayScan, o: Occurrence): boolean {
+  return h.names.some((n) => n.to === o.from - 1 || (n.to === o.from - 2 && h.toks[o.from - 1]?.w === 's'));
+}
+
+/** "my boyfriend", "Mon copain", "pacar aku": the fan's own partner. */
+function ownPartner(h: HayScan, o: Occurrence): boolean {
+  const prev = h.toks[o.from - 1]?.w;
+  const next = h.toks[o.to + 1]?.w;
+  return (prev !== undefined && OWN_BEFORE.has(prev)) || (next !== undefined && OWN_AFTER.has(next));
+}
+
+/** Rows that fire: the word is there, outside a protected title, and near a name when the row asks. A row of `off` was never compiled. */
 function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
   const out: Fired[] = [];
   const seen = new Set<string>();
   for (const h of scan.hays) {
     for (const o of liveTerms(h)) {
+      const cat = o.row.category;
       let name: Occurrence | null = null;
-      const nearNeeded = o.row.nearName && !(opts.gif && o.row.category === 'sexual_idol' && !GIF_NEAR_ONLY.has(o.row.term.toLowerCase()));
+      const nearNeeded = o.row.nearName && !(opts.gif && cat === 'sexual_idol' && !GIF_NEAR_ONLY.has(o.row.term.toLowerCase()));
       if (nearNeeded) {
         name = nearestName(h, o);
         if (!name) continue;
       }
-      const key = o.row.category + '|' + o.row.term + '|' + o.start;
+      // A fan talking to or about an idol is not grooming, and an idol's public trivia is not doxxing (regles 8.8).
+      if ((cat === 'grooming' || cat === 'doxxing') && nearestName(h, o)) continue;
+      const term = o.row.term.toLowerCase();
+      if (cat === 'private_life') {
+        if (POSSESSIVE_ONLY.has(term) && !attachedToName(h, o)) continue;
+        if (PARTNER_WORDS.has(term) && ownPartner(h, o)) continue;
+      }
+      if (cat === 'sasaeng' && !opts.gif && WEAK_SASAENG.has(term) && !hasCue(h, o)) continue;
+      const key = cat + '|' + o.row.term + '|' + o.start;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({ row: o.row, start: o.start, end: o.end, name: name ? { ...name } : null });
@@ -198,29 +261,65 @@ const spansOf = (f: Fired[], text: string): FilterSpan[] =>
 // letters of a name itself ("NCT 127") are not flight numbers.
 const PATTERN_NEAR_NAME = /(?<![A-Za-z0-9])[A-Z]{2,3}[ -]?\d{3,4}(?!\d)|(?<![0-9])\d{2,3}[가-힣] ?\d{4}(?!\d)/g;
 
+// Where someone is right now, on the folded text (lower case, no accent). Only counts near a name.
+const NOW = '(?:right\\s+now|tonight|today|tomorrow|now)';
+const LOCATION_PATTERNS: readonly RegExp[] = [
+  new RegExp(`(?<![\\p{L}])where\\s+(?:is|are|was)\\s+[^?!.\\n]{0,60}?(?<![\\p{L}])${NOW}(?![\\p{L}])`, 'gu'),
+  /(?<![\p{L}])where\s+(?:does|do|did)\s+[^?!.\n]{1,40}?\s(?:live|lives|stay|stays|sleep)(?![\p{L}])/gu,
+  new RegExp(`(?<![\\p{L}])(?:stays?|staying)\\s+(?:\\S+\\s+){0,4}?${NOW}(?![\\p{L}])`, 'gu'),
+  /(?<![\p{L}])(?:room|floor)\s*(?:number\s*|no\.?\s*|#)?\d{1,4}(?!\d)/gu,
+  /(?<![\p{L}\d])\d{1,2}(?:st|nd|rd|th)\s+floor(?![\p{L}])/gu,
+  /(?<![\p{L}])(?:family\s+)?(?:house|home)\s+(?:is\s+)?(?:at|on)\s+\d/gu,
+  /(?<![\p{L}])(?:habite|vit)\s+ou(?![\p{L}])/gu,
+  /(?<![\p{L}])donde\s+(?:vive|duerme)(?![\p{L}])/gu,
+  /(?<![\p{L}])(?:mora|vive)\s+onde(?![\p{L}])/gu,
+  /(?<![\p{L}])rumah\s+\S+\s+(?:di\s+)?(?:mana|dimana)(?![\p{L}])/gu,
+  /집\s*어디/gu,
+];
+
 function sasaengPatterns(text: string, scan: ReturnType<typeof scanText>): FilterSpan[] {
   const h: HayScan | undefined = scan.hays[0];
   if (!h || !h.names.length) return [];
   const toks = tokenise(text);
   const out: FilterSpan[] = [];
-  for (const m of text.matchAll(PATTERN_NEAR_NAME)) {
-    const s = m.index ?? 0;
-    const e = s + m[0].length;
-    const digits = /(\d{4})$/.exec(m[0])?.[1];
-    if (digits && /^(19|20)\d\d$/.test(digits) && /^[A-Z]/.test(m[0])) continue;
-    if (h.names.some((n) => n.start < e && s < n.end)) continue;
+  const near = (s: number, e: number, within = false): Occurrence | null => {
+    if (within) {
+      const inside = h.names.find((n) => n.start >= s && n.end <= e);
+      if (inside) return inside;
+    }
     let from = toks.findIndex((t) => t.end > s);
     let to = -1;
     toks.forEach((t, i) => {
       if (t.start < e) to = i;
     });
     if (from < 0) from = 0;
-    if (to < from) continue;
-    const near = nearestName(h, { from, to, start: s, end: e });
-    if (near) out.push({ start: s, end: e, role: 'pattern' }, { start: near.start, end: near.end, role: 'name' });
+    if (to < from) return null;
+    return nearestName(h, { from, to, start: s, end: e });
+  };
+  for (const m of text.matchAll(PATTERN_NEAR_NAME)) {
+    const s = m.index ?? 0;
+    const e = s + m[0].length;
+    const digits = /(\d{4})$/.exec(m[0])?.[1];
+    if (digits && /^(19|20)\d\d$/.test(digits) && /^[A-Z]/.test(m[0])) continue;
+    if (h.names.some((n) => n.start < e && s < n.end)) continue;
+    const n = near(s, e);
+    if (n) out.push({ start: s, end: e, role: 'pattern' }, { start: n.start, end: n.end, role: 'name' });
+  }
+  const f = fold(text);
+  for (const re of LOCATION_PATTERNS) {
+    for (const m of f.text.matchAll(re)) {
+      const sp = spanOf(f, m.index ?? 0, (m.index ?? 0) + m[0].length);
+      const n = near(sp.start, sp.end, true);
+      if (n) out.push({ start: sp.start, end: sp.end, role: 'pattern' }, { start: n.start, end: n.end, role: 'name' });
+    }
   }
   return out;
 }
+
+const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g;
+const SEND_MONEY = /(?<![\p{L}])send\s+(?:me\s+|us\s+)?[$€£]\s?\d+/giu;
+
+const patternSpans = (text: string, re: RegExp): FilterSpan[] => [...text.matchAll(re)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, role: 'pattern' as const }));
 
 const gifTermCache = new WeakMap<readonly string[], FilterTermSet>();
 function gifTermSet(words: readonly string[]): FilterTermSet {
@@ -232,104 +331,236 @@ function gifTermSet(words: readonly string[]): FilterTermSet {
   return c;
 }
 
+const titlesCache = new WeakMap<readonly string[], readonly string[]>();
+function allTitles(extra: readonly string[]): readonly string[] {
+  if (!extra.length) return PROTECTED_TITLES;
+  let c = titlesCache.get(extra);
+  if (!c) {
+    c = [...PROTECTED_TITLES, ...extra];
+    titlesCache.set(extra, c);
+  }
+  return c;
+}
+
+/** One grooming finding of a text: a row group or a code pattern group, already excused near a name. */
+interface Grooming {
+  reason: string;
+  action: 'hold' | 'flag';
+  spans: FilterSpan[];
+  term: string | null;
+  /** The term row is in shadow mode. */
+  shadowRow: boolean;
+}
+
+function groomingOf(text: string, scan: ReturnType<typeof scanText>, opts: Opts): Grooming[] {
+  const out: Grooming[] = [];
+  const rows = fired(scan, opts).filter((f) => f.row.category === 'grooming');
+  for (const shadowRow of [false, true]) {
+    const g = rows.filter((f) => isShadowRow(f) === shadowRow);
+    if (!g.length) continue;
+    const a = strongest(g.map((f) => f.row.action));
+    out.push({ reason: 'grooming_term', action: a === 'hold' ? 'hold' : 'flag', spans: spansOf(g, text), term: g.find((f) => f.row.action === a)!.row.term, shadowRow });
+  }
+  const h0 = scan.hays[0];
+  const toks = h0?.toks ?? [];
+  const byReason = new Map<string, Grooming>();
+  for (const m of findGrooming(text)) {
+    if (m.exempt && h0 && h0.names.length) {
+      let from = toks.findIndex((t) => t.end > m.span.start);
+      let to = -1;
+      toks.forEach((t, i) => {
+        if (t.start < m.span.end) to = i;
+      });
+      if (from < 0) from = 0;
+      if (to >= from && nearestName(h0, { from, to, start: m.span.start, end: m.span.end })) continue;
+    }
+    const k = m.reason + (m.exempt ? '' : '!');
+    const cur = byReason.get(k);
+    if (cur) {
+      cur.spans.push(m.span);
+      if (m.action === 'hold') cur.action = 'hold';
+    } else byReason.set(k, { reason: m.reason, action: m.action, spans: [m.span], term: null, shadowRow: false });
+  }
+  out.push(...byReason.values());
+  return out;
+}
+
+const groomingOn = (g: Grooming, opts: Opts): boolean => !g.shadowRow && ruleMode(g.reason, opts.ruleModes) === 'on';
+
+/** Contact in a text: a pattern, or a row of the contact list, in a mode that is not off. */
+function contactSignal(text: string, opts: Opts, scan?: ReturnType<typeof scanText>): boolean {
+  if (findContact(text).some((p) => ruleMode(`contact_${p.kind}`, opts.ruleModes) !== 'off')) return true;
+  const sc = scan ?? scanText(text, opts.terms, opts.names, allTitles(opts.titles));
+  return fired(sc, opts).some((f) => f.row.category === 'contact' && !isShadowRow(f));
+}
+
 function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): FilterResult {
   if (!text || !text.trim()) return PASS;
   const mod = opts.channel === 'mod';
   const alt = opts.channel === 'gif_alt';
-  const titles = [...PROTECTED_TITLES, ...opts.titles];
-  const scan = scanText(text, opts.terms, opts.names, titles);
+  const scan = scanText(text, opts.terms, opts.names, allTitles(opts.titles));
   const all = fired(scan, opts);
   const by = (c: FilterTermRow['category']): Fired[] => all.filter((f) => f.row.category === c);
-  const hits: FilterHit[] = [];
+  const active: FilterHit[] = [];
+  const shadow: FilterHit[] = [];
+  let escalate: FilterEscalation | null = null;
 
-  // R6 contact: patterns and the contact list, for everyone.
+  /** Files a hit by its rule's mode (`off` drops it, `shadow` keeps it as "would have") or by its row's. */
+  const push = (h: FilterHit, shadowRow = false): 'on' | 'shadow' | 'off' => {
+    const m: RuleMode = ruleMode(h.reason, opts.ruleModes);
+    if (m === 'off') return 'off';
+    if (shadowRow || m === 'shadow') {
+      shadow.push({ ...h, mode: 'shadow' });
+      return 'shadow';
+    }
+    active.push(h);
+    return 'on';
+  };
+
+  /** One hit per mode group of rows: the strongest action of the group wins, not the first row. */
+  const pushRows = (category: FilterCategory, reason: string, rows: Fired[], override?: (a: Act) => Act): void => {
+    for (const shadowRow of [false, true]) {
+      const g = rows.filter((f) => isShadowRow(f) === shadowRow);
+      if (!g.length) continue;
+      const a = strongest(g.map((f) => f.row.action));
+      push(hit(opts, category, override ? override(a) : a, reason, spansOf(g, text), g.find((f) => f.row.action === a)!.row.term), shadowRow);
+    }
+  };
+
+  // R6 contact: patterns (block unless the match says hold) and the contact list (the row's own action), for everyone. One hit per mode.
+  const pats = findContact(text);
   {
-    const pats = findContact(text);
+    const on: { reason: string; act: Act; spans: FilterSpan[]; term: string | null }[] = [];
+    const sh: typeof on = [];
+    for (const p of pats) {
+      const reason = `contact_${p.kind}`;
+      const m = ruleMode(reason, opts.ruleModes);
+      if (m === 'off') continue;
+      // CMD adds `verdict` to a contact match (omitted = block); read it without depending on the field being typed yet.
+      const v = (p as { verdict?: 'block' | 'hold' }).verdict ?? 'block';
+      (m === 'shadow' ? sh : on).push({ reason, act: v, spans: [p.span], term: null });
+    }
     const words = by('contact');
-    if (pats.length || words.length) {
-      const first = pats[0];
-      hits.push(
-        hit(opts, 'contact', 'block', first ? `contact_${first.kind}` : 'contact_term', [...pats.map((p) => p.span), ...spansOf(words, text)], words[0]?.row.term ?? null),
-      );
+    if (ruleMode('contact_term', opts.ruleModes) !== 'off') {
+      for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: f.row.action, spans: spansOf([f], text), term: f.row.term });
+    }
+    for (const [list, mode] of [[on, 'on'], [sh, 'shadow']] as const) {
+      if (!list.length) continue;
+      const first = list.find((x) => x.reason !== 'contact_term') ?? list[0]!;
+      const h = hit(opts, 'contact', strongest(list.map((x) => x.act)), first.reason, list.flatMap((x) => x.spans), list.find((x) => x.term)?.term ?? null);
+      if (mode === 'on') active.push(h);
+      else shadow.push({ ...h, mode: 'shadow' });
+    }
+  }
+
+  if (!mod && !opts.gif) {
+    // R6 grooming (and the escalation of grooming with contact).
+    const gs = groomingOf(text, scan, opts);
+    const gOn = gs.filter((g) => groomingOn(g, opts));
+    for (const g of gs) push(hit(opts, 'grooming', g.action, g.reason, g.spans, g.term), g.shadowRow);
+    const cText = pats.some((p) => ruleMode(`contact_${p.kind}`, opts.ruleModes) !== 'off') || by('contact').some((f) => !isShadowRow(f));
+    if (gOn.length || cText) {
+      const recent = opts.recentTexts ?? [];
+      const sees = (rt: string): { g: boolean; c: boolean } => {
+        const sc = scanText(rt, opts.terms, opts.names, allTitles(opts.titles));
+        return { g: groomingOf(rt, sc, opts).some((g) => groomingOn(g, opts)), c: contactSignal(rt, opts, sc) };
+      };
+      const seen = recent.map(sees);
+      const gRecent = seen.some((x) => x.g);
+      const cRecent = seen.some((x) => x.c);
+      const spans = gs.filter((g) => groomingOn(g, opts)).flatMap((g) => g.spans);
+      if ((gOn.length && (cText || cRecent)) || (cText && gRecent)) {
+        const gc = hit(opts, 'grooming', 'block', 'grooming_contact', [...spans, ...pats.map((p) => p.span)], null, FILTER_MESSAGES.contact);
+        if (push(gc) === 'on') escalate = { priority: 'P0', category: 'grooming', reason: 'grooming_contact' };
+      } else if (gOn.length && gRecent) {
+        push(hit(opts, 'grooming', 'hold', 'grooming_repeat', spans, null));
+      }
     }
   }
 
   if (!mod) {
-    // R1 abuse: block (or flag when the row says flag).
-    const ab = by('abuse');
-    if (ab.length) {
-      const v = ab.some((a) => a.row.action === 'block') ? 'block' : ab[0]!.row.action;
-      hits.push(hit(opts, 'abuse', v, 'abuse_term', spansOf(ab, text), ab[0]!.row.term));
-    }
+    // R1 abuse: block (or flag when the rows say flag).
+    pushRows('abuse', 'abuse_term', by('abuse'));
     // R4 sexual content about an idol: the word near a name.
-    const sx = by('sexual_idol');
-    if (sx.length) hits.push(hit(opts, 'sexual_idol', sx[0]!.row.action, 'sexual_idol_near_name', spansOf(sx, text), sx[0]!.row.term));
+    pushRows('sexual_idol', 'sexual_idol_near_name', by('sexual_idol'));
+    // R2 doxxing of a fan: the phrase or an IP address, not near an idol's name.
+    if (!opts.gif) {
+      pushRows('doxxing', 'doxxing_term', by('doxxing'));
+      const ips = patternSpans(text, IPV4);
+      if (ips.length) push(hit(opts, 'doxxing', 'hold', 'doxxing_ip', ips, null));
+    }
   }
 
   // R7 links.
   if (!opts.gif) {
     const links = extractLinks(text);
     if (links.length) {
-      if (alt) hits.push(hit(opts, 'link', 'block', 'link_in_alt', links.map((l) => l.span), null, FILTER_MESSAGES.gifAltNoLinkOrMention));
-      else if (opts.tier === 'new') hits.push(hit(opts, 'link', 'block', 'link_new_member', links.map((l) => l.span), null, FILTER_MESSAGES.linkNewMember));
+      if (alt) push(hit(opts, 'link', 'block', 'link_in_alt', links.map((l) => l.span), null, FILTER_MESSAGES.gifAltNoLinkOrMention));
+      else if (opts.tier === 'new') push(hit(opts, 'link', 'block', 'link_new_member', links.map((l) => l.span), null, FILTER_MESSAGES.linkNewMember));
       else {
         const bad = disallowedLinks(text, allowedDomains(opts.linkAllow, opts.site));
-        if (bad.length) hits.push(hit(opts, 'link', 'block', 'link_not_listed', bad.map((l) => l.span), bad[0]!.host, FILTER_MESSAGES.linkNotListed));
+        if (bad.length) push(hit(opts, 'link', 'block', 'link_not_listed', bad.map((l) => l.span), bad[0]!.host, FILTER_MESSAGES.linkNotListed));
       }
     }
   }
 
-  // R9 spam.
+  // R9 spam and scams.
   if (!mod) {
     const maxMentions = alt || opts.gif ? 0 : MENTIONS_PER_MESSAGE[opts.tier];
     const sp = findSpam(text, maxMentions);
-    const words = by('spam');
     for (const s of sp) {
       if (opts.gif && s.kind === 'mentions') continue;
       const override = s.kind === 'mentions' ? (alt ? FILTER_MESSAGES.gifAltNoLinkOrMention : FILTER_MESSAGES.mentions(maxMentions)) : undefined;
-      hits.push(hit(opts, 'spam', 'block', `spam_${s.kind}`, s.span ? [s.span] : [], null, override));
+      // Shouting and long runs are a fan's excitement until a link or a contact detail comes with them (those are their own hits): a flag.
+      const v: Act = s.kind === 'caps' || s.kind === 'run' ? 'flag' : 'block';
+      push(hit(opts, 'spam', v, `spam_${s.kind}`, s.span ? [s.span] : [], null, override));
     }
-    if (words.length) hits.push(hit(opts, 'spam', words[0]!.row.action, 'spam_term', spansOf(words, text), words[0]!.row.term));
+    pushRows('spam', 'spam_term', by('spam'));
+    if (!opts.gif) {
+      pushRows('scam', 'scam_term', by('scam'));
+      const pay = patternSpans(text, SEND_MONEY);
+      if (pay.length) push(hit(opts, 'scam', 'hold', 'scam_payment', pay, null));
+    }
     if (!opts.gif && opts.recentKeys?.length) {
       const k = duplicateKey(text);
-      if (k && opts.recentKeys.includes(k)) hits.push(hit(opts, 'spam', 'block', 'spam_duplicate', [], null, FILTER_MESSAGES.duplicate));
+      if (k && opts.recentKeys.includes(k)) push(hit(opts, 'spam', 'block', 'spam_duplicate', [], null, FILTER_MESSAGES.duplicate));
     }
   }
 
   if (!mod) {
-    // R3 sasaeng, then R2 private life: held, the author still sees the text.
-    const sa = by('sasaeng');
+    // R3 sasaeng, then R2 private life and rumours: held, the author still sees the text.
+    pushRows('sasaeng', 'sasaeng_near_name', by('sasaeng'));
     const pat = sasaengPatterns(text, scan);
-    if (sa.length || pat.length) {
-      const v = sa[0]?.row.action ?? 'hold';
-      hits.push(hit(opts, 'sasaeng', v, sa.length ? 'sasaeng_near_name' : 'sasaeng_pattern', [...spansOf(sa, text), ...pat], sa[0]?.row.term ?? null));
-    }
-    const pl = by('private_life');
-    if (pl.length) hits.push(hit(opts, 'private_life', pl[0]!.row.action, 'private_life_near_name', spansOf(pl, text), pl[0]!.row.term));
+    if (pat.length) push(hit(opts, 'sasaeng', 'hold', 'sasaeng_pattern', pat, null));
+    pushRows('private_life', 'private_life_near_name', by('private_life'));
+    if (!opts.gif) pushRows('rumour', 'rumour_term', by('rumour'));
   }
 
-  // Care: self-harm, in every room.
-  const sh = by('self_harm');
-  if (sh.length) hits.push(hit(opts, 'self_harm', sh[0]!.row.action, 'self_harm_term', spansOf(sh, text), sh[0]!.row.term));
+  // Care: self-harm, in every room. A death wish aimed at someone ("suicide-toi") is abuse: no card for its author (regles 8.10).
+  {
+    const abuseAt = by('abuse').filter((f) => !isShadowRow(f));
+    const sh = by('self_harm').filter((f) => !abuseAt.some((a) => a.start < f.end && f.start < a.end));
+    pushRows('self_harm', 'self_harm_term', sh);
+  }
 
   // R7 lyrics heuristic.
   if (!opts.gif && !mod && opts.titles.length) {
     const ly = findLyrics(text, opts.titles, opts.nearbyText);
-    if (ly) hits.push(hit(opts, 'lyrics', 'flag', 'lyrics_lines', [ly], null));
+    if (ly) push(hit(opts, 'lyrics', 'flag', 'lyrics_lines', [ly], null));
   }
 
   // GIF blocked search words (cm_gif_blocks kind term).
   if (blockedWords?.length) {
-    const gs = scanText(text, gifTermSet(blockedWords), [], []);
-    const g = gs.hays.flatMap((h) => h.terms);
-    if (g.length) hits.push(hit(opts, 'gif_term', 'block', 'gif_blocked_word', g.map((o) => ({ start: o.start, end: o.end, role: 'term' as const })), g[0]!.row.term));
+    const gsc = scanText(text, gifTermSet(blockedWords), [], []);
+    const g = gsc.hays.flatMap((h) => h.terms);
+    if (g.length) push(hit(opts, 'gif_term', 'block', 'gif_blocked_word', g.map((o) => ({ start: o.start, end: o.end, role: 'term' as const })), g[0]!.row.term));
   }
 
-  return conclude(hits);
+  return conclude(active, shadow, escalate);
 }
 
-function conclude(hits: FilterHit[]): FilterResult {
-  if (!hits.length) return PASS;
+function conclude(hits: FilterHit[], shadow: FilterHit[], escalate: FilterEscalation | null): FilterResult {
+  if (!hits.length) return shadow.length ? { ...PASS, hits: [], shadow } : PASS;
   const sorted = [...hits].sort(
     (a, b) => VERDICT_RANK[a.verdict] - VERDICT_RANK[b.verdict] || CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category),
   );
@@ -354,6 +585,8 @@ function conclude(hits: FilterHit[]): FilterResult {
     repeat: w.repeat,
     care,
     hits: sorted,
+    ...(shadow.length ? { shadow } : {}),
+    ...(escalate ? { escalate } : {}),
   };
 }
 
@@ -368,7 +601,10 @@ export function filterText(text: string, ctx: FilterContext): FilterResult {
     titles: ctx.titles ?? [],
     linkAllow: ctx.linkAllow,
     recentKeys: ctx.recentKeys,
+    recentTexts: ctx.recentTexts,
     nearbyText: ctx.nearbyText,
+    ruleModes: ctx.ruleModes,
+    night: ctx.night,
     gif: false,
   });
 }

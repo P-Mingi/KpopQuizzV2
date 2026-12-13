@@ -3,7 +3,8 @@
  "dropped": {
   "already listed": 91,
   "allowlist": 1,
-  "v12 excluded": 7
+  "v12 excluded": 7,
+  "AUTOMOD-1 CMB: short terms read as an ordinary token (xx, xxx, s&m, pis)": 4
  },
  "rows": [
   {
@@ -2572,15 +2573,6 @@
    "note": "ldnoobw"
   },
   {
-   "term": "s&m",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
    "term": "smut",
    "lang": "en",
    "category": "abuse",
@@ -3122,24 +3114,6 @@
   },
   {
    "term": "wrinkled starfish",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "xx",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "xxx",
    "lang": "en",
    "category": "abuse",
    "action": "flag",
@@ -4202,15 +4176,6 @@
   },
   {
    "term": "Pinche",
-   "lang": "es",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "ldnoobw"
-  },
-  {
-   "term": "Pis",
    "lang": "es",
    "category": "abuse",
    "action": "flag",

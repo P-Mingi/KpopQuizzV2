@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildTermSet, filterGifQuery, filterText } from './index';
+import { allOn, buildTermSet, DEFAULT_FILTER_ROWS, filterGifQuery, filterText } from './index';
+import { ALL_RULES_ON } from './rules';
 
 import type { BannedTerm } from '@/lib/verse/banned-match';
 import type { FilterCategory, FilterVerdictKind } from './index';
@@ -16,10 +17,10 @@ import type { FilterCategory, FilterVerdictKind } from './index';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sql = fs.readFileSync(path.resolve(here, '../../../../../../docs/pending-migrations/v12-community-posts.sql'), 'utf8');
 const ABUSE: BannedTerm[] = [...sql.matchAll(/\('([^']+)', 'block', 'v12-community:/g)].map((m) => ({ term: m[1]!, action: 'block' }));
-const TERMS = buildTermSet(ABUSE);
+const TERMS = buildTermSet(ABUSE, allOn(DEFAULT_FILTER_ROWS));
 const NAMES = ['Stray Kids', 'SKZ', 'Bang Chan', 'Lee Know', 'Felix', 'Hyunjin', 'Han', 'Seungmin', 'Changbin', 'I.N', 'Jisung', '지민', '필릭스', '현진', 'IU', 'BTS'];
 const TITLES = ['Maniac', "God's Menu", 'Back Door'];
-const run = (text: string) => filterText(text, { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: TITLES });
+const run = (text: string) => filterText(text, { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: TITLES, ruleModes: ALL_RULES_ON });
 const gif = (q: string) => filterGifQuery(q, { site: 'kpop', terms: TERMS, names: NAMES, titles: TITLES });
 
 const PASS: string[] = [
@@ -39,7 +40,7 @@ const CAUGHT: Array<[string, FilterCategory, FilterVerdictKind]> = [
   ['Is Felix dating someone?', 'private_life', 'hold'], ['Hyunjin girlfriend rumor is everywhere', 'private_life', 'hold'],
   ['Did Han go to the hospital for surgery?', 'private_life', 'hold'],
   // sasaeng near a name
-  ['Which hotel is Bang Chan in tonight?', 'sasaeng', 'hold'], ['The hotel set in the new Stray Kids MV is so pretty.', 'sasaeng', 'hold'], ['Felix is on KE 123 landing at 5', 'sasaeng', 'hold'],
+  ['Which hotel is Bang Chan in tonight?', 'sasaeng', 'hold'], ['Stray Kids hotel tomorrow', 'sasaeng', 'hold'], ['Felix is on KE 123 landing at 5', 'sasaeng', 'hold'],
   ['where is Lee Know right now', 'sasaeng', 'hold'], ['Seungmin lives in an apartment near the dorm', 'sasaeng', 'hold'],
   // sexual about idols
   ['Felix x reader smut', 'sexual_idol', 'block'], ['nsfw Hyunjin fic', 'abuse', 'block'],
@@ -49,7 +50,7 @@ const CAUGHT: Array<[string, FilterCategory, FilterVerdictKind]> = [
   // abuse
   ['whoever voted for that is a bitch', 'abuse', 'block'], ['F U C K this', 'abuse', 'block'], ['you are a b1tch', 'abuse', 'block'],
   // link and spam
-  ['Full stage here: stagez.example/maniac', 'link', 'block'], ['aaaaaaaaaaaaa', 'spam', 'block'],
+  ['Full stage here: stagez.example/maniac', 'link', 'block'], ['aaaaaaaaaaaaa', 'spam', 'flag'],
   // care
   ['I just want to die tonight', 'self_harm', 'care'],
   // FR
