@@ -1,11 +1,12 @@
 'use client';
 
 // COMMUNITY-1, lane C (CMC). The viewer island (plan 11.7): the pages are static or ISR, everything personal comes from
-// `GET /api/community/me` once per page. `useCmViewer()` answers: loading, guest, or the viewer state.
+// `GET /api/community/me` once per page, and only with a session cookie. `useCmViewer()` answers: loading, guest, or the viewer state.
 // NEXT_PUBLIC_NET_COMMUNITY gates the fetch: with it off the island never calls the route.
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
+import { hasAuthCookie } from '@/lib/auth/use-me';
 import { call } from '@/lib/community/client';
 import { communityPublicOn } from '@/lib/community/flags';
 
@@ -22,20 +23,24 @@ const Refresh = createContext<() => void>(() => {});
 /** A space of the viewer state with the label fans read, present when the provider asked for `labels` (Settings). */
 export type CmViewerSpaceLabelled = CmViewerState['spaces'][number] & { label?: string };
 
+/** The viewer of this page: a guest with no request when there is no session cookie (CM-1b OPS5), else one GET /api/community/me. Exported for the tests. */
+export async function readViewer(labels: boolean): Promise<CmViewer> {
+  if (!hasAuthCookie()) return { status: 'guest', gifsOn: false, chatOn: false };
+  const r = await call<MeResponse & { signed_in: boolean }>('GET', labels ? '/api/community/me?labels=1' : '/api/community/me');
+  if (!r.ok) return { status: 'guest', gifsOn: false, chatOn: false };
+  const d = r.data;
+  if (!d.signed_in) return { status: 'guest', gifsOn: d.gifs?.on === true, chatOn: d.chat_on === true };
+  const { gifs, chat_on, ...me } = d;
+  return { status: 'in', me: me as CmViewerState, gifsOn: gifs?.on === true, chatOn: chat_on === true };
+}
+
 export function CmViewerProvider({ children, labels = false }: { children: React.ReactNode; labels?: boolean }): React.ReactElement {
   const [viewer, setViewer] = useState<CmViewer>({ status: 'loading' });
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!communityPublicOn()) return;
     let live = true;
-    void call<MeResponse & { signed_in: boolean }>('GET', labels ? '/api/community/me?labels=1' : '/api/community/me').then((r) => {
-      if (!live) return;
-      if (!r.ok) { setViewer({ status: 'guest', gifsOn: false, chatOn: false }); return; }
-      const d = r.data;
-      if (!d.signed_in) { setViewer({ status: 'guest', gifsOn: d.gifs?.on === true, chatOn: d.chat_on === true }); return; }
-      const { gifs, chat_on, ...me } = d;
-      setViewer({ status: 'in', me: me as CmViewerState, gifsOn: gifs?.on === true, chatOn: chat_on === true });
-    });
+    void readViewer(labels).then((v) => { if (live) setViewer(v); });
     return () => { live = false; };
   }, [tick, labels]);
   const refresh = useMemo(() => () => setTick((n) => n + 1), []);

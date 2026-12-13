@@ -1,6 +1,6 @@
 // COMMUNITY-1, lane C (CMC). PostView (board S09, S10): flair, Featured badge, title, byline, the summary block first (the answer block),
 // the body, the poll, the fan-post line, hearts and share, comments. Server component: the text is in the HTML (the cover of an
-// anime spoiler post is CSS only). Held: "Waiting for a moderator. Usually under 12 hours. Only you can see it."
+// anime spoiler post is CSS only). Held: "Waiting for a moderator. Only you can see it."
 
 import Link from 'next/link';
 
@@ -63,7 +63,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
   return (
     <article className="cm-post" data-testid="post-view">
       <Crumbs items={[{ label: 'Community', href: '/community' }, { label: spaceLabel(space), href: `/community/${space.slug}` }, { label: 'Posts', href: `/community/${space.slug}/posts` }]} />
-      {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Usually under 12 hours. Only you can see it.</b></p></Banner> : null}
+      {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Only you can see it.</b></p></Banner> : null}
       <div className="cm-row-wrap">
         <span className="cm-flair">{post.flair}</span>
         {post.featured ? <span className="cm-pill cm-pill-pink">Featured</span> : null}

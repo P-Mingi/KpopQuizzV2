@@ -105,8 +105,10 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
       });
     };
     store.setSocketHandler(rt);
-    store.start();
+    // A tab opened in the background starts hidden: no polling until it is shown (CM-1b OPS2).
     const vis = (): void => store.setVisible(document.visibilityState === 'visible');
+    vis();
+    store.start();
     const online = (): void => { const w = store.getSnapshot().rows.find((r) => r.kind === 'pending' && r.state === 'waiting'); if (w && w.kind === 'pending') void store.retry(w.nonce); void store.fillGap(); };
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('online', online);

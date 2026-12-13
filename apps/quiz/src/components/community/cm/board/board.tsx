@@ -127,7 +127,7 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
           <h2 id="cm-posting" className="cm-h3">Posting in {spaceName}</h2>
           <p className="cm-muted">Pick one flair. Blog posts need 150 words. Talk about the work, not the private life.</p>
           <p><Link href="/community/rules">Read the rules</Link></p>
-          <p className="cm-small cm-muted"><b>Your first post may wait for a moderator.</b> New accounts and accounts with no quiz played yet. Usually under 12 hours.</p>
+          <p className="cm-small cm-muted"><b>Your first post may wait for a moderator.</b> New accounts and accounts with no quiz played yet.</p>
         </aside>
       )}
     </div>

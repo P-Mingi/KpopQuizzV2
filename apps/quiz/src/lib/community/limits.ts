@@ -149,7 +149,7 @@ export const MODERATION = {
 } as const;
 
 /** 6.2 emergency lockdown caps by role, in minutes. */
-export const LOCKDOWN_MINUTES = { moderator: 15, space_admin: 24 * 60 } as const;
+export const LOCKDOWN_MINUTES = { moderator: 15, space_admin: 24 * 60, global_admin: 7 * 24 * 60, owner: 7 * 24 * 60 } as const;
 
 /** 6.1 and 6.4: how the tiers and the staff ladder are earned. */
 export const EARNING = {

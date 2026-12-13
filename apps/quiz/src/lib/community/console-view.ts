@@ -185,7 +185,7 @@ export function spaceConfirm(kind: 'open' | 'rest' | 'reopen' | 'close', s: Pick
     case 'reopen':
       return { title: `Reopen ${title}?`, body: 'Chat opens again and the board accepts posts. Members and staff are still in place.', confirm: 'Reopen', lines: [] };
     case 'close':
-      return { title: `Close ${title}?`, body: 'The space leaves the public list and cannot be reopened from this screen. Staff and members lose access.', confirm: 'Close', lines: [] };
+      return { title: `Close ${title}?`, body: 'The space leaves the public list. Staff and members lose access. Closing is final. A closed space cannot reopen.', confirm: 'Close', lines: [] };
     default:
       return { title: `Open ${title}?`, body: 'Opening needs the space checklist green. The fans who asked are told.', confirm: 'Open', lines: [] };
   }

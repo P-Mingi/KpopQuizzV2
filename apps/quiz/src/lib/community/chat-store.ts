@@ -6,7 +6,9 @@
 // 4. On `m`: seq == lastSeq + 1 appends; seq > lastSeq + 1 fetches the gap; seq <= lastSeq is a duplicate and is dropped.
 //    An edit or a delete for an unknown id waits 10 s in a small pending map.
 // 5. Own messages: an optimistic row keyed by `client_nonce`, replaced by the POST answer; the echo is dropped by id.
-// 6. Socket refused or lost: poll `after_seq` every 4 s while visible, every 20 s hidden; retry the socket after 5, 15, 45 s, then every 2 min.
+// 6. Socket refused or lost: poll `after_seq` while the tab is visible, never while it is hidden (CM-1b OPS2). The delay starts at 4 s, doubles on
+//    each empty or failed round up to 60 s, carries a small random jitter, and starts again at 4 s when a round brings messages, when the
+//    socket comes back (OPS4) or when the tab returns (one catch-up, then the normal cadence). Retry the socket after 5, 15, 45 s, then every 2 min.
 // 7. Hidden for 2 minutes: unsubscribe. Visible again: subscribe and fill the gap.
 // 8. `k` on the personal topic: a mute, a ban or a lift closes the composer or leaves the room.
 // 9. At most 500 messages kept per room; the list virtualises above 200 rows.
@@ -20,7 +22,10 @@ import type { CmEmbed } from './contract.types';
 export const KEEP_MESSAGES = 500;
 export const VIRTUALISE_ABOVE = 200;
 export const POLL_VISIBLE_MS = 4000;
-export const POLL_HIDDEN_MS = 20000;
+/** The longest wait between two polls (CM-1b OPS4). */
+export const POLL_MAX_MS = 60000;
+/** Share of the delay added at random so a room full of clients does not poll in step: the delay is `d` to `d * (1 + POLL_JITTER)`. */
+export const POLL_JITTER = 0.2;
 export const SOCKET_RETRY_MS: readonly number[] = [5000, 15000, 45000];
 export const SOCKET_RETRY_LATER_MS = 120000;
 export const HIDDEN_UNSUBSCRIBE_MS = 120000;
@@ -108,6 +113,8 @@ export interface StoreOptions {
   onNotification?(type: string): void;
   /** Page visibility; the island reports changes through `setVisible`. */
   visible?: boolean;
+  /** A number in [0, 1) for the poll jitter. Default Math.random; a test gives a fixed one. */
+  random?(): number;
   nonce?(): string;
 }
 
@@ -145,6 +152,9 @@ export class ChatStore {
   private waitingEvents = new Map<number, Array<{ at: number; apply: (m: CmMessageView) => CmMessageView }>>();
   private gapFetch: Promise<void> | null = null;
   private pollTimer: unknown = null;
+  private pollGen = 0;
+  private pollMs = POLL_VISIBLE_MS;
+  private gapFailed = false;
   private retryTimer: unknown = null;
   private hiddenTimer: unknown = null;
   private retryIndex = 0;
@@ -279,6 +289,7 @@ export class ChatStore {
     this.retryIndex = 0;
     this.clearRetry();
     this.stopPolling();
+    this.pollMs = POLL_VISIBLE_MS; // Realtime is back: the next time it is lost the polling starts again at 4 s
     this.emit();
     await this.fillGap();
   }
@@ -313,24 +324,38 @@ export class ChatStore {
   /** The island calls this once the topics are being subscribed. */
   start(): void { this.socketWanted = true; this.ask('open'); }
 
+  /** The wait before the next poll: the current step with its jitter. */
+  private nextPollDelay(): number {
+    const r = this.o.random ? this.o.random() : Math.random();
+    return Math.round(this.pollMs * (1 + POLL_JITTER * r));
+  }
+
+  /** Polls `after_seq` while the tab is visible and the socket is not live. Never while hidden. */
   private startPolling(): void {
-    if (this.pollTimer !== null || this.disposed) return;
+    if (this.pollTimer !== null || this.disposed || !this.visible) return;
+    const gen = ++this.pollGen;
+    const alive = (): boolean => !this.disposed && gen === this.pollGen && this.visible && (this.connection as Connection) !== 'live';
     const tick = (): void => {
       this.pollTimer = this.clock.setTimeout(async () => {
         this.pollTimer = null;
-        if (this.disposed || this.connection === 'live') return;
+        if (!alive()) return;
+        const before = this.lastSeq;
+        this.gapFailed = false;
         await this.fillGap();
-        if (!this.disposed && (this.connection as Connection) !== 'live') tick();
-      }, this.visible ? POLL_VISIBLE_MS : POLL_HIDDEN_MS);
+        // An empty or failed round doubles the wait, up to 60 s; a round that brought messages starts again at 4 s.
+        this.pollMs = this.gapFailed || this.lastSeq <= before ? Math.min(POLL_MAX_MS, this.pollMs * 2) : POLL_VISIBLE_MS;
+        if (alive()) tick();
+      }, this.nextPollDelay());
     };
     tick();
   }
-  private stopPolling(): void { if (this.pollTimer !== null) { this.clock.clearTimeout(this.pollTimer); this.pollTimer = null; } }
+  private stopPolling(): void { this.pollGen += 1; if (this.pollTimer !== null) { this.clock.clearTimeout(this.pollTimer); this.pollTimer = null; } }
 
   /** Fetches everything after `lastSeq`, page by page, once at a time. */
   fillGap(): Promise<void> {
     if (this.gapFetch) return this.gapFetch;
     this.gapFetch = (async () => {
+      const pinsBefore = this.pins.join(',');
       try {
         for (let guard = 0; guard < 10; guard++) {
           const h = await this.t.history({ after: this.lastSeq, limit: 100 });
@@ -339,7 +364,9 @@ export class ChatStore {
           this.notifyBelow(h.items.filter((i) => !('kind' in i && i.kind === 'join_line')).length);
           if (!h.has_more_after || this.lastSeq === before) break;
         }
-      } catch { /* the next poll or the next event tries again */ }
+      } catch { this.gapFailed = true; /* the next poll or the next event tries again */ }
+      // A catch-up does not read the pinned rows (OPS3): when it brought a pin the store has no text for, that one is asked for, once.
+      if (this.pins.join(',') !== pinsBefore) this.pullPinned();
       this.gapFetch = null;
       this.emit();
     })();
@@ -351,14 +378,19 @@ export class ChatStore {
     if (this.disposed || v === this.visible) return;
     this.visible = v;
     if (!v) {
+      this.stopPolling(); // nothing polls in a hidden tab (OPS2)
       this.hiddenTimer = this.clock.setTimeout(() => {
         this.hiddenTimer = null;
-        if (this.socketWanted) { this.socketWanted = false; this.ask('close'); this.connection = 'polling'; this.startPolling(); this.emit(); }
+        if (this.socketWanted) { this.socketWanted = false; this.ask('close'); this.connection = 'polling'; this.emit(); }
       }, HIDDEN_UNSUBSCRIBE_MS);
     } else {
       if (this.hiddenTimer !== null) { this.clock.clearTimeout(this.hiddenTimer); this.hiddenTimer = null; }
       if (!this.socketWanted) { this.socketWanted = true; this.ask('open'); }
+      // A retry that came due while the tab was hidden did nothing: try the socket now.
+      else if (this.connection !== 'live' && this.connection !== 'connecting' && this.retryTimer === null) this.ask('open');
+      // One catch-up, then the normal cadence again if the socket is not live.
       void this.fillGap();
+      if (this.connection === 'polling' || this.connection === 'reconnecting') { this.pollMs = POLL_VISIBLE_MS; this.startPolling(); }
     }
   }
 

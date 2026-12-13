@@ -11,7 +11,7 @@ export const FILTER_MESSAGES = {
   /** a chat message or a GIF alt text held for staff */
   heldMessage: 'Waiting for a moderator. Only you can see this message.',
   /** a post or a comment held for staff (7.4) */
-  heldPost: 'Waiting for a moderator. Usually under 12 hours. Only you can see it.',
+  heldPost: 'Waiting for a moderator. Only you can see it.',
   spam: 'This looks like spam. Edit it and try again. Nothing was sent.',
   duplicate: 'You already sent that a moment ago. Try something new.',
   mentions: (max: number): string => `You can mention up to ${max} ${max === 1 ? 'fan' : 'fans'} in one message.`,
