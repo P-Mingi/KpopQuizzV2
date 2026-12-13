@@ -47,6 +47,6 @@ describe('KQ-FIX-1 P7, the line under the score', () => {
     expect(beatText({ kind: 'first' })).toBe('First play of this quiz');
     expect(beatText({ kind: 'beat', pct: 64 })).toBe('You beat 64% of players');
     expect(beatText(null)).toBeNull();
-    for (const l of [{ kind: 'perfect' }, { kind: 'first' }, { kind: 'beat', pct: 5 }] as const) expect(beatText(l)).not.toMatch(/[–—…]/);
+    for (const l of [{ kind: 'perfect' }, { kind: 'first' }, { kind: 'beat', pct: 5 }] as const) expect(beatText(l)).not.toMatch(/[\u2013\u2014\u2026]/);
   });
 });
