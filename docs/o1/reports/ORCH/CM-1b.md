@@ -64,7 +64,7 @@ Preuves : `~/kpq-o1/evidence/cm-1b/` (hors dépôt).
    - réponse à un appel : 7 jours.
 
    La ligne de signalement elle-même n'a pas de fin [Verifie].
-6. **Hors lot.** La page de confidentialité kpop actuelle dit "within 30 days" pour la suppression, alors que le code fait 7 jours (passport policy.ts:11). Les dates "last updated" sont à mettre le jour de la publication [Verifie].
+6. **Hors lot.** La page de confidentialité kpop actuelle dit "within 30 days" pour la suppression, alors que le code fait 7 jours (lib/passport/deletion/policy.ts:11). Les dates "last updated" sont à mettre le jour de la publication [Verifie].
 
 ## Pas fait dans CM-1b
 
