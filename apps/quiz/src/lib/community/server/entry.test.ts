@@ -8,7 +8,7 @@ vi.mock('./rpc', () => ({
     async call(name: string, args: { p_slug?: string }) {
       if (name === 'cm_get_space') {
         const s = spaces[args.p_slug ?? ''];
-        return s ? { space: { id: 1, slug: args.p_slug, name: 'Name', kind: 'fandom', member_count: 12, fandom_name: null, ...s } } : null;
+        return s ? { space: { id: 1, slug: args.p_slug, name: 'Name', kind: 'fandom', member_count: 12, fandom_name: null, chat_channel_id: 7, ...s } } : null;
       }
       if (name === 'cm_request_board') return { rows: [] };
       throw new Error(`unexpected ${name}`);
@@ -48,6 +48,20 @@ describe('communityEntry', () => {
     spaces['stray-kids'] = { status: 'open', access: 'invite' };
     spaces['lounge'] = { status: 'open', access: 'invite' };
     expect(await communityEntry('kpop', 'stray-kids', 'Stray Kids')).toBeNull();
+  });
+
+  it('carries chat true only with NET_COMMUNITY_CHAT on (no chat button otherwise)', async () => {
+    spaces['stray-kids'] = { status: 'open', access: 'open' };
+    expect((await communityEntry('kpop', 'stray-kids', 'Stray Kids'))?.chat).toBe(false);
+    vi.stubEnv('NET_COMMUNITY_CHAT', '1');
+    expect((await communityEntry('kpop', 'stray-kids', 'Stray Kids'))?.chat).toBe(true);
+  });
+
+  it('carries chat true only with NET_COMMUNITY_CHAT on (no chat button otherwise)', async () => {
+    spaces['stray-kids'] = { status: 'open', access: 'open' };
+    expect((await communityEntry('kpop', 'stray-kids', 'Stray Kids'))?.chat).toBe(false);
+    vi.stubEnv('NET_COMMUNITY_CHAT', '1');
+    expect((await communityEntry('kpop', 'stray-kids', 'Stray Kids'))?.chat).toBe(true);
   });
 
   it('shows nothing with NET_COMMUNITY off', async () => {
