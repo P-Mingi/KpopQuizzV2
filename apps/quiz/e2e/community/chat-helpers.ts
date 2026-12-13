@@ -13,6 +13,8 @@
 
 import { expect, test } from '@playwright/test';
 
+import { requireEach } from './run-mode';
+
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 export const WRITES = process.env.COMMUNITY_E2E_WRITES === '1';
@@ -34,7 +36,8 @@ export const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 144
 /** Skips the file unless the flags are on and the needed sessions exist. */
 export function needs(t: typeof test, ...keys: Array<keyof typeof STATES>): void {
   t.skip(FLAGS_OFF, 'flags are off in this run');
-  for (const k of keys) t.skip(!STATES[k], `COMMUNITY_E2E_STATE_${k === 'fresh' ? 'NEW' : k.toUpperCase()} is not set`);
+  // CM-1b REG3: a missing session is a failure in a community run (COMMUNITY_E2E=1), a skip elsewhere (run-mode.ts).
+  for (const k of keys) requireEach(t, !STATES[k], `COMMUNITY_E2E_STATE_${k === 'fresh' ? 'NEW' : k.toUpperCase()} is not set`);
 }
 
 export async function as(browser: Browser, key: keyof typeof STATES, size: keyof typeof SIZES = 'desktop', scheme: 'light' | 'dark' = 'light'): Promise<{ ctx: BrowserContext; page: Page }> {

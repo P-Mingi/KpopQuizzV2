@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { precondition } from './run-mode';
+
 import type { Page } from '@playwright/test';
 
 // S38 /community/rules and S24 /community/apply. The rules page is server rendered and indexable: every rule, its anchor and the transparency block are in
@@ -7,7 +9,7 @@ import type { Page } from '@playwright/test';
 
 async function open(page: Page, path: string): Promise<void> {
   const res = await page.goto(path);
-  test.skip(!res || res.status() === 404, 'the community flag is off on this build (404)');
+  precondition(test, !res || res.status() === 404, 'the community flag is off on this build (404)');
 }
 
 test.describe('rules page', () => {
@@ -41,7 +43,7 @@ test.describe('moderator application', () => {
   test('Submit waits for the two boxes; an answer of not_eligible replaces the form with one plain reason and no age band', async ({ page }) => {
     await page.route('**/api/community/apply', (r) => r.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"not_eligible","reason":"age"}' }));
     await open(page, '/community/apply');
-    test.skip((await page.getByLabel('Space').count()) === 0, 'no space to apply to on this database');
+    precondition(test, (await page.getByLabel('Space').count()) === 0, 'no space to apply to on this database');
     const submit = page.getByRole('button', { name: 'Submit' });
     await expect(submit).toBeDisabled();
     await page.getByLabel('Space').selectOption({ index: 1 });

@@ -4,13 +4,14 @@
 import { expect, HAS_AUTH, open, PATHS, test, WRITES } from './helpers';
 import { AUTH_FILE } from '../ux-v1/helpers/env';
 import { waitHydrated } from '../ux-v1/helpers/setup-page';
+import { precondition, requireEach } from './run-mode';
 
 test.use({ storageState: HAS_AUTH ? AUTH_FILE : undefined });
-test.skip(!HAS_AUTH, 'no signed-in storage state (UX_V1_TEST_EMAIL missing): guest specs only');
+requireEach(test, !HAS_AUTH, 'no signed-in storage state (UX_V1_TEST_EMAIL missing): guest specs only');
 
 test.describe('signed in, reads', () => {
   test('the viewer island: /api/community/me answers the state of the viewer and never an age', async ({ page }) => {
-    test.skip(!(await open(page, PATHS.home)), 'home not served');
+    precondition(test, !(await open(page, PATHS.home)), 'home not served');
     const res = await page.request.get('/api/community/me');
     expect(res.status()).toBe(200);
     const body = JSON.stringify(await res.json());
@@ -20,7 +21,7 @@ test.describe('signed in, reads', () => {
     await page.goto('/settings#community');
     await waitHydrated(page);
     const section = page.getByTestId('settings-community');
-    test.skip((await section.count()) === 0, 'Community section needs NEXT_PUBLIC_NET_COMMUNITY');
+    precondition(test, (await section.count()) === 0, 'Community section needs NEXT_PUBLIC_NET_COMMUNITY');
     await expect(section.getByRole('switch', { name: 'Weekly email digest' })).toBeVisible();
   });
 });
@@ -45,14 +46,14 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     const saved = page.waitForResponse((r) => r.url().includes('/api/community/onboard'));
     await page.getByRole('button', { name: 'Yes' }).click();
     const answer = await saved;
-    test.skip(answer.status() === 401, 'the fan of this run has no profiles row (o1_unconfirmed on scratch: cm_pre answers unauthorized); onboarding needs a fan who signed in once');
+    precondition(test, answer.status() === 401, 'the fan of this run has no profiles row (o1_unconfirmed on scratch: cm_pre answers unauthorized); onboarding needs a fan who signed in once');
     await expect(page.getByRole('heading', { name: 'Your look' })).toBeVisible();
   });
 
   test.describe('under 15', () => {
     test.use({ storageState: process.env.COMMUNITY_E2E_UNDER15_STATE || undefined });
     test('the locked screen, no join, the community stays closed', async ({ page }) => {
-      test.skip(!process.env.COMMUNITY_E2E_UNDER15_STATE, 'needs a fan whose declared age is under 15 (COMMUNITY_E2E_UNDER15_STATE); one cannot be made on scratch without a new auth user (rule 7)');
+      precondition(test, !process.env.COMMUNITY_E2E_UNDER15_STATE, 'needs a fan whose declared age is under 15 (COMMUNITY_E2E_UNDER15_STATE); one cannot be made on scratch without a new auth user (rule 7)');
     await page.goto(PATHS.welcome);
     await expect(page.getByText('The community is for fans 15 and over.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Play the quiz of the day' })).toBeVisible();
@@ -104,7 +105,7 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     await page.goto(PATHS.requests);
     await waitHydrated(page);
     const vote = page.getByRole('button', { name: /^Vote for / }).first();
-    test.skip((await vote.count()) === 0, 'no request row');
+    precondition(test, (await vote.count()) === 0, 'no request row');
     await expect(vote).toBeEnabled({ timeout: 15_000 });
     await vote.click();
     await expect(page.getByRole('button', { name: /^Withdraw your vote/ }).first()).toBeVisible();
@@ -114,7 +115,7 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
 
   test('a resting space is read only: banner, no Write a post, nothing deleted', async ({ page }) => {
     const slug = process.env.COMMUNITY_E2E_RESTING_SPACE;
-    test.skip(!slug, 'no resting space in the seed (COMMUNITY_E2E_RESTING_SPACE)');
+    precondition(test, !slug, 'no resting space in the seed (COMMUNITY_E2E_RESTING_SPACE)');
     await page.goto(`/community/${slug}/posts`);
     await expect(page.getByText('This space is resting.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Write a post' })).toHaveCount(0);
@@ -122,9 +123,9 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
 
   test('anime spoiler post: covered until Reveal, remembered for this post', async ({ page }) => {
     const path = process.env.COMMUNITY_E2E_SPOILER_POST;
-    test.skip(!path, 'no spoiler post in the seed (COMMUNITY_E2E_SPOILER_POST)');
+    precondition(test, !path, 'no spoiler post in the seed (COMMUNITY_E2E_SPOILER_POST)');
     const res = await page.goto(path!);
-    test.skip((res?.status() ?? 0) >= 400, 'the spoiler post is an anime page: it needs the anime build of this branch (this server is the kpop build)');
+    precondition(test, (res?.status() ?? 0) >= 400, 'the spoiler post is an anime page: it needs the anime build of this branch (this server is the kpop build)');
     await waitHydrated(page);
     const gate = page.getByTestId('spoiler-gate');
     await expect(gate).toHaveAttribute('data-state', 'covered');
@@ -136,9 +137,9 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
 
   test('share my score from a results screen reaches the room (second fan sees it)', async ({ browser, page }) => {
     const quiz = process.env.COMMUNITY_E2E_QUIZ;
-    test.skip(!quiz, 'no quiz slug (COMMUNITY_E2E_QUIZ) or no second fan (COMMUNITY_E2E_USER2_STATE)');
+    precondition(test, !quiz, 'no quiz slug (COMMUNITY_E2E_QUIZ) or no second fan (COMMUNITY_E2E_USER2_STATE)');
     const second = process.env.COMMUNITY_E2E_USER2_STATE;
-    test.skip(!second, 'a second storage state is needed for the two contexts');
+    precondition(test, !second, 'a second storage state is needed for the two contexts');
     const other = await browser.newContext({ storageState: second! });
     const p2 = await other.newPage();
     await page.goto(`/q/${quiz}`);
