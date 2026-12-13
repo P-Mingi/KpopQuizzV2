@@ -2045,15 +2045,6 @@
    "note": "tres frequent en langage fan (bad bitch): flag, pas block"
   },
   {
-   "term": "kpoop",
-   "lang": "en",
-   "category": "abuse",
-   "action": "flag",
-   "near_name": false,
-   "mode": "shadow",
-   "note": "guerre de fandoms"
-  },
-  {
    "term": "va te suicider",
    "lang": "fr",
    "category": "abuse",

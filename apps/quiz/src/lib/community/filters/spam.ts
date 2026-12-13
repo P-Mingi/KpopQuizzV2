@@ -15,10 +15,16 @@ export interface SpamHit {
 export const SPAM_LINKS_MAX = 2; // 3 or more links is spam
 export const SPAM_CAPS_RATIO = 0.7;
 export const SPAM_CAPS_MIN_CHARS = 20; // "over 20 characters"
+/** Shouting is a flag (AUTOMOD-1): it needs a wall of capitals, not a happy sentence. */
+export const SPAM_CAPS_MIN_LETTERS = 40;
 export const SPAM_RUN = 10;
+/** A run of emoji, punctuation or laughter is a fan's reaction until it is this long. */
+export const SPAM_RUN_REACTION_MAX = 40;
 
 // Korean laughter and crying (ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ, ㅠㅠㅠㅠ) are ordinary runs: Hangul is exempt.
-const RUN = /([^\s\p{Script=Hangul}])\1{9,}/u;
+const RUN = /([^\s\p{Script=Hangul}])\1{9,}/gu;
+// Emoji, punctuation, symbols and the letters of laughter (kkkk, wkwk, hahaha, lol, xd).
+const REACTION = /^[\p{P}\p{S}\p{Extended_Pictographic}kwhxdlo]$/iu;
 
 /** `maxMentions` = the tier's mentions per message (limits.ts). */
 export function findSpam(text: string, maxMentions: number): SpamHit[] {
@@ -30,12 +36,20 @@ export function findSpam(text: string, maxMentions: number): SpamHit[] {
     const letters = [...text].filter((c) => /\p{Script=Latin}/u.test(c) && /\p{L}/u.test(c));
     if (letters.length >= 12) {
       const upper = letters.filter((c) => /\p{Lu}/u.test(c)).length;
-      if (upper / letters.length >= SPAM_CAPS_RATIO) out.push({ kind: 'caps', span: null });
+      if (letters.length >= SPAM_CAPS_MIN_LETTERS && upper / letters.length >= SPAM_CAPS_RATIO) out.push({ kind: 'caps', span: null });
     }
   }
 
-  const m = RUN.exec(text);
-  if (m) out.push({ kind: 'run', span: { start: m.index, end: m.index + m[0].length, role: 'pattern' } });
+  const solid = text.replace(/\s+/gu, '').length;
+  for (const m of text.matchAll(RUN)) {
+    const len = [...m[0]].length;
+    // "noooooooooo why": an elongation. A letter run counts when it is most of the message or very long; a reaction when it is very long.
+    const spam = REACTION.test(m[1]!) ? len >= SPAM_RUN_REACTION_MAX : len >= 30 || (2 * m[0].length >= solid && solid > 0);
+    if (!spam) continue;
+    const start = m.index ?? 0;
+    out.push({ kind: 'run', span: { start, end: start + m[0].length, role: 'pattern' } });
+    break;
+  }
 
   const mentions = [...text.matchAll(/(?<![\p{L}\p{N}_@])@[\p{L}\p{N}_]{2,}/gu)];
   if (mentions.length > maxMentions) out.push({ kind: 'mentions', span: null });

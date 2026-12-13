@@ -19,6 +19,8 @@ interface Needle {
   w: string[];
   /** A one-letter Latin name ("V") only counts when written as that capital. */
   caps: string | null;
+  /** A term that only counts as written ("18+", "19금"): `raw` is the token as typed (lower case), `after` the character that must follow it. */
+  lit?: { raw: string; after: string } | undefined;
 }
 
 interface NameEntry extends Needle {
@@ -40,11 +42,16 @@ interface TermsImpl {
 
 const firstChar = (w: string): string => [...w][0] ?? '';
 
+// "18+" and "19금" are literal: the number alone ("Jungkook was 18 when Run came out") is not the term.
+const LITERAL = /^(\d{1,3})(\+|금)$/u;
+
 function needleOf(text: string): Needle | null {
-  const w = words(text.normalize("NFKC"));
+  const w = words(text.normalize('NFKC'));
   if (!w.length) return null;
   const caps = w.length === 1 && /^\p{Script=Latin}$/u.test(w[0]!) && w[0]!.length === 1 ? text.trim() : null;
   if (caps !== null && caps !== caps.toUpperCase()) return null;
+  const lit = LITERAL.exec(text.trim().normalize('NFKC'));
+  if (lit && w.length === 1) return { w, caps, lit: lit[2] === '+' ? { raw: lit[1]!, after: '+' } : { raw: lit[1]! + '금', after: '' } };
   return { w, caps };
 }
 
@@ -87,8 +94,16 @@ export function namesOf(n: FilterNames): NamesImpl {
 }
 
 
-function abuseRows(b: readonly BannedTerm[]): FilterTermRow[] {
-  return b.map((t) => ({ term: t.term, lang: 'all', category: 'abuse' as const, action: t.action === 'flag' ? ('flag' as const) : ('block' as const), nearName: false }));
+function abuseRows(b: readonly BannedTerm[] | undefined, mode?: 'shadow'): FilterTermRow[] {
+  if (!b?.length) return [];
+  return b.map((t) => ({
+    term: t.term,
+    lang: 'all',
+    category: 'abuse' as const,
+    action: t.action === 'flag' ? ('flag' as const) : ('block' as const),
+    nearName: false,
+    ...(mode ? { mode } : {}),
+  }));
 }
 
 const TERMS_CACHE = new WeakMap<FilterTermSet, TermsImpl>();
@@ -98,7 +113,9 @@ function termsOf(set: FilterTermSet): TermsImpl {
   if (c) return c;
   const bucket = new Map<string, TermEntry[]>();
   let size = 0;
-  for (const row of [...abuseRows(set.abuse), ...set.rows]) {
+  // A row in mode `off` is never compiled; a row in `shadow` is (the engine moves its hits to `result.shadow`).
+  for (const row of [...abuseRows(set.abuse), ...abuseRows(set.abuseShadow, 'shadow'), ...set.rows]) {
+    if (row.mode === 'off') continue;
     const n = needleOf(row.term);
     if (!n) continue;
     const k = firstChar(n.w[0]!);
@@ -125,8 +142,12 @@ export interface TermOccurrence extends Occurrence {
   row: FilterTermRow;
 }
 
-function matchAt(hay: readonly Tok[], i: number, e: Needle): number {
+function matchAt(hay: readonly Tok[], i: number, e: Needle, text: string): number {
   if (e.w.length === 1 && e.caps !== null) return hay[i]!.raw === e.caps ? i : -1;
+  if (e.lit) {
+    const t = hay[i]!;
+    if (t.raw.toLowerCase() !== e.lit.raw || (e.lit.after && text[t.end] !== e.lit.after)) return -1;
+  }
   for (let j = 0; j < e.w.length; j++) {
     const t = hay[i + j];
     if (!t || !wordMatches(t.w, e.w[j]!)) return -1;
@@ -134,13 +155,13 @@ function matchAt(hay: readonly Tok[], i: number, e: Needle): number {
   return i + e.w.length - 1;
 }
 
-function scan<T extends Needle>(hay: readonly Tok[], bucket: Map<string, T[]>): Array<{ e: T } & Occurrence> {
+function scan<T extends Needle>(hay: readonly Tok[], bucket: Map<string, T[]>, text: string): Array<{ e: T } & Occurrence> {
   const out: Array<{ e: T } & Occurrence> = [];
   for (let i = 0; i < hay.length; i++) {
     const list = bucket.get(firstChar(hay[i]!.w));
     if (!list) continue;
     for (const e of list) {
-      const to = matchAt(hay, i, e);
+      const to = matchAt(hay, i, e, text);
       if (to >= 0) out.push({ e, from: i, to, start: hay[i]!.start, end: hay[to]!.end });
     }
   }
@@ -149,6 +170,8 @@ function scan<T extends Needle>(hay: readonly Tok[], bucket: Map<string, T[]>): 
 
 /** What one hay contains: term occurrences, name occurrences, protected-title ranges. */
 export interface HayScan {
+  /** The tokens of this view (for the engine's own rules over tokens). */
+  toks: readonly Tok[];
   terms: TermOccurrence[];
   names: Occurrence[];
   titles: Occurrence[];
@@ -174,9 +197,10 @@ export function scanText(text: string, terms: FilterTermSet, names: FilterNames,
   const out: HayScan[] = [];
   for (const hay of hays(text)) {
     out.push({
-      terms: scan(hay, t.bucket).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end, row: o.e.row })),
-      names: scan(hay, n.bucket).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end })),
-      titles: scan(hay, tb).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end })),
+      toks: hay,
+      terms: scan(hay, t.bucket, text).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end, row: o.e.row })),
+      names: scan(hay, n.bucket, text).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end })),
+      titles: scan(hay, tb, text).map((o) => ({ from: o.from, to: o.to, start: o.start, end: o.end })),
     });
   }
   return { hays: out };
