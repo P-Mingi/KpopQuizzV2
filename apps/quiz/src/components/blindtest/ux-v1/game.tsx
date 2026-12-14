@@ -7,9 +7,11 @@ import { CoverImg } from '@/components/ux-v1/cover-img';
 import { Icon } from '@/components/ux-v1/icon';
 import { UxIconButton } from '@/components/ux-v1/button';
 import { BT_STRINGS_EN } from '@/lib/growth/bt-strings';
+import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 import { comboLabel } from '@/lib/ux-v1/p6/points';
 import { isUxV12 } from '@/lib/ux-v12';
 
+import { BtSoundLine } from './sound-line';
 import { AUTO_NEXT_MS, TIMER_S } from './use-run';
 
 import type { RunApi } from './use-run';
@@ -72,10 +74,11 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
     im.src = cover;
   }, [cover, phase]);
 
-  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter.
+  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter. Nothing while "Keyboard shortcuts" is off (UX-1 A3).
+  useShortcuts();
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn()) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (phase === 'playing' && /^[1-4]$/.test(e.key)) { e.preventDefault(); run.pickAnswer(Number(e.key) - 1); return; }
@@ -196,6 +199,8 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
         ) : (
           <h1 className="p6-btq" tabIndex={-1} ref={qRef}>{phase === 'tap' ? (intro?.title ?? 'Ten songs, the same for everyone.') : s.gettingReady}</h1>
         )}
+        {/* UX-1 Q13: the sound reminder of the hub, at 13 px, on the "tap to play" screen (English game only). */}
+        {phase === 'tap' && s.lang === 'en' ? <BtSoundLine tap /> : null}
 
         {run.error ? <p className="p6-err" role="alert">{run.error}</p> : null}
 

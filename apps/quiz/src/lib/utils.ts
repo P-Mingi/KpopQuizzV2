@@ -1,3 +1,5 @@
+import { formatTileCount } from '@/lib/format';
+
 const AVATAR_COLORS = [
   { bg: '#EEEDFE', text: '#3C3489' }, // purple
   { bg: '#E1F5EE', text: '#085041' }, // teal
@@ -23,10 +25,10 @@ export function getAvatarInitials(username: string): string {
   return username.slice(0, 2).toUpperCase();
 }
 
+/** Play, quiz and fan counts of the cards and tiles. UX-1 W14: the exact number under 10,000 ("5,217", was "5.2k"), "k" and "M" from
+ *  10,000 only (lib/format.ts formatTileCount). */
 export function formatCount(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
-  if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'k';
-  return n.toString();
+  return formatTileCount(n);
 }
 
 export const SLUG_MAX = 60;

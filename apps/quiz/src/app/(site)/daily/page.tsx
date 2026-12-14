@@ -10,6 +10,7 @@ import { DAILY_HUB_DESCRIPTION, DAILY_HUB_H1, DAILY_HUB_TITLE, dailyHubAnswer, d
 import { addDays } from '@/lib/daily-rest';
 import { getQuizOfDate, getQuizOfTheDay } from '@/lib/db/queries/quizzes';
 import { safeFetch } from '@/lib/error-handling';
+import { formatDay } from '@/lib/format';
 import { quizEndBridge } from '@/lib/passerelles/quiz-end';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { jsonLdString } from '@/lib/seo/json-ld';
@@ -86,7 +87,7 @@ export default async function DailyPage({ searchParams }: { searchParams: Promis
               <li key={p.date}>
                 <Link className="ux-row" href={`/q/${p.slug}`}>
                   <span className="ux-row-grow"><span className="ux-rt">{p.title}</span></span>
-                  <span className="ux-row-end"><time dateTime={p.date}>{p.date}</time> (UTC)</span>
+                  <span className="ux-row-end"><time dateTime={p.date}>{formatDay(p.date)}</time> (UTC)</span>
                 </Link>
               </li>
             ))}

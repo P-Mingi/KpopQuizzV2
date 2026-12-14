@@ -13,8 +13,9 @@ export interface ShareSheetProps {
   onClose: () => void;
   /** Sheet title ("Share your score", "Share this post"). */
   title?: string;
-  /** Mini card: photo + two lines, all from the actual run (16.7: score, beat %, rank). */
-  preview?: { image?: string | null; line1: string; line2?: string };
+  /** Mini card: photo + two lines, all from the actual run (16.7: score, beat %, rank). `card`: the image is the run's
+   *  own end card (the story image in small, UX-1 Q16), framed on its score. */
+  preview?: { image?: string | null; line1: string; line2?: string; card?: boolean };
   /** Absolute URL to share (canonical page or the /s/ short link). */
   url: string;
   /** Text for navigator.share and the Discord message. */
@@ -27,6 +28,11 @@ export interface ShareSheetProps {
   storyFile?: () => Promise<File | null>;
   /** Challenge link block (challenge runs): url + "48 hours" note. */
   challenge?: { url: string; note?: string; help?: string };
+  /** UX-1 Q16: what Copy link writes and the toast it shows (default: the url, "Link copied"). `primary`: Copy link is
+   *  the sheet's first action, drawn as the pink tile. */
+  copy?: { text: string; toast: string; primary?: boolean } | undefined;
+  /** UX-1 Q16: a 13 px line under the actions (it replaces the Challenge link block when url is that link). */
+  note?: string | undefined;
   /** Kit gallery only: render in the page flow. */
   inline?: boolean;
 }
@@ -43,7 +49,7 @@ async function copy(text: string): Promise<boolean> {
  * default Story image (no onStoryImage) shares the drawn card as a file where the
  * browser can, and saves it as a download otherwise.
  */
-export function ShareSheet({ open, onClose, title = 'Share your score', preview, url, text, onStoryImage, storyFile, challenge, inline }: ShareSheetProps): React.ReactElement | null {
+export function ShareSheet({ open, onClose, title = 'Share your score', preview, url, text, onStoryImage, storyFile, challenge, copy: copyAs, note, inline }: ShareSheetProps): React.ReactElement | null {
   const toast = useUxToast();
   // The prototype focuses Copy link when the sheet opens (openShare: sh-copy.focus()).
   const copyRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +85,10 @@ export function ShareSheet({ open, onClose, title = 'Share your score', preview,
   };
   const story = onStoryImage ?? (defaultFile ? saveDefault : undefined);
 
-  const copyLink = async (): Promise<void> => { toast((await copy(url)) ? 'Link copied' : 'Copy failed. Long-press the link to copy it.'); };
+  const copyLink = async (): Promise<void> => {
+    if (await copy(copyAs?.text ?? url)) toast(copyAs?.toast ?? 'Link copied', copyAs ? { icon: 'check' } : undefined);
+    else toast('Copy failed. Long-press the link to copy it.');
+  };
   const discord = async (): Promise<void> => {
     const msg = `${text ? `${text} ` : ''}${url}`;
     toast((await copy(msg)) ? 'Copied a Discord-ready message' : 'Copy failed');
@@ -98,21 +107,22 @@ export function ShareSheet({ open, onClose, title = 'Share your score', preview,
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={title} width={520} inline={inline} initialFocus={copyRef}>
+    <Sheet open={open} onClose={onClose} title={title} width={520} inline={inline} initialFocus={copyRef} className="ux-share">
       {preview ? (
         <div className="ux-minicard">
-          <span className="ux-minicard-pv">
+          <span className={preview.card ? 'ux-minicard-pv is-card' : 'ux-minicard-pv'}>
             {preview.image ? <CoverImg src={preview.image} alt="" /> : null}
           </span>
           <div><b>{preview.line1}</b>{preview.line2 ? <p>{preview.line2}</p> : null}</div>
         </div>
       ) : null}
       <div className="ux-shgrid">
-        <button ref={copyRef} type="button" className="ux-shbtn" onClick={() => { void copyLink(); }}><i><Icon name="link" /></i>Copy link</button>
+        <button ref={copyRef} type="button" className={copyAs?.primary ? 'ux-shbtn is-on' : 'ux-shbtn'} onClick={() => { void copyLink(); }}><i><Icon name="link" /></i>Copy link</button>
         {story ? <button type="button" className="ux-shbtn" onClick={() => { void story(); }}><i><Icon name="img" /></i>Story image</button> : null}
         <button type="button" className="ux-shbtn" onClick={() => { void more(); }}><i><Icon name="share" /></i>More apps</button>
         <button type="button" className="ux-shbtn" onClick={() => { void discord(); }}><i><Icon name="msg" /></i>Discord</button>
       </div>
+      {note ? <p className="ux-sh-note">{note}</p> : null}
       {challenge ? (
         <div>
           <div className="ux-flabel" style={{ marginTop: 24 }}>Challenge link <small>{challenge.note ?? 'They play your exact questions · 48 hours'}</small></div>

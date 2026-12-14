@@ -849,6 +849,7 @@
    "lib/db/fetch-all.ts",
    "lib/db/queries/groups.ts",
    "lib/error-handling.ts",
+   "lib/groups/sort-key.ts",
    "lib/name-all/match.ts",
    "lib/name-all/roster.ts",
    "lib/name-all/round.ts",

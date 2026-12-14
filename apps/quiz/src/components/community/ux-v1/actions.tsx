@@ -7,6 +7,7 @@ import { Icon } from '@/components/ux-v1/icon';
 import { ShareSheet } from '@/components/ux-v1/share-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
+import { reportLimitText } from '@/lib/ux-v1/p8/retry-after';
 
 import { likeKey, useP8Viewer, useRequireAuth } from './viewer';
 
@@ -22,13 +23,13 @@ const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 //   report         POST /api/verse/flags { target_type, target_id, reason } (Verse thread: its opening post)
 // Guests get the sign-in sheet; the action resumes after sign-in.
 
-async function postJson(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+async function postJson(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: Record<string, unknown>; retryAfter: string | null }> {
   try {
     const r = await fetch(BASE_PATH ? BASE_PATH + url : url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const data = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-    return { ok: r.ok, status: r.status, data };
+    return { ok: r.ok, status: r.status, data, retryAfter: r.headers.get('Retry-After') };
   } catch {
-    return { ok: false, status: 0, data: {} };
+    return { ok: false, status: 0, data: {}, retryAfter: null };
   }
 }
 
@@ -67,7 +68,7 @@ export function LikeButton({ type, id, count, variant = 'post', label }: LikePro
     if (!res.ok) {
       v.setLiked(key, !on);
       setN((c) => Math.max(0, c + (on ? -1 : 1)));
-      toast(res.status === 503 ? 'Hearts open soon.' : 'That did not work. Try again.');
+      toast(res.status === 503 ? 'Likes are coming soon.' : 'That did not work. Try again.');
       return;
     }
     if (typeof res.data.count === 'number') setN(res.data.count);
@@ -216,7 +217,8 @@ export function ReportButton({ commentId, target, variant = 'post' }: { commentI
       ? { target_type: 'debate_vote', target_id: 0, target_ref: t.ref, reason: 'Reported from the community' }
       : { target_type: t.type, target_id: t.id, reason: 'Reported from the community' });
     if (res.status === 409) { setDone(true); toast('You already reported this.'); return; }
-    if (!res.ok) { toast(res.status === 429 ? 'Too many reports for now. Try later.' : 'That did not work. Try again.'); return; }
+    // UX-1 W15: the 429 says when, from the route's Retry-After
+    if (!res.ok) { toast(res.status === 429 ? reportLimitText(res.retryAfter) : 'That did not work. Try again.'); return; }
     setDone(true);
     if (res.data.hidden === true) {
       toast(variant === 'post' ? 'Thanks. This post is now hidden.' : 'Thanks. This reply is now hidden.');

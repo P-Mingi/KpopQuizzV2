@@ -22,6 +22,14 @@
 @keyframes p6-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.35); } }
 .p6-display { font-size: 48px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; max-width: 15ch; color: var(--ux-ink); }
 .p6-lead { font-size: 18px; line-height: 1.55; color: var(--ux-muted); margin-top: 20px; max-width: 44ch; }
+/* UX-1 Q13 (prototype D): "You need sound for this one." 14/20 #6B655E, 16 px headphones (stroke 2, 2 px down), the
+   link 600 in pink ink with a 44 px touch zone that does not move the line. On the tap screen: 13 px, centred. */
+.p6-snd { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ux-muted); }
+.p6-snd .ux-ico { width: 16px; height: 16px; margin-top: 2px; stroke-width: 2; flex: 0 0 auto; }
+.p6-snd a { color: var(--ux-pink-ink); font-weight: 600; display: inline-block; padding: 12px 0; margin: -12px 0; position: relative; }
+.p6-snd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.p6-snd.is-tap { display: block; text-align: center; font-size: 13px; margin: -16px auto 24px; max-width: 34ch; }
+.p6-snd.is-tap .ux-ico { display: inline-block; vertical-align: -3px; margin: 0 6px 0 0; }
 
 /* setup row */
 .p6-setup { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
@@ -83,7 +91,7 @@
 /* ---------- play by group (v11.1: popular six + searchable index) ---------- */
 .p6-btg-h { align-items: center; flex-wrap: wrap; gap: 12px 24px; }
 .p6-gsearch { display: flex; align-items: center; gap: 8px; height: 40px; width: 260px; max-width: 100%; padding: 0 14px; border: 1px solid var(--ux-line); border-radius: 999px; background: var(--ux-raised); color: var(--ux-muted); transition: border-color .15s; cursor: text; }
-.p6-gsearch:focus-within { border-color: var(--ux-pink); }
+.p6-gsearch:focus-within { border-color: var(--ux-pink-fill); } /* UX-1 A6: plus the outline of a0.css */
 .p6-gsearch input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ux-ink); outline: none; -webkit-appearance: none; appearance: none; }
 .p6-gsearch input::placeholder { color: var(--ux-muted); }
 .p6-gsearch input:focus-visible { outline: none; }
@@ -125,7 +133,7 @@
 .p6-ab { padding: 0 0 20px; color: var(--ux-muted); font-size: 15px; line-height: 1.65; max-width: 62ch; }
 
 /* ---------- game (focus mode, prototype #btplay day mode) ---------- */
-.p6-gbar { position: sticky; top: 0; z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.p6-gbar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .p6-gbar-in { height: 64px; display: flex; align-items: center; gap: 16px; }
 .p6-gt { font-size: 14px; font-weight: 600; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p6-gch { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -170,6 +178,9 @@
 .p6-k { width: 28px; height: 28px; border-radius: 8px; background: var(--ux-surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ux-muted); flex: 0 0 auto; }
 .p6-kt { display: none; }
 @media (hover: none) { .p6-kd { display: none; } .p6-kt { display: inline; } }
+/* UX-1 A3: "Keyboard shortcuts" off, the chips read A to D as on a phone */
+html[data-kq-nokeys] .p6-kd { display: none; }
+html[data-kq-nokeys] .p6-kt { display: inline; }
 .p6-at { min-width: 0; }
 .p6-lab { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .p6-lab:empty { display: none; }

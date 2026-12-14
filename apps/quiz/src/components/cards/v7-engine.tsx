@@ -10,6 +10,7 @@ import {
   tearSparks, triangles, warnOf, wishedToast,
 } from '@/lib/cards/opening-plan-v7';
 import type { SummaryMore } from '@/lib/cards/opening-plan-v7';
+import { shortcutsOn } from '@/lib/keyboard-shortcuts';
 import {
   MOUTH_LIGHT,
   AFTER_HIT, FLIP_STOPS, LEAK_HINT, SWEEP, announce, copyFate, edgeLightMs, ladderLine, rarityLine, tellsOf,
@@ -163,7 +164,8 @@ export class Engine {
     on('deviceorientation', (e) => { if (e.gamma == null) return; const T = this.tilt; T.gyro = true; T.tx = clamp(e.gamma / 25, -1, 1); T.ty = clamp(((e.beta ?? 45) - 45) / 25, -1, 1); });
     const unlock = (): void => this.snd.unlock();
     (['pointerdown', 'keydown', 'touchstart'] as const).forEach((t) => on(t as 'pointerdown', unlock, { capture: true, passive: true }));
-    on('keydown', (e) => { if (e.key === 'Escape') this.revealAll(); if ((e.key === 'f' || e.key === 'F') && !e.repeat) this.setFF(true); });
+    // UX-1 A3: F (fast-forward) is a one-key command, off with the "Keyboard shortcuts" switch; Escape stays.
+    on('keydown', (e) => { if (e.key === 'Escape') this.revealAll(); if ((e.key === 'f' || e.key === 'F') && !e.repeat && shortcutsOn()) this.setFF(true); });
     on('keyup', (e) => { if (e.key === 'f' || e.key === 'F') this.setFF(false); });
     on('resize', () => this.layout());
     const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;

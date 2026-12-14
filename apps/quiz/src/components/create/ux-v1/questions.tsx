@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { Sheet } from '@/components/ux-v1/sheet';
@@ -20,6 +20,15 @@ import type { CreateFunnel } from '@/lib/ux-v1/p5/use-create-funnel';
 // questionIssues(); images are held as data URLs until publish exactly like the
 // EXISTS DeferredImageInput (same type / 5 MB checks, same compression).
 
+/** UX-1 HE13 (prototype D): a deleted question can come back for 6 s with "Undo" in the toast. */
+export const UNDO_MS = 6000;
+
+/** The list with a deleted question put back at its index (or at the end when the list got shorter meanwhile). */
+export function restoreAt(questions: QuestionData[], i: number, q: QuestionData): { questions: QuestionData[]; at: number } {
+  const at = Math.min(Math.max(0, i), questions.length);
+  return { questions: [...questions.slice(0, at), q, ...questions.slice(at)], at };
+}
+
 export function P5Questions({ f }: { f: CreateFunnel }): React.ReactElement {
   const { questions, quiz_type: quizType } = f.data;
   const [expanded, setExpanded] = useState<number | null>(() => initialExpanded(questions));
@@ -30,6 +39,29 @@ export function P5Questions({ f }: { f: CreateFunnel }): React.ReactElement {
   const setFocusRow = (t: { i: number; field: 'question' | 'toggle' }): void => { focusRow.current = t; };
   const addRef = useRef<HTMLButtonElement>(null);
   const toast = useUxToast();
+  // UX-1 HE13: the deleted question, its index and its row height while its "Undo" is open; the restored row, ringed for 2 s.
+  // "Undo" reads the list and the open row of its own moment (refs), and goes through f.setQuestions like every edit, so
+  // the localStorage draft records the restore too.
+  const [gone, setGone] = useState<{ i: number; q: QuestionData; h: number } | null>(null);
+  const [back, setBack] = useState<number | null>(null);
+  const latest = useRef({ questions, expanded, f });
+  latest.current = { questions, expanded, f };
+  const goneTimer = useRef<number | undefined>(undefined);
+  const backTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => { window.clearTimeout(goneTimer.current); window.clearTimeout(backTimer.current); }, []);
+
+  const restore = (i: number, q: QuestionData): void => {
+    const cur = latest.current;
+    const r = restoreAt(cur.questions, i, q);
+    cur.f.setQuestions(r.questions);
+    setExpanded(cur.expanded !== null && cur.expanded >= r.at ? cur.expanded + 1 : cur.expanded);
+    window.clearTimeout(goneTimer.current);
+    setGone(null);
+    setBack(r.at);
+    window.clearTimeout(backTimer.current);
+    backTimer.current = window.setTimeout(() => setBack(null), 2000);
+    setFocusRow({ i: r.at, field: 'toggle' });
+  };
 
   useEffect(() => {
     const t = focusRow.current;
@@ -61,28 +93,40 @@ export function P5Questions({ f }: { f: CreateFunnel }): React.ReactElement {
         <div className="ux-flabel" id="p5-ql-l">Questions <small>{questions.length} added · {MIN_QUESTIONS} needed to publish</small></div>
         <ol className="p5-qlist" aria-labelledby="p5-ql-l">
           {questions.map((q, i) => (
-            <P5QuestionRow
-              key={i}
-              q={q}
-              i={i}
-              total={questions.length}
-              quizType={quizType}
-              open={expanded === i}
-              dragging={dragIndex === i}
-              onToggle={() => setExpanded(expanded === i ? null : i)}
-              onPatch={(u) => f.setQuestions(patchAt(questions, i, u))}
-              onDuplicate={() => { apply(duplicateItem(questions, i)); setFocusRow({ i: i + 1, field: 'question' }); }}
-              onRemove={() => {
-                const e = removeItem(questions, expanded, i);
-                apply(e);
-                if (e) window.requestAnimationFrame(() => (document.getElementById(`p5-qt-${Math.min(i, e.questions.length - 1)}`) ?? addRef.current)?.focus());
-              }}
-              onMove={(to) => { const e = moveItem(questions, expanded, i, to); apply(e); if (e) setFocusRow({ i: to, field: 'toggle' }); }}
-              onDragStart={() => setDragIndex(i)}
-              onDragEnd={() => setDragIndex(null)}
-              onDrop={() => { if (dragIndex !== null) apply(moveItem(questions, expanded, dragIndex, i)); setDragIndex(null); }}
-            />
+            <Fragment key={i}>
+              {gone?.i === i ? <P5Gone h={gone.h} /> : null}
+              <P5QuestionRow
+                q={q}
+                i={i}
+                back={back === i}
+                total={questions.length}
+                quizType={quizType}
+                open={expanded === i}
+                dragging={dragIndex === i}
+                onToggle={() => setExpanded(expanded === i ? null : i)}
+                onPatch={(u) => f.setQuestions(patchAt(questions, i, u))}
+                onDuplicate={() => { apply(duplicateItem(questions, i)); setFocusRow({ i: i + 1, field: 'question' }); }}
+                onRemove={() => {
+                  const q0 = questions[i];
+                  const e = removeItem(questions, expanded, i);
+                  if (!e || !q0) return;
+                  const h = document.getElementById(`p5-qt-${i}`)?.closest('li')?.offsetHeight ?? 62;
+                  apply(e);
+                  setBack(null);
+                  setGone({ i, q: q0, h });
+                  window.clearTimeout(goneTimer.current);
+                  goneTimer.current = window.setTimeout(() => setGone(null), UNDO_MS);
+                  toast(`Question ${i + 1} deleted`, { action: { label: 'Undo', onClick: () => restore(i, q0) }, duration: UNDO_MS });
+                  window.requestAnimationFrame(() => (document.getElementById(`p5-qt-${Math.min(i, e.questions.length - 1)}`) ?? addRef.current)?.focus());
+                }}
+                onMove={(to) => { const e = moveItem(questions, expanded, i, to); apply(e); if (e) setFocusRow({ i: to, field: 'toggle' }); }}
+                onDragStart={() => setDragIndex(i)}
+                onDragEnd={() => setDragIndex(null)}
+                onDrop={() => { if (dragIndex !== null) apply(moveItem(questions, expanded, dragIndex, i)); setDragIndex(null); }}
+              />
+            </Fragment>
           ))}
+          {gone && gone.i >= questions.length ? <P5Gone h={gone.h} /> : null}
         </ol>
         <div className="p5-qadd">
           <button
@@ -105,9 +149,15 @@ export function P5Questions({ f }: { f: CreateFunnel }): React.ReactElement {
   );
 }
 
+/** UX-1 HE13: where the deleted question was, while its "Undo" is open: the row folds in 200 ms to an 18 px dashed sliver. */
+function P5Gone({ h }: { h: number }): React.ReactElement {
+  return <li className="p5-qgone" aria-hidden="true" style={{ '--h': `${h}px` } as React.CSSProperties} />;
+}
+
 interface RowProps {
   q: QuestionData;
   i: number;
+  back: boolean;
   total: number;
   quizType: string;
   open: boolean;
@@ -122,13 +172,13 @@ interface RowProps {
   onDrop: () => void;
 }
 
-function P5QuestionRow({ q, i, total, quizType, open, dragging, onToggle, onPatch, onDuplicate, onRemove, onMove, onDragStart, onDragEnd, onDrop }: RowProps): React.ReactElement {
+function P5QuestionRow({ q, i, back, total, quizType, open, dragging, onToggle, onPatch, onDuplicate, onRemove, onMove, onDragStart, onDragEnd, onDrop }: RowProps): React.ReactElement {
   const st = rowStatus(q, quizType);
   const text = q.question.trim() || 'Untitled question';
   const n = i + 1;
   return (
     <li
-      className={['p5-qitem', open ? 'is-open' : '', dragging ? 'is-drag' : ''].filter(Boolean).join(' ')}
+      className={['p5-qitem', open ? 'is-open' : '', dragging ? 'is-drag' : '', back ? 'is-back' : ''].filter(Boolean).join(' ')}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => { e.preventDefault(); onDrop(); }}
     >

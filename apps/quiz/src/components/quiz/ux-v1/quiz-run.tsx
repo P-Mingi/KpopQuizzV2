@@ -18,6 +18,7 @@ import { isUxV12 } from '@/lib/ux-v12';
 import { percentileShown } from '@/lib/quiz/result-levels';
 import { beatLine, beatText, isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
 import { isSlowDown } from '@/lib/quiz/play-feedback';
+import { CHALLENGE_NOTE, resultShareCopy } from '@/lib/quiz/share-copy';
 import { quizSharePicture } from '@/lib/quiz/share-picture';
 import { playCorrect, playShare, playTap, playWrong } from '@/lib/sounds';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
@@ -53,6 +54,8 @@ export interface RunExtras {
   firstPlay?: boolean;
   /** KQ1-05: the route refused this play with 429, so nothing was saved and the results say so. */
   refused?: boolean;
+  /** UX-1 W15: the XP of a save that went through on Retry (the result phase keeps the 0 of the failed save). */
+  xp?: number;
 }
 
 interface LastRun {
@@ -110,6 +113,10 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const perQ = useRef<number[]>([]);
   // one save per run, even when Enter and a click land in the same tick
   const savingRef = useRef(false);
+  // UX-1 W15: the play of the last finish, kept so the score line's Retry sends the same one again (the result is in memory).
+  const lastPlay = useRef<{ payload: ReturnType<typeof playPayload>; relaxed: boolean } | null>(null);
+  const [retryable, setRetryable] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const runRelaxed = useRef(false);
   const runChallenge = useRef<LoadedChallenge | null>(null);
   // the analytics mode of the run on screen (one game_start and one game_complete per run)
@@ -327,6 +334,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       anonId: getAnonId(),
       relaxed: relaxedRun,
     });
+    lastPlay.current = { payload, relaxed: relaxedRun };
     let percentile: number | null = null;
     let passRate: number | null = null;
     let xpEarned = 0;
@@ -368,6 +376,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const outcome = ch ? challengeOutcome(state.score, ch) : null;
     const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
     setExtras(ex);
+    setRetryable(!saved && !refused);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
     setSaving(false);
     savingRef.current = false;
@@ -414,6 +423,43 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     if (dailyPending) await dailyPending;
     refreshUxMe();
   }, [state, quiz.id, toast, announce, signedIn]);
+
+  // UX-1 W15 (prototype D): Retry on "We could not save your score." sends the kept play again. The route has no run id, so
+  // a Retry after a save that was written but whose answer was lost records the play twice; the XP cannot double (play XP
+  // is for the first completion only, route.ts L1 anti-farm).
+  const retrySave = useCallback(async () => {
+    const kept = lastPlay.current;
+    if (!kept || savingRef.current) return;
+    savingRef.current = true;
+    setRetrying(true);
+    try {
+      const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kept.payload),
+      });
+      if (res.ok) {
+        const d = (await res.json()) as { play_id?: string | null; xp_earned?: number };
+        const playId = d.play_id ?? null;
+        setRetryable(false);
+        setExtras((e) => {
+          const ex: RunExtras = { ...e, playId, saved: true, xp: d.xp_earned ?? 0 };
+          const last = readLastRun(quiz.id);
+          if (last) saveLastRun({ ...last, extras: ex });
+          return ex;
+        });
+        if (kept.relaxed && playId) {
+          void fetch(`${BASE_PATH}/api/ux-v1/p4/relaxed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playId }) }).catch(() => {});
+        }
+        refreshUxMe();
+      } else if (isSlowDown(res.status)) {
+        setRetryable(false);
+        setExtras((e) => ({ ...e, refused: true }));
+      }
+    } catch { /* still not saved: the line keeps its Retry */ }
+    setRetrying(false);
+    savingRef.current = false;
+  }, [quiz.id]);
 
   const next = useCallback(() => {
     if (state.phase !== 'answered') return;
@@ -537,6 +583,23 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     return () => { cancelled = true; };
   }, [share, signedIn, quiz.id, quiz.slug]);
 
+  // UX-1 Q16: the story image of this run (its end card), and the same card in small for the share sheet's thumbnail.
+  const resultStory = useMemo(() => {
+    if (!result) return null;
+    const max = maxScoreFor(result.quizType, result.totalQuestions);
+    const line = beatText(beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true }));
+    const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
+    return story;
+  }, [result, extras.firstPlay, quiz]);
+  const [thumb, setThumb] = useState<string | null>(null);
+  useEffect(() => {
+    if (share?.kind !== 'result' || !resultStory || !ui) return;
+    let cancelled = false;
+    let made: string | null = null;
+    void ui.storyFile(resultStory).then((f) => { if (!cancelled && f) { made = URL.createObjectURL(f); setThumb(made); } }).catch(() => {});
+    return () => { cancelled = true; if (made) URL.revokeObjectURL(made); setThumb(null); };
+  }, [share, resultStory, ui]);
+
   const api: P4RunApi = useMemo(() => ({
     quiz,
     start: () => { void start(); },
@@ -552,22 +615,27 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const shareProps = (() => {
     if (!share) return null;
     const avg = quiz.averagePct;
-    if (share.kind === 'result' && result) {
-      const max = maxScoreFor(result.quizType, result.totalQuestions);
+    if (share.kind === 'result' && result && resultStory) {
+      const max = resultStory.maxScore;
       // KQ-FIX-1 P7: the same line as the photocard (Perfect score, First play of this quiz, or the floored percentile).
-      const line = beatText(beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true }));
+      const line = resultStory.beatLine;
       const beat = [
         line,
         rank ? `#${rank.rank.toLocaleString('en-US')} of ${rank.total.toLocaleString('en-US')}` : null,
       ].filter(Boolean).join(' · ') || null;
-      const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
+      const story = resultStory;
+      // UX-1 Q16: once the challenge link is minted it IS the link of the sheet (Copy link writes a sentence and it, the
+      // Challenge link block gives way to a 13 px line); until then, or for a relaxed run, the quiz link.
       return {
         title: 'Share your score',
-        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
+        // the group's picture until the end card (drawn from that same picture) is ready, then the card itself
+        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz`, ...(thumb ? { image: thumb, card: true } : {}) },
         text: `I scored ${result.score}/${max} on "${quiz.title}". Can you beat me?`,
         onStoryImage: async () => { toast((await (await loadRunUi()).downloadStory(story)) ? 'Story image saved' : 'Could not make the story image'); },
         storyFile: async () => (await loadRunUi()).storyFile(story),
-        challenge: challengeUrl ? { url: challengeUrl } : undefined,
+        url: challengeUrl ?? undefined,
+        copy: resultShareCopy({ score: result.score, max, title: quiz.title, challengeUrl, quizUrl: shareUrl }),
+        note: challengeUrl ? CHALLENGE_NOTE : undefined,
       };
     }
     if (share.kind === 'best') {
@@ -609,6 +677,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             extras={extras}
             signedIn={signedIn}
             claimed={claimed}
+            onRetrySave={retryable ? () => { void retrySave(); } : undefined}
+            retrying={retrying}
             onShare={openResultShare}
             onPlayAgain={playAgain}
             onRank={setRank}
@@ -634,10 +704,11 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           onClose={() => setShare(null)}
           title={shareProps.title}
           preview={shareProps.preview}
-          url={shareUrl}
+          url={('url' in shareProps && shareProps.url) || shareUrl}
           text={shareProps.text}
           {...('onStoryImage' in shareProps ? { onStoryImage: shareProps.onStoryImage, storyFile: shareProps.storyFile } : {})}
-          {...(shareProps.challenge ? { challenge: shareProps.challenge } : {})}
+          {...('challenge' in shareProps && shareProps.challenge ? { challenge: shareProps.challenge } : {})}
+          {...('copy' in shareProps ? { copy: shareProps.copy, note: shareProps.note } : {})}
         />
       ) : null}
     </P4RunContext>

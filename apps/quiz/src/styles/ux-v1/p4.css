@@ -28,10 +28,17 @@
 .p4-author b, .p4-author a.p4-handle { color: var(--ux-ink); font-weight: 600; }
 .p4-author a.p4-handle:hover { color: var(--ux-pink-ink); }
 .p4-author .ux-lnk { font-size: 14px; }
+/* UX-1 Q14 (prototype D, A4 and MO11): Follow is a 32 px outline pill, #C43565 on #F2CFDB, 14 px plus; its ::before
+   widens the touch zone to 44 px without moving the row. */
+.p4-follow { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid var(--ux-pink-line); border-radius: 999px; background: none; color: var(--ux-pink-ink); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.p4-follow::before { content: ""; position: absolute; inset: -6px -4px; }
+.p4-follow .ux-ico { width: 14px; height: 14px; stroke-width: 2; }
+.p4-follow:disabled { cursor: progress; }
 .p4-act { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
 .p4-act .ux-ib { width: 48px; height: 48px; }
 .p4-timerline { font-size: 14px; line-height: 1.6; color: var(--ux-muted); margin-top: 14px; min-height: 22px; }
-.p4-timerline .ux-lnk { font-size: 14px; }
+/* UX-1 Q14: "Play without a timer" keeps its text size, its touch zone is 44 px tall. */
+.p4-timerline .ux-lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 500; vertical-align: middle; }
 
 .p4-hof-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
 .p4-hof-h small { font-size: 14px; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
@@ -91,10 +98,12 @@
 .p4-madeby .ux-ava { width: 40px; height: 40px; }
 .p4-madeby b, .p4-madeby a.p4-handle { color: var(--ux-ink); font-size: 15px; font-weight: 600; }
 .p4-madeby a.p4-handle:hover { color: var(--ux-pink-ink); }
-.p4-madeby-acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.p4-report { display: inline-flex; align-items: center; gap: 6px; color: var(--ux-muted); font-size: 14px; font-weight: 500; }
+.p4-madeby-acts { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
+/* UX-1 Q14: "Embed this quiz" and "Report this quiz" keep their text, their touch zone is 44 px tall. */
+.p4-report { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--ux-muted); font-size: 14px; font-weight: 500; }
 .p4-report:hover { color: var(--ux-ink); }
 .p4-report .ux-ico { width: 16px; height: 16px; }
+.p4-madeby-acts .p4-report { font-weight: 400; }
 .p4-owner:empty { display: none; }
 .p4-owner { margin-top: 16px; }
 
@@ -110,7 +119,7 @@
 
 /* ---------- game (focus mode) ---------- */
 .p4-page { min-height: 60vh; }
-.p4-gbar { position: sticky; top: 0; z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.p4-gbar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .p4-gbar-in { height: 64px; display: flex; align-items: center; gap: 16px; }
 .p4-gt { font-size: 14px; font-weight: 600; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
 .p4-gch { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
@@ -156,6 +165,9 @@
 .p4-ans .p4-k { width: 28px; height: 28px; border-radius: 8px; background: var(--ux-surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ux-muted); flex: 0 0 auto; }
 .p4-ans .p4-k .p4-t { display: none; }
 @media (hover: none) { .p4-ans .p4-k .p4-d { display: none; } .p4-ans .p4-k .p4-t { display: inline; } }
+/* UX-1 A3: "Keyboard shortcuts" off, the chips read A to D as on a phone (lib/keyboard-shortcuts.ts) */
+html[data-kq-nokeys] .p4-ans .p4-k .p4-d { display: none; }
+html[data-kq-nokeys] .p4-ans .p4-k .p4-t { display: inline; }
 .p4-ans .p4-lab { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .p4-ans .p4-lab .ux-ico { width: 16px; height: 16px; }
 .p4-ans.is-ok { border-color: var(--ux-ok); background: var(--ux-ok-soft); animation: p4-okp .5s var(--ux-ease); }
@@ -178,6 +190,8 @@
 .p4-ians .p4-il .p4-k { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 12px; }
 .p4-ians .p4-il .p4-k .p4-t { display: none; }
 @media (hover: none) { .p4-ians .p4-il .p4-k .p4-d { display: none; } .p4-ians .p4-il .p4-k .p4-t { display: inline; } }
+html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-d { display: none; }
+html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-ians .p4-il .p4-lab { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .p4-ians.is-ok { border-color: var(--ux-ok); }
 .p4-ians.is-no { border-color: var(--ux-no); }
@@ -224,6 +238,11 @@
 .p4-xpline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 32px; font-size: 15px; font-weight: 500; line-height: 1.6; text-align: center; }
 .p4-xpline > .ux-ico { color: var(--ux-ok); }
 .p4-xpline .ux-lnk { font-size: 15px; }
+/* UX-1 W15 (prototype D): the failed save, with Retry: a 32 px ghost button whose touch area is 44 px */
+.p4-xpline > .ux-ico.p4-xp-warn { width: 18px; height: 18px; color: var(--ux-no); stroke-width: 2; }
+.p4-xpline .p4-retry { position: relative; height: 32px; } /* 32 px on touch too (kit a0.css:703 makes it 40): the ::before gives 44 */
+.p4-xpline .p4-retry::before { content: ""; position: absolute; inset: -6px -2px; }
+.p4-xpline .p4-retry .ux-ico { width: 14px; height: 14px; stroke-width: 2; }
 .p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.6; margin-top: 16px; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */
@@ -305,6 +324,10 @@
 @media (prefers-reduced-motion: reduce) {
   .p4-confetti { display: none; }
   .p4-msc.is-bob, .p4-tring.is-danger { animation: none; }
+  /* UX-1 Q18 (prototype D, A5): no shake on a wrong answer, no bounce on a right one, no sweep of the timer ring; the answer
+     takes its colour and its "Correct" / "Your pick" at once. Players without the setting keep the motion. */
+  .p4-ans, .p4-ians { animation: none !important; }
+  .p4-tring .p4-fg { transition: none; }
 }
 
 /* Audit 01 P1-5 / P0-3: the daily ending and the "Quiz of the day" row of Keep playing. */

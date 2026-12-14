@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { getDirectoryGroups, alphaKey } from '@/lib/db/queries/group-directory';
+import { compareGroupNames } from '@/lib/groups/sort-key';
 import { GroupLogo } from '@/components/ui/group-logo';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { safeFetch } from '@/lib/error-handling';
@@ -89,7 +90,8 @@ export default async function GroupsDirectoryPage(): Promise<React.ReactElement>
 
   // A to Z. Letters with no group simply do not appear.
   const letters = new Map<string, DirectoryGroup[]>();
-  for (const row of rows) {
+  // UX-1 IA12: the letter and the order inside it read the name without its punctuation.
+  for (const row of [...rows].sort((a, b) => compareGroupNames(a.group.name, b.group.name))) {
     const k = alphaKey(row.group.name);
     letters.set(k, [...(letters.get(k) ?? []), row]);
   }

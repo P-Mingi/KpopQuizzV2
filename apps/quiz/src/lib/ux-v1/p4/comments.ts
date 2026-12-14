@@ -173,7 +173,7 @@ export function resumePayload(r: P4CommentResume): Record<string, unknown> {
 
 /** The toast for a failed write (status and error code of the route's answer). */
 export function writeError(kind: 'like' | 'reply', status: number, code?: unknown): string {
-  if (status === 503) return kind === 'like' ? 'Hearts open soon.' : 'Replies open soon.';
+  if (status === 503) return kind === 'like' ? 'Likes are coming soon.' : 'Replies open soon.';
   if (status === 429) return 'You are replying fast. Try again in a minute.';
   if (status === 404) return 'That comment is gone.';
   if (code === 'too_long') return 'That reply is too long.';

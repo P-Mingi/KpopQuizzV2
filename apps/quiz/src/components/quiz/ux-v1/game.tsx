@@ -7,6 +7,7 @@ import { isSoundEnabled, setSoundEnabled } from '@/lib/sounds';
 import { challengeChip } from '@/lib/ux-v1/p4/challenge';
 import { getCorrectIndex, getEffectiveOptions, progressMarks, trailingStreak } from '@/lib/ux-v1/p4/engine';
 import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 
 import type { RunState } from '@/lib/ux-v1/p4/engine';
 import type { LoadedChallenge, P4RunQuiz } from './run-context';
@@ -72,11 +73,12 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
     return () => window.clearTimeout(t);
   }, [answered, state.questionIndex]);
 
-  // keyboard: 1-4 answer, Enter next (16.7)
+  // keyboard: 1-4 answer, Enter next (16.7); nothing while the "Keyboard shortcuts" switch is off (UX-1 A3)
   const optCount = q ? getEffectiveOptions(q).length : 0;
+  useShortcuts();
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn()) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (document.querySelector('.ux-sheet')) return;
