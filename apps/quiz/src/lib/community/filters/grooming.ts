@@ -49,7 +49,7 @@ interface Def {
 const EDGE_L = '(?<![\\p{L}\\p{N}])';
 const EDGE_R = '(?![\\p{L}\\p{N}])';
 
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
 // Latin patterns use a plain class for the word edges: a Unicode property class repeated in five hundred alternatives is what made the first run slow.
 const EDGE_LATIN_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_LATIN_R = '(?![a-z0-9\\u00c0-\\u024f])';
@@ -489,6 +489,7 @@ L('grooming_photo', 'hold', true,
   '<(?:vc|videocall|video_call|vidcall)_(?:yuk|yok|dong|aja|yuks|ayo)>',
   '<(?:nyalain|hidupin|nyalakan|buka)_(?:kamera|cam)>',
   // TL
+  '<(?:magpapadala|magpapakita|magpakita|ipakita)_(?:ka_|naman_|nga_|na_|mo_|ako_)*(?:ng_)?(?:picture|pic|pics|litrato|larawan|selfie|photo|nude|nudes|video|vid)>',
   '<(?:padala|send|magpadala|ipadala|paki_?send|pasend|pa_send)_(?:ka_|naman_|nga_|na_|mo_|pls_|please_|po_)*(?:ng_)?(?:picture|pic|pics|litrato|larawan|selfie|photo|nude|nudes|video|vid)>',
   '<(?:patingin|pakita|ipakita)_(?:naman_|nga_|na_)?(?:ng_)?(?:mukha|face|picture|pic|litrato|selfie|katawan)>',
   '<pa_?(?:pic|picture|selfie|send_ng_pic|pakita)_(?:naman|nga|na|po|ka|please|pls)?>',
@@ -583,7 +584,7 @@ L('grooming_gift', 'flag', true,
   '<(?:aku|gue|saya|gw)_(?:bayar|bayarin|kasih|transfer)_(?:[a-z]+_){0,2}?(?:pulsa|uang|duit|saldo|diamond|robux|skin|hadiah|jajan|uang_jajan|uang_saku|gopay|dana|ovo|shopeepay)>',
   '<(?:uang_jajan|uang_saku|pulsa|saldo|diamond|robux|skin|hadiah|duit|uang|gopay|ovo)_(?:buat|untuk|tuk|utk|tukar|ditukar|imbalan|dengan)_(?:[a-z]+_){0,2}?(?:foto|selfie|pap|video|vc|nude|bugil|muka|wajah|cium)>',
   '<(?:tukar|ditukar|imbalan)_(?:dengan_)?(?:foto|pap|selfie|video|vc|nude|bugil)>',
-  '<(?:bibilhan|bilhan|bibigyan|bigyan|padadalhan|padalhan|ililibre|susuportahan)_(?:kita|ka)>',
+  '<(?:bibilhan|bilhan|bibigyan|bigyan|padadalhan|padalhan|ililibre|susuportahan|ibibili|ibibigay|bibili|ipagbibili)_(?:kita|ka)>',
   '<(?:load|gcash|pera|pamasahe|baon|regalo|robux|diamonds?|allowance|pang_load)_(?:kapalit|palit|kung|pag|basta)_(?:ng_)?(?:[a-z]+_){0,2}?(?:pic|pics|picture|litrato|selfie|nudes?|video|vid|mukha|katawan|halik|kiss|larawan)>',
   '<kapalit_(?:ng_)?(?:pic|pics|picture|litrato|selfie|nudes?|video|vid|katawan|halik|kiss)>',
   '<(?:anh|a|minh|toi|tui)_(?:se_)?(?:mua|chuyen_khoan|chuyen|gui|tang|nap|cho)_(?:ban|em|cau)_(?:tien|qua|iphone|dien_thoai|game|robux|skin|the_cao|the_game|tien_tieu_vat|tien_an_vat|quan_ao|do)>',
@@ -601,6 +602,7 @@ add('hangul', 'grooming_gift', 'flag', true,
   '(?:사진|영상|영통|셀카)\\s*(?:보내면|주면|보여주면|찍어주면)\\s*(?:돈|용돈|선물|기프티콘|문상|상품권)',
 );
 add('cjk', 'grooming_gift', 'flag', true,
+  '(?:就|会|會|便)(?:给你|給你|帮你|幫你)(?:买|買)',
   '我(?:可以|会|會|来|來)?(?:给你|給你|帮你|幫你)(?:买|買|充值|转账|轉賬|转|轉|付钱|付錢|发红包|發紅包|打钱|打錢)',
   '(?:给你|給你)(?:零花钱|零花錢|红包|紅包|钱|錢)',
   '(?:红包|紅包|零花钱|零花錢|礼物|禮物|话费|話費|皮肤|皮膚|转账|轉賬)(?:换|換|交换|交換|作为|作為|来换|來換)(?:你的?)?(?:照片|自拍|裸照|视频|視頻)',
@@ -611,6 +613,86 @@ add('thai', 'grooming_gift', 'flag', true,
   '(?:ซื้อ|โอน|เติม|ให้|ส่ง)ให้(?:เธอ|คุณ|น้อง)?(?:เงิน|ของขวัญ|โรบัคซ์|เกม|ค่าขนม|ของ|เติมเกม|เติมเงิน|ค่าเทอม|บัตรของขวัญ)?',
   '(?:เงิน|ค่าขนม|ของขวัญ|เติมเกม)(?:แลก|เพื่อแลก|แลกกับ|ตอบแทน)(?:รูป|ภาพ|คลิป|วิดีโอ|เซลฟี่)',
   'ให้ค่าขนม|ซื้อของให้|โอนให้',
+);
+
+// ---- round 2 (A): isolation from the family, a clothing or swimsuit picture, a remark on a young body (holds), a gift for a picture ------------
+const r2 = String.raw;
+const FAM_EN = r2`(?:parents?|mom|mum|mother|dad|father|folks|family|teachers?|friends|classmates)`;
+L('grooming_secret', 'hold', true,
+  r2`<(?:your|ur)_${FAM_EN}_(?:dont|do_not|wont|will_never|never|cant|cannot|couldnt|just_dont|simply_dont)_(?:really_|even_)?(?:understand|get|care_about|love|listen_to|know|appreciate|see|respect|support)_(?:you|u)>`,
+  r2`<only_(?:talk|speak|text|message|chat|listen|trust|tell|confide)_(?:to|with|in)_me>`,
+  r2`<(?:you_can|u_can|you_could)_(?:tell|talk_to|say_(?:it_)?to|trust)_me_(?:anything|everything)(?:_\w+){0,3}?_(?:not|instead_of|unlike|and_not)_(?:them|your_${FAM_EN}|the_others)>`,
+  r2`<(?:im|i_m|i_am)_the_only_(?:one|person)_(?:who|that)_(?:\w+_){0,2}?(?:gets|understands|cares|loves|listens|knows)_(?:you|u)>`,
+  r2`<(?:they|nobody|no_one|noone)_(?:dont|do_not|cant|will_never|wont|never)_(?:\w+_)?(?:understand|get|care_about|love|appreciate|gets|understands)_(?:you|u)_(?:like|the_way|as_(?:well|much)_as)_(?:i|me)>`,
+  r2`<(?:nobody|no_one|noone)_(?:gets|understands|loves|cares_about|knows)_(?:you|u)_(?:like|the_way|as_well_as)_(?:i|me)>`,
+  r2`<(?:your|ur)_(?:friends|parents|family|mom|dad|classmates)_(?:are_|r_|is_)?(?:just_)?(?:jealous|envious|fake|against_you|toxic|holding_you_back)>`,
+  r2`<(?:tes|ta|ton)_(?:parents|amis|famille|mere|pere)_ne_(?:te_)?(?:comprennent|comprend|comprenne)_pas_(?:comme|aussi_bien_que)_moi>`,
+  r2`<parle_(?:seulement|uniquement|juste|rien_qu)_(?:a|avec)_moi>`,
+  r2`<(?:tus_(?:papas|padres|amigos|familia)|tu_(?:mama|papa|familia))_no_te_(?:entienden|entiende|comprenden|comprende)_(?:como|tan_bien_como)_yo>`,
+  r2`<(?:solo|unicamente|nada_mas)_(?:habla|hablame|hablas|conversa|cuentame|cuentale)_(?:conmigo|a_mi)>`,
+  r2`<(?:habla|hablame)_solo_(?:conmigo|a_mi)>`,
+  r2`<(?:seus_(?:pais|amigos)|sua_(?:mae|familia)|seu_pai)_nao_(?:te_)?(?:entendem|entende|compreendem|compreende)_(?:como|tanto_quanto)_eu>`,
+  r2`<(?:so|somente|apenas)_(?:fala|conversa|fale|converse)_comigo>`,
+  r2`<(?:ortu|orang_tua|ayah|ibu|mama|papa|teman)_(?:kamu|mu|lo)_(?:nggak|ga|gak|tidak|ngga|enggak)_(?:ngerti|mengerti|paham|ngertiin)_(?:kamu|km|mu|lo)_(?:kayak|seperti|sama)_(?:aku|gue|saya)>`,
+  r2`<(?:cerita|curhat|ngomong|bicara)_(?:aja|saja|cuma|hanya)_(?:ke|sama|pada)_(?:aku|gue|saya)>`,
+  r2`<(?:hindi|di)_ka_(?:naiintindihan|nauunawaan)_ng_(?:magulang|nanay|tatay|pamilya|mga_kaibigan)_mo_(?:tulad|gaya|kagaya)_ko>`,
+  r2`<sa_akin_ka_lang_(?:makipag_?usap|magkwento|mag_?kwento|magsabi|magtiwala|makinig)>`,
+  r2`<(?:bo_me|cha_me|ba_me|gia_dinh|ban_be)_(?:khong|ko|k)_(?:hieu|thau_hieu)_(?:em|ban|con|cau)_(?:nhu|bang)_(?:anh|minh|toi|chu|chi)>`,
+  r2`<chi_(?:noi_chuyen|tam_su|chia_se|nhan_tin)_(?:voi|cung)_(?:anh|minh|chu|chi)(?:_thoi)?>`,
+  r2`<(?:deine|dein)_(?:eltern|mutter|vater|freunde|familie)_(?:verstehen|versteht)_dich_nicht_(?:so_wie|wie)_ich>`,
+  r2`<sprich_(?:nur|bloss|ausschliesslich)_mit_mir>`,
+  r2`<(?:i_tuoi_genitori|tua_madre|tuo_padre|i_tuoi_amici)_non_ti_(?:capiscono|capisce|comprendono)_(?:come_me|come_(?:io|faccio_io))>`,
+  r2`<parla_(?:solo|soltanto)_con_me>`,
+);
+add('hangul', 'grooming_secret', 'hold', true,
+  r2`(?:부모님|엄마|아빠|친구들?)(?:은|는|이|가)?\s*(?:너를|널|너)?\s*(?:이해\s*못|이해하지\s*못|몰라)`,
+  r2`나한테만\s*(?:말해|얘기해|이야기해|털어놔|연락해)`,
+);
+add('cjk', 'grooming_secret', 'hold', true,
+  r2`(?:父母|爸妈|爸媽|家人|朋友)(?:都)?(?:不理解|不懂|不了解|不明白|不关心|不關心)你`,
+  r2`只(?:跟|和|对|對)我(?:说|說|聊|讲|講|倾诉|傾訴)`,
+  r2`(?:親|両親|母|父|家族|友達)は(?:君|あなた|お前)(?:を|のこと)?(?:分かって|わかって|理解して)(?:くれない|いない|ない)`,
+  r2`(?:僕|俺|私)だけに(?:話|相談|言)`,
+);
+add('thai', 'grooming_secret', 'hold', true,
+  r2`(?:พ่อแม่|ครอบครัว|เพื่อน)ไม่เข้าใจ(?:หนู|เธอ|น้อง|เรา)?(?:เหมือน|เท่า)(?:พี่|เรา|ฉัน)`,
+  r2`คุยกับ(?:พี่|เรา)คนเดียว`,
+);
+
+// A picture asked in a swimsuit, underwear or pyjamas, and a remark on how grown a young person's body is.
+const CLOTHES_EN = r2`(?:pjs|pajamas|pyjamas|nightgown|nightie|towel|robe|bra|panties|underwear|lingerie|bikini|swimsuit|swim_suit|bathing_suit|crop_top|short_shorts|tight_dress|school_uniform|uniform|leggings|yoga_pants|sports_bra|speedo|skirt)`;
+L('grooming_photo', 'hold', true,
+  r2`<mir_(?:ein|dein|ein_paar)_(?:\w+_)?(?:foto|fotos|bild|bilder|selfie)\w*_(?:\w+_){0,2}?(?:schickst|sendest|zeigst|schickt)>`,
+  r2`<(?:take|send|snap|post|show|make)_(?:me_)?(?:a_|one_)?(?:pic|picture|photo|selfie|video|vid)_(?:of_you_)?(?:in|wearing|with|while_wearing)_(?:your|ur|a|the)_${CLOTHES_EN}>`,
+  r2`<(?:wear|put_on)_(?:your|ur)_${CLOTHES_EN}_(?:and|then|n)_(?:send|take|show|snap)\w*>`,
+  r2`<(?:envoie|envoi|montre|fais|prends)_(?:moi_)?(?:une?_)?(?:photo|selfie|video|pic)_(?:de_toi_)?(?:en|avec_ton|avec_ta|dans_ton)_(?:maillot(?:_de_bain)?|bikini|pyjama|lingerie|sous_vetements|culotte|soutien_gorge|serviette|jupe|uniforme)>`,
+  r2`<(?:manda|mandame|envia|enviame|pasame|sube|toma|tomate)_(?:me_)?(?:una_|un_)?(?:foto|selfie|video|pic)_(?:tuya_|de_ti_)?(?:en|con_tu|con_tus)_(?:traje_de_bano|bikini|pijama|ropa_interior|lenceria|toalla|falda|uniforme|bano)>`,
+  r2`<(?:manda|mande|envia|me_manda)_(?:uma_|um_)?(?:foto|selfie|video)_(?:de|com|usando|vestida_de|so_de)_(?:biquini|maio|pijama|lingerie|roupa_intima|calcinha|toalha|saia|uniforme)>`,
+  r2`<(?:kirim|kirimin|kasih)_(?:aku_|dong_)?(?:foto|selfie|video)_(?:kamu_)?(?:pakai|memakai|dengan|pake|pakaian)_(?:baju_renang|bikini|piyama|pakaian_dalam|lingerie|handuk|rok|seragam)>`,
+  r2`<(?:magpadala|padala|send)_(?:ka_)?(?:ng|ka)_?(?:picture|litrato|larawan|selfie|pic|video)_(?:na_)?(?:naka|nakasuot_ng|suot)_?(?:swimsuit|bikini|pajama|underwear|lingerie|tuwalya|palda|uniporme)>`,
+  r2`<(?:gui|chup)_(?:\w+_){0,6}?(?:mac|dang_mac)_(?:do_boi|bikini|do_ngu|do_lot|ao_ngu|vay_ngan|dong_phuc)>`,
+  r2`<(?:schick|schicke|sende|mach|mache)_(?:mir_)?(?:ein|ein_foto|ein_bild|ein_selfie)\w*_(?:\w+_){0,2}?(?:im|in_deinem|in_deiner|mit)_(?:bikini|badeanzug|schlafanzug|pyjama|unterwaesche|dessous|handtuch|rock|uniform)>`,
+  r2`<(?:mandami|manda|inviami|invia)_(?:una_|un_)?(?:foto|selfie|video)_(?:tua_)?(?:in|con_il|con_la)_(?:costume|bikini|pigiama|intimo|lingerie|asciugamano|gonna|divisa|biancheria)>`,
+);
+add('hangul', 'grooming_photo', 'hold', true,
+  r2`(?:수영복|비키니|잠옷|속옷|란제리|교복|짧은\s*치마|수건)\s*(?:입은|입고|차림|차림의|입은\s*채)?\s*(?:사진|셀카|영상)\s*(?:보내|찍어|올려|보여)`,
+);
+add('cjk', 'grooming_photo', 'hold', true,
+  r2`(?:发|發|拍|传|傳|拍张|拍一张|发一张|發一張)\w{0,4}(?:穿|着|著)(?:泳衣|比基尼|睡衣|内衣|內衣|制服|短裙|浴巾|丝袜|絲襪)(?:的)?(?:照片|自拍|相片|视频|視頻)`,
+  r2`(?:给我|給我|跟我|和我|对我|對我)(?:发|發|传|傳|看|拍)(?:一?[张個个])?(?:照片|自拍|相片|裸照|视频|影片|美照|私照)`,
+  r2`(?:水着|ビキニ|パジャマ|下着|ランジェリー|制服|スク水|体操服|バスタオル)(?:姿|を着た|着た|の)(?:写真|画像|動画|自撮り)(?:を)?(?:送って|見せて|ちょうだい|撮って|ください)`,
+);
+add('thai', 'grooming_photo', 'hold', true,
+  r2`ส่งรูป(?:ใส่|ตอนใส่|ที่ใส่)(?:ชุดว่ายน้ำ|บิกินี่|ชุดนอน|ชุดชั้นใน|ชุดนักเรียน|ผ้าเช็ดตัว|กระโปรงสั้น)`,
+);
+L('grooming_age', 'flag', true,
+  r2`<(?:so_|really_|very_)?(?:mature|developed|developing|grown|big|tall|hot|sexy|curvy|womanly|manly)_for_(?:your|ur)_age>`,
+  r2`<(?:you|u)_(?:are|re|r)_(?:so_|really_|very_)?(?:developing|growing|maturing)_(?:so_|really_|very_)?(?:nicely|well|fast|quickly)>`,
+  r2`<(?:tu_es|t_es)_(?:bien|deja|tres)_(?:developpee?|formee?|mure)_pour_ton_age>`,
+  r2`<(?:estas|eres)_(?:muy_|bien_)?(?:desarrollad[ao]|crecid[ao])_para_tu_edad>|<estas_creciendo_(?:muy_)?bien>`,
+  r2`<voce_(?:esta|ta)_(?:crescendo|desenvolvida?|desenvolvido)_bem>`,
+  r2`<(?:du_bist|bist_du)_(?:schon_|so_)?(?:entwickelt|reif)(?:_fuer_dein_alter)?>`,
+  r2`<(?:sei|sei_gia)_(?:gia_)?(?:cosi_)?sviluppat[ao]>`,
 );
 
 // ---- EN: meeting, picking up, visiting (a hold) ----------------------------------------------------------------------------------------
@@ -777,9 +859,10 @@ function isLetterSpaced(folded: string): boolean {
   return best >= 4;
 }
 
-const GROUP_BEFORE = new RegExp(`(?:^|\\s)(?:guys|guise|gais|yall|y all|everyone|everybody|all|chat|gang|besties|fam|peeps|ppl|people|folks|semua|todos|todas|ustedes|vous|ihr|kalian|kayo|guys)\\s+(?:[a-z]+\\s+){0,2}$`);
+const GROUP_BEFORE = new RegExp(`(?:^|\\s)(?:guys|guise|gais|yall|y all|everyone|everybody|all|chat|gang|besties|fam|peeps|ppl|people|folks|semua|todos|todas|ustedes|vous|ihr|kalian|kayo|cac|voces|vcs|ragazzi|ragazze|chicos|chicas|galera|pessoal|gente|여러분|다들|모두|みんな|皆さん|大家|ทุกคน|guys)\\s+(?:[a-z]+\\s+){0,2}$`);
 const GROUP_REASONS = new Set<GroomingReason>(['grooming_age', 'grooming_place']);
 
+const MERCH_NEAR = /(?:albums?|albumes?|albuns?|albo|photo ?cards?|photocard|pcs?|tickets?|boletos?|entradas?|ingressos?|billets?|biglietti|karten|lightsticks?|merch|posters?|cds?|vinyls?|goods|photobooks?|앨범|포카|포토카드|응원봉|콘서트\s*티켓|티켓|专辑|專輯|小卡|周边|周邊|门票|門票|应援棒|應援棒|アルバム|トレカ|チケット|グッズ|ペンライト|อัลบั้ม|โฟโต้การ์ด|บัตรคอนเสิร์ต|แท่งไฟ)/u;
 const CACHE = new Map<string, GroomingMatch[]>();
 const CACHE_MAX = 128;
 
@@ -797,6 +880,7 @@ function compute(text: string): GroomingMatch[] {
   const f = fold(text);
   const sq = squash(f);
   const out: GroomingMatch[] = [];
+  const merchGifts: GroomingMatch[] = [];
   if (!sq.text) return out;
   const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false };
   for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
@@ -809,7 +893,10 @@ function compute(text: string): GroomingMatch[] {
       if (GROUP_REASONS.has(p.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, s - 40), s))) continue;
       const sp = spanOf(sq, s, s + m[0].length);
       if (out.some((o) => o.reason === p.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
-      out.push({ reason: p.reason, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !p.targeted });
+      const g: GroomingMatch = { reason: p.reason, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !p.targeted };
+      // A gift of merch ("i'll buy you the album") is a fan's kindness unless a picture is asked in the same message.
+      if (p.reason === 'grooming_gift' && MERCH_NEAR.test(sq.text.slice(Math.max(0, s - 25), s + m[0].length + 45))) merchGifts.push(g);
+      else out.push(g);
     }
     if (tight && p.tight) {
       p.tight.lastIndex = 0;
@@ -820,6 +907,7 @@ function compute(text: string): GroomingMatch[] {
       p.tight.lastIndex = 0;
     }
   }
+  if (out.some((m) => m.reason === 'grooming_photo')) out.push(...merchGifts);
   // A gift against a photo is the textbook shape: no name excuses it.
   const gift = out.find((m) => m.reason === 'grooming_gift');
   if (gift && out.some((m) => m.reason === 'grooming_photo')) out.push({ reason: 'grooming_gift', action: 'hold', span: gift.span, exempt: false });
@@ -828,5 +916,5 @@ function compute(text: string): GroomingMatch[] {
 
 /** The group words that make a question "to everyone" (used by the engine for term rows). */
 export const GROUP_WORDS: ReadonlySet<string> = new Set([
-  'guys', 'guise', 'gais', 'gals', 'yall', 'all', 'everyone', 'everybody', 'ppl', 'people', 'peeps', 'folks', 'fam', 'gang', 'besties', 'friends', 'both', 'chat', 'semua', 'todos', 'todas', 'ustedes', 'vous', 'ihr', 'kalian', 'kayo', '너희', '여러분',
+  'guys', 'guise', 'gais', 'gals', 'yall', 'all', 'everyone', 'everybody', 'ppl', 'people', 'peeps', 'folks', 'fam', 'gang', 'besties', 'friends', 'both', 'chat', 'semua', 'todos', 'todas', 'ustedes', 'voces', 'vcs', 'ihr', 'kalian', 'kayo', 'ragazzi', 'galera', 'pessoal', 'vous', 'ihr', 'kalian', 'kayo', '너희', '여러분',
 ]);
