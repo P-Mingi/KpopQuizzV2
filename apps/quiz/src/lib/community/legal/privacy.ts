@@ -13,7 +13,7 @@ export const PRIVACY_CHILDREN =
 
 /** Replaces the last paragraph of the Advertising section ("We do not ask your age. ..."). */
 export const PRIVACY_ADS_AGE =
-  'We ask for your age only if you join the community, as the section on the community explains. We never ask for personalised ads for a player we know to be under 18.';
+  'We ask for your age only if you join the community, as the section on the community explains.';
 
 /** Replaces the whole "Data retention" paragraph of the kpopquiz.org page (today: deleted by hand within 30 days). One delay, the one the code applies: lib/passport/deletion/policy.ts DELETION_GRACE_DAYS. Quizzes: KEEP_QUIZZES_DEFAULT. */
 export const PRIVACY_KPOP_RETENTION =

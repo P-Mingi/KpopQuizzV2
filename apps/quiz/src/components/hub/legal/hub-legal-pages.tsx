@@ -154,7 +154,7 @@ export function HubTerms(): React.ReactElement {
       <h2 className={H2}>7. Minors</h2>
       {community ? (
         <p className={P}>
-          {`${TERMS_HUB_MINORS} Nothing in the game can be bought, so no one can spend money there. We do not show personalised ads to a player we know to be under 18.`}
+          {`${TERMS_HUB_MINORS} Nothing in the game can be bought, so no one can spend money there.`}
         </p>
       ) : (
         <p className={P}>

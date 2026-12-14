@@ -105,9 +105,9 @@ _Remplace le paragraphe "Children" (KpopQuiz : "not directed at children under 1
 
 > Children under 13 may not use {site}. People aged 13 or 14 need the agreement of a parent or legal guardian, and the community is locked for them. If you are under 13, please do not create an account. If we learn that we hold data from a child under 13, we delete it. A parent or legal guardian can write to {email} about the account of a child.
 
-_Remplace la dernière phrase de la section Publicité ("We do not ask your age."), devenue fausse quand la communauté demande l'âge. La seconde phrase reste._
+_Remplace la dernière phrase de la section Publicité ("We do not ask your age."), devenue fausse quand la communauté demande l'âge. Le brouillon ne promet plus de pub non personnalisée à un mineur connu, ni ici ni dans les CGU du hub : le code ne lit pas encore la tranche d'âge (CMB2, lot E). L'article 28 du DSA l'exige pourtant dès que la communauté connaît l'âge : à brancher avant l'activation (code prêt au commit 637f24a)._
 
-> We ask for your age only if you join the community, as the section on the community explains. We never ask for personalised ads for a player we know to be under 18.
+> We ask for your age only if you join the community, as the section on the community explains.
 
 _Remplace le paragraphe "Data retention" de la page KpopQuiz seulement ("We delete accounts by hand [...] within 30 days"). Un seul délai : 7 jours, celui que le code applique (lib/passport/deletion/policy.ts ligne 11). Les quiz publiés sont gardés sous le nom "deleted user" sauf demande contraire (KEEP_QUIZZES_DEFAULT, même fichier)._
 
