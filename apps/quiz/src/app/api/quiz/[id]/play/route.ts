@@ -7,7 +7,7 @@ import { notifyMilestone } from '@/lib/notifications';
 import { getLevelInfo } from '@/lib/constants';
 import { checkTierBadges } from '@/lib/badges/award';
 import { recordTimeSample, timeSample } from '@/lib/quiz/time-stats';
-import { PLAY_WINDOW_MS, allowPlay, playKey, plausibleTime } from '@/lib/quiz/play-guard';
+import { PLAY_WINDOW_MS, allowPlay, playKey, plausibleTime, warnMissingIpSalt } from '@/lib/quiz/play-guard';
 import { clientIp, ipHash } from '@/lib/passport/ticket';
 import { LINK_COOKIE, recordLinkPlay } from '@/lib/creators/link-plays';
 import { isUxV12 } from '@/lib/ux-v12';
@@ -70,6 +70,7 @@ export async function POST(
 
   // KQ-FIX-1 P6: 30 plays per 10 minutes per player (the user id, else the anon_id) and 300 per address (its salted hash,
   // never the raw address), in memory per instance (lib/quiz/play-guard.ts). Over either limit nothing is recorded.
+  warnMissingIpSalt();
   if (!allowPlay(playKey(playerId, anon_id), ipHash(clientIp(request.headers)))) {
     return NextResponse.json(
       { error: 'Too many plays. Try again in a few minutes.' },
