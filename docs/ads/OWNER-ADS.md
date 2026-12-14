@@ -84,7 +84,7 @@ Conditions : étape 1 faite (surtout l'optimisation automatique OFF), bloc `kpop
    | `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST` | `1` | l'essai seulement (pubs de test) |
    | `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` | `100` | l'essai seulement : pour que ta visite tombe dans le bras pub |
 
-   Ne pose `NET_QUIZ_SIDE_AD_CONSENT_REGIONS=1` qu'une fois le message « Réglementations européennes » d'AdSense actif pour kpopquiz.org : sans lui, les régions à consentement restent exclues (valeur par défaut, rien à faire).
+   Ne pose `NET_QUIZ_SIDE_AD_CONSENT_REGIONS=1` qu'une fois le message "Réglementations européennes" d'AdSense actif pour kpopquiz.org : sans lui, les régions à consentement restent exclues (valeur par défaut, rien à faire).
 3. Redéploie `kpopquiz` (les variables `NEXT_PUBLIC_*` sont figées au build).
 4. L'essai. Tu es en France, donc dans une région à consentement : tu ne verras PAS la pub depuis chez toi en phase 1. Utilise un VPN vers un pays hors de la liste (par exemple les États-Unis) ou demande à quelqu'un hors d'Europe. Fenêtre de navigation privée, **déconnecté** (un admin, avec ou sans sa double vérification, et un compte Team ne voient jamais de pub), navigateur de bureau, fenêtre d'au moins 1440 px de large. Joue un premier quiz, puis un autre quiz différent : le rail 300 x 600 apparaît à droite du 2e, avec "Advertisement" au-dessus. Rien au 1er, rien au 3e. Ne clique pas dessus.
 5. Retire `NEXT_PUBLIC_QUIZ_SIDE_AD_TEST` et `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` (ou remets-la à `50`). Redéploie.
