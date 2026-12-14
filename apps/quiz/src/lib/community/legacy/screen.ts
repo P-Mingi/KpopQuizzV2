@@ -38,6 +38,7 @@ export function docText(doc: unknown): string {
  * Screens one legacy text. Older posts had no filter, so everything the engine knows is applied as a post by a member: a block stays a
  * block, a hold, flag or care becomes `hold`. The texts of other lines (shadow rows) do not count: only what would act today.
  */
+// No cap here: a batch over stored posts has no live latency to protect, and a hold for slowness would wrongly hold an old post.
 export function screenLegacy(text: string, lists: LegacyLists, channel: 'board' | 'comment' = 'board'): LegacyScreen {
   if (!text.trim()) return PASS;
   const r = filterText(text, { site: lists.site ?? 'kpop', channel, tier: 'member', terms: lists.terms, names: [], ...(lists.linkAllow ? { linkAllow: lists.linkAllow } : {}), night: false });
@@ -47,6 +48,7 @@ export function screenLegacy(text: string, lists: LegacyLists, channel: 'board' 
 }
 
 /** A thread or blog: its title and, for a blog, its document. A comment: its body. The strictest answer wins. */
+// No cap here: a batch over stored posts has no live latency to protect, and a hold for slowness would wrongly hold an old post.
 export function screenLegacyItem(source: LegacySource, row: { title?: string | null; body?: string | null; content?: unknown }, lists: LegacyLists): LegacyScreen {
   const parts: Array<{ text: string; channel: 'board' | 'comment' }> = [];
   if (source === 'verse_discussions') parts.push({ text: row.body ?? '', channel: 'comment' });

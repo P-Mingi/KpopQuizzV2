@@ -1,12 +1,13 @@
 // AUTOMOD-1b AM1-08: the time cap of filterText, tested with an injected clock (never wall time).
 import { describe, expect, it } from 'vitest';
 
-import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText, FILTER_BUDGET_MS, FILTER_BUDGET_MS_PER_1000_CHARS } from './index';
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText, FILTER_BUDGET_MS, FILTER_BUDGET_MS_PER_1000_CHARS, resetColdRuns } from './index';
 import { ruleDef } from './rules';
 
 const TERMS = buildTermSet([{ term: 'kys', action: 'block' }], allOn(DEFAULT_FILTER_ROWS));
 const NAMES = compileNames(['BTS', 'Jungkook']);
-const ctx = (extra: Record<string, unknown> = {}) => ({ site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], ...extra }) as never;
+// The engine has no cap of its own: the call site passes it. These tests pass the chat cap the way chat-http does.
+const ctx = (extra: Record<string, unknown> = {}) => ({ site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], budgetMs: FILTER_BUDGET_MS, ...extra }) as never;
 
 /** A clock that moves `step` milliseconds at every read, and counts the reads. */
 function stepClock(step: number): { now: () => number; reads: () => number } {
@@ -63,9 +64,26 @@ describe('AM1-08: the time cap', () => {
     expect(sh.shadow?.map((h) => h.reason)).toEqual(['automod_budget']);
   });
 
-  it('the default clock (performance.now) does not hold a normal text, even a 1000 character one', () => {
-    const big = 'lol that was the best stage ever, did you see the dance break? '.repeat(16).slice(0, 1000);
-    expect(filterText(big, ctx()).verdict).toBe('pass');
+  it('with no budgetMs the engine has no cap: a clock far past any budget does not hold the text', () => {
+    const c = lateClock(1);
+    const r = filterText('i love this song so much', { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], now: c.now } as never);
+    expect(r.verdict).toBe('pass');
+    expect(r.reason).not.toBe('automod_budget');
+  });
+
+  it('the first runs of a stage are paused: a clock that is slow only in the first call does not hold it, a later slow call does', () => {
+    resetColdRuns();
+    const slowFirst = (): { now: () => number } => { let t = 0; return { now: () => (t += 50) }; };
+    // With coldPause the 50 ms per look of the first two runs of every stage is not counted against 10 ms.
+    expect(filterText('cold text one', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    expect(filterText('cold text two', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    // The third run of the same stages is counted.
+    expect(filterText('cold text three', ctx({ now: slowFirst().now, coldPause: true })).reason).toBe('automod_budget');
+    // A new kind of text (another script) has its own first runs.
+    expect(filterText('\u043f\u0440\u0438\u0432\u0435\u0442 \u0432\u0441\u0435\u043c', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    // An injected clock without coldPause stays a plain clock.
+    resetColdRuns();
+    expect(filterText('cold text four', ctx({ now: slowFirst().now })).reason).toBe('automod_budget');
   });
 
   it('the chat keeps 10 ms whatever the length; a post, a comment and the rest scale with the length, never under 10 ms', () => {
@@ -88,13 +106,13 @@ describe('AM1-08: the time cap', () => {
     const post = 'i love this song so much, the choreography is so clean. '.repeat(400).slice(0, 20000);
     expect(post.length).toBe(20000);
     // The same clock and the same text: the chat holds it (10 ms), the board does not (200 ms).
-    expect(filterText(post, ctx({ channel: 'chat', now: stepClock(4).now })).reason).toBe('automod_budget');
-    expect(filterText(post, ctx({ channel: 'board', now: stepClock(4).now })).reason).not.toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'chat', now: stepClock(4).now, budgetMs: filterBudgetMs('chat', post.length) })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: stepClock(4).now, budgetMs: filterBudgetMs('board', post.length) })).reason).not.toBe('automod_budget');
     // And the scaled value is the edge: a clock that is past 200 ms at the first look holds the post.
-    expect(filterText(post, ctx({ channel: 'board', now: lateClock(1).now })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: lateClock(1).now, budgetMs: filterBudgetMs('board', post.length) })).reason).toBe('automod_budget');
     const edge = (limit: number): { now: () => number } => { let n = 0; return { now: () => (++n <= 1 ? 0 : limit) }; };
-    expect(filterText(post, ctx({ channel: 'board', now: edge(200).now })).reason).not.toBe('automod_budget');
-    expect(filterText(post, ctx({ channel: 'board', now: edge(201).now })).reason).toBe('automod_budget');
-    expect(filterText(post, ctx({ channel: 'comment', now: edge(201).now })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: edge(200).now, budgetMs: filterBudgetMs('board', post.length) })).reason).not.toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: edge(201).now, budgetMs: filterBudgetMs('board', post.length) })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'comment', now: edge(201).now, budgetMs: filterBudgetMs('comment', post.length) })).reason).toBe('automod_budget');
   });
 });

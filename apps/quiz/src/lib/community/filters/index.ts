@@ -1,6 +1,6 @@
 // Public surface of the community filter engine. Import from here, not from the parts.
 
-export { filterText, filterGifQuery, filterGifMeta, FILTER_BUDGET_MS, FILTER_BUDGET_MS_PER_1000_CHARS, filterBudgetMs, PASS } from './engine';
+export { filterText, filterGifQuery, filterGifMeta, FILTER_BUDGET_MS, FILTER_BUDGET_MS_PER_1000_CHARS, filterBudgetMs, resetColdRuns, PASS } from './engine';
 export { compileNames, PROXIMITY_TOKENS } from './proximity';
 export { allOn, buildTermSet, DEFAULT_FILTER_ROWS, PROTECTED_TITLES } from './defaults';
 export { BASE_LINK_ALLOW, extractLinks, hostAllowed } from './links';

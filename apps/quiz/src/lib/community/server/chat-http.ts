@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 
 import { siteOrigin } from '@/lib/auth/site-base';
 import { chatOn, gifsOn } from '../flags';
-import { filterText, PROTECTED_TITLES, compileNames, CARE_CARD } from '../filters';
+import { filterText, filterBudgetMs, PROTECTED_TITLES, compileNames, CARE_CARD } from '../filters';
 import { isNight } from '../filters/night';
 import { CM_ERRORS, CmError } from '../types';
 import { MENTIONS_PER_MESSAGE } from '../limits';
@@ -195,7 +195,8 @@ export async function recordHit(user: string, category: string | null, channel: 
 
 /** Runs the text through lane D's engine and maps the verdict: block = 422 with message and spans, hold and flag go to the RPC. `room` is the channel, to remember the text for the next check. */
 export async function screenText(user: VerifiedUser, text: string, ctx: FilterContext, spaceId: Id | null, room?: Id): Promise<Screened> {
-  const r = filterText(text, ctx);
+  // The cap belongs to the call site: chat and events 10 ms, anything else 10 ms per started 1000 characters.
+  const r = filterText(text, { ...ctx, budgetMs: ctx.budgetMs ?? filterBudgetMs(ctx.channel, text.length) });
   const surface = journalSurface(ctx.channel);
   const journal = (target?: DecisionTarget | null): Promise<void> =>
     surface ? journalDecision(r, { site: ctx.site, spaceId, surface, authorId: user.id, night: ctx.night === true, target: target ?? null }) : Promise.resolve();

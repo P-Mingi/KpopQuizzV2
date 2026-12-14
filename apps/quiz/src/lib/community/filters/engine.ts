@@ -124,7 +124,7 @@ export const PASS: FilterResult = Object.freeze({
  *  This is the cap of the chat (`chat` and `event`: the check is synchronous in the room, a message is at most a few hundred characters).
  *  Everything else (a post, a comment, a bio, a GIF alt, the staff room, admin replays) allows `FILTER_BUDGET_MS_PER_1000_CHARS` per started
  *  1000 characters of the text, never less than `FILTER_BUDGET_MS`: the engine is linear in the length, so a long benign post is judged
- *  and never held for its length alone (20000 characters = 200 ms). A caller can still pass its own `budgetMs`. */
+ *  and never held for its length alone (20000 characters = 200 ms). A caller passes `budgetMs: filterBudgetMs(channel, length)`; with no `budgetMs` the engine has no cap. */
 export const FILTER_BUDGET_MS = 10;
 export const FILTER_BUDGET_MS_PER_1000_CHARS = 10;
 
@@ -149,6 +149,7 @@ interface Opts {
   night?: boolean | undefined;
   now?: (() => number) | undefined;
   budgetMs?: number | undefined;
+  coldPause?: boolean | undefined;
   /** A GIF search word or a GIF result text: no links, lyrics, mentions or duplicates. */
   gif: boolean;
 }
@@ -516,25 +517,21 @@ function contactSignal(text: string, opts: Opts, scan?: ReturnType<typeof scanTe
 
 const CROSS_WINDOW = 90;
 
-let warmed = false;
-/** Runs every pattern group once on a Latin-1 probe and once on a text of the four scripts, so V8 has compiled both widths before a message is timed. */
-function warmUp(opts: Opts): void {
-  if (warmed) return;
-  warmed = true;
-  // V8 runs a regex in its interpreter the first time and compiles it to native code the second: two different probes per width.
-  const wide = ' \u4f60\u597d \uc548\ub155 \u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35 \u3053\u3093\u306b\u3061\u306f \uc624\ub298 \ubab0 \uc0b4 \ud544\ub9ad\uc2a4 \u043f\u0440\u0438\u0432\u0435\u0442 \u043a\u0430\u043a \u0434\u0435\u043b\u0430 \u0645\u0631\u062d\u0628\u0627 \u0643\u064a\u0641 \u062d\u0627\u0644\u0643';
-  // Every view of the contact scan (spaced digits, number words, platform names, links, handles) and of the other stages must run once, in both widths.
-  const named = Array.isArray(opts.names) ? ' ' + opts.names.slice(0, 12).join(' ') + ' ' + opts.names.slice(0, 12).map((n) => n + 'is so cute, how old is ' + n).join(' ') : '';
-  const busy = ' call me 0 6 1 2 3 4 5 6 7 8 or one two three four five six seven eight nine, dm me on zalo or telegram @probe_name, t.me/probe, https://example.com/a, i am 13 and you are so cute, send a pic, my address is 12 probe street, nobody my age, you are special, you can tell me anything, dont tell your parents, same name, not here, the green app, luna punto sol, you loser nobody likes you, migrants are dirt throw them out, i will wait outside your school tomorrow, wait at the hotel lobby and follow the van to the dorm, she is 14 and her body, hide the cuts, send your weverse password to win the prize, our secret, school uniform photo only for me, no need to pay me back, where do you live, which city, how old are you, what grade are you in' + named;
-  const busyWide = ' \u043c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 8 9 1 6 5 4 3 2 1 0 \u5fae\u4fe1 \u52a0\u6211 \u4e94\u4e94\u4e94\u96f6\u4e00 \ud154\ub808\uadf8\ub7a8 \u0648\u0627\u062a\u0633\u0627\u0628 123456 \u0e44\u0e25\u0e19\u0e4c \u0442\u0433 \u0442\u043e\u0442 \u0436\u0435 \u043d\u0438\u043a \u043d\u0435 \u0442\u0443\u0442 \uc5ec\uae30\uc11c \ub9d0\uace0 \uac19\uc740 \uc774\ub984 \u540c\u3058\u540d\u524d \u8fd9\u91cc\u4e0d\u65b9\u4fbf \u540d\u5b57\u4e00\u6837 \u0e17\u0e35\u0e48\u0e19\u0e35\u0e48\u0e44\u0e21\u0e48 \u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645 \u0647\u0646\u0627 \u0443\u0440\u043e\u0434 \u0432\u0441\u0435\u043c \u043d\u0430 \u0442\u0435\u0431\u044f \u043f\u043b\u0435\u0432\u0430\u0442\u044c \ubbf8\uc131\ub144\uc790 \ubab8\ub9e4 \u672a\u6210\u5e74 \u8eab\u6750';
-  for (const probe of [`busy one${busy}`, `busy two${busy}`, `busy three${busy}${busyWide}`, `busy four${busy}${busyWide}`, `busy five${busyWide}${busy}`]) {
-    evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up', 'call me'] });
-  }
-  for (const probe of ['warm up probe text one', 'warm up probe text two', 'warm up probe text three 13 and you', `warm up probe${wide} three`, `warm up probe${wide} four`, `warm up probe${wide} five`, `warm up probe${wide} six`]) {
-    evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up'] });
-  }
-}
-
+/** How many first runs of a stage (per kind of text) V8 spends interpreting then compiling its regexes: those runs are not counted. */
+const COLD_RUNS_PAUSED = 2;
+const COLD_RUNS = new Map<string, number>();
+/** Test hook: forget which stages ran, so the next call is a cold one again. */
+export function resetColdRuns(): void { COLD_RUNS.clear(); }
+const scriptMask = (text: string): string => {
+  let m = '';
+  if (/[\u0400-\u04ff]/.test(text)) m += 'c';
+  if (/[\u0600-\u06ff]/.test(text)) m += 'a';
+  if (/[\u0e00-\u0e7f]/.test(text)) m += 't';
+  if (/[\uac00-\ud7a3\u1100-\u11ff]/.test(text)) m += 'h';
+  if (/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) m += 'j';
+  if (/[^\u0000-\u024f]/.test(text) && !m) m += 'x';
+  return m || 'l';
+};
 
 function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): FilterResult {
   if (!text || !text.trim()) return PASS;
@@ -546,16 +543,37 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
 
   // AM1-08: the time cap. The engine looks at the clock between its stages; past the budget it stops scanning and holds the text for a
   // moderator (fail closed), keeping what it found so far. A rule mode of `off` for `automod_budget` removes the cap.
-  // The one-time work (compiling the term list and the names of a space, V8 compiling each regex at its first use, for a Latin-1 text and for
-  // a wide one) is not the message's: it runs before the clock starts.
-  warmUp(opts);
+  // The one-time work of a term list and of the names of a space (compiling them) is not the message's: it runs before the clock starts.
+  // V8 compiles each regex at its first run: that cost of a stage the process has not run yet for this kind of text is not the message's either
+  // (see `lap` below), so nothing is warmed up in advance and the first call pays only for what it touches.
   termCount(opts.terms);
   namesOf(opts.names);
   const budgetMode = ruleMode('automod_budget', opts.ruleModes);
   const clock = opts.now ?? ((): number => performance.now());
   const t0 = clock();
-  const budget = opts.budgetMs ?? filterBudgetMs(opts.channel, text.length);
-  const over = (): boolean => budgetMode !== 'off' && clock() - t0 > budget;
+  // AM1-08: no budget given = no cap. The call site owns the cap (`filterBudgetMs` gives the one of its channel).
+  const budget = opts.budgetMs ?? Infinity;
+  // The first runs of a stage for a kind of text (its script mask and room kind) include V8 compiling its regexes: that time is paused, not counted.
+  // A test that injects its own clock gets no pause unless it asks (`coldPause`), so a fake clock stays a plain clock.
+  const pauseCold = opts.coldPause ?? opts.now === undefined;
+  const kind = `${scriptMask(text)}${mod ? 'm' : ''}${alt ? 'a' : ''}${opts.gif ? 'g' : ''}${opts.recentTexts?.length ? 'r' : ''}`;
+  let paused = 0;
+  let last = t0;
+  let seg = 0;
+  const over = (): boolean => {
+    if (budgetMode === 'off' || budget === Infinity) return false;
+    const n = clock();
+    if (pauseCold) {
+      const key = `${seg++}:${kind}`;
+      const runs = COLD_RUNS.get(key) ?? 0;
+      if (runs < COLD_RUNS_PAUSED) {
+        paused += n - last;
+        COLD_RUNS.set(key, runs + 1);
+      }
+      last = n;
+    }
+    return n - t0 - paused > budget;
+  };
   const stop = (): FilterResult => {
     const h: FilterHit = { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
     if (budgetMode === 'shadow') shadow.push({ ...h, mode: 'shadow' });
@@ -853,6 +871,7 @@ export function filterText(text: string, ctx: FilterContext): FilterResult {
     night: ctx.night,
     now: ctx.now,
     budgetMs: ctx.budgetMs,
+    coldPause: ctx.coldPause,
     gif: false,
   });
 }

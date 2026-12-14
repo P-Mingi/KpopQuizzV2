@@ -119,8 +119,10 @@ export interface FilterContext {
   night?: boolean;
   /** AM1-08: the clock the time cap reads, in milliseconds (default `performance.now`). Tests inject a fake one: never wall time. */
   now?: () => number;
-  /** AM1-08: the time cap in milliseconds (default `FILTER_BUDGET_MS`). Past it the engine stops and holds the text (`automod_budget`). */
+  /** AM1-08: the time cap in milliseconds. No value = no cap (the call site passes `filterBudgetMs(channel, length)`). Past it the engine stops and holds the text (`automod_budget`). */
   budgetMs?: number;
+  /** AM1-08: pause the cap during the first runs of a stage (V8 compiling its regexes). Default: on with the real clock, off with an injected `now`. */
+  coldPause?: boolean;
 }
 
 /** The context of a GIF query or of a GIF result (17.4 steps 4 and 7). */
