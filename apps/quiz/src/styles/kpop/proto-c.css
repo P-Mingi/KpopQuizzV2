@@ -1,0 +1,93 @@
+/* UX-1 lot C (navigation and search), the values of prototype C (docs/ux-review/2026-12-14/prototypes/C-navigation-recherche.html,
+   "Après"), read with getComputedStyle. Imported by the pages of lot C only (search first); the UX sheet is linked by every page, so a
+   rule added there would change all of them. Every rule sits under .kq-c, which carries the prototype's colours as local properties.
+   Kept against a kit token (a0.css): the filled button is #C43565 (the prototype's --pink) where the kit fills with --ux-pink-fill
+   #D13A6E (a0.css:37); the card line is #ECE7E1 where the kit's --ux-line is #ECE8E3 (a0.css:35). Dark: the kit's dark tokens. */
+
+html.ux-v1 .kq-c {
+  --c-ink: #1F1B17; --c-ink-2: #3A342E; --c-ink-3: #4A453F; --c-muted: #6B655E; --c-chev: #B5ADA5;
+  --c-pink: #C43565; --c-pink-soft: #FCE8EF; --c-fill: #C43565; --c-on-fill: #FFFFFF;
+  --c-line: #ECE7E1; --c-line-2: #E5E0DA; --c-card: #FFFFFF; --c-cell: #FAF8F5; --c-av: #F1ECE6;
+  --c-shadow: 0 1px 2px rgba(31, 27, 23, .04), 0 10px 30px rgba(31, 27, 23, .07);
+}
+html.ux-v1.dark .kq-c, .ux-theme-dark .kq-c {
+  --c-ink: var(--ux-ink); --c-ink-2: var(--ux-ink); --c-ink-3: var(--ux-muted); --c-muted: var(--ux-muted); --c-chev: var(--ux-input);
+  --c-pink: var(--ux-pink-ink); --c-pink-soft: var(--ux-pink-soft); --c-fill: var(--ux-pink-fill); --c-on-fill: var(--ux-on-accent);
+  --c-line: var(--ux-line); --c-line-2: var(--ux-edge); --c-card: var(--ux-raised); --c-cell: var(--ux-surface-2); --c-av: var(--ux-surface-2);
+  --c-shadow: var(--ux-shadow-card);
+}
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) .kq-c {
+    --c-ink: var(--ux-ink); --c-ink-2: var(--ux-ink); --c-ink-3: var(--ux-muted); --c-muted: var(--ux-muted); --c-chev: var(--ux-input);
+    --c-pink: var(--ux-pink-ink); --c-pink-soft: var(--ux-pink-soft); --c-fill: var(--ux-pink-fill); --c-on-fill: var(--ux-on-accent);
+    --c-line: var(--ux-line); --c-line-2: var(--ux-edge); --c-card: var(--ux-raised); --c-cell: var(--ux-surface-2); --c-av: var(--ux-surface-2);
+    --c-shadow: var(--ux-shadow-card);
+  }
+}
+
+/* ---------- shared pieces ---------- */
+html.ux-v1 .kq-c { color: var(--c-ink); }
+html.ux-v1 .kq-c a { text-decoration: none; color: inherit; }
+html.ux-v1 .kq-c .kq-ic { flex: none; }
+html.ux-v1 .kq-c .kqc-h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; margin: 8px 0 12px; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-lead { font-size: 15px; line-height: 1.55; color: var(--c-ink-3); margin: 0; }
+html.ux-v1 .kq-c .kqc-seclab { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); font-weight: 600; margin: 22px 2px 8px; line-height: normal; }
+html.ux-v1 .kq-c .kqc-sub { display: block; font-size: 13px; color: var(--c-muted); line-height: 1.4; margin-top: 2px; }
+html.ux-v1 .kq-c .kqc-grow { flex: 1; min-width: 0; }
+html.ux-v1 .kq-c .kqc-chev { color: var(--c-chev); }
+
+html.ux-v1 .kq-c .kqc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 999px; font-weight: 600; font-size: 15px; padding: 0 18px; white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; }
+html.ux-v1 .kq-c .kqc-btn.h48 { height: 48px; font-size: 16px; }
+html.ux-v1 .kq-c .kqc-btn .kq-ic { width: 18px; height: 18px; }
+html.ux-v1 .kq-c .kqc-btn-p { background: var(--c-fill); color: var(--c-on-fill); }
+html.ux-v1 .kq-c .kqc-btn-p:hover { filter: brightness(.94); }
+html.ux-v1 .kq-c .kqc-btn-g { border: 1px solid var(--c-line-2); background: var(--c-card); color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-btn-g:hover { border-color: var(--c-pink); }
+html.ux-v1 .kq-c .kqc-stack { display: grid; gap: 10px; }
+
+html.ux-v1 .kq-c .kqc-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px; min-height: 64px; }
+html.ux-v1 .kq-c .kqc-row + .kqc-row { margin-top: 8px; }
+html.ux-v1 .kq-c a.kqc-row:hover { border-color: var(--c-line-2); }
+html.ux-v1 .kq-c .kqc-av { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--c-av); }
+html.ux-v1 .kq-c .kqc-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.ux-v1 .kq-c .kqc-t1 { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--c-ink); }
+
+html.ux-v1 .kq-c .kqc-more { display: inline-flex; align-items: center; gap: 4px; color: var(--c-pink); font-weight: 600; font-size: 14.5px; margin-top: 12px; }
+html.ux-v1 .kq-c .kqc-more .kq-ic { width: 16px; height: 16px; }
+html.ux-v1 .kq-c .kqc-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+html.ux-v1 .kq-c .kqc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+html.ux-v1 .kq-c .kqc-chip { height: 40px; padding: 0 14px; border: 1px solid var(--c-line-2); border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: var(--c-card); color: var(--c-ink); white-space: nowrap; flex: none; font-family: inherit; cursor: pointer; }
+html.ux-v1 .kq-c .kqc-chip small { font-weight: 500; color: var(--c-muted); font-size: 12.5px; }
+html.ux-v1 .kq-c .kqc-chip.on { background: var(--c-fill); color: var(--c-on-fill); border-color: var(--c-fill); }
+html.ux-v1 .kq-c .kqc-chip.on small { color: #FCE8EF; }
+html.ux-v1 .kq-c a.kqc-chip:hover, html.ux-v1 .kq-c button.kqc-chip:not(.on):hover { border-color: var(--c-pink); }
+
+html.ux-v1 .kq-c .kqc-empty-t { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 20px 0 6px; line-height: normal; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-empty-card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 20px; padding: 18px 16px; margin-top: 12px; }
+html.ux-v1 .kq-c .kqc-empty-card .kqc-empty-t { margin-top: 0; font-size: 19px; }
+
+/* ---------- T1: /search ---------- */
+html.ux-v1 .kq-c .kqc-hint { font-size: 13px; color: var(--c-muted); margin: 12px 2px 10px; }
+html.ux-v1 .kq-c .kqc-hint b { color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-dym { font-size: 15px; margin: 14px 2px 4px; color: var(--c-ink-2); }
+html.ux-v1 .kq-c .kqc-dym a { color: var(--c-pink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+html.ux-v1 .kq-c .kqc-best { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 20px; padding: 14px; box-shadow: var(--c-shadow); }
+html.ux-v1 .kq-c .kqc-best .kqc-eb { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--c-pink); text-transform: uppercase; }
+html.ux-v1 .kq-c .kqc-best .kqc-hd { display: flex; gap: 12px; align-items: center; margin: 10px 0 14px; }
+html.ux-v1 .kq-c .kqc-best .kqc-hd .kqc-av { width: 56px; height: 56px; }
+html.ux-v1 .kq-c .kqc-nm { font-size: 17px; font-weight: 700; line-height: 1.25; }
+
+html.ux-v1 .kq-c .kqc-qrow { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
+html.ux-v1 .kq-c .kqc-qth { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
+html.ux-v1 .kq-c .kqc-qt { font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.ux-v1 .kq-c a.kqc-qrow:hover .kqc-qt { color: var(--c-pink); }
+
+html.ux-v1 .kq-c .kqc-fold > summary { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c-card); border: 1px dashed var(--c-line-2); border-radius: 14px; font-size: 14px; color: var(--c-ink-2); cursor: pointer; list-style: none; }
+html.ux-v1 .kq-c .kqc-fold > summary::-webkit-details-marker { display: none; }
+html.ux-v1 .kq-c .kqc-fold > summary .kqc-grow { color: var(--c-muted); }
+html.ux-v1 .kq-c .kqc-fold > summary b { color: var(--c-pink); }
+html.ux-v1 .kq-c .kqc-fold .kqc-hide, html.ux-v1 .kq-c .kqc-fold[open] .kqc-show { display: none; }
+html.ux-v1 .kq-c .kqc-fold[open] .kqc-hide { display: inline; }
+html.ux-v1 .kq-c .kqc-fold-body { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
