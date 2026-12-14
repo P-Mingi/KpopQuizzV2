@@ -72,17 +72,22 @@
 .p1-qd-go .ux-ico { width: 16px; height: 16px; }
 
 /* ---------- continue playing ---------- */
-.p1-cont { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.p1-citem { display: flex; gap: 14px; align-items: center; color: var(--ux-ink); }
+/* UX-1 Q5 (prototype A .rows/.row): a white row with a line, 64 px tall at least, 8 px apart; the group photo in a 44 px
+   thumb (radius 10); title 15/600, line 13 muted; "Resume" 44 px filled (the mockup's #C43565 against the kit's pink
+   fill #D13A6E). */
+.p1-cont { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.p1-citem { display: flex; gap: 12px; align-items: center; color: var(--ux-ink); padding: 10px 12px; background: var(--ux-card-fill); border: 1px solid var(--ux-line); border-radius: 14px; min-height: 64px; }
 .p1-citem:hover .ux-rt { color: var(--ux-pink-ink); }
+.p1-citem .ux-rt { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.p1-citem .ux-rs { display: block; font-size: 13px; color: var(--ux-muted); line-height: 1.4; }
+.p1-cgo.ux-btn { height: 44px; padding: 0 16px; font-size: 15px; flex: none; background: #C43565; border-color: #C43565; }
+.p1-citem:hover .p1-cgo { background: var(--ux-pink-fill-h); border-color: var(--ux-pink-fill-h); }
 .p1-cthumb {
-  position: relative; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; flex: 0 0 auto;
+  position: relative; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; flex: 0 0 auto;
   background: var(--ux-surface); box-shadow: var(--ux-photo-edge);
   display: grid; place-items: center; font-size: 12px; font-weight: 700;
 }
 .p1-grow { flex: 1; min-width: 0; }
-.p1-bar { display: block; height: 4px; border-radius: 4px; background: var(--ux-surface-2); margin-top: 8px; overflow: hidden; }
-.p1-bar i { display: block; height: 100%; border-radius: 4px; background: var(--ux-ink); }
 
 /* shared: photos inside round / square thumbs */
 .p1-img { object-fit: cover; object-position: center 25%; }

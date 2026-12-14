@@ -120,6 +120,20 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const [retrying, setRetrying] = useState(false);
   const runRelaxed = useRef(false);
   const runChallenge = useRef<LoadedChallenge | null>(null);
+  // UX-1 Q5: the run's history entry (on top while true), a popstate of our own to skip, a sheet opened by the system
+  // back, the moment the sheet paused the timer, and the run state for the window listeners
+  const runEntry = useRef(false);
+  const ignorePop = useRef(false);
+  const viaBack = useRef(false);
+  const pausedAt = useRef<number | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const dropRunEntry = useCallback(() => {
+    if (!runEntry.current) return;
+    runEntry.current = false;
+    ignorePop.current = true;
+    window.history.back();
+  }, []);
   // the analytics mode of the run on screen (one game_start and one game_complete per run)
   const runMode = useRef<Mode>('classic');
   // Restoring a finished run after sign-in: the reducer has no "load result" action on
@@ -246,11 +260,12 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   // ---- timer (quiz-player: one tick a second while playing with a timer)
   const playingIndex = state.phase === 'playing' ? state.questionIndex : -1;
   const timerOn = state.phase === 'playing' && state.settings.timer;
+  // UX-1 Q5: the timer stands still while "Leave this quiz?" is open (the X or the system back)
   useEffect(() => {
-    if (!timerOn) return;
+    if (!timerOn || confirmOpen) return;
     const t = setInterval(() => dispatch({ type: 'TICK' }), 1000);
     return () => clearInterval(t);
-  }, [timerOn, playingIndex]);
+  }, [timerOn, playingIndex, confirmOpen]);
   const timeLeft = state.phase === 'playing' ? state.timeRemaining : null;
   useEffect(() => {
     if (!timerOn || timeLeft === null) return;
@@ -380,6 +395,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     setExtras(ex);
     setRetryable(!saved && !refused);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
+    dropRunEntry();
     setSaving(false);
     savingRef.current = false;
     analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
@@ -425,7 +441,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     // Audit 01 P1-5: the streak is saved on the server before the profile is read again, or "streak day N saved" could be missed.
     if (dailyPending) await dailyPending;
     refreshUxMe();
-  }, [state, quiz.id, toast, announce, signedIn]);
+  }, [state, quiz.id, toast, announce, signedIn, dropRunEntry]);
 
   // UX-1 W15 (prototype D): Retry on "We could not save your score." sends the kept play again. The route has no run id, so
   // a Retry after a save that was written but whose answer was lost records the play twice; the XP cannot double (play XP
@@ -476,44 +492,103 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const answeredCount = inGame ? (state as { answers: unknown[] }).answers.length : 0;
   const quit = useCallback(() => {
     if (!inGame) return;
-    if (answeredCount === 0) { dispatch({ type: 'RESET' }); return; }
+    if (answeredCount === 0) { dispatch({ type: 'RESET' }); dropRunEntry(); return; }
+    pausedAt.current = Date.now();
     setConfirmOpen(true);
-  }, [inGame, answeredCount]);
+  }, [inGame, answeredCount, dropRunEntry]);
+
+  /** Puts the run on screen into Continue playing (this device); false when there is nothing to keep. */
+  const stashRun = useCallback((): boolean => {
+    const s = stateRef.current;
+    if (s.phase !== 'playing' && s.phase !== 'answered') return false;
+    const nextIndex = s.phase === 'answered' ? s.questionIndex + 1 : s.questionIndex;
+    if (nextIndex >= s.questions.length) return false;
+    saveContinueRun({
+      quizId: quiz.id,
+      slug: quiz.slug,
+      title: quiz.title,
+      groupName: quiz.groupName,
+      groupSlug: quiz.groupSlug,
+      quizType: s.quizType,
+      difficulty: quiz.difficulty,
+      total: s.questions.length,
+      answered: s.answers.length,
+      savedAt: Date.now(),
+      perQuestionTimes: perQ.current,
+      relaxed: runRelaxed.current,
+      run: {
+        questionIndex: nextIndex,
+        score: s.score,
+        answers: s.answers,
+        questions: s.questions,
+        settings: s.settings,
+        quizType: s.quizType,
+        clueResults: s.clueResults,
+        elapsedMs: Date.now() - s.startTime,
+      },
+    });
+    return true;
+  }, [quiz]);
 
   const leave = useCallback(() => {
     setConfirmOpen(false);
     if (state.phase !== 'playing' && state.phase !== 'answered') return;
-    const nextIndex = state.phase === 'answered' ? state.questionIndex + 1 : state.questionIndex;
-    if (nextIndex < state.questions.length) {
-      saveContinueRun({
-        quizId: quiz.id,
-        slug: quiz.slug,
-        title: quiz.title,
-        groupName: quiz.groupName,
-        groupSlug: quiz.groupSlug,
-        quizType: state.quizType,
-        difficulty: quiz.difficulty,
-        total: state.questions.length,
-        answered: state.answers.length,
-        savedAt: Date.now(),
-        perQuestionTimes: perQ.current,
-        relaxed: runRelaxed.current,
-        run: {
-          questionIndex: nextIndex,
-          score: state.score,
-          answers: state.answers,
-          questions: state.questions,
-          settings: state.settings,
-          quizType: state.quizType,
-          clueResults: state.clueResults,
-          elapsedMs: Date.now() - state.startTime,
-        },
-      });
-      toast('Saved to Continue playing');
-    }
+    if (stashRun()) toast('Saved to Continue playing');
     dispatch({ type: 'RESET' });
     window.scrollTo(0, 0);
-  }, [state, quiz, toast]);
+    // UX-1 Q5: after the system back, Leave goes on to where the player was going; after the X, the intro stays and the
+    // run's history entry goes
+    if (viaBack.current) { viaBack.current = false; window.history.back(); } else dropRunEntry();
+  }, [state.phase, stashRun, toast, dropRunEntry]);
+
+  /** "Keep playing": the sheet closes, the timer goes on; after the system back the run's history entry comes back. */
+  const keepPlaying = useCallback(() => {
+    setConfirmOpen(false);
+    if (pausedAt.current !== null) { questionStart.current += Date.now() - pausedAt.current; pausedAt.current = null; }
+    if (viaBack.current) {
+      viaBack.current = false;
+      window.history.pushState({ kqRun: 1 }, '', window.location.href);
+      runEntry.current = true;
+    }
+  }, []);
+
+  // ---- UX-1 Q5 (prototype A): the system back (iOS edge swipe, Android back) during a run opens the same "Leave this
+  // quiz?" sheet as the X, timer paused. Start (and Resume) adds a history entry { kqRun: 1 } on the same URL; its
+  // popstate is the back. The entry is taken off again when the run ends or is left with the X, so a back from the
+  // results leaves the page. A hidden tab or a closed page keeps the run in Continue playing without asking.
+  useEffect(() => {
+    if (!inGame || runEntry.current) return;
+    window.history.pushState({ kqRun: 1 }, '', window.location.href);
+    runEntry.current = true;
+  }, [inGame]);
+  useEffect(() => {
+    const onPop = (): void => {
+      if (ignorePop.current) { ignorePop.current = false; return; }
+      if (!runEntry.current) return;
+      runEntry.current = false;
+      const s = stateRef.current;
+      if (s.phase !== 'playing' && s.phase !== 'answered') return;
+      if (s.answers.length === 0) { dispatch({ type: 'RESET' }); return; }
+      viaBack.current = true;
+      pausedAt.current = Date.now();
+      setConfirmOpen(true);
+    };
+    const onHide = (): void => {
+      const s = stateRef.current;
+      if ((s.phase === 'playing' || s.phase === 'answered') && s.answers.length > 0) stashRun();
+    };
+    const onVis = (): void => { if (document.visibilityState === 'hidden') onHide(); };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVis);
+      // the page goes away inside the app (a second back with the sheet open, a link): the run is kept the same way
+      onHide();
+    };
+  }, [stashRun]);
 
   const playAgain = useCallback(() => {
     restoreResult.current = null;
@@ -668,6 +743,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             challenge={runChallenge.current}
             relaxed={runRelaxed.current}
             saving={saving}
+            paused={confirmOpen}
             onAnswer={answer}
             onRevealClue={revealClue}
             onNext={next}
@@ -699,7 +775,9 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           confirmLabel="Leave"
           cancelLabel="Keep playing"
           onConfirm={leave}
-          onCancel={() => setConfirmOpen(false)}
+          onCancel={keepPlaying}
+          stacked
+          className="p4-leave"
         />
       ) : null}
       {ui && shareProps ? (

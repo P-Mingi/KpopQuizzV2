@@ -25,6 +25,8 @@ interface GameProps {
   challenge: LoadedChallenge | null;
   relaxed: boolean;
   saving: boolean;
+  /** UX-1 Q5: "Leave this quiz?" is open, the timer stands still */
+  paused?: boolean;
   onAnswer: (i: number) => void;
   onRevealClue: () => void;
   onNext: () => void;
@@ -39,7 +41,7 @@ interface GameProps {
  * pick labels, the "Did you know" fact, Next + Enter. Focus moves to the question on
  * each question and to Next after an answer; results are announced by the run.
  */
-export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
+export function P4Game({ quiz, state, challenge, relaxed, saving, paused = false, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
   const q = state.questions[state.questionIndex];
   const total = state.questions.length;
   const answered = state.phase === 'answered';
@@ -109,6 +111,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
   let ringCls = 'p4-tring';
   let ringLabel = hasTimer ? `${left} seconds left` : 'No timer';
   if (answered) { ringCls += state.isCorrect ? ' is-ok' : ' is-no'; ringLabel = state.isCorrect ? 'Right answer' : 'Wrong answer'; }
+  else if (paused) { ringCls += ' is-paused'; ringLabel = 'Paused'; }
   else if (hasTimer && left <= 5) ringCls += ' is-danger';
   else if (hasTimer && left <= 8) ringCls += ' is-warn';
   const offset = hasTimer && timerTotal > 0 ? CIRC * (1 - left / timerTotal) : 0;
@@ -161,6 +164,8 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, onAnswer, onRe
               : hasTimer ? left : <Icon name="clock" style={{ strokeWidth: 2 }} />}
           </div>
         </div>
+        {/* UX-1 Q5 (prototype A .ringcap): "Paused" under the ring while "Leave this quiz?" is open */}
+        {paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p> : null}
 
         <div key={state.questionIndex}>
           <p className="p4-qn">Question {state.questionIndex + 1} of {total}</p>

@@ -147,6 +147,29 @@
 .p4-tring.is-ok .p4-fg { stroke: var(--ux-ok); }
 .p4-tring.is-no .p4-fg { stroke: var(--ux-no); }
 .p4-tring.is-ok .p4-n { color: var(--ux-ok); }
+/* UX-1 Q5 (prototype A .ring.paused, .ringcap): while "Leave this quiz?" is open the ring stops in #6B655E (the kit's
+   --ux-muted) and the line under it says "Paused" (13/600 muted, 12 px under the ring, 20 px tall even when empty). */
+.p4-tring.is-paused .p4-fg { stroke: var(--ux-muted); transition: none; }
+.p4-tring.is-paused .p4-n { color: var(--ux-muted); }
+.p4-ringcap { text-align: center; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ux-muted); margin: -12px 0 12px; min-height: 20px; }
+/* UX-1 Q5 (prototype A .sheet): "Leave this quiz?" from the X or the system back. Keep playing (filled) then Leave, full
+   width, 48 px, 8 px apart; title 20/700; text 15 muted, line 1.5, 6 px under the title and 16 px over the buttons; on a
+   phone the sheet's top corners are 16 px (kit 24) with 16 px sides (kit 24/20). Keep playing in the mockup's #C43565
+   against the kit's pink fill #D13A6E. */
+.ux-sheet.p4-leave .ux-sh-h h2 { font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: 0; }
+.ux-sheet.p4-leave .ux-sh-b { padding-top: 6px; }
+.ux-sheet.p4-leave .ux-sh-p { line-height: 1.5; }
+.ux-sheet.p4-leave .ux-sh-foot { flex-direction: column; gap: 8px; margin-top: 16px; }
+.ux-sheet.p4-leave .ux-sh-foot .ux-btn { width: 100%; height: 48px; padding: 0 22px; font-size: 16px; }
+.ux-sheet.p4-leave .ux-sh-foot .ux-btn-primary { background: #C43565; border-color: #C43565; }
+.ux-sheet.p4-leave .ux-sh-foot .ux-btn-primary:hover { background: var(--ux-pink-fill-h); border-color: var(--ux-pink-fill-h); }
+.ux-sheet.p4-leave .ux-sh-foot .ux-btn-ghost { border-color: var(--ux-edge); }
+@media (max-width: 760px) {
+  .ux-sheet.p4-leave { border-radius: 16px 16px 0 0; }
+  .ux-sheet.p4-leave::before { background: #DCD6CF; margin-bottom: 14px; }
+  .ux-sheet.p4-leave .ux-sh-h { padding: 0 16px; }
+  .ux-sheet.p4-leave .ux-sh-b { padding: 6px 16px 20px; }
+}
 .p4-tring.is-no .p4-n { color: var(--ux-no); }
 .p4-qn { text-align: center; font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--ux-muted); margin-bottom: 10px; }
 .p4-qq { font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; text-align: center; max-width: 26ch; margin: 0 auto 32px; }

@@ -572,6 +572,33 @@ test.describe('P4 interactions', () => {
     expect(calls).toEqual([]);
   });
 
+  test('system back during a run: the same sheet, timer paused; Keep playing; Leave keeps the run (UX-1 Q5)', async ({ page }) => {
+    const calls = await guardWrites(page, env.supabaseUrl);
+    test.skip(!(await openQuiz(page, SLUG.classic)), 'flag off');
+    await start(page);
+    await answerButtons(page).first().click();
+    await page.locator('.p4-nextrow .ux-btn-primary').click();
+    await expect(page.locator('.p4-qq')).toBeVisible();
+    // the back gesture (iOS edge swipe, Android back) is a popstate of the run's own history entry
+    await page.evaluate(() => history.back());
+    const dlg = page.getByRole('alertdialog', { name: 'Leave this quiz?' });
+    await expect(dlg).toContainText('You answered 1 of');
+    await expect(dlg.getByRole('button', { name: 'Keep playing' })).toBeFocused();
+    await expect(page.getByTestId('p4-ring')).toHaveClass(/is-paused/);
+    await expect(page.locator('.p4-ringcap')).toHaveText('Paused');
+    await dlg.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByTestId('p4-ring')).not.toHaveClass(/is-paused/);
+    await page.evaluate(() => history.back());
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
+    // Leave goes on where the back was going (the page before the quiz), the run kept on this device
+    await expect(page).not.toHaveURL(new RegExp(`/q/${SLUG.classic}`));
+    await openQuiz(page, SLUG.classic);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ux:continue:v1') ?? '[]') as Array<{ slug: string; answered: number; run: { questionIndex: number } }>);
+    expect(saved[0]).toMatchObject({ slug: SLUG.classic, answered: 1, run: { questionIndex: 1 } });
+    expect(calls).toEqual([]);
+  });
+
   test('share this quiz: sheet, copy, closes with Escape and returns focus', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     const calls = await guardWrites(page, env.supabaseUrl);
