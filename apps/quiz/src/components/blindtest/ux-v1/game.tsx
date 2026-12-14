@@ -7,9 +7,11 @@ import { CoverImg } from '@/components/ux-v1/cover-img';
 import { Icon } from '@/components/ux-v1/icon';
 import { UxIconButton } from '@/components/ux-v1/button';
 import { BT_STRINGS_EN } from '@/lib/growth/bt-strings';
+import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 import { comboLabel } from '@/lib/ux-v1/p6/points';
 import { isUxV12 } from '@/lib/ux-v12';
 
+import { BtSoundLine } from './sound-line';
 import { AUTO_NEXT_MS, TIMER_S } from './use-run';
 
 import type { RunApi } from './use-run';
@@ -72,17 +74,21 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
     im.src = cover;
   }, [cover, phase]);
 
-  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter.
+  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter. Nothing while "Keyboard shortcuts" is off (UX-1 A3).
+  useShortcuts();
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn()) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (phase === 'playing' && /^[1-4]$/.test(e.key)) { e.preventDefault(); run.pickAnswer(Number(e.key) - 1); return; }
       if (phase === 'reveal' && e.key === 'Enter' && t?.tagName !== 'BUTTON' && t?.tagName !== 'A') { e.preventDefault(); run.next(); }
     };
+    // UX-1 T8 (A2): a keyboard player moving the focus after an answer stops the auto-next, whatever the shortcuts switch
+    const onTab = (e: KeyboardEvent): void => { if (phase === 'reveal' && e.key === 'Tab' && !run.paused) run.pause(); };
+    document.addEventListener('keydown', onTab);
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keydown', onTab); };
   }, [phase, run]);
 
   // Focus: Next after an answer (16.7 "focus to Next"), the question on a new song.
@@ -96,7 +102,7 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
   }, [phase, index]);
 
   const seconds = Math.max(0, Math.ceil(timeLeft));
-  const danger = phase === 'playing' && timeLeft <= 3;
+  const danger = phase === 'playing' && timeLeft <= 3 && !run.timerOff;
   const artist = q?.question_type === 'artist';
 
   let stateText = '';
@@ -150,7 +156,7 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
               <svg viewBox="0 0 200 200" aria-hidden="true">
                 <circle className="p6-orb-bg" cx="100" cy="100" r={R} />
                 {/* The ring drains by a CSS animation (no state per frame); the key restarts it on each song. */}
-                <circle key={`ring${index}`} className={`p6-orb-fg${phase === 'playing' ? ' is-run' : ''}`} cx="100" cy="100" r={R} strokeDasharray={CIRC.toFixed(1)} strokeDashoffset="0" style={{ '--p6-circ': CIRC.toFixed(1), '--p6-dur': `${TIMER_S}s` } as React.CSSProperties} />
+                <circle key={`ring${index}`} className={`p6-orb-fg${phase === 'playing' && !run.timerOff ? ' is-run' : ''}`} cx="100" cy="100" r={R} strokeDasharray={CIRC.toFixed(1)} strokeDashoffset="0" style={{ '--p6-circ': CIRC.toFixed(1), '--p6-dur': `${TIMER_S}s` } as React.CSSProperties} />
               </svg>
               {phase === 'tap' || blocked ? (
                 <button type="button" className="p6-tap" onClick={() => { if (phase !== 'tap') run.resume(); else if (onTap) onTap(); else void run.startDaily(); }}>
@@ -160,7 +166,10 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
               ) : (
                 <div>
                   <div className={`p6-eq${isPlaying && phase === 'playing' ? ' is-on' : ''}`} aria-hidden="true"><i /><i /><i /><i /><i /></div>
-                  <div className="p6-sec ux-num" role="timer" aria-label={s.secondsLeft(seconds)}>{phase === 'playing' ? seconds : TIMER_S}</div>
+                  {/* UX-1 T8: without a timer the orb shows a clock, as the quiz ring does */}
+                  {run.timerOff
+                    ? <div className="p6-sec p6-sec-off" aria-hidden="true"><Icon name="clock" /></div>
+                    : <div className="p6-sec ux-num" role="timer" aria-label={s.secondsLeft(seconds)}>{phase === 'playing' ? seconds : TIMER_S}</div>}
                 </div>
               )}
             </div>
@@ -196,15 +205,21 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
         ) : (
           <h1 className="p6-btq" tabIndex={-1} ref={qRef}>{phase === 'tap' ? (intro?.title ?? 'Ten songs, the same for everyone.') : s.gettingReady}</h1>
         )}
+        {/* UX-1 Q13: the sound reminder of the hub, at 13 px, on the "tap to play" screen (English game only). */}
+        {phase === 'tap' && s.lang === 'en' ? <BtSoundLine tap /> : null}
 
         {run.error ? <p className="p6-err" role="alert">{run.error}</p> : null}
 
         {answered ? (
           <div className="p6-after">
-            <div className="p6-autonext" aria-hidden="true"><i key={index} style={{ animationDuration: `${AUTO_NEXT_MS}ms` }} /></div>
+            {/* UX-1 T8 (prototype A): "Pause" (44 px) left of the line freezes the bar in grey; then nothing leaves by itself */}
+            <div className={`p6-autonext${run.paused ? ' is-frozen' : ''}`} aria-hidden="true"><i key={index} style={{ animationDuration: `${AUTO_NEXT_MS}ms` }} /></div>
             <div className="p6-nxt">
-              <span>{s.nextIn(last, Math.round(AUTO_NEXT_MS / 1000))}</span>
-              <button type="button" ref={nextRef} className="ux-btn ux-btn-sm p6-next" onClick={run.next}>
+              {run.paused ? null : (
+                <button type="button" className="ux-btn p6-pause" onClick={() => { run.pause(); nextRef.current?.focus({ preventScroll: true }); }}><Icon name="pause" size="sm" />{s.pause}</button>
+              )}
+              <span className={run.paused ? 'p6-nmsg is-paused' : 'p6-nmsg'}>{run.paused ? s.paused(last) : s.nextIn(last, Math.round(AUTO_NEXT_MS / 1000))}</span>
+              <button type="button" ref={nextRef} className="ux-btn p6-next" onClick={run.next}>
                 {last ? s.seeResults : s.next} <kbd className="ux-kbd">Enter</kbd>
               </button>
             </div>

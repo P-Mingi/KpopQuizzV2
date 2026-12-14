@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { isMiniQuiz } from '@/lib/quiz/mini-quiz';
 import Image from 'next/image';
 
 import { formatCount } from '@/lib/utils';
 import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
+import { withBasePath } from '@/lib/site/base-path';
 import { generalKpopFallbackCover } from '@/lib/ux-v1/a0/general-kpop-cover';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_GLYPH, TYPE_GLYPHS } from '@/lib/ux-v1/a0/type-glyphs';
@@ -40,7 +42,16 @@ export function levelOf(difficulty: string | null | undefined): { n: 1 | 2 | 3; 
 }
 
 export type UxQuizCardData = Pick<QuizCardData,
-  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined };
+  'slug' | 'title' | 'group_name' | 'group_slug' | 'quiz_type' | 'difficulty' | 'play_count' | 'cover_image_url'> & { fandom_name?: string | null | undefined;
+  /** KQ-FIX-1 P4: the question count, when the caller has it; 1 to 4 shows the "Mini quiz" badge. */
+  question_count?: number | null | undefined };
+
+/** One of five kit gradients for a typographic cover, by group (the same group always gets the same one). */
+function fbTone(seed: string): number {
+  let n = 0;
+  for (let i = 0; i < seed.length; i++) n = (n + seed.charCodeAt(i)) % 5;
+  return n;
+}
 
 interface UxQuizCardProps {
   quiz: UxQuizCardData;
@@ -57,6 +68,10 @@ interface UxQuizCardProps {
    *  for assistive tech, named by `previewLabel` (default "Preview: title, group, level"). */
   preview?: boolean | undefined;
   previewLabel?: string | undefined;
+  /** UX-2 (Trending on kpopquiz.org): the position in the list, drawn on the cover from 1100 px up only. Absent: the card as it was. */
+  rank?: number | undefined;
+  /** UX-2: the group's name as a chip on the cover (desktop). Absent: the card as it was. */
+  groupTag?: boolean | undefined;
 }
 
 const DEFAULT_SIZES = '(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 262px';
@@ -71,7 +86,7 @@ const DEFAULT_SIZES = '(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 262px'
  * since the owner's "Retire" of 2026-12-07, R1-G6), else the typographic cover (type glyph +
  * group name). Server component; in a stacked phone list use <UxQuizGrid stack>.
  */
-export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel }: UxQuizCardProps): React.ReactElement {
+export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel, rank, groupTag }: UxQuizCardProps): React.ReactElement {
   const local = preview && quiz.cover_image_url && /^(data:image\/|blob:)/.test(quiz.cover_image_url) ? quiz.cover_image_url : null;
   const stored = local ? null : recordedPhotoOrNull(quiz.cover_image_url);
   const own = stored && isConfiguredImageHost(stored) ? stored : null;
@@ -82,28 +97,50 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const level = levelOf(quiz.difficulty);
   const plays = quiz.play_count < NEW_QUIZ_PLAY_THRESHOLD ? 'New' : `${formatCount(quiz.play_count)} plays`;
 
+  const cover = (
+    local ? (
+      // eslint-disable-next-line @next/next/no-img-element -- a draft's data: / blob: cover (preview only)
+      <img src={local} alt="" className="ux-qcov-img" style={{ objectPosition: 'center 25%' }} />
+    ) : photo ? (
+      <Image
+        src={photo}
+        alt=""
+        fill
+        sizes={sizes}
+        priority={priority === true}
+        className="ux-qcov-img"
+        style={{ objectPosition: own ? 'center 25%' : general ? 'center' : photoFocal(quiz.title) }}
+      />
+    ) : (
+      groupTag ? (
+        // UX-2: the typographic cover of the kpopquiz.org home cards: a gradient of the kit chosen by group, the group name at the bottom left, the mascot at the top right.
+        <div className={`ux-qcov-fb kqh-fb kqh-fb-${fbTone(quiz.group_slug ?? quiz.group_name)}`}>
+          <Image src={withBasePath('/mascot/mascot-default.png')} alt="" width={36} height={36} className="kqh-fbm" />
+          <span className="ux-fbn">{quiz.group_name}</span>
+        </div>
+      ) : (
+        <div className="ux-qcov-fb">
+          <span className="ux-fbn"><TypeGlyph quizType={quiz.quiz_type} />{quiz.group_name}</span>
+        </div>
+      )
+    )
+  );
   const body = (
     <>
-      <div className="ux-qcov">
-        {local ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a draft's data: / blob: cover (preview only)
-          <img src={local} alt="" className="ux-qcov-img" style={{ objectPosition: 'center 25%' }} />
-        ) : photo ? (
-          <Image
-            src={photo}
-            alt=""
-            fill
-            sizes={sizes}
-            priority={priority === true}
-            className="ux-qcov-img"
-            style={{ objectPosition: own ? 'center 25%' : general ? 'center' : photoFocal(quiz.title) }}
-          />
-        ) : (
-          <div className="ux-qcov-fb">
-            <span className="ux-fbn"><TypeGlyph quizType={quiz.quiz_type} />{quiz.group_name}</span>
+      {/* KQ-FIX-1 P4: a quiz under 5 questions says "Mini quiz" on its cover (lib/quiz/mini-quiz.ts); otherwise the cover is the
+          one it always was (no extra child). */}
+      {groupTag || rank !== undefined
+        ? (
+          <div className="ux-qcov">
+            {cover}
+            {isMiniQuiz(quiz.question_count) ? <span className="ux-mini ux-qmini">Mini quiz</span> : null}
+            {groupTag ? <span className="ux-qtag">{quiz.group_name}</span> : null}
+            {rank !== undefined ? <span className="ux-qrank" aria-hidden="true">{rank}</span> : null}
           </div>
-        )}
-      </div>
+        )
+        : isMiniQuiz(quiz.question_count)
+          ? <div className="ux-qcov">{cover}<span className="ux-mini ux-qmini">Mini quiz</span></div>
+          : <div className="ux-qcov">{cover}</div>}
       <div className="ux-qb">
         <span className="ux-qg">{quiz.group_name}</span>
         <T className="ux-qt">{preview ? quiz.title : cardAnchorTitle({ title: quiz.title, groupName: quiz.group_name, groupSlug: quiz.group_slug, fandomName: quiz.fandom_name, quizType: quiz.quiz_type, difficulty: quiz.difficulty })}</T>

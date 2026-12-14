@@ -27,10 +27,11 @@ export function HowPoints({ creatorViews }: { creatorViews: CreatorsView[] }): R
   return (
     <section className="ux-sec p9-how" aria-labelledby="p9-how-h">
       <h2 className="ux-h2 p9-how-h" id="p9-how-h">How points work</h2>
-      <Acc title="Fandom war points">
+      {/* UX-1 glossary: kpopquiz.org says Fandoms (its tab), the other sites keep their "Fandom war". */}
+      <Acc title={SITE.id === 'kpop' ? 'Fandom points' : 'Fandom war points'}>
         {/* explicit space: SWC drops the leading space of a multi-line JSX text that holds an entity */}
         Every finished quiz about a group adds <b>1 point</b>{' '}to that group&apos;s fandom, whoever plays it, guests and
-        replays included. The board counts the <b>last 7 days</b>{` and updates every hour; the change is against the 7 days before. General ${GENRE} quizzes${SITE.features.blindTest ? ' and blindtests' : ''} do not count. Your main group, set in Settings, is the fandom pinned under the board.`}
+        replays included. The board counts the <b>last 7 days</b>{` and updates every hour; the change is against the 7 days before. General ${GENRE} quizzes${SITE.features.blindTest ? ' and blind tests' : ''} do not count. Your main group, set in Settings, is the fandom pinned under the board.`}
       </Acc>
       <Acc title="Player points">
         Players are ranked by <b>all-time XP</b>, the XP that sets your level on your passport. Finishing a quiz for the

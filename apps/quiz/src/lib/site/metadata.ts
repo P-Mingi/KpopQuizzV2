@@ -52,12 +52,14 @@ export function siteRootMetadata(kpopMetadata: Metadata, site: SiteConfig = SITE
   };
 }
 
-/** The root viewport: kpop keeps its two literals, the others use the `page` token of their theme. */
+/** The root viewport: kpop keeps its two literals, the others use the `page` token of their theme; every site covers the whole screen (UX-1 Q12). */
 export function siteViewport(site: SiteConfig = SITE): Viewport {
   const light = site.id === 'kpop' ? KPOP_THEME_COLOR.light : site.theme.light.page ?? KPOP_THEME_COLOR.light;
   const dark = site.id === 'kpop' ? KPOP_THEME_COLOR.dark : site.theme.dark.page ?? KPOP_THEME_COLOR.dark;
   return {
     colorScheme: 'light dark',
+    // UX-1 Q12 (MO9): without cover, iOS answers 0 for every env(safe-area-inset-*) the bars already read.
+    viewportFit: 'cover',
     themeColor: [
       { media: '(prefers-color-scheme: light)', color: light },
       { media: '(prefers-color-scheme: dark)', color: dark },

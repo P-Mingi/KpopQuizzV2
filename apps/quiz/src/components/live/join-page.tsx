@@ -11,11 +11,11 @@ export function LiveJoinPage({ code }: { code: string | null }): React.ReactElem
   return (
     <UxPage width="full" padded={false} shell="focus" className="ux-live-joinpage">
       <div className="ux-live-join">
-        <h1 className="ux-sr">Join a live blindtest</h1>
+        <h1 className="ux-sr">Join a live blind test</h1>
         <LivePhoneBody code={code} />
       </div>
     </UxPage>
   );
 }
 
-export const JOIN_DESCRIPTION = 'Join a live K-pop blindtest with the room code on the big screen. A nickname is enough, no account needed.';
+export const JOIN_DESCRIPTION = 'Join a live K-pop blind test with the room code on the big screen. A nickname is enough, no account needed.';

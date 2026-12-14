@@ -311,6 +311,8 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 @media (max-width:899px){
   .bvc .v7-sc:not(.v7-sc-best) .v7-chip{top:calc(100% + 8px);height:12px;padding:0;border:0;background:none;box-shadow:none;font-size:10px;line-height:12px;color:var(--ink-2)}
   .bvc .v7-sc:not(.v7-sc-best) .v7-chip.v7-new{color:#fff;background:none;box-shadow:none}
+  /* UX-1 GLOSS2: "x3 duplicate" is wider than the fan step under a small card; the word stays, the count shows on the card held up and in its tag. */
+  .bvc .v7-sc:not(.v7-sc-best) .v7-chip .v7-chip-n{display:none}
 }
 @media (max-height:600px){.bvc .v7-sum-extra .v7-meet{display:none}}
 .bvc .v7-slot .v7-mini-x.v7-new{background:#14101C;border-color:rgba(244,241,234,.55);color:#F4F1EA}

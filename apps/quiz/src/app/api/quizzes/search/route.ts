@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { teaserText } from '@/lib/db/queries/quizzes';
 import { forSite } from '@/lib/site/scope';
+import { groupSlugsForQuery, withAliasRows } from '@/lib/groups/renamed';
 
 import type { NextRequest } from 'next/server';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
@@ -38,11 +39,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .limit(50);
 
     // Also search by group name to find quizzes in matching groups
-    const { data: matchingGroups } = await forSite(supabase
+    const { data: byName } = await forSite(supabase
       .from('groups')
-      .select('id'))
+      .select('id, slug'))
       .ilike('name', pattern)
       .limit(10);
+    // KQ-FIX-1 P3: a former spelling of a renamed group ("gidle", "(G)I-DLE") still finds its quizzes (lib/groups/renamed.ts).
+    const aliasSlugs = groupSlugsForQuery(query);
+    const { data: byAlias } = aliasSlugs.length > 0
+      ? await forSite(supabase.from('groups').select('id, slug')).in('slug', aliasSlugs).limit(10)
+      : { data: [] as Array<{ id: string; slug: string }> };
+    const matchingGroups = withAliasRows(byAlias, byName, 10);
 
     let byGroup: typeof byTitle = [];
     if (matchingGroups && matchingGroups.length > 0) {

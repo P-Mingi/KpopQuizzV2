@@ -368,13 +368,17 @@ for (const theme of THEMES) {
       expect(calls, 'the home writes nothing, played or not').toEqual([]);
     });
 
-    test('community rows and continue (guest: hidden)', async ({ page }) => {
+    test('community rows and continue (guest: the run kept on this device shows, UX-1 Q5)', async ({ page }) => {
       await guardWrites(page, env.supabaseUrl);
       await page.addInitScript(() => {
         try { localStorage.setItem('ux:continue:v1', JSON.stringify([{ quizId: 'q-any', slug: 'any-quiz', title: 'Any quiz', groupName: 'BTS', groupSlug: 'bts', quizType: 'multiple_choice', difficulty: 'easy', total: 8, answered: 3, savedAt: Date.now(), run: { questionIndex: 3, score: 2, answers: [], questions: [], settings: {}, quizType: 'multiple_choice', clueResults: [], elapsedMs: 0 }, perQuestionTimes: [], relaxed: false }])); } catch { /* blocked */ }
       });
       test.skip(!(await openHome(page)), 'UX v1 flag is OFF on this build');
-      await expect(page.locator('#p1-cont-h'), 'Continue is for signed-in fans only (prototype)').toHaveCount(0);
+      // UX-1 Q5 (prototype A): Continue playing is for guests too, the run lives on this device
+      const cont = page.locator('section[aria-labelledby="p1-cont-h"]');
+      await expect(cont.locator('a.p1-citem')).toHaveAttribute('href', '/q/any-quiz?resume=1');
+      await expect(cont.locator('.ux-rs')).toHaveText('Question 4 of 8 · 2 correct');
+      await expect(cont.locator('.p1-cgo')).toHaveText('Resume');
       const comm = page.locator('section[aria-labelledby="p1-comm-h"]');
       if (await comm.count() === 0) return; // min-gate: no community row today
       await expect(comm.locator('.ux-sec-h a')).toHaveAttribute('href', '/community');
@@ -487,7 +491,8 @@ signedInTest.describe('home signed in (test user, read only)', () => {
         await expect(cont.locator('h2')).toHaveText('Continue playing');
         const hrefs = await cont.locator('a.p1-citem').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
         expect(hrefs, 'every saved run, newest first, resuming at the saved question (P4)').toEqual(expected.map((x) => `/q/${x}?resume=1`));
-        await expect(cont.locator('.ux-rs')).toHaveText(expected.map((_, i) => `${3 - i} of 8 answered`));
+        // UX-1 Q5: the row says the question the run resumes at and the score so far
+        await expect(cont.locator('.ux-rs')).toHaveText(expected.map((_, i) => `Question ${4 - i} of 8 · ${2 - i} correct`));
         if (listedSlug) {
           await expect(page.locator(`.p1-trend a[href="/q/${listedSlug}"], .p1-two a[href="/q/${listedSlug}"]`), 'that quiz is also listed on the home').toHaveCount(1);
         }

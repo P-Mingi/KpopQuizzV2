@@ -77,9 +77,10 @@ const isV12Growth = (u: string): boolean =>
   || u.includes('/name-all/') || u.includes('/personality/');
 
 describe('v12GrowthPaths', () => {
-  it('17 Name them all pages, the bridge quiz, one Which member page per slug', () => {
+  // KQ-FIX-1 P10: 17 + 5 Name them all pages (illit, cortis, katseye, babymonster, hearts2hearts).
+  it('22 Name them all pages, the bridge quiz, one Which member page per slug', () => {
     const paths = v12GrowthPaths(WMA_SLUGS);
-    expect(paths).toHaveLength(17 + 1 + 4);
+    expect(paths).toHaveLength(22 + 1 + 4);
     for (const g of NAME_ALL_GROUPS) expect(paths).toContain(`/${g}-name-all-members`);
     expect(paths).toContain('/kpop-demon-hunters-quiz');
     expect(paths).toContain('/which-stray-kids-member-are-you');
@@ -147,7 +148,7 @@ describe('app/sitemap.ts in the three flag states', () => {
     calls.wmaResult = [];
     const on = await urls('1', '1');
     expect(on.filter((u) => u.includes('/which-'))).toEqual([]);
-    expect(on.filter((u) => u.endsWith('-name-all-members'))).toHaveLength(17);
+    expect(on.filter((u) => u.endsWith('-name-all-members'))).toHaveLength(22);
     expect(on).toContain(`${SITE}${BRIDGE_PATH}`);
   });
 
@@ -158,7 +159,7 @@ describe('app/sitemap.ts in the three flag states', () => {
     calls.wmaResult = WMA_SLUGS;
     const entries = await (await import('@/app/sitemap')).default();
     const growth = entries.filter((e) => isV12Growth(e.url));
-    expect(growth).toHaveLength(22);
+    expect(growth).toHaveLength(27);
     for (const e of growth) {
       expect(e.lastModified).toBeUndefined();
       expect(e.changeFrequency).toBe('monthly');

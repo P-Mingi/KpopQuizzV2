@@ -271,6 +271,14 @@ describe('format helpers', () => {
     expect(groupInitials('Hearts2hearts')).toBe('HE');
     expect(groupInitials('Red Velvet')).toBe('RV');
     expect(groupInitials('General K-pop')).toBe('K');
+    // KQ-FIX-1 P8: letters and digits only, never a dot or a hyphen.
+    expect(groupInitials('I.N')).toBe('IN');
+    expect(groupInitials('J-Hope')).toBe('JH');
+    expect(groupInitials('S.Coups')).toBe('SC');
+    expect(groupInitials('(G)I-DLE')).toBe('GI');
+    expect(groupInitials('2NE1')).toBe('2N');
+    expect(groupInitials('Series 3')).toBe('S3');
+    expect(groupInitials('...')).toBe('K');
     expect(fansLabel(1)).toBe('1 fan');
     expect(fansLabel(1204)).toBe('1,204 fans');
     const now = new Date('2026-09-25T12:00:00Z');

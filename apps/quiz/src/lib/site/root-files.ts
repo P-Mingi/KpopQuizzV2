@@ -3,6 +3,7 @@
 // The pure parts (text of a robots file, XML of a sitemap) and the list of a site's URLs live here so they can be tested
 // without a server. Every URL is on the registry origin of the site (never another site's, never a hardcoded host).
 
+import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { builtGames, DAILY_PATH } from '@/lib/dle/games';
 import { readDay, settleDleRead } from '@/lib/dle/read';
 import { dleSitemapRows } from '@/lib/dle/seo';
@@ -207,10 +208,13 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     // SEO-2 A3-07: the home shows the daily games of the day, so it changes with them: its lastmod is the date of the games (the same date as their own rows), none when no game answers.
     const home: SitemapEntry = live?.date ? { ...homeRow, lastModified: new Date(`${live.date}T00:05:00Z`) } : homeRow;
     const dle = live ? dleSitemapRows(true, live.date, undefined, undefined, live.ids) : [];
+    // COMMUNITY-1: /community/rules is indexable on every site (nothing unless NET_COMMUNITY_INDEXING is on).
+    const community = await communitySitemapEntries('hub');
     return [
       home,
       ...dle,
       ...cardsSitemapRows(),
+      ...community,
       { path: '/privacy', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/legal', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, indexable like /legal (components/hub/legal).
@@ -284,7 +288,9 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     { path: '/', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'daily', priority: 1 },
     { path: '/series', ...(newestAll ? { lastModified: newestAll } : {}), changeFrequency: 'weekly', priority: 0.8 },
   ];
-  return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays];
+  // COMMUNITY-1: featured, eligible community posts of this site (nothing unless NET_COMMUNITY_INDEXING is on).
+  const community = await communitySitemapEntries(site.id);
+  return [...home, ...hubs, ...trivia, ...characterQuizzes, ...statics, ...plays, ...community];
 }
 
 /**

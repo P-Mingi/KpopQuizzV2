@@ -139,7 +139,8 @@ describe('the rarity line', () => {
   });
   it('announces a hit for a screen reader', () => {
     expect(announce('UR', 'Yeji', 'ITZY', { isNew: true, first: 'Your first Gold' })).toBe('Gold, 5 of 6, Yeji, ITZY, new, Your first Gold');
-    expect(announce('C', 'Vega', null, { isNew: false, copy: 3 })).toBe('Standard, 1 of 6, Vega, copy, you have 3');
+    expect(announce('C', 'Vega', null, { isNew: false, copy: 3 })).toBe('Standard, 1 of 6, Vega, duplicate, you have 3');
+    expect(announce('C', 'Vega', null, { isNew: false })).toBe('Standard, 1 of 6, Vega, duplicate');
   });
 });
 
@@ -151,7 +152,7 @@ describe('the summary', () => {
     expect(headline(low, { demo: false, first: null })).toEqual({ chip: null, title: '1 new card for your binder', sub: 'Best this time: Stage' });
   });
   it('leaves out the parts that are zero, and the guarantee reset line is gone', () => {
-    expect(chipsLine([{ r: 'C', isNew: true }, { r: 'C', isNew: false, converted: true }, { r: 'R', isNew: false }], { demo: false })).toEqual(['1 new', '1 spare kept', '+1 shard']);
+    expect(chipsLine([{ r: 'C', isNew: true }, { r: 'C', isNew: false, converted: true }, { r: 'R', isNew: false }], { demo: false })).toEqual(['1 new', '1 duplicate kept', '+1 shard']);
     expect(chipsLine([{ r: 'C', isNew: true }], { demo: true })).toEqual([]);
   });
 });

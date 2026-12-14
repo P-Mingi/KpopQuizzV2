@@ -18,6 +18,9 @@ export type DemandTemplate = 'bt-group' | 'name-all' | 'which-member';
  * SEO-3 (owner decision A7-05 of 2026-12-09, RELEASE-1 2.1): of the 37 variants with 1 or more clicks and under 300 impressions (step 2 of the
  * audit, docs/o1/reports/SEO2/low-demand-lists.md section 1), the owner keeps 6 indexable (blind test babymonster, nct-wish, newjeans; Name them
  * all twice, ive; Which member ateez) and demotes the 31 others: 18 blind test group pages, 9 Name them all pages, 4 Which member pages.
+ * KQ-FIX-1 P10 (2026-12-13): the five new Name them all pages (babymonster, cortis, hearts2hearts, illit, katseye) start here: a new
+ * URL has no impression yet, so no demand evidence (rulebook 1.2 and 1.3). They are playable and linked from their hub; the owner
+ * moves one out of this list when Search Console or Bing shows the demand.
  */
 export const DEMAND_DEMOTED: Readonly<Record<DemandTemplate, readonly string[]>> = {
   'bt-group': [
@@ -105,12 +108,17 @@ export const DEMAND_DEMOTED: Readonly<Record<DemandTemplate, readonly string[]>>
   'name-all': [
     'aespa',
     'ateez',
+    'babymonster',
     'blackpink',
     'bts',
+    'cortis',
     'enhypen',
     'exo',
     'g-i-dle',
+    'hearts2hearts',
+    'illit',
     'itzy',
+    'katseye',
     'le-sserafim',
     'newjeans',
     'red-velvet',

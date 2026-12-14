@@ -408,7 +408,7 @@ test.describe('G5 personality behaviour', () => {
     test.skip((await flagState(request)) !== 'v12', 'v12 not served here');
     const pages: Array<{ url: string; title: string; h1: string; crumbs: string[] }> = [
       { url: WMA_URL, title: 'Which Stray Kids member are you? Personality quiz | KpopQuiz', h1: 'Which Stray Kids member are you?', crumbs: ['Groups', 'Stray Kids', 'Which member are you'] },
-      { url: KPDH_URL, title: 'Loved HUNTR/X? Find your real K-pop girl group | KpopQuiz', h1: 'Loved HUNTR/X? Find your real girl group', crumbs: ['Blindtest', 'KPop Demon Hunters songs', 'Find your girl group'] },
+      { url: KPDH_URL, title: 'Loved HUNTR/X? Find your real K-pop girl group | KpopQuiz', h1: 'Loved HUNTR/X? Find your real girl group', crumbs: ['Blind test', 'KPop Demon Hunters songs', 'Find your girl group'] },
     ];
     for (const p of pages) {
       const html = await (await request.get(p.url)).text();

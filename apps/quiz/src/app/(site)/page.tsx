@@ -29,6 +29,7 @@ import { cardAnchorOf } from '@/lib/seo/card-title';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this block belongs to this page (CR-015).
 import '@/styles/kpop/home-surprise.css';
+import '@/styles/kpop/home-ux2.css';
 
 import type { Metadata } from 'next';
 
@@ -300,9 +301,9 @@ export default function HomePage(): React.ReactElement {
             </Suspense>
           </>
         )}
-        afterHeader={<KpopHomeSurprise />}
+        afterTrending={<KpopHomeSurprise />}
         // SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (components/home/ux-v1/home-answer.tsx).
-        foot={<HomeAnswer />}
+        foot={<HomeAnswer mascot />}
       />
     );
   }

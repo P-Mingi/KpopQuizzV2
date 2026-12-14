@@ -386,9 +386,9 @@ export function LiveStage(): React.ReactElement {
       <>
         <Head />
         <div className="ux-live-round2 is-setup">
-          <h2 className="ux-live-h3">Host a live blindtest</h2>
+          <h2 className="ux-live-h3">Host a live blind test</h2>
           {open === false ? (
-            <p className="ux-live-closed" role="status">Live blindtest is not open yet. It opens here soon.</p>
+            <p className="ux-live-closed" role="status">Live blind test is not open yet. It opens here soon.</p>
           ) : null}
           <div className="ux-live-setupg">
             <div>

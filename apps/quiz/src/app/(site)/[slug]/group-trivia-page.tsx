@@ -193,7 +193,7 @@ export async function GroupTriviaPage({ group, variant }: { group: Group; varian
   const [uniqueFacts, nameAllGame, blindtest, contentDate, published] = await Promise.all([
     variant ? Promise.resolve([...variant.facts] as TriviaFact[]) : safeFetch(getOverriddenFacts(group.id, group.slug), [] as TriviaFact[], '[group-trivia] getOverriddenFacts'),
     // W8: the same two live counts the quiz page uses, so both pages answer identically.
-    variant ? Promise.resolve(null) : safeFetch(getGroupNameAllGame(group.id), null, '[group-trivia] getGroupNameAllGame'),
+    variant ? Promise.resolve(null) : safeFetch(getGroupNameAllGame(group.id, group.slug), null, '[group-trivia] getGroupNameAllGame'),
     variant ? Promise.resolve({ qualifies: false, songs: 0 }) : safeFetch(getGroupBlindtestInfo(group.id), { qualifies: false, songs: 0 }, '[group-trivia] getGroupBlindtestInfo'),
     safeFetch(getGroupContentDate(group.id), null, '[group-trivia] getGroupContentDate'),
     // SEO-2 P1 (rulebook 4.2, one value per page): the quiz count is the published quizzes the hub lists and the share card of this page prints

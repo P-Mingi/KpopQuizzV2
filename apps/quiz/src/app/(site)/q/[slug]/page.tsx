@@ -4,6 +4,8 @@ import { jsonLdScript } from '@/lib/verse/jsonld';
 import Link from 'next/link';
 
 import { getQuizBySlug, getQuizzesByGroup, getBrowseQuizzes, getQuizCardsBySlugs } from '@/lib/db/queries/quizzes';
+import { getRelatedQuizzes } from '@/lib/db/queries/related-quizzes';
+import { RELATED_GROUPS } from '@/lib/related-groups';
 import { getQuizExtraStats } from '@/lib/db/queries/plays';
 import { RANKING_UNLOCK_VOTES } from '@/lib/constants';
 import { hasTriviaPage } from '@/lib/db/queries/trivia';
@@ -38,6 +40,9 @@ import { sanitizeCreatorNote } from '@/lib/quiz/creator-note';
 import { UX_V1 } from '@/lib/ux-v1';
 import { SITE_ID } from '@/lib/site/registry';
 import { renderUxQuizPage } from './ux-page';
+import { loadAlsoFor } from '@/lib/groups/play-formats-server';
+// UX-1 Q9: the "Also for {Group}:" line (components/quiz/ux-v1/also-for.tsx) is drawn by prototype C's sheet, under .kq-c.
+import '@/styles/kpop/proto-c.css';
 
 import { playedText, quizAuthorJsonLd, quizDescription, quizShownTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
 import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
@@ -541,6 +546,11 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // carry the same answers. Only the UX page shows the block, so only its JSON-LD gets them.
     const shown = seoQuestions.map((q, qIndex) => ({ q, qIndex }));
     const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id), [], '[q/[slug]] explanations'));
+    // UX-1 Q9 (prototype C): "Also for {Group}:", the group's blind test, Name them all, Which member and cards, when it has them. A
+    // group quiz of kpopquiz.org only (General K-pop is a category, not a group); a failed read is no line.
+    const alsoFor = SITE_ID === 'kpop' && quiz.group_slug && quiz.group_slug !== CATCH_ALL_SLUG
+      ? await safeFetch(loadAlsoFor({ id: quiz.group_id, slug: quiz.group_slug, name: quiz.group_name }), [], '[q/[slug]] also for')
+      : [];
     return renderUxQuizPage({
       quiz,
       heading,
@@ -554,6 +564,9 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       passRate,
       seoQuestions,
       related,
+      // UX-1 Q8: the group's other quizzes the lists above read (not rendered), and the "Fans also play" top quizzes
+      moreSameGroup: [...sameGroup, ...newestInGroup],
+      alsoPlay: RELATED_GROUPS[quiz.group_slug] ? await safeFetch(getRelatedQuizzes(RELATED_GROUPS[quiz.group_slug]!), [], '[q/[slug]] also play') : [],
       moreFrom,
       triviaAvailable,
       dykFact: dykFact ? { fact: dykFact.fact, category: dykFact.category } : null,
@@ -563,6 +576,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       breadcrumbItems,
       quizJsonLd: { ...quizJsonLd, hasPart: questionsJsonLd(shown, answers) },
       answers,
+      ...(alsoFor.length > 0 ? { alsoFor } : {}),
     });
   }
 

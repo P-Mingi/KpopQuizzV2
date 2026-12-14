@@ -67,7 +67,7 @@ describe('growth blocks, anime words', () => {
     expect(text).toContain('Which character are you?');
     expect(text).toContain('40 Stray Kids openings, ten-second clips.');
     expect(text).toContain('Two Stray Kids openings, pick one.');
-    expect(text).toContain('12 Naruto openings are already in the blindtest');
+    expect(text).toContain('12 Naruto openings are already in the blind test');
     expect(text).toContain('Characters basics');
     expect(text).toContain('Guess the character from clues');
     expect(text).not.toMatch(KPOP_WORD);

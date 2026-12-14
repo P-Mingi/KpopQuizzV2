@@ -1,0 +1,158 @@
+// COMMUNITY-1 lane B: what the chat routes depend on, in one place, so a test replaces each piece and a route never imports
+// Supabase, the clock or the provider directly. Server only. `useChatKit({...})` overrides; `useChatKit(null)` restores.
+//
+// Contract section 6: the verified user comes from `supabase.auth.getUser()` (never `getSession` alone). `session.ts` of the
+// plan (lane C or D) may replace `defaultUser` later: only this file would change.
+
+import { BASE_LINK_ALLOW } from '../filters/links';
+import { buildTermSet, compileNames } from '../filters';
+import { fixtureAdapter } from '../gifs/providers/fixture';
+import { klipyAdapter } from '../gifs/providers/klipy';
+import { GifPageCache } from '../gifs/service';
+import { gifProvider } from '../flags';
+import { supabaseMediaStore } from '../gifs/media-store';
+import { supabaseQuizReader } from './cards';
+import { SITE_ID } from '@/lib/site/registry';
+import { CmError } from '../types';
+import { cmService } from './rpc';
+import { verifiedUser } from './session';
+import type { VerifiedUser } from './session';
+
+import type { CmSpaceView } from '../contract.types';
+import type { FilterTermSet, GifFilterContext, LinkAllowEntry } from '../filters';
+import type { GifAdapter } from '../gifs/provider';
+import type { MediaStore } from '../gifs/media-store';
+import type { QuizReader } from './cards';
+import type { EffectLoaders } from './send';
+import type { SiteId } from '../types';
+import type { NetOriginEnv } from '@/lib/site/registry';
+
+export type { VerifiedUser };
+
+/** The words and lists a filter needs, loaded once in a while (5 minutes) and shared by every room of the site. */
+export interface FilterBase { terms: FilterTermSet; linkAllow: readonly (string | LinkAllowEntry)[] | undefined }
+
+export interface ChatKit {
+  site: SiteId;
+  originEnv(): NetOriginEnv;
+  user(): Promise<VerifiedUser | null>;
+  now(): number;
+  adapter(): GifAdapter | null;
+  media(): Promise<MediaStore>;
+  quizzes(): Promise<QuizReader>;
+  filterBase(): Promise<FilterBase>;
+  /** The names of the entities of a space (group, stage names, series, characters), for the proximity rules. */
+  names(space: Pick<CmSpaceView, 'id' | 'name' | 'fandom_name' | 'group_id' | 'kind'>): Promise<readonly string[]>;
+  loaders: EffectLoaders;
+  gifCache: GifPageCache;
+}
+
+const TERMS_TTL_MS = 5 * 60 * 1000;
+let baseCache: { at: number; base: FilterBase } | null = null;
+
+/** The abuse list is read with the service role; a failed read is `not_live` (503) and nothing is cached: the chat never runs without it (as guard.ts does). */
+export async function loadFilterBase(db: { from: (t: string) => unknown }): Promise<FilterBase> {
+  type Q<T> = PromiseLike<{ data: T | null; error: unknown }>;
+  const t = db as unknown as { from: (t: string) => { select: (c: string) => { range: (a: number, b: number) => Q<unknown[]> } } };
+  const [abuse, rows, links] = await Promise.all([
+    t.from('verse_banned_terms').select('term, action').range(0, 999),
+    t.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999),
+    t.from('cm_link_allow').select('domain, site_id').range(0, 499),
+  ]);
+  // The 238 starter terms live in cm_filter_terms: a failed read of it removes the core of the filter, so it fails closed like the abuse list.
+  if (abuse.error || !abuse.data || rows.error || !rows.data) throw new CmError('not_live');
+  const abuseTerms = (abuse.data as Array<{ term: string | null; action: string | null }>)
+    .filter((r) => r.term).map((r) => ({ term: String(r.term), action: r.action === 'flag' ? 'flag' as const : 'block' as const }));
+  const termRows = ((rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean }>)
+    .map((r) => ({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name })) as never[];
+  const fromDb = links.error || !links.data ? [] : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const }));
+  const linkAllow = fromDb.length > 0 ? fromDb : BASE_LINK_ALLOW.map((domain) => ({ domain, site: 'all' as const }));
+  return {
+    terms: termRows.length > 0 ? { abuse: abuseTerms, rows: termRows } : buildTermSet(abuseTerms),
+    // A failed or empty read of the allowlist falls back to the strict base list, never to an empty list or "allow all".
+    linkAllow: linkAllow,
+  };
+}
+export function resetFilterBaseCache(): void { baseCache = null; }
+
+async function defaultFilterBase(): Promise<FilterBase> {
+  if (baseCache && Date.now() - baseCache.at < TERMS_TTL_MS) return baseCache.base;
+  let base: FilterBase;
+  try {
+    const { createServiceRoleClient } = await import('@/lib/supabase/server');
+    base = await loadFilterBase(createServiceRoleClient());
+  } catch (e) { throw e instanceof CmError ? e : new CmError('not_live'); }
+  baseCache = { at: Date.now(), base };
+  return base;
+}
+
+const namesCache = new Map<number, { at: number; names: readonly string[] }>();
+async function defaultNames(space: Pick<CmSpaceView, 'id' | 'name' | 'fandom_name' | 'group_id' | 'kind'>): Promise<readonly string[]> {
+  const hit = namesCache.get(space.id);
+  if (hit && Date.now() - hit.at < TERMS_TTL_MS) return hit.names;
+  const names = new Set<string>([space.name, ...(space.fandom_name ? [space.fandom_name] : [])]);
+  try {
+    const { createServiceRoleClient } = await import('@/lib/supabase/server');
+    const db = createServiceRoleClient();
+    // A Lounge covers every group of the site; a fandom space its own group.
+    const q = db.from('idols').select('name, groups(name)').eq('active', true).range(0, 4999);
+    const { data } = await (space.group_id !== null && space.kind === 'fandom' ? q.eq('group_id', space.group_id) : q);
+    for (const r of (data ?? []) as unknown as Array<{ name: string | null; groups: { name: string } | { name: string }[] | null }>) {
+      if (r.name) names.add(r.name);
+      const g = Array.isArray(r.groups) ? r.groups[0] : r.groups;
+      if (g?.name) names.add(g.name);
+    }
+  } catch { /* the space's own names still run */ }
+  const out = [...names].filter(Boolean);
+  namesCache.set(space.id, { at: Date.now(), names: out });
+  return out;
+}
+
+function defaultAdapter(): GifAdapter | null {
+  const p = gifProvider();
+  if (p === 'fixture') return fixtureAdapter();
+  if (p === 'klipy') {
+    const key = process.env.KLIPY_API_KEY;
+    return key ? klipyAdapter({ key }) : null;
+  }
+  return null;
+}
+let adapterMemo: { p: string | null; a: GifAdapter | null } | null = null;
+
+const gifCache = new GifPageCache();
+
+/** The reads of the effects go through the service RPCs of the contract (R2): no table is read from here. */
+const rpcLoaders: EffectLoaders = {
+  roomState: (channel) => cmService().call('cm_room_state', { p_channel: channel }),
+  message: (id) => cmService().call('cm_message_out', { p_message: id }),
+};
+
+function defaults(): ChatKit {
+  const p = gifProvider();
+  if (!adapterMemo || adapterMemo.p !== p) adapterMemo = { p, a: defaultAdapter() };
+  return {
+    site: SITE_ID,
+    originEnv: () => ({ NEXT_PUBLIC_NET_ORIGINS: process.env.NEXT_PUBLIC_NET_ORIGINS, VERCEL_ENV: process.env.VERCEL_ENV }),
+    user: verifiedUser,
+    now: () => Date.now(),
+    adapter: () => adapterMemo!.a,
+    media: supabaseMediaStore,
+    quizzes: () => supabaseQuizReader({ NEXT_PUBLIC_NET_ORIGINS: process.env.NEXT_PUBLIC_NET_ORIGINS, VERCEL_ENV: process.env.VERCEL_ENV }),
+    filterBase: defaultFilterBase,
+    names: defaultNames,
+    loaders: rpcLoaders,
+    gifCache,
+  };
+}
+
+let overrides: Partial<ChatKit> | null = null;
+/** A test replaces pieces of the kit (and restores them with null). */
+export function useChatKit(o: Partial<ChatKit> | null): void { overrides = o; }
+export function kit(): ChatKit { return overrides ? { ...defaults(), ...overrides } : defaults(); }
+
+/** The filter context of GIF queries and results for a space. */
+export async function gifFilterContext(space: Pick<CmSpaceView, 'id' | 'name' | 'fandom_name' | 'group_id' | 'kind'>): Promise<GifFilterContext> {
+  const k = kit();
+  const [base, names] = await Promise.all([k.filterBase(), k.names(space)]);
+  return { site: k.site, terms: base.terms, names: compileNames([...names]) };
+}

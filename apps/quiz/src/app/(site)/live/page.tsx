@@ -24,8 +24,8 @@ import type { Metadata } from 'next';
 export function generateMetadata(): Metadata {
   if (!isUxV12()) return {};
   return {
-    title: 'Live blindtest',
-    description: 'Host a live K-pop blindtest: one screen plays the clips, everyone answers on their phone. No account needed to join.',
+    title: 'Live blind test',
+    description: 'Host a live K-pop blind test: one screen plays the clips, everyone answers on their phone. No account needed to join.',
     alternates: { canonical: '/live' },
     robots: { index: false, follow: false },
   };
@@ -37,13 +37,13 @@ const STEPS = [
   { title: 'Fastest right answer wins', body: 'Up to 1,000 points a round, a streak bonus, and a podium at the end.' },
 ] as const;
 
-// SEO Mission 2 (owner, 2026-10-15): the live blindtest is one of the K-pop games.
+// SEO Mission 2 (owner, 2026-10-15): the live blind test is one of the K-pop games. UX-1 glossary: "blind test", two words.
 const BREADCRUMB_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'K-pop games', item: 'https://kpopquiz.org/kpop-games' },
-    { '@type': 'ListItem', position: 2, name: 'Live blindtest', item: 'https://kpopquiz.org/live' },
+    { '@type': 'ListItem', position: 2, name: 'Live blind test', item: 'https://kpopquiz.org/live' },
   ],
 };
 
@@ -55,12 +55,12 @@ export default function LivePage(): React.ReactElement {
       <nav className="ux-crumb kg-crumb" aria-label="Breadcrumb">
         <Link href="/kpop-games">K-pop games</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Live blindtest</span>
+        <span aria-current="page">Live blind test</span>
       </nav>
       <div className="ux-live-hostbar">
         <div>
-          <span className="ux-kicker"><Icon name="users" />Live blindtest</span>
-          <h1 className="ux-h1">Play a live blindtest with friends</h1>
+          <span className="ux-kicker"><Icon name="users" />Live blind test</span>
+          <h1 className="ux-h1">Play a live blind test with friends</h1>
           <p className="ux-muted">One screen hosts, everyone answers on their phone. No account needed to join.</p>
         </div>
       </div>

@@ -6,6 +6,7 @@
 // GET /api/ux-v1/p11/search returns. Nothing here is about a user: the payload is
 // public catalog data only (groups, published quizzes, active songs).
 
+import { groupAliases } from '@/lib/groups/renamed';
 import { formatCount } from '@/lib/utils';
 
 /** A search never reads more than this many characters (same cap as /api/search). */
@@ -95,10 +96,11 @@ export function nameScore(name: string, q: string): number {
 }
 
 /** Group names that match the query (nameScore), the closest names first, then
- *  the most quizzes (prototype: sort by count), then A to Z. */
+ *  the most quizzes (prototype: sort by count), then A to Z. KQ-FIX-1 P3: a renamed
+ *  group also answers its former spellings (lib/groups/renamed.ts: "gidle", "(G)I-DLE"). */
 export function matchGroups<T extends GroupRow>(groups: T[], q: string, limit = MAX_GROUPS): T[] {
   return groups
-    .map((g) => ({ g, s: nameScore(g.name, q) }))
+    .map((g) => ({ g, s: Math.max(nameScore(g.name, q), ...groupAliases(g.slug).map((a) => nameScore(a, q))) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s || b.g.quizzes - a.g.quizzes || a.g.name.localeCompare(b.g.name, 'en'))
     .slice(0, limit)

@@ -13,7 +13,7 @@ export async function KpopHomeSurprise(): Promise<React.ReactElement | null> {
       <HomeSurprise
         pool={pool}
         playedIds={[]}
-        lede="Not sure what to play?"
+        lede="Not sure?"
         labels={{ button: 'Surprise me', play: 'Play', another: 'Another' }}
         prefix="kpop-h2"
       />

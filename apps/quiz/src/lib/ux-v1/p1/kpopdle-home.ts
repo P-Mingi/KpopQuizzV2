@@ -19,3 +19,15 @@ export async function loadKpopdleHome(): Promise<React.ReactElement | null> {
     return null;
   }
 }
+
+/** UX-2: the Today block's view of the module (the game number and its links), or null. Same switch, same fail-closed rule as loadKpopdleHome. */
+export async function loadKpopdleToday(): Promise<import('@/components/home/ux-v1/kpopdle-home').KpopdleToday | null> {
+  if (!kpopdleHomeFlagOn()) return null;
+  try {
+    const { kpopdleToday } = await import('@/components/home/ux-v1/kpopdle-home');
+    return await kpopdleToday();
+  } catch (err) {
+    console.error('[home] Kpopdle module hidden:', (err as Error)?.message ?? err);
+    return null;
+  }
+}

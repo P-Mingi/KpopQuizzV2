@@ -34,7 +34,9 @@ describe('HowPoints', () => {
     const html = renderToString(h(HowPoints, { creatorViews: ['week', 'rising'] }));
     expect(html).not.toMatch(KPOP_WORDS);
     expect(html).toContain('General anime quizzes do not count.');
-    expect(html).not.toMatch(/blindtest/i);
+    // UX-1 glossary: only kpopquiz.org renames the fandom board (Fandoms); this site keeps its word.
+    expect(html).toContain('Fandom war points');
+    expect(html).not.toMatch(/blind ?test/i);
   });
 });
 
@@ -48,7 +50,7 @@ describe('AroundCommunity', () => {
     const html = renderToString(h(AroundCommunity, { data: AROUND }));
     expect(html).not.toMatch(KPOP_WORDS);
     // OtakuQuiz has no blind test (owner, 2026-10-26): no daily blindtest row, no link to /blindtest.
-    expect(html).not.toMatch(/Name that|Blindtest of the day/);
+    expect(html).not.toMatch(/Name that|Blind ?test of the day/);
     expect([...html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)].map((m) => m[1]).filter((u) => u?.startsWith('/blindtest'))).toEqual([]);
     expect([...html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)].map((m) => m[1])).not.toContain('/stats');
   });

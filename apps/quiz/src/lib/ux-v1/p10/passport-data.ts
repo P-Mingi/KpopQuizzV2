@@ -79,7 +79,7 @@ export async function readHistory(db: SupabaseClient, userId: string, limit = 20
       if (!q) continue; // unpublished / removed quiz: not listed
       rows.push({ kind: 'quiz', title: q.title, href: `/q/${q.slug}`, groupSlug: q.group_id !== null ? groupSlug.get(q.group_id) ?? null : null, score: p.score ?? 0, total: p.total_questions ?? 0, at: p.created_at });
     }
-    for (const b of bts) rows.push({ kind: 'blindtest', title: 'Blindtest', href: null, groupSlug: null, score: b.score ?? 0, total: b.total ?? 0, at: b.created_at });
+    for (const b of bts) rows.push({ kind: 'blindtest', title: 'Blind test', href: null, groupSlug: null, score: b.score ?? 0, total: b.total ?? 0, at: b.created_at });
     return rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, limit);
   } catch {
     return [];

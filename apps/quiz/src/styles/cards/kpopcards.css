@@ -122,16 +122,26 @@
 }
 .bvc .h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .bvc .lede{margin-top:8px;font-size:16px;color:var(--txt2);max-width:60ch}
-.bvc .kc-intro{text-align:center;padding-top:14px}
-.bvc .kc-h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-.bvc .kc-wm{font-size:32px;color:var(--txt1)}
-.bvc .kc-wm b{color:var(--brand);font-weight:800}
-.bvc .kc-sub{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
+/* UX-1 Q4 (prototype B, P3 folded into Q4): the top of /kpopcards, left-aligned in the 760 px column of the lobby. The wordmark of the H1 on its own line, then
+   one line "Free K-pop photocard game. A pack every 10 min." (the H1's phrase, its first letter set in capitals here, and the rest of the line outside the
+   H1), then "What is KpopCards?" that unfolds the answer block, for every visitor. Mockup values kept against the kit: "Cards" #D6457A (kit --brand #E8457A). */
+.bvc .kc-intro{max-width:808px;text-align:left;padding-top:16px}
+.bvc .kc-tl{font-size:15px;font-weight:600;line-height:22.5px;letter-spacing:-.15px;color:var(--txt2)}
+.bvc .kc-h1{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+.bvc .kc-wm{display:block;margin-bottom:4px;font-size:30px;font-weight:800;line-height:33px;letter-spacing:-.6px;color:var(--txt1)}
+.bvc .kc-wm b{color:#D6457A;font-weight:800}
+.bvc .kc-sub{display:inline-block;font:inherit;letter-spacing:inherit;color:inherit}
+.bvc .kc-sub::first-letter{text-transform:uppercase}
+.bvc .kc-more .nw{white-space:nowrap}
 .bvc .kc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bvc #kc-answer{margin:6px auto 0;max-width:620px;font-size:13px;line-height:1.5}
-html[data-kc-in] .bvc #kc-answer{display:none}
-.bvc .kc-intro + .packs2{padding-top:6px!important}
-@media (max-width:600px){.bvc .kc-wm{font-size:26px}}
+.bvc .kc-about{margin-top:4px}
+.bvc .kc-about summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:700;line-height:1.5;color:var(--brand-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bvc .kc-about summary::-webkit-details-marker{display:none}
+.bvc .kc-about summary .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.bvc .kc-about[open] summary .chev{transform:rotate(180deg)}
+.bvc #kc-answer{margin:0;max-width:none;font-size:14px;line-height:1.55;color:#3A342E}
+.bvc .kc-intro + .packs2{padding-top:0!important}
+@media (min-width:761px){.bvc .kc-intro{padding-top:24px}}
 .bvc .h2{font-size:22px;font-weight:800;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
 .bvc .h2 .ico{color:var(--brand-btn);width:22px;height:22px;stroke-width:1.7}
 .bvc .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:40px 0 14px}
@@ -1319,3 +1329,153 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
 .bvc .age-note,.bvc #age-note{flex-basis:100%}
 .bvc .idol-quiz{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 4px}
 .bvc .privacy-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+
+/* UX-1 Q3 (prototype B, Q3): the compact header up to 480 px (owner decision; the prototype's note hides the wordmark under 420 px only, and with 5-digit
+   shards the bar then overflows by 12 px at 421 to 440 px, so the owner's 480 px applies to the wordmark too). One pill "3/5 · 120" that opens the wallet
+   instead of the packs and shards pills, a 40 px bell and avatar, the rabbit and the chevron alone.
+   A visitor sees one "1 free pack" pill (HE9) at every width instead of two pills with a dash. */
+.bvc .pill-merged{display:none}
+.bvc .pill .slot{display:inline-flex;min-width:25px}
+.bvc .pill .sep{color:#B3ACA4;margin:0 1px}
+.bvc .pill.pill-free{height:36px;padding:0 11px;gap:5px;font-size:13px;background:#F9E3EA;border-color:transparent;text-decoration:none}
+.bvc .pill.pill-free b{color:#B5345F}
+.bvc .pill.pill-free .ico{width:16px;height:16px;color:#B5345F}
+.bvc .avatar .av{font-size:14px}
+@media (min-width:1401px){.bvc .avatar.solo{width:44px;padding:0;justify-content:center}}
+.bvc .walletpop .wp-packs{margin:0;font-size:15px;color:var(--txt2)}
+.bvc .walletpop .wp-packs b{color:var(--txt1);font-weight:700}
+@media (max-width:480px){
+  .bvc .top .wrap{gap:8px;min-height:64px}
+  .bvc .wallet{gap:8px}
+  .bvc .wallet #pill-packs,.bvc .wallet #pill-shards{display:none}
+  .bvc .pill.pill-merged{display:inline-flex}
+  .bvc .pill{height:36px;padding:0 11px;gap:5px;font-size:13px}
+  .bvc .pill .ico{width:16px;height:16px}
+  .bvc .pill .gem{width:15px;height:15px}
+  .bvc .iconbtn{width:40px;height:40px}
+  .bvc .iconbtn .ico{width:19px;height:19px}
+  .bvc .avatar{width:40px;height:40px}
+  .bvc .avatar .av{width:32px;height:32px}
+  .bvc .ux-sw-btn{gap:4px;padding:0;margin-left:0;min-width:44px}
+  .bvc .ux-sw-btn .ux-sw-chev{width:14px;height:14px}
+  .bvc .ux-sw .brand.kc,.bvc .brand.kc{gap:4px}
+  .bvc .kc-ico{width:30px;height:30px}
+  .bvc .kc-word{display:none}
+}
+/* UX-1 Q4 (prototype B, Q4): the lobby under the intro. "Your packs" left-aligned at 22 px, no lede (the subtitle of the H1 says the rhythm). A visitor
+   gets one card with one button (components/cards/guest-card.tsx), "Open all" and "- of 5 packs ready" are gone for them; in a row from 761 px (the
+   prototype's 1440 px frame). A signed-in player gets the bar "Open a pack" above the tabs once the button leaves the screen (sticky-open.tsx).
+   Mockup values kept against the kit: the card's button 17px/700 with no shadow (kit .btn-primary.xl, kpopcards.css:744, 18px/800 with a shadow), the
+   bar's "Open all" 700 (kit .btn-x5 800). */
+.bvc .p-head2{max-width:760px;text-align:left}
+.bvc .p-head2 .h1{margin:10px 0;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.bvc .stage{margin-top:0}
+.bvc .gcard{position:relative;isolation:isolate;overflow:hidden;max-width:760px;margin:0 auto;padding:14px 16px 4px;border-radius:24px;background:var(--surface);border:1px solid var(--border);text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.03),0 24px 60px -28px rgba(197,91,255,.45)}
+.bvc .gcard::before{content:"";position:absolute;left:50%;top:-40px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(closest-side,rgba(197,91,255,.16),rgba(255,62,134,.08) 55%,transparent);z-index:-1;pointer-events:none}
+.bvc .gcard h3{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.25}
+.bvc .gcard .g-body > p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--txt2)}
+.bvc .gcard .btn-primary.xl{width:100%;min-height:52px;margin-top:12px;padding:0 24px;font-size:17px;font-weight:700;box-shadow:none}
+.bvc .g-pack{display:flex;justify-content:center;width:116px;height:182px;margin:0 auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bvc .g-pack:focus-visible{outline:2px solid #C55BFF;outline-offset:4px;border-radius:12px}
+.bvc .g-pk{position:relative;width:90px;height:150px;margin-top:10px}
+.bvc .gcard.used{padding-bottom:16px}
+.bvc .gcard .backs{display:flex;justify-content:center;gap:8px;margin:6px 0 12px}
+.bvc .gcard .backs i{position:relative;width:48px;height:64px;border-radius:6px;background:linear-gradient(168deg,#FF3E86 0%,#C55BFF 46%,#4CC9FF 100%);box-shadow:0 4px 10px rgba(197,91,255,.28)}
+.bvc .gcard .backs i::after{content:"";position:absolute;inset:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.55)}
+.bvc .gcard .backs i:nth-child(2){transform:rotate(-4deg)}
+.bvc .gcard .backs i:nth-child(4){transform:rotate(4deg)}
+.bvc .gcard .backs i.mini{width:41.4px;background:none;box-shadow:none}
+.bvc .gcard .backs i.mini::after{content:none}
+.bvc .gcard .backs i.mini .card{box-shadow:0 4px 10px rgba(197,91,255,.28)}
+.bvc .after-line{max-width:760px;margin:10px auto 0;font-size:14px;line-height:1.5;color:var(--txt2);text-align:center}
+.bvc .after-line + .shelf{margin-top:22px}
+@media (min-width:761px){
+  .bvc .gcard:not(.used){display:flex;align-items:center;gap:28px;padding:20px 32px;text-align:left}
+  .bvc .gcard:not(.used) .g-body{flex:1;min-width:0}
+  .bvc .gcard:not(.used) .g-pack{flex:none;width:150px;height:236px;margin:0}
+  .bvc .gcard:not(.used) .g-pk{width:116px;height:193px;margin-top:14px}
+  .bvc .gcard .btn-primary.xl{width:auto;padding:0 34px}
+  .bvc .after-line{text-align:left}
+}
+.bvc .kc-sticky{display:none}
+@media (max-width:1000px){
+  .bvc .kc-sticky{position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom,0px));z-index:49;display:flex;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:rgba(250,248,245,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  .bvc .kc-sticky[hidden]{display:none}
+  .bvc .kc-sticky .btn-primary{flex:1 1 0;min-width:0;min-height:48px;padding:0 24px;font-size:16px;font-weight:700;box-shadow:none}
+  .bvc .kc-sticky .btn-x5{flex:none;min-height:48px;padding:0 18px;font-size:16px;font-weight:700}
+  .bvc .page.lobby.has-sticky{padding-bottom:129px}
+}
+/* UX-1 item 3 (prototype B, Q4): "I have an account. Sign in", a text link under the one button of the guest card (a 44 px row to tap). */
+.bvc .gcard .g-body > .g-link{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin:0;font-size:15px;line-height:1.5;color:var(--txt2)}
+.bvc .g-link .lnk{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bvc .g-link .lnk:focus-visible{outline:2px solid var(--brand-btn);outline-offset:2px;border-radius:4px}
+@media (min-width:761px){.bvc .gcard:not(.used) .g-body > .g-link{justify-content:flex-start}}
+/* UX-1 T4 (prototype B, T4): a stable lobby while /api/cards/state loads. Every block has its final size from the server HTML: grey bars (.sk, the
+   prototype's #EFEAE3) where a number will be, never a "-". Signed in or not is not known yet, so the bar and the lobby hold the boxes of both cases and
+   these two rules keep the one the head hint points to (html[data-kc-in], KcStateHint in the layout; the classes are only on the loading markup). */
+html[data-kc-in] .bvc .kc-ld-out{display:none!important}
+html:not([data-kc-in]) .bvc .kc-ld-in{display:none!important}
+html:not([data-kc-in]) .bvc .stage.kc-ld-in + .shelf{margin-top:22px}
+.bvc .sk{display:inline-block;width:100%;height:12px;border-radius:999px;background:#EFEAE3;vertical-align:middle}
+.bvc .pill .slot .sk{width:25px}
+.bvc .avatar .lv .sk{width:28px}
+html[data-kc-in] .bvc .avatar.kc-ld-av .av{background:#EFEAE3;color:transparent}
+@media (min-width:1401px){html:not([data-kc-in]) .bvc .avatar.kc-ld-av{width:44px;padding:0;justify-content:center}}
+@media (max-width:480px){.bvc .wallet .sk-packs,.bvc .wallet .sk-shards{display:none}}
+/* the stage: the box of the hand is as tall as planHand makes it (pack-hand.tsx: a pack 36 % of the box wide, 140 px at most, 0.6 wide for 1 tall, 34 px
+   above and 18 px below), worked out from the width of the stage (a size container while it loads) */
+.bvc .stage.kc-ld{container-type:inline-size}
+.bvc .golden-chip.sk-chip{width:128px;background:#EFEAE3;box-shadow:none;animation:none}
+.bvc .golden-chip.sk-chip .sk{width:92px;background:#E4DED6}
+.bvc .kph.kph-sk{height:285px;height:calc(min(36cqw, 140px) / .6 + 52px);height:calc(round(round(min(36cqw, 140px), 1px) / .6, 1px) + 52px);cursor:default}
+.bvc .pack-sk{position:absolute;left:50%;top:34px;width:min(36cqw, 140px);width:round(min(36cqw, 140px), 1px);aspect-ratio:.6;transform:translateX(-50%);border-radius:14px;background:linear-gradient(180deg,#EFEAE3,#F4F0EA)}
+.bvc .pack-sk::after{content:"";position:absolute;left:18px;right:18px;bottom:10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(26,23,20,.12),transparent)}
+.bvc .stage .stackrow{min-height:46px}
+.bvc .stackrow .stack-label .num{display:inline-block;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.bvc .stackrow .stack-label .num .sk{width:48px;height:20px}
+.bvc .stage .hint{min-height:1lh}
+.bvc .ichip .ring.sk-ring{border-radius:50%;border:3px solid #EFEAE3;box-sizing:border-box}
+.bvc .ichip .num .sk{width:44px}
+/* Inter is the site's face, but no KpopCards text uses it (the faces the Cards layout loads: DM Sans, Archivo, Martian Mono): only the skip link outside
+   the Cards root asked for it, so the KpopCards pages downloaded it for that link. It takes the system face there. */
+.ux-app:has(.bvc) > .ux-skip{font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+/* UX-1 Q19 (prototype B, the pull history of the texts frame): on a phone the row is "when, best, Opened with shards" on one line and the count of new
+   cards under it at the right, as the prototype draws it. Mockup values kept against the kit (kpopcards.css:619, :621, :622: gap 4px 14px, padding
+   12px 16px, .when 118 px, .best 96 px); the desktop keeps the kit's columns (the prototype draws no desktop history). */
+@media (max-width:620px){
+  .bvc .hist li{gap:4px 12px;padding:12px 14px}
+  .bvc .hist .when{min-width:92px}
+  .bvc .hist .best{min-width:0}
+}
+/* UX-1 GLOSS (prototype B, the guest binder of the glossary frame): the account line in a pink box, Sign in on its own line under it (B-kpopcards.html .b-note,
+   .b-note p, .b-note .btn-out). Mockup values kept against the kit: the button 15px/700 on white, 40 px tall (kpopcards.css:108 .btn-outline 14px/600 on
+   transparent, 44 px); the line 15px/1.45 in ink (kpopcards.css:299 .b-note 14px in --txt2). */
+.bvc .b-note.b-sign{padding:12px 14px;border-radius:16px;background:var(--brand-light);color:var(--txt1)}
+.bvc .b-note.b-sign p{margin:0;font-size:15px;line-height:1.45}
+.bvc .b-note.b-sign .btn-outline{margin-top:10px;min-height:40px;font-size:15px;font-weight:700;background:var(--surface)}
+.bvc .b-note.b-sign .btn-outline:hover{background:var(--brand-light)}
+/* UX-1 GLOSS (prototype B, the signed-in binder of the glossary frame): "Recycle 12 duplicates (+24 shards)", the shard count shown on a phone too, in the
+   prototype's .btn-out (B-kpopcards.html .btn-out, .btn-out .dim). Mockup values kept against the kit: 15px/700 on white, padding 0 18px on a phone
+   (kpopcards.css:108 .btn-outline 14px/600 on transparent, :644 padding 0 14px), and the count shown on a phone (kpopcards.css:1206 hides it). */
+.bvc .b-actions #recycle{font-size:15px;font-weight:700;background:var(--surface)}
+.bvc .b-actions #recycle:hover:not(:disabled){background:var(--brand-light)}
+.bvc .b-actions #recycle .long{font-weight:600;opacity:.85}
+@media (max-width:760px){
+  .bvc .b-actions #recycle{padding:0 18px}
+  .bvc .b-actions #recycle .long{display:inline}
+}
+/* UX-1 GLOSS (prototype B, the toast of the glossary and texts frames, .toast): a fixed box at left:50% can only shrink to half the screen, so on a phone the
+   recycle toast wrapped in six lines of 195 px; max-content lets it take the width the prototype draws. Mockup values kept against the kit on a phone:
+   14px/1.4, padding 12px 16px, at most 340 px (kpopcards.css:492 #toast 14.5px, padding 12px 18px, min(520px, 100% - 32px)). */
+.bvc #toast{width:max-content}
+@media (max-width:760px){
+  .bvc #toast{max-width:min(340px,calc(100% - 32px));padding:12px 16px;font-size:14px;line-height:1.4}
+}
+/* UX-1 GLOSS (prototype B, the Help frame of the glossary, .demo): the demo box of Help on a phone. Mockup values kept against the kit: padding 14px 16px,
+   10 px between the line and the button, the line 15px/1.45, the button 700 (kpopcards.css:703 .demo padding 18px 20px, gap 12px; :704 line 1.5; :102
+   .btn-primary 600). */
+@media (max-width:760px){
+  .bvc #help-demo-box{padding:14px 16px;row-gap:10px}
+  .bvc #help-demo-box p{line-height:1.45}
+  .bvc #help-demo-box .btn-primary{font-weight:700}
+}

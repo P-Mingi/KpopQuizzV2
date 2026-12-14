@@ -17,6 +17,7 @@ import { isUxV12 } from '@/lib/ux-v12';
 import { jsonLdScript } from '@/lib/verse/jsonld';
 
 import { BtHubLangRow, BtHubLiveBand, BtHubPlaylists } from './hub-v12';
+import { BtSoundLine } from './sound-line';
 
 import {
   BtBoardLoader,
@@ -155,6 +156,8 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
           {IS_KPOP && v12
             ? <p className="p6-lead">10 songs. 10 seconds each. Guess the song or the artist from a clip. Just want the song game? <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p>
             : <p className="p6-lead">10 songs. 10 seconds each. Guess the song or the artist from a clip.</p>}
+          {/* UX-1 Q13 (A1, WCAG 1.2.1 and 3.3.2): the sound warning sits next to Start, not only in the FAQ. */}
+          <BtSoundLine />
           <BtSetupLoader />
         </section>
 

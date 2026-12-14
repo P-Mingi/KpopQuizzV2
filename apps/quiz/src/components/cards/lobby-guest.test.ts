@@ -1,6 +1,6 @@
-// KpopCards: the signed-out lobby is the prototype's guest view (the same layout under the guest banner), with the empty state of every personal
-// block: an empty stack, no last pull, no history, no player in the ranking. Every block stays in its place; the pack of the day is server data (the
-// same for everyone) and its button leads to the sign-in. Never an invented player, pull or number.
+// KpopCards: the signed-out lobby, with the empty state of every personal block: no last pull, no history, no player in the ranking. UX-1 Q4
+// (prototype B): the banner, the stage, the stack row and the open row are one guest card with one button (guest-card.test.ts has its states). The pack
+// of the day is server data (the same for everyone) and its button leads to the sign-in. Never an invented player, pull or number.
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,21 +25,22 @@ const ADS_OFF: AdsContext = { enabled: false, client: null, bannerSlot: null, co
 const html = renderToStaticMarkup(createElement(LobbyView, { odds: null, ads: ADS_OFF, dailyGuest: { slug: 'twice', name: 'TWICE' } }));
 
 describe('the guest lobby', () => {
-  it('has the guest banner with the demo pack and the sign-in button', () => {
+  it('has the guest card with one button, the free pack, and the sign-in', () => {
     expect(html).toContain('id="guest"');
-    expect(html).toContain('Open a demo pack');
+    expect(html).toContain('Open my free pack</button>');
+    expect(html).not.toContain('Open a demo pack');
     expect(html).toContain('id="guest-in"');
+    expect(html).toContain('With an account: 1 new pack every 10 min, up to 5 waiting.');
   });
-  it('draws the stack empty: ten empty segments and a rule sentence, no count of packs', () => {
-    expect(html).toContain('id="stack"');
-    expect(html.match(/<i class="on"/g)).toBeNull();
-    expect(html).toContain('<b class="num">-</b> of 5 packs ready');
-    expect(html).toContain('id="open5-btn"');
+  it('UX-1 Q4: no stack, no "- of 5 packs ready", no "Open all" and no stage for a visitor', () => {
+    expect(html).not.toContain('id="stack"');
+    expect(html).not.toContain('<b class="num">-</b> of 5 packs ready');
+    expect(html).not.toContain('id="open5-btn"');
+    expect(html).not.toContain('id="open5-why"');
+    expect(html).not.toContain('id="stage"');
+    expect(html).not.toContain('id="open-btn"');
   });
-  it('keeps every block of the lobby in place, the personal ones empty', () => {
-    expect(html).toContain('id="golden-chip"');
-    expect(html).toContain('Every 10th pack is golden');
-    expect(html).toContain('to a sure Gold');
+  it('keeps every other block of the lobby in place, the personal ones empty', () => {
     expect(html).toContain('id="tile-sh"');
     // the week: the goals are rules, the progress is zero
     expect(html).toContain('Open 20 packs');
