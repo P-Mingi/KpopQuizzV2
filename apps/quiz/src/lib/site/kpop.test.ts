@@ -22,6 +22,7 @@ describe('viewport (app/layout.tsx before B1)', () => {
     expect(KPOP_THEME_COLOR).toEqual({ light: '#FAF8F5', dark: '#141210' });
     expect(siteViewport(REGISTRY.kpop)).toEqual({
       colorScheme: 'light dark',
+      viewportFit: 'cover',
       themeColor: [
         { media: '(prefers-color-scheme: light)', color: '#FAF8F5' },
         { media: '(prefers-color-scheme: dark)', color: '#141210' },
@@ -32,11 +33,26 @@ describe('viewport (app/layout.tsx before B1)', () => {
   it('anime and hub read the page token of their theme (tokens.md 7)', () => {
     for (const id of ['anime', 'hub'] as const) {
       const v = siteViewport(REGISTRY[id]);
+      expect(v.viewportFit).toBe('cover');
       expect(v.themeColor).toEqual([
         { media: '(prefers-color-scheme: light)', color: REGISTRY[id].theme.light.page },
         { media: '(prefers-color-scheme: dark)', color: REGISTRY[id].theme.dark.page },
       ]);
     }
+  });
+});
+
+describe('UX-1 Q12 safe areas', () => {
+  it('every site covers the screen and the ux-v1 app keeps the side insets as padding', () => {
+    for (const id of ['kpop', 'anime', 'hub'] as const) expect(siteViewport(REGISTRY[id]).viewportFit, id).toBe('cover');
+    const css = read('styles/ux-v1/a0.css');
+    expect(css).toMatch(/\.ux-app \{[^}]*padding-left: env\(safe-area-inset-left, 0px\); padding-right: env\(safe-area-inset-right, 0px\);/);
+    // the tab bar already reserves the home indicator
+    expect(css).toMatch(/\.ux-tabbar \{[^}]*padding-bottom: env\(safe-area-inset-bottom, 0px\);/);
+    // the top bars fill the status bar zone instead of sitting under it (or, offset, over the page)
+    expect(css).toMatch(/\.ux-nav \{ position: sticky; top: 0; padding-top: env\(safe-area-inset-top, 0px\);/);
+    expect(read('styles/ux-v1/p4.css')).toMatch(/\.p4-gbar \{ position: sticky; top: 0; padding-top: env\(safe-area-inset-top, 0px\);/);
+    expect(read('styles/ux-v1/p6.css')).toMatch(/\.p6-gbar \{ position: sticky; top: 0; padding-top: env\(safe-area-inset-top, 0px\);/);
   });
 });
 

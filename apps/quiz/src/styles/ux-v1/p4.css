@@ -110,7 +110,7 @@
 
 /* ---------- game (focus mode) ---------- */
 .p4-page { min-height: 60vh; }
-.p4-gbar { position: sticky; top: 0; z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.p4-gbar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .p4-gbar-in { height: 64px; display: flex; align-items: center; gap: 16px; }
 .p4-gt { font-size: 14px; font-weight: 600; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
 .p4-gch { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }

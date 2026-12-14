@@ -125,7 +125,7 @@
 .p6-ab { padding: 0 0 20px; color: var(--ux-muted); font-size: 15px; line-height: 1.65; max-width: 62ch; }
 
 /* ---------- game (focus mode, prototype #btplay day mode) ---------- */
-.p6-gbar { position: sticky; top: 0; z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.p6-gbar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .p6-gbar-in { height: 64px; display: flex; align-items: center; gap: 16px; }
 .p6-gt { font-size: 14px; font-weight: 600; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p6-gch { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }

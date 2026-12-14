@@ -129,7 +129,8 @@ html.ux-v1 body { background: var(--ux-page); color: var(--ux-ink); overflow-x: 
   font: 400 16px/1.6 var(--ux-font);
   -webkit-font-smoothing: antialiased;
 }
-.ux-app { min-height: 100vh; display: flex; flex-direction: column; transition: background .25s; }
+/* UX-1 Q12 (MO9): the page covers the whole screen (viewport-fit=cover, lib/site/metadata.ts); in landscape the content keeps the notch's margin. */
+.ux-app { min-height: 100vh; display: flex; flex-direction: column; transition: background .25s; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .ux-layer { font: 400 16px/1.6 var(--ux-font); color: var(--ux-ink); -webkit-font-smoothing: antialiased; }
 :where(.ux-chrome, .ux-page, .ux-layer) :where(*, *::before, *::after) { box-sizing: border-box; }
 :where(.ux-chrome, .ux-page, .ux-layer) :where(h1, h2, h3, h4, p) { margin: 0; }
@@ -192,7 +193,8 @@ button.ux-lnk { background: none; padding: 0; border: 0; cursor: pointer; font-f
 .ux-kbd { font: 600 12px/1 var(--ux-font); border: 1px solid var(--ux-edge); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; color: var(--ux-muted); background: var(--ux-paper); }
 
 /* ---------- top nav ---------- */
-.ux-nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ux-nav-bg); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+/* UX-1 Q12: with viewport-fit=cover the bar sits at the very top and its glass fills the status bar zone (an offset top would cover the first 47 px of the page). */
+.ux-nav { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 60; background: var(--ux-nav-bg); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
 .ux-nav.is-scrolled { border-bottom-color: var(--ux-hair); }
 .ux-nav-in { height: 64px; display: flex; align-items: center; gap: 20px; }
 .ux-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; white-space: nowrap; color: var(--ux-ink); }
@@ -279,7 +281,7 @@ button.ux-lnk { background: none; padding: 0; border: 0; cursor: pointer; font-f
 /* ---------- search overlay ---------- */
 .ux-scrim { position: fixed; inset: 0; background: var(--ux-scrim); z-index: 80; animation: ux-fade .18s; }
 @keyframes ux-fade { from { opacity: 0; } to { opacity: 1; } }
-.ux-sov { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); background: var(--ux-raised); color: var(--ux-ink); border-radius: 20px; box-shadow: var(--ux-shadow-ov); z-index: 90; overflow: hidden; animation: ux-popin .18s var(--ux-ease); }
+.ux-sov { position: fixed; left: 50%; top: calc(72px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(640px, calc(100% - 32px)); background: var(--ux-raised); color: var(--ux-ink); border-radius: 20px; box-shadow: var(--ux-shadow-ov); z-index: 90; overflow: hidden; animation: ux-popin .18s var(--ux-ease); }
 .ux-sov-in { display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 60px; border-bottom: 1px solid var(--ux-hair); }
 .ux-sov-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; -webkit-appearance: none; appearance: none; font: 400 17px var(--ux-font); color: var(--ux-ink); }
 .ux-sov-in input::placeholder { color: var(--ux-muted); }
@@ -642,7 +644,7 @@ html.ux-create .ux-tabbar, html.ux-create .ux-foot,
   .ux-flabel, .ux-field > label { flex-wrap: wrap; row-gap: 2px; }
   .ux-fgrid { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
   .ux-fbrand { grid-column: 1 / -1; }
-  .ux-pop { position: fixed; left: 12px; right: 12px; top: 70px; width: auto !important; min-width: 0; }
+  .ux-pop { position: fixed; left: 12px; right: 12px; top: calc(70px + env(safe-area-inset-top, 0px)); width: auto !important; min-width: 0; }
   .ux-ddpop { position: absolute; left: 0; right: auto; top: calc(100% + 6px); width: auto !important; min-width: 200px; }
   .ux-sheet { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: 100% !important; max-height: 88vh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); animation: ux-sheetup .25s var(--ux-ease); }
   .ux-sheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--ux-edge); margin: 10px auto 0; }
