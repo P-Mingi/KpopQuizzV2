@@ -509,6 +509,7 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NET_COMMUNITY_INDEXING', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NET_COMMUNITY_GIFS', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NET_COMMUNITY_GIF_PROVIDER', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_LEGAL', scope: 'server', lane: 'ORCH', reserved: false },
   // CARDS-WEEK1 point 10: hides the KpopCards friends panel and the "Everyone" ranking. Off by default (today's screens).
   { name: 'NET_CARDS_SOCIAL_HIDDEN', scope: 'server', lane: 'CARDS', reserved: false },
   // CARDS-UPGRADE-1 (owner request 2026-12-08): the six flags of the lot, off by default, read only by lib/cards/upgrade-flags.ts
