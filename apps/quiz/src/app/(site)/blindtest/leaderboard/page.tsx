@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { safeFetch } from '@/lib/error-handling';
 import { teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { boardWithoutTeam } from '@/lib/editorial/surfaces/daily-board';
+import { formatDay } from '@/lib/format';
 
 import type { Metadata } from 'next';
 
@@ -37,9 +38,9 @@ function shiftDate(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// UX-1 W14: "Dec 14", the year only when it is not this year (lib/format.ts).
 function prettyDate(dateStr: string): string {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  return formatDay(dateStr);
 }
 
 function formatSecs(ms: number): string {
@@ -139,8 +140,8 @@ export default async function BlindtestLeaderboardPage({ searchParams }: PagePro
         ) : <span style={{ width: 72 }} aria-hidden="true" />}
 
         <div style={{ textAlign: 'center', minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--txt1)' }}>{isToday ? 'Today' : prettyDate(date)}</div>
-          {isToday && <div style={{ fontSize: 11, color: 'var(--txt3)' }}>{prettyDate(date)}</div>}
+          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--txt1)' }}>{isToday ? 'Today' : <time dateTime={date}>{prettyDate(date)}</time>}</div>
+          {isToday && <div style={{ fontSize: 11, color: 'var(--txt3)' }}><time dateTime={date}>{prettyDate(date)}</time></div>}
         </div>
 
         {canNext ? (

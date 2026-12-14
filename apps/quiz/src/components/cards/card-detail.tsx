@@ -10,6 +10,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { detailNumber, eraLine, numberLine, pulledLine, seriesTotals, yearOf } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
+import { formatDay } from '@/lib/format';
 
 import { CardFront, Gem, Ico, LOCK_ICON } from './card-art';
 import { CollectorBack } from './collector-back';
@@ -60,7 +61,8 @@ export interface DetailProps {
   inSheet?: boolean;
 }
 
-const DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' });
+// UX-1 W14: a day reads "Dec 8", "Feb 23, 2024" another year (lib/format.ts), in the Paris day of the game.
+const DATE = { format: (t: Date): string => formatDay(t, { timeZone: 'Europe/Paris' }) };
 const MONTH = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', month: 'long', year: 'numeric' });
 const eventDate = (d: string | null, precision: 'day' | 'month' | 'year' | null): string | null => {
   if (!d) return null;

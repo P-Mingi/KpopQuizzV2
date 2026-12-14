@@ -13,6 +13,7 @@ import { AD_TOAST_SOON, adCopy } from '@/lib/cards/ads';
 import { mainButton, pityProgress, restingLine } from '@/lib/cards/economy';
 import { ECON_ERRORS, craftCard, isEconError, wishCard } from '@/lib/cards/economy-api';
 import { KC, isApiError } from '@/lib/kpopcards/contract';
+import { formatCount } from '@/lib/format';
 import { WEEK_GOALS } from '@/lib/cards/goals';
 import { newKey } from '@/lib/kpopcards/registry';
 import { paletteFor } from '@/lib/cards/ui-palette';
@@ -301,7 +302,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             <button key={t.id} type="button" className="sp" role="radio" aria-checked={theme === t.id} data-theme={t.id} style={{ '--p1': t.c[0], '--p2': t.c[1], '--p3': t.c[2] } as Vars} onClick={() => choose(t.id)}>
               <span className="sp-pack"><Pack3D kind="regular" w={58} theme={themeInks(t.id)} lot="S" floor={false} /></span>
               <b>{t.name}</b>
-              <small>{(w?.themes.find((x) => x.id === t.id)?.cards ?? (t.id === 'all' ? total : null)) !== null ? `${w?.themes.find((x) => x.id === t.id)?.cards ?? total} cards` : 'Themed pack'}</small>
+              <small>{(w?.themes.find((x) => x.id === t.id)?.cards ?? (t.id === 'all' ? total : null)) !== null ? `${formatCount(w?.themes.find((x) => x.id === t.id)?.cards ?? total)} cards` : 'Themed pack'}</small>
               <span className="sp-sel">{theme === t.id ? <><Ico name="check" />Selected</> : 'Choose'}</span>
             </button>
           ))}
@@ -401,7 +402,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             <div className="mx-head"><span className="mx-ico"><Ico name="binder" /></span><h2 className="h2">Your collection</h2></div>
             <div className="coll-row">
               <span className="ringbig"><svg viewBox="0 0 80 80" aria-hidden="true"><circle className="bg" cx="40" cy="40" r="34" /><circle className="fg" id="coll-ring" cx="40" cy="40" r="34" strokeDasharray="213.6" strokeDashoffset={(213.6 * (1 - (ownTotal ? own / ownTotal : 0))).toFixed(1)} /></svg><b className="num" id="a-pct">{total ? Math.round((own / total) * 100) : 0}%</b></span>
-              <div className="coll-txt"><p><b className="num" id="a-own">{own}</b> of <span className="num" id="a-total">{ownTotal}</span> cards</p><p className="lvl" id="a-lvl">{lv.label}</p><span className="bar"><i id="a-bar" style={{ width: `${lv.progress * 100}%` }} /></span><small id="a-next">{lv.nextLabel}</small></div>
+              <div className="coll-txt"><p><b className="num" id="a-own">{formatCount(own)}</b> of <span className="num" id="a-total">{formatCount(ownTotal)}</span> cards</p><p className="lvl" id="a-lvl">{lv.label}</p><span className="bar"><i id="a-bar" style={{ width: `${lv.progress * 100}%` }} /></span><small id="a-next">{lv.nextLabel}</small></div>
             </div>
             <div className="mini-fan" id="mini-fan" aria-hidden="true">{topCards.map((d, i) => <span key={d.n} style={{ '--i': i } as Vars}><CardFront card={d} /></span>)}</div>
             <Link href={kcPath.collection} className="mx-btn">Open the collection</Link>
