@@ -172,7 +172,15 @@ html.ux-v1 body { background: var(--ux-page); color: var(--ux-ink); overflow-x: 
 /* ---------- buttons, links, icon buttons ---------- */
 .ux-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; border: 1px solid transparent; transition: background .15s, border-color .15s, color .15s, transform .12s var(--ux-ease); cursor: pointer; text-decoration: none; font-family: inherit; }
 .ux-btn:active { transform: scale(.98); }
-.ux-btn:disabled, .ux-btn[aria-disabled="true"] { opacity: .55; cursor: default; transform: none; }
+/* UX-1 Q15 (prototype D, V9): two states instead of one 55 % fade. Disabled (really unavailable): #6B655E on #ECE9E4,
+   4.75:1, no global opacity. Loading (disabled + aria-busy, after the tap): the button keeps its fill and label, a 16 px
+   spinner (2 px ring at 35 %, arc in the text colour, one turn in 700 ms) comes first, the cursor says progress. */
+.ux-btn:disabled:not([aria-busy="true"]), .ux-btn[aria-disabled="true"]:not([aria-busy="true"]) { background: var(--ux-hair); border-color: transparent; color: var(--ux-muted); cursor: default; transform: none; }
+.ux-btn:disabled[aria-busy="true"] { cursor: progress; transform: none; }
+.ux-btn-primary:disabled[aria-busy="true"] { background: var(--ux-pink-fill); }
+.ux-btn:disabled[aria-busy="true"]::before { content: ""; box-sizing: border-box; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; animation: ux-spin .7s linear infinite; }
+.ux-btn:disabled[aria-busy="true"] > .ux-ico:first-child { display: none; }
+@keyframes ux-spin { to { transform: rotate(360deg); } }
 .ux-btn-lg { height: 48px; padding: 0 24px; font-size: 16px; }
 .ux-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
 .ux-btn-block { width: 100%; }
