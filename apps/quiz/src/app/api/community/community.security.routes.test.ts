@@ -30,9 +30,15 @@ const req = (method: string, path: string, body?: unknown, origin: string | null
 });
 const P = (id: string | number): { params: Promise<Record<string, string>> } => ({ params: Promise.resolve({ id: String(id) }) });
 const json = async (r: Response): Promise<Record<string, unknown>> => (await r.json()) as Record<string, unknown>;
-const SASAENG = 'The hotel set in the new Stray Kids MV is so pretty.';
+// AUTOMOD-1: "The hotel set in the new Stray Kids MV" is a false positive the engine no longer holds; this is the hold of engine.test.ts.
+const SASAENG = 'Stray Kids hotel tomorrow';
+// AUTOMOD-1 MOD2: at night (outside 08:00 to 24:00, Paris) a flag of P0 to P2 becomes a hold, so these tests set the clock (Date only).
+const DAY = new Date('2026-12-10T12:00:00+01:00');
+const NIGHT = new Date('2026-12-10T01:30:00+01:00');
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(DAY);
   process.env.NET_COMMUNITY = '1';
   d = fakeDriver() as CaseDriver & { store: FakeCommunity };
   await seedWorld(d);
@@ -43,7 +49,7 @@ beforeEach(async () => {
   useTeamChecker(null);
   session.user = null;
 });
-afterEach(() => { delete process.env.NET_COMMUNITY; useFakeCommunity(null); useTestSession(null); useFilterLists(null); useTeamChecker(null); });
+afterEach(() => { vi.useRealTimers(); delete process.env.NET_COMMUNITY; useFakeCommunity(null); useTestSession(null); useFilterLists(null); useTeamChecker(null); });
 
 async function newPost(over: Record<string, unknown> = {}): Promise<number> {
   as('mira');
@@ -71,6 +77,14 @@ describe('F1: an edit runs the full verdict', () => {
     const id = await newPost();
     as('mira');
     expect((await postPATCH(req('PATCH', `/api/community/posts/${id}`, editBody('meh, fine')), P(id))).status).toBe(200);
+  });
+  it('at night the same flagged edit is held, so it is refused with 422 edit_held (MOD2)', async () => {
+    const id = await newPost();
+    vi.setSystemTime(NIGHT);
+    as('mira');
+    const r = await postPATCH(req('PATCH', `/api/community/posts/${id}`, editBody('meh, fine')), P(id));
+    expect(r.status).toBe(422);
+    expect((await json(r)).error).toBe('edit_held');
   });
   it('a comment edited into held text is refused with 422 edit_held', async () => {
     const id = await newPost();

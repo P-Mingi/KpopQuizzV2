@@ -99,8 +99,9 @@ describe('the link of a new post', () => {
     return json(await postsPOST(req('POST', '/api/community/spaces/x/posts', { flair: 'Discussion', title, body: docFromParagraphs([text]) }), P(d.world.space.stay)));
   };
   it('a post that the filters hold links with ?held=1', async () => {
-    // R3 (sasaeng, the board example of S08: a hotel near the name of the space): the engine holds it, the author still sees the text.
-    const out = await create(`When is the next fan sign ${uniqueText('a')}`, 'The hotel set in the new Stray Kids MV is so pretty.');
+    // R3 (sasaeng: a hotel near the name of the space): the engine holds it, the author still sees the text. AUTOMOD-1: the S08 example "The
+    // hotel set in the new Stray Kids MV" is a false positive the engine no longer holds; this is the hold of engine.test.ts.
+    const out = await create(`When is the next fan sign ${uniqueText('a')}`, 'Stray Kids hotel tomorrow');
     expect(out.held).toBe(true);
     expect(String(out.href)).toMatch(/^\/community\/stray-kids\/p\/\d+-[a-z0-9-]+\?held=1$/);
   });
