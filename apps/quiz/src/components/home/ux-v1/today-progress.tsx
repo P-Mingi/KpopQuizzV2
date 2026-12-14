@@ -65,7 +65,7 @@ export function GuestLine(): React.ReactElement {
   return (
     <p className={`kqh-guest${me?.profile ? ' is-in' : ''}`}>
       <Icon name="user" size={16} />
-      <span>Playing as a guest: your scores stay on this device. <Link href="/login">Sign in</Link></span>
+      <span>Playing as a guest: your scores stay on this device. <Link href="/login">Sign in</Link><span className="kqh-guest-m"> to keep them.</span></span>
     </p>
   );
 }

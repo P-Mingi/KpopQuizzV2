@@ -84,8 +84,7 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
   // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
   const generationsNote = (
     <p className="p1-note p1-gen">
-      <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name="arrow" size="sm" /></Link>{' '}
-      Which era each group belongs to, with sources.
+      <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name={IS_KPOP ? 'right' : 'arrow'} size="sm" /></Link>{IS_KPOP ? null : ' Which era each group belongs to, with sources.'}
     </p>
   );
 
@@ -215,7 +214,8 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
       {/* SEO Mission 2, part C: the generations hub, linked with its cluster anchor "K-pop generations" (Run O1: a kpop page, so
           kpop only). Owner, 2026-11-09: no longer a muted note under the groups, a real link at the foot of the home, right before the
           footer, in the link colour of "All N groups" (ux-lnk). Always rendered, like the community section above it. */}
-      {IS_KPOP ? (foot ? <>{foot}{generationsNote}</> : generationsNote) : (foot ?? null)}
+      {/* UX-2 H (kpopquiz.org): the answer block and the generations link are one card (P2). */}
+      {IS_KPOP ? <div className="kqh-what">{foot}{generationsNote}</div> : (foot ?? null)}
     </UxPage>
   );
 }
