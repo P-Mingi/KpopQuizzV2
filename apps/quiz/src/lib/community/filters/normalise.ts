@@ -305,17 +305,28 @@ const DIGIT_WORDS: Record<string, string> = {
   cero: '0', uno: '1', un: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9',
   une: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', sept: '7', huit: '8', neuf: '9',
   oh: '0',
+  // ID, PT, DE, IT, TL, VI, and the French teens and tens (a French number is read in pairs: "zero six douze trente quatre").
+  nol: '0', satu: '1', dua: '2', tiga: '3', empat: '4', lima: '5', enam: '6', tujuh: '7', delapan: '8', sembilan: '9',
+  um: '1', dois: '2', nove: '9', quatro: '4', sete: '7', oito: '8', onze: '11',
+  null: '0', eins: '1', zwei: '2', drei: '3', vier: '4', fuenf: '5', sechs: '6', sieben: '7', acht: '8', neun: '9',
+  due: '2', tre: '3', quattro: '4', cinque: '5', sei: '6', sette: '7', otto: '8',
+  isa: '1', dalawa: '2', tatlo: '3', apat: '4', anim: '6', pito: '7', walo: '8', siyam: '9',
+  khong: '0', mot: '1', hai: '2', ba: '3', bon: '4', nam: '5', sau: '6', bay: '7', tam: '8', chin: '9',
+  dix: '10', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '2', trente: '3', quarante: '4', cinquante: '5', soixante: '6',
 };
+const ZH_DIGITS: Record<string, string> = { 零: '0', 〇: '0', 一: '1', 幺: '1', 二: '2', 两: '2', 兩: '2', 三: '3', 四: '4', 五: '5', 六: '6', 七: '7', 八: '8', 九: '9' };
+const ZH_DIGIT_WORD = /^[零〇一二三四五六七八九幺两兩]{8,}$/u;
 const KO_DIGITS: Record<string, string> = { 공: '0', 영: '0', 일: '1', 이: '2', 삼: '3', 사: '4', 오: '5', 육: '6', 칠: '7', 팔: '8', 구: '9' };
 const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]{3,}$/u;
 
 /** Numbers written as words (EN, FR, ES, and the Korean digits) turned into digits, for the phone rules: a run of at least
  *  seven number words, or Korean digit words of at least eight digits. Counting up ("one two three four ...") is left alone. */
-export function numbersAsDigits(x: string | Folded): Folded {
+export function numbersAsDigits(x: string | Folded, mark = false): Folded {
   const f = asFolded(x);
   const toks = [...f.text.matchAll(/[\p{L}]+/gu)].map((m) => ({ i: m.index ?? 0, w: m[0] }));
   const digitsOf = (w: string): string | null => {
     if (KO_DIGIT_WORD.test(w)) return [...w].map((c) => KO_DIGITS[c]!).join('');
+    if (ZH_DIGIT_WORD.test(w)) return [...w].map((c) => ZH_DIGITS[c]!).join('');
     const d = DIGIT_WORDS[w];
     return d === undefined ? null : d;
   };
@@ -331,13 +342,13 @@ export function numbersAsDigits(x: string | Folded): Folded {
     while (z >= a && toks[z]!.w === 'oh') z--;
     const run = toks.slice(a, z + 1);
     const digits = run.map((t) => digitsOf(t.w)!).join('');
-    const korean = run.every((t) => KO_DIGIT_WORD.test(t.w));
+    const korean = run.every((t) => KO_DIGIT_WORD.test(t.w) || ZH_DIGIT_WORD.test(t.w));
     const counting = [...digits].every((c, j) => j === 0 || Number(c) === (Number(digits[j - 1]) + 1) % 10);
     if (run.length && (korean ? digits.length >= 8 : run.length >= 7) && !counting) {
       const from = run[0]!.i;
       const to = run[run.length - 1]!.i + run[run.length - 1]!.w.length;
       b.copy(f, last, from);
-      b.put(digits, f, from, to);
+      b.put(mark ? '\u2063' + digits + '\u2063' : digits, f, from, to);
       last = to;
     }
     k = e + 1;

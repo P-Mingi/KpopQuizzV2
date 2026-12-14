@@ -60,7 +60,7 @@ const NOT_LETTER = '(?![\\p{L}\\p{N}])';
 
 const PARTS: Record<string, string> = { B, S: '(?:' + STRONG + ')', W: '(?:' + WEAK + ')', WS: '(?:' + WEAK_SAFE + ')', H, HS, STOP: '(?:' + STOP + ')', NL: NOT_LETTER };
 // Thai tone marks, voiced kana marks and Vietnamese diacritics are stripped by fold(): the patterns are written the same way.
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
 const rx = (src: string): RegExp => new RegExp(bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}')), 'gu');
 
 const TEXT_VIEWS: ViewName[] = ['f', 'l', 'd', 'D', 'e'];
@@ -95,6 +95,7 @@ function notAPhone(m: RegExpMatchArray, v: Folded): boolean {
   const digits = m[0].replace(/\D/g, '');
   if (HELPLINES.has(digits) || HELPLINES.has(digits.replace(/^(?:33|\+33)/, '0'))) return true;
   if (/0{6,}$/.test(digits)) return true; // a round number is a count
+  if (/^(\d)\1{7,}$/.test(digits)) return true; // 55555555 is Thai laughter, 11111111 a count
   return COUNTED.test(v.text.slice((m.index ?? 0) + m[0].length));
 }
 
@@ -114,6 +115,11 @@ const RULES: Rule[] = [
   rule('phone', ['f'], '(?<![\\d.])(?:\\d[ .\\-]){9,14}\\d(?![\\d])', { skip: notAPhone }),
   // A Korean number cut in two messages or by a slash: the first half alone is a hold.
   rule('phone', ['f', 'n'], '(?<![\\d.])01[016789][ .-]\\d{4}(?![\\d])'),
+  // Numbers spoken as words (a run of seven or more, joined by numbersAsDigits between two invisible marks): seven or eight digits are a local number.
+  rule('phone', ['n'], '\\u2063\\d{7,8}\\u2063', { skip: notAPhone }),
+  // Grouped national numbers: 090-1234-5678, 0151-234-5678, 138 0013 8000.
+  rule('phone', ['f', 'n'], '(?<![\\d.])0\\d{1,3}[ .-]\\d{3,4}[ .-]\\d{3,4}(?!\\d)', { skip: notAPhone }),
+  rule('phone', ['f', 'n'], '(?<![\\d.])1[3-9]\\d[ .-]\\d{4}[ .-]\\d{4}(?!\\d)', { skip: notAPhone }),
   // Invite and profile links of chat apps (also disguised: "t dot me").
   rule('host', ['f', 'u'], '(?<![\\p{L}\\p{N}_.-])(?:discord\\.gg|discord(?:app)?\\.com\\/invite|t\\.me|telegram\\.me|wa\\.me|chat\\.whatsapp\\.com|line\\.me|lin\\.ee|ig\\.me|instagr\\.am|snapchat\\.com\\/add|kik\\.me|signal\\.me|signal\\.group|zalo\\.me|open\\.kakao\\.com|qr\\.kakao\\.com|join\\.skype\\.com|m\\.me|messenger\\.com|fb\\.me|u\\.wechat\\.com|weixin\\.qq\\.com|vb\\.me|t\\.snapchat\\.com|sc\\.link|linktr\\.ee|bio\\.link|beacons\\.ai|carrd\\.co|dsc\\.gg|discord\\.me|instagram\\.com\\/[a-z0-9._]+|tiktok\\.com\\/@[a-z0-9._]+)(?![a-z0-9])[^\\s]*'),
 
@@ -122,6 +128,10 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '{B}d\\W{0,2}m\\W{0,3}(?:me|moi|mi|aku|saya|gue|gua)(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '(?<!\\d\\s{0,2}){B}(?:pm|mp)\\W{0,3}(?:me|moi)(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the)(?![\\p{L}]))'),
+  // A platform used as a verb: "signal me", "kik me", "line me", "telegram me", "whatsapp me", "snap me".
+  rule('ask', TEXT_VIEWS, '{B}(?:{S}|{WS}|line)\\s+(?:me|moi|mi|aku|saya|ako|mich)(?![\\p{L}\\p{N}])(?!\\s+(?:up|a|an|the|one|two|three|some)(?![\\p{L}]))'),
+  rule('ask', TEXT_VIEWS, '{B}(?:mensagem|mensaje|message|msg|chat|escribeme|escreve|escreva|manda|mande|envia|chama|chame|fala|ecris|ecrivez|nhan\\s+tin|nhan|ib|inbox)[^.!?\\n]{0,18}?\\s+(?:no|na|pelo|pela|en|por|on|sur|via|di|lewat|tren|qua|trong)\\s+(?:{S}|{WS}|line)(?![\\p{L}\\p{N}])'),
+  rule('ask', TEXT_VIEWS, '(?:{S}|{WS}|line|ライン|라인|카톡|카카오톡)(?:으로|로|で|に|から|에서|で)\\s*(?:연락|문자|메시지|메세지|DM|話|連絡|チャット|会話|は|してね|してください|하자|해요|해줘|해|すぐ|やろう|しよう|話そう|話そ)'),
   rule('ask', TEXT_VIEWS, '{B}hit\\s+me\\s+up(?![\\p{L}])'),
   rule('ask', TEXT_VIEWS, '{B}hmu(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '{B}(?:add|follow|find|contact|dm|text|msg|message|invite|ping|ring|call|hit|reach|chat|talk|connect|ajoute|agrega|adiciona|suis|segue|sigue|seguime|schreib|schreibe|scrivimi|aggiungimi|seguimi|contattami|cercami|trovami)(?:[\\s-]+(?:me|moi|nos|mi|mir|mich|up))?\\s+(?:on|sur|en|no|na|di|via|at|in|over\\s+on|thru|through|auf|su|sul|sulla|tramite|lewat|melalui|por|pelo|pela|sa|trên)\\s*(?:{S}|{W}(?!\\s*\\d)){NL}'),
@@ -205,7 +215,7 @@ class Views {
       : v === 'd' ? despaced(f, 2)
       : v === 'D' ? leet(despaced(f, 2, true))
       : v === 'e' ? emojiTokens(f)
-      : v === 'n' ? numbersAsDigits(f)
+      : v === 'n' ? numbersAsDigits(f, true)
       : deobfuscateUrls(f);
     this.cache[v] = made;
     return made;
