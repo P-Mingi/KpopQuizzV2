@@ -1,6 +1,6 @@
 # Brouillons des textes juridiques de la communauté (CGU et confidentialité)
 
-**Brouillons pour le conseil. Rien de ce qui suit n'est publié.** Ces textes ne s'affichent sur les trois sites que lorsque le drapeau NET_COMMUNITY est activé, ce qui n'est pas le cas en production. Avec le drapeau coupé, les pages CGU et confidentialité restent celles d'aujourd'hui, octet pour octet.
+**Brouillons pour le conseil. Rien de ce qui suit n'est publié.** Ces textes ne s'affichent sur les trois sites que lorsque les deux drapeaux NET_COMMUNITY et NET_COMMUNITY_LEGAL sont activés (le second est posé par le propriétaire seulement après le conseil, CM-1b CMB5), ce qui n'est pas le cas en production. Avec l'un des deux coupé, y compris NET_COMMUNITY seul, les pages CGU et confidentialité restent celles d'aujourd'hui, octet pour octet. **Une seule exception, en bas de ce fichier : le paragraphe du point de contact DSA est déjà en ligne.**
 
 Source du code : `apps/quiz/src/lib/community/legal/terms.ts` et `privacy.ts`. Chaque bloc anglais ci-dessous est copié mot pour mot depuis ces fichiers, et un test (`legal-drafts.test.ts`) échoue si un paragraphe du code manque ici. La note en français au-dessus de chaque bloc dit à quoi il sert.
 
@@ -222,3 +222,9 @@ _Mois de naissance, tranche d'âge, profil : tant que le compte existe (C07-dele
 _Suppression du compte : 7 jours pour changer d'avis (lib/passport/deletion/policy.ts ligne 11), puis effacement (C07-deletion.sql lignes 62 à 103)._
 
 > When you delete your account, you have 7 days to change your mind. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.
+
+## Point de contact DSA (déjà en ligne dès la fusion)
+
+_Ce paragraphe n'est pas un brouillon : il est EN LIGNE sur les trois sites dès la fusion, sans aucun drapeau, dans la page Legal (composant DsaContact de app/(site)/legal/page.tsx, repris tel quel par les pages de OtakuQuiz et de Bunnyverse). Il attend l'accord écrit du propriétaire (CM-1b CMB3). Titre de la section : "Point of contact (Digital Services Act)". {site} et {email} sont remplis comme ci-dessus ; la seule adresse est celle que la page publie déjà sous Publisher._
+
+> {site} has one point of contact for the authorities of the Member States, the European Commission and the European Board for Digital Services (article 11 of the Digital Services Act, Regulation (EU) 2022/2065), and for the people who use the service (article 12). It is the email address given above: {email}. You can write to us in English or in French.

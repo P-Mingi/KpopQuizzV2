@@ -189,6 +189,21 @@ describe('the page, on each site', () => {
     }
   });
 
+  // CM-1b CMB3: the paragraph that is live from the merge is in docs/community/LEGAL-DRAFTS.md word for word, with the owner's yes still to come.
+  it('the DSA point of contact paragraph, as rendered on each site, is in docs/community/LEGAL-DRAFTS.md word for word', async () => {
+    const doc = readFileSync(join(__dirname, '../../../../../../docs/community/LEGAL-DRAFTS.md'), 'utf8');
+    const line = doc.split('\n').find((l) => l.startsWith('> {site} has one point of contact'));
+    expect(line, 'the DSA paragraph is missing from LEGAL-DRAFTS.md').toBeDefined();
+    expect(doc).toContain('## Point de contact DSA (déjà en ligne dès la fusion)');
+    expect(doc).toMatch(/accord écrit du propriétaire/);
+    for (const site of ['kpop', 'anime', 'hub'] as const) {
+      const { text } = await render(site);
+      const expected = line!.slice(2).replaceAll('{site}', REGISTRY[site].brand.name).replaceAll('{email}', 'hello@kpopquiz.org');
+      // the tag around the address leaves a space before the full stop in the plain text
+      expect(text.replace(/ \./g, '.'), site).toContain(expected);
+    }
+  });
+
   it('the twin of OtakuQuiz and Bunnyverse re-exports the page of the kpop route, and its metadata is the network one', () => {
     const twin = read('app/sites/[site]/legal/page.tsx');
     expect(twin).toMatch(/export \{ default \} from '@\/app\/\(site\)\/legal\/page';/);
