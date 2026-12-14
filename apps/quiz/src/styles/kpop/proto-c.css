@@ -185,5 +185,6 @@ html.ux-v1 .kq-c .kqc-mini-tbl td { padding: 8px 8px 8px 0; border-bottom: 1px s
 html.ux-v1 .kq-c .kqc-mini-tbl td:first-child { white-space: nowrap; color: var(--c-muted); }
 html.ux-v1 .kq-c .kqc-mini-tbl a { color: var(--c-pink); font-weight: 600; }
 html.ux-v1 .kq-c .kqc-mini-tbl a:hover { text-decoration: underline; text-underline-offset: 3px; }
-html.ux-v1 .kq-c .kqc-more { margin-top: 24px; }
-html.ux-v1 .kq-c .kqc-more a:hover { color: var(--c-pink); }
+/* The closing links line: its own class, so the shared .kqc-more link of search keeps its 12 px and its weight. */
+html.ux-v1 .kq-c .kqc-daily-more { margin-top: 24px; }
+html.ux-v1 .kq-c .kqc-daily-more a:hover { color: var(--c-pink); }

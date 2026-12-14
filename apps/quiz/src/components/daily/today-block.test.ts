@@ -107,6 +107,11 @@ describe('the page and the footer (source)', () => {
       'html.ux-v1 .kq-c.kqc-daily { --ux-gut: 16px; padding-top: 10px; }',
     ]) expect(css).toContain(rule);
   });
+  it('the closing links line has its own class: the shared .kqc-more link (search) keeps its margin and weight', () => {
+    expect(page).toContain('<p className="kqc-utc kqc-daily-more">');
+    expect(css.match(/\.kqc-more \{/g)).toHaveLength(1);
+    expect(css).toContain('html.ux-v1 .kq-c .kqc-more { display: inline-flex; align-items: center; gap: 4px; color: var(--c-pink); font-weight: 600; font-size: 14.5px; margin-top: 12px; }');
+  });
   it('the footer says "Today" on kpopquiz.org, "Daily quiz" elsewhere', () => {
     const footer = readFileSync(new URL('../layout/ux-v1/ux-footer.tsx', import.meta.url), 'utf8');
     expect(footer).toContain("...link(KPOP ? 'Today' : 'Daily quiz', '/daily', F.dailyQuiz),");

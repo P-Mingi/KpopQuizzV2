@@ -107,7 +107,7 @@ export default async function DailyPage({ searchParams }: { searchParams: Promis
         </section>
       ) : null}
 
-      <p className="kqc-utc kqc-more"><Link href="/kpop-games">K-pop games</Link> · <Link href="/quizzes">All K-pop quizzes</Link></p>
+      <p className="kqc-utc kqc-daily-more"><Link href="/kpop-games">K-pop games</Link> · <Link href="/quizzes">All K-pop quizzes</Link></p>
     </UxPage>
   );
 }
