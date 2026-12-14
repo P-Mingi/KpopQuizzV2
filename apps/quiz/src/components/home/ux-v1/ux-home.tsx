@@ -12,7 +12,7 @@ import { IS_KPOP, titleCase } from '@/lib/site/genre';
 import { SITE } from '@/lib/site/registry';
 import { loadAnimeDailyHome } from '@/lib/ux-v1/p1/anime-daily-home';
 import { loadCardsHome } from '@/lib/cards-bridge/home';
-import { loadKpopdleHome } from '@/lib/ux-v1/p1/kpopdle-home';
+import { loadKpopdleHome, loadKpopdleToday } from '@/lib/ux-v1/p1/kpopdle-home';
 import { RenderHealth, settleRender } from '@/lib/ux-v1/p1/render-health';
 
 import { CommunityRows } from './community-rows';
@@ -20,6 +20,8 @@ import { GroupsRail } from './groups-rail';
 import { KpopHomeHeader } from './home-header-kpop';
 import { BlindtestBand, ContinuePlaying, HomeHeader } from './islands';
 import { QotdRow } from './qotd-row';
+import { TodayBlock, todayGames } from './today-block';
+import { todayHeadScript } from './today-head-script';
 import { BestRows, NewRows } from './quiz-rows';
 
 // The index of the site's topics: the groups of kpop, the series of anime (the registry vocabulary names them).
@@ -45,7 +47,9 @@ export async function UxHome({ head, afterHeader, foot }: {
   const now = new Date();
   const health = new RenderHealth();
   // SEO-2 T-02: the Kpopdle module (readDay, then the icons) starts with the health reads, not after them. loadKpopdleHome catches its own errors, so a failed health read leaves no unhandled rejection.
-  const kpopdlePromise = loadKpopdleHome();
+  // UX-2 B: on kpopquiz.org the Kpopdle module is the Today block's idol card (its view, not the old card element); the old card stays what OtakuQuiz-era code expects.
+  const kpopdlePromise = IS_KPOP ? Promise.resolve(null) : loadKpopdleHome();
+  const idolPromise = IS_KPOP ? loadKpopdleToday() : Promise.resolve(null);
   const [qotd, groups, community, band] = await Promise.all([
     health.read('qotd', getHomeQotd(now), null),
     health.read('groups', getHomeGroups(), { groups: [], visibleGroups: 0 }),
@@ -61,13 +65,18 @@ export async function UxHome({ head, afterHeader, foot }: {
   // Owner, 2026-11-23: "Put the daily game and daily quiz side by side". On kpopquiz.org the Kpopdle card sits next to the quiz of the day (p1-today:
   // two columns from 761px, the owner's "same row"; on a phone the quiz of the day is the header chip); the OtakuQuiz Daily games module keeps its place under Continue playing.
   const kpopdle = await kpopdlePromise;
-  const animeDaily = kpopdle ? null : await loadAnimeDailyHome();
+  const idol = await idolPromise;
+  const animeDaily = kpopdle || IS_KPOP ? null : await loadAnimeDailyHome();
+  const games = todayGames({ qotd, song: SITE.features.dailyBlindTest, kpopdle: idol });
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): the KpopCards banner rides in the quiz-of-the-day slot, right under it, with a
   // gap above it (owner, 2026-11-23: the banner touched the quiz of the day). Null while off: the row is today's.
   const cardsHome = await loadCardsHome();
   const qotdOnly = qotd ? <QotdRow qotd={qotd} /> : null;
   const today = qotdOnly && kpopdle ? <div className="p1-today">{qotdOnly}{kpopdle}</div> : (qotdOnly ?? kpopdle);
-  const qotdRow = cardsHome ? <>{today}<div className="p1-cards">{cardsHome}</div></> : today;
+  // UX-2 B: on kpopquiz.org Today is the new block and the KpopCards banner moves down to the foot of the page (a row of its own).
+  const qotdRow = IS_KPOP
+    ? <TodayBlock qotd={qotd} song={SITE.features.dailyBlindTest} kpopdle={idol} games={games} />
+    : cardsHome ? <>{today}<div className="p1-cards">{cardsHome}</div></> : today;
 
   // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
   const generationsNote = (
@@ -80,9 +89,10 @@ export async function UxHome({ head, afterHeader, foot }: {
   return (
     <UxPage width="wide" className={IS_KPOP ? 'p1-home kqh-home' : 'p1-home'}>
       {head}
+      {IS_KPOP ? <script dangerouslySetInnerHTML={{ __html: todayHeadScript(games) }} /> : null}
       {/* UX-2 section A (kpopquiz.org): the live ticker (HE11) leaves the home, and the header is the new one (home-header-kpop.tsx). OtakuQuiz keeps both as they were. */}
       {IS_KPOP ? (
-        <KpopHomeHeader total={(qotd ? 1 : 0) + (SITE.features.dailyBlindTest ? 1 : 0) + (kpopdle ? 1 : 0)} />
+        <KpopHomeHeader games={games} />
       ) : (
         <>
           {/* Live ticker: the live component, imported as is (its two endpoints). The
@@ -149,13 +159,16 @@ export async function UxHome({ head, afterHeader, foot }: {
       ) : null}
 
       {/* Run C1: the daily blindtest band (songs, /blindtest/leaderboard) is a kpop feature; anime has no daily blindtest. */}
-      {SITE.features.dailyBlindTest ? <BlindtestBand fans={band.fans} date={band.date} /> : null}
+      {/* UX-2 B (kpop): the band is folded into the song test card of Today. */}
+      {SITE.features.dailyBlindTest && !IS_KPOP ? <BlindtestBand fans={band.fans} date={band.date} /> : null}
 
       {/* Always rendered: besides the rows it carries the live home's Discord links. */}
       <section className="ux-sec ux-sec-lg" aria-labelledby="p1-comm-h">
         <SectionHeader id="p1-comm-h" icon="msg" title="From the community" action={{ href: '/community', label: 'See all' }} />
         <CommunityRows rows={community.rows} verse={community.verse} />
       </section>
+
+      {IS_KPOP && cardsHome ? <div className="p1-cards kqh-cards">{cardsHome}</div> : null}
 
       {/* SEO Mission 2, part C: the generations hub, linked with its cluster anchor "K-pop generations" (Run O1: a kpop page, so
           kpop only). Owner, 2026-11-09: no longer a muted note under the groups, a real link at the foot of the home, right before the

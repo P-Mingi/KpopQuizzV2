@@ -24,3 +24,6 @@ export const ContinuePlaying = ON ? dynamic(() => import('./continue-playing').t
 export const BlindtestBand = ON ? dynamic(() => import('./blindtest-band').then((m) => m.BlindtestBand)) : Off;
 export const HomeStatus = ON ? dynamic(() => import('./home-status').then((m) => m.HomeStatus)) : Off;
 export const LocalDate = ON ? dynamic(() => import('./home-status').then((m) => m.LocalDate)) : Off;
+export const TodayCount = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayCount)) : Off;
+export const TodayEffects = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayEffects)) : Off;
+export const GuestLine = ON ? dynamic(() => import('./today-progress').then((m) => m.GuestLine)) : Off;

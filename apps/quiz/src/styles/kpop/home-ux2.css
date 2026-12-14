@@ -42,8 +42,6 @@ html.ux-v1 .kqh-home.ux-pg { padding-top: 16px; }
 @media (max-width: 760px) { html.ux-v1 .kqh-home.ux-wrap { padding-inline: 16px; } }
 @media (min-width: 761px) and (max-width: 1099px) { html.ux-v1 .kqh-home.ux-wrap { padding-inline: 24px; } }
 @media (min-width: 761px) { html.ux-v1 .kqh-home.ux-pg { padding-top: 40px; } }
-/* Without the chip the quiz of the day card shows on a phone again until the Today block replaces it (commit 2). */
-@media (max-width: 760px) { html.ux-v1 .p1-home.kqh-home .p1-qotd { display: flex; } }
 
 /* ---------- A. header and title (spec 4.4 A and 4.5 first screen) ---------- */
 html.ux-v1 .kqh-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin: 0; text-align: left; }
@@ -79,3 +77,192 @@ html.ux-v1 .kqh-reset b { color: var(--ux-ink); font-weight: 700; display: inlin
 html.ux-v1 .kqh-hero + .kpop-h2-surprise { margin-top: 24px; }
 /* A phone always breaks the title after "Play today's": a fallback font that fits it on one line before Inter loads would add a line (a 35 px shift) when the web font swaps in. */
 @media (max-width: 760px) { html.ux-v1 .kqh-hero h1 em { display: block; } }
+
+/* ---------- B. Today (spec 4.4 B, 4.5). One element per game; html[data-kq-hero] and html[data-kq-played] come from the head script (today-head-script.ts).
+   The :is() lists below are the expansion of "the hero game" and "a played game" over the three games (quiz, song, idol). ---------- */
+html.ux-v1 .kqh-home.ux-pg { display: block; }
+html.ux-v1 .kqh-home .ux-sec.ux-sec-lg { margin-top: 32px; }
+@media (min-width: 761px) { html.ux-v1 .kqh-home .ux-sec.ux-sec-lg { margin-top: 64px; } }
+html.ux-v1 .kqh-today { margin-top: 24px; }
+html.ux-v1 .kqh-t-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 28px; }
+html.ux-v1 .kqh-t-head h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+html.ux-v1 .kqh-count { font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--ux-muted); white-space: nowrap; }
+html.ux-v1 .kqh-count b { color: var(--ux-ink); font-weight: 600; }
+html.ux-v1 .kqh-t-grid { display: flex; flex-direction: column; gap: 12px; }
+html.ux-v1 .kqh-t-foot { display: none; }
+/* pieces that exist for one form only */
+html.ux-v1 .kqh-g .kqh-tab, html.ux-v1 .kqh-g .kqh-done, html.ux-v1 .kqh-g .kqh-share, html.ux-v1 .kqh-g .kqh-ck, html.ux-v1 .kqh-g .kqh-ckv,
+html.ux-v1 .kqh-g .kqh-side, html.ux-v1 .kqh-g .kqh-meta, html.ux-v1 .kqh-g .kqh-go-b, html.ux-v1 .kqh-g .kqh-go-h { display: none; }
+
+/* cover art, shared */
+html.ux-v1 .kqh-cdisc { position: absolute; z-index: 1; border-radius: 50%; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .45);
+  background: radial-gradient(circle, #2E3FCF 0 10%, #E6E9FF 10.5% 15%, rgba(255, 255, 255, 0) 15.5%), conic-gradient(from 40deg, #EEF1FF, #FFD3E6, #C6F3FF, #FFF4C2, #DCCBFF, #C6F3FF, #EEF1FF); }
+html.ux-v1 .kqh-cdisc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0) 0 3px, rgba(255, 255, 255, .22) 3.5px 4px); }
+html.ux-v1 .kqh-wave { position: absolute; z-index: 2; display: flex; align-items: flex-end; }
+html.ux-v1 .kqh-wave i { display: block; border-radius: 2px; }
+html.ux-v1 .kqh-pcard { position: absolute; left: 50%; top: 52%; aspect-ratio: 5 / 7; transform: translate(-50%, -50%) rotate(-6deg); border-radius: 8px; z-index: 2; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(160deg, #2A2140, #433366); box-shadow: 0 8px 18px -6px rgba(42, 33, 64, .6), inset 0 0 0 2px rgba(255, 255, 255, .65); }
+html.ux-v1 .kqh-pcard::before { content: ""; position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; top: 16%; background: rgba(255, 255, 255, .14); }
+html.ux-v1 .kqh-pcard b { position: relative; z-index: 2; font-weight: 900; line-height: 1; color: #fff; margin-top: -10%; }
+html.ux-v1 .kqh-pcard small { position: absolute; bottom: 6%; z-index: 2; font-weight: 800; letter-spacing: .1em; color: #fff; }
+html.ux-v1 .kqh-cv-idol { background: var(--kq-holo); background-size: 220% 220%; animation: kqh-holo 9s ease-in-out infinite alternate; }
+html.ux-v1 .kqh-cv-idol::before { content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: soft-light; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 12px, rgba(255, 255, 255, .55) 15px, rgba(255, 255, 255, 0) 20px); }
+@keyframes kqh-holo { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+@media (prefers-reduced-motion: reduce) { html.ux-v1 .kqh-cv-idol { animation: none; } }
+html.ux-v1 .kqh-think { position: absolute; z-index: 4; display: block; object-fit: contain; }
+html.ux-v1 .kqh-typo { position: absolute; inset: 0; display: block; background: var(--ux-th-hits26); }
+html.ux-v1 .kqh-typo .kqh-masc { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; transform: rotate(-6deg); }
+html.ux-v1 .kqh-typo b { position: absolute; left: 12px; right: 12px; bottom: 10px; font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: var(--ux-ink); }
+html.ux-v1 .kqh-img { object-fit: cover; }
+
+@media (max-width: 1099px) {
+  /* ===== phone and tablet: the hero (first game not played) ===== */
+  html.ux-v1 .kqh-g { position: relative; background: var(--ux-raised); border: 1px solid var(--ux-line); color: var(--ux-ink); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) { display: block; overflow: hidden; border-radius: 20px; box-shadow: 0 1px 2px rgba(31, 27, 23, .04); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 5; background: var(--ux-pink-fill); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-cv { position: relative; display: block; height: 168px; overflow: hidden; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-tl, :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-rt, :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-chev, :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-tile, :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-ck, :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-next-x { display: none; }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-cv, html[data-kq-hero="idol"] .kqh-g-idol .kqh-cv { height: 120px; background: var(--ux-surface); animation: none; }
+  html[data-kq-hero="idol"] .kqh-g-idol .kqh-cv { background: var(--kq-holo); background-size: 220% 220%; animation: kqh-holo 9s ease-in-out infinite alternate; }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-cdisc { width: 92px; height: 92px; right: 28px; top: 14px; }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-wave { left: 20px; bottom: 30px; height: 56px; gap: 5px; }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-wave i { width: 5px; background: var(--ux-input); opacity: .55; }
+  html[data-kq-hero="idol"] .kqh-g-idol .kqh-pcard { width: 60px; } html[data-kq-hero="idol"] .kqh-g-idol .kqh-pcard b { font-size: 28px; } html[data-kq-hero="idol"] .kqh-g-idol .kqh-pcard small { font-size: 7px; }
+  html[data-kq-hero="idol"] .kqh-g-idol .kqh-think { width: 40px; height: 40px; right: 16px; bottom: 8px; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-bd { display: block; padding: 14px 16px 16px; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-kk { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ux-pink-ink); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-t { margin: 2px 0 0; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-hi { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--ux-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-acts { display: block; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; margin-top: 14px; border-radius: 999px; background: var(--ux-pink-fill); color: #fff;
+    font-size: 17px; font-weight: 700; line-height: 1; box-shadow: 0 4px 12px rgba(209, 58, 110, .22); transition: transform .15s var(--ux-ease), background .15s; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go:hover { background: var(--ux-pink-fill-h); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go:active { transform: scale(.98); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go .ux-ico { width: 18px; height: 18px; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-next { display: block; margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--ux-muted); }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-go-a { display: none; } html[data-kq-hero="song"] .kqh-g-song .kqh-go-h { display: inline; }
+  html[data-kq-hero="idol"] .kqh-g-idol .kqh-go-a.kqh-ext { display: none; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol):active { background: var(--ux-surface); }
+
+  /* ===== phone and tablet: the other games, one row each (a played game: green-veiled thumbnail) ===== */
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 12px 12px 16px; border-radius: 16px; overflow: hidden; transition: background .15s; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)):active { background: var(--ux-surface); }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-song, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-idol, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-t, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-kk, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-hi, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-next { display: none; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-quiz { position: relative; flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: var(--ux-surface); }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-quiz .kqh-tl { display: none; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-quiz .kqh-typo b, html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-cv-quiz .kqh-typo .kqh-masc { display: none; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-tile { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: var(--ux-surface); }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-tile .kqh-cdisc { position: relative; width: 30px; height: 30px; box-shadow: 0 2px 5px -1px rgba(0, 0, 0, .3); }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-tile .kqh-cdisc::after { background: none; }
+  html.ux-v1 .kqh-pc { display: grid; place-items: center; width: 22px; height: 30px; border-radius: 4px; transform: rotate(-6deg); font-size: 13px; font-weight: 800; color: var(--kq-holo-ink);
+    background: var(--kq-holo); background-size: 200% 200%; box-shadow: inset 0 0 0 1.5px #fff, 0 2px 5px rgba(42, 33, 64, .25); }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-bd { display: contents; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-acts { display: contents; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-go { position: absolute; inset: 0; z-index: 3; display: block; height: auto; margin: 0; background: transparent; box-shadow: none; font-size: 0; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-go > * { opacity: 0; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-rt { display: block; flex: 1; min-width: 0; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-rt b { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-rt small { display: block; font-size: 14px; line-height: 1.4; color: var(--ux-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) .kqh-chev { display: block; flex: none; width: 18px; height: 18px; color: var(--ux-input); }
+  html.ux-v1 .kqh-rt-b { display: none !important; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-rt-a { display: none !important; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-rt-b { display: block !important; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-ck { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: #fff; background: rgba(37, 117, 71, .55); }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-ck .ux-ico { width: 20px; height: 20px; stroke-width: 3; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-ckv { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(37, 117, 71, .6); }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-ckv .ux-ico { width: 20px; height: 20px; stroke-width: 3; }
+
+
+  /* ===== tablet (761 to 1099): the hero on the left (400 px), the other games stacked on the right, gap 16 ===== */
+  @media (min-width: 761px) {
+    html.ux-v1 .kqh-t-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-auto-flow: row; gap: 16px; align-items: start; }
+    :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) { grid-column: 1; grid-row: 1 / span 3; }
+    html.ux-v1 .kqh-g:not(:is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol)) { grid-column: 2; }
+  }
+}
+
+/* ===== desktop (1100 and up): three cards, equal height (spec 4.4 B) ===== */
+@media (min-width: 1100px) {
+  html.ux-v1 .kqh-today { margin-top: 24px; }
+  html.ux-v1 .kqh-t-head { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.ux-v1 .kqh-t-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+  html.ux-v1 .kqh-g { position: relative; border: 0; }
+  html.ux-v1 .kqh-g { display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--tint); box-shadow: var(--ux-shadow-card); transition: transform .2s var(--ux-ease); }
+  html.ux-v1 .kqh-g:hover { transform: translateY(-2px); }
+  html.ux-v1 .kqh-g-quiz { --tint: var(--kq-tint-quiz); --band: var(--ux-pink-fill); }
+  html.ux-v1 .kqh-g-song { --tint: var(--kq-tint-song); --band: var(--kq-cobalt); }
+  html.ux-v1 .kqh-g-idol { --tint: var(--kq-tint-idol); --band: var(--kq-band-idol-h); }
+  html.ux-v1 .kqh-g::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; z-index: 6; background: var(--band); }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol)::before { background: var(--ux-ok); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) { border: 1px solid var(--ux-pink-line); box-shadow: var(--kq-shadow-hero); }
+  html[data-kq-hero="song"] .kqh-g-song { border: 1px solid #D9DDFB; }
+  html.ux-v1 .kqh-g .kqh-tab { position: absolute; z-index: 7; top: 8px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 0 0 10px 10px; background: var(--ux-pink-fill); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.45; display: none; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-tab { display: block; }
+  html:not([data-kq-played]) .kqh-tab-b, html[data-kq-played] .kqh-tab-a { display: none; }
+  html.ux-v1 .kqh-g .kqh-cv { position: relative; display: block; flex: none; height: 240px; overflow: hidden; }
+  html.ux-v1 .kqh-cv-quiz.is-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--kq-scrim); }
+  html.ux-v1 .kqh-cv-quiz .kqh-typo .kqh-masc { right: 16px; top: 16px; width: 56px; height: 56px; }
+  html.ux-v1 .kqh-cv-quiz .kqh-typo b { left: 18px; bottom: 16px; font-size: 30px; }
+  html.ux-v1 .kqh-cv-song { background: var(--kq-art-song); }
+  html.ux-v1 .kqh-cv-song::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--kq-grain); opacity: var(--kq-grain-op); mix-blend-mode: overlay; pointer-events: none; }
+  html.ux-v1 .kqh-cv-song .kqh-cdisc { width: 200px; height: 200px; right: 26px; top: 22px; }
+  html.ux-v1 .kqh-cv-song .kqh-wave { left: 9%; bottom: 16%; height: 30%; gap: 6px; }
+  html.ux-v1 .kqh-cv-song .kqh-wave i { width: 7px; border-radius: 4px; background: #fff; opacity: .92; }
+  html.ux-v1 .kqh-cv-idol .kqh-pcard { width: 34%; } html.ux-v1 .kqh-cv-idol .kqh-pcard b { font-size: 52px; } html.ux-v1 .kqh-cv-idol .kqh-pcard small { font-size: 11px; }
+  html.ux-v1 .kqh-cv-idol .kqh-think { width: 64px; height: 64px; right: 18px; bottom: 14px; }
+  html.ux-v1 .kqh-tl { position: absolute; z-index: 3; top: 22px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-tl { top: 48px; }
+  html.ux-v1 .kqh-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  html.ux-v1 .kqh-chip .ux-ico { width: 14px; height: 14px; }
+  html.ux-v1 .kqh-lab { background: var(--ux-raised); color: var(--ux-pink-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+  html.ux-v1 .kqh-g-song .kqh-lab { color: var(--kq-cobalt); } html.ux-v1 .kqh-g-idol .kqh-lab { color: var(--kq-holo-ink); }
+  html.ux-v1 .kqh-cd { background: rgba(20, 10, 14, .55); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html.ux-v1 .kqh-g .kqh-bd { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 20px 22px 22px; }
+  html.ux-v1 .kqh-g .kqh-kk { margin: 0; font-size: 12px; font-weight: 800; line-height: 1.45; letter-spacing: .08em; text-transform: uppercase; color: var(--ux-pink-ink); }
+  html.ux-v1 .kqh-g-song .kqh-kk { color: var(--kq-cobalt); } html.ux-v1 .kqh-g-idol .kqh-kk { color: var(--kq-holo-ink); }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-kk { color: var(--ux-ok); }
+  html.ux-v1 .kqh-g .kqh-t { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+  html.ux-v1 .kqh-g .kqh-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.35; font-weight: 500; color: var(--ux-muted); }
+  html.ux-v1 .kqh-g .kqh-meta b { color: var(--ux-ink); font-weight: 700; }
+  html.ux-v1 .kqh-g .kqh-hi, html.ux-v1 .kqh-g .kqh-next, html.ux-v1 .kqh-g .kqh-rt, html.ux-v1 .kqh-g .kqh-chev, html.ux-v1 .kqh-g .kqh-tile, html.ux-v1 .kqh-g .kqh-ck { display: none; }
+  html.ux-v1 .kqh-g .kqh-acts { display: flex; align-items: center; gap: 16px; margin-top: auto; padding-top: 8px; }
+  html.ux-v1 .kqh-g .kqh-btn { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 1; white-space: nowrap; transition: transform .15s var(--ux-ease), background .15s; }
+  html.ux-v1 .kqh-g .kqh-btn:active { transform: scale(.98); }
+  html.ux-v1 .kqh-g .kqh-btn .ux-ico { width: 18px; height: 18px; }
+  html.ux-v1 .kqh-g .kqh-go::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+  html.ux-v1 .kqh-g-song .kqh-go { background: var(--kq-cobalt-soft); color: var(--kq-cobalt); }
+  html.ux-v1 .kqh-g-idol .kqh-go { background: var(--ux-ink); color: var(--ux-page); } html.ux-v1 .kqh-g-idol .kqh-go .ux-ico { width: 16px; height: 16px; }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go { height: 56px; font-size: 17px; background: var(--ux-pink-fill); color: #fff; box-shadow: var(--kq-shadow-cta); }
+  :is(html[data-kq-hero="quiz"] .kqh-g-quiz, html[data-kq-hero="song"] .kqh-g-song, html[data-kq-hero="idol"] .kqh-g-idol) .kqh-go:hover { background: var(--ux-pink-fill-h); }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-go-a { display: none; } html[data-kq-hero="song"] .kqh-g-song .kqh-go-h { display: inline; }
+  html.ux-v1 .kqh-g .kqh-lnk { position: relative; z-index: 4; display: inline-flex; align-items: center; min-height: 44px; margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--ux-pink-ink); }
+  html.ux-v1 .kqh-g .kqh-lnk-cob { color: var(--kq-cobalt); } html.ux-v1 .kqh-g .kqh-lnk-mut { color: var(--ux-muted); font-weight: 500; }
+  html.ux-v1 .kqh-g .kqh-side { display: inline-flex; }
+  html[data-kq-hero="song"] .kqh-g-song .kqh-side { display: none; }
+  /* played: green veil over the cover, "Played", See my result and Share */
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-done { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--ux-ok); background: color-mix(in srgb, var(--ux-ok-soft) 86%, transparent); }
+  html.ux-v1 .kqh-done b { font-size: 22px; font-weight: 800; }
+  html.ux-v1 .kqh-ckb { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ux-ok); color: var(--ux-on-ok, #fff); }
+  html.ux-v1 .kqh-ckb .ux-ico { width: 30px; height: 30px; stroke-width: 3; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-go { background: var(--ux-raised); color: var(--ux-ink); border: 1px solid var(--ux-edge); box-shadow: none; height: 48px; font-size: 16px; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-go .ux-ico, :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-go-a, :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-go-h { display: none !important; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-go-b { display: inline; }
+  :is(html[data-kq-played~="quiz"] .kqh-g-quiz, html[data-kq-played~="song"] .kqh-g-song, html[data-kq-played~="idol"] .kqh-g-idol) .kqh-share { display: inline-flex; position: relative; z-index: 4; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--ux-pink-ink); cursor: pointer; white-space: nowrap; }
+  html[data-kq-played~="idol"] .kqh-g-idol .kqh-share, html.ux-v1 .kqh-g-idol .kqh-share { display: none; }
+  /* the foot of Today: the guest line and the daily links */
+  html.ux-v1 .kqh-t-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 16px; }
+  html.ux-v1 .kqh-guest { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ux-muted); }
+  html.ux-v1 .kqh-guest .ux-ico { color: var(--ux-input); }
+  html.ux-v1 .kqh-guest a { color: var(--ux-pink-ink); font-weight: 700; }
+  html.ux-v1 .kqh-guest.is-in { visibility: hidden; }
+  html.ux-v1 .kqh-t-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
+  html.ux-v1 .kqh-t-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ux-pink-ink); }
+}
+@media (max-width: 1099px) { html.ux-v1 .kqh-t-foot { display: none; } }
+
+/* ===== the KpopCards banner: a row of its own near the foot of the page (the two-column row of G comes in commit 6) ===== */
+html.ux-v1 .kqh-home.ux-pg > .kqh-cards { order: 0; margin-top: 32px; }
+@media (min-width: 761px) { html.ux-v1 .kqh-home.ux-pg > .kqh-cards { margin-top: 64px; } }
+html.ux-v1 .kqh-ext { font-size: 16px; line-height: 1; font-weight: 700; }
+html.ux-v1 .kqh-g .kqh-chev.kqh-ext { text-align: center; color: var(--ux-input); font-size: 17px; }

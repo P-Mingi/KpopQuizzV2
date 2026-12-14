@@ -43,10 +43,10 @@ describe('B. the order of the kpopquiz.org home', () => {
   beforeEach(() => {
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
     vi.doMock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null }));
+    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null }));
     vi.doMock('@/components/home/ux-v1/qotd-row', () => ({ QotdRow: () => h('section', { className: 'p1-qotd' }) }));
     vi.doMock('@/lib/ux-v1/p1/home-data', () => ({
-      getHomeQotd: async () => ({ id: 'qotd-1', slug: 'the-quiz', title: 'The quiz' }),
+      getHomeQotd: async () => ({ id: 'qotd-1', slug: 'the-quiz', title: 'The quiz', quizType: 'multiple_choice', difficulty: 'easy', questionCount: 10, averagePct: null, time: null, featuredDate: '2026-11-09', servedDate: '2026-11-09', coverUrl: null, groupSlug: null, groupName: null }),
       getHomeGroups: async () => ({ groups: [], visibleGroups: 0 }),
       getHomeCommunity: async () => ({ rows: [], verse: null }),
       getHomeBand: async () => ({ date: '2026-11-09', fans: 0 }),
@@ -55,7 +55,7 @@ describe('B. the order of the kpopquiz.org home', () => {
   });
   afterEach(() => { vi.doUnmock('next/image'); vi.doUnmock('@/components/home/activity-ticker'); vi.doUnmock('@/components/home/ux-v1/islands'); vi.doUnmock('@/components/home/ux-v1/qotd-row'); vi.doUnmock('@/lib/ux-v1/p1/home-data'); });
 
-  it('kpop: header (UX-2 A: the new KpopHomeHeader), then Surprise me, then the quiz of the day', async () => {
+  it('kpop: header (UX-2 A: the new KpopHomeHeader), then Surprise me, then Today (UX-2 B)', async () => {
     vi.resetModules();
     const { IS_KPOP } = await import('@/lib/site/genre');
     expect(IS_KPOP).toBe(true);
@@ -65,6 +65,7 @@ describe('B. the order of the kpopquiz.org home', () => {
     expect(at('class="kqh-hero"')).toBeGreaterThan(-1);
     expect(at('class="p1-hhead"')).toBe(-1);
     expect(at('class="kpop-h2-surprise"')).toBeGreaterThan(at('class="kqh-hero"'));
-    expect(at('class="p1-qotd"')).toBeGreaterThan(at('class="kpop-h2-surprise"'));
+    expect(at('class="kqh-today"')).toBeGreaterThan(at('class="kpop-h2-surprise"'));
+    expect(at('class="p1-qotd"')).toBe(-1);
   });
 });

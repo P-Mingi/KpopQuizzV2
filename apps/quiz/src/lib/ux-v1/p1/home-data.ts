@@ -56,6 +56,10 @@ export interface HomeQotd {
   featuredDate: string | null;
   /** UTC day of this read. A pick first made on an older day is a replay (see getHomeQotd). */
   servedDate: string;
+  /** UX-2: what the Today card needs for its cover (the live pick carries them; the throwing fallback read does not, then the card shows its typographic cover). */
+  coverUrl: string | null;
+  groupSlug: string | null;
+  groupName: string | null;
 }
 
 async function readQotdExtras(id: string): Promise<{ featuredDate: string | null; seconds: number | null }> {
@@ -127,6 +131,9 @@ export async function getHomeQotd(now: Date = new Date()): Promise<HomeQotd | nu
     time: aboutMinutes(seconds),
     featuredDate,
     servedDate: utcDay(now),
+    coverUrl: (q as Partial<QuizCardData>).cover_image_url ?? null,
+    groupSlug: (q as Partial<QuizCardData>).group_slug ?? null,
+    groupName: (q as Partial<QuizCardData>).group_name ?? null,
   };
 }
 

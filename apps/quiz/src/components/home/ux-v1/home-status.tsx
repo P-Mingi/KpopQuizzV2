@@ -7,6 +7,9 @@ import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import { streakView } from '@/lib/ux-v1/a0/streak';
 
 import { countdownClock, localResetLabel, todayLabel } from './home-clock';
+import { useTodayPlayed } from './use-today-played';
+
+import type { TodayGame } from './today-state';
 
 /**
  * The status line of the kpopquiz.org home header (desktop, 761px and up; mockup section 4.4 A): the streak pill, the progress of today's
@@ -15,7 +18,7 @@ import { countdownClock, localResetLabel, todayLabel } from './home-clock';
  * the width of 8 characters reserved, so the line never moves) and, for an account with a live streak of 2 days or more, the pill (the Passport's
  * profiles.daily_streak through useUxMe: no new key, nothing for a guest).
  */
-export function HomeStatus({ total }: { total: number }): React.ReactElement {
+export function HomeStatus({ games }: { games: TodayGame[] }): React.ReactElement {
   const me = useUxMe();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -25,7 +28,8 @@ export function HomeStatus({ total }: { total: number }): React.ReactElement {
   }, []);
   const view = me?.profile ? streakView(me.profile.daily_streak, me.profile.last_daily_date) : null;
   const days = view && view.days >= 2 ? view.days : 0;
-  const played = 0;
+  const total = games.length;
+  const played = useTodayPlayed(games).length;
   return (
     <div className="kqh-status">
       <span className={`kqh-streak${days ? ' is-on' : ''}`}><Icon name="flame" />{days ? `${days}-day streak` : 'Play today to start a streak'}</span>
