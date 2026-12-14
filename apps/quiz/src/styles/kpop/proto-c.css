@@ -210,3 +210,34 @@ html.ux-v1 .kq-c.kqc-also { font-size: 15px; line-height: 1.7; margin: 16px 0 0;
 html.ux-v1 .kq-c.kqc-also a { color: var(--c-pink); font-weight: 600; }
 html.ux-v1 .kq-c.kqc-also a:hover { text-decoration: underline; text-underline-offset: 3px; }
 html.ux-v1 .kq-c.kqc-also .kqc-dot { color: var(--c-chev); padding: 0 4px; }
+
+/* ---------- T9: the guest passport's "On this device" card (/me, a guest who already played here) ---------- */
+/* Prototype C, #t9 "Après": the card takes the place of the invitation's lead and buttons (the island renders it after hydration,
+   fading in; :has() hides the server lead and buttons, a browser without it shows both, the card under the buttons), and the
+   mascot and title take the prototype's passport sizes (.pass img.msc 84 px, .pass .mh1 24 px, .pass padding-top 10 px, under the
+   screen's own 10 px, .scr: the kit page's 28 px top padding gives way to it). The card is set in line-height normal, as the prototype.
+   Two figures, not three: no "XP pending" (a claim credits no XP, lib/ux-v1/p10/device-runs.ts). */
+html.ux-v1 .kq-c.kqc-gdev { --c-dev-line: #E6E0D7; animation: kqc-gdev-in .2s ease-out both; }
+html.ux-v1.dark .kq-c.kqc-gdev, .ux-theme-dark .kq-c.kqc-gdev { --c-dev-line: var(--ux-line); }
+@media (prefers-color-scheme: dark) { html.ux-v1:not(.light) .kq-c.kqc-gdev { --c-dev-line: var(--ux-line); } }
+@keyframes kqc-gdev-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.ux-v1 .kq-c.kqc-gdev { animation: none; } }
+html.ux-v1 .p10-guest:has(.kqc-gdev) { padding-top: 10px; }
+html.ux-v1 .p10-gst:has(.kqc-gdev) { padding-top: 10px; }
+html.ux-v1 .p10-gst:has(.kqc-gdev) > .p10-gst-lead, html.ux-v1 .p10-gst:has(.kqc-gdev) > .p10-gst-acts { display: none; }
+html.ux-v1 .p10-gst:has(.kqc-gdev) .p10-gst-msc { width: 84px; height: auto; margin: 0 auto 10px; }
+html.ux-v1 .p10-gst:has(.kqc-gdev) .p10-gst-h { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; margin: 4px 0 8px; }
+html.ux-v1 .kq-c .kqc-gdev-lead { font-size: 14.5px; line-height: 1.55; color: var(--c-ink-3); margin: 0; }
+html.ux-v1 .kq-c .kqc-dev { text-align: left; background: var(--c-card); border: 1px solid var(--c-dev-line); border-radius: 16px; padding: 16px; margin-top: 18px; line-height: normal; }
+html.ux-v1 .kq-c .kqc-dev-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--c-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0; line-height: normal; }
+html.ux-v1 .kq-c .kqc-dev-h .kq-ic { width: 16px; height: 16px; }
+html.ux-v1 .kq-c .kqc-dstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 6px; }
+html.ux-v1 .kq-c .kqc-dstats > div { background: var(--c-cell); border-radius: 12px; padding: 10px 8px; text-align: center; }
+html.ux-v1 .kq-c .kqc-dstats b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-dstats span { font-size: 12.5px; color: var(--c-muted); }
+html.ux-v1 .kq-c .kqc-drow { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; padding: 9px 0; border-bottom: 1px solid var(--c-line); color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-drow:last-of-type { border-bottom: 0; }
+html.ux-v1 .kq-c .kqc-drow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.ux-v1 .kq-c .kqc-drow b { flex: none; }
+html.ux-v1 .kq-c .kqc-keep { width: 100%; margin-top: 14px; }
+html.ux-v1 .kq-c .kqc-gdev-small { font-size: 13px; color: var(--c-muted); margin: 10px 0 0; text-align: center; }

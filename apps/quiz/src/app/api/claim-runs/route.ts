@@ -5,8 +5,11 @@ import { readAnonCookie, isUuid } from '@/lib/anon-claim';
 import { isEditorialUser } from '@/lib/editorial/accounts';
 import { BT_TRACKING } from '@/lib/tracking/bt-shared';
 import { isNotLiveError } from '@/lib/tracking/bt-server';
+import { forSite } from '@/lib/site/scope';
+import { DEVICE_RUNS_LIMIT, NO_DEVICE_RUNS, summarizeDeviceRuns } from '@/lib/ux-v1/p10/device-runs';
 
 import type { NextRequest } from 'next/server';
+import type { DevicePlayRow, DeviceQuizRow } from '@/lib/ux-v1/p10/device-runs';
 
 // W3 PART A2 - CLAIM THE RUNS THIS BROWSER MADE.
 //
@@ -146,4 +149,35 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       ...(blindtests !== undefined ? { blindtests } : {}),
     },
   });
+}
+
+// UX-1 T9: GET, read only. What a claim would move for this browser, for the guest passport's "On this device" card
+// (lib/ux-v1/p10/device-runs.ts): its quiz runs on this site that still have no player. The same proof as POST: the
+// httpOnly cookie only, never a body or query value, so a caller only ever sees the runs of its own browser. No cookie
+// (this browser never wrote a run): an empty answer and no database read. Any failure: empty too. Private, never cached.
+const PRIVATE = { 'Cache-Control': 'private, no-store' };
+
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const proven = readAnonCookie(req);
+  if (!proven) return NextResponse.json(NO_DEVICE_RUNS, { headers: PRIVATE });
+  try {
+    const db = createServiceRoleClient();
+    const { data: rows, error } = await db
+      .from('plays')
+      .select('quiz_id, score, total_questions, created_at')
+      .eq('anon_id', proven)
+      .is('player_id', null)
+      .order('created_at', { ascending: false })
+      .limit(DEVICE_RUNS_LIMIT);
+    if (error || !rows || rows.length === 0) return NextResponse.json(NO_DEVICE_RUNS, { headers: PRIVATE });
+    const plays = rows as DevicePlayRow[];
+    const ids = [...new Set(plays.map((r) => r.quiz_id))];
+    const { data: quizzes, error: quizErr } = await forSite(db.from('quizzes').select('id, title, slug, quiz_type'))
+      .eq('status', 'published')
+      .in('id', ids);
+    if (quizErr) return NextResponse.json(NO_DEVICE_RUNS, { headers: PRIVATE });
+    return NextResponse.json(summarizeDeviceRuns(plays, (quizzes ?? []) as DeviceQuizRow[]), { headers: PRIVATE });
+  } catch {
+    return NextResponse.json(NO_DEVICE_RUNS, { headers: PRIVATE });
+  }
 }

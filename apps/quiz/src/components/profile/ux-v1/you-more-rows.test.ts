@@ -9,7 +9,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => h('a', { href, ...rest }, children) }));
 vi.mock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
-vi.mock('./guest-islands', () => ({ PassportGuestSignIn: () => h('button', null, 'Sign in') }));
+// UX-1 T9: the guest passport has a second island, the "On this device" card (renders nothing on the server).
+vi.mock('./guest-islands', () => ({ PassportGuestSignIn: () => h('button', null, 'Sign in'), GuestDevice: () => null }));
 
 import { UxPassportGuest } from './passport-guest';
 import { YouMoreRows } from './you-more-rows';
