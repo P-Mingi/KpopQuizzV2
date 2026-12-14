@@ -24,7 +24,8 @@ interface GameProps {
   state: GameState;
   challenge: LoadedChallenge | null;
   relaxed: boolean;
-  saving: boolean;
+  /** UX-1 T2: the run no longer passes it (the end screen shows at once, the save runs under it); a caller that does gets the old disabled "Saving your score..." */
+  saving?: boolean;
   /** UX-1 Q5: "Leave this quiz?" is open, the timer stands still */
   paused?: boolean;
   onAnswer: (i: number) => void;
@@ -41,7 +42,7 @@ interface GameProps {
  * pick labels, the "Did you know" fact, Next + Enter. Focus moves to the question on
  * each question and to Next after an answer; results are announced by the run.
  */
-export function P4Game({ quiz, state, challenge, relaxed, saving, paused = false, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
+export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused = false, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
   const q = state.questions[state.questionIndex];
   const total = state.questions.length;
   const answered = state.phase === 'answered';

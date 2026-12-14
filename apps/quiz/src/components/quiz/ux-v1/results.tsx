@@ -165,7 +165,8 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   // rank line: your standing on this quiz's board (read only; guests only once the
   // get_quiz_rank_for_score migration is applied, else no line)
   useEffect(() => {
-    if (extras.outcome || signedIn === null) return;
+    // UX-1 T2: read once the save answered, so the board counts this play
+    if (extras.outcome || signedIn === null || extras.saving) return;
     let cancelled = false;
     fetch(`${BASE_PATH}/api/ux-v1/p4/standing?quiz=${quiz.id}&score=${result.score}`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
@@ -180,7 +181,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       .finally(() => { if (!cancelled) setStandingDone(true); });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz.id, result.score, signedIn, extras.outcome, claimed]);
+  }, [quiz.id, result.score, signedIn, extras.outcome, claimed, extras.saving, extras.saved]);
 
   // Audit 01 P1-5: a run launched from ?daily=quiz ends with the daily ending (results only render on the client after a run).
   const isDailyRun = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('daily') === 'quiz';
@@ -195,6 +196,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const [played] = useState(() => playedWithin());
   const { first, rest, other } = pickNext(quiz.keepPlaying, quiz.alsoPlay ?? [], played);
   const line = rankLine(standing);
+  // UX-1 T2 (prototype A, failed state): a play the server does not hold has no percentage and no rank, only the line
+  // that says so with Retry; they come back once Retry saves it.
+  const saveFailed = !extras.saving && !extras.saved && !extras.refused && !claimed;
   // UX-1 Q2 (owner, 14/12): the card's "You beat N%" is read on the rank line's base (the quiz's board, the player
   // counted), not on the plays of POST /play; a level-result quiz keeps its own floor on top (percentileShown).
   const beat = beatLine({ score: result.score, max, percentile: percentileShown(rankBeatPct(line), quiz), firstPlay: extras.firstPlay === true });
@@ -233,6 +237,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
             <div className="p4-s" aria-hidden="true">{shown}<small>/{max}</small></div>
             {/* KQ-FIX-1 P7: Perfect score, First play of this quiz, or the percentile from 30 plays (lib/quiz/beat-line.ts). */}
             {beat?.kind === 'perfect' ? <div className="p4-beat"><b>Perfect score</b></div>
+              // UX-1 T2: what the server says (the percentage) waits as a skeleton while the save runs
+              : extras.saving && !extras.outcome ? <div className="p4-beat" aria-hidden="true"><span className="p4-sk" style={{ width: 120 }} /></div>
+              : saveFailed ? <div className="p4-beat" aria-hidden="true" />
               : beat?.kind === 'first' ? <div className="p4-beat">First play of this quiz</div>
               : beat?.kind === 'beat' ? <div className="p4-beat">You beat <b>{beat.pct}%</b> of players</div> : null}
           </div>
@@ -260,23 +267,21 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       {guestCard ? null : (
       <div className="p4-xpline" data-testid="p4-xpline">
         {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
-          extras.saved || claimed ? (
-            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>+{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your account</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
+          // UX-1 T2 (prototype A): "Saving..." with the XP as a skeleton, then "Saved · +N XP"
+          extras.saving && !claimed ? (
+            <span className="p4-saving" role="status"><span className="p4-spin" aria-hidden="true" />Saving... <span className="p4-sk" aria-hidden="true" style={{ width: 56 }} /></span>
+          ) : extras.saved || claimed ? (
+            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>Saved · +{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your account</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
           ) : (
-            // UX-1 W15 (prototype D): the failed save says so and offers Retry (32 px, 44 px touch area)
-            <>
-              <Icon name="alert" className="p4-xp-warn" />
-              <span>We could not save your score.</span>
-              {onRetrySave ? (
-                <button type="button" className="ux-btn ux-btn-ghost ux-btn-sm p4-retry" disabled={retrying} aria-busy={retrying || undefined} onClick={onRetrySave}>
-                  <Icon name="redo" size={14} />Retry
-                </button>
-              ) : null}
-            </>
+            <SaveFailed onRetrySave={onRetrySave} retrying={retrying} />
           )
         ) : null}
       </div>
       )}
+      {/* UX-1 T2: with the end screen up before the save, a guest whose save failed reads it too (it was a 3 s toast) */}
+      {guestCard && !extras.saving && !extras.saved && onRetrySave ? (
+        <div className="p4-xpline" data-testid="p4-xpline-guest"><SaveFailed onRetrySave={onRetrySave} retrying={retrying} /></div>
+      ) : null}
       <StreakBackup signedIn={signedIn === true} />
 
       <UxStatsRow items={[
@@ -287,7 +292,10 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {extras.outcome ? (
         <p className="p4-rankline" data-testid="p4-rankline"><b>{extras.outcome.head}</b>{extras.outcome.tail}</p>
-      ) : standing && line ? (
+      ) : extras.saving ? (
+        // UX-1 T2: the rank waits for the save as a skeleton
+        <p className="p4-rankline" aria-hidden="true"><span className="p4-sk" style={{ width: 150 }} /></p>
+      ) : !saveFailed && standing && line ? (
         // UX-1 Q2 (prototype A): the first play sets the score to beat; a signed-in player reads their place and best; a
         // guest is not on the board, so the line says where the score would land and how to take the spot.
         <p className="p4-rankline" data-testid="p4-rankline">
@@ -387,6 +395,21 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 }
 
 /** UX-1 Q1 (prototype A): "Keep your 3/7", one line on how, and a full-width 48 px "Save my score" (the sign-in sheet). */
+/** UX-1 W15 (prototype D): the failed save says so and offers Retry (32 px, 44 px touch area). T2: also for guests. */
+function SaveFailed({ onRetrySave, retrying }: { onRetrySave?: (() => void) | undefined; retrying?: boolean | undefined }): React.ReactElement {
+  return (
+    <>
+      <Icon name="alert" className="p4-xp-warn" />
+      <span>We could not save your score.</span>
+      {onRetrySave ? (
+        <button type="button" className="ux-btn ux-btn-ghost ux-btn-sm p4-retry" disabled={retrying} aria-busy={retrying || undefined} onClick={onRetrySave}>
+          <Icon name="redo" size={14} />Retry
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 function SaveScoreCard({ score, max, out, onSave }: { score: number; max: number; out: boolean; onSave: () => void }): React.ReactElement {
   return (
     <div className={`p4-save${out ? ' is-out' : ''}`} data-testid="p4-save" aria-hidden={out || undefined}>

@@ -58,6 +58,8 @@ export interface RunExtras {
   refused?: boolean;
   /** UX-1 W15: the XP of a save that went through on Retry (the result phase keeps the 0 of the failed save). */
   xp?: number;
+  /** UX-1 T2: the end screen is up and POST /play has not answered yet (skeletons, "Saving..."). Never stored. */
+  saving?: boolean;
 }
 
 interface LastRun {
@@ -96,7 +98,6 @@ type ShareKind = { kind: 'quiz' } | { kind: 'best'; score: number; total: number
 export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.ReactNode }): React.ReactElement {
   const [state, dispatch] = useReducer(runReducer, { phase: 'intro' } as RunState);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [relaxed, setRelaxedState] = useState(false);
   const [challenge, setChallenge] = useState<LoadedChallenge | null>(null);
   const [extras, setExtras] = useState<RunExtras>({ playId: null, relaxed: false, saved: false, outcome: null });
@@ -118,6 +119,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   // UX-1 W15: the play of the last finish, kept so the score line's Retry sends the same one again (the result is in memory).
   const lastPlay = useRef<{ payload: ReturnType<typeof playPayload>; relaxed: boolean } | null>(null);
   const [retryable, setRetryable] = useState(false);
+  /** UX-1 T2: the last save failed with the device offline (the request never left), so coming back online may send it again */
+  const offlineFail = useRef(false);
   const [retrying, setRetrying] = useState(false);
   const runRelaxed = useRef(false);
   const runChallenge = useRef<LoadedChallenge | null>(null);
@@ -339,7 +342,6 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const finish = useCallback(async () => {
     if (state.phase !== 'answered' || savingRef.current) return;
     savingRef.current = true;
-    setSaving(true);
     const now = Date.now();
     const relaxedRun = runRelaxed.current;
     const payload = playPayload({
@@ -353,6 +355,27 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       relaxed: relaxedRun,
     });
     lastPlay.current = { payload, relaxed: relaxedRun };
+    const timeTaken = Math.round((now - state.startTime) / 1000);
+    const max = maxScoreFor(state.quizType, state.questions.length);
+    const ch = runChallenge.current;
+    const outcome = ch ? challengeOutcome(state.score, ch) : null;
+
+    // UX-1 T2 (prototype A): the end screen at once, from the score counted on the device (score, %, average, time); only
+    // the percentage, the rank and the XP wait for the save, as skeletons under "Saving...". Was: SHOW_RESULT after the POST.
+    // UX-1 Q8: the quiz is marked first, so the results' Next quiz and Keep playing skip it for 24 hours.
+    markPlayed(quiz.slug);
+    setExtras({ playId: null, relaxed: relaxedRun, saved: false, saving: true, outcome, firstPlay: false });
+    setRetryable(false);
+    dispatch({ type: 'SHOW_RESULT', percentile: null, passRate: null, timeTaken, xpEarned: 0, leveledUp: false, newLevel: null, newLevelName: null });
+    dropRunEntry();
+    analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
+    sideAdComplete(quiz.id, runMode.current);
+    window.scrollTo(0, 0);
+    clearContinueRun(quiz.id);
+    // UX-1 Q2: the percentage is the rank line's, read after the save; the announce gives the score now (Perfect score too)
+    const said = beatText(beatLine({ score: state.score, max, percentile: null, firstPlay: false }));
+    announce(`Quiz finished. ${state.score} out of ${max}.${said ? ` ${said.replace('%', ' percent')}.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
+
     let percentile: number | null = null;
     let passRate: number | null = null;
     let xpEarned = 0;
@@ -363,6 +386,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     let saved = false;
     let firstPlay = false;
     let refused = false;
+    offlineFail.current = false;
     try {
       const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
         method: 'POST',
@@ -386,28 +410,14 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         refused = true;
       }
     } catch {
-      toast("Couldn't save your score. Your result is still valid!");
+      // UX-1 T2: no toast any more; the results say "We could not save your score." with Retry (W15), for guests too
+      offlineFail.current = typeof navigator !== 'undefined' && navigator.onLine === false;
     }
-    const timeTaken = Math.round((now - state.startTime) / 1000);
-    const max = maxScoreFor(state.quizType, state.questions.length);
-    const ch = runChallenge.current;
-    const outcome = ch ? challengeOutcome(state.score, ch) : null;
     const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
-    // UX-1 Q8: before the results read it, so their Next quiz and Keep playing skip this quiz for 24 hours
-    markPlayed(quiz.slug);
     setExtras(ex);
     setRetryable(!saved && !refused);
-    dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
-    dropRunEntry();
-    setSaving(false);
+    dispatch({ type: 'SAVED', percentile, passRate, xpEarned, leveledUp, newLevel, newLevelName });
     savingRef.current = false;
-    analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
-    sideAdComplete(quiz.id, runMode.current);
-    window.scrollTo(0, 0);
-    clearContinueRun(quiz.id);
-    // UX-1 Q2: the percentage is the rank line's, read after the save; the announce keeps Perfect score or First play
-    const said = beatText(beatLine({ score: state.score, max, percentile: null, firstPlay }));
-    announce(`Quiz finished. ${state.score} out of ${max}.${said ? ` ${said.replace('%', ' percent')}.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
     saveLastRun({
       quizId: quiz.id,
       at: Date.now(),
@@ -478,10 +488,22 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         setRetryable(false);
         setExtras((e) => ({ ...e, refused: true }));
       }
-    } catch { /* still not saved: the line keeps its Retry */ }
+    } catch {
+      /* still not saved: the line keeps its Retry */
+      offlineFail.current = typeof navigator !== 'undefined' && navigator.onLine === false;
+    }
     setRetrying(false);
     savingRef.current = false;
   }, [quiz.id]);
+
+  // UX-1 T2: a save that failed while the device was offline goes again by itself when the connection comes back (that
+  // request never reached the server, so it cannot count twice). Retry stays for every other failure.
+  useEffect(() => {
+    if (!retryable || !offlineFail.current) return undefined;
+    const back = (): void => { void retrySave(); };
+    window.addEventListener('online', back);
+    return () => window.removeEventListener('online', back);
+  }, [retryable, retrySave]);
 
   const next = useCallback(() => {
     if (state.phase !== 'answered') return;
@@ -745,7 +767,6 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             state={state}
             challenge={runChallenge.current}
             relaxed={runRelaxed.current}
-            saving={saving}
             paused={confirmOpen}
             onAnswer={answer}
             onRevealClue={revealClue}

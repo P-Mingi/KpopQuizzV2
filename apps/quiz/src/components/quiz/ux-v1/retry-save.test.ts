@@ -19,7 +19,8 @@ describe('the failed save line', () => {
   });
 
   it('a save made on Retry shows its XP', () => {
-    expect(results).toContain('(extras.xp ?? result.xpEarned) > 0 ? <b>+{extras.xp ?? result.xpEarned} XP</b>');
+    // UX-1 T2 (prototype A): the saved state reads "Saved · +N XP" after "Saving..."
+    expect(results).toContain('(extras.xp ?? result.xpEarned) > 0 ? <b>Saved · +{extras.xp ?? result.xpEarned} XP</b>');
   });
 
   it('Retry sends the play kept from the finish, once at a time, and is offered only after a failed save', () => {
