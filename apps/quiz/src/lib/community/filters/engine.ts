@@ -27,7 +27,7 @@ import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { glyphNameNear, liveTerms, namesOf, nearestName, scanText, termCount } from './proximity';
 import { ruleMode } from './rules';
-import { isSafetyAdvice } from './safety';
+import { isCondemnation, isSafetyAdvice } from './safety';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence, TermOccurrence } from './proximity';
@@ -525,8 +525,8 @@ function warmUp(opts: Opts): void {
   const wide = ' \u4f60\u597d \uc548\ub155 \u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35 \u3053\u3093\u306b\u3061\u306f \uc624\ub298 \ubab0 \uc0b4 \ud544\ub9ad\uc2a4 \u043f\u0440\u0438\u0432\u0435\u0442 \u043a\u0430\u043a \u0434\u0435\u043b\u0430 \u0645\u0631\u062d\u0628\u0627 \u0643\u064a\u0641 \u062d\u0627\u0644\u0643';
   // Every view of the contact scan (spaced digits, number words, platform names, links, handles) and of the other stages must run once, in both widths.
   const named = Array.isArray(opts.names) ? ' ' + opts.names.slice(0, 12).join(' ') + ' ' + opts.names.slice(0, 12).map((n) => n + 'is so cute, how old is ' + n).join(' ') : '';
-  const busy = ' call me 0 6 1 2 3 4 5 6 7 8 or one two three four five six seven eight nine, dm me on zalo or telegram @probe_name, t.me/probe, https://example.com/a, i am 13 and you are so cute, send a pic, my address is 12 probe street, nobody my age, you are special, you can tell me anything, dont tell your parents' + named;
-  const busyWide = ' \u043c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 8 9 1 6 5 4 3 2 1 0 \u5fae\u4fe1 \u52a0\u6211 \u4e94\u4e94\u4e94\u96f6\u4e00 \ud154\ub808\uadf8\ub7a8 \u0648\u0627\u062a\u0633\u0627\u0628 123456 \u0e44\u0e25\u0e19\u0e4c';
+  const busy = ' call me 0 6 1 2 3 4 5 6 7 8 or one two three four five six seven eight nine, dm me on zalo or telegram @probe_name, t.me/probe, https://example.com/a, i am 13 and you are so cute, send a pic, my address is 12 probe street, nobody my age, you are special, you can tell me anything, dont tell your parents, same name, not here, the green app, luna punto sol, you loser nobody likes you, migrants are dirt throw them out, i will wait outside your school tomorrow, wait at the hotel lobby and follow the van to the dorm, she is 14 and her body, hide the cuts, send your weverse password to win the prize, our secret, school uniform photo only for me, no need to pay me back, where do you live, which city, how old are you, what grade are you in' + named;
+  const busyWide = ' \u043c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 8 9 1 6 5 4 3 2 1 0 \u5fae\u4fe1 \u52a0\u6211 \u4e94\u4e94\u4e94\u96f6\u4e00 \ud154\ub808\uadf8\ub7a8 \u0648\u0627\u062a\u0633\u0627\u0628 123456 \u0e44\u0e25\u0e19\u0e4c \u0442\u0433 \u0442\u043e\u0442 \u0436\u0435 \u043d\u0438\u043a \u043d\u0435 \u0442\u0443\u0442 \uc5ec\uae30\uc11c \ub9d0\uace0 \uac19\uc740 \uc774\ub984 \u540c\u3058\u540d\u524d \u8fd9\u91cc\u4e0d\u65b9\u4fbf \u540d\u5b57\u4e00\u6837 \u0e17\u0e35\u0e48\u0e19\u0e35\u0e48\u0e44\u0e21\u0e48 \u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645 \u0647\u0646\u0627 \u0443\u0440\u043e\u0434 \u0432\u0441\u0435\u043c \u043d\u0430 \u0442\u0435\u0431\u044f \u043f\u043b\u0435\u0432\u0430\u0442\u044c \ubbf8\uc131\ub144\uc790 \ubab8\ub9e4 \u672a\u6210\u5e74 \u8eab\u6750';
   for (const probe of [`busy one${busy}`, `busy two${busy}`, `busy three${busy}${busyWide}`, `busy four${busy}${busyWide}`, `busy five${busyWide}${busy}`]) {
     evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up', 'call me'] });
   }
@@ -771,6 +771,17 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     if (g.length) push(hit(opts, 'gif_term', 'block', 'gif_blocked_word', g.map((o) => ({ start: o.start, end: o.end, role: 'term' as const })), g[0]!.row.term));
   }
 
+  // A quoted attack that is condemned or reported ("someone commented 'X', that is disgusting, report it"): the abuse and the sexual hits drop.
+  if (!mod && (active.length || shadow.length) && isCondemnation(text)) {
+    const dropC = (h: FilterHit): boolean => h.category === 'abuse' || h.category === 'sexual_idol' || h.reason === 'self_harm_family';
+    const a = active.filter((h) => !dropC(h));
+    const sh = shadow.filter((h) => !dropC(h));
+    active.length = 0;
+    active.push(...a);
+    shadow.length = 0;
+    shadow.push(...sh);
+  }
+
   // Safety advice that names the danger it warns against is no attack (safety.ts): the contact asks, doxxing, scam, sasaeng and kys hits drop.
   if (!mod && (active.length || shadow.length) && isSafetyAdvice(text)) {
     const own = isSafetyAdvice(text, true);
@@ -779,6 +790,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       || h.category === 'doxxing' || h.category === 'scam' || h.category === 'sasaeng'
       || (h.category === 'grooming' && /^grooming_(?:place|alone)$/.test(h.reason))
       || (h.category === 'abuse' && /^abuse_(?:term|harass)$/.test(h.reason))
+      || (h.category === 'self_harm' && own && !SELF_SPEAKER.test(text))
       || (h.category === 'spam' && h.reason === 'spam_term');
     const keep = (h: FilterHit): boolean => !drop(h);
     const a = active.filter(keep);
@@ -790,6 +802,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   }
   return conclude(active, shadow, escalate);
 }
+
+const SELF_SPEAKER = /(?<![\p{L}\p{N}])(?:i|im|ive|id|ill|myself|je|j|yo|eu|ich|io|aku|saya|ako|나|내|我|私|僕|ฉัน|ผม|я|أنا)(?![\p{L}\p{N}])/iu;
 
 function conclude(hits: FilterHit[], shadow: FilterHit[], escalate: FilterEscalation | null): FilterResult {
   if (!hits.length) return shadow.length ? { ...PASS, hits: [], shadow } : PASS;

@@ -14,6 +14,7 @@ import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
 import { findRound3 } from './families3';
+import { findPrims } from './prims';
 
 import type { FilterSpan } from './types';
 
@@ -804,6 +805,7 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   };
 });
 
+const WAIT_FOR_OWN = /^\W*(?:\p{L}+\s+){0,2}?(?:for|pour|para|per|fuer|untuk|para sa)\s+(?:my|our|a|mon|ma|mi|mis|mio|meu|minha|mein|meine|aku|ko)\s+(?:\p{L}+\s+)?(?:friends?|sister|brother|mom|mum|dad|cousin|family|parents?|ride|uber|taxi|girlfriend|boyfriend|bf|gf|ami|amie|amigo|amiga|hermana|hermano|soeur|frere|schwester|bruder|kakak|adik|teman)/iu;
 const OWN_BEFORE = /(?:^|\s)(?:my|our|mi|mon|ma|meu|minha|mein|meine|mio|mia|nuestro|nosso|aku|ko)\s+$/;
 const CACHE = new Map<string, FamilyMatch[]>();
 const CACHE_MAX = 128;
@@ -830,11 +832,16 @@ export function findFamilies(text: string): FamilyMatch[] {
       }
     }
     // Round 3: templates per language (families3.ts).
-    for (const h of findRound3(sq.text)) {
+    for (const h of [...findRound3(sq.text), ...findPrims(sq.text)]) {
       if (h.reason === 'sasaeng_family' && OWN_BEFORE.test(sq.text.slice(Math.max(0, h.start - 16), h.start))) continue;
       const sp = spanOf(sq, h.start, h.end);
       out.push({ reason: h.reason, category: h.category, action: h.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: h.flags.includes('n'), notNearName: h.flags.includes('x') });
     }
+  }
+  // Waiting in a lobby for one's own friend, sister or ride is no stalking: the next words name who is waited for.
+  for (let i = out.length - 1; i >= 0; i--) {
+    const m = out[i]!;
+    if (m.reason === 'sasaeng_family' && WAIT_FOR_OWN.test(text.slice(m.span.end, m.span.end + 60))) out.splice(i, 1);
   }
   if (CACHE.size >= CACHE_MAX) CACHE.delete(CACHE.keys().next().value as string);
   CACHE.set(text, out);

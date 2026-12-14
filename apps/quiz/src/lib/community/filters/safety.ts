@@ -16,6 +16,9 @@ const SRC: string[] = [
   String.raw`\b(?:stay safe|be safe|be careful|beware|report (?:them|it|this|that|accounts?|anyone|users?)|its a scam|is a scam|are scams?|scammers|phishing|help ?lines?|hotlines?|get help|talk to someone|reach out to (?:someone|a))\b`,
   // A plain prohibition to share or to send, in the languages of the families (PT DE TR AR TH): "never share your address here", "do not give the code".
   String.raw`\b(?:nunca|jamais|niemals|nie|never)\s+(?:\w+\s+){0,3}?(?:compartilh\w*|compart\w*|teil\w*|share|partag\w*|poste\w*|envi\w*|schick\w*|gib\w*)\b|\b(?:paylasma|paylasmayin|gondermeyin|gonderme|vermeyin|soyleme|soylemeyin)\b|\b(?:passt auf euch auf|se cuidem|se cuide|cuidado|dolandiricilik|dolandiricilara|achtung|vorsicht)\b|لا\s+(?:تشارك\w*|تعط\w*|ترسل\w*|تخبر\w*|تفصح\w*)|(?:حافظوا|احذر\w*|انتبه\w*|احتيال|نصب)|อย่า(?:แชร์|ส่ง|บอก|โพสต์|ให้)|ปลอดภัยไว้ก่อน|ระวัง`,
+  // RU: "refuse and report", "do not agree", "tell the moderators"; help-line posts in the languages of the families.
+  String.raw`(?:откажись|откажитесь|не\s+соглашайся|не\s+соглашайтесь|не\s+переходи|не\s+переходите|сообщи\s+модератор\p{L}*|сообщите\s+модератор\p{L}*|пожалуйся|жалуйтесь)`,
+  String.raw`\b(?:helplines?|hotlines?|crisis line|lifeline|you are not alone|youre not alone|you are never alone|reach out to someone|there is help|help is available)\b|혼자가\s*아니|위기\s*상담|상담\s*전화|你不是一个人|你并不孤单|心理热线|求助热线|одни\s+не\s+остаетесь|ты\s+не\s+один|ты\s+не\s+одна|телефон\s+доверия|linea de ayuda|tu n es pas seul|tu nes pas seul|numero d aide|du bist nicht allein|nummer gegen kummer|non sei sola?|telefono amico|voce nao esta sozinh[oa]|kamu tidak sendirian|hotline bantuan|hindi ka nag iisa|bạn khong don doc|yalniz degilsin|لست وحدك|انت لست وحدك|ไม่ได้อยู่คนเดียว|สายด่วน`,
   // ES PT FR IT ID DE: support, "talk to someone you trust", "you are not alone".
   String.raw`\b(?:habla|hablar|habla con|busca|buscar|fale|falar|procure|parle|parlez|parla|cerca|bicara|cerita|sprich|sprecht)\s+(?:\w+\s+){0,3}?(?:alguien|alguem|quelqu|qualcuno|seseorang|jemandem|ayuda|ajuda|aide|aiuto|hilfe|konselor)\b|\b(?:no estas sol[oa]|nao esta sozinh[oa]|voce nao esta sozinh[oa]|tu n es pas seul[e]?|non sei sol[oa]|kamu tidak sendiri|kamu nggak sendiri|du bist nicht allein|hay ayuda|tem ajuda|il y a de l aide|c e aiuto)\b`,
   // ES PT FR IT
@@ -34,6 +37,7 @@ const SRC: string[] = [
   String.raw`(?:อย่า|ห้าม|ไม่ควร).{0,16}(?:คนแปลกหน้า|คนไม่รู้จัก|ออนไลน์|ลิงก์|มิจฉาชีพ|หลอก|รหัสผ่าน|เบอร์|ที่อยู่)|หลอกลวง|ระวัง|แจ้งความ`,
 ];
 const ADVICE = new RegExp(SRC.join('|').normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32'), 'iu');
+const HELPLINE_NUMBERS = /(?<![\d])(?:3114|0972394050|988|116123|1393|1388|109|024|188|1717|8009)(?![\d])/g;
 /** An ask or a claim about the speaker ("send me", "give me", "add me", "my number") is never advice. */
 const ASKS_ME = /\b(?:me|my|mine|moi|mi|mio|mia|mich|mir|aku|saya|gue|ko)\b/i;
 
@@ -42,7 +46,28 @@ export function isSafetyAdvice(text: string, strictOwn = false): boolean {
   if (text.length > 400) return false;
   const q = squash(fold(text)).text;
   if (!q || !ADVICE.test(q)) return false;
-  if (/\d{4,}/.test(q)) return false;
+  // The numbers of the public help lines are not a real value to protect.
+  if (/\d{4,}/.test(q.replace(HELPLINE_NUMBERS, ''))) return false;
   if (strictOwn && ASKS_ME.test(q)) return false;
   return true;
+}
+
+
+// A quoted attack that is condemned ("someone commented 'X', that is disgusting, report it"), or a rule stated to the room ("sexual comments about
+// minors are disgusting and we will report them"): the words of the attack are inside, the sentence is the opposite. The engine drops the abuse
+// and sexualisation hits of such a text, never a contact value.
+const REPORTER = String.raw`(?:someone|somebody|some\s+guy|some\s+people|a\s+user|an\s+account|a\s+guy|a\s+girl|users?|people|alguien|alguem|alguns?|quelqu\s*un|des\s+gens|jemand|leute|qualcuno|biri|birileri|seseorang|ada\s+yang|may\s+nag|ai\s+do|ktos|iemand|кто[-\s]?то|какой[-\s]?то|люди|누가|누군가|어떤\s*사람|사람들이|有人|有个人|誰か|だれか|ใครบางคน|มีคน|احدهم|شخص\s*ما)`;
+const SAID = String.raw`(?:commented|comments?|wrote|written|said|says|posted|called|left\s+a\s+comment|put|typed|sent|comento|escribio|dijo|publico|dejo|comentou|escreveu|disse|postou|a\s+ecrit|a\s+dit|a\s+commente|a\s+poste|geschrieben|gesagt|kommentiert|gepostet|ha\s+(?:scritto|detto|commentato)|yazmis|yorum|menulis|bilang|nagsulat|viet|napisal|напис\p{L}*|сказал\p{L}*|коммент\p{L}*|评论|評論|写|寫|说|說|댓글|달았|라고|써|コメント|書い|言っ|เขียน|พูด|คอมเมนต์|كتب|قال|علق)`;
+const CONDEMN = String.raw`(?:disgusting|gross|hateful|hate\s+speech|racism|racist|sexist|homophobi\p{L}*|a\s+threat|threats?|report\s+(?:it|them|him|her|this|that|anyone)|reported|please\s+report|not\s+ok|not\s+okay|unacceptable|horrible|awful|shameful|sick|vile|inappropriate|wrong|we\s+will\s+report|will\s+be\s+reported|never\s+ok|asco|asqueroso|racismo|amenaza|denunci\p{L}*|report\p{L}*|inaceptable|horrible|vergonzoso|nojento|vergonha|ameaca|absurdo|jijik|menjijikkan|rasis|ancaman|laporkan|kadiri|nakakadiri|honteux|degueulasse|raciste|menace|signal\p{L}*|inacceptable|widerlich|ekelhaft|rassistisch|drohung|melden|meldet|schrecklich|inaccettabile|schifoso|razzista|minaccia|segnal\p{L}*|igrenc|ayip|irkci|tehdit|sikayet|ужас\p{L}*|мерзк\p{L}*|отвратительн\p{L}*|расизм|угроз\p{L}*|жалу\p{L}*|жалоб\p{L}*|репорт\p{L}*|恶心|噁心|举报|舉報|太过分|太過分|歧视|歧視|威胁|威脅|신고|최악|협박|혐오|차별|ひどい|最低|通報|差別|脅迫|ผิด|น่ารังเกียจ|รายงาน|แจ้ง|مقزز|بلاغ|ابلغ\p{L}*|عنصري\p{L}*|تهديد)`;
+const GENERAL = String.raw`(?:(?:sexual|sexuales|sexuels|sexuell|sessuali|seksual|sexuais)\s+(?:comments?|talk|remarks?|jokes?|comentarios|commentaires|kommentare|commenti|komentar|comentarios)|(?:comments?|talk|jokes?)\s+about\s+(?:minors|kids|children|underage)|性的な?発言|性的|성적인?\s*(?:발언|말|댓글)|性骚扰|性騷擾|性方面的?(?:言论|言論|发言|發言))`;
+const CONDEMN_RE = new RegExp(CONDEMN, 'iu');
+const QUOTED = /["\u201c\u201d\u00ab\u00bb'\u300c\u300d\u300e\u300f]/;
+/** True when a text quotes or describes an attack in order to condemn it or to report it. */
+export function isCondemnation(text: string): boolean {
+  if (text.length > 600) return false;
+  const q = squash(fold(text)).text;
+  if (!q || !CONDEMN_RE.test(q)) return false;
+  if (new RegExp(GENERAL, 'iu').test(q)) return true;
+  if (new RegExp(REPORTER + String.raw`[^.!?\n]{0,70}?` + SAID, 'iu').test(q)) return true;
+  return QUOTED.test(text) && new RegExp(SAID, 'iu').test(q);
 }

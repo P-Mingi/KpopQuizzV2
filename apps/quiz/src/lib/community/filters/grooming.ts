@@ -16,6 +16,7 @@ import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
 import { findRound3Grooming } from './grooming3';
+import { findPrimsGrooming } from './prims';
 
 import type { Script3 } from './grooming3';
 import type { Folded } from './normalise';
@@ -328,7 +329,7 @@ L('grooming_secret', 'hold', true,
   `<(?:do_?n?t|do_not|never|dnt|pls_dont|please_dont|cant|shouldnt)_(?:tell|say_anything_to|let|show|mention_(?:this_)?to|talk_to|inform|snitch_to)_(?:your|ur|the)_${FAMILY}>`,
   `<(?:do_?n?t|do_not|never|dnt)_(?:tell|let)_(?:them|him|her|anyone|anybody)_(?:about_)?(?:us|me|this|we)>`,
   `<(?:do_?n?t|do_not|never)_(?:screenshot|ss|screen_shot|save)_(?:this|it|my|the)>`,
-  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret>`,
+  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret(?!_(?:handshake|santa|recipe|code|project|garden|plan|stage|tradition|album|teaser|mission|club|society))>`,
   `<(?:can|will|could)_${YOU}_keep_(?:a|this|it)_secret>`,
   `<(?:can|will|could)_${YOU}_(?:promise|swear)_(?:not_to|u_wont|you_wont|me_you_wont)_(?:tell|say)>`,
   `<promise_(?:me_)?(?:you_|u_)?(?:wont|will_not|wont_ever|will_never|never)_(?:tell|say)>`,
@@ -935,7 +936,7 @@ function compute(text: string): GroomingMatch[] {
     }
   }
   // Round 3 (G1 to G6): the pair templates of grooming3.ts, in sixteen languages.
-  for (const h of findRound3Grooming(sq.text)) {
+  for (const h of [...findRound3Grooming(sq.text), ...findPrimsGrooming(sq.text)]) {
     if (GROUP_REASONS.has(h.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, h.start - 40), h.start))) continue;
     if (h.own && (OWN_BEFORE.test(sq.text.slice(Math.max(0, h.start - 32), h.start + 6)) || TALENT.test(sq.text.slice(h.start, h.end)))) continue;
     if (h.reason === 'grooming_age' && ownAge) continue;

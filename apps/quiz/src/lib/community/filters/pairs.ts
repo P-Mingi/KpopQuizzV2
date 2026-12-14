@@ -96,9 +96,11 @@ export class PairMatcher<K extends string> {
     const sb = this.spans(node.b, text, re, memo);
     if (!sb.length) return [];
     const out: Span[] = [];
+    // Two single words never overlap; a span built of two nodes may hold the word of the third ("threat, wait, school" in one order or another).
+    const composite = typeof node.a !== 'string' || typeof node.b !== 'string';
     for (const x of sa) {
       for (const y of sb) {
-        const gap = y.s >= x.e ? y.s - x.e : x.s >= y.e ? x.s - y.e : -1;
+        const gap = y.s >= x.e ? y.s - x.e : x.s >= y.e ? x.s - y.e : composite ? 0 : -1;
         if (gap >= 0 && gap <= node.k) out.push({ s: Math.min(x.s, y.s), e: Math.max(x.e, y.e) });
       }
     }

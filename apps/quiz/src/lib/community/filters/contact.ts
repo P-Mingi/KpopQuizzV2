@@ -42,6 +42,7 @@ const STRONG = [
   'tel[ea]?gr?[ae]?m{1,2}e?', 'telgram', 'telegarm', 'tlegram', 'telegran', 'wa?s{1,2}ap{1,2}', 'wh?ats?[\\s._-]?ap{1,2}', 'wats\\s?up\\s?app', 'whatapp', 'whats\\s?aap',
   'inst[ae]gr?[ae]?m{1,2}', 'instgram', 'intagram', 'instagrm', 'igg', 'snap{1,2}', 'snapchatt?', 'sn4p', 'tik\\s?tock', 'ticktock',
   '薇芯', '微芯', '威芯', '薇欣', 'v信', 'v\\s?信', 'ｖ信', '微\\s?信', 'q\\s?q', 'ワッツアップ', 'ワッツアプ', 'ワッサップ', 'ウォッツアップ', 'ラインid', 'カカオトーク', 'ディスコ', 'ビーリアル',
+  'тг', 'телег\\p{L}*', 'tele\\s+gram', 'messengerze', 'messengerda', 'messengerde', 'zapzap', '오픈\\s?(?:채팅|카톡|톡)', 'open\\s?chat',
   'телеграм+', 'вотсап+', 'ватсап+', 'вацап+', 'вайбер', 'инст[аы]\\p{L}*', 'инстаграм+', 'дискорд', 'тикток', 'снапчат', 'whatsap', 'ватц?ап',
   '(?:ال)?واتس\\s?اب', '(?:ال)?واتساب', '(?:ال)?سناب', '(?:ال)?تيليجرام', '(?:ال)?تلغرام', '(?:ال)?انستا(?:غرام|قرام)?', '(?:ال)?فيس\\s?بوك', 'واتس\\s?آب', 'واتس', 'سناب\\s?شات', 'سناب', 'تيليجرام', 'تلغرام', 'تلجرام', 'تليجرام', 'انستقرام', 'انستغرام', 'انستا', 'فايبر', 'ديسكورد', 'تيك\\s?توك', 'كيك', 'سكايب',
   'instagramdan', 'telegramdan', 'whatsappdan', 'zalo',
@@ -89,6 +90,8 @@ interface Rule {
   skip?: (m: RegExpMatchArray, v: Folded) => boolean;
   /** The rule cannot match without a platform name in the view: a view with none is not read by it (set by `rule`, see `needsPlatform`). */
   gate?: boolean;
+  /** A cheap test on the view text: a view that fails it is not read by the rule (the round 4 phrase rules, whose fields are long lists of words). */
+  pre?: RegExp;
 }
 
 /** True when every match of the source holds a platform word ({S}, {WS} or {W}) on every path: a branch without one, or one inside an optional
@@ -200,6 +203,16 @@ const MOVE_RULES: Rule[] = MOVE_AWAY.map((m) => {
   const w = (x: string): string => x.replace(/_\?/g, '\\s*').replace(/_/g, '\\s+');
   return rule('ask', ['f'], `(?:${w(m.nothere)})[^\\n]{0,40}?(?:${w(m.elsewhere)})|(?:${w(m.elsewhere)})[^\\n]{0,40}?(?:${w(m.nothere)})`, { verdict: 'hold' });
 });
+
+
+// Round 4 (Part 2): contact as primitives crossed by proximity. A platform word (name, misspelling, nickname, euphemism) near a handle, "same name",
+// a number or a "not here" phrase is a block, in any of the 20 languages. The pieces are written once and combined below.
+const EUPH = String.raw`(?:(?:the|la|le|l|der|die|das)\s+)?(?:green|blue|bird|ghost|yellow|camera|purple|verde|azul|vert|verte|bleue|bleu|gruene?n?|blaue?n?|verda|azzurr[ao]|yesil|mavi|xanh|зелен\p{L}*|син\p{L}*|жёлт\p{L}*|желт\p{L}*)\s+(?:app|apps|application|aplicacion|aplicativo|appli|uygulama|ung\s+dung|приложени\p{L}*|аппк\p{L}*)|(?:truc|app|chose)\s+(?:vert|verte|bleu|bleue|verde|azul)|app\s+(?:with|del|do|de)\s+(?:the\s+)?(?:yellow\s+ghost|ghost|fantasma|passaro|pajaro|oiseau)|(?:the\s+)?bird\s+app|(?:the\s+)?app\s+with\s+the\s+(?:little\s+)?(?:yellow\s+)?(?:ghost|bird)|(?:app|appli|application|aplicacion|aplicativo|uygulama|приложени\p{L}*)\s+(?:\p{L}+\s+){0,3}?(?:fantasm\p{L}*|fantome|geist|hantu|привидени\p{L}*|passaro|pajaro|oiseau|vogel|uccello)|(?:fantasm\p{L}*|fantome)\s+(?:giall\p{L}*|jaune|amarill\p{L}*)|녹색\s*앱|초록\s*앱|緑のアプリ|绿色的?(?:app|软件|軟體)|แอปสีเขียว|التطبيق\s+الاخضر`;
+const SAME_NAME = String.raw`名前(?:は|も)?(?:同じ|一緒)|(?:이름|아이디)(?:은|도)?\s*(?:똑같|같)|zelfde\s+(?:naam|nick|gebruikersnaam)|(?:same|identical)\s+(?:name|username|user\s?name|handle|pseudo|nick|id)|(?:mismo|igual)\s+(?:nombre|usuario|nick)|(?:mesmo|igual)\s+(?:nome|usuario|nick)|(?:meme|le\s+meme)\s+(?:pseudo|nom|identifiant)|gleich\p{L}*\s+(?:name|nick|username)|stesso\s+(?:nome|nick|username)|(?:nama|username|nick)\s+(?:yang\s+)?sama|pareho\p{L}*\s+(?:na\s+)?(?:pangalan|username)|ayni\s+(?:isim|ad|kullanici)|(?:ta\s+sama|taka\s+sama|ten\s+sam)\s+(?:nazwa|nick|nazwa\s+uzytkownika)|dezelfde\s+(?:naam|nick|gebruikersnaam)|cung\s+ten|(?:ник|имя|логин)\s+(?:такой\s+же|тот\s+же|одинаков\p{L}*)|(?:такой\s+же|тот\s+же)\s+(?:ник|логин|юзер)|같은\s*(?:이름|아이디|닉네임)|同じ(?:名前|ID|アカウント名)|(?:同名|一样的名字|一樣的名字|同样的名字|相同的名字|名字一样|用户名一样)|ชื่อ(?:เดียวกัน|เหมือนกัน)|نفس\s+(?:الاسم|اليوزر|المعرف)`;
+const NOT_HERE = String.raw`(?:(?:here|this\s+(?:chat|room|place))\s+(?:is|isnt|is\s+not)\s+(?:no\s+good|safe|private|secure|bad|being\s+watched|watched)|watched\s+here|hier\s+kan\s+het\s+niet|hier\s+mag\s+dat\s+niet|hier\s+ist\s+es\s+(?:unsicher|nicht\s+sicher)|aqui\s+no\s+es\s+seguro|di\s+sini\s+(?:gak|tidak|nggak)\s+aman|ここだと|这里不方便|這裡不方便|tu\s+nie\s+mozna|o\s+day\s+khong\s+an\s+toan|тут\s+нельзя|здесь\s+небезопасно|not\s+here|not\s+in\s+here|not\s+on\s+here|here\s+is\s+bad|this\s+chat\s+is\s+(?:bad|not\s+safe)|aqui\s+no|aca\s+no|aqui\s+nao|pas\s+ici|nicht\s+hier|qui\s+non|di\s+sini\s+(?:jangan|nggak|gak|tidak)|jangan\s+(?:di\s+)?sini|dito\s+hindi|hindi\s+dito|sini\s+tak|burada\s+degil|здесь\s+нельзя|не\s+(?:тут|здесь)|нельзя\s+здесь|여기서\s*(?:말고|는\s*안)|여기선|ここじゃ|ここでは(?:なく|ちょっと)|别在这|不在这|这里不|ที่นี่ไม่|ไม่ใช่ที่นี่|مو\s+هنا|مش\s+هنا|ليس\s+هنا|ما\s+ينفع\s+هنا|o\s+day\s+khong|khong\s+o\s+day|yahan\s+nahi|yaha\s+nahi|niet\s+hier|nie\s+tutaj)`;
+const CONTACT_VERB = String.raw`(?:add|find\s+me|hit\s+me|dm|text|message|msg|contact|reach|talk|chat|move|continue|follow\s+me|join\s+me|come|write|ping|manda\p{L}*|mensaje|mensagem|envia\p{L}*|ecri\p{L}*|escrib\p{L}*|schreib\p{L}*|scrivi\p{L}*|hablemos|hablar|fala\p{L}*|chama\p{L}*|pisz|пиши|найди|добавь|кинь|скинь|переходи|연락|말고|추가|追加|添加|加我|联系|聯繫|เพิ่ม|ทัก|คุย|ضيف\p{L}*|كلم\p{L}*|راسل\p{L}*)`;
+
+const PHRASE_PRE = /\u0e0a\u0e2d|\u0e17\u0e19\u0e19|\u0e40\u0e14\u0e22\u0e27|\u0e2d\u0e22\u0e48\u0e32|tyt|tak|hик|нельзя|нeльзя|тот|same|igual|mismo|mesmo|meme|gleich|stesso|sama|pareho|ayni|zelfde|dezelfde|cung|ник|имя|логин|такой|тот же|같은|同じ|名前|同名|一样|一樣|相同|ชื่อ|نفس|not here|here|aqui|aca|ici|hier|qui non|sini|dito|burada|здесь|тут|여기|ここ|这里|這裡|别在|不在|ที่นี่|هنا|o day|yahan|yaha|tutaj|green|blue|bird|ghost|verde|azul|vert|bleu|gruen|blau|yesil|mavi|xanh|зелен|син|жёлт|желт|녹색|초록|緑|绿|เขียว|الاخضر|watched|gespenst|geist|fantasm|fantome|hantu|привидени/iu;
 
 const RULES: Rule[] = [
   // Email.
@@ -344,6 +357,16 @@ const RULES: Rule[] = [
   // Private, without a platform name: "not here" next to "somewhere else" (grooming3.ts), a private group with its number.
   ...MOVE_RULES,
   rule('ask', ['f'], '(?:私密群|私人群|秘密群|内部群|內部群|小群|私群)[^\\n]{0,16}(?:群号|群號|群)\\s*[:：]?\\s*\\d{5,12}|(?:群号|群號)\\s*[:：]?\\s*\\d{5,12}', { verdict: 'hold' }),
+  // Round 4: euphemisms and nicknames for a platform ("the green app", "the app with the yellow ghost"), a "same name" or a "not here" next to a platform.
+  rule('ask', TEXT_VIEWS, '(?:' + SAME_NAME + ')[^\\n]{0,60}?(?:' + NOT_HERE + '|{S}|' + EUPH + ')|(?:' + NOT_HERE + '|{S}|' + EUPH + ')[^\\n]{0,60}?(?:' + SAME_NAME + ')', { pre: PHRASE_PRE }),
+  rule('ask', TEXT_VIEWS, '{S}[^\\n]{0,40}?(?:' + NOT_HERE + ')|(?:' + NOT_HERE + ')[^\\n]{0,40}?{S}', { pre: PHRASE_PRE }),
+  rule('ask', TEXT_VIEWS, '(?:' + CONTACT_VERB + ')[^\\n]{0,35}?(?:' + EUPH + ')|(?:' + EUPH + ')[^\\n]{0,35}?(?:' + CONTACT_VERB + '|handle|username|pseudo|usuario|there|same|nome|nom)', { pre: PHRASE_PRE }),
+  rule('ask', TEXT_VIEWS, '(?:' + EUPH + ')[^\\n]{0,40}?(?:' + NOT_HERE + ')|(?:' + NOT_HERE + ')[^\\n]{0,40}?(?:' + EUPH + ')', { pre: PHRASE_PRE }),
+  // A handle spelt with words ("luna punto ejemplo guion 22 en insta").
+  rule('handle', TEXT_VIEWS, '(?:{S}|{WS}|инст)[^\\n]{0,30}?\\p{L}{2,}\\s+(?:punto|dot|point|ponto|titik|punkt|punt|точка)\\s+\\p{L}{2,}|\\p{L}{2,}\\s+(?:punto|dot|point|ponto|titik|punkt|punt|точка)\\s+\\p{L}{2,}[^\\n]{0,30}?(?:{S}|{WS})'),
+  // A number in groups of five, and a number given in two messages ("my number is 555 014" then "2 and the rest is 77").
+  rule('phone', ['f', 'n'], '(?<![\\d.])[6-9]\\d{4}[ .-]\\d{5}(?!\\d)', { skip: notAPhone }),
+  rule('phone', ['f'], '(?:number|phone|num|nr|tel|cel|nomor|numero|mobile|whatsapp|call)[^\\n\\d]{0,20}\\d(?:[ .-]?\\d){4,}\\s*\\n+[^\\n\\d]{0,12}\\d(?:[ .-]?\\d)*'),
 ];
 
 class Views {
@@ -392,7 +415,7 @@ function merge(rules: readonly Rule[]): Rule[] {
       out.push(r);
       continue;
     }
-    const k = `${r.kind}|${r.verdict ?? ''}|${r.views.join('')}|${r.gate ? 'g' : ''}`;
+    const k = `${r.kind}|${r.verdict ?? ''}|${r.views.join('')}|${r.gate ? 'g' : ''}|${r.pre?.source ?? ''}`;
     const g = groups.get(k);
     if (g) g.push(r);
     else groups.set(k, [r]);
@@ -407,7 +430,7 @@ function merge(rules: readonly Rule[]): Rule[] {
       const parts: string[] = [];
       if (edged.length) parts.push(`{B}(?:${edged.map((r) => `(?:${r.src!.slice(3)})`).join('|')})`);
       for (const r of rest) parts.push(`(?:${r.src})`);
-      out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(parts.join('|')), ...(first.gate ? { gate: true } : {}) });
+      out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(parts.join('|')), ...(first.gate ? { gate: true } : {}), ...(first.pre ? { pre: first.pre } : {}) });
     }
   }
   return out;
@@ -435,6 +458,7 @@ function scan(text: string): ContactHit[] {
       // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
       if (read?.some((o) => o === v || o.text === v.text)) continue;
       if (r.gate && !views.hasPlatform(name)) continue;
+      if (r.pre && !r.pre.test(v.text)) continue;
       (read ??= []).push(v);
       for (const m of v.text.matchAll(r.re)) {
         if (!m[0] || r.skip?.(m, v)) continue;

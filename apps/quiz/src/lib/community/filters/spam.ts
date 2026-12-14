@@ -27,14 +27,17 @@ const RUN = /([^\s\p{Script=Hangul}])\1{9,}/gu;
 const REACTION = /^[\p{P}\p{S}\p{Extended_Pictographic}kwhxdlo5]$/iu;
 
 /** The same word or short phrase six times in a row (any script), a Hangul syllable or a block of digits or symbols that goes on. */
-export const SPAM_REPEAT = 6;
+export const SPAM_REPEAT = 5;
 const LAUGH_WORD = /^(?:ha|hah|haha|hahaha|hehe|hihi|huhu|lol|lmao|kk|kkk|kkkk|wk|wkwk|xd|ahah|jaja|jeje|haha+|hehe+|ㅋ+|ㅎ+|ㅠ+|ㅜ+|哈+|呵+|嘿+|草|笑|w+|5+|555+|www)$/iu;
-const SPACED_REPEAT = /(?<![\p{L}\p{N}])((?:[\p{L}\p{N}]+)(?:\s+[\p{L}\p{N}]+){0,3}?)(?:\s+\1){5,}(?![\p{L}\p{N}])/giu;
-const TIGHT_REPEAT = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{2,8}?)\1{5,}/gu;
+const SPACED_REPEAT = /(?<![\p{L}\p{N}])((?:[\p{L}\p{N}]+)(?:\s+[\p{L}\p{N}]+){0,3}?)(?:\s+\1){4,}(?![\p{L}\p{N}])/giu;
+const TIGHT_REPEAT = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{2,8}?)\1{4,}/gu;
 function findRepeat(text: string): FilterSpan | null {
   for (const m of text.matchAll(SPACED_REPEAT)) {
     const first = m[1]!.split(/\s+/)[0]!;
     if (LAUGH_WORD.test(m[1]!.trim()) || LAUGH_WORD.test(first) && !/\s/.test(m[1]!.trim())) continue;
+    // A short single word ("go go go go go") needs the old six; a longer word or a phrase counts at five.
+    const unit = m[1]!.trim();
+    if (!/\s/.test(unit) && unit.length < 3 && m[0].split(/\s+/).length < 6) continue;
     const start = m.index ?? 0;
     return { start, end: start + m[0].length, role: 'pattern' };
   }
