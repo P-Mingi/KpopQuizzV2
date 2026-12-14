@@ -1,4 +1,4 @@
-// CM-1b MOD4 and MOD5: the terms and privacy pages of the three sites. With NET_COMMUNITY off they are today's (old sentences present, no community block, Contact keeps its
+// CM-1b MOD4, MOD5 and CMB5: the terms and privacy pages of the three sites. The drafts need NET_COMMUNITY and NET_COMMUNITY_LEGAL; with either off they are today's (old sentences present, no community block, Contact keeps its
 // number); with it on they carry the community blocks, the replaced sentences are gone, and each site names itself.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,12 +17,13 @@ type Kind = 'terms' | 'privacy';
 
 const text = (html: string): string => html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
-async function page(site: SiteId, kind: Kind, community: boolean): Promise<{ html: string; plain: string }> {
+async function page(site: SiteId, kind: Kind, community: boolean, legal: boolean = community): Promise<{ html: string; plain: string }> {
   vi.resetModules();
   vi.unstubAllEnvs();
   if (site !== 'kpop') vi.stubEnv('NEXT_PUBLIC_SITE_ID', site);
   vi.stubEnv('NET_COMMUNITY', community ? '1' : '');
   vi.stubEnv('NEXT_PUBLIC_NET_COMMUNITY', community ? '1' : '');
+  vi.stubEnv('NET_COMMUNITY_LEGAL', legal ? '1' : '');
   let element: React.ReactElement;
   if (kind === 'terms') {
     if (site === 'kpop') element = (await import('@/app/(site)/terms/page')).default();
@@ -111,5 +112,33 @@ describe('privacy pages', () => {
       expect(plain).not.toContain('We do not ask your age.');
       expect(plain.indexOf(fill(COMMUNITY_PRIVACY_SECTIONS[3]!.heading, network))).toBeLessThan(plain.indexOf('Your rights'));
     });
+  }
+});
+
+describe('CM-1b CMB5: NET_COMMUNITY alone keeps today\'s texts, the drafts need NET_COMMUNITY_LEGAL too', () => {
+  for (const site of SITES) {
+    for (const kind of ['terms', 'privacy'] as const) {
+      it(`${site} ${kind}: NET_COMMUNITY=1 without NET_COMMUNITY_LEGAL is byte for byte the page with both off`, async () => {
+        const off = await page(site, kind, false);
+        const communityOnly = await page(site, kind, true, false);
+        expect(communityOnly.html).toBe(off.html);
+      });
+
+      it(`${site} ${kind}: NET_COMMUNITY_LEGAL alone (no NET_COMMUNITY) renders today's page`, async () => {
+        const off = await page(site, kind, false);
+        const legalOnly = await page(site, kind, false, true);
+        expect(legalOnly.html).toBe(off.html);
+      });
+
+      it(`${site} ${kind}: both flags render the drafts`, async () => {
+        const off = await page(site, kind, false);
+        const both = await page(site, kind, true, true);
+        expect(both.html).not.toBe(off.html);
+        const n = await names(site);
+        const network = site === 'kpop' ? n : { ...n, site: n.sites };
+        const first = kind === 'terms' ? COMMUNITY_TERMS_SECTIONS[0]!.heading : COMMUNITY_PRIVACY_SECTIONS[0]!.heading;
+        expect(both.plain).toContain(fill(first, network));
+      });
+    }
   }
 });

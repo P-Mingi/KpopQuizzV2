@@ -1,5 +1,5 @@
 import { CommunityLegalSections } from '@/components/community/legal/sections';
-import { communityOn } from '@/lib/community/flags';
+import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_MODERATION_SENTENCE } from '@/lib/community/legal/terms';
 import { REGISTRY } from '@/lib/site/registry';
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage(): React.ReactElement {
   // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and two sections join the page; off, the page is today's.
-  const community = communityOn();
+  const community = legalDraftsOn();
   const names = legalNamesFor(REGISTRY.kpop);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">

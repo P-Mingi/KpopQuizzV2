@@ -1,5 +1,5 @@
 // CM-1b MOD4: the terms text of the community, one module for the three sites (templates: names.ts). DRAFT for counsel: docs/community/LEGAL-DRAFTS.md holds every
-// paragraph below word for word, and a test fails if one is missing there. The pages show it only when communityOn() is true; with the flag off the pages are today's.
+// paragraph below word for word, and a test fails if one is missing there. The pages show it only when legalDraftsOn() is true (NET_COMMUNITY and NET_COMMUNITY_LEGAL); with the flag off the pages are today's.
 // Every statement says what the code does (sources in the report of lane CMC): the age screen (lib/community/age.ts, C01-core.sql cm_onboard), the notice and the appeal
 // (lib/community/server/notices.ts, C04-safety.sql cm_appeal and cm_appeal_decide), the public notice form (components/community/cm/safety/public-notice-form.tsx).
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { O1_FLAGS } from '@/lib/site/registry';
 
-import { chatOn, communityOn, communityPublicOn, emailOn, gifProvider, gifsOn, indexingOn, safetyMailOn } from './flags';
+import { chatOn, communityOn, communityPublicOn, emailOn, gifProvider, gifsOn, indexingOn, legalDraftsOn, safetyMailOn } from './flags';
 
 const COMMUNITY_FLAGS = ['NET_COMMUNITY', 'NEXT_PUBLIC_NET_COMMUNITY', 'NET_COMMUNITY_CHAT', 'NET_COMMUNITY_EMAIL', 'NET_COMMUNITY_INDEXING', 'NET_COMMUNITY_GIFS', 'NET_COMMUNITY_GIF_PROVIDER'];
 
@@ -39,6 +39,14 @@ describe('community flags', () => {
     expect(safetyMailOn({ env: { NET_COMMUNITY: '1' } })).toBe(true);
     expect(emailOn({ env: { NET_COMMUNITY: '1' } })).toBe(false);
     expect([safetyMailOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_EMAIL: '1' } }), emailOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_EMAIL: '1' } })]).toEqual([true, true]);
+  });
+
+  it('CM-1b CMB5: the legal drafts need NET_COMMUNITY and NET_COMMUNITY_LEGAL', () => {
+    expect(legalDraftsOn({ env: {} })).toBe(false);
+    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1' } })).toBe(false);
+    expect(legalDraftsOn({ env: { NET_COMMUNITY_LEGAL: '1' } })).toBe(false);
+    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '0' } })).toBe(false);
+    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '1' } })).toBe(true);
   });
 
   it('GIFs need a valid provider; the public twin is independent', () => {

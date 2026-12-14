@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
-import { communityOn } from '@/lib/community/flags';
+import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS } from '@/lib/community/legal/terms';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
@@ -59,7 +59,7 @@ export function HubTerms(): React.ReactElement {
   // CARDS-UPGRADE-1 (NET_CARDS_INVITES): the invite link and its page. Off, the text is today's.
   const invites = upgradeFlags().invites;
   // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and two sections join the page; off, the page is today's.
-  const community = communityOn();
+  const community = legalDraftsOn();
   const names = legalNamesFor(SITE);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">

@@ -1,5 +1,5 @@
 // CM-1b MOD4 and MOD5: the privacy text of the community, one module for the three sites (templates: names.ts). DRAFT for counsel: docs/community/LEGAL-DRAFTS.md holds every
-// paragraph below word for word, and a test fails if one is missing there. The pages show it only when communityOn() is true; with the flag off the pages are today's.
+// paragraph below word for word, and a test fails if one is missing there. The pages show it only when legalDraftsOn() is true (NET_COMMUNITY and NET_COMMUNITY_LEGAL); with the flag off the pages are today's.
 // Every duration is read from the SQL of docs/pending-migrations/community (the source file and line of each one is in the report of lane CMC):
 //   messages 365 days and edit histories 30 days: C05-growth.sql cm_daily; hidden text of messages, posts and comments 183 days (wipe_at): C04-safety.sql cm_mod_apply and C05-growth.sql cm_daily, with the open appeal and legal hold exceptions; notifier name, email and ip_hash 365 days after closing: C05-growth.sql cm_daily;
 //   reports, sanctions, appeals, moderation log, filter records, counters, requests, applications: C05-growth.sql cm_daily; deletion: C07-deletion.sql and lib/passport/deletion/policy.ts.

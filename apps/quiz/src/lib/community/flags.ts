@@ -13,6 +13,8 @@
 //   NET_COMMUNITY_INDEXING      server  eligible featured posts are index, follow, in the sitemap (needs NET_COMMUNITY).
 //   NET_COMMUNITY_GIFS          server  the GIF button, picker, three GIF routes and GIF writes (needs NET_COMMUNITY and a provider).
 //   NET_COMMUNITY_GIF_PROVIDER  server  `klipy` or `fixture`; unset or anything else: GIFs act as off.
+//   NET_COMMUNITY_LEGAL         server  the community legal drafts (terms, privacy, hub legal pages) replace today's texts (needs NET_COMMUNITY). The
+//                                       owner sets it only after counsel has validated the drafts (CM-1b CMB5). NET_COMMUNITY alone keeps today's texts.
 //
 // Public flags are read with the full `process.env.NAME` so Next inlines them in client code.
 
@@ -22,6 +24,7 @@ import type { GifProvider } from './types';
 
 interface Env {
   readonly NET_COMMUNITY?: string | undefined;
+  readonly NET_COMMUNITY_LEGAL?: string | undefined;
   readonly NEXT_PUBLIC_NET_COMMUNITY?: string | undefined;
   readonly NET_COMMUNITY_CHAT?: string | undefined;
   readonly NET_COMMUNITY_EMAIL?: string | undefined;
@@ -49,6 +52,7 @@ function envOf(ctx: CommunityFlagCtx | undefined): Env {
       NET_COMMUNITY_INDEXING: process.env.NET_COMMUNITY_INDEXING,
       NET_COMMUNITY_GIFS: process.env.NET_COMMUNITY_GIFS,
       NET_COMMUNITY_GIF_PROVIDER: process.env.NET_COMMUNITY_GIF_PROVIDER,
+      NET_COMMUNITY_LEGAL: process.env.NET_COMMUNITY_LEGAL,
       VERCEL_ENV: process.env.VERCEL_ENV,
       NODE_ENV: process.env.NODE_ENV,
       NET_COMMUNITY_ALLOW_FIXTURE: process.env.NET_COMMUNITY_ALLOW_FIXTURE,
@@ -59,6 +63,14 @@ function envOf(ctx: CommunityFlagCtx | undefined): Env {
 /** The guard of every new community page, `/api/community/*` route and cron: NET_COMMUNITY on. */
 export function communityOn(ctx?: CommunityFlagCtx): boolean {
   return flagOn(envOf(ctx).NET_COMMUNITY);
+}
+
+/**
+ * The community legal drafts (terms, privacy, hub legal pages, lib/community/legal) replace today's texts only when this is on: NET_COMMUNITY and the
+ * dedicated NET_COMMUNITY_LEGAL, set by the owner after counsel (CM-1b CMB5). NET_COMMUNITY alone keeps the texts of today.
+ */
+export function legalDraftsOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_LEGAL);
 }
 
 /** The public twin: client islands, the nav mention dot, the entry points. Inlined at build, so it needs a redeploy. */

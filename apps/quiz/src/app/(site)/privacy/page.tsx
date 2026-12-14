@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CommunityLegalSections } from '@/components/community/legal/sections';
-import { communityOn } from '@/lib/community/flags';
+import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
 import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from '@/lib/community/legal/privacy';
 import { KPOP_ADS_PRIVACY } from '@/lib/privacy/kpop-ads-privacy';
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage(): React.ReactElement {
   // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and four sections join the page; off, the page is today's.
-  const community = communityOn();
+  const community = legalDraftsOn();
   const names = legalNamesFor(REGISTRY.kpop);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
