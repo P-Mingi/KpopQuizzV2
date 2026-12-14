@@ -238,6 +238,11 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-xpline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 32px; font-size: 15px; font-weight: 500; line-height: 1.6; text-align: center; }
 .p4-xpline > .ux-ico { color: var(--ux-ok); }
 .p4-xpline .ux-lnk { font-size: 15px; }
+/* UX-1 W15 (prototype D): the failed save, with Retry: a 32 px ghost button whose touch area is 44 px */
+.p4-xpline > .ux-ico.p4-xp-warn { width: 18px; height: 18px; color: var(--ux-no); stroke-width: 2; }
+.p4-xpline .p4-retry { position: relative; height: 32px; } /* 32 px on touch too (kit a0.css:703 makes it 40): the ::before gives 44 */
+.p4-xpline .p4-retry::before { content: ""; position: absolute; inset: -6px -2px; }
+.p4-xpline .p4-retry .ux-ico { width: 14px; height: 14px; stroke-width: 2; }
 .p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.6; margin-top: 16px; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */

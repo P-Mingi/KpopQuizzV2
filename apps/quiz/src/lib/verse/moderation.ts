@@ -37,6 +37,17 @@ export async function underRateCap(table: string, userCol: string, userId: strin
   return (count ?? 0) < max;
 }
 
+/** UX-1 W15: seconds until a user over the cap is under it again, for a 429's Retry-After: the max-th newest row in the
+ *  window leaves it then (the count falls to max - 1). At least 60; the whole window when the rows cannot be read. */
+export async function rateCapRetryAfter(table: string, userCol: string, userId: string, windowSec: number, max: number, now: number = Date.now()): Promise<number> {
+  const db = createServiceRoleClient();
+  const since = new Date(now - windowSec * 1000).toISOString();
+  const { data } = await db.from(table).select('created_at').eq(userCol, userId).gte('created_at', since).order('created_at', { ascending: false }).range(max - 1, max - 1);
+  const at = Date.parse(String((data as { created_at?: string }[] | null)?.[0]?.created_at ?? ''));
+  if (!Number.isFinite(at)) return windowSec;
+  return Math.max(60, Math.ceil((at + windowSec * 1000 - now) / 1000));
+}
+
 /** True if the user is BLOCKED in this space (space_members.status = 'blocked').
  * A blocked member may not post threads, comments or replies; a non-member (no
  * row) still may. Called on every write surface so block state is enforced, not

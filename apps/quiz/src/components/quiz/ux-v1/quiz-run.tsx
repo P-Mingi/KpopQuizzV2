@@ -54,6 +54,8 @@ export interface RunExtras {
   firstPlay?: boolean;
   /** KQ1-05: the route refused this play with 429, so nothing was saved and the results say so. */
   refused?: boolean;
+  /** UX-1 W15: the XP of a save that went through on Retry (the result phase keeps the 0 of the failed save). */
+  xp?: number;
 }
 
 interface LastRun {
@@ -111,6 +113,10 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const perQ = useRef<number[]>([]);
   // one save per run, even when Enter and a click land in the same tick
   const savingRef = useRef(false);
+  // UX-1 W15: the play of the last finish, kept so the score line's Retry sends the same one again (the result is in memory).
+  const lastPlay = useRef<{ payload: ReturnType<typeof playPayload>; relaxed: boolean } | null>(null);
+  const [retryable, setRetryable] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const runRelaxed = useRef(false);
   const runChallenge = useRef<LoadedChallenge | null>(null);
   // the analytics mode of the run on screen (one game_start and one game_complete per run)
@@ -328,6 +334,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       anonId: getAnonId(),
       relaxed: relaxedRun,
     });
+    lastPlay.current = { payload, relaxed: relaxedRun };
     let percentile: number | null = null;
     let passRate: number | null = null;
     let xpEarned = 0;
@@ -369,6 +376,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const outcome = ch ? challengeOutcome(state.score, ch) : null;
     const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
     setExtras(ex);
+    setRetryable(!saved && !refused);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
     setSaving(false);
     savingRef.current = false;
@@ -415,6 +423,43 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     if (dailyPending) await dailyPending;
     refreshUxMe();
   }, [state, quiz.id, toast, announce, signedIn]);
+
+  // UX-1 W15 (prototype D): Retry on "We could not save your score." sends the kept play again. The route has no run id, so
+  // a Retry after a save that was written but whose answer was lost records the play twice; the XP cannot double (play XP
+  // is for the first completion only, route.ts L1 anti-farm).
+  const retrySave = useCallback(async () => {
+    const kept = lastPlay.current;
+    if (!kept || savingRef.current) return;
+    savingRef.current = true;
+    setRetrying(true);
+    try {
+      const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kept.payload),
+      });
+      if (res.ok) {
+        const d = (await res.json()) as { play_id?: string | null; xp_earned?: number };
+        const playId = d.play_id ?? null;
+        setRetryable(false);
+        setExtras((e) => {
+          const ex: RunExtras = { ...e, playId, saved: true, xp: d.xp_earned ?? 0 };
+          const last = readLastRun(quiz.id);
+          if (last) saveLastRun({ ...last, extras: ex });
+          return ex;
+        });
+        if (kept.relaxed && playId) {
+          void fetch(`${BASE_PATH}/api/ux-v1/p4/relaxed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playId }) }).catch(() => {});
+        }
+        refreshUxMe();
+      } else if (isSlowDown(res.status)) {
+        setRetryable(false);
+        setExtras((e) => ({ ...e, refused: true }));
+      }
+    } catch { /* still not saved: the line keeps its Retry */ }
+    setRetrying(false);
+    savingRef.current = false;
+  }, [quiz.id]);
 
   const next = useCallback(() => {
     if (state.phase !== 'answered') return;
@@ -630,6 +675,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             extras={extras}
             signedIn={signedIn}
             claimed={claimed}
+            onRetrySave={retryable ? () => { void retrySave(); } : undefined}
+            retrying={retrying}
             onShare={openResultShare}
             onPlayAgain={playAgain}
             onRank={setRank}

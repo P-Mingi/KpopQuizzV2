@@ -89,7 +89,7 @@ function useCountUp(to: number, ms: number): number {
  * Like, Keep playing, comments folded, Report. Every number comes from the finished
  * run and the quiz played.
  */
-export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, onPlayAgain, onRank, pendingComment }: {
+export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, onPlayAgain, onRank, pendingComment, onRetrySave, retrying }: {
   quiz: P4RunQuiz;
   result: Result;
   extras: RunExtras;
@@ -101,6 +101,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   onRank: (r: { rank: number; total: number } | null) => void;
   /** the comment action kept by the sign-in sheet (16.6), for the comments below */
   pendingComment: P4CommentResume | null;
+  /** UX-1 W15: sends the failed save again (absent once saved, refused, or on a run restored from storage) */
+  onRetrySave?: (() => void) | undefined;
+  retrying?: boolean | undefined;
 }): React.ReactElement {
   const max = maxScoreFor(result.quizType, result.totalQuestions);
   const pct = max > 0 ? Math.round((result.score / max) * 100) : 0;
@@ -229,8 +232,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       <div className="p4-xpline" data-testid="p4-xpline">
         {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
           extras.saved || claimed ? (
-            <><Icon name="check" /><span>{result.xpEarned > 0 ? <b>+{result.xpEarned} XP</b> : <b>Saved to your passport</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
-          ) : <span className="ux-muted">Your score could not be saved this time.</span>
+            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>+{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your passport</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
+          ) : (
+            // UX-1 W15 (prototype D): the failed save says so and offers Retry (32 px, 44 px touch area)
+            <>
+              <Icon name="alert" className="p4-xp-warn" />
+              <span>We could not save your score.</span>
+              {onRetrySave ? (
+                <button type="button" className="ux-btn ux-btn-ghost ux-btn-sm p4-retry" disabled={retrying} aria-busy={retrying || undefined} onClick={onRetrySave}>
+                  <Icon name="redo" size={14} />Retry
+                </button>
+              ) : null}
+            </>
+          )
         ) : signedIn === false ? (
           <>
             <span>Save your <b>{result.score}/{max}</b> and start a streak.</span>{' '}

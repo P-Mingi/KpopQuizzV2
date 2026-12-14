@@ -100,7 +100,7 @@ describe('sign-in resume payload', () => {
 
 describe('writeError', () => {
   it('says what happened', () => {
-    expect(writeError('like', 503)).toBe('Hearts open soon.');
+    expect(writeError('like', 503)).toBe('Likes are coming soon.');
     expect(writeError('reply', 503)).toBe('Replies open soon.');
     expect(writeError('reply', 429)).toBe('You are replying fast. Try again in a minute.');
     expect(writeError('reply', 400, 'too_long')).toBe('That reply is too long.');
