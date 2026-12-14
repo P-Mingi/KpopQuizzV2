@@ -1,12 +1,14 @@
 // ADS-READY-1 part B: the side ad test of kpopquiz.org, the pure part (no React, no window, no network). One display unit of 300 x 600 in the right gutter
 // of a quiz, shown once per visit at the 2nd distinct quiz, to half of the eligible visits (an A/B test of what an ad does to the players). Never the
-// 1st quiz, never from the 3rd quiz on, never on a phone, never to a robot, an admin, a Team account or a visitor of the consent regions (phase 1).
+// 1st quiz, never from the 3rd quiz on, never on a phone, never to a robot, an admin, a Team account or (unless NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on) a visitor of the consent regions.
 //
 // Built on the exported helpers of lib/cards/ads.ts and lib/site/adsense.ts, which it never changes: the hub's behaviour and tests stay as they are.
 // Both flags are build or runtime switches read here:
 //   NET_QUIZ_SIDE_AD (server, runtime)             0 or unset: the route answers 404, so nobody new is eligible. Takes effect at the next deployment (a redeploy), not at once;
 //                                                a tab already holding a yes keeps it until its visit ends.
 //   NEXT_PUBLIC_NET_QUIZ_SIDE_AD (build)           unset: the code of the test is not in the next build.
+//   NET_QUIZ_SIDE_AD_CONSENT_REGIONS (server, runtime) off by default (owner decision of 2026-12-14, ads in all countries): 1 or true makes the consent regions
+//                                                (EEA, UK, Switzerland, unknown country) eligible, behind Google's consent message (TCF), the hub's path.
 // On kpopquiz.org the ad script pushes ONE thing, the unit of the rail: never the page-level ads call, never any call at page level (a test reads the sources).
 import { AD_SCRIPT_BASE, ATTR_NPA_UNKNOWN, SLOT_RE, consentRequired, normalizeCountry } from '@/lib/cards/ads';
 import { parseAdsenseAccount } from '@/lib/site/adsense';
@@ -104,6 +106,7 @@ export function sideAdConfig(env: SideAdPublicEnv): SideAdConfig {
 export interface SideAdServerEnv {
   NET_QUIZ_SIDE_AD?: string | undefined;
   NEXT_PUBLIC_NET_QUIZ_SIDE_AD?: string | undefined;
+  NET_QUIZ_SIDE_AD_CONSENT_REGIONS?: string | undefined;
 }
 
 /** The route answers only when both flags are on and this is the kpopquiz.org build: otherwise a 404, and nobody is eligible. */
@@ -116,11 +119,11 @@ export interface SideEligibility {
   region: SideAdRegion;
 }
 
-/** An unknown country counts as a consent region (consentRequired). Eligible: never an admin or a Team account; a consent region (and an unknown country) never. */
-export function decideSideEligibility(_env: SideAdServerEnv, countryHeader: string | null | undefined, who: { admin: boolean; team: boolean }): SideEligibility {
+/** An unknown country counts as a consent region (consentRequired). Eligible: never an admin or a Team account; a consent region (and an unknown country) only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on. */
+export function decideSideEligibility(env: SideAdServerEnv, countryHeader: string | null | undefined, who: { admin: boolean; team: boolean }): SideEligibility {
   const region: SideAdRegion = consentRequired(normalizeCountry(countryHeader)) ? 'consent' : 'other';
   if (who.admin || who.team) return { eligible: false, region };
-  return { eligible: region === 'other', region };
+  return { eligible: region === 'other' || on(env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS), region };
 }
 
 /** The shape of the answer, checked by the client before it trusts it. */

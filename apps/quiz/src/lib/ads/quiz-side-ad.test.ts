@@ -67,19 +67,18 @@ describe('the server decision', () => {
   it('a country outside the consent regions is eligible, region other', () => {
     for (const c of ['US', 'us', 'KR', 'BR', 'JP']) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: true, region: 'other' });
   });
-  it('every consent country, an unknown or a malformed country is a consent region and not eligible while phase 2 is off', () => {
+  it('every consent country, an unknown or a malformed country is a consent region and not eligible while NET_QUIZ_SIDE_AD_CONSENT_REGIONS is off', () => {
     for (const c of CONSENT_COUNTRIES) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: false, region: 'consent' });
     for (const c of [null, undefined, '', 'XX1', 'a', '??']) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: false, region: 'consent' });
   });
-  it('there is no phase 2 here: QUIZ_SIDE_AD_CONSENT_REGIONS is not read by this code', () => {
-    const src = readFileSync(new URL('./quiz-side-ad.ts', import.meta.url), 'utf8');
-    expect(src).not.toContain('QUIZ_SIDE_AD_CONSENT_REGIONS');
-    const withVar = { ...ON, QUIZ_SIDE_AD_CONSENT_REGIONS: '1' } as typeof ON;
-    expect(decideSideEligibility(withVar, 'FR', { admin: false, team: false }).eligible).toBe(false);
-    expect(decideSideEligibility(withVar, null, { admin: false, team: false }).eligible).toBe(false);
+  it('NET_QUIZ_SIDE_AD_CONSENT_REGIONS (1 or true) makes the consent regions eligible, still region consent', () => {
+    const flagOn = { ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '1' };
+    expect(decideSideEligibility(flagOn, 'FR', { admin: false, team: false })).toEqual({ eligible: true, region: 'consent' });
+    expect(decideSideEligibility(flagOn, null, { admin: false, team: false })).toEqual({ eligible: true, region: 'consent' });
+    expect(decideSideEligibility({ ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '0' }, 'FR', { admin: false, team: false }).eligible).toBe(false);
   });
-  it('an admin and a Team account are never eligible, in any region', () => {
-    for (const env of [ON]) for (const c of ['US', 'FR', null]) {
+  it('an admin and a Team account are never eligible, in any region, flag on or off', () => {
+    for (const env of [ON, { ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '1' }]) for (const c of ['US', 'FR', null]) {
       expect(decideSideEligibility(env, c, { admin: true, team: false }).eligible).toBe(false);
       expect(decideSideEligibility(env, c, { admin: false, team: true }).eligible).toBe(false);
     }
