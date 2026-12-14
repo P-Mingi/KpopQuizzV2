@@ -116,9 +116,10 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, paused = false
   else if (hasTimer && left <= 8) ringCls += ' is-warn';
   const offset = hasTimer && timerTotal > 0 ? CIRC * (1 - left / timerTotal) : 0;
 
+  // UX-1 Q6: is-pick marks the player's own answer (only a right pick pops; the right answer shown after a miss does not)
   const stateOf = (i: number): string => {
     if (!answered) return '';
-    if (i === correctIdx) return ' is-ok';
+    if (i === correctIdx) return i === selected ? ' is-ok is-pick' : ' is-ok';
     if (i === selected) return ' is-no';
     return ' is-rest';
   };
@@ -145,7 +146,13 @@ export function P4Game({ quiz, state, challenge, relaxed, saving, paused = false
           {streak >= 3 ? <span className="p4-inrow" key={streak}><Icon name="flame" />{streak} in a row</span> : null}
           {state.quizType === 'guess_from_clues'
             ? <span className="p4-gscore"><span>{state.score}</span> <small>pts</small></span>
-            : <span className="p4-gscore"><span>{state.score}</span><small>/{state.questionIndex + (answered ? 1 : 0)}</small><span className="ux-sr"> correct</span></span>}
+            : (
+              <span className="p4-gscore">
+                <span className={`p4-gn${answered && state.isCorrect ? ' is-bump' : ''}`}>{state.score}</span><small>/{state.questionIndex + (answered ? 1 : 0)}</small><span className="ux-sr"> correct</span>
+                {/* UX-1 Q6: "+1" rises from the counter on a right answer */}
+                {answered && state.isCorrect ? <span className="p4-plus1" aria-hidden="true">+1</span> : null}
+              </span>
+            )}
           <button type="button" className="ux-ib" onClick={toggleSound} aria-label={sound ? 'Sound on' : 'Sound off'} aria-pressed={!sound}>
             <Icon name={sound ? 'vol' : 'mute'} />
           </button>

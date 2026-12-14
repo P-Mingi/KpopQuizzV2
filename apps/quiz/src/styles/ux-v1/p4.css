@@ -128,7 +128,14 @@
 .p4-segs span.is-ok { background: var(--ux-ok); }
 .p4-segs span.is-no { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ux-no); }
 .p4-segs span.is-cur { background: var(--ux-ink); }
-.p4-gscore { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.6; }
+.p4-gscore { position: relative; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.6; }
+/* UX-1 Q6 (prototype A .plus1, .bump): a right answer sends a "+1" (13/600, green) up 24 px in 600 ms from the counter, which
+   swells to 1.15 in 180 ms */
+.p4-gscore .p4-gn { display: inline-block; }
+.p4-gscore .p4-gn.is-bump { animation: p4-bump .18s ease-out; }
+.p4-plus1 { position: absolute; left: 0; top: -2px; font-size: 13px; font-weight: 600; line-height: 1.6; color: var(--ux-ok); pointer-events: none; animation: p4-rise .6s ease-out forwards; z-index: 3; }
+@keyframes p4-bump { 50% { transform: scale(1.15); } }
+@keyframes p4-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
 .p4-gscore small { color: var(--ux-muted); font-weight: 500; font-size: 13px; }
 .p4-inrow { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; animation: ux-popin .3s var(--ux-spring); }
 .p4-inrow .ux-ico { width: 14px; height: 14px; }
@@ -181,9 +188,14 @@
 .p4-cluebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 14px; color: var(--ux-muted); flex-wrap: wrap; }
 
 .p4-answers { display: flex; flex-direction: column; gap: 12px; }
-.p4-ans { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px; border: 1px solid var(--ux-edge); border-radius: 12px; background: var(--ux-raised); color: var(--ux-ink); font-size: 16px; font-weight: 500; line-height: 1.35; text-align: left; transition: border-color .15s, background .15s, transform .15s var(--ux-ease); animation: p4-fadeup .35s var(--ux-ease) both; }
+/* UX-1 Q6 (prototype A): the finger counts from the first contact (pressed: .97 in 60 ms, pink edge); the right pick pops to
+   1.06 and back in 280 ms on the mockup's spring cubic-bezier(.34,1.56,.64,1) (kit --ux-spring is .34,1.4,.64,1) with a
+   green halo that fades in 400 ms; a wrong pick shakes 6 px in 300 ms; the same on the photo tiles. The right answer shown
+   after a wrong pick takes its colour without moving. Hover only where there is one (hover: hover). */
+.p4-ans { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px; border: 1px solid var(--ux-edge); border-radius: 12px; background: var(--ux-raised); color: var(--ux-ink); font-size: 16px; font-weight: 500; line-height: 1.35; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s var(--ux-ease), border-color .15s, background .15s; animation: p4-fadeup .35s var(--ux-ease) both; }
 .p4-ans:nth-child(2) { animation-delay: .04s; } .p4-ans:nth-child(3) { animation-delay: .08s; } .p4-ans:nth-child(4) { animation-delay: .12s; }
-.p4-ans:hover:not(:disabled) { border-color: var(--ux-input); background: var(--ux-surface); }
+@media (hover: hover) { .p4-ans:hover:not(:disabled) { border-color: var(--ux-input); background: var(--ux-surface); } }
+.p4-ans:active:not(:disabled) { transform: scale(.97); border-color: var(--ux-pink); box-shadow: inset 0 0 0 1px var(--ux-pink); transition-duration: 60ms; }
 .p4-ans:disabled { cursor: default; }
 .p4-ans .p4-k { width: 28px; height: 28px; border-radius: 8px; background: var(--ux-surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ux-muted); flex: 0 0 auto; }
 .p4-ans .p4-k .p4-t { display: none; }
@@ -193,22 +205,29 @@ html[data-kq-nokeys] .p4-ans .p4-k .p4-d { display: none; }
 html[data-kq-nokeys] .p4-ans .p4-k .p4-t { display: inline; }
 .p4-ans .p4-lab { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .p4-ans .p4-lab .ux-ico { width: 16px; height: 16px; }
-.p4-ans.is-ok { border-color: var(--ux-ok); background: var(--ux-ok-soft); animation: p4-okp .5s var(--ux-ease); }
+.p4-ans.is-ok { border-color: var(--ux-ok); background: var(--ux-ok-soft); }
+.p4-ans.is-ok.is-pick { animation: p4-okpop .28s cubic-bezier(.34, 1.56, .64, 1), p4-halo .4s ease-out; }
 .p4-ans.is-ok .p4-k { background: var(--ux-ok); color: var(--ux-on-ok); }
 .p4-ans.is-ok .p4-lab { color: var(--ux-ok); }
-.p4-ans.is-no { border-color: var(--ux-no); background: var(--ux-no-soft); animation: p4-shake .42s var(--ux-ease); }
+.p4-ans.is-no { border-color: var(--ux-no); background: var(--ux-no-soft); animation: p4-shake6 .3s var(--ux-ease); }
 .p4-ans.is-no .p4-k { background: var(--ux-no); color: var(--ux-on-ok); }
 .p4-ans.is-no .p4-lab { color: var(--ux-no); }
 .p4-ans.is-rest { color: var(--ux-muted); animation: none; }
 @keyframes p4-fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes p4-okp { 0% { transform: scale(1); } 35% { transform: scale(1.015); } 100% { transform: scale(1); } }
-@keyframes p4-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes p4-okpop { 0% { transform: scale(1); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes p4-halo { 0% { box-shadow: 0 0 0 0 rgba(37, 117, 71, .4); } 35% { box-shadow: 0 0 0 6px rgba(37, 117, 71, .25); } 100% { box-shadow: 0 0 0 6px rgba(37, 117, 71, 0); } }
+@keyframes p4-shake6 { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 
 /* intruder (find the odd one out): 2 x 2 photo answers, same states */
 .p4-igrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.p4-ians { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 2px solid var(--ux-line); background: var(--ux-surface); transition: border-color .15s, opacity .15s, transform .15s var(--ux-ease); animation: p4-fadeup .35s var(--ux-ease) both; }
+/* UX-1 Q6 (prototype A .tile): the edge is a ring drawn over the photo (2 px line at rest, 3 px pink pressed, green right,
+   red wrong); the tiles left out after the verdict go to .4 and a .6 grey. */
+.p4-ians { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 0; padding: 0; background: var(--ux-surface); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s var(--ux-ease), opacity .15s, filter .15s; animation: p4-fadeup .35s var(--ux-ease) both; }
+.p4-ians::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--ux-line); pointer-events: none; transition: box-shadow .15s; }
 .p4-ians img { width: 100%; height: 100%; object-fit: cover; }
-.p4-ians:hover:not(:disabled) { border-color: var(--ux-input); }
+@media (hover: hover) { .p4-ians:hover:not(:disabled)::after { box-shadow: inset 0 0 0 2px var(--ux-input); } }
+.p4-ians:active:not(:disabled) { transform: scale(.97); transition-duration: 60ms; }
+.p4-ians:active:not(:disabled)::after { box-shadow: inset 0 0 0 3px var(--ux-pink); }
 .p4-ians .p4-il { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 10px 8px; background: linear-gradient(0deg, rgba(0, 0, 0, .66), rgba(0, 0, 0, 0)); color: #fff; font-size: 14px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 8px; }
 .p4-ians .p4-il .p4-k { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 12px; }
 .p4-ians .p4-il .p4-k .p4-t { display: none; }
@@ -216,11 +235,13 @@ html[data-kq-nokeys] .p4-ans .p4-k .p4-t { display: inline; }
 html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-d { display: none; }
 html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-ians .p4-il .p4-lab { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
-.p4-ians.is-ok { border-color: var(--ux-ok); }
-.p4-ians.is-no { border-color: var(--ux-no); }
+.p4-ians.is-ok::after { box-shadow: inset 0 0 0 3px var(--ux-ok); }
+.p4-ians.is-no::after { box-shadow: inset 0 0 0 3px var(--ux-no); }
+.p4-ians.is-ok.is-pick { animation: p4-okpop .28s cubic-bezier(.34, 1.56, .64, 1), p4-halo .4s ease-out; }
+.p4-ians.is-no { animation: p4-shake6 .3s var(--ux-ease); }
 .p4-ians.is-ok .p4-il { background: linear-gradient(0deg, rgba(37, 117, 71, .92), rgba(37, 117, 71, 0)); }
 .p4-ians.is-no .p4-il { background: linear-gradient(0deg, rgba(184, 58, 52, .92), rgba(184, 58, 52, 0)); }
-.p4-ians.is-rest { opacity: .55; animation: none; }
+.p4-ians.is-rest { opacity: .4; filter: grayscale(.6); animation: none; }
 
 .p4-fact { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--ux-surface); border-radius: 16px; animation: p4-fadeup .35s var(--ux-ease) both; }
 .p4-fact > .ux-ico { color: var(--ux-bulb); fill: var(--ux-bulb-fill); margin-top: 2px; }
@@ -368,6 +389,11 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
      takes its colour and its "Correct" / "Your pick" at once. Players without the setting keep the motion. */
   .p4-ans, .p4-ians { animation: none !important; }
   .p4-tring .p4-fg { transition: none; }
+  /* UX-1 Q6: no scale on press, no swell of the counter; the "+1" shows without moving */
+  .p4-ans, .p4-ians { transition: none !important; }
+  .p4-ans:active:not(:disabled), .p4-ians:active:not(:disabled) { transform: none; }
+  .p4-gscore .p4-gn.is-bump { animation: none; }
+  .p4-plus1 { animation: none; opacity: 1; transform: none; }
 }
 
 /* Audit 01 P1-5 / P0-3: the daily ending and the "Quiz of the day" row of Keep playing. */
