@@ -1300,6 +1300,7 @@
    "lib/db/queries/groups.ts",
    "lib/db/queries/trivia.ts",
    "lib/error-handling.ts",
+   "lib/groups/sort-key.ts",
    "lib/hubs/topics.ts",
    "lib/name-all/roster.ts",
    "lib/name-all/round.ts",
