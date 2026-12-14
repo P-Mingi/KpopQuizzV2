@@ -403,6 +403,8 @@ export interface AppealFacts {
  *  global admin or the owner, against a global admin to the owner. A probation moderator never decides. */
 export function canDecideAppeal(f: AppealFacts): boolean {
   if (f.deciderIsActor && !(f.ownerDecision === true && f.deciderRole === 'owner')) return false;
+  // CM-1b CMB8: an appeal against a decision of the owner is decided by the owner alone (the SQL answers not_assigned to anyone else), so no one else is offered it.
+  if (f.ownerDecision === true || f.actorRole === 'owner') return f.deciderRole === 'owner';
   const p = STAFF_POWER[f.deciderRole];
   if (!can(f.deciderRole, 'decide_appeal').allowed) return false;
   if (p < (ACTION_POWER[f.actionKind] ?? STAFF_POWER.moderator)) return false;
