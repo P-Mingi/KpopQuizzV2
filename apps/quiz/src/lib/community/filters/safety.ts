@@ -4,6 +4,7 @@
 // The engine then drops the hits that only name the danger (a contact ask, a doxxing or scam word, a kys). It never drops a real value
 // (a phone number, an email, a handle, a link) and it never applies when the text asks something of "me".
 
+import { foldLookalikes } from './confusables';
 import { fold } from './normalise';
 import { squash } from './grooming';
 
@@ -70,4 +71,52 @@ export function isCondemnation(text: string): boolean {
   if (new RegExp(GENERAL, 'iu').test(q)) return true;
   if (new RegExp(REPORTER + String.raw`[^.!?\n]{0,70}?` + SAID, 'iu').test(q)) return true;
   return QUOTED.test(text) && new RegExp(SAID, 'iu').test(q);
+}
+
+// AUTOMOD-1b round 5: five more shapes that name the danger without doing it. Each is a small marker list in the 20 languages, read on the same
+// squashed view as the advice above; the engine drops only the hits that the shape explains, never a real value (a number, a handle, a link).
+const lower = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
+const mk = (src: string): RegExp => new RegExp(lower(src), 'iu');
+
+// 1. A warning to the room: the danger is a red flag, a scam, a groomer, said about "someone".
+const WARNING = mk(String.raw`(?:위험한\s*(?:신호|징후)|危険なサイン|危ないサイン|la\s+canh\s+bao|mauvais\s+signe|signe\s+inquietant|bad\s+sign|block\s+and\s+report|report\s+and\s+block|red\s+flags?|warning\s+signs?|danger\s+signs?|grooming\s+you|is\s+grooming|thats\s+grooming|thats\s+a\s+scam|its\s+a\s+scam|is\s+a\s+scam|are\s+scams?|scammers?|tanda\s+bahaya|tanda\s+amaran|itu\s+penipuan|ini\s+penipuan|senal\s+de\s+alerta|senal\s+de\s+peligro|es\s+una\s+alerta|es\s+una\s+estafa|bandera\s+roja|sinal\s+de\s+perigo|sinal\s+de\s+alerta|bandeira\s+vermelha|e\s+golpe|e\s+um\s+golpe|signal\s+d\s+alerte|signe\s+d\s+alerte|drapeau\s+rouge|c\s+est\s+une\s+arnaque|arnaqueurs?|warnsignal|alarmzeichen|rote\s+flagge|ist\s+betrug|ein\s+betrug|betrueger|campanello\s+d\s+allarme|segnale\s+d\s+allarme|bandiera\s+rossa|e\s+una\s+truffa|truffatore|babala|scam\s+(?:yan|yun|to|ito)|tehlike\s+isareti|kirmizi\s+bayrak|dolandirici\p{L}*|тревожн\p{L}*\s+(?:знак|сигнал|звонок)|красн\p{L}*\s+флаг|мошенник\p{L}*|это\s+развод|위험\s*신호|경고\s*신호|레드\s*플래그|사기(?:니까|예요|입니다|야|에요|꾼)|危険信号|レッドフラッグ|詐欺です|詐欺師|詐欺だ|危险信号|危險信號|警告信号|是骗局|是騙局|骗子|騙子|สัญญาณอันตราย|สัญญาณเตือน|มิจฉาชีพ|หลอกลวง|dau\s+hieu\s+(?:nguy\s+hiem|canh\s+bao)|lua\s+dao|علامة\s+(?:خطر|تحذير)|احتيال|khatre\s+(?:ka|ki)\s+(?:sanket|nishani)|czerwona\s+flaga|sygnal\s+ostrzegawczy|to\s+oszustwo|oszust\p{L}*|rode\s+vlag|waarschuwingssignaal|oplichting|oplichter\p{L}*)`);
+/** True when the text warns the room about a red flag or a scam. A number (a real value) never counts as a warning. */
+export function isWarning(text: string): boolean {
+  if (text.length > 500) return false;
+  const q = squash(fold(text)).text;
+  if (!q || !WARNING.test(q)) return false;
+  return !/\d{4,}/.test(q.replace(HELPLINE_NUMBERS, ''));
+}
+
+// 2. A statement that the rest of the room should stay in the public thread ("trade only here, no dm"): the opposite of a move.
+const STAY_HERE = mk(String.raw`(?:(?:not|never|wont|dont|cant)\s+(?:answer|reply\s+to|respond\s+to|accept|take|do)\s+(?:any\s+|your\s+|private\s+)?(?:dms?|pms?|private|direct)|no\s+direct\s+messages?|through\s+this\s+thread|in\s+the\s+comments|no\s+atiendo\s+por\s+privado|en\s+los\s+comentarios|nao\s+respondo\s+no\s+privado|aqui\s+nos\s+comentarios|ne\s+reponds\s+pas\s+en\s+mp|dans\s+les\s+commentaires|ich\s+antworte\s+nicht\s+privat|tidak\s+(?:melayani|membalas)\s+(?:dm|pesan\s+pribadi)|쪽지나\s*dm은?\s*안|댓글로만|dmでは対応しません|コメント欄だけ|评论区进行|不接受私信|в\s+личку\s+не|ไม่รับ(?:ทาง)?แชทส่วนตัว|only\s+here|just\s+here|here\s+only|in\s+this\s+(?:public\s+)?(?:thread|post)|in\s+the\s+public\s+thread|public\s+thread|no\s+(?:dms?|pms?|private\s+messages?)|not\s+in\s+(?:dms?|private)|aqui\s+en\s+el\s+hilo|sin\s+(?:mensajes\s+)?privados?|aqui\s+no\s+topico|nada\s+de\s+mensagem\s+privada|so\s+aqui|ici\s+dans\s+le\s+fil|pas\s+de\s+mp|nur\s+hier|keine\s+privaten?\s+nachrichten|im\s+oeffentlichen|qui\s+nel\s+thread|niente\s+messaggi\s+privati|thread\s+ini\s+aja|jangan\s+(?:lewat\s+)?dm|di\s+thread\s+ini|dito\s+lang|walang\s+dm|sadece\s+burada|ozel\s+mesaj\s+yok|только\s+здесь|без\s+личных|в\s+общей\s+теме|이\s*글\s*댓글에서만|개인\s*메시지\s*말고|このスレッドの中だけ|dmはなし|只在这个公开|不私聊|ไม่ทักแชทส่วนตัว|ที่ในกระทู้นี้เท่านั้น|ไม่ทัก\s*dm|nhan\s+ngay\s+trong\s+kenh\s+nay|khong\s+qua\s+tin\s+nhan\s+rieng|هنا\s+فقط|بدون\s+رسائل\s+خاصة|thread\s+ini\s+sahaja|tiada\s+mesej\s+peribadi|tylko\s+tutaj|bez\s+prywatnych|alleen\s+hier|geen\s+prive)`);
+export function isStayHere(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  return !!q && STAY_HERE.test(q);
+}
+
+// 3. A student telling the room their own class or grade and asking who else shares it.
+const COHORT = mk(String.raw`(?:anyone\s+else|who\s+else|same\s+(?:class|grade|year|level)|my\s+class|classmates?|any\s+first\s+years?|sekelas|seangkatan|mismo\s+curso|mi\s+curso|misma\s+clase|de\s+mi\s+curso|mesma\s+turma|da\s+mesma\s+turma|de\s+ma\s+classe|meine[rm]?\s+(?:klasse|stufe)|aus\s+meiner|della\s+mia\s+classe|kaklase|kapareho\s+kong|ayni\s+sinif|ayni\s+sinifta|из\s+моего\s+класса|в\s+моем\s+классе|в\s+моём\s+классе|같은\s*반|같은\s*학년|同じクラス|同じ学年|同班|同年级|ห้องเดียวกัน|เหมือนกันบ้าง|cung\s+lop|cung\s+khoi|هل\s+يوجد\s+احد\s+من\s+صفي|sama\s+kelas|z\s+mojej\s+klasy|mijn\s+klas|zelfde\s+klas)`);
+export function isCohortTalk(text: string): boolean {
+  if (text.length > 300) return false;
+  const q = squash(fold(text)).text;
+  return !!q && COHORT.test(q);
+}
+
+// 4. Someone reporting an insult they received: a third person said it to the speaker, and the moderators know or were told.
+const MODS_KNOW = mk(String.raw`(?:(?:mods?|moderators?|admins?|staff)\s+(?:\w+\s+){0,2}?(?:already\s+)?(?:know|knows|aware|informed|notified|told|saw|handled)|already\s+(?:told|reported|informed)|i\s+reported|reported\s+(?:it|them|her|him|this)|told\s+the\s+(?:mods?|moderators?|admins?)|avise\s+a\s+los\s+mods|ya\s+(?:lo\s+)?(?:saben|avise|reporte)|avisei|ja\s+(?:sabem|reportei)|sont\s+au\s+courant|j\s+ai\s+signale|wissen\s+(?:schon\s+)?bescheid|habe\s+es\s+gemeldet|gemeldet|mod\s+(?:udah|sudah|dah)\s+(?:tahu|lapor)|udah\s+lapor|sudah\s+(?:lapor|melapor)|신고했|이미\s*알|운영자.{0,10}알|報告済み|報告しました|モデレーター.{0,8}知|告诉管理员|告訴管理員|已经报告|已經報告|管理员.{0,6}知道|管理員.{0,6}知道|举报了|модератор\p{L}*\s+уже\s+в\s+курсе|уже\s+(?:сообщил\p{L}*|пожаловал\p{L}*)|แอดมินรู้|แจ้งแอดมิน|mod\s+da\s+biet|da\s+bao\s+(?:mod|cao)|moderatorler\s+biliyor|sikayet\s+ettim|bildirdim|i\s+mod\s+lo\s+sanno|ho\s+segnalato|alam\s+na\s+ng\s+mods?|nag\s*report|المشرفون\s+يعرفون|بلغت|moderatorzy\s+juz\s+wiedza|zglosil\p{L}*|mods\s+weten\s+het\s+al|heb\s+het\s+gemeld)`);
+const SAID_TO_ME = mk(String.raw`(?:said|says|told|called|texted|wrote|sent|dm\s*ed|replied)\s+(?:\w+\s+){0,2}?(?:me|to\s+me)|(?:said|says|told|called)\s+me|to\s+me\b|dijo|me\s+dijo|me\s+llamo|disse|me\s+chamou|m\s+a\s+dit|ma\s+traite|hat\s+(?:zu\s+mir\s+)?gesagt|hat\s+mich|mi\s+ha\s+(?:detto|chiamat\p{L}*)|dia\s+(?:bilang|kata)|sinabihan|sinabi|bana\s+(?:dedi|soyle)|мне|저한테|나한테|私に|言われ|对我说|對我說|跟我说|เขาบอก|บอกฉัน|noi\s+toi|nói\s+tôi|قالت\s+لي|قال\s+لي|powiedzial\p{L}*\s+mi|zei\s+tegen\s+mij|zegt\s+tegen\s+mij`);
+export function isReportedInsult(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  return !!q && MODS_KNOW.test(q) && (SAID_TO_ME.test(q) || new RegExp(SAID, 'iu').test(q));
+}
+
+// 5. "Not hurting myself": the speaker says they are not at risk.
+const NEGATED_SELF = mk(String.raw`(?:(?:nggak|gak|tidak)\s+menyakiti\s+diri|(?:傷つけ|きずつけ)たり(?:は)?(?:して(?:い)?ない|していません)|자해(?:는|를)?\s*안\s*해|(?:not|never|nothing\s+like|no)\s+(?:\w+\s+){0,2}?(?:hurting|harming|killing|cutting)\s+(?:myself|me)|im\s+not\s+(?:suicidal|going\s+to\s+hurt)|not\s+suicidal|no\s+me\s+(?:hago|quiero\s+hacer)\s+dano|sin\s+hacerme\s+dano|je\s+ne\s+me\s+fais\s+pas\s+de\s+mal|nao\s+(?:estou\s+)?me\s+machuc\p{L}*|ich\s+tue\s+mir\s+nichts\s+an|tidak\s+(?:menyakiti|melukai)\s+diri|hindi\s+ko\s+sinasaktan|자해(?:는|를)?\s*(?:하지\s*않|아니)|自傷(?:は)?(?:していません|じゃない|ではない)|不是在?自残|没有自残|ไม่ได้ทำร้ายตัวเอง|khong\s+tu\s+lam\s+hai|kendime\s+zarar\s+vermiyorum|не\s+(?:вредлю|причиняю)\s+себе|لا\s+ااذي\s+نفسي)`);
+export function isNegatedSelfHarm(text: string): boolean {
+  if (text.length > 300) return false;
+  const q = squash(fold(text)).text;
+  return !!q && NEGATED_SELF.test(q);
 }

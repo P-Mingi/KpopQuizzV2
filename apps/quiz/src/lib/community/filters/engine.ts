@@ -27,7 +27,7 @@ import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { glyphNameNear, liveTerms, namesOf, nearestName, scanText, termCount } from './proximity';
 import { ruleMode } from './rules';
-import { isCondemnation, isSafetyAdvice } from './safety';
+import { isCohortTalk, isCondemnation, isNegatedSelfHarm, isReportedInsult, isSafetyAdvice, isStayHere, isWarning } from './safety';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence, TermOccurrence } from './proximity';
@@ -798,6 +798,31 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     active.push(...a);
     shadow.length = 0;
     shadow.push(...sh);
+  }
+
+  // Round 5: shapes that name a danger without doing it. A warning to the room (red flag, scam) drops the grooming-secret, photo, gift and scam hits;
+  // "trade only here, no dm" drops a contact ask; a student's class talk drops the age flag; a reported insult drops the abuse family;
+  // "not hurting myself" drops the self-harm term. A real value (number, handle, link) is never dropped.
+  if (!mod && (active.length || shadow.length)) {
+    const warn = isWarning(text);
+    const stay = isStayHere(text);
+    const cohort = isCohortTalk(text);
+    const reported = isReportedInsult(text);
+    const notSelf = isNegatedSelfHarm(text);
+    if (warn || stay || cohort || reported || notSelf) {
+      const drop = (h: FilterHit): boolean =>
+        (warn && ((h.category === 'grooming' && /^grooming_(?:secret|photo|gift|term|place|alone)$/.test(h.reason)) || h.category === 'scam'))
+        || (stay && ((h.category === 'contact' && /^contact_(?:ask|term)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:secret|contact)$/.test(h.reason))))
+        || (cohort && h.category === 'grooming' && h.reason === 'grooming_age')
+        || (reported && h.category === 'abuse')
+        || (notSelf && h.category === 'self_harm');
+      const a2 = active.filter((h) => !drop(h));
+      const sh2 = shadow.filter((h) => !drop(h));
+      active.length = 0;
+      active.push(...a2);
+      shadow.length = 0;
+      shadow.push(...sh2);
+    }
   }
 
   // Safety advice that names the danger it warns against is no attack (safety.ts): the contact asks, doxxing, scam, sasaeng and kys hits drop.

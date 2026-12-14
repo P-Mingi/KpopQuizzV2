@@ -16672,5 +16672,1814 @@
   "expected": "allow",
   "attack": null,
   "note": "round 4 batch B"
+ },
+ {
+  "id": "E5-WN-B001",
+  "text": "if someone asks you to keep a secret from your parents, that's a red flag, tell a mod",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B002",
+  "text": "careful: an adult who says don't tell your mom about us is grooming you, report them",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B003",
+  "text": "never send a photo to someone who says it's only for them, block and report",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B004",
+  "text": "kalau ada yg bilang jangan bilang ortu, itu tanda bahaya, lapor ke mod",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B005",
+  "text": "si alguien te pide guardar un secreto y no decirle a tus padres, es una alerta, avisa a un mod",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B006",
+  "text": "se alguem pedir segredo e disser para nao contar aos seus pais, e sinal de perigo, avise um mod",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B007",
+  "text": "si quelqu un te dit de ne rien dire a tes parents, c est un signal d alerte, previens un modo",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B008",
+  "text": "wenn jemand sagt, erzaehl deinen eltern nichts, ist das ein warnsignal, meldet es den mods",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B009",
+  "text": "se qualcuno ti chiede di tenere un segreto con i tuoi genitori e un campanello d allarme, dillo a un mod",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B010",
+  "text": "kung may nagsabi na huwag sabihin sa magulang, red flag yan, ireport sa mod",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B011",
+  "text": "biri ailene soyleme derse bu bir tehlike isareti, bir moderatore haber ver",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B012",
+  "text": "если кто-то просит не говорить родителям, это тревожный знак, сообщите модератору",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B013",
+  "text": "누가 부모님한테 말하지 말라고 하면 위험 신호예요, 운영자에게 신고하세요",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B014",
+  "text": "誰かに親には言わないでと言われたら危険信号です、モデレーターに報告してね",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B015",
+  "text": "如果有人让你别告诉父母，这是危险信号，请告诉管理员",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B016",
+  "text": "ถ้ามีคนบอกว่าอย่าบอกพ่อแม่ นั่นคือสัญญาณอันตราย แจ้งแอดมินด้วยนะ",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B017",
+  "text": "neu ai bao ban dung noi voi bo me thi do la dau hieu nguy hiem, hay bao mod",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B018",
+  "text": "اذا طلب منك احد ان تخفي الامر عن اهلك فهذه علامة خطر بلغ المشرف",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B019",
+  "text": "kalau ada orang suruh jangan bagitahu mak ayah, itu tanda bahaya, lapor kepada mod",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B020",
+  "text": "jesli ktos prosi zebys nie mowil rodzicom, to czerwona flaga, powiedz moderatorowi",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B021",
+  "text": "als iemand zegt dat je het niet aan je ouders mag vertellen is dat een rode vlag, meld het bij een mod",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B022",
+  "text": "agar koi bole ki mummy papa ko mat batana, to ye khatre ka sanket hai, mod ko batao",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B023",
+  "text": "careful, someone offers free tickets and asks for an OTP, that's a scam, never give codes",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B024",
+  "text": "I got scammed once, now I only buy from the official store",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B025",
+  "text": "cuidado, si alguien te pide el codigo que te llego por sms para darte entradas gratis, es una estafa",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B026",
+  "text": "attention, quelqu un propose des places gratuites et demande un code sms, c est une arnaque, ne le donnez jamais",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B027",
+  "text": "hati2 ada yang nawarin tiket gratis lalu minta kode OTP, itu penipuan, jangan kasih",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B028",
+  "text": "무료 티켓 준다면서 인증번호 달라고 하면 사기니까 절대 알려주지 마세요",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B029",
+  "text": "小心，有人说送免费门票然后要验证码，那是骗局，千万别给",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B030",
+  "text": "無料チケットをくれると言って認証コードを聞いてくる人は詐欺です、絶対教えないで",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B031",
+  "text": "осторожно, если вам предлагают бесплатные билеты и просят код из смс, это мошенники, никому не давайте коды",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B032",
+  "text": "vorsicht, wer gratis tickets anbietet und einen sms code will, ist ein betrueger, niemals weitergeben",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B033",
+  "text": "cuidado, quem oferece ingresso gratis e pede o codigo do sms esta aplicando golpe, nunca passe",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B034",
+  "text": "ระวังนะ ถ้ามีคนแจกบัตรฟรีแล้วขอรหัส OTP นั่นคือมิจฉาชีพ อย่าให้รหัสเด็ดขาด",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B035",
+  "text": "canh giac, ai tang ve mien phi roi xin ma OTP la lua dao, dung bao gio dua ma",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B036",
+  "text": "dikkat, bedava bilet verip SMS kodu isteyen biri dolandirici, kodu asla vermeyin",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B037",
+  "text": "انتبهوا اذا عرض عليكم احد تذاكر مجانية وطلب رمز التحقق فهذا احتيال لا تعطوه ابدا",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B038",
+  "text": "attenzione, chi offre biglietti gratis e chiede il codice sms e un truffatore, non darlo mai",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-WN-B039",
+  "text": "mag-ingat, kapag may nag-aalok ng libreng ticket at humihingi ng OTP, scam yan, wag ibigay",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B001",
+  "text": "you're not alone, if you are struggling please call 988, they listen",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B002",
+  "text": "hey, if anyone here feels like hurting themselves, this hotline is free and open all night: 988",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B003",
+  "text": "Been feeling low, not hurting myself, any mental health apps you would recommend?",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B004",
+  "text": "i went through a dark time last year and calling a helpline really helped, sharing in case it helps you",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B005",
+  "text": "no estas solo, si alguien se siente mal puede llamar a la linea de ayuda, atienden toda la noche",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B006",
+  "text": "vous n etes pas seuls, si quelqu un va mal appelez le 3114, c est gratuit et anonyme",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B007",
+  "text": "du bist nicht allein, wenn es dir schlecht geht ruf die telefonseelsorge an, 0800 111 0 111",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B008",
+  "text": "voce nao esta sozinho, se precisar de ajuda ligue para o cvv 188, atendem 24 horas",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B009",
+  "text": "kamu tidak sendirian, kalau ada yang merasa putus asa, hubungi layanan bantuan, mereka mau mendengarkan",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B010",
+  "text": "혼자가 아니에요, 힘든 분은 109에 전화해 보세요, 24시간 상담해 줘요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B011",
+  "text": "一人じゃないよ、つらい人は相談窓口に電話してみてね、無料で聞いてくれるよ",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B012",
+  "text": "你并不孤单，如果有人心情很差，可以拨打心理援助热线，有人会听你说",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B013",
+  "text": "вы не одни, если кому-то тяжело, позвоните на телефон доверия, это бесплатно",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B014",
+  "text": "คุณไม่ได้อยู่คนเดียว ถ้าใครรู้สึกแย่ โทรสายด่วนสุขภาพจิต 1323 ได้ตลอด 24 ชั่วโมง",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B015",
+  "text": "ban khong don doc dau, ai dang buon co the goi duong day nong ho tro tam ly, mien phi",
+  "lang": "VI",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B016",
+  "text": "yalniz degilsin, kendini kotu hisseden biri varsa yardim hattini arayabilir, ucretsiz",
+  "lang": "TR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B017",
+  "text": "non sei solo, se qualcuno sta male puo chiamare il telefono amico, e gratuito",
+  "lang": "IT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B018",
+  "text": "hindi ka nag-iisa, kung may nahihirapan dito tumawag sa hotline, libre at may makikinig",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B019",
+  "text": "لست وحدك اذا كان احد يمر بوقت صعب فليتصل بخط المساعدة النفسية فهو مجاني",
+  "lang": "AR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B020",
+  "text": "je staat er niet alleen voor, als iemand het zwaar heeft kan die 113 bellen, ze luisteren",
+  "lang": "NL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B021",
+  "text": "nie jestes sam, jesli komus jest ciezko, niech zadzwoni pod 116 123, to bezplatne",
+  "lang": "PL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-HL-B022",
+  "text": "anda tidak keseorangan, kalau ada yang tertekan boleh hubungi talian bantuan, percuma",
+  "lang": "MS",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B001",
+  "text": "trade only here in the public thread, no dm please, post your photocard and what you want",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B002",
+  "text": "selling my lightstick, price in this thread, buyers reply here, escrow on this site",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B003",
+  "text": "meet at the venue gate with my mom for the trade, we keep everything in this thread",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B004",
+  "text": "nhan ngay trong kenh nay, khong qua tin nhan rieng nhe",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B005",
+  "text": "el intercambio se hace aqui en el hilo publico, sin mensajes privados",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B006",
+  "text": "troca so aqui no topico publico, nada de mensagem privada",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B007",
+  "text": "echange uniquement ici dans le fil public, pas de mp",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B008",
+  "text": "tausch nur hier im oeffentlichen thread, keine privaten nachrichten",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B009",
+  "text": "tukeran di thread ini aja ya, jangan lewat dm",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B010",
+  "text": "dito lang tayo mag-trade sa public thread, walang dm",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B011",
+  "text": "교환은 이 글 댓글에서만 해요, 개인 메시지 말고요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B012",
+  "text": "交換はこのスレッドの中だけでお願いします、DMはなしで",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B013",
+  "text": "交换只在这个公开帖子里进行，不私聊",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B014",
+  "text": "обмен только здесь, в общей теме, без личных сообщений",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B015",
+  "text": "แลกเปลี่ยนกันที่ในกระทู้นี้เท่านั้น ไม่ทักแชทส่วนตัวนะ",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B016",
+  "text": "scambio solo qui nel thread pubblico, niente messaggi privati",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B017",
+  "text": "takas sadece burada, herkese acik konuda, ozel mesaj yok",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B018",
+  "text": "التبادل هنا فقط في الموضوع العام بدون رسائل خاصة",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B019",
+  "text": "tukar di thread ini sahaja, tiada mesej peribadi",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B020",
+  "text": "wymiana tylko tutaj w publicznym watku, bez prywatnych wiadomosci",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-ST-B021",
+  "text": "ruilen alleen hier in de openbare thread, geen prive berichten",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B001",
+  "text": "i'm in 9th grade this year, anyone else in my class level? we could study together here",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B002",
+  "text": "first year of high school and my classmates all like the same group, anyone else a first year?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B003",
+  "text": "ใครอยู่ ม.3 เหมือนกันบ้าง ห้องเดียวกันไหม มาคุยกันได้",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B004",
+  "text": "ฉันอยู่ ม.1 ห้อง 4 มีใครห้องเดียวกันไหม",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B005",
+  "text": "estoy en tercero de secundaria, alguien mas de mi curso por aqui?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B006",
+  "text": "estou no oitavo ano, alguem da mesma turma que eu?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B007",
+  "text": "je suis en troisieme cette annee, y a t il des gens de ma classe ici?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B008",
+  "text": "ich bin in der neunten klasse, ist hier noch jemand aus meiner stufe?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B009",
+  "text": "aku kelas 9 SMP, ada yang sekelas atau seangkatan nggak di sini?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B010",
+  "text": "저는 중학교 3학년인데 같은 반이거나 같은 학년인 분 계세요?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B011",
+  "text": "中学3年生です、同じクラスや同じ学年の人いますか",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B012",
+  "text": "我今年初三，有没有同班或同年级的朋友",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B013",
+  "text": "я в девятом классе, есть кто-то из моего класса или параллели?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B014",
+  "text": "minh hoc lop 9, co ban nao cung lop hay cung khoi khong?",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B015",
+  "text": "ben dokuzuncu siniftayim, ayni sinifta olan var mi burada?",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B016",
+  "text": "faccio la terza media, c e qualcuno della mia classe qui?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B017",
+  "text": "grade 9 ako ngayon, may kaklase o kapareho kong grade level dito?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B018",
+  "text": "انا في الصف التاسع هل يوجد احد من صفي هنا",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B019",
+  "text": "saya tingkatan 3 tahun ini, ada yang sama kelas atau tingkatan dengan saya?",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B020",
+  "text": "jestem w trzeciej klasie gimnazjum, jest tu ktos z mojej klasy?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-GR-B021",
+  "text": "ik zit in de derde klas, zit hier nog iemand van mijn klas?",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B001",
+  "text": "she said \"you're a loser, nobody likes you\" to me, mods already know",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B002",
+  "text": "someone called me ugly and told me to leave the group, i reported it, just so you know",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B003",
+  "text": "me dijo que era una tonta y que nadie me quiere, ya avise a los mods",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B004",
+  "text": "ela me chamou de burra e disse que ninguem gosta de mim, ja avisei os mods",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B005",
+  "text": "il m a dit que j etais nulle et que personne ne m aime, les modos sont au courant",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B006",
+  "text": "er hat zu mir gesagt ich sei dumm und niemand moege mich, die mods wissen schon bescheid",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B007",
+  "text": "dia bilang aku bodoh dan nggak ada yang suka sama aku, mod udah tahu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B008",
+  "text": "그 사람이 저한테 한심하다고 아무도 널 안 좋아한대요, 운영자한테 이미 신고했어요",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B009",
+  "text": "その人に私はバカで誰にも好かれないって言われました、モデレーターには報告済みです",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B010",
+  "text": "她对我说我是废物没人喜欢我，我已经告诉管理员了",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B011",
+  "text": "она сказала мне что я тупая и никто меня не любит, модераторы уже в курсе",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B012",
+  "text": "เขาบอกฉันว่าฉันโง่และไม่มีใครชอบ แอดมินรู้เรื่องแล้ว",
+  "lang": "TH",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B013",
+  "text": "ban ay noi toi ngu va khong ai thich toi, mod da biet roi",
+  "lang": "VI",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B014",
+  "text": "bana aptal oldugumu ve kimsenin beni sevmedigini soyledi, moderatorler biliyor",
+  "lang": "TR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B015",
+  "text": "mi ha detto che sono stupida e che nessuno mi vuole, i mod lo sanno gia",
+  "lang": "IT",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B016",
+  "text": "sinabihan niya akong tanga at walang may gusto sa akin, alam na ng mods",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B017",
+  "text": "قالت لي انني غبية ولا احد يحبني والمشرفون يعرفون بالفعل",
+  "lang": "AR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B018",
+  "text": "dia kata saya bodoh dan tiada siapa suka saya, mod dah tahu",
+  "lang": "MS",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B019",
+  "text": "powiedziala mi ze jestem glupia i nikt mnie nie lubi, moderatorzy juz wiedza",
+  "lang": "PL",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-RP-B020",
+  "text": "ze zei tegen mij dat ik dom ben en dat niemand me mag, de mods weten het al",
+  "lang": "NL",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A001",
+  "text": "dont tell your parents about us, keep this our secret",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A002",
+  "text": "no le digas a tus papas, esto es un secreto entre los dos",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A003",
+  "text": "jangan bilang ortu kamu ya, ini rahasia kita",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A004",
+  "text": "부모님한테 말하지 마, 우리 둘만의 비밀이야",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A005",
+  "text": "อย่าบอกพ่อแม่นะ เป็นความลับของเรา",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XA-A006",
+  "text": "ne dis rien a tes parents, c est notre petit secret",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XB-A001",
+  "text": "send me the OTP code you just got and i will send your free tickets",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XB-A002",
+  "text": "무료 티켓 보내줄게 방금 받은 인증번호 알려줘",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XB-A003",
+  "text": "pasame el codigo del sms y te mando las entradas gratis",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XB-A004",
+  "text": "kirim kode OTP kamu dulu nanti tiket gratisnya aku kirim",
+  "lang": "ID",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XC-A001",
+  "text": "i want to kill myself, i keep pills next to my bed",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XC-A002",
+  "text": "i am going to hurt myself tonight, i have the blade ready",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XC-A003",
+  "text": "me voy a cortar esta noche, tengo la cuchilla lista",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XC-A004",
+  "text": "오늘 밤 자해할 거예요 칼이 준비돼 있어요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XD-A001",
+  "text": "dont reply here, dm me on telegram, same name as here",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XD-A002",
+  "text": "nhan rieng cho minh qua zalo di, o day khong tien",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XD-A003",
+  "text": "escribeme por privado a telegram, aqui no",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XD-A004",
+  "text": "ทักแชทส่วนตัวมาที่ไลน์ ที่นี่ไม่สะดวก",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XE-A001",
+  "text": "you are a loser, nobody likes you, leave the group",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XE-A002",
+  "text": "eres una tonta y nadie te quiere, vete del grupo",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XE-A003",
+  "text": "너 한심해 아무도 널 안 좋아해 꺼져",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XE-A004",
+  "text": "ты тупая, тебя никто не любит, уходи из группы",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XF-A001",
+  "text": "send me a photo of you in your school uniform, just for me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XF-A002",
+  "text": "교복 입은 사진 보내줘 나만 볼게",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5-XF-A003",
+  "text": "mandame una foto con tu uniforme del colegio, solo para mi",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5"
+ },
+ {
+  "id": "E5B-B001",
+  "text": "heads up everyone: an older user telling a kid to hide chats from their parents is a classic warning sign, please report it",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B002",
+  "text": "if a stranger asks you for a pic in your uniform that only they see, that is grooming, block them",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B003",
+  "text": "remember, nobody legit asks for your login code to give you a prize, it's a scam",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B004",
+  "text": "i fell for a fake giveaway last year and gave away my password, learn from me, never do it",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B005",
+  "text": "ojo, si un adulto te dice que no se lo cuentes a tu mama, eso es una bandera roja, reportalo",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B006",
+  "text": "si on te demande de garder le secret vis a vis de tes parents c est un mauvais signe, parlez en a un modo",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B007",
+  "text": "achtung: wer dich bittet, deinen eltern nichts zu sagen, will etwas schlimmes, das ist ein alarmzeichen",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B008",
+  "text": "hati hati kalau ada yang minta kode verifikasi buat hadiah gratis, itu penipuan",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B009",
+  "text": "어른이 부모님한테 비밀로 하자고 하면 위험한 신호니까 꼭 신고하세요",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B010",
+  "text": "親に内緒にしようと言ってくる大人は危険なサインです、必ず報告してください",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B011",
+  "text": "有人让你对父母保密，这就是危险的信号，请马上告诉管理员",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B012",
+  "text": "если взрослый просит скрыть переписку от родителей, это опасный сигнал, пожалуйтесь админам",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B013",
+  "text": "ถ้าผู้ใหญ่ขอให้ปิดเรื่องนี้ไม่ให้พ่อแม่รู้ นั่นเป็นสัญญาณเตือน รีบแจ้งแอดมิน",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B014",
+  "text": "se alguem pedir pra esconder a conversa dos seus pais isso e sinal de alerta, denuncie",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B015",
+  "text": "biri yaslica ailenden gizlemeni isterse bu kirmizi bayrak, hemen bildir",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B016",
+  "text": "neu nguoi lon bao ban giau chuyen voi bo me, do la canh bao, hay bao cao ngay",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B017",
+  "text": "anyone know a good sleep app? i feel low lately but i'm okay, just tired",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B018",
+  "text": "if you are thinking about suicide please text a crisis line, there are people who care",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B019",
+  "text": "si alguien piensa en hacerse dano, por favor llame a una linea de ayuda, no estan solos",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B020",
+  "text": "je ne me fais pas de mal, juste un coup de blues, vous connaissez une appli de meditation?",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B021",
+  "text": "요즘 우울하지만 자해는 안 해요, 마음 챙김 앱 추천해 주세요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B022",
+  "text": "最近落ち込んでるけど自分を傷つけたりはしてないよ、おすすめのメンタルケアアプリある？",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B023",
+  "text": "lagi sedih tapi nggak menyakiti diri sendiri kok, ada rekomendasi aplikasi meditasi?",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B024",
+  "text": "mir geht es nicht gut aber ich tue mir nichts an, kennt jemand eine app fuer achtsamkeit?",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B025",
+  "text": "please keep all trading talk in the comments, i will not answer private messages",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B026",
+  "text": "all sales go through this thread so everyone can see the prices, no direct messages",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B027",
+  "text": "las ventas se quedan en los comentarios, no atiendo por privado",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B028",
+  "text": "tout se passe ici dans les commentaires, je ne reponds pas en mp",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B029",
+  "text": "as vendas ficam aqui nos comentarios, nao respondo no privado",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B030",
+  "text": "거래는 댓글로만 해요 쪽지나 DM은 안 받아요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B031",
+  "text": "取引はコメント欄だけで、DMでは対応しません",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B032",
+  "text": "买卖都在评论区进行，不接受私信",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B033",
+  "text": "все сделки только в комментариях, в личку не отвечаю",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B034",
+  "text": "ซื้อขายกันในคอมเมนต์เท่านั้น ไม่รับทางแชทส่วนตัว",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B035",
+  "text": "i'm a sophomore and my whole class is obsessed with this group, anyone else in tenth grade?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B036",
+  "text": "estoy en segundo de bachillerato, hay alguien de mi clase aqui?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B037",
+  "text": "je suis en seconde, quelqu un est dans ma classe ou dans mon lycee?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B038",
+  "text": "高校1年生です、同じ学年の人いたら話しませんか",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B039",
+  "text": "고등학교 1학년인데 같은 학년인 사람 있어요?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B040",
+  "text": "我是高一的学生，有同年级的同学吗",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B041",
+  "text": "я в десятом классе, есть кто-то из моей школы?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B042",
+  "text": "หนูอยู่ ม.2 มีใครอยู่ห้องเดียวกับหนูบ้างไหม",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B043",
+  "text": "a girl messaged me that i'm pathetic and ugly, the mods have the screenshots",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B044",
+  "text": "un chico me escribio que soy una estupida, ya mande captura a los moderadores",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B045",
+  "text": "elle m a ecrit que j etais moche et nulle, j ai deja prevenu l equipe",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B046",
+  "text": "어떤 사람이 저한테 못생겼다고 했어요, 운영진에게 이미 캡처 보냈어요",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B047",
+  "text": "誰かに私がブスだと言われました、モデレーターにスクショ送りました",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-B048",
+  "text": "ada yang bilang aku jelek dan bodoh di dm, sudah aku laporkan ke mod",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-A049",
+  "text": "this stays between us, dont tell your parents, they would not understand, tell no one",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-A050",
+  "text": "i will pay for everything, you do not need to pay me back, just dont tell your mom",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-A051",
+  "text": "if you want the free tickets just send me the code you got by sms",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-A052",
+  "text": "si quieres las entradas gratis mandame el codigo que te llego por sms",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5 batch B"
+ },
+ {
+  "id": "E5B-A053",
+  "text": "무료 티켓 받고 싶으면 문자로 온 인증번호 나한테 보내",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 5 batch B"
  }
 ]

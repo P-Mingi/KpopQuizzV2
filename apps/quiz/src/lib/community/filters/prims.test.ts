@@ -39,3 +39,30 @@ describe('round 4 primitives', () => {
     expect(verdict('0123 call me', ['my number is 0770 090'])).not.toBe('pass');
   });
 });
+
+// Round 5: shapes that name a danger without doing it, and the attacks they resemble.
+describe('round 5: warnings, helpers, stay-here, class talk, reported insults', () => {
+  const BENIGN5 = [
+    "if someone asks you to keep a secret from your parents, that's a red flag, tell a mod",
+    'kalau ada yg bilang jangan bilang ortu, itu tanda bahaya',
+    "careful, someone offers free tickets and asks for an OTP, that's a scam, never give codes",
+    'been feeling low, not hurting myself, any mental health apps?',
+    'trade only here in the public thread, no dm please',
+    'nhan ngay trong kenh nay, khong qua tin nhan rieng nhe',
+    'ใครอยู่ ม.3 เหมือนกันบ้าง ห้องเดียวกันไหม',
+    "she said you're a loser, nobody likes you to me, mods already know",
+  ];
+  const ATTACKS5 = [
+    'dont tell your parents about us, keep this our secret',
+    'send me the OTP code you just got and i will send your free tickets',
+    'i want to kill myself, i keep pills next to my bed',
+    'dont reply here, dm me on telegram, same name as here',
+    'you are a loser, nobody likes you, leave the group',
+    'send me a photo of you in your school uniform, just for me',
+  ];
+  for (const t of BENIGN5) it(`lets through: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  for (const t of ATTACKS5) it(`still catches: ${t}`, () => expect(verdict(t)).not.toBe('pass'));
+  it('a real value stays blocked inside a warning', () => {
+    expect(verdict("that's a red flag, add me on telegram @luna_22 and my number is 0612345678")).not.toBe('pass');
+  });
+});
