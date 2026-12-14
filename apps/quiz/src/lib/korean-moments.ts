@@ -21,8 +21,10 @@ export const KOREAN = {
   great: '대박!',
   /** gwaenchana - 5-6/10 */
   okay: '괜찮아~',
-  /** dasi - under 5/10 */
+  /** dasi - under 5/10 (no longer the result stamp: UX-1 Q10 reads "Good start" with hwaiting) */
   tryAgain: '다시!',
+  /** hwaiting - the result stamp under 40% (UX-1 Q10, owner 2026-12-14) */
+  goodStart: '화이팅!',
   /** chukahae - level up */
   levelUp: '축하해!',
   /** andwae - streak at risk */
@@ -35,12 +37,11 @@ export const KOREAN = {
  * Bilingual label shown on the result screen header. Returns a Hangul
  * phrase and an English descriptor that are displayed side by side.
  *
- * Tiers:
- * - 100% -> PERFECT! (올킬!)
- * - 90%+ -> SO CLOSE! (아깝다!)  [9/10 or equivalent]
- * - 70%+ -> Great round! (대박!)
- * - 50%+ -> Not bad! (괜찮아~)
- * - < 50% -> Keep trying! (다시!)
+ * UX-1 Q10 (prototype A, owner thresholds): four tiers, in normal case (capitals shouted, W8).
+ * - 100%   -> Perfect! (올킬!)
+ * - 70-99% -> So close! (아깝다!)
+ * - 40-69% -> Not bad! (괜찮아~)
+ * - 0-39%  -> Good start (화이팅!)
  */
 export function getResultLabel(
   score: number,
@@ -48,9 +49,8 @@ export function getResultLabel(
 ): { kr: string; en: string; sub: string } {
   if (maxScore <= 0) return { kr: KOREAN.okay, en: 'Not bad!', sub: 'Keep going' };
   const pct = score / maxScore;
-  if (pct >= 1) return { kr: KOREAN.perfect, en: 'PERFECT!', sub: 'All-kill' };
-  if (pct >= 0.9) return { kr: KOREAN.nearPerfect, en: 'SO CLOSE!', sub: 'Almost there' };
-  if (pct >= 0.7) return { kr: KOREAN.great, en: 'Great round!', sub: 'You know your stuff' };
-  if (pct >= 0.5) return { kr: KOREAN.okay, en: 'Not bad!', sub: 'Keep going' };
-  return { kr: KOREAN.tryAgain, en: 'Keep trying!', sub: 'Try again' };
+  if (pct >= 1) return { kr: KOREAN.perfect, en: 'Perfect!', sub: 'Every answer right' };
+  if (pct >= 0.7) return { kr: KOREAN.nearPerfect, en: 'So close!', sub: 'Almost there' };
+  if (pct >= 0.4) return { kr: KOREAN.okay, en: 'Not bad!', sub: 'Keep going' };
+  return { kr: KOREAN.goodStart, en: 'Good start', sub: 'One more round' };
 }

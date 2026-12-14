@@ -270,7 +270,7 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-pc-b .p4-s { font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin-top: 14px; }
 .p4-pc-b .p4-s small { font-size: 28px; font-weight: 600; opacity: .75; letter-spacing: -0.02em; }
 .p4-pc-b .p4-beat { font-size: 14px; margin-top: 8px; opacity: .95; line-height: 1.6; }
-.p4-stamp { position: absolute; top: 44px; right: 14px; border: 2px solid #fff; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.6; transform: rotate(-4deg); background: rgba(0, 0, 0, .18); animation: p4-stamp .55s var(--ux-ease) .35s both; }
+.p4-stamp { position: absolute; top: 44px; right: 14px; border: 2px solid #fff; color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 700; letter-spacing: .02em; line-height: 1.6; transform: rotate(-4deg); white-space: nowrap; background: rgba(0, 0, 0, .18); animation: p4-stamp .55s var(--ux-ease) .35s both; }
 @keyframes p4-stamp { 0% { opacity: 0; transform: scale(1.4) rotate(-10deg); } 60% { opacity: 1; transform: scale(.96) rotate(-4deg); } 100% { transform: scale(1) rotate(-4deg); } }
 .p4-msc { position: absolute; width: 68px; height: 68px; right: -22px; bottom: -18px; z-index: 3; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .25)); }
 .p4-msc.is-bob { animation: p4-bob 2.4s ease-in-out infinite; }

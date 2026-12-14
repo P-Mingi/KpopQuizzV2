@@ -368,7 +368,7 @@ for (const theme of THEMES) {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText(new RegExp(`^${n}/${n} on Ultimate BTS era quiz`));
       await expect(page.locator('.p4-pc-b .p4-s')).toContainText(`${n}/${n}`);
-      await expect(page.locator('.p4-stamp')).toContainText(/PERFECT/);
+      await expect(page.locator('.p4-stamp')).toContainText('Perfect!'); // UX-1 Q10: normal case
       await expect(page.locator('.ux-nav')).toBeVisible();
       // UX-1 Q1: the guest keeps the score through the "Keep your n/n" card
       await expect(page.getByTestId('p4-save')).toContainText(`Keep your ${n}/${n}`);
@@ -650,7 +650,7 @@ test.describe('P4 interactions', () => {
     await start(page);
     await playRun(page, qs.get, 'wrong');
     await expect(page.locator('.p4-resact .ux-btn-primary')).toHaveText(/Play again/);
-    await expect(page.locator('.p4-stamp')).toContainText(/Keep trying/i);
+    await expect(page.locator('.p4-stamp')).toContainText('화이팅! Good start'); // UX-1 Q10: the tier under 40 %
     // the Discord line stays; Brag is for a good result only (under 70%: none, webhook on or not)
     await expect(page.getByTestId('p4-discord').locator('a.discord-results-line')).toBeVisible();
     await expect(page.getByTestId('p4-discord').locator('.brag-btn')).toHaveCount(0);

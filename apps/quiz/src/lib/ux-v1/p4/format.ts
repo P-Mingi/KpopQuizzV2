@@ -38,9 +38,10 @@ export function cardAverage(q: { quiz_type: QuizType; play_count: number; total_
   return avgScorePct(q);
 }
 
-/** Verdict stamp from getResultLabel(): "올킬!" + "PERFECT" (the trailing "!" is dropped, 14.4). */
+/** Verdict stamp from getResultLabel(): "올킬!" + "Perfect!". UX-1 Q10 (prototype A): the words as the tier says them, "!"
+ *  kept ("Not bad!", "So close!"), in normal case; was upper case without the "!" (14.4). */
 export function stampWords(label: { kr: string; en: string }): { kr: string; en: string } {
-  return { kr: label.kr, en: label.en.replace(/!+$/, '') };
+  return { kr: label.kr, en: label.en };
 }
 
 /**

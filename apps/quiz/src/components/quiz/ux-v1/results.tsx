@@ -110,6 +110,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const pct = max > 0 ? Math.round((result.score / max) * 100) : 0;
   const shown = useCountUp(result.score, 900);
   const stamp = stampWords(getResultLabel(result.score, max));
+  // UX-1 Q10 (prototype A): the sad mascot only in the "Good start" tier (under 40 %, on the same ratio as the stamp), so
+  // "Not bad!" at 45 % never gets a sad face.
+  const lowTier = max > 0 && result.score / max < 0.4;
   const good = quiz.averagePct === null ? pct >= 50 : pct >= quiz.averagePct;
   const signIn = useSignIn();
   const me = useUxMe();
@@ -237,7 +240,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         {/* Run C1: the sticker is the KpopQuiz bunny, so only kpop shows it. */}
         {SITE.id === 'kpop' ? (
           // eslint-disable-next-line @next/next/no-img-element -- the site mascot sticker
-          <img className={`p4-msc${pct >= 50 ? ' is-bob' : ''}`} src={pct >= 50 ? `${BASE_PATH}/mascot/mascot-celebrate.png` : `${BASE_PATH}/mascot/mascot-sad.png`} alt="" width={68} height={68} />
+          <img className={`p4-msc${lowTier ? '' : ' is-bob'}`} src={lowTier ? `${BASE_PATH}/mascot/mascot-sad.png` : `${BASE_PATH}/mascot/mascot-celebrate.png`} alt="" width={68} height={68} />
         ) : null}
       </div>
 
