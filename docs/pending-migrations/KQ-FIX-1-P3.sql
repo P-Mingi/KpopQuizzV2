@@ -32,6 +32,7 @@
 -- Verify: select count(*) from public.kq_fix_1_p3_backup;   expect 6, plus 1 when public.quiz_explanations exists, plus 1 per quiz_bank row of the quiz
 -- Verify: select relrowsecurity from pg_class where oid = 'public.kq_fix_1_p3_backup'::regclass;   expect t
 -- Verify: select has_table_privilege('anon', 'public.kq_fix_1_p3_backup', 'select') or has_table_privilege('authenticated', 'public.kq_fix_1_p3_backup', 'select');   expect f
+-- Verify: after applying, revalidate the cache tags 'groups' and 'quizzes' (hubs, line-ups, the ENHYPEN quiz); until then the old answers can stay served up to their TTL
 
 do $kqp3$
 declare
