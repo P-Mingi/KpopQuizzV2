@@ -6,6 +6,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { getGroupTracks, groupBlindtestCopy, groupPages } from '@/lib/growth/bt-group';
 import { SITE } from '@/lib/growth/bt-landing';
+import { nameAllPageExists } from '@/lib/name-all/server';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { SITE_ID } from '@/lib/site/registry';
 import { modeRun } from '@/lib/ux-v1/p6/modes';
@@ -51,14 +52,15 @@ function breadcrumb(group: BtGroup): Record<string, unknown> {
 }
 
 export async function BlindtestGroupV12({ group, others }: { group: BtGroup; others: readonly BtGroup[] }): Promise<React.ReactElement> {
-  const [tracks, wma] = await Promise.all([
+  const [tracks, wma, nameAll] = await Promise.all([
     getGroupTracks(group.slug).catch(() => []),
     getWmaGroupSlugs().catch(() => [] as string[]),
+    nameAllPageExists(group.slug),
   ]);
   const copy = groupBlindtestCopy(group.name, group.songs);
   const modeId = `group-${group.slug}`;
   const preset = modeRun(modeId, group.name);
-  const pages = groupPages(group.slug, group.name, wma);
+  const pages = groupPages(group.slug, group.name, wma, nameAll);
   // Other group blindtests: the biggest pools first, a stable list (no randomness in the HTML).
   const more = [...others].filter((g) => g.slug !== group.slug).sort((a, b) => b.songs - a.songs || a.name.localeCompare(b.name, 'en')).slice(0, 8);
 

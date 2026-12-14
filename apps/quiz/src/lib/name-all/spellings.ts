@@ -43,6 +43,14 @@ export const SOURCED_LINEUP_GROUPS: ReadonlySet<string> = new Set<NameAllGroupSl
 /** KQ-FIX-1 P10: the groups whose table accepts stage names and their Hangul only (no birth name). */
 export const STAGE_NAMES_ONLY: ReadonlySet<string> = SOURCED_LINEUP_GROUPS;
 
+/**
+ * KQ1-02: true when a Name them all page of this group exists whatever the database holds, so a link to it may be written in code.
+ * The five sourced groups are not: their page answers 404 until the active count equals the line-up (nameAllPageExists, server.ts).
+ */
+export function hasStaticNameAllPage(slug: string): boolean {
+  return isNameAllGroup(slug) && !SOURCED_LINEUP_GROUPS.has(slug);
+}
+
 /** The sourced member count of a SOURCED_LINEUP_GROUPS group (its table's rows), or null for the others. */
 export function sourcedLineupSize(slug: string): number | null {
   if (!SOURCED_LINEUP_GROUPS.has(slug) || !isNameAllGroup(slug)) return null;

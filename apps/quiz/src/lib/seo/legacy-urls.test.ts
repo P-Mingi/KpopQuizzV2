@@ -2,7 +2,7 @@ import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 
 import nextConfig from '../../../next.config';
-import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
+import { NAME_ALL_GROUPS, SOURCED_LINEUP_GROUPS, hasStaticNameAllPage } from '@/lib/name-all/spellings';
 import { prettyPath } from '@/lib/name-all/round';
 import { isKnownRouteWith } from '@/lib/route-allowlist';
 import {
@@ -57,9 +57,9 @@ const SEEDED_GROUP_GAMES: Array<[string, string | 410]> = [
   ['name-all-itzy', '/itzy-name-all-members'],
   ['name-all-gidle', '/g-i-dle-name-all-members'],
   ['name-all-shinee', '/shinee-name-all-members'],
-  // KQ-FIX-1 P10: BABYMONSTER has a page now. The one URL of this family with clicks still goes to the hub first
-  // (CLICKED_LEGACY_REDIRECTS, owner 2026-11-09, pinned in the "retired URLs with clicks" block below).
-  ['name-all-babymonster', '/babymonster-name-all-members'],
+  // KQ1-02: BABYMONSTER's page depends on the database (KQ-FIX-1-P10.sql), and the middleware never reads it, so this family has no 301 to it:
+  // the one URL with clicks goes to the hub (CLICKED_LEGACY_REDIRECTS, owner 2026-11-09, pinned in the "retired URLs with clicks" block below).
+  ['name-all-babymonster', 410],
   // No page: NCT has none (owner decision, lib/name-all/spellings.ts), the others never had one.
   ['name-all-nct-127', 410],
   ['name-all-nct-dream', 410],
@@ -95,7 +95,18 @@ describe('/games/name-all: exact successor or 410', () => {
   });
 
   it('every group with a Name them all page is reached from name-all-<group>', () => {
-    for (const g of NAME_ALL_GROUPS) expect(answer(`name-all-${g}`)).toEqual({ status: 301, location: prettyPath(g) });
+    for (const g of NAME_ALL_GROUPS.filter(hasStaticNameAllPage)) expect(answer(`name-all-${g}`)).toEqual({ status: 301, location: prettyPath(g) });
+  });
+
+  // KQ1-02: the five sourced groups have a page only when the database holds their whole line-up, which the middleware cannot know.
+  it('a sourced group never gets a 301 to a page that may answer 404: 410, or the hub for the URL with clicks', () => {
+    expect([...SOURCED_LINEUP_GROUPS].sort()).toEqual(['babymonster', 'cortis', 'hearts2hearts', 'illit', 'katseye']);
+    for (const g of SOURCED_LINEUP_GROUPS) {
+      expect(answer(`name-all-${g}`), g).toEqual({ status: 410 });
+      expect(legacyNameAllAnswer(`${LEGACY_NAME_ALL_PREFIX}/name-all-${g}`, false), g).toEqual({ status: 410 });
+    }
+    expect(legacyAnswer(`${LEGACY_NAME_ALL_PREFIX}/name-all-babymonster`, LIVE)).toEqual({ status: 301, location: '/babymonster-quiz' });
+    expect(legacyAnswer(`${LEGACY_NAME_ALL_PREFIX}/name-all-illit`, LIVE)).toEqual({ status: 410 });
   });
 
   it('every alias lands on a real Name them all group, and only through name-all-<alias>', () => {

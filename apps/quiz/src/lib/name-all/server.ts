@@ -17,7 +17,7 @@ import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/
 
 import { legacyRows, parseRawStats, publicStats, roundRows } from './round';
 import { buildRoster, everyoneAdult } from './roster';
-import { STAGE_NAMES_ONLY, isNameAllGroup, sourcedLineupSize } from './spellings';
+import { STAGE_NAMES_ONLY, hasStaticNameAllPage, isNameAllGroup, sourcedLineupSize } from './spellings';
 
 import type { NameAllMember } from './match';
 import type { NameAllStats } from './round';
@@ -83,6 +83,23 @@ const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: 
 export async function getNameAllSet(slug: string): Promise<NameAllSet | null> {
   if (!isNameAllGroup(slug)) return null;
   return cachedSet(slug);
+}
+
+/**
+ * KQ1-02: does the Name them all page of this group answer 200? Exactly the page's own test: getNameAllSet is not null (a group of
+ * NAME_ALL_GROUPS with a row, at least two active members, and for a sourced group exactly its line-up). The older groups need no
+ * read (their link is as it always was); a sourced group is read, and a failed read means no link (fail closed).
+ */
+export async function nameAllPageExists(slug: string): Promise<boolean> {
+  if (!isNameAllGroup(slug)) return false;
+  if (hasStaticNameAllPage(slug)) return true;
+  try { return (await getNameAllSet(slug)) !== null; } catch { return false; }
+}
+
+/** The groups of `slugs` that have a Name them all page (see nameAllPageExists), in the given order. */
+export async function nameAllPageSlugs(slugs: readonly string[]): Promise<string[]> {
+  const ok = await Promise.all(slugs.map((s) => nameAllPageExists(s)));
+  return slugs.filter((_, i) => ok[i]);
 }
 
 function service(): SupabaseClient | null {
