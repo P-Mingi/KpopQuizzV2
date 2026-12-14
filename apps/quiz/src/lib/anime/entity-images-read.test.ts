@@ -40,11 +40,10 @@ describe('loadEntityImageRows', () => {
     const seen = { filters: [] as string[], selects: [] as string[], ranges: [] as Array<[number, number]> };
     const rows = await loadEntityImageRows(fakeDb({ entity_images: [row(), row({ kind: 'character', slug: 'death-note/light' })], [VERIFIED_VIEW]: [{ slug: 'death-note/light' }, { slug: 'death-note' }] }, seen));
     expect(rows).toHaveLength(2);
-    expect(seen.selects).toEqual([`entity_images:${ENTITY_IMAGE_COLUMNS}`, `${VERIFIED_VIEW}:slug`, `${VERIFIED_VIEW}:slug`]);
+    expect(seen.selects).toEqual([`entity_images:${ENTITY_IMAGE_COLUMNS}`, `${VERIFIED_VIEW}:slug`]);
     expect(seen.filters).toContain('entity_images.site_id=anime');
     expect(seen.filters).toContain(`${VERIFIED_VIEW}.site_id=anime`);
     expect(seen.filters).toContain(`${VERIFIED_VIEW}.kind=character`);
-    expect(seen.filters).toContain(`${VERIFIED_VIEW}.kind=series`);
     expect(ENTITY_IMAGE_COLUMNS.split(', ').sort()).toEqual(['author', 'focal_x', 'focal_y', 'height', 'kind', 'license', 'license_note', 'path', 'slug', 'source_url', 'updated_at', 'width']);
   });
 
@@ -69,7 +68,9 @@ describe('loadEntityImageRows', () => {
 });
 
 // Owner, 2026-11-20: OtakuQuiz shows only license_verified character pictures (prod holds unverified fandom.com ones).
-// BRAND-OG-1 fix A (owner, 2026-11-27): the same for the series pictures, which were kept with no check.
+// BRAND-OG-1 fix A (owner, 2026-11-27) had put the series pictures under the same check, which hid the owner's own uploads. PHOTOS-BACK (owner,
+// 2026-12-12: "my pictures, the ones I chose for OtakuQuiz, all disappeared, put them back"): a series picture is uploaded and chosen by the
+// owner in the admin, so it shows, ticked or not. The characters keep the check.
 describe('the verified safety net', () => {
   const chars = [row({ kind: 'character', slug: 'death-note/light' }), row({ kind: 'character', slug: 'death-note/ryuk', license: 'other' })];
   const series = row({ slug: 'death-note' });
@@ -78,28 +79,27 @@ describe('the verified safety net', () => {
     expect(rows.map((r) => r.slug).sort()).toEqual(['death-note', 'death-note/light']);
     expect(Object.keys(characterPictures(rows, 'death-note'))).toEqual(['light']);
   });
-  it('shows no picture (the pages draw their fallback) when none is verified', async () => {
+  it('shows no character picture (the pages draw their fallback) when none is verified, and keeps the series picture of the owner', async () => {
     const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, ...chars], [VERIFIED_VIEW]: [] }));
-    expect(rows).toEqual([]);
+    expect(rows.map((r) => r.slug)).toEqual(['death-note']);
     expect(characterPictures(rows, 'death-note')).toEqual({});
-    expect(seriesPictures(rows)).toEqual({});
+    expect(Object.keys(seriesPictures(rows))).toEqual(['death-note']);
   });
-  // Test 4 of BRAND-OG-1 (fix A): a series row absent from entity_images_public is dropped, a verified one is kept.
-  it('drops a series row that entity_images_public does not list, and keeps a verified one', async () => {
+  it('keeps a series row that entity_images_public does not list, beside a verified one (PHOTOS-BACK)', async () => {
     const other = row({ slug: 'bleach' });
     const rows = await loadEntityImageRows(fakeDb({ entity_images: [series, other], [VERIFIED_VIEW]: [{ slug: 'bleach' }] }));
-    expect(rows.map((r) => r.slug)).toEqual(['bleach']);
-    expect(Object.keys(seriesPictures(rows))).toEqual(['bleach']);
+    expect(rows.map((r) => r.slug).sort()).toEqual(['bleach', 'death-note']);
+    expect(Object.keys(seriesPictures(rows)).sort()).toEqual(['bleach', 'death-note']);
     setOwnerSeriesPictures(seriesPictures(rows));
-    expect(ownerSeriesPicture('death-note')).toBeNull();
+    expect(ownerSeriesPicture('death-note')).not.toBeNull();
     expect(ownerSeriesPicture('bleach')).not.toBeNull();
   });
-  it('fails closed: when the verified list cannot be read no picture shows, series included', async () => {
+  it('fails closed: when the verified list cannot be read no character picture shows', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const base = fakeDb({ entity_images: [series, ...chars] });
     const db: ImagesDb = { from: (t: string) => (t === VERIFIED_VIEW ? { select() { throw new Error('view missing'); } } : base.from(t)) };
     const rows = await loadEntityImageRows(db);
-    expect(rows).toEqual([]);
+    expect(rows.map((r) => [r.kind, r.slug])).toEqual([['series', 'death-note']]);
   });
 });
 

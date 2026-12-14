@@ -1,19 +1,22 @@
 // SEO-2A point 1 (audit A7: A7-04, A7-10, A7-18; owner rule "no idol photo without a verified licence", rulebook 0, 6.5 and 6.6): the proof that
-// no public page or share image of kpopquiz.org shows an unverified image.
-//  1. groupPhotoUrl never answers a file of public/idols, for any slug of the generations file, the hub order, the related groups, the credits
-//     and the tree fixtures: a credited Commons photo of Supabase Storage, or null. The owner deleted public/idols on 2026-12-07 (SEO-2A
-//     answers point 3, option A): none of its files is left on disk, and every sink still reads a database row naming one as no picture.
+// which pictures the public pages and the share images of kpopquiz.org may show.
+// PHOTOS-BACK (owner, 2026-12-12: "The pictures of kpopquiz.org disappeared, fix it now"): the owner's request reverses two points for display,
+// and the assertions below change with it: the 33 group files of public/idols are drawn again (removed on 2026-11-28 and deleted on
+// 2026-12-07), and so is the General K-pop cover (retired on 2026-12-07). Everything else keeps its proof: share cards with no picture, JSON-LD
+// with our own or credited images only, member portraits never drawn, KpopCards apart, /credits complete.
+//  1. groupPhotoUrl, for any slug of the generations file, the hub order, the related groups, the credits and the tree fixtures: a credited
+//     Commons photo of Supabase Storage, else one of the 33 listed files, else null. The folder holds those 33 files and nothing else, and
+//     every sink still reads a database row naming one of its paths as no picture.
 //  2. The kpop share cards (/api/og/{slug}, /api/og/group/{slug}) select no cover, logo or counter column, call no fetch, and draw no picture:
 //     no img node, no url() background, no address of the rows' pictures. Their text is the page's (the shown title, the published count).
-//  3. The hub, the quiz page and the cards render no /idols/ path for an uncredited group (the hero, the member tiles of a roster that still
-//     holds /idols/ paths, the related cards, the "Fans also play" avatars), and every JSON-LD image value is our own file or a credited one.
+//  3. The hub, the quiz page and the cards draw no /idols/ path but the 33 listed group files (the member tiles of a roster that still holds
+//     /idols/ paths draw monograms), and every JSON-LD image value is our own file or a credited one.
 //  4. KpopCards (CARDS-AMEND-1 point 2, the KDH rule) reads neither public/idols nor the group photo module.
 //  5. The checker's gaps (P1-G1 to P1-G4 and the smaller ones): the New quizzes rows, the share sheet of the quiz page, the group tile of
 //     every page (the trivia pages, /trivia, the embed player), /news, the Verse share card, the real quiz page (its Quiz JSON-LD, its cover
 //     alt equal to og:image:alt), a cover that names a file of public/idols (the data layer and the sinks), and /credits, which credits the
 //     Commons group photos the site serves.
-//  6. R1-G6 (owner, 2026-12-07, SEO-2A answers point 1: "Retire"): no General K-pop fallback cover anywhere (the creator's upload chosen on
-//     2026-11-04 had no recorded licence): every reader gets null and draws the typographic cover, and no source file names the upload.
+//  6. R1-G6: the General K-pop fallback cover is named by one module and read by the card, the quiz page and Surprise me only.
 // Fixtures use invented handles and mingi only.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -133,6 +136,24 @@ vi.mock('@/lib/ux-v1/p4/queries', () => ({
 /** Every string of a value (a Flight tree, an element tree, markup), joined. */
 const dump = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v));
 
+/** The files of public/idols named in a text (a path, an encoded path or a next/image address), decoded. */
+function idolFilesIn(text: string): string[] {
+  return [...text.matchAll(/idols(?:\/|%2F)(.+?\.(?:jpe?g|png|webp))/gi)].map((m) => {
+    let f = m[1]!.replace(/&#x27;/g, "'");
+    for (let i = 0; i < 3 && f.includes('%'); i++) f = decodeURIComponent(f);
+    return f;
+  });
+}
+/** PHOTOS-BACK: of public/idols, a page draws the 33 listed group files only: never a member portrait, never a path a database row names. */
+async function expectListedGroupFilesOnly(text: string, where: string): Promise<string[]> {
+  const { UNRECORDED_GROUP_PHOTO_FILES } = await import('@/lib/ux-v1/a0/group-photos');
+  const listed = new Set(Object.values(UNRECORDED_GROUP_PHOTO_FILES));
+  const files = idolFilesIn(text);
+  expect((text.match(/idols(?:\/|%2F)/gi) ?? []).length, where).toBe(files.length);
+  for (const f of files) expect(listed.has(f), `${where}: ${f}`).toBe(true);
+  return files;
+}
+
 /** Every slug a page of kpopquiz.org can ask a group photo for, from the repo's own lists. */
 async function allGroupSlugs(): Promise<string[]> {
   const gen = JSON.parse(readFileSync(join(SRC, 'lib/generations/group-generations.json'), 'utf8')) as { groups: Record<string, unknown> };
@@ -146,15 +167,18 @@ async function allGroupSlugs(): Promise<string[]> {
 }
 
 // ------------------------------------------------------------------
-// 1. groupPhotoUrl: a credited Commons photo or nothing
+// 1. groupPhotoUrl: a credited Commons photo first, else one of the 33 group files the owner put back (PHOTOS-BACK), else nothing
 // ------------------------------------------------------------------
+// PHOTOS-BACK (owner, 2026-12-12: "The pictures of kpopquiz.org disappeared, fix it now"): the site draws the 33 group files again. What stays
+// pinned here: the list is closed (33 files, no other path of public/idols is ever drawn), a credited photo always wins, the structured data
+// and the share images still name credited or own pictures only, and the member portraits stay monograms.
 
-describe('A7-04: groupPhotoUrl gives a credited Commons photo or null, never a file of public/idols', () => {
+describe('A7-04 and PHOTOS-BACK: groupPhotoUrl gives a credited Commons photo, else one of the 33 listed group files, else null', () => {
   afterEach(() => { vi.unstubAllEnvs(); });
 
   it('for every slug of the generations file, the hub order, the related groups, the credits and the fixtures', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
-    const { groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
+    const { UNRECORDED_GROUP_PHOTO_FILES, creditedGroupPhotoUrl, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
     const { GROUP_PHOTO_CREDITS } = await import('@/lib/ux-v1/a0/group-photo-credits');
     const { groupPhotoOf } = await import('@/lib/site/hub/home-photo');
     const { quizGroupPhoto } = await import('@/lib/quiz/quiz-picture');
@@ -163,10 +187,14 @@ describe('A7-04: groupPhotoUrl gives a credited Commons photo or null, never a f
     for (const slug of slugs) {
       const url = groupPhotoUrl(slug);
       for (const other of [groupPhotoOf('kpop', slug), quizGroupPhoto('kpop', slug)]) expect(other, slug).toBe(url);
-      if (url === null) {
+      const credited = creditedGroupPhotoUrl(slug);
+      if (credited === null) {
         expect(GROUP_PHOTO_CREDITS[slug], slug).toBeUndefined();
+        const file = Object.hasOwn(UNRECORDED_GROUP_PHOTO_FILES, slug) ? UNRECORDED_GROUP_PHOTO_FILES[slug] : undefined;
+        expect(url, slug).toBe(file === undefined ? null : `/idols/${encodeURIComponent(file)}`);
         continue;
       }
+      expect(url, slug).toBe(credited);
       expect(url, slug).toBe(`${STORAGE}/storage/v1/object/public/images/group-photos/${slug}.jpg`);
       const credit = GROUP_PHOTO_CREDITS[slug];
       expect(credit?.page, slug).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
@@ -175,25 +203,28 @@ describe('A7-04: groupPhotoUrl gives a credited Commons photo or null, never a f
     }
   });
 
-  it('without the Storage address no group has a photo, and no slug ever gets a local path', async () => {
+  it('without the Storage address no group has a credited photo, and only the 33 listed groups get a local path', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
-    const { groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
-    for (const slug of await allGroupSlugs()) expect(groupPhotoUrl(slug), slug).toBeNull();
+    const { UNRECORDED_GROUP_PHOTO_FILES, creditedGroupPhotoUrl, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
+    for (const slug of await allGroupSlugs()) {
+      expect(creditedGroupPhotoUrl(slug), slug).toBeNull();
+      if (!Object.hasOwn(UNRECORDED_GROUP_PHOTO_FILES, slug)) expect(groupPhotoUrl(slug), slug).toBeNull();
+    }
+    for (const slug of ['constructor', '__proto__', 'toString', '', null, undefined]) expect(groupPhotoUrl(slug), String(slug)).toBeNull();
   });
 
-  // Owner, 2026-12-07 (SEO-2A answers point 3, option A): apps/quiz/public/idols is deleted. This test changed under that decision from
-  // "the 33 files stay on disk" to their absence: the folder is gone, and a row that still names one of its paths is read as no picture.
-  it('public/idols is deleted (owner, 2026-12-07): none of the 33 group files is on disk, and none is served', async () => {
+  // Owner, 2026-12-07 (SEO-2A answers point 3, option A) deleted apps/quiz/public/idols; PHOTOS-BACK (owner, 2026-12-12) brings back its 33
+  // group files and nothing else. A database row that names a path of the folder is still read as no picture.
+  it('public/idols holds the 33 group files and no member portrait, and a row that names one of its paths is still no picture', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { UNRECORDED_GROUP_PHOTO_FILES, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
     const { isUnrecordedPhoto } = await import('@/lib/ux-v1/a0/unrecorded-photos');
     const entries = Object.entries(UNRECORDED_GROUP_PHOTO_FILES);
     expect(entries).toHaveLength(33);
-    expect(existsSync(join(PUBLIC, 'idols'))).toBe(false);
+    expect(readdirSync(join(PUBLIC, 'idols')).filter((f) => !f.startsWith('.')).sort()).toEqual(entries.map(([, file]) => file).sort());
     for (const [slug, file] of entries) {
-      expect(existsSync(join(PUBLIC, 'idols', file)), file).toBe(false);
       expect(isUnrecordedPhoto(`/idols/${encodeURIComponent(file)}`), file).toBe(true);
-      expect(groupPhotoUrl(slug), slug).toBeNull();
+      expect(groupPhotoUrl(slug), slug).toBe(`/idols/${encodeURIComponent(file)}`);
     }
   });
 
@@ -416,7 +447,7 @@ async function ownOrCredited(url: string): Promise<boolean> {
   return /^\/(?:logo-\d+\.png|brand\/[a-z]+\/[a-z0-9-]+\.(?:png|svg)|api\/og\/[a-z0-9/-]+|og-default\.png|mascot\/[a-z0-9-]+\.png)$/.test(path);
 }
 
-describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for an uncredited group', () => {
+describe('A7-04 and PHOTOS-BACK: the hub, the quiz page and the cards draw the listed group files, never a member portrait, and no JSON-LD names one', () => {
   let refs: Map<unknown, string>;
 
   beforeAll(async () => {
@@ -437,15 +468,15 @@ describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for
   });
   beforeEach(() => { state.hubFails = false; state.hub = HUB_QUIZZES; });
 
-  it.each([false, true])('the hub /bts-quiz (v12 %s): no /idols/ path, the hero is typographic, the roster draws monograms', async (v12) => {
+  it.each([false, true])('the hub /bts-quiz (v12 %s): the hero is the group photo, the roster draws monograms, no JSON-LD names the file', async (v12) => {
     flags.__v12 = v12;
     const { GroupHubV11 } = await import('@/components/group/ux-v1/hub');
     const tree = await flightTree(await GroupHubV11({ group: GROUP }), { client: refs });
     const text = dump(tree);
-    expect(text).not.toContain('/idols/');
-    expect(text).not.toContain('idols%2F');
+    expect(await expectListedGroupFilesOnly(text, 'hub')).toContain('BTS.jpg');
     expect(text).not.toContain('proj.supabase.co');
-    expect(text).toContain('p3-hero is-solo');
+    expect(text).not.toContain('p3-hero is-solo');
+    expect(dump(ldBlocks(tree))).not.toMatch(/idols(?:\/|%2F)/i);
     expect(text).toContain('p3-member-face is-ini');
     for (const url of ldImages(ldBlocks(tree))) expect(await ownOrCredited(url), url).toBe(true);
   });
@@ -457,11 +488,11 @@ describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for
     const text = dump(tree);
     expect(text).toContain(`${STORAGE}/storage/v1/object/public/images/group-photos/cortis.jpg`);
     expect(text).not.toContain('p3-hero is-solo');
-    expect(text).not.toContain('/idols/');
+    expect(await expectListedGroupFilesOnly(text, 'cortis hub')).not.toContain('CORTIS.jpg');
     expect(text).toContain('p3-member-face is-ini');
   });
 
-  it('the quiz page /q/{slug}: no /idols/ path in the cover, the photocard or the related cards', async () => {
+  it('the quiz page /q/{slug}: the cover, the photocard and the related cards draw the listed group file only, and no JSON-LD names it', async () => {
     flags.__v12 = false;
     const { renderUxQuizPage } = await import('@/app/(site)/q/[slug]/ux-page');
     const quiz = {
@@ -477,23 +508,23 @@ describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for
       quizJsonLd: { '@context': 'https://schema.org', '@type': 'Quiz', name: quiz.title },
     }), { client: refs });
     const text = dump(tree);
-    expect(text).not.toContain('/idols/');
+    expect(new Set(await expectListedGroupFilesOnly(text, 'quiz page'))).toEqual(new Set(['BTS.jpg']));
     expect(text).not.toContain('proj.supabase.co');
+    expect(dump(ldBlocks(tree))).not.toMatch(/idols(?:\/|%2F)/i);
     for (const url of ldImages(ldBlocks(tree))) expect(await ownOrCredited(url), url).toBe(true);
   });
 
-  it('the quiz card, the member tiles and the group avatar of each of the 33 groups: no /idols/ path in the markup', async () => {
+  it('each of the 33 groups: the quiz card and the group avatar draw its own file, the member tiles draw no file of public/idols', async () => {
     const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
     const { MemberTiles } = await import('@/components/group/ux-v1/member-tiles');
     const { GroupAvatar } = await import('@/components/group/ux-v1/group-avatar');
     const { UNRECORDED_GROUP_PHOTO_FILES, groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
     for (const [slug, file] of Object.entries(UNRECORDED_GROUP_PHOTO_FILES)) {
-      const html = renderToStaticMarkup(h('div', null,
-        h(UxQuizCard, { quiz: quizRow(1, { group_slug: slug, group_name: slug }) }),
-        h(MemberTiles, { label: `${slug} members`, groupName: slug, tiles: [{ name: 'Mingi', photoUrl: `/idols/${encodeURIComponent(file)}` }, { name: 'Yunho', photoUrl: `/idols/${file}` }] }),
-        h(GroupAvatar, { name: slug, photo: groupPhotoUrl(slug), size: 40 }),
-      ));
-      expect(html, slug).not.toMatch(/idols(?:\/|%2F)/i);
+      const card = renderToStaticMarkup(h(UxQuizCard, { quiz: quizRow(1, { group_slug: slug, group_name: slug }) }));
+      const avatar = renderToStaticMarkup(h(GroupAvatar, { name: slug, photo: groupPhotoUrl(slug), size: 40 }));
+      for (const html of [card, avatar]) expect(new Set(await expectListedGroupFilesOnly(html, slug)), slug).toEqual(new Set([file]));
+      const tiles = renderToStaticMarkup(h(MemberTiles, { label: `${slug} members`, groupName: slug, tiles: [{ name: 'Mingi', photoUrl: `/idols/${encodeURIComponent(file)}` }, { name: 'Yunho', photoUrl: `/idols/${file}` }] }));
+      expect(tiles, slug).not.toMatch(/idols(?:\/|%2F)/i);
     }
   });
 
@@ -507,40 +538,44 @@ describe('A7-04: the hub, the quiz page and the cards render no /idols/ path for
 });
 
 // ------------------------------------------------------------------
-// R1-G6 (owner, 2026-12-07: "Retire"): no General K-pop fallback cover anywhere
+// R1-G6 and PHOTOS-BACK (owner, 2026-12-12): the General K-pop fallback cover is back on the cards, the quiz page and Surprise me, nowhere else
 // ------------------------------------------------------------------
 
-describe('R1-G6: no General K-pop fallback cover anywhere (owner, 2026-12-07, SEO-2A answers point 1: "Retire")', () => {
+describe('R1-G6 and PHOTOS-BACK: the General K-pop fallback cover (retired by the owner on 2026-12-07, back on 2026-12-12)', () => {
   afterEach(() => { vi.unstubAllEnvs(); });
   // The Storage object of the creator's upload chosen on 2026-11-04, assembled from fragments so this file never names it whole.
   const UPLOAD = ['230d8943', '2746', '4839', 'b04a', '0181541fad1b'].join('-');
 
-  it('every reader gets null for every group: the card, the quiz page, Surprise me', async () => {
+  it('only General K-pop has one: the card, the quiz page and Surprise me get it, every other group and the anime site get null', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const cover = await import('@/lib/ux-v1/a0/general-kpop-cover');
     const { quizFallbackCover } = await import('@/lib/quiz/quiz-picture');
     const { toKpopPick } = await import('@/lib/ux-v1/p1/home-surprise');
-    // The module names the slug of the category and nothing else: no picture address is left in it.
-    expect(Object.values(cover).filter((v) => typeof v === 'string')).toEqual([cover.GENERAL_KPOP_GROUP_SLUG]);
-    for (const slug of [...await allGroupSlugs(), null, undefined, '']) {
+    // The module names the slug of the category and that one picture, nothing else.
+    expect(new Set(Object.values(cover).filter((v) => typeof v === 'string'))).toEqual(new Set([cover.GENERAL_KPOP_GROUP_SLUG, cover.GENERAL_KPOP_FALLBACK_COVER]));
+    expect(cover.GENERAL_KPOP_FALLBACK_COVER).toContain(UPLOAD);
+    expect(cover.generalKpopFallbackCover(cover.GENERAL_KPOP_GROUP_SLUG)).toBe(cover.GENERAL_KPOP_FALLBACK_COVER);
+    expect(quizFallbackCover('kpop', cover.GENERAL_KPOP_GROUP_SLUG)).toBe(cover.GENERAL_KPOP_FALLBACK_COVER);
+    expect(quizFallbackCover('anime', cover.GENERAL_KPOP_GROUP_SLUG)).toBeNull();
+    for (const slug of [...await allGroupSlugs(), null, undefined, ''].filter((s) => s !== cover.GENERAL_KPOP_GROUP_SLUG)) {
       expect(cover.generalKpopFallbackCover(slug), String(slug)).toBeNull();
       expect(quizFallbackCover('kpop', slug), String(slug)).toBeNull();
       expect(quizFallbackCover('anime', slug), String(slug)).toBeNull();
     }
     const pick = toKpopPick({ id: 'q-g', site: 'kpop', siteName: 'KpopQuiz', tile: 'GE', title: 'A quiz', group: 'General K-pop', groupSlug: cover.GENERAL_KPOP_GROUP_SLUG, href: 'https://kpopquiz.org/q/a-quiz' });
-    expect('photo' in pick).toBe(false);
+    expect(pick.photo).toBe(cover.GENERAL_KPOP_FALLBACK_COVER);
   });
 
-  it('a General K-pop card with no cover draws the typographic cover, no picture', async () => {
+  it('a General K-pop card with no cover draws it, and never the logo of the category', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
     const html = renderToStaticMarkup(h(UxQuizCard, { quiz: quizRow(1, { group_slug: 'general-kpop', group_name: 'General K-pop', logo_url: null }) }));
-    expect(html).toContain('<div class="ux-qcov-fb">');
-    expect(html).not.toContain('<img');
-    expect(html).not.toContain(UPLOAD);
+    expect(html).toContain(UPLOAD);
+    expect(html).not.toContain('ux-qcov-fb');
+    expect(html).not.toContain('group-logos');
   });
 
-  it('no source file of the app names the upload', () => {
+  it('one source file names the upload (its module): no page, metadata, structured data or share image has it on its own', () => {
     const self = fileURLToPath(import.meta.url);
     const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
       const p = join(dir, f);
@@ -548,7 +583,11 @@ describe('R1-G6: no General K-pop fallback cover anywhere (owner, 2026-12-07, SE
     });
     const files = walk(SRC);
     expect(files.length).toBeGreaterThan(1000);
-    for (const f of files) expect(readFileSync(f, 'utf8').includes(UPLOAD), f).toBe(false);
+    const named = files.filter((f) => !/\.test\.tsx?$/.test(f) && readFileSync(f, 'utf8').includes(UPLOAD)).map((f) => f.slice(f.indexOf('lib/')));
+    expect(named).toEqual(['lib/ux-v1/a0/general-kpop-cover.ts']);
+    // Who asks for it: the card, the quiz page's reader and Surprise me. The share images and the structured data do not.
+    const readers = files.filter((f) => !/\.test\.tsx?$/.test(f) && /generalKpopFallbackCover|GENERAL_KPOP_FALLBACK_COVER/.test(readFileSync(f, 'utf8'))).map((f) => f.split('/').pop()!).sort();
+    expect(readers).toEqual(['general-kpop-cover.ts', 'home-surprise.ts', 'quiz-card.tsx', 'quiz-picture.ts']);
   });
 });
 
@@ -623,7 +662,7 @@ function withKey(tree: FlightValue, key: string): Record<string, FlightValue>[] 
 describe('P1-G1: the New quizzes rows of the home draw no group logo', () => {
   afterEach(() => { vi.unstubAllEnvs(); });
 
-  it('a quiz of each of the 33 groups, no cover and a logo_url: the type glyph, never the logo, never a file of public/idols', async () => {
+  it('a quiz of each of the 33 groups, no cover (or a cover that names a file of public/idols) and a logo_url: the group photo, never the logo', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', STORAGE);
     const { NewRows } = await import('@/components/home/ux-v1/quiz-rows');
     const { UNRECORDED_GROUP_PHOTO_FILES } = await import('@/lib/ux-v1/a0/group-photos');
@@ -635,8 +674,8 @@ describe('P1-G1: the New quizzes rows of the home draw no group logo', () => {
       ];
       const html = renderToStaticMarkup(h(NewRows, { quizzes: rows, now }));
       expect(html, slug).not.toContain('bts-logo.png');
-      expect(html, slug).not.toMatch(/idols(?:\/|%2F)/i);
-      expect(html.match(/data-thumb="icon"/g), slug).toHaveLength(2);
+      expect(new Set(await expectListedGroupFilesOnly(html, slug)), slug).toEqual(new Set([file]));
+      expect(html, slug).not.toContain('data-thumb="icon"');
     }
   });
 
@@ -723,10 +762,12 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
   });
   beforeEach(() => { state.hubFails = false; state.hub = HUB_QUIZZES; });
 
-  const noLogo = (tree: FlightValue, where: string): string => {
+  // groupFile: the page draws the group's photo (PHOTOS-BACK); every other page of this block draws no file of public/idols.
+  const noLogo = (tree: FlightValue, where: string, groupFile: string | null = null): string => {
     const text = dump(tree);
     expect(text, where).not.toContain('bts-logo.png');
-    expect(text, where).not.toMatch(/idols(?:\/|%2F)/i);
+    expect(new Set(idolFilesIn(text)), where).toEqual(new Set(groupFile === null ? [] : [groupFile]));
+    expect((text.match(/idols(?:\/|%2F)/gi) ?? []).length, where).toBe(idolFilesIn(text).length);
     for (const p of clientProps(tree, 'GroupLogo')) expect(Object.keys(p), where).not.toContain('logoUrl');
     return text;
   };
@@ -819,7 +860,7 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
   });
 
   // A cover that names a file of public/idols never reaches the page: getQuizBySlug reads it as none (the data layer block below proves it on the real read).
-  it('/q/{slug}, the real page: the Quiz JSON-LD names no picture, the cover alt is og:image:alt, no cover once the read gives none, the share picture is not the cover', async () => {
+  it('/q/{slug}, the real page: the Quiz JSON-LD names no picture, the cover alt is og:image:alt, the group photo once the read gives no cover, the share picture is neither', async () => {
     const page = await import('@/app/(site)/q/[slug]/page');
     const { quizSharePicture } = await import('@/lib/quiz/share-picture');
     const base = {
@@ -831,10 +872,11 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
       const params = Promise.resolve({ slug: base.slug });
       const meta = await page.generateMetadata({ params } as never);
       const tree = await flightTree(await page.default({ params } as never), { client: refs });
-      noLogo(tree, `quiz page, cover ${cover}`);
+      noLogo(tree, `quiz page, cover ${cover}`, 'BTS.jpg');
       // The real Quiz object of the page, and every other ld+json block: our own files or credited ones only.
       const blocks = ldBlocks(tree);
       expect(blocks.some((b) => b['@type'] === 'Quiz')).toBe(true);
+      expect(dump(blocks)).not.toMatch(/idols(?:\/|%2F)/i);
       for (const url of ldImages(blocks)) expect(await ownOrCredited(url), url).toBe(true);
       // og:image is our share card, and its alt is the cover alt the page draws.
       const og = (meta.openGraph as { images: { url: string; alt: string }[] }).images[0]!;
@@ -846,11 +888,11 @@ describe('P1 pages: the trivia pages, /trivia, the embed, /news and the real qui
         expect(covers.map((p) => p.src)).toEqual([UNVERIFIED]);
         expect(covers[0]!.alt).toBe(og.alt);
       } else {
-        // No cover (what getQuizBySlug gives for a file of public/idols): the typographic cover.
-        expect(covers).toHaveLength(0);
+        // No cover (what getQuizBySlug gives for a file of public/idols): the group photo (PHOTOS-BACK).
+        expect(covers.map((p) => p.src)).toEqual(['/idols/BTS.jpg']);
         expect(byClass(tree, 'p4-cover')).toHaveLength(1);
       }
-      // The run of the page: BTS has no credited photo, so no share image of the page carries a picture, whatever the cover.
+      // The run of the page carries the group photo: no share image of the page carries a picture all the same, whatever the cover.
       const runs = withKey(tree, 'groupPhoto');
       expect(runs.length).toBeGreaterThan(0);
       for (const r of runs) expect(quizSharePicture(r as { groupPhoto: string | null })).toBeNull();
@@ -891,10 +933,10 @@ describe('P1: the data layer reads a cover that names a file of public/idols as 
     expect(cards[0]!.cover_image_url).toBeNull();
   });
 
-  it('the quiz card of every list draws no public/idols cover either (the sink, for a row read elsewhere)', async () => {
+  it('the quiz card of every list draws no public/idols cover either (the sink, for a row read elsewhere): the group photo instead', async () => {
     const { UxQuizCard } = await import('@/components/ux-v1/quiz-card');
     const html = renderToStaticMarkup(h(UxQuizCard, { quiz: quizRow(1, { cover_image_url: '/idols/Jin BTS.jpg' }) }));
-    expect(html).not.toMatch(/idols(?:\/|%2F)/i);
+    expect(new Set(await expectListedGroupFilesOnly(html, 'card'))).toEqual(new Set(['BTS.jpg']));
   });
 });
 

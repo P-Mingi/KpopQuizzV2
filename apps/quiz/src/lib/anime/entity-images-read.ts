@@ -44,22 +44,21 @@ export async function loadVerifiedSlugs(db: ImagesDb, kind: 'character' | 'serie
 export const loadVerifiedCharacterSlugs = (db: ImagesDb): Promise<Set<string>> => loadVerifiedSlugs(db, 'character');
 
 /**
- * Every image row of the anime site, or [] when the read fails. A picture, of a character or of a series, is kept only when it is
- * license_verified (owner, 2026-11-20 for the characters, 2026-11-27 for the series). A series without a verified picture shows its bundled
- * photo; a failed read of the verified list drops that kind's pictures (fail closed).
+ * Every image row of the anime site, or [] when the read fails. A character picture is kept only when it is license_verified (owner,
+ * 2026-11-20); a failed read of the verified list drops them (fail closed). A series picture is the one the owner chose in the admin and is
+ * kept as it is, ticked or not (PHOTOS-BACK, owner, 2026-12-12: "my pictures, the ones I did choose for otakuquiz, all disappeared, put them
+ * back"; BRAND-OG-1 had hidden the unticked ones on 2026-11-27). A series with no picture of the owner's shows its bundled photo.
  */
 export async function loadEntityImageRows(db: ImagesDb): Promise<EntityImage[]> {
   try {
     const rows = await fetchAllRows<EntityImage>(() => forSite(db.from('entity_images').select(ENTITY_IMAGE_COLUMNS), 'anime').order('slug', { ascending: true }));
     const valid = rows.filter((r) => (r.kind === 'series' || r.kind === 'character') && isLicenseCode(r.license) && typeof r.path === 'string' && r.path !== '');
-    const verified = new Set<string>();
-    for (const kind of ['character', 'series'] as const) {
-      if (!valid.some((r) => r.kind === kind)) continue;
-      try {
-        for (const slug of await loadVerifiedSlugs(db, kind)) verified.add(slug);
-      } catch (err) {
-        console.error(`[entity-images] verified ${kind} read failed:`, (err as Error)?.message ?? err);
-      }
+    if (!valid.some((r) => r.kind === 'character')) return valid;
+    let verified = new Set<string>();
+    try {
+      verified = await loadVerifiedCharacterSlugs(db);
+    } catch (err) {
+      console.error('[entity-images] verified character read failed:', (err as Error)?.message ?? err);
     }
     return onlyVerified(valid, verified);
   } catch (err) {
@@ -78,7 +77,7 @@ export const getEntityImageRows = unstable_cache(
     }
     return loadEntityImageRows(db);
   },
-  ['db:anime:entity-images:v4'],
+  ['db:anime:entity-images:v5'],
   { revalidate: CACHE_TTL.stats, tags: [ENTITY_IMAGES_TAG] },
 );
 

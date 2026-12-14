@@ -6,7 +6,7 @@
 //     (SEO-2A answers point 3, option A): the folder is deleted, so that scenario changed under this decision: the script finds no folder and no file, and the counts are the
 //     published harvest's.
 // The numbers are pinned: they move only with the data.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -55,11 +55,11 @@ function build(opts: { cutFilesPublished: boolean }): { entities: CardsEntityRow
 const pool = (): PoolIdol[] => idolsOf.map((s) => ({ id: String(s.idol_id), name: s.name, thumb: null, qid: s.qid }));
 const locked = new Set(subjects.filter((s) => s.locked === true).map((s) => `idol:${s.slug}`));
 
-/** The idols that public/idols has a member photo for, by the owner's own matcher (scripts/cards/kpopdle-photos): none, the folder is deleted (owner, 2026-12-07). */
+/** The idols that public/idols has a member photo for, by the owner's own matcher (scripts/cards/kpopdle-photos): none, only the 33 group photos are there (PHOTOS-BACK, 2026-12-12). */
 async function filesMatched(): Promise<Set<string>> {
   const dir = '../../../scripts/cards/kpopdle-photos';
   const kp = (await import(/* @vite-ignore */ `${dir}/kpopdle-photos.mjs`)) as unknown as { matchPhotos: (i: unknown[], f: string[]) => { idol: { id: number }; file?: string }[] };
-  const files: string[] = [];
+  const files = readdirSync(path.join(REPO, 'apps/quiz/public/idols')).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
   const idols = idolsOf.map((s) => ({ id: s.idol_id, name: s.name, group: groupName.get(s.group ?? '') ?? '', photo_url: null }));
   return new Set(kp.matchPhotos(idols, files).filter((m) => m.file).map((m) => String(m.idol.id)));
 }
@@ -83,8 +83,9 @@ describe('Kpopdle idols by picture source, from the repository data', () => {
     expect(r.counts).toEqual({ trivia: 0, cards: 199, none: 19 });
   });
 
-  it('public/idols is deleted (owner, 2026-12-07, A7-04 option A): the owner\'s script has no member photo to publish, so the counts are the published harvest\'s', async () => {
-    expect(existsSync(path.join(REPO, 'apps/quiz/public/idols'))).toBe(false);
+  it('public/idols holds no member photo (owner, 2026-12-07, A7-04 option A): the owner\'s script has no member photo to publish, so the counts are the published harvest\'s', async () => {
+    // PHOTOS-BACK (owner, 2026-12-12): the folder holds the 33 group photos again and no member photo, so the script still has nothing to publish.
+    expect(existsSync(path.join(REPO, 'apps/quiz/public/idols/Jin BTS.jpg'))).toBe(false);
     const matched = await filesMatched();
     expect(matched.size).toBe(0);
     const { entities, photos } = build({ cutFilesPublished: true });
