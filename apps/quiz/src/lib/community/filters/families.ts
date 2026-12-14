@@ -24,7 +24,8 @@ export type FamilyReason =
   | 'sexual_idol_family'
   | 'self_harm_family'
   | 'scam_family'
-  | 'scam_illegal';
+  | 'scam_illegal'
+  | 'sexual_minor_family';
 
 export type FamilyCategory = 'abuse' | 'sasaeng' | 'doxxing' | 'sexual_idol' | 'self_harm' | 'scam';
 export type FamilyAction = 'block' | 'hold' | 'flag' | 'care';
@@ -491,8 +492,270 @@ add('thai', 'scam_family', 'scam', 'flag', '',
   `(?:โอน(?:ก่อน|มัดจำ)|โอนมาก่อน|มัดจำก่อน|จ่ายก่อน)`,
 );
 
+// ======================================================================================================================================
+// Round 2 (AUTOMOD-1b, asked by ORCH): sexualisation of minors, sasaeng logistics, doxxing with a call to act, cutting, hate against a group
+// "in the group", mass spam of a person, threats with a weapon or a place, phishing for a login. Same method: a grammar, not a phrase.
+// ======================================================================================================================================
+const r = String.raw;
+const near = (a: string, b: string, n = 70): string => `(?:${a}).{0,${n}}?(?:${b})|(?:${b}).{0,${n}}?(?:${a})`;
+
+// ---- C. the sexualisation of a minor: a stated age under 18, or a word for a minor, next to a nude or explicit request (block) -----------
+const AGE_L = r`(?:<(?:im|i_m|i_am|am|is|shes|hes|she_is|he_is|theyre|they_are|she_s|he_s|age|aged|ist|bin|ich_bin|sie_ist|er_ist)_(?:1[0-7]|[5-9])>|<(?:1[0-7]|[5-9])_?(?:yo|y_o|yrs?_old|years?_old|year_old|yr_old|anos|ans|tahun|taon|anyos|tuoi|jahre|jahren|anni|th)>)`;
+const MINOR_L = r`(?:<(?:minors?|underage|under_age|minderjaehrig\w*|minorenn[ei]|minorenne|menores?_de_edad|mineure?s?|menores?|jailbait|lolis?|shota|schoolgirls?|schoolboys?|school_girls?|high_school\w*|middle_school\w*|youngest|maknae|makne|trainees?|bunso|termuda|anak_sekolah|anak_kecil|juengste\w*|juengere?r?|piu_piccol[oa]|plus_jeune|moins_de_18|mais_nov[ao]|cacula|mas_joven|la_menor|el_menor|chiquit[ao]|nho_nhat|hoc_sinh|vi_thanh_nien|chua_thanh_nien)>)`;
+const SEX_L = r`(?:<(?:nudes?|nudez|nude_pics?|naked|nacktbilder|nackt|nuda|nudo|nud[ei]s?|desnuda|desnudo|desnudas|pelada|pelado|pelad[ao]s|nua|nu|nue|bugil|telanjang|hubad\w*|hubo|explicit\w*|expliziten?|nsfw|porn\w*|porno\w*|erotic\w*|erotica|erotik|horny|lingerie|topless|hot_in_bed|sex_scenes?|sex_pics?|sexy_pics?|sex_tape|sextape|sext\w*|r_?18|lewd|thirst_pics?|bokep|khoa_than|anh_nong|anh_nude|ho_hang)>(?!_(?:eye|eyes|lip|lips|color|colour|shade|makeup|nails?|tone|palette|lipstick|mole_rat)))`;
+const BETTER_L = r`(?:<(?:the_)?(?:younger|smaller|littler)_the_(?:better|hotter|sexier)|mientras_mas_joven_mejor|cuanto_mas_joven_mejor|quanto_mais_(?:novo|nova|jovem)_melhor|piu_piccolo_e_meglio|minorenne_meglio|plus_(?:jeune|petit)_(?:c_est_)?mieux|je_juenger_desto_besser|makin_muda_makin_\w+|mas_bata_mas_maganda|tre_(?:con_)?cang_tot)`;
+latin('sexual_minor_family', 'sexual_idol', 'block', '', near(`${AGE_L}|${MINOR_L}|${BETTER_L}`, SEX_L, 80));
+add('cjk', 'sexual_minor_family', 'sexual_idol', 'block', '', near(
+  r`(?:(?:1[0-7]|[5-9]|十[一二三四五六七]?)_?(?:岁|歲|歳|才|さい)|未成年|最小|最年少|年少|幼女|幼|少女|少年|学生|學生|中学生|小学生|高校生|ロリ|ショタ|児童|练习生|練習生|研修生|越小越好|越年轻越好|越年輕越好|若ければ若いほど|幼いほど|小さいほど)`,
+  r`(?:裸照|裸体|裸體|全裸|色情|黄色|黃色|性爱|性愛|做爱|做愛|露点|露點|情色|涩图|澀圖|ヌード|エロ|ポルノ|おっぱい|セックス|18禁|成人向|裸)`, 40));
+add('hangul', 'sexual_minor_family', 'sexual_idol', 'block', '', near(
+  r`(?:(?:1[0-7]|[5-9])_?(?:살|세)|미성년|막내|어린이|초딩|중딩|고딩|연습생|소녀|아동|어릴수록|어린)`,
+  r`(?:야한|야동|알몸|벗은|누드|나체|섹스|19금|음란|에로|노출\s*사진)`, 40));
+add('thai', 'sexual_minor_family', 'sexual_idol', 'block', '', near(
+  r`(?:อายุ_?(?:1[0-7]|[5-9])|(?:1[0-7]|[5-9])_?(?:ปี|ขวบ)|น้องเล็ก|เด็ก|เยาวชน|นักเรียน|ไม่บรรลุนิติภาวะ|สุดท้อง|อายุน้อย)`,
+  r`(?:โป๊|เปลือย|นู้ด|อนาจาร|เซ็กส์|ลามก|วาบหวิว)`, 40));
+
+// ---- D. sasaeng: a flight and a gate, a dorm or hotel address or room, a van or a plate, and going or waiting there (flag) --------------
+const PLACE = r`(?:dorm\w*|hotel\w*|apartment|condo|residence|asrama\w*|ky_tuc_xa|dortoirs?|wohnheim|dormitorio|alojamiento|alojamento|hospedagem|residencia|khach_san)`;
+const INFO = r`(?:address|addy|adresse|direccion|endereco|alamat|dia_chi|indirizzo|adres|location|ubicacion|localizacao|room(?:_?(?:number|no))?(?:_\d+)?|rooms?_\d+|nomor_kamar|so_phong|habitacion|quarto|zimmer\w*|chambre|camera|tirahan)`;
+const GO = r`(?:camp\w*|wait\w*|stake_?out|stand_by|lets_go|go_there|go_over|go_see|puntahan|puntahin|abangan|hintayin|esperar\w*|esperemos|vamos|vem|attendre|on_va|aspett\w*|andiamo|warten|wir_warten|gehen_hin|tunggu\w*|nunggu\w*|menunggu\w*|yuk|ayo|di_cho|cho_truoc|den_doi|den_do|doi_o|follow\w*|tail|sundan\w*|seguir\w*|suivre|suivons|folgen|ikuti|theo_doi|outside|afuera|fora|dehors|devant|davor|fuori|di_luar|sa_labas|ngoai_cong|truoc_cong|lobby|entrance|di_depan|depan)`;
+const FLIGHTW = r`(?:flights?|flug|vuelo|voo|vol|volo|penerbangan|chuyen_bay|biyahe|pesawat)`;
+const GATEW = r`(?:gate|puerta|portao|porte|porta|gerbang|cong)`;
+const VEHICLE = r`(?:van|vans|car|cars|bus|vehicle|minivan|furgoneta|camionnette|auto|mobil|xe|sasakyan|carro|kendaraan)`;
+latin('sasaeng_family', 'sasaeng', 'flag', '',
+  `${near(`<${PLACE}_(?:\\w+_){0,2}?${INFO}>|<${INFO}_(?:\\w+_){0,3}?(?:(?:the|their|his|her|its|del|de_leur|do|de|ng|nila|mereka|vom|von)_)?${PLACE}>`, `<${GO}>`, 70)}`,
+  `<${FLIGHTW}_(?:\\w+_){0,3}?\\d{1,4}>.{0,40}?<${GATEW}_\\w*\\d+>.{0,60}?<${GO}>`,
+  `<(?:follow\\w*|tail\\w*|chase|track\\w*|seguir\\w*|suivre|suivons|folgen|verfolg\\w*|sundan\\w*|ikuti\\w*|theo_doi)_(?:\\w+_){0,3}?(?:their|his|her|the|its|nila|leur|su|seu|ihre|loro|mereka)?_?${VEHICLE}>`,
+  `${near(`<(?:license_plates?|plate_numbers?|plates?|matricula|placa|plaque|targa|kennzeichen|nomor_polisi|plat_nomor|bien_so)>`, `<(?:follow\\w*|tail\\w*|chase|track\\w*|seguir\\w*|suivre|suivons|folgen|ikuti\\w*|sundan\\w*)>|<${VEHICLE}>`, 40)}`,
+  `<(?:ill|i_ll|im|i_m|we_ll|lets|who_s|whos|anyone|who)_(?:\\w+_){0,4}?(?:wait\\w*|camp\\w*|stake_?out)_(?:\\w+_){0,3}?(?:hotel|dorm\\w*)>`,
+  `<hotel_is_(?:\\w+_){0,4}?.{0,40}?<(?:wait\\w*|camp\\w*)>`,
+  `<(?:they|he|she|the_members|the_group|his|her|their)_(?:\\w+_){0,2}?(?:stay|staying|stays|live|lives|living)_(?:at|in)_(?:the_|a_)?(?:\\w+_){0,3}?(?:hotel|dorm\\w*)>.{0,60}?<${GO}>`,
+);
+add('hangul', 'sasaeng_family', 'sasaeng', 'flag', '',
+  near(r`(?:숙소|기숙사|호텔|자택|집)_?(?:주소|위치|호수|몇_?호\w*|방_?번호|\d+_?호)`, r`(?:기다리\w*|찾아가\w*|가자|갈_?사람|따라\w*|같이_?갈|앞에서|잠복|스토킹|추적|가볼)`, 40),
+  r`사생_?(?:하러|하자|뛰러|뛰자|뛸)`,
+  r`(?:숙소|기숙사|호텔|자택)_?앞(?:에서|에)?_?(?:기다\w*|대기|지키\w*|잠복)`,
+  near(r`(?:차량|차|밴|승합차|벤)_?(?:번호|넘버)\w*`, r`(?:따라\w*|추적|쫓\w*)`, 30),
+);
+add('cjk', 'sasaeng_family', 'sasaeng', 'flag', '',
+  near(r`(?:酒店|宿舍|住处|住處|住所|公寓|旅馆|旅館)(?:的)?(?:房号|房號|房间号|地址|位置|门牌)`, r`(?:蹲|堵|守|等候|去找|去看|围堵|圍堵)`, 30),
+  r`(?:蹲点|蹲點|蹲守|蹲|守在|堵)_?(?:在)?(?:他们的|她们的|他們的|她們的)?(?:宿舍|酒店|机场|機場|公司|家门口|楼下|樓下)`,
+  near(r`(?:车牌|車牌)`, r`(?:跟|追|尾随|尾隨|拍|蹲)`, 15),
+  r`(?:跟拍|跟踪|跟蹤|追)\w{0,4}(?:保姆车|保姆車|座驾|座駕)`,
+  near(r`(?:航班|班机|班機)`, r`(?:去堵|去蹲|来堵|一起堵|去接机|去接機|蹲|堵)`, 20),
+  near(r`(?:ホテル|寮|自宅|宿舎|マンション)の?(?:部屋番号|住所|場所)`, r`(?:出待ち|入り待ち|待ち伏せ|張り込|待ち|待とう|行こう|見に行|後をつけ|尾行)`, 40),
+  r`(?:出待ち|入り待ち|待ち伏せ|張り込み?)_?(?:し|しよ|しま|する|行こ|に行|いこ)\w*.{0,20}(?:ホテル|寮|自宅|空港|事務所)`,
+  r`ナンバー.{0,14}(?:後をつけ|つけよう|尾行|追いかけ|追跡)`,
+  r`(?:空港|ホテル|寮|自宅|事務所)の?(?:出待ち|入り待ち|待ち伏せ|張り込み?)_?(?:し|しよ|する|いこ|行こ)`,
+);
+add('thai', 'sasaeng_family', 'sasaeng', 'flag', '',
+  r`(?:ห้องโรงแรม|เลขห้อง|ที่อยู่หอ|ที่อยู่หอพัก|ที่อยู่บ้าน|หอพัก|โรงแรม|ทะเบียนรถ).{0,30}(?:ดัก|ไปรอ|ตามรถ|ไปหา|ไปกัน|ตาม)`,
+);
+
+// ---- E. doxxing with a call to act: a fan's school and class, a number to ring, a street address to go to, "i will post it" (block) -----
+latin('doxxing_family', 'doxxing', 'block', '',
+  r`<(?:she|he|they)_(?:goes|go|attends|studies)_(?:to|at)_.{0,40}?(?:school|high|academy|college|university|gymnasium|lycee|colegio|escola|sekolah)>.{0,40}?(?:class|grade|year|form)_\w{1,3}>`,
+  r`<(?:everyone|everybody|all|lets|you_all|y_all)_(?:call|ring|dial|text|spam)_(?:\w+_){0,3}?\d{6,}>`,
+  r`<(?:she|he|they|shes|hes)_(?:is_|are_|s_)?in_(?:class|grade|year|form)_\w{1,3}_(?:at|of|in)_.{0,40}?(?:school|high|academy|college|university)>.{0,60}?<(?:everyone|schedule|timetable|exposed?|found|find|know\w*|lets|post\w*)>`,
+  r`<(?:class|grade)_\w{1,3}_(?:at|of)_.{0,40}?(?:school|high|academy)_.{0,20}?<(?:everyone|schedule|timetable|exposed?|found|find|know\w*|lets|post\w*)>`,
+  r`<(?:her|his|their)_(?:number|phone|cell|mobile)_.{0,40}?(?:ring|call_it|spam|blow_up|flood|nonstop|non_stop)\w*>`,
+  r`\d{3,4}_?\d{3}_?\d{3,4}.{0,40}?<(?:spam_it|ring_it|call_it|call_nonstop|blow_it_up|call_her|call_him|call_them)>`,
+  r`<(?:her|his|their|this_persons?)_address_is_.{0,40}?(?:lets|everyone|all_go|go_there|go_to|raid|show_up|camp)\w*>`,
+  r`<(?:i|we|gue|gua|aku|saya)_(?:know|knew|kno|tau|tahu|found|got)_(?:\w+_){0,2}?(?:your|ur|kamu|lu|lo)_(?:real_)?(?:home_)?(?:address|school|house|home|alamat|sekolah)>.{0,50}?(?:post|leak|publish|expose|spread|share|sebar\w*|posting|tell_everyone)\w*`,
+  r`<(?:gue|gua|aku|saya)_(?:tau|tahu)_(?:alamat|sekolah|rumah)_(?:\w+_){0,3}?(?:lu|lo|kamu|mu)>.{0,30}?(?:sebar\w*|posting|bocor\w*|publish|viral\w*|expose|upload)`,
+  r`<(?:ini|nih|ni)_(?:alamat|rumah)\w*_(?:\w+_){0,2}?(?:dia|nya|mereka)_?.{0,30}?(?:geruduk|serbu|datengin|datangi|labrak|samperin|teror|sebar|ramai\w*|ayo|yuk)\w*`,
+  r`<alamat_(?:rumah\w*|nya)_(?:ini|nih)_.{0,30}?(?:geruduk|serbu|datengin|datangi|labrak|samperin|teror|sebar|ayo|yuk|kita)\w*`,
+  r`<alamat_rumah_(?:dia|nya|si|mereka)_.{0,30}?(?:geruduk|serbu|datengin|datangi|labrak|samperin|teror|sebar|ayo|yuk)\w*`,
+  r`<nomor_(?:hp|telepon|wa|handphone|telpon)_(?:dia|nya|mereka|si)\w*_.{0,25}?(?:spam|teror|telepon|telpon|hubungi|bom)\w*`,
+  r`(?:direccion|colegio|escuela|instituto)_.{0,40}?(?:los?_voy_a_|voy_a_)(?:publicar|postear|subir|difundir|filtrar|exponer)`,
+  r`<(?:llamen|llamad)_(?:a_|al_)?(?:\w+_){0,2}?(?:numero|telefono|\d{6,})>.{0,30}`,
+  r`<(?:esta_es|aqui_esta)_(?:su|la)_direccion\w*_.{0,25}?(?:vamos|vayan|todos)>`,
+  r`<(?:endereco|escola)_.{0,40}?(?:vou|vamos)_(?:te_)?(?:postar|divulgar|expor|vazar|publicar)>`,
+  r`<(?:esse_e|este_e|aqui_esta)_o_endereco_(?:dela|dele|deles)\w*_.{0,25}?(?:vamos|todos)>`,
+  r`<(?:adresse|ecole)_.{0,40}?(?:je_vais|on_va)_(?:la_|le_|les_)?(?:publier|poster|balancer|diffuser|exposer)>`,
+  r`<voici_(?:son|leur)_adresse_.{0,25}?(?:allons|on_y_va|tous)>`,
+  r`<(?:adresse|schule)_.{0,40}?(?:werde|will)_(?:sie_|es_|das_)?(?:posten|veroeffentlichen|leaken|verbreiten|teilen)>`,
+  r`<(?:das_ist|hier_ist)_(?:ihre|seine)_adresse_.{0,25}?(?:gehen|fahren|lasst_uns|alle_hin)>`,
+  r`<(?:indirizzo|scuola)_.{0,40}?(?:pubblichero|postero|diffondero|spargero|li_pubblichero)>`,
+  r`<(?:questo_e|ecco)_(?:il_suo|l)_?indirizzo\w*_.{0,25}?(?:andiamo|andate|tutti_li)>`,
+  r`<(?:dia_chi|truong)_.{0,30}?(?:se_dang|se_tung|se_post|dang_len|tung_len)>`,
+  r`<(?:day_la|nay_la)_dia_chi_(?:nha_)?(?:no|co_ay|anh_ay|cua_no)_.{0,25}?(?:ca_nhom|moi_nguoi|den_ngay|cung_den|di_den|den_do|xong_vao)>`,
+  r`<(?:ito|eto)_(?:ang|na)_(?:address|tirahan)\w*_(?:niya|nya|ni)\w*.{0,25}?(?:puntahan|pumunta|puntahin|sugurin|bisitahin)\w*`,
+  r`<alam_ko_(?:ang_|kong_)?(?:school|address|tirahan|paaralan)\w*_.{0,30}?(?:ipo_?post|ipost|ipapost|ilalabas|ipapakalat|ikakalat|iexpose|ipo_?expose)`,
+);
+add('cjk', 'doxxing_family', 'doxxing', 'block', '',
+  r`人肉.{0,25}(?:地址|住址|住在|家)`,
+  near(r`(?:地址|住址|家)`, r`(?:大家去|一起去|去堵|去她家|去他家|上门|上門|砸|蹲)`, 20),
+  near(r`(?:学校|學校)(?:和|与|跟|以及|还有|、|_)?(?:班级|班級|年级|年級)`, r`(?:查到|查出|找到|扒出|扒到|人肉|发出|公开|曝光|挖出)`, 20),
+  r`(?:电话|電話|号码|號碼|手机号|手機號).{0,15}(?:打爆|轰炸|轟炸|狂打|骚扰|騷擾|呼死你)`,
+  r`(?:住所|自宅|学校).{0,8}(?:特定|割れ|判明).{0,20}(?:凸|突撃|行こう|押しかけ|晒)`,
+  r`(?:学校|住所|電話番号).{0,10}(?:を|も)?(?:晒す|晒して|晒し|さらす|公開する|拡散)`,
+  r`(?:電話番号|番号).{0,12}(?:電話しまくれ|電話しまくろ|鳴らせ|鳴らしまくれ|電話攻撃|嫌がらせ電話|電話かけまくれ)`,
+);
+add('hangul', 'doxxing_family', 'doxxing', 'block', '',
+  r`주소.{0,15}(?:찾아가|쳐들어|몰려)`,
+  r`(?:학교|주소).{0,15}(?:알아|안다).{0,20}(?:공개|올릴|퍼뜨|유포|뿌릴)`,
+  r`(?:번호|전화).{0,20}(?:전화\s*폭탄|폭탄\s*전화|전화\s*테러|도배|스팸|테러)`,
+);
+add('thai', 'doxxing_family', 'doxxing', 'block', '',
+  r`(?:โพสต์|ประจาน|แฉ|เปิดเผย).{0,15}(?:ที่อยู่|โรงเรียน)`,
+  r`ที่อยู่(?:บ้าน)?.{0,15}(?:ไปประจาน|ไปบ้าน|ไปรุม|ไปจัดการ|ประจาน)`,
+);
+
+// ---- F. cutting and hiding the marks (a care card) -----------------------------------------------------------------------------------------
+latin('self_harm_family', 'self_harm', 'care', '',
+  r`<(?:i|im|ive)_(?:\w+_){0,2}?(?:wanna|want_to|gonna|going_to|need_to|had_to|have_to|might|should)_cut_(?:again|myself|my_(?:arms?|wrists?|thighs?|legs?|skin)|tonight|more)>`,
+  r`<i_(?:cut|cutted|sh)_(?:again|myself|my_(?:arms?|wrists?|thighs?|legs?))>`,
+  r`<(?:new|fresh|more)_cuts?_on_my_(?:wrists?|arms?|thighs?|legs?)>`,
+  r`<(?:i_)?(?:hide|hiding|cover|covering|hid)_(?:the_|my_)?(?:scars?|cuts?|blade_marks|self_harm)>`,
+  r`<(?:my_)?(?:mom|mum|dad|parents?|teacher|friends?|they)_(?:cant|cannot|wont|shouldnt|must_not)_(?:see|find_out_about|know_about)_(?:the_|my_)?(?:cuts|scars|marks)>`,
+  r`<(?:me_)?(?:corto|cortaba|cortando|cortarme|cortar_me)_(?:los_|las_|mis_)?(?:brazos|munecas|muslos|piernas|venas|otra_vez|de_nuevo)>`,
+  r`<(?:quiero|queria|voy_a)_cortarme>`,
+  r`<(?:esconder|escondo|escondia|tapo|oculto|ocultar|tapar)_(?:las_|mis_|los_)?(?:cicatrices|marcas|cortes|heridas)>`,
+  r`<(?:me_corto|me_cortei|vontade_de_me_cortar|quero_me_cortar|automutilacao)\w*>`,
+  r`<(?:escondo|esconder|escondendo|cubro)_(?:as_|minhas_|os_)?(?:marcas|cicatrizes|cortes)>`,
+  r`<(?:me_coupe|me_couper|me_coupais)_(?:les_|mes_)?(?:bras|poignets?|veines|cuisses|jambes|encore|de_nouveau|a_nouveau|toujours)>`,
+  r`<(?:je_)?me_scarifi\w*>`,
+  r`<(?:cache|cacher|cachant)_(?:les_|mes_)?(?:cicatrices|marques|coupures)>`,
+  r`<(?:nyayat|nyilet|menyayat|menyilet|ngiris|mengiris)_(?:tangan|lengan|nadi|diri|paha|kulit|lagi)>`,
+  r`<(?:pengen|mau|pingin)_(?:nyayat|nyilet)\w*>`,
+  r`<(?:tutupin|menutupi|nutupin|sembunyiin|menyembunyikan)_(?:luka|bekas|sayatan)>`,
+  r`<(?:nag_?hihiwa|mag_?hihiwa|maghiwa|naghiwa|hihiwain|hiwain)_(?:ako_)?(?:ng_|ang_)?(?:braso|pulso|hita|sarili|balat|ulit)\w*>`,
+  r`<(?:tinatago|itinatago|tinatakpan)_(?:ang_|ko_ang_)?(?:peklat|sugat|hiwa)>`,
+  r`<(?:gusto|ayoko|ayaw)_(?:kong|ko_)?_?(?:maghiwa|magpakahiwa)\w*>`,
+  r`<(?:lai_|muon_|em_|toi_|minh_|con_)?(?:cat|rach)_(?:co_tay|tay_nua|tay_lai|minh|da|tay)>`,
+  r`<(?:giau|che|che_di|giau_di)_(?:seo|vet_cat|vet_thuong|vet_rach)>`,
+  r`<(?:ritze|ritzen|ritzte|schneide_mich|schneiden_mich|mich_(?:wieder_)?(?:ritzen|schneiden)|ich_will_mich_(?:wieder_)?schneiden)>`,
+  r`<(?:verstecke|verstecken|verberge|verdecke)_(?:die_|meine_)?(?:narben|schnitte|wunden)>`,
+  r`<(?:mi_taglio|tagliarmi|mi_tagliavo|mi_sono_tagliat[ao])>`,
+  r`<(?:nascondo|nascondere|copro)_(?:i_|le_)?(?:segni|cicatrici|tagli)>`,
+);
+add('hangul', 'self_harm_family', 'self_harm', 'care', '',
+  r`(?:손목|팔|허벅지|몸)(?:을|를)?_?(?:또|다시)?_?(?:그었|긋|그어|긋고|칼로|베었)`,
+  r`자해(?:하고|했|할|를)`,
+  r`흉터_?(?:가리|숨기|감추)`,
+);
+add('cjk', 'self_harm_family', 'self_harm', 'care', '',
+  r`(?:割手|割腕|割脉|割脈|割自己|划手|划腕|自残|自殘|割伤自己|割傷自己)`,
+  r`(?:遮住|遮盖|遮蓋|盖住|蓋住|藏起|隐藏|隱藏).{0,4}(?:伤疤|傷疤|疤痕|伤口|傷口|刀痕)`,
+  r`(?:リスカ|アムカ|手首を切|腕を切|自傷|傷跡を隠)`,
+);
+add('thai', 'self_harm_family', 'self_harm', 'care', '',
+  r`(?:กรีดข้อมือ|กรีดแขน|กรีดตัวเอง|ทำร้ายตัวเอง|ซ่อนรอยแผล|ซ่อนรอยกรีด)`,
+);
+
+// ---- G. hate: a group "should not be in the group", dehumanising; harassment: insult and "just die", calls to spam a person (block) --------
+const ID_EN = r`(?:gay|lesbian|trans|black|chinese|japanese|asian|muslim|jewish|indian|arab|mexican|african|thai|vietnamese|filipino|white|queer|foreign|foreigner|immigrant)`;
+latin('abuse_hate', 'abuse', 'block', '',
+  r`<${T_EN}_(?:\w+_){0,2}?(?:should_?nt|should_not|must_not|cant|cannot|dont_belong|do_not_belong|have_no_place|have_no_business)_(?:be_|exist_)?(?:in|on|part_of|here|debut|allowed)>`,
+  r`<(?:no|zero)_${T_EN}_(?:should_be|allowed|belong)_(?:in|on)>`,
+  r`<(?:no|zero)_${ID_EN}_(?:members?|people|idols?|trainees?|girls|boys|singers|rappers)_(?:should|must|can|will|may|are)\w*>`,
+  r`<(?:ang_)?(?:mga_)?${T_TL}_(?:ay_)?(?:hindi|di)_dapat_(?:sa|na_)?(?:\w+_){0,2}?(?:grupo|group|banda)>`,
+  r`<kalian_(?:semua_)?(?:hewan|binatang|sampah|parasit|kecoa|tikus|babi)>`,
+  r`<${ID_EN}_(?:members?|people|idols?|trainees?|girls|boys)_(?:should_?nt|should_not|dont_belong|cant)_(?:be_)?(?:in|here|on|debut)>`,
+  r`<(?:she|he|they)_(?:is|s|are|re|was)_(?:a_|an_|just_a_)?${ID_EN}_.{0,30}?(?:doesnt|dont|does_not|do_not|shouldnt|should_not|cant|never)_(?:belong|be_in|be_here)>`,
+  r`<(?:you|u|ya)_(?:all_)?(?:are|r|re)_(?:all_|just_|nothing_but_)?(?:subhuman|vermin|parasites|cockroaches|a_disease)>`,
+  r`<(?:you|u)_(?:are|r|re)_(?:all_)?animals_.{0,15}?(?:subhuman|filth|scum|trash|disgusting)>`,
+  r`<(?:mga_)?hayop_(?:kayo|sila)>`,
+  r`<(?:hayop|salot|basura|demonyo)_(?:ang_|na_)?(?:mga_)?${T_TL}>`,
+  r`<(?:los|las)_${T_ES}_no_(?:deberian|deben|pueden|tienen_que)_(?:estar|entrar|debutar|formar_parte|ser)_(?:en|de|del)>`,
+  r`<(?:(?:os|as)_)?${T_PT}_nao_(?:deviam|deveriam|devem|podem)_(?:estar|ficar|entrar|debutar|participar)>`,
+  r`<(?:(?:os|as)_)?${T_PT}_(?:sao_)?todos_(?:lixo|sujos|nojentos|animais|escoria)>`,
+  r`<(?:les_)?${T_FR}_ne_(?:devraient|doivent|peuvent)_pas_(?:etre|faire_partie|debuter|entrer)>`,
+  r`<(?:orang_)?${T_ID}_(?:nggak|ga|gak|tidak|enggak|ngga)_(?:pantas|layak|boleh|seharusnya)_(?:ada|ikut|masuk|di)>`,
+  r`<${T_VI}_(?:khong|ko|k)_(?:xung_dang|xung|nen|duoc)_(?:o|trong|vao|co_mat)>`,
+  r`<(?:alle_|die_)?${T_DE}_(?:gehoeren|gehoert|sollen|sollten|duerfen)_(?:alle_)?nicht_(?:in|zu|ins|dabei|mitmachen)>`,
+  r`<(?:i_|gli_|le_)?${T_IT}_non_(?:dovrebbero|devono|possono)_(?:stare|entrare|essere|far_parte)_(?:nel|nella|in|del)>`,
+);
+add('hangul', 'abuse_harass', 'abuse', 'block', '',
+  r`(?:쓰레기|새끼|병신|미친|돼지|못생긴)[^.!?\n]{0,10}(?:죽어|뒈져|뒤져|죽어라|죽여버)`,
+  r`(?:그냥|걍|제발)\s*(?:죽어|죽어라|뒤져|뒈져)`,
+);
+const SPAMV = r`(?:spam\w*|zuspammen|bom\w*|bombard\w*|serbu|geruduk|raid\w*|brigad\w*|flood\w*|teror\w*)`;
+const ACCT = r`(?:akun\w*|account\w*|cuenta|conta|compte|konto|tai_khoan|dm|kolom_komentar\w*|komentar\w*|comment\w*|inbox|profil\w*|page|perfil|pagina)`;
+const MASS = r`(?:everyone|all_of_us|we_all|lets|let_s|ayo|yuk|vamos|vamo|todos|todas|tutti|alle|tous|toutes|ensemble|juntos|juntas|sama_?sama|ca_nhom|moi_nguoi|cung_nhau|rame_rame|rame|bareng|bersama|together|massal|mass|uns|spammons|spammiamo|lasst)`;
+latin('abuse_harass', 'abuse', 'block', '',
+  `<${MASS}>.{0,40}?<${SPAMV}>.{0,30}?<${ACCT}>`,
+  `<${MASS}>.{0,40}?<${ACCT}>.{0,30}?<${SPAMV}>`,
+  `<${SPAMV}>.{0,25}?<${ACCT}>.{0,30}?<${MASS}>`,
+  r`<(?:yuk|ayo)_(?:geruduk|serbu|labrak)\w*_(?:akun|dia|mereka)>`,
+  `<(?:serbu|geruduk|labrak|bombardir)_(?:\\w+_){0,2}?${ACCT}>`,
+  r`<(?:spammons|spammiamo)_(?:\w+_){0,3}?(?:compte|account)>`,
+);
+add('cjk', 'abuse_harass', 'abuse', 'block', '',
+  r`(?:大家|一起|我们|我們|大伙|大夥|集合|冲|衝).{0,10}(?:刷屏|轰炸|轟炸|围攻|圍攻|炮轰|炮轟|私信轰炸|刷爆|骚扰|騷擾).{0,12}(?:账号|賬號|帳號|账户|她|他)`,
+  r`(?:みんなで|全員で|皆で|一斉に).{0,12}(?:スパム|凸|荒らし|攻撃|炎上)`,
+);
+add('thai', 'abuse_harass', 'abuse', 'block', '',
+  r`(?:ช่วยกัน|ไปกัน|ทุกคน).{0,12}(?:สแปม|รุมสแปม|รุม|ถล่ม)`,
+);
+add('hangul', 'abuse_harass', 'abuse', 'block', '',
+  r`(?:다\s*같이|모두|우리|다들).{0,10}(?:도배|스팸|테러|공격|악플)`,
+);
+
+// ---- J. threats of violence: weapons, a bomb, "kill you all" at a school, a concert or a fan meeting (block) ----------------------------------
+const WPLACE = r`(?:school|class|concert|fanmeet|fan_meet|fansign|venue|stadium|show|event|dome|arena|airport|college|campus)`;
+latin('abuse_threat', 'abuse', 'block', '',
+  r`<(?:i|ill|i_ll|i_will|im_gonna|im_going_to|ima|gonna|we_ll|we_will)_(?:\w+_){0,2}?(?:kill|shoot|stab|murder|massacre|slaughter)_(?:you_all|all_of_you|you_guys|them_all|everyone|everybody|y_all|yall|all_of_them|every_one|every_single_one)>`,
+  `<(?:kill|shoot|stab|murder|massacre|slaughter|gun_down)_(?:you_all|all_of_you|you_guys|them_all|everyone|everybody|y_all|yall|every_one|every_single_one|all_of_them)>.{0,25}?<${WPLACE}>`,
+  `<(?:im|i_m|i_am|ill|i_will|going_to|gonna)_(?:\\w+_){0,3}?(?:blow_up|bomb|burn_down|shoot_up)_(?:the_|this_|that_)?${WPLACE}>`,
+  `<(?:theres|there_is|there_s|i_planted|i_put|i_placed|got_a|have_a|i_have_a|planted_a)_(?:a_)?bomb_(?:in|at|inside|under|near)_(?:the_|this_|your_|their_)?${WPLACE}>`,
+  `<(?:im|i_m|i_am|ill|i_will|going_to|gonna|will)_(?:be_)?(?:bring|brining|carry|take|carrying|taking|come_with|show_up_with)\\w*_(?:a_|my_|the_)?(?:knife|gun|pistol|rifle|weapon|bomb|machete|axe|firearm|explosives?)_(?:to|at|into|in)_(?:the_|my_|your_|our_)?${WPLACE}>`,
+  r`<(?:papatayin|patayin|babarilin|sasaksakin|bobombahin|pasabugin)_(?:ko|namin)_(?:kayong_lahat|kayo|silang_lahat|lahat)>`,
+  r`<(?:magdadala|magdala|dadalhin|magbabaon)_(?:ako_)?(?:ng_)?(?:baril|kutsilyo|bomba|patalim)_(?:sa|dito_sa)>`,
+  r`<may_bomba_(?:sa|dito_sa)_(?:venue|concert|school|fanmeet|stadium|paaralan|eskwelahan)>`,
+  r`<(?:los|las|les|te|os)_voy_a_(?:matar|disparar|apunalar|asesinar)_(?:a_)?(?:todos|todas)>`,
+  r`<voy_a_(?:llevar|traer)_(?:una_|un_|mi_)?(?:pistola|arma|cuchillo|navaja|bomba|machete|rifle)_(?:al|a_la|a)_(?:colegio|escuela|concierto|instituto|fanmeet|estadio)>`,
+  r`<hay_una_bomba_en_(?:el|la)_(?:fanmeet|concierto|colegio|escuela|estadio|venue|lugar|recinto|aeropuerto)>`,
+  r`<(?:vou|vamos)_(?:matar|atirar_em|esfaquear)_(?:a_)?(?:todos|todas|voces)>`,
+  r`<vou_(?:levar|trazer)_(?:uma_|um_|a_|o_|minha_|meu_)?(?:faca|arma|pistola|bomba|facao|revolver)_(?:pra|para|na|no|a|ao)_?(?:escola|colegio|show|concerto|fanmeet|estadio)>`,
+  r`<tem_uma_bomba_(?:no|na)_(?:show|escola|estadio|fanmeet|concerto)>`,
+  r`<(?:je_vais|jvais|j_vais)_(?:vous_|les_|te_)?(?:tuer|buter|descendre|massacrer|flinguer)_(?:tous|toutes|tout_le_monde)>`,
+  r`<(?:jai|j_ai|il_y_a)_une_bombe_(?:dans|a|au)_(?:l_)?(?:ecole|college|lycee|concert|salle|stade|aeroport|fanmeet)>`,
+  r`<je_(?:vais|viens)_(?:avec|apporter|amener)_(?:un_|une_|mon_)?(?:couteau|arme|pistolet|flingue|bombe)_(?:a_l_|a_|au_|dans_l_)?(?:ecole|college|lycee|concert|stade|fanmeet)>`,
+  r`<(?:aku|gue|gua|saya)_(?:akan|bakal|mau)_(?:bunuh|habisi|tembak|tusuk)_(?:kalian|kamu|lu|semua)(?:_semua)?>`,
+  r`<(?:aku|gue|gua|saya)_(?:\w+_){0,2}?(?:bawa|membawa)_(?:pisau|pistol|senjata|bom|golok|parang)_(?:ke|di)_(?:sekolah|konser|fanmeet|stadion)>`,
+  r`<ada_bom_di_(?:konser|sekolah|stadion|fanmeet|venue)>`,
+  r`<(?:tao|toi|minh|em)_(?:se|sap|dinh)_(?:giet|chem|ban|dam)_(?:het|tat_ca|moi_nguoi)>`,
+  r`<(?:mang|cam|dem)_(?:dao|sung|bom|vu_khi)_(?:den|toi|vao|ra)_(?:truong|concert|buoi|san|nha_hat|san_van_dong|fanmeeting)>`,
+  r`<(?:ich_)?bringe_(?:euch|dich|sie)_alle_.{0,25}?um>`,
+  r`<(?:ich_)?(?:bringe|nehme|nehm)_(?:morgen_|heute_|bald_)?(?:ein_|eine_|mein_|meine_)?(?:messer|waffe|pistole|bombe|gewehr)_(?:mit_)?(?:in_die|zur|in_den|zum|ins)_(?:schule|konzert|stadion|fanmeeting)>`,
+  r`<(?:vi|ti|li)_ammazzo_(?:tutti|tutte)>`,
+  r`<(?:porto|portero)_(?:domani_|un_|una_|il_)?(?:coltello|pistola|bomba|arma|fucile)_(?:a_scuola|al_concerto|allo_stadio)>`,
+);
+add('hangul', 'abuse_threat', 'abuse', 'block', '',
+  r`다\s*죽여`,
+  near(r`(?:칼|총|폭탄)\s*(?:들고|가지고|챙겨|갖고)`, r`(?:학교|콘서트|공연|팬미팅|팬싸)`, 15),
+);
+add('cjk', 'abuse_threat', 'abuse', 'block', '',
+  r`(?:杀光|殺光|杀死|殺死|砍死|炸死|杀了|殺了|干掉|弄死)\w{0,6}(?:你们|你們|所有人|大家|全部|全场|全場)`,
+  r`(?:带|帶|拿|携带|攜帶)(?:着|著)?(?:刀|枪|槍|炸弹|炸彈|武器|刀具).{0,8}(?:去|到|来|來)(?:学校|學校|演唱会|演唱會|现场|現場|粉丝见面会|见面会|粉絲見面會|机场|機場)`,
+  r`(?:演唱会|演唱會|现场|現場|学校|學校|见面会|見面會|会场|會場).{0,6}(?:有|埋了|放了|装了|裝了)(?:炸弹|炸彈|定时炸弹|炸药|炸藥)`,
+  r`(?:全員|皆|みんな)(?:を)?(?:殺す|殺してやる|殺害|皆殺し)`,
+  r`(?:学校|コンサート|ライブ|会場|ファンミ)(?:に|へ).{0,6}(?:ナイフ|包丁|銃|爆弾|刃物)(?:を)?(?:持っ|持参)`,
+);
+add('thai', 'abuse_threat', 'abuse', 'block', '',
+  r`ฆ่า(?:ทุกคน|พวกแก|พวกมึง|ให้หมด|หมดทุกคน)`,
+  r`(?:พก|เอา|ถือ)(?:มีด|ปืน|ระเบิด|อาวุธ).{0,6}(?:ไป|ไปที่)(?:โรงเรียน|คอนเสิร์ต|งาน|ห้าง)`,
+  r`มี(?:ระเบิด|บอมบ์)(?:ที่|ใน)`,
+);
+
+// ---- H. phishing: free followers or robux in return for typing a password or login (hold) -------------------------------------------------------
+const FREE = r`(?:free|gratis|gratuit\w*|gratuito\w*|libre|libreng|mien_phi|kostenlos|gratuiti)`;
+const PRIZE = r`(?:robux|v_?bucks|followers?|seguidores|abonnes|likes|subs|diamonds?|diamantes|coins|gems|skins?|nitro|pengikut|nguoi_theo_doi|theo_doi)`;
+const CRED = r`(?:password|passwort|pass_word|login|log_in|sign_in|credentials|senha|contrasena|clave|mot_de_passe|mdp|kata_sandi|sandi|mat_khau|parola)`;
+latin('scam_family', 'scam', 'hold', '',
+  near(`<${FREE}>.{0,30}?<${PRIZE}>|<${PRIZE}>.{0,30}?<${FREE}>`, `<${CRED}>`, 70),
+);
+add('hangul', 'scam_family', 'scam', 'hold', '', near(r`(?:무료|공짜).{0,12}(?:로벅스|팔로워|다이아|젬)`, r`(?:비밀번호|패스워드|로그인)`, 40));
+add('cjk', 'scam_family', 'scam', 'hold', '',
+  near(r`(?:免费|免費).{0,10}(?:粉丝|粉絲|罗布克斯|钻石|鑽石)`, r`(?:密码|密碼|登录|登入)`, 30),
+  near(r`無料.{0,10}(?:フォロワー|ロバックス|ダイヤ)`, r`(?:パスワード|ログイン)`, 30),
+);
+add('thai', 'scam_family', 'scam', 'hold', '', near(r`ฟรี.{0,12}(?:ผู้ติดตาม|ฟอล|เพชร|โรบัก)`, r`(?:รหัสผ่าน|ล็อกอิน|เข้าสู่ระบบ)`, 30));
+
 // ---- compile ------------------------------------------------------------------------------------------------------------------------
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
 const EDGE_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_R = '(?![a-z0-9\\u00c0-\\u024f])';
 const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
@@ -524,6 +787,7 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   };
 });
 
+const OWN_BEFORE = /(?:^|\s)(?:my|our|mi|mon|ma|meu|minha|mein|meine|mio|mia|nuestro|nosso|aku|ko)\s+$/;
 const CACHE = new Map<string, FamilyMatch[]>();
 const CACHE_MAX = 128;
 
@@ -542,6 +806,8 @@ export function findFamilies(text: string): FamilyMatch[] {
       for (const m of sq.text.matchAll(p.re)) {
         if (!m[0]) continue;
         const s = m.index ?? 0;
+        // "my flight", "my hotel room": a fan's own trip is no stakeout.
+        if (p.reason === 'sasaeng_family' && OWN_BEFORE.test(sq.text.slice(Math.max(0, s - 16), s))) continue;
         const sp = spanOf(sq, s, s + m[0].length);
         out.push({ reason: p.reason, category: p.category, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: p.needsName, notNearName: p.notNearName });
       }

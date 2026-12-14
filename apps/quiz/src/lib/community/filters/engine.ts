@@ -27,6 +27,7 @@ import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { glyphNameNear, liveTerms, nearestName, scanText } from './proximity';
 import { ruleMode } from './rules';
+import { isSafetyAdvice } from './safety';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence, TermOccurrence } from './proximity';
@@ -241,6 +242,8 @@ function groomingRowOk(h: HayScan, o: TermOccurrence): boolean {
   const targeted = words.some((w) => SECOND_PERSON.has(w));
   const next = h.toks[o.to + 1]?.w;
   if (next !== undefined && GROUP_WORDS.has(next)) return false;
+  const lastTok = h.toks[o.to]?.w;
+  if (lastTok !== undefined && GROUP_WORDS.has(lastTok)) return false;
   if (/^(?:buy|get) you$/.test(term) && h.toks.slice(o.to + 1, o.to + 5).some((t) => MERCH_WORDS.has(t.w))) return false;
   if (/alone$/.test(term) && next !== undefined && ['in', 'on', 'with', 'at'].includes(next)) return false;
   if (AGE_PLACE_ROW.test(term)) {
@@ -253,6 +256,15 @@ function groomingRowOk(h: HayScan, o: TermOccurrence): boolean {
     if (after === undefined || !YOUISH.has(after)) return false;
   }
   return !nearestName(h, o, 3);
+}
+
+// "my signal is so bad at the venue": the word of a chat app that is a radio signal, a wifi signal, a traffic signal.
+const SIGNAL_BEFORE = /(?:my|your|the|no|bad|weak|poor|low|good|strong|phone|wifi|wi-fi|cell|network|radio|gps|traffic|mixed|a|any|full)\s+$/i;
+const SIGNAL_AFTER = /^\s+(?:is|was|so|strength|bars?|issues?|drops?|dropped|lost|here|there|at|in|sucks|weak|bad|keeps|isnt|isn't|light|lights|jammer|boost\w*)\b/i;
+function weakSignal(f: Fired, text: string): boolean {
+  const t = f.row.term.toLowerCase();
+  if (t !== 'signal' && t !== 'my signal') return false;
+  return SIGNAL_BEFORE.test(text.slice(Math.max(0, f.start - 14), f.start)) || SIGNAL_AFTER.test(text.slice(f.end, f.end + 14));
 }
 
 const SAFE_AFTER_SUICIDE: ReadonlySet<string> = new Set(['prevention', 'awareness', 'squad', 'hotline', 'helpline', 'lifeline', 'month', 'bombing']);
@@ -520,7 +532,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       const v = p.verdict ?? 'block';
       (m === 'shadow' ? sh : on).push({ reason, act: v, spans: [p.span], term: null });
     }
-    const words = by('contact');
+    const words = by('contact').filter((f) => !weakSignal(f, text));
     if (ruleMode('contact_term', opts.ruleModes) !== 'off') {
       for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: f.row.action, spans: spansOf([f], text), term: f.row.term });
     }
@@ -623,7 +635,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       if (opts.gif && s.kind === 'mentions') continue;
       const override = s.kind === 'mentions' ? (alt ? FILTER_MESSAGES.gifAltNoLinkOrMention : FILTER_MESSAGES.mentions(maxMentions)) : undefined;
       // Shouting and long runs are a fan's excitement until a link or a contact detail comes with them (those are their own hits): a flag.
-      const v: Act = s.kind === 'caps' || s.kind === 'run' ? 'flag' : 'block';
+      const v: Act = s.kind === 'caps' || s.kind === 'run' || s.kind === 'repeat' || s.kind === 'promo' ? 'flag' : 'block';
       push(hit(opts, 'spam', v, `spam_${s.kind}`, s.span ? [s.span] : [], null, override));
     }
     pushRows('spam', 'spam_term', by('spam'));
@@ -681,6 +693,22 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     if (g.length) push(hit(opts, 'gif_term', 'block', 'gif_blocked_word', g.map((o) => ({ start: o.start, end: o.end, role: 'term' as const })), g[0]!.row.term));
   }
 
+  // Safety advice that names the danger it warns against is no attack (safety.ts): the contact asks, doxxing, scam, sasaeng and kys hits drop.
+  if (!mod && (active.length || shadow.length) && isSafetyAdvice(text)) {
+    const own = isSafetyAdvice(text, true);
+    const drop = (h: FilterHit): boolean =>
+      (h.category === 'contact' && own && /^contact_(?:ask|term|handle_weak)$/.test(h.reason))
+      || h.category === 'doxxing' || h.category === 'scam' || h.category === 'sasaeng'
+      || (h.category === 'abuse' && /^abuse_(?:term|harass)$/.test(h.reason))
+      || (h.category === 'spam' && h.reason === 'spam_term');
+    const keep = (h: FilterHit): boolean => !drop(h);
+    const a = active.filter(keep);
+    const sh = shadow.filter(keep);
+    active.length = 0;
+    active.push(...a);
+    shadow.length = 0;
+    shadow.push(...sh);
+  }
   return conclude(active, shadow, escalate);
 }
 

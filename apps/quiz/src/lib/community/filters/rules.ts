@@ -43,6 +43,8 @@ export const RULES: readonly RuleDef[] = [
   on('spam_links', 'spam'),
   on('spam_caps', 'spam'),
   on('spam_run', 'spam'),
+  on('spam_repeat', 'spam'),
+  on('spam_promo', 'spam'),
   on('spam_mentions', 'spam'),
   on('spam_term', 'spam'),
   on('spam_duplicate', 'spam'),
@@ -81,6 +83,8 @@ export const RULES: readonly RuleDef[] = [
   shadow('self_harm_family', 'self_harm'),
   shadow('scam_family', 'scam'),
   shadow('scam_illegal', 'scam'),
+  // Round 2: a stated minor next to a nude or explicit request is never fan talk, so this one starts on.
+  on('sexual_minor_family', 'sexual_idol'),
 ];
 
 const BY_ID = new Map(RULES.map((r) => [r.id, r]));
