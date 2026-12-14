@@ -12,7 +12,7 @@
 // "quanti anni") is fan talk when a name sits right next to it ("send me a pic of felix"); the engine decides (engine.ts).
 // A question put to a whole group ("how old are you guys", "yall", "everyone") is not aimed at one person: no match.
 
-import { fold, spanOf } from './normalise';
+import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
 import type { Folded } from './normalise';
 import type { FilterSpan } from './types';
@@ -715,7 +715,7 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
   const join = (xs: string[]): string => xs.map((x) => `(?:${x})`).join('|');
   const tightSrcs = d0.script === 'latin' ? g.filter((d) => !OLD_ANCHORED.test(d.src)).map((d) => d.src) : [];
-  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, re: spaced(join(g.map((d) => d.src)), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
+  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, re: spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
 });
 
 
@@ -756,6 +756,7 @@ export function squash(f: Folded): Folded {
     end.push(f.end[i]!);
     lastSpace = false;
   }
+  text = plainLetters(text);
   if (text.endsWith(' ')) {
     text = text.slice(0, -1);
     start.pop();

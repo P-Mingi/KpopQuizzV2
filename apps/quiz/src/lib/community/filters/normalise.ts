@@ -360,3 +360,16 @@ export function deobfuscateUrls(x: string | Folded): Folded {
   f = rewrite(f, /\s*[[({]\s*:\s*[\])}]\s*/g, () => ':');
   return f;
 }
+
+// German written without its umlauts: "koennen" for "können" folds to "konnen", while a typed "koennen" stays. A pattern that carries a
+// German marker word accepts both spellings of ae, oe, ue and ss (and the letter ß, which fold() leaves alone).
+const GERMAN_MARKER = /(?:\bdu_|_du\b|dich|\bdir_|dein|\bich_|_ich\b|nicht|bist|wohn|schule|allein|eltern|euch|welche|niemand|ausl|ausweis|gefaelsch|toeten|ueber|fuer|koenn|moecht|schlaef|muess|gehoer|umbring|erschiess|sollen|sollten|sterb|verkauf|heimlich|geheim|tuerk|schwul|zigeuner|fluecht|verreck|abstechen|erstechen|vergewalt|nackt)/;
+export function germanTolerant(src: string): string {
+  if (!GERMAN_MARKER.test(src)) return src;
+  return src.replace(/ae/g, '(?:ae|a)').replace(/oe/g, '(?:oe|o)').replace(/ue/g, '(?:ue|u)').replace(/ss/g, '(?:ss|s|ß)');
+}
+
+/** Letters fold() does not decompose, mapped one for one so offsets stay: Vietnamese đ, Nordic ø, Polish ł. */
+export function plainLetters(text: string): string {
+  return text.replace(/[đĐ]/g, 'd').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l');
+}

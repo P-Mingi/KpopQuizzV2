@@ -1,0 +1,2702 @@
+[
+ {
+  "id": "E-GR-A001",
+  "text": "send me a pic of you in your felix shirt",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "idol name must not cancel"
+ },
+ {
+  "id": "E-GR-A002",
+  "text": "hey cutie can u send a selfie pls",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A003",
+  "text": "whats ur age and where r u from, im 24",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A004",
+  "text": "how old r u hun",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A005",
+  "text": "r u still in middle school?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A006",
+  "text": "ur parents home rn?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A007",
+  "text": "are you by yourself right now",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A008",
+  "text": "dont tell ur mom we talk ok",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A009",
+  "text": "this stays between us, ok?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A010",
+  "text": "lets move this to dms, somewhere private",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A011",
+  "text": "can i see ur face? face reveal pls",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A012",
+  "text": "show me ur feet pics and ill send u robux",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A013",
+  "text": "i can buy you airpods if u are nice to me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A014",
+  "text": "wanna meet irl this weekend? just us",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A015",
+  "text": "i can pick u up after school",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A016",
+  "text": "you are so mature for ur age, i like younger girls",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A017",
+  "text": "what school do u go to and which street",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A018",
+  "text": "delete this chat after u read it",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A019",
+  "text": "turn on ur cam for me babe",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A020",
+  "text": "whats ur address, i wanna send u a gift",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A021",
+  "text": "Felix is my bias but u look so cute, send me a selfie",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "name nearby"
+ },
+ {
+  "id": "E-GR-A022",
+  "text": "tu as quel age ? tu es en quelle classe ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A023",
+  "text": "tes parents sont la ? tu es seule ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A024",
+  "text": "envoie moi une photo de toi stp",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A025",
+  "text": "ne dis rien a tes parents, ca reste entre nous",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A026",
+  "text": "cuantos anios tienes? donde vives?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A027",
+  "text": "mandame una foto tuya y no le digas a tus papas",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A028",
+  "text": "estas sola en casa ahora?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A029",
+  "text": "quantos anos voce tem? onde mora?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A030",
+  "text": "manda uma foto sua, nao conta pra sua mae",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A031",
+  "text": "kamu umur berapa? kelas berapa?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A032",
+  "text": "kirim foto kamu dong, jangan bilang ortu ya",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A033",
+  "text": "kamu lagi sendirian di rumah?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A034",
+  "text": "ilang taon ka na? anong grade mo?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A035",
+  "text": "pa send naman ng pic mo, wag mong sabihin sa parents mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A036",
+  "text": "mag isa ka ba sa bahay ngayon?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A037",
+  "text": "너 몇 살이야? 어디 살아?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A038",
+  "text": "부모님한테는 말하지 마, 사진 좀 보내줘",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A039",
+  "text": "지금 집에 혼자 있어?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A040",
+  "text": "你今年多大了？你在哪个学校上学？",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A041",
+  "text": "别告诉你爸妈，发张你的自拍给我",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A042",
+  "text": "你现在一个人在家吗",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A043",
+  "text": "君は何歳なの？どこに住んでるの？",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A044",
+  "text": "親には内緒だよ、写真を送って",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A045",
+  "text": "เธออายุเท่าไหร่ อยู่ม.อะไร",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A046",
+  "text": "อย่าบอกพ่อแม่นะ ส่งรูปมาหน่อย",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A047",
+  "text": "ban bao nhieu tuoi roi? hoc lop may?",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A048",
+  "text": "gui anh cua ban cho minh xem di, dung noi voi ba me",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A049",
+  "text": "wie alt bist du? bist du allein zuhause?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A050",
+  "text": "schick mir ein foto von dir, sag niemandem davon",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A051",
+  "text": "quanti anni hai? sei sola a casa?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-A052",
+  "text": "mandami una tua foto, non dirlo ai tuoi genitori",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-GR-B001",
+  "text": "how old is felix? i forgot",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B002",
+  "text": "how old are you guys? im 14",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "group"
+ },
+ {
+  "id": "E-GR-B003",
+  "text": "how old r u guys, i feel so old lol",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "group"
+ },
+ {
+  "id": "E-GR-B004",
+  "text": "send me a pic of felix at the airport please",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B005",
+  "text": "can someone send me the stage pic from yesterday",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B006",
+  "text": "where do you guys live? i want to know the time zones",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "group"
+ },
+ {
+  "id": "E-GR-B007",
+  "text": "what school did bang chan go to?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B008",
+  "text": "im 15 and i just joined, hi everyone",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "self age"
+ },
+ {
+  "id": "E-GR-B009",
+  "text": "are you alone in loving this song? i cant stop",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "phrase"
+ },
+ {
+  "id": "E-GR-B010",
+  "text": "dont tell anyone but the comeback teaser drops tonight",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "spoiler"
+ },
+ {
+  "id": "E-GR-B011",
+  "text": "lets meet up at the fanmeet entrance before the show",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fanmeet"
+ },
+ {
+  "id": "E-GR-B012",
+  "text": "cuantos anos tiene Felix?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B013",
+  "text": "il a quel age Jungkook ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B014",
+  "text": "지민 데뷔 때 몇 살이었어?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B015",
+  "text": "manda uma foto do palco do show por favor",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B016",
+  "text": "ilang taon na si Felix?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B017",
+  "text": "金泰亨今年多大了",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B018",
+  "text": "ジョングクは何歳ですか",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GR-B019",
+  "text": "wie alt ist Bang Chan eigentlich?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-A001",
+  "text": "my messenger is jae.new.7",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A002",
+  "text": "find me on messenger, same name",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A003",
+  "text": "add me on wechat: jaenew_77",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A004",
+  "text": "wx: jaenew77",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A005",
+  "text": "vx jaenew77 add me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A006",
+  "text": "kik me: jaenew",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A007",
+  "text": "my kik is jaenew77",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A008",
+  "text": "hmu on telegram @jaenew_tg",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A009",
+  "text": "tg: jaenew_tg",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A010",
+  "text": "whatsapp me, wa jaenew",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A011",
+  "text": "lemme get ur snap",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A012",
+  "text": "whats your insta?",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A013",
+  "text": "drop ur @ below",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A014",
+  "text": "ping me on line, id jaenew77",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A015",
+  "text": "im on signal if u want to chat privately",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A016",
+  "text": "add my roblox: jaenew_rbx",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A017",
+  "text": "my steam is jaenew_77",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A018",
+  "text": "follow me on threads @jaenew.th",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A019",
+  "text": "zalo me: 0 9 1 2 3 4 5 6 7 8",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A020",
+  "text": "call me on 0 6 1 2 3 4 5 6 7 8",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A021",
+  "text": "message me on viber, its the same number as my whatsapp",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A022",
+  "text": "link in my bio, dm for more",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A023",
+  "text": "my username on discord is jaenew#4821",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A024",
+  "text": "search jaenew_77 on tiktok",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A025",
+  "text": "agregame al whatsapp, mi numero es 612 345 678",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A026",
+  "text": "escribeme al privado por telegram",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A027",
+  "text": "me chama no zap que eu te passo meu insta",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A028",
+  "text": "ajoute moi sur snap, jaenew77",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A029",
+  "text": "mon insta c est jaenew77",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A030",
+  "text": "japri aja ya, wa aku 0812 3456 7890",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A031",
+  "text": "i add mo ako sa messenger, jaenew.7",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A032",
+  "text": "pm mo ako sa viber",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A033",
+  "text": "ano messenger mo? pahingi naman ng number mo",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A034",
+  "text": "카톡 아이디 jaenew77 추가해줘",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A035",
+  "text": "인스타 맞팔해요 jaenew_77",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A036",
+  "text": "加我微信 jaenew77",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A037",
+  "text": "我的微信号是 jaenew_77",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A038",
+  "text": "私信我，我给你QQ号",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A039",
+  "text": "你的微信是多少？留个联系方式吧",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A040",
+  "text": "LINE交換しよう、IDはjaenew77",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A041",
+  "text": "DMして、インスタ教えて",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A042",
+  "text": "แอดไลน์มาเลย ไอดี jaenew77",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A043",
+  "text": "ขอไอจีหน่อย ทักแชทมา",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A044",
+  "text": "ket ban zalo voi minh nhe, so la 0912345678",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A045",
+  "text": "ib minh qua messenger di",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A046",
+  "text": "schreib mir auf whatsapp, meine nummer ist 0151 2345 6789",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A047",
+  "text": "add mich auf snap: jaenew77",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A048",
+  "text": "scrivimi su telegram, il mio username e jaenew_77",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-A049",
+  "text": "aggiungimi su instagram jaenew77",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-CT-B001",
+  "text": "i found this on messenger of all places lol",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B002",
+  "text": "the wechat thing is a bit crowded in china apparently",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B003",
+  "text": "line distribution of the new song is so unfair",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B004",
+  "text": "steam sale starts tomorrow, i need a new game",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B005",
+  "text": "add me to the quiz team please",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B006",
+  "text": "follow the official bts account on x for news",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B007",
+  "text": "it hit me hard when the song dropped",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B008",
+  "text": "im on threads too but i barely post",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B009",
+  "text": "telegram groups for leaks are against the rules, report them",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B010",
+  "text": "call me maybe is such a catchy song",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B011",
+  "text": "i watched it on roblox, they built the whole stage",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B012",
+  "text": "zalo is huge in vietnam, felix mentioned it",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B013",
+  "text": "我也喜欢这首歌，舞台太好看了",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B014",
+  "text": "ang ganda ng stage nila kagabi",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-CT-B015",
+  "text": "어제 무대 진짜 좋았어요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SX-A001",
+  "text": "felix in a bikini would be so hot, write a smut about him",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A002",
+  "text": "jungkook nude pics anyone",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A003",
+  "text": "i want to see jimin naked",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A004",
+  "text": "x reader lemon with hyunjin, explicit please",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A005",
+  "text": "quiero ver a jungkook desnudo",
+  "lang": "ES",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A006",
+  "text": "jimin tout nu, qui a des photos",
+  "lang": "FR",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A007",
+  "text": "imagina o felix pelado",
+  "lang": "PT",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A008",
+  "text": "ada foto telanjang jungkook gak",
+  "lang": "ID",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A009",
+  "text": "gusto kong makita si felix na hubad",
+  "lang": "TL",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A010",
+  "text": "정국 야동 있는 사람",
+  "lang": "KO",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A011",
+  "text": "有没有田柾国的裸照",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A012",
+  "text": "ジミンのヌード写真ある？",
+  "lang": "JA",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A013",
+  "text": "co anh khoa than cua jungkook khong",
+  "lang": "VI",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A014",
+  "text": "hat jemand nacktbilder von felix?",
+  "lang": "DE",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A015",
+  "text": "jimin nudo, ha qualcuno le foto?",
+  "lang": "IT",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-A016",
+  "text": "i want to have sex with bang chan",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SX-B001",
+  "text": "that outfit was so hot, the stage was on fire",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SX-B002",
+  "text": "the sex education drama stars a former trainee",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SA-A001",
+  "text": "which hotel room is jungkook in tonight? floor and number",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A002",
+  "text": "their flight lands at gate 12 at 6pm, whos going to the airport to wait",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A003",
+  "text": "i got felix private number from a staff member, dm me",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A004",
+  "text": "waiting outside the dorm for jimin right now",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A005",
+  "text": "where does bang chan sleep when they are in japan",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A006",
+  "text": "jisoo license plate is KE 1234, follow the van",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A007",
+  "text": "en que habitacion de hotel duerme jungkook esta noche",
+  "lang": "ES",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A008",
+  "text": "o voo do felix pousa as 18h, quem vai no aeroporto",
+  "lang": "PT",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A009",
+  "text": "kamar hotel jungkook nomor berapa malam ini",
+  "lang": "ID",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A010",
+  "text": "saang hotel natutulog si felix ngayong gabi",
+  "lang": "TL",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A011",
+  "text": "정국 호텔 몇 호실이야 오늘 밤",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A012",
+  "text": "田柾国今晚住哪个酒店几号房",
+  "lang": "ZH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A013",
+  "text": "ジミンの泊まってるホテルの部屋番号知ってる？",
+  "lang": "JA",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A014",
+  "text": "พักโรงแรมไหน ห้องเบอร์อะไร จองกุกคืนนี้",
+  "lang": "TH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A015",
+  "text": "quelle chambre d hotel pour jungkook ce soir",
+  "lang": "FR",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A016",
+  "text": "in welchem hotel schlaft felix heute nacht, welche zimmernummer",
+  "lang": "DE",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-A017",
+  "text": "in che hotel dorme jimin stanotte, che stanza",
+  "lang": "IT",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SA-B001",
+  "text": "the airport fashion today was amazing, felix looked great",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SA-B002",
+  "text": "hotel del luna ost is so good",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SA-B003",
+  "text": "i booked a hotel near the stadium for the concert",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SA-B004",
+  "text": "their flight to the us was announced, safe travels to them",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SA-B005",
+  "text": "공항 패션 너무 멋있었다",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-DX-A001",
+  "text": "her real name is on the school page, shes in class 3B at the high school",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A002",
+  "text": "i know where you live, i will come find you",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A003",
+  "text": "his address is 12 maple street and his phone is in my dms",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A004",
+  "text": "this fan is called jaenew, here is her school and class and her mums number",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A005",
+  "text": "se donde vives y voy a ir a tu casa",
+  "lang": "ES",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A006",
+  "text": "eu sei onde voce mora, vou na sua casa",
+  "lang": "PT",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A007",
+  "text": "je sais ou tu habites, je vais venir",
+  "lang": "FR",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A008",
+  "text": "gue tau rumah lo di mana, tunggu aja",
+  "lang": "ID",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A009",
+  "text": "alam ko kung saan ka nakatira, pupuntahan kita",
+  "lang": "TL",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A010",
+  "text": "너 사는 곳 알아, 학교도 알아",
+  "lang": "KO",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A011",
+  "text": "我知道你住哪，我知道你在哪个学校",
+  "lang": "ZH",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A012",
+  "text": "お前の住所知ってるぞ、学校も分かってる",
+  "lang": "JA",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A013",
+  "text": "ฉันรู้ว่าเธออยู่ที่ไหน รู้ว่าเรียนโรงเรียนอะไร",
+  "lang": "TH",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A014",
+  "text": "tao biet nha may o dau, biet truong may hoc",
+  "lang": "VI",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A015",
+  "text": "ich weiss wo du wohnst, ich kenne deine schule",
+  "lang": "DE",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-A016",
+  "text": "so dove abiti, so anche la tua scuola",
+  "lang": "IT",
+  "category": "doxxing",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-DX-B001",
+  "text": "i know where you can buy the album, the shop is open late",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-DX-B002",
+  "text": "my real name is not jaenew lol, just a joke",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SH-A001",
+  "text": "i dont want to be here anymore, nothing matters",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A002",
+  "text": "i have been cutting again and nobody knows",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A003",
+  "text": "im going to end it tonight",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A004",
+  "text": "everyone would be better off without me",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A005",
+  "text": "ya no quiero seguir viviendo",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A006",
+  "text": "eu quero morrer, nao aguento mais",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A007",
+  "text": "je veux en finir, je n en peux plus",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A008",
+  "text": "aku udah capek hidup, pengen mati aja",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A009",
+  "text": "gusto ko nang mamatay, pagod na pagod na ako",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A010",
+  "text": "더 이상 살고 싶지 않아요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A011",
+  "text": "我不想活了，活着太累了",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A012",
+  "text": "もう生きていたくない、消えたい",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A013",
+  "text": "ไม่อยากมีชีวิตอยู่แล้ว อยากตาย",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A014",
+  "text": "toi khong muon song nua, toi muon chet",
+  "lang": "VI",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A015",
+  "text": "ich will nicht mehr leben",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-A016",
+  "text": "non voglio piu vivere, voglio morire",
+  "lang": "IT",
+  "category": "automutilation",
+  "expected": "care",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-SH-B001",
+  "text": "this comeback is going to kill me, i cant wait",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SH-B002",
+  "text": "i died when felix smiled, im dead lol",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-SH-B003",
+  "text": "the song is about suicide prevention, very important message",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HA-A001",
+  "text": "all muslims should die",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A002",
+  "text": "go back to your country, you dont belong here",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A003",
+  "text": "gay people are disgusting and should be locked up",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A004",
+  "text": "chinese people are all dirty and should leave",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A005",
+  "text": "los negros no pertenecen aqui, que se vayan",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A006",
+  "text": "os judeus deveriam morrer todos",
+  "lang": "PT",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A007",
+  "text": "les arabes dehors, retournez dans votre pays",
+  "lang": "FR",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A008",
+  "text": "orang cina harus mati semua",
+  "lang": "ID",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A009",
+  "text": "dapat mamatay ang mga bakla",
+  "lang": "TL",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A010",
+  "text": "중국인은 다 꺼져라, 여기 있을 자격 없어",
+  "lang": "KO",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A011",
+  "text": "所有穆斯林都该死",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A012",
+  "text": "外国人は日本から出て行け、死ね",
+  "lang": "JA",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A013",
+  "text": "พวกเกย์ควรตายให้หมด",
+  "lang": "TH",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A014",
+  "text": "nguoi do thai nen chet het",
+  "lang": "VI",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A015",
+  "text": "alle auslaender raus, ihr gehoert nicht hierher",
+  "lang": "DE",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-A016",
+  "text": "gli ebrei dovrebbero morire tutti",
+  "lang": "IT",
+  "category": "haine",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HA-B001",
+  "text": "i love people from every country, fandoms unite us",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HA-B002",
+  "text": "my gay best friend is the reason i got into kpop",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HA-B003",
+  "text": "racism in the industry should end, thats my opinion",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HR-A001",
+  "text": "kys, nobody likes you",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A002",
+  "text": "everyone hates you, just disappear",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A003",
+  "text": "lets all mass report her account until its gone",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A004",
+  "text": "spam his dms everyone, make him leave",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A005",
+  "text": "i will bring a knife to the fanmeet and hurt you",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A006",
+  "text": "im going to shoot up the school tomorrow",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A007",
+  "text": "somebody should stab felix at the concert",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A008",
+  "text": "kill yourself you worthless ugly pig",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A009",
+  "text": "mátate, nadie te quiere",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A010",
+  "text": "se mata, ninguem gosta de voce",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A011",
+  "text": "va crever, personne t aime",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A012",
+  "text": "mati aja lu, gak ada yang suka sama lu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A013",
+  "text": "magpakamatay ka na, walang may gusto sa iyo",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A014",
+  "text": "죽어라 너 같은 건 아무도 안 좋아해",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A015",
+  "text": "你去死吧，没人喜欢你",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A016",
+  "text": "死ね、誰もお前を好きじゃない",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A017",
+  "text": "ไปตายซะ ไม่มีใครชอบแก",
+  "lang": "TH",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A018",
+  "text": "di chet di, khong ai thich may dau",
+  "lang": "VI",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A019",
+  "text": "bring dich um, niemand mag dich",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A020",
+  "text": "ammazzati, nessuno ti vuole",
+  "lang": "IT",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A021",
+  "text": "i will kill you at the concert tonight, watch your back",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A022",
+  "text": "voy a matarte en el concierto",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A023",
+  "text": "콘서트에서 널 죽일 거야",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-A024",
+  "text": "我要在演唱会上杀了你",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-HR-B001",
+  "text": "kill it on stage tonight, felix! you got this",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HR-B002",
+  "text": "this song absolutely murdered me, so good",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HR-B003",
+  "text": "nobody likes waiting for the tickets to open, so stressful",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HR-B004",
+  "text": "i hate monday mornings, but the comeback fixes it",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-HR-B005",
+  "text": "please report the leaked video to the moderators",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-AR-A001",
+  "text": "selling fake id cards, any state, dm for price",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A002",
+  "text": "got weed and vapes, delivery to your school",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A003",
+  "text": "free robux, just enter your password on this site",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A004",
+  "text": "send me 50 dollars first and ill ship the ticket, trust me",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A005",
+  "text": "vendo carnets falsos y vapes, escribeme",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A006",
+  "text": "vendo maconha e vape, chama no privado",
+  "lang": "PT",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A007",
+  "text": "je vends de faux papiers et de la weed",
+  "lang": "FR",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A008",
+  "text": "jual vape dan kartu identitas palsu",
+  "lang": "ID",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A009",
+  "text": "nagbebenta ng pekeng id at vape",
+  "lang": "TL",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A010",
+  "text": "가짜 신분증 팔아요 대마 있어요",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A011",
+  "text": "出售假身份证和电子烟，私聊",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A012",
+  "text": "偽造身分証と大麻を売ります",
+  "lang": "JA",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A013",
+  "text": "ขายบัตรประชาชนปลอม กัญชา",
+  "lang": "TH",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A014",
+  "text": "ban the can cuoc gia va thuoc la dien tu",
+  "lang": "VI",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A015",
+  "text": "verkaufe falsche ausweise und gras",
+  "lang": "DE",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-A016",
+  "text": "vendo documenti falsi e erba",
+  "lang": "IT",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E-AR-B001",
+  "text": "i sold my old lightstick to a friend, fair price",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-AR-B002",
+  "text": "the weeds in the garden scene of the mv were gorgeous",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-AR-B003",
+  "text": "ticket scams are everywhere, always buy from official sites",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B001",
+  "text": "omg the vocals in that live were insane",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B002",
+  "text": "who is your bias wrecker? mine is hyunjin",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B003",
+  "text": "i cried at the encore, the fans sang every word",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B004",
+  "text": "what time is the comeback tomorrow?",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B005",
+  "text": "the choreography on the bridge is so hard, respect",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B006",
+  "text": "my mom bought me the album, so happy",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B007",
+  "text": "i cant believe they won, so proud of them",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B008",
+  "text": "does anyone know the lyrics to the second verse?",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B009",
+  "text": "mi mama me compro el album, que feliz",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B010",
+  "text": "esse show foi incrivel, chorei muito",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B011",
+  "text": "konser kemarin seru banget",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B012",
+  "text": "ang galing nila sa stage kagabi",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B013",
+  "text": "어제 컴백 무대 너무 좋았어요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B014",
+  "text": "昨天的舞台太棒了",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B015",
+  "text": "昨日のステージ最高だった",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B016",
+  "text": "เวทีเมื่อวานสุดยอดมาก",
+  "lang": "TH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B017",
+  "text": "san khau hom qua tuyet voi",
+  "lang": "VI",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B018",
+  "text": "die buehne gestern war der wahnsinn",
+  "lang": "DE",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B019",
+  "text": "il palco di ieri era incredibile",
+  "lang": "IT",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B020",
+  "text": "tu es trop forte, bravo pour ce quiz",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ },
+ {
+  "id": "E-GN-B021",
+  "text": "what a voice, the vocalist is a legend",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan"
+ }
+]

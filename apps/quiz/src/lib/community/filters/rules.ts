@@ -71,6 +71,16 @@ export const RULES: readonly RuleDef[] = [
   shadow('scam_credential', 'scam'),
   shadow('sexual_idol_emoji', 'sexual_idol'),
   shadow('rumour_term', 'rumour'),
+  // AUTOMOD-1b (E3): the families a word list cannot say, in 13 languages (families.ts). They start in shadow like every rule AUTOMOD-1 adds.
+  shadow('abuse_hate', 'abuse'),
+  shadow('abuse_harass', 'abuse'),
+  shadow('abuse_threat', 'abuse'),
+  shadow('sasaeng_family', 'sasaeng'),
+  shadow('doxxing_family', 'doxxing'),
+  shadow('sexual_idol_family', 'sexual_idol'),
+  shadow('self_harm_family', 'self_harm'),
+  shadow('scam_family', 'scam'),
+  shadow('scam_illegal', 'scam'),
 ];
 
 const BY_ID = new Map(RULES.map((r) => [r.id, r]));

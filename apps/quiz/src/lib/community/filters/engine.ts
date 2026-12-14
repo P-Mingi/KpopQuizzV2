@@ -19,12 +19,13 @@ import { MENTIONS_PER_MESSAGE } from '../limits';
 import { findContact } from './contact';
 import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
+import { findFamilies } from './families';
 import { findGrooming, GROUP_WORDS } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
 import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
-import { liveTerms, nearestName, scanText } from './proximity';
+import { glyphNameNear, liveTerms, nearestName, scanText } from './proximity';
 import { ruleMode } from './rules';
 import { findSpam } from './spam';
 
@@ -379,6 +380,10 @@ const HELPLINE = /(?<![\p{L}])(?:lifeline|helpline|hotline|crisis\s+(?:line|text
 const FIRST_PERSON = new Set(['i', 'im', 'ive', 'my', 'me', 'myself', 'je', 'j', 'moi', 'yo', 'mi', 'quiero', 'aku', 'saya', 'gue', 'gw', '나', '내', '저', '제']);
 const SEND_MONEY = /(?<![\p{L}])send\s+(?:me\s+|us\s+)?[$€£]\s?\d+/giu;
 
+// Scripts written without spaces: a name is glued to its neighbours there.
+const NON_SPACED = /[\u3040-\u30ff\u3400-\u9fff\u0e00-\u0e7f]/;
+const ANTI_STALKING = /(?<![\p{L}])(?:don'?t|do not|never|stop|shouldn'?t|should not|please don|no one should|nobody should|sasaeng|stalk\p{L}*|privacy|respect|creepy|invasion|illegal|disgusting|report)(?![\p{L}])/u;
+
 const patternSpans = (text: string, re: RegExp): FilterSpan[] => [...text.matchAll(re)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, role: 'pattern' as const }));
 
 /** A name of the space within 40 characters of a span (emoji are not tokens). */
@@ -571,6 +576,29 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       pushRows('doxxing', 'doxxing_term', by('doxxing'));
       const ips = patternSpans(text, IPV4);
       if (ips.length) push(hit(opts, 'doxxing', 'hold', 'doxxing_ip', ips, null));
+    }
+  }
+
+  // AUTOMOD-1b (E3): the families (hate, harassment, threats, sasaeng, doxxing, sexualisation, death wish, scams) by grammar, not by phrase.
+  if (!mod && !opts.gif) {
+    const byReason = new Map<string, { category: FilterCategory; acts: Act[]; spans: FilterSpan[] }>();
+    for (const m of findFamilies(text)) {
+      let near: { start: number; end: number } | null = m.needsName || m.notNearName ? nameByChars(scan, m.span.start, m.span.end) : null;
+      if (!near && (m.needsName || m.notNearName) && NON_SPACED.test(text)) near = glyphNameNear(opts.names, text, m.span.start, m.span.end);
+      // A call not to share a flight ("don't post Felix's flight info") is the opposite of the thing it names.
+      if (m.category === 'sasaeng' && ANTI_STALKING.test(fold(text).text)) continue;
+      if (m.needsName && !near) continue;
+      if (m.notNearName && near) continue;
+      const g = byReason.get(m.reason) ?? { category: m.category, acts: [], spans: [] };
+      g.acts.push(m.action);
+      g.spans.push(m.span);
+      if (near) g.spans.push({ start: near.start, end: near.end, role: 'name' });
+      byReason.set(m.reason, g);
+    }
+    for (const [reason, g] of byReason) {
+      // A term row already said it about the same words: one hit, not two.
+      if (active.some((h) => h.category === g.category && h.spans.some((a) => g.spans.some((b) => b.start < a.end && a.start < b.end)))) continue;
+      push(hit(opts, g.category, strongest(g.acts), reason, g.spans, null));
     }
   }
 

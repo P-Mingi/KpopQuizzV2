@@ -233,3 +233,19 @@ export function nearestName(h: HayScan, o: Occurrence, max: number = PROXIMITY_T
 export function termCount(set: FilterTermSet): number {
   return termsOf(set).size;
 }
+
+/** An unspaced script (CJK, Thai) glues a name to the words around it: the span of a name of the space written in such a script
+ *  that sits within `reach` characters of [s, e) in the original text, or null. */
+export function glyphNameNear(names: FilterNames, text: string, s: number, e: number, reach = 40): { start: number; end: number } | null {
+  const impl = namesOf(names);
+  const lo = Math.max(0, s - reach);
+  const window = text.slice(lo, e + reach);
+  for (const list of impl.bucket.values()) {
+    for (const n of list) {
+      if (!/[぀-ヿ㐀-鿿฀-๿]/.test(n.raw)) continue;
+      const i = window.indexOf(n.raw);
+      if (i >= 0) return { start: lo + i, end: lo + i + n.raw.length };
+    }
+  }
+  return null;
+}
