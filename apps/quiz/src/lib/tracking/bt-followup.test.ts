@@ -380,7 +380,7 @@ describe('search page People rows: the Team pill for an editorial account (G9 R5
     const team = row(html, 'mina');
     expect(team).toContain('Mina<span class="ux-teamtag" title="Editorial account run by the KpopQuiz team">Team</span>');
     expect(team).toContain('data-team="true"');
-    expect(team).toContain('1.2k followers');
+    expect(team).toContain('1,200 followers');
     expect(team).not.toMatch(/Lv \d/);
     expect(html.match(/ux-teamtag/g)).toHaveLength(1);
     // The select carries the id the badge keys on.
@@ -398,7 +398,7 @@ describe('search page People rows: the Team pill for an editorial account (G9 R5
     const { html } = await render([]);
     expect(html).not.toContain('ux-teamtag');
     expect(html).not.toContain('data-team');
-    expect(row(html, 'mina')).toMatch(/Mina<\/p><p class="text-xs text-secondary truncate">Lv \d+ · [^·<]+ · 1\.2k followers<\/p>/);
+    expect(row(html, 'mina')).toMatch(/Mina<\/p><p class="text-xs text-secondary truncate">Lv \d+ · [^·<]+ · 1,200 followers<\/p>/);
     expect(row(html, 'minari')).toBe(row((await render([TEAM])).html, 'minari'));
   });
 });
