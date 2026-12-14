@@ -66,6 +66,11 @@ Every lane cites `CONTRACT.md`, `naming.md`, `LANES.md` and `defaults.md`. `cont
 | BOG2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | INSTA | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | KQFIX | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXD | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXB | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXA | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXC | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXH | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 
 ## 2. What the files assign to each lane
 
@@ -120,6 +125,11 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | BOG2 | none | none | none | none | none | none | none |
 | INSTA | none | none | none | none | none | none | none |
 | KQFIX | none | none | none | none | none | none | none |
+| UXD | none | none | none | none | none | none | none |
+| UXB | none | none | none | none | none | none | none |
+| UXA | none | none | none | none | none | none | none |
+| UXC | none | none | none | none | none | none | none |
+| UXH | none | none | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
 the rows 8, 23 and 23b blocks built by a second lane (the owner cell's parenthesis: O5's This or that bonus on row
@@ -234,3 +244,8 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **BOG2**: nothing beyond the four; BRAND-OG-1 lane 2 (the unverified picture paths A and D, the og tests 1 to 6), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **INSTA**: nothing beyond the four; lot INSTA-1 (the kpopVerse Instagram account: queue, renderer, admin panel, publisher, birthday import; its flags are in the INSTA-1 block at the end of the flags contract), spec `Claude outputs/insta/INSTA-1-prompt.txt` with I2-CONTENT.md and I3-AUTOMATION.md (owner request of 2026-12-07).
 - **KQFIX**: nothing beyond the four; lot KQ-FIX-1 (eight fixes of kpopquiz.org: sideways scroll and initials, /daily, the end screen, the percentile, short quizzes, the play rate limit, the group line-ups and i-dle, the fifth generation rosters; its two SQL files are owner-run), spec `docs/challenge/2026-12-13/prototypes.md` with its brief `brief-worker.md` (owner request of 2026-12-13).
+- **UXD**: nothing beyond the four; lot UX-1 D (the 16 comfort and fix items of prototype D: search field, safe areas, touch targets, loading, share, reduced motion, focus, sorting, formats, undo, keyboard switch, error messages, the Account and Passport words, the one-line section header), spec `docs/ux-review/2026-12-14/prototypes/D-confort-et-correctifs.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXB**: nothing beyond the four; lot UX-1 B (KpopCards: compact header, the guest lobby with one button, the Sign in link, a stable lobby, the shards and local time texts, the Duplicates and Recycle words), spec `docs/ux-review/2026-12-14/prototypes/B-kpopcards.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXA**: nothing beyond the four; lot UX-1 A (the quiz game and its end screen: save my score, rank, back mid-game, intro stats, next quiz, tone by tier, instant end, timer after loading, adjustable timer, the play screen hierarchy), spec `docs/ux-review/2026-12-14/prototypes/A-partie-et-fin.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXC**: nothing beyond the four; lot UX-1 C (navigation and search: nicknames and hangul search, Groups in the bar, the /daily Today page, the Play {Group} row, the passport invite, the glossary; its alias SQL file is owner-run), spec `docs/ux-review/2026-12-14/prototypes/C-navigation-recherche.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXH**: nothing beyond the four; lot UX-2 (the new kpopquiz.org home, pixel for pixel from docs/ux-review/2026-12-14/home/FINAL-accueil.html), spec `docs/ux-review/2026-12-14/home/FINAL-accueil.html` (owner request of 2026-12-14).

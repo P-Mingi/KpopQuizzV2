@@ -2049,8 +2049,9 @@ const LANE_SPLITS: Readonly<Record<string, readonly string[]>> = { Q0: ['Q0a', '
 /** Lanes the owner added after BACKLOG: CARDS (Bunnyverse Cards, owner mission of 2026-11-12, docs/o1/briefs/CARDS-CONTRACT.md);
  *  SEO2 (lot SEO-2, owner request of 2026-11-27); BOG1 and BOG2 (lot BRAND-OG-1, owner decision D-133 of 2026-11-27);
  *  INSTA (lot INSTA-1, owner request of 2026-12-07); CMA to CMD (lot COMMUNITY-1, owner go of 2026-11-24);
- *  KQFIX (lot KQ-FIX-1, owner request of 2026-12-13). */
-const ADDED_LANES = ['CARDS', 'CMA', 'CMB', 'CMC', 'CMD', 'SEO2', 'BOG1', 'BOG2', 'INSTA', 'KQFIX'] as const;
+ *  KQFIX (lot KQ-FIX-1, owner request of 2026-12-13); UXD, UXB, UXA, UXC (lot UX-1, owner request of 2026-12-14);
+ *  UXH (lot UX-2, owner request of 2026-12-14). */
+const ADDED_LANES = ['CARDS', 'CMA', 'CMB', 'CMC', 'CMD', 'SEO2', 'BOG1', 'BOG2', 'INSTA', 'KQFIX', 'UXD', 'UXB', 'UXA', 'UXC', 'UXH'] as const;
 /** The files every lane cites (LANES.md 1). */
 const CITED_BY_ALL = ['CONTRACT.md', 'naming.md', 'LANES.md', 'defaults.md'];
 /** Readers named in CONTRACT.md's column that are not lanes. */
