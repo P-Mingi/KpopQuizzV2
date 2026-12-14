@@ -20,7 +20,7 @@ import { findContact } from './contact';
 import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
 import { findFamilies } from './families';
-import { findGrooming, GROUP_WORDS } from './grooming';
+import { findGrooming, findSignsIn, GROUP_WORDS } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
 import { duplicateKey, fold, spanOf, tokenise } from './normalise';
@@ -639,6 +639,20 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     const gs = groomingOf(text, scan, opts);
     const gOn = gs.filter((g) => groomingOn(g, opts));
     for (const g of gs) push(hit(opts, 'grooming', g.action, g.reason, g.spans, g.term), g.shadowRow);
+    // Round 6: two different early signs (isolation, secrecy, maturity flattery, a gift for an address) in this message or the author's last three are a
+    // hold; secrecy next to isolation or a gift is a block. A warning to the room, safety advice and a condemnation are no signs.
+    {
+      const plain = (t: string): boolean => !isWarning(t) && !isCondemnation(t);
+      const now = plain(text) ? findSignsIn(text) : [];
+      if (now.length) {
+        const kinds = new Set(now.map((x) => x.kind));
+        for (const rt of (opts.recentTexts ?? []).slice(-3)) if (plain(rt)) for (const x of findSignsIn(rt)) kinds.add(x.kind);
+        if (kinds.size >= 2) {
+          const strong = kinds.has('sec') && (kinds.has('iso') || kinds.has('gift'));
+          push(hit(opts, 'grooming', strong ? 'block' : 'hold', strong ? 'grooming_secret' : 'grooming_repeat', now.map((x) => x.span), null));
+        }
+      }
+    }
     const cText = pats.some((p) => ruleMode(`contact_${p.kind}`, opts.ruleModes) !== 'off') || by('contact').some((f) => !isShadowRow(f));
     if (gOn.length || cText) {
       const recent = opts.recentTexts ?? [];

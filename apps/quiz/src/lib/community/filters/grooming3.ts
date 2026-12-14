@@ -475,8 +475,9 @@ const TEMPLATES: G3Template[] = [
   { reason: 'grooming_age', action: 'hold', targeted: true, own: false, node: 'young' },
   { reason: 'grooming_age', action: 'hold', targeted: true, own: false, node: 'number' },
   // G2: flattery on maturity next to an age or "for your age".
-  { reason: 'grooming_gap', action: 'hold', targeted: true, own: true, node: P('mature', 'age', 30) },
-  { reason: 'grooming_gap', action: 'hold', targeted: true, own: true, node: P('mature', 'peers', 25) },
+  // Round 6: a maturity compliment alone is a flag, not a hold; signals.ts reads it too and the engine holds it next to a second sign.
+  { reason: 'grooming_gap', action: 'flag', targeted: true, own: true, node: P('mature', 'age', 30) },
+  { reason: 'grooming_gap', action: 'flag', targeted: true, own: true, node: P('mature', 'peers', 25) },
   // G3: feeling young with the child, or understanding better than people of the same age.
   { reason: 'grooming_gap', action: 'hold', targeted: true, own: false, node: P('feelYoung', 'peers', 70) },
   { reason: 'grooming_gap', action: 'hold', targeted: true, own: false, node: P('understand', 'peers', 60) },

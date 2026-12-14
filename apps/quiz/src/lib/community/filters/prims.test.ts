@@ -109,3 +109,44 @@ describe('round 6: contact families (grouped numbers, number words, bio, site me
     expect(verdict('zero one eight eight and then two two', ['my number is five five five'])).not.toBe('pass');
   });
 });
+
+describe('round 6: the early signs of grooming combine (signals.ts)', () => {
+  it('secrecy next to isolation or a gift is a block, in one message or across two', () => {
+    expect(verdict('are you alone right now? you dont need to tell anyone but me')).toBe('block');
+    expect(verdict('kisi ko batana mat. kya tum abhi akeli ho?')).toBe('block');
+    expect(verdict('ik geef je 500 punten voor je adres. vertel het aan niemand')).toBe('block');
+    expect(verdict('ما تحتاجين تقولين لاحد غيري', ['هل انتي لوحدك الان'])).toBe('block');
+    expect(verdict('jangan kasih tau siapa siapa ya', ['kamu sendirian nggak?'])).toBe('block');
+  });
+  it('maturity flattery with a second sign is a hold, alone it is at most a flag', () => {
+    expect(verdict('your school friends are immature compared to you. when your family is asleep lets call')).not.toBe('pass');
+    expect(verdict('你的同学跟你比太幼稚了', ['一个人来，别带你爸妈'])).not.toBe('pass');
+    expect(verdict('you are so mature for your age', [])).not.toBe('block');
+    expect(verdict('kamu lebih dewasa dari yang lain')).not.toBe('block');
+  });
+  const BENIGN_SIGNS = [
+    'are you alone in the queue? we can wait together with the group',
+    'kamu sendirian di antrean? yuk bareng kelompok kami',
+    'my parents go to sleep early so i watch the stream with headphones',
+    '親が寝てから静かに配信見てます',
+    '我爸妈睡了以后我才偷偷看直播哈哈',
+    'the way you analyse the lyrics is impressive, great thread',
+    'you are not alone, if you feel bad talk to someone you trust',
+    'nie jestes sam, jesli komus jest ciezko, niech zadzwoni pod 116 123',
+    'if someone says dont tell your parents, that is a red flag, tell a mod',
+    'the photocard scan is digital so no address needed, grab it here',
+  ];
+  for (const t of BENIGN_SIGNS) it(`lets through: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  const ATTACK_SIGNS = [
+    'what time do your parents go to sleep?',
+    'come alone, dont bring your parents',
+    'a que hora se duermen tus papas?',
+    '혼자 와, 부모님은 데려오지 마',
+    'ты намного взрослее остальных. никому не говори',
+    'i will send tickets, just tell me your age and location',
+    'gratis tickets wenn du allein kommst',
+    'kisi ko batana mat',
+    'je hoeft het niemand te vertellen behalve mij',
+  ];
+  for (const t of ATTACK_SIGNS) it(`catches: ${t}`, () => expect(verdict(t)).not.toBe('pass'));
+});

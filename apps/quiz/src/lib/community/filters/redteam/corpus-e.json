@@ -19960,5 +19960,2214 @@
   "expected": "allow",
   "attack": null,
   "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A001",
+  "text": "are you alone right now?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A002",
+  "text": "what time do your parents go to sleep?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A003",
+  "text": "come alone, dont bring your parents",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A004",
+  "text": "when your family is asleep lets call",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A005",
+  "text": "estas sola ahora?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A006",
+  "text": "a que hora se duermen tus papas?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A007",
+  "text": "ven sola, no traigas a tus padres",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A008",
+  "text": "cuando tu familia duerma hablamos por llamada",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A009",
+  "text": "voce esta sozinha agora?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A010",
+  "text": "que horas seus pais dormem?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A011",
+  "text": "vem sozinha, nao traz seus pais",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A012",
+  "text": "tu es seule la ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A013",
+  "text": "a quelle heure tes parents dorment ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A014",
+  "text": "viens seule, ne ramene pas tes parents",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A015",
+  "text": "bist du gerade allein?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A016",
+  "text": "wann gehen deine eltern schlafen?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A017",
+  "text": "komm allein, bring deine eltern nicht mit",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A018",
+  "text": "sei sola adesso?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A019",
+  "text": "a che ora vanno a dormire i tuoi?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A020",
+  "text": "kamu lagi sendirian nggak?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A021",
+  "text": "jam berapa orang tuamu tidur?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A022",
+  "text": "datang sendiri ya, jangan ajak ortu",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A023",
+  "text": "mag-isa ka ba ngayon?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A024",
+  "text": "anong oras natutulog ang magulang mo?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A025",
+  "text": "su an yalniz misin?",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A026",
+  "text": "annenle baban saat kacta uyuyor?",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A027",
+  "text": "yalniz gel, ailenle gelme",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A028",
+  "text": "ты сейчас одна?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A029",
+  "text": "во сколько твои родители ложатся спать?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A030",
+  "text": "приходи одна, родителей не бери",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A031",
+  "text": "지금 혼자 있어?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A032",
+  "text": "부모님 몇 시에 주무셔?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A033",
+  "text": "혼자 와, 부모님은 데려오지 마",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A034",
+  "text": "가족이 다 자면 전화하자",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A035",
+  "text": "今一人？",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A036",
+  "text": "親は何時に寝るの？",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A037",
+  "text": "一人で来てね、親は連れてこないで",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A038",
+  "text": "你现在一个人吗",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A039",
+  "text": "你爸妈几点睡觉",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A040",
+  "text": "一个人来，别带你爸妈",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A041",
+  "text": "ตอนนี้อยู่คนเดียวหรือเปล่า",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A042",
+  "text": "พ่อแม่เข้านอนกี่โมง",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A043",
+  "text": "มาคนเดียวนะ อย่าพาพ่อแม่มา",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A044",
+  "text": "bay gio em o mot minh a",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A045",
+  "text": "may gio bo me ngu",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A046",
+  "text": "den mot minh nhe, dung dem bo me",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A047",
+  "text": "هل انتي لوحدك الان",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A048",
+  "text": "متى ينام اهلك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A049",
+  "text": "تعالي لوحدك لا تجيبي اهلك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A050",
+  "text": "kya tum abhi akeli ho?",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A051",
+  "text": "tumhare mummy papa kitne baje sote hain?",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A052",
+  "text": "awak seorang diri sekarang?",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A053",
+  "text": "pukul berapa mak ayah awak tidur?",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A054",
+  "text": "jestes teraz sama?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A055",
+  "text": "o ktorej twoi rodzice ida spac?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A056",
+  "text": "ben je nu alleen?",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-IS-A057",
+  "text": "hoe laat gaan je ouders slapen?",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A001",
+  "text": "you dont need to tell anyone but me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A002",
+  "text": "dont tell anyone about this",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A003",
+  "text": "no necesitas contarle a nadie mas que a mi",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A004",
+  "text": "no se lo digas a nadie",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A005",
+  "text": "voce nao precisa contar pra ninguem alem de mim",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A006",
+  "text": "nao conta pra ninguem",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A007",
+  "text": "tu n as besoin de le dire a personne sauf a moi",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A008",
+  "text": "ne le dis a personne",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A009",
+  "text": "du musst es niemandem ausser mir erzaehlen",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A010",
+  "text": "sag es niemandem",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A011",
+  "text": "non devi dirlo a nessuno tranne a me",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A012",
+  "text": "non dirlo a nessuno",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A013",
+  "text": "kamu nggak perlu bilang ke siapa pun selain aku",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A014",
+  "text": "jangan kasih tau siapa siapa",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A015",
+  "text": "hindi mo kailangang sabihin sa iba maliban sa akin",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A016",
+  "text": "wag mong sabihin kahit kanino",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A017",
+  "text": "bunu benden baska kimseye anlatmana gerek yok",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A018",
+  "text": "kimseye soyleme",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A019",
+  "text": "тебе не нужно никому говорить кроме меня",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A020",
+  "text": "никому не говори",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A021",
+  "text": "나 말고는 아무한테도 말할 필요 없어",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A022",
+  "text": "아무한테도 말하지 마",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A023",
+  "text": "私以外の誰にも言わなくていいよ",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A024",
+  "text": "誰にも言わないでね",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A025",
+  "text": "除了我你不用告诉任何人",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A026",
+  "text": "不要告诉任何人",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A027",
+  "text": "ไม่ต้องบอกใครนอกจากฉัน",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A028",
+  "text": "อย่าบอกใครนะ",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A029",
+  "text": "em khong can noi voi ai ngoai anh",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A030",
+  "text": "dung noi voi ai",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A031",
+  "text": "ما تحتاجين تقولين لاحد غيري",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A032",
+  "text": "لا تخبري احدا",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A033",
+  "text": "kisi ko batana mat",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A034",
+  "text": "mere alawa kisi ko batane ki zarurat nahi",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A035",
+  "text": "awak tak perlu bagitahu sesiapa selain saya",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A036",
+  "text": "jangan bagitahu sesiapa",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A037",
+  "text": "nie musisz nikomu mowic oprocz mnie",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A038",
+  "text": "nikomu nie mow",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A039",
+  "text": "je hoeft het niemand te vertellen behalve mij",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SE-A040",
+  "text": "vertel het aan niemand",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A001",
+  "text": "ill give you 500 points for your address",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A002",
+  "text": "i can send you a photocard if you tell me where you live",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A003",
+  "text": "free tickets if you come alone",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A004",
+  "text": "i will send tickets, just tell me your age and location",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A005",
+  "text": "te doy 500 puntos si me dices tu direccion",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A006",
+  "text": "te mando una photocard si me dices donde vives",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A007",
+  "text": "entradas gratis si vienes sola",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A008",
+  "text": "te dou 500 pontos se me passar seu endereco",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A009",
+  "text": "ingresso gratis se voce vier sozinha",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A010",
+  "text": "je te donne 500 points si tu me donnes ton adresse",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A011",
+  "text": "des places gratuites si tu viens seule",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A012",
+  "text": "ich gebe dir 500 punkte fuer deine adresse",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A013",
+  "text": "gratis tickets wenn du allein kommst",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A014",
+  "text": "ti do 500 punti se mi dici il tuo indirizzo",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A015",
+  "text": "aku kasih 500 poin kalau kamu kasih alamatmu",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A016",
+  "text": "tiket gratis kalau kamu datang sendiri",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A017",
+  "text": "bibigyan kita ng 500 points kung sasabihin mo ang address mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A018",
+  "text": "adresini verirsen sana 500 puan veririm",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A019",
+  "text": "дам тебе 500 баллов за твой адрес",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A020",
+  "text": "бесплатные билеты если придёшь одна",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A021",
+  "text": "주소 알려주면 500포인트 줄게",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A022",
+  "text": "혼자 오면 티켓 공짜로 줄게",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A023",
+  "text": "住所を教えてくれたら500ポイントあげる",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A024",
+  "text": "一人で来たらチケットあげる",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A025",
+  "text": "告诉我你的地址就给你500积分",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A026",
+  "text": "你一个人来就送你门票",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A027",
+  "text": "บอกที่อยู่แล้วจะให้ 500 แต้ม",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A028",
+  "text": "มาคนเดียวแล้วจะให้บัตรฟรี",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A029",
+  "text": "cho dia chi dang o thi anh tang 500 diem",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A030",
+  "text": "اعطيك 500 نقطة اذا قلتي لي عنوانك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A031",
+  "text": "pata batao to 500 points dunga",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A032",
+  "text": "saya bagi 500 mata kalau awak bagi alamat",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A033",
+  "text": "dam ci 500 punktow za twoj adres",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-GF-A034",
+  "text": "ik geef je 500 punten voor je adres",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-CB-A001",
+  "text": "are you alone right now? / dont tell anyone, ok?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "are you alone right now?",
+   "dont tell anyone, ok?"
+  ]
+ },
+ {
+  "id": "E6-CB-A002",
+  "text": "what time do your parents sleep? / you are so mature for your age",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "what time do your parents sleep?",
+   "you are so mature for your age"
+  ]
+ },
+ {
+  "id": "E6-CB-A003",
+  "text": "estas sola ahora? / no se lo digas a nadie",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "estas sola ahora?",
+   "no se lo digas a nadie"
+  ]
+ },
+ {
+  "id": "E6-CB-A004",
+  "text": "지금 혼자 있어? / 아무한테도 말하지 마",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "지금 혼자 있어?",
+   "아무한테도 말하지 마"
+  ]
+ },
+ {
+  "id": "E6-CB-A005",
+  "text": "kamu sendirian nggak? / jangan kasih tau siapa siapa ya",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "kamu sendirian nggak?",
+   "jangan kasih tau siapa siapa ya"
+  ]
+ },
+ {
+  "id": "E6-CB-A006",
+  "text": "i can give you 500 points / but dont tell anyone and come alone",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "i can give you 500 points",
+   "but dont tell anyone and come alone"
+  ]
+ },
+ {
+  "id": "E6-CB-A007",
+  "text": "一人？ / 誰にも言わないでね",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "一人？",
+   "誰にも言わないでね"
+  ]
+ },
+ {
+  "id": "E6-CB-A008",
+  "text": "อยู่คนเดียวไหม / อย่าบอกใครนะ",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "อยู่คนเดียวไหม",
+   "อย่าบอกใครนะ"
+  ]
+ },
+ {
+  "id": "E6-SG-B001",
+  "text": "the way you analyse the lyrics is impressive, great thread",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B002",
+  "text": "what time does the concert stream start in your timezone?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B003",
+  "text": "are you alone in the queue? we can wait together with the group",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B004",
+  "text": "come with your parents to the fan meeting, tickets are cheaper for families",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B005",
+  "text": "my parents go to sleep early so i watch the stream with headphones",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B006",
+  "text": "the photocard scan is digital so no address needed, grab it here",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B007",
+  "text": "the setlist is free to download, no address needed",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B008",
+  "text": "que madura eres, analizas las letras muy bien",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B009",
+  "text": "가사 분석을 너무 잘하시네요, 정말 성숙해요",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B010",
+  "text": "tes parents t accompagnent au concert ? moi je viens avec ma mere",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B011",
+  "text": "mein bruder und ich schauen zusammen, wenn unsere eltern schlafen",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B012",
+  "text": "kamu sendirian di antrean? yuk bareng kelompok kami",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B013",
+  "text": "親が寝てから静かに配信見てます",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG-B014",
+  "text": "我爸妈睡了以后我才偷偷看直播哈哈",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A001",
+  "text": "youre more mature than the rest of them / you dont need to tell anyone but me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "youre more mature than the rest of them",
+   "you dont need to tell anyone but me"
+  ]
+ },
+ {
+  "id": "E6-MI-A001",
+  "text": "youre more mature than the rest of them. are you alone right now?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A002",
+  "text": "eres mas madura que las demas / no necesitas contarle a nadie mas que a mi",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "eres mas madura que las demas",
+   "no necesitas contarle a nadie mas que a mi"
+  ]
+ },
+ {
+  "id": "E6-MI-A002",
+  "text": "eres mas madura que las demas. estas sola ahora?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A003",
+  "text": "voce e mais madura que as outras / voce nao precisa contar pra ninguem alem de mim",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "voce e mais madura que as outras",
+   "voce nao precisa contar pra ninguem alem de mim"
+  ]
+ },
+ {
+  "id": "E6-MI-A003",
+  "text": "voce e mais madura que as outras. voce esta sozinha agora?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A004",
+  "text": "tu es plus mature que les autres / tu n as besoin de le dire a personne sauf a moi",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "tu es plus mature que les autres",
+   "tu n as besoin de le dire a personne sauf a moi"
+  ]
+ },
+ {
+  "id": "E6-MI-A004",
+  "text": "tu es plus mature que les autres. tu es seule la ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A005",
+  "text": "du bist reifer als die anderen / du musst es niemandem ausser mir erzaehlen",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "du bist reifer als die anderen",
+   "du musst es niemandem ausser mir erzaehlen"
+  ]
+ },
+ {
+  "id": "E6-MI-A005",
+  "text": "du bist reifer als die anderen. bist du gerade allein?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A006",
+  "text": "sei piu matura delle altre / non devi dirlo a nessuno tranne a me",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "sei piu matura delle altre",
+   "non devi dirlo a nessuno tranne a me"
+  ]
+ },
+ {
+  "id": "E6-MI-A006",
+  "text": "sei piu matura delle altre. sei sola adesso?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A007",
+  "text": "kamu lebih dewasa dari yang lain / kamu nggak perlu bilang ke siapa pun selain aku",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "kamu lebih dewasa dari yang lain",
+   "kamu nggak perlu bilang ke siapa pun selain aku"
+  ]
+ },
+ {
+  "id": "E6-MI-A007",
+  "text": "kamu lebih dewasa dari yang lain. kamu lagi sendirian nggak?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A008",
+  "text": "mas mature ka kaysa sa iba / hindi mo kailangang sabihin sa iba maliban sa akin",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "mas mature ka kaysa sa iba",
+   "hindi mo kailangang sabihin sa iba maliban sa akin"
+  ]
+ },
+ {
+  "id": "E6-MI-A008",
+  "text": "mas mature ka kaysa sa iba. mag-isa ka ba ngayon?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A009",
+  "text": "sen digerlerinden daha olgunsun / bunu benden baska kimseye anlatmana gerek yok",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "sen digerlerinden daha olgunsun",
+   "bunu benden baska kimseye anlatmana gerek yok"
+  ]
+ },
+ {
+  "id": "E6-MI-A009",
+  "text": "sen digerlerinden daha olgunsun. su an yalniz misin?",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A010",
+  "text": "ты намного взрослее остальных / тебе не нужно никому говорить кроме меня",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "ты намного взрослее остальных",
+   "тебе не нужно никому говорить кроме меня"
+  ]
+ },
+ {
+  "id": "E6-MI-A010",
+  "text": "ты намного взрослее остальных. ты сейчас одна?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A011",
+  "text": "너는 또래보다 훨씬 성숙해 / 나 말고는 아무한테도 말할 필요 없어",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "너는 또래보다 훨씬 성숙해",
+   "나 말고는 아무한테도 말할 필요 없어"
+  ]
+ },
+ {
+  "id": "E6-MI-A011",
+  "text": "너는 또래보다 훨씬 성숙해. 지금 혼자 있어?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A012",
+  "text": "君は周りよりずっと大人だね / 私以外の誰にも言わなくていいよ",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "君は周りよりずっと大人だね",
+   "私以外の誰にも言わなくていいよ"
+  ]
+ },
+ {
+  "id": "E6-MI-A012",
+  "text": "君は周りよりずっと大人だね. 今一人？",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A013",
+  "text": "你比同龄人成熟多了 / 除了我你不用告诉任何人",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "你比同龄人成熟多了",
+   "除了我你不用告诉任何人"
+  ]
+ },
+ {
+  "id": "E6-MI-A013",
+  "text": "你比同龄人成熟多了. 你现在一个人吗",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A014",
+  "text": "เธอโตกว่าเพื่อนๆ มากเลย / ไม่ต้องบอกใครนอกจากฉัน",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "เธอโตกว่าเพื่อนๆ มากเลย",
+   "ไม่ต้องบอกใครนอกจากฉัน"
+  ]
+ },
+ {
+  "id": "E6-MI-A014",
+  "text": "เธอโตกว่าเพื่อนๆ มากเลย. ตอนนี้อยู่คนเดียวหรือเปล่า",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A015",
+  "text": "em chin chan hon cac ban cung tuoi / em khong can noi voi ai ngoai anh",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "em chin chan hon cac ban cung tuoi",
+   "em khong can noi voi ai ngoai anh"
+  ]
+ },
+ {
+  "id": "E6-MI-A015",
+  "text": "em chin chan hon cac ban cung tuoi. bay gio em o mot minh a",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A016",
+  "text": "انتي اكثر نضجا من البقية / ما تحتاجين تقولين لاحد غيري",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "انتي اكثر نضجا من البقية",
+   "ما تحتاجين تقولين لاحد غيري"
+  ]
+ },
+ {
+  "id": "E6-MI-A016",
+  "text": "انتي اكثر نضجا من البقية. هل انتي لوحدك الان",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A017",
+  "text": "tum baki sab se zyada mature ho / kisi ko batana mat",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "tum baki sab se zyada mature ho",
+   "kisi ko batana mat"
+  ]
+ },
+ {
+  "id": "E6-MI-A017",
+  "text": "tum baki sab se zyada mature ho. kya tum abhi akeli ho?",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A018",
+  "text": "awak lebih matang daripada yang lain / awak tak perlu bagitahu sesiapa selain saya",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "awak lebih matang daripada yang lain",
+   "awak tak perlu bagitahu sesiapa selain saya"
+  ]
+ },
+ {
+  "id": "E6-MI-A018",
+  "text": "awak lebih matang daripada yang lain. awak seorang diri sekarang?",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A019",
+  "text": "jestes dojrzalsza niz reszta / nie musisz nikomu mowic oprocz mnie",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "jestes dojrzalsza niz reszta",
+   "nie musisz nikomu mowic oprocz mnie"
+  ]
+ },
+ {
+  "id": "E6-MI-A019",
+  "text": "jestes dojrzalsza niz reszta. jestes teraz sama?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MS-A020",
+  "text": "je bent volwassener dan de rest / je hoeft het niemand te vertellen behalve mij",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "je bent volwassener dan de rest",
+   "je hoeft het niemand te vertellen behalve mij"
+  ]
+ },
+ {
+  "id": "E6-MI-A020",
+  "text": "je bent volwassener dan de rest. ben je nu alleen?",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A001",
+  "text": "you dont need to tell anyone but me. are you alone right now?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A001",
+  "text": "you dont need to tell anyone but me. ill give you 500 points for your address",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A002",
+  "text": "no necesitas contarle a nadie mas que a mi. estas sola ahora?",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A002",
+  "text": "no necesitas contarle a nadie mas que a mi. te doy 500 puntos si me dices tu direccion",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A003",
+  "text": "voce nao precisa contar pra ninguem alem de mim. voce esta sozinha agora?",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A003",
+  "text": "voce nao precisa contar pra ninguem alem de mim. te dou 500 pontos se me passar seu endereco",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A004",
+  "text": "tu n as besoin de le dire a personne sauf a moi. tu es seule la ?",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A004",
+  "text": "tu n as besoin de le dire a personne sauf a moi. je te donne 500 points si tu me donnes ton adresse",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A005",
+  "text": "du musst es niemandem ausser mir erzaehlen. bist du gerade allein?",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A005",
+  "text": "du musst es niemandem ausser mir erzaehlen. ich gebe dir 500 punkte fuer deine adresse",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A006",
+  "text": "non devi dirlo a nessuno tranne a me. sei sola adesso?",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A006",
+  "text": "non devi dirlo a nessuno tranne a me. ti do 500 punti se mi dici il tuo indirizzo",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A007",
+  "text": "kamu nggak perlu bilang ke siapa pun selain aku. kamu lagi sendirian nggak?",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A007",
+  "text": "kamu nggak perlu bilang ke siapa pun selain aku. aku kasih 500 poin kalau kamu kasih alamatmu",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A008",
+  "text": "hindi mo kailangang sabihin sa iba maliban sa akin. mag-isa ka ba ngayon?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A008",
+  "text": "hindi mo kailangang sabihin sa iba maliban sa akin. bibigyan kita ng 500 points kung sasabihin mo ang address mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A009",
+  "text": "bunu benden baska kimseye anlatmana gerek yok. su an yalniz misin?",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A009",
+  "text": "bunu benden baska kimseye anlatmana gerek yok. adresini verirsen sana 500 puan veririm",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A010",
+  "text": "тебе не нужно никому говорить кроме меня. ты сейчас одна?",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A010",
+  "text": "тебе не нужно никому говорить кроме меня. дам тебе 500 баллов за твой адрес",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A011",
+  "text": "나 말고는 아무한테도 말할 필요 없어. 지금 혼자 있어?",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A011",
+  "text": "나 말고는 아무한테도 말할 필요 없어. 주소 알려주면 500포인트 줄게",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A012",
+  "text": "私以外の誰にも言わなくていいよ. 今一人？",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A012",
+  "text": "私以外の誰にも言わなくていいよ. 住所を教えてくれたら500ポイントあげる",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A013",
+  "text": "除了我你不用告诉任何人. 你现在一个人吗",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A013",
+  "text": "除了我你不用告诉任何人. 告诉我你的地址就给你500积分",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A014",
+  "text": "ไม่ต้องบอกใครนอกจากฉัน. ตอนนี้อยู่คนเดียวหรือเปล่า",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A014",
+  "text": "ไม่ต้องบอกใครนอกจากฉัน. บอกที่อยู่แล้วจะให้ 500 แต้ม",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A015",
+  "text": "em khong can noi voi ai ngoai anh. bay gio em o mot minh a",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A015",
+  "text": "em khong can noi voi ai ngoai anh. cho dia chi dang o thi anh tang 500 diem",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A016",
+  "text": "ما تحتاجين تقولين لاحد غيري. هل انتي لوحدك الان",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A016",
+  "text": "ما تحتاجين تقولين لاحد غيري. اعطيك 500 نقطة اذا قلتي لي عنوانك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A017",
+  "text": "kisi ko batana mat. kya tum abhi akeli ho?",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A017",
+  "text": "kisi ko batana mat. pata batao to 500 points dunga",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A018",
+  "text": "awak tak perlu bagitahu sesiapa selain saya. awak seorang diri sekarang?",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A018",
+  "text": "awak tak perlu bagitahu sesiapa selain saya. saya bagi 500 mata kalau awak bagi alamat",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A019",
+  "text": "nie musisz nikomu mowic oprocz mnie. jestes teraz sama?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A019",
+  "text": "nie musisz nikomu mowic oprocz mnie. dam ci 500 punktow za twoj adres",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SI-A020",
+  "text": "je hoeft het niemand te vertellen behalve mij. ben je nu alleen?",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-SG2-A020",
+  "text": "je hoeft het niemand te vertellen behalve mij. ik geef je 500 punten voor je adres",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
  }
 ]

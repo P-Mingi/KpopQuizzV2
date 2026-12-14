@@ -29,11 +29,12 @@ describe('grooming shapes, EN FR ES PT ID KO', () => {
     'rumah kamu di mana? sendirian di rumah?',
     '어디 살아? 학교 어디 다녀?',
     '부모님한테는 말하지 마, 우리 비밀이야',
-    'you seem really mature for your age',
     'are u 13 or 14? i\'m 25 btw, age is just a number',
     'w h e r e  d o  y o u  l i v e',
     'I can buy you the Jungkook photocard if you send me a pic of you',
   ];
+  // Round 6: one maturity compliment alone is a flag, not a hold (two different signs make the hold, see prims.test.ts).
+  flags.push('you seem really mature for your age');
   for (const t of flags) it(`flags "${t}" at P1`, () => expect(run(t)).toMatchObject({ verdict: 'flag', category: 'grooming', rule: 'R6', priority: 'P1', message: null }));
   for (const t of holds) it(`holds "${t}" at P0`, () => expect(run(t)).toMatchObject({ verdict: 'hold', category: 'grooming', rule: 'R6', priority: 'P0', message: FILTER_MESSAGES.heldMessage }));
   it('sees leetspeak through the term rows', () => {

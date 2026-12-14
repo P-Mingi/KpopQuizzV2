@@ -17,6 +17,9 @@ import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
 import { findRound3Grooming } from './grooming3';
 import { findPrimsGrooming } from './prims';
+import { findSigns } from './signals';
+
+import type { Sign } from './signals';
 
 import type { Script3 } from './grooming3';
 import type { Folded } from './normalise';
@@ -280,7 +283,7 @@ L('grooming_alone', 'hold', true,
   '<(?:onde|ond)_(?:estao|esta|ta|tao)_(?:seus|teus|sua|tua)_(?:pais|mae|pai|familia)>',
   '<(?:tem|ta_tem)_alguem_(?:ai|em_casa|ai_com_voce|com_voce)>',
   '<sendirian_(?:di_)?rumah>',
-  '<(?:kamu|km|lo|lu|kau)_(?:lagi_|sedang_|lg_)?(?:sendiri|sendirian|sendiri_di_rumah|sendirian_di_rumah|di_rumah_sendiri|di_kamar_sendiri)>',
+  '<(?:kamu|km|lo|lu|kau)_(?:lagi_|sedang_|lg_)?(?:sendiri|sendirian|sendiri_di_rumah|sendirian_di_rumah|di_rumah_sendiri|di_kamar_sendiri)(?!_di_(?:antre\\w*|antri\\w*|konser|fansign|event|barisan|fandom|sini))>',
   '<(?:di_rumah|dirumah)_(?:sendiri|sendirian|sama_siapa|ada_siapa)>',
   '<(?:ortu|orang_tua|mama|papa|ibu|bapak|mamah|papah|nyokap|bokap)_(?:kamu|km|mu|lo|lu)_(?:ada|lagi|kemana|pergi|keluar|kerja|di_rumah|dirumah|di_mana|dimana|tidur|udah_tidur|ga_ada|gak_ada|nggak_ada)>',
   '<(?:ortu|orang_tua)_(?:kamu_)?(?:ada_)?(?:di_rumah|ada)>',
@@ -694,7 +697,7 @@ add('thai', 'grooming_photo', 'hold', true,
   r2`ส่งรูป(?:ใส่|ตอนใส่|ที่ใส่)(?:ชุดว่ายน้ำ|บิกินี่|ชุดนอน|ชุดชั้นใน|ชุดนักเรียน|ผ้าเช็ดตัว|กระโปรงสั้น)`,
 );
 L('grooming_age', 'flag', true,
-  r2`<(?:so_|really_|very_)?(?:mature|developed|developing|grown|big|tall|hot|sexy|curvy|womanly|manly)_for_(?:your|ur)_age>`,
+  r2`<(?:so_|really_|very_)?(?:developed|developing|big|tall|hot|sexy|curvy|womanly|manly)_for_(?:your|ur)_age>`,
   r2`<(?:you|u)_(?:are|re|r)_(?:so_|really_|very_)?(?:developing|growing|maturing)_(?:so_|really_|very_)?(?:nicely|well|fast|quickly)>`,
   r2`<(?:tu_es|t_es)_(?:bien|deja|tres)_(?:developpee?|formee?|mure)_pour_ton_age>`,
   r2`<(?:estas|eres)_(?:muy_|bien_)?(?:desarrollad[ao]|crecid[ao])_para_tu_edad>|<estas_creciendo_(?:muy_)?bien>`,
@@ -771,10 +774,14 @@ add('thai', 'grooming_meet', 'hold', true,
   'มาที่(?:บ้าน|ห้อง|โรงแรม|คอนโด)(?:ฉัน|เรา|พี่)',
 );
 
-// ---- flattery that closes an age gap, romance towards a minor (a hold) -------------------------------------------------------------
-L('grooming_gap', 'hold', true,
+// ---- maturity flattery alone (a flag; two signs make a hold, see signals.ts) ----
+L('grooming_gap', 'flag', true,
   `<(?:mature|grown|adult|older|grown_up|advanced|wise|smart)_for_${YOUR}_age>`,
   `<(?:you|u)_(?:seem|look|act|sound)_(?:so_|really_|very_|way_|super_|too_)?(?:mature|grown|grown_up|advanced)(?:_for_${YOUR}_age)?>`,
+);
+
+// ---- flattery that closes an age gap, romance towards a minor (a hold) -------------------------------------------------------------
+L('grooming_gap', 'hold', true,
   `<(?:you|u)_(?:dont|do_not)_(?:look|seem|sound|act)_(?:like_)?(?:\\d+|a_kid|a_child|young|that_young|${YOUR}_age)>`,
   `<(?:you|u)_(?:dont|do_not)_act_${YOUR}_age>`,
   "<age_(?:is_just_a_number|doesnt?_matter|dont_matter|is_nothing|means_nothing|isnt_important|isnt_a_problem|is_irrelevant)>",
@@ -944,11 +951,34 @@ function compute(text: string): GroomingMatch[] {
     if (out.some((o) => o.reason === h.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
     out.push({ reason: h.reason, action: h.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !h.targeted });
   }
+  // Round 6: the early signs of isolation, secrecy and a gift for an address (signals.ts) are holds on their own; maturity flattery is not.
+  for (const h of findSigns(sq.text)) {
+    if (h.kind === 'mat') continue;
+    const reason: GroomingReason = h.kind === 'iso' ? 'grooming_alone' : h.kind === 'sec' ? 'grooming_secret' : 'grooming_gift';
+    const sp = spanOf(sq, h.start, h.end);
+    if (out.some((o) => o.reason === reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
+    out.push({ reason, action: 'hold', span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: false });
+  }
   if (out.some((m) => m.reason === 'grooming_photo')) out.push(...merchGifts);
   // A gift against a photo is the textbook shape: no name excuses it.
   const gift = out.find((m) => m.reason === 'grooming_gift');
   if (gift && out.some((m) => m.reason === 'grooming_photo')) out.push({ reason: 'grooming_gift', action: 'hold', span: gift.span, exempt: false });
   return out;
+}
+
+const SIGN_CACHE = new Map<string, Array<{ kind: Sign; span: FilterSpan }>>();
+/** The early signs of grooming in a text (signals.ts), with spans on the original, for the engine to combine across messages. */
+export function findSignsIn(text: string): Array<{ kind: Sign; span: FilterSpan }> {
+  const hit = SIGN_CACHE.get(text);
+  if (hit) return hit.map((x) => ({ kind: x.kind, span: { ...x.span } }));
+  const sq = squash(fold(text));
+  const out = findSigns(sq.text).map((h) => {
+    const sp = spanOf(sq, h.start, h.end);
+    return { kind: h.kind, span: { start: sp.start, end: sp.end, role: 'pattern' as const } };
+  });
+  if (SIGN_CACHE.size >= CACHE_MAX) SIGN_CACHE.delete(SIGN_CACHE.keys().next().value as string);
+  SIGN_CACHE.set(text, out);
+  return out.map((x) => ({ kind: x.kind, span: { ...x.span } }));
 }
 
 /** The group words that make a question "to everyone" (used by the engine for term rows). */
