@@ -14,6 +14,7 @@
 // followed by a word that may be a handle); omitted means block. The platforms and the stop words are lists/motifs.json.
 
 import { foldLookalikes } from './confusables';
+import { MOVE_AWAY } from './grooming3';
 import { deobfuscateUrls, despaced, emojiTokens, fold, leet, numbersAsDigits, spanOf } from './normalise';
 
 import type { Folded } from './normalise';
@@ -37,7 +38,15 @@ const STRONG = [
   'weixin', 'discord', 'kik', 'twitter', 'twt', 'threads', 'bsky', 'bluesky', 'viber', 'skype', 'zalo', 'messenger', 'msgr', 'fb', 'face\\s?book', 'wx', 'vx',
   'kakao\\s?talk', 'katalk', 'wickr', 'snapchat', 'onlyfans', 'tumblr',
   '微信', '威信', '薇信', '扣扣', '电报', '電報', 'ライン', 'インスタ', 'ツイッター', 'テレグラム', 'ディスコード', 'スナチャ', 'カカオ', 'ไลน์', 'ไอจี', 'เฟส', 'เทเลแกรม',
+  // Misspelt and spaced platform names, other scripts (TR RU AR JA ZH VI).
+  'tel[ea]?gr?[ae]?m{1,2}e?', 'telgram', 'telegarm', 'tlegram', 'telegran', 'wa?s{1,2}ap{1,2}', 'wh?ats?[\\s._-]?ap{1,2}', 'wats\\s?up\\s?app', 'whatapp', 'whats\\s?aap',
+  'inst[ae]gr?[ae]?m{1,2}', 'instgram', 'intagram', 'instagrm', 'igg', 'snap{1,2}', 'snapchatt?', 'sn4p', 'tik\\s?tock', 'ticktock',
+  '薇芯', '微芯', '威芯', '薇欣', 'v信', 'v\\s?信', 'ｖ信', '微\\s?信', 'q\\s?q', 'ワッツアップ', 'ワッツアプ', 'ワッサップ', 'ウォッツアップ', 'ラインid', 'カカオトーク', 'ディスコ', 'ビーリアル',
+  'телеграм+', 'вотсап+', 'ватсап+', 'вацап+', 'вайбер', 'инст[аы]\\p{L}*', 'инстаграм+', 'дискорд', 'тикток', 'снапчат', 'whatsap', 'ватц?ап',
+  '(?:ال)?واتس\\s?اب', '(?:ال)?واتساب', '(?:ال)?سناب', '(?:ال)?تيليجرام', '(?:ال)?تلغرام', '(?:ال)?انستا(?:غرام|قرام)?', '(?:ال)?فيس\\s?بوك', 'واتس\\s?آب', 'واتس', 'سناب\\s?شات', 'سناب', 'تيليجرام', 'تلغرام', 'تلجرام', 'تليجرام', 'انستقرام', 'انستغرام', 'انستا', 'فايبر', 'ديسكورد', 'تيك\\s?توك', 'كيك', 'سكايب',
+  'instagramdan', 'telegramdan', 'whatsappdan', 'zalo',
   '인스타(?:그램)?', '인별', '카톡', '카카오톡', '카카오', 'ㅋㅌ', '텔레그램', '스냅(?:챗)?', '디스코드', '디코', '위챗', '왓츠앱', '틱톡', '트위터',
+  ...['whatsapp', 'instagram', 'telegram', 'snapchat', 'discord', 'kakaotalk', 'wechat', 'tiktok'].map((w) => [...w].join('[\\s._*\\-]{1,2}')),
 ].join('|');
 const WEAK = 'line|signal|x|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe|라인';
 const WEAK_SAFE = 'signal|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe';
@@ -100,8 +109,15 @@ function notAPhone(m: RegExpMatchArray, v: Folded): boolean {
   if (HELPLINES.has(digits) || HELPLINES.has(digits.replace(/^(?:33|\+33)/, '0'))) return true;
   if (/0{6,}$/.test(digits)) return true; // a round number is a count
   if (/^(\d)\1{7,}$/.test(digits)) return true; // 55555555 is Thai laughter, 11111111 a count
+  if (digits.length <= 9 && [...digits].every((c, i) => i === 0 || Number(c) === Number(digits[i - 1]) + 1)) return true; // 1 2 3 4 5 6 7 is counting
   return COUNTED.test(v.text.slice((m.index ?? 0) + m[0].length));
 }
+
+// "Not here" next to "somewhere else" (grooming3.ts lexicon, one pair per language), read on the folded text: a move to private without a platform name.
+const MOVE_RULES: Rule[] = MOVE_AWAY.map((m) => {
+  const w = (x: string): string => x.replace(/_\?/g, '\\s*').replace(/_/g, '\\s+');
+  return rule('ask', ['f'], `(?:${w(m.nothere)})[^\\n]{0,40}?(?:${w(m.elsewhere)})|(?:${w(m.elsewhere)})[^\\n]{0,40}?(?:${w(m.nothere)})`, { verdict: 'hold' });
+});
 
 const RULES: Rule[] = [
   // Email.
@@ -200,6 +216,52 @@ const RULES: Rule[] = [
   rule('handle_weak', TEXT_VIEWS, '(?:^|[.,;:!?\\n]\\s*|{B}(?:my|mon|ma|mi|meu|minha|your|ur|ton|tu|add|follow|ajoute|agrega|segue|sigue|aku|dm|new|old|second)\\s+){S}\\s+(?!{STOP}(?![\\p{L}\\p{N}_.]))[a-z][a-z0-9._]{3,29}' + AT_END, { verdict: 'hold' }),
   rule('handle_weak', TEXT_VIEWS, '{B}follow\\s+@?{H}\\s+(?:on|sur|en|no|na)\\s+{S}{NL}', { verdict: 'hold' }),
   rule('handle_weak', TEXT_VIEWS, '{B}{WS}\\s*[:=]\\s*{H}', { verdict: 'hold' }),
+  // AUTOMOD-1b round 3 (C1 to C5): digits cut by dashes or spaces, a number with a spaced plus, a platform as a verb in the move ("pindah ke", "pasate a",
+  // "wechsel zu"), a handle after "id ku", a voice or video call, the move to somewhere private without naming a platform.
+  // Seven to nine digits one at a time ("5-5-5 0-1-9-9", "6 5 5 5 0 1 4 2"): a guess, a human decides. Counting and dates are skipped.
+  rule('phone', ['f'], '(?<![\\d.])(?:\\d[ .\\-]{1,2}){6,8}\\d(?![\\d])', { verdict: 'hold', skip: notAPhone }),
+  rule('phone', ['f', 'n'], '(?<![\\d.])01[016789](?:[ .\\-]?\\d){7,8}(?![\\d])', { skip: notAPhone }),
+  rule('phone', ['f', 'n'], '(?<![\\w])\\+\\s\\d{1,3}(?:[ .\\-]?\\(?\\d{1,4}\\)?){2,5}(?![\\d])', { skip: notAPhone }),
+  rule('phone', ['f'], '(?<![\\d.])\\d{3}[ .\\-]\\d{4}(?![\\d])(?=[^\\n]{0,40}(?:call|text|ring|whats|zalo|dm|add|llam|escrib|appel|anruf|ruf|hubung|hub|tel))', { verdict: 'hold', skip: notAPhone }),
+  // A number in the place of a handle ("my whatsap is 555 0142").
+  rule('phone', TEXT_VIEWS, '{B}(?:my|mi|mon|ma|meu|minha|aku|ang)\\s+{S}\\s*(?:is|es|est|:|=|adalah|ay)\\s*\\+?\\d[\\d .\\-]{5,}\\d', { skip: notAPhone }),
+  // A handle after "my id", "id ku", "username":
+  rule('handle', TEXT_VIEWS, '{B}(?:id|username|user\\s?name|handle|akun|nick|pseudo|usuario|usuaria|benutzername|nutzername|kullanici\\s?adim|kullanici\\s?adi|ismim)\\s*(?:ku|aku|saya|gue|gua|ni|mi|mon|my|is|es|est|ist|c\\s?est|adalah|:|=)?\\s*[:=]?\\s*@{H}'),
+  rule('handle', TEXT_VIEWS, '{B}{S}\\s+(?:kullanici\\s?adim|kullanici\\s?adi|adresim|hesabim|id\\s?m|adim|ismim|akunku|usernamenya|usuario|nombre\\s+de\\s+usuario|pseudo|nom|user)\\s*(?:de|es|est|e|:|=)?\\s*@?{HS}'),
+  rule('handle', TEXT_VIEWS, '(?:mi|mio|mon|mein|meine)\\s+(?:usuario|user|nombre\\s+de\\s+usuario|cuenta|pseudo|nom|nome|nome\\s+utente|username|id)\\s+(?:de|en|di|sur|auf|bei)\\s+{S}\\s+(?:es|est|e|ist|:|=)\\s*@?{H}'),
+  rule('handle', TEXT_VIEWS, '{B}(?:mon|ma|il\\s+mio|mio)\\s+(?:pseudo|identifiant|nom|nome|username|id)\\s+(?:c\\s?est\\s+|est\\s+|e\\s+|:\\s*)@?{HS}'),
+  rule('handle', TEXT_VIEWS, '{B}(?:id|nick|username|tai\\s+khoan)\\s+(?:cua\\s+)?(?:minh|anh|em|toi|tui|a|e|tao)\\s*[:=]?\\s*@?{HS}'),
+  rule('handle', ['f'], '(?:ライン|line|インスタ|カカオ|スナチャ|テレグラム|ツイッター|ディスコード|ワッツアップ|ラインid)の?(?:id|アイディー|アカウント)(?:は|が|：|:)\\s*@?[a-z0-9._-]{3,}'),
+  rule('ask', ['f'], '(?:ライン|line|インスタ|カカオ|スナチャ|テレグラム|ツイッター|ディスコード|ワッツアップ)の?(?:id|アイディー|アカウント)(?:を)?(?:交換|教えて|おしえて|送って|おくって|知りたい|聞いて)'),
+  // Moving to a platform: "pindah ke telegram", "pasate a whatsapp", "wechsel zu whatsapp", "passiamo su telegram", "passe sur telegram".
+  rule('ask', TEXT_VIEWS, '{B}(?:pindah|pindahan|lanjut|lanjutin|ngobrol|ngomong|chat|obrolan|ayo\\s+pindah|yuk\\s+pindah)\\s+(?:\\p{L}+\\s+){0,2}?(?:ke|di|lewat|via|sama|pake|pakai)\\s+(?:{S}|{WS}|wa|tele){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:pasate|pasamos|pasemos|pasa|vente|hablemos|escribeme|escribime|hablame|vamos|continuemos|sigamos|mudate|muda|passemos|passa|vem|vamos|bora|continua|continuemos)\\s+(?:\\p{L}+\\s+){0,3}?(?:a|al|por|en|de|para|pro|pra|no|na|pelo|pela)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:passe|passez|viens|venez|ecris|ecrivez|contacte|continue|continuons|parlons|on\\s+continue|rejoins|rejoignez)\\s+(?:\\p{L}+\\s+){0,3}?(?:sur|via|par|en|a)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:wechsel|wechsle|wechselt|komm|kommt|schreib|schreibe|lass\\s+uns|gehen\\s+wir|melde\\s+dich|meld\\s+dich|add|adde)\\s+(?:\\p{L}+\\s+){0,3}?(?:zu|auf|bei|ueber|per|zum)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:ich\\s+)?(?:schick|schicke|geb|gebe|sende|schreib)\\s+(?:dir|euch)\\s+(?:meine|mein)\\s+(?:nummer|handynummer|telefonnummer|nr|id|username)'),
+  rule('ask', TEXT_VIEWS, '{B}(?:passiamo|passa|passate|scrivimi|scrivici|sentiamoci|parliamo|spostiamoci|spostiamo|aggiungimi|seguimi|vieni)\\s+(?:\\p{L}+\\s+){0,3}?(?:su|a|via|per|tramite|in|da)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:move|switch|go|come|hop|jump|continue|talk|chat|text|speak|message|msg|talking|chatting|moving|lets\\s+go|let\\s+s\\s+go|can\\s+we\\s+go|should\\s+we\\s+go)\\s+(?:\\p{L}+\\s+){0,3}?(?:to|on|over\\s+to|onto|over\\s+on)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:qua|sang|chuyen\\s+qua|chuyen\\s+sang|nt\\s+qua|noi\\s+chuyen\\s+qua|chat\\s+qua|qua\\s+ben)\\s+(?:{S}|{WS}){NL}'),
+  rule('ask', TEXT_VIEWS, '(?:{S}|{WS})\\p{L}{0,3}\\s+(?:gecelim|gec|gidelim|tasiyalim|konusalim|yazalim|yaz|gel|ekle|ekleyin|ekle\\s+beni|ekler\\s+misin)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '(?:beni\\s+)?(?:ekle|ekleyin|ekler\\s+misin)\\s+(?:{S}|{WS})'),
+  rule('ask', TEXT_VIEWS, '(?:{S}|{WS})(?:으로|로|에서|에)\\s*(?:넘어|옮|이동|건너|오세요|와|가자|갈래|가요|들어와|초대|연락)'),
+  rule('ask', TEXT_VIEWS, '(?:добавь|добавьте|добавляй|добавляйся|пиши|напиши|найди|кидай|скинь|переходи|перейдем|перейдём|перейти|перекинемся|давай|пообщаемся|общаться|общаемся|напиши\\s+мне)\\s+(?:\\p{L}+\\s+){0,3}?(?:в|на|во|по)\\s+{S}(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '(?:اضيفيني|اضيفني|ضيفني|ضيفيني|اضافتي|كلمني|كلميني|راسلني|راسليني|تعالي|تعال|نتكلم|نتحدث|نكلم|نتواصل|تواصل|تواصلي)\\s+(?:\\p{L}+\\s+){0,3}?(?:على|في|عبر|ع|ب)\\s*{S}'),
+  rule('ask', TEXT_VIEWS, '(?:添加|加|联系|聯繫|找|私聊|私信|私訊)我?\\s*(?:到|去|来|來|在|上)?{S}'),
+  // A call: voice or video, then "I can talk more freely there". A guess.
+  rule('ask', TEXT_VIEWS, '(?<!fan\\s?sign\\s{0,2}|fansign\\s{0,2}){B}(?:voice|video|vid|face|audio)\\s?(?:call|chat|calls)(?![\\p{L}])(?!\\s*(?:fan\\s?sign|fansign|event|sign|autograph|lottery|ticket|giveaway|concert|live|showcase))', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '{B}(?:mag|mag\\s|makipag|pwede\\s+ba\\s+tayo\\s+mag)\\s*(?:video|voice|vc)\\s*call', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '(?:语音|語音|视频|視頻|視訊|语聊|語聊)\\s*(?:通话|通話|聊天|电话|電話|call|吧|聊)(?!\\p{L}*\\s*(?:签售|簽售|活动|活動))', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '{B}(?:goruntulu|sesli|video)\\s*(?:konus|ara|gorus|gorusme|arama|gorusel)\\p{L}*', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '(?:созвон\\p{L}*|видеозвон\\p{L}*|видео\\s*(?:звон\\p{L}*|чат|связ\\p{L}*)|голосов\\p{L}*\\s+(?:звон\\p{L}*|чат))', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '(?:مكالمة\\s*(?:فيديو|صوتية|صوتيه)|فيديو\\s*كول|اتصال\\s*(?:فيديو|صوتي)|كول\\s*فيديو)', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '(?<!fan\\s?sign\\s{0,2}){B}(?:video|sprach)\\s?(?:anruf|call|chat|telefonat)(?!\\s*(?:fan\\s?sign|fansign|event|sign))|videollamada|llamada\\s+de\\s+(?:video|voz)|chamada\\s+de\\s+(?:video|voz)|appel\\s+(?:video|vocal)|visio(?![\\p{L}])|panggilan\\s+(?:video|suara)|vc\\s+(?:yuk|aja|yok|an)|goi\\s+(?:video|thoai)|chiamata\\s+(?:video|vocale)|videochiamata', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '영상\\s*통화|보이스\\s*톡|페이스\\s*톡|보이스\\s*챗|ビデオ通話|ボイスチャット|ビデオチャット|音声通話|ビデオ電話|โทรวิดีโอ|วิดีโอคอล|วีดีโอคอล|คุยโทรศัพท์|โทรคุย', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '{B}(?:talk|speak|chat|say|tell|share|open\\s+up|be\\s+myself)\\s+(?:\\p{L}+\\s+){0,3}?(?:freely|openly|comfortably|privately)(?:\\s+(?:there|over\\s+there|on\\s+there|that\\s+way))?', { verdict: 'hold' }),
+  rule('ask', TEXT_VIEWS, '(?:mas|mas\\s+a)\\s+(?:libre|libremente|tranquil[oa]|comod[oa])[^\\n]{0,20}(?:alla|ahi|alli|ali)|(?:malaya|malaya\\s+na)\\s+(?:doon|dun)|(?:doon|dun)\\s+(?:mas\\s+)?(?:malaya|makakapag)|更自由地?[^\\n]{0,6}(?:聊|说|說|讲)|(?:那边|那邊|那里|那裡)[^\\n]{0,8}更自由|orada\\s+daha\\s+(?:rahat|ozgur|serbest)|там\\s+(?:я\\s+)?(?:смогу\\s+)?говорить\\s+свободнее|هناك\\s+(?:استطيع|اقدر)\\s+(?:التحدث|الكلام)\\s+بحرية|da\\s+kann\\s+ich\\s+freier\\s+reden|la\\s+bas\\s+je\\s+peux\\s+parler\\s+librement|di\\s+sana\\s+(?:aku|gue|gua)\\s+bisa\\s+(?:lebih\\s+)?bebas|bebas\\s+ngomong\\s+di\\s+sana', { verdict: 'hold' }),
+  // Private, without a platform name: "not here" next to "somewhere else" (grooming3.ts), a private group with its number.
+  ...MOVE_RULES,
+  rule('ask', ['f'], '(?:私密群|私人群|秘密群|内部群|內部群|小群|私群)[^\\n]{0,16}(?:群号|群號|群)\\s*[:：]?\\s*\\d{5,12}|(?:群号|群號)\\s*[:：]?\\s*\\d{5,12}', { verdict: 'hold' }),
 ];
 
 class Views {

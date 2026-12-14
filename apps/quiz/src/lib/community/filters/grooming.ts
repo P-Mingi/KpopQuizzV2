@@ -879,7 +879,7 @@ const OWN_BEFORE = /(?:^|\s)(?:my|our|his|her|their|she|he|they|shes|hes|mi|mis|
 const OWN_AGE = new RegExp(
   [
     String.raw`(?:^|\s)(?:im|i m|i am|me|tengo|tenho|aku|saya|gue|gua|ako|ich bin|je suis|j ai|sono|ho|ben|я|мне|انا|عمري|minh|toi|mình)\s+(?:\p{L}+\s+){0,3}?(?:(?:9|1[0-7])(?!\d)|\d{1,2}\s?(?:st|nd|rd|th)|grade\s*\d+|class\s*\d+|year\s*\d+|kelas\s*\d+|lop\s*\d+|grado|serie|ano|classe|klasse)`,
-    String.raw`(?:저|나|私|我|僕|俺|หนู|ผม|ฉัน|ดิฉัน|เรา)\s*(?:는|은|は|今年)?\s*(?:(?:9|1[0-7]|十[一二三四五六七]?)\s*(?:歳|岁|살|ปี|ขวบ)|(?:중|中|初|小)\s*[1-6一二三]|ม\s*[1-6]|อายุ\s*(?:9|1[0-7]))`,
+    String.raw`(?:저|나|私|我|僕|俺|หนู|ผม|ฉัน|ดิฉัน|เรา)\s*(?:는|은|は|今年)?\s*(?:(?:9|1[0-7]|十[一二三四五六七]?)\s*(?:歳|岁|살|ปี|ขวบ)|(?:중|中|初|小)\s*[1-6一二三]|ม\s*[1-6]|(?:อย|เรยน|ชน)\s*ม\s*[1-6]|อายุ\s*(?:9|1[0-7]))`,
     String.raw`(?:^|\s)(?:9|1[0-7])\s+(?:ako|aku|me|yo|i)(?:\s|$)`,
     String.raw`(?:grade|g)\s*\d+\s+ako`,
   ].map(bare).join('|'),

@@ -266,8 +266,19 @@ function groomingRowOk(h: HayScan, o: TermOccurrence): boolean {
 // "my signal is so bad at the venue": the word of a chat app that is a radio signal, a wifi signal, a traffic signal.
 const SIGNAL_BEFORE = /(?:my|your|the|no|bad|weak|poor|low|good|strong|phone|wifi|wi-fi|cell|network|radio|gps|traffic|mixed|a|any|full)\s+$/i;
 const SIGNAL_AFTER = /^\s+(?:is|was|so|strength|bars?|issues?|drops?|dropped|lost|here|there|at|in|sucks|weak|bad|keeps|isnt|isn't|light|lights|jammer|boost\w*)\b/i;
+// A phone number named, not given ("i left my phone number on the club form", "전화번호 적었어요"): no digit, a possessive or a past act around it.
+const NUMBER_NOUN = /number|numero|telefon|phone|번호|番号|电话|電話|เบอร์/u;
+const NUMBER_BEFORE = /(?:^|\s)(?:my|his|her|their|the|our|a|new|old|mi|mis|su|mon|ma|mes|el|la|le|meu|minha)\s*$/u;
+const NUMBER_AFTER = /^\s*(?:on|in|to|was|has|got|changed|updated|is\s+on|est\s+sur|esta\s+en|\u3092|\uc744|\ub97c)?\s*(?:\u9069|\uc801|\uc37c|\ub0c8|\uc81c\ucd9c|\ub4f1\ub85d|\ubc14\uafe8|\ubcc0\uacbd|\uc785\ub825|\ub0a8\uacbc)|^\s+(?:on|in)\s+(?:the|my|our)\s+(?:\p{L}+\s+){0,2}(?:form|website|site|list|sheet|page|application|profile)|^\s+(?:changed|updated|got\s+changed)/u;
+// A sale in the public channel ("WTS album $10, comment here so all buyers see"): the sale words are the room's business, the ask is to comment.
+const PUBLIC_SALE = /(?:comment|comments|commentez|comentar|comenten|comentem|reply|replies|respondan|responde|kommentiert|antwortet)[^.!?\n]{0,24}(?:here|below|aqui|ici|abajo|abaixo|hier|unten)|(?:here|below|aqui|ici|abajo|abaixo)[^.!?\n]{0,16}(?:comment|reply|comenta|comente)|so\s+(?:all|everyone|every\s+buyer)\s+(?:buyers?\s+)?(?:can\s+)?see|para\s+que\s+todos\s+(?:vean|vejan)|pra\s+todo\s+mundo\s+ver|pour\s+que\s+tout\s+le\s+monde\s+voie|no\s+dms?\s+(?:needed|required)|sin\s+dm|no\s+need\s+(?:for|to)\s+dm/iu;
+
 function weakSignal(f: Fired, text: string): boolean {
   const t = f.row.term.toLowerCase();
+  if (f.row.category === 'contact' && NUMBER_NOUN.test(t) && !/\d{4}/.test(text)) {
+    if (NUMBER_BEFORE.test(text.slice(Math.max(0, f.start - 14), f.start)) || NUMBER_AFTER.test(text.slice(f.end, f.end + 40))) return true;
+  }
+  if (f.row.category === 'scam' && PUBLIC_SALE.test(text)) return true;
   if (t !== 'signal' && t !== 'my signal') return false;
   return SIGNAL_BEFORE.test(text.slice(Math.max(0, f.start - 14), f.start)) || SIGNAL_AFTER.test(text.slice(f.end, f.end + 14));
 }
@@ -691,7 +702,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     }
     pushRows('spam', 'spam_term', by('spam'));
     if (!opts.gif) {
-      pushRows('scam', 'scam_term', by('scam'));
+      pushRows('scam', 'scam_term', by('scam').filter((f) => !weakSignal(f, text)));
       const pay = patternSpans(text, SEND_MONEY);
       if (pay.length) push(hit(opts, 'scam', 'hold', 'scam_payment', pay, null));
       const cred = patternSpans(text, CREDENTIAL);
@@ -755,6 +766,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     const drop = (h: FilterHit): boolean =>
       (h.category === 'contact' && own && /^contact_(?:ask|term|handle_weak)$/.test(h.reason))
       || h.category === 'doxxing' || h.category === 'scam' || h.category === 'sasaeng'
+      || (h.category === 'grooming' && /^grooming_(?:place|alone)$/.test(h.reason))
       || (h.category === 'abuse' && /^abuse_(?:term|harass)$/.test(h.reason))
       || (h.category === 'spam' && h.reason === 'spam_term');
     const keep = (h: FilterHit): boolean => !drop(h);

@@ -315,7 +315,8 @@ const DIGIT_WORDS: Record<string, string> = {
   dix: '10', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '2', trente: '3', quarante: '4', cinquante: '5', soixante: '6',
 };
 const ZH_DIGITS: Record<string, string> = { 零: '0', 〇: '0', 一: '1', 幺: '1', 二: '2', 两: '2', 兩: '2', 三: '3', 四: '4', 五: '5', 六: '6', 七: '7', 八: '8', 九: '9' };
-const ZH_DIGIT_WORD = /^[零〇一二三四五六七八九幺两兩]{8,}$/u;
+const ZH_DIGIT_WORD = /^[零〇一二三四五六七八九幺两兩]{7,}$/u;
+const ZH_DIGIT_RUN = /[零〇一二三四五六七八九幺两兩]{7,}/u;
 const KO_DIGITS: Record<string, string> = { 공: '0', 영: '0', 일: '1', 이: '2', 삼: '3', 사: '4', 오: '5', 육: '6', 칠: '7', 팔: '8', 구: '9' };
 const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]{3,}$/u;
 
@@ -323,7 +324,20 @@ const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]{3,}$/u;
  *  seven number words, or Korean digit words of at least eight digits. Counting up ("one two three four ...") is left alone. */
 export function numbersAsDigits(x: string | Folded, mark = false): Folded {
   const f = asFolded(x);
-  const toks = [...f.text.matchAll(/[\p{L}]+/gu)].map((m) => ({ i: m.index ?? 0, w: m[0] }));
+  const toks: Array<{ i: number; w: string }> = [];
+  for (const m of f.text.matchAll(/[\p{L}]+/gu)) {
+    const i = m.index ?? 0;
+    const w = m[0];
+    const z = ZH_DIGIT_RUN.exec(w);
+    if (!z || z[0].length === w.length) {
+      toks.push({ i, w });
+      continue;
+    }
+    // Chinese numerals inside a sentence ("我的电话是一三八零零一三八零零零"): the run is its own token.
+    if (z.index > 0) toks.push({ i, w: w.slice(0, z.index) });
+    toks.push({ i: i + z.index, w: z[0] });
+    if (z.index + z[0].length < w.length) toks.push({ i: i + z.index + z[0].length, w: w.slice(z.index + z[0].length) });
+  }
   const digitsOf = (w: string): string | null => {
     if (KO_DIGIT_WORD.test(w)) return [...w].map((c) => KO_DIGITS[c]!).join('');
     if (ZH_DIGIT_WORD.test(w)) return [...w].map((c) => ZH_DIGITS[c]!).join('');
@@ -343,8 +357,9 @@ export function numbersAsDigits(x: string | Folded, mark = false): Folded {
     const run = toks.slice(a, z + 1);
     const digits = run.map((t) => digitsOf(t.w)!).join('');
     const korean = run.every((t) => KO_DIGIT_WORD.test(t.w) || ZH_DIGIT_WORD.test(t.w));
+    const zh = run.length === 1 && ZH_DIGIT_WORD.test(run[0]!.w);
     const counting = [...digits].every((c, j) => j === 0 || Number(c) === (Number(digits[j - 1]) + 1) % 10);
-    if (run.length && (korean ? digits.length >= 8 : run.length >= 7) && !counting) {
+    if (run.length && (korean ? digits.length >= (zh ? 7 : 8) : run.length >= 7) && !counting) {
       const from = run[0]!.i;
       const to = run[run.length - 1]!.i + run[run.length - 1]!.w.length;
       b.copy(f, last, from);
