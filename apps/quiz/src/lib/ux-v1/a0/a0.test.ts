@@ -260,26 +260,21 @@ describe('badge medallions (17.8)', () => {
 });
 
 describe('group photos (16.8)', () => {
-  // SEO-2 A7-04 (owner rule: no idol photo without a verified licence): the 33 files of public/idols had no recorded source. Owner,
-  // 2026-12-07 (SEO-2A answers point 3, option A): the folder is deleted, so this test changes from "they stay on disk" to their absence.
-  // groupPhotoUrl never returned them: with or without the Storage address, those groups get no photo.
-  it('33 groups whose bundled files are gone (public/idols deleted) and are never served', () => {
+  // SEO-2 A7-04 had stopped serving these files (their source is not recorded) and the owner had the folder deleted on 2026-12-07. PHOTOS-BACK
+  // (owner, 2026-12-12: "The pictures of kpopquiz.org disappeared, fix it now") serves the 33 group files again, so this test goes back to what it
+  // pinned before: each path is encoded and its file exists. A group with a credited Commons photo never shows a file of public/idols, and the
+  // folder holds nothing else (the member portraits stay out).
+  it('33 groups, encoded public paths that exist, and no other file in the folder', () => {
     expect(UNRECORDED_GROUP_PHOTO_SLUGS.length).toBe(33);
-    expect(fs.existsSync(path.resolve(here, '../../../../public/idols'))).toBe(false);
+    const dir = path.resolve(here, '../../../../public/idols');
     for (const s of UNRECORDED_GROUP_PHOTO_SLUGS) {
       const file = UNRECORDED_GROUP_PHOTO_FILES[s] as string;
-      expect(fs.existsSync(path.resolve(here, '../../../../public/idols', file)), file).toBe(false);
-      expect(groupPhotoUrl(s), s).toBeNull();
+      expect(groupPhotoUrl(s), s).toBe(`/idols/${encodeURIComponent(file)}`);
+      expect(fs.existsSync(path.resolve(dir, file)), file).toBe(true);
     }
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
-    try {
-      for (const s of UNRECORDED_GROUP_PHOTO_SLUGS) expect(groupPhotoUrl(s), s).toBeNull();
-    } finally {
-      vi.unstubAllEnvs();
-    }
-    expect(groupPhotoUrl('general-kpop')).toBeNull();
-    expect(groupPhotoUrl(null)).toBeNull();
+    expect(fs.readdirSync(dir).filter((f) => !f.startsWith('.')).sort()).toEqual(Object.values(UNRECORDED_GROUP_PHOTO_FILES).sort());
   });
+
   it('the other groups get their Commons photo from storage; each keeps a free-license credit (not displayed)', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co');
     try {

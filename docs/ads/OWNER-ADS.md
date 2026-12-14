@@ -54,12 +54,18 @@ Annonces, Par bloc d'annonces, nouveau bloc. Pour chacun, tu ne reprends que le 
 
 ## Étape 3. Confidentialité et messages
 
-- **bunnyverse.org** : crée le message "Réglementations européennes" (TCF) avant les pubs KpopCards. C'est le seul outil de consentement du site : n'ajoute aucun autre bandeau.
+- **bunnyverse.org** : crée et **publie** le message "Réglementations européennes" (TCF) avant les pubs KpopCards. C'est le seul outil de consentement du site : n'ajoute aucun autre bandeau. Le code AdSense du site affiche ce message tout seul une fois publié : aucun script à part, rien à coller. Sans message publié, aucune pub n'est demandée en Europe, au Royaume-Uni, en Suisse ni pour un pays inconnu.
 - **kpopquiz.org** : ce message n'est nécessaire que **avant la phase 2** du test latéral (les régions à consentement). La phase 2 n'est pas dans la PR `ADS-KPOPQUIZ-1`, et tu as dit non pour l'instant (8 décembre) : tu décideras après les résultats de la phase 1. Tant qu'elle n'est pas fusionnée et allumée, ces régions (Europe, Royaume-Uni, Suisse, pays inconnu) ne voient jamais la pub latérale.
 
-## Étape 4. Les trois noms à vérifier dans la console
+## Étape 4. Les trois noms à vérifier : fait (12 décembre 2026)
 
-`UNCONFIRMED_FOR_OWNER` de `apps/quiz/src/lib/cards/ads.ts` liste trois valeurs que le code n'a pas pu confirmer : l'attribut qui marque une requête comme destinée à un utilisateur sous l'âge du consentement, l'attribut du mode test, et l'adresse du script du message de consentement. Compare-les à ta console. À faire avant l'étape 6. Pour le test latéral seul, seule l'adresse du message de consentement compte, et seulement avant la phase 2.
+Vérifié sur les pages de Google, tu n'as plus rien à comparer. Les adresses des pages sont en tête de `apps/quiz/src/lib/cards/ads.ts`.
+
+| Nom | Résultat |
+|---|---|
+| Mode test | `data-adbreak-test="on"` : confirmé |
+| Joueur connu mineur | `data-tag-for-age-treatment="1"` remplace l'ancien nom. L'ancien (`data-tag-for-under-age-of-consent`) reste en plus sur le script H5, car la page H5 ne cite que lui. Le site ne connaît aucun âge aujourd'hui : aucun des deux n'est écrit |
+| Message européen | Le code AdSense l'affiche lui-même : l'adresse `fundingchoicesmessages.google.com` est retirée du code |
 
 ## Étape 5. GO ADS KPOPQUIZ : le test latéral de kpopquiz.org (en premier)
 
@@ -98,10 +104,45 @@ Conditions : étape 1 faite (surtout l'optimisation automatique OFF), bloc `kpop
    - Ne relance jamais L41 ou 128 après 127 : une nouvelle exécution de 127 le verrait et refuserait, sans rien changer (message "applied, but cards_craft (md5 <md5>) or cards_admin_stats (md5 <md5>) is no longer the body of 127").
 4. Fusionne la PR.
 5. Essai avec `NEXT_PUBLIC_CARDS_ADS_TEST=1` (mode test de Google). Les branches n'ont plus de preview automatique (VERCEL-BUDGET) : lance une preview avec le Deploy Hook du projet `fandomverse` (`docs/o1/OWNER-VERCEL-BUDGET.md`), ou fais l'essai en production avec la variable de test posée.
-6. Puis, projet **fandomverse**, Production : `NET_CARDS_ADS=1` et `NEXT_PUBLIC_NET_CARDS_ADS=1`. Réglages facultatifs : `CARDS_AD_REWARDS_PER_DAY` (3 par défaut, 20 au plus) ; `CARDS_AD_REWARD` reste non posée (shards par défaut). Redéploie.
+6. Puis, projet **fandomverse**, Production : `NET_CARDS_ADS=1` et `NEXT_PUBLIC_NET_CARDS_ADS=1`, et `CARDS_H5_ADS=1` une fois H5 Games Ads approuvé par Google (étape 6 bis). Réglages facultatifs : `CARDS_AD_REWARDS_PER_DAY` (3 par défaut, 20 au plus) ; `CARDS_AD_REWARD` reste non posée (shards par défaut). Redéploie.
 7. Un vrai essai avec un compte de joueur que tu crées toi-même, **pas ton compte admin** (un admin, avec ou sans sa double vérification, et un compte Team ne voient jamais de pub) : une pub donne 50 shards gardés, jamais un pack. Ne clique pas sur la pub.
 8. Retire `NEXT_PUBLIC_CARDS_ADS_TEST`.
-9. La bannière du classeur, plus tard et seulement si tu la veux : regarde d'abord les captures `binder-banner-1280.png` et `binder-banner-390.png` du rapport (étiquette "Advertisement" visible, au moins 48 px des boutons de page), puis, avec le même compte de joueur, la page du classeur en mode test. Si c'est bon, pose `NEXT_PUBLIC_CARDS_BANNER_SLOT` (projet `fandomverse`) et redéploie. Jusque-là, laisse-la vide : sans elle, aucune bannière.
+9. La bannière du classeur : étape 6 bis.
+
+## Étape 6 bis. Le déploiement avec CARDS-DESIGN-2 (ta demande du 12 décembre 2026)
+
+Deux pubs, deux conditions différentes :
+
+| Pub | Ce qu'il faut de Google |
+|---|---|
+| La bannière du classeur (bloc display) | bunnyverse.org "Prêt". Pas besoin de H5 |
+| La pub récompensée (50 shards) | bunnyverse.org "Prêt" ET H5 Games Ads approuvé (sur demande, c'est toi qui la fais) |
+
+Projet **fandomverse**, Production :
+
+| Variable | Valeur | Quand |
+|---|---|---|
+| `NEXT_PUBLIC_ADSENSE_PUB_ID` | déjà posée, n'y touche pas | |
+| `NET_CARDS_ADS` | `1` | ce déploiement |
+| `NEXT_PUBLIC_NET_CARDS_ADS` | `1` | ce déploiement |
+| `NEXT_PUBLIC_CARDS_BANNER_SLOT` | le numéro du bloc display du classeur (6 à 20 chiffres) | ce déploiement |
+| `NEXT_PUBLIC_CARDS_ADS_TEST` | `1` | l'essai seulement, à retirer ensuite |
+| `CARDS_H5_ADS` | `1` | seulement quand Google a approuvé H5 Games Ads. Sans elle, aucun bouton, aucune tuile et aucune demande de pub récompensée |
+| `CARDS_AD_REWARDS_PER_DAY` | rien (3 par défaut) | facultatif |
+| `CARDS_AD_REWARD` | ne pose rien | |
+
+Tu peux poser les variables avant que le site soit "Prêt" : Google ne remplit alors pas le bloc, et la page ne montre ni cadre vide ni le mot "Advertisement".
+
+Les essais, avec un compte de joueur que tu crées (jamais ton compte admin ni un compte Team : ils ne voient jamais de pub), sans jamais cliquer sur une pub :
+
+1. Mode test posé, depuis la France : ouvre `/kpopcards/collection`. Le message européen de Google s'affiche. Refuse : aucune bannière. (Pour revoir le message : ajoute `?fc=alwaysshow&fctype=gdpr` à l'adresse.)
+2. Accepte : la bannière apparaît sous les boutons de page, avec "Advertisement" au-dessus. Sur ordinateur et sur téléphone.
+3. Ouvre `/kpopcards` : tant que `CARDS_H5_ADS` n'est pas posée, aucune tuile "Watch an ad", et le bouton principal ne propose jamais de pub. Ouvrir un paquet marche comme avant.
+4. Avec un VPN hors d'Europe (États-Unis) : la bannière apparaît sans message.
+5. Une fois H5 approuvé, `CARDS_H5_ADS=1` posée et le projet redéployé : la tuile "+50 shards" apparaît seulement quand une pub est prête. Une pub vue en entier donne 50 shards gardés ; fermée avant la fin, rien.
+6. Retire `NEXT_PUBLIC_CARDS_ADS_TEST`, redéploie.
+
+Retour arrière : retire `NET_CARDS_ADS` et `NEXT_PUBLIC_NET_CARDS_ADS` (tout s'éteint), ou seulement `CARDS_H5_ADS` (plus de pub récompensée, la bannière reste), ou seulement `NEXT_PUBLIC_CARDS_BANNER_SLOT` (plus de bannière), puis redéploie.
 
 ## Les liens d'affiliation (partie C), quand tu auras ton compte
 

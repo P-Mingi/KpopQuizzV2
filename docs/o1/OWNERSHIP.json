@@ -529,6 +529,7 @@
     "scripts/o1/parity/**"
   ],
   "CARDS": [
+    "apps/quiz/public/idols/**",
     "apps/quiz/src/**",
     "apps/quiz/e2e/o1/ADS/**",
     "docs/ads/**",

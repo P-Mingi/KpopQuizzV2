@@ -48,7 +48,7 @@ export interface RhythmTodayProps {
 /** The first screen of the phone lobby under the pack: one timer line, the pack of the day, the group pack. */
 export function RhythmToday({ line, daily, dailyUsed, up, timerOnly = false }: RhythmTodayProps): React.ReactElement {
   const router = useRouter();
-  const { now } = useCards();
+  const { now } = useCards({ clock: true });
   const zone = useLocalZone() ?? PARIS_TZ;
   const g = up?.myGroup ?? null;
   return (
@@ -87,7 +87,7 @@ export function RhythmCounters({ goldLeft, up }: { goldLeft: number | null; up: 
 /** "Your next packs" (spec section B, O1 #1, C1 #9): the end of the stack is an appointment. The daily pack, the group pack, the next free pack, the full stack, the bonus. */
 export function RhythmNext({ up }: { up: LobbyUpgrade | undefined }): React.ReactElement | null {
   const router = useRouter();
-  const { now } = useCards();
+  const { now } = useCards({ clock: true });
   const zone = useLocalZone() ?? PARIS_TZ;
   if (!up || up.next.length === 0 || now === null) return null;
   const rows = nextRows(up.next, now, zone, up.myGroup?.group.name ?? null);

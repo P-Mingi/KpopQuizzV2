@@ -41,3 +41,10 @@ recorded yet. No Search Console or Bing property exists for this site yet: the K
 - `/daily` (a route handler that answers a redirect) and `/profile` (a redirect to `/me`) are not content pages and own no cluster.
 - Account, create, search, admin, settings, notifications, community and leaderboard pages are noindex or sit behind a sign-in; they own no cluster.
 - Numbers on these pages come from the site's stats helpers (`atLeast`, `lib/stats/site-stats.ts`), never typed.
+
+## BUNNYVERSE-CONTENT-1 (2026-12-13, after the AdSense answer "low value content")
+
+- `/` (home): a block under the answer block says how a quiz is played, what the spoiler shield does and how to make a quiz (`components/anime/home-how.tsx`; points from `lib/quiz/scoring.ts`). Same URL, same title.
+- `/series` and `/trivia`: a real intro paragraph each (the page was a list of links with one sentence).
+- `/contact`: lists what to write and where (34 words before).
+- `/new`, `/trending`, `/most-liked`: noindex, follow. Reason: a changing list of quiz titles with no text of its own (81, 96 and 16 words live), the same quizzes are indexed on the series hubs and `/quizzes`, and they were in no sitemap. They own no cluster. They stay playable and linked.

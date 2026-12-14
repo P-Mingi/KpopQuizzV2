@@ -1,10 +1,11 @@
 'use client';
 
-// KpopCards CARDS-UPGRADE-1, lane B: the v7 opening (NET_CARDS_V7_OPENING). The same props as PackOpening, so the mount only picks one of the two. React owns
+// KpopCards CARDS-DESIGN-2: THE opening of a pack (the one of CARDS-UPGRADE-1 lane B, redesigned: ascending rarity, truthful tells, one moment per edition). React owns
 // the shell (the room layers, the bar, the buttons, the words of the summary, the panorama reveal); the stage is the imperative engine (v7-engine.tsx).
-// The old opening (pack-opening.tsx, opening-plan.ts, cards-opening.css) is untouched: it is the way back when the flag is off.
+// The flag NET_CARDS_V7_OPENING no longer picks the opening: this one always runs. It keeps its other meaning (the automatic shards need it).
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 import { analytics } from '@/lib/analytics';
 import { AD_KEPT_PACK_LINE } from '@/lib/cards/ads';
@@ -12,6 +13,10 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { meetIdol } from '@/lib/cards/kc-idol';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
 import { BONUS_OFFER, LABEL, ri } from '@/lib/cards/opening-plan-v7';
+import { Gem } from './card-art';
+import { EditionLadder } from './edition-ladder';
+import { groupInks, themeInks } from './pack-inks';
+import { firstLine, headline, ladderAt, ladderLine, openingTitle, ownedBeforeByRarity, progressChips, sortRows } from '@/lib/cards/opening-plan-d2';
 import { PACK_SIZE } from '@/lib/cards/rules';
 import { shareImagePath } from '@/lib/cards/rhythm-view';
 import { paletteFor } from '@/lib/cards/ui-palette';
@@ -25,8 +30,8 @@ import { Engine } from './v7-engine';
 
 import '@/styles/cards/cards-opening-v7.css';
 
-import type { OpeningCard, OpeningProps } from './pack-opening';
-import type { EngineRow, SumInfo, Then } from './v7-engine';
+import type { OpeningCard, OpeningProps } from './opening-types';
+import type { EngineRow, LineInfo, SumInfo, Then } from './v7-engine';
 import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
 
 /** What an opening card carries once the lot's server fields are on (opening-input.ts fills them; every one is optional). */
@@ -52,7 +57,7 @@ const BOKEH: [string, string][] = [
 ];
 const styleOf = (s: string): React.CSSProperties => Object.fromEntries(s.split(';').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k!.startsWith('--') ? k : k!.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()), v]; })) as React.CSSProperties;
 
-export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
+export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
   const ctx = useCards();
   const flags = useUpgrade();
   const [prefs, setPrefs] = useKcPrefs();
@@ -66,7 +71,8 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const golden = (goldenProp ?? look?.golden ?? false) && !multi;
   const hrefOf = cardHref ?? ((c: SlimCard) => `/kpopcards/c/${c.num}`);
 
-  const rows: EngineRow[] = useMemo(() => cards.flatMap((c) => {
+  // The cards are shown by ascending rarity (the best is last); the draw order is kept inside a rarity. The panorama queue and the engine read this same order.
+  const rows: EngineRow[] = useMemo(() => sortRows(cards.flatMap((c) => {
     const card = ctx.byN.get(c.n);
     if (!card) return [];
     const p = paletteFor(card.entity);
@@ -75,15 +81,31 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
       card, pal: [p.a, p.b, p.c] as const, group: card.group ?? '', r: card.rarity, isNew: c.isNew, copy: c.copy ?? 0, converted: c.converted === true && flags.autoShards, shards: c.shards ?? 0, kept: c.kept === true,
       wished: c.wished === true, fullArtGuarantee: c.fullArtGuarantee === true, pity: c.pity === true, pair: c.completesPair === true, name: card.name, ...(pano ? { pano } : {}),
     } as EngineRow & { pano?: SlimPano }];
-  }), [cards, ctx.byN, ctx.panoByP, flags.autoShards]);
+  })), [cards, ctx.byN, ctx.panoByP, flags.autoShards]);
   const meet = useMemo(() => meetIdol(rows.map((r) => ({ isNew: r.isNew, card: r.card })), ctx.catalog.cards, ctx.owned, !!demo), [rows, ctx.catalog.cards, ctx.owned, demo]);
   const newPanos = useMemo(() => (rows as (EngineRow & { pano?: SlimPano })[]).flatMap((r) => (r.pano ? [r.pano] : [])).filter((p, k, a) => a.findIndex((x) => x.p === p.p) === k), [rows]);
-  const live = useRef({ onClose, demo, newPanos, rows });
-  live.current = { onClose, demo, newPanos, rows };
+  // What the player owned before this pack, by edition: the "Your first Gold" line and the idol ladder count from it, plus the cards already shown (never the ones to come).
+  const fresh = useMemo(() => new Set(rows.filter((r) => r.isNew).map((r) => r.card.n)), [rows]);
+  const before = useMemo(() => ownedBeforeByRarity(ctx.catalog.cards, (n) => ctx.owned.has(n), fresh), [ctx.catalog.cards, ctx.owned, fresh]);
+  const lineInfo = useCallback((i: number): LineInfo => {
+    const r = rows[i];
+    if (!r) return { first: null, owned: [], exists: [] };
+    const shown = new Set(rows.slice(0, i + 1).map((x) => x.card.n));
+    const lad = ladderAt(ctx.catalog.cards.filter((c) => c.entity === r.card.entity), (n) => ctx.owned.has(n), fresh, shown);
+    return { first: firstLine(rows, i, before), owned: lad.owned, exists: lad.exists };
+  }, [rows, ctx.catalog.cards, ctx.owned, fresh, before]);
+  const live = useRef({ onClose, demo, newPanos, rows, lineInfo });
+  live.current = { onClose, demo, newPanos, rows, lineInfo };
   const stockLeft = ctx.state?.stock ?? 0;
   const share0 = flags.invites && !demo && rows.some((r) => ri(r.r) >= 4);
   const bonus0 = flags.rhythm && bonusLeft > 0 && !demo;
   const reserve = (share0 || bonus0 ? 48 : 0) + 24 * ((meet ? 1 : 0) + (kept && !demo ? 1 : 0) + (newPanos.length && !demo ? 1 : 0));
+
+  // U1 W1, the same counts as the binder: the ladder of the best idol (from Holo up) and where the best card takes its section.
+  const top = rows[rows.length - 1];
+  const topLadder = useMemo(() => { const l = lineInfo(rows.length - 1); return !demo && top && ri(top.r) >= 2 && l.exists.length ? l : null; }, [demo, top, rows.length, lineInfo]);
+  const progress = useMemo(() => (demo || multi || !top ? [] : progressChips({ n: top.card.n, rarity: top.r }, ctx.catalog.sections, (n) => ctx.byN.get(n)?.rarity, (n) => ctx.owned.has(n), fresh)), [demo, multi, top, ctx.catalog.sections, ctx.byN, ctx.owned, fresh]);
+  const more = { ladder: !!topLadder, progress: progress.length > 0, rows: finished.length + (newPanos.length && !demo ? 1 : 0) };
 
   useEffect(() => {
     const host = root.current;
@@ -93,7 +115,9 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
     html.style.overflow = 'hidden'; html.classList.add('ovopen'); scope?.classList.add('ovopen');
     setChipGone(chipSeen());
     const e = new Engine({
-      root: host, rows, multi, packCount: packs, reserve, demo: !!demo, title: look?.title ?? 'ALL IDOLS', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      root: host, rows, multi, packCount: packs, reserve, more, demo: !!demo, title: look?.title ?? 'ALL IDOLS', inks: look ? (look.path === 'daily' ? groupInks(look.title, look.c[0], look.c[2]) : themeInks(look.path)) : null, lot: 'A', golden, odds: fullArtOdds, stock5: stockLeft >= 5,
+      lineInfo: (i) => live.current.lineInfo(i),
+      ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: false, className: 'v7-ladder' })),
       onSummary: (s) => {
         setSum(s);
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
@@ -118,6 +142,8 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
   const showChip = prefs.sound && !chipGone && !sum;
   const dismissChip = (off: boolean): void => { markChipSeen(); setChipGone(true); if (off) setPrefs({ sound: false }); };
   const best = sum?.best;
+  // U1 W1: from Holo up the headline names the best card (an edition chip, then "Yeji, ITZY", then "Your first Gold · 1 in 83 cards"); below Holo it gives counts.
+  const head = useMemo(() => headline(rows.map((r) => ({ r: r.r, isNew: r.isNew, name: r.card.name, group: r.group || null })), { demo: !!demo, first: lineInfo(rows.length - 1).first, odds: fullArtOdds }), [rows, demo, lineInfo, fullArtOdds]);
   const share = flags.invites && !demo && best && ri(best.r) >= 4 ? withBasePath(shareImagePath(best.card.n, 'story')) : null;
   const onShare = (e: React.MouseEvent<HTMLAnchorElement>): void => {
     if (!share || typeof navigator === 'undefined' || !navigator.share) return;
@@ -137,17 +163,18 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
       <div className="v7-takeover" aria-hidden="true"><i className="v7-prism" /><i className="v7-prism2" /></div>
       <div className="v7-rays" aria-hidden="true"><i /></div>
       <div className="v7-r-dim" aria-hidden="true" />
-      <div className="v7-cam"><div className="v7-scene" role="main" aria-label="Pack opening" /></div>
+      <i className="v7-flash" aria-hidden="true" />
+      <div className="v7-cam"><i className="v7-slit" aria-hidden="true" /><div className="v7-scene" role="main" aria-label="Pack opening" /></div>
+      <p className="v7-live v7-sr" role="status" aria-live="polite" />
       <div className="v7-to-name" aria-live="polite" />
       <div className="v7-label" aria-live="polite" />
       <p className="v7-hint" aria-live="polite" />
       <div className="v7-tray" role="group" aria-label="Cards pulled" />
       <canvas className="v7-fx" aria-hidden="true" />
       <div className="v7-shards" aria-hidden="true" />
-      <div className="v7-flash" aria-hidden="true" />
 
       <header className="v7-hud">
-        <div className="v7-hud-l"><span className="v7-path">{look?.title ?? 'KpopCards'}</span></div>
+        <div className="v7-hud-l"><span className="v7-path">{openingTitle({ demo: !!demo, source, title: look?.title })}</span></div>
         <div className="v7-hud-r">
           <span className="v7-pill" hidden={!!demo} title="What the spares of this opening are worth in shards">
             <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></svg>
@@ -177,13 +204,22 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
 
       {sum ? (
         <div className="v7-sum v7-sum-text" style={{ '--sumTitleY': `${sum.vars.titleY}px`, '--sumTotY': `${sum.vars.totY}px`, '--sumActY': `${sum.vars.actY}px` } as React.CSSProperties}>
-          <h2 className="v7-sum-title">{sum.text.title}</h2>
+          <h2 className="v7-sum-title">
+            <span className="v7-sum-line">
+              {head.chip ? <span className={`v7-tag v7-t-${head.chip} v7-ed`}><Gem r={head.chip} />{LABEL[head.chip]}</span> : null}
+              <span className="v7-sum-name">{head.title}</span>
+            </span>
+            <small className="v7-sum-sub">{head.sub}</small>
+            {topLadder && top && sum.vars.ladder ? <span className="v7-sum-lad"><EditionLadder owned={topLadder.owned} exists={topLadder.exists} size="sm" label={false} /><span>{ladderLine(top.card.name, topLadder.owned.length, topLadder.exists.length)}</span></span> : null}
+          </h2>
           <div className="v7-sum-tot">
-            {sum.text.totals.map((t) => (
+            {/* The best card is named by the headline: its own chip would say it twice. */}
+            {sum.text.totals.filter((t) => t.kind !== 'best').map((t) => (
               <span key={t.kind} className="v7-tot">{t.parts.map((p, k) => (p.b ? <b key={k} className={p.cls}>{p.t}</b> : <span key={k}>{p.t}</span>))}</span>
             ))}
             {newPanos.length && !demo ? <span className="v7-tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             {finished.map((s) => <span key={s.id} className="v7-tot">You finished {s.name}. +{s.packs ?? 1} pack{(s.packs ?? 1) > 1 ? 's' : ''} in Missions</span>)}
+            {progress.length && sum.vars.progress ? <div className="v7-sum-prog">{progress.map((p) => <Link key={p.text} href={kcPath.group(p.section)}>{p.text}</Link>)}</div> : null}
           </div>
           <div className="v7-sum-act">
             {demo ? (
@@ -193,8 +229,8 @@ export function PackOpeningV7({ cards, source: _source, look, packs = 1, golden:
               </>
             ) : (
               <>
-                <button type="button" className="v7-btn-primary" onClick={() => leave('none')} disabled={leaving}>Done</button>
-                {stockLeft > 0 ? <button type="button" className="v7-btn-outline" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
+                {stockLeft > 0 ? <button type="button" className="v7-btn-primary" onClick={() => leave(multi && stockLeft >= 5 ? 'stock5' : 'stock')} disabled={leaving}>{stockLeft >= 5 && multi ? 'Open 5 more' : `Open another (${stockLeft} left)`}</button> : null}
+                <button type="button" className={stockLeft > 0 ? 'v7-btn-outline' : 'v7-btn-primary'} onClick={() => leave('none')} disabled={leaving}>Done</button>
               </>
             )}
           </div>

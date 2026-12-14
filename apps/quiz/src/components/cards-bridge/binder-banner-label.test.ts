@@ -41,7 +41,7 @@ describe('the binder banner label and spacing', () => {
   });
   it('the banner is mounted once, in the binder only, never in a pack or lobby file (never next to an Open button)', () => {
     expect(binder.match(/<BinderBanner /g)).toHaveLength(1);
-    for (const f of ['lobby-view', 'pack-opening', 'opening-mount']) expect(SRC(`components/cards/${f}.tsx`), f).not.toContain('BinderBanner');
+    for (const f of ['lobby-view', 'v7-opening', 'opening-mount']) expect(SRC(`components/cards/${f}.tsx`), f).not.toContain('BinderBanner');
   });
   it('no dash or ellipsis character in the label rules', () => {
     for (const s of [banner, rule('.bvc .ad-banner'), rule('.bvc .ad-banner-lbl')]) expect(s).not.toMatch(BAD);

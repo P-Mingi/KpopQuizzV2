@@ -3,7 +3,7 @@
 // Bunnyverse Cards, lane U: what the Cards pages share while the player moves between Packs and Binder: the catalog (handed down by the
 // server layout), the wallet read from GET /api/cards/state, a one second clock, the cards pulled and not yet looked at (the Binder badge)
 // and the small toast. A guest (401) gets status 'guest' and no wallet: no page shows a fake stack.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, use, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { isError } from '@/lib/cards/ui-api';
 import { createHttpApi } from '@/lib/kpopcards/http-api';
@@ -28,8 +28,6 @@ export type CardsStatus = 'loading' | 'guest' | 'ready' | 'error';
 export interface CardsCtx {
   status: CardsStatus;
   state: WalletState | null;
-  /** ms since epoch, null until the browser has mounted (so the server and the first client paint agree). */
-  now: number | null;
   catalog: SlimCatalog;
   byN: Map<number, SlimCard>;
   owned: Map<number, OwnedEntry>;
@@ -64,11 +62,20 @@ export interface CardsCtx {
 }
 
 const Ctx = createContext<CardsCtx | null>(null);
+/** The clock ticks every second, so it has its own context: a screen that shows no time (the binder, a card, the opening) must not draw its cards again each second. */
+const ClockCtx = createContext<number | null>(null);
 
-export function useCards(): CardsCtx {
+/** ms since epoch, null until the browser has mounted (so the server and the first client paint agree). */
+export interface CardsClock { now: number | null }
+
+/** The cards of the page. `useCards({ clock: true })` adds `now`, and draws the component again every second: only where a time is shown. */
+export function useCards(opt: { clock: true }): CardsCtx & CardsClock;
+export function useCards(): CardsCtx;
+export function useCards(opt?: { clock: true }): CardsCtx | (CardsCtx & CardsClock) {
   const c = useContext(Ctx);
   if (!c) throw new Error('useCards outside CardsProvider');
-  return c;
+  // `use` (not a hook with an order) may be called under a condition.
+  return opt?.clock ? { ...c, now: use(ClockCtx) } : c;
 }
 
 export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, upgrade = UPGRADE_FLAGS_OFF, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; upgrade?: UpgradeFlags; children: React.ReactNode }): React.ReactElement {
@@ -225,12 +232,12 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
   }, [api]);
 
   const value = useMemo<CardsCtx>(() => ({
-    status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, upgrade: flags, kcu, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
-  }), [status, state, now, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, flags, kcu, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
+    status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, upgrade: flags, kcu, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
+  }), [status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, flags, kcu, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
 
   return (
     <Ctx.Provider value={value}>
-      {children}
+      <ClockCtx.Provider value={now}>{children}</ClockCtx.Provider>
       <div id="toast" className={toastOn ? 'show' : undefined} role="status" aria-live="polite">{toastMsg}</div>
     </Ctx.Provider>
   );

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { control, go, TARGET } from './helpers/target';
+import { OPENING, control, go, TARGET } from './helpers/target';
 import { record } from './helpers/results';
 import { SCREENS } from './helpers/screens';
 
@@ -60,19 +60,19 @@ for (const s of PAGES) {
 
 /** Everything of the opening scene that must stay inside the screen. */
 async function fit(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate(({ root, parts }) => {
     const W = innerWidth, H = innerHeight, bad: string[] = [];
-    const ov = document.getElementById('ov');
+    const ov = document.querySelector<HTMLElement>(root);
     if (!ov || ov.hidden) return ['opening not shown'];
     const check = (sel: string) => document.querySelectorAll(sel).forEach((el, i) => {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) bad.push(`${sel}[${i}] ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} on ${W}x${H}`);
     });
-    ['.ov-top', '.ov-top button', '#opk', '.pile', '.pile .card', '.pulled', '.pulled .slot', '.fan .fc .card', '.ov-actions button', '.ov-hint'].forEach(check);
+    parts.forEach(check);
     if (document.documentElement.scrollWidth > W) bad.push('horizontal scroll ' + document.documentElement.scrollWidth);
     return bad;
-  });
+  }, { root: OPENING.root, parts: OPENING.parts });
 }
 
 for (const [w, h] of OPENING_SIZES) {
@@ -82,15 +82,15 @@ for (const [w, h] of OPENING_SIZES) {
     await go(page);
     await control(page, 'force-l');
     await page.click('#open-btn');
-    await page.waitForSelector('#opk');
-    await page.waitForTimeout(700);
+    await page.waitForSelector(OPENING.pack);
+    await page.waitForTimeout(TARGET === 'proto' ? 700 : 1500);
     for (const f of await fit(page)) bad.push(`pack: ${f}`);
-    await page.click('#opk');
-    await page.waitForSelector('.pile', { timeout: 15_000 });
+    await page.click(OPENING.pack);
+    await page.waitForSelector(OPENING.pile, { timeout: 15_000 });
     await page.waitForTimeout(2600);
     for (const f of await fit(page)) bad.push(`first card: ${f}`);
-    await page.click('#ov-skip');
-    await page.waitForSelector('#ov-add', { timeout: 20_000 });
+    await page.click(OPENING.skip);
+    await page.waitForSelector(OPENING.done, { timeout: 20_000 });
     await page.waitForTimeout(3200);
     for (const f of await fit(page)) bad.push(`summary: ${f}`);
     record({ kind: 'opening-fit', name: `${w}x${h}`, screen: 'open', vp: `${w}x${h}`, target: TARGET, pass: bad.length === 0, bad: bad.slice(0, 10) });

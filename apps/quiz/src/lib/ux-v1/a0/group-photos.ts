@@ -1,13 +1,14 @@
 // Group photos for the v11 UI (DESIGN-SPEC 16.8, 17.3), keyed by groups.slug. A group without a photo gets the typographic cover.
-// SEO-2 A7-04 (owner rule: no idol photo without a verified licence; rulebook 0 and 6.5): a group photo is shown only when it is the group's
-// Wikimedia Commons file, credited in group-photo-credits.ts and stored in Supabase Storage (owner request 2026-10-06; CARDS-AMEND-1 point 2).
-// The site's own files of public/idols had no recorded source or licence: they are listed below for the owner's review
-// (docs/o1/reports/SEO2/unverified-photos.md) and were never served by groupPhotoUrl; the owner deleted the folder on 2026-12-07 (SEO-2A answers
-// point 3, option A). Those groups draw the typographic cover until a Commons photo is reviewed and credited.
+// Two sources, in this order: the group's credited Wikimedia Commons photo in Supabase Storage (group-photo-credits.ts, owner request
+// 2026-10-06), else the site's own file of public/idols (33 groups, listed below).
+// PHOTOS-BACK (owner, 2026-12-12: "The pictures of kpopquiz.org disappeared, fix it now"): the 33 group files are served again. SEO-2 A7-04 had
+// stopped serving them (2026-11-28) and deleted the folder (2026-12-07) because their source and licence are not recorded; that is still true, so
+// each one is to be replaced by a credited Commons photo (an entry in group-photo-credits.ts wins over the file). Only the 33 group files are
+// back: the member portraits of the same folder stay out (no date on record, so the rule on minors cannot be checked: ./unrecorded-photos.ts).
 
 import { GROUP_PHOTO_CREDITS } from './group-photo-credits';
 
-/** The bundled file of public/idols each group had before SEO-2 A7-04 (source not recorded; folder deleted 2026-12-07). Listed for the owner's review, never returned as a photo. */
+/** The bundled file of public/idols of each group with no credited Commons photo. Source not recorded: to be replaced one by one (docs/o1/reports/SEO2/unverified-photos.md). */
 export const UNRECORDED_GROUP_PHOTO_FILES: Readonly<Record<string, string>> = {
   'g-i-dle': '(G)I-DLE.jpg',
   '2ne1': '2NE1.jpg',
@@ -59,15 +60,24 @@ export const SERIES_ART: {
   dress: ((card: React.ReactElement, quiz: { group_slug: string; group_name: string; quiz_type: string }) => React.ReactElement) | null;
 } = { avatar: null, dress: null };
 
-/** Public URL of a group's photo, or null: the group's credited Commons photo in Supabase Storage (group-photo-credits.ts), else null
- *  (the typographic cover). Never a file of public/idols (SEO-2 A7-04: their source is not recorded). */
-export function groupPhotoUrl(groupSlug: string | null | undefined): string | null {
+/** The group's credited Commons photo in Supabase Storage, or null. What structured data and share images may name. */
+export function creditedGroupPhotoUrl(groupSlug: string | null | undefined): string | null {
   if (!groupSlug) return null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return base && GROUP_PHOTO_CREDITS[groupSlug] ? `${base}/storage/v1/object/public/images/group-photos/${groupSlug}.jpg` : null;
 }
 
-/** The slugs whose bundled file of public/idols is not served (SEO-2 A7-04; for tests and the owner's list). */
+/** Public URL of a group's photo, or null (the typographic cover): the credited Commons photo first, else the site's own file of public/idols
+ *  (the path is encoded for spaces, quotes and parentheses). */
+export function groupPhotoUrl(groupSlug: string | null | undefined): string | null {
+  if (!groupSlug) return null;
+  const credited = creditedGroupPhotoUrl(groupSlug);
+  if (credited) return credited;
+  const file = Object.hasOwn(UNRECORDED_GROUP_PHOTO_FILES, groupSlug) ? UNRECORDED_GROUP_PHOTO_FILES[groupSlug] : undefined;
+  return file ? `/idols/${encodeURIComponent(file)}` : null;
+}
+
+/** The slugs whose photo is a file of public/idols (for tests and the owner's list). */
 export const UNRECORDED_GROUP_PHOTO_SLUGS: readonly string[] = Object.keys(UNRECORDED_GROUP_PHOTO_FILES);
 
 // Crop variety so the same group photo never looks identical twice in one row

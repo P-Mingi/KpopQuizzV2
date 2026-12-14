@@ -61,9 +61,9 @@
   "bar": "#E8457A"
  },
  "band": {
-  "mode": "flat",
+  "mode": "group",
   "image": null,
-  "groupPhoto": null
+  "groupPhoto": "/idols/Stray%20Kids.jpg"
  },
  "stats": [
   {
