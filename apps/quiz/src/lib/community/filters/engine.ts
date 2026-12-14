@@ -27,7 +27,7 @@ import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { glyphNameNear, liveTerms, namesOf, nearestName, scanText, termCount } from './proximity';
 import { ruleMode } from './rules';
-import { isCohortTalk, isCondemnation, isHelpPost, isNegatedSelfHarm, isRecoveryStory, isReportedInsult, isSafetyAdvice, isStayHere, isWarning } from './safety';
+import { isCohortTalk, isCondemnation, isHelpPost, isIdolAgeTalk, isInsultTalk, isNegatedSelfHarm, isOwnTradeStory, isRecoveryCount, isRecoveryStory, isReportedInsult, isSafetyAdvice, isStayHere, isWarning, tellsAdultText } from './safety';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence, TermOccurrence } from './proximity';
@@ -803,6 +803,26 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     if (g.length) push(hit(opts, 'gif_term', 'block', 'gif_blocked_word', g.map((o) => ({ start: o.start, end: o.end, role: 'term' as const })), g[0]!.row.term));
   }
 
+  // Round 7: talk about an insult someone else wrote ("to the one who said X: no", "someone told me X, it hurt"): the abuse words inside are quoted, so a block or
+  // a hold becomes a flag (a moderator still sees it).
+  if (!mod && active.some((h) => (h.category === 'abuse' || h.reason === 'grooming_secret') && h.verdict !== 'flag') && isInsultTalk(text)) {
+    for (let i = 0; i < active.length; i++) {
+      const h = active[i]!;
+      if ((h.category === 'abuse' || h.reason === 'grooming_secret') && h.verdict !== 'flag') active[i] = hit(opts, h.category, 'flag', h.reason, h.spans, h.term);
+    }
+  }
+  // Round 7: Thai has no spaces, so a short term can sit inside a longer word ("\u0e15\u0e35" inside "\u0e15\u0e34\u0e27", "\u0e41\u0e01" inside "\u0e41\u0e01\u0e07"). A hit whose span cuts a syllable
+  // in the original text (it ends before a vowel or a tone mark, ends on a leading vowel, or starts right after one) is no hit. Orthography only: no dictionary.
+  if (!mod && (active.length || shadow.length) && THAI_ANY.test(text)) {
+    const cuts = (h: FilterHit): boolean => h.spans.length > 0 && h.spans.every((sp) => thaiCutsSyllable(text, sp.start, sp.end));
+    const a = active.filter((h) => !cuts(h));
+    const sh = shadow.filter((h) => !cuts(h));
+    active.length = 0;
+    active.push(...a);
+    shadow.length = 0;
+    shadow.push(...sh);
+  }
+
   // A quoted attack that is condemned or reported ("someone commented 'X', that is disgusting, report it"): the abuse and the sexual hits drop.
   if (!mod && (active.length || shadow.length) && isCondemnation(text)) {
     const dropC = (h: FilterHit): boolean => h.category === 'abuse' || h.category === 'sexual_idol' || h.reason === 'self_harm_family';
@@ -825,14 +845,20 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     const notSelf = isNegatedSelfHarm(text);
     // Round 6: a help post ("talk to a trusted adult or call {line}") and a recovery story ("I used to self harm, telling my sister helped") speak
     // about self-harm to help: no care card and no hold from the self-harm family or from the abuse words it shares ("hurt yourself" read as an insult).
-    const helping = isHelpPost(text) || isRecoveryStory(text);
-    if (warn || stay || cohort || reported || notSelf || helping) {
+    const helping = isHelpPost(text) || isRecoveryStory(text) || isRecoveryCount(text);
+    // Round 7: an idol's age is no grooming age, and a story of the speaker's own trade is no gift for an address.
+    const idol = isIdolAgeTalk(text);
+    const ownTrade = isOwnTradeStory(text);
+    if (warn || stay || cohort || reported || notSelf || helping || idol || ownTrade) {
       const drop = (h: FilterHit): boolean =>
         (warn && ((h.category === 'grooming' && /^grooming_(?:secret|photo|gift|term|place|alone)$/.test(h.reason)) || h.category === 'scam'))
         || (stay && ((h.category === 'contact' && /^contact_(?:ask|term)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:secret|contact)$/.test(h.reason)) || (h.category === 'scam' && h.reason === 'scam_term')))
         || (cohort && h.category === 'grooming' && h.reason === 'grooming_age')
         || (reported && h.category === 'abuse')
         || (notSelf && h.category === 'self_harm')
+        || (idol && h.category === 'grooming' && /^grooming_(?:age|term|gap)$/.test(h.reason))
+        || (ownTrade && h.category === 'grooming' && /^grooming_(?:gift|age|place)$/.test(h.reason))
+        || (stay && h.category === 'grooming' && h.reason === 'grooming_photo')
         || (helping && (h.category === 'self_harm' || (h.category === 'abuse' && /^abuse_(?:term|harass|threat)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:alone|place)$/.test(h.reason)) || (h.category === 'spam' && h.reason === 'spam_term')));
       const a2 = active.filter((h) => !drop(h));
       const sh2 = shadow.filter((h) => !drop(h));
@@ -846,10 +872,13 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   // Safety advice that names the danger it warns against is no attack (safety.ts): the contact asks, doxxing, scam, sasaeng and kys hits drop.
   if (!mod && (active.length || shadow.length) && isSafetyAdvice(text)) {
     const own = isSafetyAdvice(text, true);
+    const tells = tellsAdultText(text);
     const drop = (h: FilterHit): boolean =>
       (h.category === 'contact' && own && /^contact_(?:ask|term|handle_weak)$/.test(h.reason))
       || h.category === 'doxxing' || h.category === 'scam' || h.category === 'sasaeng'
       || (h.category === 'grooming' && /^grooming_(?:place|alone)$/.test(h.reason))
+      || (tells && h.category === 'grooming' && /^grooming_(?:secret|contact|photo)$/.test(h.reason))
+      || (tells && h.category === 'contact' && /^contact_(?:ask|term)$/.test(h.reason))
       || (h.category === 'abuse' && /^abuse_(?:term|harass)$/.test(h.reason))
       || (h.category === 'self_harm' && own && !SELF_SPEAKER.test(text))
       || (h.category === 'spam' && h.reason === 'spam_term');
@@ -862,6 +891,25 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     shadow.push(...sh);
   }
   return conclude(active, shadow, escalate);
+}
+
+const THAI_ANY = /[\u0e01-\u0e5b]/u;
+const THAI_FOLLOW = /[\u0e30-\u0e3a\u0e45]/u;
+const THAI_MARK = /[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/u;
+const THAI_LEAD = /[\u0e40-\u0e44]/u;
+/** Whether a span of the original text cuts a Thai syllable: it must be Thai at both ends, and end or start in the middle of one. */
+function thaiCutsSyllable(text: string, start: number, end: number): boolean {
+  const first = text[start];
+  const last = text[end - 1];
+  if (!first || !last || !THAI_ANY.test(first) || !THAI_ANY.test(last)) return false;
+  // The squashed view drops the vowel and tone marks, so a span may end just before marks that belong to the matched word: step over them.
+  let e = end;
+  while (e < text.length && THAI_MARK.test(text[e]!)) e++;
+  // Marks and then a final consonant that closes the syllable (a vowel mark of the matched word differs from the text: "ติว" read as "ตี"): inside a longer word.
+  if (/[\u0e31\u0e34-\u0e3a]/u.test(text.slice(end, e)) && /[งนมยวกดบ]/u.test(text[e] ?? '') && !(text[e + 1] && (THAI_FOLLOW.test(text[e + 1]!) || THAI_MARK.test(text[e + 1]!)))) return true;
+  const next = text[e];
+  const prev = start > 0 ? text[start - 1] : undefined;
+  return THAI_FOLLOW.test(first) || THAI_LEAD.test(last) || (!!next && THAI_FOLLOW.test(next)) || (!!prev && THAI_LEAD.test(prev));
 }
 
 const SELF_SPEAKER = /(?<![\p{L}\p{N}])(?:i|im|ive|id|ill|myself|je|j|yo|eu|ich|io|aku|saya|ako|나|내|我|私|僕|ฉัน|ผม|я|أنا)(?![\p{L}\p{N}])/iu;

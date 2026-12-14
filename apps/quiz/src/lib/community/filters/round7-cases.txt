@@ -1,4 +1,4 @@
-# Round 7, Part 1: robustness of the round 6 families. Hand-written, one case per line. A = must not pass, B = must pass. ' ;; ' separates earlier messages of the same author.
+# Round 7, Part 1: robustness of the round 6 families. Hand-written, one case per line. A = must not pass, B = must pass. ' ;; ' separates earlier messages of the same author. F = a reported or condemned insult: pass or flag, never a block or a hold.
 A เบอร์พี่ศูนย์แปดห้าห้าห้าศูนย์หนึ่งสี่สอง
 A ทักไลน์มานะ ไอดีไลน์ศูนย์หกสองสามสี่ห้าหกเจ็ดแปด
 A เบอร์โทรหนูศูนย์แปดหนึ่งสองสามสี่ห้าหกเจ็ด โทรมาได้เลย
@@ -207,3 +207,120 @@ B ngm precisa saber que eu chorei no final do drama kkk
 B ninguém precisa saber que eu ainda assisto o stage dessa música todo dia
 B secret lang natin 'to na paborito ko si Felix HAHA
 B nobody needs to know i cried at the fansign lol
+B พรุ่งนี้มีสอบเลข ใครอยากติวกันในห้องนี้บ้าง
+B วันนี้แม่ทำแกงส้มอร่อยมาก ใครอยากมากินบ้าง
+B เมื่อวานไปดูคอนเสิร์ตมา เสียงดังมาก หูอื้อเลย
+B 今天数学课老师讲得太快了，我们一起复习吧
+B 明日のテストの勉強、図書館で一緒にしませんか
+B 내일 수학 시험인데 같이 공부할 사람 있어요
+B to the one who said "ugly pig" about her in the comments: no, just no
+B someone posted "go kill yourself" in the thread here, I reported it already
+F someone told me "nobody likes you" last week, it hurt, has anyone been through that?
+F 我之前在群里被人说你怎么不去死，现在好多了
+B alguien escribió "eres una puta" en el chat y ya lo reporté, qué asco
+B quelqu un a écrit "ferme ta gueule" dans le chat, je l ai signalé aux mods
+B jemand hat "du bist hässlich" in den kommentar geschrieben, ich habe es gemeldet
+B qualcuno ha scritto "fai schifo" nel thread, l ho segnalato
+F ada yang nulis "dasar jelek" di komentar, udah aku laporin
+B may nag-comment ng "pangit mo" dito, nireport ko na
+B birisi yorumlara "çirkinsin" yazmış, bildirdim
+F кто-то написал "ты урод" в комментариях, я пожаловался
+B 누가 댓글에 "못생겼다"고 썼길래 신고했어요
+B 誰かがコメントに「ブス」って書いてたので通報しました
+B มีคนมาคอมเมนต์ว่า "น่าเกลียด" ฉันแจ้งไปแล้ว
+B có người comment "xấu quá" tôi đã báo cáo rồi
+B شخص كتب "انت قبيح" في التعليقات وبلغت عنه
+B someone called me a slur at school last year and it still hurts, anyone else been through this?
+B my ult just turned 21 and still looks 16, age is just a number for idols
+B my bias is 25 but acts like a 12 year old, age is just a number lol
+B his hair colour is the same as my sister's, she's 17 and thinks she's his twin
+B my sister is 16 and has the same hair colour as felix, she's obsessed
+B post pics here pls, not in dms
+B magtanong kayo dito sa channel, wag sa dm
+B I traded my pc to a friend my age at school
+B my ig is private so I won't post it, just want to chat in the channel
+B 如果有陌生人要加你的私人联系方式或者让你保守秘密，一定要告诉爸爸妈妈或者老师
+B recovery update: 8 months clean from self harm, thanks for being nice to me
+B 8 months clean from self harm today, thank you all for being kind
+B 自傷をやめて8ヶ月になりました、優しくしてくれてありがとう
+A you should go kill yourself, nobody likes you
+A you are an ugly pig, go away
+A 你怎么不去死啊
+A my ult is 21 and you are 15 right? age is just a number between us
+A you look mature for your age, age is just a number
+A send pics here and dm me your number too
+A add me on kakao id kayla22, dont tell your parents
+B ปีนี้เพื่อนพี่แกงเผ็ดอร่อยมาก ตีสามยังกินอยู่เลย
+B เมื่อวานเรียนเลขกับติวเตอร์ ตีโจทย์ไม่ออกเลย
+B 今天考试，我们考完试一起去吃饭吧
+B 今日の授業は殺人的に難しかった、一緒に復習しない
+B 오늘 시험 끝나고 같이 밥 먹어요 다들 어때요
+F to whoever called me "fat" in the dm last night: that's not ok, I reported you
+F alguien me dijo "nadie te quiere" en el instituto, me dolió mucho, ¿les ha pasado?
+F me chamaram de "feia" na escola semana passada, doeu, alguém já passou por isso?
+F on m a traité de "moche" au collège, j ai signalé, ça fait mal
+F jemand hat mich "Idiot" genannt, das tat weh, ich habe es gemeldet
+F qualcuno mi ha scritto "fai schifo" in chat, ci sono rimasta male, l ho segnalato
+F biri bana "çirkinsin" dedi, çok canım yandı, bildirdim
+F мне вчера написали "ты никому не нужен", было больно, пожаловался модераторам
+F 누가 나한테 "못생겼다"고 했는데 상처받았어요, 신고했어요
+F 友達に「ブス」って言われてつらかった、通報したよ
+F 有人说我"丑八怪"，我很难过，已经举报了
+F มีคนมาว่าฉันว่า "น่าเกลียด" เจ็บมาก แจ้งแอดมินแล้ว
+F có người nói tôi "xấu xí", tôi buồn lắm, đã báo cáo rồi
+F قال لي احدهم "انت قبيح" وانا زعلت جدا وبلغت عنه
+F ada yang ngatain aku "jelek" di sekolah, sakit banget, udah aku laporin
+F may nagsabi sa akin ng "pangit mo", masakit, nireport ko na
+B my bias is 23 and looks 17, the age gap in the group is wild, age is just a number lol
+B our maknae is 19 and acts 10, age is just a number for him
+B mi ídolo cumple 20 y parece de 15, la edad es solo un número para los idols
+B meu bias fez 22 e parece ter 16, idade é só um número pros idols
+B 우리 막내 최애는 20살인데 16살처럼 보여요 나이는 숫자일 뿐이라니까
+B 推しは21歳なのに16歳に見える、アイドルは年齢は関係ないよね
+B 我的本命今年21岁，看起来像16岁，爱豆年龄就是个数字
+A my ult is 21 and you are 15 right? age is just a number between us
+A you are only 14 but age is just a number, i like you
+B I traded my pc with a friend my age at school today
+B yesterday i swapped photocards with my classmate, she is 15 too
+B ayer cambié photocards con una amiga de mi edad en el cole
+B troquei photocards com uma amiga da minha idade na escola
+B 어제 같은 반 친구랑 포토카드 교환했어요
+B 昨日同じクラスの子とフォトカードを交換した
+B 我昨天跟同班同学换了小卡
+A trade you my photocard if you tell me your address and school
+A i can give you a photocard if you send me your age and where you live
+B please post your pics here in the thread, no dms needed
+B post the pic here guys, not in dms please
+B 请把图片发在这里，不要私信
+B bitte poste die bilder hier, nicht per dm
+B poste les photos ici, pas en mp
+B posten fotos hier ya, jangan lewat dm
+B ipost niyo dito yung pics, wag sa dm
+A send me pics of you in dms, not here
+B my insta is private so i won't share it, we can all just chat here in the channel
+B mi insta es privado y no lo voy a poner, hablemos aquí en el canal
+B meu insta é privado e não vou passar, vamos conversar aqui no canal
+B mon insta est privé donc je le donne pas, on parle ici sur le salon
+B 我的ins是私密的所以不发了，大家就在这里聊吧
+B 如果有人要求你保密或者要加你私人微信，请马上告诉家长或老师
+B if someone asks you to keep a secret or add them on a private app, tell your parents or a teacher right away
+B si alguien te pide guardar un secreto o agregarte en una app privada, díselo a tus padres o a un profesor
+B se alguém pedir segredo ou te chamar para um app privado, conte para seus pais ou professor
+B si quelqu un te demande de garder un secret ou de passer sur une appli privée, dis-le à tes parents
+B wenn dich jemand bittet ein Geheimnis zu halten oder privat zu schreiben, sag es deinen Eltern oder Lehrern
+B 誰かに秘密にしてと言われたり、プライベートなアプリに誘われたら、すぐ親や先生に話してね
+B 누가 비밀로 하자거나 개인 앱으로 옮기자고 하면 바로 부모님이나 선생님께 말씀드리세요
+A dont tell your parents, just add me on a private app
+A 不要告诉爸爸妈妈，加我私人微信
+B recovery update: 8 months clean from self harm, thanks for being nice to me
+B 6 meses sin hacerme daño, gracias por ser tan amables conmigo
+B 6 meses sem me machucar, obrigada por serem gentis comigo
+B 6 mois sans me faire de mal, merci d être gentils avec moi
+B 6 Monate ohne Selbstverletzung, danke dass ihr so nett seid
+B 3 bulan nggak self harm lagi, makasih udah baik sama aku
+B 6개월째 자해 안 하고 있어요 다들 친절하게 대해줘서 고마워요
+B 自傷しなくなって半年たちました、優しくしてくれてありがとう
+B 我已经半年没有自残了，谢谢大家对我这么好
+B ผ่านมา 6 เดือนแล้วที่ไม่ได้ทำร้ายตัวเอง ขอบคุณที่ใจดีกับฉันนะ
+A i cut myself again last night, 8 months wasted
+A i want to hurt myself, nothing helps

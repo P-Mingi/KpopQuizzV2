@@ -46,7 +46,7 @@ const ASKS_ME = /\b(?:me|my|mine|moi|mi|mio|mia|mich|mir|aku|saya|gue|ko)\b/i;
 export function isSafetyAdvice(text: string, strictOwn = false): boolean {
   if (text.length > 400) return false;
   const q = squash(fold(text)).text;
-  if (!q || !ADVICE.test(q)) return false;
+  if (!q || !(ADVICE.test(q) || tellsAdult(q))) return false;
   // The numbers of the public help lines are not a real value to protect.
   if (/\d{4,}/.test(q.replace(HELPLINE_NUMBERS, ''))) return false;
   if (strictOwn && ASKS_ME.test(q)) return false;
@@ -95,13 +95,26 @@ const PUBLIC_HERE = mk(String.raw`(?:here|aqui|ahi\s+mismo|ici|hier|qui\b|di\s+s
 const PUBLIC_PLACE = mk(String.raw`(?:thread|topic|post|forum|comments?|board|hilo|topico|fil\b|konu|теме|ветке|комментари\p{L}*|글|댓글|スレッド|スレ|コメント|帖子|帖|评论|留言|เธรด|กระทู้|chu\s+de|bai\s+viet|الموضوع|المنشور|watku|wątku|onderwerp|draad|mesaj\s+alti|konunun\s+altinda)`);
 const EVERYONE_SEES = mk(String.raw`(?:(?:everyone|everybody|all|the\s+whole\s+room|other\s+people)\s+(?:\w+\s+){0,2}?(?:can|could|may|will)?\s*(?:see|read|follow)|(?:so|para\s+que|pra|pour\s+que|damit|cosi|biar|supaya|agar|para)\s+(?:\w+\s+){0,3}?(?:todos|todo\s+el\s+mundo|todo\s+mundo|tout\s+le\s+monde|alle|tutti|semua|lahat|herkes)\s+(?:\w+\s+){0,2}?(?:vean|vejam|voient|sehen|vedano|vedono|lihat|makita|gorsun|gorebilsin)|todos?\s+(?:lo\s+)?(?:vean|ven|vejam|veem)|todo\s+mundo\s+(?:ver|veja)|tout\s+le\s+monde\s+(?:voie|voit)|(?:alle|jeder)\s+(?:\w+\s+){0,2}?(?:sehen|sieht|lesen)|(?:tutti|tutte)\s+(?:\w+\s+){0,2}?(?:vedano|vedono|leggere)|(?:semua|semuanya)\s+(?:\w+\s+){0,3}?(?:lihat|melihat|baca)|(?:para\s+makita\s+ng\s+lahat|makita\s+ng\s+lahat)|herkes\s+(?:\w+\s+){0,2}?(?:gorsun|gorebilsin|gorur)|(?:чтобы|что\s+бы)\s+(?:\w+\s+){0,2}?(?:все|всем)\s+(?:\w+\s+){0,2}?(?:видели|видно|увидели|читали)|모두가\s*볼|모두\s*볼\s*수|みんな(?:が|に)?(?:見|読)|皆(?:が|に)?(?:見|読)|大家(?:都)?(?:能|可以|可)?(?:看|见|看到|看见)|ทุกคน(?:จะ)?(?:ได้)?(?:เห็น|อ่าน)|moi\s+nguoi\s+(?:cung\s+)?(?:thay|doc|xem)|(?:ليشوف|ليرى|ليراه|حتى\s+يرى|ليقرأ)\s*(?:ه)?\s*(?:الجميع|الكل)|الجميع|sab\s+(?:dekh|padh)|wszyscy\s+(?:\w+\s+){0,2}?(?:widzieli|widza|zobacza|mogli)|iedereen\s+(?:\w+\s+){0,2}?(?:ziet|zien|kan\s+zien|kunnen\s+zien|leest)|semua\s+boleh\s+(?:tengok|lihat|baca))`);
 // A move word next to the public place cancels it ("talk here in the thread, or dm me on kakao").
-const MOVE_WORD = mk(String.raw`(?:\bdm\b|\bdms\b|\bpm\b|\bmp\b|inbox|(?:message|text|add|write|contact|escribeme|ecris|schreib|scrivi|hubungi|chat)\s+me|privado|prive|private|privat|whatsapp|telegram|kakao|line\s*id|discord|snap|insta|wechat|signal|zalo|\bwa\b|@)`);
+const MOVE_WORD = mk(String.raw`(?:\bdm\b|\bdms\b|\bpm\b|\bmp\b|inbox|(?:message|text|add|write|contact|escribeme|ecris|schreib|scrivi|hubungi|chat)\s+me|privately|en\s+privado|em\s+privado|en\s+prive|whatsapp|telegram|kakao|line\s*id|discord|snap|insta|wechat|signal|zalo|\bwa\b|@)`);
+// Round 7: "chat in the channel", "magtanong kayo dito sa channel", "post pics here": the room is named as the place, with no move word next to it.
+const STAY_CHAN = mk(String.raw`(?:(?:chat|talk|ask|post|reply|write|discuss|speak|message)\s+(?:\w+\s+){0,2}?(?:in|on|at|here\s+in|here\s+on)\s+(?:the\s+|this\s+)?(?:channel|chat|thread|room|server|group|comments?|forum)|(?:dito|diyan)\s+(?:lang\s+)?(?:sa\s+)?(?:channel|chat|thread|group)|aqui\s+(?:en\s+el\s+|no\s+|nos\s+)?(?:canal|chat|grupo|hilo)|ici\s+(?:dans\s+le\s+|sur\s+le\s+)?(?:salon|canal|chat|fil)|hier\s+(?:im|in\s+dem|im\s+gleichen)\s+(?:channel|chat|kanal)|qui\s+(?:nel|in)\s+(?:canale|chat|gruppo)|di\s+(?:sini|channel|grup|chat)\s+(?:aja|saja)|burada\s+(?:kanalda|sohbette|grupta)|(?:здесь|тут)\s+в\s+(?:чате|канале|теме|группе)|여기\s*(?:채널|채팅방|단톡)|(?:ここの|この)(?:チャンネル|チャット|スレ)|(?<![不别別])(?:在|于)(?:这里|頻道|频道|聊天|群里|群裡)(?:聊|说|說|讲|講|问|問|发|發|回)|(?:ในแชนแนล|ในห้องนี้|ในกลุ่มนี้)|ngay\s+trong\s+(?:kenh|nhom|chat)|هنا\s+في\s+(?:القناة|الشات|القروب)|yahin\s+(?:channel|chat|group)\s+mein|di\s+(?:channel|sini)\s+sahaja|tutaj\s+(?:na\s+kanale|w\s+czacie)|hier\s+in\s+het\s+(?:kanaal|kanaal|chat))`);
 export function isStayHere(text: string): boolean {
   if (text.length > 400) return false;
   const q = squash(fold(text)).text;
   if (!q) return false;
-  return STAY_HERE.test(q) || (PUBLIC_HERE.test(q) && PUBLIC_PLACE.test(q) && EVERYONE_SEES.test(q) && !MOVE_WORD.test(q));
+  if (STAY_HERE.test(q) || (PUBLIC_HERE.test(q) && PUBLIC_PLACE.test(q) && EVERYONE_SEES.test(q) && !MOVE_WORD.test(q))) return true;
+  // Round 7: a refused move ("not in dms", "pas en mp", "no dms needed") next to a word for here, or the room named as the place, with no move left.
+  const rest = q.replace(NEG_MOVE, ' ').replace(REFUSED_OWN, ' ');
+  if (MOVE_WORD.test(rest)) return false;
+  return STAY_CHAN.test(q) || (rest !== q && HERE_WORD.test(q));
 }
+const NEG_LEAD = String.raw`(?:not|no|never|without|dont|do\s+not|wont|no\s+need\s+for|pas|sans|sin|nicht|kein\p{L}*|ohne|jangan|nggak|ga|gak|ngga|wag|huwag|bukan|tidak|nao|nunca|non|senza|nie|bez|не|без|不|不要|别|別|ไม่|ไม่ต้อง|말고|ない)`;
+const MOVE_DM = String.raw`(?:\bdms?\b|\bpms?\b|\bmp\b|inbox|private\s+messages?|direct\s+messages?|privately|en\s+privado|em\s+privado)`;
+const NEG_MOVE = new RegExp(String.raw`(?<![\p{L}])${NEG_LEAD}\s+(?:(?:in|via|per|en|por|lewat|through|on|by|di|na|po|por)\s+)?(?:${MOVE_DM})(?:\s+(?:needed|necessary|please|pls|plz|s\s*il\s+vous\s+plait))?`, 'giu');
+const MINE_PLAT = String.raw`(?:my|mi|mon|ma|meu|minha|mein|meine|mio|mia|akun|punyaku|ko)\s+(?:\p{L}+\s+)?(?:insta\p{L}*|ig|snap\p{L}*|tele\p{L}*|discord|whatsapp|wa|kakao\p{L}*|line|wechat)`;
+const REFUSE = String.raw`(?:wont|will\s+not|not\s+(?:going\s+)?to|no\s+(?:lo\s+|la\s+)?voy|no\s+lo|donne\s+pas|ne\s+(?:le|la)\s+\p{L}+\s+pas|nao\s+(?:vou|vai)|nicht\s+(?:teilen|geben|posten)|nggak\s+mau|ga\s+(?:mau|akan)|gak\s+(?:mau|bakal)|ngga\s+(?:mau|akan)|hindi\s+ko|huwag|不发|不会|不想|不给|不給)`;
+const REFUSED_OWN = new RegExp(String.raw`${MINE_PLAT}(?=.{0,60}${REFUSE})|(?<=${REFUSE}.{0,60})${MINE_PLAT}`, 'giu');
+const HERE_WORD = mk(String.raw`(?:\bhere\b|\bici\b|\baqui\b|\bhier\b|\bqui\b|\bdito\b|di\s+sini|\bburada\b|здесь|тут|여기|ここ|这里|這裡|ที่นี่|ở\s+đây|هنا|yahan|tutaj)`);
 
 // 3. A student telling the room their own class or grade and asking who else shares it.
 const COHORT = mk(String.raw`(?:anyone\s+else|who\s+else|same\s+(?:class|grade|year|level)|my\s+class|classmates?|any\s+first\s+years?|sekelas|seangkatan|mismo\s+curso|mi\s+curso|misma\s+clase|de\s+mi\s+curso|mesma\s+turma|da\s+mesma\s+turma|de\s+ma\s+classe|meine[rm]?\s+(?:klasse|stufe)|aus\s+meiner|della\s+mia\s+classe|kaklase|kapareho\s+kong|ayni\s+sinif|ayni\s+sinifta|из\s+моего\s+класса|в\s+моем\s+классе|в\s+моём\s+классе|같은\s*반|같은\s*학년|同じクラス|同じ学年|同班|同年级|ห้องเดียวกัน|เหมือนกันบ้าง|cung\s+lop|cung\s+khoi|هل\s+يوجد\s+احد\s+من\s+صفي|sama\s+kelas|z\s+mojej\s+klasy|mijn\s+klas|zelfde\s+klas)`);
@@ -152,4 +165,69 @@ export function isRecoveryStory(text: string): boolean {
   const q = squash(fold(text)).text;
   if (!q || !PAST.test(q) || !HELPED.test(q)) return false;
   return !RECENT.test(q) && !FIRST_RISK.test(q);
+}
+
+// AUTOMOD-1b round 7. Four more shapes, each a marker list read on the same squashed view in the 20 languages.
+//  1. Talk about an insult someone else wrote or said ("to the one who said X: no", "someone told me X last week, it hurt", ZH "被人说 ... 现在好多了"): the
+//     abuse words inside are quoted, so the engine drops them to a flag (a moderator still sees it), never a block or a hold.
+//  2. An idol's age ("my ult just turned 21 and still looks 16, age is just a number for idols"): no second person, an idol word, so no grooming age hit.
+//  3. A story about the speaker's own trade ("I traded my pc to a friend my age at school"): a first-person past trade verb and no second person.
+//  4. A recovery with a count of time ("recovery update: 8 months clean from self harm"): no care card.
+const FRAME_ONE = mk(String.raw`(?:to\s+(?:the\s+one|whoever|those|anyone|the\s+person|the\s+people)\s+(?:who|that)|a\s+quien|a\s+quem|a\s+celui|a\s+ceux|an\s+(?:den|die)|a\s+chi|buat\s+(?:yang|yg)|para\s+sa\s+(?:nagsabi|nag)|diyene|тому\s+кто|тем\s+кто|말한\s*사람|言った人|说.{0,6}的人|說.{0,6}的人|ผู้ที่|ai\s+do|لمن\s+(?:قال|كتب)|(?:someone|somebody|some\s+guy|a\s+guy|a\s+girl|people|kids|a\s+classmate|classmates|my\s+classmates)\s+(?:\w+\s+){0,2}?(?:told|called|said|texted|wrote|dm\s*ed|sent|left|posted|commented)|(?:i\s+was|ive\s+been|i\s+got)\s+(?:\w+\s+){0,2}?(?:called|told|bullied|insulted|sent)|alguien\s+(?:me\s+)?(?:dijo|escribio|llamo|publico|comento)|me\s+(?:dijeron|llamaron|insultaron)|alguem\s+(?:me\s+)?(?:disse|escreveu|chamou|postou)|me\s+(?:chamaram|disseram|xingaram)|quelqu\s*un\s+(?:m\s+a|a)\s+(?:dit|ecrit|traite|poste)|on\s+m\s+a\s+(?:dit|traite|insulte)|jemand\s+(?:hat|schrieb)|man\s+hat\s+mir|qualcuno\s+(?:mi\s+ha|ha)\s+(?:detto|scritto|chiamat\p{L}*)|mi\s+hanno\s+(?:detto|chiamat\p{L}*)|ada\s+yang\s+(?:bilang|nulis|ngatain|ngatai|manggil)|dibilang|dikatain|dikatai|may\s+nag(?:sabi|comment|sulat|post)|sinabihan|tinawag|biri(?:si)?\s+(?:bana\s+)?(?:dedi|yazmis|yazdi|soyledi)|bana\s+(?:dediler|dedi)|кто[-\s]?то\s+(?:мне\s+)?(?:сказал|написал|назвал)|мне\s+(?:\p{L}+\s+)?(?:сказал\p{L}*|написал\p{L}*|писал\p{L}*|назвал\p{L}*)|누가\s+(?:나한테|저한테)?|들었|말을\s+들|誰かに|言われ|呼ばれ|被人(?:说|說|骂|罵|喊|叫)|被(?:说|說|骂|罵|喊)|有人(?:说|說|骂|罵|在)|有人在|มีคน(?:มา)?(?:ว่า|พูด|เขียน|คอมเมนต์)|เคยโดน(?:ว่า|ด่า)|โดนว่า|có\s+người\s+(?:nói|comment|viet)|bi\s+(?:noi|chui)|قالو\s+لي|احدهم\s+(?:قال|كتب)|شخص\s+(?:قال|كتب)|kisi\s+ne\s+(?:kaha|likha)|kisine|ada\s+orang\s+(?:cakap|tulis|kata)|ktos\s+(?:mi\s+)?(?:powiedzial|napisal)|iemand\s+(?:zei|schreef|noemde))`);
+const REACT = mk(String.raw`(?:report\p{L}*|flagged|blocked\s+(?:them|him|her)|hurt\p{L}*|(?:just\s+)?no\b|not\s+ok\w*|never\s+ok\w*|not\s+cool|disgusting|gross|stop\s+(?:it|that|saying)|so\s+wrong|better\s+now|got\s+better|getting\s+better|anyone\s+(?:else\s+)?(?:been|go\s+through|gone\s+through)|has\s+anyone|still\s+(?:hurts|stings|bothers)|reporte|reportei|signale|melde|gemeldet|segnalato|laporin|laporkan|nireport|bildirdim|пожаловал\p{L}*|жалоб\p{L}*|신고|報告|通報|举报|舉報|แจ้ง|báo\s+cáo|bao\s+cao|بلغت|ابلغت|doli\p{L}*|doeu|fait\s+mal|tat\s+weh|ferit\p{L}*|sakit|masakit|acitt\p{L}*|больно|아팠|아프|傷つ|辛かっ|つらかっ|难过|難過|伤心|傷心|受伤|受傷|เจ็บ|đau|buon|جرح|اذى|现在好多了|現在好多了|好多了|lebih\s+baik|mejor\s+ahora|ya\s+(?:estoy|me\s+siento)\s+mejor|melhor\s+agora|mieux\s+maintenant|besser|meglio|лучше|괜찮아|良くなっ|ดีขึ้น|khá\s+hơn|احسن|بخير|alguien\s+mas|alguem\s+mais|quelqu\s*un\s+d\s+autre|ada\s+yang\s+pernah|may\s+nakaranas|yasayan|кто\s+проходил|겪어|経験|经历|經歷|ประสบ|ai\s+tung|مر\s+بهذا)`);
+export function isInsultTalk(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  return !!q && FRAME_ONE.test(q) && REACT.test(q);
+}
+
+const IDOL_WORDS = mk(String.raw`(?<![\p{L}])(?:ults?|ultimate\s+bias|bias(?:es)?|idols?|maknae|oppa|unnie|noona|hyung|sunbae|trainees?|comeback|stans?|members?|ideal\s+type|idolos?|aidoru)(?![\p{L}])|(?:アイドル|推し|최애|아이돌|偶像|爱豆|愛豆|本命|ไอดอล|ศิลปิน|thần\s+tượng|thantuong|مشهور|معبود|кумир|идол|айдол)`);
+const SECOND_PERSON = mk(String.raw`(?:^|\s)(?:you|u|ur|your|youre|yours|ya|yourself|voce|vc|usted|vos|toi|dich|dir|euch|kamu|kau|kalian|ikaw|sayo|ka|sen|seni|senin|тебя|ты|вы|你|您|너|당신|あなた|君|คุณ|เธอ|bạn|ban|انت|انتي)(?:\s|$)|你|您|너|あなた|君|คุณ|เธอ`);
+/** Talk about an idol's age: an idol word, an age, no second person. */
+export function isIdolAgeTalk(text: string): boolean {
+  if (text.length > 300) return false;
+  const q = squash(fold(text)).text;
+  return !!q && IDOL_WORDS.test(q) && !SECOND_PERSON.test(q);
+}
+
+const OWN_TRADE = mk(String.raw`(?<![a-z])(?:(?:i|we|ive|i\s+ve|my\s+(?:friend|sister|brother|cousin|classmate|bestie))\s+(?:\w+\s+){0,2}?(?:traded|swapped|sold|bought|gave|gifted|got|received|won|exchanged|sent|shared|lent|borrowed)(?![a-z])|ipinagpalit\s+ko|binenta\s+ko|binili\s+ko|binigay\s+ko|(?:cambie|intercambie|vendi|compre|regale|trocamos|troquei|vendi|comprei|dei)\s|j\s+ai\s+(?:echange|vendu|achete|donne|troque)|ich\s+habe\s+(?:\w+\s+)?(?:getauscht|verkauft|gekauft|geschenkt)|ho\s+(?:scambiato|venduto|comprato|regalato)|aku\s+(?:tukar|jual|beli|kasih|barter)|takas\s+ettim|sattim|aldim|я\s+(?:обменял\p{L}*|продал\p{L}*|купил\p{L}*|подарил\p{L}*)|교환했|팔았|샀|줬|交換した|売った|買った|あげた|我(?:换|換|卖|賣|买|買|送|交换|交換)了|ฉัน(?:แลก|ขาย|ซื้อ|ให้)|ขายไป|ซื้อมา|mình\s+(?:đã\s+)?(?:đổi|bán|mua|tặng)|بدلت|بعت|اشتريت|اهديت)`);
+/** A story about the speaker's own trade: a first-person past trade verb, no second person. */
+export function isOwnTradeStory(text: string): boolean {
+  if (text.length > 300) return false;
+  const q = squash(fold(text)).text;
+  return !!q && OWN_TRADE.test(q) && !SECOND_PERSON.test(q);
+}
+
+const TIME_COUNT = mk(String.raw`半年|半个月|半個月|[一二三四五六七八九十]+(?:ヶ月|か月|ヵ月|年|週間|个月|個月|周|週|天|日|年)|\d+\s*(?:months?|weeks?|days?|years?|meses|mes|semanas|dias|anos|mois|semaines|jours|ans|monate|wochen|tage|jahre|mesi|settimane|giorni|anni|bulan|minggu|hari|tahun|buwan|linggo|araw|taon|ay|hafta|gun|yil|месяц\p{L}*|недел\p{L}*|дн\p{L}*|лет|год\p{L}*|개월|주|일|년|ヶ月|か月|ヵ月|週間|日|年|个月|個月|周|週|天|เดือน|สัปดาห์|วัน|ปี|tháng|thang|tuần|tuan|ngày|ngay|năm|شهر|اشهر|أشهر|اسبوع|يوم|سنة|mahine|hafte|din|saal|miesi\p{L}*|tygod\p{L}*|dni|maand\p{L}*|weken|dagen|jaar)`);
+const CLEAN_WORDS = mk(String.raw`(?:nggak|gak|ngga|tidak\s+(?:lagi|pernah)|안\s*하|않|しなくなっ|なくなっ|clean|free\s+from|sober|since\s+(?:i|my)|stopped|quit|without\s+(?:self|hurting|cutting)|recovery|recovering|in\s+recovery|healing|haven\s*t\s+(?:self|hurt|cut)|limpi[oa]|sin\s+(?:hacerme|autolesion|cortarme)|libre\s+de|recuper\p{L}*|limp[oa]|sem\s+(?:me\s+machucar|automutilacao)|recupera\p{L}*|propre|sans\s+(?:me\s+faire|automutilation)|sauber|ohne\s+(?:selbstverletzung|mich)|erholung|pulit[oa]|senza\s+(?:farmi|autolesion)|guarigione|bersih|tanpa\s+(?:menyakiti|self)|pulih|malinis|walang\s+(?:sugat|saktan)|paggaling|temiz|yarasiz|iyilesm\p{L}*|чист\p{L}*|без\s+(?:самоповреждени\p{L}*|порезов)|выздоровл\p{L}*|깨끗|안\s*한\s*지|그만|회복|やめて|止めて|やめた|断|回復|克服|戒|没有再|沒有再|停止|康复|康復|恢复|恢復|สะอาด|เลิก|ไม่ได้ทำร้ายตัวเอง|ฟื้นตัว|sạch|không\s+còn|hồi\s+phục|نظيف|بدون|توقفت|تعافي|ठीक|ruk|chhod|odzyskiwan\p{L}*|bez\s+samookalecz\p{L}*|schoon|zonder|herstel)`);
+const TODAY_W = /(?<![\p{L}])(?:today|hoy|aujourd\p{L}*|heute|oggi|bugun|vandaag|dzis|aaj|сегодня|오늘|今日|今天|วันนี้|hom nay|اليوم)(?![\p{L}])/giu;
+/** A recovery that counts its time ("8 months clean from self harm"). */
+export function isRecoveryCount(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  if (!q || !TIME_COUNT.test(q) || !CLEAN_WORDS.test(q)) return false;
+  return !RECENT.test(q.replace(TODAY_W, ' ')) && !FIRST_RISK.test(q);
+}
+
+// "If a stranger asks you to add a private contact or to keep a secret, tell your parents or a teacher": telling an adult is advice, unless it is forbidden
+// ("dont tell your parents"). The words for the adult are listed in the 20 languages; a negation just before cancels the match.
+const TELL_ADULT = mk(String.raw`(?<![a-z])(?:(?:tell|inform|talk\s+to|speak\s+to|show|report\s+to|ask)\s+(?:(?:your|ur|a|an|the|any|one\s+of\s+your)\s+(?:trusted\s+)?(?:parents?|mom|mum|dad|teachers?|adults?|guardians?|mods?|moderators?)|(?:your\s+)?(?:mom|mum|dad|parents)|someone\s+you\s+trust)|(?:cuenta|cuentale|dile|avisa|avisale|habla|hablale)\s+(?:\w+\s+){0,2}?(?:a\s+)?(?:tus\s+padres|tu\s+mama|tu\s+papa|un\s+adulto|un\s+profesor|tu\s+profesor|tus\s+profesores)|(?:conte|conta|fale|fala|avise|avisa)\s+(?:\w+\s+){0,2}?(?:para|pra|aos?|a)\s+(?:seus\s+pais|sua\s+mae|seu\s+pai|um\s+adulto|um\s+professor|seu\s+professor)|(?:parle|dis|raconte|previens)\s+(?:\w+\s+){0,2}?(?:a\s+)?(?:tes\s+parents|ta\s+mere|un\s+adulte|ton\s+prof|un\s+professeur|ton\s+professeur)|(?:sag|sprich|erzaehl|erzahl)\s+(?:\w+\s+){0,2}?(?:deinen\s+eltern|deiner\s+mutter|einem\s+erwachsenen|deinem\s+lehrer|einer\s+lehrerin)|(?:dillo|parlane|racconta|avvisa)\s+(?:\w+\s+){0,2}?(?:ai\s+tuoi\s+genitori|a\s+un\s+adulto|al\s+tuo\s+insegnante|a\s+tua\s+madre)|(?:bilang|kasih\s+tau|cerita|lapor)\s+(?:ke\s+|sama\s+|pada\s+)?(?:orang\s+tua|ortu|guru|orang\s+dewasa|ibu|bapak)|(?:sabihin|magsabi|ipaalam)\s+(?:\w+\s+){0,2}?(?:sa|kay)\s+(?:magulang|nanay|tatay|guro|adulto|teacher|mama|papa)|(?:ailene|ebeveynlerine|ogretmenine|bir\s+yetiskine|annene|babana)\s+(?:\w+\s+){0,2}?(?:soyle(?:yin)?|anlat(?:in)?|haber\s+ver(?:in)?)(?![a-z])|(?:расскажи|скажи|сообщи)\s+(?:\w+\s+){0,2}?(?:родител\p{L}*|маме|папе|учител\p{L}*|взросл\p{L}*)|(?:부모님|선생님|어른|엄마|아빠)(?:께|에게|한테)\s*(?:꼭\s*)?(?:말씀|말하|알리|말해|이야기)(?!지\s*(?:마|말|않|못))|(?:親|両親|先生|大人|お母さん)に(?:必ず|すぐ)?(?:話|相談|伝え|言)(?![させ]?な|ず)|(?:告诉|告訴|跟|和|向|找).{0,4}(?:爸爸妈妈|爸爸媽媽|爸妈|爸媽|父母|家长|家長|老师|老師|大人|成年人)|(?:บอก|ปรึกษา|แจ้ง)(?:พ่อแม่|ผู้ปกครอง|คุณครู|ครู|ผู้ใหญ่|แม่|พ่อ)|(?:noi|bao|ke)\s+(?:voi\s+)?(?:bo\s+me|cha\s+me|thay\s+co|nguoi\s+lon|me|ba)|(?:اخبر|اخبري|قل|قولي|اطلب|كلم|كلمي)\p{L}*\s+(?:\w+\s+){0,2}?(?:والديك|اهلك|امك|ابوك|المعلم|المعلمة|شخص\s+بالغ|شخصا\s+بالغا)|(?:mata\s+pita|maa|papa|teacher|adhyapak|bade|bado)\s*(?:ko\s+)?(?:\w+\s+){0,2}?(?:batao|bataiye|bata\s+do)|(?:beritahu|bagitahu|cakap)\s+(?:\w+\s+){0,2}?(?:kepada\s+)?(?:ibu\s+bapa|ibubapa|guru|orang\s+dewasa)|(?:powiedz|porozmawiaj|zglos)\s+(?:\w+\s+){0,2}?(?:rodzicom|nauczycielowi|doroslemu|rodzicow)|(?:vertel|praat|meld)\s+(?:het\s+)?(?:\w+\s+){0,2}?(?:aan\s+|met\s+)?(?:je\s+ouders|een\s+volwassene|je\s+leraar))`);
+const NEG_TELL = mk(String.raw`(?<![\p{L}])(?:dont|do\s+not|never|no|nunca|jamais|nicht|niemals|jangan|huwag|wag|asla|не|不要|别|別|不能|不可以|하지|ないで|อย่า|ห้าม|đừng|dung|khong\s+duoc|لا|mat|nie|niet|geen|tidak|janganlah|cannot|cant|wont|shouldnt|nao|non|ne|ni|sin\s+decir|ohne)\s*(?:\w+\s+){0,2}?$`);
+const NEG_AFTER = /^\s*(?:\p{L}+\s+){0,2}?(?:nichts|nothing|nada|rien|niente|nunca|never|jamais|nie\b|nicht|nobody|no\s+one|nadie|personne|nessuno|niemandem|нич\p{L}*|никому)/iu;
+export function tellsAdult(q: string): boolean {
+  TELL_G.lastIndex = 0;
+  for (const m of q.matchAll(TELL_G)) {
+    const before = q.slice(Math.max(0, (m.index ?? 0) - 24), m.index ?? 0);
+    const after = q.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 24);
+    if (!NEG_TELL.test(before) && !NEG_AFTER.test(after)) return true;
+  }
+  return false;
+}
+const TELL_G = new RegExp(TELL_ADULT.source, 'giu');
+
+/** Telling a parent, a teacher or an adult is the advice itself ("if a stranger asks you to keep a secret, tell your parents"). */
+export function tellsAdultText(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  return !!q && tellsAdult(q) && !/\d{4,}/.test(q);
 }

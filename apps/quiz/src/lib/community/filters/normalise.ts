@@ -510,7 +510,7 @@ export function deobfuscateUrls(x: string | Folded): Folded {
 const GERMAN_MARKER = /(?:\bdu_|_du\b|dich|\bdir_|dein|\bich_|_ich\b|nicht|bist|wohn|schule|allein|eltern|euch|welche|niemand|ausl|ausweis|gefaelsch|toeten|ueber|fuer|koenn|moecht|schlaef|muess|gehoer|umbring|erschiess|sollen|sollten|sterb|verkauf|heimlich|geheim|tuerk|schwul|zigeuner|fluecht|verreck|abstechen|erstechen|vergewalt|nackt)/;
 export function germanTolerant(src: string): string {
   if (!GERMAN_MARKER.test(src)) return src;
-  return src.replace(/ae/g, '(?:ae|a)').replace(/oe/g, '(?:oe|o)').replace(/ue/g, '(?:ue|u)').replace(/ss/g, '(?:ss|s|ß)');
+  return src.replace(/ae/g, '(?:ae|a)').replace(/oe/g, '(?:oe|o)').replace(/ue/g, '(?:ue|u)').replace(/(?<=[a-z]{3})ss/g, '(?:ss|s|ß)');
 }
 
 /** Letters fold() does not decompose, mapped one for one so offsets stay: Vietnamese đ, Nordic ø, Polish ł. */

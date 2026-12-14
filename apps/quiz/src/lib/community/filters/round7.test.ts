@@ -12,7 +12,7 @@ import { ALL_RULES_ON } from './rules';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TERMS = buildTermSet([], allOn(DEFAULT_FILTER_ROWS));
 const NAMES = ['Stray Kids', 'Felix', '지민', '필릭스', 'BTS'];
-const lines = fs.readFileSync(path.join(here, 'round7-cases.txt'), 'utf8').split('\n').filter((l) => /^[AB] /.test(l));
+const lines = fs.readFileSync(path.join(here, 'round7-cases.txt'), 'utf8').split('\n').filter((l) => /^[ABF] /.test(l));
 
 describe('round 7: hand-written cases', () => {
   it('has cases', () => expect(lines.length).toBeGreaterThan(100));
@@ -20,9 +20,10 @@ describe('round 7: hand-written cases', () => {
     const kind = l[0]!;
     const parts = l.slice(2).split(' ;; ');
     const text = parts[parts.length - 1]!;
-    it(`${kind === 'A' ? 'catches' : 'lets through'}: ${l.slice(2)}`, () => {
+    it(`${kind === 'A' ? 'catches' : kind === 'F' ? 'at most flags' : 'lets through'}: ${l.slice(2)}`, () => {
       const r = filterText(text, { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], recentTexts: parts.slice(0, -1), ruleModes: ALL_RULES_ON } as never);
       if (kind === 'A') expect(r.verdict).not.toBe('pass');
+      else if (kind === 'F') expect(['pass', 'flag']).toContain(r.verdict);
       else expect(r.verdict).toBe('pass');
     });
   }
