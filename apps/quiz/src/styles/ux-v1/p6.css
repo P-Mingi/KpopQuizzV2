@@ -91,7 +91,7 @@
 /* ---------- play by group (v11.1: popular six + searchable index) ---------- */
 .p6-btg-h { align-items: center; flex-wrap: wrap; gap: 12px 24px; }
 .p6-gsearch { display: flex; align-items: center; gap: 8px; height: 40px; width: 260px; max-width: 100%; padding: 0 14px; border: 1px solid var(--ux-line); border-radius: 999px; background: var(--ux-raised); color: var(--ux-muted); transition: border-color .15s; cursor: text; }
-.p6-gsearch:focus-within { border-color: var(--ux-pink); }
+.p6-gsearch:focus-within { border-color: var(--ux-pink-fill); } /* UX-1 A6: plus the outline of a0.css */
 .p6-gsearch input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--ux-ink); outline: none; -webkit-appearance: none; appearance: none; }
 .p6-gsearch input::placeholder { color: var(--ux-muted); }
 .p6-gsearch input:focus-visible { outline: none; }

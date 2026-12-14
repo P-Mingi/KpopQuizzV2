@@ -59,7 +59,7 @@ html.ux-v1:has(.p5-bar) { scroll-padding-bottom: 96px; }
 /* group field (prototype .inp + .gchip) */
 .p5-gwrap { position: relative; }
 .p5-gbox { cursor: text; }
-.p5-gbox:focus-within { border-color: var(--ux-pink); box-shadow: 0 0 0 3px var(--ux-pink-soft); }
+.p5-gbox:focus-within { border-color: var(--ux-pink-fill); } /* UX-1 A6: the outline of a0.css replaces the 3 px halo */
 .p5-gbox.is-err { border-color: var(--ux-no); }
 .p5-gbox-i { color: var(--ux-muted); }
 .p5-gbox-in { flex: 1; min-width: 80px; height: 46px; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ux-ink); -webkit-appearance: none; appearance: none; padding: 0; }
@@ -140,7 +140,7 @@ html.ux-v1:has(.p5-bar) { scroll-padding-bottom: 96px; }
 .p5-clue + .p5-clue { margin-top: 8px; }
 /* the prototype's .inp box around a self-sizing textarea (question, fun fact) */
 .p5-auto { cursor: text; }
-.p5-auto:focus-within { border-color: var(--ux-pink); box-shadow: 0 0 0 3px var(--ux-pink-soft); }
+.p5-auto:focus-within { border-color: var(--ux-pink-fill); } /* UX-1 A6: the outline of a0.css replaces the 3 px halo */
 .p5-auto textarea { display: block; flex: 1; min-width: 0; height: 25.6px; padding: 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden; font: inherit; font-size: 16px; line-height: 25.6px; color: var(--ux-ink); }
 .p5-auto textarea::placeholder { color: var(--ux-muted); }
 .p5 .p5-auto textarea:focus-visible { outline: none; }

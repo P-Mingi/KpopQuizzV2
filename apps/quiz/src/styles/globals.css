@@ -5178,6 +5178,8 @@ blockquote.ped-body { border-left: 2.5px solid var(--verse-accent); padding-left
 
 /* UX-1 Q11: the /search field is type=search; the form draws its own 40 px clear button, so the native one stays hidden. */
 .kq-search-form input::-webkit-search-cancel-button, .kq-search-form input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+/* UX-1 A6 (prototype D, WCAG 2.4.7): the /search field shows a 2 px pink outline, 2 px out, while it has the focus. */
+.kq-search-form:focus-within { outline: 2px solid var(--ux-pink-fill, #D13A6E); outline-offset: 2px; }
 
 /* Owner / admin affordances on the quiz page. Subtle row, never the focal point. */
 .quiz-owner-actions { margin: 18px 0 4px; }

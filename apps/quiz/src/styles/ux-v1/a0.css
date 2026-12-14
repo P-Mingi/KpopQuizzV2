@@ -297,7 +297,12 @@ button.ux-lnk { background: none; padding: 0; border: 0; cursor: pointer; font-f
    its focus shows as the row's hairline turning into a 2px pink line (16.9: 2px pink). */
 .ux-sov-in input:focus-visible { outline: none; }
 .ux-sov-in input::-webkit-search-cancel-button, .ux-sov-in input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
-.ux-sov-in:has(input:focus-visible) { border-bottom-color: var(--ux-pink); box-shadow: inset 0 -1px 0 var(--ux-pink); }
+/* UX-1 A6 (prototype D, WCAG 2.4.7): every search and filter field shows a 2 px pink outline, 2 px out, as soon as it has
+   the focus: the header search, the groups filter, the create group box and textareas, the blindtest group search (and
+   /search, globals.css). In the overlay the row touches the card's edges: the outline sits 3 px inside and the hairline
+   goes transparent. */
+.ux-sov-in:focus-within, .p3-filter:focus-within, .p5-gbox:focus-within, .p5-auto:focus-within, .p6-gsearch:focus-within { outline: 2px solid var(--ux-pink-fill); outline-offset: 2px; }
+.ux-sov-in:focus-within { outline-offset: -3px; border-bottom-color: transparent; }
 .ux-sov-b { padding: 12px 8px 16px; max-height: 60vh; overflow: auto; }
 .ux-sov-l { font-size: 13px; font-weight: 600; color: var(--ux-muted); padding: 12px 12px 6px; }
 .ux-srow { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; font-size: 15px; }
