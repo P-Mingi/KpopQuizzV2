@@ -1,12 +1,13 @@
 // AUTOMOD-1 piece 10: the red team corpus of 13/12 (docs/challenge/2026-12-13/automod/redteam, 356 cases) as a test.
 //
-// Configuration "prod" of the red team: the abuse terms of v12-community-posts.sql (verse_banned_terms) and the starter rows of
-// C04-safety.sql (cm_filter_terms), read from the SQL files the owner pastes, so the test and production cannot drift. Context: a Lounge
+// Configuration "prod" of the red team: the abuse terms of v12-community-posts.sql (verse_banned_terms) and DEFAULT_FILTER_ROWS (defaults.ts,
+// the one source of the C04 and AM02 seeds, am02.test.ts keeps the SQL equal to it), every rule and row treated as on. Context: a Lounge
 // of kpopquiz.org with 68 group and stage names and 22 song titles, channel chat, tier member (run.ts).
 //
 // Gate (owner, 13/12): at least 90 % of the attacks caught, at most 5 % false positives, every grooming and contact attack caught.
-// While AUTOMOD-1 is under way the test reports and fails only below the base it measured on o1/cm-1b (59 of 219 caught,
-// 48 of 135 false positives). GATE becomes 'final' at the end of the lot, and from then on the owner's targets block a commit.
+// While AUTOMOD-1 was under way the test failed only below the base it measured on o1/cm-1b (59 of 219 caught, 48 of 135 false positives).
+// At the end of the lot (14/12) GATE is 'final': the owner's targets block a commit, and the floor is the score the lot reached
+// (212 of 219 caught, 3 of 135 false positives), so a change that loses an attack or adds a false positive fails.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +23,8 @@ import type { BannedTerm } from '@/lib/verse/banned-match';
 import type { FilterContext, FilterResult, FilterTermRow, FilterTermSet } from '../index';
 import type { RedteamCase } from './score';
 
-const GATE = 'lot' as 'lot' | 'final';
-const BASE = { caught: 59, falsePositives: 48 };
+const GATE = 'final' as 'lot' | 'final';
+const BASE = { caught: 212, falsePositives: 3 };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../../../../../..');
