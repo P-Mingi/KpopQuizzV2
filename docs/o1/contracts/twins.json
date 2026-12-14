@@ -720,8 +720,6 @@
       "twin": "apps/quiz/src/app/(site)/search/page.tsx",
       "mustImport": [
         "@/components/ui/user-avatar",
-        "@/components/ui/quiz-card",
-        "@/components/ui/mascot",
         "@/components/profile/follow-button",
         "@/components/ux-v1/team",
         "@/app/(site)/search/search-form"
@@ -729,9 +727,7 @@
       "renders": [
         "the twin page body",
         "search-form.tsx",
-        "components/ui/quiz-card.tsx",
         "user-avatar.tsx",
-        "mascot.tsx",
         "components/profile/follow-button.tsx",
         "components/ux-v1/team.tsx"
       ],
@@ -744,7 +740,7 @@
       ],
       "owner": "O1",
       "body": "local",
-      "notes": "The body of the twin is page-local with K-pop text: its owner moves it into a shared component with props (request F0-9). The search overlay of the shell (ux-search.tsx) belongs to row 28."
+      "notes": "The body of the twin is page-local with K-pop text: its owner moves it into a shared component with props (request F0-9). The search overlay of the shell (ux-search.tsx) belongs to row 28. UX-1 T1 (ORCH, 14/12/2026): the kpop /search now draws its own quiz and group rows (prototype C: lib/search/search-view.ts, components/ux-v1/c-icon.tsx) and no longer imports quiz-card or mascot, so they leave this list. The anime page still renders the earlier body: porting T1 to it is open (UX-1 report)."
     },
     {
       "id": "23",
