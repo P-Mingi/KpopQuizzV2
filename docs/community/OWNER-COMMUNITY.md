@@ -10,7 +10,7 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 ## Règles pour coller le SQL
 
 - Supabase, SQL Editor du projet de production, **un fichier à la fois, dans l'ordre** : C01 à C06, puis C06v, puis C07, puis AM01, AM01v et AM02, puis LC01, puis C08 et LC02.
-- **Jamais entre 23:50 et 00:30 UTC** (les crons du jour tournent à ce moment-là).
+- **Jamais entre 23:50 et 00:30 UTC** (les crons du jour tournent à ce moment-là). AM01, AM01v et AM02 le refusent d'eux-mêmes : dans cette fenêtre, le bloc s'arrête avec "refused between 23:50 and 00:30 UTC" et n'écrit rien ; recolle-le après 00:30.
 - Les liens bruts, figés sur le SHA de la PR, sont dans le corps de la PR. Colle le contenu du lien, pas une copie locale.
 - Chaque fichier est un seul bloc `DO` : s'il échoue, il n'écrit rien. Il est rejouable : un second passage ne change rien.
 - Après chaque fichier, lance ses lignes Verify (section "Le SQL, fichier par fichier" ci-dessous, les mêmes qu'en tête du
@@ -533,11 +533,11 @@ continuent. Il ne change aucune ligne. Le retour arrière ne change rien.
 
 **Ce qu'il fait :** les modes des règles du filtre (`cm_automod_rules` : on, shadow ou off), les réglages (`cm_automod_settings` :
 la nuit hors 08:00 à 24:00, heure de Paris ; 7 jours de présence dans l'espace pour qu'un signalement compte ; 3 signalements
-`minor_risk` par signaleur et par jour au plus), le journal des décisions automatiques (`cm_automod_decisions` : en ajout
-seul, aucun texte, 730 jours sauf blocage légal), la table du dépistage de l'historique (`cm_legacy_screen`, lue par C08), la
+`minor_risk` et 3 signalements `sasaeng` par signaleur et par jour au plus, sur le même réglage), le journal des décisions automatiques (`cm_automod_decisions` : en ajout
+seul, aucun texte, 730 jours sauf blocage légal ; une carte d'aide en automutilation n'est jamais sous blocage légal), la table du dépistage de l'historique (`cm_legacy_screen`, lue par C08), la
 colonne `mode` de `cm_filter_terms` et les quatre catégories grooming, doxxing, scam et rumour (contraintes élargies en NOT
 VALID). Il remplace aussi `cm_filter_report` (chaque catégorie du filtre crée une ligne de file, un P0 est sous blocage
-légal) et `cm_report` (les 13 et 14 ans peuvent signaler, un P0 est sous blocage légal, la présence et le plafond
+légal, sauf `self_harm`) et `cm_report` (les 13 et 14 ans peuvent signaler, un P0 est sous blocage légal sauf `self_harm`, la présence et le plafond
 ci-dessus, et la nuit un seul signalement `minor_risk` ou `sasaeng` d'un signaleur compté masque le contenu). Il ne change
 aucune ligne existante.
 
@@ -725,7 +725,7 @@ Source : documentation Vercel "Instant Rollback" et "Promoting a deployment", lu
   lot à part.
 - Filtre automatique (AUTOMOD-1) : chaque nouvelle règle démarre en shadow (K-15). La nuit, hors 08:00 à 24:00 heure de Paris,
   un message que le filtre aurait seulement signalé (P0 à P2) est retenu, et un seul signalement `minor_risk` ou `sasaeng`
-  d'un signaleur compté masque le contenu. Un message qui mêle grooming et contact est refusé au fan, et son texte est gardé
+  d'un signaleur compté (3 par jour et par motif au plus) masque le contenu. Un message qui mêle grooming et contact est refusé au fan, et son texte est gardé
   comme preuve sous blocage légal dans un signalement P0, avec une alerte au propriétaire. Le journal des décisions ne garde
   aucun texte, 730 jours. Pseudos, noms affichés et bios passent le filtre dès `NET_COMMUNITY`. Les numéros d'aide exclus de
   la détection des téléphones (3114 et 09 72 39 40 50 en France, 988 aux États-Unis, 116 123 au Royaume-Uni, 1393 et 109 en
