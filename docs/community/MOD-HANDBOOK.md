@@ -453,8 +453,8 @@ A block stores no text. The log keeps the fan, the category and the time, never 
 ### 5.3 What a held item means
 
 A held item is a text the filter was not sure about. It is saved but only its author can see it. The author reads:
-"Waiting for a moderator. Only you can see this message." (a chat message) or "Waiting for a moderator. Usually under 12
-hours. Only you can see it." (a post or comment). Nobody else sees it until you decide.
+"Waiting for a moderator. Only you can see this message." (a chat message) or "Waiting for a moderator. Only you can see it."
+(a post or comment). No delay is promised. Nobody else sees it until you decide.
 
 Two other holds exist: a board post by an account under 24 hours old or with no quiz play is held for a moderator (target:
 reviewed within 12 hours), and a message that trips `private_life` or `sasaeng`.

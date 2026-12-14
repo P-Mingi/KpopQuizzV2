@@ -19,4 +19,12 @@ describe('held post text', () => {
     const hits = roots.flatMap(files).filter((f) => /under 12 hours|12 hours/i.test(fs.readFileSync(f, 'utf8')));
     expect(hits).toEqual([]);
   });
+  // CM-1b CMB9: the handbook and the plan quote the interface text, not the old promise.
+  it('MOD-HANDBOOK.md and PLAN-community.md quote the current text and no "Usually under 12 hours"', () => {
+    for (const name of ['MOD-HANDBOOK.md', 'PLAN-community.md']) {
+      const doc = fs.readFileSync(path.join(__dirname, '../../../../../docs/community', name), 'utf8').replace(/\s+/g, ' ');
+      expect(doc, name).not.toMatch(/Usually under 12 hours/i);
+      expect(doc, name).toContain(FILTER_MESSAGES.heldPost);
+    }
+  });
 });

@@ -549,7 +549,7 @@ pending review; the member gets a notice that the community is for 15+ and how t
 - Account age 10 minutes before the first chat message (Discord's "medium" level uses 5 minutes on Discord; ours is 10).
 - New-member limits for 72 hours (6.3).
 - Board posts by an account under 24 hours old or with zero quiz plays are held for a moderator (target: reviewed within 12 h,
-  shown to the author as "Waiting for a moderator. Usually under 12 hours. Only you can see it.").
+  shown to the author as "Waiting for a moderator. Only you can see it.").
 - GIFs unlock with the end of the new-member window (6.3).
 
 ---
