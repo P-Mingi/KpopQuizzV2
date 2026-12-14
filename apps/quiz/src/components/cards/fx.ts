@@ -13,7 +13,8 @@ export function reducedMotion(): boolean {
   return !!reducedList()?.matches || rootRm();
 }
 function rootRm(): boolean {
-  try { return typeof document !== 'undefined' && !!document.documentElement?.classList?.contains('rm'); } catch { return false; }
+  // The `rm` class sits on <html> (the shell) or on the `.bvc` root (the design's own switch): either gives the still, complete version.
+  try { return typeof document !== 'undefined' && (!!document.documentElement?.classList?.contains('rm') || !!document.querySelector?.('.bvc.rm')); } catch { return false; }
 }
 /** Calls `cb` with the new value each time the reduced-motion setting changes. Returns the cleanup. */
 export function onReducedMotionChange(cb: (reduced: boolean) => void): () => void {
@@ -26,6 +27,8 @@ export function onReducedMotionChange(cb: (reduced: boolean) => void): () => voi
   if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
     mo = new MutationObserver(onClass);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const bvc = document.querySelector('.bvc');
+    if (bvc) mo.observe(bvc, { attributes: true, attributeFilter: ['class'] });
   }
   return () => { m?.removeEventListener('change', on); mo?.disconnect(); };
 }

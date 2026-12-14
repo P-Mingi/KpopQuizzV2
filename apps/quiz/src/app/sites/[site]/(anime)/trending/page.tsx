@@ -4,10 +4,14 @@ import { InfiniteQuizList } from '@/components/home/infinite-quiz-list';
 import { safeFetch } from '@/lib/error-handling';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 
+import { robotsFor } from '@/lib/site/indexing';
+
 import type { Metadata } from 'next';
 
 export const revalidate = 600;
+// BUNNYVERSE-CONTENT-1 (AdSense low value content, 2026-12-10): noindex, follow. Reason: a changing list of quiz titles with no text of its own (80 to 100 words live on 2026-12-12; the page of "most liked" had 16), the same quizzes are indexed on their series hubs and on /quizzes, and the page is in no sitemap. It stays playable and linked.
 export const metadata: Metadata = {
+  robots: robotsFor(false),
   title: 'Trending anime Quizzes',
   description: 'The most popular anime quizzes right now. Play trending quizzes about your favourite series, and more, created by real fans.',
   openGraph: {

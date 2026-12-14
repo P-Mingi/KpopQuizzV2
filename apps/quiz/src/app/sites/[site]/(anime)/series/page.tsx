@@ -87,6 +87,9 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
           Every series with at least one quiz on OtakuQuiz. {rows.length} series, A to Z, each
           with its number of quizzes.
         </p>
+        <p className="gdir-intro">
+          A series page gathers the quizzes of one series, grouped by arc where the series has arcs, and, where they exist, its characters, its openings and a short FAQ. The spoiler shield on that page hides what you have not watched or read yet. New series are added when fans publish quizzes about them.
+        </p>
       </header>
 
       {rows.length === 0 ? (

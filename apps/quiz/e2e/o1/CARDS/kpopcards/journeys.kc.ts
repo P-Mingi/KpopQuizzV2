@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { control, finishOpening, go, packs, shards, TARGET } from './helpers/target';
+import { control, finishOpening, go, OPENING, packs, shards, summaryRarities as rarities, TARGET } from './helpers/target';
 import { record } from './helpers/results';
 
 // Full journeys, by the same ids as the prototype. KC_TARGET=proto runs them on the prototype (spec self-check).
@@ -9,17 +9,14 @@ test.afterEach(async ({}, info) => {
   record({ kind: 'journey', name: info.title, target: TARGET, pass: info.status === 'passed', error: info.error?.message?.split('\n')[0]?.slice(0, 240) });
 });
 
-const rarities = async (page: import('@playwright/test').Page) =>
-  page.$$eval('.fan .fc .card', (els) => els.map((e) => (e.className.match(/\br-(C|U|R|SR|UR|L)\b/) || [])[1]));
-
 test('guest opens the demo pack and is asked to sign in', async ({ page }) => {
   await go(page, '', { state: 'guest' });
   if (TARGET === 'proto') await control(page, 'guest-tg');
   await expect(page.locator('#guest')).toBeVisible();
   await page.click('#guest-demo');
-  await expect(page.locator('#ov-step')).toContainText(/demo/i);
+  await expect(page.locator(OPENING.title)).toContainText(/demo pack/i);
   await finishOpening(page);
-  await expect(page.locator('#ov-in')).toContainText(/sign in/i);
+  await expect(page.locator(OPENING.signIn)).toContainText(/sign in/i);
 });
 
 test('open 1 pack: the stock drops by one and the summary shows 5 cards', async ({ page }) => {
@@ -27,9 +24,9 @@ test('open 1 pack: the stock drops by one and the summary shows 5 cards', async 
   const before = await packs(page);
   await page.click('#open-btn');
   await finishOpening(page);
-  expect(await page.locator('.fan .fc').count()).toBe(5);
-  await page.click('#ov-add');
-  await expect(page.locator('#ov')).toBeHidden();
+  expect(await page.locator(OPENING.cards).count()).toBe(5);
+  await page.click(OPENING.done);
+  await expect(page.locator(OPENING.root)).toBeHidden();
   expect(await packs(page)).toBe(before - 1);
 });
 
@@ -38,23 +35,23 @@ test('open 5 packs: five packs are used', async ({ page }) => {
   const before = await packs(page);
   expect(before).toBeGreaterThanOrEqual(5);
   await page.click('#open5-btn');
-  await page.waitForSelector('#ov', { state: 'visible' });
+  await page.waitForSelector(OPENING.root, { state: 'visible' });
   await page.waitForTimeout(800);
   // the multi opening: tap through until the summary (Reveal all as a shortcut)
-  const skip = page.locator('#ov-skip');
+  const skip = page.locator(OPENING.skip);
   if (await skip.isVisible()) await skip.click();
-  await page.waitForSelector('#ov-add', { state: 'visible', timeout: 30_000 });
-  await page.click('#ov-add');
-  await expect(page.locator('#ov')).toBeHidden();
+  await page.waitForSelector(OPENING.done, { state: 'visible', timeout: 30_000 });
+  await page.click(OPENING.done);
+  await expect(page.locator(OPENING.root)).toBeHidden();
   expect(await packs(page)).toBe(before - 5);
 });
 
 test('pack of the day opens once, then says opened today', async ({ page }) => {
   await go(page);
   await page.click('#daily-btn');
-  await expect(page.locator('#ov-step')).toContainText(/Pack of the day/i);
+  await expect(page.locator(OPENING.title)).toContainText(/Pack of the day/i);
   await finishOpening(page);
-  await page.click('#ov-add');
+  await page.click(OPENING.done);
   await expect(page.locator('#shelf .sp.daily')).toContainText(/Opened today/i);
   await expect(page.locator('#daily-btn')).toBeDisabled();
 });
@@ -63,7 +60,7 @@ test('golden pack: the fifth card is Holo or better', async ({ page }) => {
   await go(page);
   await control(page, 'force-golden');
   await page.click('#open-btn');
-  await expect(page.locator('#ov-step')).toContainText(/Golden pack/i);
+  await expect(page.locator(OPENING.title)).toContainText(/Golden pack/i);
   await finishOpening(page);
   const r = await rarities(page);
   expect(r.length).toBe(5);
@@ -76,7 +73,7 @@ test('Gold and Full Art can be forced and show up in the summary', async ({ page
   await page.click('#open-btn');
   await finishOpening(page);
   expect(await rarities(page)).toContain('UR');
-  await page.click('#ov-add');
+  await page.click(OPENING.done);
   await control(page, 'force-l');
   await page.click('#open-btn');
   await finishOpening(page);
@@ -86,10 +83,10 @@ test('Gold and Full Art can be forced and show up in the summary', async ({ page
 test('Reveal all skips the card by card reveal', async ({ page }) => {
   await go(page);
   await page.click('#open-btn');
-  await page.click('#opk');
-  await page.waitForSelector('#ov-skip:not([hidden])');
-  await page.click('#ov-skip');
-  await expect(page.locator('#ov-add')).toBeVisible({ timeout: 20_000 });
+  await page.click(OPENING.pack);
+  await page.waitForSelector(OPENING.skip);
+  await page.click(OPENING.skip);
+  await expect(page.locator(OPENING.done)).toBeVisible({ timeout: 20_000 });
 });
 
 test('craft a missing card with shards', async ({ page }) => {

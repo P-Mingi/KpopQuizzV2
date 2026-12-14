@@ -2,14 +2,18 @@
 // Server-safe: no hook, no state. The finishes (silver keyline, spotlight beams, holo film, era, gold foil, full art) are CSS, in
 // styles/cards/cards-art.css, keyed by the classes ed-* and k-*. A card with a photo (an idol or a group) shows it as a cover crop at its
 // focal point; a card without one (an event, a subject whose photo is not readable) keeps the drawn figure.
-import { RARITY_LABEL } from '@/lib/cards/rules';
+import { CardBakeMount } from './card-bake-mount';
+import '@/styles/cards/cards-face-tex.css';
+import '@/styles/cards/cards-face.css';
+
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
-import { SOLOIST } from '@/lib/cards/ui-model';
 import { faceOf } from './card-face-ext';
-import { eventShort, monogram, nameSize, paletteFor } from '@/lib/cards/ui-palette';
+import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
+import { eventShort, monogram, paletteFor } from '@/lib/cards/ui-palette';
 
 import type { Rarity } from '@/lib/cards/types';
+import type { FaceArt } from './card-face';
 import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
 
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -27,13 +31,22 @@ export function Ico({ name, className = 'ico' }: { name: string; className?: str
 /** The symbols the pages use, drawn once per page. */
 export function CardsSprite(): React.ReactElement {
   return (
+    <>
+    <CardBakeMount />
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
+        {/* The ladder gems: the Stage steel, the Gold ingot and the Full Art prism, on the dark plate and on the light sheet. */}
+        <linearGradient id="bvc-gg-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B8FFE2" /><stop offset=".55" stopColor="#4BE3A3" /><stop offset="1" stopColor="#1E9E6C" /></linearGradient>
+        <linearGradient id="bvc-gg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF3C4" /><stop offset=".5" stopColor="#F2C24E" /><stop offset="1" stopColor="#B07A12" /></linearGradient>
+        <linearGradient id="bvc-gg-prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FF8CB8" /><stop offset=".3" stopColor="#FFD37A" /><stop offset=".55" stopColor="#9CF7B6" /><stop offset=".78" stopColor="#8FD8FF" /><stop offset="1" stopColor="#C9A6FF" /></linearGradient>
+        <linearGradient id="bvc-gg-gold-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E8B21C" /><stop offset="1" stopColor="#9A6500" /></linearGradient>
+        <linearGradient id="bvc-gg-prism-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E8457A" /><stop offset=".35" stopColor="#D98A00" /><stop offset=".6" stopColor="#12A877" /><stop offset=".8" stopColor="#2F80ED" /><stop offset="1" stopColor="#9B59D9" /></linearGradient>
         <symbol id="bvc-g-C" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" /></symbol>
         <symbol id="bvc-g-U" viewBox="0 0 24 24"><path d="M12 3.5l7.5 8.5-7.5 8.5L4.5 12z" /></symbol>
         <symbol id="bvc-g-R" viewBox="0 0 24 24"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></symbol>
         <symbol id="bvc-g-SR" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" /></symbol>
-        <symbol id="bvc-g-UR" viewBox="0 0 24 24"><path d="M3.5 18.5h17l-1.4-10-4.6 4.2L12 5.5l-2.5 7.2-4.6-4.2zM4 20h16v1.5H4z" /></symbol>
+        {/* Gold: the faceted ingot (D2: the crown is retired everywhere; "Golden pack" keeps its name). */}
+        <symbol id="bvc-g-UR" viewBox="0 0 24 24"><path d="M7.3 6.2h9.4l2.9 4.9H4.4z" /><path d="M3.9 12.4h16.2l1.9 6.2H2z" /></symbol>
         <symbol id="bvc-g-L" viewBox="0 0 24 24"><path d="M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9zM18.5 13.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" /></symbol>
         {/* the icons of the v6 prototype, ids prefixed bvc-i- */}
         <symbol id="bvc-i-pack" viewBox="0 0 24 24"><path d="M7 3h10l1 3v13l-1 2H7l-1-2V6z" /><path d="M6 7h12M6 17h12" /></symbol>
@@ -50,29 +63,34 @@ export function CardsSprite(): React.ReactElement {
         <symbol id="bvc-i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></symbol>
       </defs>
     </svg>
+    </>
   );
 }
 
 const CROWD = [72, 86, 94, 86, 72];
 
-/** The photo of a card: a plain img, the cover crop of the stored file centred on its focal point (no image optimiser on this path). */
-function Photo({ card, img }: { card: SlimCard; img: NonNullable<SlimCard['img']> }): React.ReactElement {
+/** The photo of a card: a plain img, the cover crop of the stored file centred on its focal point (no image optimiser on this path). `z` is the zoom of the edition's window around that point. */
+function Photo({ card, img, z = 1, cls = '' }: { card: SlimCard; img: NonNullable<SlimCard['img']>; z?: number; cls?: string | undefined }): React.ReactElement {
+  const half = card.part === 1 || card.part === 2 || card.part === 3;
+  // A half of a pair is never zoomed: both halves must keep the same geometry so the photo runs on from one card to the other.
+  const zz = half ? 1 : z;
   const el = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="c-photo" src={img.src} srcSet={img.srcSet ?? undefined} sizes={img.srcSet ? '320px' : undefined} alt="" loading="lazy" decoding="async" draggable={false}
-      style={{ objectPosition: `${card.fx}% ${card.fy}%` }}
+      className={cls ? `c-photo ${cls}` : 'c-photo'} src={img.src} srcSet={img.srcSet ?? undefined} sizes={img.srcSet ? '320px' : undefined} alt="" loading="lazy" decoding="async" draggable={false}
+      style={{ objectPosition: `${card.fx}% ${card.fy}%`, ...(zz !== 1 ? { '--zs': zz } : {}) } as Vars}
     />
   );
   // Lot 2: a half of a group photo from the source photo (no cut file yet): the 11:8.5 window of the pair is a box twice as wide as the
   // card, cover-cropped at the focal point; half 1 shows its left side (offset 0), half 2 its right side (offset -100%). A cut half is its
   // own file and shows as is.
   // Lot 7: a photo in 3 cards has a window three cards wide (16.5:8.5); the third part shows its right side (offset -200%).
-  if ((card.part === 1 || card.part === 2 || card.part === 3) && !img.cut) return <span className={`c-pair c-half${card.part}${card.parts === 3 ? ' c-p3' : ''}`} data-part={card.part}>{el}</span>;
+  if (half && !img.cut) return <span className={`c-pair c-half${card.part}${card.parts === 3 ? ' c-p3' : ''}`} data-part={card.part}>{el}</span>;
   return el;
 }
 
-function Art({ card }: { card: SlimCard }): React.ReactElement {
+/** What a card shows in its photo window when it has no photo to show (or a photo that left): the drawn placeholder. */
+function drawnArt(card: SlimCard): React.ReactNode {
   // Owner decision 2026-11-18: a card the player owns whose photo left shows its number, edition and name on this frame, no image, until a new photo comes.
   if (card.soon) {
     return (
@@ -90,25 +108,12 @@ function Art({ card }: { card: SlimCard }): React.ReactElement {
     return (
       <>
         <i className="c-bg" />
-        {card.img ? <Photo card={card} img={card.img} /> : (
-          <>
-            <span className="c-mono">{monogram(card.name)}</span>
-            <i className="c-fig" />
-          </>
-        )}
+        <span className="c-mono">{monogram(card.name)}</span>
+        <i className="c-fig" />
       </>
     );
   }
   if (card.kind === 'group') {
-    // Review 1 finding 4: a group card shows its photo like an idol card; the drawn crowd is only the fallback without one.
-    if (card.img) {
-      return (
-        <>
-          <i className="c-bg" />
-          <Photo card={card} img={card.img} />
-        </>
-      );
-    }
     const n = Math.min(5, Math.max(3, 4));
     return (
       <>
@@ -130,13 +135,15 @@ function Art({ card }: { card: SlimCard }): React.ReactElement {
   );
 }
 
+/** The art of a card for a face: its photo at the zoom the edition asks, or the drawn placeholder. */
+export function artOf(card: SlimCard): FaceArt {
+  const img = !card.soon && (card.kind === 'idol' || card.kind === 'group') ? card.img : null;
+  if (!img) return { photo: () => null, drawn: drawnArt(card) };
+  return { photo: (z, cls) => <><i className="c-bg" /><Photo card={card} img={img} z={z} cls={cls} /></>, inkSrc: img.src };
+}
+
 export function metaLine(card: SlimCard): string {
-  if (card.kind === 'idol') return `${card.group ?? SOLOIST}${card.debutYear ? ` · ${card.debutYear}` : ''}`;
-  // Lot 2 (owner decision 2026-11-12): a disbanded group kept in the game says so, with the year it disbanded. The debut year stays on the
-  // card page: both do not fit the card's meta line (the year would be cut).
-  if (card.kind === 'group' && card.endYear) return `Disbanded ${card.endYear}`;
-  if (card.kind === 'group') return card.debutYear ? `Debut ${card.debutYear}` : 'Group';
-  return `${card.sub ?? 'Event'}${card.debutYear ? ` · ${card.debutYear}` : ''}`;
+  return plateMeta(card);
 }
 
 /** The kind tag of a group or event card: a half of a group photo says which half of the pair it is ("Group · 1/2"). */
@@ -164,51 +171,49 @@ export interface CardFrontExt {
   era?: string | true | null | undefined;
 }
 
-/** The two forms of the Era line: the whole line for a wide card and the year alone for a pocket on a phone (the container query picks one). */
-function eraParts(era: string | true): { long: string; short: string } {
-  const long = era === true ? 'ERA' : era;
-  return { long, short: long.split(' \u00B7 ').slice(0, 2).join(' ') };
-}
-
-/** The front of a card: the markup of the prototype's cardHTML (the rim of a Full Art, the rarity line under the name, the sheen and the glare). */
-export function CardFront({ card, className = '', numberLine, missing, era }: { card: SlimCard; className?: string } & CardFrontExt): React.ReactElement {
+/** The front of a card, in the edition's own face (card-face.tsx). `live` marks the one foreground card that moves: it gets the will-change hints, the Holo blend and the Full Art rim spin. */
+export function CardFront({ card, className = '', numberLine, missing, live }: { card: SlimCard; className?: string; live?: boolean } & CardFrontExt): React.ReactElement {
   // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
   const ext = faceOf(card);
   if (ext) return ext({ card, className, numberLine, missing });
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
-  const eraText = era && card.edition === 'era' ? eraParts(era) : null;
   return (
-    <div className={`card r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''} ${className}`.trim()} style={{ '--a': p.a, '--b': p.b, '--c': p.c } as Vars}>
-      <div className="c-in">
-        {card.edition === 'full' ? <i className="c-rim" /> : null}
-        <div className="c-art"><Art card={card} /><i className="c-foil" />{eraText ? <span className="c-era" aria-hidden="true"><span className="el">{eraText.long}</span><span className="es">{eraText.short}</span></span> : null}</div>
-        <KindChip card={card} />
-        <div className="c-plate">
-          <b className="c-name" style={{ '--nf': `${nameSize(card.name)}cqi` } as Vars}>{card.name}</b>
-          {/* The one place the edition is named on a card, under the name, in the edition's own colour (v6: the Full Art line adds its rate). */}
-          <div className={`c-rar rc-${card.rarity}`}><Gem r={card.rarity} className="" /><span>{RARITY_LABEL[card.rarity]}</span>{card.rarity === 'L' && card.rate ? <em>{card.rate}</em> : null}{missing ? <b className="c-miss">Missing</b> : null}</div>
-          <div className="c-meta">
-            <span>{metaLine(card)}</span>
-            <span className={`c-no${numberLine ? ' c-no-s' : ''}`}>{numberLine ?? card.num.slice(4)}</span>
-          </div>
-        </div>
-        <i className="c-frame" /><i className="c-sheen" /><i className="c-glare" />
-      </div>
+    <div
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''} ${className}`.trim()}
+      style={faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
+    >
+      <EditionFace
+        rarity={card.rarity} fx={card.fx} fy={card.fy} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
+        year={card.rarity === 'SR' ? eraYear(card) : null}
+        text={{ name: card.name, meta: plateMeta(card), numLong: numberLine ?? card.num, numShort: numberLine ?? card.num.slice(4), rate: card.rarity === 'L' ? card.rate : undefined }}
+      />
+      <i className="c-sheen" />
     </div>
   );
 }
 
-/** The back of every card: the rabbit of Bunnyverse and the name of the game. */
-export function CardBack(): React.ReactElement {
+/** The back of every card: the rabbit of Bunnyverse and the name of the game (the B design: lattice, rays, frame, seal with a ring of text, the mascot). `tell` lights its edge in the colour of the best card of a pack. */
+export function CardBack({ tell = null, live = false }: { tell?: Rarity | null; live?: boolean } = {}): React.ReactElement {
+  const ring = 'Bunnyverse \u00B7 KpopCards \u00B7 Collector series 01 \u00B7 ';
   return (
-    <div className="cback">
-      <span className="bm">
-        {/* The real mascot (public/mascot), not a redrawn emblem. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={withBasePath(MASCOT_PATH)} alt="" width={128} height={128} />
-      </span>
-      <span className="bt">KPOPCARDS</span>
+    <div className={`cback kb-back${live ? ' kb-live' : ''}`} data-tell={tell && tell !== 'C' && tell !== 'U' ? tell : undefined}>
+      <div className="kb-tilt"><div className="kb-face">
+        <i className="kb-l bk-base" /><i className="kb-l bk-rays" /><i className="kb-l bk-frame" />
+        <i className="kb-l bk-corner bk-c1" /><i className="kb-l bk-corner bk-c2" /><i className="kb-l bk-corner bk-c3" /><i className="kb-l bk-corner bk-c4" />
+        <div className="kb-l bk-seal">
+          <svg className="kb-l bk-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><path id="bvc-ringp" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1 -82 0" /></defs>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(226,214,255,.22)" strokeWidth=".4" /><circle cx="50" cy="50" r="35.5" fill="none" stroke="rgba(226,214,255,.22)" strokeWidth=".4" />
+            <text><textPath href="#bvc-ringp" textLength="252">{ring}</textPath></text>
+          </svg>
+          {/* The real mascot (public/mascot), not a redrawn emblem. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="kb-l bk-mascot" src={withBasePath(MASCOT_PATH)} alt="" width={128} height={128} draggable={false} />
+        </div>
+        <b className="kb-l bk-word">KPOP<i>CARDS</i></b><span className="kb-l bk-set">Series 01 {'\u00B7'} BV1</span>
+        <i className="kb-l bk-sheen kb-mv" /><i className="kb-l bk-glint kb-mv" /><i className="kb-l bk-tell" /><i className="kb-l kb-glare kb-mv" />
+      </div></div>
     </div>
   );
 }
@@ -254,23 +259,15 @@ export function panoMeta(pano: Pick<SlimPano, 'debutYear' | 'endYear'>): string 
  */
 export function PanoFront({ pano, className = '' }: { pano: SlimPano; className?: string }): React.ReactElement {
   const p = paletteFor(pano.entity);
-  const r = pano.rarity;
+  const art: FaceArt = pano.img ? { photo: () => <><i className="c-bg" /><PanoPhoto pano={pano} /></> } : { photo: () => null, drawn: <><i className="c-bg" /><span className="c-mono">{monogram(pano.name)}</span></> };
   return (
-    <div className={`card pano pano-${pano.parts} r-${r} ed-${pano.edition} k-group ${className}`.trim()} style={{ '--a': p.a, '--b': p.b, '--c': p.c } as Vars} data-pano={pano.p}>
-      <div className="c-in">
-        {pano.edition === 'full' ? <i className="c-rim" /> : null}
-        <div className="c-art"><i className="c-bg" /><PanoPhoto pano={pano} /><i className="c-foil" /></div>
-        <span className="c-kind"><span className="kw">Panorama</span></span>
-        <div className="c-plate">
-          <b className="c-name" style={{ '--nf': `${nameSize(pano.name)}cqi` } as Vars}>{pano.name}</b>
-          <div className={`c-rar rc-${r}`}><Gem r={r} className="" /><span>{RARITY_LABEL[r]}</span></div>
-          <div className="c-meta">
-            <span>{panoMeta(pano)}</span>
-            <span className="c-no">{pano.num}</span>
-          </div>
-        </div>
-        <i className="c-frame" /><i className="c-sheen" /><i className="c-glare" />
-      </div>
+    <div className={`card kb-card${longClass(pano.name)} pano pano-${pano.parts} r-${pano.rarity} ed-${pano.edition} k-group ${className}`.trim()} style={{ ...faceVars(p, pano.fx, pano.fy, pano.name), '--np': pano.parts } as Vars} data-pano={pano.p}>
+      <EditionFace
+        rarity={pano.rarity} fx={pano.fx} fy={pano.fy} art={art} pano chip={<span className="c-kind"><span className="kw">Panorama</span></span>}
+        year={pano.rarity === 'SR' ? eraYear({ photoYear: null, debutYear: pano.debutYear }) : null}
+        text={{ name: pano.name, meta: panoMeta(pano), numLong: pano.num, numShort: pano.num }}
+      />
+      <i className="c-sheen" />
     </div>
   );
 }

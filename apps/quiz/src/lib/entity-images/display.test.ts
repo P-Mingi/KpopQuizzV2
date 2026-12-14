@@ -49,10 +49,10 @@ const row = (over: Partial<EntityImageRow> = {}): EntityImageRow => ({
 beforeEach(() => { state.row = null; state.error = null; state.eqs = []; state.caches = []; state.throwCreate = false; state.unverified = false; });
 
 describe('the series image: owner image, else bundled photo, else null', () => {
-  it('a row the verified view does not list is not shown: the bundled photo, or the character placeholder', async () => {
+  it('a row the verified view does not list: a series picture of the owner still shows (PHOTOS-BACK, owner, 2026-12-12), a character gets the placeholder', async () => {
     state.row = row();
     state.unverified = true;
-    expect((await getSeriesImage('one-piece'))!.source).toBe('bundled');
+    expect((await getSeriesImage('one-piece'))!.source).toBe('upload');
     state.row = row({ kind: 'character', slug: 'one-piece/luffy' });
     expect(await getCharacterImage('one-piece/luffy')).toBeNull();
   });

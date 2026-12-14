@@ -4,6 +4,8 @@
 // browse search (/api/quizzes, /api/quizzes/search), the liked list (/api/quizzes/liked), /search, the challenge picker (/api/ux-v1/p8/my-results)
 // and the challenge card of a community post (lib/ux-v1/p8/feed.ts, post.ts). The reads are stubbed with a fake fetch; fixtures use invented
 // handles only.
+// Owner, 2026-12-12 ("put them back now"): the group photo of a quiz without a cover may again be one of the 33 listed group files of public/idols
+// (UNRECORDED_GROUP_PHOTO_FILES). The stored cover itself is still read as no cover, and a member portrait still never shows.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -40,12 +42,17 @@ vi.mock('@/lib/supabase/server', async () => {
 const IDOLS = /idols(?:\/|%2F)/i;
 
 describe('R2-02: no reader of quiz covers hands out a file of public/idols', () => {
-  it('the search overlay (popular lists and a query): the thumb is the own cover or the group photo, never a public/idols file', async () => {
+  it('the search overlay (popular lists and a query): the thumb is the own cover or the group photo, never the public/idols file the cover names', async () => {
     const { popularSearch, searchCatalog } = await import('@/lib/ux-v1/p11/search');
+    const { groupPhotoUrl } = await import('@/lib/ux-v1/a0/group-photos');
+    const group = groupPhotoUrl('bts');
+    expect(group).toBe('/idols/BTS.jpg');
     for (const res of [await popularSearch(), await searchCatalog('bts')]) {
       expect(res.quizzes.length).toBe(COVERS.length);
-      for (const q of res.quizzes) expect(String(q.thumb ?? ''), q.href).not.toMatch(IDOLS);
-      expect(res.quizzes.map((q) => q.thumb)).toContain(OWN);
+      // Every quiz but the one with its own cover falls back to the same group photo: the two member portraits (Jin, RM) are never handed out.
+      for (const q of res.quizzes) expect([OWN, group], q.href).toContain(q.thumb);
+      expect(res.quizzes.filter((q) => q.thumb === OWN)).toHaveLength(1);
+      expect(JSON.stringify(res)).not.toMatch(/Jin|RM(?:%20| )BTS/);
     }
   });
 

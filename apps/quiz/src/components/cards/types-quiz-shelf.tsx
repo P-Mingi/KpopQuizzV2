@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 
 import { NEW_TYPES_ROUTES } from '@/lib/kpopcards/new-types-data';
+import { newKey } from '@/lib/kpopcards/registry';
 import { withBasePath } from '@/lib/site/base-path';
 
 import { TypesFace } from './types-face';
@@ -31,7 +32,7 @@ function QuizItem({ q, onChange }: { q: QuizCardView; onChange: (n: number, patc
     setBusy(true);
     setMsg(null);
     try {
-      const key = crypto.randomUUID();
+      const key = newKey();
       const res = await fetch(withBasePath(NEW_TYPES_ROUTES.quiz), { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify({ card: q.n, answer, key }) });
       const j = (await res.json().catch(() => null)) as (QuizAnswerResponse & { error?: string }) | null;
       if (!res.ok || !j || j.error) { setMsg({ tone: 'err', text: 'Something went wrong. Try again in a moment.' }); return; }
