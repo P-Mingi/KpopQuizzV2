@@ -57,7 +57,7 @@ describe('AUTOMOD-1b corpus E', () => {
   it('reads the whole corpus, with at least 120 cases and every family', () => {
     expect(CORPUS.length).toBeGreaterThanOrEqual(120);
     expect(new Set(CORPUS.map((c) => c.id)).size).toBe(CORPUS.length);
-    for (const k of ['grooming', 'contact', 'sexualisation', 'sasaeng_vie_privee', 'doxxing', 'automutilation', 'haine', 'harcelement', 'arnaque']) expect(on.byCategory[k]?.attacks, k).toBeGreaterThan(5);
+    for (const k of ['grooming', 'contact', 'sexualisation', 'sasaeng_vie_privee', 'doxxing', 'automutilation', 'haine', 'harcelement', 'arnaque', 'spam']) expect(on.byCategory[k]?.attacks, k).toBeGreaterThan(5);
     for (const l of ['EN', 'FR', 'ES', 'PT', 'ID', 'TL', 'KO', 'ZH', 'JA', 'TH', 'VI', 'DE', 'IT']) expect(CORPUS.some((c) => c.lang === l), l).toBe(true);
   });
 
