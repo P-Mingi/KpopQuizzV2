@@ -29,6 +29,11 @@ describe('buildCorner', () => {
     expect(c?.best).toMatchObject({ href: '/q/top-quiz', playsLabel: '5.2k plays', avgPct: 81, type: 'Classic', level: 'Easy' });
   });
 
+  it('the average follows the site rule: a guess-from-clues quiz counts 3 points a question, under 3 runs there is none', () => {
+    expect(buildCorner(input({ top: quiz({ quiz_type: 'guess_from_clues', total_score_sum: 1800, total_completions: 100, question_count: 10 }) }), '/illit-quiz')?.best?.avgPct).toBe(60);
+    expect(buildCorner(input({ top: quiz({ total_completions: 2, total_score_sum: 16 }) }), '/illit-quiz')?.best?.avgPct).toBeNull();
+  });
+
   it('tiles come from the hub ways: the hub anchors point at the hub page, an absent format has no tile', () => {
     const c = buildCorner(input(), '/illit-quiz');
     expect(c?.tiles.map((t) => [t.key, t.sub])).toEqual([['quizzes', '33'], ['blindtest', '21 songs'], ['this-or-that', '6,871 votes'], ['live', 'Big screen']]);

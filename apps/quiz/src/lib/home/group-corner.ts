@@ -8,10 +8,11 @@ import { getQuizzesByGroup } from '@/lib/db/queries/quizzes';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { WMA_QUESTION_COUNT } from '@/lib/personality/parse';
 import { hubTopSlug } from '@/lib/quiz/mini-quiz';
+import { avgScorePct } from '@/lib/quiz/scoring';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
-import { averagePct, comma, groupInitials } from '@/lib/ux-v1/p1/format';
+import { comma, groupInitials } from '@/lib/ux-v1/p1/format';
 import { FANS_PICKED_ID, waysToPlay } from '@/lib/ux-v1/p3/growth';
 import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
@@ -23,6 +24,8 @@ import type { WaysInput, WayTile } from '@/lib/ux-v1/p3/growth';
 export const CORNER_MIN_QUIZZES = 3;
 /** The top quiz card needs this many plays, else only the tiles show (spec 4.4 D). */
 export const CORNER_BEST_MIN_PLAYS = 50;
+/** The top quiz card prints its average from this many completed runs (the home rule of lib/ux-v1/p1/format.ts). */
+export const CORNER_AVG_MIN_RUNS = 3;
 
 export interface CornerTile { key: WayTile['key']; href: string; title: string; sub: string }
 export interface CornerBest { href: string; title: string; cover: string | null; type: string; level: string; plays: number; playsLabel: string; avgPct: number | null }
@@ -78,7 +81,8 @@ export function buildCorner(i: CornerInput, hubPath: string): GroupCornerData | 
     level: levelOf(top.difficulty).label,
     plays: top.play_count,
     playsLabel: `${playsShort(top.play_count)} plays`,
-    avgPct: averagePct(top.total_score_sum, top.total_completions, top.question_count),
+    // The one average rule of the site (lib/quiz/scoring.ts, as the hub cards): a guess-from-clues quiz gives up to 3 points a question. Under 3 runs, none.
+    avgPct: (top.total_completions ?? 0) >= CORNER_AVG_MIN_RUNS ? avgScorePct(top) : null,
   } : null;
   const tiles = waysToPlay(i.ways).map((t): CornerTile => ({
     key: t.key,
