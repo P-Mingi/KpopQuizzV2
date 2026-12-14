@@ -51,6 +51,8 @@ export interface UxPassportProps {
   now: number;
   /** Rendered at the end of the page (moderator tools on /u). */
   footer?: React.ReactNode;
+  /** UX-1 T5: rendered above the tabs (kpopquiz.org's /me: the Community and Leaderboard rows that left the phone bar). */
+  more?: React.ReactNode;
   /** v12 (SYSTEM.md 5.6): an editorial (team) account. Ignored unless isUxV12().
    *  Typed `true` to match PassportProps (build-passport) under exactOptionalPropertyTypes. */
   isTeam?: true;
@@ -264,7 +266,8 @@ export function UxPassport(p: UxPassportProps): React.ReactElement {
       <div className="p10-stats" role="region" aria-label="Stats" tabIndex={0}>
         {stats.map((s) => <div key={s.label}><b className="ux-num">{s.value}</b><span>{s.label}</span></div>)}
       </div>
-      <PassportTabs items={tabs} panels={panels} />
+      {/* UX-1 T5: /me passes the rows above the tabs; without them the tree is the one it was (one child, the tabs). */}
+      {p.more ? <>{p.more}<PassportTabs items={tabs} panels={panels} /></> : <PassportTabs items={tabs} panels={panels} />}
       {p.footer ?? null}
     </UxPage>
   );

@@ -18,14 +18,16 @@ const V11: Array<[string, string | null, string | null]> = [
   ['/quizzes', 'quizzes', 'quizzes'],
   ['/quizzes/popular-this-week', 'quizzes', 'quizzes'],
   ['/q/some-quiz', 'quizzes', 'quizzes'],
-  ['/groups', 'groups', 'quizzes'],
-  ['/bts-quiz', 'groups', 'quizzes'],
-  ['/twice-trivia', 'groups', 'quizzes'],
+  // UX-1 T5 (prototype C): the kpop phone bar has a Groups tab, lit by the directory and the hubs.
+  ['/groups', 'groups', 'groups'],
+  ['/bts-quiz', 'groups', 'groups'],
+  ['/twice-trivia', 'groups', 'groups'],
   ['/blindtest', 'blindtest', 'blindtest'],
   ['/blindtest/ranked', 'blindtest', 'blindtest'],
   ['/blindtest/tiktok-viral', 'blindtest', 'blindtest'],
-  ['/community', 'community', 'community'],
-  ['/leaderboard', 'leaderboard', 'community'],
+  // UX-1 T5: Community left the kpop phone bar; its rows open the You page, so You is lit.
+  ['/community', 'community', 'you'],
+  ['/leaderboard', 'leaderboard', 'you'],
   ['/profile', null, 'you'],
   // KQ-FIX-1 P8: another fan's profile lights no tab (own profile: see "the You tab" below).
   ['/u/someone', null, null],
@@ -66,21 +68,22 @@ describe('nav model, V12 pages', () => {
     expect(activeNav(`${p}?c=abc`, true)).toBe('blindtest');
   });
 
-  it.each(NAME_ALL)('G6 R3: %s lights Groups (top bar) and Quizzes (tab bar)', (p) => {
+  // UX-1 T5: the kpop tab bar has its own Groups tab since prototype C (it was Quizzes).
+  it.each(NAME_ALL)('G6 R3: %s lights Groups (top bar and tab bar)', (p) => {
     expect(activeNav(p, true)).toBe('groups');
-    expect(activeTab(p, true)).toBe('quizzes');
+    expect(activeTab(p, true)).toBe('groups');
   });
 
   it('G6 R3 and G5 R3: the internal routes answer like their pretty URL', () => {
     for (const p of ['/name-all/stray-kids', '/personality/bts']) {
       expect(activeNav(p, true)).toBe('groups');
-      expect(activeTab(p, true)).toBe('quizzes');
+      expect(activeTab(p, true)).toBe('groups');
     }
   });
 
-  it.each(WMA)('G5 R3: %s lights Groups (top bar) and Quizzes (tab bar)', (p) => {
+  it.each(WMA)('G5 R3: %s lights Groups (top bar and tab bar)', (p) => {
     expect(activeNav(p, true)).toBe('groups');
-    expect(activeTab(p, true)).toBe('quizzes');
+    expect(activeTab(p, true)).toBe('groups');
   });
 
   it('G5 R3: the bridge quiz lights Blindtest, not Groups', () => {
@@ -90,13 +93,13 @@ describe('nav model, V12 pages', () => {
 
   it('flag off: every one of these paths answers exactly as v11 does today', () => {
     // v11 has no rule for the landings, Name them all or Which member (no item lit);
-    // the bridge quiz URL ends with -quiz, so the v11 hub rule lights Groups / Quizzes.
+    // the bridge quiz URL ends with -quiz, so the v11 hub rule lights Groups (the Groups tab since UX-1 T5).
     for (const p of [...LANDINGS, ...NAME_ALL, ...WMA, '/name-all/stray-kids', '/personality/bts']) {
       expect(activeNav(p, false), p).toBeNull();
       expect(activeTab(p, false), p).toBeNull();
     }
     expect(activeNav(BRIDGE_PATH, false)).toBe('groups');
-    expect(activeTab(BRIDGE_PATH, false)).toBe('quizzes');
+    expect(activeTab(BRIDGE_PATH, false)).toBe('groups');
   });
 
   it('the default argument is the flag: unset in the test run, so v11 answers', () => {

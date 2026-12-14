@@ -10,7 +10,7 @@ import { isUxV12 } from '@/lib/ux-v12';
 import type { UxIconName } from './icons';
 
 export type NavKey = 'home' | 'quizzes' | 'groups' | 'blindtest' | 'community' | 'leaderboard' | 'cards' | 'daily';
-export type TabKey = 'home' | 'quizzes' | 'blindtest' | 'community' | 'you' | 'cards' | 'daily';
+export type TabKey = 'home' | 'quizzes' | 'groups' | 'blindtest' | 'community' | 'you' | 'cards' | 'daily';
 
 export interface NavItem<K extends string> {
   key: K;
@@ -23,7 +23,8 @@ export const NAV_ITEMS: NavItem<NavKey>[] = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
   { key: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: 'layers' },
   { key: 'groups', label: 'Groups', href: '/groups', icon: 'users' },
-  { key: 'blindtest', label: 'Blindtest', href: '/blindtest', icon: 'music' },
+  // UX-1 T5 (prototype C): "Blind test", two words, in the top bar and the tab bar (the other sites have no blind test item).
+  { key: 'blindtest', label: 'Blind test', href: '/blindtest', icon: 'music' },
   { key: 'community', label: 'Community', href: '/community', icon: 'msg' },
   { key: 'leaderboard', label: 'Leaderboard', href: '/leaderboard', icon: 'trophy' },
 ];
@@ -73,11 +74,12 @@ export function navItemsFor(site: typeof SITE = SITE): NavItem<NavKey>[] {
 }
 
 /**
- * Owner request 2026-11-25 (kpopquiz.org only): Groups is a sub-item of Quizzes and Leaderboard a sub-item of Community, each opening from its parent's
- * toggle in the top bar. Every URL stays; a path of a child lights its parent too (NavGroup in ux-nav-links.tsx). The other sites keep the flat bar of navItemsFor.
- * The phone tab bar already has neither (activeTab lights Quizzes for /groups and Community for /leaderboard), so it is unchanged.
+ * Owner request 2026-11-25 (kpopquiz.org only): Leaderboard is a sub-item of Community, opening from its parent's toggle in the top bar.
+ * Every URL stays; a path of a child lights its parent too (NavGroup in ux-nav-links.tsx). The other sites keep the flat bar of navItemsFor.
+ * UX-1 T5 (prototype C, finding IA2): Groups left the Quizzes menu and is a top-level item again (it was Quizzes' child from 2026-11-25),
+ * like the Groups tab of the phone bar. The owner's decision of 2026-11-25 put it under Quizzes: the prototype asks the owner to confirm.
  */
-export const NAV_CHILDREN: Readonly<Partial<Record<NavKey, readonly NavKey[]>>> = { quizzes: ['groups'], community: ['leaderboard'] };
+export const NAV_CHILDREN: Readonly<Partial<Record<NavKey, readonly NavKey[]>>> = { community: ['leaderboard'] };
 
 export interface NavNode extends NavItem<NavKey> {
   /** The sub-items of the item, in order; empty for an item with none (every item of the other sites). */
@@ -95,7 +97,21 @@ export function navTreeFor(site: typeof SITE = SITE): NavNode[] {
     .map((it) => ({ ...it, children: (NAV_CHILDREN[it.key] ?? []).flatMap((k) => byKey.get(k) ?? []) }));
 }
 
+/**
+ * UX-1 T5 (prototype C, "Groups dans la barre"): the kpopquiz.org phone bar is Home, Quizzes, Groups, Blind test, You. Community left the
+ * bar: on a computer the top bar keeps it (with Leaderboard), on a phone the You page opens with a Community row and a Leaderboard row
+ * (components/profile/ux-v1/you-more-rows.tsx), and activeTab lights You for both.
+ */
 export const TAB_ITEMS: NavItem<TabKey>[] = [
+  { key: 'home', label: 'Home', href: '/', icon: 'home' },
+  { key: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: 'layers' },
+  { key: 'groups', label: 'Groups', href: '/groups', icon: 'users' },
+  { key: 'blindtest', label: 'Blind test', href: '/blindtest', icon: 'music' },
+  { key: 'you', label: 'You', href: '/profile', icon: 'user' },
+];
+
+/** The phone bar of the other sites (anime), as it was before UX-1 T5: their owners decide their own bar. */
+const SHARED_TAB_ITEMS: NavItem<TabKey>[] = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
   { key: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: 'layers' },
   { key: 'blindtest', label: 'Blindtest', href: '/blindtest', icon: 'music' },
@@ -106,7 +122,7 @@ export const TAB_ITEMS: NavItem<TabKey>[] = [
 // Run C1: the mobile tab bar of another site shows only the doors the site has, like the top bar above. On kpop it is TAB_ITEMS
 // itself, the same array, as today. "You" goes to the site's own passport page: /me on anime, /passport on the hub.
 const TAB_FEATURE: Record<TabKey, keyof typeof SITE.features | null> = {
-  home: null, quizzes: 'quizzes', blindtest: 'blindTest', community: 'community', you: null, cards: null, daily: 'dailyGuess',
+  home: null, quizzes: 'quizzes', groups: 'topicHubs', blindtest: 'blindTest', community: 'community', you: null, cards: null, daily: 'dailyGuess',
 };
 const YOU_HREF: Record<'anime' | 'hub', string> = { anime: '/me', hub: '/passport' };
 
@@ -130,7 +146,7 @@ export function tabItemsFor(site: typeof SITE = SITE): NavItem<TabKey>[] {
     return cards ? HUB_TABS_CARDS : HUB_TABS;
   }
   const id = site.id;
-  return TAB_ITEMS
+  return SHARED_TAB_ITEMS
     .map((it) => (it.key === 'you' ? { ...it, href: YOU_HREF[id] } : it))
     .filter((it) => {
       const f = TAB_FEATURE[it.key];
@@ -217,14 +233,19 @@ function isOwnProfile(p: string, own: string | null): boolean {
  */
 export function activeTab(pathname: string, v12: boolean = isUxV12(), member: string = SITE.vocabulary.member, site: typeof SITE = SITE, own: string | null = null): TabKey | null {
   const p = base(pathname);
+  // UX-1 T5: on kpopquiz.org the group pages light Groups, and Community and Leaderboard light You (their rows open the You page).
+  // The other sites keep their bar and its answers (Quizzes, Community); a caller that passes another site's vocabulary asks for
+  // that site's answer (nav-which.test.ts), so the kpop bar also needs the kpop word.
+  const kpop = site.id === 'kpop' && member === site.vocabulary.member;
   if (p === '/') return 'home';
   if (v12) {
     const s = v12Section(p, member);
-    if (s) return s === 'groups' ? 'quizzes' : 'blindtest';
+    if (s) return s === 'groups' ? (kpop ? 'groups' : 'quizzes') : 'blindtest';
   }
+  if (kpop && (under(p, '/groups') || under(p, '/group') || isHub(p))) return 'groups';
   if (under(p, '/quizzes') || under(p, '/q') || under(p, '/groups') || under(p, '/group') || isHub(p)) return 'quizzes';
   if (under(p, '/blindtest') || under(p, '/g')) return 'blindtest';
-  if (under(p, '/community') || under(p, '/leaderboard')) return 'community';
+  if (under(p, '/community') || under(p, '/leaderboard')) return kpop ? 'you' : 'community';
   if (under(p, '/kpopcards') || under(p, '/cards')) return 'cards';
   if (site.id === 'hub' && isDaily(p)) return 'daily';
   if (under(p, '/u')) return isOwnProfile(p, own) ? 'you' : null;

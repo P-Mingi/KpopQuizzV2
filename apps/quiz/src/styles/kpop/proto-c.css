@@ -2,7 +2,7 @@
    "Après"), read with getComputedStyle. Imported by the pages of lot C only (search first); the UX sheet is linked by every page, so a
    rule added there would change all of them. Every rule sits under .kq-c, which carries the prototype's colours as local properties.
    Kept against a kit token (a0.css): the filled button is #C43565 (the prototype's --pink) where the kit fills with --ux-pink-fill
-   #D13A6E (a0.css:37); the card line is #ECE7E1 where the kit's --ux-line is #ECE8E3 (a0.css:35). Dark: the kit's dark tokens. */
+   #D13A6E (a0.css:38); the card line is #ECE7E1 where the kit's --ux-line is #ECE8E3 (a0.css:35). Dark: the kit's dark tokens. */
 
 html.ux-v1 .kq-c {
   --c-ink: #1F1B17; --c-ink-2: #3A342E; --c-ink-3: #4A453F; --c-muted: #6B655E; --c-chev: #B5ADA5;
@@ -91,3 +91,61 @@ html.ux-v1 .kq-c .kqc-fold > summary b { color: var(--c-pink); }
 html.ux-v1 .kq-c .kqc-fold .kqc-hide, html.ux-v1 .kq-c .kqc-fold[open] .kqc-show { display: none; }
 html.ux-v1 .kq-c .kqc-fold[open] .kqc-hide { display: inline; }
 html.ux-v1 .kq-c .kqc-fold-body { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+/* ---------- T5: /groups ("Find a group", the generation chips, Most played) and the You page rows ---------- */
+/* The header keeps the kit's page header on a computer; on a phone it takes the prototype's values (26 px 800 H1, 14.5 px lead). */
+@media (max-width: 640px) {
+  html.ux-v1 .kq-c.p3-groups .ux-ph h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
+}
+html.ux-v1 .kq-c .ux-ph .kqc-glead { font-size: 14.5px; line-height: 1.55; color: var(--c-ink-3); }
+html.ux-v1 .kq-c .ux-ph .kqc-genlink { margin: 8px 0 14px; }
+html.ux-v1 .kq-c .kqc-genlink a { color: var(--c-pink); font-weight: 600; }
+html.ux-v1 .kq-c .kqc-genlink a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The field keeps .p3-filter (the A6 focus outline of a0.css) with the prototype's .field.h44: 44 px, white, #E5E0DA, radius 14. */
+html.ux-v1 .kq-c .p3-filter.kqc-field { min-height: 44px; height: 44px; margin-top: 0; gap: 10px; padding: 0 14px; border: 1px solid var(--c-line-2); border-radius: 14px; background: var(--c-card); }
+html.ux-v1 .kq-c .p3-filter.kqc-field:hover { border-color: var(--c-line-2); }
+html.ux-v1 .kq-c .p3-filter.kqc-field:focus-within { border-color: var(--ux-pink-fill); }
+html.ux-v1 .kq-c .kqc-field .kqc-field-ico { color: var(--c-muted); }
+html.ux-v1 .kq-c .kqc-field .p3-filter-in { height: 42px; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-field .p3-filter-in::placeholder { color: #8C857C; }
+html.ux-v1 .kq-c .kqc-field .p3-filter-in::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+html.ux-v1 .kq-c .kqc-field-x { display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--c-muted); cursor: pointer; flex: none; }
+html.ux-v1 .kq-c .kqc-field-x:hover { color: var(--c-ink); }
+
+/* .chips.scroll.h36, 12 px under the field: one line that scrolls sideways to the screen's edges. */
+html.ux-v1 .kq-c .kqc-chips.kqc-scroll { flex-wrap: nowrap; overflow-x: auto; margin: 12px -16px 0; padding: 2px 16px 4px; scrollbar-width: none; }
+html.ux-v1 .kq-c .kqc-chips.kqc-scroll::-webkit-scrollbar { display: none; }
+html.ux-v1 .kq-c .kqc-chips.kqc-h36 .kqc-chip { height: 36px; }
+@media (min-width: 641px) {
+  html.ux-v1 .kq-c .kqc-chips.kqc-scroll { margin: 12px 0 0; padding: 2px 0 4px; }
+}
+
+html.ux-v1 .kq-c .kqc-found-n { margin: 14px 2px 8px; }
+html.ux-v1 .kq-c .kqc-found-clear { margin-top: 14px; }
+html.ux-v1 .kq-c .kqc-found .ux-empty { margin-top: 0; }
+html.ux-v1 .kq-c .kqc-row .kqc-av.p3-gav { background: #EAE7E1; color: var(--c-ink); font-size: 14px; font-weight: 700; }
+html.ux-v1 .kq-c a.kqc-row:hover .kqc-t1 { color: var(--c-pink); }
+html.ux-v1.dark .kq-c .kqc-row .kqc-av.p3-gav, .ux-theme-dark .kq-c .kqc-row .kqc-av.p3-gav { background: var(--c-av); }
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) .kq-c .kqc-row .kqc-av.p3-gav { background: var(--c-av); }
+}
+
+/* .sec-h (22 px over, 12 under; h2 20 px 700 with the pink bolt) and .circles (92 px columns, 84 px photos, 14 px apart). */
+html.ux-v1 .kq-c .kqc-sech { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 12px; }
+html.ux-v1 .kq-c .kqc-sech h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: normal; white-space: nowrap; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-sech h2 .kq-ic { color: var(--c-pink); }
+html.ux-v1 .kq-c .kqc-circles { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+html.ux-v1 .kq-c .kqc-circles::-webkit-scrollbar { display: none; }
+html.ux-v1 .kq-c .kqc-circ { flex: none; width: 92px; text-align: center; font-size: 14px; font-weight: 500; line-height: normal; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-circ .p3-gav { margin: 0 auto 6px; font-size: 20px; }
+html.ux-v1 .kq-c .kqc-circ-n { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ux-v1 .kq-c .kqc-circ small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--c-muted); }
+html.ux-v1 .kq-c .kqc-circ:hover .kqc-circ-n { color: var(--c-pink); }
+
+/* The You page rows (T5, T9): "More", then Community and Leaderboard, a pink-soft disc with the pink icon. Phones and tablets. */
+html.ux-v1 .kqc-youmore { display: none; }
+@media (max-width: 900px) {
+  html.ux-v1 .kqc-youmore { display: block; margin: 8px 0 4px; }
+}
+html.ux-v1 .kq-c .kqc-av.kqc-av-pink { background: var(--c-pink-soft); color: var(--c-pink); }

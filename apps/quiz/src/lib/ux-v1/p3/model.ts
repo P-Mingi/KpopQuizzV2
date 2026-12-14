@@ -76,6 +76,9 @@ export interface IndexGroup {
   plays: number;
   /** The group's credited Commons photo (groupPhotoUrl) when it has one, else null (initials). */
   photo: string | null;
+  /** UX-1 T5: its recorded generation ("3rd Gen", knownGeneration of groups.generation), the one the directory counts; null when
+   *  none is recorded. Optional: the reads cached before T5 carry none. */
+  generation?: string | null;
 }
 
 /** The /groups directory numbers (today's intro and generation line). */

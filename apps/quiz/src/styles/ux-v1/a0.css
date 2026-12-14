@@ -243,6 +243,26 @@ button.ux-lnk { background: none; padding: 0; border: 0; cursor: pointer; font-f
 .ux-links .ux-nd-m a[aria-current="page"] { background: var(--ux-pink-fill); color: var(--ux-on-accent); font-weight: 600; }
 .ux-links .ux-nd-m a .ux-ico { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .ux-nd-m, .ux-nd-t .ux-ico { transition: none; } }
+/* UX-1 T5 (prototype C, kpopquiz.org only: ux-nav-links.tsx adds .kq-links-c): Home, Quizzes, Groups, Blind test, Community as
+   .d-link: 32 px pills, 11 px sides, a 14 px muted icon 5 px from the label, 25.6 px between two pills. Kept against kit tokens: the labels are #3A342E (the
+   kit's links are --ux-muted #6B655E, a0.css:37) and the current item is --ux-pink-soft with --ux-pink-ink 600 text (the kit fills
+   it with --ux-pink-fill #D13A6E and white, a0.css:224). Dark: the kit's colours for the labels. */
+.ux-links.kq-links-c .ux-lsp { flex-basis: 25.6px; } /* the prototype's 1.6em between two items, shrinking like the kit's 8 px */
+.ux-links.kq-links-c a { gap: 5px; height: 32px; padding: 0 11px; color: #3A342E; }
+.ux-links.kq-links-c a .ux-ico { width: 14px; height: 14px; color: var(--ux-muted); }
+.ux-links.kq-links-c a:hover { color: var(--ux-ink); }
+.ux-links.kq-links-c a[aria-current="page"], .ux-links.kq-links-c a[aria-current="page"]:hover { background: var(--ux-pink-soft); color: var(--ux-pink-ink); }
+.ux-links.kq-links-c a[aria-current="page"] .ux-ico { color: var(--ux-pink-ink); }
+.ux-links.kq-links-c .ux-nd, .ux-links.kq-links-c .ux-nd-t { height: 32px; }
+.ux-links.kq-links-c .ux-nd > a, .ux-links.kq-links-c .ux-nd > a:hover { background: transparent; }
+.ux-links.kq-links-c .ux-nd:has(> a[aria-current]) { background: var(--ux-pink-soft); }
+.ux-links.kq-links-c .ux-nd > a[aria-current], .ux-links.kq-links-c .ux-nd:has(> a[aria-current]) .ux-nd-t { color: var(--ux-pink-ink); }
+.ux-links.kq-links-c .ux-nd-m a { height: 40px; padding: 0 12px; color: var(--ux-ink); }
+.ux-links.kq-links-c .ux-nd-m a[aria-current="page"] { background: var(--ux-pink-soft); color: var(--ux-pink-ink); }
+html.ux-v1.dark .ux-links.kq-links-c a:not([aria-current]), .ux-theme-dark .ux-links.kq-links-c a:not([aria-current]) { color: var(--ux-muted); }
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) .ux-links.kq-links-c a:not([aria-current]) { color: var(--ux-muted); }
+}
 .ux-nav-r { margin-left: auto; display: flex; align-items: center; gap: 4px; position: relative; }
 .ux-sbtn { width: 40px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--ux-muted); transition: background .15s; }
 .ux-sbtn:hover { background: var(--ux-surface); }
@@ -321,6 +341,19 @@ button.ux-lnk { background: none; padding: 0; border: 0; cursor: pointer; font-f
 .ux-tab[aria-current="page"] { color: var(--ux-pink-ink); font-weight: 600; }
 .ux-tab[aria-current="page"] .ux-tpill { background: var(--ux-pink-soft); }
 .ux-tab[aria-current="page"] .ux-ico { color: var(--ux-pink-ink); }
+/* UX-1 T5 (prototype C, kpopquiz.org only: ux-tab-bar.tsx adds .kq-tabbar-c there): five equal columns for Home, Quizzes, Groups,
+   Blind test, You; 11.5 px labels so "Blind test" fits a 66 px column; a 50 x 28 pill and the prototype's 21 px icons. Kept against a
+   kit token: the labels are #3A342E (the kit draws tabs in --ux-muted #6B655E, a0.css:37). The glass ground and the hairline stay
+   the kit's (the prototype draws #fff and #ECE7E1). */
+.ux-tabbar.kq-tabbar-c .ux-tabbar-in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: auto; padding: 6px 2px 12px; }
+.ux-tabbar.kq-tabbar-c .ux-tab { gap: 3px; font-size: 11.5px; line-height: normal; color: #3A342E; white-space: nowrap; }
+.ux-tabbar.kq-tabbar-c .ux-tpill { width: 50px; height: 28px; }
+.ux-tabbar.kq-tabbar-c .ux-tab .ux-ico { width: 21px; height: 21px; }
+.ux-tabbar.kq-tabbar-c .ux-tab[aria-current="page"] { color: var(--ux-pink-ink); }
+html.ux-v1.dark .ux-tabbar.kq-tabbar-c .ux-tab:not([aria-current="page"]), .ux-theme-dark .ux-tabbar.kq-tabbar-c .ux-tab:not([aria-current="page"]) { color: var(--ux-muted); }
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) .ux-tabbar.kq-tabbar-c .ux-tab:not([aria-current="page"]) { color: var(--ux-muted); }
+}
 
 /* ---------- section header, page header, crumbs ---------- */
 /* UX-1 P1-sec-h (prototype 0, P1): the header never wraps; the title keeps one line (ellipsis), the link keeps its width */

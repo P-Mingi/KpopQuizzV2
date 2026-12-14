@@ -36,7 +36,8 @@ describe('Which character are you, anime', () => {
 describe('Which member are you, kpop is unchanged', () => {
   it('lights Groups, and the character page lights nothing on kpop', () => {
     expect(activeNav('/which-bts-member-are-you', true, KPOP)).toBe('groups');
-    expect(activeTab('/which-bts-member-are-you', true, KPOP)).toBe('quizzes');
+    // UX-1 T5: the kpop tab bar has its own Groups tab since prototype C (it was Quizzes).
+    expect(activeTab('/which-bts-member-are-you', true, KPOP)).toBe('groups');
     expect(activeNav('/which-bts-character-are-you', true, KPOP)).toBeNull();
     expect(activeTab('/which-bts-character-are-you', true, KPOP)).toBeNull();
   });

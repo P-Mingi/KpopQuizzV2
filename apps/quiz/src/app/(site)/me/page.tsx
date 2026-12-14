@@ -19,6 +19,8 @@ import { SpaceMembershipsCard } from '@/components/verse/space-memberships-card'
 import { ContributionGraph } from '@/components/verse/contribution-graph';
 import { BadgeShelf } from '@/components/profile/badge-shelf';
 import { loadCollectionKpop } from '@/lib/cards-bridge/collection';
+import { SITE_ID } from '@/lib/site/registry';
+import { YouMoreRows } from '@/components/profile/ux-v1/you-more-rows';
 
 import type { Metadata } from 'next';
 import type { BadgeDefinition } from '@/lib/db/types';
@@ -41,7 +43,8 @@ export default async function MyPassportPage(): Promise<React.ReactElement> {
     // returns before anything else runs. Flag off: the same redirect as always.
     if (UX_V1) {
       const { UxPassportGuest } = await import('@/components/profile/ux-v1/passport-guest');
-      return <UxPassportGuest />;
+      // UX-1 T5: Community and Leaderboard left the kpopquiz.org phone bar; the You page carries them.
+      return <UxPassportGuest more={SITE_ID === 'kpop' ? <YouMoreRows /> : null} />;
     }
     redirect('/login');
   }
@@ -191,7 +194,9 @@ export default async function MyPassportPage(): Promise<React.ReactElement> {
     // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default; review 1 finding 7): the Collection section, in the passport's footer
     // slot. Null while off: the element is today's.
     const uxCollection = await loadCollectionKpop(user.id);
-    return uxCollection ? <UxPassport {...props} footer={uxCollection} /> : <UxPassport {...props} />;
+    // UX-1 T5: Community and Leaderboard left the kpopquiz.org phone bar; the You page carries them above the tabs.
+    const more = SITE_ID === 'kpop' ? <YouMoreRows /> : null;
+    return uxCollection ? <UxPassport {...props} more={more} footer={uxCollection} /> : <UxPassport {...props} more={more} />;
   }
 
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): the Collection section. Null while off: the tree below is today's.
