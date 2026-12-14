@@ -28,10 +28,17 @@
 .p4-author b, .p4-author a.p4-handle { color: var(--ux-ink); font-weight: 600; }
 .p4-author a.p4-handle:hover { color: var(--ux-pink-ink); }
 .p4-author .ux-lnk { font-size: 14px; }
+/* UX-1 Q14 (prototype D, A4 and MO11): Follow is a 32 px outline pill, #C43565 on #F2CFDB, 14 px plus; its ::before
+   widens the touch zone to 44 px without moving the row. */
+.p4-follow { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border: 1px solid var(--ux-pink-line); border-radius: 999px; background: none; color: var(--ux-pink-ink); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.p4-follow::before { content: ""; position: absolute; inset: -6px -4px; }
+.p4-follow .ux-ico { width: 14px; height: 14px; stroke-width: 2; }
+.p4-follow:disabled { cursor: progress; }
 .p4-act { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
 .p4-act .ux-ib { width: 48px; height: 48px; }
 .p4-timerline { font-size: 14px; line-height: 1.6; color: var(--ux-muted); margin-top: 14px; min-height: 22px; }
-.p4-timerline .ux-lnk { font-size: 14px; }
+/* UX-1 Q14: "Play without a timer" keeps its text size, its touch zone is 44 px tall. */
+.p4-timerline .ux-lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 500; vertical-align: middle; }
 
 .p4-hof-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
 .p4-hof-h small { font-size: 14px; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
@@ -91,10 +98,12 @@
 .p4-madeby .ux-ava { width: 40px; height: 40px; }
 .p4-madeby b, .p4-madeby a.p4-handle { color: var(--ux-ink); font-size: 15px; font-weight: 600; }
 .p4-madeby a.p4-handle:hover { color: var(--ux-pink-ink); }
-.p4-madeby-acts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.p4-report { display: inline-flex; align-items: center; gap: 6px; color: var(--ux-muted); font-size: 14px; font-weight: 500; }
+.p4-madeby-acts { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
+/* UX-1 Q14: "Embed this quiz" and "Report this quiz" keep their text, their touch zone is 44 px tall. */
+.p4-report { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; color: var(--ux-muted); font-size: 14px; font-weight: 500; }
 .p4-report:hover { color: var(--ux-ink); }
 .p4-report .ux-ico { width: 16px; height: 16px; }
+.p4-madeby-acts .p4-report { font-weight: 400; }
 .p4-owner:empty { display: none; }
 .p4-owner { margin-top: 16px; }
 

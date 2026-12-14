@@ -63,6 +63,8 @@ export const UX_ICONS = {
   "note": ['0 0 24 24', '<path d="M6 3.5h8.5L19 8v12.5H6V3.5Z"/><path d="M14 3.5V8.5h5M9 12.5h6M9 16h6"/>'],
   "blog": ['0 0 24 24', '<path d="M5 4h14v16H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'],
   "debate": ['0 0 24 24', '<path d="M4 6.5h9M4 12h16M4 17.5h6"/>'],
+  // UX-1 (prototype D, Q14): the "Embed this quiz" code brackets.
+  "code": ['0 0 24 24', '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'],
   // UX-1 (prototype D, Q13): the headphones of the blind test's sound line.
   "headphones": ['0 0 24 24', '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'],
 } as const satisfies Record<string, readonly [string, string]>;
