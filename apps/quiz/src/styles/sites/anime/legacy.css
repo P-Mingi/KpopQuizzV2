@@ -60,6 +60,7 @@ html.ux-v1[data-site="anime"] .tlcta-face.gp-b { background: linear-gradient(135
 html.ux-v1[data-site="anime"] .gm-card:hover { box-shadow: 0 8px 24px rgba(232,123,69,.08), 0 2px 8px rgba(0,0,0,.05); }
 html.ux-v1[data-site="anime"] .trend-card:hover { box-shadow: 0 8px 24px rgba(232,123,69,.08), 0 2px 8px rgba(0,0,0,.05); }
 html.ux-v1[data-site="anime"] .si-progress > span { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #E77E4A)); }
+html.ux-v1[data-site="anime"] .kq-search-form:focus-within { outline: 2px solid var(--ux-pink-fill, #D16C3A); }
 html.ux-v1[data-site="anime"] .nw-card:hover { box-shadow: 0 2px 12px rgba(232,123,69,0.08); }
 html.ux-v1[data-site="anime"] .nw-pill { background: rgba(232,123,69,0.07); }
 html.ux-v1[data-site="anime"] .nw-pill { border: 1px solid rgba(232,123,69,0.12); }
