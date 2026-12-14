@@ -37,13 +37,15 @@ const TOPICS_HREF = IS_KPOP ? '/groups' : '/series';
  * fail-soft (safeFetch): a failing read hides its section (min-gate), never the page,
  * and such a render is never kept in the page cache (render-health.ts, C3-003).
  */
-export async function UxHome({ head, afterHeader, foot }: {
+export async function UxHome({ head, afterHeader, afterTrending, foot }: {
   head?: React.ReactNode;
   /** SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (before the generations link on kpop). Absent: the tree as it was. */
   foot?: React.ReactNode;
   /** A block right under the header, before the quiz of the day: the OtakuQuiz home passes its Surprise me there (TWINS row 1, A8),
    *  the kpopquiz.org home its own (CR-015). */
   afterHeader?: React.ReactNode;
+  /** UX-2 F (kpopquiz.org): the Surprise me block, under Trending (a button in its header from 1100 px, "Not sure?" under the rail on a phone). Kpop only. */
+  afterTrending?: React.ReactNode;
 }): Promise<React.ReactElement> {
   const now = new Date();
   const health = new RenderHealth();
@@ -127,8 +129,13 @@ export async function UxHome({ head, afterHeader, foot }: {
       ) : null}
 
       {lists.trending.length > 0 ? (
-        <section className="ux-sec ux-sec-lg p1-trend-sec" aria-labelledby="p1-trend-h">
-          <SectionHeader id="p1-trend-h" icon="flame" title="Trending this week" action={{ href: '/quizzes/popular-this-week', label: 'See all' }} />
+        <section className={IS_KPOP ? 'ux-sec ux-sec-lg p1-trend-sec kqh-trend' : 'ux-sec ux-sec-lg p1-trend-sec'} aria-labelledby="p1-trend-h">
+          {IS_KPOP ? (
+            <div className="kqh-th">
+              <h2 id="p1-trend-h"><Icon name="flame" className="ux-si" />Trending this week</h2>
+              <Link className="kqh-tall" href="/quizzes/popular-this-week">See all</Link>
+            </div>
+          ) : <SectionHeader id="p1-trend-h" icon="flame" title="Trending this week" action={{ href: '/quizzes/popular-this-week', label: 'See all' }} />}
           {/* Six cards as the live home (four in view at 1440 as the prototype, the
               rest in the same scrolling row, like the groups rail). v12: eight, in two
               rows of four (styles/ux-v12/home.css). On the anime build (the SERIES_ART slot is
@@ -136,9 +143,10 @@ export async function UxHome({ head, afterHeader, foot }: {
               card (the O2 sheet of the anime site, owner 2026-10-29); kpop renders what it did. */}
           <div className={SERIES_ART.dress ? 'p1-trend anime-o2-trend' : 'p1-trend'}>
             <UxQuizGrid>
-              {lists.trending.map((q) => <UxQuizCard key={q.id} quiz={q} />)}
+              {lists.trending.map((q, i) => (IS_KPOP ? <UxQuizCard key={q.id} quiz={q} rank={i + 1} groupTag /> : <UxQuizCard key={q.id} quiz={q} />))}
             </UxQuizGrid>
           </div>
+          {IS_KPOP && afterTrending ? <div className="kqh-tsur">{afterTrending}</div> : null}
         </section>
       ) : null}
 

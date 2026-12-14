@@ -301,7 +301,7 @@ export default function HomePage(): React.ReactElement {
             </Suspense>
           </>
         )}
-        afterHeader={<KpopHomeSurprise />}
+        afterTrending={<KpopHomeSurprise />}
         // SEO-2B (A4-15, A6-07, B4-04): the answer block of the home, at its foot (components/home/ux-v1/home-answer.tsx).
         foot={<HomeAnswer />}
       />
