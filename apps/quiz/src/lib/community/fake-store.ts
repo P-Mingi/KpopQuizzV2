@@ -3048,13 +3048,15 @@ export class FakeCommunity {
   /** AUTOMOD-1 piece 4: a refused text that must reach a human. One P0 queue row (source filter), under legal hold, with the p0 alert. */
   rpc_cm_automod_escalate(a: RpcArgs<'cm_automod_escalate'>): RpcResult<'cm_automod_escalate'> {
     this.must(this.profiles.get(a.p_author), 'not_found');
+    // As AM01: a filter category and a REPORT reason (never a rule id), else body_invalid.
+    if (!FILTER_CATEGORIES.includes(a.p_category as never) || !REPORT_REASONS.includes(a.p_reason)) throw this.err('body_invalid');
     const id = this.next('reports');
     this.reports.push({
-      id, site_id: a.p_site, space_id: a.p_space ?? null, target_type: 'member', target_id: a.p_author, target_author: a.p_author, snapshot: { ...a.p_snapshot, kind: 'filter_block', surface: a.p_surface, reason: a.p_reason },
-      reporter_id: null, notifier: null, reason: 'minor_risk', details: null, priority: 0, status: 'open', is_notice: false, source: 'filter', filter_category: a.p_category,
+      id, site_id: a.p_site, space_id: a.p_space ?? null, target_type: 'member', target_id: a.p_author, target_author: a.p_author, snapshot: { kind: 'escalation', surface: a.p_surface, ...a.p_snapshot },
+      reporter_id: null, notifier: null, reason: a.p_reason, details: null, priority: 0, status: 'open', is_notice: false, source: 'filter', filter_category: a.p_category,
       ip_hash: null, assigned_to: null, resolved_by: null, resolved_at: null, action_id: null, legal_hold: true, created_at: this.iso(),
     });
-    return { report_id: id };
+    return { report_id: id, effects: { alerts: [{ kind: 'p0', space_id: a.p_space ?? null, ref: `report:${id}` }] } };
   }
 
   rpc_cm_automod_rule_set(a: RpcArgs<'cm_automod_rule_set'>): RpcResult<'cm_automod_rule_set'> {
@@ -3065,7 +3067,7 @@ export class FakeCommunity {
     const row = { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null, updated_by: a.p_actor, updated_at: this.iso() };
     if (i >= 0) this.automodRules[i] = row; else this.automodRules.push(row);
     this.audit({ actor: a.p_actor, role: this.actorRole(null, a.p_actor), site: 'kpop', space: null, action: 'filter_update', targetType: 'filter', targetId: `automod:${a.p_id}`, bundle: this.next('bundles'), detail: { mode: a.p_mode } });
-    return { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null };
+    return { ok: true, rule: { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null, updated_at: row.updated_at } };
   }
 
   rpc_cm_automod_overview(a: RpcArgs<'cm_automod_overview'>): RpcResult<'cm_automod_overview'> {
@@ -3087,9 +3089,10 @@ export class FakeCommunity {
   /** The purge of the journal: 730 days, never a row under legal hold. */
   rpc_cm_automod_purge(): RpcResult<'cm_automod_purge'> {
     const keep = this.automodDecisions.filter((d) => d.legal_hold || this.ms - this.t(d.at) < 730 * DAY);
-    const purged = this.automodDecisions.length - keep.length;
+    const deleted = this.automodDecisions.length - keep.length;
     this.automodDecisions.splice(0, this.automodDecisions.length, ...keep);
-    return { purged };
+    const kept_legal_hold = keep.filter((d) => d.legal_hold && this.ms - this.t(d.at) >= 730 * DAY).length;
+    return { deleted, kept_legal_hold };
   }
 
   rpc_cm_filter_list(a: RpcArgs<'cm_filter_list'>): RpcResult<'cm_filter_list'> {

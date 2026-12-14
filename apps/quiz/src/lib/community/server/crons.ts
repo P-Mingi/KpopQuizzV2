@@ -65,7 +65,7 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
   // AUTOMOD-1: the decision log keeps 730 days unless a legal hold. A failure here (the SQL not applied yet) never fails the day's job.
   let automodPurged: number | null = null;
   try {
-    automodPurged = (await cmService().call('cm_automod_purge', {})).purged;
+    automodPurged = (await cmService().call('cm_automod_purge', {})).deleted;
   } catch (e) {
     console.error('community-daily: cm_automod_purge failed', e instanceof Error ? e.message : String(e));
   }

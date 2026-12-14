@@ -34,7 +34,7 @@ describe('rules overview and mode switch', () => {
   it('switches a rule to shadow and back, and the overview shows it', async () => {
     const id = RULES[0]!.id;
     const a = await go('POST', 'automod/rules', { id, mode: 'shadow', note: 'watch first' });
-    expect([a.status, a.body.rule]).toEqual([200, { id, mode: 'shadow', note: 'watch first' }]);
+    expect([a.status, a.body.rule]).toEqual([200, { id, mode: 'shadow', note: 'watch first', updated_at: expect.any(String) }]);
     expect((await go('GET', 'automod')).body.rules.find((x: { id: string }) => x.id === id)).toMatchObject({ mode: 'shadow' });
     expect((await go('POST', 'automod/rules', { id, mode: 'on' })).body.rule.mode).toBe('on');
   });

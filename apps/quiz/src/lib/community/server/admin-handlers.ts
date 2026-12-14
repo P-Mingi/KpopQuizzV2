@@ -227,7 +227,7 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         if (!x || !ruleDef(x.id)) return bad();
         const r = await svc.call('cm_automod_rule_set', { p_actor: actor, p_id: x.id, p_mode: x.mode, p_note: x.note ?? null });
         dropFilterCache();
-        return json({ rule: r });
+        return json({ rule: r.rule });
       }
       case 'POST links':
       case 'DELETE links': {

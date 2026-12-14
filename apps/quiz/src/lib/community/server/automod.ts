@@ -9,11 +9,12 @@
 import { ENGINE_VERSION, ruleDef } from '../filters/rules';
 
 import { afterAnswer } from './after';
+import { applyEffects } from './notify';
 import { cmService } from './rpc';
 
 import type { AutomodDecisionIn, AutomodRuleRef, AutomodSurface, Id, Uuid } from '../contract.types';
 import type { FilterHit, FilterResult } from '../filters/types';
-import type { FilterCategory, SiteId } from '../types';
+import type { FilterCategory, ReportReason, SiteId } from '../types';
 
 export interface DecisionTarget { type: 'message' | 'post' | 'comment' | 'profile'; id: string | number }
 
@@ -25,6 +26,15 @@ export interface DecisionInfo {
   night: boolean;
   target?: DecisionTarget | null;
 }
+
+/**
+ * MOD11: the report reason of each filter category, as `cm_filter_report` maps it (AM01-automod.sql). `cm_automod_escalate` takes a report
+ * reason, never a rule id: the rule that escalated (`grooming_contact`) goes in the snapshot.
+ */
+export const FILTER_REPORT_REASON: Readonly<Record<FilterCategory, ReportReason>> = {
+  private_life: 'private_life', sasaeng: 'sasaeng', contact: 'other', self_harm: 'self_harm', lyrics: 'lyrics', spam: 'spam',
+  abuse: 'insult', sexual_idol: 'sexual', grooming: 'minor_risk', doxxing: 'private_life', scam: 'spam', rumour: 'other',
+};
 
 const EFFECT = { block: 'blocked', hold: 'held', flag: 'flagged', care: 'care' } as const;
 const MAX_SPANS = 20;
@@ -81,10 +91,13 @@ export async function escalateBlock(r: FilterResult, o: { site: SiteId; spaceId:
   const e = r.escalate;
   if (!e) return false;
   try {
-    await cmService().call('cm_automod_escalate', {
-      p_site: o.site, p_space: o.spaceId, p_author: o.authorId, p_category: e.category as FilterCategory, p_reason: e.reason, p_surface: o.surface,
-      p_snapshot: { text: o.text, recent_texts: [...(o.recentTexts ?? [])], surface: o.surface },
+    const category = e.category as FilterCategory;
+    const res = await cmService().call('cm_automod_escalate', {
+      p_site: o.site, p_space: o.spaceId, p_author: o.authorId, p_category: category, p_reason: FILTER_REPORT_REASON[category] ?? 'other', p_surface: o.surface,
+      p_snapshot: { text: o.text, recent_texts: [...(o.recentTexts ?? [])], surface: o.surface, rule: e.reason },
     });
+    // The P0 alert to the owner and the on-call staff (effects.alerts). A failed send never changes the answer to the fan.
+    await applyEffects(res.effects);
     return true;
   } catch (err) {
     console.error('automod: the escalation could not be filed', (err as { code?: string })?.code ?? 'error');

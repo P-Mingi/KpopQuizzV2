@@ -593,10 +593,10 @@ export interface CmRpcMap {
   cm_filter_list: { args: ArgActor; result: { terms: CmFilterTermRow[]; links: CmLinkAllowRow[] } };
   // ---- AUTOMOD-1 (piece 1 the journal, piece 4 the escalation, the console switch and its read)
   cm_automod_log: { args: { p_rows: AutomodDecisionIn[] }; result: number };
-  cm_automod_escalate: { args: { p_site: SiteId; p_space?: Id | null; p_author: Uuid; p_category: FilterCategory; p_reason: string; p_surface: AutomodSurface; p_snapshot: JsonObject }; result: { report_id: Id } };
-  cm_automod_rule_set: { args: Svc<{ p_id: string; p_mode: AutomodMode; p_note?: string | null }>; result: { id: string; mode: AutomodMode; note: string | null } };
+  cm_automod_escalate: { args: { p_site: SiteId; p_space?: Id | null; p_author: Uuid; p_category: FilterCategory; p_reason: ReportReason; p_surface: AutomodSurface; p_snapshot: JsonObject }; result: { report_id: Id; effects: CmEffects } };
+  cm_automod_rule_set: { args: Svc<{ p_id: string; p_mode: AutomodMode; p_note?: string | null }>; result: { ok: true; rule: { id: string; mode: AutomodMode; note: string | null; updated_at: Iso } } };
   cm_automod_overview: { args: ArgActor; result: AutomodOverview };
-  cm_automod_purge: { args: Record<string, never>; result: { purged: number } };
+  cm_automod_purge: { args: Record<string, never>; result: { deleted: number; kept_legal_hold: number } };
   // ---- reads for signed-in viewers (auth.uid(); the first argument of the typed caller is the viewer)
   cm_viewer_state: { args: { p_site: SiteId }; result: CmViewerState };
   /** The Realtime policy function (`cm_topic_ok`): a topic a user may join. */
