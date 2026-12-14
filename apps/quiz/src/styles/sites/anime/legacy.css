@@ -46,6 +46,7 @@ html.ux-v1[data-site="anime"] .trivia-fact-card:hover { box-shadow: 0 8px 24px r
 html.ux-v1[data-site="anime"] .trivia-hub-card:hover { box-shadow: 0 8px 24px rgba(232,123,69,0.10), 0 2px 8px rgba(0,0,0,0.06); }
 html.ux-v1[data-site="anime"] .trivia-entry:hover { box-shadow: 0 8px 24px rgba(232,123,69,0.10), 0 2px 8px rgba(0,0,0,0.06); }
 html.ux-v1[data-site="anime"] .brand-panel { background: linear-gradient(150deg, #CE6D3D 0%, #B55F34 60%, #7C1D3F 100%); }
+html.ux-v1[data-site="anime"] .auth-same .ux-ico { color: var(--ux-pink-ink, #C46535); }
 html.ux-v1[data-site="anime"] .auth-inp:focus { box-shadow: 0 0 0 3px rgba(232,123,69,.12); }
 html.ux-v1[data-site="anime"] .opt:hover:not(.locked) { box-shadow: 0 10px 28px rgba(232,123,69,.12); }
 html.ux-v1[data-site="anime"] .ranking-index-card:hover { box-shadow: 0 8px 24px rgba(232,123,69,0.10), 0 2px 8px rgba(0,0,0,0.06); }

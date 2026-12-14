@@ -232,7 +232,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       <div className="p4-xpline" data-testid="p4-xpline">
         {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
           extras.saved || claimed ? (
-            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>+{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your passport</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
+            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>+{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your account</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
           ) : (
             // UX-1 W15 (prototype D): the failed save says so and offers Retry (32 px, 44 px touch area)
             <>
