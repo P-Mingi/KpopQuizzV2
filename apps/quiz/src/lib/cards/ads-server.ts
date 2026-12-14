@@ -2,9 +2,7 @@
 // The pages of lane U call it and pass the result to the ad components as a prop. Off or unconfigured: `enabled: false` and nothing is rendered.
 import { headers } from 'next/headers';
 
-import { communityOn } from '@/lib/community/flags';
 import { SITE_ID } from '@/lib/site/registry';
-import { createServerClient } from '@/lib/supabase/server';
 
 import { adsContext } from './ads';
 import { sessionUserId } from './api';
@@ -13,28 +11,12 @@ import { adsOffFor } from './ads-exclude';
 import type { AdsContext } from './ads';
 
 /**
- * Does the site KNOW this player is under 18? Without the community the site holds no age of any player (no birth date, no age question at sign-up), so
- * nobody is a known minor: false, and NO database call, so production is unchanged while NET_COMMUNITY is off.
- * With NET_COMMUNITY on, the community asks for a month and year of birth when someone joins and keeps only a private age band in cm_profiles (C01-core.sql:
- * 'u13', '13_14', '15_17', '18p'). The signed-in player's own row is read with their own session (policy cm_profiles_select_own); any band other than '18p'
- * is a known minor. A player with no row, or no session, has told us no age: not a known minor. If the read FAILS (auth server, table missing, network),
- * the answer is true when the community is on: fail closed for a minor, so the ads stay non personalised rather than personalised by mistake (CM-1b CMB2:
- * the privacy draft promises no personalised ads for a player known to be under 18).
+ * Does the site KNOW this player is under 18? Today it holds no age of any player: no birth date, no age question at sign-up (the terms ask for 15 or
+ * older and a parent's yes under 18, as a promise, not a field), no age range in the profile or the passport. So nobody is a known minor and this answers
+ * false. When an age exists one day, read it here and return isKnownMinor(age): the tag and the non personalised mode already follow from it.
  */
-export async function playerKnownMinor(): Promise<boolean> {
-  if (!communityOn()) return false;
-  try {
-    const supabase = await createServerClient();
-    const { data: auth } = await supabase.auth.getUser();
-    const uid = auth?.user?.id;
-    if (!uid) return false;
-    const { data, error } = await supabase.from('cm_profiles').select('age_band').eq('user_id', uid).maybeSingle();
-    if (error) return true;
-    const band = (data as { age_band?: unknown } | null)?.age_band;
-    return band === undefined || band === null ? false : band !== '18p';
-  } catch {
-    return true;
-  }
+async function playerKnownMinor(): Promise<boolean> {
+  return false;
 }
 
 export async function readAdsContext(): Promise<AdsContext> {
