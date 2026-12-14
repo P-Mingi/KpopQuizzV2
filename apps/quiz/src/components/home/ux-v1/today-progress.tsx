@@ -40,6 +40,16 @@ export function TodayEffects({ games }: { games: TodayGame[] }): null {
     const s = quizPlayed ? dailyScoreToday() : null;
     document.querySelectorAll<HTMLElement>('[data-kq-score]').forEach((el) => { el.textContent = s ? `${s.score}/${s.max}` : 'done'; });
   }, [quizPlayed]);
+  // UX-2 4.9: the holographic cover of the Kpopdle game moves only while it is on screen (and never under prefers-reduced-motion, in CSS): off screen the
+  // animation is paused (class kqh-paused), so it costs nothing while the fan reads the rest of the home.
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) en.target.classList.toggle('kqh-paused', !en.isIntersecting);
+    });
+    document.querySelectorAll<HTMLElement>('.kqh-g-idol .kqh-cv').forEach((el) => { el.classList.add('kqh-paused'); io.observe(el); });
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const onClick = (e: MouseEvent): void => {
       const target = e.target as Element | null;

@@ -108,7 +108,9 @@ html.ux-v1 .kqh-pcard small { position: absolute; bottom: 6%; z-index: 2; font-w
 html.ux-v1 .kqh-cv-idol { background: var(--kq-holo); background-size: 220% 220%; animation: kqh-holo 9s ease-in-out infinite alternate; }
 html.ux-v1 .kqh-cv-idol::before { content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: soft-light; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 12px, rgba(255, 255, 255, .55) 15px, rgba(255, 255, 255, 0) 20px); }
 @keyframes kqh-holo { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
-@media (prefers-reduced-motion: reduce) { html.ux-v1 .kqh-cv-idol { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.ux-v1 .kqh-cv-idol, html[data-kq-hero="idol"] .kqh-g-idol .kqh-cv { animation: none !important; } }
+/* off screen the holographic cover is paused (island TodayEffects, IntersectionObserver) */
+html.ux-v1 .kqh-g-idol .kqh-cv.kqh-paused { animation-play-state: paused !important; }
 html.ux-v1 .kqh-think { position: absolute; z-index: 4; display: block; object-fit: contain; }
 html.ux-v1 .kqh-typo { position: absolute; inset: 0; display: block; background: var(--ux-th-hits26); }
 html.ux-v1 .kqh-typo .kqh-masc { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; transform: rotate(-6deg); }

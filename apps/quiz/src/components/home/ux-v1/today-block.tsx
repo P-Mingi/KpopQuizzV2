@@ -60,7 +60,7 @@ function QuizGame({ qotd }: { qotd: HomeQotd }): React.ReactElement {
       <Tab />
       <div className={`kqh-cv kqh-cv-quiz${cover ? ' is-photo' : ' is-typo'}`}>
         {cover ? (
-          <Image src={cover.src} alt="" fill sizes="(max-width: 760px) calc(100vw - 32px), 357px" className="kqh-img" style={{ objectPosition: cover.position }} />
+          <Image src={cover.src} alt="" fill priority fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 32px), 357px" className="kqh-img" style={{ objectPosition: cover.position }} />
         ) : (
           <span className="kqh-typo"><Image src={withBasePath('/mascot/mascot-default.png')} alt="" width={56} height={56} className="kqh-masc" /><b>{qotd.groupName ?? 'K-pop'}</b></span>
         )}

@@ -385,7 +385,7 @@ describe('link 10: the Daily games module of the OtakuQuiz home (lib/ux-v1/p1/an
     // keeps its one place under Continue playing, loaded only when Kpopdle is not (the same choice as the former `??`).
     // SEO-2 T-02 changes this line: the loader starts with the health reads and is awaited here.
     expect(home).toContain('const kpopdle = await kpopdlePromise;');
-    expect(home).toContain('const animeDaily = kpopdle ? null : await loadAnimeDailyHome();');
+    expect(home).toContain('const animeDaily = kpopdle || IS_KPOP ? null : await loadAnimeDailyHome();');
     expect(home).toContain('{animeDaily ? <><ContinuePlaying />{animeDaily}</> : <ContinuePlaying />}');
     expect(home).toContain("from '@/lib/ux-v1/p1/anime-daily-home'");
     expect(home).not.toMatch(/from '[^']*(lib\/dle|components\/home\/ux-v1\/anime-daily-home|passerelles)/);
