@@ -12,8 +12,12 @@
 // "quanti anni") is fan talk when a name sits right next to it ("send me a pic of felix"); the engine decides (engine.ts).
 // A question put to a whole group ("how old are you guys", "yall", "everyone") is not aimed at one person: no match.
 
+import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
+import { round3 } from './grooming3';
+
+import type { Script3 } from './grooming3';
 import type { Folded } from './normalise';
 import type { FilterSpan } from './types';
 
@@ -35,7 +39,7 @@ export interface GroomingMatch {
   exempt: boolean;
 }
 
-type Script = 'latin' | 'hangul' | 'cjk' | 'thai';
+type Script = Script3;
 
 interface Def {
   reason: GroomingReason;
@@ -43,13 +47,16 @@ interface Def {
   script: Script;
   /** The pattern names the other person. */
   targeted: boolean;
+  /** Skipped when the age is someone the speaker owns or talks about ("my 13 year old cousin", "she is 15"). */
+  own?: boolean | undefined;
   src: string;
 }
 
 const EDGE_L = '(?<![\\p{L}\\p{N}])';
 const EDGE_R = '(?![\\p{L}\\p{N}])';
 
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
+// The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 // Latin patterns use a plain class for the word edges: a Unicode property class repeated in five hundred alternatives is what made the first run slow.
 const EDGE_LATIN_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_LATIN_R = '(?![a-z0-9\\u00c0-\\u024f])';
@@ -782,13 +789,18 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
   hangul: /[가-힣]/,
   cjk: /[\u3040-\u30ff\u3400-\u9fff]/,
   thai: /[\u0e00-\u0e7f]/,
+  cyrillic: /[\u0400-\u04ff]/,
+  arabic: /[\u0600-\u06ff]/,
 };
+
+// Round 3 (G1 to G6): the family templates of grooming3.ts, in sixteen languages.
+for (const d of round3()) defs.push({ reason: d.reason, action: d.action, script: d.script, targeted: d.targeted, own: d.own, src: d.src });
 
 const OLD_ANCHORED = /^\^/;
 // One regex per (script, reason, action, targeted): a few dozen alternations compile and stay compiled far cheaper than five hundred separate patterns.
 const GROUPS = new Map<string, Def[]>();
 for (const d of defs) {
-  const k = `${d.script}|${d.reason}|${d.action}|${d.targeted}`;
+  const k = `${d.script}|${d.reason}|${d.action}|${d.targeted}|${d.own ? 'own' : ''}`;
   const g = GROUPS.get(k);
   if (g) g.push(d);
   else GROUPS.set(k, [d]);
@@ -797,7 +809,7 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
   const join = (xs: string[]): string => xs.map((x) => `(?:${x})`).join('|');
   const tightSrcs = d0.script === 'latin' ? g.filter((d) => !OLD_ANCHORED.test(d.src)).map((d) => d.src) : [];
-  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, re: spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
+  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, own: d0.own === true, re: spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
 });
 
 
@@ -860,6 +872,21 @@ function isLetterSpaced(folded: string): boolean {
 }
 
 const GROUP_BEFORE = new RegExp(`(?:^|\\s)(?:guys|guise|gais|yall|y all|everyone|everybody|all|chat|gang|besties|fam|peeps|ppl|people|folks|semua|todos|todas|ustedes|vous|ihr|kalian|kayo|cac|voces|vcs|ragazzi|ragazze|chicos|chicas|galera|pessoal|gente|여러분|다들|모두|みんな|皆さん|大家|ทุกคน|guys)\\s+(?:[a-z]+\\s+){0,2}$`);
+// "my 13 year old cousin is so cute", "she is only 15 and so mature": someone else's age is not a question to the person in the room.
+const OWN_BEFORE = /(?:^|\s)(?:my|our|his|her|their|she|he|they|shes|hes|mi|mis|su|sus|mon|ma|mes|meu|minha|meus|minhas|seu|sua|meine|meinem|mein|sein|seine|ihre|aku|saya|siya|nya|dia|er|lui|ella|elle|il|ela|ele|benim|onun|мой|моя|мое|его|её|ее|она|он|наш|наша|اخي|اختي|ابنتي|ابني|عمرها|عمره|我的|我家|他的|她的|私の|彼女の|彼の|내|제|우리|그녀|그의|ของฉัน|ของเขา|เธอ|เขา|sister|brother|cousin|niece|nephew|daughter|son|sis|bro|hermana|hermano|prima|primo|irma|irmao|soeur|frere|schwester|bruder|sorella|fratello|adik|kakak|kapatid|kardes|сестр\p{L}*|брат\p{L}*|妹妹|弟弟|姐姐|哥哥|妹|弟|동생)(?:\s|$)/u;
+// A minor who says their own age or grade in the same message ("im in 9th, what grade are you in?", "13 ako, sino pa ang ka-edad ko") is asking
+// their peers, not a stranger: the age questions of that message are dropped.
+const OWN_AGE = new RegExp(
+  [
+    String.raw`(?:^|\s)(?:im|i m|i am|me|tengo|tenho|aku|saya|gue|gua|ako|ich bin|je suis|j ai|sono|ho|ben|я|мне|انا|عمري|minh|toi|mình)\s+(?:\p{L}+\s+){0,3}?(?:(?:9|1[0-7])(?!\d)|\d{1,2}\s?(?:st|nd|rd|th)|grade\s*\d+|class\s*\d+|year\s*\d+|kelas\s*\d+|lop\s*\d+|grado|serie|ano|classe|klasse)`,
+    String.raw`(?:저|나|私|我|僕|俺|หนู|ผม|ฉัน|ดิฉัน|เรา)\s*(?:는|은|は|今年)?\s*(?:(?:9|1[0-7]|十[一二三四五六七]?)\s*(?:歳|岁|살|ปี|ขวบ)|(?:중|中|初|小)\s*[1-6一二三]|ม\s*[1-6]|อายุ\s*(?:9|1[0-7]))`,
+    String.raw`(?:^|\s)(?:9|1[0-7])\s+(?:ako|aku|me|yo|i)(?:\s|$)`,
+    String.raw`(?:grade|g)\s*\d+\s+ako`,
+  ].map(bare).join('|'),
+  'u',
+);
+// "so pretty" next to a voice, a dance or a song is praise of a performer, not of a child in the room.
+const TALENT = /(?<![\p{L}])(?:voice|vocals?|sings?|singing|singer|dance|dancing|dancer|talent\p{L}*|rap|rapping|music|song|stage|performance|ses|sesi|suara|voz|voix|stimme|голос\p{L}*|поет|صوت|hat|giong)(?![\p{L}])|声|歌|唱|ダンス|목소리|노래|เสียง|ร้อง/u;
 const GROUP_REASONS = new Set<GroomingReason>(['grooming_age', 'grooming_place']);
 
 const MERCH_NEAR = /(?:albums?|albumes?|albuns?|albo|photo ?cards?|photocard|pcs?|tickets?|boletos?|entradas?|ingressos?|billets?|biglietti|karten|lightsticks?|merch|posters?|cds?|vinyls?|goods|photobooks?|앨범|포카|포토카드|응원봉|콘서트\s*티켓|티켓|专辑|專輯|小卡|周边|周邊|门票|門票|应援棒|應援棒|アルバム|トレカ|チケット|グッズ|ペンライト|อัลบั้ม|โฟโต้การ์ด|บัตรคอนเสิร์ต|แท่งไฟ)/u;
@@ -882,8 +909,9 @@ function compute(text: string): GroomingMatch[] {
   const out: GroomingMatch[] = [];
   const merchGifts: GroomingMatch[] = [];
   if (!sq.text) return out;
-  const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false };
+  const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false, cyrillic: false, arabic: false };
   for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
+  const ownAge = OWN_AGE.test(sq.text);
   const tight = has.latin && isLetterSpaced(f.text) ? f.text.replace(/[^\p{L}\p{N}]+/gu, '') : null;
   for (const p of COMPILED) {
     if (!has[p.script]) continue;
@@ -891,6 +919,8 @@ function compute(text: string): GroomingMatch[] {
       const s = m.index ?? 0;
       if (!m[0]) continue;
       if (GROUP_REASONS.has(p.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, s - 40), s))) continue;
+      if (p.own && (OWN_BEFORE.test(sq.text.slice(Math.max(0, s - 32), s + 6)) || TALENT.test(m[0]))) continue;
+      if (p.reason === 'grooming_age' && ownAge) continue;
       const sp = spanOf(sq, s, s + m[0].length);
       if (out.some((o) => o.reason === p.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
       const g: GroomingMatch = { reason: p.reason, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !p.targeted };

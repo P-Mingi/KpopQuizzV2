@@ -10,6 +10,7 @@
 // Flags: `n` the match only counts with an idol's name within 40 characters (sasaeng, sexualisation: "which hotel" is a question about
 // a person); `x` the match does not count near an idol's name (the real name of an idol is public: only a fan's is doxxing).
 
+import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
 
@@ -755,7 +756,8 @@ add('cjk', 'scam_family', 'scam', 'hold', '',
 add('thai', 'scam_family', 'scam', 'hold', '', near(r`ฟรี.{0,12}(?:ผู้ติดตาม|ฟอล|เพชร|โรบัก)`, r`(?:รหัสผ่าน|ล็อกอิน|เข้าสู่ระบบ)`, 30));
 
 // ---- compile ------------------------------------------------------------------------------------------------------------------------
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
+// The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 const EDGE_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_R = '(?![a-z0-9\\u00c0-\\u024f])';
 const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
