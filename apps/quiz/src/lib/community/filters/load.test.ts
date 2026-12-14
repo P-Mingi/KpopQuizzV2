@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ABUSE_SEED } from './abuse-seed';
 import { DEFAULT_FILTER_ROWS } from './defaults';
-import { assembleNight, assembleRuleModes, assembleTerms, dropFilterCache, loadFilterData, useFilterReader } from './load';
+import { SELF_HARM_SEED, assembleNight, assembleRuleModes, assembleTerms, dropFilterCache, loadFilterData, useFilterReader } from './load';
 import { DEFAULT_NIGHT_WINDOW } from './night';
+import { filterText } from './engine';
 
 type Res = { data: unknown[] | null; error: { message: string } | null };
 
@@ -58,6 +59,47 @@ describe('assembleTerms', () => {
 
   it('an unreadable cm_filter_terms is the launch seed rows', () => {
     expect(assembleTerms([{ term: 'x', action: 'block' }], null).rows).toBe(DEFAULT_FILTER_ROWS);
+  });
+});
+
+describe('AM1-09 the self-harm help card fails closed, as abuse does', () => {
+  const care = (terms: Parameters<typeof filterText>[1]['terms']): ReturnType<typeof filterText> =>
+    filterText('i want to die', { site: 'kpop', channel: 'chat', tier: 'member', terms, names: [] });
+
+  it('the self-harm seed is the self-harm rows of the launch seed, in the six languages of the list', () => {
+    expect(SELF_HARM_SEED.length).toBeGreaterThan(30);
+    expect(SELF_HARM_SEED.every((r) => r.category === 'self_harm' && r.action === 'care')).toBe(true);
+    expect(new Set(SELF_HARM_SEED.map((r) => r.lang))).toEqual(new Set(['en', 'fr', 'es', 'id', 'pt', 'ko']));
+  });
+
+  it('an empty cm_filter_terms keeps the self-harm rows, so the help card still shows', () => {
+    const t = assembleTerms(null, []);
+    expect(t.rows).toEqual(SELF_HARM_SEED);
+    const r = care(t);
+    expect(r.verdict).toBe('care');
+    expect(r.care).toBe(true);
+  });
+
+  it('an unreadable cm_filter_terms keeps them too (the launch seed rows)', () => {
+    const r = care(assembleTerms(null, null));
+    expect(r.verdict).toBe('care');
+    expect(r.care).toBe(true);
+  });
+
+  it('a table that has rows is read as it is: an owner who emptied a category keeps that choice, and no seed row is added', () => {
+    const t = assembleTerms(null, [{ term: 'hotel', lang: 'en', category: 'sasaeng', action: 'hold', near_name: true }]);
+    expect(t.rows).toEqual([{ term: 'hotel', lang: 'en', category: 'sasaeng', action: 'hold', nearName: true }]);
+  });
+
+  it('through the loader: an empty table and a failed read both give the help card', async () => {
+    useFilterReader(null);
+    for (const cm_filter_terms of [{ data: [], error: null } as Res, down]) {
+      dropFilterCache();
+      db = fakeDb({ verse_banned_terms: down, cm_filter_terms, cm_automod_rules: down, cm_automod_settings: down });
+      const d = await loadFilterData();
+      expect(care(d.terms).verdict).toBe('care');
+      expect(d.terms.abuse).toEqual(ABUSE_SEED);
+    }
   });
 });
 
