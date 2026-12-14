@@ -48,7 +48,29 @@ export function plausibleTime(seconds: unknown, totalQuestions: unknown): number
   return seconds >= totalQuestions * MIN_SECONDS_PER_QUESTION ? seconds : null;
 }
 
-/** A hall of fame row is shown only with a plausible time. */
+/**
+ * KQ1-03: a score list (the hall of fame) keeps every play. A time that is null or implausible is not shown (null) and the row is ordered
+ * after the timed plays of the same score; only the "fastest" figure (plays.ts) is limited to plausible times.
+ */
+export function hofTime(r: { time_taken_seconds: number | null; total_questions: number }): number | null {
+  return plausibleTime(r.time_taken_seconds, r.total_questions);
+}
+
+/** Score desc, then the shown time asc, a row without a shown time after the timed ones. Stable for equal rows. */
+export function compareHofRows(
+  a: { score: number; time_taken_seconds: number | null; total_questions: number },
+  b: { score: number; time_taken_seconds: number | null; total_questions: number },
+): number {
+  if (a.score !== b.score) return b.score - a.score;
+  const ta = hofTime(a);
+  const tb = hofTime(b);
+  if (ta === tb) return 0;
+  if (ta === null) return 1;
+  if (tb === null) return -1;
+  return ta - tb;
+}
+
+/** A hall of fame row with a plausible time (the "fastest" rule; the score lists do not filter on it any more). */
 export function plausibleHofRow(r: { time_taken_seconds: number | null; total_questions: number }): boolean {
   return plausibleTime(r.time_taken_seconds, r.total_questions) !== null;
 }
