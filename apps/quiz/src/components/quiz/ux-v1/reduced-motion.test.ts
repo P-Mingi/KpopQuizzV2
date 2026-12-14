@@ -19,7 +19,8 @@ describe('quiz answers under prefers-reduced-motion', () => {
   });
 
   it('outside the block the shake and the bounce are still there', () => {
-    expect(css).toContain('.p4-ans.is-no { border-color: var(--ux-no); background: var(--ux-no-soft); animation: p4-shake .42s');
-    expect(css).toContain('.p4-ans.is-ok { border-color: var(--ux-ok); background: var(--ux-ok-soft); animation: p4-okp .5s');
+    // UX-1 Q6 (prototype A): the shake is 6 px in 300 ms, the pop 1.06 in 280 ms on the right pick (was 5 px .42 s, 1.5 % .5 s)
+    expect(css).toContain('.p4-ans.is-no { border-color: var(--ux-no); background: var(--ux-no-soft); animation: p4-shake6 .3s');
+    expect(css).toContain('.p4-ans.is-ok.is-pick { animation: p4-okpop .28s cubic-bezier(.34, 1.56, .64, 1), p4-halo .4s ease-out; }');
   });
 });

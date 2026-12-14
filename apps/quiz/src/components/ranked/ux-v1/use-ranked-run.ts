@@ -41,6 +41,8 @@ export const RANKED_TIMER_S = 10;
 export const RANKED_AUTO_NEXT_MS = 3000;
 const BLOCKED_CHECK_MS = 1200;
 
+function noop(): void { /* a ranked run has no "without a timer" choice */ }
+
 export const RANKED_PICK: BtPick = { playlist: 'ranked', label: 'Ranked' };
 
 export type SubmitState =
@@ -144,6 +146,8 @@ export function useRankedRun(opts: {
   const [timeLeft, setTimeLeft] = useState(RANKED_TIMER_S);
   const [blocked, setBlocked] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pause = useCallback(() => setPaused(true), []);
   const [error, setError] = useState<string | null>(null);
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'idle' });
 
@@ -279,6 +283,7 @@ export function useRankedRun(opts: {
     setSelected(null);
     setBlocked(false);
     setTimeLeft(RANKED_TIMER_S);
+    setPaused(false);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
     loadAndPlay(q.preview_url);
     if (audioRef.current) audioRef.current.muted = mutedRef.current;
@@ -423,13 +428,14 @@ export function useRankedRun(opts: {
     void openRound(n).finally(() => { busyRef.current = false; });
   }, [finish, index, issued, openRound, phase]);
 
-  // Auto-next from the reveal (16.7: "Next song in 3 seconds").
+  // Auto-next from the reveal (16.7: "Next song in 3 seconds"); UX-1 T8: not while paused (the next round is released
+  // by its own start call, so a pause never eats a round's time).
   useEffect(() => {
-    if (phase !== 'reveal') return;
+    if (phase !== 'reveal' || paused) return;
     const run = runRef.current;
     const t = setTimeout(() => { if (runRef.current === run) next(); }, RANKED_AUTO_NEXT_MS);
     return () => clearTimeout(t);
-  }, [phase, next]);
+  }, [phase, next, paused]);
 
   const summary = useMemo(() => summaryFrom(answers, rounds), [answers, rounds]);
 
@@ -511,6 +517,13 @@ export function useRankedRun(opts: {
     playClip,
     stopClip,
     clearError,
+    // UX-1 T8: a ranked run always keeps its 10 s (the same rules for everyone); "Play without a timer" on the ranked
+    // page starts an unranked practice run instead (controller.tsx). The auto-next pause is the same as a free run's.
+    untimed: false,
+    setUntimed: noop,
+    timerOff: false,
+    paused,
+    pause,
     issued,
     submit,
     startRanked,

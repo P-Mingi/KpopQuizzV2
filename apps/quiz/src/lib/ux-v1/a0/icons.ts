@@ -25,6 +25,8 @@ export const UX_ICONS = {
   "x": ['0 0 24 24', '<path d="M6 6l12 12M18 6 6 18"/>'],
   "check": ['0 0 24 24', '<path d="m5 12.5 4.5 4.5L19 7.5"/>'],
   "play": ['0 0 24 24', '<path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>'],
+  // UX-1 T8: the prototype A pause glyph (two bars), for "Pause" after a blindtest answer
+  "pause": ['0 0 24 24', '<path d="M9 5v14M15 5v14"/>'],
   "share": ['0 0 24 24', '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>'],
   "heart": ['0 0 24 24', '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z"/>'],
   "msg": ['0 0 24 24', '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3.5V6a1 1 0 0 1 1-1Z"/>'],

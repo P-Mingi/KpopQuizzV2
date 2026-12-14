@@ -141,6 +141,16 @@ export type RunAction =
       newLevel: number | null;
       newLevelName: string | null;
     }
+  /** UX-1 T2: the end screen shows at once; the save's answer fills in what only the server knows (result phase only). */
+  | {
+      type: 'SAVED';
+      percentile: number | null;
+      passRate: number | null;
+      xpEarned: number;
+      leveledUp: boolean;
+      newLevel: number | null;
+      newLevelName: string | null;
+    }
   | { type: 'TICK' }
   | { type: 'RESET' };
 
@@ -295,6 +305,19 @@ export function runReducer(state: RunState, action: RunAction): RunState {
         newLevel: action.newLevel,
         newLevelName: action.newLevelName,
         clueResults: state.clueResults,
+      };
+    }
+
+    case 'SAVED': {
+      if (state.phase !== 'result') return state;
+      return {
+        ...state,
+        percentile: action.percentile,
+        passRate: action.passRate,
+        xpEarned: action.xpEarned,
+        leveledUp: action.leveledUp,
+        newLevel: action.newLevel,
+        newLevelName: action.newLevelName,
       };
     }
 
