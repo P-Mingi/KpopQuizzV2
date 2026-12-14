@@ -18,6 +18,7 @@ import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { leadWithFormats } from '@/lib/seo/games-lead';
 
 import type { GrowthWords } from '@/lib/ux-v1/p3/growth';
+import type { HubGrowthData } from '@/lib/ux-v1/p3/growth-data';
 
 import { HubFansPickedLoader } from './loader';
 
@@ -36,6 +37,8 @@ interface HubGrowthProps {
   gamesLead?: boolean;
   /** SEO-2B, A6-09 (GAMES_LEAD without GAMES_FIRST): the section keeps its place and opens with its formats. Absent: the tree as it was. */
   gamesFormatsFirst?: boolean;
+  /** UX-1 Q9: the reads below, already made by hub.tsx for its play row (the same call, same arguments). Absent: read here, as before. */
+  data?: HubGrowthData;
 }
 
 /**
@@ -49,8 +52,8 @@ interface HubGrowthProps {
  * component: every block is in the HTML. Additions only: the H1, intro, FAQ,
  * JSON-LD and every v11 link are hub.tsx's and do not pass through here.
  */
-export async function HubGrowth({ group: g, published, songs, children, words = KPOP_GROWTH_WORDS, gamesLead = false, gamesFormatsFirst = false }: HubGrowthProps): Promise<React.ReactElement> {
-  const d = await getHubGrowth(g, published, songs);
+export async function HubGrowth({ group: g, published, songs, children, words = KPOP_GROWTH_WORDS, gamesLead = false, gamesFormatsFirst = false, data }: HubGrowthProps): Promise<React.ReactElement> {
+  const d = data ?? await getHubGrowth(g, published, songs);
   const tiles = waysToPlay(d.ways, words);
   const nudge = thinNudge({ slug: g.slug, name: g.name, fandom: g.fandom_name, quizzes: published, plays: d.recentPlays });
   const empty = published <= 0;

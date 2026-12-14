@@ -5,10 +5,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
+import { CIcon } from '@/components/ux-v1/c-icon';
 import { Icon } from '@/components/ux-v1/icon';
 import { COMMUNITY_DOT, activeNav, navTreeFor } from '@/lib/ux-v1/a0/nav';
+import { SITE_ID } from '@/lib/site/registry';
 
+import type { CIconName } from '@/components/ux-v1/c-icon';
+import type { UxIconName } from '@/components/ux-v1/icon';
 import type { NavNode } from '@/lib/ux-v1/a0/nav';
+
+// UX-1 T5 (prototype C): kpopquiz.org draws its top bar with the prototype's line icons (2 px stroke); the other sites keep the kit's.
+const KPOP_C = SITE_ID === 'kpop';
+const C_NAV: Readonly<Partial<Record<UxIconName, CIconName>>> = { home: 'home', layers: 'layers', users: 'users', music: 'music', msg: 'msg', trophy: 'trophy', grid: 'grid', chev: 'down' };
+
+function NavIcon({ name }: { name: UxIconName }): React.ReactElement {
+  const c = KPOP_C ? C_NAV[name] : undefined;
+  return c ? <CIcon name={c} size={14} className="ux-ico" /> : <Icon name={name} />;
+}
 
 /**
  * Top-nav links (17.1): icon + label, Home first, the active item a filled pink
@@ -28,7 +41,7 @@ const CommunityDot = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.e
 
 
 /**
- * An item with sub-items (kpopquiz.org: Quizzes holds Groups, Community holds Leaderboard; owner request 2026-11-25). The parent stays a real link to its own page;
+ * An item with sub-items (kpopquiz.org: Community holds Leaderboard; owner request 2026-11-25, Groups top level again since UX-1 T5). The parent stays a real link to its own page;
  * a button beside it (aria-expanded, aria-controls) opens the list, which is always in the server HTML so crawlers and screen readers meet every sub-link. A mouse
  * opens it on hover, a keyboard or a touch on the button; Escape and a click outside close it, Escape returning the focus to the button. The parent wears the pill
  * when its own page is the path (aria-current="page"), or aria-current="true" when one of its sub-items is, the sub-item itself taking aria-current="page".
@@ -56,16 +69,16 @@ function NavGroup({ node, active, pathname }: { node: NavNode; active: string | 
       onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
     >
       <Link href={node.href} data-nav={node.key} aria-current={current}>
-        <Icon name={node.icon} />{node.label}
+        <NavIcon name={node.icon} />{node.label}
         {CommunityDot && COMMUNITY_DOT && node.key === 'community' ? <CommunityDot /> : null}
       </Link>
       <button ref={btn} type="button" className="ux-nd-t" aria-expanded={open} aria-controls={id} aria-label={`${node.label} menu`} onClick={() => setOpen((v) => !v)}>
-        <Icon name="chev" />
+        <NavIcon name="chev" />
       </button>
       <ul id={id} className="ux-nd-m">
         {node.children.map((c) => (
           <li key={c.key}>
-            <Link href={c.href} data-nav={c.key} aria-current={active === c.key ? 'page' : undefined}><Icon name={c.icon} />{c.label}</Link>
+            <Link href={c.href} data-nav={c.key} aria-current={active === c.key ? 'page' : undefined}><NavIcon name={c.icon} />{c.label}</Link>
           </li>
         ))}
       </ul>
@@ -77,13 +90,14 @@ export function UxNavLinks(): React.ReactElement {
   const pathname = usePathname() || '/';
   const active = activeNav(pathname);
   return (
-    <nav className="ux-links" aria-label="Main">
+    // UX-1 T5 (prototype C): kpopquiz.org draws its links as the prototype does (a0.css .kq-links-c).
+    <nav className={KPOP_C ? 'ux-links kq-links-c' : 'ux-links'} aria-label="Main">
       {navTreeFor().map((it, i) => (
         <Fragment key={it.key}>
           {i > 0 && <span className="ux-lsp" aria-hidden="true" />}
           {it.children.length > 0 ? <NavGroup node={it} active={active} pathname={pathname} /> : (
             <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
-              <Icon name={it.icon} />{it.label}
+              <NavIcon name={it.icon} />{it.label}
               {it.key === 'daily' ? <UxDailyBadge /> : null}
               {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
             </Link>

@@ -30,6 +30,8 @@ import { themeCounts, topicList } from '@/lib/hubs/theme-view';
 import { monthYear, pooledScore, rankByMeasuredScore } from '@/lib/hubs/hub-scores';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { loadCardsGroup } from '@/lib/cards-bridge/group';
+import { playRowFormats } from '@/lib/groups/play-formats';
+import { groupCardsDoor } from '@/lib/groups/play-formats-server';
 import { loadAlbumBlock } from '@/lib/affiliate/album-loader';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
@@ -50,6 +52,7 @@ import { generationShort, groupGeneration } from '@/lib/generations/generations'
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
 import { getGroupCommentsWithTeam, getGroupsIndex, getHubQuizzes, getPlayableSongs } from '@/lib/ux-v1/p3/data';
+import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { mergeHubFaqs } from '@/lib/ux-v1/p3/faq';
 import { READ_FAILED, failClosed, failedReads, read, readAll } from '@/lib/ux-v1/p3/reads';
 import { verseSpaceOpen } from '@/lib/ux-v1/p3/verse';
@@ -78,6 +81,7 @@ import { SITE_ID } from '@/lib/site/registry';
 import { HubPlusFacts, HubPlusTop } from './hub-plus';
 import { HubNotifyLoader, HubQuizzesLoader } from './loader';
 import { MemberTiles } from './member-tiles';
+import { PlayRow } from './play-row';
 import { ThemeTopics } from './theme-topics';
 
 import type { Group } from '@/lib/db/types';
@@ -299,6 +303,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const masteredNoun = fandom ? `${fandom}s` : 'fans';
   const showBlindtest = slots ? Boolean(slots.blindtest) : songs > 0 || blindtest.qualifies;
 
+  // UX-1 Q9 (prototype C, "Play BTS"): a row of tiles right after the answer block, one per format the group has (lib/groups/play-formats.ts),
+  // built from the reads of the "Ways to play" section (getHubGrowth, read here once and handed to HubGrowth) and of the Cards block. Its
+  // blind test tile replaces the ghost "Blindtest" button. A kpop group hub with quizzes under V12 only (the prototype's case): the category
+  // hub, an empty hub, a site that passes slots and the v11-only page keep the hero they had, node for node.
+  const growth = isUxV12() && !slots && !category && hasQuizzes ? await getHubGrowth(g, published, songs) : null;
+  const playTiles = growth ? playRowFormats({
+    slug: g.slug, name: g.name, quizzes: published, blindtest: showBlindtest, songs,
+    nameAll: growth.ways.nameAll ? { href: growth.ways.nameAll.href, members: growth.ways.nameAll.members } : null,
+    whichMember: growth.ways.whichMember ? { href: growth.ways.whichMember.href } : null,
+    cards: cardsCard ? await groupCardsDoor(g.slug, true) : null,
+  }) : [];
+  const playRow = playTiles.length > 0 ? <PlayRow name={g.name} formats={playTiles} /> : null;
+
   // C2-006 / C2-007: the group's Verse space is a working door only when it is
   // open (lib/ux-v1/p3/verse.ts). A parked space answers 404, so the hub neither
   // links it nor sends fans to the community editor, which only offers threads
@@ -350,7 +367,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const quizzesBlock = isUxV12() ? (
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
-    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp}>
+    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp} {...(growth ? { data: growth } : {})}>
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
@@ -433,6 +450,10 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     </section>
   ) : null;
 
+  const lead = introSources.length > 0 ? (
+    <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
+  ) : <p className="p3-lead">{intro}</p>;
+
   return (
     <UxPage width="wide" className="p3 p3-hub">
       {/* SEO-2 S4: the BreadcrumbList is the visible trail below (Groups / <Group>; Quizzes / General K-pop on the category hub; the series list on an anime hub), with the same labels. */}
@@ -480,9 +501,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               {slots?.h1 ? <span className="p3-h1-tail">{slots.h1.tail}</span> : <span className="p3-h1-tail">Test How Well You Know {knowSubject(g.slug, g.name)}</span>}
             </h1>
           )}
-          {introSources.length > 0 ? (
-            <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
-          ) : <p className="p3-lead">{intro}</p>}
+          {playRow ? <>{lead}{playRow}</> : lead}
           <div className="p3-actions" id="ghub-play">
             {isEmptyGroup ? (
               <>
@@ -492,7 +511,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
             ) : (
               <>
                 {topSlug ? <UxButton href={`/q/${topSlug}`} size="lg" icon="play">{plus ? plus.startLabel : slots?.startLabel ?? 'Play the top quiz'}</UxButton> : null}
-                {showBlindtest ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blindtest</UxButton> : null}
+                {showBlindtest && !playRow ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blind test</UxButton> : null}
               </>
             )}
           </div>
@@ -612,7 +631,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
             {warRank ? (
               <p className="p3-note p3-war">
-                {fandom ?? g.name} is <b>#{warRank.rank}</b> in this week&apos;s fandom war. <UxLink href="/leaderboard#fandom-war">See the war</UxLink>
+                {fandom ?? g.name} is <b>#{warRank.rank}</b> on this week&apos;s fandom leaderboard. <UxLink href="/leaderboard#fandoms">See the full board</UxLink>
               </p>
             ) : null}
 

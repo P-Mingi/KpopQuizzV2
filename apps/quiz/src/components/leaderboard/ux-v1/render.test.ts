@@ -27,7 +27,8 @@ const { AroundCommunity } = await import('./around');
 const { CreatorsPane, PlayersPane, WarPane } = await import('./panes');
 const { HowPoints } = await import('./points');
 const { RankedBody } = await import('./ranked');
-const { LbTabs } = await import('./tabs');
+const { LbTabs, paneForHash } = await import('./tabs');
+const { leaderboardHead } = await import('@/lib/ux-v1/p9/format');
 
 import type { AroundData, CreatorsBoards, PersonRow, WarRow } from '@/lib/ux-v1/p9/data';
 
@@ -173,6 +174,43 @@ describe('tabs', () => {
     for (const p of ['players', 'ranked', 'creators']) expect(out).toMatch(new RegExp(`id="lb-panel-${p}"[^>]*hidden=""`));
     expect(out).toContain('war pane');
     expect(out).toContain('creators pane');
+  });
+
+  it('UX-1 glossary: #fandoms and the older #fandom-war open the Fandoms tab; a site without the alias keeps #fandom-war only', () => {
+    const kpop = [{ hash: 'fandoms', alias: 'fandom-war' }, { hash: 'players' }];
+    expect(paneForHash(kpop, 'fandoms')).toBe(kpop[0]);
+    expect(paneForHash(kpop, 'fandom-war')).toBe(kpop[0]);
+    expect(paneForHash(kpop, 'players')).toBe(kpop[1]);
+    expect(paneForHash(kpop, '')).toBeUndefined();
+    expect(paneForHash(kpop, 'war')).toBeUndefined();
+    const other = [{ hash: 'fandom-war' }, { hash: 'players' }];
+    expect(paneForHash(other, 'fandom-war')).toBe(other[0]);
+    expect(paneForHash(other, 'fandoms')).toBeUndefined();
+  });
+});
+
+describe('UX-1 glossary: the leaderboard head (prototype C)', () => {
+  it('kpopquiz.org: H1 K-pop fandom leaderboard, the intro, the Fandoms tab; the other sites keep theirs', () => {
+    expect(leaderboardHead(true)).toEqual({
+      h1: 'K-pop fandom leaderboard', intro: 'See who leads: fandoms, players and creators.',
+      tab: 'Fandoms', hash: 'fandoms', heading: 'Fandoms, last 7 days', headingShown: true, alias: 'fandom-war',
+    });
+    expect(leaderboardHead(false)).toEqual({
+      h1: 'Community', intro: 'Discover fans, creators, and rising stars.',
+      tab: 'Fandom war', hash: 'fandom-war', heading: 'Fandom war, last 7 days', headingShown: false, alias: null,
+    });
+  });
+
+  it('kpopquiz.org board: id fandoms, the old id kept inside it in every state, the heading Fandoms shown under the tabs', () => {
+    const head = leaderboardHead(true);
+    const props = { anchor: head.hash, heading: head.heading, headingShown: head.headingShown, ...(head.alias ? { alias: head.alias } : {}) };
+    const out = html(h(WarPane, { rows: war(), ...props }));
+    expect(out.startsWith('<div id="fandoms" class="p9-board"><span id="fandom-war" aria-hidden="true"></span><h2 class="p9-lbsub">Fandoms, last 7 days</h2>')).toBe(true);
+    expect(count(out, 'id="fandom-war"')).toBe(1);
+    expect(out).not.toContain('Fandom war');
+    for (const rows of [null, war(2)]) {
+      expect(html(h(WarPane, { rows, ...props }))).toMatch(/^<div id="fandoms" class="p9-board"[^>]*><span id="fandom-war" aria-hidden="true"><\/span>/);
+    }
   });
 });
 

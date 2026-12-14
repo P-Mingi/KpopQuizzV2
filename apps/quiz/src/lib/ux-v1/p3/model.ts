@@ -76,6 +76,9 @@ export interface IndexGroup {
   plays: number;
   /** The group's credited Commons photo (groupPhotoUrl) when it has one, else null (initials). */
   photo: string | null;
+  /** UX-1 T5: its recorded generation ("3rd Gen", knownGeneration of groups.generation), the one the directory counts; null when
+   *  none is recorded. Optional: the reads cached before T5 carry none. */
+  generation?: string | null;
 }
 
 /** The /groups directory numbers (today's intro and generation line). */
@@ -232,7 +235,7 @@ export function hubFacts(f: { members: number | null; debutYear: number | null; 
   if (f.members && f.members > 0) out.push({ value: String(f.members), post: f.members === 1 ? 'member' : 'members' });
   if (f.debutYear) out.push({ pre: 'Debut', value: String(f.debutYear) });
   if (f.quizzes > 0) out.push({ value: f.quizzes.toLocaleString('en-US'), post: f.quizzes === 1 ? 'quiz' : 'quizzes' });
-  if (f.songs > 0) out.push({ value: String(f.songs), post: f.songs === 1 ? 'blindtest song' : 'blindtest songs' });
+  if (f.songs > 0) out.push({ value: String(f.songs), post: f.songs === 1 ? 'blind test song' : 'blind test songs' });
   return out;
 }
 

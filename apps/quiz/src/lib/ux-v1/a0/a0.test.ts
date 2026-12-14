@@ -202,13 +202,15 @@ describe('nav model', () => {
     ['/quizzes', 'quizzes', 'quizzes'],
     ['/quizzes/popular-this-week', 'quizzes', 'quizzes'],
     ['/q/some-quiz', 'quizzes', 'quizzes'],
-    ['/groups', 'groups', 'quizzes'],
-    ['/bts-quiz', 'groups', 'quizzes'],
-    ['/twice-trivia', 'groups', 'quizzes'],
+    // UX-1 T5 (prototype C): the kpop phone bar has a Groups tab, lit by the directory and the hubs.
+    ['/groups', 'groups', 'groups'],
+    ['/bts-quiz', 'groups', 'groups'],
+    ['/twice-trivia', 'groups', 'groups'],
     ['/blindtest', 'blindtest', 'blindtest'],
     ['/blindtest/ranked', 'blindtest', 'blindtest'],
-    ['/community', 'community', 'community'],
-    ['/leaderboard', 'leaderboard', 'community'],
+    // UX-1 T5: Community left the kpop phone bar; its rows open the You page, so You is lit.
+    ['/community', 'community', 'you'],
+    ['/leaderboard', 'leaderboard', 'you'],
     ['/profile', null, 'you'],
     // KQ-FIX-1 P8: another fan's profile lights no tab; one's own is tested in nav-v12.test.ts.
     ['/u/someone', null, null],

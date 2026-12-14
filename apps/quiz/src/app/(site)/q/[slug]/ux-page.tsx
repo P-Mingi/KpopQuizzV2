@@ -18,6 +18,7 @@ import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import type { QuizCardData, QuizWithGroup } from '@/lib/db/types';
 import type { InThisQuizData } from '@/lib/quiz/in-this-quiz';
 import type { AnswerRow } from '@/lib/quiz/answers';
+import type { AlsoForLink } from '@/lib/groups/play-formats';
 import type { P4ReviewQuestion } from '@/components/quiz/ux-v1/quiz-page';
 import type { P4RunQuiz } from '@/components/quiz/ux-v1/run-context';
 
@@ -65,6 +66,8 @@ interface Args {
   origin?: string;
   /** A site's own block above the start buttons (the anime spoiler interstitial and shield). Default: none. */
   gate?: React.ReactNode;
+  /** UX-1 Q9: the group's other formats, read by the kpopquiz.org route (lib/groups/play-formats-server.ts). Absent: no line. */
+  alsoFor?: AlsoForLink[];
 }
 
 /** UX-1 Q8: the most quizzes of the group the run carries for "Next quiz" and Keep playing. */
@@ -197,6 +200,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
       articleLinks={getGroupArticleLinks(quiz.group_slug).map((l) => ({ slug: l.slug, label: l.label }))}
       creator={creator}
       {...(a.gate ? { gate: a.gate } : {})}
+      {...(a.alsoFor && a.alsoFor.length > 0 ? { alsoFor: a.alsoFor } : {})}
       embedAction={<P4EmbedButton slug={quiz.slug} title={quiz.title} />}
     />
   );

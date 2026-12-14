@@ -10,9 +10,12 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { GroupsIndexV11 } from '@/components/group/ux-v1/groups-index';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { groupsIndexMeta } from '@/lib/seo/index-pages-meta';
+import { getGroupsDirectoryIndex } from '@/lib/ux-v1/p3/data';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this A to Z belongs to this page (CR-015).
 import '@/styles/kpop/groups-az.css';
+// UX-1 T5: the values of prototype C for the "Find a group" field, the chips and Most played (every rule under .kq-c).
+import '@/styles/kpop/proto-c.css';
 
 import type { Metadata } from 'next';
 import type { DirectoryGroup } from '@/lib/db/queries/group-directory';
@@ -23,9 +26,19 @@ export const revalidate = 3600;
 // here (it renders doubled otherwise, and check:metadata-dupes catches it).
 // Audit 04 P1-3: "K-pop Groups A to Z: N Groups with Quizzes". N is the row count of the directory read below, the number the
 // page intro prints, so the title, the description and the body agree.
-export async function generateMetadata(): Promise<Metadata> {
+// UX-1 T5 (rulebook 4.2, one counter): with UX v11 the page intro counts the groups with a quiz without the General K-pop
+// category (lib/ux-v1/p3/data.ts), so the title reads that same number; the legacy page keeps its own row count.
+async function titleCount(): Promise<number | null> {
+  if (UX_V1) {
+    const n = await safeFetch(getGroupsDirectoryIndex().then((i) => i.directory.withQuizzes), 0, '[groups-directory] metadata count');
+    return n > 0 ? n : null;
+  }
   const rows = await safeFetch(getDirectoryGroups(), [] as DirectoryGroup[], '[groups-directory] metadata count');
-  const { title, description } = groupsIndexMeta(rows.length > 0 ? rows.length : null);
+  return rows.length > 0 ? rows.length : null;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = groupsIndexMeta(await titleCount());
   return {
     title,
     description,

@@ -109,10 +109,10 @@ describe('hub view model', () => {
       { value: '4', post: 'members' },
       { pre: 'Debut', value: '2016' },
       { value: '24', post: 'quizzes' },
-      { value: '18', post: 'blindtest songs' },
+      { value: '18', post: 'blind test songs' },
     ]);
     expect(hubFacts({ members: null, debutYear: null, quizzes: 0, songs: 0 })).toEqual([]);
-    expect(hubFacts({ members: 1, debutYear: null, quizzes: 1, songs: 1 }).map((f) => f.post)).toEqual(['member', 'quiz', 'blindtest song']);
+    expect(hubFacts({ members: 1, debutYear: null, quizzes: 1, songs: 1 }).map((f) => f.post)).toEqual(['member', 'quiz', 'blind test song']);
     expect(debutYearOf('2018-10-24')).toBe(2018);
     expect(debutYearOf(null)).toBeNull();
   });

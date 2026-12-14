@@ -9,7 +9,7 @@ import { formatDay } from '@/lib/format';
 
 import type { Metadata } from 'next';
 
-// Standalone Blindtest of the Day leaderboard: today's board visible without
+// Standalone Blind Test of the Day leaderboard (UX-1 glossary: "blind test", two words, in the title, meta, crumb and H1): today's board visible without
 // playing, plus a date switcher to browse past days. Public + cookie-free reads
 // (get_daily_bt_leaderboard is SECURITY DEFINER). Dynamic because it reads the
 // ?date query param.
@@ -52,8 +52,8 @@ function rowName(r: LbRow): string {
 }
 
 export const metadata: Metadata = {
-  title: 'Blindtest of the Day Leaderboard',
-  description: 'See who topped the K-pop Blindtest of the Day. Daily ranking by score, fastest time breaks ties.',
+  title: 'Blind Test of the Day Leaderboard',
+  description: 'See who topped the K-pop Blind Test of the Day. Daily ranking by score, fastest time breaks ties.',
   alternates: { canonical: '/blindtest/leaderboard' },
   robots: { index: false, follow: true },
 };
@@ -112,7 +112,7 @@ export default async function BlindtestLeaderboardPage({ searchParams }: PagePro
       <Breadcrumbs
         items={[
           { label: 'Home', href: '/' },
-          { label: 'Blindtest', href: '/blindtest' },
+          { label: 'Blind test', href: '/blindtest' },
           { label: 'Leaderboard' },
         ]}
       />
@@ -124,7 +124,7 @@ export default async function BlindtestLeaderboardPage({ searchParams }: PagePro
           </svg>
         </span>
         <h1 style={{ fontSize: 'clamp(22px, 5vw, 30px)', fontWeight: 800, letterSpacing: '-0.02em', margin: 0, color: 'var(--txt1)' }}>
-          Blindtest of the Day
+          Blind Test of the Day
         </h1>
       </div>
       <p style={{ fontSize: 13, color: 'var(--txt2)', marginBottom: 16 }}>

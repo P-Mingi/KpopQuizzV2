@@ -93,7 +93,7 @@ export function CardView({ state, r }: { state: CardState; r: RankedApi | null }
   if (!r || state.kind === 'loading') {
     return (
       <div className="p7-card" aria-busy="true">
-        <Head tier={null} line="Ranked blindtest" title="Ranked" sub={<span className="ux-muted">Loading the season</span>} />
+        <Head tier={null} line="Ranked blind test" title="Ranked" sub={<span className="ux-muted">Loading the season</span>} />
       </div>
     );
   }
@@ -101,10 +101,10 @@ export function CardView({ state, r }: { state: CardState; r: RankedApi | null }
     case 'not_live':
       return (
         <div className="p7-card" data-state="not-live">
-          <Head tier={null} line="Ranked blindtest" title="Not live yet" sub={<span className="ux-muted">The first season has not started.</span>} />
-          <p className="p7-lead">Seasons, tiers and the ladder open with the first season. Until then, play the Blindtest of the day or a free run.</p>
+          <Head tier={null} line="Ranked blind test" title="Not live yet" sub={<span className="ux-muted">The first season has not started.</span>} />
+          <p className="p7-lead">Seasons, tiers and the ladder open with the first season. Until then, play the Blind test of the day or a free run.</p>
           <div className="p7-qact">
-            <UxButton size="lg" icon="play" href="/blindtest">Play the blindtest</UxButton>
+            <UxButton size="lg" icon="play" href="/blindtest">Play the blind test</UxButton>
             <span className="p7-note">The rules below are the ones ranked will use.</span>
           </div>
         </div>
@@ -112,7 +112,7 @@ export function CardView({ state, r }: { state: CardState; r: RankedApi | null }
     case 'error':
       return (
         <div className="p7-card" data-state="error">
-          <Head tier={null} line="Ranked blindtest" title="Ranked" sub={<span className="ux-muted">The season could not load.</span>} />
+          <Head tier={null} line="Ranked blind test" title="Ranked" sub={<span className="ux-muted">The season could not load.</span>} />
           <div className="p7-qact">
             <UxButton size="lg" icon="redo" onClick={r.retry}>Try again</UxButton>
           </div>
@@ -121,7 +121,7 @@ export function CardView({ state, r }: { state: CardState; r: RankedApi | null }
     case 'guest':
       return (
         <div className="p7-card" data-state="guest">
-          <Head tier={null} line={seasonLine(state.season)} title="Ranked blindtest" sub={<span className="ux-muted">Ten songs drawn by the server, the same rules for everyone.</span>} />
+          <Head tier={null} line={seasonLine(state.season)} title="Ranked blind test" sub={<span className="ux-muted">Ten songs drawn by the server, the same rules for everyone.</span>} />
           <div className="p7-qact">
             <UxButton size="lg" icon="play" onClick={r.signIn}>Sign in to play ranked</UxButton>
             <span className="p7-note">No password needed</span>

@@ -25,12 +25,13 @@ import type { P9Standing } from '../../src/lib/ux-v1/p9/standing';
 
 const env = loadTestEnv();
 
-// The live page's SEO (flag off, measured; COMMON rule 6: unchanged).
+// The page's SEO: the live title (COMMON rule 6: unchanged); UX-1 glossary (prototype C, owner-accepted deviation): the H1
+// "K-pop fandom leaderboard", the intro, the meta without "fandom war map", the first tab "Fandoms".
 const SEO = {
   title: 'K-pop Fandom Leaderboard: Who Wins This Week | KpopQuiz',
-  description: 'See which K-pop fandom is winning the week on the fandom war map, watch what fans are playing right now, and follow the top quiz creators.',
-  h1: 'Community',
-  intro: 'Discover fans, creators, and rising stars.',
+  description: 'See which K-pop fandom leads this week on the fandom leaderboard, follow the top players and quiz creators, and climb the ranked season.',
+  h1: 'K-pop fandom leaderboard',
+  intro: 'See who leads: fandoms, players and creators.',
 };
 
 // Prototype landmarks (styles.json, state `leaderboard`, signed in) mapped to P9.
@@ -101,7 +102,7 @@ for (const theme of THEMES) {
   test.describe(`leaderboard ${theme}`, () => {
     test.describe.configure({ timeout: 120_000 });
 
-    test('guest, Fandom war (real data): SEO lock, podium, 30 hub links, fold, weekly change, guest pin, a11y, landmarks', async ({ page }, info) => {
+    test('guest, Fandoms (real data): SEO lock, podium, 30 hub links, fold, weekly change, guest pin, a11y, landmarks', async ({ page }, info) => {
       const o = await open(page, theme);
       test.skip(!o, 'UX v1 flag is OFF on this build');
 
@@ -116,11 +117,14 @@ for (const theme of THEMES) {
       await expect(page.locator('h1')).toHaveText(SEO.h1);
       await expect(page.locator('.ux-ph p')).toHaveText(SEO.intro);
 
-      // Tabs: four, Fandom war selected, every pane in the HTML, the others hidden.
-      await expect(page.getByRole('tab')).toHaveText(['Fandom war', 'Players', 'Ranked', 'Creators']);
-      await expect(tab(page, 'Fandom war')).toHaveAttribute('aria-selected', 'true');
+      // Tabs: four, Fandoms selected, every pane in the HTML, the others hidden.
+      await expect(page.getByRole('tab')).toHaveText(['Fandoms', 'Players', 'Ranked', 'Creators']);
+      await expect(tab(page, 'Fandoms')).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('.p9-pane')).toHaveCount(4);
       await expect(page.locator('.p9-pane[hidden]')).toHaveCount(3);
+      // UX-1 glossary (prototype C .lb-sub): the board's heading shows under the tabs, 13px muted.
+      await expect(page.locator('#fandoms h2.p9-lbsub')).toHaveText('Fandoms, last 7 days');
+      await expect(page.locator('#fandoms h2.p9-lbsub')).toHaveCSS('font-size', '13px');
 
       // Podium: #1 in the centre, #2 left, #3 right (DOM order stays #1, #2, #3).
       const pods = page.locator('#lb-panel-war .p9-pod');
@@ -201,7 +205,7 @@ for (const theme of THEMES) {
     test('tabs: arrow keys, Home / End, hash deep links, URL follows the tab', async ({ page }) => {
       const o = await open(page, theme);
       test.skip(!o, 'UX v1 flag is OFF on this build');
-      await tab(page, 'Fandom war').focus();
+      await tab(page, 'Fandoms').focus();
       await page.keyboard.press('ArrowRight');
       await expect(tab(page, 'Players')).toHaveAttribute('aria-selected', 'true');
       await expect(tab(page, 'Players')).toBeFocused();
@@ -212,26 +216,30 @@ for (const theme of THEMES) {
       await expect(tab(page, 'Creators')).toHaveAttribute('aria-selected', 'true');
       expect(new URL(page.url()).hash).toBe('#creators');
       await page.keyboard.press('ArrowRight');
-      await expect(tab(page, 'Fandom war')).toHaveAttribute('aria-selected', 'true');
+      await expect(tab(page, 'Fandoms')).toHaveAttribute('aria-selected', 'true');
       expect(new URL(page.url()).hash).toBe('');
       await page.keyboard.press('ArrowLeft');
       await expect(tab(page, 'Creators')).toHaveAttribute('aria-selected', 'true');
       await page.keyboard.press('Home');
-      await expect(tab(page, 'Fandom war')).toHaveAttribute('aria-selected', 'true');
+      await expect(tab(page, 'Fandoms')).toHaveAttribute('aria-selected', 'true');
       await tab(page, 'Ranked').click();
       await expect(tab(page, 'Ranked')).toHaveAttribute('aria-selected', 'true');
       expect(new URL(page.url()).hash).toBe('#ranked');
 
-      // A shared link opens its tab; the group hubs' #fandom-war lands on the war board.
+      // A shared link opens its tab; the group hubs' #fandoms and the older #fandom-war both land on the fandom board.
       const p2 = await page.context().newPage();
       await preparePage(p2, theme);
       await guardWrites(p2, env.supabaseUrl);
       await p2.goto('/leaderboard#players');
       await expect(p2.getByRole('tab', { name: 'Players' })).toHaveAttribute('aria-selected', 'true');
       await expect(p2.locator('#lb-panel-players')).toBeVisible();
-      await p2.goto('/leaderboard#fandom-war');
-      await expect(p2.getByRole('tab', { name: 'Fandom war' })).toHaveAttribute('aria-selected', 'true');
-      await expect(p2.locator('#fandom-war')).toBeVisible();
+      for (const hash of ['#fandoms', '#fandom-war']) {
+        await p2.goto('/leaderboard#players');
+        await p2.goto(`/leaderboard${hash}`);
+        await expect(p2.getByRole('tab', { name: 'Fandoms' })).toHaveAttribute('aria-selected', 'true');
+        await expect(p2.locator('#fandoms')).toBeVisible();
+        await expect(p2.locator('#fandoms #fandom-war')).toHaveCount(1);
+      }
       await p2.close();
       expect(o!.writes).toEqual([]);
     });
@@ -344,7 +352,7 @@ for (const theme of THEMES) {
       const how = page.locator('.p9-how');
       await expect(how.getByRole('heading', { level: 2 })).toHaveText('How points work');
       const accs = how.locator('details.p9-acc');
-      await expect(accs.locator('summary')).toHaveText(['Fandom war points', 'Player points', 'Creator points']);
+      await expect(accs.locator('summary')).toHaveText(['Fandom points', 'Player points', 'Creator points']);
       for (let i = 0; i < 3; i++) await expect(accs.nth(i)).not.toHaveAttribute('open', '');
       await accs.nth(0).locator('summary').click();
       await expect(accs.nth(0)).toHaveAttribute('open', '');
