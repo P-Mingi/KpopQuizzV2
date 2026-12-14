@@ -167,14 +167,21 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
               </div>
             </section>
           ) : null}
-          {lists.fresh.length > 0 ? (
-            <section className="ux-sec ux-sec-lg p1-two" aria-label="New quizzes">
+          {/* UX-2 section G: New quizzes on the left, the community and the KpopCards row on the right (two equal columns from 1100 px, one list after the other below). */}
+          <section className="ux-sec ux-sec-lg p1-two kqh-two" aria-label="New quizzes and the community">
+            {lists.fresh.length > 0 ? (
               <div>
                 <SectionHeader id="p1-new-h" icon="star" title="New quizzes" action={{ href: '/new', label: 'See all new' }} />
                 <NewRows quizzes={lists.fresh} now={now} />
               </div>
-            </section>
-          ) : null}
+            ) : null}
+            {/* Always rendered: besides the rows it carries the Discord row. */}
+            <div>
+              <SectionHeader id="p1-comm-h" icon="msg" title="From the community" action={{ href: '/community', label: 'Open community' }} />
+              <CommunityRows rows={community.rows} verse={community.verse} kpopList />
+              {cardsHome ? <div className="kqh-cards">{cardsHome}</div> : null}
+            </div>
+          </section>
         </>
       ) : lists.best.length > 0 || lists.fresh.length > 0 ? (
         <section className="ux-sec ux-sec-lg p1-two" aria-label="All time best and new quizzes">
@@ -198,12 +205,12 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
       {SITE.features.dailyBlindTest && !IS_KPOP ? <BlindtestBand fans={band.fans} date={band.date} /> : null}
 
       {/* Always rendered: besides the rows it carries the live home's Discord links. */}
-      <section className="ux-sec ux-sec-lg" aria-labelledby="p1-comm-h">
-        <SectionHeader id="p1-comm-h" icon="msg" title="From the community" action={{ href: '/community', label: 'See all' }} />
-        <CommunityRows rows={community.rows} verse={community.verse} />
-      </section>
-
-      {IS_KPOP && cardsHome ? <div className="p1-cards kqh-cards">{cardsHome}</div> : null}
+      {IS_KPOP ? null : (
+        <section className="ux-sec ux-sec-lg" aria-labelledby="p1-comm-h">
+          <SectionHeader id="p1-comm-h" icon="msg" title="From the community" action={{ href: '/community', label: 'See all' }} />
+          <CommunityRows rows={community.rows} verse={community.verse} />
+        </section>
+      )}
 
       {/* SEO Mission 2, part C: the generations hub, linked with its cluster anchor "K-pop generations" (Run O1: a kpop page, so
           kpop only). Owner, 2026-11-09: no longer a muted note under the groups, a real link at the foot of the home, right before the

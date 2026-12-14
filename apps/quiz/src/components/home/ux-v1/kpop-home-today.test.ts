@@ -47,7 +47,7 @@ describe('1 and 2. the quiz of the day and the Kpopdle card side by side, a gap 
 
   // UX-2 B (owner, 2026-12-14): on kpopquiz.org the quiz of the day, the song test and Kpopdle are the three games of the Today block, and the
   // KpopCards banner is a row of its own lower on the page (it was the second row, under the side-by-side pair).
-  it('Surprise me, then the Today block with the quiz of the day and the Kpopdle game, then Continue playing, then the banner as a row of its own', async () => {
+  it('Surprise me, then the Today block with the quiz of the day and the Kpopdle game, then Continue playing, then the banner under the community (UX-2 G)', async () => {
     const html = await render();
     const at = (n: string): number => html.indexOf(n);
     expect(at('class="kpop-h2-surprise"')).toBeLessThan(at('class="kqh-today"'));
@@ -55,7 +55,8 @@ describe('1 and 2. the quiz of the day and the Kpopdle card side by side, a gap 
     expect(html).not.toContain('p1-today');
     expect(html).not.toContain('class="p1-qotd"');
     expect(at('class="p1-cont"')).toBeGreaterThan(at('class="kqh-today"'));
-    expect(at('class="p1-cards kqh-cards"')).toBeGreaterThan(at('class="p1-cont"'));
+    expect(at('class="kqh-cards"')).toBeGreaterThan(at('class="p1-cont"'));
+    expect(at('class="kqh-cards"')).toBeGreaterThan(at('id="p1-comm-h"'));
     // The OtakuQuiz module is not even asked for on kpopquiz.org.
     expect(anime).not.toHaveBeenCalled();
   });

@@ -23,7 +23,7 @@ describe('All time best on the kpop home', () => {
     vi.resetModules();
     const { UxHome } = await import('./ux-home');
     const html = renderToStaticMarkup(await UxHome({}));
-    const best = html.slice(html.indexOf('id="p1-best-h"'));
+    const best = html.slice(html.indexOf('id="p1-best-h"'), html.indexOf('kqh-two'));
     expect(html.indexOf('id="p1-trend-h"')).toBeLessThan(html.indexOf('id="p1-best-h"'));
     expect(best).toContain('href="/most-liked"');
     expect(best.match(/class="ux-qcard"/g)).toHaveLength(2);

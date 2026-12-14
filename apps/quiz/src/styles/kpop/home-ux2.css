@@ -425,3 +425,27 @@ html.ux-v1 .kqh-fb .kqh-fbm { position: absolute; right: 10px; top: 10px; width:
   html.ux-v1 .kqh-best .ux-qgrid > .ux-qcard:nth-child(n+5) { display: none; }
   html.ux-v1 .kqh-best .ux-qf { padding-top: 4px; }
 }
+
+/* ---------- G. New quizzes | From the community and the KpopCards row (spec 4.4 G). Two equal columns from 1100 px (the kit's .p1-two), lists of P1 rows. ---------- */
+html.ux-v1 .kqh-two { margin-top: 32px; }
+@media (min-width: 761px) { html.ux-v1 .kqh-two { margin-top: 64px; } }
+@media (min-width: 761px) and (max-width: 1099px) { html.ux-v1 .kqh-two { grid-template-columns: 1fr; gap: 40px; } }
+@media (max-width: 760px) { html.ux-v1 .kqh-two { gap: 32px; } }
+html.ux-v1 .kqh-two .ux-sec-h h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+@media (min-width: 761px) { html.ux-v1 .kqh-two .ux-sec-h h2 { font-size: 24px; } }
+html.ux-v1 .kqh-two .ux-rows { background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 18px; overflow: hidden; }
+html.ux-v1 .kqh-two .ux-rows > * { border-top: 1px solid var(--ux-line); }
+html.ux-v1 .kqh-two .ux-rows > *:first-child { border-top: 0; }
+html.ux-v1 .kqh-two .ux-row { gap: 12px; min-height: 64px; padding: 10px 14px; }
+html.ux-v1 .kqh-two a.ux-row:active { background: var(--ux-surface); }
+html.ux-v1 .kqh-two .ux-rt { font-size: 15px; font-weight: 600; }
+html.ux-v1 .kqh-two .ux-rs { margin-top: 0; font-size: 13px; }
+html.ux-v1 .kqh-two .ux-row-end { font-size: 12px; }
+html.ux-v1 .kqh-tagd { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 6px; background: var(--ux-pink-soft); color: var(--ux-pink-ink); font-size: 11px; font-weight: 700; }
+html.ux-v1 .kqh-vote { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid var(--ux-edge); border-radius: 999px; background: var(--ux-raised); color: var(--ux-ink); font-size: 14px; font-weight: 600; }
+html.ux-v1 .kqh-disc { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--ux-lav-soft); color: var(--ux-lav-ink); }
+html.ux-v1 .kqh-two .kqh-ext { color: var(--ux-input); }
+html.ux-v1 .kqh-two .kqh-cards { margin-top: 16px; }
+html.ux-v1 .kqh-two .p1-spaces { margin-top: 12px; }
+/* the section icons are a desktop detail (the phone frames have none) */
+@media (max-width: 760px) { html.ux-v1 :is(.kqh-th, .kqh-gh, .kqh-two .ux-sec-h) .ux-si { display: none; } }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 
+import { Icon } from '@/components/ux-v1/icon';
 import { UxRow } from '@/components/ux-v1/panel';
 import { TeamTag } from '@/components/ux-v1/team';
 import { IS_KPOP } from '@/lib/site/genre';
@@ -15,10 +16,34 @@ import type { CommunityRow, HomeVerse } from '@/lib/ux-v1/p1/home-data';
  *  opted into the feed. Under them, compact lines that keep the live home's community
  *  strips: the Verse strip while the Verse is public (its sentence, the published
  *  spaces, Explore Verse) and the two Discord links. */
-export function CommunityRows({ rows, verse = null }: { rows: CommunityRow[]; verse?: HomeVerse | null }): React.ReactElement {
+export function CommunityRows({ rows, verse = null, kpopList = false }: { rows: CommunityRow[]; verse?: HomeVerse | null; kpopList?: boolean }): React.ReactElement {
   return (
     <>
-      {rows.length > 0 ? (
+      {kpopList ? (
+        // UX-2 G (kpopquiz.org): one list of P1 rows, the debate with its "Vote" button, then the Discord row (one link, the home-strip campaign).
+        <div className="ux-rows kqh-list">
+          {rows.map((r) => (
+            <UxRow
+              key={`${r.kind}-${r.href}`}
+              href={r.href}
+              lead={(
+                <span className={`ux-gav p1-cav${r.avatar.photo ? '' : ' is-ini'}`} aria-hidden="true">
+                  {r.avatar.photo ? <Image src={r.avatar.photo} alt="" fill sizes="44px" className="p1-img" /> : r.avatar.initials}
+                </span>
+              )}
+              title={r.title}
+              sub={r.teamAuthor ? <TeamSub sub={r.sub} author={r.teamAuthor} /> : r.kind === 'debate' ? <><span className="kqh-tagd">Debate of the day</span>Pick a side</> : r.sub}
+              end={r.kind === 'debate' ? <span className="kqh-vote">Vote</span> : undefined}
+            />
+          ))}
+          <a className="ux-row" href={discordInviteWithUtm('home-strip')} target="_blank" rel="noopener noreferrer">
+            <span className="kqh-disc" aria-hidden="true"><Icon name="users" /></span>
+            <span className="ux-row-grow"><span className="ux-rt">Kpop Quiz on Discord</span><span className="ux-rs">Today&apos;s quiz is in the Discord too</span></span>
+            <span className="ux-row-end kqh-ext" aria-hidden="true">{'\u2197'}</span>
+          </a>
+        </div>
+      ) : null}
+      {!kpopList && rows.length > 0 ? (
         <div className="ux-rows">
           {rows.map((r) => (
             <UxRow
@@ -51,7 +76,7 @@ export function CommunityRows({ rows, verse = null }: { rows: CommunityRow[]; ve
       {/* The live home's two Discord links (the community strip and the daily
           quiz line), same invite and utm campaigns, in one compact line. The Discord server is the
           kpop one: no other site shows it (twins row 1: no Discord off kpop). */}
-      {IS_KPOP ? (
+      {IS_KPOP && !kpopList ? (
         <p className="p1-spaces">
           <span>On Discord:</span>{' '}
           <a href={discordInviteWithUtm('home-strip')} className="ux-lnk" target="_blank" rel="noopener noreferrer">Kpop Quiz on Discord</a>
