@@ -8,12 +8,13 @@
 //   - The ad script loads here and nowhere else, after the first question is on screen and the browser is idle, and pushes this one unit.
 //   - Non personalised (data-npa-on-unknown-consent and requestNonPersonalizedAds = 1), except with Google's consent message (TCF, carried by the AdSense code,
 //     the hub's path: no consent script of ours). In a consent region (only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on) the ad requests are PAUSED from before
-//     the script until the TCF answer says yes; personalised only with the consent for purposes 1, 3 and 4 and no known minor. This file and the hub's ads-client
+//     the script until the TCF answer comes; then the request goes out, a refusal included (Google serves limited ads), personalised only with the consent for
+//     purposes 1, 3 and 4 and no known minor, and the visit is written in the browser only with the consent for purpose 1. This file and the hub's ads-client
 //     are the two places that read the TCF API (gate R6 of lib/cards/ads-rules.test.ts lists both).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { sideAdController } from '@/lib/ads/quiz-side-ad-client';
-import { SIDE_AD, railPlace, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs } from '@/lib/ads/quiz-side-ad';
+import { SIDE_AD, railPlace, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs, storageAllowed } from '@/lib/ads/quiz-side-ad';
 
 import type { RailPhase } from '@/lib/ads/quiz-side-ad';
 import type { SideAdRegion } from '@/lib/analytics';
@@ -50,7 +51,7 @@ function afterFirstQuestion(stopped: () => boolean): Promise<boolean> {
   });
 }
 
-/** Consent region only: waits for Google's consent message (TCF v2) to report an answer that allows the request. Resolves that answer, or null when the rail is gone first. */
+/** Consent region only: waits for Google's consent message (TCF v2) to report an answer that allows the request (any answer, limitedAds). Resolves that answer, or null when the rail is gone first. */
 function waitForConsent(ctx: AdsContext, stopped: () => boolean): Promise<TcData | null> {
   return new Promise((resolve) => {
     const w = window as W;
@@ -72,7 +73,7 @@ export default function QuizSideRail({ region, phase }: { region: SideAdRegion; 
   const insRef = useRef<HTMLModElement>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [status, setStatus] = useState<Status>('pending');
-  // Nothing is drawn (no label, no box) until the controller has let this page ask for its ad; a consent that never comes or a refusal leaves it undrawn.
+  // Nothing is drawn (no label, no box) until the controller has let this page ask for its ad; a consent message that never answers leaves it undrawn.
   const [claimed, setClaimed] = useState(false);
 
   // Place the rail beside the quiz column, and again when the window or the column changes. Nothing here moves the column.
@@ -125,14 +126,15 @@ export default function QuizSideRail({ region, phase }: { region: SideAdRegion; 
       };
       let personalised = false;
       if (region === 'consent') {
-        // The AdSense code carries Google's message. Every request is non personalised and PAUSED before the script, until the answer allows it. Nothing is drawn meanwhile.
+        // The AdSense code carries Google's message. Every request is non personalised and PAUSED before the script, until the answer. Nothing is drawn meanwhile.
         w.adsbygoogle = w.adsbygoogle || [];
         w.adsbygoogle.requestNonPersonalizedAds = 1;
         w.adsbygoogle.pauseAdRequests = 1;
         addScript();
         const tc = await waitForConsent(ctx, stopped);
         if (!tc || stop) return;
-        ctl.consentGranted();
+        // A refusal still gets its (limited, non personalised) ad, but the visit stays in this tab's memory: nothing is written in the browser.
+        if (storageAllowed(ctx, tc)) ctl.consentGranted();
         personalised = requestMode(ctx, tc) === 'personalised';
       }
       // Draw the unit (the aside appears, placed), then let React commit it before the ad script is asked to fill it.

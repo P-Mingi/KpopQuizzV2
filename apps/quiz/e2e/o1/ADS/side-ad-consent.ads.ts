@@ -149,14 +149,19 @@ if (FLAG) {
       expect((await state(page)).log).toEqual([{ npa: 1, paused: 0 }]);
       await ctx.close();
     });
-    test('GB: a refusal never gives an ad, a request or a stored visit', async ({ browser }) => {
+    // G4 (owner, 2026-12-14, ads in Europe): a refusal no longer blocks the ad. The request goes out once the message has answered, non personalised (Google
+    // serves a limited ad), and the visit is never written in the browser.
+    test('GB: a refusal gives one NON personalised request (a limited ad) and no stored visit', async ({ browser }) => {
       const { ctx, page } = await prepare(browser, 'GB', true);
       await toSecondQuizStart(page);
       await expect.poll(async () => (await state(page)).tcfCalls, { timeout: 10_000 }).toBeGreaterThan(0);
-      await page.evaluate((tc) => (window as unknown as { __tcfAnswer: (t: unknown) => void }).__tcfAnswer(tc), answer({ '1': false, '3': false, '4': false }));
-      await page.waitForTimeout(2000);
-      await expect(rail(page)).toHaveCount(0);
+      await page.waitForTimeout(1000);
       expect(await state(page)).toMatchObject({ queue: 0, paused: 1, stored: null, log: [] });
+      await page.evaluate((tc) => (window as unknown as { __tcfAnswer: (t: unknown) => void }).__tcfAnswer(tc), answer({ '1': false, '3': false, '4': false }));
+      await expect(adFrames(page)).toHaveCount(1, { timeout: 10_000 });
+      const s = await state(page);
+      expect(s.log).toEqual([{ npa: 1, paused: 0 }]);
+      expect(s.stored).toBeNull();
       await ctx.close();
     });
     test('CH: the message is answered late, at the results screen of a quiz in progress is not needed: the answer during the quiz is enough', async ({ browser }) => {

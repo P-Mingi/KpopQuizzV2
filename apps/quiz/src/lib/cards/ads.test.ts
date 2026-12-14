@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { adsContext, ATTR_AGE_TREATMENT, ATTR_UNDER_AGE, bannerAttributes, bannerState, consentAllows, createRewardController, scriptAttributes } from './ads';
+import { adPersonalisation, adsContext, ATTR_AGE_TREATMENT, ATTR_UNDER_AGE, bannerAttributes, bannerState, consentAllows, createRewardController, deviceStorageAllowed, scriptAttributes } from './ads';
 
 import type { RewardBreak, RewardState } from './ads';
 
@@ -84,6 +84,30 @@ describe('consent', () => {
     expect(consentAllows(fr, { gdprApplies: false })).toBe(true);
   });
   it('outside the regions no CMP is needed', () => { expect(consentAllows(us, null)).toBe(true); });
+  // G4 (owner, 2026-12-14, ads in Europe): with NET_QUIZ_SIDE_AD_CONSENT_REGIONS on, the hub follows the side ad's rule.
+  it('flag on: once the CMP answered, a refusal still lets the request go (Google\'s limited ads), never before an answer, never personalised, nothing stored', () => {
+    const lim = adsContext({ ...ENV, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '1' }, 'FR', 'hub');
+    const unknown = adsContext({ ...ENV, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: 'true' }, null, 'hub');
+    expect(lim.limitedAds).toBe(true);
+    expect(unknown).toMatchObject({ consentRequired: true, limitedAds: true });
+    const refused = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false, '3': false, '4': false } } };
+    for (const ctx of [lim, unknown]) {
+      expect(consentAllows(ctx, null)).toBe(false);
+      expect(consentAllows(ctx, { eventStatus: 'cmpuishown', purpose: { consents: { '1': false } } })).toBe(false);
+      expect(consentAllows(ctx, refused)).toBe(true);
+      expect(consentAllows(ctx, { eventStatus: 'tcloaded', purpose: { consents: {} } })).toBe(true);
+      expect(deviceStorageAllowed(ctx, refused)).toBe(false);
+      expect(deviceStorageAllowed(ctx, { eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+    }
+    expect(adPersonalisation(refused)).toBe('non_personalised');
+    expect(adPersonalisation(refused, { knownMinor: true })).toBe('non_personalised');
+  });
+  it('flag off (unset, 0, empty or any other value): the context is today\'s key for key, and a refusal requests nothing', () => {
+    for (const v of [undefined, '0', '', 'yes', 'on']) expect(adsContext({ ...ENV, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: v }, 'FR', 'hub'), String(v)).toEqual(fr);
+    expect(fr).not.toHaveProperty('limitedAds');
+    expect(consentAllows(fr, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false } } })).toBe(false);
+    expect(deviceStorageAllowed(fr, { eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+  });
 });
 
 describe('rewarded flow', () => {

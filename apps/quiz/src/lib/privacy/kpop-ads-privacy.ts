@@ -10,3 +10,13 @@ export const KPOP_ADS_PRIVACY = {
   p6: 'We do not ask your age. We never ask for personalised ads for a player we know to be under 18.',
   p7: 'Side ad test: for part of the visitors on a computer, one Google ad can appear beside a quiz, once per visit and never in the first quiz. To show it only once per visit, a small note is kept in your browser (local storage, no name and no personal data), and nothing is written there for visitors who must answer the consent message until they have agreed. We also count, without cookies and without names, how many visits go on to another quiz, with and without the ad.',
 } as const;
+
+/** The p3 sentence on a refusal: with NET_QUIZ_SIDE_AD_CONSENT_REGIONS off (today) and on (owner, 2026-12-14, ads in Europe: Google's limited ads). */
+export const P3_REFUSAL_OFF = ' If you refuse, no ad is requested.';
+export const P3_REFUSAL_LIMITED = ' If you refuse, an ad can still be requested, never personalised: Google then serves only what it calls limited ads.';
+
+/** The Advertising section for the flag: off, KPOP_ADS_PRIVACY itself (today's text, byte for byte); on, p3 says that a refusal still gets a limited ad. */
+export function kpopAdsPrivacy(limitedAds: boolean): Readonly<Record<keyof typeof KPOP_ADS_PRIVACY, string>> {
+  if (!limitedAds) return KPOP_ADS_PRIVACY;
+  return { ...KPOP_ADS_PRIVACY, p3: KPOP_ADS_PRIVACY.p3.replace(P3_REFUSAL_OFF, P3_REFUSAL_LIMITED) };
+}

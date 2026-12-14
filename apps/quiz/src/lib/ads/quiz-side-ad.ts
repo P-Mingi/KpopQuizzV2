@@ -8,9 +8,10 @@
 //                                                a tab already holding a yes keeps it until its visit ends.
 //   NEXT_PUBLIC_NET_QUIZ_SIDE_AD (build)           unset: the code of the test is not in the next build.
 //   NET_QUIZ_SIDE_AD_CONSENT_REGIONS (server, runtime) off by default (owner decision of 2026-12-14, ads in all countries): 1 or true makes the consent regions
-//                                                (EEA, UK, Switzerland, unknown country) eligible, behind Google's consent message (TCF), the hub's path.
+//                                                (EEA, UK, Switzerland, unknown country) eligible, behind Google's consent message (TCF), the hub's path. Once the
+//                                                message has answered the request goes out, a refusal included (Google's limited ads, never personalised).
 // On kpopquiz.org the ad script pushes ONE thing, the unit of the rail: never the page-level ads call, never any call at page level (a test reads the sources).
-import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, SLOT_RE, adPersonalisation, consentAllows, consentRequired, normalizeCountry } from '@/lib/cards/ads';
+import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, SLOT_RE, adPersonalisation, consentAllows, consentRequired, deviceStorageAllowed, normalizeCountry } from '@/lib/cards/ads';
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
 import type { AdPersonalisation, AdsContext, TcData } from '@/lib/cards/ads';
@@ -278,9 +279,11 @@ export function sideAdKnownMinor(): boolean {
   return false;
 }
 
-/** The Google context of the rail: a consent region waits for Google's consent message (TCF, carried by the AdSense code), the others never do. */
+/** The Google context of the rail: a consent region waits for Google's consent message (TCF, carried by the AdSense code), the others never do. A consent
+ *  region reaches the rail only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on (decideSideEligibility), so its context has limitedAds, the flag's rule. */
 export function sideAdContext(cfg: SideAdConfig, region: SideAdRegion, knownMinor: boolean = sideAdKnownMinor()): AdsContext {
-  return { enabled: cfg.active, client: cfg.client, bannerSlot: cfg.slot, country: null, knownMinor, consentRequired: region === 'consent', test: cfg.test };
+  const consent = region === 'consent';
+  return { enabled: cfg.active, client: cfg.client, bannerSlot: cfg.slot, country: null, knownMinor, consentRequired: consent, test: cfg.test, ...(consent ? { limitedAds: true } : {}) };
 }
 
 /** The attributes of the ad script tag: the client in the address and the non personalised flag (the age tags for a known minor, as on the hub). Never data-ad-client on the script (that is the page-level snippet). */
@@ -300,9 +303,14 @@ export function sideAdUnitAttrs(cfg: SideAdConfig, knownMinor: boolean = false):
   return a;
 }
 
-/** May the request go out? Outside the consent regions always; inside, only once Google's message says the visitor agreed (purpose 1), the hub's rule. */
+/** May the request go out? Outside the consent regions always; inside, once Google's message has answered, a refusal included (limitedAds), the hub's rule. */
 export function requestAllowed(ctx: AdsContext, tc: TcData | null): boolean {
   return consentAllows(ctx, tc);
+}
+
+/** May the visit be written in the browser? Outside the consent regions always; inside, only with the consent for purpose 1. A refusal keeps it in the tab. */
+export function storageAllowed(ctx: AdsContext, tc: TcData | null): boolean {
+  return deviceStorageAllowed(ctx, tc);
 }
 
 /** Personalised only with Google's consent for purposes 1, 3 and 4 and no known minor; everything else is non personalised (the hub's rule). */

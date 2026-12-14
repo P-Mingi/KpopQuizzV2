@@ -29,6 +29,11 @@ describe('the rail in a consent region', () => {
     expect(src).toMatch(/requestNonPersonalizedAds = personalised \? 0 : 1/);
     expect(src.indexOf('await waitForConsent')).toBeLessThan(src.indexOf('ctl.consentGranted()'));
   });
+  it('G4 (owner, 2026-12-14): a refusal gets its request but no stored visit: consentGranted runs only behind storageAllowed (purpose 1)', () => {
+    expect(src.match(/ctl\.consentGranted\(\)/g)).toHaveLength(1);
+    expect(src).toContain('if (storageAllowed(ctx, tc)) ctl.consentGranted();');
+    expect(src).toMatch(/if \(ok && requestAllowed\(ctx, tc\)\) resolve\(tc\)/);
+  });
   it('outside a consent region nothing reads the TCF API: the wait sits inside the consent branch only', () => {
     expect(src.match(/waitForConsent\(/g)).toHaveLength(2); // the definition and the one call
     expect(src.indexOf("if (region === 'consent') {")).toBeLessThan(src.indexOf('await waitForConsent'));

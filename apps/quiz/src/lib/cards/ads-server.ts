@@ -29,6 +29,7 @@ export async function readAdsContext(): Promise<AdsContext> {
     NEXT_PUBLIC_CARDS_BANNER_SLOT: process.env.NEXT_PUBLIC_CARDS_BANNER_SLOT,
     NEXT_PUBLIC_CARDS_ADS_TEST: process.env.NEXT_PUBLIC_CARDS_ADS_TEST,
     CARDS_H5_ADS: process.env.CARDS_H5_ADS,
+    NET_QUIZ_SIDE_AD_CONSENT_REGIONS: process.env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS,
   }, country, SITE_ID, { knownMinor: await playerKnownMinor() });
   // No ad for an admin and none for a Team account: nothing is drawn (the binder banner, the rewarded button) and the ticket route refuses the same people.
   if (!ctx.enabled) return ctx;

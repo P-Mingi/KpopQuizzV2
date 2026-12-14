@@ -123,6 +123,10 @@ export interface AdsContext {
   /** Google approved H5 Games Ads for this account (CARDS_H5_ADS=1, set by the owner). Absent or false: no rewarded ad is ever asked for, and nothing on a
    *  screen offers one. The banner does not depend on it. */
   rewarded?: boolean;
+  /** NET_QUIZ_SIDE_AD_CONSENT_REGIONS on (owner, 2026-12-14, ads in Europe): in a consent region the request goes out once Google's message has answered, a
+   *  refusal included. Without the consent for purpose 1, Google serves only limited ads (support.google.com/adsense/answer/14210870), and the request stays
+   *  non personalised (adPersonalisation). Absent (the flag off): a refusal requests nothing, as before. */
+  limitedAds?: boolean;
 }
 
 export interface AdsEnv {
@@ -132,9 +136,12 @@ export interface AdsEnv {
   NEXT_PUBLIC_CARDS_BANNER_SLOT?: string | undefined;
   NEXT_PUBLIC_CARDS_ADS_TEST?: string | undefined;
   CARDS_H5_ADS?: string | undefined;
+  NET_QUIZ_SIDE_AD_CONSENT_REGIONS?: string | undefined;
 }
 
 const on = (v: string | undefined): boolean => v === '1' || v === 'true';
+/** NET_QUIZ_SIDE_AD_CONSENT_REGIONS, read the same way by the ads and by the two privacy pages that describe them. */
+export const limitedAdsOn = (v: string | undefined): boolean => on(v);
 
 export function normalizeCountry(raw: string | null | undefined): string | null {
   const c = (raw ?? '').trim().toUpperCase();
@@ -161,6 +168,8 @@ export function adsContext(env: AdsEnv, countryHeader: string | null | undefined
     consentRequired: consentRequired(country),
     test: on(env.NEXT_PUBLIC_CARDS_ADS_TEST),
     rewarded: enabled && on(env.CARDS_H5_ADS),
+    // Only when on, so that with the flag off the context is today's, key for key.
+    ...(on(env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS) ? { limitedAds: true } : {}),
   };
 }
 
@@ -191,13 +200,22 @@ export const bannerState = (status: string | null): BannerState => (status === n
 /** The slice of the IAB TCF v2 `tcData` this layer reads. */
 export interface TcData { gdprApplies?: boolean; eventStatus?: string; purpose?: { consents?: Record<string, boolean> } }
 
-/** May an ad request go out? Outside the consent regions always; inside, only once the CMP says the user answered and agreed to purpose 1. */
-export function consentAllows(ctx: AdsContext, tc: TcData | null): boolean {
+const answered = (tc: TcData): boolean => tc.eventStatus === 'tcloaded' || tc.eventStatus === 'useractioncomplete';
+
+/** May something be stored on the device (purpose 1)? Outside the consent regions, or where the GDPR does not apply, yes; inside, only once the CMP says the
+ *  user answered and agreed to purpose 1. */
+export function deviceStorageAllowed(ctx: AdsContext, tc: TcData | null): boolean {
   if (!ctx.consentRequired) return true;
   if (!tc) return false;
   if (tc.gdprApplies === false) return true;
-  const done = tc.eventStatus === 'tcloaded' || tc.eventStatus === 'useractioncomplete';
-  return done && tc.purpose?.consents?.['1'] === true;
+  return answered(tc) && tc.purpose?.consents?.['1'] === true;
+}
+
+/** May an ad request go out? Outside the consent regions always; inside, only once the CMP says the user answered and agreed to purpose 1, or, with
+ *  limitedAds (the flag on), once the CMP says the user answered at all: a refusal then gets Google's limited ads, never a personalised one. */
+export function consentAllows(ctx: AdsContext, tc: TcData | null): boolean {
+  if (deviceStorageAllowed(ctx, tc)) return true;
+  return ctx.limitedAds === true && tc !== null && answered(tc);
 }
 
 export type AdPersonalisation = 'personalised' | 'non_personalised';
@@ -210,9 +228,8 @@ export type AdPersonalisation = 'personalised' | 'non_personalised';
  */
 export function adPersonalisation(tc: TcData | null, opts: { knownMinor?: boolean } = {}): AdPersonalisation {
   if (opts.knownMinor === true || !tc) return 'non_personalised';
-  const done = tc.eventStatus === 'tcloaded' || tc.eventStatus === 'useractioncomplete';
   const c = tc.purpose?.consents ?? {};
-  return done && c['1'] === true && c['3'] === true && c['4'] === true ? 'personalised' : 'non_personalised';
+  return answered(tc) && c['1'] === true && c['3'] === true && c['4'] === true ? 'personalised' : 'non_personalised';
 }
 
 // ---- the rewarded flow ------------------------------------------------------------------------------------------------------------------------

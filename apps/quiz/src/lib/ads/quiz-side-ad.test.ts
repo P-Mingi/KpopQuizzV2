@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, CONSENT_COUNTRIES, consentAllows } from '@/lib/cards/ads';
 import {
   SIDE_AD, advanceVisit, clientMayAsk, columnHalf, decideSideEligibility, drawArm, freshVisit, isRobot, isSecondQuizDone, parseEligibility, parseShare, parseVisit, railPlace,
-  readVisit, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, writeVisit,
+  readVisit, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, storageAllowed, writeVisit,
 } from './quiz-side-ad';
 
 import type { SideAdPublicEnv, Visit } from './quiz-side-ad';
@@ -261,16 +261,26 @@ describe('the ad request', () => {
     const a = sideAdUnitAttrs(CFG)!;
     expect(a).toEqual({ 'data-ad-client': ID, 'data-ad-slot': '1234567890', [ATTR_NPA_UNKNOWN]: 'true' });
   });
-  it('no consent script of ours: the request waits for Google\'s message in a consent region only', () => {
+  // G4 (owner, 2026-12-14, ads in Europe): once Google's message has answered, the request goes out, a refusal included (Google serves limited ads), never
+  // personalised for it, and nothing is written in the browser without the consent for purpose 1.
+  it('no consent script of ours: the request waits for Google\'s message in a consent region only, then goes out on any answer, stored only with purpose 1', () => {
     const other = sideAdContext(CFG, 'other');
     const consent = sideAdContext(CFG, 'consent');
     expect(other.consentRequired).toBe(false);
     expect(consent.consentRequired).toBe(true);
+    expect(other).not.toHaveProperty('limitedAds');
+    expect(consent.limitedAds).toBe(true);
     expect(requestAllowed(other, null)).toBe(true);
+    expect(storageAllowed(other, null)).toBe(true);
     expect(requestAllowed(consent, null)).toBe(false);
+    expect(storageAllowed(consent, null)).toBe(false);
     expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'cmpuishown', purpose: { consents: { '1': true } } })).toBe(false);
-    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false } } })).toBe(false);
+    const refused = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false, '3': false, '4': false } } };
+    expect(requestAllowed(consent, refused)).toBe(true);
+    expect(requestMode(consent, refused)).toBe('non_personalised');
+    expect(storageAllowed(consent, refused)).toBe(false);
     expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+    expect(storageAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
     expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } })).toBe(consentAllows(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } }));
   });
   it('personalised only with the consent for purposes 1, 3 and 4 and no known minor; otherwise non personalised', () => {

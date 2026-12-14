@@ -5,9 +5,10 @@
 // network page.
 import { HubShares } from '@/components/hub/hub-shares';
 import { UxPage } from '@/components/ux-v1/page';
+import { limitedAdsOn } from '@/lib/cards/ads';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { HUB_EMAIL, PRIVACY_REVISED_UPGRADE, ht } from '@/lib/site/hub/copy';
-import { POLICY_CLASS, PRIVACY_PAGE, privacySectionsFor, PRIVACY_SECTIONS, signInItems } from '@/lib/site/hub/network-page';
+import { POLICY_CLASS, PRIVACY_PAGE, privacyAdsFor, privacySectionsFor, PRIVACY_SECTIONS, signInItems } from '@/lib/site/hub/network-page';
 import { formatLaunchDate, INDEXING_OPEN } from '@/lib/site/indexing';
 
 import type { PrivacyBlock, PrivacyKey, PrivacySection, PrivacyUpKey } from '@/lib/site/hub/network-page';
@@ -71,7 +72,7 @@ export function HubPrivacy(): React.ReactElement {
         <p>{upgraded ? ht(PRIVACY_PAGE.revised, { revised: formatLaunchDate(PRIVACY_REVISED_UPGRADE) ?? '' }) : ht(PRIVACY_PAGE.revised)}</p>
       </div>
 
-      {sections.map((section) => <Section key={section.title} section={section} />)}
+      {privacyAdsFor(sections, limitedAdsOn(process.env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS)).map((section) => <Section key={section.title} section={section} />)}
     </UxPage>
   );
 }

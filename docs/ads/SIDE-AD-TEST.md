@@ -4,7 +4,7 @@ Lot ADS-READY-1, 7 décembre 2026. Ce document dit où lire le test, comment cal
 
 ## Ce que mesure le test
 
-Sur ordinateur, hors régions à consentement (sauf si `NET_QUIZ_SIDE_AD_CONSENT_REGIONS=1` : le rail attend alors la réponse TCF de Google avant toute demande de pub), au 2e quiz distinct d'une visite, le visiteur est tiré au sort une seule fois : bras `ad` (une pub 300 x 600 à droite du quiz, bloc `kpopquiz-side-rail`) ou bras `control` (rien). La part du bras `ad` est `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` (50 par défaut). La question : la pub fait-elle moins jouer les visiteurs, et combien rapporte-t-elle ?
+Sur ordinateur, hors régions à consentement (sauf si `NET_QUIZ_SIDE_AD_CONSENT_REGIONS=1` : le rail attend alors la réponse TCF de Google avant toute demande de pub, puis la demande part quelle que soit la réponse, non personnalisée sans consentement, pub limitée de Google après un refus), au 2e quiz distinct d'une visite, le visiteur est tiré au sort une seule fois : bras `ad` (une pub 300 x 600 à droite du quiz, bloc `kpopquiz-side-rail`) ou bras `control` (rien). La part du bras `ad` est `NEXT_PUBLIC_QUIZ_SIDE_AD_SHARE` (50 par défaut). La question : la pub fait-elle moins jouer les visiteurs, et combien rapporte-t-elle ?
 
 ## Où lire dans Vercel
 
