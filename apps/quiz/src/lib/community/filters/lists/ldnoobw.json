@@ -1,5 +1,5 @@
 {
- "_source": "List of Dirty, Naughty, Obscene, and Otherwise Bad Words (LDNOOBW), https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words, commit 5faf2ba42d7b1c0977169ec3611df25a3c08eb13, files en fr es pt ko, licence CC BY 4.0 (LICENSE of that commit, https://creativecommons.org/licenses/by/4.0/). Changes: imported as abuse with action flag in shadow mode; removed the words v12 left out on purpose, the fan allowlist, entity names and terms already listed.",
+ "_source": "List of Dirty, Naughty, Obscene, and Otherwise Bad Words (LDNOOBW), by Shutterstock, Inc. (copyright 2012-2020), https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words, commit 5faf2ba42d7b1c0977169ec3611df25a3c08eb13, files en fr es pt ko, licence CC BY 4.0 (LICENSE of that commit, https://creativecommons.org/licenses/by/4.0/). Changes: imported as abuse with action flag in shadow mode; removed the words v12 left out on purpose, the fan allowlist, entity names and terms already listed.",
  "dropped": {
   "already listed": 91,
   "allowlist": 1,
