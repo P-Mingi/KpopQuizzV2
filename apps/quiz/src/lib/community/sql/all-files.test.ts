@@ -24,6 +24,26 @@ async function sqlFor(d: PGlite, file: string): Promise<string> {
     .replaceAll(PROD.admin, await md5('public.admin_delete_account(uuid,boolean,boolean)'));
 }
 
+/** The RPCs of the contract that AM01-automod.sql defines (the C01 to C07 chain does not have them; the AM chain below checks them). */
+const AM01_RPCS: readonly string[] = ['cm_automod_log', 'cm_automod_escalate', 'cm_automod_rule_set', 'cm_automod_overview', 'cm_automod_purge'];
+
+async function expectContractRpcs(db: PGlite, names: (n: string) => boolean): Promise<number> {
+  const { CM_RPC_GRANTS } = await import('../contract.types');
+  let n = 0;
+  for (const [name, grant] of Object.entries(CM_RPC_GRANTS)) {
+    if (!names(name)) continue;
+    const r = await rows<{ s: boolean; a: boolean; n: boolean }>(db, `select has_function_privilege('service_role', p.oid, 'execute') s, has_function_privilege('authenticated', p.oid, 'execute') a, has_function_privilege('anon', p.oid, 'execute') n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [name]);
+    expect(r.length, name).toBeGreaterThan(0);
+    for (const x of r) {
+      if (grant === 'service') expect([x.s, x.a, x.n], name).toEqual([true, false, false]);
+      else if (grant === 'authenticated') expect([x.a, x.n], name).toEqual([true, false]);
+      else expect([x.a, x.n], name).toEqual([true, true]);
+    }
+    n += 1;
+  }
+  return n;
+}
+
 describe('C01 to C07 in order, twice, and rolled back', () => {
   let db: PGlite;
   let liveGateMd5 = '';
@@ -40,9 +60,10 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
     expect(t.every((x) => x.relrowsecurity)).toBe(true);
   });
 
-  it('defines every RPC of the contract, with the grant the contract says', async () => {
+  it('defines every RPC of the contract but the five of AM01, with the grant the contract says', async () => {
     const { CM_RPC_GRANTS } = await import('../contract.types');
     for (const [name, grant] of Object.entries(CM_RPC_GRANTS)) {
+      if (AM01_RPCS.includes(name)) continue;
       const r = await rows<{ s: boolean; a: boolean; n: boolean }>(db, `select has_function_privilege('service_role', p.oid, 'execute') s, has_function_privilege('authenticated', p.oid, 'execute') a, has_function_privilege('anon', p.oid, 'execute') n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [name]);
       expect(r.length, name).toBeGreaterThan(0);
       for (const x of r) {
@@ -108,6 +129,12 @@ describe('C01 to C07 and AM01 to AM02 in order, twice, and rolled back', () => {
     expect(t.length).toBe(44);
     expect(t.filter((x) => !x.relrowsecurity)).toEqual([]);
     expect(await one(db, `select count(*) from pg_policies where tablename in ('cm_automod_rules', 'cm_automod_settings', 'cm_automod_decisions', 'cm_legacy_screen')`)).toBe(0);
+  });
+
+  it('defines every RPC of the contract, the five of AM01 included, with the grant the contract says', async () => {
+    const { CM_RPC_GRANTS } = await import('../contract.types');
+    for (const name of AM01_RPCS) expect(Object.keys(CM_RPC_GRANTS), name).toContain(name);
+    expect(await expectContractRpcs(db, () => true)).toBe(Object.keys(CM_RPC_GRANTS).length);
   });
 
   it('every file a second time changes nothing', async () => {
