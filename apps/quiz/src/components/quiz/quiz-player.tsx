@@ -30,6 +30,8 @@ import { celebrate } from '@/lib/celebrate';
 import { IntruderQuestionView } from '@/components/quiz/intruder-question';
 import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { QuizMyRank } from '@/components/quiz/quiz-my-rank';
+import { PhotocardBeat } from '@/components/quiz/photocard-beat';
+import { isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
 import { GroupPill } from '@/components/ui/group-pill';
 import { DifficultyBadge } from '@/components/ui/difficulty-badge';
 import { QuizTypeBadge } from '@/components/ui/quiz-type-badge';
@@ -188,6 +190,8 @@ type QuizState =
       answers: (number | null)[];
       quizType: QuizType;
       percentile: number | null;
+      /** KQ1-04: the route says this play is the quiz's first (lib/quiz/beat-line.ts). */
+      firstPlay: boolean;
       passRate: number | null;
       timeTaken: number;
       xpEarned: number;
@@ -207,6 +211,7 @@ type QuizAction =
   | {
       type: 'SHOW_RESULT';
       percentile: number | null;
+      firstPlay: boolean;
       passRate: number | null;
       timeTaken: number;
       xpEarned: number;
@@ -341,6 +346,7 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
         answers: state.answers,
         quizType: state.quizType,
         percentile: action.percentile,
+        firstPlay: action.firstPlay,
         passRate: action.passRate,
         timeTaken: action.timeTaken,
         xpEarned: action.xpEarned,
@@ -588,6 +594,7 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
     // Record play and show results
     const timeTaken = Math.round((Date.now() - state.startTime) / 1000);
     let percentile: number | null = null;
+    let firstPlay = false;
     let passRate: number | null = null;
     let xpEarned = 0;
     let leveledUp = false;
@@ -614,14 +621,17 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
       });
       if (res.ok) {
         const data: {
-          percentile: number;
+          percentile?: number | null;
+          plays?: number | null;
           xp_earned?: number;
           pass_rate?: number | null;
           leveled_up?: boolean;
           new_level?: number | null;
           new_level_name?: string | null;
         } = await res.json();
-        percentile = data.percentile;
+        // KQ1-04: the same floor as the ux-v1 results: a percentile only from 30 plays of the quiz, never a made-up one.
+        percentile = percentileFloor(data.percentile, data.plays);
+        firstPlay = isFirstPlay(data.plays);
         xpEarned = data.xp_earned ?? 0;
         passRate = data.pass_rate ?? null;
         leveledUp = data.leveled_up ?? false;
@@ -635,6 +645,7 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
     dispatch({
       type: 'SHOW_RESULT',
       percentile,
+      firstPlay,
       passRate,
       timeTaken,
       xpEarned,
@@ -1111,11 +1122,7 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
             <div className="photocard-bar">
               <i style={{ width: `${barReady ? scorePct : 0}%` }} />
             </div>
-            {state.percentile !== null && (
-              <div className="photocard-beat">
-                You beat <strong>{state.percentile}%</strong> of players
-              </div>
-            )}
+            <PhotocardBeat score={state.score} max={maxScore} percentile={state.percentile} firstPlay={state.firstPlay} />
             {/* The real mascot as the sticker, overlapping the seam. Celebrate
                 on a pass, sad on a miss (sad never animates by design). */}
             <div className="photocard-sticker">
