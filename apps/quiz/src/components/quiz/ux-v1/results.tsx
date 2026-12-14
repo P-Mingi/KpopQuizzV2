@@ -19,7 +19,7 @@ import { haptic } from '@/lib/haptics';
 import { decideResultDebate, peekResultDebate, readShownThisVisit, readVotedOnDevice } from '@/lib/result-debate/decide';
 import { getResultLabel } from '@/lib/korean-moments';
 import { getTitleForLevel } from '@/lib/level-titles';
-import { levelFor } from '@/lib/quiz/result-levels';
+import { levelFor, percentileShown } from '@/lib/quiz/result-levels';
 import { playPerfect } from '@/lib/sounds';
 import { SITE } from '@/lib/site/registry';
 import { formatCount } from '@/lib/utils';
@@ -27,7 +27,7 @@ import { streakView } from '@/lib/ux-v1/a0/streak';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { formatDuration, maxScoreFor } from '@/lib/ux-v1/p4/engine';
 import { stampWords } from '@/lib/ux-v1/p4/format';
-import { parseStanding, rankLine } from '@/lib/ux-v1/p4/standing';
+import { parseStanding, rankBeatPct, rankLine } from '@/lib/ux-v1/p4/standing';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
 import { isUxV12 } from '@/lib/ux-v12';
 
@@ -187,8 +187,11 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const streakSaved = streak && streak.state === 'played_today' ? streak.days : null;
   const levelTitle = result.leveledUp && result.newLevel !== null ? getTitleForLevel(result.newLevel) : null;
   const [first, ...rest] = quiz.keepPlaying;
-  const beat = beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true });
   const line = rankLine(standing);
+  // UX-1 Q2 (owner, 14/12): the card's "You beat N%" is read on the rank line's base (the quiz's board, the player
+  // counted), not on the plays of POST /play; a level-result quiz keeps its own floor on top (percentileShown).
+  const beat = beatLine({ score: result.score, max, percentile: percentileShown(rankBeatPct(line), quiz), firstPlay: extras.firstPlay === true });
+  const openSave = (): void => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } });
   const chipScore = standing?.signedIn && typeof standing.bestScore === 'number' ? `${standing.bestScore}/${maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}` : `${result.score}/${max}`;
 
   // KQ-FIX-1 P5: the next quiz of the same group is the filled button under the score; Play again then Share follow as
@@ -245,7 +248,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       {/* UX-1 Q1 (prototype A): a guest keeps the score through a card under the score card, its 48 px "Save my score"
           button opening the same sign-in sheet (action p4-save, the claim-runs flow on the way back). Signed in: the XP line. */}
       {guestCard || saveOut ? (
-        <SaveScoreCard score={result.score} max={max} out={!guestCard} onSave={() => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } })} />
+        <SaveScoreCard score={result.score} max={max} out={!guestCard} onSave={openSave} />
       ) : null}
       {guestCard ? null : (
       <div className="p4-xpline" data-testid="p4-xpline">
@@ -278,9 +281,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       {extras.outcome ? (
         <p className="p4-rankline" data-testid="p4-rankline"><b>{extras.outcome.head}</b>{extras.outcome.tail}</p>
       ) : standing && line ? (
+        // UX-1 Q2 (prototype A): the first play sets the score to beat; a signed-in player reads their place and best; a
+        // guest is not on the board, so the line says where the score would land and how to take the spot.
         <p className="p4-rankline" data-testid="p4-rankline">
-          <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')} players
-          {standing.signedIn && typeof standing.bestScore === 'number' ? <> · your best <b>{standing.bestScore}/{maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}</b></> : null}
+          {extras.firstPlay === true && line.rank === 1 && line.total === 1 ? (
+            <><b>#1</b> of 1 player · you set the score to beat</>
+          ) : standing.signedIn || claimed ? (
+            <>
+              <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')} {line.total === 1 ? 'player' : 'players'}
+              {typeof standing.bestScore === 'number' ? <> · your best <b>{standing.bestScore}/{maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}</b></> : null}
+            </>
+          ) : (
+            <>You&apos;d be <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')}.{' '}<button type="button" className="ux-lnk" onClick={openSave}>Sign in to take the spot</button></>
+          )}
         </p>
       ) : null}
 

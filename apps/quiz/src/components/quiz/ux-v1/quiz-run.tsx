@@ -25,6 +25,7 @@ import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
 import { challengeOutcome, parseChallengeParam } from '@/lib/ux-v1/p4/challenge';
 import { parseResume } from '@/lib/ux-v1/p4/comments';
 import { clearContinueRun, peekContinueRun, saveContinueRun } from '@/lib/ux-v1/p4/continue';
+import { rankBeatPct } from '@/lib/ux-v1/p4/standing';
 import {
   getCorrectIndex, getEffectiveOptions, isAnswerCorrect, maxScoreFor, playPayload, questionSeconds, runReducer,
 } from '@/lib/ux-v1/p4/engine';
@@ -385,7 +386,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     sideAdComplete(quiz.id, runMode.current);
     window.scrollTo(0, 0);
     clearContinueRun(quiz.id);
-    const said = beatText(beatLine({ score: state.score, max, percentile, firstPlay }));
+    // UX-1 Q2: the percentage is the rank line's, read after the save; the announce keeps Perfect score or First play
+    const said = beatText(beatLine({ score: state.score, max, percentile: null, firstPlay }));
     announce(`Quiz finished. ${state.score} out of ${max}.${said ? ` ${said.replace('%', ' percent')}.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
     saveLastRun({
       quizId: quiz.id,
@@ -588,10 +590,11 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const resultStory = useMemo(() => {
     if (!result) return null;
     const max = maxScoreFor(result.quizType, result.totalQuestions);
-    const line = beatText(beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true }));
+    // UX-1 Q2: the same "You beat N%" as the card, on the rank line's base (lib/ux-v1/p4/standing.ts rankBeatPct)
+    const line = beatText(beatLine({ score: result.score, max, percentile: percentileShown(rankBeatPct(rank), quiz), firstPlay: extras.firstPlay === true }));
     const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
     return story;
-  }, [result, extras.firstPlay, quiz]);
+  }, [result, extras.firstPlay, quiz, rank]);
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
     if (share?.kind !== 'result' || !resultStory || !ui) return;

@@ -255,8 +255,11 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-save .ux-btn-primary:hover { background: var(--ux-pink-fill-h); border-color: var(--ux-pink-fill-h); }
 .p4-save.is-out { animation: p4-save-out .2s var(--ux-ease) forwards; pointer-events: none; }
 @keyframes p4-save-out { to { grid-template-rows: 0fr; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; } }
-.p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.6; margin-top: 16px; }
+/* UX-1 Q2 (prototype A .rankline): 15 px, line 1.5, 12 px under the stats, 22 px tall at least; the guest's "Sign in to
+   take the spot" is a 500 pink-ink link in the line. */
+.p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.5; margin-top: 12px; min-height: 22px; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.p4-rankline .ux-lnk { font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--ux-pink-ink); vertical-align: baseline; }
 /* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */
 .p4-next { display: grid; justify-items: center; gap: 8px; margin-top: 28px; text-align: center; }
 .p4-next .ux-rs { overflow-wrap: anywhere; }

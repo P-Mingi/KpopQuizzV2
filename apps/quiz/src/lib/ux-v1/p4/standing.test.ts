@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseStanding, rankLine } from './standing';
+import { parseStanding, rankBeatPct, rankLine } from './standing';
 
 // C2-008: GET /api/ux-v1/p4/standing answered {signedIn:true, played:false, totalPlayers:39}
 // with no rank key for a signed-in fan with no stored play; the results tested
@@ -46,5 +46,26 @@ describe('parseStanding (C2-008)', () => {
       expect(parseStanding(raw)).toBeNull();
     }
     expect(rankLine(null)).toBeNull();
+  });
+});
+
+// UX-1 Q2 (prototype A, owner 14/12): one base for the rank and the percentage, the quiz's board with the player counted.
+describe('rank line and percentage on one base (UX-1 Q2)', () => {
+  it('the total is never under the rank: a guest score read as #4 of 3 players reads #4 of 4', () => {
+    expect(rankLine(parseStanding({ signedIn: false, rank: 4, totalPlayers: 3 }))).toEqual({ rank: 4, total: 4 });
+    expect(rankLine(parseStanding({ signedIn: true, played: true, bestScore: 5, rank: 16, totalPlayers: 42 }))).toEqual({ rank: 16, total: 42 });
+  });
+
+  it('"You beat N%" is (total - rank) / total of that line: #16 of 42 is 62%', () => {
+    expect(rankBeatPct({ rank: 16, total: 42 })).toBe(62);
+    expect(rankBeatPct({ rank: 38, total: 42 })).toBe(10);
+    expect(rankBeatPct({ rank: 1, total: 30 })).toBe(97);
+  });
+
+  it('no percentage under 30 players, at 0% (last place) or without a line', () => {
+    expect(rankBeatPct({ rank: 4, total: 4 })).toBeNull();
+    expect(rankBeatPct({ rank: 1, total: 29 })).toBeNull();
+    expect(rankBeatPct({ rank: 42, total: 42 })).toBeNull();
+    expect(rankBeatPct(null)).toBeNull();
   });
 });
