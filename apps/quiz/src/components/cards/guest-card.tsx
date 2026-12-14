@@ -88,7 +88,8 @@ export function GuestCardView({ demo, state: d, inks, byN, onOpen, onSignIn }: {
         <h3 id="guest-t">Try KpopCards</h3>
         <p>Open 1 free pack now. No account needed.</p>
         <button type="button" className="btn-primary xl" id="guest-demo" onClick={onOpen}>Open my free pack</button>
-        <button type="button" className="btn-quiet" id="guest-in" onClick={onSignIn}>Sign in</button>
+        {/* UX-1 item 3 (prototype B): the sign-in is a text link under the one button, not a second button. It opens the sign-in sheet. */}
+        <p className="g-link">I have an account. <button type="button" className="lnk" id="guest-in" onClick={onSignIn}>Sign in</button></p>
       </div>
     </section>
   );

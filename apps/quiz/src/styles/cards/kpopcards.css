@@ -1375,7 +1375,6 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
 .bvc .gcard h3{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.25}
 .bvc .gcard .g-body > p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--txt2)}
 .bvc .gcard .btn-primary.xl{width:100%;min-height:52px;margin-top:12px;padding:0 24px;font-size:17px;font-weight:700;box-shadow:none}
-.bvc .gcard .btn-quiet{margin:4px auto 10px}
 .bvc .g-pack{display:flex;justify-content:center;width:116px;height:182px;margin:0 auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .bvc .g-pack:focus-visible{outline:2px solid #C55BFF;outline-offset:4px;border-radius:12px}
 .bvc .g-pk{position:relative;width:90px;height:150px;margin-top:10px}
@@ -1396,7 +1395,6 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
   .bvc .gcard:not(.used) .g-pack{flex:none;width:150px;height:236px;margin:0}
   .bvc .gcard:not(.used) .g-pk{width:116px;height:193px;margin-top:14px}
   .bvc .gcard .btn-primary.xl{width:auto;padding:0 34px}
-  .bvc .gcard:not(.used) .btn-quiet{margin:4px 0 0}
   .bvc .after-line{text-align:left}
 }
 .bvc .kc-sticky{display:none}
@@ -1407,3 +1405,8 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
   .bvc .kc-sticky .btn-x5{flex:none;min-height:48px;padding:0 18px;font-size:16px;font-weight:700}
   .bvc .page.lobby.has-sticky{padding-bottom:129px}
 }
+/* UX-1 item 3 (prototype B, Q4): "I have an account. Sign in", a text link under the one button of the guest card (a 44 px row to tap). */
+.bvc .gcard .g-body > .g-link{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin:0;font-size:15px;line-height:1.5;color:var(--txt2)}
+.bvc .g-link .lnk{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bvc .g-link .lnk:focus-visible{outline:2px solid var(--brand-btn);outline-offset:2px;border-radius:4px}
+@media (min-width:761px){.bvc .gcard:not(.used) .g-body > .g-link{justify-content:flex-start}}

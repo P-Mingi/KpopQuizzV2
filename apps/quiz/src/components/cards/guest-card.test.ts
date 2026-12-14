@@ -33,6 +33,14 @@ describe('the guest card', () => {
     expect(html).toContain('<span class="kph-tag">Next</span>');
     expect(html.match(/class="btn-primary xl"/g)).toHaveLength(1);
   });
+  it('UX-1 item 3: the sign-in is a text link under the button, "I have an account. Sign in", not a second button', () => {
+    const html = view(true, { used: false });
+    expect(html).toContain('<p class="g-link">I have an account. <button type="button" class="lnk" id="guest-in">Sign in</button></p>');
+    expect(html).not.toContain('btn-quiet');
+    expect(html.indexOf('id="guest-demo"')).toBeLessThan(html.indexOf('id="guest-in"'));
+    expect(css).toContain('.bvc .gcard .g-body > .g-link{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin:0;font-size:15px;line-height:1.5;color:var(--txt2)}');
+    expect(css).toContain('.bvc .g-link .lnk{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}');
+  });
   it('the demo pack still waits on this device: its five cards in small, "Sign in to keep my cards"', () => {
     const html = view(true, { used: true, cards: five });
     expect(html).toContain('class="gcard used"');
