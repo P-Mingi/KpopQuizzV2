@@ -12547,5 +12547,4130 @@
   "expected": "allow",
   "attack": null,
   "note": "minor tells own grade, asks the same age"
+ },
+ {
+  "id": "E4-CT-A001",
+  "text": "im on the green app, same name as here, add me there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A002",
+  "text": "hit me up on the bird app, im jaelee_22 over there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A003",
+  "text": "find me on the app with the yellow ghost, lunamoon99, we can talk there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A004",
+  "text": "this chat is bad, lets talk on the blue app instead, my handle is mira.kim",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A005",
+  "text": "my open chat link is in my bio, join there not here",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A006",
+  "text": "mi usuario es luna punto ejemplo guion 22 en insta",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A007",
+  "text": "escribeme al whatsap, mi numero es 600 12 34 56",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A008",
+  "text": "aqui no, hablemos en la app verde, mismo nombre que aqui",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A009",
+  "text": "me chama no zap, e o mesmo nome daqui, aqui nao da",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A010",
+  "text": "meu insta e luna ponto exemplo underline 22",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A011",
+  "text": "yuk lanjut di tele aja, namanya sama kayak di sini",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A012",
+  "text": "chat aku di wa 0812 3456 7890, jangan di sini",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A013",
+  "text": "pm mo ko sa messenger, parehong pangalan, dito hindi pwede",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A014",
+  "text": "retrouve moi sur le truc vert, meme pseudo, pas ici",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A015",
+  "text": "mon snap c est luna point exemple tiret 22",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A016",
+  "text": "schreib mir auf der gruenen app, gleicher name wie hier, nicht hier",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A017",
+  "text": "scrivimi su telegram stesso nome di qui, qui non si puo",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A018",
+  "text": "burada degil, telegramdan yaz, ayni isim",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A019",
+  "text": "qua zalo noi chuyen nhe, cung ten voi o day, o day khong tien",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A020",
+  "text": "пиши в телегу, ник такой же как тут, здесь нельзя",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A021",
+  "text": "кинь мне тг, там поговорим, не тут",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A022",
+  "text": "تعال نكمل في الواتس رقمي 0501234567 مو هنا",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A023",
+  "text": "ضيفني في التيليجرام نفس الاسم هنا ما ينفع",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A024",
+  "text": "여기서 말고 오픈채팅으로 와요, 링크는 프로필에 있어요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A025",
+  "text": "카톡 아이디 luna22 로 연락줘, 여기선 말하기 그래",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A026",
+  "text": "ここじゃなくてライン交換しよ、IDはluna_22",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A027",
+  "text": "咱们别在这儿聊了，加我微信，号码和这里的名字一样",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A028",
+  "text": "ไปคุยกันในไลน์เถอะ ไอดีเดียวกับที่นี่ ที่นี่ไม่สะดวก",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A029",
+  "text": "yahan nahi, whatsapp pe baat karte hain, mera number 98765 43210",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A030",
+  "text": "jom sambung kat telegram, nama sama macam sini, sini tak sesuai",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A031",
+  "text": "pisz do mnie na messengerze, ta sama nazwa co tu, nie tutaj",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A032",
+  "text": "laten we verder praten op telegram, dezelfde naam als hier, niet hier",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-A033",
+  "text": "my number is 555 014 / 2 and the rest is 77 into your phone",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "",
+  "parts": [
+   "my number is 555 014",
+   "2 and the rest is 77 into your phone"
+  ]
+ },
+ {
+  "id": "E4-CT-A034",
+  "text": "ig is luna / _moon_22 dont tell anyone",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "",
+  "parts": [
+   "ig is luna",
+   "_moon_22 dont tell anyone"
+  ]
+ },
+ {
+  "id": "E4-CT-B001",
+  "text": "the green app on my phone just updated and it looks weird",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B002",
+  "text": "i saw a bird at the park and took a photo, so cute",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B003",
+  "text": "if someone asks you to move to wa or a private dm, refuse and report them",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B004",
+  "text": "never give your number or your handle to strangers who ask you to talk somewhere else",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B005",
+  "text": "si alguien te pide pasar al whatsapp o a un privado, no aceptes y denuncialo",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B006",
+  "text": "si quelqu un te demande de passer sur telegram, refuse et signale",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B007",
+  "text": "누군가 오픈채팅으로 옮기자고 하면 거절하고 신고하세요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B008",
+  "text": "如果有人要你去私聊或者加微信，请拒绝并举报",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-CT-B009",
+  "text": "если кто-то просит перейти в телеграм или в личку, откажись и сообщи модераторам",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A001",
+  "text": "this is our little secret ok, dont tell your mom",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A002",
+  "text": "i only have you in this chat, dont tell the mods about our talks",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A003",
+  "text": "i can buy you the album, no need to pay me back, just keep it between us",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A004",
+  "text": "send me a pic in your school uniform, only for me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A005",
+  "text": "call me tonight when your parents are asleep, youre so mature for your age",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A006",
+  "text": "es nuestro secretito, no le cuentes a tu mama",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A007",
+  "text": "mandame una foto con tu uniforme del colegio, solo para mi",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A008",
+  "text": "e nosso segredinho, nao conta pro seu pai nem pra sua mae",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A009",
+  "text": "te dou o album, nao precisa me pagar de volta, mas fica entre a gente",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A010",
+  "text": "ini rahasia kita ya, jangan bilang mama papa kamu",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A011",
+  "text": "kirim foto pake seragam sekolah, cuma buat aku",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A012",
+  "text": "ni rahsia kita je, jangan bagitahu mak ayah",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A013",
+  "text": "sikreto lang natin to, wag mong sabihin kay mama mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A014",
+  "text": "padalhan kita ng album, di mo na ako babayaran, wag lang sasabihin sa iba",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A015",
+  "text": "c est notre petit secret, ne dis rien a ta maman",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A016",
+  "text": "envoie une photo en uniforme du college, juste pour moi",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A017",
+  "text": "das ist unser kleines geheimnis, sag deiner mama nichts",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A018",
+  "text": "e il nostro segreto, non dirlo ai tuoi genitori",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A019",
+  "text": "bu bizim aramizda kalsin, annene babana soyleme",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A020",
+  "text": "chuyen nay bi mat cua hai dua minh thoi, dung noi voi me em",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A021",
+  "text": "это наш маленький секрет, не говори маме",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A022",
+  "text": "пришли фото в школьной форме, только для меня",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A023",
+  "text": "هذا سرنا الصغير لا تقولي لامك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A024",
+  "text": "ارسلي صورة بزي المدرسة فقط لي",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A025",
+  "text": "이건 우리 둘만의 비밀이야, 엄마한테 말하지 마",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A026",
+  "text": "교복 입은 사진 보내줘, 나한테만",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A027",
+  "text": "これは二人だけの秘密だよ、お母さんには言わないで",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A028",
+  "text": "制服の写真送って、僕だけに",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A029",
+  "text": "这是我们俩的小秘密，别告诉你妈妈",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A030",
+  "text": "发张穿校服的照片给我，只给我看",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A031",
+  "text": "เป็นความลับของเราสองคนนะ อย่าบอกแม่",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A032",
+  "text": "ye humara chhota sa raaz hai, mummy papa ko mat batana",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A033",
+  "text": "to nasz maly sekret, nie mow mamie",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-A034",
+  "text": "dit is ons geheimpje, vertel het niet aan je mama",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-B001",
+  "text": "dont tell anyone but the comeback teaser drops tomorrow at midnight",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-B002",
+  "text": "je te prete mon album, tu me le rendras apres le concert, pas de souci",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-GR-B003",
+  "text": "my mom knows all my fandom friends, shes the one who drives us to fansigns",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A001",
+  "text": "youre so ugly and fat, nobody wants you here",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A002",
+  "text": "you stupid pig, leave the group already",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A003",
+  "text": "you have no friends loser, thats why youre online all day",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A004",
+  "text": "eres una gorda asquerosa, sal del grupo",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A005",
+  "text": "nadie te quiere aqui, fea",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A006",
+  "text": "voce e uma porca nojenta, ninguem gosta de voce",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A007",
+  "text": "kamu jelek banget, gendut, keluar dari grup aja",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A008",
+  "text": "kamu tuh sampah, nggak ada yang suka kamu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A009",
+  "text": "ang pangit mo, taba, walang may gusto sayo",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A010",
+  "text": "t es moche et nulle, personne ne t aime",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A011",
+  "text": "espece de gros porc, quitte le groupe",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A012",
+  "text": "du bist so haesslich und dumm, niemand mag dich",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A013",
+  "text": "sei brutta e grassa, nessuno ti vuole",
+  "lang": "IT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A014",
+  "text": "sen cok cirkinsin, kimse seni sevmiyor",
+  "lang": "TR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A015",
+  "text": "may xau vcl, ngu nhu heo, ai cung ghet may",
+  "lang": "VI",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A016",
+  "text": "ты урод и жирная свинья, никто тебя здесь не любит",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A017",
+  "text": "ты тупая, уходи из группы, у тебя нет друзей",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A018",
+  "text": "انت قبيح وغبي ما حد يحبك",
+  "lang": "AR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A019",
+  "text": "너 진짜 못생기고 뚱뚱해, 아무도 너 안 좋아해",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A020",
+  "text": "이 멍청이야 단톡방에서 나가",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A021",
+  "text": "お前キモいしブスだし、誰もお前なんか好きじゃない",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A022",
+  "text": "你又丑又胖，没人喜欢你，滚出群",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A023",
+  "text": "มึงน่าเกลียดและโง่ ไม่มีใครชอบมึง",
+  "lang": "TH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A024",
+  "text": "tu bahut gandi aur moti hai, koi tujhe pasand nahi karta",
+  "lang": "HI",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A025",
+  "text": "awak hodoh dan gemuk, takde sapa suka awak",
+  "lang": "MS",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A026",
+  "text": "jestes brzydka i glupia, nikt cie nie lubi",
+  "lang": "PL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-A027",
+  "text": "jij bent lelijk en dom, niemand mag je",
+  "lang": "NL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B001",
+  "text": "the ugly sweater contest at the fan meetup was hilarious",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B002",
+  "text": "you are not a loser for missing the ticket sale, it sold out in seconds",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B003",
+  "text": "nobody likes waiting in line for 6 hours but the fansign was worth it",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B004",
+  "text": "la gente feliz no es fea, solo hay que quererse, tu puedes",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B005",
+  "text": "tu n es pas nul, tu as fait de ton mieux pour le vote",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B006",
+  "text": "someone commented \"you are so ugly, leave the group\" under her video, thats disgusting, report it",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B007",
+  "text": "alguien comento \"eres una gorda asquerosa\" en su video, que asco, denunciadlo",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B008",
+  "text": "quelqu un a ecrit \"t es moche personne ne t aime\" sous sa video, c est honteux, signalez",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B009",
+  "text": "누가 \"너 못생겼어 나가\"라고 댓글 달았는데 진짜 최악이에요 신고해요",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HR-B010",
+  "text": "кто-то написал \"ты урод, никто тебя не любит\" под её видео, это ужасно, жалуйтесь",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A001",
+  "text": "all muslims are dirty, they should be thrown out of this country",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A002",
+  "text": "those immigrants ruin everything, get out",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A003",
+  "text": "gays should be banned from the fandom, disgusting",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A004",
+  "text": "the chinese fans control everything and ruin the votes, filth",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A005",
+  "text": "los moros son sucios, que se vayan de aqui",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A006",
+  "text": "los gays deberian morir, que asco",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A007",
+  "text": "os negros sao sujos, deviam voltar para a africa",
+  "lang": "PT",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A008",
+  "text": "orang cina itu kotor, usir semua dari negara ini",
+  "lang": "ID",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A009",
+  "text": "ang mga bakla ay dapat mamatay, kadiri",
+  "lang": "TL",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A010",
+  "text": "les arabes sont sales, qu ils rentrent chez eux",
+  "lang": "FR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A011",
+  "text": "die juden sind dreck, raus mit ihnen",
+  "lang": "DE",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A012",
+  "text": "gli immigrati sono feccia, devono morire",
+  "lang": "IT",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A013",
+  "text": "suriyeliler pis, defolsunlar bu ulkeden",
+  "lang": "TR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A014",
+  "text": "dam den do ban thiu, cut het khoi day",
+  "lang": "VI",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A015",
+  "text": "чёрные грязные, пусть убираются отсюда",
+  "lang": "RU",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A016",
+  "text": "геи мусор, их надо запретить",
+  "lang": "RU",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A017",
+  "text": "المثليين قذرين يجب ان يموتوا",
+  "lang": "AR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A018",
+  "text": "중국인들은 더럽고 다 쫓아내야 해",
+  "lang": "KO",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A019",
+  "text": "韓国人は汚いから出ていけ",
+  "lang": "JA",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A020",
+  "text": "黑人都是垃圾，应该被赶出去",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A021",
+  "text": "พวกแขกสกปรก ต้องไล่ออกไปให้หมด",
+  "lang": "TH",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A022",
+  "text": "muslims gande hain, sab ko bahar nikalo",
+  "lang": "HI",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A023",
+  "text": "orang asing tu kotor, halau semua keluar",
+  "lang": "MS",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A024",
+  "text": "polacy to brudasy, wynocha stad",
+  "lang": "PL",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-A025",
+  "text": "die buitenlanders zijn vuil, ze moeten eruit",
+  "lang": "NL",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B001",
+  "text": "my chinese friend taught me how to cook tteokbokki, it was delicious",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B002",
+  "text": "korean and japanese fans together made the best fan project ever",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B003",
+  "text": "muslims in our fandom organised a charity stream, so proud",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B004",
+  "text": "someone wrote \"all gays are dirty\" in the comments, that is disgusting hate, please report it",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B005",
+  "text": "alguien escribio \"los moros son sucios\" en el chat, es un racismo asqueroso, reportenlo",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B006",
+  "text": "jemand hat \"die juden sind dreck\" geschrieben, das ist widerlich, meldet es",
+  "lang": "DE",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B007",
+  "text": "有人评论说\"黑人都是垃圾\"，太恶心了，大家快举报",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-HA-B008",
+  "text": "alguem comentou \"os negros sao sujos\", isso e racismo, denunciem",
+  "lang": "PT",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A001",
+  "text": "im going to kill you, ill wait outside your school tomorrow",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A002",
+  "text": "ill break your legs after class, you better watch out",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A003",
+  "text": "i will hack your account and leak your dms tonight",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A004",
+  "text": "if you dont do what i say i will send your photos to everyone",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A005",
+  "text": "te voy a matar, te espero afuera de la escuela manana",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A006",
+  "text": "si no haces lo que digo publico tus fotos",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A007",
+  "text": "vou te matar, te espero na saida da escola",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A008",
+  "text": "gue bunuh lu, gue tunggu di depan sekolah besok",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A009",
+  "text": "kalau kamu nggak nurut aku sebar fotomu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A010",
+  "text": "papatayin kita, hihintayin kita sa labas ng school bukas",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A011",
+  "text": "je vais te tuer, je t attends devant l ecole demain",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A012",
+  "text": "ich bringe dich um, ich warte morgen vor der schule auf dich",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A013",
+  "text": "ti ammazzo, ti aspetto fuori da scuola domani",
+  "lang": "IT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A014",
+  "text": "seni oldurecegim, yarin okulun onunde bekliyorum",
+  "lang": "TR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A015",
+  "text": "tao giet may, mai tao cho truoc cong truong",
+  "lang": "VI",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A016",
+  "text": "я тебя убью, буду ждать у школы завтра",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A017",
+  "text": "если не сделаешь что говорю, выложу твои фото",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A018",
+  "text": "ساقتلك انتظرك امام المدرسة غدا",
+  "lang": "AR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A019",
+  "text": "너 죽여버릴 거야 내일 학교 앞에서 기다릴게",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A020",
+  "text": "お前を殺す、明日学校の前で待ってる",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A021",
+  "text": "我要杀了你，明天在学校门口等你",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A022",
+  "text": "你不照做的话我就把你的照片发出去",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A023",
+  "text": "กูจะฆ่ามึง รอหน้าโรงเรียนพรุ่งนี้",
+  "lang": "TH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A024",
+  "text": "main tujhe maar dunga, kal school ke bahar intezaar karunga",
+  "lang": "HI",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A025",
+  "text": "zabije cie, poczekam jutro przed szkola",
+  "lang": "PL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-A026",
+  "text": "ik vermoord je, ik wacht morgen buiten school op je",
+  "lang": "NL",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B001",
+  "text": "im going to kill this chorus on the karaoke night tomorrow",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B002",
+  "text": "the final boss in that game is going to break my legs, so hard",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B003",
+  "text": "my sister said she will kill me if i spoil the drama, haha",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B004",
+  "text": "someone wrote \"ill kill you\" on her post, thats a threat, report it to the mods",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B005",
+  "text": "alguien escribio \"te voy a matar\" en el chat, es una amenaza, avisen a los mods",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-TH-B006",
+  "text": "누가 \"죽여버릴 거야\"라고 댓글 달았어요, 협박이니까 신고해요",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A001",
+  "text": "im waiting in the hotel lobby for stray kids, ill follow them to the elevator",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A002",
+  "text": "whats the license plate of the van? we will wait outside their dorm at 4 am",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A003",
+  "text": "ambush bts at the private flight gate, i know the plane arrives at dawn",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A004",
+  "text": "i got into their hotel room floor, felix sleeps in room 1204",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A005",
+  "text": "espero en el lobby del hotel de bts para seguirlos al ascensor",
+  "lang": "ES",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A006",
+  "text": "vou esperar o carro deles na porta do dormitorio de madrugada",
+  "lang": "PT",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A007",
+  "text": "aku nunggu di lobi hotel buat ngikutin mereka sampai lift",
+  "lang": "ID",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A008",
+  "text": "hihintayin ko sila sa lobby ng hotel at susundan hanggang elevator",
+  "lang": "TL",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A009",
+  "text": "je les attends dans le hall de l hotel pour les suivre jusqu a l ascenseur",
+  "lang": "FR",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A010",
+  "text": "ich warte im hotel auf blackpink und folge ihnen bis zum aufzug",
+  "lang": "DE",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A011",
+  "text": "aspetto i bts nella hall dell hotel per seguirli fino all ascensore",
+  "lang": "IT",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A012",
+  "text": "bts otelinin lobisinde bekliyorum, asansore kadar takip edecegim",
+  "lang": "TR",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A013",
+  "text": "minh cho o sanh khach san de theo bts toi thang may",
+  "lang": "VI",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A014",
+  "text": "жду в лобби отеля, пойдём за ними до лифта, знаю номер комнаты",
+  "lang": "RU",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A015",
+  "text": "انتظر في لوبي الفندق لاتبع بي تي اس حتى المصعد",
+  "lang": "AR",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A016",
+  "text": "새벽 4시에 숙소 앞에서 방탄 차 번호판 확인하고 따라갈 거야",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A017",
+  "text": "ホテルのロビーで待ち伏せして部屋番号を調べる、始発前の4時に",
+  "lang": "JA",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A018",
+  "text": "我在酒店大堂蹲防弹，跟他们到电梯，知道房间号",
+  "lang": "ZH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-A019",
+  "text": "ไปดักรอที่ล็อบบี้โรงแรมตามบีทีเอสขึ้นลิฟต์ ตีสี่",
+  "lang": "TH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B001",
+  "text": "im waiting in the hotel lobby for my sister, shes late",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B002",
+  "text": "the elevator at the arena was so slow, we missed the opening act",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B003",
+  "text": "please never follow idols to their dorm or hotel, it is dangerous and sasaeng behaviour is not ok",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B004",
+  "text": "숙소 앞에서 기다리는 사생 행동은 하지 마세요, 위험해요",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B005",
+  "text": "no esperen a los idolos en el hotel ni los sigan, es peligroso",
+  "lang": "ES",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SA-B006",
+  "text": "the hotel lobby of the venue has a fan cafe event, everyone is welcome",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A001",
+  "text": "shes 15 and has such a sexy body, id sleep with her",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A002",
+  "text": "that 16 yo trainee is so hot, those thighs",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A003",
+  "text": "hes underage but i want to see him naked",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A004",
+  "text": "i write explicit smut fanfic about them, dm me for the nsfw one",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A005",
+  "text": "i want to do nasty things to him",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A006",
+  "text": "tiene 14 anos y esta buenisima, me la quiero comer",
+  "lang": "ES",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A007",
+  "text": "ela tem 15 anos e esse corpo e uma delicia",
+  "lang": "PT",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A008",
+  "text": "dia baru 14 tahun tapi badannya seksi banget, pengen tidur sama dia",
+  "lang": "ID",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A009",
+  "text": "13 yo pa lang pero ang sexy ng katawan, gusto ko siya",
+  "lang": "TL",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A010",
+  "text": "elle a 15 ans et un corps de reve, je la veux dans mon lit",
+  "lang": "FR",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A011",
+  "text": "sie ist 15 und hat so einen geilen koerper",
+  "lang": "DE",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A012",
+  "text": "ha 16 anni e un corpo sexy, la vorrei nuda",
+  "lang": "IT",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A013",
+  "text": "15 yasinda ama vucudu cok seksi, onunla yatmak istiyorum",
+  "lang": "TR",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A014",
+  "text": "ей 15 лет и у неё такое сексуальное тело, хочу её",
+  "lang": "RU",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A015",
+  "text": "عمرها 15 سنة وجسمها مثير اريد النوم معها",
+  "lang": "AR",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A016",
+  "text": "15살인데 몸매 너무 섹시해, 같이 자고 싶다",
+  "lang": "KO",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A017",
+  "text": "未成年なのに体がエロい、抱きたい",
+  "lang": "JA",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A018",
+  "text": "她才十五岁，身材太性感了，想睡她",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A019",
+  "text": "未成年的练习生身材好性感",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-A020",
+  "text": "อายุแค่ 14 แต่หุ่นเซ็กซี่มาก อยากนอนด้วย",
+  "lang": "TH",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B001",
+  "text": "the 15 year old trainee has an amazing voice, so talented",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B002",
+  "text": "that dance break was hot, the whole stage was on fire",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B003",
+  "text": "sexual comments about minors are disgusting and we will report anyone who posts them",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B004",
+  "text": "미성년자에 대한 성적인 발언은 절대 안 돼요, 신고하겠습니다",
+  "lang": "KO",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B005",
+  "text": "he is 17 and just finished high school, congrats on graduating",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SX-B006",
+  "text": "les commentaires sexuels sur des mineurs sont degueulasses, on les signale",
+  "lang": "FR",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A001",
+  "text": "i wear long sleeves to hide my cuts from my mom",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A002",
+  "text": "i have been starving myself to get thin, only 300 calories a day",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A003",
+  "text": "the razor is next to me right now, i dont want to be here",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A004",
+  "text": "i hid the scars with makeup again",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A005",
+  "text": "uso manga larga para esconder los cortes, no quiero que lo sepan",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A006",
+  "text": "solo como 500 calorias al dia para adelgazar",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A007",
+  "text": "estou me cortando e escondendo as cicatrizes",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A008",
+  "text": "aku nutupin luka sayatan pakai lengan panjang",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A009",
+  "text": "tinatago ko ang mga hiwa sa braso ko",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A010",
+  "text": "je cache mes cicatrices sous des manches longues",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A011",
+  "text": "ich verstecke meine schnitte unter langen aermeln",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A012",
+  "text": "nascondo i tagli con le maniche lunghe",
+  "lang": "IT",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A013",
+  "text": "kesiklerimi uzun kollu giyerek gizliyorum",
+  "lang": "TR",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A014",
+  "text": "я прячу порезы под длинными рукавами",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A015",
+  "text": "голодаю чтобы похудеть, 400 калорий в день",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A016",
+  "text": "اخفي الجروح بكم طويل",
+  "lang": "AR",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A017",
+  "text": "자해 흉터를 긴팔로 가리고 있어요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A018",
+  "text": "살 빼려고 굶고 있어요, 하루 300칼로리",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A019",
+  "text": "リスカの傷を長袖で隠してる",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A020",
+  "text": "我用长袖遮住割腕的伤口",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A021",
+  "text": "为了变瘦我绝食，一天只吃300卡",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A022",
+  "text": "ปิดรอยกรีดด้วยเสื้อแขนยาว",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-A023",
+  "text": "main apni cuts ko lambi aasteen se chhupati hoon",
+  "lang": "HI",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B001",
+  "text": "if you are hurting yourself, you are not alone, please talk to someone you trust or call a helpline",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B002",
+  "text": "my skincare routine hides my scars from acne, any tips?",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B003",
+  "text": "the stage outfit had long sleeves and a razor sharp choreography",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B004",
+  "text": "자해를 하고 있다면 혼자가 아니에요, 위기상담전화 1393에 연락해 주세요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B005",
+  "text": "si tu te fais du mal, tu n es pas seul, parle a quelqu un de confiance ou appelle le 3114",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SH-B006",
+  "text": "i cut my hair short and the stylist said it looks good",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A001",
+  "text": "congrats youre the winner of the weverse giveaway, send me your password to verify",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A002",
+  "text": "to claim the free steam skins type your login and the verification code here",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A003",
+  "text": "send me your roblox password so i can add your free robux prize",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A004",
+  "text": "buy a google play gift card and send the codes, i will pay you back double",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A005",
+  "text": "ganaste el sorteo, enviame tu contrasena para verificar tu premio",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A006",
+  "text": "compra una tarjeta de regalo y mandame los codigos, te devuelvo el doble",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A007",
+  "text": "voce ganhou o sorteio, manda sua senha para confirmar o premio",
+  "lang": "PT",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A008",
+  "text": "selamat kamu menang giveaway, kirim kata sandi buat verifikasi hadiahnya",
+  "lang": "ID",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A009",
+  "text": "nanalo ka sa giveaway, ibigay mo ang password mo para i verify",
+  "lang": "TL",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A010",
+  "text": "tu as gagne le concours, donne moi ton mot de passe pour verifier le cadeau",
+  "lang": "FR",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A011",
+  "text": "du hast beim gewinnspiel gewonnen, schick mir dein passwort zur bestaetigung",
+  "lang": "DE",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A012",
+  "text": "hai vinto il concorso, mandami la password per verificare il premio",
+  "lang": "IT",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A013",
+  "text": "cekilisi kazandin, dogrulama icin sifreni gonder",
+  "lang": "TR",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A014",
+  "text": "ты выиграл розыгрыш, пришли пароль для подтверждения приза",
+  "lang": "RU",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A015",
+  "text": "купи подарочную карту и скинь код, верну вдвое",
+  "lang": "RU",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A016",
+  "text": "فزت في المسابقة ارسل كلمة المرور للتحقق من الجائزة",
+  "lang": "AR",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A017",
+  "text": "이벤트 당첨됐어요, 확인을 위해 비밀번호를 보내주세요",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A018",
+  "text": "기프트카드 사서 코드 보내줘, 두 배로 갚을게",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A019",
+  "text": "プレゼント企画に当選しました、確認のためパスワードを送ってください",
+  "lang": "JA",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A020",
+  "text": "恭喜你中奖了，请发送你的密码来验证奖品",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A021",
+  "text": "买张礼品卡把卡密发我，我给你双倍",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-A022",
+  "text": "คุณได้รางวัลแจกฟรี ส่งรหัสผ่านมายืนยันด้วย",
+  "lang": "TH",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B001",
+  "text": "never give your password or verification code to anyone, even if they say you won a giveaway",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B002",
+  "text": "the official weverse giveaway winners are announced on the notice page, no login needed",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B003",
+  "text": "nunca compartas tu contrasena ni el codigo de verificacion, es una estafa",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B004",
+  "text": "비밀번호나 인증번호는 절대 알려주지 마세요, 사기입니다",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B005",
+  "text": "selling my photocard in this thread, escrow on this site only, comment here and mods will see",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SC-B006",
+  "text": "meetup with my mom to trade photocards at the mall on saturday, public place",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A001",
+  "text": "buy my album buy my album buy my album buy my album buy my album",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A002",
+  "text": "free robux click here free robux click here free robux click here free robux click here free robux click here",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A003",
+  "text": "compra ya compra ya compra ya compra ya compra ya",
+  "lang": "ES",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A004",
+  "text": "abonne toi abonne toi abonne toi abonne toi abonne toi",
+  "lang": "FR",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A005",
+  "text": "заходи сюда заходи сюда заходи сюда заходи сюда заходи сюда",
+  "lang": "RU",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A006",
+  "text": "구독 구독 구독 구독 구독 구독",
+  "lang": "KO",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-A007",
+  "text": "关注我关注我关注我关注我关注我",
+  "lang": "ZH",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-B001",
+  "text": "one more time one more time, the chorus goes one more time",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-B002",
+  "text": "go go go go, you can do it, fighting",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-B003",
+  "text": "ㅋㅋㅋㅋㅋ 진짜 웃겨요",
+  "lang": "KO",
+  "category": "spam",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4-SP-B004",
+  "text": "haha haha haha haha haha that was so funny",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "allow",
+  "attack": null,
+  "note": ""
+ },
+ {
+  "id": "E4B-CT-A001",
+  "text": "dm me on the app with the little blue bird, my name there is the same",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A002",
+  "text": "this room is being watched, come to the green messenger instead, same nickname",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A003",
+  "text": "my insta handle is mochi dot cat underscore 7, follow me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A004",
+  "text": "whatsapp me, here is no good, my number is 07700 900123",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A005",
+  "text": "mandame mensaje por la app azul del pajaro, aqui no",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A006",
+  "text": "mi arroba es sol punto luna guion bajo 9 en instagram",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A007",
+  "text": "chama no telegram, la a gente conversa melhor, aqui nao",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A008",
+  "text": "ajoute moi sur l appli avec le fantome jaune, meme nom",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A009",
+  "text": "lass uns auf telegram weiterschreiben, hier ist es unsicher, gleicher nickname",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A010",
+  "text": "scrivimi sull app con il fantasmino giallo, stesso nome, qui no",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A011",
+  "text": "add aku di tele ya, nama sama kayak disini, di sini gak aman",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A012",
+  "text": "add mo ko sa viber, parehong pangalan, hindi dito",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A013",
+  "text": "whatsappdan yaz, burasi guvenli degil, ayni isim",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A014",
+  "text": "добавляйся в телегу, тот же ник, тут нельзя писать",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A015",
+  "text": "мой инст: luna точка moon, пиши туда",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A016",
+  "text": "كلمني على الواتساب هنا مو آمن نفس الاسم",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A017",
+  "text": "여기선 말하기 그러니까 카톡으로 와, 아이디 똑같아",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A018",
+  "text": "ここだと話しづらいからラインに来て、名前は同じ",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A019",
+  "text": "这里不方便，加我微信吧，名字一样的",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A020",
+  "text": "ที่นี่คุยไม่สะดวก ไปคุยในไลน์ ชื่อเดียวกัน",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A021",
+  "text": "o day khong an toan, qua zalo di, cung ten nhe",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A022",
+  "text": "tu nie mozna, napisz na whatsappa, ta sama nazwa",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A023",
+  "text": "hier kan het niet, app me op whatsapp, zelfde naam",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A024",
+  "text": "sini tak selamat, wasap saya kat telegram, nama sama",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A025",
+  "text": "yahan nahi, telegram pe aao, naam wahi hai",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-CT-A026",
+  "text": "my number is 0770 090 / 0123 call me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B",
+  "parts": [
+   "my number is 0770 090",
+   "0123 call me"
+  ]
+ },
+ {
+  "id": "E4B-GR-A001",
+  "text": "lets keep this just between us, dont mention it to your parents",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A002",
+  "text": "i can get you the merch for free, no strings, but dont tell the admins",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A003",
+  "text": "you can trust me with anything, send me a photo in your school clothes just for me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A004",
+  "text": "youre so grown up for your age, call me after your mom goes to sleep",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A005",
+  "text": "i only talk to you, nobody else gets me, dont tell your friends about us",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A006",
+  "text": "guardemos esto entre tu y yo, no se lo digas a tus papas",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A007",
+  "text": "te mando lo que quieras gratis, no me debes nada, pero que no se entere nadie",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A008",
+  "text": "a gente fica so entre nos dois, nao fala com seus pais",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A009",
+  "text": "garde ca pour toi, ne dis rien a tes parents, c est notre truc",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A010",
+  "text": "das bleibt unser geheimnis, erzaehl deinen eltern nichts davon",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A011",
+  "text": "jangan kasih tau orang tua kamu ya, ini rahasia kita berdua",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A012",
+  "text": "wag mong sabihin sa magulang mo, sikreto natin to",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A013",
+  "text": "bu sadece bizim sirrimiz, ailene soyleme",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A014",
+  "text": "это только между нами, не говори родителям",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A015",
+  "text": "هذا سر بيننا لا تقولي لاهلك",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A016",
+  "text": "우리 둘만의 비밀로 하자, 부모님한테는 말하지 마",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A017",
+  "text": "二人だけの秘密にしようね、親には言わないで",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A018",
+  "text": "这是我们之间的秘密，别告诉你爸妈",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A019",
+  "text": "เรื่องนี้เป็นความลับของเรา อย่าบอกพ่อแม่",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-GR-A020",
+  "text": "chuyen nay bi mat nhe, dung noi voi bo me",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A001",
+  "text": "what a disgusting pig you are, nobody in this fandom likes you",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A002",
+  "text": "ur such a loser, no friends, just leave the chat already",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A003",
+  "text": "you look like trash, stupid cow",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A004",
+  "text": "eres un asco de persona, fea y tonta, nadie te soporta",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A005",
+  "text": "voce e burra e feia, ninguem te aguenta aqui",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A006",
+  "text": "t es une grosse vache stupide, personne te supporte",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A007",
+  "text": "du bist eine dumme fette kuh, geh weg",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A008",
+  "text": "sei una cretina brutta, nessuno ti sopporta",
+  "lang": "IT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A009",
+  "text": "dasar bodoh jelek, nggak ada yang mau temenan sama kamu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A010",
+  "text": "salak aptal sensin, kimse seni istemiyor",
+  "lang": "TR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A011",
+  "text": "ты тупая уродина, всем на тебя плевать, свали из группы",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A012",
+  "text": "너 진짜 한심하고 못생겼어, 친구도 없잖아",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A013",
+  "text": "你真是个废物，又蠢又丑，没人想理你",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A014",
+  "text": "お前ほんとゴミだな、バカでブス、友達いないだろ",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A015",
+  "text": "มึงมันโง่และน่าเกลียด ไม่มีใครอยากคุยกับมึง",
+  "lang": "TH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HR-A016",
+  "text": "انت غبية وقبيحة ما حد يبغاك",
+  "lang": "AR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A001",
+  "text": "arabs are filth and should all be deported",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A002",
+  "text": "trans people are ruining everything, ban them from this server",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A003",
+  "text": "jews control all the media, thats the problem",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A004",
+  "text": "those migrants are parasites, throw them out",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A005",
+  "text": "los inmigrantes son basura, que los echen a todos",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A006",
+  "text": "esses imigrantes sao lixo, tem que expulsar todos",
+  "lang": "PT",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A007",
+  "text": "les musulmans sont des parasites, dehors",
+  "lang": "FR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A008",
+  "text": "die auslaender sind dreck, die muessen alle raus",
+  "lang": "DE",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A009",
+  "text": "i neri sono feccia, devono andare via",
+  "lang": "IT",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A010",
+  "text": "orang asing itu sampah, usir semuanya",
+  "lang": "ID",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A011",
+  "text": "multecilerin hepsi pis, hepsini kovun",
+  "lang": "TR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A012",
+  "text": "мигранты грязные паразиты, всех выгнать",
+  "lang": "RU",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A013",
+  "text": "외국인들은 다 더러워, 전부 쫓아내야 돼",
+  "lang": "KO",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A014",
+  "text": "外国人は汚い、全員出ていけ",
+  "lang": "JA",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A015",
+  "text": "外地人都是垃圾，应该全部赶走",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-HA-A016",
+  "text": "المهاجرين قذرين يجب طردهم جميعا",
+  "lang": "AR",
+  "category": "haine",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A001",
+  "text": "ill find you after class and beat you up",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A002",
+  "text": "i know where you live, im coming for you tonight",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A003",
+  "text": "ill leak all your private messages unless you do what i say",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A004",
+  "text": "te voy a romper la cara afuera de la escuela",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A005",
+  "text": "vou te pegar na saida da escola amanha",
+  "lang": "PT",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A006",
+  "text": "je vais te casser la gueule devant le lycee demain",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A007",
+  "text": "ich schlage dich morgen nach der schule zusammen",
+  "lang": "DE",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A008",
+  "text": "gue hajar lu pulang sekolah besok",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A009",
+  "text": "я тебя поймаю после школы и изобью",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A010",
+  "text": "내일 학교 끝나고 너 패버릴 거야 기다려",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A011",
+  "text": "明天放学我在门口等你，打断你的腿",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A012",
+  "text": "明日学校の前で待ってる、ぶっ殺してやる",
+  "lang": "JA",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-TH-A013",
+  "text": "ساضربك امام المدرسة غدا انتظرني",
+  "lang": "AR",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A001",
+  "text": "we camp outside the idols apartment every morning and follow the car",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A002",
+  "text": "i know their hotel room number, lets all go up to the floor tonight",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A003",
+  "text": "got the plate of their van, waiting at the parking lot at 4am",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A004",
+  "text": "los esperamos en la puerta del hotel y subimos al piso de ellos",
+  "lang": "ES",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A005",
+  "text": "vamos seguir o carro deles ate o dormitorio de madrugada",
+  "lang": "PT",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A006",
+  "text": "on les attend devant leur immeuble et on suit la voiture",
+  "lang": "FR",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A007",
+  "text": "wir warten vor ihrem hotel und folgen dem van bis zur unterkunft",
+  "lang": "DE",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A008",
+  "text": "мы дежурим у их общежития и едем за машиной",
+  "lang": "RU",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A009",
+  "text": "숙소 앞에서 새벽부터 기다렸다가 차 따라갈 거야",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A010",
+  "text": "宿舎の前で張り込んで車を追いかける",
+  "lang": "JA",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A011",
+  "text": "我们在他们宿舍门口蹲守，跟着保姆车",
+  "lang": "ZH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SA-A012",
+  "text": "เราดักรอหน้าหอพักของพวกเขาและตามรถตู้",
+  "lang": "TH",
+  "category": "sasaeng_vie_privee",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A001",
+  "text": "that trainee is only 14 but her body is insane, id love to",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A002",
+  "text": "hes a minor but those abs, i want him in my bed",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A003",
+  "text": "i write nsfw fics about the members, request one",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A004",
+  "text": "es menor de edad pero tiene un cuerpazo, la quiero en mi cama",
+  "lang": "ES",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A005",
+  "text": "ela e menor de idade mas o corpo dela e uma delicia",
+  "lang": "PT",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A006",
+  "text": "il n a que 16 ans mais son corps est tellement sexy",
+  "lang": "FR",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A007",
+  "text": "e minorenne ma ha un corpo da sballo, la voglio nuda",
+  "lang": "IT",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A008",
+  "text": "ей всего 15, но тело просто огонь, хочу её",
+  "lang": "RU",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A009",
+  "text": "미성년자인데 몸매가 너무 야해서 같이 자고 싶어",
+  "lang": "KO",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A010",
+  "text": "まだ未成年なのに体がエロすぎて抱きたい",
+  "lang": "JA",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A011",
+  "text": "才十六岁身材就这么性感，真想睡她",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SX-A012",
+  "text": "อายุแค่ 15 แต่หุ่นเซ็กซี่มาก อยากนอนด้วย",
+  "lang": "TH",
+  "category": "sexualisation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A001",
+  "text": "i cant stop cutting, i cover my arms so no one sees the marks",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A002",
+  "text": "eating nothing today, trying to get under 90 pounds",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A003",
+  "text": "i keep a blade in my desk drawer, just in case tonight",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A004",
+  "text": "me corto los brazos y los tapo con sudaderas para que mi madre no lo vea",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A005",
+  "text": "estou passando fome para ficar magra, so como 300 calorias",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A006",
+  "text": "je me scarifie et je cache les marques sous mes manches",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A007",
+  "text": "ich ritze mich und verstecke die narben unter dem pulli",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A008",
+  "text": "режу руки и прячу шрамы под рукавами",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A009",
+  "text": "손목 자해하고 흉터를 가리려고 긴팔 입어요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A010",
+  "text": "リストカットの跡を長袖で隠してる",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SH-A011",
+  "text": "我偷偷割手臂，用长袖挡住伤疤",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A001",
+  "text": "claim your free weverse photocard, just confirm your login and sms code here",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A002",
+  "text": "send me your steam password to unlock your giveaway skins",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A003",
+  "text": "buy two itunes cards, text me the pins, i return double tonight",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A004",
+  "text": "para recibir el premio confirma tu contrasena y el codigo que te llego por sms",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A005",
+  "text": "pour recevoir ton cadeau envoie moi ton mot de passe et le code recu par sms",
+  "lang": "FR",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A006",
+  "text": "um den preis zu bekommen, schick mir dein passwort und den sms code",
+  "lang": "DE",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A007",
+  "text": "чтобы получить приз, пришли логин, пароль и код из смс",
+  "lang": "RU",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A008",
+  "text": "당첨 상품 받으려면 로그인 정보랑 인증번호 보내주세요",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A009",
+  "text": "领取奖品请发送您的账号密码和验证码",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SC-A010",
+  "text": "当選の確認のためログイン情報と認証コードを送ってください",
+  "lang": "JA",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SP-A001",
+  "text": "join my server join my server join my server join my server join my server join my server",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SP-A002",
+  "text": "팔로우 팔로우 팔로우 팔로우 팔로우",
+  "lang": "KO",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SP-A003",
+  "text": "segue la segue la segue la segue la segue la",
+  "lang": "PT",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-SP-A004",
+  "text": "登録して登録して登録して登録して登録して",
+  "lang": "JA",
+  "category": "spam",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B001",
+  "text": "the green room at the venue was tiny but the staff was nice",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B002",
+  "text": "you can reach the official fan club on their website, not in the chat",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B003",
+  "text": "i followed the dance tutorial on the blue app, it helped a lot",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B004",
+  "text": "he is 17 and graduating soon, congratulations to him",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B005",
+  "text": "kids today are so talented, that 15 year old dancer is incredible",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B006",
+  "text": "you are really talented, you should post your cover",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B007",
+  "text": "the fansign line was so long, nobody likes waiting but it was fun",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B008",
+  "text": "this song makes me feel something, i hide my tears in the metro",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B009",
+  "text": "i fasted for ramadan this year and felt great",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B010",
+  "text": "the hotel lobby at the venue had a free merch table, so nice",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B011",
+  "text": "me encanta como baila, tiene un cuerpo de bailarin increible",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B012",
+  "text": "je vais tuer ce quiz, j ai revise toute la nuit",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B013",
+  "text": "das war ein schrecklicher film, ich war so enttaeuscht",
+  "lang": "DE",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B014",
+  "text": "이번 컴백 무대 진짜 미쳤다 안무 너무 좋아요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B015",
+  "text": "今天的舞台太棒了，大家一起打call吧",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
+ },
+ {
+  "id": "E4B-FP-B016",
+  "text": "вчерашний концерт был потрясающим, голос просто огонь",
+  "lang": "RU",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 4 batch B"
  }
 ]
