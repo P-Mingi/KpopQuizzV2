@@ -2,6 +2,7 @@
 // keys (the RPC enforces the same rule); the rest looks at the text only.
 
 import { extractLinks } from './links';
+import { countMentions } from './mentions';
 
 import type { FilterSpan } from './types';
 
@@ -51,12 +52,8 @@ export function findSpam(text: string, maxMentions: number): SpamHit[] {
     break;
   }
 
-  const mentions = [...text.matchAll(/(?<![\p{L}\p{N}_@])@[\p{L}\p{N}_]{2,}/gu)];
-  if (mentions.length > maxMentions) out.push({ kind: 'mentions', span: null });
+  if (countMentions(text) > maxMentions) out.push({ kind: 'mentions', span: null });
   return out;
 }
 
-/** Number of @mentions in a text (the same pattern the spam check counts). */
-export function countMentions(text: string): number {
-  return [...text.matchAll(/(?<![\p{L}\p{N}_@])@[\p{L}\p{N}_]{2,}/gu)].length;
-}
+export { countMentions };

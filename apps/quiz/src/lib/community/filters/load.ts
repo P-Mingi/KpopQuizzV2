@@ -9,7 +9,8 @@
 //
 // Reads use the service role (the tables are closed to RLS) and page through every table (the 1000-row cap). Fails soft to the seed
 // lists plus the base link list, never to "nothing is filtered". The abuse list never falls back to empty: when `verse_banned_terms` cannot
-// be read (or is empty because its migration is not applied) the embedded copy of its terms is used (abuse-seed.ts).
+// be read (or is empty because its migration is not applied) the embedded copy of its terms is used (abuse-seed.ts). The self-harm list does
+// the same (AM1-09): when `cm_filter_terms` is unreadable or empty, the self-harm rows of the launch seed are used, so the help card still shows.
 //
 // AUTOMOD-1 (pieces 1 and 5): the loader also reads `cm_filter_terms.mode` (off rows dropped, shadow rows kept with their mode, abuse rows in
 // shadow in `terms.abuseShadow`), `cm_automod_rules` into `ruleModes` and `cm_automod_settings.night` into the night window. When those
@@ -40,12 +41,15 @@ export interface FilterData {
 /** A row of `cm_filter_terms` as the database returns it (`mode` is absent before AM01). */
 export interface RawTermRow { term: string; lang: string; category: FilterTermRow['category']; action: FilterTermRow['action']; near_name: boolean; mode?: string | null }
 
+/** AM1-09: the self-harm rows of the launch seed. Used whenever `cm_filter_terms` has no row at all, so the help card never disappears. */
+export const SELF_HARM_SEED: readonly FilterTermRow[] = DEFAULT_FILTER_ROWS.filter((r) => r.category === 'self_harm');
+
 const modeOf = (m: string | null | undefined): RuleMode => (m === 'shadow' || m === 'off' ? m : 'on');
 
 /**
  * The term set the engine reads, from the rows of `verse_banned_terms` and `cm_filter_terms`. Pure.
  * `verseAbuse` null or empty (unreadable, or the migration is not applied) is the embedded abuse list, never an empty one.
- * `rows` null means the table could not be read: the launch seed rows. A row whose mode is `off` is dropped; a `shadow` row keeps its mode,
+ * `rows` null means the table could not be read: the launch seed rows. `rows` empty keeps the self-harm seed rows (AM1-09). A row whose mode is `off` is dropped; a `shadow` row keeps its mode,
  * and a shadow abuse row goes to `abuseShadow` instead of `abuse`.
  */
 export function assembleTerms(verseAbuse: readonly BannedTerm[] | null, rows: readonly RawTermRow[] | null): FilterTermSet {
@@ -63,6 +67,8 @@ export function assembleTerms(verseAbuse: readonly BannedTerm[] | null, rows: re
     }
     kept.push({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name, ...(mode === 'shadow' ? { mode } : {}) });
   }
+  // An empty table (migration not applied, rows wiped) keeps the help card: the self-harm seed, never nothing.
+  if (rows.length === 0) kept.push(...SELF_HARM_SEED);
   return { abuse, rows: kept, ...(abuseShadow.length ? { abuseShadow } : {}) };
 }
 

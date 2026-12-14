@@ -308,9 +308,9 @@ describe('AM01 functions, journal and console', () => {
     expect(q.items.some((i) => i.priority === 0)).toBe(true);
   });
 
-  it('MOD11 and MOD9: a hold or a flag of every category files a queue row; P0 rows (sasaeng, self_harm, grooming) are under legal hold', async () => {
+  it('MOD11 and MOD9: a hold or a flag of every category files a queue row; P0 rows (sasaeng, grooming) are under legal hold, self_harm (AM1-05) is not', async () => {
     const want: Record<string, [string, number, boolean]> = {
-      private_life: ['private_life', 2, false], sasaeng: ['sasaeng', 0, true], contact: ['other', 1, false], self_harm: ['self_harm', 0, true], lyrics: ['lyrics', 3, false], spam: ['spam', 2, false],
+      private_life: ['private_life', 2, false], sasaeng: ['sasaeng', 0, true], contact: ['other', 1, false], self_harm: ['self_harm', 0, false], lyrics: ['lyrics', 3, false], spam: ['spam', 2, false],
       abuse: ['insult', 1, false], sexual_idol: ['sexual', 1, false], grooming: ['minor_risk', 0, true], doxxing: ['private_life', 1, false], scam: ['spam', 2, false], rumour: ['other', 2, false],
     };
     const authors = ['hanbyul', 'mira', 'sol', 'yuna', 'noor', 'pablo'];
@@ -338,7 +338,7 @@ describe('AM01 functions, journal and console', () => {
     expect(await rep('post', await mk('yuna', { p_hold: 'rumour' }))).toEqual([{ reason: 'other', priority: 2, legal_hold: false, filter_category: 'rumour' }]);
     expect(await rep('post', await mk('noor', { p_hold: 'sasaeng' }))).toEqual([{ reason: 'sasaeng', priority: 0, legal_hold: true, filter_category: 'sasaeng' }]);
     const post = await mk('hanbyul', {});
-    for (const [who, how, cat, reason, prio, hold] of [['sol', 'p_hold', 'doxxing', 'private_life', 1, false], ['mira', 'p_flag', 'scam', 'spam', 2, false], ['pablo', 'p_hold', 'self_harm', 'self_harm', 0, true], ['noor', 'p_flag', 'sexual_idol', 'sexual', 1, false]] as const) {
+    for (const [who, how, cat, reason, prio, hold] of [['sol', 'p_hold', 'doxxing', 'private_life', 1, false], ['mira', 'p_flag', 'scam', 'spam', 2, false], ['pablo', 'p_hold', 'self_harm', 'self_harm', 0, false], ['noor', 'p_flag', 'sexual_idol', 'sexual', 1, false]] as const) {
       await d.advance(20_000);
       const res = (await d.call('service', 'cm_comment', { p_actor: U(who), p_post: post, p_body: uniqueText('c'), [how]: cat })) as { comment: { id: number } };
       expect(await rep('comment', res.comment.id), `${cat}`).toEqual([{ reason, priority: prio, legal_hold: hold, filter_category: cat }]);
@@ -355,6 +355,33 @@ describe('AM01 functions, journal and console', () => {
     const pid = (await rows<{ id: number }>(db, `select id from public.cm_filter_proposals where category = 'scam'`))[0]!.id;
     await svc(db, `select public.cm_filter_decide($1, $2, true)`, [U('mingi'), pid]);
     expect(await rows(db, `select category, mode from public.cm_filter_terms where term = 'proposal scam'`)).toEqual([{ category: 'scam', mode: 'on' }]);
+  });
+
+  it('AM1-05: a self-harm help card is journalled without legal hold whatever the caller sends, and is purged like any other decision; a P0 of another category keeps it', async () => {
+    const mk = (target: string, cats: string[], hold: boolean): Record<string, unknown> => ({
+      surface: 'chat', verdict: 'care', effect: 'care', target_id: target, legal_hold: hold, rules: cats.map((c) => ({ id: `${c}_term`, version: 1, mode: 'on', category: c })),
+    });
+    await svc(db, `select public.cm_automod_log($1::jsonb)`, [JSON.stringify([
+      mk('care-a', ['self_harm'], true), mk('care-b', ['self_harm', 'self_harm'], true), mk('mixed', ['self_harm', 'grooming'], true), mk('groom', ['grooming'], true), mk('norules', [], true), mk('plain', ['abuse'], false),
+    ])]);
+    const held = await rows<{ target_id: string; legal_hold: boolean }>(db, `select target_id, legal_hold from public.cm_automod_decisions where target_id in ('care-a', 'care-b', 'mixed', 'groom', 'norules', 'plain') order by target_id`);
+    expect(held.map((x) => [x.target_id, x.legal_hold])).toEqual([['care-a', false], ['care-b', false], ['groom', true], ['mixed', true], ['norules', true], ['plain', false]]);
+    // retention: the purge keeps only what is under legal hold, so the care card is deleted at 731 days with the others
+    await db.exec(`insert into public.cm_automod_decisions (at, surface, verdict, legal_hold, target_id, rules) values (now() - interval '731 days', 'chat', 'care', false, 'care-old', '[{"id": "self_harm_term", "version": 1, "mode": "on", "category": "self_harm"}]'::jsonb)`);
+    const r = (await svc(db, `select public.cm_automod_purge() r`))[0]!.r as { deleted: number };
+    expect(r.deleted).toBeGreaterThanOrEqual(1);
+    expect(await one(db, `select count(*) from public.cm_automod_decisions where target_id = 'care-old'`)).toBe(0);
+  });
+
+  it('AM1-05: an escalation or a filter report of the self_harm category is never under legal hold, the others are', async () => {
+    const esc = async (cat: string, reason: string): Promise<boolean> => {
+      const id = ((await svc(db, `select public.cm_automod_escalate('kpop', null, $1, $2, $3, 'chat', '{}'::jsonb) r`, [U('yuna'), cat, reason]))[0]!.r as { report_id: number }).report_id;
+      return one<boolean>(db, `select legal_hold from public.cm_reports where id = $1`, [id]);
+    };
+    expect(await esc('self_harm', 'self_harm')).toBe(false);
+    expect(await esc('grooming', 'self_harm')).toBe(false); // a self_harm reason is never held either
+    expect(await esc('grooming', 'minor_risk')).toBe(true);
+    expect(await esc('sasaeng', 'sasaeng')).toBe(true);
   });
 });
 
@@ -399,10 +426,10 @@ describe('AM01 cm_report: MOD12, MOD9, MOD8, MOD2', () => {
     expect(await code(d.call('service', 'cm_report', { p_actor: U('jae'), p_site: 'kpop', p_target_type: 'member', p_target_id: U('mira'), p_reason: 'spam' }))).toBe('not_onboarded');
   });
 
-  it('MOD9: a P0 fan report (minor_risk, sasaeng, self_harm) is under legal hold, the others are not', async () => {
+  it('MOD9: a P0 fan report (minor_risk, sasaeng) is under legal hold; self_harm (AM1-05) and the others are not', async () => {
     const who = ['noor', 'sol', 'mira', 'pablo', 'hanbyul', 'kai'];
     let i = 0;
-    for (const [reason, hold] of [['minor_risk', true], ['sasaeng', true], ['self_harm', true], ['spam', false], ['insult', false], ['other', false]] as const) {
+    for (const [reason, hold] of [['minor_risk', true], ['sasaeng', true], ['self_harm', false], ['spam', false], ['insult', false], ['other', false]] as const) {
       const id = await send();
       const r = await report(who[i++]!, id, reason);
       expect(await one(db, `select legal_hold from public.cm_reports where id = $1`, [r.report_id]), reason).toBe(hold);
@@ -535,6 +562,22 @@ describe('AM01 cm_report: MOD12, MOD9, MOD8, MOD2', () => {
     expect(hid).toEqual([true, true, true, false]);
   });
 
+  it('AM1-04 at night: a reporter over minor_risk_reports_per_day sasaeng reports no longer hides at once; one under the cap still does', async () => {
+    await joined(['kai', 'hanbyul'], 30);
+    const ids: number[] = [];
+    for (let i = 0; i < 4; i++) ids.push(await send());
+    const hid: boolean[] = [];
+    for (const id of ids) hid.push((await report('kai', id, 'sasaeng')).hidden);
+    expect(hid).toEqual([true, true, true, false]); // the 4th sasaeng report of the day does not count
+    expect(await status(ids[3]!)).toBe('visible');
+    // the count is per reason: kai's three sasaeng reports do not use up the minor_risk cap
+    const m = await send();
+    expect((await report('kai', m, 'minor_risk')).hidden).toBe(true);
+    // another reporter, under the cap, still hides the 4th message at once
+    expect((await report('hanbyul', ids[3]!, 'sasaeng')).hidden).toBe(true);
+    expect(await status(ids[3]!)).toBe('hidden');
+  });
+
   it('MOD2 follows the clock: at 08:30 the same report hides nothing; a night setting of another zone moves the night', async () => {
     vi.setSystemTime(new Date(T_MORNING));
     expect(await one(db, `select public.cm_automod_is_night()`)).toBe(false);
@@ -636,5 +679,48 @@ describe('AM01 rollback', () => {
     await db.exec(readSql(rollbackOf(FILE)));
     expect(await failure(db, readSql(rollbackOf('C05-growth.sql')))).toBeNull();
     expect(await failure(db, readSql(rollbackOf('C04-safety.sql')))).toBeNull();
+  });
+});
+
+// ------------------------------------------------------------------------------------------------------------------------------------------------
+// AM1-11: the daily jobs run from 23:50 to 00:30 UTC. AM01, AM01v and AM02 refuse to run then, in code (a raise in the DO block), and run outside it.
+// The clock only moves forward (PGlite reads now() from Date).
+describe('AM1-11 the 23:50 to 00:30 UTC guard of AM01, AM01v and AM02', () => {
+  const FILES = ['AM01-automod.sql', 'AM01v-validate.sql', 'AM02-terms.sql'] as const;
+  const WINDOW = /refused between 23:50 and 00:30 UTC/;
+  let db: PGlite;
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-14T23:49:00Z'));
+    db = await freshDb([...PRIOR, 'AM01-automod.sql']);
+  });
+  afterAll(async () => { await db.close(); vi.useRealTimers(); });
+
+  it('every file raises inside the window (first and last second included), and changes nothing', async () => {
+    const before = await catalogue(db);
+    const terms = await one(db, `select count(*) from public.cm_filter_terms`);
+    for (const at of ['2026-12-14T23:50:00Z', '2026-12-14T23:59:59Z', '2026-12-15T00:00:00Z', '2026-12-15T00:29:59Z']) {
+      vi.setSystemTime(new Date(at));
+      for (const f of FILES) expect(await failure(db, readSql(f)), `${f} at ${at}`).toMatch(WINDOW);
+    }
+    expect(await catalogue(db)).toBe(before);
+    expect(await one(db, `select count(*) from public.cm_filter_terms`)).toBe(terms);
+    expect(await one(db, `select count(*) from public.cm_automod_settings where key = 'am02_terms_seed'`)).toBe(0);
+  });
+
+  it('names the file in the message, and the guard is code, not a comment', () => {
+    for (const [f, tag] of [['AM01-automod.sql', 'AM01'], ['AM01v-validate.sql', 'AM01v'], ['AM02-terms.sql', 'AM02']] as const) {
+      const code = readSql(f).split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+      expect(code, f).toMatch(new RegExp(`raise exception '${tag}: refused between 23:50 and 00:30 UTC`));
+      expect(code, f).toContain("(now() at time zone 'UTC')::time");
+    }
+  });
+
+  it('every file runs at 00:30:00 UTC and later, in the day and just before the window', async () => {
+    for (const at of ['2026-12-15T00:30:00Z', '2026-12-15T12:00:00Z', '2026-12-15T23:49:59Z']) {
+      vi.setSystemTime(new Date(at));
+      for (const f of FILES) expect(await failure(db, readSql(f)), `${f} at ${at}`).toBeNull();
+    }
+    expect(await one(db, `select count(*) from public.cm_automod_settings where key = 'am02_terms_seed'`)).toBe(1);
   });
 });

@@ -3041,7 +3041,12 @@ export class FakeCommunity {
     for (const r of a.p_rows) {
       if (Object.keys(r).some((k) => !keys.includes(k)) || keys.some((k) => !(k in r))) throw this.err('body_invalid');
     }
-    for (const r of a.p_rows) this.automodDecisions.push({ ...JSON.parse(JSON.stringify(r)) as AutomodDecisionIn, id: this.next('automodDecisions'), at: this.iso() });
+    // AM1-05, as AM01: a decision made only of self_harm rules (a help card) is never under legal hold.
+    for (const r of a.p_rows) {
+      const row = JSON.parse(JSON.stringify(r)) as AutomodDecisionIn;
+      if (row.rules.length > 0 && row.rules.every((x) => x.category === 'self_harm')) row.legal_hold = false;
+      this.automodDecisions.push({ ...row, id: this.next('automodDecisions'), at: this.iso() });
+    }
     return a.p_rows.length;
   }
 
@@ -3054,7 +3059,7 @@ export class FakeCommunity {
     this.reports.push({
       id, site_id: a.p_site, space_id: a.p_space ?? null, target_type: 'member', target_id: a.p_author, target_author: a.p_author, snapshot: { kind: 'escalation', surface: a.p_surface, ...a.p_snapshot },
       reporter_id: null, notifier: null, reason: a.p_reason, details: null, priority: 0, status: 'open', is_notice: false, source: 'filter', filter_category: a.p_category,
-      ip_hash: null, assigned_to: null, resolved_by: null, resolved_at: null, action_id: null, legal_hold: true, created_at: this.iso(),
+      ip_hash: null, assigned_to: null, resolved_by: null, resolved_at: null, action_id: null, legal_hold: a.p_category !== 'self_harm' && a.p_reason !== 'self_harm', created_at: this.iso(),
     });
     return { report_id: id, effects: { alerts: [{ kind: 'p0', space_id: a.p_space ?? null, ref: `report:${id}` }] } };
   }

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PGlite } from '@electric-sql/pglite';
+import { vi } from 'vitest';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../..');
 export const COMMUNITY_SQL = path.join(REPO, 'docs/pending-migrations/community');
@@ -168,17 +169,45 @@ create table public.user_badges (
 );
 `;
 
+/** AM1-11: AM01, AM01v and AM02 refuse to run from 23:50 to 00:30 UTC. */
+export const inGuardWindow = (d: Date): boolean => {
+  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return m >= 23 * 60 + 50 || m < 30;
+};
+
+/**
+ * Runs one community file. A file that carries the time guard (AM01, AM01v, AM02) is run with the clock put just after the window when the real time
+ * is inside it, so the suite does not fail for 40 minutes a day; a test that already fakes Date keeps its own clock (and so can prove the refusal).
+ */
+export async function execFile(db: PGlite, f: string): Promise<void> {
+  const sql = readSql(f);
+  if (!/^AM0/.test(f) || vi.isFakeTimers() || !inGuardWindow(new Date())) {
+    await db.exec(sql);
+    return;
+  }
+  const at = new Date();
+  at.setUTCHours(0, 31, 0, 0);
+  if (at.getTime() <= Date.now()) at.setUTCDate(at.getUTCDate() + 1);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(at);
+  try {
+    await db.exec(sql);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 /** A fresh database with the stand-in and the given community files applied, in order. */
 export async function freshDb(files: readonly string[] = []): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(BASE);
-  for (const f of files) await db.exec(readSql(f));
+  for (const f of files) await execFile(db, f);
   return db;
 }
 
 /** Applies files to an existing database (a second run is the idempotency test). */
 export async function apply(db: PGlite, files: readonly string[]): Promise<void> {
-  for (const f of files) await db.exec(readSql(f));
+  for (const f of files) await execFile(db, f);
 }
 
 export async function rows<T = Record<string, unknown>>(db: PGlite, sql: string, params: unknown[] = []): Promise<T[]> {
