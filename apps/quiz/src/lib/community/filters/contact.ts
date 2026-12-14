@@ -74,6 +74,7 @@ const PARTS: Record<string, string> = { B, S: '(?:' + STRONG + ')', W: '(?:' + W
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 const rx = (src: string): RegExp => new RegExp(bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}')), 'gu');
 
+const PLATFORM_ANY = rx('(?:{S}|{W}|{WS})');
 const TEXT_VIEWS: ViewName[] = ['f', 'l', 'd', 'D', 'e'];
 const AT_END = '(?=(?:\\s+(?:pls|plz|please|ya|ok|kak|thx|thanks))?\\s*(?:[.,;:!?\\n]|$))';
 
@@ -86,9 +87,90 @@ interface Rule {
   src?: string;
   /** A match the rule must not report. */
   skip?: (m: RegExpMatchArray, v: Folded) => boolean;
+  /** The rule cannot match without a platform name in the view: a view with none is not read by it (set by `rule`, see `needsPlatform`). */
+  gate?: boolean;
 }
 
-const rule = (kind: ContactKind, views: ViewName[], src: string, extra: Partial<Rule> = {}): Rule => ({ kind, views, re: rx(src), src, ...extra });
+/** True when every match of the source holds a platform word ({S}, {WS} or {W}) on every path: a branch without one, or one inside an optional
+ *  group, makes it false. A small reader of the source (groups, branches, quantifiers); anything it does not understand is "no". */
+function needsPlatform(src: string): boolean {
+  let i = 0;
+  const seq = (): boolean => {
+    // One branch: true when some mandatory element of the sequence needs a platform word.
+    let need = false;
+    while (i < src.length && src[i] !== '|' && src[i] !== ')') {
+      let el = false;
+      const c = src[i]!;
+      if (c === '{') {
+        const j = src.indexOf('}', i);
+        const name = src.slice(i + 1, j);
+        el = name === 'S' || name === 'WS' || name === 'W';
+        i = j + 1;
+      } else if (c === '(') {
+        i++;
+        if (src[i] === '?') {
+          // (?: (?= (?! (?<= (?<! (?<name>
+          if (src[i + 1] === ':') i += 2;
+          else if (src[i + 1] === '<' && src[i + 2] !== '=' && src[i + 2] !== '!') i = src.indexOf('>', i) + 1;
+          else {
+            // A look-around: skip it whole, it needs nothing.
+            let depth = 1;
+            while (i < src.length && depth) {
+              if (src[i] === '\\') i++;
+              else if (src[i] === '(') depth++;
+              else if (src[i] === ')') depth--;
+              i++;
+            }
+            continue;
+          }
+        }
+        let all = true;
+        for (;;) {
+          if (!seq()) all = false;
+          if (src[i] === '|') {
+            i++;
+            continue;
+          }
+          break;
+        }
+        i++; // the ')'
+        el = all;
+      } else if (c === '[') {
+        i++;
+        while (i < src.length && src[i] !== ']') i += src[i] === '\\' ? 2 : 1;
+        i++;
+      } else if (c === '\\') {
+        i += 2;
+      } else i++;
+      // A quantifier that allows zero makes the element optional.
+      const q = src[i];
+      if (q === '?' || q === '*') {
+        el = false;
+        i++;
+      } else if (q === '+') i++;
+      else if (q === '{' && /^\{\d/.test(src.slice(i))) {
+        const j = src.indexOf('}', i);
+        if (/^\{0\b|^\{0,/.test(src.slice(i))) el = false;
+        i = j + 1;
+      }
+      if (src[i] === '?' || src[i] === '+') i++; // lazy or possessive-looking suffix
+      if (el) need = true;
+    }
+    return need;
+  };
+  let all = true;
+  for (;;) {
+    if (!seq()) all = false;
+    if (src[i] === '|') {
+      i++;
+      continue;
+    }
+    break;
+  }
+  return all && i >= src.length;
+}
+
+const rule = (kind: ContactKind, views: ViewName[], src: string, extra: Partial<Rule> = {}): Rule => ({ kind, views, re: rx(src), src, ...(needsPlatform(src) ? { gate: true } : {}), ...extra });
 
 // Public help lines are never a phone number (plan: SOS Amitie). [Suppose] every figure below: written from memory, not
 // checked online; the owner confirms them before the lists go live. Digits only.
@@ -271,6 +353,17 @@ class Views {
     this.f = fold(text);
   }
 
+  private platform: Partial<Record<ViewName, boolean>> = {};
+  /** Whether the view holds any platform word: a rule that needs one is not run on a view without. */
+  hasPlatform(v: ViewName): boolean {
+    const hit = this.platform[v];
+    if (hit !== undefined) return hit;
+    PLATFORM_ANY.lastIndex = 0;
+    const ok = PLATFORM_ANY.test(this.get(v).text);
+    PLATFORM_ANY.lastIndex = 0;
+    return (this.platform[v] = ok);
+  }
+
   get(v: ViewName): Folded {
     const hit = this.cache[v];
     if (hit) return hit;
@@ -299,7 +392,7 @@ function merge(rules: readonly Rule[]): Rule[] {
       out.push(r);
       continue;
     }
-    const k = `${r.kind}|${r.verdict ?? ''}|${r.views.join('')}`;
+    const k = `${r.kind}|${r.verdict ?? ''}|${r.views.join('')}|${r.gate ? 'g' : ''}`;
     const g = groups.get(k);
     if (g) g.push(r);
     else groups.set(k, [r]);
@@ -307,7 +400,15 @@ function merge(rules: readonly Rule[]): Rule[] {
   for (const g of groups.values()) {
     const first = g[0]!;
     if (g.length === 1) out.push(first);
-    else out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(g.map((r) => `(?:${r.src})`).join('|')) });
+    else {
+      // The left word edge is written once for the alternatives that start with it: one look-behind per position, not one per alternative.
+      const edged = g.filter((r) => r.src!.startsWith('{B}'));
+      const rest = g.filter((r) => !r.src!.startsWith('{B}'));
+      const parts: string[] = [];
+      if (edged.length) parts.push(`{B}(?:${edged.map((r) => `(?:${r.src!.slice(3)})`).join('|')})`);
+      for (const r of rest) parts.push(`(?:${r.src})`);
+      out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(parts.join('|')), ...(first.gate ? { gate: true } : {}) });
+    }
   }
   return out;
 }
@@ -332,7 +433,8 @@ function scan(text: string): ContactHit[] {
       const v = views.get(name);
       if (v.text.length === 0) continue;
       // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
-      if (read?.includes(v)) continue;
+      if (read?.some((o) => o === v || o.text === v.text)) continue;
+      if (r.gate && !views.hasPlatform(name)) continue;
       (read ??= []).push(v);
       for (const m of v.text.matchAll(r.re)) {
         if (!m[0] || r.skip?.(m, v)) continue;

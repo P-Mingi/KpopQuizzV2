@@ -1,7 +1,7 @@
 // AUTOMOD-1b AM1-08: the time cap of filterText, tested with an injected clock (never wall time).
 import { describe, expect, it } from 'vitest';
 
-import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText, FILTER_BUDGET_MS } from './index';
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText, FILTER_BUDGET_MS, FILTER_BUDGET_MS_PER_1000_CHARS } from './index';
 import { ruleDef } from './rules';
 
 const TERMS = buildTermSet([{ term: 'kys', action: 'block' }], allOn(DEFAULT_FILTER_ROWS));
@@ -21,7 +21,7 @@ function lateClock(fine: number): { now: () => number; reads: () => number } {
 }
 
 describe('AM1-08: the time cap', () => {
-  it('is a registered rule that starts on, and the default budget is 50 ms', () => {
+  it('is a registered rule that starts on, and the chat budget is 10 ms', () => {
     expect(ruleDef('automod_budget')?.defaultMode).toBe('on');
     expect(FILTER_BUDGET_MS).toBe(10);
   });
@@ -66,5 +66,35 @@ describe('AM1-08: the time cap', () => {
   it('the default clock (performance.now) does not hold a normal text, even a 1000 character one', () => {
     const big = 'lol that was the best stage ever, did you see the dance break? '.repeat(16).slice(0, 1000);
     expect(filterText(big, ctx()).verdict).toBe('pass');
+  });
+
+  it('the chat keeps 10 ms whatever the length; a post, a comment and the rest scale with the length, never under 10 ms', () => {
+    expect(FILTER_BUDGET_MS_PER_1000_CHARS).toBe(10);
+    for (const c of ['chat', 'event'] as const) {
+      expect(filterBudgetMs(c, 5)).toBe(10);
+      expect(filterBudgetMs(c, 20000)).toBe(10);
+    }
+    for (const c of ['board', 'comment', 'mod', 'gif_alt'] as const) {
+      expect(filterBudgetMs(c, 0)).toBe(10);
+      expect(filterBudgetMs(c, 1000)).toBe(10);
+      expect(filterBudgetMs(c, 1001)).toBe(20);
+      expect(filterBudgetMs(c, 2000)).toBe(20);
+    }
+    expect(filterBudgetMs('board', 20000)).toBe(200);
+    expect(filterBudgetMs('board', 19999)).toBe(200);
+  });
+
+  it('the board budget for 20000 characters is the scaled value: a clock of 4 ms per look holds a chat text and not a 20000 character post', () => {
+    const post = 'i love this song so much, the choreography is so clean. '.repeat(400).slice(0, 20000);
+    expect(post.length).toBe(20000);
+    // The same clock and the same text: the chat holds it (10 ms), the board does not (200 ms).
+    expect(filterText(post, ctx({ channel: 'chat', now: stepClock(4).now })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: stepClock(4).now })).reason).not.toBe('automod_budget');
+    // And the scaled value is the edge: a clock that is past 200 ms at the first look holds the post.
+    expect(filterText(post, ctx({ channel: 'board', now: lateClock(1).now })).reason).toBe('automod_budget');
+    const edge = (limit: number): { now: () => number } => { let n = 0; return { now: () => (++n <= 1 ? 0 : limit) }; };
+    expect(filterText(post, ctx({ channel: 'board', now: edge(200).now })).reason).not.toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'board', now: edge(201).now })).reason).toBe('automod_budget');
+    expect(filterText(post, ctx({ channel: 'comment', now: edge(201).now })).reason).toBe('automod_budget');
   });
 });

@@ -32,6 +32,20 @@ export interface Folded {
  *  homoglyphs read as the Latin letter they imitate (Cyrillic, Greek, small capitals, enclosed letters), typed-out
  *  Hangul jamo recomposed into syllables. Hangul syllables stay whole. */
 export function fold(original: string): Folded {
+  const memo = FOLD_MEMO.get(original);
+  if (memo) return memo;
+  const made = foldNow(original);
+  if (original.length <= 25000) {
+    if (FOLD_MEMO.size >= 12) FOLD_MEMO.delete(FOLD_MEMO.keys().next().value as string);
+    FOLD_MEMO.set(original, made);
+  }
+  return made;
+}
+// The stages of the engine each read the same text, and the author's recent texts are read again with each new one: the last twelve are kept
+// (a Folded is never changed after it is made).
+const FOLD_MEMO = new Map<string, Folded>();
+
+function foldNow(original: string): Folded {
   let text = '';
   const start: number[] = [];
   const end: number[] = [];
@@ -40,7 +54,9 @@ export function fold(original: string): Folded {
     const s = at;
     at += cp.length;
     if (INVISIBLE_ONE.test(cp)) continue;
-    const f = symbolLetter(cp.codePointAt(0)!) ?? (isCompatJamo(cp) ? cp : cp.normalize('NFKC').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC'));
+    const code = cp.charCodeAt(0);
+    // Plain ASCII needs no normal form: lower case is all there is to do (a symbol such as "@" or "$" is read by symbolLetter first).
+    const f = symbolLetter(cp.codePointAt(0)!) ?? (code < 128 ? cp.toLowerCase() : isCompatJamo(cp) ? cp : cp.normalize('NFKC').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC'));
     for (let k = 0; k < f.length; k++) {
       text += f[k];
       start.push(s);

@@ -120,8 +120,19 @@ export const PASS: FilterResult = Object.freeze({
   hits: [],
 }) as FilterResult;
 
-/** AM1-08: the time one message may take in the engine. The normal worst case is a few milliseconds; past this the engine holds the text. */
+/** AM1-08: the time one message may take in the engine. The normal worst case is a few milliseconds; past this the engine holds the text.
+ *  This is the cap of the chat (`chat` and `event`: the check is synchronous in the room, a message is at most a few hundred characters).
+ *  Everything else (a post, a comment, a bio, a GIF alt, the staff room, admin replays) allows `FILTER_BUDGET_MS_PER_1000_CHARS` per started
+ *  1000 characters of the text, never less than `FILTER_BUDGET_MS`: the engine is linear in the length, so a long benign post is judged
+ *  and never held for its length alone (20000 characters = 200 ms). A caller can still pass its own `budgetMs`. */
 export const FILTER_BUDGET_MS = 10;
+export const FILTER_BUDGET_MS_PER_1000_CHARS = 10;
+
+/** The budget of one text on one channel (see `FILTER_BUDGET_MS`). */
+export function filterBudgetMs(channel: FilterChannelKind, length: number): number {
+  if (channel === 'chat' || channel === 'event') return FILTER_BUDGET_MS;
+  return Math.max(FILTER_BUDGET_MS, Math.ceil(length / 1000) * FILTER_BUDGET_MS_PER_1000_CHARS);
+}
 
 interface Opts {
   site: SiteId;
@@ -543,7 +554,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   const budgetMode = ruleMode('automod_budget', opts.ruleModes);
   const clock = opts.now ?? ((): number => performance.now());
   const t0 = clock();
-  const budget = opts.budgetMs ?? FILTER_BUDGET_MS;
+  const budget = opts.budgetMs ?? filterBudgetMs(opts.channel, text.length);
   const over = (): boolean => budgetMode !== 'off' && clock() - t0 > budget;
   const stop = (): FilterResult => {
     const h: FilterHit = { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };

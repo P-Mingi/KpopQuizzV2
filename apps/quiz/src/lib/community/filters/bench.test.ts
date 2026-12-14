@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText } from './index';
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText } from './index';
 import { RULES } from './rules';
 
 import type { FilterContext, FilterTermSet } from './index';
@@ -53,6 +53,27 @@ const attackPrev = [60, 75, 90, 105, 120].map((n, i) => cut(joinTo(ATTACKS, n + 
 const benignBig = joinTo(BENIGN, 1000, 3);
 const benignPrev = [60, 75, 90, 105, 120].map((n, i) => cut(joinTo(BENIGN, n + 40, 5 + i * 9), n));
 
+// A benign 1000 character text in 5 scripts (Latin, Hangul, kana and Han, Thai, Cyrillic) and a benign 20000 character post for the board.
+const SCRIPTS = [/[a-z]/, /[\uac00-\ud7a3]/, /[\u3040-\u30ff\u3400-\u9fff]/, /[\u0e00-\u0e7f]/, /[\u0400-\u04ff]/];
+const benignFive = ((): string => {
+  const pools = SCRIPTS.map((re) => BENIGN.filter((t) => re.test(t) && !/[0-9]{5,}/.test(t)));
+  let t = '';
+  for (let i = 0; t.length < 1000; i++) t += pools[i % 5]![Math.floor(i / 5) % pools[i % 5]!.length]! + ' ';
+  return t.slice(0, 1000);
+})();
+// A natural benign post: varied fan talk in short paragraphs (no sentence twice in a row), 20000 characters.
+const benignPost = ((): string => {
+  const subjects = ['the new title track', 'last night\'s stage', 'the second verse', 'that dance break', 'the comeback teaser', 'the fansign line', 'the live broadcast', 'the b-side', 'the choreography', 'the stage outfit', 'the album concept', 'the fan chant'];
+  const verbs = ['is honestly so clean', 'made me cry on the train', 'gets better every time i replay it', 'was worth the wait', 'has the best bridge of the year', 'feels like a love letter to the fans', 'reminds me of the debut era', 'needs more attention', 'looked incredible on the big screen', 'had everyone in the room singing along'];
+  const tails = ['and i keep thinking about the harmonies', 'so i watched it three times with my sister', 'while my friends argued about the best member', 'even though i missed the first minute', 'and the whole thread agrees', 'after a long day of exams', 'which is why i wrote this long post', 'and honestly nobody expected it'];
+  let t = '';
+  for (let i = 0; t.length < 20000; i++) {
+    t += `Paragraph ${i + 1}: ${subjects[i % subjects.length]} ${verbs[(i * 7 + 3) % verbs.length]}, ${tails[(i * 5 + 1) % tails.length]}. `;
+    if (i % 4 === 3) t += '\n\n';
+  }
+  return t.slice(0, 20000);
+})();
+
 const pct = (xs: number[], p: number): number => xs[Math.min(xs.length - 1, Math.floor((p / 100) * xs.length))]!;
 function time(text: string, prev: readonly string[]): number {
   const t0 = performance.now();
@@ -76,6 +97,7 @@ describe('AM1-08 latency bench', () => {
       ['attack mix + 5 recent', attackBig, attackPrev],
       ['trap + 5 recent', attackTrap, attackPrev],
       ['benign fan text + 5 recent', benignBig, benignPrev],
+      ['benign 5 languages + 5 recent', benignFive, benignPrev],
     ] as const;
     const longMs = long3.map(([, t, p]) => median(Array.from({ length: 15 }, () => time(t, p))));
     const worstFresh = median(Array.from({ length: 9 }, () => time(fresh(1000), [fresh(80), fresh(60), fresh(100), fresh(70), fresh(90)])));
@@ -83,6 +105,18 @@ describe('AM1-08 latency bench', () => {
       console.info(`[bench] ${texts.length} corpus texts: p50 ${pct(ms, 50).toFixed(2)} ms, p95 ${pct(ms, 95).toFixed(2)} ms, max ${ms[ms.length - 1]!.toFixed(2)} ms`);
       console.info(`[bench] worst case 1000 chars + 5 recent: ${worstBig.toFixed(1)} ms; repetition trap: ${worstTrap.toFixed(1)} ms; 1000 chars of fresh words + 5 recent: ${worstFresh.toFixed(1)} ms`);
     }
+    // The board post: 20000 benign characters on the board channel, real clock for the time, an injected clock for the verdict.
+    const postMs = median(Array.from({ length: 5 }, () => {
+      const t0 = performance.now();
+      filterText(benignPost, { ...ctx([]), channel: 'board' });
+      return performance.now() - t0;
+    }));
+    const stepped = ((): (() => number) => { let t = 0; return () => (t += 0.02); })();
+    const postVerdict = filterText(benignPost, { ...ctx([]), channel: 'board', now: stepped });
+    expect(postVerdict.reason).not.toBe('automod_budget');
+    expect(postVerdict.verdict).toBe('pass');
+    expect(benignPost.length).toBe(20000);
+    if (process.env.BENCH === '1') console.info(`[bench] benign 20000 character board post: ${postMs.toFixed(1)} ms (budget ${filterBudgetMs('board', 20000)} ms), verdict ${postVerdict.verdict}`);
     if (process.env.BENCH === '1') console.info(`[bench] ${long3.map(([n], i) => `${n}: ${longMs[i]!.toFixed(1)} ms`).join('; ')}`);
     for (const m of longMs) expect(m).toBeLessThan(500);
     expect(ms.length).toBeGreaterThan(100);
