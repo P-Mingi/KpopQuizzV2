@@ -4,6 +4,7 @@
 // from real rows (DESIGN-SPEC 16.10: counts from PUBLISHED quizzes, never the
 // stale groups.quiz_count column).
 
+import { compareGroupNames, groupLetter } from '@/lib/groups/sort-key';
 import { avgScorePct } from '@/lib/quiz/scoring';
 
 /** The general K-pop catch-all bucket: a real group row, but not a fandom. It is
@@ -138,10 +139,10 @@ export function quizzesLabel(n: number): string {
   return `${n.toLocaleString('en-US')} ${n === 1 ? 'quiz' : 'quizzes'}`;
 }
 
-/** First character bucket of the A to Z: A-Z, anything else "#". */
+/** Letter bucket of the A to Z: the first letter of the name without its punctuation (UX-1 IA12: (G)I-DLE is a G,
+ *  &TEAM a T); a name that starts with a digit, "#". */
 export function azKey(name: string): string {
-  const c = name.trim().charAt(0).toUpperCase();
-  return c >= 'A' && c <= 'Z' ? c : '#';
+  return groupLetter(name);
 }
 
 /** Anchor id of a letter block. Same ids as the live directory (#letter-A,
@@ -150,8 +151,7 @@ export function letterId(key: string): string {
   return `letter-${key === '#' ? 'other' : key}`;
 }
 
-const byName = (a: { name: string }, b: { name: string }): number =>
-  a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'en');
+const byName = (a: { name: string }, b: { name: string }): number => compareGroupNames(a.name, b.name);
 
 export interface LetterBlock<G extends { name: string } = IndexGroup> {
   key: string;

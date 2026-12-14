@@ -63,10 +63,12 @@ describe('groups index', () => {
 
   it('A to Z: "#" first, letters sorted, names case-insensitive, live anchor ids', () => {
     const blocks = azBlocks([G('aespa', 13, 1), G('ATEEZ', 20, 1), G('2NE1', 0, 0), G('(G)I-DLE', 8, 1), G('BTS', 27, 1)]);
-    expect(blocks.map((b) => b.key)).toEqual(['#', 'A', 'B']);
+    // UX-1 IA12: (G)I-DLE files under G (its name without punctuation); "#" keeps the names that start with a digit.
+    expect(blocks.map((b) => b.key)).toEqual(['#', 'A', 'B', 'G']);
     expect(blocks[0]!.id).toBe('letter-other');
     expect(blocks[1]!.id).toBe('letter-A');
-    expect(blocks[0]!.groups.map((g) => g.name)).toEqual(['(G)I-DLE', '2NE1']);
+    expect(blocks[0]!.groups.map((g) => g.name)).toEqual(['2NE1']);
+    expect(blocks[3]!.groups.map((g) => g.name)).toEqual(['(G)I-DLE']);
     expect(blocks[1]!.groups.map((g) => g.name)).toEqual(['aespa', 'ATEEZ']);
     expect(azKey('iKON')).toBe('I');
     expect(letterId('#')).toBe('letter-other');
