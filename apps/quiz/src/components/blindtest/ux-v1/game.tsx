@@ -10,6 +10,7 @@ import { BT_STRINGS_EN } from '@/lib/growth/bt-strings';
 import { comboLabel } from '@/lib/ux-v1/p6/points';
 import { isUxV12 } from '@/lib/ux-v12';
 
+import { BtSoundLine } from './sound-line';
 import { AUTO_NEXT_MS, TIMER_S } from './use-run';
 
 import type { RunApi } from './use-run';
@@ -196,6 +197,8 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
         ) : (
           <h1 className="p6-btq" tabIndex={-1} ref={qRef}>{phase === 'tap' ? (intro?.title ?? 'Ten songs, the same for everyone.') : s.gettingReady}</h1>
         )}
+        {/* UX-1 Q13: the sound reminder of the hub, at 13 px, on the "tap to play" screen (English game only). */}
+        {phase === 'tap' && s.lang === 'en' ? <BtSoundLine tap /> : null}
 
         {run.error ? <p className="p6-err" role="alert">{run.error}</p> : null}
 

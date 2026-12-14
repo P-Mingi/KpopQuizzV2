@@ -22,6 +22,14 @@
 @keyframes p6-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.35); } }
 .p6-display { font-size: 48px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; max-width: 15ch; color: var(--ux-ink); }
 .p6-lead { font-size: 18px; line-height: 1.55; color: var(--ux-muted); margin-top: 20px; max-width: 44ch; }
+/* UX-1 Q13 (prototype D): "You need sound for this one." 14/20 #6B655E, 16 px headphones (stroke 2, 2 px down), the
+   link 600 in pink ink with a 44 px touch zone that does not move the line. On the tap screen: 13 px, centred. */
+.p6-snd { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ux-muted); }
+.p6-snd .ux-ico { width: 16px; height: 16px; margin-top: 2px; stroke-width: 2; flex: 0 0 auto; }
+.p6-snd a { color: var(--ux-pink-ink); font-weight: 600; display: inline-block; padding: 12px 0; margin: -12px 0; position: relative; }
+.p6-snd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.p6-snd.is-tap { display: block; text-align: center; font-size: 13px; margin: -16px auto 24px; max-width: 34ch; }
+.p6-snd.is-tap .ux-ico { display: inline-block; vertical-align: -3px; margin: 0 6px 0 0; }
 
 /* setup row */
 .p6-setup { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
