@@ -381,12 +381,15 @@ describe('OtakuQuiz has no blind test', () => {
       expect(html).not.toMatch(/blind ?test|openings quiz/i);
     });
 
-    it('opening-of-the-day goes to /series, never to a page that answers 404', async () => {
+    it('opening-of-the-day goes to /series, never to a page that answers 404, and the redirect is permanent (BV2-b)', async () => {
       const target: string[] = [];
-      vi.doMock('next/navigation', () => ({ redirect: (to: string) => { target.push(to); throw new Error('redirect'); } }));
+      vi.doMock('next/navigation', () => ({
+        redirect: (to: string) => { target.push(`temporary ${to}`); throw new Error('redirect'); },
+        permanentRedirect: (to: string) => { target.push(`permanent ${to}`); throw new Error('redirect'); },
+      }));
       const page = await onAnime(() => import('@/app/sites/[site]/(anime)/opening-of-the-day/page'));
       expect(() => page.default()).toThrow('redirect');
-      expect(target).toEqual(['/series']);
+      expect(target).toEqual(['permanent /series']);
       expect(known('/series')).toBe(true);
     });
 
