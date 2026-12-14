@@ -1410,3 +1410,32 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
 .bvc .g-link .lnk{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bvc .g-link .lnk:focus-visible{outline:2px solid var(--brand-btn);outline-offset:2px;border-radius:4px}
 @media (min-width:761px){.bvc .gcard:not(.used) .g-body > .g-link{justify-content:flex-start}}
+/* UX-1 T4 (prototype B, T4): a stable lobby while /api/cards/state loads. Every block has its final size from the server HTML: grey bars (.sk, the
+   prototype's #EFEAE3) where a number will be, never a "-". Signed in or not is not known yet, so the bar and the lobby hold the boxes of both cases and
+   these two rules keep the one the head hint points to (html[data-kc-in], KcStateHint in the layout; the classes are only on the loading markup). */
+html[data-kc-in] .bvc .kc-ld-out{display:none!important}
+html:not([data-kc-in]) .bvc .kc-ld-in{display:none!important}
+html:not([data-kc-in]) .bvc .stage.kc-ld-in + .shelf{margin-top:22px}
+.bvc .sk{display:inline-block;width:100%;height:12px;border-radius:999px;background:#EFEAE3;vertical-align:middle}
+.bvc .pill .slot .sk{width:25px}
+.bvc .avatar .lv .sk{width:28px}
+html[data-kc-in] .bvc .avatar.kc-ld-av .av{background:#EFEAE3;color:transparent}
+@media (min-width:1401px){html:not([data-kc-in]) .bvc .avatar.kc-ld-av{width:44px;padding:0;justify-content:center}}
+@media (max-width:480px){.bvc .wallet .sk-packs,.bvc .wallet .sk-shards{display:none}}
+/* the stage: the box of the hand is as tall as planHand makes it (pack-hand.tsx: a pack 36 % of the box wide, 140 px at most, 0.6 wide for 1 tall, 34 px
+   above and 18 px below), worked out from the width of the stage (a size container while it loads) */
+.bvc .stage.kc-ld{container-type:inline-size}
+.bvc .golden-chip.sk-chip{width:128px;background:#EFEAE3;box-shadow:none;animation:none}
+.bvc .golden-chip.sk-chip .sk{width:92px;background:#E4DED6}
+.bvc .kph.kph-sk{height:285px;height:calc(min(36cqw, 140px) / .6 + 52px);height:calc(round(round(min(36cqw, 140px), 1px) / .6, 1px) + 52px);cursor:default}
+.bvc .pack-sk{position:absolute;left:50%;top:34px;width:min(36cqw, 140px);width:round(min(36cqw, 140px), 1px);aspect-ratio:.6;transform:translateX(-50%);border-radius:14px;background:linear-gradient(180deg,#EFEAE3,#F4F0EA)}
+.bvc .pack-sk::after{content:"";position:absolute;left:18px;right:18px;bottom:10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(26,23,20,.12),transparent)}
+.bvc .stage .stackrow{min-height:46px}
+.bvc .stackrow .stack-label .num{display:inline-block;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.bvc .stackrow .stack-label .num .sk{width:48px;height:20px}
+.bvc .stage .hint{min-height:1lh}
+.bvc .ichip .ring.sk-ring{border-radius:50%;border:3px solid #EFEAE3;box-sizing:border-box}
+.bvc .ichip .num .sk{width:44px}
+/* Inter is the site's face, but no KpopCards text uses it (the faces the Cards layout loads: DM Sans, Archivo, Martian Mono): only the skip link outside
+   the Cards root asked for it, so the KpopCards pages downloaded it for that link. It takes the system face there. */
+.ux-app:has(.bvc) > .ux-skip{font-family:-apple-system,system-ui,"Segoe UI",sans-serif}

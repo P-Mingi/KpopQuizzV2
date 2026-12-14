@@ -82,6 +82,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const signIn = useSignIn();
   const ready = status === 'ready' && w !== null;
   const guest = status === 'guest';
+  // UX-1 T4: before /api/cards/state answers, the lobby draws its final boxes with grey placeholders (no "-"). Signed in or not is not known yet: both the
+  // guest card and the stage are in the page, and the CSS shows one from the hint the head script left on <html> (data-kc-in, components/cards/cards-landing.tsx).
+  const loading = status === 'loading';
   const [theme, setThemeState] = useState<string>('all');
   const [adReady, setAdReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -197,10 +200,10 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
         <h2 className="h1" id="t-lobby">Your packs</h2>
       </div>
       {/* UX-1 Q4 (prototype B): a visitor gets one card with one button in place of the stage, and the rule of the stack under it. */}
-      {guest ? (
+      {guest || loading ? (
         <>
-          <GuestCard inks={inks} />
-          <p className="after-line" id="guest-after">With an account: 1 new pack every {KC.PERIOD_MIN} min, up to {cap} waiting.</p>
+          <GuestCard inks={inks} className={loading ? 'kc-ld-out' : undefined} />
+          <p className={`after-line${loading ? ' kc-ld-out' : ''}`} id="guest-after">With an account: 1 new pack every {KC.PERIOD_MIN} min, up to {cap} waiting.</p>
         </>
       ) : null}
       {/* Lot 5: the quiet "still there?" check. After 2 hours without an action the server pauses the pack timer; one tap restarts it. It never costs a pack. */}
@@ -211,17 +214,23 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
         </div>
       ) : null}
 
-      {guest ? null : <div className="stage" id="stage">
-        <span className={`golden-chip${golden ? ' now' : ''}`} id="golden-chip" hidden={!ready || toGolden === null}>
+      {guest ? null : <div className={`stage${loading ? ' kc-ld kc-ld-in' : ''}`} id="stage" aria-busy={loading ? 'true' : undefined}>
+        {loading ? <span className="golden-chip sk-chip" aria-hidden="true"><i className="sk" /></span> : <span className={`golden-chip${golden ? ' now' : ''}`} id="golden-chip" hidden={!ready || toGolden === null}>
           <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg>
           {/* before the wallet is read nobody knows when the golden pack comes: the rule of the game is written (the server HTML said "in null packs") */}
           {toGolden === null ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
-        </span>
-        <PackHand id="pack" count={ready ? stock : 1} goldenIn={toGolden} theme={inks} empty={ready && !hasPack} label="Open a pack" disabled={!(!ready || hasPack || !main.disabled)} onOpen={primary} />
+        </span>}
+        {/* UX-1 T4: the box of the hand has its final height from the server HTML (the CSS works it out from the width of the stage, as planHand does). */}
+        {loading ? <div className="kph kph-sk" aria-hidden="true"><i className="pack-sk" /></div> : <PackHand id="pack" count={ready ? stock : 1} goldenIn={toGolden} theme={inks} empty={ready && !hasPack} label="Open a pack" disabled={!(!ready || hasPack || !main.disabled)} onOpen={primary} />}
         {ready ? (
           <div className="stackrow">
             <div className="stack" id="stack" aria-hidden="true">{Array.from({ length: Math.max(cap, stock) }, (_, i) => <i key={i} className={i < stock ? 'on' : undefined} />)}</div>
             <p className="stack-label" id="stack-label" aria-live="polite"><b className="num">{stock}</b> of {cap} packs ready{stock > cap ? ' (with bonus packs)' : ''}</p>
+          </div>
+        ) : loading ? (
+          <div className="stackrow" aria-hidden="true">
+            <div className="stack">{Array.from({ length: cap }, (_, i) => <i key={i} />)}</div>
+            <p className="stack-label"><b className="num"><i className="sk" /></b> of {cap} packs ready</p>
           </div>
         ) : null}
         <div className="openrow">
@@ -257,6 +266,13 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             ) : null}
             {rhythm ? <RhythmFullArtChip up={w?.up} /> : null}
           </div>
+        ) : loading ? (
+          // UX-1 T4: the three chips with their labels and a grey bar for each number, so the stage keeps its height when the wallet is read.
+          <div className="ichips" aria-hidden="true">
+            <span className="ichip"><span className="ring sk-ring" /><span className="ct"><b className="num"><i className="sk" /></b><small>next pack</small></span></span>
+            <span className="ichip"><span className="moon"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg></span><span className="ct"><b className="num"><i className="sk" /></b><small>{reset ? `to the refill at ${reset.time}` : 'to the midnight refill'}</small></span></span>
+            <span className="ichip gold"><span className="moon gold"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg></span><span className="ct"><b className="num"><i className="sk" /></b><small>to a sure Gold</small></span></span>
+          </div>
         ) : null}
       </div>}
       {/* UX-1 Q4: when "Open a pack" leaves the screen, a bar above the tabs takes it up (phones and tablets, where the tabs are at the bottom). */}
@@ -272,7 +288,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
               <span className="sp-pack"><Pack3D kind="regular" w={58} theme={groupInks(daily.name, daily.a, daily.c)} lot="D" floor={false} /></span>
               <b>Pack of the day</b>
               <small>{daily.name} only {'·'} {dailyUsed ? 'a new one at midnight' : ready ? `${fmtHours(midMs)} left` : 'free once a day'}</small>
-              <button type="button" className="sp-go" id="daily-btn" disabled={!guest && (!ready || dailyUsed)} onClick={() => (guest ? signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }) : router.push(kcPath.open('daily')))}>{dailyUsed ? 'Opened' : guest ? 'Sign in to open' : 'Open free'}</button>{dailyUsed ? <span className="why" id="daily-why">You opened today's pack. A new one comes tomorrow.</span> : null}
+              <button type="button" className="sp-go" id="daily-btn" disabled={!guest && (!ready || dailyUsed)} onClick={() => (guest ? signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }) : router.push(kcPath.open('daily')))}>{dailyUsed ? 'Opened' : guest ? 'Sign in to open' : loading ? <><span className="kc-ld-out">Sign in to open</span><span className="kc-ld-in">Open free</span></> : 'Open free'}</button>{dailyUsed ? <span className="why" id="daily-why">You opened today's pack. A new one comes tomorrow.</span> : null}
             </div>
           ) : null}
           {THEMES.map((t) => (

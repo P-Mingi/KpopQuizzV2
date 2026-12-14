@@ -94,6 +94,9 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   const badges: Partial<Record<TabId, number>> = { collection: Math.max(newSet.size, w?.newCards ?? 0), missions: w?.claimable ?? 0 };
   const toggle = useCallback((which: 'bell' | 'profile' | 'wallet') => setOpen((o) => (o === which ? null : which)), []);
   const signedIn = status === 'ready' && !!w;
+  // UX-1 T4: before the wallet is read, the bar holds the pills of both cases with grey bars for the numbers; the CSS keeps the one the head hint
+  // (html[data-kc-in]) points to, so nothing in the bar moves when the answer comes.
+  const loading = status === 'loading';
   // CARDS-UPGRADE-1 (NET_CARDS_RHYTHM): the browser's zone goes to the server once per visit, so the days of the rhythm are the player's own.
   useZonePost(signedIn, () => { void refresh(); });
   // NET_CARDS_INVITES: a friendship a visitor left waiting on an invite page is made once they are signed in (the sign-in button), or asked for once
@@ -124,9 +127,18 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
             ))}
           </nav>
           <div className="wallet">
-            {status === 'guest' && demo ? (
+            {(status === 'guest' || loading) && demo ? (
               // UX-1 Q3 (HE9): a visitor has no wallet, so no empty pills with a dash: one pill says what they can do now and leads to the guest card of the lobby.
-              <Link className="pill pill-free" id="pill-free" href={`${kcPath.lobby}#guest`}><Ico name="pack" /><b>1 free pack</b></Link>
+              <Link className={`pill pill-free${loading ? ' kc-ld-out' : ''}`} id="pill-free" href={`${kcPath.lobby}#guest`}><Ico name="pack" /><b>1 free pack</b></Link>
+            ) : null}
+            {loading ? (
+              <>
+                <span className="pill sk-packs kc-ld-in" aria-hidden="true"><Ico name="pack" /><span className="slot"><i className="sk" /></span><span className="lbl">packs</span></span>
+                <span className="walletwrap kc-ld-in" aria-hidden="true">
+                  <span className="pill pill-merged"><Ico name="pack" /><span className="slot"><i className="sk" /></span><span className="sep">·</span><svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg><span className="slot"><i className="sk" /></span></span>
+                  <span className="pill sk-shards"><svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg><span className="slot"><i className="sk" /></span><span className="lbl">shards</span></span>
+                </span>
+              </>
             ) : null}
             {signedIn && w ? (
               <>
@@ -140,7 +152,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
                 </div>
               </>
             ) : null}
-            {signedIn || status === 'guest' ? (
+            {signedIn || status === 'guest' || loading ? (
               <div className="setwrap">
                 <button className="iconbtn" id="bell-btn" type="button" aria-label="Notifications" aria-expanded={open === 'bell'} aria-controls="bell-pop" onClick={() => toggle('bell')}>
                   <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
@@ -156,8 +168,8 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
             ) : null}
             <div className="setwrap">
               {/* UX-1 Q3 (HE9): a visitor has no level, so no "Lv -" chip: the avatar is the round button of the prototype. */}
-              <button className={`avatar${signedIn ? '' : ' solo'}`} id="set-btn" type="button" aria-label="Your profile, sound and vibration" aria-expanded={open === 'profile'} aria-controls="set-pop" onClick={() => toggle('profile')}>
-                <span className="av">{initial}</span>{signedIn ? <span className="lv" id="lv-chip">Lv {lv.level}</span> : null}
+              <button className={`avatar${signedIn ? '' : loading ? ' kc-ld-av' : ' solo'}`} id="set-btn" type="button" aria-label="Your profile, sound and vibration" aria-expanded={open === 'profile'} aria-controls="set-pop" onClick={() => toggle('profile')}>
+                <span className="av">{initial}</span>{signedIn ? <span className="lv" id="lv-chip">Lv {lv.level}</span> : loading ? <span className="lv kc-ld-in" aria-hidden="true"><i className="sk" /></span> : null}
               </button>
               <div className="setpop" id="set-pop" hidden={open !== 'profile'}>
                 {signedIn ? (

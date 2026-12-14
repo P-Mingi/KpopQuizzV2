@@ -23,6 +23,12 @@ export function CardsJsonLd({ page, stats = null }: { page: CardsPageKey; stats?
 /** Set before the first paint when the browser holds a session cookie (the Supabase auth cookie), so the lobby can keep the space a signed-in player needs while the wallet loads (see kc-answer.tsx). */
 const SIGNED_IN_HINT = "try{if(/(?:^|;\\s*)sb-[^=;]+-auth-token/.test(document.cookie))document.documentElement.setAttribute('data-kc-in','1')}catch(e){}";
 
+/** UX-1 T4: the hint is written by the KpopCards layout in front of the KpopCards bar (it was in front of the intro of the lobby), so the bar and every page
+ *  can draw the placeholders of the right case (signed in or not) from the first paint, before /api/cards/state answers. */
+export function KcStateHint(): React.ReactElement {
+  return <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HINT }} />;
+}
+
 const Chev = (): React.ReactElement => <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>;
 
 /**
@@ -34,7 +40,6 @@ const Chev = (): React.ReactElement => <svg className="chev" viewBox="0 0 24 24"
 export function CardsIntro({ stats }: { stats: CardsStats | null }): React.ReactElement {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HINT }} />
       <header className="wrap kc-intro" id="kc-intro">
         <div className="kc-tl">
           <h1 className="kc-h1" id="t-kpopcards"><span className="kc-wm">Kpop<b>Cards</b></span><span className="kc-vh">: </span><small className="kc-sub">{CARDS_PHRASE}</small></h1>

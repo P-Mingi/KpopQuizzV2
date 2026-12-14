@@ -41,21 +41,23 @@ function GuestPack({ inks, label, onOpen }: { inks: PackInks; label: string; onO
 /** What this device knows of its demo pack: not opened yet, or opened (with the five card numbers while its token waits here, else null). */
 export type GuestDemo = { used: false } | { used: true; cards: readonly number[] | null };
 
-export function GuestCard({ inks }: { inks: PackInks }): React.ReactElement {
+/** `className`: UX-1 T4, "kc-ld-out" while the lobby does not know yet whether the visitor is signed in (the CSS hides the card when the head hint says so). */
+export function GuestCard({ inks, className }: { inks: PackInks; className?: string | undefined }): React.ReactElement {
   const { demo, byN } = useCards();
   const signIn = useSignIn();
   const open = useOpenDemo();
   const [d, setD] = useState<GuestDemo>({ used: false });
   useLayoutEffect(() => { if (demoUsed()) setD({ used: true, cards: pendingDemoCards() }); }, []);
-  return <GuestCardView demo={demo} state={d} inks={inks} byN={byN} onOpen={open} onSignIn={() => signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' })} />;
+  return <GuestCardView demo={demo} state={d} inks={inks} byN={byN} className={className} onOpen={open} onSignIn={() => signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' })} />;
 }
 
 /** The card itself, for one state (pure: guest-card.test.ts renders every state). */
-export function GuestCardView({ demo, state: d, inks, byN, onOpen, onSignIn }: { demo: boolean; state: GuestDemo; inks: PackInks; byN: ReadonlyMap<number, SlimCard>; onOpen: () => void; onSignIn: () => void }): React.ReactElement {
+export function GuestCardView({ demo, state: d, inks, byN, className, onOpen, onSignIn }: { demo: boolean; state: GuestDemo; inks: PackInks; byN: ReadonlyMap<number, SlimCard>; className?: string | undefined; onOpen: () => void; onSignIn: () => void }): React.ReactElement {
+  const extra = className ? ` ${className}` : '';
   if (!demo) {
     // No demo on this server (no signing secret): the card is the sign-in, with the pack it leads to.
     return (
-      <section className="gcard" id="guest" aria-labelledby="guest-t">
+      <section className={`gcard${extra}`} id="guest" aria-labelledby="guest-t">
         <GuestPack inks={inks} label="Sign in to open packs" onOpen={onSignIn} />
         <div className="g-body">
           <h3 id="guest-t">Sign in to open packs</h3>
@@ -69,7 +71,7 @@ export function GuestCardView({ demo, state: d, inks, byN, onOpen, onSignIn }: {
     const cards = d.cards?.map((n) => byN.get(n)).filter((c): c is SlimCard => !!c) ?? [];
     const waiting = d.cards !== null;
     return (
-      <section className="gcard used" id="guest" aria-labelledby="guest-t">
+      <section className={`gcard used${extra}`} id="guest" aria-labelledby="guest-t">
         <div className="backs" aria-hidden="true">
           {cards.length === PACK_SIZE ? cards.map((c) => <i key={c.n} className="mini"><CardFront card={c} /></i>) : Array.from({ length: PACK_SIZE }, (_, i) => <i key={i} />)}
         </div>
@@ -82,7 +84,7 @@ export function GuestCardView({ demo, state: d, inks, byN, onOpen, onSignIn }: {
     );
   }
   return (
-    <section className="gcard" id="guest" aria-labelledby="guest-t">
+    <section className={`gcard${extra}`} id="guest" aria-labelledby="guest-t">
       <GuestPack inks={inks} label="Open my free pack" onOpen={onOpen} />
       <div className="g-body">
         <h3 id="guest-t">Try KpopCards</h3>
