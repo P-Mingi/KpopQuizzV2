@@ -114,7 +114,7 @@ Aucune autre image n'est retirée.
 2. **Marque de l'en-tête.** La mascotte de 28 px passe de `loading="eager"` à `lazy` (`components/ux-v1/brand.tsx:21`), sur les 3 sites. Le but : laisser l'image du jour seule en priorité. Elle reste dans le premier écran et se charge aussitôt, sans saut (taille fixe) [Suppose : non mesuré sur anime et hub].
 3. **Format JPEG.** Le repli JPEG de l'image prioritaire pèse 102 Ko. Le passer sous 90 Ko demande une qualité plus basse, autorisée par `images.qualities` dans `next.config.ts`, un réglage partagé par les 3 sites. Non fait.
 4. **Toast du hub.** Le toast de 4 s "saved on this device" sur le hub du groupe n'a pas été fait (hors lot).
-5. **Drapeaux.** `NET_KPOPDLE_HOME` doit être allumé pour que Today montre ses 3 jeux et "0 of 3", et le drapeau des KpopCards pour la rangée KpopCards (propriétaire seulement).
+5. **Drapeaux.** `NET_KPOPDLE_HOME` doit être allumé pour que Today montre ses 3 jeux et "0 of 3", et `NET_CARDS_BRIDGES` pour la rangée KpopCards au pied de la page (propriétaire seulement).
 
 ## Métrique à suivre
 
