@@ -177,6 +177,7 @@ export async function filterContextFor(info: Pick<ChannelInfo, 'space' | 'tier' 
     ...(base.linkAllow ? { linkAllow: base.linkAllow } : {}),
     ...(base.ruleModes ? { ruleModes: base.ruleModes } : {}),
     night: isNight(now, base.night),
+    ...(k.filterClock ? { now: k.filterClock } : {}),
     ...(recent.length ? { recentTexts: recent } : {}),
   };
 }

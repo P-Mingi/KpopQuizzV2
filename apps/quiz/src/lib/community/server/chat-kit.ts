@@ -48,6 +48,8 @@ export interface ChatKit {
   originEnv(): NetOriginEnv;
   user(): Promise<VerifiedUser | null>;
   now(): number;
+  /** The clock the text filter reads for its time cap (milliseconds, monotonic). Omitted = the real one (`performance.now`), with the 10 ms cap of the chat. A test passes a fixed clock so the cap never depends on how loaded the machine is. */
+  filterClock?: () => number;
   adapter(): GifAdapter | null;
   media(): Promise<MediaStore>;
   quizzes(): Promise<QuizReader>;
