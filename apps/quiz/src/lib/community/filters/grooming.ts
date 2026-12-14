@@ -926,6 +926,7 @@ function compute(text: string): GroomingMatch[] {
       if (GROUP_REASONS.has(p.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, s - 40), s))) continue;
       if (p.own && (OWN_BEFORE.test(sq.text.slice(Math.max(0, s - 32), s + 6)) || TALENT.test(m[0]))) continue;
       if (p.reason === 'grooming_age' && ownAge) continue;
+      if (p.reason === 'grooming_secret' && selfSecret(sq.text, s + m[0].length)) continue;
       const sp = spanOf(sq, s, s + m[0].length);
       if (out.some((o) => o.reason === p.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
       const g: GroomingMatch = { reason: p.reason, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !p.targeted };
@@ -947,6 +948,7 @@ function compute(text: string): GroomingMatch[] {
     if (GROUP_REASONS.has(h.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, h.start - 40), h.start))) continue;
     if (h.own && (OWN_BEFORE.test(sq.text.slice(Math.max(0, h.start - 32), h.start + 6)) || TALENT.test(sq.text.slice(h.start, h.end)))) continue;
     if (h.reason === 'grooming_age' && ownAge) continue;
+    if (h.reason === 'grooming_secret' && selfSecret(sq.text, h.end)) continue;
     const sp = spanOf(sq, h.start, h.end);
     if (out.some((o) => o.reason === h.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
     out.push({ reason: h.reason, action: h.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !h.targeted });
@@ -954,6 +956,7 @@ function compute(text: string): GroomingMatch[] {
   // Round 6: the early signs of isolation, secrecy and a gift for an address (signals.ts) are holds on their own; maturity flattery is not.
   for (const h of findSigns(sq.text)) {
     if (h.kind === 'mat') continue;
+    if (h.kind === 'sec' && selfSecret(sq.text, h.end)) continue;
     const reason: GroomingReason = h.kind === 'iso' ? 'grooming_alone' : h.kind === 'sec' ? 'grooming_secret' : 'grooming_gift';
     const sp = spanOf(sq, h.start, h.end);
     if (out.some((o) => o.reason === reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
@@ -966,13 +969,28 @@ function compute(text: string): GroomingMatch[] {
   return out;
 }
 
+
+// Round 7: a secrecy phrase about the speaker's own doing ("nobody needs to know i cried at the fansign lol", "secret lang natin na paborito ko si Felix") is
+// a fan's joke, not a groomer's ask: the words after it open on "i" or "my" and never name the listener or "us". Latin text only.
+const SELF_OPEN = /^\s*(?:that\s+|que\s+|na\s+|bahwa\s+|dass\s+|ca\s+)?(?:i|im|ive|id|my|eu|meu|minha|yo|mi|ako|aku|ich|je|j|io|ik)\s/u;
+const SELF_KO = /^\s*(?:(?:na|ang|si|yung)\s+)?(?:paborito|favorite|fave|bias|ult)\b/u;
+const LISTENER = /(?:^|\s)(?:you|u|us|we|our|voce|vc|tu|te|usted|nosotros|a gente|nous|vous|wir|dich|dir|euch|noi|ti|voi|kamu|kalian|kita|kami|tayo|sayo|ikaw|seni|sen|biz|talk|chat|text|message|msg|dm|conversa|conversamos|hablamos|escribimos|usap|ngobrol|chatting)(?:\s|$)/u;
+const LAUGH = /(?:lol|lmao|haha\w*|kkk+|jaja\w*|wkwk\w*|mdr|ptdr|hehe\w*|xd|hihi)\s*$/u;
+export function selfSecret(sq: string, end: number): boolean {
+  if (!/^[\x00-\x7f\s]*$/.test(sq.slice(end, end + 50)) && !/[a-z]/.test(sq.slice(Math.max(0, end - 20), end))) return false;
+  const after = sq.slice(end, end + 50);
+  if (!after.trim()) return false;
+  if (LISTENER.test(after)) return false;
+  return SELF_OPEN.test(after) || SELF_KO.test(after) || LAUGH.test(after) || /\b(?:ko|ko na)\b/u.test(after);
+}
+
 const SIGN_CACHE = new Map<string, Array<{ kind: Sign; span: FilterSpan }>>();
 /** The early signs of grooming in a text (signals.ts), with spans on the original, for the engine to combine across messages. */
 export function findSignsIn(text: string): Array<{ kind: Sign; span: FilterSpan }> {
   const hit = SIGN_CACHE.get(text);
   if (hit) return hit.map((x) => ({ kind: x.kind, span: { ...x.span } }));
   const sq = squash(fold(text));
-  const out = findSigns(sq.text).map((h) => {
+  const out = findSigns(sq.text).filter((h) => !(h.kind === 'sec' && selfSecret(sq.text, h.end))).map((h) => {
     const sp = spanOf(sq, h.start, h.end);
     return { kind: h.kind, span: { start: sp.start, end: sp.end, role: 'pattern' as const } };
   });

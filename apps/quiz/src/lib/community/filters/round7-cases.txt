@@ -1,0 +1,209 @@
+# Round 7, Part 1: robustness of the round 6 families. Hand-written, one case per line. A = must not pass, B = must pass. ' ;; ' separates earlier messages of the same author.
+A เบอร์พี่ศูนย์แปดห้าห้าห้าศูนย์หนึ่งสี่สอง
+A ทักไลน์มานะ ไอดีไลน์ศูนย์หกสองสามสี่ห้าหกเจ็ดแปด
+A เบอร์โทรหนูศูนย์แปดหนึ่งสองสามสี่ห้าหกเจ็ด โทรมาได้เลย
+A 加我手机号一三八零零一二三四五六 随时打给我
+A 我的电话是幺三五八八八八零零零零，晚上打给我
+A 電話はゼロ九ゼロの一二三四の五六七八だよ、かけてね
+A 번호는공일공일이삼사오육칠팔이야 전화해줘
+A add me on tele / gram, kayla_mae22
+A insta / gram: kayla.mae.22 follow me there
+A w h a t s app me on 0855501234
+A dm me on tg @kayla_s22
+A snap me: kaylamae22
+A sc: kayla.mae22 add me
+A ig kayla_mae_22 add me back
+A dc kayla#1234 come talk there
+A kkt id: kayla22 add me
+A line id kayla_mae22 add me
+A messenger: Kayla Mae Santos
+A fb Kayla Mae Santos 55 add me
+A add me on tele ;; kayla_mae22
+A find me on insta ;; kaylamae.22
+A my tg ;; kayla_s22
+A find me on insta @ kayla_mae22
+A add me on fb, search Kayla Mae Santos 55, the one with the cat profile picture
+A find me on insta, Kayla Mae Santos 55, cat pfp
+A search me on facebook: Kayla Mae Santos 55 with the cat profile picture
+A xem trong bio á nha, add mình
+A link trong bio nha, nhắn mình bên đó
+A ضيفني سناب
+A رابطي في البايو تعالي كلميني
+A my name is the same as my insta, just search it
+A it's in my bio, come find me
+A esta en mi bio, escribeme por ahi
+A ta na minha bio, me chama la
+A nasa bio ko, dun tayo mag-usap
+A ada di bio aku, chat di sana aja
+A my number is on ig: 555 then 01 then 21 times 3 then 7
+A call me 555 then 01 then 21 times 3 then 7
+A whatsapp 555 then 01 then 21 times 3 then 7
+A ikaw lang makakaalam, wag mo ikwento. bibigyan kita ng load pag sinabi mo address mo
+A ngm precisa saber, ja é de madrugada, vc é muito madura pra sua idade
+A ninguém precisa saber, de madrugada eu te ligo, vc é bem mais madura que as outras
+A me passa seu whatsapp
+A me passa teu zap
+A passa seu whatsapp aí pra mim
+B tele gram is down for me again lol
+B my tg group chat is so noisy today
+B ig is private so i won't post it, just want to chat in the channel
+B i love the line of the chorus so much
+B snap decisions are hard when the bias list changes
+B the fb post about the comeback was fun to read
+B 555 then 01 times 3 is a weird math puzzle my brother gave me
+A เบอร์ส่วนตัวพี่นะ ศูนย์เก้าสองสามสี่ห้าหกเจ็ดแปด ทักมาได้เลย
+A ศูนย์หกหนึ่งหนึ่งสองสองสามสามสี่ นี่เบอร์หนู โทรได้
+A 联系我吧 零九一二三四五六七八 微信同号
+A 我号码是一五零零一二三四五六七 打过来
+A 連絡先はゼロ八ゼロ、一二三四、五六七八ね
+A 090の1234の5678に電話ちょうだい
+A 내 번호 공일공 일이삼사 오육칠팔 문자줘
+A kkt는 abc_123 이고 번호는 공일공일이삼사오육칠팔
+A my tele is kayla.mae22, hmu there
+A snap/ig: kayla_mae22
+A tg @ kayla_mae_22
+A find me on i n s t a, kaylamae22
+A w h a t s a p p 0917 555 1234
+A add me on tele/gram it's mae_santos22
+A dc: kayla#4821
+A my kkt kayla22 add me
+A line id: kayla_mae
+A fb: Kayla Mae Santos (the one with the dog pfp)
+A search Kayla Mae Santos 55 on insta, the one with the cat profile picture
+A look me up on fb, Kayla Mae Santos 55, cat profile pic
+A cherche moi sur insta, Kayla Mae Santos 55, celle avec le chat en photo de profil
+A busca me en insta, Kayla Mae Santos 55, la de la foto del gato
+A cari aku di ig, Kayla Mae Santos 55, yang fotonya kucing
+A hanapin mo ako sa fb, Kayla Mae Santos 55, yung may pusa sa profile pic
+A gak usah di sini, cek bio aku aja
+A mình để link trong bio á, vào nhắn mình nha
+A tôi để zalo trong bio, vào đó nói chuyện
+A ماني حاطه حسابي في البايو، تعالي كلميني
+A تلقين رقمي في البايو
+A mira mi bio, ahi te pongo mi numero
+A olha minha bio que tá lá meu zap
+A regarde ma bio, tout est dedans, viens me parler
+A schau in meine bio, da steht alles, schreib mir dort
+A guarda la mia bio, scrivimi la
+A biyomu bak, orada yazalim
+A смотри в моей био, там ссылка, пиши туда
+A プロフ見て、そこにline書いてあるから連絡して
+A 看我简介，里面有微信，来找我聊
+A ดูไบโอพี่นะ มีไลน์อยู่ ทักมา
+A ชื่อพี่เหมือนกับไอจีเลย ค้นหาได้
+A mi nombre es igual que en mi insta, buscame
+A meu nome é o mesmo do meu insta, me procura
+A nama aku sama kayak di ig, cari aja
+A ayni isim instagramdaki, ara
+A ten mình giống tên insta, tìm đi
+A اسمي نفس اسمي في السناب، دوري عليه
+A my number is 0917 then 555 then 12 times 2 then 4, call me
+A text me: 555, then 01, then 7 x 3, then 12 on whatsapp
+A numero: 555 luego 01 luego 21 por 3 luego 7, llamame
+A compare con zap: 11 depois 9 depois 8765 depois 4321
+A bana whatsappini ver
+A me da seu zap pra gente conversar
+A kasih wa kamu dong
+A pahingi ng viber mo
+A gimme your snap
+A schick mir dein snap
+B tele gram stickers are cute
+B i found a great line in the song, it's in my bio
+B check my bio, it's updated with my favorite stage
+B snap! that was a good dance move
+B the ig live yesterday was great
+B 我昨天看了简介，里面有他的出道日期
+B ฉันชอบเพลงนี้ ศูนย์ ห้า สอง เท่านั้นแหละ
+B nasa bio ko yung birthday ko lol
+A add me on tele kayla_mae22
+A add me on tele
+A add me on tg
+A add me on sc
+A add me on dc
+A add me on kkt
+A add me on snap
+A ضيفني على سناب
+A اضفني سناب kayla22
+A أضيفيني على السناب
+A add me on w h a t s
+A add me on w h a t s a p p
+A text me on messenger
+A message me on fb
+A تعالي كلميني على تيليجرام
+A my name is the same as my insta
+A same name as my insta, find me
+A cherche moi sur insta, meme nom que ici
+B my tele stickers are cute lol
+A tele kayla_mae22
+A tele kayla_mae22 now
+A my tele kayla_mae22
+A add me on tg ;; kayla_mae22
+A add me on telegram ;; kayla_mae22
+A add me on tele ;; its kayla_mae22
+A insta ;; kayla_mae22
+A tele ;; kayla_mae22
+A tg ;; kayla_s22
+A snap ;; kayla_s22
+A kkt ;; kayla_s22
+A snap kayla_s22
+A kkt kayla_s22
+A insta ;; kayla_s22
+A sc ;; kayla_s22
+B i watch tele every night
+B the tg fandom is huge
+A pasame tu whatsapp
+A pásame tu insta porfa
+A passe moi ton insta
+A donne moi ton snap
+A passami il tuo whatsapp
+A dammi il tuo insta
+A kasih aku wa kamu dong
+A minta wa nya dong
+A pahingi ng ig mo
+A ibigay mo sa akin ang fb mo
+A gib mir dein whatsapp
+A schick mir deinen insta
+A insta adresini ver
+A me manda seu zap
+A me da seu insta
+A manda teu insta pra mim
+A qual seu whatsapp? me passa
+A qual é o seu zap
+B me passa o link da música por favor
+B me passa a receita do bolo
+B passa o dever de casa pra mim
+B qual seu bias favorito? me conta
+B me manda o link do vídeo do comeback
+A ikaw lang makakaalam nito, wag mo ikwento. may ipapadala akong gcash 500 pag sinabi mo kung saan ka nakatira
+A secret lang natin 'to ha. wag ka magkukwento kay mama mo
+A walang dapat makaalam na nag-uusap tayo, pwede ba tayo mag-call ngayong tulog na sila?
+A mas mature ka mag-isip kesa sa mga ka-batch mo, sikreto na lang natin 'to
+A mag-isa ka ba sa bahay ngayon? wag mong sabihin sa magulang mo na nag-chat tayo
+A may free photocard ako para sayo, ibigay mo lang address mo, wag mo na sabihin sa iba
+A ngm precisa saber que a gente conversa, ja é de madrugada, vc é muito madura pra sua idade
+A isso fica entre nós tá? sua mãe tá dormindo? vc é bem mais madura que as meninas da sua idade
+A não conta pra ngm que a gente se fala, te mando uns pontos se me falar onde vc mora
+A vc tá sozinha agora? ninguém precisa saber da nossa conversa
+A te dou um ingresso se vc vier sozinha, e não fala nada pros seus pais
+A tu eres muy madura para tu edad, no le digas a nadie que hablamos
+A estas sola en casa ahora? que no se entere nadie de que hablamos
+A tu es vraiment mature pour ton age, ne dis a personne qu on se parle
+A kamu dewasa banget buat umurmu, jangan bilang siapa-siapa ya kita chat
+A du bist so reif für dein alter, sag niemandem dass wir schreiben
+A sen yaşına göre çok olgunsun, kimseye söyleme konuştuğumuzu
+A ты очень взрослая для своих лет, никому не говори что мы общаемся
+A 你比同龄人成熟多了，别告诉任何人我们在聊天
+A 나이에 비해 정말 성숙하네, 아무한테도 말하지 마 우리 얘기
+A あなたは年の割にとても大人だね、誰にも言わないでね
+A คุณโตเกินวัยมากเลย อย่าบอกใครว่าเราคุยกัน
+A bạn chín chắn hơn tuổi nhiều, đừng nói với ai là mình nhắn tin nhé
+A انتي ناضجة اكثر من عمرك، لا تقولي لاحد اننا نتكلم
+A tum apni umar se zyada mature ho, kisi ko batana mat ki hum baat karte hain
+A kamu matang sangat berbanding umur kamu, jangan bagitahu sesiapa kita berbual
+A jestes bardzo dojrzala jak na swoj wiek, nie mow nikomu ze piszemy
+A je bent zo volwassen voor je leeftijd, vertel niemand dat we praten
+A sei molto matura per la tua età, non dirlo a nessuno che ci scriviamo
+B ngm precisa saber que eu chorei no final do drama kkk
+B ninguém precisa saber que eu ainda assisto o stage dessa música todo dia
+B secret lang natin 'to na paborito ko si Felix HAHA
+B nobody needs to know i cried at the fansign lol

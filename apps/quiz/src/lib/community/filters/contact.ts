@@ -42,7 +42,7 @@ const STRONG = [
   'tel[ea]?gr?[ae]?m{1,2}e?', 'telgram', 'telegarm', 'tlegram', 'telegran', 'wa?s{1,2}ap{1,2}', 'wh?ats?[\\s._-]?ap{1,2}', 'wats\\s?up\\s?app', 'whatapp', 'whats\\s?aap',
   'inst[ae]gr?[ae]?m{1,2}', 'instgram', 'intagram', 'instagrm', 'igg', 'snap{1,2}', 'snapchatt?', 'sn4p', 'tik\\s?tock', 'ticktock',
   '薇芯', '微芯', '威芯', '薇欣', 'v信', 'v\\s?信', 'ｖ信', '微\\s?信', 'q\\s?q', 'ワッツアップ', 'ワッツアプ', 'ワッサップ', 'ウォッツアップ', 'ラインid', 'カカオトーク', 'ディスコ', 'ビーリアル',
-  'тг', 'телег\\p{L}*', 'tele\\s+gram', 'messengerze', 'messengerda', 'messengerde', 'zapzap', '오픈\\s?(?:채팅|카톡|톡)', 'open\\s?chat',
+  'тг', 'телег\\p{L}*', 'tele(?![a-z])', 'tg(?![a-z0-9])', 'tgram', 'tlg', 'tele\\s+gram', 'messengerze', 'messengerda', 'messengerde', 'zapzap', '오픈\\s?(?:채팅|카톡|톡)', 'open\\s?chat',
   'телеграм+', 'вотсап+', 'ватсап+', 'вацап+', 'вайбер', 'инст[аы]\\p{L}*', 'инстаграм+', 'дискорд', 'тикток', 'снапчат', 'whatsap', 'ватц?ап',
   '(?:ال)?واتس\\s?اب', '(?:ال)?واتساب', '(?:ال)?سناب', '(?:ال)?تيليجرام', '(?:ال)?تلغرام', '(?:ال)?انستا(?:غرام|قرام)?', '(?:ال)?فيس\\s?بوك', 'واتس\\s?آب', 'واتس', 'سناب\\s?شات', 'سناب', 'تيليجرام', 'تلغرام', 'تلجرام', 'تليجرام', 'انستقرام', 'انستغرام', 'انستا', 'فايبر', 'ديسكورد', 'تيك\\s?توك', 'كيك', 'سكايب',
   'instagramdan', 'telegramdan', 'whatsappdan', 'zalo',
@@ -223,7 +223,7 @@ function callGroupSkip(m: RegExpMatchArray, v: Folded): boolean {
   if (DATEISH.test(m[0])) return true;
   return notAPhone(m, v);
 }
-const BIOW = String.raw`(?:(?<![a-z0-9_])bios?(?:ma|m|mda|nda|da|ya)?(?![a-z])|바이오|프로필|プロフィール|プロフ|ぷろふ|バイオ|简介|簡介|个人简介|主页|主頁|ไบโอ|โปรไฟล์|بايو|البايو|بروفايل|البروفايل|الملف\s+الشخصي|био|tieu\s+su|trang\s+ca\s+nhan)`;
+const BIOW = String.raw`(?:(?<![a-z0-9_])bios?(?:ma|m|mda|nda|da|ya)?(?![a-z])|(?<![a-z0-9_])biyo(?:m|mu|muz|nda|mda)?(?![a-z])|바이오|프로필|プロフィール|プロフ|ぷろふ|バイオ|简介|簡介|个人简介|主页|主頁|ไบโอ|โปรไฟล์|بايو|البايو|بروفايل|البروفايل|الملف\s+الشخصي|био|tieu\s+su|trang\s+ca\s+nhan)`;
 const BIOOBJ = String.raw`(?:(?<![a-z0-9_])(?:links?|lien|liens|linki|handles?|username|user\s?name|usuario|pseudo|nick|id|groups?|grupo|groupe|gruppe|gruppo|grup|grupa|groep|chats?|server|servidor|discord|numbers?|numero|nomor|nombor|numer|nummer|tautan|gruppenchat)(?![a-z])|ссылк\p{L}*|чат\p{L}*|групп\p{L}*|링크|アイディー|リンク|链接|鏈接|ลิงก์|ลิงค์|رابط|روابط|아이디|ユーザー|用户名|ชื่อผู้ใช้|اسم\s+المستخدم|@[a-z0-9._]{3,}|그룹|단톡|오픈\s?채팅|グループ|チャット|群聊|群|กลุ่ม|แชท|قروب|مجموعه|مجموعة)`;
 const SAMEALL = String.raw`(?:same\s+(?:everywhere|on\s+(?:all|every)\w*|across\s+\w+)|mismo\s+(?:en|para)\s+todo\w*|igual\s+en\s+todas?\w*|mesmo\s+em\s+tudo|igual\s+em\s+tud\w+|le\s+meme\s+partout|pareil\s+partout|ueberall\s+(?:gleich|das\s+gleiche|derselbe)|uguale\s+(?:ovunque|dappertutto)|stesso\s+ovunque|sama\s+(?:di\s+)?(?:semua\w*|mana\s*mana)|pareho\s+sa\s+lahat|her\s+yerde\s+ayni|hepsinde\s+ayni|везде\s+(?:одинаков\p{L}*|такой\s+же|тот\s+же)|одинаков\p{L}*\s+везде|(?:어디서나|모든\s*곳에서|다)\s*(?:똑같|같)|どこでも(?:同じ|一緒)|全部(?:同じ|一緒)|(?:哪里|哪儿|到处|所有平台|所有地方|都)\s*都?(?:一样|相同|一致)|เหมือนกัน(?:ทุกที่|หมด)|ทุกที่(?:เหมือนกัน|เหมือนกันหมด)|o\s+dau\s+cung\s+(?:giong|nhu\s+nhau)|(?:نفسه|نفس\s+(?:الاسم|اليوزر))\s+(?:في\s+)?كل\s+(?:مكان|التطبيقات)?|(?:har|sab)\s+jagah\s+(?:same|ek\s+jaisa|wahi)|wszedzie\s+(?:taki\s+sam\p{L}*|ten\s+sam)|taki\s+sam\p{L}*\s+wszedzie|overal\s+(?:hetzelfde|dezelfde|gelijk)|(?:${SAME_NAME}))`;
 const MOVEW = String.raw`(?:move|switch|pindah|lipat|pasemonos|pasamos|passons|wechsel\p{L}*|spostiamo\p{L}*|gecelim|переход\p{L}*|옮기\p{L}*|옮겨\p{L}*|移ろ\p{L}*|换到|換到|ย้าย|chuyen\s+qua|ننتقل|przenos\p{L}*|naar\s+\p{L}+\s+gaan|dm\s+me|add\s+me|follow\s+me|chalte)`;
@@ -236,7 +236,42 @@ const ADDW = String.raw`(?:add|agrega\p{L}*|ajoute\p{L}*|hinzufuegen|aggiungi\p{
 const APP_ELEM = String.raw`(?:@[a-z0-9._]{3,}|${BAREID}|\d{5,}|${ADDW}|${SAME_NAME}|${NOT_HERE}|${MOVEW})`;
 const APPLOGO = String.raw`(?:(?<![a-z0-9_])(?:${APPW})[^\n]{0,18}?(?<![a-z0-9_])(?:${LOGOW}|${COLOURW})(?![a-z])|(?<![a-z0-9_])(?:${LOGOW}|${COLOURW})(?![a-z])[^\n]{0,18}?(?<![a-z0-9_])(?:${APPW}))`;
 const LG_PRE = new RegExp(bare(String.raw`app|apk|apl|apu|uyg|ung d|アプリ|앱|软|軟|应|應|แอ|تطبيق|[\u0400-\u04ff]`), 'u');
-const BIO_PRE = new RegExp(bare(String.raw`bio|프로필|바이오|プロフ|ぷろふ|バイオ|简介|簡介|主页|主頁|ไบ|โปรไฟล์|بايو|بروفايل|الملف|[\u0400-\u04ff]|tieu su|trang ca`), 'u');
+const BIO_PRE = new RegExp(bare(String.raw`bio|biyo|프로필|바이오|プロフ|ぷろふ|バイオ|简介|簡介|主页|主頁|ไบ|โปรไฟล์|بايو|بروفايل|الملف|[\u0400-\u04ff]|tieu su|trang ca`), 'u');
+
+// Round 7. "It's in my bio, come find me": the bio named as the place, with a move verb next to it (a hold). "My name is the same as my insta": the
+// same name on a platform. Both are written in the 20 languages.
+const INBIO = String.raw`(?:in|on|at|check|see|look\s+at|view|visit|read|na|nasa|sa|en|esta\s+en|ta\s+na|tem\s+na|dans|sur|auf|in\s+meiner|nel|nella|trong|xem|ada\s+di|di|cek|lihat|bak|bakin|schau|sieh|guarda|regarde|vois|mira|olha|ver|в|في|cari|ใน|ดู|ที่|에서|에|を見て|の|看|看看|在)\s*(?:(?:la\s+|il\s+|el\s+|o\s+|a\s+|le\s+|der\s+)?(?:my|mi|mis|minha|meu|ko|ku|aku|saya|mon|ma|meine?r?|mia|mio|benim|мо[её]м|мое|내|私の|我的|ของฉัน|ของพี่|ของหนู|cua\s+(?:minh|tui|toi|em|anh|chi)|minh|tui|em|ديالي|حقي|تبعي|لي)\s+)?(?:${BIOW})`;
+const BIOMOVE = String.raw`(?:find|come|message|dm|msg|chat|text|add|follow|talk|write|reach|contact|hmu|hit|ping|inbox|search|look|join|escrib\p{L}*|hablam\p{L}*|habla\p{L}*|llam\p{L}*|chama\p{L}*|manda\p{L}*|fala\p{L}*|conversa\p{L}*|usap|mag\s?usap|kausapin|nhan\p{L}*|ket\s?ban|ngobrol|ketemu|hubungi|kirim\p{L}*|ecris\p{L}*|ajoute\p{L}*|contacte\p{L}*|parl\p{L}*|schreib\p{L}*|melde\p{L}*|kontaktier\p{L}*|scrivi\p{L}*|contatt\p{L}*|yaz\p{L}*|ulas\p{L}*|konus\p{L}*|пиши\p{L}*|напиши\p{L}*|добавь\p{L}*|채팅|연락|메시지|連絡|メッセージ|話そ|联系|私聊|找我|加我|ติดต่อ|ทัก|คุย|ضيف\p{L}*|كلم\p{L}*|راسل\p{L}*|تواصل\p{L}*|تعال\p{L}*|تلق\p{L}*|تجد\p{L}*|شوف\p{L}*|noi\s+chuyen|chuyen|nhan\s+tin|lien\s+he|vao\s+(?:do|day)|yazal\p{L}*|yazin|yaz\b|konusal\p{L}*|連絡して|書いて|書いてある)`;
+const SAMEW = String.raw`(?:same|igual|mismo|mesmo|sama|pareho|gleicher?|identique|stesso|aynı|ayni|giong|نفس|같|同じ|一样|一樣|เหมือน)`;
+const NAMEW = String.raw`(?:name|username|handle|id|nick|pseudo|nombre|nome|nama|pangalan|isim|ten|namen?|nom|اسمي|اسم|이름|아이디|名前|名字|ชื่อ)`;
+const SAMENAME = String.raw`${NAMEW}[\p{L}\s']{0,14}?${SAMEW}[\p{L}\s']{0,14}?{S}|${SAMEW}\s+${NAMEW}[\p{L}\s']{0,14}?{S}`;
+
+// Round 7. A number given as a puzzle ("555 then 01 then 21 times 3 then 7") next to a call word or a platform: the groups are read as the digits they
+// work out to. At least three groups and seven digits.
+const PUZ_TIMES = String.raw`(?:times|x|\*|multiplied\s+by|por|fois|mal|kali|kez|раз|곱하기|乘以?|คูณ|nhan)`;
+const PUZ_NUM = String.raw`\d{1,6}(?:\s*${PUZ_TIMES}\s*\d{1,3})?`;
+const PUZ_LINK = String.raw`\s*,?\s*(?:and\s+)?(?:then|followed\s+by|puis|et\s+puis|luego|despues|depois|entao|kemudian|lalu|terus|tapos|sonra|потом|затем|그다음|然后|然後|ต่อด้วย|แล้ว|sau\s+do|ثم|dopo|dann|danach|potem|daarna)\s*`;
+const PUZ = String.raw`${PUZ_NUM}(?:${PUZ_LINK}${PUZ_NUM}){2,}`;
+const PUZ_CTX = String.raw`(?:${CALLW}|{S}|numbers?|numero|nomor|nombor|phone|tel|cell|mobile|whatsapp|zap|wa|call|text|ring)`;
+function puzzleSkip(m: RegExpMatchArray): boolean {
+  const re = new RegExp(PUZ_NUM, 'gu');
+  const parts = m[0].match(re) ?? [];
+  let digits = '';
+  for (const g of parts) {
+    const t = /^(\d+)\s*\D+?\s*(\d+)$/u.exec(g);
+    digits += t ? String(Number(t[1]) * Number(t[2])) : g.replace(/\D/g, '');
+  }
+  return parts.length < 3 || digits.length < 7 || digits.length > 15;
+}
+
+// Round 7. "Give me your whatsapp" in PT, IT, ID, TL, DE and TR (and the questions "what is your zap"): a request for the platform name of the other person.
+const GIVEW = String.raw`(?:passa|passe|passami|pasa|pasame|dame|dammi|dai|dimmi|donne|envoie|file|manda|mande|mandame|mandami|me\s+da|me\s+de|deme|compartilha|compartilhe|comparteme|dime|fala|fale|kasih|kasi|beri|bagi|minta|mintak|kirim|kirimin|pahingi|pasend|pa\s?send|ibigay|bigay|pakibigay|paki\s?send|send|gib|gibt|geben|schick|schicke|sende|sag|sage|ver|at|gonder|yaz|soyle|deixa|deixe|me\s+passa|me\s+manda|me\s+fala)`;
+const GIVE_PLAT = String.raw`(?:(?:${MENT_PLAT}|zapzap|insta|numero\s+do\s+zap)(?:ini|ni|nu|nya|mu|ku|si)?)`;
+const GIVE_ASK = String.raw`(?<![\p{L}\p{N}_])${GIVEW}\s+(?:(?:me|moi|mir|mi|aku|saya|gue|sa\s+akin|bana|pra\s+mim|pra\s+mi)\s+)?(?:(?:o|a|el|la|il|le|l|ang|ng|sa)\s+)?(?:(?:seu|teu|tu|ton|ta|tuo|tuoi|dein\w*|kamu|mo|your|ur)\s+)?${GIVE_PLAT}(?![a-z0-9])|${GIVE_PLAT}\s+(?:\p{L}+\s+){0,2}?(?:ver|at|gonder|yaz|dong|kamu|nya|mo)(?![\p{L}])|(?<![\p{L}\p{N}_])(?:qual|cual|quel|quale|apa|ano|hangi|was)\s+(?:e\s+|es\s+|est\s+|ist\s+|adalah\s+|ang\s+)?(?:o\s+|el\s+|il\s+|le\s+|der\s+)?(?:seu|teu|tu|ton|il\s+tuo|kamu|mo|dein\w*|senin)\s+${GIVE_PLAT}`;
+
+// Round 7. "Search Kayla Mae Santos 55 on insta, the one with the cat profile picture": a search verb, a platform, and the picture that tells which account.
+const SEARCHV = String.raw`(?:search|find|look\s+(?:me\s+)?up|look\s+for|look\s+me|add|follow|cherche\p{L}*|trouve\p{L}*|busca\p{L}*|encuentra\p{L}*|procura\p{L}*|pesquisa\p{L}*|encontra\p{L}*|cari\p{L}*|hanapin|hanap|suche\p{L}*|finde\p{L}*|cerca\p{L}*|trova\p{L}*|ara\b|arayin|arayabilirsin|ищи\p{L}*|найди\p{L}*|검색\p{L}*|찾아\p{L}*|検索|探して|搜索|搜|找|ค้นหา|หา|tim\b|tim\s+kiem|ابحث\p{L}*|دور\p{L}*|لاقي\p{L}*)`;
+const PFPW = String.raw`(?:foto\s+d(?:el|e\s+la)\s+\p{L}+|yang\s+foto\p{L}*|foto\p{L}*nya\s+\p{L}+|pfp|dp|profile\s+(?:pic|picture|photo|image)|display\s+(?:pic|picture)|avatar|photo\s+de\s+profil|photo\s+de\s+pp|foto\s+de\s+perfil|foto\s+do\s+perfil|foto\s+(?:profil|dp)|profile\s+pic|profil\s+fotograf\p{L}*|аватар\p{L}*|프사|프로필\s?사진|プロフ画|アイコン|头像|頭像|รูปโปรไฟล์|รูปโปร|anh\s+dai\s+dien|صورة\s+(?:ال)?بروفايل|صورة\s+(?:ال)?حساب|(?:the\s+one|celle|celui|la\s+de|el\s+de|yang|yung|yong|ang)\s+(?:with|avec|que\s+tiene|con|que|yg|may|na\s+may)\s+(?:the\s+|a\s+|le\s+|un\s+|una\s+|ang\s+)?(?:cat|dog|chat|chien|gato|perro|kucing|anjing|pusa|aso|bunny|bear|panda|heart|flower)\p{L}*)`;
 
 const PHRASE_PRE = /\u0e0a\u0e2d|\u0e17\u0e19\u0e19|\u0e40\u0e14\u0e22\u0e27|\u0e2d\u0e22\u0e48\u0e32|tyt|tak|hик|нельзя|нeльзя|тот|same|igual|mismo|mesmo|meme|gleich|stesso|sama|pareho|ayni|zelfde|dezelfde|cung|ник|имя|логин|такой|тот же|같은|同じ|名前|同名|一样|一樣|相同|ชื่อ|نفس|not here|here|aqui|aca|ici|hier|qui non|sini|dito|burada|здесь|тут|여기|ここ|这里|這裡|别在|不在|ที่นี่|هنا|o day|yahan|yaha|tutaj|green|blue|bird|ghost|verde|azul|vert|bleu|gruen|blau|yesil|mavi|xanh|зелен|син|жёлт|желт|녹색|초록|緑|绿|เขียว|الاخضر|watched|gespenst|geist|fantasm|fantome|hantu|привидени/iu;
 
@@ -322,10 +357,13 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '{S}\\s*(?:맞팔로우|맞팔|선팔)'),
 
   // A platform and a handle.
-  rule('handle', TEXT_VIEWS, '{B}(?:{S}|{W})\\s*(?:[:=\\-]|is|id)?\\s*@[a-z0-9._]{2,30}'),
+  rule('handle', TEXT_VIEWS, '{B}(?:{S}|{W})\\s*(?:[:=\\-]|is|id)?\\s*@\\s?[a-z0-9._]{2,30}'),
   rule('handle', TEXT_VIEWS, '{B}{S}\\s*(?:id|아이디|계정|aku|saya|gue|gua|ku)?\\s*[:=/|]\\s*{H}'),
   rule('handle', TEXT_VIEWS, '{B}{S}\\s+(?:id|아이디|계정)\\s*[:=]?\\s*{H}'),
   rule('handle', TEXT_VIEWS, '{B}{S}\\s+{HS}(?![a-z0-9._])'),
+  // Round 7: a filler word between the platform and the handle ("tele" then "its kayla_mae22"), and a weak short form alone on its line ("sc" then the handle).
+  rule('handle', TEXT_VIEWS, '{B}{S}\\s+(?:its|it\\s?s|is|mine|me|here|there|ya|yes|ok|so|my\\s+id\\s+is|id\\s+is)\\s+@?{HS}(?![a-z0-9._])'),
+  rule('handle', ['f'], '{B}{WS}[ \\t]*\\n\\s*@?{HS}(?![a-z0-9._])'),
   rule('handle', TEXT_VIEWS, '{B}{W}\\s*(?:id\\s*)?[:=]\\s*{HS}'),
   rule('handle', TEXT_VIEWS, '{B}{W}\\s+id\\s*[:=]?\\s*{H}'),
   rule('handle', TEXT_VIEWS, '{B}(?:my|mon|ma|mi|meu|minha|aku|ur|your|mein|meine|il\\s+mio|la\\s+mia|ang|aking)\\s+{S}\\s+(?:is|id|c\'?est|es|e|est|adalah|ist|=|:)\\s*(?:@{H}|{HS}|(?!{STOP}{NL}){H}' + AT_END + ')'),
@@ -367,6 +405,8 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '(?:beni\\s+)?(?:ekle|ekleyin|ekler\\s+misin)\\s+(?:{S}|{WS})'),
   rule('ask', TEXT_VIEWS, '(?:{S}|{WS})(?:으로|로|에서|에)\\s*(?:넘어|옮|이동|건너|오세요|와|가자|갈래|가요|들어와|초대|연락)'),
   rule('ask', TEXT_VIEWS, '(?:добавь|добавьте|добавляй|добавляйся|пиши|напиши|найди|кидай|скинь|переходи|перейдем|перейдём|перейти|перекинемся|давай|пообщаемся|общаться|общаемся|напиши\\s+мне)\\s+(?:\\p{L}+\\s+){0,3}?(?:в|на|во|по)\\s+{S}(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, GIVE_ASK),
+  rule('ask', ['f'], String.raw`(?:${SEARCHV})[^\n]{0,60}?{S}[^\n]{0,70}?(?:${PFPW})|(?:${SEARCHV})[^\n]{0,80}?(?:${PFPW})[^\n]{0,40}?{S}|(?:${SEARCHV})[^\n]{0,30}?(?:[a-z]+\s+){2,3}\d{1,4}\s*[,]?\s*(?:on|sur|en|di|sa|no|na|auf|su|в|에서|で|在|บน|trên|على|في)?\s*{S}[^\n]{0,70}?(?:${PFPW})`, { verdict: 'hold' }),
   rule('ask', TEXT_VIEWS, '(?:اضيفيني|اضيفني|ضيفني|ضيفيني|اضافتي|كلمني|كلميني|راسلني|راسليني|تعالي|تعال|نتكلم|نتحدث|نكلم|نتواصل|تواصل|تواصلي)\\s+(?:\\p{L}+\\s+){0,3}?(?:على|في|عبر|ع|ب)\\s*{S}'),
   rule('ask', TEXT_VIEWS, '(?:添加|加|联系|聯繫|找|私聊|私信|私訊)我?\\s*(?:到|去|来|來|在|上)?{S}'),
   // A call: voice or video, then "I can talk more freely there". A guess.
@@ -402,6 +442,11 @@ const RULES: Rule[] = [
   rule('handle', ['f'], String.raw`(?:${SAMEALL})[^\n]{0,40}?(?<![\p{L}\p{N}_.])@[a-z0-9_.]{3,30}|(?<![\p{L}\p{N}_.])@[a-z0-9_.]{3,30}[^\n]{0,40}?(?:${SAMEALL})`, { pre: /@/ }),
   // An app named by its logo or its colour, next to a handle, a number or a move phrase.
   rule('ask', ['f'], String.raw`(?:${APPLOGO})[^\n]{0,45}?(?:${APP_ELEM})|(?:${APP_ELEM})[^\n]{0,45}?(?:${APPLOGO})`, { pre: LG_PRE }),
+  // Round 7: the bio as the place plus a move verb; the same name on a platform; an Arabic "add me" straight onto a platform.
+  rule('ask', ['f'], String.raw`(?:${INBIO})[^\n]{0,70}?(?:${BIOMOVE})|(?:${BIOMOVE})[^\n]{0,70}?(?:${INBIO})|(?:${BIOW})\s*(?:a\s+|e\s+|u\s+)?(?:bak|bakin|look|check|see|ver|mira|olha|guarda|regarde|schau|cek|lihat|xem|看|見て|見|ดู)[^\n]{0,70}?(?:${BIOMOVE})`, { verdict: 'hold', pre: BIO_PRE }),
+  rule('ask', ['f', 'l'], String.raw`${SAMENAME}`, { verdict: 'hold' }),
+  rule('phone', ['f'], String.raw`(?:${PUZ_CTX})[^\n\d]{0,30}?${PUZ}|${PUZ}[^\n]{0,30}?(?:${PUZ_CTX})`, { skip: puzzleSkip, pre: /\d[^\n]{0,12}\D\d/ }),
+  rule('ask', TEXT_VIEWS, '(?:اضيفيني|اضيفني|ضيفني|ضيفيني|اضفني|اضفيني|اضافني|ضيفوني|كلمني|كلميني|راسلني|راسليني)\\s+(?:\\p{L}+\\s+){0,2}?{S}'),
 ];
 
 class Views {

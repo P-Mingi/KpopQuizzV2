@@ -354,14 +354,68 @@ const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]+$/u;
 const KO_DIGIT_PREFIX = /^[공영일이삼사오육칠팔구]{3,}/u;
 const JA_ZERO_LEAD = /^(.+?(?:番号|ばんごう|電話|でんわ|は|が))(セロ|せろ|ゼロ|ぜろ|れい|レイ)$/u;
 
+// Round 7: digit words glued together in scripts without spaces (Thai "ศูนย์แปดห้าห้าห้า", Japanese "ゼロ九ゼロの一二三四", Korean "공일공일이삼사오육칠팔"). A run
+// of at least eight digit words inside a longer token is cut out as its own token, with its digits. Keys are folded like the text (tone marks and
+// voiced marks are gone), so the run is found on the view the rules read.
+const escRe = (k: string): string => k.replace(/[.*+?^${}()|[\]\\]/g, '\\const JA_ZERO_LEAD = /^(.+?(?:番号|ばんごう|電話|でんわ|は|が))(セロ|せろ|ゼロ|ぜろ|れい|レイ)$/u;');
+const glueOf = (keys: readonly string[], connector: string, script: RegExp): { re: RegExp; script: RegExp } => {
+  const kk = [...new Set(keys.map((k) => fold(k).text.trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+  const unit = '(?:' + kk.map(escRe).join('|') + ')';
+  return { re: new RegExp(unit + '(?:' + (connector ? connector + '?' : '') + unit + ')*', 'gu'), script };
+};
+const GLUE_THAI = glueOf(['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], '', /\p{Script=Thai}/u);
+const GLUE_JA = glueOf(['ゼロ', 'ぜろ', 'れい', 'レイ', '零', '〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '幺', 'いち', 'さん', 'よん', 'ろく', 'なな', 'はち', 'きゅう', 'に', 'ご'], '[のノ\\-ー・]', /[\u3040-\u30ff]/u);
+const GLUES = [GLUE_THAI, GLUE_JA];
+const KO_RUN = /[공영일이삼사오육칠팔구]{8,}/u;
+
+const GLUE_KEYS = [...new Set([...Object.keys(DIGIT_WORDS), ...Object.keys(ZH_DIGITS)])].sort((a, b) => b.length - a.length);
+/** The digits of a glued run of digit words (longest word first at each place; a connector is skipped). */
+function glueDigits(run: string): string {
+  let out = '';
+  for (let i = 0; i < run.length; ) {
+    let hit = '';
+    for (const k of GLUE_KEYS) if (k.length >= 1 && run.startsWith(k, i) && /[^\x00-\x7f]/.test(k)) { hit = k; break; }
+    if (!hit) { i++; continue; }
+    out += DIGIT_WORDS[hit] ?? ZH_DIGITS[hit] ?? '';
+    i += hit.length;
+  }
+  return out;
+}
+
 /** Numbers written as words (EN, FR, ES, and the Korean digits) turned into digits, for the phone rules: a run of at least
  *  seven number words, or Korean digit words of at least eight digits. Counting up ("one two three four ...") is left alone. */
 export function numbersAsDigits(x: string | Folded, mark = false): Folded {
-  const f = asFolded(x);
-  const toks: Array<{ i: number; w: string }> = [];
+  // Round 7: Japanese joins digit groups with の ("090の1234の5678"): read as a hyphen.
+  const f = rewrite(asFolded(x), /(?<=\d)[\u306e\u30ce](?=\d)/g, () => '-');
+  const toks: Array<{ i: number; w: string; d?: string }> = [];
   for (const m of f.text.matchAll(/[\p{L}\u3007]+/gu)) {
     const i = m.index ?? 0;
     const w = m[0];
+    // Round 7: glued digit words in Thai, Japanese and Korean.
+    let glued = false;
+    for (const g of GLUES) {
+      if (!g.script.test(w)) continue;
+      g.re.lastIndex = 0;
+      for (const gm of w.matchAll(g.re)) {
+        const d = glueDigits(gm[0]);
+        if (d.length < 3 || (d.length < 5 && !/[\u3007\u4e00-\u9fff]|\u30bb\u30ed|\u305b\u308d|\u308c\u3044|\u30ec\u30a4/u.test(gm[0]))) continue;
+        const at = gm.index ?? 0;
+        if (at > 0) toks.push({ i, w: w.slice(0, at) });
+        toks.push({ i: i + at, w: gm[0], d });
+        if (at + gm[0].length < w.length) toks.push({ i: i + at + gm[0].length, w: w.slice(at + gm[0].length) });
+        glued = true;
+        break;
+      }
+      if (glued) break;
+    }
+    if (glued) continue;
+    const kr = KO_RUN.exec(w);
+    if (kr && kr[0].length !== w.length) {
+      if (kr.index > 0) toks.push({ i, w: w.slice(0, kr.index) });
+      toks.push({ i: i + kr.index, w: kr[0] });
+      if (kr.index + kr[0].length < w.length) toks.push({ i: i + kr.index + kr[0].length, w: w.slice(kr.index + kr[0].length) });
+      continue;
+    }
     const z = ZH_DIGIT_RUN.exec(w);
     if (z && z[0].length !== w.length) {
       // Chinese numerals inside a sentence ("我的电话是一三八零零一三八零零零"): the run is its own token.
@@ -401,7 +455,8 @@ export function numbersAsDigits(x: string | Folded, mark = false): Folded {
       toks.splice(k, 2, { i: toks[k]!.i, w: w + ' ' + nx.w });
     }
   }
-  const digitsOf = (w: string): string | null => {
+  const digitsOf = (w: string, d?: string): string | null => {
+    if (d !== undefined) return d;
     const sp = w.indexOf(' ');
     if (sp > 0) return (wordDigit(w.slice(sp + 1)) ?? '').repeat(w.startsWith('triple') ? 3 : 2);
     return wordDigit(w);
@@ -409,15 +464,15 @@ export function numbersAsDigits(x: string | Folded, mark = false): Folded {
   const b = new Builder();
   let last = 0;
   for (let k = 0; k < toks.length; ) {
-    if (digitsOf(toks[k]!.w) === null) { k++; continue; }
+    if (digitsOf(toks[k]!.w, toks[k]!.d) === null) { k++; continue; }
     let e = k;
-    while (e + 1 < toks.length && digitsOf(toks[e + 1]!.w) !== null && /^[\s,.\-/]{1,3}$/.test(f.text.slice(toks[e]!.i + toks[e]!.w.length, toks[e + 1]!.i))) e++;
+    while (e + 1 < toks.length && digitsOf(toks[e + 1]!.w, toks[e + 1]!.d) !== null && /^[\s,.\-/\u3001\uff0c\u30fb\u3002]{1,3}$/.test(f.text.slice(toks[e]!.i + toks[e]!.w.length, toks[e + 1]!.i))) e++;
     let a = k;
     let z = e;
     while (a <= z && toks[a]!.w === 'oh') a++;
     while (z >= a && toks[z]!.w === 'oh') z--;
     const run = toks.slice(a, z + 1);
-    const digits = run.map((t) => digitsOf(t.w)!).join('');
+    const digits = run.map((t) => digitsOf(t.w, t.d)!).join('');
     // A run of words in Latin, Cyrillic or Arabic letters needs seven; one in Hangul, kana, Chinese or Thai needs eight digits (seven for one Chinese word).
     const korean = run.some((t) => !/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Arabic}]/u.test(t.w));
     const zh = run.length === 1 && ZH_DIGIT_WORD.test(run[0]!.w);
