@@ -330,7 +330,7 @@ test.describe('G4 live: flag and SEO', () => {
       return;
     }
 
-    for (const [url, canonical, title] of [['/live', '/live', 'Live blindtest'], ['/join', '/join', 'Join a live blindtest'], ['/join/K7Q2PX', '/join', 'Join a live blindtest']] as const) {
+    for (const [url, canonical, title] of [['/live', '/live', 'Live blind test'], ['/join', '/join', 'Join a live blind test'], ['/join/K7Q2PX', '/join', 'Join a live blind test']] as const) {
       await page.goto(url);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       await expect(page.locator('h1')).toHaveCount(1);
@@ -368,7 +368,7 @@ for (const theme of THEMES) {
       local.open = false;
       test.skip((await openLive(page)) !== 'v12', 'v12 is off here');
       await expect(screen(page)).toHaveAttribute('data-open', 'no');
-      await expect(screen(page).locator('.ux-live-closed')).toHaveText('Live blindtest is not open yet. It opens here soon.');
+      await expect(screen(page).locator('.ux-live-closed')).toHaveText('Live blind test is not open yet. It opens here soon.');
       await expect(ctl(page).getByRole('button', { name: 'Open the room' })).toBeDisabled();
       // Nothing was created; the host page has no phone (everyone plays on their own).
       await expect(page.locator('.ux-live-phone')).toHaveCount(0);
@@ -390,7 +390,7 @@ for (const theme of THEMES) {
 
       // ----- setup -----
       await expect(screen(page)).toHaveAttribute('data-state', 'setup');
-      await expect(screen(page).getByRole('heading', { name: 'Host a live blindtest' })).toBeVisible();
+      await expect(screen(page).getByRole('heading', { name: 'Host a live blind test' })).toBeVisible();
       await expect(screen(page).getByRole('radio', { name: 'All K-pop' })).toHaveAttribute('aria-checked', 'true');
       // Display only (owner, 2026-10-06): no phone frame, no "Play along here".
       await expect(page.locator('.ux-live-phone')).toHaveCount(0);

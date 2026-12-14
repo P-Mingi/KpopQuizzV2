@@ -274,7 +274,7 @@ export function LivePhoneBody({ code, framed }: LivePhoneProps): React.ReactElem
       );
       break;
     case 'not_live':
-      body = <Msg icon="plus" tone="ux-c-b" title="Not open yet" sub="Live blindtest is not open yet. Come back soon." />;
+      body = <Msg icon="plus" tone="ux-c-b" title="Not open yet" sub="Live blind test is not open yet. Come back soon." />;
       break;
     default:
       body = (
@@ -288,7 +288,7 @@ export function LivePhoneBody({ code, framed }: LivePhoneProps): React.ReactElem
   return (
     <div className="ux-live-pbody" data-phase={phone.phase} data-open={closed ? 'no' : undefined} data-status={phone.state?.status ?? ''} data-ready={ready ? '1' : undefined}>
       <Top code={joined} />
-      {notice ? <Msg icon="plus" tone="ux-c-b" title="Not open yet" sub="Live blindtest is not open yet. Come back soon." /> : null}
+      {notice ? <Msg icon="plus" tone="ux-c-b" title="Not open yet" sub="Live blind test is not open yet. Come back soon." /> : null}
       {body}
     </div>
   );

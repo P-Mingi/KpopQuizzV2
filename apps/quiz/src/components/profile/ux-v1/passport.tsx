@@ -102,6 +102,20 @@ export function UxPassport(p: UxPassportProps): React.ReactElement {
   const personal = p.mode === 'personal';
   const team = p.isTeam === true && isUxV12();
   const meta = team ? teamMeta(p.meta) : p.meta;
+  // UX-1 glossary (prototype D table, lot C): Account is what you sign in with, Passport is this page. The owner's /me on
+  // kpopquiz.org says so under the name, above the meta line and in its type; /u, a team account and the other sites keep the
+  // same tree (one slot, no new null child).
+  const own = personal && !team && !p.words;
+  const metaLine = (
+    <p className="p10-meta">
+      {meta.map((seg, i) => (
+        <span key={i}>
+          {i > 0 ? ' · ' : null}
+          {seg.map((part, j) => (part.href ? <Link key={j} href={part.href}>{part.text}</Link> : <span key={j}>{part.text}</span>))}
+        </span>
+      ))}
+    </p>
+  );
   const acc = accentClass(p.accent);
   const ff = fontFamily(p.font);
   // A team passport (SYSTEM.md 5.6: no streak, no badge, no fan's progress) shows
@@ -205,9 +219,9 @@ export function UxPassport(p: UxPassportProps): React.ReactElement {
       <SectionHeader
         id="p10-history-h"
         title="History"
-        sub={SITE.features.blindTest ? `${compact(p.history.quizzesPlayed)} ${p.history.quizzesPlayed === 1 ? 'quiz' : 'quizzes'} and ${compact(p.history.blindtestsPlayed)} ${p.history.blindtestsPlayed === 1 ? 'blindtest' : 'blindtests'}` : `${compact(p.history.quizzesPlayed)} ${p.history.quizzesPlayed === 1 ? 'quiz' : 'quizzes'}`}
+        sub={SITE.features.blindTest ? `${compact(p.history.quizzesPlayed)} ${p.history.quizzesPlayed === 1 ? 'quiz' : 'quizzes'} and ${compact(p.history.blindtestsPlayed)} ${p.history.blindtestsPlayed === 1 ? 'blind test' : 'blind tests'}` : `${compact(p.history.quizzesPlayed)} ${p.history.quizzesPlayed === 1 ? 'quiz' : 'quizzes'}`}
       />
-      {p.history.rows.length > 0 ? <HistoryList rows={p.history.rows} now={p.now} /> : <div className="ux-empty"><b>Nothing played yet</b>{SITE.features.blindTest ? 'Your quizzes and blindtests show up here.' : 'Your quizzes show up here.'}</div>}
+      {p.history.rows.length > 0 ? <HistoryList rows={p.history.rows} now={p.now} /> : <div className="ux-empty"><b>Nothing played yet</b>{SITE.features.blindTest ? 'Your quizzes and blind tests show up here.' : 'Your quizzes show up here.'}</div>}
     </section>
   ) : null;
 
@@ -243,14 +257,7 @@ export function UxPassport(p: UxPassportProps): React.ReactElement {
           ) : null}
           <span className="p10-lvl">{p.level}</span>
         </div>
-        <p className="p10-meta">
-          {meta.map((seg, i) => (
-            <span key={i}>
-              {i > 0 ? ' · ' : null}
-              {seg.map((part, j) => (part.href ? <Link key={j} href={part.href}>{part.text}</Link> : <span key={j}>{part.text}</span>))}
-            </span>
-          ))}
-        </p>
+        {own ? <><p className="p10-meta p10-yours"><b>Your passport</b>{' · Your public page: scores, badges and rank.'}</p>{metaLine}</> : metaLine}
         {p.bio && p.bio.trim() ? <p className="p10-bio">{p.bio.trim()}</p> : null}
         {team ? <TeamNote surface="profile" {...(p.words ? { text: p.words.teamLine } : {})} /> : null}
       </div>

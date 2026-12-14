@@ -32,7 +32,7 @@ describe('HubGrowth, anime words', () => {
     data.ways = { slug: 'naruto', name: 'Naruto', quizzes: 0, songs: 9, nameAll: null, whichMember: null, thisOrThat: null, live: false };
     const html = renderToStaticMarkup(await HubGrowth({ group: GROUP, published: 0, songs: 9, children: null, words: WORDS }));
     expect(text(html)).toContain('No Naruto quiz yet. Be the first.');
-    expect(text(html)).toContain('9 Naruto openings are already in the blindtest');
+    expect(text(html)).toContain('9 Naruto openings are already in the blind test');
     expect(text(html)).toContain('Characters basics');
     expect(text(html)).toContain('Guess the character from clues');
     expect(text(html)).not.toMatch(BANNED);
@@ -41,7 +41,7 @@ describe('HubGrowth, anime words', () => {
   it('without words it is the kpop wording', async () => {
     data.ways = { slug: 'bts', name: 'BTS', quizzes: 0, songs: 9, nameAll: null, whichMember: null, thisOrThat: null, live: false };
     const html = renderToStaticMarkup(await HubGrowth({ group: { ...GROUP, slug: 'bts', name: 'BTS' }, published: 0, songs: 9, children: null }));
-    expect(text(html)).toContain('9 BTS songs are already in the blindtest');
+    expect(text(html)).toContain('9 BTS songs are already in the blind test');
     expect(text(html)).toContain('Members basics');
   });
 });

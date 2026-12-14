@@ -34,7 +34,7 @@ function line(e: EventRow, groupName: (slug: string | null) => string): string |
     case 'perfect_score': return `${who} aced the ${g} quiz${total !== null ? ` (${total}/${total})` : ''}`;
     case 'battle_won': return `${who} won a battle`;
     case 'duel_voted': return e.group_slug ? `${who} voted in a ${g} duel` : `${who} cast a duel vote`;
-    case 'blindtest_played': return `${who} played a blindtest`;
+    case 'blindtest_played': return `${who} played a blind test`;
     case 'quiz_created': return `${who} created a ${g} quiz`;
     case 'group_mastered': return `${who} mastered ${g}`;
     case 'streak_milestone': return streak !== null ? `${who} hit a ${streak}-day streak` : `${who} kept a streak going`;

@@ -80,7 +80,7 @@ export async function BlindtestThemeV12({ theme }: { theme: BtTheme }): Promise<
   const page = (
     <>
       <nav className="ux-crumb" aria-label="Breadcrumb">
-        <Link href="/blindtest">Blindtest</Link><span aria-hidden="true">/</span><span aria-current="page">{theme.name}</span>
+        <Link href="/blindtest">Blind test</Link><span aria-hidden="true">/</span><span aria-current="page">{theme.name}</span>
       </nav>
 
       <section className="g3-plhero" aria-labelledby="g3-h1" data-ux="plhero">
@@ -89,7 +89,7 @@ export async function BlindtestThemeV12({ theme }: { theme: BtTheme }): Promise<
           {own.sub ? <small>{own.sub}</small> : null}
         </div>
         <div>
-          <span className="ux-kicker"><Icon name="music" />Blindtest playlist</span>
+          <span className="ux-kicker"><Icon name="music" />Blind test playlist</span>
           <h1 id="g3-h1">{theme.h1}</h1>
           <p className="g3-lead">{theme.lead}</p>
           <div className="g3-actions">

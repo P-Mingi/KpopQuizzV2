@@ -144,7 +144,7 @@ for (const theme of THEMES) {
       const h = await harness(page, theme, { who: 'real' });
       test.skip(!(await openRanked(page)), 'UX v1 flag is OFF on this build');
       await expect(page.locator('.p7-body')).toHaveAttribute('data-live', 'not_live');
-      await expect(page).toHaveTitle('Ranked blindtest | KpopQuiz');
+      await expect(page).toHaveTitle('Ranked blind test | KpopQuiz');
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/blindtest\/ranked$/);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Ranked K-pop blindtest: ten server-drawn songs/);
@@ -233,7 +233,7 @@ for (const theme of THEMES) {
     test('guest: sign-in call opens the sheet (Escape returns focus); personal scopes ask to sign in', async ({ page }) => {
       const h = await harness(page, theme, { who: 'guest' });
       test.skip(!(await openRanked(page)), 'UX v1 flag is OFF on this build');
-      await expect(page.locator('h1')).toHaveText('Ranked blindtest');
+      await expect(page.locator('h1')).toHaveText('Ranked blind test');
       await expect(page.locator('.p7-season')).toHaveText('Season 3 · ends in 19 days');
       await expect(page.locator('.p7-card')).not.toContainText('season points');
       await expect(page.locator('.p7-lrow')).toHaveCount(8);

@@ -248,14 +248,14 @@ for (const theme of THEMES) {
       await expect(page.locator('.p3-actions a', { hasText: 'Play the top quiz' })).toHaveAttribute('href', /^\/q\/[a-z0-9-]+$/);
       // UX-1 Q9 (prototype C): the blind test is a tile of the "Play BLACKPINK" row after the answer block; no ghost Blindtest beside Start.
       await expect(page.locator('.kqc-play a[href="/blindtest/group-blackpink"]')).toHaveAttribute('aria-label', /^BLACKPINK blind test/);
-      await expect(page.locator('.p3-actions a', { hasText: 'Blindtest' })).toHaveCount(0);
+      await expect(page.locator('.p3-actions a', { hasText: /Blind ?test/ })).toHaveCount(0);
       const facts = (await page.locator('.p3-facts').textContent()) ?? '';
       expect(facts).toMatch(/\d+ quizzes/);
       await expect(page.locator('.p3-photo img')).toHaveAttribute('alt', 'BLACKPINK');
 
       // Today's links are all here, except today's dead door: BLACKPINK's Verse
       // space is parked (404), so the hub does not link it (C2-006).
-      for (const href of ['/blackpink-trivia', '/create?group=blackpink', '/leaderboard#fandom-war', '/blindtest/group-blackpink', '/twice-quiz', '/red-velvet-quiz', '/aespa-quiz']) {
+      for (const href of ['/blackpink-trivia', '/create?group=blackpink', '/leaderboard#fandoms', '/blindtest/group-blackpink', '/twice-quiz', '/red-velvet-quiz', '/aespa-quiz']) {
         expect(await page.locator(`a[href="${href}"]`).count(), `link ${href}`).toBeGreaterThan(0);
       }
       await expect(page.locator('.p3-hub a[href^="/verse/"]'), 'no link to a parked Verse space').toHaveCount(0);
@@ -429,7 +429,7 @@ for (const theme of THEMES) {
       await expect(fans).toHaveCount(3);
       await expect(fans.first().locator('.p3-fan-name')).toHaveAttribute('href', /^\/[a-z0-9-]+-quiz$/);
       await expect(fans.first().locator('.ux-rs')).toHaveText(/^[\d,]+ quizz?(es)?/);
-      await expect(page.locator('.p3-war a')).toHaveAttribute('href', '/leaderboard#fandom-war');
+      await expect(page.locator('.p3-war a')).toHaveAttribute('href', '/leaderboard#fandoms');
       await expect(page.locator('a[href="/articles/stray-kids-vs-ateez"]')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveCount(1);
 

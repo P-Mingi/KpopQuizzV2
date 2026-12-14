@@ -51,7 +51,8 @@ function columns(showFandoms: boolean): FooterCol[] {
       ...link('K-pop games', '/kpop-games', KPOP),
       // UX-1 T7 (prototype C): /daily is the page "Today" on kpopquiz.org; the other builds keep their word.
       ...link(KPOP ? 'Today' : 'Daily quiz', '/daily', F.dailyQuiz),
-      ...link('Blindtest', '/blindtest', F.blindTest),
+      // UX-1 glossary (prototype C): "Blind test", two words, wherever the text shows (the URL keeps its slug).
+      ...link('Blind test', '/blindtest', F.blindTest),
       ...link('Ranked', '/blindtest/ranked', F.ranked),
       ...link('All quizzes', '/quizzes', F.quizzes),
       ...link('Popular quizzes', '/quizzes/popular-this-week', F.quizzes),
@@ -104,8 +105,8 @@ const TOP_GROUPS: { name: string; slug: string }[] = [
 // The two lines that carry the brand. Each is ONE string (one text node in the served HTML, as the literal it
 // replaces on kpop): the registry brand name on anime and hub, today's lines on kpop.
 const TAGLINE = KPOP
-  ? 'Free K-pop quizzes and blindtests, made by fans for fans.'
-  : `Free ${F.blindTest ? 'quizzes and blindtests' : 'quizzes'}, made by fans for fans.`;
+  ? 'Free K-pop quizzes and blind tests, made by fans for fans.'
+  : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
 const COPYRIGHT_TAIL = KPOP ? ' KpopQuiz. Group photos belong to their owners.' : ` ${SITE.brand.name}.`;
 
 /** Site footer of the v11 shell. `showFandoms` = the Verse is public

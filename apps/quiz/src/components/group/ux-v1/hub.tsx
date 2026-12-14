@@ -511,7 +511,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
             ) : (
               <>
                 {topSlug ? <UxButton href={`/q/${topSlug}`} size="lg" icon="play">{plus ? plus.startLabel : slots?.startLabel ?? 'Play the top quiz'}</UxButton> : null}
-                {showBlindtest && !playRow ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blindtest</UxButton> : null}
+                {showBlindtest && !playRow ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blind test</UxButton> : null}
               </>
             )}
           </div>
@@ -631,7 +631,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
             {warRank ? (
               <p className="p3-note p3-war">
-                {fandom ?? g.name} is <b>#{warRank.rank}</b> in this week&apos;s fandom war. <UxLink href="/leaderboard#fandom-war">See the war</UxLink>
+                {fandom ?? g.name} is <b>#{warRank.rank}</b> on this week&apos;s fandom leaderboard. <UxLink href="/leaderboard#fandoms">See the full board</UxLink>
               </p>
             ) : null}
 
