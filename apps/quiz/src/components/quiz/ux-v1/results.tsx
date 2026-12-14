@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BragButton } from '@/components/discord/brag-button';
 import { DiscordResultsLine } from '@/components/discord/discord-results-line';
 import { LevelUpOverlay } from '@/components/quiz/level-up-overlay';
+import { SlowDownLine } from '@/components/quiz/slow-down-line';
 import { StreakBackup } from '@/components/quiz/streak-backup';
 import { ThisOrThatBonus } from '@/components/this-or-that/bonus';
 import { UxButton } from '@/components/ux-v1/button';
@@ -226,7 +227,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       ) : null}
 
       <div className="p4-xpline" data-testid="p4-xpline">
-        {signedIn === true || claimed ? (
+        {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
           extras.saved || claimed ? (
             <><Icon name="check" /><span>{result.xpEarned > 0 ? <b>+{result.xpEarned} XP</b> : <b>Saved to your passport</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
           ) : <span className="ux-muted">Your score could not be saved this time.</span>

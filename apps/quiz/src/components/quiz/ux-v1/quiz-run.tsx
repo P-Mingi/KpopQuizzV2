@@ -17,6 +17,7 @@ import { SITE } from '@/lib/site/registry';
 import { isUxV12 } from '@/lib/ux-v12';
 import { percentileShown } from '@/lib/quiz/result-levels';
 import { beatLine, beatText, isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
+import { isSlowDown } from '@/lib/quiz/play-feedback';
 import { quizSharePicture } from '@/lib/quiz/share-picture';
 import { playCorrect, playShare, playTap, playWrong } from '@/lib/sounds';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
@@ -50,6 +51,8 @@ export interface RunExtras {
   outcome: ChallengeOutcome | null;
   /** KQ-FIX-1 P7: this play is the quiz's first (the route's play count after it is 1). Absent on older saved runs. */
   firstPlay?: boolean;
+  /** KQ1-05: the route refused this play with 429, so nothing was saved and the results say so. */
+  refused?: boolean;
 }
 
 interface LastRun {
@@ -333,6 +336,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     let playId: string | null = null;
     let saved = false;
     let firstPlay = false;
+    let refused = false;
     try {
       const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
         method: 'POST',
@@ -352,6 +356,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         leveledUp = d.leveled_up ?? false;
         newLevel = d.new_level ?? null;
         newLevelName = d.new_level_name ?? null;
+      } else if (isSlowDown(res.status)) {
+        refused = true;
       }
     } catch {
       toast("Couldn't save your score. Your result is still valid!");
@@ -360,7 +366,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const max = maxScoreFor(state.quizType, state.questions.length);
     const ch = runChallenge.current;
     const outcome = ch ? challengeOutcome(state.score, ch) : null;
-    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay };
+    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
     setExtras(ex);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
     setSaving(false);

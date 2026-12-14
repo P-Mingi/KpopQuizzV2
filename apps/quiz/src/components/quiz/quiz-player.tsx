@@ -32,6 +32,7 @@ import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { QuizMyRank } from '@/components/quiz/quiz-my-rank';
 import { PhotocardBeat } from '@/components/quiz/photocard-beat';
 import { isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
+import { SLOW_DOWN_LINE, isSlowDown } from '@/lib/quiz/play-feedback';
 import { GroupPill } from '@/components/ui/group-pill';
 import { DifficultyBadge } from '@/components/ui/difficulty-badge';
 import { QuizTypeBadge } from '@/components/ui/quiz-type-badge';
@@ -637,6 +638,8 @@ export function QuizPlayer({ quiz }: QuizPlayerProps): React.ReactElement {
         leveledUp = data.leveled_up ?? false;
         newLevel = data.new_level ?? null;
         newLevelName = data.new_level_name ?? null;
+      } else if (isSlowDown(res.status)) {
+        showToast(SLOW_DOWN_LINE, 'info');
       }
     } catch {
       showToast("Couldn't save your score. Your result is still valid!", 'info');
