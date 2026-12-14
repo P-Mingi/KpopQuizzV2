@@ -168,6 +168,9 @@ const fromJson = (r: JsonRow): FilterTermRow => ({
   mode: r.mode as RuleMode,
 });
 
+/** AM1-03: grooming and contact rows start `on` (as seeded they must protect); every other added row stays in shadow. */
+const protect = (r: FilterTermRow): FilterTermRow => (r.category === 'grooming' || r.category === 'contact' ? { ...r, mode: 'on' as const } : r);
+
 /** Every row of the seed, one per (term, category): the first source wins (starter, added, reviewed lists, LDNOOBW). */
 export const DEFAULT_FILTER_ROWS: readonly FilterTermRow[] = (() => {
   const seen = new Set<string>();
@@ -177,7 +180,7 @@ export const DEFAULT_FILTER_ROWS: readonly FilterTermRow[] = (() => {
     const k = r.term + '|' + r.category;
     if (seen.has(k)) continue;
     seen.add(k);
-    out.push(r);
+    out.push(protect(r));
   }
   return out;
 })();
@@ -207,6 +210,6 @@ export function buildTermSet(abuse: readonly BannedTerm[], extra: readonly Filte
 /** Titles and fan phrases whose words look like a watched word. A watched word wholly inside one never counts, in every space. */
 export const PROTECTED_TITLES: readonly string[] = [
   'hotel del luna', 'airport song', 'dating sim', 'sexy love', 'flight log', 'gate to the stars', 'my mom is an idol',
-  'hospital playlist', 'married to the music',
+  'hospital playlist', 'married to the music', 'sex education', 'sex and the city', 'sex ed',
   ...(allowlist as Array<{ term: string }>).map((e) => e.term),
 ];

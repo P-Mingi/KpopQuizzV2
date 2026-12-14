@@ -63,8 +63,13 @@ describe('DEFAULT_FILTER_ROWS', () => {
   });
   it('holds the starter rows, the reviewed lists and LDNOOBW, each reviewed or added row with its mode', () => {
     const modes = (m: string): number => DEFAULT_FILTER_ROWS.filter((r) => (r.mode ?? 'on') === m).length;
-    expect(modes('on')).toBe(STARTER_ROWS.length);
-    expect(modes('shadow')).toBe(DEFAULT_FILTER_ROWS.length - STARTER_ROWS.length);
+    // AM1-03: the reviewed grooming and contact rows start `on` as well (as seeded they must protect).
+    const starterKeys = new Set(STARTER_ROWS.map((r) => key(r)));
+    const protect = DEFAULT_FILTER_ROWS.filter((r) => (r.category === 'grooming' || r.category === 'contact') && !starterKeys.has(key(r))).length;
+    expect(protect).toBeGreaterThan(80);
+    expect(modes('on')).toBe(STARTER_ROWS.length + protect);
+    expect(modes('shadow')).toBe(DEFAULT_FILTER_ROWS.length - STARTER_ROWS.length - protect);
+    expect(DEFAULT_FILTER_ROWS.filter((r) => r.category === 'grooming' || r.category === 'contact').every((r) => r.mode === 'on' || r.mode === undefined)).toBe(true);
     expect(ADDED_ROWS.every((r) => r.mode === 'shadow')).toBe(true);
     expect(DEFAULT_FILTER_ROWS.length).toBeGreaterThan(1100);
     for (const c of ['grooming', 'doxxing', 'scam', 'rumour']) expect(DEFAULT_FILTER_ROWS.some((r) => r.category === c)).toBe(true);

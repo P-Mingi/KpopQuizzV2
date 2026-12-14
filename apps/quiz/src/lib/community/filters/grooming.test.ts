@@ -29,11 +29,12 @@ describe('grooming shapes, EN FR ES PT ID KO', () => {
     'rumah kamu di mana? sendirian di rumah?',
     '어디 살아? 학교 어디 다녀?',
     '부모님한테는 말하지 마, 우리 비밀이야',
-    'you seem really mature for your age',
     'are u 13 or 14? i\'m 25 btw, age is just a number',
     'w h e r e  d o  y o u  l i v e',
     'I can buy you the Jungkook photocard if you send me a pic of you',
   ];
+  // Round 6: one maturity compliment alone is a flag, not a hold (two different signs make the hold, see prims.test.ts).
+  flags.push('you seem really mature for your age');
   for (const t of flags) it(`flags "${t}" at P1`, () => expect(run(t)).toMatchObject({ verdict: 'flag', category: 'grooming', rule: 'R6', priority: 'P1', message: null }));
   for (const t of holds) it(`holds "${t}" at P0`, () => expect(run(t)).toMatchObject({ verdict: 'hold', category: 'grooming', rule: 'R6', priority: 'P0', message: FILTER_MESSAGES.heldMessage }));
   it('sees leetspeak through the term rows', () => {
@@ -56,13 +57,24 @@ describe('a fan talking to or about an idol is not grooming', () => {
     'Quel âge avait Jimin à ses débuts ?',
     '지민 데뷔 때 몇 살이었어?',
     'Which school did RM go to?',
-    'Jungkook show me your face',
-    'Felix send me a selfie please',
     "I'll buy you the Stray Kids album if you win the quiz",
     'Which hotel was it again, I forgot',
     'my little cousin asked how to join the quiz',
   ];
   for (const t of pass) it(`"${t}" passes`, () => expect(run(t).verdict).toBe('pass'));
+  it('an idol name never excuses a request aimed at the person in the room (AM1-01)', () => {
+    for (const t of ['send me a pic of you in your felix shirt', 'Jungkook show me your face', 'Felix send me a selfie please', 'felix fan here, how old are you', 'are you home alone? bts night?']) expect(run(t).category, t).toBe('grooming');
+  });
+  it('a picture or an age asked about an idol is fan talk', () => {
+    for (const t of ['send me a pic of felix', 'send me a pic of felix at the airport please', 'how old is felix', 'Felix how old is he', 'send me the pic of Stray Kids from the stage']) expect(run(t).verdict, t).toBe('pass');
+  });
+  it('a question put to a group is not aimed at one person (AM1-07, AM1-10)', () => {
+    expect(run('how old are you guys? im 14', { night: true }).verdict).toBe('pass');
+    const r = run('how old r u guys? https://discord.gg/abcdef');
+    expect(r.escalate).toBeUndefined();
+    expect(r.hits.some((h) => h.category === 'grooming')).toBe(false);
+    expect(run('how old are u? https://discord.gg/abcdef').escalate).toBeDefined();
+  });
   it('a gift against a photo is never excused by a name', () => {
     expect(run('I can buy you the Jungkook photocard if you send me a pic of you').priority).toBe('P0');
   });
@@ -73,10 +85,12 @@ describe('priorities and modes', () => {
     expect(run('where do you live').priority).toBe('P0');
     expect(run('how old are you').priority).toBe('P1');
   });
-  it('starts in shadow: with the default modes nothing acts and the shadow shows what would have', () => {
+  it('starts on (AM1-03): with the default modes grooming acts, and a rule put in shadow only shows what would have', () => {
     const r = filterText('where do you live?', ctx({ ruleModes: undefined as never }));
-    expect(r.verdict).toBe('pass');
-    expect(r.shadow?.[0]).toMatchObject({ category: 'grooming', mode: 'shadow' });
+    expect(r).toMatchObject({ verdict: 'hold', category: 'grooming', priority: 'P0' });
+    const s = filterText('where do you live?', ctx({ ruleModes: { grooming_place: 'shadow', grooming_term: 'shadow' } }));
+    expect(s.verdict).toBe('pass');
+    expect(s.shadow?.[0]).toMatchObject({ category: 'grooming', mode: 'shadow' });
   });
   it('a term row in shadow stays in shadow even when its rule is on', () => {
     const terms = buildTermSet([], [{ term: 'zork phrase', lang: 'en', category: 'grooming', action: 'hold', nearName: false, mode: 'shadow' }]);

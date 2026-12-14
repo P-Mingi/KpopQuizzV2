@@ -61,6 +61,8 @@ export async function chatWorld(opts: { adapter?: GifAdapter; filterBase?: Filte
     originEnv: () => ({}),
     user: async () => current,
     now: () => d.store.now(),
+    // The filter's 10 ms cap reads this clock: fixed, so a loaded machine never turns a plain text into a held one (the cap itself is tested in the engine tests).
+    filterClock: () => 0,
     adapter: () => adapter,
     media: async () => fakeMediaStore(d.store),
     quizzes: async () => reader,

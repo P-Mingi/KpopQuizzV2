@@ -38,8 +38,11 @@ describe('the rule registry', () => {
     expect(seen.size).toBeGreaterThan(15);
     expect([...seen].filter((id) => !ruleDef(id))).toEqual([]);
   });
+  it('grooming and contact rules start on (AM1-03)', () => {
+    for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'contact_handle_weak']) expect(ruleMode(id), id).toBe('on');
+  });
   it('a rule AUTOMOD-1 adds starts in shadow, with version 1; the old ones are on', () => {
-    for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'rumour_term']) {
+    for (const id of ['doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'rumour_term']) {
       expect(ruleDef(id), id).toMatchObject({ defaultMode: 'shadow', version: 1 });
       expect(ruleMode(id)).toBe('shadow');
     }

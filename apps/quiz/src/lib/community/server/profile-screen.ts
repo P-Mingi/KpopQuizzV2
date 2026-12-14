@@ -11,7 +11,7 @@
 
 import pseudos from '../filters/lists/pseudos.json';
 import { fold } from '../filters/normalise';
-import { filterText } from '../filters';
+import { filterBudgetMs, filterText } from '../filters';
 import { loadFilterData } from '../filters/load';
 import { isNight } from '../filters/night';
 import { SITE } from '@/lib/site/registry';
@@ -79,7 +79,7 @@ export async function screenBio(userId: string, bio: string): Promise<ProfileVer
   const now = Date.now();
   const night = isNight(now, data.night);
   const r = filterText(bio, {
-    site: SITE.id, channel: 'comment', tier: 'member', terms: data.terms, names: [], linkAllow: data.linkAllow, night,
+    site: SITE.id, channel: 'comment', tier: 'member', terms: data.terms, names: [], linkAllow: data.linkAllow, night, budgetMs: filterBudgetMs('comment', bio.length),
     ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}),
   });
   const hit = r.hits.find((h) => (BIO_CATEGORIES as readonly string[]).includes(h.category));

@@ -6,7 +6,7 @@
 // The lists are loaded by the caller (`loadFilterContext`): the abuse list from `verse_banned_terms`, the link allowlist from
 // `cm_link_allow`, the entity names of the space. A failed read of the abuse list is `not_live` (never an unfiltered write).
 
-import { CARE_CARD, buildTermSet, compileNames, filterText } from '../filters';
+import { CARE_CARD, buildTermSet, compileNames, filterBudgetMs, filterText } from '../filters';
 import { loadFilterData, loadSpaceNames } from '../filters/load';
 import { isNight } from '../filters/night';
 
@@ -93,12 +93,12 @@ export function mapVerdict(r: FilterResult): GuardVerdict {
 
 /** The text of a title and a body together, so one verdict covers a post. */
 export function runFilters(text: string, channel: 'board' | 'comment', setup: FilterSetup): GuardVerdict {
-  return mapVerdict(filterText(text, { ...setup.ctx, channel }));
+  return mapVerdict(filterText(text, { ...setup.ctx, channel, budgetMs: filterBudgetMs(channel, text.length) }));
 }
 
 /** The same, with the engine's whole answer (the journal and the escalation read the rules, the shadow hits and `escalate`). */
 export function runFiltersFull(text: string, channel: 'board' | 'comment', setup: FilterSetup): { verdict: GuardVerdict; result: FilterResult } {
-  const result = filterText(text, { ...setup.ctx, channel });
+  const result = filterText(text, { ...setup.ctx, channel, budgetMs: filterBudgetMs(channel, text.length) });
   return { verdict: mapVerdict(result), result };
 }
 

@@ -21,6 +21,8 @@ interface Needle {
   caps: string | null;
   /** A term that only counts as written ("18+", "19금"): `raw` is the token as typed (lower case), `after` the character that must follow it. */
   lit?: { raw: string; after: string } | undefined;
+  /** The first word with its repeats collapsed (set at first use, for the cheap prefix test of `candidates`). */
+  c?: string | undefined;
 }
 
 interface NameEntry extends Needle {
@@ -150,16 +152,52 @@ function matchAt(hay: readonly Tok[], i: number, e: Needle, text: string): numbe
   }
   for (let j = 0; j < e.w.length; j++) {
     const t = hay[i + j];
-    if (!t || !wordMatches(t.w, e.w[j]!)) return -1;
+    if (!t) return -1;
+    const need = e.w[j]!;
+    // Equal words are the common hit; a different first character can never match (suffixes append, collapsing keeps the first character).
+    if (t.w === need) continue;
+    if (t.w.charCodeAt(0) !== need.charCodeAt(0) || !wordMatches(t.w, need)) return -1;
   }
   return i + e.w.length - 1;
+}
+
+// A token is compared with the first word of every entry of its bucket (suffixes, collapsed repeats: a few microseconds a pair). The
+// answer depends on the token's word and the bucket only, so it is kept per bucket: a chat repeats "the", "lol", "you" all day, and a
+// 1000 character text of 250 tokens costs the distinct words, not 250 passes over the list (AM1-08).
+const FIRST_MEMO = new WeakMap<object, Map<string, unknown[]>>();
+const FIRST_MEMO_MAX = 20000;
+
+const collapseRepeats = (w: string): string => w.replace(/(.)\1+/gu, '$1');
+
+function candidates<T extends Needle>(bucket: Map<string, T[]>, w: string): T[] {
+  const list = bucket.get(firstChar(w));
+  if (!list) return [];
+  let memo = FIRST_MEMO.get(bucket);
+  if (!memo) {
+    memo = new Map();
+    FIRST_MEMO.set(bucket, memo);
+  }
+  const hit = memo.get(w);
+  if (hit) return hit as T[];
+  // A one-letter name and a literal ("18+") are decided on the raw token, not on its word: they always stay candidates.
+  // wordMatches needs the term to be a prefix of the word, as typed or with repeats collapsed ("biiitch"): test that first, it is cheap.
+  const cw = collapseRepeats(w);
+  const c = list.filter((e) => {
+    if ((e.w.length === 1 && e.caps !== null) || e.lit !== undefined) return true;
+    const first = e.w[0]!;
+    e.c ??= collapseRepeats(first);
+    return (w.startsWith(first) || cw.startsWith(e.c)) && wordMatches(w, first);
+  });
+  if (memo.size >= FIRST_MEMO_MAX) memo.clear();
+  memo.set(w, c);
+  return c;
 }
 
 function scan<T extends Needle>(hay: readonly Tok[], bucket: Map<string, T[]>, text: string): Array<{ e: T } & Occurrence> {
   const out: Array<{ e: T } & Occurrence> = [];
   for (let i = 0; i < hay.length; i++) {
-    const list = bucket.get(firstChar(hay[i]!.w));
-    if (!list) continue;
+    const list = candidates(bucket, hay[i]!.w);
+    if (!list.length) continue;
     for (const e of list) {
       const to = matchAt(hay, i, e, text);
       if (to >= 0) out.push({ e, from: i, to, start: hay[i]!.start, end: hay[to]!.end });
@@ -181,9 +219,11 @@ export interface Scan {
   hays: HayScan[];
 }
 
-export function scanText(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[] = []): Scan {
-  const t = termsOf(terms);
-  const n = namesOf(names);
+const TITLES_CACHE = new WeakMap<readonly string[], Map<string, NameEntry[]>>();
+
+function titleBucket(titles: readonly string[]): Map<string, NameEntry[]> {
+  const hit = TITLES_CACHE.get(titles);
+  if (hit) return hit;
   const tb = new Map<string, NameEntry[]>();
   for (const raw of titles) {
     const nd = needleOf(raw);
@@ -194,6 +234,30 @@ export function scanText(text: string, terms: FilterTermSet, names: FilterNames,
     if (l) l.push(e);
     else tb.set(k, [e]);
   }
+  TITLES_CACHE.set(titles, tb);
+  return tb;
+}
+
+// The author's recent messages are scanned again with every new message (a grooming or contact split over messages): the last few scans are kept.
+// A scan is read-only for every caller.
+const SCAN_RECENT: Array<{ text: string; terms: FilterTermSet; names: FilterNames; titles: readonly string[]; scan: Scan }> = [];
+const SCAN_RECENT_MAX = 12;
+
+export function scanText(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[] = []): Scan {
+  const hit = SCAN_RECENT.find((e) => e.text === text && e.terms === terms && e.names === names && e.titles === titles);
+  if (hit) return hit.scan;
+  const scan = scanTextNow(text, terms, names, titles);
+  if (text.length <= 400) {
+    SCAN_RECENT.push({ text, terms, names, titles, scan });
+    if (SCAN_RECENT.length > SCAN_RECENT_MAX) SCAN_RECENT.shift();
+  }
+  return scan;
+}
+
+function scanTextNow(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[]): Scan {
+  const t = termsOf(terms);
+  const n = namesOf(names);
+  const tb = titleBucket(titles);
   const out: HayScan[] = [];
   for (const hay of hays(text)) {
     out.push({
@@ -232,4 +296,20 @@ export function nearestName(h: HayScan, o: Occurrence, max: number = PROXIMITY_T
 /** Hay-independent summary of the number of compiled rows (for the console's counts). */
 export function termCount(set: FilterTermSet): number {
   return termsOf(set).size;
+}
+
+/** An unspaced script (CJK, Thai) glues a name to the words around it: the span of a name of the space written in such a script
+ *  that sits within `reach` characters of [s, e) in the original text, or null. */
+export function glyphNameNear(names: FilterNames, text: string, s: number, e: number, reach = 40): { start: number; end: number } | null {
+  const impl = namesOf(names);
+  const lo = Math.max(0, s - reach);
+  const window = text.slice(lo, e + reach);
+  for (const list of impl.bucket.values()) {
+    for (const n of list) {
+      if (!/[぀-ヿ㐀-鿿฀-๿]/.test(n.raw)) continue;
+      const i = window.indexOf(n.raw);
+      if (i >= 0) return { start: lo + i, end: lo + i + n.raw.length };
+    }
+  }
+  return null;
 }

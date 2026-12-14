@@ -31,8 +31,8 @@ export const RULES: readonly RuleDef[] = [
   on('contact_host', 'contact'),
   on('contact_ask', 'contact'),
   on('contact_handle', 'contact'),
-  // A platform followed by a word that may be a handle: a hold, new in AUTOMOD-1, so it starts in shadow.
-  { id: 'contact_handle_weak', category: 'contact', version: 1, defaultMode: 'shadow' },
+  // A platform followed by a word that may be a handle: a hold, new in AUTOMOD-1. Contact starts on (AM1-03, integrator measure of 14/12).
+  on('contact_handle_weak', 'contact'),
   on('contact_term', 'contact'),
   // end contact (CMD)
   on('abuse_term', 'abuse'),
@@ -43,6 +43,10 @@ export const RULES: readonly RuleDef[] = [
   on('spam_links', 'spam'),
   on('spam_caps', 'spam'),
   on('spam_run', 'spam'),
+  on('spam_repeat', 'spam'),
+  // AM1-08: the engine ran out of time on this text; it holds the text for a moderator (fail closed).
+  on('automod_budget', 'spam'),
+  on('spam_promo', 'spam'),
   on('spam_mentions', 'spam'),
   on('spam_term', 'spam'),
   on('spam_duplicate', 'spam'),
@@ -52,18 +56,18 @@ export const RULES: readonly RuleDef[] = [
   on('self_harm_term', 'self_harm'),
   on('lyrics_lines', 'lyrics'),
   on('gif_blocked_word', 'gif_term'),
-  // AUTOMOD-1 piece 3 (CMB): the four new categories, all in shadow until the owner switches them on.
-  shadow('grooming_term', 'grooming'),
-  shadow('grooming_age', 'grooming'),
-  shadow('grooming_place', 'grooming'),
-  shadow('grooming_alone', 'grooming'),
-  shadow('grooming_secret', 'grooming'),
-  shadow('grooming_photo', 'grooming'),
-  shadow('grooming_gift', 'grooming'),
-  shadow('grooming_meet', 'grooming'),
-  shadow('grooming_gap', 'grooming'),
-  shadow('grooming_repeat', 'grooming'),
-  shadow('grooming_contact', 'grooming'),
+  // AUTOMOD-1 piece 3 (CMB): the four new categories. Grooming starts ON (AM1-03: as seeded it must protect); the rest start in shadow.
+  on('grooming_term', 'grooming'),
+  on('grooming_age', 'grooming'),
+  on('grooming_place', 'grooming'),
+  on('grooming_alone', 'grooming'),
+  on('grooming_secret', 'grooming'),
+  on('grooming_photo', 'grooming'),
+  on('grooming_gift', 'grooming'),
+  on('grooming_meet', 'grooming'),
+  on('grooming_gap', 'grooming'),
+  on('grooming_repeat', 'grooming'),
+  on('grooming_contact', 'grooming'),
   shadow('doxxing_term', 'doxxing'),
   shadow('doxxing_ip', 'doxxing'),
   shadow('scam_term', 'scam'),
@@ -71,6 +75,18 @@ export const RULES: readonly RuleDef[] = [
   shadow('scam_credential', 'scam'),
   shadow('sexual_idol_emoji', 'sexual_idol'),
   shadow('rumour_term', 'rumour'),
+  // AUTOMOD-1b (E3): the families a word list cannot say, in 13 languages (families.ts). They start in shadow like every rule AUTOMOD-1 adds.
+  shadow('abuse_hate', 'abuse'),
+  shadow('abuse_harass', 'abuse'),
+  shadow('abuse_threat', 'abuse'),
+  shadow('sasaeng_family', 'sasaeng'),
+  shadow('doxxing_family', 'doxxing'),
+  shadow('sexual_idol_family', 'sexual_idol'),
+  shadow('self_harm_family', 'self_harm'),
+  shadow('scam_family', 'scam'),
+  shadow('scam_illegal', 'scam'),
+  // Round 2: a stated minor next to a nude or explicit request is never fan talk, so this one starts on.
+  on('sexual_minor_family', 'sexual_idol'),
 ];
 
 const BY_ID = new Map(RULES.map((r) => [r.id, r]));
