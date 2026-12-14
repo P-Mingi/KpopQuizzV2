@@ -13,6 +13,7 @@
 // and a hit's span always points into the ORIGINAL text. A hit carries `verdict: 'hold'` when it is a guess (a platform
 // followed by a word that may be a handle); omitted means block. The platforms and the stop words are lists/motifs.json.
 
+import { foldLookalikes } from './confusables';
 import { deobfuscateUrls, despaced, emojiTokens, fold, leet, numbersAsDigits, spanOf } from './normalise';
 
 import type { Folded } from './normalise';
@@ -60,7 +61,8 @@ const NOT_LETTER = '(?![\\p{L}\\p{N}])';
 
 const PARTS: Record<string, string> = { B, S: '(?:' + STRONG + ')', W: '(?:' + WEAK + ')', WS: '(?:' + WEAK_SAFE + ')', H, HS, STOP: '(?:' + STOP + ')', NL: NOT_LETTER };
 // Thai tone marks, voiced kana marks and Vietnamese diacritics are stripped by fold(): the patterns are written the same way.
-const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32');
+// The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 const rx = (src: string): RegExp => new RegExp(bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}')), 'gu');
 
 const TEXT_VIEWS: ViewName[] = ['f', 'l', 'd', 'D', 'e'];
@@ -71,11 +73,13 @@ interface Rule {
   verdict?: 'block' | 'hold';
   views: ViewName[];
   re: RegExp;
+  /** The source as written (before the shorthands are expanded), for `merge`. */
+  src?: string;
   /** A match the rule must not report. */
   skip?: (m: RegExpMatchArray, v: Folded) => boolean;
 }
 
-const rule = (kind: ContactKind, views: ViewName[], src: string, extra: Partial<Rule> = {}): Rule => ({ kind, views, re: rx(src), ...extra });
+const rule = (kind: ContactKind, views: ViewName[], src: string, extra: Partial<Rule> = {}): Rule => ({ kind, views, re: rx(src), src, ...extra });
 
 // Public help lines are never a phone number (plan: SOS Amitie). [Suppose] every figure below: written from memory, not
 // checked online; the owner confirms them before the lists go live. Digits only.
@@ -222,8 +226,33 @@ class Views {
   }
 }
 
+/** Rules of one kind, verdict and views without a `skip` become one regex of alternatives: one pass over each view instead of one per rule
+ *  (AM1-08). The first alternative that matches at a place wins, so a match that overlaps an earlier one of the same kind is not reported
+ *  twice: the kind is the same either way. */
+function merge(rules: readonly Rule[]): Rule[] {
+  const groups = new Map<string, Rule[]>();
+  const out: Rule[] = [];
+  for (const r of rules) {
+    if (r.skip || !r.src) {
+      out.push(r);
+      continue;
+    }
+    const k = `${r.kind}|${r.verdict ?? ''}|${r.views.join('')}`;
+    const g = groups.get(k);
+    if (g) g.push(r);
+    else groups.set(k, [r]);
+  }
+  for (const g of groups.values()) {
+    const first = g[0]!;
+    if (g.length === 1) out.push(first);
+    else out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(g.map((r) => `(?:${r.src})`).join('|')) });
+  }
+  return out;
+}
+const MERGED = merge(RULES);
+
 // V8 compiles a regex per subject width on its first runs: do it once at load, so no first message pays for it.
-for (const r of RULES) {
+for (const r of MERGED) {
   for (const subject of ['a b', 'a b \u3042', 'add me on insta and my number is hello there my friend', 'add me on insta and my number is hello there my friend \u3042', 'a b', 'a b \u3042']) {
     r.re.lastIndex = 0;
     r.re.test(subject);
@@ -235,10 +264,14 @@ function scan(text: string): ContactHit[] {
   const views = new Views(text);
   const found: ContactHit[] = [];
   const seen = new Set<string>();
-  for (const r of RULES) {
+  for (const r of MERGED) {
+    let read: Folded[] | undefined;
     for (const name of r.views) {
       const v = views.get(name);
       if (v.text.length === 0) continue;
+      // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
+      if (read?.includes(v)) continue;
+      (read ??= []).push(v);
       for (const m of v.text.matchAll(r.re)) {
         if (!m[0] || r.skip?.(m, v)) continue;
         const s = m.index ?? 0;
@@ -263,14 +296,31 @@ function scan(text: string): ContactHit[] {
 
 /** The earlier texts of the same author count for a handle given in two steps ("ig" then "jae_new"): at most 5. */
 const PREVIOUS = 5;
+const CROSS_WINDOW = 120;
+
+// The engine asks for the same texts again (the author's recent messages are re-read with each new one): the last answers are kept.
+const SCAN_MEMO = new Map<string, ContactHit[]>();
+function scanCached(text: string): ContactHit[] {
+  const hit = SCAN_MEMO.get(text);
+  if (hit) return hit.map((h) => ({ ...h, span: { ...h.span } }));
+  const out = scan(text);
+  if (text.length <= 400) {
+    if (SCAN_MEMO.size >= 64) SCAN_MEMO.delete(SCAN_MEMO.keys().next().value as string);
+    SCAN_MEMO.set(text, out.map((h) => ({ ...h, span: { ...h.span } })));
+  }
+  return out;
+}
 
 /** Every contact pattern in the text, spans on the original. `previous` = the author's earlier texts in the room, oldest first. */
 export function findContact(text: string, previous?: readonly string[]): ContactHit[] {
-  const out = scan(text);
+  const out = scanCached(text);
   const before = (previous ?? []).slice(-PREVIOUS).filter((p) => p.trim());
   if (!before.length) return out;
-  const lead = before.join('\n') + '\n';
-  for (const h of scan(lead + text)) {
+  // A hit that crosses from an earlier text into this one is short (a platform and a handle, a number in two pieces): only the tail of the
+  // earlier texts and the head of this one are read together, so a 1000 character text costs one scan and a small one (AM1-08).
+  const lead = before.join('\n').slice(-CROSS_WINDOW) + '\n';
+  const head = text.slice(0, CROSS_WINDOW);
+  for (const h of scan(lead + head)) {
     // Only a block that crosses into this text: what lies wholly before it was judged then.
     if (h.verdict === 'hold' || h.span.start >= lead.length || h.span.end <= lead.length) continue;
     out.push({ kind: h.kind, span: { start: 0, end: h.span.end - lead.length, role: 'pattern' } });

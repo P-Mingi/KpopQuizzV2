@@ -23,7 +23,7 @@ function lateClock(fine: number): { now: () => number; reads: () => number } {
 describe('AM1-08: the time cap', () => {
   it('is a registered rule that starts on, and the default budget is 50 ms', () => {
     expect(ruleDef('automod_budget')?.defaultMode).toBe('on');
-    expect(FILTER_BUDGET_MS).toBe(50);
+    expect(FILTER_BUDGET_MS).toBe(10);
   });
 
   it('a text that is scanned in time is judged as before', () => {

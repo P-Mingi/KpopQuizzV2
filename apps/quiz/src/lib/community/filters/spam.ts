@@ -67,10 +67,11 @@ export function findSpam(text: string, maxMentions: number): SpamHit[] {
   if (links.length > SPAM_LINKS_MAX) out.push({ kind: 'links', span: links[0]!.span });
 
   if (text.length > SPAM_CAPS_MIN_CHARS) {
-    const letters = [...text].filter((c) => /\p{Script=Latin}/u.test(c) && /\p{L}/u.test(c));
-    if (letters.length >= 12) {
-      const upper = letters.filter((c) => /\p{Lu}/u.test(c)).length;
-      if (letters.length >= SPAM_CAPS_MIN_LETTERS && upper / letters.length >= SPAM_CAPS_RATIO) out.push({ kind: 'caps', span: null });
+    // Two global matches count the Latin letters and the capitals (a test per character was the slowest line of this file).
+    const letters = text.match(/(?=\p{L})\p{Script=Latin}/gu)?.length ?? 0;
+    if (letters >= 12) {
+      const upper = text.match(/(?=\p{Lu})\p{Script=Latin}/gu)?.length ?? 0;
+      if (letters >= SPAM_CAPS_MIN_LETTERS && upper / letters >= SPAM_CAPS_RATIO) out.push({ kind: 'caps', span: null });
     }
   }
 

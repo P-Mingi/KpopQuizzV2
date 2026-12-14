@@ -121,7 +121,7 @@ export const PASS: FilterResult = Object.freeze({
 }) as FilterResult;
 
 /** AM1-08: the time one message may take in the engine. The normal worst case is a few milliseconds; past this the engine holds the text. */
-export const FILTER_BUDGET_MS = 50;
+export const FILTER_BUDGET_MS = 10;
 
 interface Opts {
   site: SiteId;
@@ -492,14 +492,23 @@ function contactSignal(text: string, opts: Opts, scan?: ReturnType<typeof scanTe
   return fired(sc, opts).some((f) => f.row.category === 'contact' && !isShadowRow(f));
 }
 
+const CROSS_WINDOW = 90;
+
 let warmed = false;
 /** Runs every pattern group once on a Latin-1 probe and once on a text of the four scripts, so V8 has compiled both widths before a message is timed. */
 function warmUp(opts: Opts): void {
   if (warmed) return;
   warmed = true;
   // V8 runs a regex in its interpreter the first time and compiles it to native code the second: two different probes per width.
-  const wide = ' \u4f60\u597d \uc548\ub155 \u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35 \u3053\u3093\u306b\u3061\u306f';
-  for (const probe of ['warm up probe text one', 'warm up probe text two', `warm up probe${wide} three`, `warm up probe${wide} four`]) {
+  const wide = ' \u4f60\u597d \uc548\ub155 \u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35 \u3053\u3093\u306b\u3061\u306f \uc624\ub298 \ubab0 \uc0b4 \ud544\ub9ad\uc2a4 \u043f\u0440\u0438\u0432\u0435\u0442 \u043a\u0430\u043a \u0434\u0435\u043b\u0430 \u0645\u0631\u062d\u0628\u0627 \u0643\u064a\u0641 \u062d\u0627\u0644\u0643';
+  // Every view of the contact scan (spaced digits, number words, platform names, links, handles) and of the other stages must run once, in both widths.
+  const named = Array.isArray(opts.names) ? ' ' + opts.names.slice(0, 12).join(' ') + ' ' + opts.names.slice(0, 12).map((n) => n + 'is so cute, how old is ' + n).join(' ') : '';
+  const busy = ' call me 0 6 1 2 3 4 5 6 7 8 or one two three four five six seven eight nine, dm me on zalo or telegram @probe_name, t.me/probe, https://example.com/a, i am 13 and you are so cute, send a pic, my address is 12 probe street, nobody my age, you are special, you can tell me anything, dont tell your parents' + named;
+  const busyWide = ' \u043c\u043e\u0439 \u043d\u043e\u043c\u0435\u0440 8 9 1 6 5 4 3 2 1 0 \u5fae\u4fe1 \u52a0\u6211 \u4e94\u4e94\u4e94\u96f6\u4e00 \ud154\ub808\uadf8\ub7a8 \u0648\u0627\u062a\u0633\u0627\u0628 123456 \u0e44\u0e25\u0e19\u0e4c';
+  for (const probe of [`busy one${busy}`, `busy two${busy}`, `busy three${busy}${busyWide}`, `busy four${busy}${busyWide}`, `busy five${busyWide}${busy}`]) {
+    evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up', 'call me'] });
+  }
+  for (const probe of ['warm up probe text one', 'warm up probe text two', 'warm up probe text three 13 and you', `warm up probe${wide} three`, `warm up probe${wide} four`, `warm up probe${wide} five`, `warm up probe${wide} six`]) {
     evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up'] });
   }
 }
@@ -716,8 +725,9 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   if (over()) return stop();
   // A death wish or a slur split over two messages ("i want to" then "die", "kill" then "yourself"): the rows that cross into this text.
   if (!mod && !opts.gif && opts.recentTexts?.length) {
-    const lead = opts.recentTexts.slice(-2).join('\n') + '\n';
-    const joined = scanText(lead + text, opts.terms, opts.names, allTitles(opts.titles));
+    // Only a row that crosses the join counts, and a row is short: the tail of the two earlier texts and the head of this one are enough.
+    const lead = opts.recentTexts.slice(-2).join('\n').slice(-CROSS_WINDOW) + '\n';
+    const joined = scanText(lead + text.slice(0, CROSS_WINDOW), opts.terms, opts.names, allTitles(opts.titles));
     const crossing = fired(joined, opts)
       .filter((f) => (f.row.category === 'abuse' || f.row.category === 'self_harm') && f.start < lead.length && f.end > lead.length)
       .map((f) => ({ ...f, start: 0, end: f.end - lead.length, name: null }));

@@ -152,7 +152,11 @@ function matchAt(hay: readonly Tok[], i: number, e: Needle, text: string): numbe
   }
   for (let j = 0; j < e.w.length; j++) {
     const t = hay[i + j];
-    if (!t || !wordMatches(t.w, e.w[j]!)) return -1;
+    if (!t) return -1;
+    const need = e.w[j]!;
+    // Equal words are the common hit; a different first character can never match (suffixes append, collapsing keeps the first character).
+    if (t.w === need) continue;
+    if (t.w.charCodeAt(0) !== need.charCodeAt(0) || !wordMatches(t.w, need)) return -1;
   }
   return i + e.w.length - 1;
 }
@@ -215,9 +219,11 @@ export interface Scan {
   hays: HayScan[];
 }
 
-export function scanText(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[] = []): Scan {
-  const t = termsOf(terms);
-  const n = namesOf(names);
+const TITLES_CACHE = new WeakMap<readonly string[], Map<string, NameEntry[]>>();
+
+function titleBucket(titles: readonly string[]): Map<string, NameEntry[]> {
+  const hit = TITLES_CACHE.get(titles);
+  if (hit) return hit;
   const tb = new Map<string, NameEntry[]>();
   for (const raw of titles) {
     const nd = needleOf(raw);
@@ -228,6 +234,30 @@ export function scanText(text: string, terms: FilterTermSet, names: FilterNames,
     if (l) l.push(e);
     else tb.set(k, [e]);
   }
+  TITLES_CACHE.set(titles, tb);
+  return tb;
+}
+
+// The author's recent messages are scanned again with every new message (a grooming or contact split over messages): the last few scans are kept.
+// A scan is read-only for every caller.
+const SCAN_RECENT: Array<{ text: string; terms: FilterTermSet; names: FilterNames; titles: readonly string[]; scan: Scan }> = [];
+const SCAN_RECENT_MAX = 12;
+
+export function scanText(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[] = []): Scan {
+  const hit = SCAN_RECENT.find((e) => e.text === text && e.terms === terms && e.names === names && e.titles === titles);
+  if (hit) return hit.scan;
+  const scan = scanTextNow(text, terms, names, titles);
+  if (text.length <= 400) {
+    SCAN_RECENT.push({ text, terms, names, titles, scan });
+    if (SCAN_RECENT.length > SCAN_RECENT_MAX) SCAN_RECENT.shift();
+  }
+  return scan;
+}
+
+function scanTextNow(text: string, terms: FilterTermSet, names: FilterNames, titles: readonly string[]): Scan {
+  const t = termsOf(terms);
+  const n = namesOf(names);
+  const tb = titleBucket(titles);
   const out: HayScan[] = [];
   for (const hay of hays(text)) {
     out.push({
