@@ -55575,9 +55575,11 @@
      "source_path": null,
      "news_only": false,
      "slot": 3,
-     "status": "auto",
+     "status": "out",
      "review": [],
-     "reasons": [],
+     "reasons": [
+      "deleted from Commons on 2026-11-21 as a copyright violation (file 143c)"
+     ],
      "age": {
       "ok": true,
       "reason": null

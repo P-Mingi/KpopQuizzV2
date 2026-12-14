@@ -4,6 +4,8 @@
 // read the raw pixels, so the window was placed and cut on the photo lying on its side. The photo is now read upright: its size is the
 // oriented one (metadata().autoOrient) and every part is extracted from the oriented image ({ autoOrient: true }). A photo without the tag
 // is cut exactly as before.
+// 143c (2026-12-13): sharp refuses by default a JPEG with a decoder WARNING. The Samsung export of the Jeongwoo photo has one ("Invalid SOS parameters") and reads
+// fine everywhere; failOn 'error' still refuses a truncated or broken file.
 import { cutPlan } from './card-files.mjs';
 import { SIZES, panoSizes } from './card-geometry.mjs';
 
@@ -20,7 +22,7 @@ export async function cutImage(sharp, src, group, fx, fy, n = 2, onlyPano = fals
   const { width, height } = orientedSize(await sharp(src).metadata());
   const plan = cutPlan(group, width, height, fx, fy, n, zoom);
   const encode = async (box, sizes, only) => {
-    const base = sharp(src, { autoOrient: true }).extract({ left: box.left, top: box.top, width: box.width, height: box.height });
+    const base = sharp(src, { autoOrient: true, failOn: 'error' }).extract({ left: box.left, top: box.top, width: box.width, height: box.height });
     const files = {};
     for (const [k, [w, h]] of Object.entries(sizes)) if (!only || only.includes(k)) files[k] = await base.clone().resize(w, h, { fit: 'cover' }).webp({ quality: 82 }).toBuffer();
     return files;

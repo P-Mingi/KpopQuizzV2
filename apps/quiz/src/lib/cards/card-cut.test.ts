@@ -29,6 +29,29 @@ async function bands(file: Buffer): Promise<{ top: [number, number]; bottom: [nu
   return { top: band(0, t), bottom: band(info.height - t, info.height) };
 }
 
+describe('a JPEG the decoder only warns about (the Jeongwoo photo, Cards publish #5)', () => {
+  /** The same picture with an end of spectral selection of 0 in its SOS header: libjpeg warns "Invalid SOS parameters for sequential JPEG" and decodes it. */
+  const warned = async (): Promise<Buffer> => {
+    const b = await picture(1100, 1700, 1);
+    const i = b.indexOf(Buffer.from([0xff, 0xda]));
+    const len = b.readUInt16BE(i + 2);
+    b[i + 2 + len - 2] = 0;
+    return b;
+  };
+  it('is cut like any other photo, where sharp alone refuses it', async () => {
+    const src = await warned();
+    await expect(sharp(src).webp().toBuffer()).rejects.toThrow(/Invalid SOS parameters/);
+    const r = await cutImage(sharp, src, false, 50, 50);
+    const b = await bands((r.parts[0]!.files as Record<string, Buffer>)['1x']!);
+    expect(b.top[0]).toBeGreaterThan(200);
+    expect(b.bottom[1]).toBeGreaterThan(200);
+  });
+  it('a truncated file is still refused', async () => {
+    const b = await picture(1100, 1700, 1);
+    await expect(cutImage(sharp, b.subarray(0, Math.floor(b.length / 2)), false, 50, 50)).rejects.toThrow();
+  });
+});
+
 describe('the cutter reads the photo upright', () => {
   it('orientedSize: the size of the photo as it is seen', async () => {
     expect(orientedSize({ width: 1500, height: 1000, autoOrient: { width: 1000, height: 1500 } })).toEqual({ width: 1000, height: 1500 });

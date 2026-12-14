@@ -24,7 +24,17 @@ describe('the demo token', () => {
     expect(verifyDemo(t, 'another-secret-of-32-characters-yy', T)).toBeNull();
     const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url').toString()), cards: [1, 2, 3, 4, 5] })).toString('base64url');
     expect(verifyDemo(`${forged}.${sig}`, SECRET, T)).toBeNull();
-    expect(verifyDemo(`${body}.${sig.slice(0, -2)}AA`, SECRET, T)).toBeNull();
+    // A changed signature: one bit of its decoded bytes flipped, in the first byte and in the last one. Rewriting the last
+    // base64url characters is not a sure change: the 43rd character carries 4 significant bits only, so `${sig.slice(0, -2)}AA`
+    // decoded to the very same 32 bytes about once in 1024 runs and that "changed" token was the genuine one.
+    const raw = Buffer.from(sig, 'base64url');
+    expect(raw.length).toBe(32);
+    for (const i of [0, raw.length - 1]) {
+      const changed = Buffer.from(raw);
+      changed.writeUInt8(changed.readUInt8(i) ^ 0x01, i);
+      expect(changed.equals(raw)).toBe(false);
+      expect(verifyDemo(`${body}.${changed.toString('base64url')}`, SECRET, T)).toBeNull();
+    }
     for (const junk of ['', 'x', '.', 'a.b.c', null, undefined, 12, {}, 'x'.repeat(700)]) expect(verifyDemo(junk, SECRET, T)).toBeNull();
   });
   it('expires after two days and is not valid from the future', () => {
