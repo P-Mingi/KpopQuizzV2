@@ -1,0 +1,143 @@
+/* KpopCards DESIGN-2 (lane PACK): the booster pack (components/cards/pack-3d.tsx). Static paint; the moving layers move by transform and opacity only,
+   through the handle. No animation here, no blend mode, no filter on a moving subtree: a pack at rest costs nothing, and reduced motion draws the same
+   complete pack (the callers hold it still). Units: cqw and cqh are 1 % of the face. Every class is kp- or kpf- so the old pack rules stay apart. */
+.bvc .kp{position:absolute;width:var(--W);height:var(--H);perspective:1300px;--lc:255,244,230;font-family:var(--f-card);pointer-events:none}
+.bvc .kp *,.bvc .kp *::before,.bvc .kp *::after{box-sizing:border-box}
+.bvc .kp i{font-style:normal}
+.bvc .kp-float,.bvc .kp-obj,.bvc .kp-front,.bvc .kp-strips{position:absolute;inset:0;transform-style:preserve-3d}
+.bvc .kp-float,.bvc .kp-obj{will-change:transform}
+.bvc .kp-front{transform:translateZ(calc(var(--D) / 2))}
+.bvc .kp-back{position:absolute;inset:0;transform:rotateY(180deg) translateZ(calc(var(--D) / 2))}
+.bvc .kp-face{position:absolute;inset:0}
+.bvc .kp-side{position:absolute;top:0;height:100%;width:var(--D);left:calc(50% - var(--D) / 2);background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 14%,transparent 86%,rgba(0,0,0,.35)),var(--deep);clip-path:polygon(50% 0,100% 9%,100% 91%,50% 100%,0 91%,0 9%)}
+.bvc .kp-side.r{transform:rotateY(90deg) translateZ(calc(var(--W) / 2))}
+.bvc .kp-side.l{transform:rotateY(-90deg) translateZ(calc(var(--W) / 2))}
+.bvc .kp.golden .kp-side{background:linear-gradient(180deg,rgba(80,60,20,.3),transparent 14%,transparent 86%,rgba(80,60,20,.3)),#CDBF9F}
+
+/* the printed face */
+.bvc .kpf{position:absolute;left:0;top:0;width:var(--W);height:var(--H);container-type:size;overflow:hidden;color:var(--type);background:var(--body)}
+.bvc .kpf > *{position:absolute}
+.bvc .kpf-ink{inset:0;background:var(--body)}
+.bvc .kpf-ink::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:120px 120px;opacity:.55}
+/* the regular body is metallised film in one ink: denser toward the crimps, one broad sheen always there */
+.bvc .kpf-reg .kpf-ink{background:linear-gradient(96deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.07) 38%,rgba(255,255,255,.09) 46%,rgba(255,255,255,.04) 58%,rgba(255,255,255,0) 74%),linear-gradient(180deg,var(--edge) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 76%,var(--edge) 100%),radial-gradient(78% 58% at 47% 52%,var(--body) 0%,var(--body) 26%,var(--mid) 66%,var(--edge) 100%)}
+.bvc .kpf-reg .kpf-ink::after{opacity:.3}
+/* the crowd of lightstick dots, in the light ink of the colourway (the beam and the near rows are foil) */
+.bvc .kpf-tone{inset:0;background:var(--dot);-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0}
+.bvc .kp.masked .kpf-tone{opacity:1}
+/* spot gloss: seen only where the light grazes it */
+.bvc .kpf-gloss{inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden;opacity:0}
+.bvc .kp.masked .kpf-gloss{opacity:1}
+.bvc .g-band{position:absolute;left:35%;top:-40%;width:30%;height:180%;opacity:0;will-change:transform,opacity;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22) 25%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.22) 75%,transparent)}
+/* the type, on a grid from the left edge */
+.bvc .kpf-print{inset:0}
+.bvc .kpf-print > span{position:absolute;white-space:nowrap;line-height:1}
+.bvc .kpf-print .wm{left:7.5cqw;top:13.6cqh;font:900 8.1cqw/1 var(--f-card);font-stretch:125%;letter-spacing:-.012em}
+.bvc .kpf-print .ser{left:7.6cqw;top:89.3cqh;font:800 3.3cqw/1 var(--f-ui);letter-spacing:.18em;text-transform:uppercase}
+.bvc .kpf-print .ser i{display:inline-block;width:.42em;height:.42em;margin:0 .45em .12em;background:currentColor;opacity:.7;vertical-align:middle}
+.bvc .kpf-print .nt{top:12.5cqh;width:0;height:0;border-top:1cqw solid transparent;border-bottom:1cqw solid transparent;opacity:.6}
+.bvc .kpf-print .nt.l{left:5.2cqw;border-left:1.4cqw solid currentColor}
+.bvc .kpf-print .nt.r{right:5.2cqw;border-right:1.4cqw solid currentColor}
+/* spot foil: holographic silver, three layers sliding at their own rate under one static mask */
+.bvc .kpf-foil{inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden;opacity:0}
+.bvc .kp.masked .kpf-foil{opacity:1}
+.bvc .kpf-foil > i{position:absolute;left:-50%;top:-25%;width:200%;height:150%;will-change:transform}
+.bvc .f-base{background:repeating-linear-gradient(112deg,#8E96A3 0cqw,#B9C0CA 16cqw,#E9EDF2 26cqw,#A3AAB5 40cqw,#D6DBE2 56cqw,#E9EDF2 64cqw,#98A0AC 80cqw,#C9CFD7 98cqw,#8E96A3 120cqw)}
+.bvc .kpf-foil > i.f-holo{left:20%;top:-40%;width:60%;height:180%;opacity:.75;background:linear-gradient(90deg,transparent 0%,rgba(255,110,170,.5) 14%,rgba(255,206,110,.55) 25%,rgba(130,255,190,.5) 35%,transparent 44%,transparent 56%,rgba(100,190,255,.55) 65%,rgba(180,135,255,.55) 75%,rgba(255,110,170,.45) 86%,transparent 100%)}
+.bvc .kpf-foil > i.f-spec{left:40%;top:-40%;width:20%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35) 30%,#fff 50%,rgba(255,255,255,.35) 70%,transparent)}
+/* the sticker on the shrink */
+.bvc .kpf-sticker{left:67cqw;top:20.5cqh;width:25cqw;height:25cqw;transform:rotate(8deg)}
+.bvc .kpf-sticker::before{content:"";position:absolute;inset:4% 2% -3% 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,.2) 70%,transparent)}
+.bvc .kpf-sticker .st-in{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 .25cqw rgba(255,255,255,.9),inset -.6cqw -.8cqw 1.4cqw rgba(0,0,0,.12)}
+.bvc .kpf-sticker svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bvc .kp-st-t{font-family:var(--f-card);font-stretch:112%}
+.bvc .kpf-sticker .st-spec{position:absolute;left:-100%;top:-100%;width:300%;height:300%;will-change:transform;background:radial-gradient(9% 6% at 42% 40%,rgba(255,255,255,.95),rgba(255,255,255,.4) 45%,transparent 100%),linear-gradient(125deg,transparent 46%,rgba(255,255,255,.35) 49.5%,transparent 52%)}
+/* the pillow: darker where the film turns away, a broad sheen that follows the light, creases at the crimps */
+.bvc .kpf-vol{inset:0;pointer-events:none;background:radial-gradient(16cqw 6cqh at 0% 7.6%,rgba(0,0,0,.36),transparent 70%),radial-gradient(16cqw 6cqh at 100% 7.6%,rgba(0,0,0,.36),transparent 70%),radial-gradient(16cqw 6cqh at 0% 92.4%,rgba(0,0,0,.36),transparent 70%),radial-gradient(16cqw 6cqh at 100% 92.4%,rgba(0,0,0,.36),transparent 70%),linear-gradient(168deg,transparent 8%,rgba(255,255,255,.13) 8.8%,transparent 10.4%),linear-gradient(-168deg,transparent 8.2%,rgba(255,255,255,.10) 9.2%,transparent 10.6%),linear-gradient(12deg,transparent 89.6%,rgba(255,255,255,.10) 90.8%,transparent 91.8%),linear-gradient(180deg,rgba(0,0,0,.34) 7.2%,rgba(0,0,0,.08) 10.5%,rgba(255,255,255,.035) 16%,transparent 24%,transparent 80%,rgba(0,0,0,.1) 88%,rgba(0,0,0,.34) 92.8%),radial-gradient(46% 40% at 50% 46%,rgba(255,255,255,.06),transparent 75%),linear-gradient(90deg,rgba(0,0,0,.44) 0%,rgba(0,0,0,.16) 4%,transparent 13%,transparent 86%,rgba(0,0,0,.18) 95%,rgba(0,0,0,.48) 100%)}
+.bvc .kpf-sheen{left:30%;top:-10%;width:40%;height:120%;will-change:transform;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 25%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.08) 75%,transparent)}
+/* crimps: the film pressed into ridges, metallised underneath, with the seal line */
+.bvc .kp-crimp{position:absolute;left:0;right:0;overflow:hidden;background-color:var(--crimp);background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.06) 55%,rgba(0,0,0,.2)),repeating-linear-gradient(90deg,rgba(255,255,255,.15) 0 .3cqw,rgba(0,0,0,.2) .3cqw .66cqw,rgba(255,255,255,0) .66cqw .82cqw),var(--brush)}
+.bvc .kp-crimp.t{top:0;height:7.2cqh;box-shadow:inset 0 -.5cqh 0 rgba(0,0,0,.22),inset 0 -.62cqh 0 rgba(255,255,255,.14)}
+.bvc .kp-crimp.b{bottom:0;height:7.2cqh;box-shadow:inset 0 .5cqh 0 rgba(0,0,0,.22),inset 0 .62cqh 0 rgba(255,255,255,.14)}
+.bvc .kp-m-crimp{position:absolute;left:40%;top:0;width:20%;height:100%;will-change:transform;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 60%,rgba(255,255,255,.12) 80%,transparent)}
+.bvc .kpf.flap .kp-m-crimp,.bvc .kpf.back .kp-m-crimp{display:none}
+/* the back seam: the edition key with the odds, the small print and the lot */
+.bvc .kpf.back .pb{position:absolute;inset:0;color:var(--type)}
+.bvc .kpf.back .pb p,.bvc .kpf.back .pb ul{position:absolute;margin:0;padding:0;list-style:none}
+.bvc .kpf.back .pb-h{left:8cqw;top:12.5cqh;font:800 3cqw/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase}
+.bvc .kpf.back .pb-ed{left:8cqw;top:16.5cqh;width:34cqw;display:flex;flex-direction:column;gap:1.4cqh}
+.bvc .kpf.back .pb-ed li{display:flex;align-items:center;gap:1.8cqw;font:600 3cqw/1 var(--f-ui)}
+.bvc .kpf.back .pb-ed li.dim{opacity:.35}
+.bvc .kpf.back .pb-ed svg{width:3.6cqw;height:3.6cqw;fill:currentColor;flex:none}
+.bvc .kpf.back .pb-ed em{margin-left:auto;font:500 2.6cqw/1 var(--f-mono);opacity:.8}
+.bvc .kpf.back .pb-sp{left:58cqw;right:7cqw;top:12.5cqh;font:500 2.5cqw/1.4 var(--f-ui);opacity:.85}
+.bvc .kpf.back .pb-lot{left:58cqw;right:7cqw;bottom:10cqh;font:500 2.3cqw/1.3 var(--f-mono);letter-spacing:.06em;opacity:.7}
+.bvc .kpf.back .fin{left:calc(50% - 5cqw);width:10cqw;top:0;bottom:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.12) 30%,rgba(0,0,0,.18) 55%,rgba(255,255,255,.08) 80%,rgba(0,0,0,.22)),repeating-linear-gradient(180deg,rgba(255,255,255,.12) 0 .5cqh,transparent .5cqh 1.1cqh)}
+
+/* the Golden pack: pearl foil all over, matte black ink, a black band. Nothing of the Gold card's gold. */
+.bvc .kpf-gold{--type:#17130D;background:#E7DCC6}
+.bvc .kpf-gold .kpf-ink{background:#E7DCC6}
+.bvc .kpf-gold .kpf-ink::after{opacity:.25}
+.bvc .kpf-pearl{inset:0;overflow:hidden}
+.bvc .kpf-pearl > i{position:absolute;left:-50%;top:-25%;width:200%;height:150%;will-change:transform}
+.bvc .kpf-pearl.still > i{will-change:auto}
+.bvc .p-base{background:repeating-linear-gradient(115deg,#CDBD9C 0cqw,#EFE7D6 15cqw,#FFFCF5 25cqw,#DCCFB4 40cqw,#F4EEE2 56cqw,#C9B996 72cqw,#FAF5EB 88cqw,#DED2BB 104cqw,#FFFFFF 116cqw,#D2C3A5 134cqw,#CDBD9C 150cqw)}
+.bvc .p-iri{opacity:.5;background:repeating-linear-gradient(128deg,rgba(255,168,204,0) 0cqw,rgba(255,168,204,.42) 11.7cqw,rgba(255,224,160,.36) 23.3cqw,rgba(160,240,206,.38) 35cqw,rgba(160,196,255,.42) 46.7cqw,rgba(214,176,255,.38) 58.3cqw,rgba(255,168,204,0) 70cqw)}
+.bvc .kpf-pearl > i.p-spec{left:35%;top:-40%;width:30%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1) 25%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.1) 75%,transparent)}
+.bvc .kpf-gold .kpf-gloss{background:rgba(120,92,40,.16)}
+.bvc .kpf-gold .g-band{background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 50%,transparent)}
+.bvc .kpf-gold .kpf-heroink{inset:0;background-size:100% 100%}
+.bvc .kpf-gold .kpf-sheen{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12) 25%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.12) 75%,transparent)}
+.bvc .kpf-gold .kp-crimp{background-color:#D9CBAE}
+.bvc .kpf-gold .kpf-print{color:#17130D}
+.bvc .kpf-obi{left:0;right:0;top:35.2cqh;height:14.5cqh;background:#121011;overflow:hidden;color:#EFE3C6}
+.bvc .kpf-obi::before{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:120px 120px;opacity:.45}
+.bvc .kpf-obi .o-sheen{position:absolute;left:35%;top:-20%;width:30%;height:140%;will-change:transform;background:linear-gradient(90deg,transparent,rgba(255,240,210,.12) 50%,transparent)}
+.bvc .kpf-obi span{position:absolute;white-space:nowrap;line-height:1}
+.bvc .kpf-obi .o-t{left:27cqw;top:3.3cqh;font:900 7.2cqw/1 var(--f-card);font-stretch:125%;letter-spacing:-.005em;text-transform:uppercase}
+.bvc .kpf-obi .o-s{left:27.2cqw;top:8.7cqh;font:600 3.3cqw/1 var(--f-ui);letter-spacing:.02em;opacity:.92}
+.bvc .kpf-obi .o-n{right:4.5cqw;top:1.3cqh;font:500 2.1cqw/1 var(--f-mono);letter-spacing:.08em;opacity:.6;text-transform:uppercase}
+.bvc .kpf-gold .kpf-sticker{left:65cqw;top:52.6cqh;width:27cqw;height:27cqw}
+
+/* the tear, the light, the cards coming up (placed by the handle) */
+.bvc .kp-strips{will-change:transform}
+.bvc .kp-strip{position:absolute;top:0;overflow:hidden;transform-origin:50% 100%}
+.bvc .kp-flapc{position:absolute;top:0;width:var(--W);height:var(--H)}
+.bvc .kp-strip .kpf{clip-path:none}
+.bvc .kp-rim{position:absolute;inset:0;display:none;pointer-events:none}
+.bvc .kp.torn .kp-rim{display:block}
+.bvc .kp-rw{position:absolute;inset:0;overflow:hidden}
+.bvc .kp-rw i{position:absolute;inset:0;background:#F4F6FA}
+.bvc .kp.golden .kp-rw i{background:#FFFBF2}
+.bvc .kp-front-tear{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(var(--lc),.55) 45%,transparent)}
+.bvc .kp-inner{position:absolute;left:3%;right:3%;top:calc(var(--H) * .085);height:calc(var(--H) * .07);display:none;transform:translateZ(1px);background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.9),rgba(0,0,0,.55) 60%,transparent)}
+.bvc .kp.torn .kp-inner{display:block}
+.bvc .kp-beam{position:absolute;left:50%;top:calc(var(--H) * .114);width:calc(var(--W) * 1.25);height:calc(var(--H) * 1.7);transform-origin:50% 100%;opacity:0;pointer-events:none;background:radial-gradient(48% 100% at 50% 100%,rgba(var(--lc),.95),rgba(var(--lc),.4) 34%,rgba(var(--lc),.1) 62%,transparent 80%);transform:translate3d(-50%,-100%,0) scale(.4,.2) translateZ(calc(var(--D) / 2 + 2px))}
+.bvc .kp-bloom{position:absolute;left:50%;top:calc(var(--H) * .114);width:calc(var(--W) * 1.5);height:calc(var(--W) * 1.5);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(var(--lc),.6) 30%,rgba(var(--lc),.15) 60%,transparent);transform:translate3d(-50%,-50%,0) scale(1.6) translateZ(calc(var(--D) / 2 + 2px))}
+.bvc .kp-leak{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
+.bvc .kp-leak i{position:absolute;top:calc(var(--H) * .114 - 26px);width:52px;height:52px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,236,.95),rgba(255,214,140,.55) 35%,rgba(255,190,90,.12) 70%,transparent)}
+.bvc .kp-leak i:first-child{left:-24px}
+.bvc .kp-leak i:last-child{right:-24px}
+.bvc .kp-leak::after{content:"";position:absolute;left:0;right:0;top:calc(var(--H) * .114 - 2px);height:4px;background:linear-gradient(90deg,rgba(255,224,160,.85),rgba(255,224,160,.08) 22%,rgba(255,224,160,0) 50%,rgba(255,224,160,.08) 78%,rgba(255,224,160,.85))}
+.bvc .kp-emerge{position:absolute;left:8%;width:84%;top:calc(var(--H) * .12);height:calc(var(--H) * .8);opacity:0;transform-style:preserve-3d}
+.bvc .kp-emerge > *{position:absolute;left:0;top:0}
+/* one soft shadow on the floor, the only shadow of a pack */
+.bvc .kp-shadow{position:absolute;left:5%;width:90%;top:calc(100% + var(--H) * .035);height:calc(var(--H) * .07);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent);pointer-events:none}
+.bvc .kp.nofloor .kp-shadow{display:none}
+
+/* the print never overflows a narrow pack: a long group name is clipped, not wrapped */
+.bvc .kpf-print .ser{max-width:84cqw;overflow:hidden;text-overflow:ellipsis}
+
+/* ------------------------------------------------------------------ the lobby hand of packs (components/cards/pack-hand.tsx) */
+.bvc .kph{position:relative;width:100%;max-width:520px;margin:6px auto 0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bvc .kph:focus-visible{outline:2px solid var(--p2,#C55BFF);outline-offset:6px;border-radius:12px}
+.bvc .kph[aria-disabled="true"]{cursor:default}
+.bvc .kph-p{position:absolute;transform-origin:50% 100%}
+.bvc .kph-empty{opacity:.55}
+.bvc .kph-tag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);height:24px;padding:0 10px;display:inline-flex;align-items:center;border-radius:12px;background:#17151C;color:#fff;font:700 11.5px/1 var(--f-ui);letter-spacing:.04em;white-space:nowrap;z-index:30;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.bvc .kph-tag.g{top:-30px;transform:translateX(-50%) rotate(-5deg);background:#FBF6EA;color:#17130D;box-shadow:0 0 0 1px rgba(23,19,13,.3),0 4px 10px rgba(0,0,0,.14)}
+/* the small faces of "Choose your pack": the same printed pack, drawn once, still */
+.bvc .sp .sp-pack{position:relative;display:block;width:58px;height:97px;margin-bottom:4px;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.bvc .sp .sp-pack::before,.bvc .sp .sp-pack::after{content:none}
+@media (prefers-reduced-motion:reduce){.bvc button.sp:hover .sp-pack{transform:none}}
+.bvc.rm button.sp:hover .sp-pack{transform:none}

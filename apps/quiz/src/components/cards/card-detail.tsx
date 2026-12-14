@@ -21,6 +21,8 @@ import { useUpgrade } from './use-upgrade';
 import { variantView } from '@/lib/cards/ui-model-ext';
 import { WantButton } from './wish-toggle';
 import { reduced, tilt } from './kc-tilt';
+import { attachTilt } from './card-light';
+import { EditionLadder } from './edition-ladder';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
@@ -141,6 +143,13 @@ export function CardDetail(p: DetailProps): React.ReactElement {
   const numLine = col && card && totals ? numberLine(card.num, totals) : null;
   const eraText = col && card?.edition === 'era' ? (moment?.event ? eraLine(moment.event.name, yearOf(moment.event.date)) : true as const) : undefined;
   const missing = col && !!card && status === 'ready' && !o;
+  // The edition ladder: the editions this subject really has, and the ones the player owns (never a made-up six).
+  const ladder = useMemo(() => {
+    const mine = card ? catalog.cards.filter((c) => c.entity === card.entity) : [];
+    return { exists: mine.map((c) => c.rarity), owned: mine.filter((c) => owned.has(c.n)).map((c) => c.rarity) };
+  }, [catalog, card, owned]);
+  const ladderExists = ladder.exists;
+  const ladderOwned = ladder.owned;
   // The sheet keeps the collection's own query (view, sort, filters) so the binder behind it, and the way back, are the ones the player left.
   const keep = (extra?: Record<string, string>): string => { const q = new URLSearchParams(sp.toString()); q.delete('lock'); for (const [k, v] of Object.entries(extra ?? {})) q.set(k, v); const s = q.toString(); return s ? `?${s}` : ''; };
   const close = (): void => { router.push(`${kcPath.collection}${keep()}`); };
@@ -151,7 +160,8 @@ export function CardDetail(p: DetailProps): React.ReactElement {
     if (!card) return undefined;
     clearNew(card.n);
     const front = flipRef.current?.querySelector<HTMLElement>('.card') ?? null;
-    const offs = [front, flipRef.current?.querySelector<HTMLElement>('.d-back') ?? null].map((el) => tilt(el, 18, true));
+    // The front follows the light model (card-light: pointer, and the gyroscope after a tap on iOS); the plain back sheet keeps the 18 degree drag tilt.
+    const offs = [attachTilt(front), tilt(flipRef.current?.querySelector<HTMLElement>('.d-back') ?? null, 18, true)];
     // The sweep of light, once, when the card is new to the player or not owned yet (the prototype's sweep()).
     if (front && !reduced() && (!owned.has(card.n) || newSet.has(card.n))) { front.classList.remove('sweep'); void front.offsetWidth; front.classList.add('sweep'); window.setTimeout(() => front.classList.remove('sweep'), 1000); }
     return () => offs.forEach((off) => off());
@@ -186,7 +196,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
               onClick={() => { const d = down.current; down.current = null; if (d?.moved) return; toggle(); }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}
             >
-              <div className="fr"><CardFront card={card} {...(col ? { numberLine: numLine, missing, era: eraText } : {})} /></div>
+              <div className="fr"><CardFront card={card} live={!missing} {...(col ? { numberLine: numLine, missing, era: eraText } : {})} /></div>
               <div className="bk" aria-hidden="true">
                 {col ? (
                   <CollectorBack card={card} entityName={p.entityName} facts={p.facts} credit={backCredit} numberLine={numLine} stamp={pulledLine(moment?.yours)} event={moment?.event ? { name: moment.event.name, when: eventDate(moment.event.date, moment.event.precision) } : null} />
@@ -218,6 +228,7 @@ export function CardDetail(p: DetailProps): React.ReactElement {
             {card && o && !card.soon ? <LockButton n={card.n} name={card.name} /> : null}
           </div>
           <p className="d-sub">{p.sub}</p>
+          {card && col ? <EditionLadder theme="light" owned={ladderOwned} exists={ladderExists} className="d-ladder" /> : null}
           {card && vv?.detailLine ? (() => { const line = vv.detailLine(card); return line ? <p className="d-variant">{line}</p> : null; })() : null}
           <div className="tags"><span className="tag"><Gem r={rarity} className={`gem gc-${rarity}`} />{RARITY_LABEL[rarity]}{p.rates[rarity] ? ` · ${p.rates[rarity]} of cards` : ''}</span>{vv?.label ? <span className="tag tag-var">{vv.label}</span> : null}{card ? <span className="tag num">{col && totals ? detailNumber(card.num, totals) : card.num}</span> : null}{card && o ? <span className="tag">{o.copies > 1 ? `${o.copies} copies` : '1 copy'}</span> : null}</div>
           {/* Lot 7: the craft button stays mounted once the card is owned (it draws nothing then), so the reveal of the panorama a craft gave can finish. */}

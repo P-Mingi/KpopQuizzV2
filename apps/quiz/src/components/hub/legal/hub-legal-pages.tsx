@@ -205,6 +205,16 @@ export function HubContact(): React.ReactElement {
         {` ${name} is made by fans, for fans, and we read every message.`}
       </p>
 
+      <h2 className={H2}>What you can write to us</h2>
+      <ul className={UL}>
+        <li>A mistake in a quiz, a game or a page: say which page and what is wrong, and we check it.</li>
+        <li>A photo you want removed: give the address of the page and say who you are.</li>
+        <li>A request about your data, such as access, correction or deletion: the privacy policy explains each right.</li>
+        <li>An idea for a quiz, a game or a series we do not cover yet.</li>
+        <li>A problem signing in or playing: say which browser and device you use.</li>
+      </ul>
+      <p className={`${P} mt-3`}>One mailbox serves all the sites of the network. Write in English or in French.</p>
+
       <div className="mt-6 flex flex-col gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">Email</p>

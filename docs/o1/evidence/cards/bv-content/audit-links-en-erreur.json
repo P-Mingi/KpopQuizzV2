@@ -1,0 +1,10 @@
+[
+ [
+  "https://bunnyverse.org/auth/passport/out",
+  {
+   "status": 400,
+   "loc": "",
+   "src": "https://bunnyverse.org/"
+  }
+ ]
+]

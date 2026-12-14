@@ -7,7 +7,7 @@ import { MASCOT_PATH } from '@/lib/cards/ui-logo';
 import { paletteFor } from '@/lib/cards/ui-palette';
 import { withBasePath } from '@/lib/site/base-path';
 
-import { Gem } from './card-art';
+import { CardBack, Gem } from './card-art';
 
 import type { SlimCard } from '@/lib/cards/ui-types';
 
@@ -37,6 +37,7 @@ export function CollectorBack({ card, entityName, facts, credit, numberLine, sta
         // eslint-disable-next-line @next/next/no-img-element
         <img className="kb-bleed" src={card.img.src} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: `${card.fx}% ${card.fy}%` }} />
       ) : null}
+      {card.edition === 'full' && card.img && !card.soon ? null : <span className="kb-backart" aria-hidden="true"><CardBack tell={card.rarity} /></span>}
       <div className="bh">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={withBasePath(MASCOT_PATH)} alt="" width={64} height={64} />{entityName}</div>
       <div className="kb-ed"><Gem r={card.rarity} className={`gem gc-${card.rarity}`} /><span>{RARITY_LABEL[card.rarity]}</span>{numberLine ? <b className="kb-no">{numberLine}</b> : null}</div>
       {card.edition === 'era' && event ? (

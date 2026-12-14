@@ -4,33 +4,53 @@
 // only transform and opacity animate, one canvas holds at most 260 particles, sound and vibration only after a gesture and per the prefs, reduced motion
 // gives 200 ms fades with no shake, flash or particles.
 import {
-  GLOW, GOLD_FLIP, LABEL, LC, NEXT_AFTER, RCOL, SHARDS_V7, SLOWMO, SWIPE, TEAR_V7, TEARCOL, TL, TONE, VIBE_V7, FLIP_SPRING, MULTI_V7, RM_FADE,
-  arrivalToast, autoTearMs, bestIndex, cardTags, chargeHint, chipText, gridGeom, gridOrder, hitAt, holdRate, inOut, isFling, layoutV7, miniPacks, oddsChip, packHint, releaseFinishes,
-  ri as RI, rmShownAt, rowValue, shownAt, shownHint, stackPose, stripPose, summaryGeom, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances,
-  tearSparks, triangles, warnOf, wishedToast, FULL_ART_GUARANTEED,
+  GLOW, LABEL, LC, NEXT_AFTER, RCOL, SHARDS_V7, SLOWMO, SWIPE, TEAR_V7, TEARCOL, TL, TONE, VIBE_V7, FLIP_SPRING, MULTI_V7, RM_FADE,
+  arrivalToast, autoTearMs, bestIndex, cardTags, chargeHint, chipText, gridGeom, gridOrder, hitAt, holdRate, inOut, isFling, layoutV7, miniPacks, packHint, releaseFinishes,
+  ri as RI, rmShownAt, rowValue, shownAt, shownHint, stackPose, summaryGeom, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances,
+  tearSparks, triangles, warnOf, wishedToast,
 } from '@/lib/cards/opening-plan-v7';
+import type { SummaryMore } from '@/lib/cards/opening-plan-v7';
+import {
+  MOUTH_LIGHT,
+  AFTER_HIT, FLIP_STOPS, LEAK_HINT, SWEEP, announce, copyFate, edgeLightMs, ladderLine, rarityLine, tellsOf,
+} from '@/lib/cards/opening-plan-d2';
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import { cardsReady, setLight } from './card-light';
+import { Pack3D } from './pack-3d';
 import { reducedMotion } from './fx';
-import { backHTML, cardHTML, faceHTML, polyBody, polyStrip, polyTop, polyWhole, SH } from './v7-cards';
+import { backHTML, cardHTML, faceHTML, polyBody, polyTop } from './v7-cards';
 import { $, $$, Core, EASE, EXPO_IN, EXPO_OUT, INOUT, clamp, cx, el, lerp, rnd, spring } from './v7-core';
 import { Fx } from './v7-fx';
 import { V7Sound } from './v7-sound';
 
+import type { Pack3DHandle } from './design2-contract';
+import type { PackInks } from './design2-contract';
+import type { Root } from 'react-dom/client';
 import type { Layout, RowV7, SummaryGeom, SummaryText, Warn } from '@/lib/cards/opening-plan-v7';
+import type { Rarity } from '@/lib/cards/types';
 import type { SlimCard } from '@/lib/cards/ui-types';
 
 export interface EngineRow extends RowV7 { card: SlimCard; pal: readonly [string, string, string]; group: string }
 export type Then = 'none' | 'stock' | 'stock5';
-export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number }; multi: boolean; best: EngineRow; bestPos: number }
+export interface SumInfo { text: SummaryText; vars: { titleY: number; totY: number; actY: number; ladder: boolean; progress: boolean }; multi: boolean; best: EngineRow; bestPos: number }
 export interface EngineOpts {
   root: HTMLElement;
   rows: EngineRow[];
   multi: boolean;
   /** Px the summary keeps under its buttons for the extra lines of the lot (0: the prototype's layout). */
   reserve?: number;
+  /** What the summary adds under the headline and under the totals (U1 W1); it is left out on a screen too short for it. */
+  more?: SummaryMore;
   /** Packs of this opening (1 to 5): the mini packs of Open all. */
   packCount?: number;
   demo: boolean;
   title: string;
+  /** The inks of the pack (theme or group); null: the default pack. */
+  inks?: PackInks | null;
+  /** The lot printed on the back seam of the pack. */
+  lot?: string;
   golden: boolean;
   odds: number | null;
   /** Called once when the screen reaches the summary (analytics, the React words). */
@@ -42,26 +62,49 @@ export interface EngineOpts {
   /** A set completed on this card: the panorama reveal runs over the opening, `done` resumes it. null: none. */
   pano?: (rowIndex: number, done: () => void) => boolean;
   /** Whether the next pack can be offered (stock left), for the leave handoff only. */
+  /** What the opening says about card `i` (in show order) at the moment it is shown: the "first" line and the idol ladder (never counting cards still to come). */
+  lineInfo?: (i: number) => LineInfo;
+  /** The six gems of the idol ladder as markup (the ladder component of the card art), when the caller has it. */
+  ladderHTML?: (owned: readonly Rarity[], exists: readonly Rarity[], fresh: Rarity | null) => string;
   stock5: boolean;
 }
 
+/** The "first" line and the ladder of one card of the opening. */
+export interface LineInfo { first: string | null; owned: Rarity[]; exists: Rarity[] }
+
 type Phase = 'idle' | 'pack' | 'tearing' | 'opening' | 'reveal' | 'leaving' | 'summary' | 'leaving-sum' | 'multi' | 'mdeal' | 'pano';
 interface Pt { id: number; x0: number; y0: number; t0: number; mode: 'swipe' | 'hold' | 'none' | null; p0: number; r: DOMRect; lx: number; lt: number; v: number }
+
+const PAPER: readonly string[] = ['#FF6FA8', '#FFD166', '#7CF2B0', '#6EC3FF', '#B892FF', '#FFFFFF', '#FF8E5E'];
+
+/** The flip of Gold and Full Art: quick to 70 degrees, slow through the edge to 108 (the edge burns with light), then the face with an overshoot. */
+function flipFrames(r: Rarity): Keyframe[] {
+  const k = FLIP_STOPS[r] ?? [0.22, 0.62];
+  return [
+    { transform: 'rotateY(0deg)', easing: 'cubic-bezier(.5,0,1,1)' },
+    { transform: 'rotateY(70deg)', offset: k[0], easing: 'linear' },
+    { transform: 'rotateY(108deg)', offset: k[1], easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
+    { transform: 'rotateY(180deg)' },
+  ];
+}
 
 export class Engine {
   core: Core;
   fx: Fx;
   snd: V7Sound;
   L!: Layout;
-  G = { phase: 'idle' as Phase, token: 0, idx: 0, shown: false, shownAt: 0, warn: null as Warn, dir: 1 as 1 | -1, tearP: 0, packLive: false, auto: false, holding: null as null | { t: number }, queued: false, dragCard: null as HTMLElement | null, topCard: null as HTMLElement | null, heldCard: null as HTMLElement | null, shards: 0, shardShown: 0, sumT0: 0 };
+  G = { phase: 'idle' as Phase, token: 0, idx: 0, shown: false, shownAt: 0, warn: null as Warn, dir: 1 as 1 | -1, tearP: 0, packLive: false, auto: false, holding: null as null | { t: number }, queued: false, dragCard: null as HTMLElement | null, topCard: null as HTMLElement | null, heldCard: null as HTMLElement | null, shards: 0, shardShown: 0, sumT0: 0, tells: tellsOf([]) };
   R: Record<string, any> = {};
   private tilt = { tx: 0, ty: 0, x: 0, y: 0, lastPtr: -1e9, gyro: false };
   private raf = 0;
+  /** The printed pack (PACK lane's Pack3D) and its React root; the engine moves it only through the handle. */
+  private p3: Pack3DHandle | null = null;
+  private p3root: Root | null = null;
   private last = 0;
   private janitor = 0;
   private offs: (() => void)[] = [];
   private dead = false;
-  private n: { app: HTMLElement; scene: HTMLElement; cam: HTMLElement; hint: HTMLElement; label: HTMLElement; tray: HTMLElement; shardsBox: HTMLElement; shardN: HTMLElement; pill: HTMLElement; rays: HTMLElement; tint: HTMLElement; dim: HTMLElement; flashN: HTMLElement; takeover: HTMLElement; toName: HTMLElement; toast: HTMLElement; far: HTMLElement; spot: HTMLElement; ffBtn: HTMLElement; allBtn: HTMLElement; binder: HTMLElement | null };
+  private n: { app: HTMLElement; scene: HTMLElement; cam: HTMLElement; hint: HTMLElement; label: HTMLElement; tray: HTMLElement; shardsBox: HTMLElement; shardN: HTMLElement; pill: HTMLElement; rays: HTMLElement; tint: HTMLElement; dim: HTMLElement; flashN: HTMLElement; takeover: HTMLElement; toName: HTMLElement; toast: HTMLElement; far: HTMLElement; spot: HTMLElement; slit: HTMLElement; live: HTMLElement; ffBtn: HTMLElement; allBtn: HTMLElement; binder: HTMLElement | null };
   private rows: EngineRow[];
   private ff = false;
 
@@ -74,7 +117,7 @@ export class Engine {
     this.n = {
       app: root, scene: $('.scene', root), cam: $('.cam', root), hint: $('.hint', root), label: $('.label', root), tray: $('.tray', root), shardsBox: $('.shards', root), shardN: $('.shard-n', root), pill: $('.pill', root),
       rays: $('.rays', root), tint: $('.r-tint', root), dim: $('.r-dim', root), flashN: $('.flash', root), takeover: $('.takeover', root), toName: $('.to-name', root), toast: $('.toast', root),
-      far: $('.r-far', root), spot: $('.r-spot', root), ffBtn: $('.ff', root), allBtn: $('.ghost', root), binder: root.querySelector('[data-v7-binder]'),
+      far: $('.r-far', root), spot: $('.r-spot', root), slit: $('.slit', root), live: $('.live', root), ffBtn: $('.ff', root), allBtn: $('.ghost', root), binder: root.querySelector('[data-v7-binder]'),
     };
     this.layout();
     this.bind();
@@ -97,6 +140,7 @@ export class Engine {
 
   destroy(): void {
     this.dead = true;
+    this.dropPack();
     cancelAnimationFrame(this.raf);
     this.offs.forEach((f) => f());
     this.core.reset();
@@ -127,14 +171,17 @@ export class Engine {
     mq?.addEventListener?.('change', onMq);
     this.offs.push(() => mq?.removeEventListener?.('change', onMq));
     this.n.app.classList.toggle('v7-rm', this.rm);
+    // The two buttons belong to React and outlive this engine: their listeners leave with it (development mounts the opening twice, and a stopped engine
+    // that still heard "Reveal all" built a second last screen).
+    const tap = (n: HTMLElement, t: string, f: (e: Event) => void): void => { n.addEventListener(t, f); this.offs.push(() => n.removeEventListener(t, f)); };
     const ff = this.n.ffBtn;
     const ffOn = (e: Event): void => { e.preventDefault(); try { ff.setPointerCapture((e as PointerEvent).pointerId); } catch { /* ignore */ } this.setFF(true); };
     const ffOff = (): void => this.setFF(false);
-    ff.addEventListener('pointerdown', ffOn);
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => ff.addEventListener(t, ffOff));
-    ff.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setFF(true); } });
-    ff.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') this.setFF(false); });
-    this.n.allBtn.addEventListener('click', () => this.revealAll());
+    tap(ff, 'pointerdown', ffOn);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => tap(ff, t, ffOff));
+    tap(ff, 'keydown', (ev) => { const e = ev as KeyboardEvent; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setFF(true); } });
+    tap(ff, 'keyup', (ev) => { const e = ev as KeyboardEvent; if (e.key === 'Enter' || e.key === ' ') this.setFF(false); });
+    tap(this.n.allBtn, 'click', () => this.revealAll());
   }
 
   setFF(on: boolean): void {
@@ -159,6 +206,7 @@ export class Engine {
     this.last = nowT;
     const sdt = this.core.frame(dt);
     this.holdStep(sdt);
+    this.updateMasks();
     this.ffStep();
     const red = this.rm;
     const T = this.tilt;
@@ -175,25 +223,37 @@ export class Engine {
     const G = this.G;
     if (R.float && G.packLive) {
       const t = this.core.t;
-      const fy = red ? 0 : Math.sin(t * 0.00131) * 6;
-      const fr = red ? 0 : Math.sin(t * 0.00103) * 0.7;
-      const fs = red ? 1 : 1 + Math.sin(t * 0.00131 + 1.57) * 0.006;
       const calm = G.phase === 'opening' ? 0 : 1;
-      R.float.style.transform = `translate3d(0,${fy.toFixed(2)}px,0) rotate(${fr.toFixed(2)}deg) scale(${fs.toFixed(4)})`;
-      R.obj.style.transform = `rotateX(${(-ty * 12 * calm).toFixed(2)}deg) rotateY(${(tx * 16 * calm).toFixed(2)}deg)`;
-      for (const f of (R.foils as (HTMLElement | null)[])) { if (!f) continue; f.style.setProperty('--fx', `${(tx * 14).toFixed(1)}%`); f.style.setProperty('--fy', `${(ty * 10).toFixed(1)}%`); f.style.setProperty('--gx', `${(tx * 26).toFixed(1)}%`); f.style.setProperty('--gy', `${(ty * 20).toFixed(1)}%`); }
-      R.shadow.style.transform = `scale(${(1 + fy * 0.012).toFixed(3)})`; R.shadow.style.opacity = (0.85 + fy * 0.02).toFixed(2);
-      R.refl.style.transform = `translate3d(0,${(-fy * 2).toFixed(1)}px,0)`;
+      if (this.p3) { this.p3.pose(-ty * 12, tx * 16, t / 1000, calm, red); this.p3.light(tx, ty); }
     }
     const card = G.dragCard ? null : G.phase === 'reveal' && G.shown ? G.topCard : G.phase === 'summary' ? G.heldCard : null;
-    if (card && !red) {
-      card.style.setProperty('--rx', `${(-ty * 10).toFixed(2)}deg`); card.style.setProperty('--ry', `${(tx * 13).toFixed(2)}deg`);
-      card.style.setProperty('--fx', `${(tx * 16).toFixed(1)}%`); card.style.setProperty('--fy', `${(ty * 12).toFixed(1)}%`);
-      card.style.setProperty('--gx', `${(tx * 28).toFixed(1)}%`); card.style.setProperty('--gy', `${(ty * 22).toFixed(1)}%`); card.style.setProperty('--go', '1');
-    }
+    // The one light of a card (card-light.ts). Never write --fx or --fy here: on a card they are the place of the face in the photo.
+    if (card && !red) setLight(card, tx * 0.9, ty * 0.9, 1);
     this.fx.tick(sdt / 1000, tx, ty);
     if (++this.janitor % 20 === 0) for (const n of [this.n.rays, this.n.takeover]) if (n.classList.contains('v7-on') && !n.getAnimations().some((a) => a.playState === 'running') && +getComputedStyle(n).opacity < 0.01) n.classList.remove('v7-on');
     this.raf = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  /** Keep-out: the rect of every face on screen (the top card with its lift, tremble and drag, the tray, the summary, the Open 5 grid), minus a thin frame band; for a Full Art also the column above the card (the typed name). The particle canvas erases them every frame. */
+  private updateMasks(): void {
+    const G = this.G;
+    const out: { x: number; y: number; w: number; h: number }[] = [];
+    const add = (n: Element | null | undefined, inset = 0.03, above = false): void => {
+      if (!n) return;
+      const b = n.getBoundingClientRect();
+      if (!b.width) return;
+      const ins = b.width * inset;
+      out.push({ x: b.left + ins - 1, y: b.top + ins - 1, w: b.width - 2 * ins + 2, h: b.height - 2 * ins + 2 });
+      if (above) out.push({ x: b.left, y: 0, w: b.width, h: Math.max(0, b.top + ins) });
+    };
+    if (G.phase === 'reveal' || G.phase === 'leaving' || G.phase === 'pano') {
+      const rc = this.rcOf(G.idx);
+      add(rc?.querySelector('.v7-rc-lift'), 0.03, this.rows[G.idx]?.r === 'L');
+      for (const s of Array.from(this.n.tray.children)) if (s.firstElementChild) add(s, 0);
+    } else if (G.phase === 'summary' || G.phase === 'leaving-sum') {
+      this.n.app.querySelectorAll('.v7-sc, .v7-mc').forEach((e) => add(e, 0.03));
+    } else if (G.phase === 'mdeal') this.n.app.querySelectorAll('.v7-mc').forEach((e) => add(e, 0.03));
+    this.fx.masks = out;
   }
 
   /* ------------------------------------------------------------------ start and reset */
@@ -212,6 +272,7 @@ export class Engine {
     [$('.hud', n.app), $('.ctrls', n.app), n.tray, n.hint, n.label].forEach((x) => { x.style.opacity = '1'; x.style.pointerEvents = ''; });
     n.ffBtn.hidden = false; n.allBtn.hidden = false;
     n.cam.style.transform = '';
+    this.dropPack();
     Object.keys(this.R).forEach((k) => delete this.R[k]);
     Object.assign(G, { packLive: false, dragCard: null, queued: false, shown: false, topCard: null, heldCard: null, holding: null, auto: false });
     n.app.style.setProperty('--tone', '255,118,182');
@@ -222,6 +283,7 @@ export class Engine {
     const G = this.G;
     G.idx = 0; G.tearP = 0; G.dir = 1;
     G.warn = warnOf(this.rows.map((r) => r.r));
+    G.tells = tellsOf(this.rows.map((r) => r.r), this.o.golden);
     G.shards = 0; G.shardShown = 0; this.setShardN(0);
     if (this.o.multi) this.setupMulti(drop); else this.setupPack(drop);
   }
@@ -235,28 +297,22 @@ export class Engine {
     const z = el('div', `packzone${w ? ' warn' : ''}`);
     z.tabIndex = 0; z.setAttribute('role', 'button');
     z.setAttribute('aria-label', 'Open the pack. Swipe across the top, press and hold, or press Enter.');
-    z.style.setProperty('--lc', LC[w ?? 'none']);
+    z.style.setProperty('--lc', MOUTH_LIGHT[G.tells.light]);
     z.style.setProperty('--tearY', `${TEAR_V7.lineY}%`);
     const title = this.o.golden ? 'GOLDEN PACK' : this.o.title;
-    const face = (extra = ''): string => faceHTML(title, extra);
-    const NS = TEAR_V7.strips;
-    let strips = '';
-    for (let i = 0; i < NS; i++) strips += `<div class="v7-pk-strip" style="left:calc(${i} * var(--packW) / ${NS});width:calc(var(--packW) / ${NS} + ${i < NS - 1 ? 0.6 : 0}px);height:calc(var(--packH) * ${SH / 100});clip-path:${polyStrip()}">${face(`style="width:var(--packW);height:var(--packH);left:calc(${-i} * var(--packW) / ${NS})"`)}</div>`;
-    let em = '';
-    for (let i = 0; i < 5; i++) em += `<div style="transform:translate(${(i - 2) * 0.8}px,${-i * 1.6}px)">${backHTML()}</div>`;
-    z.innerHTML = `<i class="v7-halo"></i><i class="v7-bloom"></i><i class="v7-pk-shadow"></i><div class="v7-pk-refl">${face()}</div>`
-      + `<div class="v7-pk-float"><div class="v7-pk-obj"><div class="v7-pk-backf"></div><div class="v7-pk-inner"></div><div class="v7-emerge">${em}</div><i class="v7-pk-edge v7-l"></i><i class="v7-pk-edge v7-r"></i>`
-      + `<div class="v7-pk-front"><i class="v7-pk-glow"></i><div class="v7-pk-whole" style="clip-path:${polyWhole()}">${face()}</div><div class="v7-pk-body" style="clip-path:${polyBody()};display:none">${face()}</div>`
-      + `<div class="v7-pk-strips">${strips}</div><div class="v7-perf"><i></i></div><i class="v7-tearfront"></i></div></div><i class="v7-mouth"></i></div>`
+    const W = this.L.packW;
+    const hostH = Math.round(W / 0.6);
+    z.innerHTML = `<i class="v7-halo"></i><div class="v7-p3" style="left:0;top:${Math.round((this.L.packH - hostH) / 2)}px;width:${W}px;height:${hostH}px"></div>`
       + `<div class="v7-holdring">${Array.from({ length: 20 }, (_, k) => `<i style="transform:rotate(${k * 18}deg) translateY(-28px)"></i>`).join('')}</div>`;
+    this.mountPack3D(z, W, title);
     this.n.scene.appendChild(z);
-    Object.assign(this.R, { zone: z, float: $('.pk-float', z), obj: $('.pk-obj', z), front: $('.pk-front', z), whole: $('.pk-whole', z), body: $('.pk-body', z), stripsBox: $('.pk-strips', z), strips: $$('.pk-strip', z), tearfront: $('.tearfront', z), mouth: $('.mouth', z), bloom: $('.bloom', z), emerge: $('.emerge', z), shadow: $('.pk-shadow', z), refl: $('.pk-refl', z), ring: $('.holdring', z), halo: $('.halo', z) });
+    Object.assign(this.R, { zone: z, float: z.querySelector('.v7-p3'), front: z.querySelector('.v7-p3'), shadow: el('div'), refl: el('div'), ring: $('.holdring', z), halo: $('.halo', z) });
     this.R.ringDots = $$('.holdring i', z);
-    this.R.foils = [z.querySelector('.v7-pk-whole > .v7-pf'), z.querySelector('.v7-pk-body > .v7-pf')];
+    this.R.foils = [];
     this.buildTray();
     G.packLive = true;
     this.bindPack(z);
-    this.setHint(packHint(this.isTouch(), this.o.golden));
+    this.setHint(w ? `<b>${LEAK_HINT}</b> · ${this.isTouch() ? 'swipe' : 'drag across'} the top to open` : packHint(this.isTouch(), this.o.golden));
     if (w) this.buzz(VIBE_V7.warn);
     if (this.rm) { this.fade(z, 1, RM_FADE); return; }
     if (drop) {
@@ -265,6 +321,38 @@ export class Engine {
     } else {
       this.anim(z, [{ transform: 'translate3d(0,40px,0) scale(.92)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 760, easing: spring(0.55) });
     }
+  }
+  /** Draws the printed pack into the host of the zone. The handle arrives at commit; every use is guarded until then. */
+  private mountPack3D(z: HTMLElement, w: number, _title: string): void {
+    const host = z.querySelector<HTMLElement>('.v7-p3');
+    if (!host) return;
+    const root = createRoot(host);
+    this.p3root = root;
+    root.render(createElement(Pack3D, { kind: this.o.golden ? 'golden' : 'regular', w, theme: this.o.inks ?? null, lot: this.o.lot ?? 'A', floor: true, ref: (h: Pack3DHandle | null) => { this.p3 = h; if (h) this.fillEmerge(h); } }));
+  }
+  private fillEmerge(h: Pack3DHandle): void {
+    const em = h.el.querySelector<HTMLElement>('.kp-emerge');
+    if (!em) return;
+    em.style.setProperty('--cardW', `${Math.round(h.w * 0.84)}px`);
+    let s = '';
+    for (let i = 0; i < 5; i++) s += `<div class="v7-eb" style="transform:translate(${(i - 2) * 0.8}px,${-i * 1.6}px)">${backHTML()}</div>`;
+    em.innerHTML = s;
+  }
+  private emergeNode(): HTMLElement | null { return this.p3?.el.querySelector<HTMLElement>('.kp-emerge') ?? null; }
+  private dropPack(): void {
+    const r = this.p3root;
+    this.p3 = null; this.p3root = null;
+    if (r) setTimeout(() => r.unmount(), 0);
+  }
+  /** Steps `f` from 0 to 1 over `ms` of the scaled clock. */
+  private ramp(ms: number, f: (k: number) => void): void {
+    const core = this.core;
+    let a = 0;
+    const o = {
+      step: (dt: number): void => { a += dt * 1000; const k = Math.min(1, a / ms); f(k); if (k >= 1) core.sims.delete(o); },
+      end: (): void => { core.sims.delete(o); f(1); },
+    };
+    core.sims.add(o);
   }
   private buildTray(): void { this.n.tray.innerHTML = this.rows.map(() => '<div class="v7-slot"></div>').join(''); this.n.tray.style.opacity = '1'; }
 
@@ -325,9 +413,7 @@ export class Engine {
     const R = this.R;
     if (R.zone.classList.contains('v7-torn')) return;
     R.zone.classList.add('v7-torn');
-    R.body.style.display = '';
     if (R.halo) this.fade(R.halo, 0, 300);
-    if (this.rm) (R.strips as HTMLElement[]).forEach((s) => { s.style.transform = ''; });
   }
   private setTear(p: number): void {
     const G = this.G;
@@ -336,13 +422,10 @@ export class Engine {
     const prev = G.tearP;
     G.tearP = p;
     if (this.rm) return;
-    const NS = TEAR_V7.strips;
-    (R.strips as HTMLElement[]).forEach((s, i) => { const k = G.dir > 0 ? i : NS - 1 - i; s.style.transform = stripPose(p, k, G.dir, L.packH); });
     const x = (G.dir > 0 ? p : 1 - p) * L.packW;
-    R.tearfront.style.transform = `translate3d(${x}px,0,0) scale(${0.8 + Math.random() * 0.5})`;
-    R.tearfront.style.opacity = p > 0 && p < 1 ? '1' : '0';
+    this.p3?.setTear(p, G.dir);
     const r = (R.front as HTMLElement).getBoundingClientRect();
-    this.fx.burst(r.left + x * (r.width / L.packW), r.top + r.height * (TEAR_V7.lineY / 100), { n: tearSparks(p - prev), colors: TEARCOL[G.warn ?? 'none'], speed: 240, angle: -Math.PI / 2 - G.dir * 0.5, spread: 1.1, g: 700, size: 2.2, life: 0.55 });
+    this.fx.burst(r.left + x * (r.width / L.packW), r.top + r.height * (TEAR_V7.lineY / 100), { n: tearSparks(p - prev), colors: TEARCOL[G.warn === 'L' ? 'UR' : G.warn ?? 'none'], speed: 240, angle: -Math.PI / 2 - G.dir * 0.5, spread: 1.1, g: 700, size: 2.2, life: 0.55 });
     if (Math.floor(p * 8) > Math.floor(prev * 8)) this.buzz(VIBE_V7.tearTick);
   }
   private startHold(x: number, y: number): void {
@@ -395,41 +478,49 @@ export class Engine {
     const L = this.L;
     if (G.phase === 'opening' || G.phase === 'reveal') return;
     G.phase = 'opening'; G.auto = false; G.holding = null;
+    this.setHint('');
     this.snd.tearStop(); this.snd.pop(); this.buzz(VIBE_V7.tear);
     const tok = G.token;
     const w = G.warn;
-    R.tearfront.style.opacity = '0';
+    this.p3?.setTear(1, G.dir);
     if (this.rm) {
-      this.fade(R.stripsBox, 0, RM_FADE); this.fade(R.float, 0, RM_FADE); this.fade(R.shadow, 0, RM_FADE); this.fade(R.refl, 0, RM_FADE);
+      this.fade(R.float, 0, RM_FADE);
       this.core.at(RM_FADE, () => { if (tok === G.token) this.buildPile(true); });
       return;
     }
-    const fl = R.stripsBox as HTMLElement;
     const dir = G.dir;
-    fl.style.transformOrigin = '50% 8%';
-    const F = { x: 0, y: 0, vx: dir * rnd(200, 280), vy: -rnd(560, 680), r: 0, vr: dir * rnd(260, 420), age: 0 };
     const core = this.core;
     const flap = {
-      step: (dt: number): void => { F.age += dt; F.vy += 2300 * dt; F.x += F.vx * dt; F.y += F.vy * dt; F.r += F.vr * dt; fl.style.transform = `translate3d(${F.x}px,${F.y}px,30px) rotate(${F.r}deg) rotateX(${Math.min(60, F.age * 160)}deg)`; fl.style.opacity = String(clamp(1 - (F.age - 0.32) / 0.35, 0, 1)); if (F.age > 0.75) flap.end(); },
-      end: (): void => { core.sims.delete(flap); fl.style.opacity = '0'; },
+      age: 0,
+      step: (dt: number): void => { flap.age += dt; this.p3?.flap(flap.age, dir, 1); if (flap.age > 0.75) flap.end(); },
+      end: (): void => { core.sims.delete(flap); this.p3?.flap(0.75, dir, 1); },
     };
     core.sims.add(flap);
-    this.anim(R.mouth, [{ transform: 'scaleY(.15)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.28 }, { transform: 'scaleY(1.08)', opacity: 0 }], { duration: 1250, easing: EXPO_OUT });
-    this.anim(R.bloom, [{ transform: 'scale(.25)', opacity: 0.95 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 950, easing: EXPO_OUT });
+    this.ramp(1250, (k) => this.p3?.mouth(k < 0.28 ? k / 0.28 : Math.max(0, 1 - (k - 0.28) / 0.72)));
+    this.ramp(950, (k) => this.p3?.bloom(0.95 * (1 - k)));
     const rays = this.n.rays;
     const rr = (R.zone as HTMLElement).getBoundingClientRect();
-    this.setRays(`rays on${w === 'L' ? ' prism' : w === 'UR' ? '' : ' white'}`, rr.top + rr.height * 0.12);
+    // The light of the mouth is warm for a Gold and a Full Art; a Full Art turns prismatic PRISM_AT_MS later (a tell never goes above the contents).
+    this.setRays(`rays on${w ? '' : ' white'}`, rr.top + rr.height * 0.12);
     this.anim(rays, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: w ? 0.95 : 0.45, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: w ? 1500 : 1000, easing: EASE });
     if (w === 'UR') this.anim(this.n.tint, [{ opacity: 0 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0 }], { duration: 1500, easing: EASE });
     const mx = rr.left + rr.width / 2;
     const my = rr.top + rr.height * (TEAR_V7.lineY / 100);
-    this.fx.burst(mx, my, { n: w ? 46 : 32, colors: TEARCOL[w ?? 'none'], speed: w ? 560 : 440, angle: -Math.PI / 2, spread: 0.9, g: 420, size: w ? 2.8 : 2.4, life: 1.2, jx: rr.width * 0.3 });
-    if (w === 'L') this.fx.burst(mx, my, { n: 24, colors: RCOL.L, speed: 380, angle: -Math.PI / 2, spread: 1.4, g: 260, size: 3.2, type: 'glint', life: 1.3, jx: rr.width * 0.4 });
+    this.fx.burst(mx, my, { n: w ? 46 : 32, colors: TEARCOL[w === 'L' ? 'UR' : w ?? 'none'], speed: w ? 560 : 440, angle: -Math.PI / 2, spread: 0.9, g: 420, size: w ? 2.8 : 2.4, life: 1.2, jx: rr.width * 0.3 });
+    if (G.tells.prismAtMs !== null) {
+      this.core.at(G.tells.prismAtMs, () => {
+        if (tok !== G.token) return;
+        this.setRays('rays on prism', rr.top + rr.height * 0.12);
+        this.anim(this.n.rays, [{ opacity: 0.5, transform: 'scale(.8)' }, { opacity: 0.75, transform: 'none' }], { duration: 1400, easing: EASE });
+        this.fx.burst(mx, my, { n: 26, colors: RCOL.L, speed: 380, angle: -Math.PI / 2, spread: 1.4, g: 260, size: 3.2, type: 'glint', life: 1.3, jx: rr.width * 0.4 });
+        this.snd.tone(1568, 0, 0.5, 'triangle', 0.05, 0.5); this.snd.tone(2093, 0.1, 0.6, 'triangle', 0.04, 0.6); this.snd.tone(2637, 0.2, 0.8, 'triangle', 0.04, 0.7);
+      });
+    }
     if (w) { this.snd.tone(w === 'L' ? 1568 : 1318.5, 0.05, 0.6, 'triangle', 0.05, 0.6); this.snd.tone(w === 'L' ? 2093 : 1760, 0.12, 0.8, 'triangle', 0.04, 0.7); }
     this.shake(w ? 5 : 3.5, 220);
     if (w) this.buzz(VIBE_V7.warnTear);
     R.zone.classList.add('v7-open');
-    this.core.at(120, () => { if (tok !== G.token) return; this.snd.whoosh(0.8); this.anim(R.emerge, [{ transform: 'translateZ(0) translateY(0)' }, { transform: `translateZ(0) translateY(${-L.packH * 0.6}px)` }], { duration: 620, easing: spring(0.62) }); });
+    this.core.at(120, () => { if (tok !== G.token) return; this.snd.whoosh(0.8); const em = this.emergeNode(); if (em) { em.style.opacity = '1'; this.anim(em, [{ transform: 'translateZ(0) translateY(0)' }, { transform: `translateZ(0) translateY(${-L.packH * 0.6}px)` }], { duration: 620, easing: spring(0.62) }); } });
     this.core.at(560, () => { if (tok === G.token) this.buildPile(false); });
   }
   private shake(amp: number, ms: number): void {
@@ -455,6 +546,7 @@ export class Engine {
       rc.dataset.i = String(i);
       rc.style.zIndex = String(10 - i);
       rc.style.transform = stackPose(i);
+      if (RI(c.r) >= 2) rc.classList.add('v7-foiled');
       rc.innerHTML = `<div class="v7-rc-lift"><i class="v7-rc-aura"></i><i class="v7-rc-ring"></i><i class="v7-rc-glow"></i><div class="v7-rc-flip"><div class="v7-side v7-back">${backHTML()}</div><div class="v7-side v7-front">${cardHTML(c.card, c.wished)}<span class="v7-stamp">NEW</span></div></div></div>`;
       pile.appendChild(rc);
     });
@@ -464,22 +556,29 @@ export class Engine {
     if (reduced || this.rm) {
       pile.style.opacity = '0'; this.fade(pile, 1, RM_FADE);
       if (R.zone) this.fade(R.zone, 0, RM_FADE);
-      this.core.at(RM_FADE + 20, () => { if (tok === G.token) { if (R.zone) R.zone.remove(); this.startCard(0); } });
+      this.core.at(RM_FADE + 20, () => { if (tok === G.token) { if (R.zone) R.zone.remove(); this.whenReady(pile, () => this.startCard(0)); } });
       return;
     }
-    const src = (R.emerge.lastElementChild as HTMLElement).getBoundingClientRect();
+    const emn = this.emergeNode();
+    const src = ((emn?.lastElementChild ?? this.R.float) as HTMLElement).getBoundingClientRect();
     const dst = pile.getBoundingClientRect();
     const sx = src.left + src.width / 2 - (dst.left + dst.width / 2);
     const sy = src.top + src.height / 2 - (dst.top + dst.height / 2);
     const s = src.width / dst.width;
-    R.emerge.style.opacity = '0';
+    if (emn) emn.style.opacity = '0';
     this.anim(pile, [{ transform: `translate3d(${sx}px,${sy}px,0) scale(${s})` }, { transform: 'none' }], { duration: 640, easing: spring(0.58) });
     G.packLive = false;
     this.anim(R.float, [{ transform: R.float.style.transform || 'none', opacity: 1, easing: EXPO_IN }, { transform: `translate3d(${G.dir * 14}px,${L.vh * 0.55}px,0) rotate(${G.dir * 9}deg) rotateX(-38deg) scale(.88)`, opacity: 0 }], { duration: 640 });
     this.fade(R.shadow, 0, 300); this.fade(R.refl, 0, 260);
     this.snd.whoosh(0.5, 0.05);
     this.core.at(660, () => { if (tok === G.token && R.zone) { R.zone.remove(); R.zone = null; } });
-    this.core.at(560, () => { if (tok === G.token) this.startCard(0); });
+    this.core.at(560, () => { if (tok === G.token) this.whenReady(pile, () => this.startCard(0)); });
+  }
+
+  /** Every card of the pack is prepared (photos decoded, Era two-ink made) before the first one turns; the wait is capped, so a slow photo never holds the reveal. */
+  private whenReady(pile: HTMLElement, go: () => void): void {
+    const tok = this.G.token;
+    void cardsReady(pile, 2500).then(() => { if (tok === this.G.token) go(); }, () => { if (tok === this.G.token) go(); });
   }
 
   /* ------------------------------------------------------------------ each card: the edition sets its moment */
@@ -498,10 +597,15 @@ export class Engine {
     const glow = $('.rc-glow', rc);
     const aura = $('.rc-aura', rc);
     const card = rc.querySelector('.v7-front .card') as HTMLElement;
-    if (G.topCard) G.topCard.classList.remove('v7-live');
-    G.topCard = card; card.classList.add('v7-live');
+    if (G.topCard) G.topCard.classList.remove('v7-live', 'kb-live', 'kb-lit', 'kb-blend');
+    // Only the one foreground card moves: it alone gets the live hints (will-change, and the Holo blend with its alpha fallback in the face css).
+    G.topCard = card; card.classList.add('v7-live', 'kb-live', 'kb-lit');
+    if (c.r === 'R') card.classList.add('kb-blend');
+    // Lit while the card is still face down, so the first raster of its light never lands on the reveal.
+    if (!this.rm) setLight(card, 0, 0, 1);
     rc.classList.add('v7-top');
     this.n.app.style.setProperty('--tone', TONE[c.r]);
+    this.n.tint.style.setProperty('--tc', TONE[c.r]);
     rc.style.setProperty('--gc', ri >= 5 ? '#FFFFFF' : ri >= 4 ? '#FFD36B' : '#D9B8FF');
     rc.style.setProperty('--gc2', GLOW[c.r]);
     this.setHint(`<span class="v7-sr">Card ${i + 1} of ${this.rows.length}</span>`);
@@ -525,6 +629,7 @@ export class Engine {
     }
     if (ri === 2) this.anim(lift, [{ transform: 'none' }, { transform: 'translate3d(0,-6px,0) scale(1.015)' }], { duration: T.charge, easing: EXPO_OUT });
     if (ri === 3) {
+      this.setTone('SR', 0.55);
       this.setHint(chargeHint(c.r));
       this.anim(glow, [{ opacity: 0 }, { opacity: 1 }], { duration: T.charge, easing: EASE });
       this.anim(lift, [{ transform: 'none' }, { transform: 'translate3d(0,-8px,0) rotate(-1.6deg) scale(1.03)', offset: 0.45 }, { transform: 'translate3d(0,-10px,0) rotate(1.2deg) scale(1.04)', offset: 0.75 }, { transform: 'translate3d(0,-10px,0) scale(1.04)' }], { duration: T.charge, easing: INOUT });
@@ -561,19 +666,29 @@ export class Engine {
         this.fade(glow, 0, T.flip * 0.6, T.flip * 0.4);
       }
       if (ri === 4) {
-        this.anim(flip, GOLD_FLIP.map((f) => ({ ...f })) as Keyframe[], { duration: T.flip });
+        this.anim(flip, flipFrames(c.r), { duration: T.flip });
         this.anim(lift, [{ transform: 'translate3d(0,-6px,0) scale(1.03)' }, { transform: 'translate3d(0,-18px,0) scale(1.13)', offset: 0.6, easing: spring(0.5) }, { transform: 'none' }], { duration: T.flip + 200 });
         this.fade(glow, 0, 400, T.flip * 0.6);
       }
       if (ri === 5) {
         const S = takeoverScale(this.L);
-        this.anim(flip, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }], { duration: T.flip, easing: spring(sp) });
+        this.anim(flip, flipFrames(c.r), { duration: T.flip });
         this.anim(lift, [{ transform: 'translate3d(0,-6px,0) scale(1.03)' }, { transform: `translate3d(0,${S.dy}px,0) scale(${S.s})` }], { duration: T.flip + 200, easing: spring(0.55) });
         this.fade(glow, 0, 300, T.flip * 0.4);
       }
     });
+    const edgeAt = edgeLightMs(c.r);
+    if (edgeAt !== null) this.core.at(edgeAt, () => { if (ok()) this.slit(c.r); });
     this.core.at(hitAt(c.r), () => { if (ok()) this.hitFx(i, rc, card); });
+    this.core.at(hitAt(c.r) + AFTER_HIT[c.r].line, () => { if (ok()) this.showLine(i); });
     this.core.at(T.charge + T.flip, () => { if (ok()) this.afterFlip(i, false); });
+  }
+  /** The light that flares from the edge of a Gold or Full Art card as it passes edge-on (a vertical slit that widens, then goes). */
+  private slit(r: Rarity): void {
+    if (this.rm) return;
+    const s = this.n.slit;
+    s.style.setProperty('--sc', TONE[r]);
+    this.anim(s, [{ opacity: 0, transform: 'translate3d(-50%,-50%,0) scaleX(1) scaleY(.9)' }, { opacity: 1, transform: 'translate3d(-50%,-50%,0) scaleX(5) scaleY(1.1)', offset: 0.45 }, { opacity: 0, transform: 'translate3d(-50%,-50%,0) scaleX(26) scaleY(1.25)' }], { duration: 420, easing: EXPO_OUT });
   }
   private sweepCard(card: HTMLElement | null, ms: number, delay = 0, gold = false): void {
     const s = card?.querySelector('.v7-sweep') as HTMLElement | null;
@@ -585,41 +700,60 @@ export class Engine {
     const c = this.rows[i]!;
     const ri = RI(c.r);
     const L = this.L;
-    const r = (this.R.pile as HTMLElement).getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
+    const lb = $('.rc-lift', rc).getBoundingClientRect();
+    // Every burst is born on the edge of the card or outside it, never on the face (the keep-out mask is the guarantee, this is the rule).
+    const R = { x: lb.left, y: lb.top, w: lb.width, h: lb.height };
+    const x = lb.left + lb.width / 2;
     const fx = this.fx;
     this.snd.sparkle(ri);
     this.buzz(VIBE_V7[c.r]);
-    if (ri === 0) fx.burst(x, y, { n: 6, colors: RCOL.C, speed: 160, size: 1.8, g: 80, life: 0.7, jx: r.width * 0.4, jy: r.height * 0.4 });
+    this.setTone(c.r, ri < 3 ? (ri === 0 ? 0.25 : 0.4) : null);
+    this.say(announce(c.r, c.card.name, c.group || null, { isNew: c.isNew, copy: c.copy, first: this.info(i).first, demo: this.o.demo }));
+    if (ri === 0) fx.burst(x, R.y + R.h + 8, { n: 6, colors: RCOL.C, speed: 160, size: 1.8, g: 80, life: 0.7, jx: R.w * 0.4, angle: Math.PI / 2, spread: 0.6 });
     if (ri === 1) {
-      fx.burst(x, r.top + r.height * 0.15, { n: 14, colors: RCOL.U, speed: 260, angle: Math.PI / 2, spread: 1.2, g: 120, size: 2.3, life: 0.9, jx: r.width * 0.4 });
-      this.anim(card.querySelector('.v7-beams'), [{ transform: 'rotate(-14deg) scaleY(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: spring(0.55) });
+      fx.burstRect(R, 14, { colors: RCOL.U, speed: 170, g: 300, size: 2.3, life: 0.9 });
+      this.anim(card.querySelector('.v7-beams'), [{ transform: 'rotate(-30deg) scaleY(.6)', opacity: 0 }, { transform: 'rotate(-14deg) scaleY(1)', opacity: 0.9, offset: 0.4 }, { transform: 'rotate(-8deg) scaleY(1)', opacity: 0 }], { duration: 900, easing: EXPO_OUT });
     }
-    if (ri === 2) { fx.burst(x, y, { n: 24, colors: RCOL.R.concat(['#FF8DB8', '#FFF1A0']), speed: 300, type: 'glint', size: 2.4, g: 40, life: 1, jx: r.width * 0.45, jy: r.height * 0.45 }); this.sweepCard(card, 820); }
+    if (ri === 2) { fx.glintsRing(R, 22, { colors: RCOL.R.concat(['#FF8DB8', '#FFF1A0']), pad: 26 }); this.sweepCard(card, SWEEP.R ?? 760); }
     if (ri === 3) {
-      fx.burst(x, y, { n: 40, colors: RCOL.SR, speed: 420, size: 2.6, g: 160, life: 1.1 });
-      this.anim($('.rc-ring', rc), [{ transform: 'scale(.55)', opacity: 0.95 }, { transform: 'scale(1.75)', opacity: 0 }], { duration: 760, easing: EXPO_OUT });
+      fx.burstRect(R, 36, { colors: RCOL.SR, speed: 380, size: 2.6, g: 200, life: 1.1 });
+      this.anim($('.rc-ring', rc), [{ transform: 'scale(.55)', opacity: 0.9 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: 760, easing: EXPO_OUT });
       this.anim($('.rc-aura', rc), [{ opacity: 0.9, transform: 'scale(.8)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 900, easing: EXPO_OUT });
-      this.sweepCard(card, 760, 120);
+      this.sweepCard(card, SWEEP.SR ?? 820, 120);
     }
     if (ri === 4) {
-      fx.slow = 1; this.flash(0.42, 360); this.shake(5, 260);
-      fx.burst(x, y, { n: 60, colors: RCOL.UR, speed: 620, size: 3, g: 220, life: 1.3 });
-      fx.burst(x, y, { n: 30, colors: RCOL.UR, speed: 260, size: 3, type: 'glint', g: 30, life: 1.5, jx: r.width * 0.3, jy: r.height * 0.3 });
+      fx.slow = 1; this.flash(0.8, 420); this.shake(5, 260);
+      fx.burstRect(R, 60, { colors: RCOL.UR, speed: 560, size: 3, g: 260, life: 1.3 });
+      fx.glintsRing(R, 30, { colors: RCOL.UR, pad: 50, life: 1.4 });
       this.setRays('rays on', L.cy);
-      this.anim(this.n.rays, [{ opacity: 0, transform: 'scale(.5) rotate(-20deg)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EXPO_OUT });
+      this.anim(this.n.rays, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 0.85, transform: 'none' }], { duration: 700, easing: EXPO_OUT });
       this.anim($('.rc-aura', rc), [{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0.6, transform: 'scale(1.15)' }], { duration: 600, easing: EXPO_OUT });
+      this.anim(this.n.cam, [{ transform: 'translate3d(0,10px,0) scale(1.05)' }, { transform: 'none' }], { duration: 1100, easing: INOUT });
+      this.fade(this.n.dim, 0.32, 900);
       this.snd.fanfare(4);
     }
     if (ri === 5) {
-      this.flash(0.7, 520); this.shake(7, 320);
+      this.flash(1, 560); this.shake(7, 320);
       this.snd.boom(); this.snd.fanfare(5);
-      fx.burst(x, y, { n: 70, colors: RCOL.L, speed: 700, size: 3, g: 200, life: 1.4 });
-      this.later(() => fx.burst(x, y, { n: 50, colors: RCOL.L, speed: 520, size: 4, type: 'confetti', g: 260, life: 2 }), 160);
+      fx.burstRect(R, 56, { colors: RCOL.L, speed: 600, size: 3, g: 200, life: 1.4 });
+      this.later(() => this.cannons(), 140);
       this.takeoverIn(c, false);
     }
   }
+  /** The confetti cannons of a Full Art: from the two bottom corners, nearly vertical, so the paper stays below and beside the card. */
+  private cannons(): void {
+    if (this.rm) return;
+    const L = this.L;
+    this.snd.cannon(); this.buzz(VIBE_V7.cannon);
+    for (const sx of [14, L.vw - 14]) this.fx.burst(sx, L.vh - 10, { n: 44, colors: PAPER, speed: 980, angle: -Math.PI / 2 + (sx < L.vw / 2 ? 0.08 : -0.08), spread: 0.22, g: 620, size: 4, type: 'confetti', life: 2.4, drag: 1.2 });
+  }
+  private setTone(r: Rarity, o: number | null): void {
+    this.n.app.style.setProperty('--tone', TONE[r]);
+    this.n.tint.style.setProperty('--tc', TONE[r]);
+    if (o !== null) this.fade(this.n.tint, o, this.rm ? RM_FADE : 300);
+  }
+  private say(text: string): void { this.n.live.textContent = text; }
+  private info(i: number): LineInfo { return this.o.lineInfo?.(i) ?? { first: null, owned: [], exists: [] }; }
 
   /* Full Art: the screen takes the card's palette, prismatic rays turn, the name types in */
   private takeoverIn(c: EngineRow, reduced: boolean): void {
@@ -627,16 +761,15 @@ export class Engine {
     const nm = this.n.toName;
     to.classList.add('v7-on');
     to.style.setProperty('--ta', c.pal[0]); to.style.setProperty('--tb', c.pal[1]);
-    const odds = c.fullArtGuarantee ? FULL_ART_GUARANTEED : oddsChip(this.o.odds);
-    nm.innerHTML = `<div class="v7-nm">${[...c.card.name].map((ch) => `<span>${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</div><div class="v7-sub">${c.group ? `${c.group} · ` : ''}${LABEL.L}</div>${odds ? `<span class="v7-odds">${odds}</span>` : ''}`;
+    nm.style.setProperty('--tn', String(Math.max(1, c.card.name.length)));
+    nm.innerHTML = `<div class="v7-nm">${[...c.card.name].map((ch) => `<span>${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</div><div class="v7-sub">${c.group ? `${c.group} · ` : ''}${LABEL.L}</div>`;
     nm.style.opacity = '1';
     this.n.label.style.opacity = '0';
     const sub = $('.sub', nm);
-    const oddsN = nm.querySelector('.v7-odds') as HTMLElement | null;
     if (reduced) {
       this.fade(to, 1, RM_FADE); this.fade(this.n.dim, 0, RM_FADE);
       $$('.nm span', nm).forEach((s) => { s.style.opacity = '1'; });
-      this.fade(sub, 0.85, RM_FADE); if (oddsN) this.fade(oddsN, 1, RM_FADE);
+      this.fade(sub, 0.85, RM_FADE);
       this.dimChrome(0, RM_FADE);
       return;
     }
@@ -650,7 +783,6 @@ export class Engine {
     });
     const n = c.card.name.length;
     this.fade(sub, 0.85, 400, 380 + n * 70 + 120);
-    if (oddsN) this.anim(oddsN, [{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 380 + n * 70 + 260, easing: EASE });
   }
   private takeoverOut(): void {
     this.fade(this.n.takeover, 0, 420); this.fade(this.n.toName, 0, 260); this.fade(this.n.rays, 0, 420);
@@ -667,43 +799,70 @@ export class Engine {
     if (!rc) return;
     const card = rc.querySelector('.v7-front .card') as HTMLElement;
     if (!reduced) $('.back', rc).style.visibility = 'hidden';
-    const tags = cardTags(c, this.o.demo);
-    this.n.label.innerHTML = tags.map((t) => `<span class="v7-tag v7-${t.kind}">${t.kind.startsWith('t-') ? `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-${c.r}"/></svg>` : ''}${t.text}</span>`).join('');
-    $$('.tag', this.n.label).forEach((t, k) => (reduced ? this.fade(t, 1, RM_FADE) : this.anim(t, [{ opacity: 0, transform: 'translate3d(0,10px,0) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + k * 70, easing: spring(0.5) })));
-    if (ri === 5 && !reduced) this.n.label.style.opacity = '0';
-    if (ri === 4 && !reduced) this.sweepCard(card, 900, 60, true);
+    // The rarity line, the ladder and the copy line come after the hit (showLine, scheduled in startCard); under reduced motion they show at once.
+    if (reduced) this.showLine(i);
+    if (ri === 4 && !reduced) this.sweepCard(card, SWEEP.UR ?? 900, 300, true);
     // Wished: the ribbon slides on the card and a toast says the card left the wishlist (the server already removed it).
     if (c.wished && !this.o.demo) {
       const rb = card.querySelector('.v7-ribbon') as HTMLElement | null;
       if (rb) { if (reduced) this.fade(rb, 1, RM_FADE); else this.anim(rb, [{ opacity: 0, transform: 'translate3d(-60%,0,0)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 120, easing: spring(0.5) }); }
       this.later(() => { if (tok === G.token) this.toast(wishedToast(c.card.name, c.r)); }, reduced ? 0 : 200);
     }
+    // New is quieter than the rarity: a small tick chip below Holo (in the line), an ink stamp from Holo, always after the rarity line.
     if (c.isNew && !this.o.demo) {
-      const st = $('.stamp', rc);
-      const delay = reduced ? 0 : T.stamp;
-      if (reduced) this.fade(st, 1, RM_FADE);
+      const delay = reduced ? 0 : Math.max(0, hitAt(c.r) + AFTER_HIT[c.r].mark - (T.charge + T.flip));
+      if (ri < 2) { if (!reduced) this.core.at(delay, () => { if (tok === G.token && G.idx === i) this.snd.tick(); }); }
       else {
-        this.anim(st, [{ opacity: 0, transform: 'rotate(-26deg) scale(2.8)', easing: 'cubic-bezier(.55,0,.9,.45)' }, { opacity: 1, transform: 'rotate(-10deg) scale(.88)', offset: 0.6, easing: spring(0.45) }, { opacity: 1, transform: 'rotate(-12deg) scale(1)' }], { duration: 420, delay });
-        this.core.at(delay + 250, () => {
-          if (tok !== G.token || G.idx !== i) return;
-          this.snd.thump(); this.buzz(VIBE_V7.stamp);
-          if (ri < 5) this.anim($('.rc-lift', rc), [{ transform: 'translate3d(0,5px,0) scale(.982)' }, { transform: 'none' }], { duration: 320, easing: spring(0.4) });
-          const sr = st.getBoundingClientRect();
-          this.fx.burst(sr.left + sr.width / 2, sr.top + sr.height / 2, { n: 10, colors: ['#FFFFFF', '#FFD6EC', '#FF8DB8'], speed: 220, size: 2, g: 300, life: 0.5, jx: sr.width * 0.4 });
-        });
+        const st = $('.stamp', rc);
+        if (reduced) this.fade(st, 1, RM_FADE);
+        else {
+          this.anim(st, [{ opacity: 0, transform: 'rotate(-14deg) scale(1.5)', easing: 'cubic-bezier(.55,0,.9,.45)' }, { opacity: 1, transform: 'rotate(-10deg) scale(.96)', offset: 0.6, easing: spring(0.45) }, { opacity: 1, transform: 'rotate(-10deg) scale(1)' }], { duration: 340, delay });
+          this.core.at(delay + 200, () => {
+            if (tok !== G.token || G.idx !== i) return;
+            this.snd.thump(); this.buzz(VIBE_V7.stamp);
+          });
+        }
       }
     }
-    const settle = reduced ? RM_FADE : shownAt(c.r, c.isNew && !this.o.demo) - T.charge - T.flip;
+    const settle = reduced ? RM_FADE : Math.max(0, shownAt(c.r) - T.charge - T.flip);
     this.core.at(settle, () => {
       if (tok !== G.token || G.idx !== i) return;
       G.shown = true; G.shownAt = this.core.t;
-      const last = i === this.rows.length - 1;
-      this.setHint(shownHint(c.r, i, this.rows.length, this.isTouch()).replace('to see your pull', last ? 'to see your pull' : 'to see your pull'));
-      const afterPano = (): void => {
-        if (G.queued) { G.queued = false; this.later(() => { if (G.shown && G.idx === i && tok === G.token) this.advance(); }, T.dwell); }
-      };
-      afterPano();
+      this.setHint(this.n.label.children.length >= 3 ? '' : shownHint(c.r, i, this.rows.length, this.isTouch()));
+      if (G.queued) { G.queued = false; this.later(() => { if (G.shown && G.idx === i && tok === G.token) this.advance(); }, T.dwell); }
     });
+  }
+  /** The words under the card, after the hit: the rarity line (Holo and up: the edition chip, "1 in N cards", the idol ladder, the "first" line), or the edition and New (Standard, Stage); then the copy line and the guarantees. */
+  private showLine(i: number): void {
+    const G = this.G;
+    if (G.idx !== i) return;
+    const c = this.rows[i]!;
+    const ri = RI(c.r);
+    const reduced = this.rm;
+    const tags = cardTags(c, this.o.demo);
+    const gem = `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-${c.r}"/></svg>`;
+    const rest = tags.filter((_t, k) => k > 0 || ri < 2);
+    const span = (t: { kind: string; text: string }): string => `<span class="v7-tag v7-${t.kind}">${t.kind.startsWith('t-') ? gem : ''}${t.text}</span>`;
+    const safe = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    let html = '';
+    if (ri >= 2) {
+      const line = rarityLine(c.r, c.r === 'L' ? this.o.odds : null) ?? '';
+      const info = this.info(i);
+      html += `<div class="v7-el v7-el-${c.r}" aria-label="${safe(line)}"><span class="v7-tag v7-t-${c.r} v7-ed">${gem}${LABEL[c.r]}</span><span class="v7-odds1">${line.slice(LABEL[c.r].length + 2)}</span></div>`;
+      if (!this.o.demo && info.exists.length) {
+        const lad = this.o.ladderHTML?.(info.owned, info.exists, c.r) ?? '';
+        html += `<div class="v7-el-lad" aria-label="${safe(ladderLine(c.card.name, info.owned.length, info.exists.length))}">${lad}<span><b>${safe(c.card.name)}</b> · ${info.owned.length} of ${info.exists.length} edition${info.exists.length === 1 ? '' : 's'}</span></div>`;
+      }
+      if (info.first && !this.o.demo) html += `<div class="v7-el-first">${safe(info.first)}</div>`;
+      html += `<div class="v7-el-rest">${rest.map(span).join('')}</div>`;
+    } else html = rest.map(span).join('');
+    const L = this.L;
+    const lab = this.n.label;
+    lab.classList.toggle('v7-plate', ri >= 4);
+    lab.style.top = ri === 5 ? `${Math.round(L.cy + takeoverScale(L).dy + (L.cardH * takeoverScale(L).s) / 2 + 12)}px` : '';
+    lab.innerHTML = html;
+    lab.style.opacity = '1';
+    $$('.el, .el-lad, .el-first, .el-rest, .tag', lab).forEach((t, k) => (reduced ? this.fade(t, 1, RM_FADE) : this.anim(t, [{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: k * (ri >= 4 ? 220 : 90), easing: EXPO_OUT })));
   }
 
   /* ------------------------------------------------------------------ swipe the top card away (or tap) */
@@ -731,7 +890,7 @@ export class Engine {
         d.vx = lerp(d.vx, (e.clientX - d.lx) / dt, 0.4); d.vy = lerp(d.vy, (e.clientY - d.ly) / dt, 0.4); d.lx = e.clientX; d.ly = e.clientY; d.lt = t;
         const rc = G.dragCard;
         if (rc && !this.rm) rc.style.transform = `translate3d(${dx}px,${dy * SWIPE.follow.y}px,0) rotate(${clamp(dx * SWIPE.follow.rot, -SWIPE.follow.rotMax, SWIPE.follow.rotMax)}deg)`;
-        if (G.topCard && !this.rm) { G.topCard.style.setProperty('--ry', `${clamp(dx * 0.05, -16, 16)}deg`); G.topCard.style.setProperty('--rx', `${clamp(-dy * 0.04, -10, 10)}deg`); }
+        if (G.topCard && !this.rm) setLight(G.topCard, clamp(dx / 200, -1, 1), clamp(-dy / 300, -1, 1), 1);
       }
     });
     const up = (e: PointerEvent): void => {
@@ -779,6 +938,7 @@ export class Engine {
     const tok = G.token;
     const ri = RI(c.r);
     const doAfter = (): void => {
+      G.topCard?.classList.remove('kb-live', 'kb-lit', 'kb-blend');
       G.shown = false; G.phase = 'leaving'; G.dragCard = null; G.topCard = null;
       this.core.cancel();
       this.n.label.innerHTML = '';
@@ -786,8 +946,11 @@ export class Engine {
       this.fade(this.n.tint, 0, 360); this.fade(this.n.dim, 0, 360); if (ri === 4) this.fade(this.n.rays, 0, 420);
       if (ri === 4) this.dimChrome(1, 300);
       if (!vx && !vy) { vx = 1700; vy = -260; }
-      const conv = !c.isNew && c.converted && !this.o.demo;
+      // Standard to Era copies that the server turned into shards break; a Gold or Full Art copy NEVER breaks (it leaves whole and its shards arrive); a spare that stays in the binder just leaves.
+      const fate = this.o.demo ? 'new' : copyFate(c);
+      const conv = fate === 'shatter';
       if (conv) this.shatter(rc, c, vx, vy); else this.fling(rc, vx, vy);
+      if (fate === 'convert') this.later(() => { if (tok === G.token) { this.bumpPill(); this.addShards(rowValue(c), this.rm, true); } }, this.rm ? 0 : 420);
       this.later(() => { if (tok === G.token) this.landInTray(i); }, conv ? 120 : 240);
       for (let j = i + 1; j < this.rows.length; j++) {
         const r2 = this.rcOf(j);
@@ -938,14 +1101,14 @@ export class Engine {
     this.fade(this.n.tray, 0, red ? RM_FADE : 260, red ? 0 : 200);
     const rars = this.rows.map((r) => r.r);
     const { order, bestPos } = summaryOrder(rars);
-    const geo = summaryGeom(L, this.rows.length, bestPos, this.o.reserve ?? 0);
+    const geo = summaryGeom(L, this.rows.length, bestPos, this.o.reserve ?? 0, this.o.more);
     const sum = el('div', 'sum');
     const cone = el('i', 'sum-cone');
     const pool = el('i', 'sum-pool');
     sum.append(cone, pool);
     this.n.scene.appendChild(sum);
     R.sum = sum;
-    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
+    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, ladder: geo.ladder, progress: geo.progress }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
     this.summaryNodes = [];
     order.forEach((ci, k) => {
       const c = this.rows[ci]!;
@@ -954,6 +1117,7 @@ export class Engine {
       (b as HTMLButtonElement).type = 'button';
       b.setAttribute('aria-label', `${c.card.name}${c.group ? `, ${c.group}` : ''}, ${LABEL[c.r]}${this.o.demo ? '' : c.isNew ? ', new' : ', copy'}`);
       b.style.width = `${geo.w}px`; b.style.zIndex = String(p.z);
+      if (k === bestPos) b.classList.add('v7-sc-best');
       b.style.setProperty('--sg', GLOW[c.r]);
       const chip = chipText(c);
       b.innerHTML = `<i class="v7-sc-glow"></i>${cardHTML(c.card)}${this.o.demo ? '' : `<span class="v7-chip v7-${chip.cls}">${chip.text}</span>`}`;
@@ -1011,7 +1175,7 @@ export class Engine {
   sumTextIn(): void {
     const red = this.rm;
     const t0 = this.G.sumT0;
-    ([['.sum-title', 0], ['.sum-tot', 1], ['.sum-act', 2]] as const).forEach(([s, k]) => {
+    ([['.sum-title', 0], ['.sum-tot', 1], ['.sum-act', 2], ['.sum-extra', 3]] as const).forEach(([s, k]) => {
       const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null;
       if (!n) return;
       if (red) this.fade(n, 1, RM_FADE);
@@ -1030,7 +1194,7 @@ export class Engine {
     const tx = target.left + target.width / 2;
     const ty = target.top + target.height / 2;
     const items = this.o.multi ? ((this.R.mcs ?? []) as { b: HTMLElement }[]).map((m) => m.b) : this.summaryNodes.map((s) => s.b);
-    ['.sum-act', '.sum-tot', '.sum-title'].forEach((s) => { const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null; if (n) this.fade(n, 0, RM_FADE); });
+    ['.sum-extra', '.sum-act', '.sum-tot', '.sum-title'].forEach((s) => { const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null; if (n) this.fade(n, 0, RM_FADE); });
     this.n.app.querySelectorAll('.v7-sum-cone,.v7-sum-pool').forEach((n) => this.fade(n, 0, RM_FADE));
     this.fade(this.n.rays, 0, RM_FADE);
     const per = this.o.multi ? 14 : 70;
@@ -1128,7 +1292,7 @@ export class Engine {
       this.anim(flap, [{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate3d(${dir * 40}%,-120%,0) rotate(${dir * 30}deg)`, opacity: 1, offset: 0.6 }, { transform: `translate3d(${dir * 60}%,-90%,0) rotate(${dir * 48}deg)`, opacity: 0 }], { duration: 640 });
       this.anim(light, [{ transform: 'scaleY(.2)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1.1)', opacity: 0 }], { duration: 900, easing: EXPO_OUT });
       const r = p.getBoundingClientRect();
-      this.fx.burst(r.left + r.width / 2, r.top + r.height * 0.14, { n: 12, colors: TEARCOL[G.warn ?? 'none'], speed: 360, angle: -Math.PI / 2, spread: 0.8, g: 500, size: 2.2, life: 0.9, jx: r.width * 0.3 });
+      this.fx.burst(r.left + r.width / 2, r.top + r.height * 0.14, { n: 12, colors: TEARCOL[G.warn === 'L' ? 'UR' : G.warn ?? 'none'], speed: 360, angle: -Math.PI / 2, spread: 0.8, g: 500, size: 2.2, life: 0.9, jx: r.width * 0.3 });
     }
     if ((R.torn as number[]).every((t) => t)) {
       G.phase = 'mdeal';
@@ -1149,7 +1313,7 @@ export class Engine {
     (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
     this.later(() => { if (R.mwrap) (R.mwrap as HTMLElement).remove(); }, red ? 220 : 800);
     const order = gridOrder(this.rows);
-    const geo = gridGeom(L, order.length, this.o.reserve ?? 0);
+    const geo = gridGeom(L, order.length, this.o.reserve ?? 0, !!this.o.more?.ladder);
     const grid = el('div', 'mgrid');
     grid.style.setProperty('--mcW', `${geo.w}px`);
     this.n.scene.appendChild(grid);
@@ -1238,7 +1402,7 @@ export class Engine {
     const actY = totY + (L.vw < 420 ? 80 : 42) + 14;
     const text = summaryText(this.rows, { multi: true, demo: this.o.demo });
     G.sumT0 = 0;
-    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY }, multi: true, best: mcs[0]!.c, bestPos: 0 });
+    this.o.onSummary({ text, vars: { titleY: Math.max(L.hudH, geo.titleY), totY, actY, ladder: geo.ladder, progress: false }, multi: true, best: mcs[0]!.c, bestPos: 0 });
     // the copies stream their shards into the counter
     const target = this.n.pill.getBoundingClientRect();
     const tx = target.left + 18;

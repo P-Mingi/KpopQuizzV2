@@ -113,7 +113,7 @@ describe('the page of a card', () => {
     use(UPGRADE_FLAGS_OFF);
     const d = buildDetail(cat, ownedCard.num, null)!;
     const h = html(createElement(CardDetail, { ...d.props, credit: null }));
-    expect(h).not.toContain('kb-');
+    expect(h).not.toContain('d-back kb');
     expect(h).not.toContain('kcu-col');
   });
 });

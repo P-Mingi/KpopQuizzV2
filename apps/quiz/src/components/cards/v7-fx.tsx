@@ -12,6 +12,19 @@ interface P {
   a?: number; ph?: number; z?: number; sx?: number; sy?: number; tx?: number; ty?: number; cx?: number; cy?: number; on?: (() => void) | undefined;
 }
 
+/** The point at distance `d` along the perimeter of a rect (clockwise from the top left). */
+export function edgePoint(r: { x: number; y: number; w: number; h: number }, d: number): { x: number; y: number } {
+  const per = 2 * (r.w + r.h);
+  let t = ((d % per) + per) % per;
+  if (t < r.w) return { x: r.x + t, y: r.y };
+  t -= r.w;
+  if (t < r.h) return { x: r.x + r.w, y: r.y + t };
+  t -= r.h;
+  if (t < r.w) return { x: r.x + r.w - t, y: r.y + r.h };
+  t -= r.w;
+  return { x: r.x, y: r.y + r.h - t };
+}
+
 export function hexA(c: string, a: number): string {
   const n = parseInt(c.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
@@ -22,6 +35,8 @@ export class Fx {
   p: P[] = [];
   spr: Record<string, HTMLCanvasElement> = {};
   slow = 1;
+  /** CARDS-DESIGN-2 keep-out: the rect of every face on screen (x, y, w, h in px). The canvas erases them after drawing, so no particle is ever seen over a face. */
+  masks: { x: number; y: number; w: number; h: number }[] = [];
   dirty = false;
   w = 0;
   h = 0;
@@ -62,7 +77,37 @@ export class Fx {
     for (let i = 0; i < k; i++) this.p.push({ t: 'mote', x: rnd(0, this.w), y: rnd(0, this.h), vx: rnd(-6, 6), vy: rnd(-16, -5), g: 0, drag: 0, age: rnd(0, 6), life: Infinity, s: rnd(1.4, 3.6), c: pick(cols), a: rnd(0.12, 0.42), ph: rnd(0, 6.28), z: rnd(0.3, 1), rot: 0, vr: 0, fl: 0 });
   }
   clearMotes(): void { this.p = this.p.filter((p) => p.t !== 'mote'); }
-  clearBursts(): void { this.p = this.p.filter((p) => p.t === 'mote'); }
+  /** Sparks born on the perimeter of a rect, flying outward (never from a face). */
+  burstRect(r: { x: number; y: number; w: number; h: number }, n: number, o: BurstOpts = {}): void {
+    if (this.reduced()) return;
+    const k = this.room(n);
+    const cols = o.colors ?? ['#fff'];
+    const cx0 = r.x + r.w / 2;
+    const cy0 = r.y + r.h / 2;
+    const per = 2 * (r.w + r.h);
+    for (let i = 0; i < k; i++) {
+      const e = edgePoint(r, Math.random() * per);
+      const a = Math.atan2(e.y - cy0, e.x - cx0) + rnd(-0.35, 0.35);
+      const v = (o.speed ?? 300) * (0.3 + Math.random() * 0.9);
+      this.p.push({ t: o.type ?? 'spark', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g ?? 500, drag: o.drag ?? 1.8, age: 0, life: rnd(0.5, 1) * (o.life ?? 1), s: (o.size ?? 2.4) * rnd(0.7, 1.3), c: pick(cols), rot: rnd(0, 6.28), vr: rnd(-8, 8), fl: rnd(0, 6.28) });
+    }
+  }
+  /** Glints in a ring OUTSIDE a rect, rising a little. */
+  glintsRing(r: { x: number; y: number; w: number; h: number }, n: number, o: BurstOpts & { pad?: number } = {}): void {
+    if (this.reduced()) return;
+    const k = this.room(n);
+    const cols = o.colors ?? ['#fff'];
+    const pad = o.pad ?? 24;
+    const cx0 = r.x + r.w / 2;
+    const cy0 = r.y + r.h / 2;
+    for (let i = 0; i < k; i++) {
+      const q = pad * rnd(0.4, 1);
+      const e = edgePoint({ x: r.x - q, y: r.y - q, w: r.w + 2 * q, h: r.h + 2 * q }, (i / k) * 2 * (r.w + r.h + 4 * q) + rnd(0, 8));
+      const a = Math.atan2(e.y - cy0, e.x - cx0);
+      this.p.push({ t: 'glint', x: e.x, y: e.y, vx: Math.cos(a) * 20, vy: Math.sin(a) * 20 - (o.up ?? 30), g: 0, drag: 1, age: 0, life: rnd(0.9, 1.5) * (o.life ?? 1), s: (o.size ?? 2.2) * rnd(0.7, 1.2), c: pick(cols), rot: 0, vr: 0, fl: 0 });
+    }
+  }
+    clearBursts(): void { this.p = this.p.filter((p) => p.t === 'mote'); }
   home(x: number, y: number, tx: number, ty: number, o: { delay?: number; dur?: number; size?: number; color?: string; onArrive?: () => void }): void {
     if (this.reduced() || !this.room(1)) { o.onArrive?.(); return; }
     this.p.push({ t: 'home', x, y, sx: x, sy: y, tx, ty, cx: (x + tx) / 2 + rnd(-60, 60), cy: Math.min(y, ty) - rnd(40, 140), age: -(o.delay ?? 0) / 1000, life: (o.dur ?? 700) / 1000, s: o.size ?? 5, c: o.color ?? '#BE92FF', rot: rnd(0, 6.28), vr: rnd(-10, 10), on: o.onArrive, g: 0, drag: 0, vx: 0, vy: 0, fl: 0 });
@@ -118,5 +163,10 @@ export class Fx {
       }
     }
     cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    if (this.masks.length) {
+      cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = '#000';
+      for (const m of this.masks) cx.fillRect(m.x, m.y, m.w, m.h);
+      cx.globalCompositeOperation = 'source-over';
+    }
   }
 }

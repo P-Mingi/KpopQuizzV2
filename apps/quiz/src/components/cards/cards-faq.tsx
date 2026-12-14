@@ -4,7 +4,8 @@
 import Link from 'next/link';
 
 import { adRewardMode } from '@/lib/cards/ad-reward';
-import { adsPerDay } from '@/lib/cards/flags';
+import { SLOT_RE } from '@/lib/cards/ads';
+import { adsPerDay, cardsAdsOn, cardsAdsPublicOn } from '@/lib/cards/flags';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { AD_SHARDS, RARITY_LABEL, SHARDS, SHARD_PACK_COST, TIMER_PACKS_PER_DAY } from '@/lib/cards/rules';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
@@ -35,6 +36,13 @@ const shardLine = (['C', 'U', 'R', 'SR', 'UR', 'L'] as const).map((r) => `${RARI
  * else CARDS_AD_PACKS_PER_DAY, default 3), read when the page renders. With CARDS_AD_REWARD=pack (the emergency lever) an ad gives one pack, and the answer is
  * AdsAnswer above. AdsAnswer keeps its own lines so the kpopquiz.org patch can edit its sentence without touching this one (owner decision of 2026-12-08, point 2). */
 function AdRewardAnswer(): React.ReactElement {
+  return <><RewardAnswer />{binderBannerOn() ? ' The binder also shows one banner, marked Advertisement.' : null}</>;
+}
+
+/** True when the server shows the banner of the binder pages: the same three settings as adsContext (lib/cards/ads.ts). */
+const binderBannerOn = (): boolean => cardsAdsOn() && cardsAdsPublicOn() && SLOT_RE.test(process.env.NEXT_PUBLIC_CARDS_BANNER_SLOT ?? '');
+
+function RewardAnswer(): React.ReactElement {
   if (adRewardMode({ CARDS_AD_REWARD: process.env.CARDS_AD_REWARD }) === 'pack') return <AdsAnswer />;
   return <>Only if you choose: a rewarded ad gives {AD_SHARDS} shards, up to {adsPerDay()} a day. Shards from ads open packs only, and the cards in those packs can&apos;t be traded or sold. Ads never show in front of a pack.</>;
 }
