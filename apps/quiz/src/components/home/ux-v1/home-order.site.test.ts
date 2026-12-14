@@ -43,7 +43,7 @@ describe('B. the order of the kpopquiz.org home', () => {
   beforeEach(() => {
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
     vi.doMock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null }));
+    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null }));
     vi.doMock('@/components/home/ux-v1/qotd-row', () => ({ QotdRow: () => h('section', { className: 'p1-qotd' }) }));
     vi.doMock('@/lib/ux-v1/p1/home-data', () => ({
       getHomeQotd: async () => ({ id: 'qotd-1', slug: 'the-quiz', title: 'The quiz', quizType: 'multiple_choice', difficulty: 'easy', questionCount: 10, averagePct: null, time: null, featuredDate: '2026-11-09', servedDate: '2026-11-09', coverUrl: null, groupSlug: null, groupName: null }),

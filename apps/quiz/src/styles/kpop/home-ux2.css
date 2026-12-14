@@ -266,3 +266,91 @@ html.ux-v1 .kqh-home.ux-pg > .kqh-cards { order: 0; margin-top: 32px; }
 @media (min-width: 761px) { html.ux-v1 .kqh-home.ux-pg > .kqh-cards { margin-top: 64px; } }
 html.ux-v1 .kqh-ext { font-size: 16px; line-height: 1; font-weight: 700; }
 html.ux-v1 .kqh-g .kqh-chev.kqh-ext { text-align: center; color: var(--ux-input); font-size: 17px; }
+
+/* ---------- E. Pick your group (spec 4.4 E, 4.5). One link per group; phone: 8 photos then a folded grid; desktop: 12 photos then chips. ---------- */
+html.ux-v1 .kqh-groups { margin-top: 32px; }
+html.ux-v1 .kqh-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; min-height: 44px; }
+html.ux-v1 .kqh-gh h2 { display: flex; align-items: center; gap: 8px; flex: 1; margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; white-space: nowrap; }
+html.ux-v1 .kqh-gh h2 .ux-si { color: var(--ux-pink-ink); }
+html.ux-v1 .kqh-gall { order: 2; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ux-pink-ink); white-space: nowrap; }
+html.ux-v1 .kqh-gsearch { order: 3; display: flex; align-items: center; gap: 10px; flex: 0 0 100%; height: 48px; padding: 0 14px; border: 1px solid var(--ux-edge); border-radius: 14px; background: var(--ux-raised); color: var(--ux-input); }
+html.ux-v1 .kqh-gsearch:focus-within { border-color: var(--ux-pink-fill); box-shadow: 0 0 0 3px var(--ux-pink-soft); }
+html.ux-v1 .kqh-gsearch input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ux-ink); }
+html.ux-v1 .kqh-gsearch input::placeholder { color: var(--ux-input); }
+html.ux-v1 .kqh-gsearch input::-webkit-search-cancel-button { display: none; }
+html.ux-v1 .kqh-grail { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; margin-top: 16px; }
+html.ux-v1 .kqh-grail::-webkit-scrollbar { display: none; }
+html.ux-v1 .kqh-gi { flex: none; width: 72px; display: block; text-align: center; color: var(--ux-ink); }
+html.ux-v1 .kqh-av { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: var(--ux-surface); box-shadow: inset 0 0 0 1px rgba(31, 27, 23, .06); font-size: 16px; font-weight: 700; color: var(--ux-pink-ink); transition: transform .2s var(--ux-ease); }
+html.ux-v1 .kqh-av.is-ini { background: var(--ux-pink-soft); }
+html.ux-v1 .kqh-av-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+html.ux-v1 .kqh-gi:active .kqh-av { transform: scale(.96); }
+html.ux-v1 .kqh-gn { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ux-v1 .kqh-gc { display: block; font-size: 12px; line-height: 1.3; color: var(--ux-muted); white-space: nowrap; }
+html.ux-v1 .kqh-gc.is-new { color: var(--ux-pink-ink); font-weight: 600; }
+/* the saved group: a ring and a check (the attribute is set before the first paint) */
+html.ux-v1 .kqh-av .kqh-ck { display: none; position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--ux-pink-fill); color: #fff; border: 2px solid var(--ux-page); }
+html.ux-v1 .kqh-av .kqh-ck .ux-ico { width: 11px; height: 11px; stroke-width: 3; }
+html.ux-v1 .kqh-gi .kqh-av { transition: box-shadow .25s var(--ux-spring), transform .2s var(--ux-ease); }
+/* folded grid (phone) */
+html.ux-v1 .kqh-more { margin-top: 12px; }
+html.ux-v1 .kqh-more > summary { list-style: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 999px; border: 1px solid var(--ux-edge); background: var(--ux-raised); font-size: 15px; font-weight: 600; color: var(--ux-ink); cursor: pointer; transition: background .15s; }
+html.ux-v1 .kqh-more > summary::-webkit-details-marker { display: none; }
+html.ux-v1 .kqh-more > summary:active { background: var(--ux-surface); }
+html.ux-v1 .kqh-more > summary .ux-ico { width: 18px; height: 18px; color: var(--ux-muted); transform: rotate(90deg); transition: transform .2s var(--ux-ease); }
+html.ux-v1 .kqh-more[open] > summary .ux-ico { transform: rotate(-90deg); }
+html.ux-v1 .kqh-lbl-o { display: none; }
+html.ux-v1 .kqh-more[open] .kqh-lbl-o { display: inline; }
+html.ux-v1 .kqh-more[open] .kqh-lbl-c { display: none; }
+html.ux-v1 .kqh-mwrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; margin-top: 16px; }
+html.ux-v1 .kqh-ma, html.ux-v1 .kqh-mb { display: contents; }
+html.ux-v1 .kqh-gm { flex: none; width: auto; min-width: 0; }
+html.ux-v1 .kqh-gm .kqh-av { width: 56px; height: 56px; }
+html.ux-v1 .kqh-gm .kqh-gn { margin-top: 6px; font-size: 13px; }
+html.ux-v1 .kqh-gm .kqh-gc { display: none; }
+/* the line under the list and the sheet */
+html.ux-v1 .kqh-saved { display: none; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ux-muted); }
+html.ux-v1[data-kq-group] .kqh-saved { display: flex; min-height: 44px; }
+html.ux-v1 .kqh-saved .ux-ico { color: var(--ux-input); }
+html.ux-v1 .kqh-change { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ux-pink-ink); cursor: pointer; }
+html.ux-v1 .kqh-sheet { width: min(420px, calc(100vw - 32px)); max-height: min(80vh, 640px); padding: 0; border: 0; border-radius: 20px; background: var(--ux-raised); color: var(--ux-ink); box-shadow: 0 24px 60px rgba(31, 27, 23, .28); }
+html.ux-v1 .kqh-sheet::backdrop { background: rgba(20, 16, 14, .45); }
+@media (max-width: 760px) { html.ux-v1 .kqh-sheet { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; } }
+html.ux-v1 .kqh-sheet-in { display: flex; flex-direction: column; gap: 12px; padding: 16px; max-height: inherit; }
+html.ux-v1 .kqh-sheet-top { display: flex; align-items: center; justify-content: space-between; }
+html.ux-v1 .kqh-sheet-top h3 { margin: 0; font-size: 18px; font-weight: 800; }
+html.ux-v1 .kqh-sheet-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; background: none; color: var(--ux-muted); cursor: pointer; }
+html.ux-v1 .kqh-sheet-f { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--ux-edge); border-radius: 14px; color: var(--ux-input); }
+html.ux-v1 .kqh-sheet-f input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ux-ink); }
+html.ux-v1 .kqh-sheet-l { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; }
+html.ux-v1 .kqh-sheet-l button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 16px; font-weight: 500; color: var(--ux-ink); text-align: left; cursor: pointer; }
+html.ux-v1 .kqh-sheet-l button:hover, html.ux-v1 .kqh-sheet-l button:active { background: var(--ux-surface); }
+html.ux-v1 .kqh-sheet-l button.is-on { color: var(--ux-pink-ink); font-weight: 700; }
+html.ux-v1 .kqh-forget { min-height: 44px; border: 1px solid var(--ux-edge); border-radius: 999px; background: var(--ux-raised); font: inherit; font-size: 15px; font-weight: 600; color: var(--ux-ink); cursor: pointer; }
+
+/* ===== tablet and desktop ===== */
+@media (min-width: 761px) { html.ux-v1 .kqh-groups { margin-top: 64px; } html.ux-v1 .kqh-gh h2 { font-size: 24px; } }
+@media (min-width: 1100px) {
+  html.ux-v1 .kqh-gh { flex-wrap: nowrap; }
+  html.ux-v1 .kqh-gh h2 { flex: 1; }
+  html.ux-v1 .kqh-gsearch { order: 2; flex: 0 0 360px; height: 44px; font-size: 15px; margin-right: 12px; }
+  html.ux-v1 .kqh-gall { order: 3; }
+  html.ux-v1 .kqh-gwrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  html.ux-v1 .kqh-grail, html.ux-v1 .kqh-more, html.ux-v1 .kqh-mwrap, html.ux-v1 .kqh-ma { display: contents; }
+  html.ux-v1 .kqh-grail { margin: 0; padding: 0; }
+  html.ux-v1 .kqh-gi { width: auto; }
+  html.ux-v1 .kqh-gi .kqh-av, html.ux-v1 .kqh-gm.kqh-gi .kqh-av { width: 80px; height: 80px; }
+  html.ux-v1 .kqh-gi .kqh-gn, html.ux-v1 .kqh-gm.kqh-gi .kqh-gn { margin-top: 10px; font-size: 14px; }
+  html.ux-v1 .kqh-gi .kqh-gc, html.ux-v1 .kqh-gm.kqh-gi .kqh-gc { display: block; font-size: 13px; }
+  html.ux-v1 .kqh-mb { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; margin-top: 10px; }
+  html.ux-v1 .kqh-chip-g { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--ux-surface); font-size: 15px; font-weight: 500; white-space: nowrap; }
+  html.ux-v1 .kqh-chip-g .kqh-av { display: none; }
+  html.ux-v1 .kqh-chip-g .kqh-gn { margin: 0; font-size: 15px; }
+  html.ux-v1 .kqh-chip-g:hover { background: var(--ux-surface-2); }
+  /* the fold is a phone device: the summary is gone where the browser can show the content of a closed <details> */
+  @supports selector(::details-content) {
+    html.ux-v1 .kqh-more::details-content { display: contents; content-visibility: visible; }
+    html.ux-v1 .kqh-more > summary { display: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { html.ux-v1 .kqh-av, html.ux-v1 .kqh-more > summary .ux-ico { transition: none; } }

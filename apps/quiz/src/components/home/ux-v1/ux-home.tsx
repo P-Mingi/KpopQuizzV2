@@ -19,6 +19,7 @@ import { CommunityRows } from './community-rows';
 import { GroupsRail } from './groups-rail';
 import { KpopHomeHeader } from './home-header-kpop';
 import { BlindtestBand, ContinuePlaying, HomeHeader } from './islands';
+import { HomeGroups } from './home-groups';
 import { QotdRow } from './qotd-row';
 import { TodayBlock, todayGames } from './today-block';
 import { todayHeadScript } from './today-head-script';
@@ -113,7 +114,7 @@ export async function UxHome({ head, afterHeader, foot }: {
       {/* With the OtakuQuiz Daily games module the two share this one place of the tree, as afterHeader above, so the page data of a home without it keeps its bytes. */}
       {animeDaily ? <><ContinuePlaying />{animeDaily}</> : <ContinuePlaying />}
 
-      {groups.groups.length > 0 ? (
+      {IS_KPOP ? <HomeGroups groups={groups.groups} visibleGroups={groups.visibleGroups} /> : groups.groups.length > 0 ? (
         <section className="ux-sec ux-sec-lg" aria-labelledby="p1-groups-h">
           <SectionHeader
             id="p1-groups-h"

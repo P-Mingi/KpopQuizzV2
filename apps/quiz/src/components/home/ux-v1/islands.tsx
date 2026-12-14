@@ -27,3 +27,4 @@ export const LocalDate = ON ? dynamic(() => import('./home-status').then((m) => 
 export const TodayCount = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayCount)) : Off;
 export const TodayEffects = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayEffects)) : Off;
 export const GuestLine = ON ? dynamic(() => import('./today-progress').then((m) => m.GuestLine)) : Off;
+export const GroupPick = ON ? dynamic(() => import('./group-pick').then((m) => m.GroupPick)) : Off;
