@@ -33,7 +33,8 @@ begin
   end if;
 
   -- The constraint: the live list (md5 guard), or already the new one.
-  if md5((select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass)) = '93713d79693d339a79f11c87aa819477' then
+  -- CM-1b CMB7: read without the NOT VALID suffix, because a rollback of C06 or QC leaves the restored check NOT VALID until C06v-validate.sql runs.
+  if md5((select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass)) = '93713d79693d339a79f11c87aa819477' then
     alter table public.creator_notifications drop constraint creator_notifications_type_check;
     alter table public.creator_notifications add constraint creator_notifications_type_check
       check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal')) not valid;

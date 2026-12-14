@@ -16,7 +16,9 @@ Files, in this order, each with a `.rollback.sql` next to it. The owner pastes o
 | 10 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts |
 | 11 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
 
-`QC-quiz-corrections-schema.sql` (optional: the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it: it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied, then paste `C06v-validate.sql` again (QC adds the check NOT VALID again).
+`QC-quiz-corrections-schema.sql` (optional: the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it (before C06 it raises an exception that says so and writes nothing, CM-1b CMB6): it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied, then paste `C06v-validate.sql` again (QC adds the check NOT VALID again).
+
+Rollbacks of the notification check (CM-1b CMB7): `C06-notifications.rollback.sql` and `QC-quiz-corrections-schema.rollback.sql` put the restored check back NOT VALID and stop. Right after either one, paste `C06v-validate.sql` as a separate paste (it validates whatever `creator_notifications_type_check` is then); the scan never runs inside the rollback transaction. Order of a full rollback: `QC-quiz-corrections-schema.rollback.sql` first when QC was applied, then `C06v-validate.sql`, then `C06-notifications.rollback.sql`, then `C06v-validate.sql` again.
 
 `tests/*.sql` run on o1-dev only (`scripts/o1/migrate-dev.sh`): each is `begin; ... rollback;`, a failed assertion raises.
 `explain/hot-queries.sql` is the EXPLAIN ANALYZE script of the six hot queries.
