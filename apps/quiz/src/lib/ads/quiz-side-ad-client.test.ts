@@ -191,6 +191,37 @@ describe('the visit across time and pages', () => {
   });
 });
 
+describe('a consent region keeps the visit in the tab until Google\'s message says yes (NET_QUIZ_SIDE_AD_CONSENT_REGIONS on)', () => {
+  it('writes nothing before consent, counts in memory, reports with region consent, and writes once consent is granted', async () => {
+    const s = setup({ el: { eligible: true, region: 'consent' } });
+    await play(s, 'a'); await play(s, 'b');
+    expect(s.storage.setItem).not.toHaveBeenCalled();
+    expect(s.events).toEqual([['assigned', 'ad', 'consent']]);
+    expect(getRail()).toEqual({ quizId: 'b', arm: 'ad', region: 'consent' });
+    s.c.consentGranted();
+    expect(JSON.parse(s.m.get('kq_visit')!)).toMatchObject({ quizzes: ['a', 'b'], arm: 'ad' });
+    expect(s.c.claimRequest()).toBe(true);
+    expect(JSON.parse(s.m.get('kq_visit')!).shown).toBe(true);
+  });
+  it('the rail may claim its request before the answer, and a message never answered leaves nothing stored, not even a read of the stored visit', async () => {
+    const getItem = vi.fn(() => null);
+    const s = setup({ el: { eligible: true, region: 'consent' }, storage: () => ({ getItem, setItem: vi.fn() }) });
+    await play(s, 'a'); await play(s, 'b');
+    expect(s.c.claimRequest()).toBe(true);
+    expect(s.c.claimRequest()).toBe(false);
+    s.c.complete({ quizId: 'b' });
+    expect(getItem).not.toHaveBeenCalled();
+  });
+  it('outside a consent region the visit is written at once and consentGranted changes nothing', async () => {
+    const s = setup();
+    await play(s, 'a');
+    expect(s.storage.setItem).toHaveBeenCalled();
+    const calls = s.storage.setItem.mock.calls.length;
+    s.c.consentGranted();
+    expect(s.storage.setItem.mock.calls.length).toBe(calls);
+  });
+});
+
 describe('review fixes: the rail and the visit of one tab', () => {
   it('a rail left by an earlier run never survives a new start, even one that exits early (resume, daily, challenge, ineligible)', async () => {
     const s = setup();

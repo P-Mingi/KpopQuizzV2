@@ -34,6 +34,8 @@ export interface SideAdController {
   claimRequest(): boolean;
   /** The rail reports a step of the ad itself (shown, unfilled, blocked). */
   report(step: 'ad_shown' | 'ad_unfilled' | 'ad_blocked'): void;
+  /** Google's consent message was answered with yes (phase 2): the visit may now be written in the browser. */
+  consentGranted(): void;
 }
 
 export function createSideAdController(d: ControllerDeps): SideAdController {
@@ -41,8 +43,10 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
   let region: SideAdRegion = 'other';
   let arm: SideAdArm | null = null;
   let dead = false;
-  /** The visit of this tab, kept in memory as a mirror of the stored one. */
+  /** The visit of this tab, kept in memory: the only copy before the consent of a consent region, a mirror otherwise. */
   let mem: Visit | null = null;
+  /** The browser storage may be used (not before the consent of a consent region). */
+  let persist = true;
   let queue: Promise<void> = Promise.resolve();
   /** This page already asked for its ad: it belongs to ONE visit, so a new visit (30 minutes gap) resets it. (q2_done is kept on the visit record.) */
   let requested = false;
@@ -55,13 +59,14 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
   };
 
   const load = (now: number): Visit | null | 'dead' => {
+    if (!persist) return mem;
     const r = readVisit(d.storage(), now);
     if (!r.ok) return 'dead';
     return r.visit ?? (mem && now - mem.last <= SIDE_AD.VISIT_GAP_MS ? mem : null);
   };
   const save = (v: Visit): boolean => {
     mem = v;
-    return writeVisit(d.storage(), v);
+    return persist ? writeVisit(d.storage(), v) : true;
   };
 
   const run = async (a: { quizId: string; mode: string }): Promise<void> => {
@@ -76,14 +81,15 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
     if (!facts) return;
     eligibility ??= d.fetchEligibility().catch(() => null);
     const el = await eligibility;
-    // Phase 1: a consent region (and an unknown country) is never eligible, whatever the route says.
-    if (!el || !el.eligible || el.region !== 'other') return;
+    if (!el || !el.eligible) return;
     region = el.region;
+    // A consent region: nothing is written in the browser before Google's message says yes (purpose 1). The visit lives in this tab's memory.
+    if (region === 'consent' && mem === null) persist = false;
     const now = d.now();
     let before = load(now);
     if (before === 'dead') { dead = true; return; }
     let adv = advanceVisit(before, a.quizId, now, d.rand, d.cfg.share);
-    if (adv.isNew) {
+    if (adv.isNew && persist) {
       // Another tab may have written the record since we read it: read again just before saving and keep what is stored (its arm above all).
       const again = load(d.now());
       if (again === 'dead') { dead = true; return; }
@@ -111,7 +117,7 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
       try {
         if (dead || arm === null) return;
         // Read the record again (another tab may have sent it) and mark it done BEFORE sending: once per visit, across tabs.
-        const stored = load(d.now());
+        const stored = persist ? load(d.now()) : mem;
         if (stored === 'dead') { dead = true; return; }
         const v = stored ?? mem;
         if (!isSecondQuizDone(v, a.quizId) || v === null || v.done === true) return;
@@ -128,6 +134,11 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
     },
     report(step) {
       emit(step);
+    },
+    consentGranted() {
+      if (persist || dead) return;
+      persist = true;
+      if (mem && !writeVisit(d.storage(), mem)) dead = true;
     },
   };
 }

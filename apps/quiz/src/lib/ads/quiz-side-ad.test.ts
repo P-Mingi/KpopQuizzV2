@@ -4,10 +4,10 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { AD_SCRIPT_BASE, ATTR_NPA_UNKNOWN, CONSENT_COUNTRIES } from '@/lib/cards/ads';
+import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, CONSENT_COUNTRIES, consentAllows } from '@/lib/cards/ads';
 import {
   SIDE_AD, advanceVisit, clientMayAsk, columnHalf, decideSideEligibility, drawArm, freshVisit, isRobot, isSecondQuizDone, parseEligibility, parseShare, parseVisit, railPlace,
-  readVisit, sideAdConfig, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, writeVisit,
+  readVisit, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, writeVisit,
 } from './quiz-side-ad';
 
 import type { SideAdPublicEnv, Visit } from './quiz-side-ad';
@@ -260,6 +260,41 @@ describe('the ad request', () => {
   it('the unit carries the client, the slot and the non personalised flag', () => {
     const a = sideAdUnitAttrs(CFG)!;
     expect(a).toEqual({ 'data-ad-client': ID, 'data-ad-slot': '1234567890', [ATTR_NPA_UNKNOWN]: 'true' });
+  });
+  it('no consent script of ours: the request waits for Google\'s message in a consent region only', () => {
+    const other = sideAdContext(CFG, 'other');
+    const consent = sideAdContext(CFG, 'consent');
+    expect(other.consentRequired).toBe(false);
+    expect(consent.consentRequired).toBe(true);
+    expect(requestAllowed(other, null)).toBe(true);
+    expect(requestAllowed(consent, null)).toBe(false);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'cmpuishown', purpose: { consents: { '1': true } } })).toBe(false);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false } } })).toBe(false);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } })).toBe(consentAllows(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } }));
+  });
+  it('personalised only with the consent for purposes 1, 3 and 4 and no known minor; otherwise non personalised', () => {
+    const consent = sideAdContext(CFG, 'consent');
+    const all = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true, '3': true, '4': true } } };
+    const partial = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true, '3': false, '4': true } } };
+    expect(requestMode(consent, all)).toBe('personalised');
+    expect(requestMode(consent, partial)).toBe('non_personalised');
+    expect(requestMode(consent, null)).toBe('non_personalised');
+    expect(requestMode(sideAdContext(CFG, 'consent', true), all)).toBe('non_personalised');
+    expect(requestMode(sideAdContext(CFG, 'other', true), all)).toBe('non_personalised');
+  });
+  it('the site knows no minor today (same as the hub): false, and the age tags appear only for a known minor, as on the hub', () => {
+    expect(sideAdKnownMinor()).toBe(false);
+    expect(sideAdContext(CFG, 'consent').knownMinor).toBe(false);
+    expect(sideAdScriptAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
+    expect(sideAdUnitAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
+    expect(sideAdScriptAttrs(CFG, true)).toMatchObject({ [ATTR_AGE_TREATMENT]: '1', [ATTR_UNDER_AGE]: '1', [ATTR_NPA_UNKNOWN]: 'true' });
+    expect(sideAdUnitAttrs(CFG, true)).toMatchObject({ [ATTR_AGE_TREATMENT]: '1', [ATTR_NPA_UNKNOWN]: 'true' });
+  });
+  it('no birth date or age is read or stored by the side ad code', () => {
+    for (const f of ['./quiz-side-ad.ts', './quiz-side-ad-client.ts', '../../components/ads/quiz-side-rail.tsx']) {
+      expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(/birth|birthday|date_of_birth|dob\b/i);
+    }
   });
 });
 

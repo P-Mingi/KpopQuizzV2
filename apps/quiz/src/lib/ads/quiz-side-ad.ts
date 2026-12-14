@@ -10,9 +10,10 @@
 //   NET_QUIZ_SIDE_AD_CONSENT_REGIONS (server, runtime) off by default (owner decision of 2026-12-14, ads in all countries): 1 or true makes the consent regions
 //                                                (EEA, UK, Switzerland, unknown country) eligible, behind Google's consent message (TCF), the hub's path.
 // On kpopquiz.org the ad script pushes ONE thing, the unit of the rail: never the page-level ads call, never any call at page level (a test reads the sources).
-import { AD_SCRIPT_BASE, ATTR_NPA_UNKNOWN, SLOT_RE, consentRequired, normalizeCountry } from '@/lib/cards/ads';
+import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, SLOT_RE, adPersonalisation, consentAllows, consentRequired, normalizeCountry } from '@/lib/cards/ads';
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
+import type { AdPersonalisation, AdsContext, TcData } from '@/lib/cards/ads';
 import type { SideAdArm, SideAdRegion, SideAdStep } from '@/lib/analytics';
 
 /** Every number of the test, in one place. */
@@ -268,18 +269,45 @@ export function isSecondQuizDone(visit: Visit | null, quizId: string): boolean {
 
 // ---- the ad request -----------------------------------------------------------------------
 
-/** The attributes of the ad script tag: the client in the address and the non personalised flag. Never data-ad-client on the script (that is the page-level snippet). */
-export function sideAdScriptAttrs(cfg: SideAdConfig): Record<string, string> | null {
+/**
+ * Does the site KNOW this visitor is under 18? The same answer as the hub (lib/cards/ads-server.ts playerKnownMinor): kpopquiz.org holds no age of any
+ * visitor (no age question, nothing of the kind is read or stored here), so nobody is a known minor today and this answers false. When the community lot adds an
+ * age one day, read it here and return isKnownMinor(age) (lib/cards/ads.ts): the age tags and the non personalised mode already follow from this value.
+ */
+export function sideAdKnownMinor(): boolean {
+  return false;
+}
+
+/** The Google context of the rail: a consent region waits for Google's consent message (TCF, carried by the AdSense code), the others never do. */
+export function sideAdContext(cfg: SideAdConfig, region: SideAdRegion, knownMinor: boolean = sideAdKnownMinor()): AdsContext {
+  return { enabled: cfg.active, client: cfg.client, bannerSlot: cfg.slot, country: null, knownMinor, consentRequired: region === 'consent', test: cfg.test };
+}
+
+/** The attributes of the ad script tag: the client in the address and the non personalised flag (the age tags for a known minor, as on the hub). Never data-ad-client on the script (that is the page-level snippet). */
+export function sideAdScriptAttrs(cfg: SideAdConfig, knownMinor: boolean = false): Record<string, string> | null {
   if (!cfg.active || !cfg.client) return null;
-  return { src: `${AD_SCRIPT_BASE}?client=${cfg.client}`, crossorigin: 'anonymous', [ATTR_NPA_UNKNOWN]: 'true' };
+  const a: Record<string, string> = { src: `${AD_SCRIPT_BASE}?client=${cfg.client}`, crossorigin: 'anonymous', [ATTR_NPA_UNKNOWN]: 'true' };
+  if (knownMinor) { a[ATTR_AGE_TREATMENT] = '1'; a[ATTR_UNDER_AGE] = '1'; }
+  return a;
 }
 
 /** The attributes of the one ad unit: fixed size (set by the style), the slot, non personalised, and the test mode when asked. */
-export function sideAdUnitAttrs(cfg: SideAdConfig): Record<string, string> | null {
+export function sideAdUnitAttrs(cfg: SideAdConfig, knownMinor: boolean = false): Record<string, string> | null {
   if (!cfg.active || !cfg.client || !cfg.slot) return null;
   const a: Record<string, string> = { 'data-ad-client': cfg.client, 'data-ad-slot': cfg.slot, [ATTR_NPA_UNKNOWN]: 'true' };
+  if (knownMinor) a[ATTR_AGE_TREATMENT] = '1';
   if (cfg.test) a['data-adtest'] = 'on';
   return a;
+}
+
+/** May the request go out? Outside the consent regions always; inside, only once Google's message says the visitor agreed (purpose 1), the hub's rule. */
+export function requestAllowed(ctx: AdsContext, tc: TcData | null): boolean {
+  return consentAllows(ctx, tc);
+}
+
+/** Personalised only with Google's consent for purposes 1, 3 and 4 and no known minor; everything else is non personalised (the hub's rule). */
+export function requestMode(ctx: AdsContext, tc: TcData | null): AdPersonalisation {
+  return adPersonalisation(tc, { knownMinor: ctx.knownMinor });
 }
 
 // ---- where the rail stands -----------------------------------------------------------------
