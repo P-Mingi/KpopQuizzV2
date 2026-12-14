@@ -243,6 +243,18 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-xpline .p4-retry { position: relative; height: 32px; } /* 32 px on touch too (kit a0.css:703 makes it 40): the ::before gives 44 */
 .p4-xpline .p4-retry::before { content: ""; position: absolute; inset: -6px -2px; }
 .p4-xpline .p4-retry .ux-ico { width: 14px; height: 14px; stroke-width: 2; }
+/* UX-1 Q1 (prototype A .savec): the guest card under the score card. White card, 1 px line, radius 16, padding 16, 22 px
+   under the card; title 17/700/1.35, one 14 px line, then the 48 px full-width primary. Kept against the kit: the button
+   fill #C43565 (mockup --pfill; kit --ux-pink-fill #D13A6E, a0.css:38) and its 22 px side padding (kit .ux-btn-lg 24 px).
+   After the save it folds in 200 ms. */
+.p4-save { display: grid; grid-template-rows: 1fr; max-width: 440px; margin: 22px auto 0; padding: 16px; background: var(--ux-card-fill); border: 1px solid var(--ux-line); border-radius: 16px; text-align: left; }
+.p4-save-in { min-height: 0; overflow: hidden; }
+.p4-save-h { font-size: 17px; line-height: 1.35; font-weight: 700; letter-spacing: 0; }
+.p4-save p { font-size: 14px; line-height: 1.45; color: var(--ux-muted); margin: 2px 0 12px; }
+.p4-save .ux-btn-primary { padding: 0 22px; background: #C43565; border-color: #C43565; }
+.p4-save .ux-btn-primary:hover { background: var(--ux-pink-fill-h); border-color: var(--ux-pink-fill-h); }
+.p4-save.is-out { animation: p4-save-out .2s var(--ux-ease) forwards; pointer-events: none; }
+@keyframes p4-save-out { to { grid-template-rows: 0fr; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; } }
 .p4-rankline { text-align: center; color: var(--ux-muted); font-size: 15px; line-height: 1.6; margin-top: 16px; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */
@@ -318,12 +330,14 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
   .p4-pc-b .p4-s { font-size: 56px; }
   .p4-pc-b .p4-s small { font-size: 22px; }
   .p4-xpline { margin-top: 24px; }
+  .p4-res-in .p4-save { max-width: none; }
   .p4-res-in .ux-stats3 { margin-top: 16px; }
   .p4-confetti { inset: -40px 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .p4-confetti { display: none; }
   .p4-msc.is-bob, .p4-tring.is-danger { animation: none; }
+  .p4-save.is-out { animation: none; display: none; }
   /* UX-1 Q18 (prototype D, A5): no shake on a wrong answer, no bounce on a right one, no sweep of the timer ring; the answer
      takes its colour and its "Correct" / "Your pick" at once. Players without the setting keep the motion. */
   .p4-ans, .p4-ians { animation: none !important; }

@@ -133,6 +133,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   });
   const slotGuest = peekResultDebate()?.signedIn === false;
 
+  // UX-1 Q1: the guest card under the score; once the score is saved to an account it folds away in 200 ms (p4.css .p4-save.is-out)
+  const guestCard = signedIn === false && !claimed && !extras.refused;
+  const hadCard = useRef(false);
+  const [saveOut, setSaveOut] = useState(false);
+  useEffect(() => {
+    if (guestCard) { hadCard.current = true; return undefined; }
+    if (!hadCard.current) return undefined;
+    hadCard.current = false;
+    setSaveOut(true);
+    const t = window.setTimeout(() => setSaveOut(false), 200);
+    return () => window.clearTimeout(t);
+  }, [guestCard]);
+
   useEffect(() => { h1.current?.focus({ preventScroll: true }); }, []);
 
   // quiz-player: the perfect-run chime (the level-up overlay takes the slot when it shows)
@@ -229,6 +242,12 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         </p>
       ) : null}
 
+      {/* UX-1 Q1 (prototype A): a guest keeps the score through a card under the score card, its 48 px "Save my score"
+          button opening the same sign-in sheet (action p4-save, the claim-runs flow on the way back). Signed in: the XP line. */}
+      {guestCard || saveOut ? (
+        <SaveScoreCard score={result.score} max={max} out={!guestCard} onSave={() => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } })} />
+      ) : null}
+      {guestCard ? null : (
       <div className="p4-xpline" data-testid="p4-xpline">
         {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
           extras.saved || claimed ? (
@@ -245,13 +264,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
               ) : null}
             </>
           )
-        ) : signedIn === false ? (
-          <>
-            <span>Save your <b>{result.score}/{max}</b> and start a streak.</span>{' '}
-            <button type="button" className="ux-lnk" onClick={() => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } })}>Sign in to save</button>
-          </>
         ) : null}
       </div>
+      )}
       <StreakBackup signedIn={signedIn === true} />
 
       <UxStatsRow items={[
@@ -342,6 +357,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         {CommentsChatLine && quiz.communityEntry ? <CommentsChatLine entry={quiz.communityEntry} /> : null}
         <div className="p4-report-c"><P4ReportButton quizId={quiz.id} /></div>
       </section>
+    </div>
+  );
+}
+
+/** UX-1 Q1 (prototype A): "Keep your 3/7", one line on how, and a full-width 48 px "Save my score" (the sign-in sheet). */
+function SaveScoreCard({ score, max, out, onSave }: { score: number; max: number; out: boolean; onSave: () => void }): React.ReactElement {
+  return (
+    <div className={`p4-save${out ? ' is-out' : ''}`} data-testid="p4-save" aria-hidden={out || undefined}>
+      <div className="p4-save-in">
+        <h2 className="p4-save-h">Keep your {score}/{max}</h2>
+        <p>Free, no password. Google, Discord or an email link.</p>
+        <UxButton variant="primary" size="lg" block onClick={onSave} disabled={out}>Save my score</UxButton>
+      </div>
     </div>
   );
 }

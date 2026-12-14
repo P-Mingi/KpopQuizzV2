@@ -369,7 +369,8 @@ for (const theme of THEMES) {
       await expect(page.locator('.p4-pc-b .p4-s')).toContainText(`${n}/${n}`);
       await expect(page.locator('.p4-stamp')).toContainText(/PERFECT/);
       await expect(page.locator('.ux-nav')).toBeVisible();
-      await expect(page.getByTestId('p4-xpline')).toContainText(`Save your ${n}/${n} and start a streak.`);
+      // UX-1 Q1: the guest keeps the score through the "Keep your n/n" card
+      await expect(page.getByTestId('p4-save')).toContainText(`Keep your ${n}/${n}`);
       await expect(page.locator('.ux-stats3 > div')).toHaveCount(3);
       await expect(page.locator('.ux-stats3')).toContainText('100%');
       // a perfect run is above any average: Share is the primary action
@@ -715,7 +716,7 @@ test.describe('P4 interactions', () => {
     await page.keyboard.press('Escape');
     await start(page);
     const n = await playRun(page, qs.get, 'right');
-    await page.getByTestId('p4-xpline').getByRole('button', { name: 'Sign in to save' }).click();
+    await page.getByTestId('p4-save').getByRole('button', { name: 'Save my score' }).click();
     const dlg = page.getByRole('dialog', { name: `Save your ${n}/${n}` });
     await expect(dlg).toBeVisible();
     await expect(dlg.getByRole('button', { name: 'Continue with Google' })).toBeVisible();

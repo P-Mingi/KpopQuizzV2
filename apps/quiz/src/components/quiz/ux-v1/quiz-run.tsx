@@ -231,7 +231,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         });
         if (res.ok) {
           setClaimed(true);
-          toast(`Signed in. Your ${result ? `${result.score}/${maxScoreFor(result.quizType, result.totalQuestions)}` : 'run'} is saved`);
+          // UX-1 Q1 (prototype A): the guest card folds away and this toast says where the score went (glossary: Account)
+          toast('Saved to your account');
           refreshUxMe();
         } else {
           toast('Could not attach this run right now.');
