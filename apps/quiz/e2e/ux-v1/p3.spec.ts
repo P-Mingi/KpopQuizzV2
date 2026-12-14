@@ -246,7 +246,9 @@ for (const theme of THEMES) {
       // Hero: eyebrow, actions, facts (real counts), the group photo.
       await expect(page.locator('.p3-eyebrow')).toHaveText(/BLINK/);
       await expect(page.locator('.p3-actions a', { hasText: 'Play the top quiz' })).toHaveAttribute('href', /^\/q\/[a-z0-9-]+$/);
-      await expect(page.locator('.p3-actions a', { hasText: 'Blindtest' })).toHaveAttribute('href', '/blindtest/group-blackpink');
+      // UX-1 Q9 (prototype C): the blind test is a tile of the "Play BLACKPINK" row after the answer block; no ghost Blindtest beside Start.
+      await expect(page.locator('.kqc-play a[href="/blindtest/group-blackpink"]')).toHaveAttribute('aria-label', /^BLACKPINK blind test/);
+      await expect(page.locator('.p3-actions a', { hasText: 'Blindtest' })).toHaveCount(0);
       const facts = (await page.locator('.p3-facts').textContent()) ?? '';
       expect(facts).toMatch(/\d+ quizzes/);
       await expect(page.locator('.p3-photo img')).toHaveAttribute('alt', 'BLACKPINK');

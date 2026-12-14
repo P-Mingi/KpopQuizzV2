@@ -188,3 +188,25 @@ html.ux-v1 .kq-c .kqc-mini-tbl a:hover { text-decoration: underline; text-underl
 /* The closing links line: its own class, so the shared .kqc-more link of search keeps its 12 px and its weight. */
 html.ux-v1 .kq-c .kqc-daily-more { margin-top: 24px; }
 html.ux-v1 .kq-c .kqc-daily-more a:hover { color: var(--c-pink); }
+
+/* ---------- Q9: the hub's play row, the "Also for" line of a quiz page ---------- */
+/* Prototype C, #q9: after the answer block, "PLAY BTS" and a row of 88 px tiles (icon 28 px, label 13 px bold, count 12 px), scrolling
+   sideways on a phone out to the screen edges; "Start the BTS quiz" 14 px under it. The rest of the hero keeps the kit (p3.css). */
+html.ux-v1 .kq-c.kqc-play { min-width: 0; }
+html.ux-v1 .kq-c .kqc-playlab { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); margin: 18px 0 8px; line-height: normal; }
+/* width 0 and min-width 100%: the row never widens the hero's grid column (its tiles scroll instead). */
+html.ux-v1 .kq-c .kqc-tiles { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; width: 0; min-width: 100%; }
+html.ux-v1 .kq-c .kqc-tiles::-webkit-scrollbar { display: none; }
+html.ux-v1 .kq-c .kqc-tile { flex: none; width: 88px; height: 88px; border-radius: 18px; background: var(--c-card); border: 1px solid var(--c-line); display: flex; flex-direction: column; justify-content: space-between; padding: 8px 9px; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-tile:hover { border-color: var(--c-line-2); }
+html.ux-v1 .kq-c .kqc-tile .kq-ic { width: 28px; height: 28px; color: var(--c-pink); stroke-width: 1.8; }
+html.ux-v1 .kq-c .kqc-tile b { font-size: 13px; line-height: 1.1; font-weight: 700; display: block; }
+html.ux-v1 .kq-c .kqc-tile small { font-size: 12px; color: var(--c-muted); line-height: 1.2; display: block; white-space: nowrap; }
+html.ux-v1 .kqc-play + .p3-actions { margin-top: 14px; }
+@media (max-width: 760px) {
+  html.ux-v1 .kq-c .kqc-tiles { margin: 0 calc(-1 * var(--ux-gut)); padding: 2px var(--ux-gut) 6px; min-width: calc(100% + 2 * var(--ux-gut)); }
+}
+html.ux-v1 .kq-c.kqc-also { font-size: 15px; line-height: 1.7; margin: 16px 0 0; padding: 12px 14px; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 14px; }
+html.ux-v1 .kq-c.kqc-also a { color: var(--c-pink); font-weight: 600; }
+html.ux-v1 .kq-c.kqc-also a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ux-v1 .kq-c.kqc-also .kqc-dot { color: var(--c-chev); padding: 0 4px; }
