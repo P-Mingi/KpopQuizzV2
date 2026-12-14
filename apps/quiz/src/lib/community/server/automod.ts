@@ -60,8 +60,9 @@ export function decisionRow(r: FilterResult, o: DecisionInfo): AutomodDecisionIn
   return {
     site_id: o.site, space_id: o.spaceId, surface: o.surface, target_type: o.target?.type ?? null, target_id: o.target ? String(o.target.id) : null, author_id: o.authorId,
     verdict: r.verdict, effect: r.verdict === 'pass' ? 'shadow' : EFFECT[r.verdict], rules, engine_version: ENGINE_VERSION, night: o.night, spans,
-    // Every P0 filter report is under legal hold (MOD9), and so is the evidence of an escalation.
-    legal_hold: !!r.escalate || live.some((h) => h.priority === 'P0'),
+    // Every P0 filter report is under legal hold (MOD9), and so is the evidence of an escalation. AM1-05: a self-harm help card is not evidence,
+    // it is never under legal hold and is purged after 730 days like any other decision (the database does the same, cm_automod_log).
+    legal_hold: !!r.escalate || live.some((h) => h.priority === 'P0' && h.category !== 'self_harm'),
   };
 }
 

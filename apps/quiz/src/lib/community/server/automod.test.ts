@@ -76,6 +76,18 @@ describe('decisionRow', () => {
     expect(decisionRow(r, INFO)!.legal_hold).toBe(true);
   });
 
+  it('AM1-05: a self-harm help card is a journal row with no legal hold (normal retention), a P0 hit of any other category keeps it', () => {
+    const care = hit({ verdict: 'care', priority: 'P0', reason: 'self_harm_term', category: 'self_harm' });
+    const row = decisionRow(result({ verdict: 'care', category: 'self_harm', hits: [care], care: true }), INFO)!;
+    expect(row).toMatchObject({ verdict: 'care', effect: 'care', rules: [{ id: 'self_harm_term', mode: 'on', category: 'self_harm' }], legal_hold: false });
+    for (const category of ['sasaeng', 'grooming', 'doxxing'] as const) {
+      expect(decisionRow(result({ hits: [hit({ priority: 'P0', category, reason: `${category}_term` })] }), INFO)!.legal_hold, category).toBe(true);
+    }
+    // a care card next to a P0 grooming hit: the grooming hit still holds the row
+    const both = decisionRow(result({ hits: [care, hit({ priority: 'P0', category: 'grooming', reason: 'grooming_term' })] }), INFO)!;
+    expect(both.legal_hold).toBe(true);
+  });
+
   it('knows the surfaces it logs', () => {
     expect(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', 'gif_search'].map(journalSurface)).toEqual(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', null]);
   });
