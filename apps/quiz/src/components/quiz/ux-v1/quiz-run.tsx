@@ -25,6 +25,7 @@ import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
 import { challengeOutcome, parseChallengeParam } from '@/lib/ux-v1/p4/challenge';
 import { parseResume } from '@/lib/ux-v1/p4/comments';
 import { clearContinueRun, peekContinueRun, saveContinueRun } from '@/lib/ux-v1/p4/continue';
+import { markPlayed } from '@/lib/ux-v1/p4/played';
 import { rankBeatPct } from '@/lib/ux-v1/p4/standing';
 import {
   getCorrectIndex, getEffectiveOptions, isAnswerCorrect, maxScoreFor, playPayload, questionSeconds, runReducer,
@@ -392,6 +393,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     const ch = runChallenge.current;
     const outcome = ch ? challengeOutcome(state.score, ch) : null;
     const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
+    // UX-1 Q8: before the results read it, so their Next quiz and Keep playing skip this quiz for 24 hours
+    markPlayed(quiz.slug);
     setExtras(ex);
     setRetryable(!saved && !refused);
     dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });

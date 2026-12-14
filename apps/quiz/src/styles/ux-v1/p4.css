@@ -309,8 +309,21 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-rankline b { color: var(--ux-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .p4-rankline .ux-lnk { font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--ux-pink-ink); vertical-align: baseline; }
 /* KQ-FIX-1 P5: the next quiz of the group, a full-width button with its title under it. */
-.p4-next { display: grid; justify-items: center; gap: 8px; margin-top: 28px; text-align: center; }
-.p4-next .ux-rs { overflow-wrap: anywhere; }
+/* UX-1 Q8 (prototype A .nextc): the next quiz is one filled card under the score (mockup fill #C43565, kit --ux-pink-fill
+   #D13A6E, a0.css:38); a daily run keeps its one primary (the daily ending), so the card is quiet there. */
+.p4-nextc { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 12px 12px 18px; border-radius: 16px; background: #C43565; color: #fff; min-height: 68px; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background .15s, transform 60ms; }
+.p4-nextc:hover { background: var(--ux-pink-fill-h); }
+.p4-nextc:active { transform: scale(.97); }
+.p4-nextc-txt { min-width: 0; }
+.p4-nextc-l { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; opacity: .9; }
+.p4-nextc-t { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.p4-nextc-go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; flex: none; }
+.p4-nextc.is-quiet { background: var(--ux-card-fill); color: var(--ux-ink); box-shadow: inset 0 0 0 1px var(--ux-edge); }
+.p4-nextc.is-quiet:hover { background: var(--ux-surface); }
+.p4-nextc.is-quiet .p4-nextc-go { background: var(--ux-pink-soft); color: var(--ux-pink-ink); }
+.p4-nextc + .p4-resact { margin-top: 12px; gap: 10px; flex-wrap: nowrap; }
+.p4-nextc + .p4-resact > .ux-btn { flex: 1; min-width: 0; padding: 0 10px; }
+.p4-nextover { font-size: 13px; color: var(--ux-muted); margin: 16px 2px -8px; line-height: 1.45; }
 .p4-resact { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
 .p4-likeb { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ux-edge); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ux-ink); transition: all .2s var(--ux-spring); }
 /* the EXISTS Discord line + Brag (C2-003), in the v11 ink: legacy #5865F2 text is under AA on dark */
@@ -398,6 +411,9 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
   .p4-ans:active:not(:disabled), .p4-ians:active:not(:disabled) { transform: none; }
   .p4-gscore .p4-gn.is-bump { animation: none; }
   .p4-plus1 { animation: none; opacity: 1; transform: none; }
+  /* UX-1 Q8: the next card does not shrink on press */
+  .p4-nextc { transition: none; }
+  .p4-nextc:active { transform: none; }
 }
 
 /* Audit 01 P1-5 / P0-3: the daily ending and the "Quiz of the day" row of Keep playing. */

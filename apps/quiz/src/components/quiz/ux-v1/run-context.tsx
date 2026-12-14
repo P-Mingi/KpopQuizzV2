@@ -32,6 +32,8 @@ export interface P4RunQuiz {
   commentCount: number;
   /** Keep playing: one big next quiz + one row (16.7), other quizzes of the group from the page's related list. */
   keepPlaying: Array<{ slug: string; title: string; quizType: string; difficulty: string; plays: number; photo: string | null }>;
+  /** UX-1 Q8: the top quiz of each "Fans also play" group, for when every quiz of keepPlaying was played in 24 hours. The key exists only when there is one. */
+  alsoPlay?: Array<{ slug: string; title: string; quizType: string; difficulty: string; plays: number; groupName: string; groupSlug: string }>;
   /** The group's blindtest playlist (lib/blind-test-playlists.ts rule), when it has one. */
   playlist: { songs: number } | null;
   /**

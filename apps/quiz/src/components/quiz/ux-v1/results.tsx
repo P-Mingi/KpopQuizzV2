@@ -27,6 +27,7 @@ import { streakView } from '@/lib/ux-v1/a0/streak';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { formatDuration, maxScoreFor } from '@/lib/ux-v1/p4/engine';
 import { stampWords } from '@/lib/ux-v1/p4/format';
+import { pickNext, playedWithin } from '@/lib/ux-v1/p4/played';
 import { parseStanding, rankBeatPct, rankLine } from '@/lib/ux-v1/p4/standing';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
 import { isUxV12 } from '@/lib/ux-v12';
@@ -186,7 +187,10 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const streak = me?.profile ? streakView(me.profile.daily_streak, me.profile.last_daily_date) : null;
   const streakSaved = streak && streak.state === 'played_today' ? streak.days : null;
   const levelTitle = result.leveledUp && result.newLevel !== null ? getTitleForLevel(result.newLevel) : null;
-  const [first, ...rest] = quiz.keepPlaying;
+  // UX-1 Q8 (prototype A): never a quiz this browser finished in the last 24 hours; the group played out, the first
+  // "Fans also play" quiz, said in one line. Read once: the results only render on the client, after the run.
+  const [played] = useState(() => playedWithin());
+  const { first, rest, other } = pickNext(quiz.keepPlaying, quiz.alsoPlay ?? [], played);
   const line = rankLine(standing);
   // UX-1 Q2 (owner, 14/12): the card's "You beat N%" is read on the rank line's base (the quiz's board, the player
   // counted), not on the plays of POST /play; a level-result quiz keeps its own floor on top (percentileShown).
@@ -200,7 +204,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const nextFirst = Boolean(first);
   const shareBtn = <UxButton key="share" variant={nextFirst || isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
   const againBtn = <UxButton key="again" variant={nextFirst || isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
-  const nextLabel = isCategoryGroup(quiz.groupSlug) ? 'Next quiz' : `Next ${quiz.groupName} quiz`;
+  const nextLabel = other ? (isCategoryGroup(other.groupSlug) ? 'Next quiz' : `Next ${other.groupName} quiz`) : isCategoryGroup(quiz.groupSlug) ? 'Next quiz' : `Next ${quiz.groupName} quiz`;
 
   return (
     <div className="ux-stage p4-res-in" data-standing={standingDone ? (line ? 'rank' : 'none') : undefined}>
@@ -301,11 +305,16 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {/* KQ-FIX-1 P5: "Next {group} quiz" first, its title under it (same group). On a daily run the daily ending above
           keeps the one primary button, so this one is a ghost button there. */}
+      {/* UX-1 Q8: the next quiz is one card (label, title, arrow), never a quiz played here in 24 hours. */}
+      {other && !isCategoryGroup(quiz.groupSlug) ? <p className="p4-nextover">You played every {quiz.groupName} quiz today. Try {other.groupName}.</p> : null}
       {first ? (
-        <div className="p4-next" data-testid="p4-next">
-          <UxButton href={`/q/${first.slug}`} variant={isDailyRun ? 'ghost' : 'primary'} size="lg" icon="play" block>{nextLabel}</UxButton>
-          <span className="ux-rs">{first.title}</span>
-        </div>
+        <Link className={`p4-nextc${isDailyRun ? ' is-quiet' : ''}`} data-testid="p4-next" href={`/q/${first.slug}`}>
+          <span className="p4-nextc-txt">
+            <span className="p4-nextc-l">{nextLabel}</span>
+            <span className="p4-nextc-t">{first.title}</span>
+          </span>
+          <span className="p4-nextc-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+        </Link>
       ) : null}
 
       <div className="p4-resact">
