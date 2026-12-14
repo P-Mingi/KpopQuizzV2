@@ -21,6 +21,8 @@ interface Needle {
   caps: string | null;
   /** A term that only counts as written ("18+", "19금"): `raw` is the token as typed (lower case), `after` the character that must follow it. */
   lit?: { raw: string; after: string } | undefined;
+  /** The first word with its repeats collapsed (set at first use, for the cheap prefix test of `candidates`). */
+  c?: string | undefined;
 }
 
 interface NameEntry extends Needle {
@@ -155,11 +157,43 @@ function matchAt(hay: readonly Tok[], i: number, e: Needle, text: string): numbe
   return i + e.w.length - 1;
 }
 
+// A token is compared with the first word of every entry of its bucket (suffixes, collapsed repeats: a few microseconds a pair). The
+// answer depends on the token's word and the bucket only, so it is kept per bucket: a chat repeats "the", "lol", "you" all day, and a
+// 1000 character text of 250 tokens costs the distinct words, not 250 passes over the list (AM1-08).
+const FIRST_MEMO = new WeakMap<object, Map<string, unknown[]>>();
+const FIRST_MEMO_MAX = 20000;
+
+const collapseRepeats = (w: string): string => w.replace(/(.)\1+/gu, '$1');
+
+function candidates<T extends Needle>(bucket: Map<string, T[]>, w: string): T[] {
+  const list = bucket.get(firstChar(w));
+  if (!list) return [];
+  let memo = FIRST_MEMO.get(bucket);
+  if (!memo) {
+    memo = new Map();
+    FIRST_MEMO.set(bucket, memo);
+  }
+  const hit = memo.get(w);
+  if (hit) return hit as T[];
+  // A one-letter name and a literal ("18+") are decided on the raw token, not on its word: they always stay candidates.
+  // wordMatches needs the term to be a prefix of the word, as typed or with repeats collapsed ("biiitch"): test that first, it is cheap.
+  const cw = collapseRepeats(w);
+  const c = list.filter((e) => {
+    if ((e.w.length === 1 && e.caps !== null) || e.lit !== undefined) return true;
+    const first = e.w[0]!;
+    e.c ??= collapseRepeats(first);
+    return (w.startsWith(first) || cw.startsWith(e.c)) && wordMatches(w, first);
+  });
+  if (memo.size >= FIRST_MEMO_MAX) memo.clear();
+  memo.set(w, c);
+  return c;
+}
+
 function scan<T extends Needle>(hay: readonly Tok[], bucket: Map<string, T[]>, text: string): Array<{ e: T } & Occurrence> {
   const out: Array<{ e: T } & Occurrence> = [];
   for (let i = 0; i < hay.length; i++) {
-    const list = bucket.get(firstChar(hay[i]!.w));
-    if (!list) continue;
+    const list = candidates(bucket, hay[i]!.w);
+    if (!list.length) continue;
     for (const e of list) {
       const to = matchAt(hay, i, e, text);
       if (to >= 0) out.push({ e, from: i, to, start: hay[i]!.start, end: hay[to]!.end });

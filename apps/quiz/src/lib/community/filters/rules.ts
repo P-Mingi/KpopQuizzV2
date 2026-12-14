@@ -44,6 +44,8 @@ export const RULES: readonly RuleDef[] = [
   on('spam_caps', 'spam'),
   on('spam_run', 'spam'),
   on('spam_repeat', 'spam'),
+  // AM1-08: the engine ran out of time on this text; it holds the text for a moderator (fail closed).
+  on('automod_budget', 'spam'),
   on('spam_promo', 'spam'),
   on('spam_mentions', 'spam'),
   on('spam_term', 'spam'),

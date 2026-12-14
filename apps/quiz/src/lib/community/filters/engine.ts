@@ -25,7 +25,7 @@ import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
 import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
-import { glyphNameNear, liveTerms, nearestName, scanText } from './proximity';
+import { glyphNameNear, liveTerms, namesOf, nearestName, scanText, termCount } from './proximity';
 import { ruleMode } from './rules';
 import { isSafetyAdvice } from './safety';
 import { findSpam } from './spam';
@@ -120,6 +120,9 @@ export const PASS: FilterResult = Object.freeze({
   hits: [],
 }) as FilterResult;
 
+/** AM1-08: the time one message may take in the engine. The normal worst case is a few milliseconds; past this the engine holds the text. */
+export const FILTER_BUDGET_MS = 50;
+
 interface Opts {
   site: SiteId;
   channel: FilterChannelKind;
@@ -133,6 +136,8 @@ interface Opts {
   nearbyText?: string | undefined;
   ruleModes?: FilterContext['ruleModes'] | undefined;
   night?: boolean | undefined;
+  now?: (() => number) | undefined;
+  budgetMs?: number | undefined;
   /** A GIF search word or a GIF result text: no links, lyrics, mentions or duplicates. */
   gif: boolean;
 }
@@ -487,16 +492,50 @@ function contactSignal(text: string, opts: Opts, scan?: ReturnType<typeof scanTe
   return fired(sc, opts).some((f) => f.row.category === 'contact' && !isShadowRow(f));
 }
 
+let warmed = false;
+/** Runs every pattern group once on a Latin-1 probe and once on a text of the four scripts, so V8 has compiled both widths before a message is timed. */
+function warmUp(opts: Opts): void {
+  if (warmed) return;
+  warmed = true;
+  // V8 runs a regex in its interpreter the first time and compiles it to native code the second: two different probes per width.
+  const wide = ' \u4f60\u597d \uc548\ub155 \u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35 \u3053\u3093\u306b\u3061\u306f';
+  for (const probe of ['warm up probe text one', 'warm up probe text two', `warm up probe${wide} three`, `warm up probe${wide} four`]) {
+    evaluate(probe, { ...opts, budgetMs: Infinity, now: undefined, recentTexts: ['warm up'] });
+  }
+}
+
+
 function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): FilterResult {
   if (!text || !text.trim()) return PASS;
   const mod = opts.channel === 'mod';
   const alt = opts.channel === 'gif_alt';
-  const scan = scanText(text, opts.terms, opts.names, allTitles(opts.titles));
-  const all = fired(scan, opts);
-  const by = (c: FilterTermRow['category']): Fired[] => all.filter((f) => f.row.category === c);
   const active: FilterHit[] = [];
   const shadow: FilterHit[] = [];
   let escalate: FilterEscalation | null = null;
+
+  // AM1-08: the time cap. The engine looks at the clock between its stages; past the budget it stops scanning and holds the text for a
+  // moderator (fail closed), keeping what it found so far. A rule mode of `off` for `automod_budget` removes the cap.
+  // The one-time work (compiling the term list and the names of a space, V8 compiling each regex at its first use, for a Latin-1 text and for
+  // a wide one) is not the message's: it runs before the clock starts.
+  warmUp(opts);
+  termCount(opts.terms);
+  namesOf(opts.names);
+  const budgetMode = ruleMode('automod_budget', opts.ruleModes);
+  const clock = opts.now ?? ((): number => performance.now());
+  const t0 = clock();
+  const budget = opts.budgetMs ?? FILTER_BUDGET_MS;
+  const over = (): boolean => budgetMode !== 'off' && clock() - t0 > budget;
+  const stop = (): FilterResult => {
+    const h: FilterHit = { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
+    if (budgetMode === 'shadow') shadow.push({ ...h, mode: 'shadow' });
+    else active.push(h);
+    return conclude(active, shadow, escalate);
+  };
+
+  const scan = scanText(text, opts.terms, opts.names, allTitles(opts.titles));
+  if (over()) return stop();
+  const all = fired(scan, opts);
+  const by = (c: FilterTermRow['category']): Fired[] => all.filter((f) => f.row.category === c);
 
   /** Files a hit by its rule's mode (`off` drops it, `shadow` keeps it as "would have") or by its row's. */
   const push = (h: FilterHit, shadowRow = false): 'on' | 'shadow' | 'off' => {
@@ -545,6 +584,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     }
   }
 
+  if (over()) return stop();
   if (!mod && !opts.gif) {
     // R6 grooming (and the escalation of grooming with contact).
     const gs = groomingOf(text, scan, opts);
@@ -614,6 +654,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     }
   }
 
+  if (over()) return stop();
   // R7 links.
   if (!opts.gif) {
     const links = extractLinks(text);
@@ -627,6 +668,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     }
   }
 
+  if (over()) return stop();
   // R9 spam and scams.
   if (!mod) {
     const maxMentions = alt || opts.gif ? 0 : MENTIONS_PER_MESSAGE[opts.tier];
@@ -652,6 +694,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     }
   }
 
+  if (over()) return stop();
   if (!mod) {
     // R3 sasaeng, then R2 private life and rumours: held, the author still sees the text.
     pushRows('sasaeng', 'sasaeng_near_name', by('sasaeng'));
@@ -661,6 +704,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     if (!opts.gif) pushRows('rumour', 'rumour_term', by('rumour'));
   }
 
+  if (over()) return stop();
   // Care: self-harm, in every room. A death wish aimed at someone ("suicide-toi") is abuse: no card for its author (regles 8.10).
   {
     const abuseAt = by('abuse').filter((f) => !isShadowRow(f));
@@ -669,6 +713,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     pushRows('self_harm', 'self_harm_term', sh);
   }
 
+  if (over()) return stop();
   // A death wish or a slur split over two messages ("i want to" then "die", "kill" then "yourself"): the rows that cross into this text.
   if (!mod && !opts.gif && opts.recentTexts?.length) {
     const lead = opts.recentTexts.slice(-2).join('\n') + '\n';
@@ -680,6 +725,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     pushRows('self_harm', 'self_harm_term', crossing.filter((f) => f.row.category === 'self_harm'));
   }
 
+  if (over()) return stop();
   // R7 lyrics heuristic.
   if (!opts.gif && !mod && opts.titles.length) {
     const ly = findLyrics(text, opts.titles, opts.nearbyText);
@@ -758,6 +804,8 @@ export function filterText(text: string, ctx: FilterContext): FilterResult {
     nearbyText: ctx.nearbyText,
     ruleModes: ctx.ruleModes,
     night: ctx.night,
+    now: ctx.now,
+    budgetMs: ctx.budgetMs,
     gif: false,
   });
 }
