@@ -588,7 +588,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     if (!result) return null;
     const max = maxScoreFor(result.quizType, result.totalQuestions);
     const line = beatText(beatLine({ score: result.score, max, percentile: result.percentile, firstPlay: extras.firstPlay === true }));
-    return { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
+    const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
+    return story;
   }, [result, extras.firstPlay, quiz]);
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
@@ -627,7 +628,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       // Challenge link block gives way to a 13 px line); until then, or for a relaxed run, the quiz link.
       return {
         title: 'Share your score',
-        preview: thumb ? { image: thumb, card: true, line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` } : { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
+        // the group's picture until the end card (drawn from that same picture) is ready, then the card itself
+        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz`, ...(thumb ? { image: thumb, card: true } : {}) },
         text: `I scored ${result.score}/${max} on "${quiz.title}". Can you beat me?`,
         onStoryImage: async () => { toast((await (await loadRunUi()).downloadStory(story)) ? 'Story image saved' : 'Could not make the story image'); },
         storyFile: async () => (await loadRunUi()).storyFile(story),
