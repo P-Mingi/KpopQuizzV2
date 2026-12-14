@@ -6,10 +6,10 @@ import { O1_FLAGS } from '@/lib/site/registry';
 
 import { chatOn, communityOn, communityPublicOn, emailOn, gifProvider, gifsOn, indexingOn, legalDraftsOn, safetyMailOn } from './flags';
 
-const COMMUNITY_FLAGS = ['NET_COMMUNITY', 'NEXT_PUBLIC_NET_COMMUNITY', 'NET_COMMUNITY_CHAT', 'NET_COMMUNITY_EMAIL', 'NET_COMMUNITY_INDEXING', 'NET_COMMUNITY_GIFS', 'NET_COMMUNITY_GIF_PROVIDER'];
+const COMMUNITY_FLAGS = ['NET_COMMUNITY', 'NEXT_PUBLIC_NET_COMMUNITY', 'NET_COMMUNITY_CHAT', 'NET_COMMUNITY_EMAIL', 'NET_COMMUNITY_INDEXING', 'NET_COMMUNITY_GIFS', 'NET_COMMUNITY_GIF_PROVIDER', 'NET_COMMUNITY_LEGAL'];
 
 describe('community flags', () => {
-  it('the seven names are in O1_FLAGS, server or public by their prefix, none reserved', () => {
+  it('the eight names are in O1_FLAGS, server or public by their prefix, none reserved', () => {
     const rows = O1_FLAGS.filter((f) => f.name.startsWith('NET_COMMUNITY') || f.name.startsWith('NEXT_PUBLIC_NET_COMMUNITY'));
     expect(rows.map((f) => f.name)).toEqual(COMMUNITY_FLAGS);
     for (const f of rows) { expect(f.reserved).toBe(false); expect(f.scope).toBe(f.name.startsWith('NEXT_PUBLIC_') ? 'public' : 'server'); }
