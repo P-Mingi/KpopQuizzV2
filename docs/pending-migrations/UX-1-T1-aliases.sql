@@ -12,9 +12,10 @@
 -- Kinds:  abbr (a short or other English name: SVT, SKZ, Tomorrow X Together), romanization (Bangtan, Sonyeo Sidae), hangul (the
 --         Korean name), fandom (ARMY, CARAT, BLINK, STAY). A short alias (3 characters or fewer) only matches the same spelling.
 -- Source: one per row, in source_url: the group's Wikidata item (its Korean label) or its English Wikipedia article (the lead's
---         romanization, "also known as", the fandom name). Never a fan wiki or a profile site. Lane UXC had no network (run rule): the
---         rows were written from these pages as they read on the lane's knowledge, NOT fetched on 2026-12-14. Before applying, open
---         each URL (the last Verify line lists them) and delete from the literal below any row its page does not state.
+--         romanization, "also known as", the fandom name). Never a fan wiki or a profile site. Checked by ORCH on 2026-12-14 against
+--         the Wikidata API (labels and aliases of the 29 items: every QID is the right group) and the wikitext of the 13 English
+--         Wikipedia articles, outside reference titles: every row is stated by its source. Four sources were corrected then (the
+--         hangul of NCT, ITZY and RIIZE is in their Wikipedia lead, not in Wikidata; (여자)아이들 is a Wikidata alias of Q51885404).
 -- Not in: 방탄 (BTS), SoShi and SONE (Girls' Generation): no source checked for them. "방탄" still finds BTS: two Hangul syllables are
 --         a prefix of 방탄소년단 (group-match.ts).
 -- Rows:   47 inserted on the first run; a slug missing from public.groups is skipped with a notice (the count is then lower).
@@ -51,7 +52,7 @@ declare
   {"slug":"stray-kids","alias":"SKZ","kind":"abbr","source":"https://en.wikipedia.org/wiki/Stray_Kids"},
   {"slug":"stray-kids","alias":"스트레이 키즈","kind":"hangul","source":"https://www.wikidata.org/wiki/Q46134670"},
   {"slug":"stray-kids","alias":"STAY","kind":"fandom","source":"https://en.wikipedia.org/wiki/Stray_Kids"},
-  {"slug":"g-i-dle","alias":"(여자)아이들","kind":"hangul","source":"https://en.wikipedia.org/wiki/I-dle"},
+  {"slug":"g-i-dle","alias":"(여자)아이들","kind":"hangul","source":"https://www.wikidata.org/wiki/Q51885404"},
   {"slug":"g-i-dle","alias":"아이들","kind":"hangul","source":"https://www.wikidata.org/wiki/Q51885404"},
   {"slug":"blackpink","alias":"블랙핑크","kind":"hangul","source":"https://www.wikidata.org/wiki/Q25056945"},
   {"slug":"blackpink","alias":"BLINK","kind":"fandom","source":"https://en.wikipedia.org/wiki/Blackpink"},
@@ -60,19 +61,19 @@ declare
   {"slug":"zerobaseone","alias":"ZB1","kind":"abbr","source":"https://en.wikipedia.org/wiki/Zerobaseone"},
   {"slug":"zerobaseone","alias":"제로베이스원","kind":"hangul","source":"https://www.wikidata.org/wiki/Q117808633"},
   {"slug":"nct","alias":"Neo Culture Technology","kind":"abbr","source":"https://en.wikipedia.org/wiki/NCT_(group)"},
-  {"slug":"nct","alias":"엔시티","kind":"hangul","source":"https://www.wikidata.org/wiki/Q23725822"},
+  {"slug":"nct","alias":"엔시티","kind":"hangul","source":"https://en.wikipedia.org/wiki/NCT_(group)"},
   {"slug":"exo","alias":"엑소","kind":"hangul","source":"https://www.wikidata.org/wiki/Q494717"},
   {"slug":"twice","alias":"트와이스","kind":"hangul","source":"https://www.wikidata.org/wiki/Q20645861"},
   {"slug":"aespa","alias":"에스파","kind":"hangul","source":"https://www.wikidata.org/wiki/Q100877982"},
   {"slug":"ive","alias":"아이브","kind":"hangul","source":"https://www.wikidata.org/wiki/Q109375061"},
   {"slug":"newjeans","alias":"뉴진스","kind":"hangul","source":"https://www.wikidata.org/wiki/Q113189277"},
   {"slug":"le-sserafim","alias":"르세라핌","kind":"hangul","source":"https://www.wikidata.org/wiki/Q111381707"},
-  {"slug":"itzy","alias":"있지","kind":"hangul","source":"https://www.wikidata.org/wiki/Q60732823"},
+  {"slug":"itzy","alias":"있지","kind":"hangul","source":"https://en.wikipedia.org/wiki/Itzy"},
   {"slug":"enhypen","alias":"엔하이픈","kind":"hangul","source":"https://www.wikidata.org/wiki/Q99479445"},
   {"slug":"red-velvet","alias":"레드벨벳","kind":"hangul","source":"https://www.wikidata.org/wiki/Q17466114"},
   {"slug":"ateez","alias":"에이티즈","kind":"hangul","source":"https://www.wikidata.org/wiki/Q59793088"},
   {"slug":"nmixx","alias":"엔믹스","kind":"hangul","source":"https://www.wikidata.org/wiki/Q109307762"},
-  {"slug":"riize","alias":"라이즈","kind":"hangul","source":"https://www.wikidata.org/wiki/Q121075203"},
+  {"slug":"riize","alias":"라이즈","kind":"hangul","source":"https://en.wikipedia.org/wiki/Riize"},
   {"slug":"babymonster","alias":"베이비몬스터","kind":"hangul","source":"https://www.wikidata.org/wiki/Q115967938"},
   {"slug":"illit","alias":"아일릿","kind":"hangul","source":"https://www.wikidata.org/wiki/Q122179261"},
   {"slug":"cortis","alias":"코르티스","kind":"hangul","source":"https://www.wikidata.org/wiki/Q135668928"},
