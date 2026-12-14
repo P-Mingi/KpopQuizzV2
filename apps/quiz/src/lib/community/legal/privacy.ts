@@ -15,6 +15,10 @@ export const PRIVACY_CHILDREN =
 export const PRIVACY_ADS_AGE =
   'We ask for your age only if you join the community, as the section on the community explains. We never ask for personalised ads for a player we know to be under 18.';
 
+/** Replaces the whole "Data retention" paragraph of the kpopquiz.org page (today: deleted by hand within 30 days). One delay, the one the code applies: lib/passport/deletion/policy.ts DELETION_GRACE_DAYS. Quizzes: KEEP_QUIZZES_DEFAULT. */
+export const PRIVACY_KPOP_RETENTION =
+  'Your data is retained as long as your account is active. We delete an account 7 days after you ask. Ask with Delete account in Settings where it is offered, from the contact page, or by email to {email}, and you can cancel during those 7 days. Your published quizzes are kept under the name "deleted user" unless you ask us to remove them too.';
+
 /** The sections added before "Your rights". */
 export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
   {
@@ -57,7 +61,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
       'The records of our filter are deleted after 30 days. The counters that limit how often you can act are deleted after 1 day, and the counters of the public notice form after 2 days.',
       'A request to open a space is deleted 365 days after it was made. A declined application to become a moderator is deleted 183 days after the decision.',
       'Your month and year of birth, your age group and the rest of your community profile are kept while your account exists, and they are deleted with it.',
-      'When you delete your account, you have 7 days to change your mind, as the section on leaving a site explains. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.',
+      'When you delete your account, you have 7 days to change your mind. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.',
     ],
   },
 ];
@@ -66,5 +70,6 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
 export const PRIVACY_TEMPLATES: readonly string[] = [
   PRIVACY_CHILDREN,
   PRIVACY_ADS_AGE,
+  PRIVACY_KPOP_RETENTION,
   ...COMMUNITY_PRIVACY_SECTIONS.flatMap((s) => [s.heading, ...s.paragraphs]),
 ];

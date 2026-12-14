@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fill, legalNamesFor } from './names';
-import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from './privacy';
+import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN, PRIVACY_KPOP_RETENTION } from './privacy';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS, TERMS_MODERATION_SENTENCE } from './terms';
 
 import type { SiteId } from '@/lib/site/types';
@@ -141,4 +141,35 @@ describe('CM-1b CMB5: NET_COMMUNITY alone keeps today\'s texts, the drafts need 
       });
     }
   }
+});
+
+describe('CM-1b CMB1: the kpop privacy page says one deletion delay, the one the code applies', () => {
+  it('drafts off: today\'s sentence, 30 days by hand, and no draft sentence', async () => {
+    const { plain } = await page('kpop', 'privacy', false);
+    expect(plain).toContain('We delete accounts by hand.');
+    expect(plain).toContain('we delete your account within 30 days. Your published quizzes are deleted with it.');
+    expect(plain).not.toContain('7 days');
+    expect(plain).not.toContain('leaving a site');
+  });
+
+  it('drafts on: 7 days (DELETION_GRACE_DAYS), no 30 days, no reference to a section the page lacks', async () => {
+    const { plain } = await page('kpop', 'privacy', true);
+    const { DELETION_GRACE_DAYS } = await import('@/lib/passport/deletion/policy');
+    expect(DELETION_GRACE_DAYS).toBe(7);
+    const n = await names('kpop');
+    expect(plain).toContain(fill(PRIVACY_KPOP_RETENTION, n));
+    expect(plain).not.toContain('within 30 days');
+    expect(plain).not.toContain('We delete accounts by hand');
+    expect(plain).not.toContain('leaving a site');
+    // The one delay of account deletion is 7 days, in the retention paragraph and in the community one.
+    expect(plain).toContain('you have 7 days to change your mind. After that,');
+    expect(plain.match(/delete an account (\d+) days after you ask/)?.[1]).toBe(String(DELETION_GRACE_DAYS));
+  });
+
+  it('drafts on, hub and anime: the section the deletion sentence used to point at is not named either', async () => {
+    for (const site of ['hub', 'anime'] as const) {
+      const { plain } = await page(site, 'privacy', true);
+      expect(plain).not.toContain('as the section on leaving a site explains');
+    }
+  });
 });

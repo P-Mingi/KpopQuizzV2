@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
-import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from '@/lib/community/legal/privacy';
+import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN, PRIVACY_KPOP_RETENTION } from '@/lib/community/legal/privacy';
 import { KPOP_ADS_PRIVACY } from '@/lib/privacy/kpop-ads-privacy';
 import { REGISTRY } from '@/lib/site/registry';
 
@@ -127,18 +127,22 @@ export default function PrivacyPage(): React.ReactElement {
       </ul>
 
       <h2 className="text-lg font-medium mt-8 mb-3">6. Data retention</h2>
-      <p className="text-sm text-secondary leading-relaxed">
-        Your data is retained as long as your account is active. We delete accounts by hand. Send a request
-        from the{' '}
-        <Link href="/contact" className="text-primary underline hover:no-underline">
-          contact page
-        </Link>{' '}
-        or to{' '}
-        <a href="mailto:hello@kpopquiz.org" className="text-primary underline hover:no-underline">
-          hello@kpopquiz.org
-        </a>{' '}
-        and we delete your account within 30 days. Your published quizzes are deleted with it.
-      </p>
+      {community ? (
+        <p className="text-sm text-secondary leading-relaxed">{fill(PRIVACY_KPOP_RETENTION, names)}</p>
+      ) : (
+        <p className="text-sm text-secondary leading-relaxed">
+          Your data is retained as long as your account is active. We delete accounts by hand. Send a request
+          from the{' '}
+          <Link href="/contact" className="text-primary underline hover:no-underline">
+            contact page
+          </Link>{' '}
+          or to{' '}
+          <a href="mailto:hello@kpopquiz.org" className="text-primary underline hover:no-underline">
+            hello@kpopquiz.org
+          </a>{' '}
+          and we delete your account within 30 days. Your published quizzes are deleted with it.
+        </p>
+      )}
 
       <h2 className="text-lg font-medium mt-8 mb-3">7. Children&apos;s privacy</h2>
       {community ? (

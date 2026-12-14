@@ -109,6 +109,10 @@ _Remplace la dernière phrase de la section Publicité ("We do not ask your age.
 
 > We ask for your age only if you join the community, as the section on the community explains. We never ask for personalised ads for a player we know to be under 18.
 
+_Remplace le paragraphe "Data retention" de la page KpopQuiz seulement ("We delete accounts by hand [...] within 30 days"). Un seul délai : 7 jours, celui que le code applique (lib/passport/deletion/policy.ts ligne 11). Les quiz publiés sont gardés sous le nom "deleted user" sauf demande contraire (KEEP_QUIZZES_DEFAULT, même fichier)._
+
+> Your data is retained as long as your account is active. We delete an account 7 days after you ask. Ask with Delete account in Settings where it is offered, from the contact page, or by email to {email}, and you can cancel during those 7 days. Your published quizzes are kept under the name "deleted user" unless you ask us to remove them too.
+
 ### Sections ajoutées avant la section Your rights
 
 #### The community: what we keep
@@ -217,4 +221,4 @@ _Mois de naissance, tranche d'âge, profil : tant que le compte existe (C07-dele
 
 _Suppression du compte : 7 jours pour changer d'avis (lib/passport/deletion/policy.ts ligne 11), puis effacement (C07-deletion.sql lignes 62 à 103)._
 
-> When you delete your account, you have 7 days to change your mind, as the section on leaving a site explains. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.
+> When you delete your account, you have 7 days to change your mind. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.
