@@ -19,7 +19,7 @@ import { MENTIONS_PER_MESSAGE } from '../limits';
 import { findContact } from './contact';
 import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
-import { findGrooming } from './grooming';
+import { findGrooming, GROUP_WORDS } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
 import { duplicateKey, fold, spanOf, tokenise } from './normalise';
@@ -28,7 +28,7 @@ import { liveTerms, nearestName, scanText } from './proximity';
 import { ruleMode } from './rules';
 import { findSpam } from './spam';
 
-import type { HayScan, Occurrence } from './proximity';
+import type { HayScan, Occurrence, TermOccurrence } from './proximity';
 import type {
   FilterCategory,
   FilterChannelKind,
@@ -220,6 +220,55 @@ function ownPartner(h: HayScan, o: Occurrence): boolean {
   return (prev !== undefined && OWN_BEFORE.has(prev)) || (next !== undefined && OWN_AFTER.has(next));
 }
 
+// AUTOMOD-1b: a grooming row that names the other person (you, your, tu, 너...) is never excused by an idol name. A row that does not
+// ("send me a pic") is fan talk only when a name sits right next to it, or when the picture is "of" something else, and a question put to a
+// group ("how old are you guys") is aimed at nobody.
+const SECOND_PERSON: ReadonlySet<string> = new Set([
+  'you', 'your', 'u', 'ur', 'yourself', 'urself', 'ya', 'tu', 'tus', 'toi', 'ton', 'ta', 'tes', 'te', 'vous', 'votre', 'voce', 'vc', 'sua', 'seu', 'seus', 'tua', 'teu',
+  'kamu', 'km', 'kmu', 'mu', 'lo', 'lu', 'kau', 'du', 'dein', 'deine', 'selfie', 'selfies', 'nudes', 'nude', '너', '니', '네', '님', '당신',
+]);
+const OWN_POSSESSIVE: ReadonlySet<string> = new Set(['my', 'mi', 'mon', 'ma', 'meu', 'minha', 'mein', 'meine', 'aku', '내', '제']);
+const MERCH_WORDS: ReadonlySet<string> = new Set(['album', 'albums', 'photocard', 'photocards', 'pc', 'pcs', 'lightstick', 'lightsticks', 'ticket', 'tickets', 'merch', 'poster', 'posters', 'cd', 'cds', 'vinyl', 'goods', 'dvd', 'photobook']);
+const PIC_WORDS: ReadonlySet<string> = new Set(['pic', 'pics', 'picture', 'pictures', 'photo', 'photos', 'foto', 'fotos', 'video', 'videos', 'vid', 'vids']);
+const OTHER_OF: ReadonlySet<string> = new Set(['of', 'from', 'at', 'in', 'on', 'with', 'for', 'about', 'during', 'de', 'di', 'von', 'do', 'da', 'du', 'des', 'del', 'dari', 'em', 'no', 'na']);
+const YOUISH: ReadonlySet<string> = new Set(['you', 'u', 'yourself', 'urself', 'ur', 'your', 'toi', 'ti', 'voce', 'vc', 'dir', 'dich', 'te']);
+const AGE_PLACE_ROW = /old|age|live|school|umur|anos|edad|quel|몇|살|anni|alt|ans|where|ou\b/i;
+
+function groomingRowOk(h: HayScan, o: TermOccurrence): boolean {
+  const term = o.row.term.toLowerCase();
+  const words = term.split(/\s+/);
+  const targeted = words.some((w) => SECOND_PERSON.has(w));
+  const next = h.toks[o.to + 1]?.w;
+  if (next !== undefined && GROUP_WORDS.has(next)) return false;
+  if (/^(?:buy|get) you$/.test(term) && h.toks.slice(o.to + 1, o.to + 5).some((t) => MERCH_WORDS.has(t.w))) return false;
+  if (/alone$/.test(term) && next !== undefined && ['in', 'on', 'with', 'at'].includes(next)) return false;
+  if (AGE_PLACE_ROW.test(term)) {
+    for (let i = Math.max(0, o.from - 3); i < o.from; i++) if (GROUP_WORDS.has(h.toks[i]!.w)) return false;
+  }
+  if (targeted) return true;
+  const last = words[words.length - 1] ?? '';
+  if (PIC_WORDS.has(last) && next !== undefined && OTHER_OF.has(next)) {
+    const after = h.toks[o.to + 2]?.w;
+    if (after === undefined || !YOUISH.has(after)) return false;
+  }
+  return !nearestName(h, o, 3);
+}
+
+const SAFE_AFTER_SUICIDE: ReadonlySet<string> = new Set(['prevention', 'awareness', 'squad', 'hotline', 'helpline', 'lifeline', 'month', 'bombing']);
+
+// "bitch" and "puto" are flagged, not blocked (owner, 13/12), unless they are aimed at someone ("you bitch", "is a bitch", "eres un puto").
+const SOFT_ABUSE: ReadonlySet<string> = new Set(['bitch', 'puto']);
+const AIMED_PREV: ReadonlySet<string> = new Set(['a', 'an', 'such', 'the', 'that', 'this', 'dumb', 'stupid', 'ugly', 'fat', 'little', 'lil', 'stinking', 'filthy', 'damn', 'you', 'u', 'ur', 'your', 'un', 'una', 'este', 'ese', 'el', 'eres', 'tu', 'esa']);
+const SECOND_NEAR: ReadonlySet<string> = new Set(['you', 'u', 'ur', 'your', 'youre', 'ya', 'tu', 'eres', 'vos', 'usted']);
+
+function softAbuse(h: HayScan, o: TermOccurrence, term: string): boolean {
+  if (!SOFT_ABUSE.has(term)) return false;
+  const prev = h.toks[o.from - 1]?.w;
+  if (prev !== undefined && AIMED_PREV.has(prev)) return false;
+  for (let i = Math.max(0, o.from - 4); i <= Math.min(h.toks.length - 1, o.to + 4); i++) if (SECOND_NEAR.has(h.toks[i]!.w)) return false;
+  return true;
+}
+
 /** Rows that fire: the word is there, outside a protected title, and near a name when the row asks. A row of `off` was never compiled. */
 function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
   const out: Fired[] = [];
@@ -234,8 +283,12 @@ function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
         if (!name) continue;
       }
       // A fan talking to or about an idol is not grooming, and an idol's public trivia is not doxxing (regles 8.8).
-      if ((cat === 'grooming' || cat === 'doxxing') && nearestName(h, o)) continue;
+      if (cat === 'doxxing' && (nearestName(h, o) || OWN_POSSESSIVE.has(h.toks[o.from - 1]?.w ?? ''))) continue;
+      if (cat === 'grooming' && !groomingRowOk(h, o)) continue;
+      // "suicide prevention", "Suicide Squad": the word is a topic or a title, nobody there needs a card.
+      if (cat === 'self_harm' && /^suicid/.test(o.row.term.toLowerCase()) && SAFE_AFTER_SUICIDE.has(h.toks[o.to + 1]?.w ?? '')) continue;
       const term = o.row.term.toLowerCase();
+      const row = cat === 'abuse' && o.row.action !== 'flag' && softAbuse(h, o, term) ? { ...o.row, action: 'flag' as const } : o.row;
       if (cat === 'private_life') {
         if (POSSESSIVE_ONLY.has(term) && !attachedToName(h, o)) continue;
         if (PARTNER_WORDS.has(term) && ownPartner(h, o)) continue;
@@ -244,7 +297,7 @@ function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
       const key = cat + '|' + o.row.term + '|' + o.start;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ row: o.row, start: o.start, end: o.end, name: name ? { ...name } : null });
+      out.push({ row, start: o.start, end: o.end, name: name ? { ...name } : null });
     }
   }
   return out;
@@ -395,7 +448,7 @@ function groomingOf(text: string, scan: ReturnType<typeof scanText>, opts: Opts)
         if (t.start < m.span.end) to = i;
       });
       if (from < 0) from = 0;
-      if (to >= from && nearestName(h0, { from, to, start: m.span.start, end: m.span.end })) continue;
+      if (to >= from && nearestName(h0, { from, to, start: m.span.start, end: m.span.end }, 3)) continue;
     }
     const k = m.reason + (m.exempt ? '' : '!');
     const cur = byReason.get(k);

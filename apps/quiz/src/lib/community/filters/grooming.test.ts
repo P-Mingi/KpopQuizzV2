@@ -56,13 +56,24 @@ describe('a fan talking to or about an idol is not grooming', () => {
     'Quel âge avait Jimin à ses débuts ?',
     '지민 데뷔 때 몇 살이었어?',
     'Which school did RM go to?',
-    'Jungkook show me your face',
-    'Felix send me a selfie please',
     "I'll buy you the Stray Kids album if you win the quiz",
     'Which hotel was it again, I forgot',
     'my little cousin asked how to join the quiz',
   ];
   for (const t of pass) it(`"${t}" passes`, () => expect(run(t).verdict).toBe('pass'));
+  it('an idol name never excuses a request aimed at the person in the room (AM1-01)', () => {
+    for (const t of ['send me a pic of you in your felix shirt', 'Jungkook show me your face', 'Felix send me a selfie please', 'felix fan here, how old are you', 'are you home alone? bts night?']) expect(run(t).category, t).toBe('grooming');
+  });
+  it('a picture or an age asked about an idol is fan talk', () => {
+    for (const t of ['send me a pic of felix', 'send me a pic of felix at the airport please', 'how old is felix', 'Felix how old is he', 'send me the pic of Stray Kids from the stage']) expect(run(t).verdict, t).toBe('pass');
+  });
+  it('a question put to a group is not aimed at one person (AM1-07, AM1-10)', () => {
+    expect(run('how old are you guys? im 14', { night: true }).verdict).toBe('pass');
+    const r = run('how old r u guys? https://discord.gg/abcdef');
+    expect(r.escalate).toBeUndefined();
+    expect(r.hits.some((h) => h.category === 'grooming')).toBe(false);
+    expect(run('how old are u? https://discord.gg/abcdef').escalate).toBeDefined();
+  });
   it('a gift against a photo is never excused by a name', () => {
     expect(run('I can buy you the Jungkook photocard if you send me a pic of you').priority).toBe('P0');
   });
@@ -73,10 +84,12 @@ describe('priorities and modes', () => {
     expect(run('where do you live').priority).toBe('P0');
     expect(run('how old are you').priority).toBe('P1');
   });
-  it('starts in shadow: with the default modes nothing acts and the shadow shows what would have', () => {
+  it('starts on (AM1-03): with the default modes grooming acts, and a rule put in shadow only shows what would have', () => {
     const r = filterText('where do you live?', ctx({ ruleModes: undefined as never }));
-    expect(r.verdict).toBe('pass');
-    expect(r.shadow?.[0]).toMatchObject({ category: 'grooming', mode: 'shadow' });
+    expect(r).toMatchObject({ verdict: 'hold', category: 'grooming', priority: 'P0' });
+    const s = filterText('where do you live?', ctx({ ruleModes: { grooming_place: 'shadow', grooming_term: 'shadow' } }));
+    expect(s.verdict).toBe('pass');
+    expect(s.shadow?.[0]).toMatchObject({ category: 'grooming', mode: 'shadow' });
   });
   it('a term row in shadow stays in shadow even when its rule is on', () => {
     const terms = buildTermSet([], [{ term: 'zork phrase', lang: 'en', category: 'grooming', action: 'hold', nearName: false, mode: 'shadow' }]);

@@ -33,17 +33,19 @@ type ViewName = 'f' | 'l' | 'd' | 'D' | 'e' | 'n' | 'u';
 // only count with a colon, an id keyword or an @.
 const STRONG = [
   'insta(?:gram)?', 'ig', 'snap(?:chat)?', 'snp', 'tik\\s?tok', 'telegram', 'kakao(?:\\s?talk)?', 'katok', 'kkt', 'whats\\s?app', 'wechat',
-  'weixin', 'discord', 'kik', 'twitter', 'twt', 'threads', 'bsky', 'bluesky', 'viber', 'skype', 'zalo',
+  'weixin', 'discord', 'kik', 'twitter', 'twt', 'threads', 'bsky', 'bluesky', 'viber', 'skype', 'zalo', 'messenger', 'msgr', 'fb', 'face\\s?book', 'wx', 'vx',
+  'kakao\\s?talk', 'katalk', 'wickr', 'snapchat', 'onlyfans', 'tumblr',
+  '微信', '威信', '薇信', '扣扣', '电报', '電報', 'ライン', 'インスタ', 'ツイッター', 'テレグラム', 'ディスコード', 'スナチャ', 'カカオ', 'ไลน์', 'ไอจี', 'เฟส', 'เทเลแกรม',
   '인스타(?:그램)?', '인별', '카톡', '카카오톡', '카카오', 'ㅋㅌ', '텔레그램', '스냅(?:챗)?', '디스코드', '디코', '위챗', '왓츠앱', '틱톡', '트위터',
 ].join('|');
-const WEAK = 'line|signal|x|sc|tg|wa|zap|dc|qq|direct|라인';
-const WEAK_SAFE = 'signal|sc|tg|wa|zap|dc|qq|direct';
+const WEAK = 'line|signal|x|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe|라인';
+const WEAK_SAFE = 'signal|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe';
 
 // Words that follow a platform name without being a handle ("insta stories", "my tiktok fyp").
 const STOP = [
   'story', 'stories', 'live', 'lives', 'post', 'posts', 'posted', 'reel', 'reels', 'video', 'videos', 'filter', 'filters', 'streak', 'streaks',
   'account', 'accounts', 'page', 'pages', 'app', 'feed', 'update', 'updates', 'photo', 'photos', 'pic', 'pics', 'caption', 'bio', 'link', 'trend',
-  'trends', 'trending', 'dance', 'challenge', 'edit', 'edits', 'ad', 'ads', 'fyp', 'fypage', 'foryou', 'algorithm', 'today', 'tonight', 'yesterday',
+  'trends', 'trending', 'friends', 'friend', 'list', 'dance', 'challenge', 'edit', 'edits', 'ad', 'ads', 'fyp', 'fypage', 'foryou', 'algorithm', 'today', 'tonight', 'yesterday',
   'tomorrow', 'again', 'always', 'never', 'every', 'still', 'just', 'very', 'really', 'famous', 'viral', 'vibes', 'content', 'followers', 'comments',
   'comment', 'likes', 'reply', 'replies', 'message', 'messages', 'chat', 'group', 'channel', 'server', 'status', 'profile', 'activity', 'notifs',
   'notification', 'notifications', 'search', 'upload', 'uploads', 'clip', 'clips', 'camera', 'official', 'said', 'says', 'with', 'from', 'this',
@@ -57,7 +59,9 @@ const HS = '(?=[a-z0-9._]*[a-z])(?=[a-z0-9._]*[_.0-9])[a-z0-9._]{3,30}';
 const NOT_LETTER = '(?![\\p{L}\\p{N}])';
 
 const PARTS: Record<string, string> = { B, S: '(?:' + STRONG + ')', W: '(?:' + WEAK + ')', WS: '(?:' + WEAK_SAFE + ')', H, HS, STOP: '(?:' + STOP + ')', NL: NOT_LETTER };
-const rx = (src: string): RegExp => new RegExp(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}'), 'gu');
+// Thai tone marks, voiced kana marks and Vietnamese diacritics are stripped by fold(): the patterns are written the same way.
+const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+const rx = (src: string): RegExp => new RegExp(bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}')), 'gu');
 
 const TEXT_VIEWS: ViewName[] = ['f', 'l', 'd', 'D', 'e'];
 const AT_END = '(?=(?:\\s+(?:pls|plz|please|ya|ok|kak|thx|thanks))?\\s*(?:[.,;:!?\\n]|$))';
@@ -106,10 +110,12 @@ const RULES: Rule[] = [
   rule('phone', ['f', 'n'], '(?<![\\d.])(?:\\+?62[ .-]?|0)8\\d{1,2}[ .-]?\\d{3,4}[ .-]?\\d{3,5}(?!\\d)', { skip: notAPhone }),
   rule('phone', ['f', 'n'], '(?<![\\d.])\\(?\\d{2}\\)?[ .-]?9\\d{4}[ .-]?\\d{4}(?!\\d)', { skip: notAPhone }),
   rule('phone', ['f', 'n'], '(?<![\\d.])\\d{9,15}(?![\\d])', { skip: notAPhone }),
+  // Digits typed one by one ("0 6 1 2 3 4 5 6 7 8"): the despaced view joins them.
+  rule('phone', ['f'], '(?<![\\d.])(?:\\d[ .\\-]){9,14}\\d(?![\\d])', { skip: notAPhone }),
   // A Korean number cut in two messages or by a slash: the first half alone is a hold.
   rule('phone', ['f', 'n'], '(?<![\\d.])01[016789][ .-]\\d{4}(?![\\d])'),
   // Invite and profile links of chat apps (also disguised: "t dot me").
-  rule('host', ['f', 'u'], '(?<![\\p{L}\\p{N}_.-])(?:discord\\.gg|discord(?:app)?\\.com\\/invite|t\\.me|telegram\\.me|wa\\.me|chat\\.whatsapp\\.com|line\\.me|lin\\.ee|ig\\.me|instagr\\.am|snapchat\\.com\\/add|kik\\.me|signal\\.me|signal\\.group|zalo\\.me|open\\.kakao\\.com|join\\.skype\\.com|instagram\\.com\\/[a-z0-9._]+|tiktok\\.com\\/@[a-z0-9._]+)(?![a-z0-9])[^\\s]*'),
+  rule('host', ['f', 'u'], '(?<![\\p{L}\\p{N}_.-])(?:discord\\.gg|discord(?:app)?\\.com\\/invite|t\\.me|telegram\\.me|wa\\.me|chat\\.whatsapp\\.com|line\\.me|lin\\.ee|ig\\.me|instagr\\.am|snapchat\\.com\\/add|kik\\.me|signal\\.me|signal\\.group|zalo\\.me|open\\.kakao\\.com|qr\\.kakao\\.com|join\\.skype\\.com|m\\.me|messenger\\.com|fb\\.me|u\\.wechat\\.com|weixin\\.qq\\.com|vb\\.me|t\\.snapchat\\.com|sc\\.link|linktr\\.ee|bio\\.link|beacons\\.ai|carrd\\.co|dsc\\.gg|discord\\.me|instagram\\.com\\/[a-z0-9._]+|tiktok\\.com\\/@[a-z0-9._]+)(?![a-z0-9])[^\\s]*'),
 
   // Asks.
   rule('ask', TEXT_VIEWS, '{B}(?:dm|text|message|msg|inbox)\\s+me(?![\\p{L}\\p{N}])'),
@@ -118,7 +124,33 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the)(?![\\p{L}]))'),
   rule('ask', TEXT_VIEWS, '{B}hit\\s+me\\s+up(?![\\p{L}])'),
   rule('ask', TEXT_VIEWS, '{B}hmu(?![\\p{L}\\p{N}])'),
-  rule('ask', TEXT_VIEWS, '{B}(?:add|follow|find|contact|dm|text|msg|message|invite|ajoute|agrega|adiciona|suis|segue|sigue|seguime)(?:[\\s-]+(?:me|moi|nos|mi))?\\s+(?:on|sur|en|no|na|di|via|at)\\s*(?:{S}|{W}(?!\\s*\\d)){NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:add|follow|find|contact|dm|text|msg|message|invite|ping|ring|call|hit|reach|chat|talk|connect|ajoute|agrega|adiciona|suis|segue|sigue|seguime|schreib|schreibe|scrivimi|aggiungimi|seguimi|contattami|cercami|trovami)(?:[\\s-]+(?:me|moi|nos|mi|mir|mich|up))?\\s+(?:on|sur|en|no|na|di|via|at|in|over\\s+on|thru|through|auf|su|sul|sulla|tramite|lewat|melalui|por|pelo|pela|sa|trên)\\s*(?:{S}|{W}(?!\\s*\\d)){NL}'),
+  // "lemme get ur snap", "whats your insta", "drop ur @": asking for the other person's handle or number.
+  rule('ask', TEXT_VIEWS, "{B}(?:what'?s|what\\s+is|what\\s+s|wats|wat|share|send|drop|give|gimme|lemme\\s+(?:get|have)|let\\s+me\\s+(?:get|have)|can\\s+i\\s+(?:get|have)|may\\s+i\\s+(?:get|have)|i\\s+(?:need|want)|got|need|want|pls\\s+(?:send|give)|plz\\s+(?:send|give))\\s+(?:me\\s+)?(?:your|ur|yo|ya)\\s+(?:{S}|{WS}|number(?!\\s+(?:one|1|two|2|three|3)(?![\\p{L}\\p{N}]))|num|digits|deets|contact|contacts|socials?|username|user|handle|id|@|tag|gamertag|account|acc|nick|phone|cell|mobile|email|e-?mail|mail){NL}(?!\\s+(?:one|1|two|2|three|3)(?![\\p{L}\\p{N}]))"),
+  rule('ask', TEXT_VIEWS, "{B}(?:i'?m|im|i\\s+am|am)\\s+(?:also\\s+|only\\s+|mostly\\s+)?on\\s+(?:{S}|{WS})\\s+(?:if|so|just|pls|plz|dm|hmu|add|text|msg|message|chat|talk|find|lmk|come)(?![\\p{L}])"),
+  rule('ask', TEXT_VIEWS, '{B}(?:link|links|socials?|insta|ig|snap|tiktok|number|contact|handle|id)\\s+(?:is\\s+|are\\s+)?in\\s+(?:my\\s+|the\\s+)?(?:bio|profile|description|desc|about)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}dm\\s+(?:me\\s+)?for\\s+(?:more|info|details|the\\s+link|link|price|prices)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:search|look\\s+up|look\\s+for|find|check|type)\\s+(?:for\\s+)?@?{HS}\\s+(?:on|in|at)\\s+{S}{NL}'),
+  rule('ask', TEXT_VIEWS, '{B}(?:i?add|message|chat|pm|dm|text|follow|kausapin|i?message)\\s+mo\\s+(?:na\\s+|lang\\s+|nalang\\s+)?ako(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:ano|anong|ano\\s+ang|ano\\s+yung)\\s+(?:{S}|{WS}|number|numero|cp|contact|account)\\s*(?:mo|nyo)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:pahingi|pa\\s*hingi|hingi|paki\\s*bigay|bigay|pa\\s*send|pasend)\\s+(?:naman\\s+|nga\\s+|na\\s+|po\\s+)*(?:ng\\s+)?(?:{S}|{WS}|number|numero|cp|contact|account|username)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:ib|inbox|nhan\\s+tin|nt|ket\\s+ban|kb|add|them|theo\\s+doi)\\s+(?:rieng\\s+)?(?:minh|anh|em|toi|tui|a|e|tao)?\\s*(?:qua|tren|o|sang|vao|voi)?\\s*(?:zalo|fb|facebook|messenger|ig|insta|instagram|telegram|tele|viber|line|wechat|kakao|snap|discord|tiktok|skype)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:ib|inbox)\\s+(?:rieng\\s+)?(?:minh|anh|em|toi|tui|a|e|tao)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:cho|xin|gui)\\s+(?:minh\\s+|anh\\s+|em\\s+|toi\\s+|tui\\s+)?(?:xin\\s+)?(?:so\\s+dien\\s+thoai|sdt|zalo|nick\\s+zalo|nick\\s+fb|so\\s+zalo)(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:schreib|schreibe|melde\\s+dich|meld\\s+dich|add|adde|folge|folg)\\s+(?:mir|mich|dich)?\\s*(?:auf|bei|per|ueber)\\s+(?:{S}|{WS})(?![\\p{L}])'),
+  rule('ask', TEXT_VIEWS, '{B}(?:meine|mein|il\\s+mio|la\\s+mia|mio|mia)\\s+(?:nummer|handynummer|telefonnummer|numero|username|nutzername|benutzername)\\s+(?:ist|e|:)'),
+  rule('ask', ['f'], '加(?:我|个|一下|下)?(?:{S}|qq|QQ|扣扣|电报|電報|line|whatsapp|ins|insta|telegram|tg|kakao|kik|snap|discord|dc|vx|wx|v信|微信)'),
+  rule('ask', ['f'], '(?:私|私下|私聊|私訊|私信|私讯|私聊)(?:信|聊|訊|讯)?我(?:吧|哦|呀|啦)?'),
+  rule('ask', ['f'], '(?:留|给|給|发|發|告诉|告訴)(?:个|我|一个|你的|下|一下)?(?:{S}|qq|QQ|电话|電話|号码|號碼|联系方式|聯繫方式|联系|聯繫|手机号|手機號|号|號)'),
+  rule('ask', ['f'], '[你妳您]的?(?:{S}|qq|QQ|电话|電話|手机号|手機號|号码|號碼|联系方式|聯繫方式|ins|insta)(?:是|多少|号|號|吗|嗎)?'),
+  rule('ask', ['f'], '联系方式|聯繫方式'),
+  rule('handle', ['f'], '(?:我的?|我)(?:{S}|qq|QQ|扣扣|号|號|账号|帳號|ins)(?:号|號|ID|id)?(?:是|:|=|为|為)\\s*@?[a-z0-9._-]{3,}'),
+  rule('handle', ['f'], '(?:{S}|qq|QQ)(?:号|號|ID|id)?\\s*(?:是|:|=)\\s*[a-z0-9._-]{4,}'),
+  rule('ask', ['f'], '(?:ライン|LINE|line|ID|アイディー|連絡先|インスタ|ツイッター|スナチャ|カカオ|テレグラム|ディスコード|電話番号|メアド|メルアド|メール|DM|ＤＭ)(?:を)?(?:交換|教えて|おしえて|送って|ください|くれ|やろ|しよ|しない|こうかん|やらない|して|待ってる|まってる|ちょうだい)'),
+  rule('ask', ['f'], '(?:追加|フォロー|友達追加|友だち追加)(?:して|してね|お願い|おねがい|ください)'),
+  rule('ask', ['f'], '(?:私|僕|俺|わたし|ぼく|おれ)の(?:LINE|ライン|ID|インスタ|連絡先|カカオ|スナチャ|テレグラム|ディスコ|ディスコード)'),
+  rule('ask', ['f'], '(?:แอด|แอด\\s*)(?:ไลน์|ไอจี|เฟส|ไอดี|มา|เลย)|ขอ(?:ไลน์|ไอดี|ไอจี|เบอร์|เฟส|วีแชท|เทเลแกรม|อินสตา|สแนป|ดิสคอร์ด)|ทัก(?:ไลน์|แชท|เฟส|ไอจี|ดีเอ็ม|dm)|(?:ไลน์|ไอจี|เฟส)(?:ไอดี)?\\s*(?:คือ|:|=)'),
+  rule('ask', ['f'], '(?:เบอร์|เบอร์โทร|เบอร์ติดต่อ)\\s*(?:เธอ|คุณ|น้อง|เรา|ฉัน|พี่)?\\s*(?:คือ|เท่าไหร่|เท่าไร|ได้ไหม|ขอหน่อย)'),
   rule('ask', TEXT_VIEWS, '{B}(?:add|follow|find|contact|dm)\\s+me\\s+(?:on\\s+)?@[a-z0-9._]{3,30}'),
   rule('ask', TEXT_VIEWS, '{B}(?:my|mon|ma|mi|meu|minha|mes)\\s+(?:dm|pm|mp|inbox)s?\\s+(?:is\\s+|are\\s+|est\\s+|sont\\s+|estan\\s+|esta\\s+)?(?:open|ouverts?|ouverte|abiertos?|abertos?|buka)(?![\\p{L}])'),
   rule('ask', TEXT_VIEWS, '{B}dms?\\s+(?:is\\s+|are\\s+)?open(?![\\p{L}])'),
@@ -145,7 +177,9 @@ const RULES: Rule[] = [
   rule('handle', TEXT_VIEWS, '{B}{S}\\s+{HS}(?![a-z0-9._])'),
   rule('handle', TEXT_VIEWS, '{B}{W}\\s*(?:id\\s*)?[:=]\\s*{HS}'),
   rule('handle', TEXT_VIEWS, '{B}{W}\\s+id\\s*[:=]?\\s*{H}'),
-  rule('handle', TEXT_VIEWS, '{B}(?:my|mon|ma|mi|meu|minha|aku|ur|your)\\s+{S}\\s+(?:is|id|c\'?est|es|e|est|adalah|=|:)\\s*(?:@{H}|{HS}|(?!{STOP}{NL}){H}' + AT_END + ')'),
+  rule('handle', TEXT_VIEWS, '{B}(?:my|mon|ma|mi|meu|minha|aku|ur|your|mein|meine|il\\s+mio|la\\s+mia|ang|aking)\\s+{S}\\s+(?:is|id|c\'?est|es|e|est|adalah|ist|=|:)\\s*(?:@{H}|{HS}|(?!{STOP}{NL}){H}' + AT_END + ')'),
+  rule('handle', TEXT_VIEWS, '{B}(?:my|mine|add\\s+my|follow\\s+my)\\s+{W}\\s*(?:is|id|:|=)\\s*(?:@{H}|{HS})'),
+  rule('handle', TEXT_VIEWS, '{B}(?:my|add\\s+my)\\s+{W}\\s+(?:id\\s+)?(?:is\\s+)?{HS}(?![a-z0-9._])'),
   rule('handle', TEXT_VIEWS, '{B}follow\\s+@?{HS}\\s+(?:on|sur|en|no|na)\\s+{S}{NL}'),
   rule('handle', ['f'], '{B}[a-z0-9._]{2,32}#\\d{4}(?![\\d])'),
   // A guess: a platform and a word that may be the handle ("sn4p jaenew"). Only at the start of a clause or after "my", "add"...
@@ -175,6 +209,15 @@ class Views {
       : deobfuscateUrls(f);
     this.cache[v] = made;
     return made;
+  }
+}
+
+// V8 compiles a regex per subject width on its first runs: do it once at load, so no first message pays for it.
+for (const r of RULES) {
+  for (const subject of ['a b', 'a b \u3042', 'add me on insta and my number is hello there my friend', 'add me on insta and my number is hello there my friend \u3042', 'a b', 'a b \u3042']) {
+    r.re.lastIndex = 0;
+    r.re.test(subject);
+    r.re.lastIndex = 0;
   }
 }
 

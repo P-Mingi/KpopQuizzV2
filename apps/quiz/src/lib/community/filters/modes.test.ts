@@ -92,11 +92,11 @@ describe('modes: shadow hits never act, off rules are dropped', () => {
     expect(r).toMatchObject({ verdict: 'pass', hits: [] });
     expect(r.shadow).toBeUndefined();
   });
-  it('without ruleModes a rule AUTOMOD-1 adds starts in shadow, and one that existed stays on', () => {
-    const r = filterText('Felix dating someone, how old are you, send me a pic of you', (({ ruleModes: _unused, ...rest }) => rest)(ctx()));
+  it('without ruleModes a rule AUTOMOD-1 adds starts in shadow (grooming and contact start on, AM1-03), and one that existed stays on', () => {
+    const r = filterText('Felix dating someone, send me $50', (({ ruleModes: _unused, ...rest }) => rest)(ctx()));
     expect(r.verdict).toBe('hold');
     expect(r.hits.map((h) => h.category)).toEqual(['private_life']);
-    expect(r.shadow!.map((h) => h.category)).toContain('grooming');
+    expect(r.shadow!.map((h) => h.category)).toContain('scam');
   });
 });
 
