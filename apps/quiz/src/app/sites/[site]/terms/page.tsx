@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { HubTerms, hubTermsMetadata } from '@/components/hub/legal/hub-legal-pages';
-import { communityOn } from '@/lib/community/flags';
+import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_MODERATION_SENTENCE } from '@/lib/community/legal/terms';
 import { siteAddress } from '@/lib/site/brand';
@@ -23,7 +23,7 @@ const animeMetadata: Metadata = {
 
 function AnimeTermsPage(): React.ReactElement {
   // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and two sections join the page; off, the page is today's.
-  const community = communityOn();
+  const community = legalDraftsOn();
   const names = legalNamesFor(SITE);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">

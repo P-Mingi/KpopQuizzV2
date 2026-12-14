@@ -7,9 +7,7 @@
 import { useEffect, useState } from 'react';
 
 import { hasAuthCookie } from '@/lib/auth/use-me';
-import { call } from '@/lib/community/client';
-
-import type { CmViewerState } from '@/lib/community/contract.types';
+import { sharedMe } from '@/lib/community/me-shared';
 
 let cached: boolean | null = null;
 let inflight: Promise<boolean> | null = null;
@@ -19,7 +17,8 @@ export function read(): Promise<boolean> {
   if (cached !== null) return Promise.resolve(cached);
   // No session cookie, no call (CM-1b OPS5): a guest costs no function invocation. The cookie is the one lib/auth/use-me.ts already reads.
   if (!hasAuthCookie()) return Promise.resolve(false);
-  inflight ??= call<CmViewerState & { signed_in?: boolean }>('GET', '/api/community/me').then((r) => {
+  // The viewer island of the same page reads the same route: sharedMe makes it one request (CM-1b CMB10).
+  inflight ??= sharedMe().then((r) => {
     cached = r.ok && r.data.signed_in !== false && Array.isArray(r.data.spaces) ? r.data.spaces.some((s) => s.unread_dot) : false;
     return cached;
   });

@@ -277,6 +277,17 @@ describe('who decides an appeal (corrections 2 and 3)', () => {
     expect(canDecideAppeal({ ...f, deciderRole: 'global_admin', actorRole: 'global_admin' })).toBe(false);
     expect(canDecideAppeal({ ...f, deciderRole: 'owner', actorRole: 'global_admin' })).toBe(true);
   });
+  it('CM-1b CMB8: an appeal against a decision of the owner is decided by the owner alone', () => {
+    for (const role of ['moderator', 'space_admin', 'global_admin', 'probation'] as const) {
+      expect(canDecideAppeal({ ...f, deciderRole: role, ownerDecision: true }), role).toBe(false);
+      expect(canDecideAppeal({ ...f, deciderRole: role, actorRole: 'owner' }), `${role} (actor owner)`).toBe(false);
+    }
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true })).toBe(true);
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true, deciderIsActor: true })).toBe(true); // the owner re-examines their own decision
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', actorRole: 'owner' })).toBe(true);
+    // a decision of someone else is unchanged
+    expect(canDecideAppeal({ ...f, deciderRole: 'moderator', ownerDecision: false })).toBe(true);
+  });
 });
 
 describe('every role row is a role', () => {

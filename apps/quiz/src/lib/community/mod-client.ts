@@ -57,7 +57,7 @@ export const fanApi = {
   myReports: () => call<CmReportSummary>('GET', '/api/community/reports'),
   /** The public form. `website` is the honeypot: leave it empty. */
   notice: (b: NoticeFormBody) => call<{ ok: true; reference?: string }>('POST', '/api/community/notice', b),
-  getNotice: (id: number) => call<{ notice: CmNotice; statement: Statement }>('GET', `/api/community/notices/${id}`),
+  getNotice: (id: number) => call<{ notice: CmNotice; statement: Statement; chat_on?: boolean }>('GET', `/api/community/notices/${id}`),
   appeal: (id: number, b: AppealBody) => call<{ ok: true; appeal_id: Id; due_at: string }>('POST', `/api/community/notices/${id}/appeals`, b),
   apply: (b: ApplyBody) => call<{ ok: true; application_id: Id }>('POST', '/api/community/apply', b),
   /** The fan's own application and whether they may apply (U1, `cm_apply_status`). */

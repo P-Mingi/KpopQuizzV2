@@ -1,8 +1,10 @@
 -- C06-notifications.rollback.sql: puts back the live notification types and the live gate (the texts C06 replaced).
--- Note: the inline validate below is kept on purpose (a rare emergency path); it also works when C06v-validate.sql never ran.
 -- Refused while a community notification row (type cm_*) exists. Guards: the constraint and the gate must be the ones C06 wrote
 -- (a different definition means someone changed them since: nothing is touched). After the swap the md5 of both must equal
 -- the live values (93713d79693d339a79f11c87aa819477 and fd52d5c972842a36df402f1a26f38fdd).
+-- CM-1b CMB7: this file leaves the restored check NOT VALID and stops: a VALIDATE inside this transaction would hold the ACCESS EXCLUSIVE lock of the add for the whole scan of
+-- creator_notifications. The validation is a separate paste right after: C06v-validate.sql (it works on the restored definition, validated or not).
+-- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect f here, then paste C06v-validate.sql and run it again: expect t
 -- o1-transaction: single, ONE DO block.
 
 do $cm06r$
@@ -16,10 +18,6 @@ begin
       check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment')) not valid;
   elsif md5((select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass)) <> '93713d79693d339a79f11c87aa819477' then
     raise exception 'C06 rollback: the type check is neither the one of C06 nor the live one';
-  end if;
-  -- CM-1b SEC3: the check went in NOT VALID; validate it (a no-op when it is already valid).
-  if exists (select 1 from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass and not convalidated) then
-    alter table public.creator_notifications validate constraint creator_notifications_type_check;
   end if;
   if position('WHEN ''cm_mention'' THEN ''community''' in pg_get_functiondef('public.gate_notification_prefs()'::regprocedure)) > 0 then
     execute $f$

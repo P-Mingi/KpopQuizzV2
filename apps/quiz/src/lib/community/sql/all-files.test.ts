@@ -99,12 +99,13 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
     expect(await rows(db, `select relname from pg_class where relnamespace = 'public'::regnamespace and relname like 'cm\\_%'`)).toEqual([]);
     expect(await rows(db, `select proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\\_%'`)).toEqual([]);
     expect(await rows(db, `select policyname from pg_policies where policyname like 'cm\\_%'`)).toEqual([]);
-    expect(await one<string>(db, `select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(LIVE_TYPE_CHECK.trim());
+    expect(await one<string>(db, `select pg_get_constraintdef(oid) from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(`${LIVE_TYPE_CHECK.trim()} NOT VALID`); // CM-1b CMB7: the rollbacks leave the check NOT VALID, C06v-validate.sql validates it
     expect(await one<string>(db, `select md5(pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`)).toBe(liveGateMd5);
     expect(LIVE_GATE.length).toBeGreaterThan(100);
   });
 
   it('and the files apply again after the rollbacks', async () => {
+    // CM-1b CMB7: still NOT VALID here (no C06v paste in between): C06 reads the definition without the suffix and applies again.
     await apply(db, []);
     for (const f of ORDER) await db.exec(await sqlFor(db, f));
     expect(await one(db, `select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'cm\\_%'`)).toBe(40);

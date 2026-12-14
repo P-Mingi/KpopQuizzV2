@@ -7,7 +7,7 @@ import { createHmac } from 'node:crypto';
 import { clientIp } from '@/lib/passport/ticket';
 import { SITE, siteConfig } from '@/lib/site/registry';
 
-import { safetyMailOn } from '../flags';
+import { chatOn, safetyMailOn } from '../flags';
 import { MODERATION } from '../limits';
 import { FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
 
@@ -173,7 +173,7 @@ export function getNotice(req: NextRequest, id: string): Promise<NextResponse> {
     const nid = toInt(id);
     if (!nid || nid < 1) return notFound();
     const notice = await cmUser(userId).call('cm_my_notice', { p_id: nid });
-    return { notice, statement: buildStatement(notice) };
+    return { notice, statement: buildStatement(notice), chat_on: chatOn() };
   });
 }
 

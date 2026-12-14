@@ -1,10 +1,10 @@
-// CM-1b MOD4 and MOD5: the terms and privacy pages of the three sites. With NET_COMMUNITY off they are today's (old sentences present, no community block, Contact keeps its
+// CM-1b MOD4, MOD5 and CMB5: the terms and privacy pages of the three sites. The drafts need NET_COMMUNITY and NET_COMMUNITY_LEGAL; with either off they are today's (old sentences present, no community block, Contact keeps its
 // number); with it on they carry the community blocks, the replaced sentences are gone, and each site names itself.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fill, legalNamesFor } from './names';
-import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from './privacy';
+import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN, PRIVACY_KPOP_RETENTION } from './privacy';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS, TERMS_MODERATION_SENTENCE } from './terms';
 
 import type { SiteId } from '@/lib/site/types';
@@ -17,12 +17,13 @@ type Kind = 'terms' | 'privacy';
 
 const text = (html: string): string => html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
-async function page(site: SiteId, kind: Kind, community: boolean): Promise<{ html: string; plain: string }> {
+async function page(site: SiteId, kind: Kind, community: boolean, legal: boolean = community): Promise<{ html: string; plain: string }> {
   vi.resetModules();
   vi.unstubAllEnvs();
   if (site !== 'kpop') vi.stubEnv('NEXT_PUBLIC_SITE_ID', site);
   vi.stubEnv('NET_COMMUNITY', community ? '1' : '');
   vi.stubEnv('NEXT_PUBLIC_NET_COMMUNITY', community ? '1' : '');
+  vi.stubEnv('NET_COMMUNITY_LEGAL', legal ? '1' : '');
   let element: React.ReactElement;
   if (kind === 'terms') {
     if (site === 'kpop') element = (await import('@/app/(site)/terms/page')).default();
@@ -112,4 +113,63 @@ describe('privacy pages', () => {
       expect(plain.indexOf(fill(COMMUNITY_PRIVACY_SECTIONS[3]!.heading, network))).toBeLessThan(plain.indexOf('Your rights'));
     });
   }
+});
+
+describe('CM-1b CMB5: NET_COMMUNITY alone keeps today\'s texts, the drafts need NET_COMMUNITY_LEGAL too', () => {
+  for (const site of SITES) {
+    for (const kind of ['terms', 'privacy'] as const) {
+      it(`${site} ${kind}: NET_COMMUNITY=1 without NET_COMMUNITY_LEGAL is byte for byte the page with both off`, async () => {
+        const off = await page(site, kind, false);
+        const communityOnly = await page(site, kind, true, false);
+        expect(communityOnly.html).toBe(off.html);
+      });
+
+      it(`${site} ${kind}: NET_COMMUNITY_LEGAL alone (no NET_COMMUNITY) renders today's page`, async () => {
+        const off = await page(site, kind, false);
+        const legalOnly = await page(site, kind, false, true);
+        expect(legalOnly.html).toBe(off.html);
+      });
+
+      it(`${site} ${kind}: both flags render the drafts`, async () => {
+        const off = await page(site, kind, false);
+        const both = await page(site, kind, true, true);
+        expect(both.html).not.toBe(off.html);
+        const n = await names(site);
+        const network = site === 'kpop' ? n : { ...n, site: n.sites };
+        const first = kind === 'terms' ? COMMUNITY_TERMS_SECTIONS[0]!.heading : COMMUNITY_PRIVACY_SECTIONS[0]!.heading;
+        expect(both.plain).toContain(fill(first, network));
+      });
+    }
+  }
+});
+
+describe('CM-1b CMB1: the kpop privacy page says one deletion delay, the one the code applies', () => {
+  it('drafts off: today\'s sentence, 30 days by hand, and no draft sentence', async () => {
+    const { plain } = await page('kpop', 'privacy', false);
+    expect(plain).toContain('We delete accounts by hand.');
+    expect(plain).toContain('we delete your account within 30 days. Your published quizzes are deleted with it.');
+    expect(plain).not.toContain('7 days');
+    expect(plain).not.toContain('leaving a site');
+  });
+
+  it('drafts on: 7 days (DELETION_GRACE_DAYS), no 30 days, no reference to a section the page lacks', async () => {
+    const { plain } = await page('kpop', 'privacy', true);
+    const { DELETION_GRACE_DAYS } = await import('@/lib/passport/deletion/policy');
+    expect(DELETION_GRACE_DAYS).toBe(7);
+    const n = await names('kpop');
+    expect(plain).toContain(fill(PRIVACY_KPOP_RETENTION, n));
+    expect(plain).not.toContain('within 30 days');
+    expect(plain).not.toContain('We delete accounts by hand');
+    expect(plain).not.toContain('leaving a site');
+    // The one delay of account deletion is 7 days, in the retention paragraph and in the community one.
+    expect(plain).toContain('you have 7 days to change your mind. After that,');
+    expect(plain.match(/delete an account (\d+) days after you ask/)?.[1]).toBe(String(DELETION_GRACE_DAYS));
+  });
+
+  it('drafts on, hub and anime: the section the deletion sentence used to point at is not named either', async () => {
+    for (const site of ['hub', 'anime'] as const) {
+      const { plain } = await page(site, 'privacy', true);
+      expect(plain).not.toContain('as the section on leaving a site explains');
+    }
+  });
 });

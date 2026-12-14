@@ -63,14 +63,16 @@ export function ruleHref(rule: RuleCode | null): string | null {
   return `/community/rules${ruleAnchor(rule)}`;
 }
 
-function restoreOf(n: CmNotice): NoticeView['restore'] {
+function restoreOf(n: CmNotice, chatOn: boolean): NoticeView['restore'] {
   if (n.appeal.state !== 'reversed' || !n.space) return null;
-  if (n.channel && n.content?.kind === 'message') return { href: `/community/${n.space.slug}/chat/${n.channel.slug}`, label: `See your message in #${n.channel.slug}` };
+  // CM-1b CMB10: with the chat off the room does not exist for the fan (its route answers 404): the link goes to the space, never to "your message in #room".
+  if (chatOn && n.channel && n.content?.kind === 'message') return { href: `/community/${n.space.slug}/chat/${n.channel.slug}`, label: `See your message in #${n.channel.slug}` };
   return { href: `/community/${n.space.slug}`, label: `Go to ${labelOfSpace({ name: n.space.name })}` };
 }
 
 /** The page of a notice. `tz` only decides the day written under "Decided" (UTC on the server; `LocalTime` re-draws it in the browser). */
-export function noticeView(notice: CmNotice, statement: Statement, tz: string | undefined = 'UTC'): NoticeView {
+/** `chatOn` is false unless the server said the chat is on (fail closed: no link to a room that may not exist). */
+export function noticeView(notice: CmNotice, statement: Statement, tz: string | undefined = 'UTC', chatOn = false): NoticeView {
   const a = notice.appeal;
   const decidedIso = (a.state === 'upheld' || a.state === 'reversed') && a.decided_at ? a.decided_at : null;
   const parts = statement.parts.map((p): NoticePartView => {
@@ -95,7 +97,7 @@ export function noticeView(notice: CmNotice, statement: Statement, tz: string | 
     canAppeal: a.state === 'open' && a.can_appeal,
     questions: a.state === 'open',
     decided: decidedIso ? { iso: decidedIso, label: `Decided ${formatDayMonth(decidedIso, tz)}` } : null,
-    restore: restoreOf(notice),
+    restore: restoreOf(notice, chatOn),
     ownerDecision: a.owner_decision === true,
   };
 }

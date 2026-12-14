@@ -1,5 +1,4 @@
 -- QC-quiz-corrections-schema.rollback.sql: rollback of QC-quiz-corrections-schema.sql (and of the old quiz-corrections-schema.sql, which wrote
--- Note: the inline validate below is kept on purpose (a rare emergency path); it also works when C06v-validate.sql never ran.
 -- the same definitions before C06). OWNER-GATED, like the file it undoes.
 -- It drops public.quiz_correction_requests, deletes the quiz_correction notifications (the CHECK
 -- without this file does not allow them), and takes its own value and its own lines out of the CHECK and of
@@ -12,6 +11,9 @@
 --   join public.quizzes z on z.id = r.quiz_id where r.status = 'drafted' and z.status = 'draft';
 -- then republish them (admin quiz editor) or decide to keep them in draft and delete those request rows,
 -- and run this file again.
+-- CM-1b CMB7: this file leaves the restored check NOT VALID and stops: a VALIDATE inside this transaction would hold the ACCESS EXCLUSIVE lock of the add for the whole scan of
+-- creator_notifications. The validation is a separate paste right after: C06v-validate.sql (it works on the restored definition, validated or not).
+-- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect f here, then paste C06v-validate.sql and run it again: expect t
 -- o1-transaction: single, ONE DO block.
 
 do $qcr$
@@ -68,9 +70,5 @@ $n$, '');
   else
     alter table public.creator_notifications add constraint creator_notifications_type_check
       check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment')) not valid;
-  end if;
-  -- CM-1b SEC3: the check went in NOT VALID; validate it (a no-op when it is already valid).
-  if exists (select 1 from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass and not convalidated) then
-    alter table public.creator_notifications validate constraint creator_notifications_type_check;
   end if;
 end $qcr$;

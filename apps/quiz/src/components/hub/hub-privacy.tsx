@@ -8,7 +8,7 @@ import { Fragment } from 'react';
 import { HubShares } from '@/components/hub/hub-shares';
 import { UxPage } from '@/components/ux-v1/page';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
-import { communityOn } from '@/lib/community/flags';
+import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
 import { COMMUNITY_PRIVACY_SECTIONS, PRIVACY_ADS_AGE, PRIVACY_CHILDREN } from '@/lib/community/legal/privacy';
 import { HUB_EMAIL, PRIVACY_REVISED_UPGRADE, ht } from '@/lib/site/hub/copy';
@@ -75,7 +75,7 @@ export function HubPrivacy(): React.ReactElement {
   const sections = privacySectionsFor(upgradeFlags());
   const upgraded = sections !== PRIVACY_SECTIONS;
   // CM-1b MOD4 and MOD5: this page is the policy of the three sites, so {site} is the three brands. With NET_COMMUNITY on, two lines are replaced and four sections join the page.
-  const community = communityOn();
+  const community = legalDraftsOn();
   const base = legalNamesFor(SITE);
   const names = { ...base, site: base.sites };
   const swap: Swap | undefined = community
