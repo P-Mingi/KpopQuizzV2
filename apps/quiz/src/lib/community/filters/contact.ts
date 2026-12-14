@@ -47,7 +47,9 @@ const STRONG = [
   '(?:ال)?واتس\\s?اب', '(?:ال)?واتساب', '(?:ال)?سناب', '(?:ال)?تيليجرام', '(?:ال)?تلغرام', '(?:ال)?انستا(?:غرام|قرام)?', '(?:ال)?فيس\\s?بوك', 'واتس\\s?آب', 'واتس', 'سناب\\s?شات', 'سناب', 'تيليجرام', 'تلغرام', 'تلجرام', 'تليجرام', 'انستقرام', 'انستغرام', 'انستا', 'فايبر', 'ديسكورد', 'تيك\\s?توك', 'كيك', 'سكايب',
   'instagramdan', 'telegramdan', 'whatsappdan', 'zalo',
   '인스타(?:그램)?', '인별', '카톡', '카카오톡', '카카오', 'ㅋㅌ', '텔레그램', '스냅(?:챗)?', '디스코드', '디코', '위챗', '왓츠앱', '틱톡', '트위터',
-  ...['whatsapp', 'instagram', 'telegram', 'snapchat', 'discord', 'kakaotalk', 'wechat', 'tiktok'].map((w) => [...w].join('[\\s._*\\-]{1,2}')),
+  // The gap between two letters, written so that V8 compiles it small: after a gap the next thing is a letter, which no gap character is, so "one or two" never has
+  // to be tried again as "one"; the look-ahead says so (it is true wherever the letter matches). `{1,2}` made about 4 KB of machine code per gap in a two-byte text, this about 1 KB.
+  ...['whatsapp', 'instagram', 'telegram', 'snapchat', 'discord', 'kakaotalk', 'wechat', 'tiktok'].map((w) => [...w].join('[\\s._*\\-][\\s._*\\-]?(?=[a-z])')),
 ].join('|');
 const WEAK = 'line|signal|x|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe|라인';
 const WEAK_SAFE = 'signal|sc|tg|wa|wsp|zap|dc|qq|direct|roblox|steam|xbox|psn|twitch|reddit|yubo|imo|bigo|mewe';
@@ -73,7 +75,8 @@ const PARTS: Record<string, string> = { B, S: '(?:' + STRONG + ')', W: '(?:' + W
 // Thai tone marks, voiced kana marks and Vietnamese diacritics are stripped by fold(): the patterns are written the same way.
 // The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
-const rx = (src: string): RegExp => new RegExp(bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}')), 'gu');
+const expand = (src: string): string => bare(src.replace(/\{(\w+)\}/g, (_, k: string) => PARTS[k] ?? '{' + k + '}'));
+const rx = (src: string): RegExp => new RegExp(expand(src), 'gu');
 
 const PLATFORM_ANY = rx('(?:{S}|{W}|{WS})');
 const TEXT_VIEWS: ViewName[] = ['f', 'l', 'd', 'D', 'e'];
@@ -84,6 +87,8 @@ interface Rule {
   verdict?: 'block' | 'hold';
   views: ViewName[];
   re: RegExp;
+  /** A merged rule too big for one regex (see `merge`) goes on in these, tried after `re` as the next alternatives of one alternation: read it with `matchesOf`. */
+  more?: RegExp[];
   /** The source as written (before the shorthands are expanded), for `merge`. */
   src?: string;
   /** A match the rule must not report. */
@@ -484,6 +489,35 @@ class Views {
   }
 }
 
+/** The top-level alternatives of a source (a `|` outside any group or class), in order. */
+function topAlts(src: string): string[] {
+  const alts: string[] = [];
+  let depth = 0;
+  let inClass = false;
+  let from = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i]!;
+    if (c === '\\') i++;
+    else if (inClass) inClass = c !== ']';
+    else if (c === '[') inClass = true;
+    else if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === '|' && depth === 0) {
+      alts.push(src.slice(from, i));
+      from = i + 1;
+    }
+  }
+  alts.push(src.slice(from));
+  return alts;
+}
+
+/** What a piece of a regex costs V8 to compile for a two-byte text: its length, and a Unicode property class (\p{L}) as much as about a hundred
+ *  characters (a class of 650 ranges is compiled once per occurrence, about 7 KB of machine code each). */
+const weigh = (expanded: string): number => expanded.length + 100 * (expanded.split('\\p{').length - 1);
+/** A merged regex is cut into pieces of at most this weight (about 0.5 MB of machine code). V8 on Node 22 compiles a regex whose machine code
+ *  passes a megabyte in a time that explodes (it spends it emitting veneers for far branches): the biggest "ask" group took 2.5 s, the engine 8 s to load. */
+const CHUNK = 7000;
+
 /** Rules of one kind, verdict and views without a `skip` become one regex of alternatives: one pass over each view instead of one per rule
  *  (AM1-08). The first alternative that matches at a place wins, so a match that overlaps an earlier one of the same kind is not reported
  *  twice: the kind is the same either way. */
@@ -502,27 +536,82 @@ function merge(rules: readonly Rule[]): Rule[] {
   }
   for (const g of groups.values()) {
     const first = g[0]!;
-    if (g.length === 1) out.push(first);
-    else {
-      // The left word edge is written once for the alternatives that start with it: one look-behind per position, not one per alternative.
-      const edged = g.filter((r) => r.src!.startsWith('{B}'));
-      const rest = g.filter((r) => !r.src!.startsWith('{B}'));
-      const parts: string[] = [];
-      if (edged.length) parts.push(`{B}(?:${edged.map((r) => `(?:${r.src!.slice(3)})`).join('|')})`);
-      for (const r of rest) parts.push(`(?:${r.src})`);
-      out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: rx(parts.join('|')), ...(first.gate ? { gate: true } : {}), ...(first.pre ? { pre: first.pre } : {}) });
+    if (g.length === 1 && weigh(first.re.source) <= CHUNK) {
+      out.push(first);
+      continue;
     }
+    // The alternatives of the group, in the order of one big alternation: first those of the rules that start with the left word edge (it is
+    // written once for them: one look-behind per position, not one per alternative), then the others. A rule is read as its top-level alternatives.
+    interface Piece { src: string; edged: boolean; w: number }
+    const pieces: Piece[] = [];
+    for (const edged of [true, false]) {
+      for (const r of g) {
+        if (r.src!.startsWith('{B}') !== edged) continue;
+        for (const alt of topAlts(edged ? r.src!.slice(3) : r.src!)) pieces.push({ src: alt, edged, w: weigh(expand((edged ? '{B}' : '') + alt)) });
+      }
+    }
+    // Pieces in runs of at most CHUNK. The runs are consecutive stretches of one alternation: `matchesOf` reads them in order, so the matches are the
+    // ones the single regex gave.
+    const runs: Piece[][] = [];
+    let weight = 0;
+    for (const p of pieces) {
+      if (!runs.length || (weight > 0 && weight + p.w > CHUNK)) {
+        runs.push([]);
+        weight = 0;
+      }
+      runs[runs.length - 1]!.push(p);
+      weight += p.w;
+    }
+    const res = runs.map((run) => {
+      const edged = run.filter((p) => p.edged);
+      const parts: string[] = [];
+      if (edged.length) parts.push(`{B}(?:${edged.map((p) => `(?:${p.src})`).join('|')})`);
+      for (const p of run) if (!p.edged) parts.push(`(?:${p.src})`);
+      return rx(parts.join('|'));
+    });
+    out.push({ kind: first.kind, ...(first.verdict ? { verdict: first.verdict } : {}), views: first.views, re: res[0]!, ...(res.length > 1 ? { more: res.slice(1) } : {}), ...(first.gate ? { gate: true } : {}), ...(first.pre ? { pre: first.pre } : {}) });
   }
   return out;
 }
 const MERGED = merge(RULES);
 
+/** The matches of a rule on a text, as `text.matchAll(rule.re)` gives them for one regex. For a rule in pieces (`more`) the pieces are the consecutive
+ *  alternatives of one alternation: at each place the first piece that matches there wins, and the next search starts where the match ended. */
+function matchesOf(r: Rule, text: string): Iterable<RegExpMatchArray> {
+  if (!r.more) return text.matchAll(r.re);
+  const res = [r.re, ...r.more];
+  const next: (RegExpExecArray | null | undefined)[] = new Array(res.length).fill(undefined);
+  const out: RegExpMatchArray[] = [];
+  let pos = 0;
+  while (pos <= text.length) {
+    let best: RegExpExecArray | null = null;
+    for (let i = 0; i < res.length; i++) {
+      let m = next[i];
+      // A match found from an earlier place that still starts at or after this one is the same match; none found earlier stays none.
+      if (m === undefined || (m !== null && m.index < pos)) {
+        res[i]!.lastIndex = pos;
+        m = res[i]!.exec(text);
+        res[i]!.lastIndex = 0;
+        next[i] = m;
+      }
+      if (m && (!best || m.index < best.index)) best = m;
+    }
+    if (!best) break;
+    out.push(best);
+    pos = best.index + best[0].length;
+    if (best[0].length === 0) pos += (text.codePointAt(best.index) ?? 0) > 0xffff ? 2 : 1;
+  }
+  return out;
+}
+
 // V8 compiles a regex per subject width on its first runs: do it once at load, so no first message pays for it.
 for (const r of MERGED) {
-  for (const subject of ['a b', 'a b \u3042', 'add me on insta and my number is hello there my friend', 'add me on insta and my number is hello there my friend \u3042', 'a b', 'a b \u3042']) {
-    r.re.lastIndex = 0;
-    r.re.test(subject);
-    r.re.lastIndex = 0;
+  for (const re of [r.re, ...(r.more ?? [])]) {
+    for (const subject of ['a b', 'a b \u3042', 'add me on insta and my number is hello there my friend', 'add me on insta and my number is hello there my friend \u3042', 'a b', 'a b \u3042']) {
+      re.lastIndex = 0;
+      re.test(subject);
+      re.lastIndex = 0;
+    }
   }
 }
 
@@ -544,7 +633,7 @@ function scan(text: string): ContactHit[] {
         if (r.gate && !views.hasPlatform(name)) continue;
         if (r.pre && !r.pre.test(v.text)) continue;
         (read ??= []).push(v);
-        for (const m of v.text.matchAll(r.re)) {
+        for (const m of matchesOf(r, v.text)) {
           if (!m[0] || r.skip?.(m, v)) continue;
           const s = m.index ?? 0;
           const sp = spanOf(v, s, s + m[0].length);
