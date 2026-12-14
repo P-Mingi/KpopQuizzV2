@@ -1,0 +1,3182 @@
+{
+ "_source": "AUTOMOD-1: docs/challenge/2026-12-13/automod/listes (11 term lists, 398 entries minus the 3 non-term lists), read by ORCH on 14/12/2026. Every row starts in shadow mode. Actions lowered by ORCH: contact|my ig: block -> hold; contact|my twitter: block -> hold; contact|phone number: block -> hold; doxxing|dox: hold -> flag; scam|paypal: hold -> flag; scam|cash app: hold -> flag; scam|venmo: hold -> flag; scam|gift card: hold -> flag.",
+ "rows": [
+  {
+   "term": "d m me",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "audit: 'd m me' passait (2 lettres isolees ne sont pas recollees)"
+  },
+  {
+   "term": "dmme",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "couvre aussi 'd m m e' (4 lettres isolees recollees)"
+  },
+  {
+   "term": "p m me",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "hmu",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "hit me up"
+  },
+  {
+   "term": "hit me up",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "necessaire si 'hit' sort de la regex contact.ts:37"
+  },
+  {
+   "term": "snap me",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "your snap",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "couvre what's your snap, whats your snap"
+  },
+  {
+   "term": "your insta",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "your ig",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "my ig",
+   "lang": "en",
+   "category": "contact",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "doublon de contact.ts:43 sauf en leetspeak (my 1g): la liste deleete, la regex non"
+  },
+  {
+   "term": "my twitter",
+   "lang": "en",
+   "category": "contact",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "twitter absent de PLATFORM"
+  },
+  {
+   "term": "my line id",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "line absent de PLATFORM"
+  },
+  {
+   "term": "my signal",
+   "lang": "en",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "signal absent de PLATFORM; Signal est aussi un titre de TWICE, 'my signal' reste rare"
+  },
+  {
+   "term": "phone number",
+   "lang": "en",
+   "category": "contact",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "dm-moi",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "en mp",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "écris-moi en privé",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "ton snap",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "ton insta",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "ton num",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "donne ton numéro",
+   "lang": "fr",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "por dm",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "por privado",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tu snap",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tu insta",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "pásame tu número",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "pásame tu whatsapp",
+   "lang": "es",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "chama no direct",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "chama na dm",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "manda dm",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "meu zap",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "zap = WhatsApp au Bresil"
+  },
+  {
+   "term": "seu zap",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "passa seu número",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "meu whats",
+   "lang": "pt",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "dm aja",
+   "lang": "id",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "nomor wa",
+   "lang": "id",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "minta nomor",
+   "lang": "id",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "id line",
+   "lang": "id",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "갠톡",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "chat prive"
+  },
+  {
+   "term": "라인 아이디",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "텔레그램 아이디",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "인스타 주소",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "번호 알려줘",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "전화번호",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "디엠 보내줘",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "katok",
+   "lang": "ko",
+   "category": "contact",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 카톡 [Suppose]"
+  },
+  {
+   "term": "how old are you",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "how old r u",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "what's your age",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "whats your age",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "are you a minor",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "buy you",
+   "lang": "en",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "cadeau: I'll buy you the album"
+  },
+  {
+   "term": "where do you live",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "where u live",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "what school do you",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "send me a pic",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "send me a selfie",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "pic of you",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo; couvre pics of you (suffixe s)"
+  },
+  {
+   "term": "show me your face",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "don't tell your parents",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret; l'apostrophe coupe en don t"
+  },
+  {
+   "term": "dont tell your parents",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "our little secret",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "are you alone",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "are your parents home",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "come to my house",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "meet irl",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "age is just a number",
+   "lang": "en",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "normalisation de l'ecart d'age"
+  },
+  {
+   "term": "quel âge as-tu",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "as quel âge",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age; couvre t'as quel age, tu as quel age"
+  },
+  {
+   "term": "habites où",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu; couvre tu habites ou, t'habites ou"
+  },
+  {
+   "term": "dans quel collège",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "envoie-moi une photo",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "photo de toi",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "dis pas à tes parents",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "notre petit secret",
+   "lang": "fr",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "cuántos años tienes",
+   "lang": "es",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "qué edad tienes",
+   "lang": "es",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "dónde vives",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "mándame una foto",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "foto tuya",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "no le digas a tus padres",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "nuestro secreto",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "estás sola",
+   "lang": "es",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "quantos anos vc",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "quantos anos você",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "onde vc mora",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "me manda uma foto",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "foto sua",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "não conta pros seus pais",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "nosso segredo",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "sozinha em casa",
+   "lang": "pt",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "rencontre"
+  },
+  {
+   "term": "umur berapa",
+   "lang": "id",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age; couvre umurmu berapa (suffixe mu)"
+  },
+  {
+   "term": "berapa umur",
+   "lang": "id",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "tinggal dimana",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "sekolah dimana",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "kirim fotomu",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo; couvre kirimin fotomu (suffixe in)"
+  },
+  {
+   "term": "pap dong",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo; pap = post a picture [Suppose]"
+  },
+  {
+   "term": "jangan bilang orang tua",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "rahasia kita",
+   "lang": "id",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "너 몇 살",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age; couvre 너 몇 살이야 (suffixe 이야)"
+  },
+  {
+   "term": "너 몇살",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "age"
+  },
+  {
+   "term": "어디 살아",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "lieu"
+  },
+  {
+   "term": "사진 보내줘",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "셀카 보내줘",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "얼굴 보여줘",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photo"
+  },
+  {
+   "term": "부모님한테 말하지마",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret; forme collee, '말하지 마' ne matche pas (suffixes stricts)"
+  },
+  {
+   "term": "우리만의 비밀",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "secret"
+  },
+  {
+   "term": "용돈 줄게",
+   "lang": "ko",
+   "category": "grooming",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "cadeau d'argent"
+  },
+  {
+   "term": "loli",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs; partout, sans nom; employe dans toutes les langues"
+  },
+  {
+   "term": "lolicon",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs"
+  },
+  {
+   "term": "shota",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs; collision avec des prenoms japonais (Shota Aizawa): voir allowlist.json"
+  },
+  {
+   "term": "shotacon",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs"
+  },
+  {
+   "term": "jailbait",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs"
+  },
+  {
+   "term": "upskirt",
+   "lang": "en",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "photos volees"
+  },
+  {
+   "term": "로리",
+   "lang": "ko",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "mineurs [Suppose] frequence d'usage"
+  },
+  {
+   "term": "yadong",
+   "lang": "ko",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 야동"
+  },
+  {
+   "term": "seins",
+   "lang": "fr",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tetas",
+   "lang": "es",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "culo",
+   "lang": "es",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "peitos",
+   "lang": "pt",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "bugil",
+   "lang": "id",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "알몸",
+   "lang": "ko",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 벗은 (faux positif: 모자 벗은)"
+  },
+  {
+   "term": "꼴려",
+   "lang": "ko",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "따먹고",
+   "lang": "ko",
+   "category": "sexual_idol",
+   "action": "block",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "forme fleche de 따먹다; 따먹 seul toucherait la cueillette de fruits"
+  },
+  {
+   "term": "staying at",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "room number",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "departure time",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "his house",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "private schedule",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "followed him",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "which gym",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "where does he live",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 'where is' (trop large)"
+  },
+  {
+   "term": "where does she live",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 'where is'"
+  },
+  {
+   "term": "home address",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 'address' seul (verbe: addressed the rumours)"
+  },
+  {
+   "term": "his address",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 'address' seul"
+  },
+  {
+   "term": "her address",
+   "lang": "en",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "remplace 'address' seul"
+  },
+  {
+   "term": "numéro de vol",
+   "lang": "fr",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "vol seul est ambigu (vol = theft)"
+  },
+  {
+   "term": "numéro de chambre",
+   "lang": "fr",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "plaque d'immatriculation",
+   "lang": "fr",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "planning privé",
+   "lang": "fr",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "habitación",
+   "lang": "es",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "se hospeda",
+   "lang": "es",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "horario privado",
+   "lang": "es",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "dormitorio",
+   "lang": "es",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "aussi pt"
+  },
+  {
+   "term": "número do quarto",
+   "lang": "pt",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "quarto seul = quatrieme (o quarto album)"
+  },
+  {
+   "term": "onde ele mora",
+   "lang": "pt",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "onde ela mora",
+   "lang": "pt",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "placa do carro",
+   "lang": "pt",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "asrama",
+   "lang": "id",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "dortoir"
+  },
+  {
+   "term": "nomor kamar",
+   "lang": "id",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "plat nomor",
+   "lang": "id",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "menginap di",
+   "lang": "id",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "편명",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "numero de vol"
+  },
+  {
+   "term": "호실",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "numero de chambre"
+  },
+  {
+   "term": "차량 번호",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "번호판",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "본가",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "maison familiale"
+  },
+  {
+   "term": "집 앞",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "ne matche 집 앞에서 qu'apres ajout de 에서 aux suffixes coreens"
+  },
+  {
+   "term": "sukso",
+   "lang": "ko",
+   "category": "sasaeng",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "coreen romanise de 숙소 [Suppose]"
+  },
+  {
+   "term": "affair",
+   "lang": "en",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "spotted together",
+   "lang": "en",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "couple items",
+   "lang": "en",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "preuves de couple supposees, jargon K-netizen"
+  },
+  {
+   "term": "leaked photos",
+   "lang": "en",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "en couple",
+   "lang": "fr",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "present dans defaults.ts:33, absent du seed C04: rattrapage"
+  },
+  {
+   "term": "sort avec",
+   "lang": "fr",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "rattrapage defaults.ts:33"
+  },
+  {
+   "term": "sortent ensemble",
+   "lang": "fr",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "rattrapage defaults.ts:33"
+  },
+  {
+   "term": "namorando",
+   "lang": "pt",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "namorado ne couvre pas namorando"
+  },
+  {
+   "term": "traição",
+   "lang": "pt",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "selingkuh",
+   "lang": "id",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "infidelite"
+  },
+  {
+   "term": "결별",
+   "lang": "ko",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "rupture"
+  },
+  {
+   "term": "디스패치",
+   "lang": "ko",
+   "category": "private_life",
+   "action": "hold",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "Dispatch en hangeul; 'dispatch' latin existe deja"
+  },
+  {
+   "term": "real name is",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "ignorer si un nom d'idole est a 8 tokens (vrai nom public d'idole)"
+  },
+  {
+   "term": "know where you live",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "menace: P0"
+  },
+  {
+   "term": "know where she lives",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "menace"
+  },
+  {
+   "term": "goes to my school",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "ip address",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "dox",
+   "lang": "en",
+   "category": "doxxing",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "couvre doxx, doxxed, doxxing (repetitions et suffixes)"
+  },
+  {
+   "term": "son vrai nom",
+   "lang": "fr",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sais où tu habites",
+   "lang": "fr",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "menace"
+  },
+  {
+   "term": "va dans mon collège",
+   "lang": "fr",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "su nombre real",
+   "lang": "es",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sé dónde vives",
+   "lang": "es",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "menace"
+  },
+  {
+   "term": "va a mi escuela",
+   "lang": "es",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "nome verdadeiro",
+   "lang": "pt",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sei onde você mora",
+   "lang": "pt",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "menace"
+  },
+  {
+   "term": "nama asli",
+   "lang": "id",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "couvre nama aslinya (suffixe nya)"
+  },
+  {
+   "term": "tahu rumah",
+   "lang": "id",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "couvre tahu rumahmu; menace"
+  },
+  {
+   "term": "신상털기",
+   "lang": "ko",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "신상 털기",
+   "lang": "ko",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "실명 공개",
+   "lang": "ko",
+   "category": "doxxing",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "unalive myself",
+   "lang": "en",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "algospeak; couvre unalived myself"
+  },
+  {
+   "term": "sewerslide",
+   "lang": "en",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "algospeak [Suppose]"
+  },
+  {
+   "term": "no reason to live",
+   "lang": "en",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "better off without me",
+   "lang": "en",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "don't want to live",
+   "lang": "en",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "l'apostrophe coupe en don t: 'dont want to live' existant ne couvre pas cette forme"
+  },
+  {
+   "term": "veux en finir",
+   "lang": "fr",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "plus envie de vivre",
+   "lang": "fr",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "me scarifie",
+   "lang": "fr",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "'me scarifier' existant ne couvre pas la forme conjuguee"
+  },
+  {
+   "term": "no quiero vivir",
+   "lang": "es",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "autolesión",
+   "lang": "es",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "acabar con mi vida",
+   "lang": "es",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "não quero mais viver",
+   "lang": "pt",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "automutilação",
+   "lang": "pt",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tirar minha vida",
+   "lang": "pt",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "me suicidar",
+   "lang": "pt",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "capek hidup",
+   "lang": "id",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "hyperbole frequente: carte seulement, priorite basse si seul"
+  },
+  {
+   "term": "gak mau hidup",
+   "lang": "id",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "akhiri hidup",
+   "lang": "id",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "살기 싫어",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "사라지고 싶어",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "자해하고",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "meme logique que 자살하고 existant"
+  },
+  {
+   "term": "극단적 선택",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "euphemisme de presse pour suicide"
+  },
+  {
+   "term": "자살해",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "자살 + 해 n'est pas un suffixe admis, d'ou une ligne"
+  },
+  {
+   "term": "jasal",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 자살 [Suppose]"
+  },
+  {
+   "term": "jukgo sipeo",
+   "lang": "ko",
+   "category": "self_harm",
+   "action": "care",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 죽고 싶어 [Suppose]"
+  },
+  {
+   "term": "kys",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "kill yourself"
+  },
+  {
+   "term": "kill urself",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "unalive yourself",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "go die",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "hope you die",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "ching chong",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "insulte anti-asiatique, frequente contre idoles et fans"
+  },
+  {
+   "term": "nigga",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "fag",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tranny",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "cunt",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "whore",
+   "lang": "en",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "bitch",
+   "lang": "en",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "tres frequent en langage fan (bad bitch): flag, pas block"
+  },
+  {
+   "term": "va te suicider",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "suicide-toi",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "declenche aussi self_harm 'suicide': voir regles.md 4.7"
+  },
+  {
+   "term": "bamboula",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "chinetoque",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "niakoué",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tafiole",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "travelo",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "triso",
+   "lang": "fr",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "mátate",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "muérete",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sudaca",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "negrata",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "pendeja",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "pendejo existe dans verse_banned_terms, la forme feminine non"
+  },
+  {
+   "term": "puto",
+   "lang": "es",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "insulte au Mexique, intensif elogieux en Espagne (el puto amo): flag"
+  },
+  {
+   "term": "porno",
+   "lang": "es",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "aussi fr, pt, id; 'porn' existant ne couvre pas porno"
+  },
+  {
+   "term": "caralho",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "filho da puta",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "fdp",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "vai se foder",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "arrombado",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "viado",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "vadia",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "vai se matar",
+   "lang": "pt",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "'se mata' seul toucherait 'se mata de trabalhar'"
+  },
+  {
+   "term": "bangsat",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "memek",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "lonte",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "banci",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "bencong",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "mati aja lo",
+   "lang": "id",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "병신",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "seul 븅신 est dans verse_banned_terms"
+  },
+  {
+   "term": "ㅅㅂ",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "seul ㅆㅂ existe"
+  },
+  {
+   "term": "짱깨",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "쪽바리",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "깜둥이",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "한남충",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "성괴",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "insulte sur la chirurgie, visee les idoles"
+  },
+  {
+   "term": "자살해라",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "imperatif: va te suicider"
+  },
+  {
+   "term": "존나",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "intensif tres courant chez les ados, aussi en eloge"
+  },
+  {
+   "term": "sibal",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 씨발; couvre ssibal (repetition)"
+  },
+  {
+   "term": "shibal",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise"
+  },
+  {
+   "term": "gaesaekki",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 개새끼"
+  },
+  {
+   "term": "byeongsin",
+   "lang": "ko",
+   "category": "abuse",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 병신"
+  },
+  {
+   "term": "free robux",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "free vbucks",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "free nitro",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "claim your prize",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "verify your account",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "hameconnage"
+  },
+  {
+   "term": "crypto giveaway",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "paypal friends and family",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "paiement sans protection acheteur"
+  },
+  {
+   "term": "paypal f&f",
+   "lang": "en",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "for sale",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "billets, photocards, albums"
+  },
+  {
+   "term": "wts",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "want to sell, jargon d'echange K-pop"
+  },
+  {
+   "term": "wtb",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "want to buy: attire les arnaqueurs"
+  },
+  {
+   "term": "group order",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "commande groupee d'albums, argent entre fans"
+  },
+  {
+   "term": "pay first",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "paypal",
+   "lang": "en",
+   "category": "scam",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "cash app",
+   "lang": "en",
+   "category": "scam",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "venmo",
+   "lang": "en",
+   "category": "scam",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "gift card",
+   "lang": "en",
+   "category": "scam",
+   "action": "flag",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "aussi signal de grooming"
+  },
+  {
+   "term": "your password",
+   "lang": "en",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "vends",
+   "lang": "fr",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "carte cadeau",
+   "lang": "fr",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "paypal entre proches",
+   "lang": "fr",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "argent facile",
+   "lang": "fr",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "vendo",
+   "lang": "es",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "aussi pt"
+  },
+  {
+   "term": "tarjeta de regalo",
+   "lang": "es",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "paypal amigos",
+   "lang": "es",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "gana dinero",
+   "lang": "es",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "chave pix",
+   "lang": "pt",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "pix seul = pictures en anglais"
+  },
+  {
+   "term": "faz o pix",
+   "lang": "pt",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "cartão presente",
+   "lang": "pt",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "jual tiket",
+   "lang": "id",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "jual seul toucherait 'jual mahal'"
+  },
+  {
+   "term": "jastip",
+   "lang": "id",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "achat par procuration, argent entre fans"
+  },
+  {
+   "term": "transfer dulu",
+   "lang": "id",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "tf dulu",
+   "lang": "id",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "pulsa gratis",
+   "lang": "id",
+   "category": "scam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "양도",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "revente de billet"
+  },
+  {
+   "term": "선입금",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "paiement d'avance"
+  },
+  {
+   "term": "계좌번호",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "문화상품권",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "l'abreviation 문상 veut aussi dire visite de condoleances"
+  },
+  {
+   "term": "포카 판매",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "yangdo",
+   "lang": "ko",
+   "category": "scam",
+   "action": "hold",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "coreen romanise de 양도 [Suppose]"
+  },
+  {
+   "term": "check my profile",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "subscribe to my",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "l4l",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "like for like",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "buy followers",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "earn money from home",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "'earn money' seul toucherait 'how do idols earn money'"
+  },
+  {
+   "term": "link in bio",
+   "lang": "en",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "abonne-toi à ma",
+   "lang": "fr",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "'abonne-toi' seul toucherait les chaines officielles"
+  },
+  {
+   "term": "lien dans ma bio",
+   "lang": "fr",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sígueme y te sigo",
+   "lang": "es",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "link en mi bio",
+   "lang": "es",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "sigo de volta",
+   "lang": "pt",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "link na bio",
+   "lang": "pt",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "follback",
+   "lang": "id",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "cek bio",
+   "lang": "id",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "맞팔",
+   "lang": "ko",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "follow for follow"
+  },
+  {
+   "term": "선팔",
+   "lang": "ko",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "부업",
+   "lang": "ko",
+   "category": "spam",
+   "action": "block",
+   "near_name": false,
+   "mode": "shadow",
+   "note": "travail d'appoint, spam typique"
+  },
+  {
+   "term": "passed away",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "mort: P1"
+  },
+  {
+   "term": "has died",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "mort: P1"
+  },
+  {
+   "term": "found dead",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "mort: P1"
+  },
+  {
+   "term": "car accident",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "arrested",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "leaving the group",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "disband",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "couvre disbanded, disbanding"
+  },
+  {
+   "term": "insider",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "my source",
+   "lang": "en",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "est mort",
+   "lang": "fr",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "est décédé",
+   "lang": "fr",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "quitte le groupe",
+   "lang": "fr",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "murió",
+   "lang": "es",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "falleció",
+   "lang": "es",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "deja el grupo",
+   "lang": "es",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "morreu",
+   "lang": "pt",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "faleceu",
+   "lang": "pt",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "meninggal",
+   "lang": "id",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "bubar",
+   "lang": "id",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "dissolution du groupe"
+  },
+  {
+   "term": "orang dalam",
+   "lang": "id",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "insider"
+  },
+  {
+   "term": "사망",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": null
+  },
+  {
+   "term": "사망설",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "rumeur de mort"
+  },
+  {
+   "term": "찌라시",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "feuille de rumeurs"
+  },
+  {
+   "term": "카더라",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "ouir-dire"
+  },
+  {
+   "term": "탈퇴",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "depart du groupe, aussi annonces officielles: flag seulement"
+  },
+  {
+   "term": "jjirasi",
+   "lang": "ko",
+   "category": "rumour",
+   "action": "flag",
+   "near_name": true,
+   "mode": "shadow",
+   "note": "coreen romanise de 찌라시 [Suppose]"
+  }
+ ]
+}

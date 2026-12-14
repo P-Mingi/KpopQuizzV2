@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
-import { activeNav, navTreeFor } from '@/lib/ux-v1/a0/nav';
+import { COMMUNITY_DOT, activeNav, navTreeFor } from '@/lib/ux-v1/a0/nav';
 
 import type { NavNode } from '@/lib/ux-v1/a0/nav';
 
@@ -22,6 +22,9 @@ import type { NavNode } from '@/lib/ux-v1/a0/nav';
  */
 // The Daily games badge (hub only): its own chunk, never loaded by a site without that tab.
 const UxDailyBadge = dynamic(() => import('./ux-daily-badge'), { ssr: false });
+// COMMUNITY-1: the unread dot of Community (its own chunk, never loaded with NEXT_PUBLIC_NET_COMMUNITY off).
+// The condition is the inlined env itself, so the build drops the import() with the flag off.
+const CommunityDot = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true') ? dynamic(() => import('@/components/community/cm/nav-dot'), { ssr: false }) : null;
 
 
 /**
@@ -54,6 +57,7 @@ function NavGroup({ node, active, pathname }: { node: NavNode; active: string | 
     >
       <Link href={node.href} data-nav={node.key} aria-current={current}>
         <Icon name={node.icon} />{node.label}
+        {CommunityDot && COMMUNITY_DOT && node.key === 'community' ? <CommunityDot /> : null}
       </Link>
       <button ref={btn} type="button" className="ux-nd-t" aria-expanded={open} aria-controls={id} aria-label={`${node.label} menu`} onClick={() => setOpen((v) => !v)}>
         <Icon name="chev" />
@@ -81,6 +85,7 @@ export function UxNavLinks(): React.ReactElement {
             <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
               <Icon name={it.icon} />{it.label}
               {it.key === 'daily' ? <UxDailyBadge /> : null}
+              {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
             </Link>
           )}
         </Fragment>

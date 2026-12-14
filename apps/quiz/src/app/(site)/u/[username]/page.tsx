@@ -20,6 +20,9 @@ import { readPassportSpine, readPassportGroupStats, readCollectionProgress } fro
 import { passportAccent } from '@/lib/passport-themes';
 import { READ_FAILED, failClosed, failedReads, read, readAll } from '@/lib/ux-v1/p3/reads';
 import { UX_V1 } from '@/lib/ux-v1';
+import { UserSpacesRow } from '@/components/community/cm/people/user-spaces';
+import { communityOn } from '@/lib/community/flags';
+import { SITE_ID } from '@/lib/site/registry';
 
 import type { Metadata } from 'next';
 import type { BadgeDefinition, UserBadge } from '@/lib/db/types';
@@ -248,7 +251,7 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
     });
     // A stat whose read failed is left out rather than shown as 0.
     const stats = props.stats.filter((c) => !(spineFailed && c.label === 'streak') && !(collectionFailed && c.label === 'groups mastered'));
-    return <UxPassport {...props} stats={stats} footer={<><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
+    return <UxPassport {...props} stats={stats} footer={communityOn() ? <><UserSpacesRow userId={profile.id} site={SITE_ID} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</> : <><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
   }
 
   return (
