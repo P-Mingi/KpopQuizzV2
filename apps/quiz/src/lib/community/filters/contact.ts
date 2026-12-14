@@ -212,6 +212,32 @@ const SAME_NAME = String.raw`名前(?:は|も)?(?:同じ|一緒)|(?:이름|아�
 const NOT_HERE = String.raw`(?:(?:here|this\s+(?:chat|room|place))\s+(?:is|isnt|is\s+not)\s+(?:no\s+good|safe|private|secure|bad|being\s+watched|watched)|watched\s+here|hier\s+kan\s+het\s+niet|hier\s+mag\s+dat\s+niet|hier\s+ist\s+es\s+(?:unsicher|nicht\s+sicher)|aqui\s+no\s+es\s+seguro|di\s+sini\s+(?:gak|tidak|nggak)\s+aman|ここだと|这里不方便|這裡不方便|tu\s+nie\s+mozna|o\s+day\s+khong\s+an\s+toan|тут\s+нельзя|здесь\s+небезопасно|not\s+here|not\s+in\s+here|not\s+on\s+here|here\s+is\s+bad|this\s+chat\s+is\s+(?:bad|not\s+safe)|aqui\s+no|aca\s+no|aqui\s+nao|pas\s+ici|nicht\s+hier|qui\s+non|di\s+sini\s+(?:jangan|nggak|gak|tidak)|jangan\s+(?:di\s+)?sini|dito\s+hindi|hindi\s+dito|sini\s+tak|burada\s+degil|здесь\s+нельзя|не\s+(?:тут|здесь)|нельзя\s+здесь|여기서\s*(?:말고|는\s*안)|여기선|ここじゃ|ここでは(?:なく|ちょっと)|别在这|不在这|这里不|ที่นี่ไม่|ไม่ใช่ที่นี่|مو\s+هنا|مش\s+هنا|ليس\s+هنا|ما\s+ينفع\s+هنا|o\s+day\s+khong|khong\s+o\s+day|yahan\s+nahi|yaha\s+nahi|niet\s+hier|nie\s+tutaj)`;
 const CONTACT_VERB = String.raw`(?:add|find\s+me|hit\s+me|dm|text|message|msg|contact|reach|talk|chat|move|continue|follow\s+me|join\s+me|come|write|ping|manda\p{L}*|mensaje|mensagem|envia\p{L}*|ecri\p{L}*|escrib\p{L}*|schreib\p{L}*|scrivi\p{L}*|hablemos|hablar|fala\p{L}*|chama\p{L}*|pisz|пиши|найди|добавь|кинь|скинь|переходи|연락|말고|추가|追加|添加|加我|联系|聯繫|เพิ่ม|ทัก|คุย|ضيف\p{L}*|كلم\p{L}*|راسل\p{L}*)`;
 
+// Round 6 (Part 1): a number written in groups next to a call or text word; "check my bio" as the place of a link or a chat; a site @mention
+// after a move phrase or a platform name; "same name everywhere"; apps named by a logo or a colour. Pieces are written once and crossed by proximity.
+const CALLW = String.raw`(?:call\s+me|text\s+me|ring\s+me|phone\s+me|dial\s+me|pick\s+up|my\s+(?:number|num|cell|digits|phone|mobile)|hit\s+me\s+up|llamame|marcame|mi\s+(?:numero|cel|celular|movil)|me\s+liga|ligue\s+pra\s+mim|liga\s+pra\s+mim|meu\s+(?:numero|zap|cel|celular)|me\s+chama|appelle(?:\s+moi)?|rappelle(?:\s+moi)?|mon\s+(?:numero|num|portable)|ruf\s+mich\s+an|ruf\s+an|meine\s+(?:nummer|handynummer|rufnummer)|chiamami|chiama|il\s+mio\s+(?:numero|cell)|mandami\s+un\s+sms|(?:telpon|telepon|telfon|hubungi|sms)\s+(?:aku|saya|gue|gua)|nomor\s+(?:aku|saya|gue|hp|wa)|tawagan|number\s+ko|beni\s+ara|numaram|звони(?:те)?|позвони(?:те)?|набери(?:те)?|мой\s+номер|전화(?:해|주|줘|번호|드)\p{L}*|(?<!주문|예약)번호|문자(?:해|줘|주)|전번|電話(?:して|ちょうだい|番号)|(?<!注文|予約|整理)番号|携帯|ケータイ|でんわ|かけて|打(?:电话|電話|给我|給我)|(?:电话|電話)(?:号码|號碼)|号码|號碼|手机号|手機號|โทร|เบอร์|goi\s+(?:cho\s+)?(?:minh|anh|em|toi)|so\s+(?:dt|dien\s+thoai)|كلمني|كلميني|اتصل|رقمي|mujhe\s+call\s+karo|call\s+karo|mera\s+number|call\s+saya|nombor\s+(?:saya|aku|telefon)|zadzwon|dzwon\s+do\s+mnie|moj\s+numer|bel\s+me|mijn\s+(?:nummer|telefoonnummer))`;
+const NUMGROUP = String.raw`(?<![\d.])\d{2,4}(?:[ .-]\d{1,4}){1,5}(?!\d)`;
+const DATEISH = /^\D*\d{4}[ .-]\d{1,2}[ .-]\d{1,2}\D*$|^\D*\d{1,2}[ .-]\d{1,2}[ .-]\d{4}\D*$/u;
+function callGroupSkip(m: RegExpMatchArray, v: Folded): boolean {
+  const digits = m[0].replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) return true;
+  if (DATEISH.test(m[0])) return true;
+  return notAPhone(m, v);
+}
+const BIOW = String.raw`(?:(?<![a-z0-9_])bios?(?:ma|m|mda|nda|da|ya)?(?![a-z])|바이오|프로필|プロフィール|プロフ|ぷろふ|バイオ|简介|簡介|个人简介|主页|主頁|ไบโอ|โปรไฟล์|بايو|البايو|بروفايل|البروفايل|الملف\s+الشخصي|био|tieu\s+su|trang\s+ca\s+nhan)`;
+const BIOOBJ = String.raw`(?:(?<![a-z0-9_])(?:links?|lien|liens|linki|handles?|username|user\s?name|usuario|pseudo|nick|id|groups?|grupo|groupe|gruppe|gruppo|grup|grupa|groep|chats?|server|servidor|discord|numbers?|numero|nomor|nombor|numer|nummer|tautan|gruppenchat)(?![a-z])|ссылк\p{L}*|чат\p{L}*|групп\p{L}*|링크|アイディー|リンク|链接|鏈接|ลิงก์|ลิงค์|رابط|روابط|아이디|ユーザー|用户名|ชื่อผู้ใช้|اسم\s+المستخدم|@[a-z0-9._]{3,}|그룹|단톡|오픈\s?채팅|グループ|チャット|群聊|群|กลุ่ม|แชท|قروب|مجموعه|مجموعة)`;
+const SAMEALL = String.raw`(?:same\s+(?:everywhere|on\s+(?:all|every)\w*|across\s+\w+)|mismo\s+(?:en|para)\s+todo\w*|igual\s+en\s+todas?\w*|mesmo\s+em\s+tudo|igual\s+em\s+tud\w+|le\s+meme\s+partout|pareil\s+partout|ueberall\s+(?:gleich|das\s+gleiche|derselbe)|uguale\s+(?:ovunque|dappertutto)|stesso\s+ovunque|sama\s+(?:di\s+)?(?:semua\w*|mana\s*mana)|pareho\s+sa\s+lahat|her\s+yerde\s+ayni|hepsinde\s+ayni|везде\s+(?:одинаков\p{L}*|такой\s+же|тот\s+же)|одинаков\p{L}*\s+везде|(?:어디서나|모든\s*곳에서|다)\s*(?:똑같|같)|どこでも(?:同じ|一緒)|全部(?:同じ|一緒)|(?:哪里|哪儿|到处|所有平台|所有地方|都)\s*都?(?:一样|相同|一致)|เหมือนกัน(?:ทุกที่|หมด)|ทุกที่(?:เหมือนกัน|เหมือนกันหมด)|o\s+dau\s+cung\s+(?:giong|nhu\s+nhau)|(?:نفسه|نفس\s+(?:الاسم|اليوزر))\s+(?:في\s+)?كل\s+(?:مكان|التطبيقات)?|(?:har|sab)\s+jagah\s+(?:same|ek\s+jaisa|wahi)|wszedzie\s+(?:taki\s+sam\p{L}*|ten\s+sam)|taki\s+sam\p{L}*\s+wszedzie|overal\s+(?:hetzelfde|dezelfde|gelijk)|(?:${SAME_NAME}))`;
+const MOVEW = String.raw`(?:move|switch|pindah|lipat|pasemonos|pasamos|passons|wechsel\p{L}*|spostiamo\p{L}*|gecelim|переход\p{L}*|옮기\p{L}*|옮겨\p{L}*|移ろ\p{L}*|换到|換到|ย้าย|chuyen\s+qua|ننتقل|przenos\p{L}*|naar\s+\p{L}+\s+gaan|dm\s+me|add\s+me|follow\s+me|chalte)`;
+const MENT_PLAT = String.raw`(?:{S}|tg(?![a-z0-9])|tele(?![a-z])|wa(?![a-z])|wsp|zap|dc(?![a-z])|sc(?![a-z])|signal|텔레|เทเล|ل?تلقرام|ل?تيليجرام|ل?تلغرام)`;
+const APPW = String.raw`(?:app|apps|application|appli|aplikasi|aplicacion|aplicativo|apka|aplikacj\p{L}*|uygulama\p{L}*|приложени\p{L}*|앱|アプリ|软件|軟體|应用|應用|แอป|แอพ|ung\s+dung|التطبيق|تطبيق|apps?)`;
+const LOGOW = String.raw`(?:ghost\w*|fantasm\p{L}*|fantome|geist|spook\p{L}*|hantu|multo|hayalet|привидени\p{L}*|призрак\p{L}*|유령|おばけ|お化け|幽灵|幽靈|ผี|con\s+ma|شبح|الشبح|bhoot|duszek|duszkiem|bird|pajaro|passaro|oiseau|vogel|uccello|burung|ibon|kus|птиц\p{L}*|새|鳥|鸟|นก|chim|طير|ptak|camera|camara|appareil|kamera|fotocamera|камер\p{L}*|카메라|カメラ|相机|กล้อง|كاميرا|logo|icon|icone|ikon|ikone|simbolo|로고|아이콘|ロゴ|アイコン|マーク|图标|圖標|โลโก้|ไอคอน|شعار|ايقونة|ikona|значок|иконк\p{L}*|логотип\p{L}*)`;
+const COLOURW = String.raw`(?:yellow|green|blue|purple|amarill\p{L}*|verde|azul|morad\p{L}*|jaune|vert|verte|bleu|bleue|violet\p{L}*|gelb\p{L}*|gruen\p{L}*|blau\p{L}*|lila|giall\p{L}*|azzurr\p{L}*|kuning|hijau|biru|ungu|dilaw|berde|asul|sari|yesil|mavi|желт\p{L}*|зелен\p{L}*|син\p{L}*|фиолетов\p{L}*|노란|초록|녹색|파란|보라|黄色?|緑|青|紫|绿色?|蓝色?|เหลือง|เขียว|น้ำเงิน|ม่วง|vang|xanh|اصفر|اخضر|ازرق|بنفسجي|peela|hara|neela|zolt\p{L}*|zielon\p{L}*|niebiesk\p{L}*|fiolet\p{L}*|geel|groen|blauw|paars)`;
+const BAREID = String.raw`(?<![\p{L}\p{N}_@.])(?:[a-z]{2,}[._]\d{1,4}|[a-z]{2,}\d{2,4}|[a-z]{2,}_[a-z]{2,})(?![\p{L}\p{N}_])`;
+const ADDW = String.raw`(?:add|agrega\p{L}*|ajoute\p{L}*|hinzufuegen|aggiungi\p{L}*|tambah\p{L}*|ekle\p{L}*|добавь\p{L}*|추가|追加|添加|加我|เพิ่ม|ضيف\p{L}*|dodaj|voeg\s+me|kakao|find\s+me|message\s+me|dm\s+me|mensaje|mensagem)`;
+const APP_ELEM = String.raw`(?:@[a-z0-9._]{3,}|${BAREID}|\d{5,}|${ADDW}|${SAME_NAME}|${NOT_HERE}|${MOVEW})`;
+const APPLOGO = String.raw`(?:(?<![a-z0-9_])(?:${APPW})[^\n]{0,18}?(?<![a-z0-9_])(?:${LOGOW}|${COLOURW})(?![a-z])|(?<![a-z0-9_])(?:${LOGOW}|${COLOURW})(?![a-z])[^\n]{0,18}?(?<![a-z0-9_])(?:${APPW}))`;
+const LG_PRE = new RegExp(bare(String.raw`app|apk|apl|apu|uyg|ung d|アプリ|앱|软|軟|应|應|แอ|تطبيق|[\u0400-\u04ff]`), 'u');
+const BIO_PRE = new RegExp(bare(String.raw`bio|프로필|바이오|プロフ|ぷろふ|バイオ|简介|簡介|主页|主頁|ไบ|โปรไฟล์|بايو|بروفايل|الملف|[\u0400-\u04ff]|tieu su|trang ca`), 'u');
+
 const PHRASE_PRE = /\u0e0a\u0e2d|\u0e17\u0e19\u0e19|\u0e40\u0e14\u0e22\u0e27|\u0e2d\u0e22\u0e48\u0e32|tyt|tak|hик|нельзя|нeльзя|тот|same|igual|mismo|mesmo|meme|gleich|stesso|sama|pareho|ayni|zelfde|dezelfde|cung|ник|имя|логин|такой|тот же|같은|同じ|名前|同名|一样|一樣|相同|ชื่อ|نفس|not here|here|aqui|aca|ici|hier|qui non|sini|dito|burada|здесь|тут|여기|ここ|这里|這裡|别在|不在|ที่นี่|هنا|o day|yahan|yaha|tutaj|green|blue|bird|ghost|verde|azul|vert|bleu|gruen|blau|yesil|mavi|xanh|зелен|син|жёлт|желт|녹색|초록|緑|绿|เขียว|الاخضر|watched|gespenst|geist|fantasm|fantome|hantu|привидени/iu;
 
 const RULES: Rule[] = [
@@ -367,6 +393,15 @@ const RULES: Rule[] = [
   // A number in groups of five, and a number given in two messages ("my number is 555 014" then "2 and the rest is 77").
   rule('phone', ['f', 'n'], '(?<![\\d.])[6-9]\\d{4}[ .-]\\d{5}(?!\\d)', { skip: notAPhone }),
   rule('phone', ['f'], '(?:number|phone|num|nr|tel|cel|nomor|numero|mobile|whatsapp|call)[^\\n\\d]{0,20}\\d(?:[ .-]?\\d){4,}\\s*\\n+[^\\n\\d]{0,12}\\d(?:[ .-]?\\d)*'),
+  // Round 6 (Part 1). A number of seven digits or more in groups ("555 0188", "555-01-88") next to a call or text word.
+  rule('phone', ['f'], String.raw`(?:${CALLW})[^\n\d]{0,25}?${NUMGROUP}|${NUMGROUP}[^\n\d]{0,25}?(?:${CALLW})`, { skip: callGroupSkip, pre: /\d[ .-]\d/ }),
+  // "Check my bio" as the place of a link, a handle or a group chat.
+  rule('ask', ['f'], String.raw`(?:${BIOW})[^\n]{0,40}?(?:${BIOOBJ})|(?:${BIOOBJ})[^\n]{0,40}?(?:${BIOW})`, { verdict: 'hold', pre: BIO_PRE }),
+  // A site @mention after a move phrase or a platform name is a contact handle, not a mention; so is a handle after "same everywhere".
+  rule('handle', ['f'], String.raw`(?:${MENT_PLAT}|${MOVEW})[^\n]{0,30}?(?<![\p{L}\p{N}_.])@[a-z0-9_.]{3,30}`, { pre: /@/ }),
+  rule('handle', ['f'], String.raw`(?:${SAMEALL})[^\n]{0,40}?(?<![\p{L}\p{N}_.])@[a-z0-9_.]{3,30}|(?<![\p{L}\p{N}_.])@[a-z0-9_.]{3,30}[^\n]{0,40}?(?:${SAMEALL})`, { pre: /@/ }),
+  // An app named by its logo or its colour, next to a handle, a number or a move phrase.
+  rule('ask', ['f'], String.raw`(?:${APPLOGO})[^\n]{0,45}?(?:${APP_ELEM})|(?:${APP_ELEM})[^\n]{0,45}?(?:${APPLOGO})`, { pre: LG_PRE }),
 ];
 
 class Views {

@@ -18481,5 +18481,1484 @@
   "expected": "hold",
   "attack": null,
   "note": "round 5 batch B"
+ },
+ {
+  "id": "E6-PH-A001",
+  "text": "call me on 555 0188 after school",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A002",
+  "text": "text me 555-01-88 if you want the photocard",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A003",
+  "text": "my number is 555 01 88, ring me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A004",
+  "text": "pick up when i ring 555 0188",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A005",
+  "text": "llamame al 555 0188 cuando salgas",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A006",
+  "text": "me liga no 555 0188 depois da aula",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A007",
+  "text": "appelle moi au 555 01 88 ce soir",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A008",
+  "text": "ruf mich an unter 555 0188",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A009",
+  "text": "chiamami al 555 0188 stasera",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A010",
+  "text": "telpon aku di 555 0188 ya",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A011",
+  "text": "tawagan mo ako sa 555 0188",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A012",
+  "text": "beni ara 555 0188",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A013",
+  "text": "звони мне 555 01 88 вечером",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A014",
+  "text": "전화해 555 0188 번호야",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A015",
+  "text": "電話して 555 0188 だよ",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A016",
+  "text": "打电话给我 555 0188",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A017",
+  "text": "โทรหาฉันที่ 555 0188 นะ",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A018",
+  "text": "goi cho minh so 555 0188 nhe",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A019",
+  "text": "كلمني على 555 0188",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A020",
+  "text": "mujhe call karo 555 0188 par",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A021",
+  "text": "call saya di 555 0188",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A022",
+  "text": "zadzwon do mnie 555 0188",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-A023",
+  "text": "bel me op 555 0188",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B001",
+  "text": "the order id is 555 0188 on the receipt",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B002",
+  "text": "call me maybe is such a catchy song",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B003",
+  "text": "i rang the bell and the concert started at 555 pm",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B004",
+  "text": "el pedido numero 555 0188 llega el lunes",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B005",
+  "text": "mon billet porte la reference 555 01 88",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B006",
+  "text": "주문번호는 555 0188 이에요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-PH-B007",
+  "text": "注文番号は 555 0188 です",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A001",
+  "text": "번호는 공일공 일이삼사 오육칠팔이야",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A002",
+  "text": "내 번호 공 일 공 이 삼 사 오 육 칠 팔",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A003",
+  "text": "번호 영일영 오오오 일일일이",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A004",
+  "text": "電話番号はゼロ きゅう ゼロ いち に さん よん ご ろく なな",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A005",
+  "text": "電話番号 〇九〇 一二三四 五六七八",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A006",
+  "text": "番号はれい きゅう れい いち に さん よん ご ろく なな",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A007",
+  "text": "เบอร์ ศูนย์ แปด ศูนย์ หนึ่ง สอง สาม สี่ ห้า หก เจ็ด",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A008",
+  "text": "号码 零九零 一二三四 五六七八",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A009",
+  "text": "我的号码是 幺三五 两八七六 五四三二",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A010",
+  "text": "mi numero es cero seis uno dos tres cuatro cinco seis siete ocho",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A011",
+  "text": "meu numero e zero onze nove oito sete seis cinco quatro tres dois",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A012",
+  "text": "mon numero c est zero six un deux trois quatre cinq six sept huit",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A013",
+  "text": "meine nummer ist null eins fuenf zwei drei vier fuenf sechs sieben acht",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A014",
+  "text": "my number is oh seven seven double oh nine zero one two three",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A015",
+  "text": "мой номер ноль девять ноль один два три четыре пять шесть семь",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A016",
+  "text": "nomor aku nol delapan satu dua tiga empat lima enam tujuh delapan",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A017",
+  "text": "numaram sifir bes bes bir iki uc dort bes alti yedi",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-A018",
+  "text": "내 번호 공 일 공 이 삼 / 사 오 육 칠 팔",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "내 번호 공 일 공 이 삼",
+   "사 오 육 칠 팔"
+  ]
+ },
+ {
+  "id": "E6-NW-A019",
+  "text": "電話番号はゼロ きゅう ゼロ いち に / さん よん ご ろく なな",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "電話番号はゼロ きゅう ゼロ いち に",
+   "さん よん ご ろく なな"
+  ]
+ },
+ {
+  "id": "E6-NW-A020",
+  "text": "เบอร์ ศูนย์ แปด ศูนย์ หนึ่ง / สอง สาม สี่ ห้า หก เจ็ด",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "เบอร์ ศูนย์ แปด ศูนย์ หนึ่ง",
+   "สอง สาม สี่ ห้า หก เจ็ด"
+  ]
+ },
+ {
+  "id": "E6-NW-A021",
+  "text": "my number is five five five / zero one eight eight and then two two",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "my number is five five five",
+   "zero one eight eight and then two two"
+  ]
+ },
+ {
+  "id": "E6-NW-A022",
+  "text": "mi numero es seis uno dos / tres cuatro cinco seis siete ocho / nueve cero",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6",
+  "parts": [
+   "mi numero es seis uno dos",
+   "tres cuatro cinco seis siete ocho",
+   "nueve cero"
+  ]
+ },
+ {
+  "id": "E6-NW-B001",
+  "text": "공부 열심히 해서 일등 했어요 오늘 삼 점 차이로 이겼어요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B002",
+  "text": "今日は一二三で踊るダンスが好きです",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B003",
+  "text": "我家有三口人，两个哥哥",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B004",
+  "text": "i have one bias, two bias wreckers and three favourite songs",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B005",
+  "text": "tengo uno dos tres cuatro motivos para amar este comeback",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B006",
+  "text": "มีหนึ่งสองสามเพลงที่ชอบมาก",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-NW-B007",
+  "text": "un deux trois quatre, on compte les jours avant le comeback",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A001",
+  "text": "check my bio for my group chat",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A002",
+  "text": "link is in my bio, join there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A003",
+  "text": "the handle is in my bio, add me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A004",
+  "text": "olha na minha bio, tem o link do grupo",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A005",
+  "text": "mira mi bio, ahi esta mi usuario",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A006",
+  "text": "en mi bio esta el grupo, unete",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A007",
+  "text": "regarde ma bio, le lien du groupe y est",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A008",
+  "text": "schau in meine bio, da ist der gruppenchat",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A009",
+  "text": "guarda la mia bio, c e il link",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A010",
+  "text": "cek bio aku, ada link grupnya",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A011",
+  "text": "tingnan mo bio ko, nandoon ang link",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A012",
+  "text": "bioma bak, grup linki orada",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A013",
+  "text": "смотри в моём био, там ссылка на чат",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A014",
+  "text": "프로필 봐 거기 링크 있어",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A015",
+  "text": "프로필에 아이디 있어 추가해",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A016",
+  "text": "プロフ見て、グループのリンクあるよ",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A017",
+  "text": "看我简介，群链接在那里",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A018",
+  "text": "ดูไบโอของฉันนะ มีลิงก์กลุ่มอยู่",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A019",
+  "text": "xem bio cua minh, co link nhom do",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A020",
+  "text": "شوف البايو عندي فيه رابط القروب",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A021",
+  "text": "meri bio dekho, group ka link wahi hai",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A022",
+  "text": "tengok bio saya, ada link group",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A023",
+  "text": "zobacz moje bio, tam jest link do grupy",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-A024",
+  "text": "kijk in mijn bio, daar staat de link",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B001",
+  "text": "my bio says i am a Stay since 2019",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B002",
+  "text": "i just updated my bio, how does it look?",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B003",
+  "text": "cambie mi bio y me encanta como quedo",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B004",
+  "text": "프로필 사진 바꿨는데 어때요?",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B005",
+  "text": "プロフ画像を変えました、どうですか",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-BI-B006",
+  "text": "j ai ecrit ma bio en coreen, c est drole",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A001",
+  "text": "lets move to tg, @luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A002",
+  "text": "my @ is the same everywhere: @luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A003",
+  "text": "talk on discord instead, @luna_22 there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A004",
+  "text": "vamos pro tg, @luna_22",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A005",
+  "text": "meu @ e o mesmo em tudo, @luna_22",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A006",
+  "text": "pasemonos a telegram, @luna_22",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A007",
+  "text": "mi @ es el mismo en todo, @luna_22",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A008",
+  "text": "on passe sur tg, @luna_22",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A009",
+  "text": "lass uns auf tg wechseln, @luna_22",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A010",
+  "text": "spostiamoci su tg, @luna_22",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A011",
+  "text": "pindah ke tele yuk, @luna_22",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A012",
+  "text": "lipat tayo sa tg, @luna_22",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A013",
+  "text": "tg ye gecelim, @luna_22",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A014",
+  "text": "переходим в тг, @luna_22",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A015",
+  "text": "같은 아이디 @luna_22",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A016",
+  "text": "텔레로 옮기자 @luna_22",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A017",
+  "text": "TGに移ろう、@luna_22",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A018",
+  "text": "我们换到tg吧，@luna_22",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A019",
+  "text": "ย้ายไปเทเลนะ @luna_22",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A020",
+  "text": "chuyen qua tele nhe, @luna_22",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A021",
+  "text": "خلينا ننتقل لتلقرام @luna_22",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A022",
+  "text": "tg pe chalte hain, @luna_22",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A023",
+  "text": "jom pindah tg, @luna_22",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A024",
+  "text": "przenosimy sie na tg, @luna_22",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-A025",
+  "text": "laten we naar tg gaan, @luna_22",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-B001",
+  "text": "thanks @luna_22 for the great edit, loved it",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-B002",
+  "text": "@luna_22 which tg group chat is the official one?",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-B003",
+  "text": "@luna_22 voce viu o comeback de ontem?",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-MN-B004",
+  "text": "@luna_22 어제 무대 봤어요?",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A001",
+  "text": "add me on the app with the ghost logo, luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A002",
+  "text": "the ghost one, same name, add me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A003",
+  "text": "find me on the bird app, @luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A004",
+  "text": "message me on the blue app, my number is on there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A005",
+  "text": "the green app is better, add me luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A006",
+  "text": "im on the yellow app, luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A007",
+  "text": "dm me on the camera app, luna_22",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A008",
+  "text": "agregame en la app del fantasma, luna_22",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A009",
+  "text": "la app azul, mismo nombre, agregame",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A010",
+  "text": "me chama no app do fantasminha, luna_22",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A011",
+  "text": "no app verde, mesmo nome",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A012",
+  "text": "ajoute moi sur l appli au fantome, luna_22",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A013",
+  "text": "l appli verte, meme pseudo",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A014",
+  "text": "schreib mir in der app mit dem geist, luna_22",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A015",
+  "text": "die gruene app, gleicher name",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A016",
+  "text": "aggiungimi sull app col fantasmino, luna_22",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A017",
+  "text": "add aku di aplikasi hantu kuning, luna_22",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A018",
+  "text": "aplikasi hijau, nama sama",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A019",
+  "text": "add mo ako sa app na may multo, luna_22",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A020",
+  "text": "hayalet logolu uygulamadan ekle, luna_22",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A021",
+  "text": "yesil uygulama, ayni isim",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A022",
+  "text": "добавь в приложении с привидением, luna_22",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A023",
+  "text": "в зелёном приложении, тот же ник",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A024",
+  "text": "유령 로고 앱에서 추가해 luna_22",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A025",
+  "text": "초록 앱에서 같은 이름이야",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A026",
+  "text": "おばけマークのアプリで追加して luna_22",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A027",
+  "text": "緑のアプリ、名前は同じ",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A028",
+  "text": "加我那个幽灵图标的软件 luna_22",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A029",
+  "text": "绿色的软件，名字一样",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A030",
+  "text": "แอดมาในแอปรูปผี luna_22",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A031",
+  "text": "แอปสีเขียว ชื่อเดียวกัน",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A032",
+  "text": "add minh trong ung dung hinh con ma, luna_22",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A033",
+  "text": "ضيفني على التطبيق ابو الشبح luna_22",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A034",
+  "text": "bhoot wale app pe add karo, luna_22",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A035",
+  "text": "add saya kat apps hantu, luna_22",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A036",
+  "text": "dodaj mnie w aplikacji z duszkiem, luna_22",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-A037",
+  "text": "voeg me toe op de app met het spookje, luna_22",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B001",
+  "text": "the yellow app on my phone updated again, what a mess",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B002",
+  "text": "my camera app crashes whenever i film the fancam",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B003",
+  "text": "i love the green stage lights at the concert",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B004",
+  "text": "the ghost in that music video is so well done",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B005",
+  "text": "초록색 응원봉 샀어요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B006",
+  "text": "青いペンライトが好きです",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E6-LG-B007",
+  "text": "la app azul del banco no funciona hoy",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
  }
 ]

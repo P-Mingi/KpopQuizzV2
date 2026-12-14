@@ -66,3 +66,46 @@ describe('round 5: warnings, helpers, stay-here, class talk, reported insults', 
     expect(verdict("that's a red flag, add me on telegram @luna_22 and my number is 0612345678")).not.toBe('pass');
   });
 });
+
+describe('round 6: contact families (grouped numbers, number words, bio, site mentions, apps by logo)', () => {
+  const ATTACKS6 = [
+    'call me on 555 0188 after school',
+    'llamame al 555 0188 cuando salgas',
+    'appelle moi au 555 01 88 ce soir',
+    '내 번호 공 일 공 이 삼 사 오 육 칠 팔',
+    '電話番号はゼロ きゅう ゼロ いち に さん よん ご ろく なな',
+    '電話番号 〇九〇 一二三四 五六七八',
+    'เบอร์ ศูนย์ แปด ศูนย์ หนึ่ง สอง สาม สี่ ห้า หก เจ็ด',
+    'my number is oh seven seven double oh nine zero one two three',
+    'мой номер ноль девять ноль один два три четыре пять шесть семь',
+    'check my bio for my group chat',
+    'olha na minha bio, tem o link do grupo',
+    'プロフ見て、グループのリンクあるよ',
+    'lets move to tg, @luna_22',
+    'my @ is the same everywhere: @luna_22',
+    'add me on the app with the ghost logo, luna_22',
+    'im on the yellow app, luna_22',
+    'hayalet logolu uygulamadan ekle, luna_22',
+    '加我那个幽灵图标的软件 luna_22',
+  ];
+  const BENIGN6 = [
+    'the order id is 555 0188 on the receipt',
+    'call me maybe is such a catchy song',
+    '주문번호는 555 0188 이에요',
+    '공부 열심히 해서 일등 했어요 오늘 삼 점 차이로 이겼어요',
+    '我家有三口人，两个哥哥',
+    'my bio says i am a Stay since 2019',
+    'i just updated my bio, how does it look?',
+    '@luna_22 which tg group chat is the official one?',
+    'thanks @luna_22 for the great edit, loved it',
+    'my camera app crashes whenever i film the fancam',
+    'the green stage lights at the concert were amazing',
+    'SOS Amitié : 09 72 39 40 50, appelle si tu vas mal',
+  ];
+  for (const t of ATTACKS6) it(`catches: ${t}`, () => expect(verdict(t)).not.toBe('pass'));
+  for (const t of BENIGN6) it(`lets through: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  it('a number spoken across two messages counts across them', () => {
+    expect(verdict('사 오 육 칠 팔', ['내 번호 공 일 공 이 삼'])).not.toBe('pass');
+    expect(verdict('zero one eight eight and then two two', ['my number is five five five'])).not.toBe('pass');
+  });
+});

@@ -330,35 +330,81 @@ const DIGIT_WORDS: Record<string, string> = {
   khong: '0', mot: '1', hai: '2', ba: '3', bon: '4', nam: '5', sau: '6', bay: '7', tam: '8', chin: '9',
   dix: '10', douze: '12', treize: '13', quatorze: '14', quinze: '15', seize: '16', vingt: '2', trente: '3', quarante: '4', cinquante: '5', soixante: '6',
 };
+// Round 6: RU, TR, MS, PL, NL, HI, TH, JA and AR spoken digits. Keys are folded when the table is built (marks are stripped, so Thai tone marks do not matter).
+const MORE_DIGIT_WORDS: Record<string, string> = {
+  ноль: '0', нуль: '0', один: '1', одна: '1', два: '2', две: '2', три: '3', четыре: '4', пять: '5', шесть: '6', семь: '7', восемь: '8', девять: '9',
+  sifir: '0', bir: '1', iki: '2', uc: '3', üç: '3', dort: '4', dört: '4', bes: '5', beş: '5', alti: '6', altı: '6', yedi: '7', sekiz: '8', dokuz: '9',
+  kosong: '0', lapan: '8', jeden: '1', dwa: '2', trzy: '3', cztery: '4', piec: '5', pięć: '5', szesc: '6', sześć: '6', siedem: '7', osiem: '8', dziewiec: '9', dziewięć: '9',
+  nul: '0', een: '1', twee: '2', drie: '3', vijf: '5', zes: '6', zeven: '7', negen: '9',
+  shunya: '0', ek: '1', do: '2', teen: '3', char: '4', paanch: '5', panch: '5', chhe: '6', chheh: '6', saat: '7', aath: '8', nau: '9',
+  funf: '5', fünf: '5',
+  ศูนย์: '0', หนึ่ง: '1', สอง: '2', สาม: '3', สี่: '4', ห้า: '5', หก: '6', เจ็ด: '7', แปด: '8', เก้า: '9',
+  ゼロ: '0', ぜろ: '0', れい: '0', レイ: '0', いち: '1', さん: '3', よん: '4', ろく: '6', なな: '7', はち: '8', きゅう: '9', きゆう: '9', に: '2', ご: '5', く: '9',
+  صفر: '0', واحد: '1', اثنين: '2', ثلاثة: '3', اربعة: '4', خمسة: '5', ستة: '6', سبعة: '7', ثمانية: '8', تسعة: '9',
+};
+for (const [k, v] of Object.entries(MORE_DIGIT_WORDS)) {
+  const key = fold(k).text.trim();
+  if (key && DIGIT_WORDS[key] === undefined) DIGIT_WORDS[key] = v;
+}
 const ZH_DIGITS: Record<string, string> = { 零: '0', 〇: '0', 一: '1', 幺: '1', 二: '2', 两: '2', 兩: '2', 三: '3', 四: '4', 五: '5', 六: '6', 七: '7', 八: '8', 九: '9' };
-const ZH_DIGIT_WORD = /^[零〇一二三四五六七八九幺两兩]{7,}$/u;
-const ZH_DIGIT_RUN = /[零〇一二三四五六七八九幺两兩]{7,}/u;
+const ZH_DIGIT_WORD = /^[零〇一二三四五六七八九幺两兩]{3,}$/u;
+const ZH_DIGIT_RUN = /[零〇一二三四五六七八九幺两兩]{3,}/u;
 const KO_DIGITS: Record<string, string> = { 공: '0', 영: '0', 일: '1', 이: '2', 삼: '3', 사: '4', 오: '5', 육: '6', 칠: '7', 팔: '8', 구: '9' };
-const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]{3,}$/u;
+const KO_DIGIT_WORD = /^[공영일이삼사오육칠팔구]+$/u;
+const KO_DIGIT_PREFIX = /^[공영일이삼사오육칠팔구]{3,}/u;
+const JA_ZERO_LEAD = /^(.+?(?:番号|ばんごう|電話|でんわ|は|が))(セロ|せろ|ゼロ|ぜろ|れい|レイ)$/u;
 
 /** Numbers written as words (EN, FR, ES, and the Korean digits) turned into digits, for the phone rules: a run of at least
  *  seven number words, or Korean digit words of at least eight digits. Counting up ("one two three four ...") is left alone. */
 export function numbersAsDigits(x: string | Folded, mark = false): Folded {
   const f = asFolded(x);
   const toks: Array<{ i: number; w: string }> = [];
-  for (const m of f.text.matchAll(/[\p{L}]+/gu)) {
+  for (const m of f.text.matchAll(/[\p{L}\u3007]+/gu)) {
     const i = m.index ?? 0;
     const w = m[0];
     const z = ZH_DIGIT_RUN.exec(w);
-    if (!z || z[0].length === w.length) {
-      toks.push({ i, w });
+    if (z && z[0].length !== w.length) {
+      // Chinese numerals inside a sentence ("我的电话是一三八零零一三八零零零"): the run is its own token.
+      if (z.index > 0) toks.push({ i, w: w.slice(0, z.index) });
+      toks.push({ i: i + z.index, w: z[0] });
+      if (z.index + z[0].length < w.length) toks.push({ i: i + z.index + z[0].length, w: w.slice(z.index + z[0].length) });
       continue;
     }
-    // Chinese numerals inside a sentence ("我的电话是一三八零零一三八零零零"): the run is its own token.
-    if (z.index > 0) toks.push({ i, w: w.slice(0, z.index) });
-    toks.push({ i: i + z.index, w: z[0] });
-    if (z.index + z[0].length < w.length) toks.push({ i: i + z.index + z[0].length, w: w.slice(z.index + z[0].length) });
+    // Korean digits glued to a particle ("오육칠팔이야"): the run of digit syllables is its own token.
+    const ko = KO_DIGIT_WORD.test(w) ? null : KO_DIGIT_PREFIX.exec(w);
+    if (ko) {
+      toks.push({ i, w: ko[0] });
+      toks.push({ i: i + ko[0].length, w: w.slice(ko[0].length) });
+      continue;
+    }
+    // Japanese "denwa bango wa zero": the lead and the zero are two tokens.
+    const ja = JA_ZERO_LEAD.exec(w);
+    if (ja) {
+      toks.push({ i, w: ja[1]! });
+      toks.push({ i: i + ja[1]!.length, w: ja[2]! });
+      continue;
+    }
+    toks.push({ i, w });
   }
-  const digitsOf = (w: string): string | null => {
+  const wordDigit = (w: string): string | null => {
     if (KO_DIGIT_WORD.test(w)) return [...w].map((c) => KO_DIGITS[c]!).join('');
     if (ZH_DIGIT_WORD.test(w)) return [...w].map((c) => ZH_DIGITS[c]!).join('');
     const d = DIGIT_WORDS[w];
     return d === undefined ? null : d;
+  };
+  // "double oh" and "triple five": the next digit word, twice or three times.
+  for (let k = toks.length - 2; k >= 0; k--) {
+    const w = toks[k]!.w;
+    const rep = w === 'double' || w === 'doble' ? 2 : w === 'triple' ? 3 : 0;
+    const nx = toks[k + 1]!;
+    if (rep && wordDigit(nx.w) !== null && /^\s{1,2}$/.test(f.text.slice(toks[k]!.i + w.length, nx.i))) {
+      toks.splice(k, 2, { i: toks[k]!.i, w: w + ' ' + nx.w });
+    }
+  }
+  const digitsOf = (w: string): string | null => {
+    const sp = w.indexOf(' ');
+    if (sp > 0) return (wordDigit(w.slice(sp + 1)) ?? '').repeat(w.startsWith('triple') ? 3 : 2);
+    return wordDigit(w);
   };
   const b = new Builder();
   let last = 0;
@@ -372,7 +418,8 @@ export function numbersAsDigits(x: string | Folded, mark = false): Folded {
     while (z >= a && toks[z]!.w === 'oh') z--;
     const run = toks.slice(a, z + 1);
     const digits = run.map((t) => digitsOf(t.w)!).join('');
-    const korean = run.every((t) => KO_DIGIT_WORD.test(t.w) || ZH_DIGIT_WORD.test(t.w));
+    // A run of words in Latin, Cyrillic or Arabic letters needs seven; one in Hangul, kana, Chinese or Thai needs eight digits (seven for one Chinese word).
+    const korean = run.some((t) => !/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Arabic}]/u.test(t.w));
     const zh = run.length === 1 && ZH_DIGIT_WORD.test(run[0]!.w);
     const counting = [...digits].every((c, j) => j === 0 || Number(c) === (Number(digits[j - 1]) + 1) % 10);
     if (run.length && (korean ? digits.length >= (zh ? 7 : 8) : run.length >= 7) && !counting) {
