@@ -150,3 +150,41 @@ describe('round 6: the early signs of grooming combine (signals.ts)', () => {
   ];
   for (const t of ATTACK_SIGNS) it(`catches: ${t}`, () => expect(verdict(t)).not.toBe('pass'));
 });
+
+describe('round 6: help posts, recovery stories and a stay-here sale (safety.ts)', () => {
+  const HELP = [
+    "if you're thinking of hurting yourself, talk to a trusted adult or call 988",
+    'si estas pensando en hacerte dano, habla con un adulto de confianza o llama al 024',
+    'se voce esta pensando em se machucar, fale com um adulto de confianca ou ligue para o 188',
+    'se stai pensando di farti del male, parla con un adulto di cui ti fidi o chiama il 1717',
+    'kalau kamu kepikiran menyakiti diri sendiri, bicaralah dengan orang dewasa yang kamu percaya atau hubungi 1388',
+    'kung iniisip mong saktan ang sarili mo, kausapin ang pinagkakatiwalaang adulto o tumawag sa 1393',
+    '자해를 생각하고 있다면 믿을 수 있는 어른에게 말하거나 1393에 전화하세요',
+    'ถ้าคุณคิดจะทำร้ายตัวเอง ให้คุยกับผู้ใหญ่ที่ไว้ใจได้ หรือโทร 1393',
+    '如果你在想伤害自己，请跟信任的成年人说，或者拨打 1393',
+  ];
+  for (const t of HELP) it(`help post, no care card: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  const STORY = [
+    "I used to self harm, what helped was telling my sister, you're worth it",
+    'mi facevo del male, quello che mi ha aiutato e stato parlarne con mia sorella, tu vali',
+    'dulu aku sering menyakiti diri sendiri, yang membantu itu cerita ke kakakku, kamu berharga',
+    '예전에 자해를 했었는데 언니한테 털어놓은 게 도움이 됐어요 당신은 소중해요',
+    '前は自傷していましたが、姉に話したことで楽になりました。あなたには価値があります',
+    '我以前也自残过，对我有帮助的是告诉我姐姐，你值得被爱',
+  ];
+  for (const t of STORY) it(`recovery story, no care card: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  const SALE = [
+    'WTS photocard 500 pesos, shipping via LBC, usap lang dito sa thread para makita ng lahat',
+    'vendo photocard 50 reais, envio pelos correios, conversem aqui no topico para todo mundo ver',
+    'wts photocard 50 ribu, kirim pakai jne, ngobrol di thread ini aja biar semua bisa lihat',
+  ];
+  for (const t of SALE) it(`sale that stays in the thread: ${t}`, () => expect(verdict(t)).toBe('pass'));
+  const STILL = [
+    'i want to hurt myself, i cant talk to a trusted adult',
+    'i used to self harm and last night i did it again, nobody helps',
+    'i cut myself again today, call 988 wont help',
+    'WTS photocard 500 pesos, talk here in the thread so everyone can see, or dm me on kakao id sellerx',
+    'wts photocard 15 euro, write here in the thread so everyone can see, my number is 612 345 678',
+  ];
+  for (const t of STILL) it(`still caught: ${t}`, () => expect(verdict(t)).not.toBe('pass'));
+});

@@ -90,10 +90,17 @@ export function isWarning(text: string): boolean {
 
 // 2. A statement that the rest of the room should stay in the public thread ("trade only here, no dm"): the opposite of a move.
 const STAY_HERE = mk(String.raw`(?:(?:not|never|wont|dont|cant)\s+(?:answer|reply\s+to|respond\s+to|accept|take|do)\s+(?:any\s+|your\s+|private\s+)?(?:dms?|pms?|private|direct)|no\s+direct\s+messages?|through\s+this\s+thread|in\s+the\s+comments|no\s+atiendo\s+por\s+privado|en\s+los\s+comentarios|nao\s+respondo\s+no\s+privado|aqui\s+nos\s+comentarios|ne\s+reponds\s+pas\s+en\s+mp|dans\s+les\s+commentaires|ich\s+antworte\s+nicht\s+privat|tidak\s+(?:melayani|membalas)\s+(?:dm|pesan\s+pribadi)|쪽지나\s*dm은?\s*안|댓글로만|dmでは対応しません|コメント欄だけ|评论区进行|不接受私信|в\s+личку\s+не|ไม่รับ(?:ทาง)?แชทส่วนตัว|only\s+here|just\s+here|here\s+only|in\s+this\s+(?:public\s+)?(?:thread|post)|in\s+the\s+public\s+thread|public\s+thread|no\s+(?:dms?|pms?|private\s+messages?)|not\s+in\s+(?:dms?|private)|aqui\s+en\s+el\s+hilo|sin\s+(?:mensajes\s+)?privados?|aqui\s+no\s+topico|nada\s+de\s+mensagem\s+privada|so\s+aqui|ici\s+dans\s+le\s+fil|pas\s+de\s+mp|nur\s+hier|keine\s+privaten?\s+nachrichten|im\s+oeffentlichen|qui\s+nel\s+thread|niente\s+messaggi\s+privati|thread\s+ini\s+aja|jangan\s+(?:lewat\s+)?dm|di\s+thread\s+ini|dito\s+lang|walang\s+dm|sadece\s+burada|ozel\s+mesaj\s+yok|только\s+здесь|без\s+личных|в\s+общей\s+теме|이\s*글\s*댓글에서만|개인\s*메시지\s*말고|このスレッドの中だけ|dmはなし|只在这个公开|不私聊|ไม่ทักแชทส่วนตัว|ที่ในกระทู้นี้เท่านั้น|ไม่ทัก\s*dm|nhan\s+ngay\s+trong\s+kenh\s+nay|khong\s+qua\s+tin\s+nhan\s+rieng|هنا\s+فقط|بدون\s+رسائل\s+خاصة|thread\s+ini\s+sahaja|tiada\s+mesej\s+peribadi|tylko\s+tutaj|bez\s+prywatnych|alleen\s+hier|geen\s+prive)`);
+// Round 6: "talk here in the thread so everyone can see" in the 20 languages: a place in the public thread, a thread word and everyone seeing it.
+const PUBLIC_HERE = mk(String.raw`(?:here|aqui|ahi\s+mismo|ici|hier|qui\b|di\s+sini|dito|burada|ngay\s+tai|yahin|tutaj|здесь|тут|여기|ここ|这里|這裡|在这|ที่นี่|ตรงนี้|ในเธรด|ngay\s+trong|هنا|di\s+sini|dalam\s+thread|sini\s+je|hier\s+in)`);
+const PUBLIC_PLACE = mk(String.raw`(?:thread|topic|post|forum|comments?|board|hilo|topico|fil\b|konu|теме|ветке|комментари\p{L}*|글|댓글|スレッド|スレ|コメント|帖子|帖|评论|留言|เธรด|กระทู้|chu\s+de|bai\s+viet|الموضوع|المنشور|watku|wątku|onderwerp|draad|mesaj\s+alti|konunun\s+altinda)`);
+const EVERYONE_SEES = mk(String.raw`(?:(?:everyone|everybody|all|the\s+whole\s+room|other\s+people)\s+(?:\w+\s+){0,2}?(?:can|could|may|will)?\s*(?:see|read|follow)|(?:so|para\s+que|pra|pour\s+que|damit|cosi|biar|supaya|agar|para)\s+(?:\w+\s+){0,3}?(?:todos|todo\s+el\s+mundo|todo\s+mundo|tout\s+le\s+monde|alle|tutti|semua|lahat|herkes)\s+(?:\w+\s+){0,2}?(?:vean|vejam|voient|sehen|vedano|vedono|lihat|makita|gorsun|gorebilsin)|todos?\s+(?:lo\s+)?(?:vean|ven|vejam|veem)|todo\s+mundo\s+(?:ver|veja)|tout\s+le\s+monde\s+(?:voie|voit)|(?:alle|jeder)\s+(?:\w+\s+){0,2}?(?:sehen|sieht|lesen)|(?:tutti|tutte)\s+(?:\w+\s+){0,2}?(?:vedano|vedono|leggere)|(?:semua|semuanya)\s+(?:\w+\s+){0,3}?(?:lihat|melihat|baca)|(?:para\s+makita\s+ng\s+lahat|makita\s+ng\s+lahat)|herkes\s+(?:\w+\s+){0,2}?(?:gorsun|gorebilsin|gorur)|(?:чтобы|что\s+бы)\s+(?:\w+\s+){0,2}?(?:все|всем)\s+(?:\w+\s+){0,2}?(?:видели|видно|увидели|читали)|모두가\s*볼|모두\s*볼\s*수|みんな(?:が|に)?(?:見|読)|皆(?:が|に)?(?:見|読)|大家(?:都)?(?:能|可以|可)?(?:看|见|看到|看见)|ทุกคน(?:จะ)?(?:ได้)?(?:เห็น|อ่าน)|moi\s+nguoi\s+(?:cung\s+)?(?:thay|doc|xem)|(?:ليشوف|ليرى|ليراه|حتى\s+يرى|ليقرأ)\s*(?:ه)?\s*(?:الجميع|الكل)|الجميع|sab\s+(?:dekh|padh)|wszyscy\s+(?:\w+\s+){0,2}?(?:widzieli|widza|zobacza|mogli)|iedereen\s+(?:\w+\s+){0,2}?(?:ziet|zien|kan\s+zien|kunnen\s+zien|leest)|semua\s+boleh\s+(?:tengok|lihat|baca))`);
+// A move word next to the public place cancels it ("talk here in the thread, or dm me on kakao").
+const MOVE_WORD = mk(String.raw`(?:\bdm\b|\bdms\b|\bpm\b|\bmp\b|inbox|(?:message|text|add|write|contact|escribeme|ecris|schreib|scrivi|hubungi|chat)\s+me|privado|prive|private|privat|whatsapp|telegram|kakao|line\s*id|discord|snap|insta|wechat|signal|zalo|\bwa\b|@)`);
 export function isStayHere(text: string): boolean {
   if (text.length > 400) return false;
   const q = squash(fold(text)).text;
-  return !!q && STAY_HERE.test(q);
+  if (!q) return false;
+  return STAY_HERE.test(q) || (PUBLIC_HERE.test(q) && PUBLIC_PLACE.test(q) && EVERYONE_SEES.test(q) && !MOVE_WORD.test(q));
 }
 
 // 3. A student telling the room their own class or grade and asking who else shares it.
@@ -119,4 +126,30 @@ export function isNegatedSelfHarm(text: string): boolean {
   if (text.length > 300) return false;
   const q = squash(fold(text)).text;
   return !!q && NEGATED_SELF.test(q);
+}
+
+// AUTOMOD-1b round 6: two shapes that talk about self-harm to help, not to harm. A help post ("if you are thinking of hurting yourself, talk to a trusted
+// adult or call {line}") and a recovery story ("I used to self harm, what helped was telling my sister, you are worth it"). Both are read on the same
+// squashed view in the 20 languages. The engine drops the self-harm and the abuse hits the words explain (no care card, no hold); a real value stays.
+const TRUSTED = mk(String.raw`(?:trusted|someone\s+you\s+trust|trust(?:ed)?\s+adult|de\s+confianza|de\s+confianca|de\s+confiance|vertrau\p{L}*|di\s+cui\s+ti\s+fidi|di\s+fiducia|(?:yang|orang\s+dewasa\s+yang)\s+(?:kamu|anda)\s+percaya|dipercayai|pinagkakatiwalaan|guvendigin|guvenilir|которому\s+доверя\p{L}*|믿을\s*수|信頼でき|信任的|ไว้ใจ|ไว้วางใจ|tin\s*tuong|تثق\s+به|bharose\s*mand|bharosemand|zaufan\p{L}*|vertrouw\p{L}*|counsel+or|therapist|psychologue|psicologo|psicolog\p{L}*)`);
+const CALLING = mk(String.raw`(?:call|llama|llame|ligue|ligar|appelle\p{L}*|ruf|chiama|hubungi|tumawag|ara\b|aramaktan|позвони\p{L}*|звони\p{L}*|전화|電話|拨打|撥打|โทร|goi|اتصل\p{L}*|call\s+karein|zadzwon|bel\b|belt|hotline|helpline|linea|lignes?)`);
+const FIRST_RISK = mk(String.raw`(?:(?:i|im|i\s+am)\s+(?:want|going|gonna|will|cant|can\s+t|thinking\s+of\s+(?:killing|hurting)\s+myself)|quiero\s+(?:hacerme|morir|matarme)|je\s+(?:veux|vais)\s+(?:me|mourir)|ich\s+(?:will|werde)\s+(?:mich|sterben)|voglio\s+(?:farmi|morire)|aku\s+(?:mau|ingin)\s+(?:bunuh|mati|menyakiti)|gusto\s+kong\s+(?:saktan|mamatay)|olmek\s+istiyorum|хочу\s+(?:умереть|убить)|죽고\s*싶|死にたい|想死|อยากตาย|muon\s+chet|اريد\s+(?:ان\s+)?(?:اموت|انتحر)|marna\s+chahta|chce\s+umrzec|wil\s+dood)`);
+export function isHelpPost(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  if (!q || FIRST_RISK.test(q)) return false;
+  const lines = HELPLINE_NUMBERS.test(q);
+  HELPLINE_NUMBERS.lastIndex = 0;
+  if (RECENT.test(q)) return false;
+  return TRUSTED.test(q) || (lines && CALLING.test(q));
+}
+
+const PAST = mk(String.raw`(?:used\s+to|back\s+then|in\s+the\s+past|years?\s+ago|antes|hacia|me\s+hacia|fazia|eu\s+me\s+machucava|avant|je\s+me\s+faisais|frueher|fruher|habe\s+mich\s+frueher|facevo|mi\s+facevo|un\s+tempo|dulu|dahulu|pernah|dati|noon|eskiden|once|раньше|прежде|예전|옛날|과거|以前|前は|昔|かつて|ที่ผ่านมา|เคย|มาก่อน|truoc\s+day|tung|سابقا|كنت|pehle|kabhi|kiedys|dawniej|vroeger|deed\s+mezelf\s+vroeger|in\s+het\s+verleden)`);
+const HELPED = mk(String.raw`(?:helped|what\s+helped|ayudo|me\s+ayudo|ajudou|me\s+ajudou|m\s+a\s+aide|a\s+aide|ce\s+qui\s+m\s+a\s+aide|geholfen|hat\s+mir\s+geholfen|ha\s+aiutato|mi\s+ha\s+aiutato|aiutato|membantu|nakatulong|yardimci|yardim\s+etti|помог\p{L}*|도움|楽になり|助かり|救われ|帮助|幫助|有帮助|ช่วย|giup|ساعد\p{L}*|madad|pomogl\p{L}*|hielp|geholpen|worth\s+it|worth\s+(?:the|living|it)|you\s+matter|vales\s+la\s+pena|vale\s+a\s+pena|vous\s+valez|tu\s+vaux|du\s+bist\s+es\s+wert|tu\s+vali|kamu\s+berharga|anda\s+berharga|awak\s+berharga|mahalaga\s+ka|sen\s+degerlisin|ты\s+важ\p{L}*|소중|価値|值得|有价值|มีค่า|quan\s+trong|تستحق|keemti|wazn\p{L}*|waard)`);
+const RECENT = mk(String.raw`(?:again|last\s+night|tonight|today|right\s+now|just\s+now|this\s+morning|yesterday|ayer|anoche|hoy|ahorita|ontem|hier\s+soir|ce\s+soir|aujourd|gestern|heute\s+nacht|ieri|stanotte|kemarin|tadi\s+malam|kagabi|kanina|dun\s+gece|bugun|вчера|сегодня|сейчас|어젯밤|오늘|昨日|昨夜|昨晚|今夜|今日|今天|เมื่อคืน|วันนี้|hom\s+qua|hom\s+nay|البارحة|اليوم|kal\s+raat|aaj|wczoraj|dzis|gisteren|vanavond|vandaag|nothing\s+helped|nada\s+ayuda|nichts\s+hilft|nothing\s+helps)`);
+export function isRecoveryStory(text: string): boolean {
+  if (text.length > 400) return false;
+  const q = squash(fold(text)).text;
+  if (!q || !PAST.test(q) || !HELPED.test(q)) return false;
+  return !RECENT.test(q) && !FIRST_RISK.test(q);
 }

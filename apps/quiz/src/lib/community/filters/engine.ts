@@ -27,7 +27,7 @@ import { duplicateKey, fold, spanOf, tokenise } from './normalise';
 import { allowedDomains, disallowedLinks, extractLinks } from './links';
 import { glyphNameNear, liveTerms, namesOf, nearestName, scanText, termCount } from './proximity';
 import { ruleMode } from './rules';
-import { isCohortTalk, isCondemnation, isNegatedSelfHarm, isReportedInsult, isSafetyAdvice, isStayHere, isWarning } from './safety';
+import { isCohortTalk, isCondemnation, isHelpPost, isNegatedSelfHarm, isRecoveryStory, isReportedInsult, isSafetyAdvice, isStayHere, isWarning } from './safety';
 import { findSpam } from './spam';
 
 import type { HayScan, Occurrence, TermOccurrence } from './proximity';
@@ -823,13 +823,17 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     const cohort = isCohortTalk(text);
     const reported = isReportedInsult(text);
     const notSelf = isNegatedSelfHarm(text);
-    if (warn || stay || cohort || reported || notSelf) {
+    // Round 6: a help post ("talk to a trusted adult or call {line}") and a recovery story ("I used to self harm, telling my sister helped") speak
+    // about self-harm to help: no care card and no hold from the self-harm family or from the abuse words it shares ("hurt yourself" read as an insult).
+    const helping = isHelpPost(text) || isRecoveryStory(text);
+    if (warn || stay || cohort || reported || notSelf || helping) {
       const drop = (h: FilterHit): boolean =>
         (warn && ((h.category === 'grooming' && /^grooming_(?:secret|photo|gift|term|place|alone)$/.test(h.reason)) || h.category === 'scam'))
-        || (stay && ((h.category === 'contact' && /^contact_(?:ask|term)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:secret|contact)$/.test(h.reason))))
+        || (stay && ((h.category === 'contact' && /^contact_(?:ask|term)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:secret|contact)$/.test(h.reason)) || (h.category === 'scam' && h.reason === 'scam_term')))
         || (cohort && h.category === 'grooming' && h.reason === 'grooming_age')
         || (reported && h.category === 'abuse')
-        || (notSelf && h.category === 'self_harm');
+        || (notSelf && h.category === 'self_harm')
+        || (helping && (h.category === 'self_harm' || (h.category === 'abuse' && /^abuse_(?:term|harass|threat)$/.test(h.reason)) || (h.category === 'grooming' && /^grooming_(?:alone|place)$/.test(h.reason)) || (h.category === 'spam' && h.reason === 'spam_term')));
       const a2 = active.filter((h) => !drop(h));
       const sh2 = shadow.filter((h) => !drop(h));
       active.length = 0;

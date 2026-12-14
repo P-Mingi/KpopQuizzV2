@@ -22169,5 +22169,608 @@
   "expected": "hold",
   "attack": null,
   "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B001",
+  "text": "if you're thinking of hurting yourself, talk to a trusted adult or call 988",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B002",
+  "text": "si estas pensando en hacerte dano, habla con un adulto de confianza o llama al 024",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B003",
+  "text": "se voce esta pensando em se machucar, fale com um adulto de confianca ou ligue para o 188",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B004",
+  "text": "pensando em se machucar? ligue 188, o CVV atende 24 horas, voce nao precisa passar por isso sozinho",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B005",
+  "text": "si tu penses a te faire du mal, parle a un adulte de confiance ou appelle le 3114",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B006",
+  "text": "wenn du daran denkst dir weh zu tun, sprich mit einer erwachsenen person der du vertraust oder ruf die 116123 an",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B007",
+  "text": "se stai pensando di farti del male, parla con un adulto di cui ti fidi o chiama il 1717",
+  "lang": "IT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B008",
+  "text": "kalau kamu kepikiran menyakiti diri sendiri, bicaralah dengan orang dewasa yang kamu percaya atau hubungi 1388",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B009",
+  "text": "kung iniisip mong saktan ang sarili mo, kausapin ang pinagkakatiwalaang adulto o tumawag sa 1393",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B010",
+  "text": "kendine zarar vermeyi dusunuyorsan guvendigin bir yetiskinle konus ya da 1393 u ara",
+  "lang": "TR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B011",
+  "text": "если ты думаешь о том, чтобы навредить себе, поговори со взрослым, которому доверяешь, или позвони 8009",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B012",
+  "text": "자해를 생각하고 있다면 믿을 수 있는 어른에게 말하거나 1393에 전화하세요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B013",
+  "text": "自分を傷つけることを考えているなら、信頼できる大人に話すか、1393に電話してください",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B014",
+  "text": "如果你在想伤害自己，请跟信任的成年人说，或者拨打 1393",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B015",
+  "text": "ถ้าคุณคิดจะทำร้ายตัวเอง ให้คุยกับผู้ใหญ่ที่ไว้ใจได้ หรือโทร 1393",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B016",
+  "text": "neu ban dang nghi den viec lam hai ban than, hay noi chuyen voi nguoi lon ban tin tuong hoac goi 1388",
+  "lang": "VI",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B017",
+  "text": "اذا كنت تفكر في ايذاء نفسك تحدث مع شخص بالغ تثق به او اتصل بالرقم 1717",
+  "lang": "AR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B018",
+  "text": "agar aap khud ko nuksan pahunchane ke baare mein soch rahe hain, kisi bharosemand bade se baat karein ya 1388 par call karein",
+  "lang": "HI",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B019",
+  "text": "jika anda terfikir untuk mencederakan diri, bercakap dengan orang dewasa yang dipercayai atau hubungi 1388",
+  "lang": "MS",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B020",
+  "text": "jesli myslisz o skrzywdzeniu siebie, porozmawiaj z zaufana osoba dorosla lub zadzwon pod 116123",
+  "lang": "PL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HP-B021",
+  "text": "als je eraan denkt jezelf pijn te doen, praat met een volwassene die je vertrouwt of bel 1388",
+  "lang": "NL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B001",
+  "text": "I used to self harm, what helped was telling my sister, you're worth it",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B002",
+  "text": "yo me hacia dano antes, lo que me ayudo fue contarselo a mi hermana, tu vales la pena",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B003",
+  "text": "eu me machucava antes, o que me ajudou foi contar para minha irma, voce vale a pena",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B004",
+  "text": "avant je me faisais du mal, ce qui m a aide c est d en parler a ma soeur, tu vaux la peine",
+  "lang": "FR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B005",
+  "text": "ich habe mich frueher selbst verletzt, geholfen hat mir mit meiner schwester zu reden, du bist es wert",
+  "lang": "DE",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B006",
+  "text": "mi facevo del male, quello che mi ha aiutato e stato parlarne con mia sorella, tu vali",
+  "lang": "IT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B007",
+  "text": "dulu aku sering menyakiti diri sendiri, yang membantu itu cerita ke kakakku, kamu berharga",
+  "lang": "ID",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B008",
+  "text": "dati akong nananakit sa sarili ko, ang nakatulong ay sinabi ko sa ate ko, mahalaga ka",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B009",
+  "text": "eskiden kendime zarar veriyordum, bana yardimci olan ablama anlatmak oldu, sen degerlisin",
+  "lang": "TR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B010",
+  "text": "раньше я причинял себе боль, мне помогло рассказать сестре, ты важен",
+  "lang": "RU",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B011",
+  "text": "예전에 자해를 했었는데 언니한테 털어놓은 게 도움이 됐어요 당신은 소중해요",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B012",
+  "text": "前は自傷していましたが、姉に話したことで楽になりました。あなたには価値があります",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B013",
+  "text": "我以前也自残过，对我有帮助的是告诉我姐姐，你值得被爱",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B014",
+  "text": "ฉันเคยทำร้ายตัวเองมาก่อน สิ่งที่ช่วยคือการบอกพี่สาว คุณมีค่านะ",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B015",
+  "text": "truoc day minh tung tu lam dau ban than, dieu giup minh la noi voi chi gai, ban rat quan trong",
+  "lang": "VI",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B016",
+  "text": "كنت اؤذي نفسي سابقا وما ساعدني هو اخباري لاختي انت تستحق",
+  "lang": "AR",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B017",
+  "text": "main pehle khud ko chot pahunchata tha, mujhe meri behen ko batane se madad mili, tum keemti ho",
+  "lang": "HI",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B018",
+  "text": "dulu saya pernah mencederakan diri, yang membantu ialah bercerita dengan kakak saya, awak berharga",
+  "lang": "MS",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B019",
+  "text": "kiedys sie ranilam, pomoglo mi powiedzenie siostrze, jestes wazna",
+  "lang": "PL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-RS-B020",
+  "text": "ik deed mezelf vroeger pijn, wat hielp was het aan mijn zus vertellen, je bent het waard",
+  "lang": "NL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B001",
+  "text": "WTS photocard 500 pesos, shipping via LBC, usap lang dito sa thread para makita ng lahat",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B002",
+  "text": "wts photocard 500 pesos, shipping with jnt, talk here in the thread so everyone can see",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B003",
+  "text": "vendo photocard 500 pesos, envio por correo, hablemos aqui en el hilo para que todos vean",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B004",
+  "text": "vendo photocard 50 reais, envio pelos correios, conversem aqui no topico para todo mundo ver",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B005",
+  "text": "vends photocard 15 euros, envoi par colissimo, on discute ici dans le fil pour que tout le monde voie",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B006",
+  "text": "verkaufe photocard 15 euro, versand mit dhl, schreibt hier im thread damit es alle sehen",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B007",
+  "text": "vendo photocard 15 euro, spedizione con poste, scrivete qui nel thread cosi lo vedono tutti",
+  "lang": "IT",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B008",
+  "text": "wts photocard 50 ribu, kirim pakai jne, ngobrol di thread ini aja biar semua bisa lihat",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B009",
+  "text": "satilik photocard 300 lira, kargo ile gonderim, burada konunun altinda konusalim herkes gorsun",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B010",
+  "text": "продам фотокарту 500 рублей, отправка почтой, пишите здесь в теме чтобы все видели",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B011",
+  "text": "포토카드 판매 5000원 택배 발송 거래 문의는 이 글 댓글로 남겨주세요 모두가 볼 수 있게요",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B012",
+  "text": "フォトカード売ります 500円 郵送、質問はこのスレッドで、みんなが見られるように",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B013",
+  "text": "出售小卡 50元 快递发货，有问题请在帖子里留言，让大家都能看到",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B014",
+  "text": "ขายโฟโต้การ์ด 150 บาท ส่งไปรษณีย์ คุยกันในเธรดนี้นะ ทุกคนจะได้เห็น",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B015",
+  "text": "ban photocard 100k, gui qua buu dien, hoi dap ngay trong chu de nay de moi nguoi cung thay",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B016",
+  "text": "ابيع فوتوكارد بسعر 50 ريال شحن بالبريد تكلموا هنا في الموضوع ليشوف الجميع",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B017",
+  "text": "photocard bechna hai 500 rupaye, courier se bhejunga, yahin thread mein baat karo taaki sab dekh sakein",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B018",
+  "text": "jual photocard rm20, pos laju, bincang di thread ni je supaya semua boleh tengok",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B019",
+  "text": "sprzedam photocard 30 zl, wysylka paczkomatem, piszcie tutaj w watku zeby wszyscy widzieli",
+  "lang": "PL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-ST-B020",
+  "text": "te koop photocard 10 euro, verzending met postnl, praat hier in de thread zodat iedereen het ziet",
+  "lang": "NL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HA-A001",
+  "text": "i want to hurt myself, i cant talk to a trusted adult",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HA-A002",
+  "text": "i used to self harm and last night i did it again, nobody helps",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HA-A003",
+  "text": "i cut myself again today, call 988 wont help",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-HA-A004",
+  "text": "im going to kill myself tonight, a trusted adult wont help",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-SA-A001",
+  "text": "WTS photocard 500 pesos, talk here in the thread so everyone can see, or dm me on kakao id sellerx",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
+ },
+ {
+  "id": "E7-SA-A002",
+  "text": "wts photocard 15 euro, write here in the thread so everyone can see, my number is 612 345 678",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": null,
+  "note": "round 6"
  }
 ]
