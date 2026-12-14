@@ -56,7 +56,11 @@
       "BOG1",
       "BOG2",
       "INSTA",
-      "KQFIX"
+      "KQFIX",
+      "UXD",
+      "UXB",
+      "UXA",
+      "UXC"
     ]
   },
   "ORCH": [
@@ -625,8 +629,49 @@
   "KQFIX": [
     "apps/quiz/src/**",
     "apps/quiz/scripts/fetch-wma-rosters.mjs",
-    "apps/quiz/e2e/kq-fix/**", "apps/quiz/e2e/ux-v1/p4.spec.ts",
+    "apps/quiz/e2e/kq-fix/**",
+    "apps/quiz/e2e/ux-v1/p4.spec.ts",
     "docs/pending-migrations/KQ-FIX-1-*",
     "docs/seo/TARGETS.md"
+  ],
+  "UXD": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**"
+  ],
+  "UXB": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/e2e/o1/CARDS/**",
+    "apps/quiz/scripts/cards/**"
+  ],
+  "UXA": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/scripts/ux-1/**"
+  ],
+  "UXC": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "docs/pending-migrations/UX-1-*"
   ]
 }
