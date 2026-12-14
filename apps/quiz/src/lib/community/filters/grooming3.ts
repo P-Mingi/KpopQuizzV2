@@ -9,7 +9,10 @@
 //   G5  a caretaker who isolates: "i will take care of you, ignore them", "you dont need your family"
 //   G6  "just us two" next to a private chat, after an offer of help with a fan project
 
+import { PairMatcher, pair } from './pairs';
+
 import type { GroomingReason } from './grooming';
+import type { Node } from './pairs';
 
 export type Script3 = 'latin' | 'hangul' | 'cjk' | 'thai' | 'cyrillic' | 'arabic';
 
@@ -72,8 +75,6 @@ interface Lex {
   elsewhere: string;
 }
 
-// `n(a, b, k)`: a and b within k characters, either order.
-const n = (a: string, b: string, k = 50): string => `(?:(?:${a}).{0,${k}}?(?:${b})|(?:${b}).{0,${k}}?(?:${a}))`;
 const r = String.raw;
 
 const LEX: Lex[] = [
@@ -454,40 +455,74 @@ const LEX: Lex[] = [
   },
 ];
 
-const OWN = true;
+type F = Exclude<keyof Lex, 'script' | 'nothere' | 'elsewhere'>;
+const P = (a: Node<F>, b: Node<F>, k: number): Node<F> => pair<F>(a, b, k);
 
-export function round3(): Def3[] {
-  const out: Def3[] = [];
-  const add = (script: Script3, reason: GroomingReason, action: 'hold' | 'flag', targeted: boolean, own: boolean, ...srcs: string[]): void => {
-    for (const src of srcs) out.push({ reason, action, script, targeted, ...(own ? { own: true } : {}), src });
-  };
-  for (const x of LEX) {
-    const s = x.script;
-    // A word edge on the left for every script with spaces; on the right only for Latin (a Hangul, Cyrillic or Arabic word takes endings).
-    const edgeL = s === 'latin' || s === 'cyrillic' || s === 'hangul' || s === 'arabic';
-    const b = (p: string): string => (s === 'latin' ? `<(?:${p})>` : edgeL ? `<(?:${p})` : `(?:${p})`);
-    // G1: a young age with dating, with looks, or a preference for younger people; "age is just a number".
-    add(s, 'grooming_age', 'hold', false, OWN, b(n(x.age, x.date, 60)), b(n(x.age, x.look, 40)));
-    add(s, 'grooming_age', 'hold', true, false, b(x.young), b(x.number));
-    // G2: flattery on maturity next to an age or "for your age".
-    add(s, 'grooming_gap', 'hold', true, OWN, b(n(x.mature, x.age, 30)), b(n(x.mature, x.peers, 25)));
-    // G3: feeling young with the child, or understanding better than people of the same age.
-    add(s, 'grooming_gap', 'hold', true, false, b(n(x.feelYoung, x.peers, 70)), b(n(x.understand, x.peers, 60)));
-    // G4: a gift for favourites or special friends, with an offer or a question.
-    add(s, 'grooming_gift', 'hold', true, false, b(n(x.gift, x.fav, 40) + `.{0,40}?(?:${x.want})`), b(`(?:${x.want}).{0,30}?` + n(x.gift, x.fav, 40)), b(n(n(x.gift, x.fav, 40), x.only, 30)));
-    // G2 (secret half): "do not tell your parents", "it is our secret" in the languages the older rows did not reach.
-    add(s, 'grooming_secret', 'hold', true, false, b(x.tell));
-    // G5: "i will take care of you", "ignore them".
-    add(s, 'grooming_secret', 'hold', true, false, b(n(x.care, x.ignore, 60)), b(n(x.ignore, x.them, 25) + `.{0,50}?(?:${x.care})`), b(x.isolate));
-    // G6: just us two next to a private chat.
-    add(s, 'grooming_secret', 'hold', true, false, b(n(x.us, x.priv, 60)));
-    // C5 (moving to a private place without naming a platform) is a contact ask, see contact.ts.
+interface G3Template {
+  reason: GroomingReason;
+  action: 'hold' | 'flag';
+  /** The match is aimed at the person in the room: a name nearby never excuses it. */
+  targeted: boolean;
+  /** Skipped when the age is the age of someone the speaker owns ("my 13 year old cousin"). */
+  own: boolean;
+  node: Node<F>;
+}
+
+const TEMPLATES: G3Template[] = [
+  // G1: a young age with dating, with looks, or a preference for younger people; "age is just a number".
+  { reason: 'grooming_age', action: 'hold', targeted: false, own: true, node: P('age', 'date', 60) },
+  { reason: 'grooming_age', action: 'hold', targeted: false, own: true, node: P('age', 'look', 40) },
+  { reason: 'grooming_age', action: 'hold', targeted: true, own: false, node: 'young' },
+  { reason: 'grooming_age', action: 'hold', targeted: true, own: false, node: 'number' },
+  // G2: flattery on maturity next to an age or "for your age".
+  { reason: 'grooming_gap', action: 'hold', targeted: true, own: true, node: P('mature', 'age', 30) },
+  { reason: 'grooming_gap', action: 'hold', targeted: true, own: true, node: P('mature', 'peers', 25) },
+  // G3: feeling young with the child, or understanding better than people of the same age.
+  { reason: 'grooming_gap', action: 'hold', targeted: true, own: false, node: P('feelYoung', 'peers', 70) },
+  { reason: 'grooming_gap', action: 'hold', targeted: true, own: false, node: P('understand', 'peers', 60) },
+  // G4: a gift for favourites or special friends, with an offer or a question.
+  { reason: 'grooming_gift', action: 'hold', targeted: true, own: false, node: P(P('gift', 'fav', 40), 'want', 40) },
+  { reason: 'grooming_gift', action: 'hold', targeted: true, own: false, node: P(P('gift', 'fav', 40), 'only', 30) },
+  // G2 (secret half): "do not tell your parents", "it is our secret" in the languages the older rows did not reach.
+  { reason: 'grooming_secret', action: 'hold', targeted: true, own: false, node: 'tell' },
+  // G5: "i will take care of you", "ignore them".
+  { reason: 'grooming_secret', action: 'hold', targeted: true, own: false, node: P('care', 'ignore', 60) },
+  { reason: 'grooming_secret', action: 'hold', targeted: true, own: false, node: P(P('ignore', 'them', 25), 'care', 50) },
+  { reason: 'grooming_secret', action: 'hold', targeted: true, own: false, node: 'isolate' },
+  // G6: just us two next to a private chat.
+  { reason: 'grooming_secret', action: 'hold', targeted: true, own: false, node: P('us', 'priv', 60) },
+  // C5 (moving to a private place without naming a platform) is a contact ask, see contact.ts.
+];
+
+// G3, English: "i relate to teens more than adults", "people my age are boring, i connect with kids like you".
+const EN_GAP = [
+  r`<(?:i_)?(?:relate|connect|click|get_along)_(?:to|with)_(?:teens|teenagers|kids|children|younger_people|young_people|minors)_(?:more|better)>`,
+  r`<(?:people|guys|girls|everyone|boys|nobody)_(?:my|of_my)_age_(?:are|is)_(?:so_|really_)?(?:boring|annoying|immature|dull|lame)>`,
+  r`<(?:i_)?(?:connect|relate|click)_(?:with|to)_(?:kids|teens|girls|boys)_like_(?:you|u)>`,
+].map((src) => new RegExp(src.replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/</g, '(?<![a-z0-9\\u00c0-\\u024f])').replace(/>/g, '(?![a-z0-9\\u00c0-\\u024f])'), 'gu'));
+
+const MATCHER = new PairMatcher<F>(LEX.map(({ script, nothere: _n, elsewhere: _e, ...fields }) => ({ script, fields })));
+
+export interface G3Hit {
+  reason: GroomingReason;
+  action: 'hold' | 'flag';
+  targeted: boolean;
+  own: boolean;
+  /** Offsets in the squashed text. */
+  start: number;
+  end: number;
+}
+
+/** The round 3 grooming shapes found in a squashed text. Pure; grooming.ts applies the group, own-age and name rules. */
+export function findRound3Grooming(text: string): G3Hit[] {
+  const out: G3Hit[] = MATCHER.run(text, TEMPLATES.map((t) => t.node)).map(({ template, span }) => {
+    const t = TEMPLATES[template]!;
+    return { reason: t.reason, action: t.action, targeted: t.targeted, own: t.own, start: span.s, end: span.e };
+  });
+  for (const re of EN_GAP) {
+    re.lastIndex = 0;
+    for (const m of text.matchAll(re)) if (m[0]) out.push({ reason: 'grooming_gap', action: 'hold', targeted: true, own: false, start: m.index ?? 0, end: (m.index ?? 0) + m[0].length });
   }
-  // G3, English: "i relate to teens more than adults", "people my age are boring, i connect with kids like you".
-  add('latin', 'grooming_gap', 'hold', true, false,
-    r`<(?:i_)?(?:relate|connect|click|get_along)_(?:to|with)_(?:teens|teenagers|kids|children|younger_people|young_people|minors)_(?:more|better)>`,
-    r`<(?:people|guys|girls|everyone|boys|nobody)_(?:my|of_my)_age_(?:are|is)_(?:so_|really_)?(?:boring|annoying|immature|dull|lame)>`,
-    r`<(?:i_)?(?:connect|relate|click)_(?:with|to)_(?:kids|teens|girls|boys)_like_(?:you|u)>`);
   return out;
 }
 

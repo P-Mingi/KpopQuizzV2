@@ -13,6 +13,7 @@
 import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
+import { findRound3 } from './families3';
 
 import type { FilterSpan } from './types';
 
@@ -42,7 +43,7 @@ export interface FamilyMatch {
   notNearName: boolean;
 }
 
-type Script = 'latin' | 'hangul' | 'cjk' | 'thai';
+type Script = 'latin' | 'hangul' | 'cjk' | 'thai' | 'cyrillic' | 'arabic';
 
 interface Def {
   script: Script;
@@ -755,6 +756,18 @@ add('cjk', 'scam_family', 'scam', 'hold', '',
 );
 add('thai', 'scam_family', 'scam', 'hold', '', near(r`ฟรี.{0,12}(?:ผู้ติดตาม|ฟอล|เพชร|โรบัก)`, r`(?:รหัสผ่าน|ล็อกอิน|เข้าสู่ระบบ)`, 30));
 
+// ---- round 3: templates per language (families3.ts), and a flight number with a gate in any language ----------------------------------------
+latin('sasaeng_family', 'sasaeng', 'flag', '',
+  r`<(?:flight|plane|vuelo|vol|voo|volo|flug|ucus|ucak|reys|pesawat|penerbangan|chuyen_bay|bay)_(?:number_|no_|numero_|nr_)?(?:is_|es_|est_|ist_|e_)?[a-z]{2}_?\d{3,4}>.{0,40}?(?:gate|puerta|porte|portao|gerbang|cua|tor|bay)_?\d{1,3}`,
+  r`<(?:insider|airline|aerolinea|compagnie|empleado)\w*_.{0,40}?<[a-z]{2}_?\d{3,4}>.{0,40}?(?:gate|puerta|porte|portao)`,
+  r`<(?:their|his|her|group|idols?|boys|girls)_(?:dorm|door|building|condo|apartment|gate)_(?:door_)?(?:code|password|passcode|pin)>`,
+  r`<the_(?:dorm|door|building|condo|apartment|gate)_(?:door_)?(?:code|password|passcode|pin)_(?:is_)?\d{3,}>`,
+  r`\d{1,2}_?(?:gate|puerta|porte|portao)_?\d{1,3}.{0,20}?<(?:flight|vuelo|vol)_?[a-z]{2}_?\d{3,4}`,
+  r`<[a-z]{2}_?\d{3,4}>_?(?:,|_)?_?(?:gate|puerta|porte|portao)_?\d{1,3}`,
+);
+add('hangul', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:편명|항공편).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?게이트_?\d{1,3}`);
+add('cjk', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:航班|航班号|便|フライト).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?(?:登机口|登機口|ゲート)_?\d{1,3}`);
+
 // ---- compile ------------------------------------------------------------------------------------------------------------------------
 // The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
@@ -767,6 +780,8 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
   hangul: /[가-힣]/,
   cjk: /[\u3040-\u30ff\u3400-\u9fff]/,
   thai: /[\u0e00-\u0e7f]/,
+  cyrillic: /[\u0400-\u04ff]/,
+  arabic: /[\u0600-\u06ff]/,
 };
 
 const GROUPS = new Map<string, Def[]>();
@@ -801,7 +816,7 @@ export function findFamilies(text: string): FamilyMatch[] {
   const sq = squash(f);
   const out: FamilyMatch[] = [];
   if (sq.text) {
-    const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false };
+    const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false, cyrillic: false, arabic: false };
     for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
     for (const p of COMPILED) {
       if (!has[p.script]) continue;
@@ -813,6 +828,12 @@ export function findFamilies(text: string): FamilyMatch[] {
         const sp = spanOf(sq, s, s + m[0].length);
         out.push({ reason: p.reason, category: p.category, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: p.needsName, notNearName: p.notNearName });
       }
+    }
+    // Round 3: templates per language (families3.ts).
+    for (const h of findRound3(sq.text)) {
+      if (h.reason === 'sasaeng_family' && OWN_BEFORE.test(sq.text.slice(Math.max(0, h.start - 16), h.start))) continue;
+      const sp = spanOf(sq, h.start, h.end);
+      out.push({ reason: h.reason, category: h.category, action: h.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: h.flags.includes('n'), notNearName: h.flags.includes('x') });
     }
   }
   if (CACHE.size >= CACHE_MAX) CACHE.delete(CACHE.keys().next().value as string);

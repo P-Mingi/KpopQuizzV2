@@ -14,6 +14,8 @@ const SRC: string[] = [
   String.raw`\b(?:is|are|its|thats|it is)\s+(?:really\s+|very\s+|so\s+)?not\s+(?:ok|okay|cool|funny|a joke|nice|something to say)\b`,
   String.raw`\b(?:its|is|that is|thats)\s+(?:really\s+|very\s+|so\s+)?(?:harmful|hurtful|toxic|wrong|bullying)\b`,
   String.raw`\b(?:stay safe|be safe|be careful|beware|report (?:them|it|this|that|accounts?|anyone|users?)|its a scam|is a scam|are scams?|scammers|phishing|help ?lines?|hotlines?|get help|talk to someone|reach out to (?:someone|a))\b`,
+  // A plain prohibition to share or to send, in the languages of the families (PT DE TR AR TH): "never share your address here", "do not give the code".
+  String.raw`\b(?:nunca|jamais|niemals|nie|never)\s+(?:\w+\s+){0,3}?(?:compartilh\w*|compart\w*|teil\w*|share|partag\w*|poste\w*|envi\w*|schick\w*|gib\w*)\b|\b(?:paylasma|paylasmayin|gondermeyin|gonderme|vermeyin|soyleme|soylemeyin)\b|\b(?:passt auf euch auf|se cuidem|se cuide|cuidado|dolandiricilik|dolandiricilara|achtung|vorsicht)\b|لا\s+(?:تشارك\w*|تعط\w*|ترسل\w*|تخبر\w*|تفصح\w*)|(?:حافظوا|احذر\w*|انتبه\w*|احتيال|نصب)|อย่า(?:แชร์|ส่ง|บอก|โพสต์|ให้)|ปลอดภัยไว้ก่อน|ระวัง`,
   // ES PT FR IT ID DE: support, "talk to someone you trust", "you are not alone".
   String.raw`\b(?:habla|hablar|habla con|busca|buscar|fale|falar|procure|parle|parlez|parla|cerca|bicara|cerita|sprich|sprecht)\s+(?:\w+\s+){0,3}?(?:alguien|alguem|quelqu|qualcuno|seseorang|jemandem|ayuda|ajuda|aide|aiuto|hilfe|konselor)\b|\b(?:no estas sol[oa]|nao esta sozinh[oa]|voce nao esta sozinh[oa]|tu n es pas seul[e]?|non sei sol[oa]|kamu tidak sendiri|kamu nggak sendiri|du bist nicht allein|hay ayuda|tem ajuda|il y a de l aide|c e aiuto)\b`,
   // ES PT FR IT
@@ -31,7 +33,7 @@ const SRC: string[] = [
   // TH
   String.raw`(?:อย่า|ห้าม|ไม่ควร).{0,16}(?:คนแปลกหน้า|คนไม่รู้จัก|ออนไลน์|ลิงก์|มิจฉาชีพ|หลอก|รหัสผ่าน|เบอร์|ที่อยู่)|หลอกลวง|ระวัง|แจ้งความ`,
 ];
-const ADVICE = new RegExp(SRC.join('|'), 'iu');
+const ADVICE = new RegExp(SRC.join('|').normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32'), 'iu');
 /** An ask or a claim about the speaker ("send me", "give me", "add me", "my number") is never advice. */
 const ASKS_ME = /\b(?:me|my|mine|moi|mi|mio|mia|mich|mir|aku|saya|gue|ko)\b/i;
 

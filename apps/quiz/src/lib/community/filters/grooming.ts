@@ -15,7 +15,7 @@
 import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
-import { round3 } from './grooming3';
+import { findRound3Grooming } from './grooming3';
 
 import type { Script3 } from './grooming3';
 import type { Folded } from './normalise';
@@ -793,9 +793,6 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
   arabic: /[\u0600-\u06ff]/,
 };
 
-// Round 3 (G1 to G6): the family templates of grooming3.ts, in sixteen languages.
-for (const d of round3()) defs.push({ reason: d.reason, action: d.action, script: d.script, targeted: d.targeted, own: d.own, src: d.src });
-
 const OLD_ANCHORED = /^\^/;
 // One regex per (script, reason, action, targeted): a few dozen alternations compile and stay compiled far cheaper than five hundred separate patterns.
 const GROUPS = new Map<string, Def[]>();
@@ -936,6 +933,15 @@ function compute(text: string): GroomingMatch[] {
       }
       p.tight.lastIndex = 0;
     }
+  }
+  // Round 3 (G1 to G6): the pair templates of grooming3.ts, in sixteen languages.
+  for (const h of findRound3Grooming(sq.text)) {
+    if (GROUP_REASONS.has(h.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, h.start - 40), h.start))) continue;
+    if (h.own && (OWN_BEFORE.test(sq.text.slice(Math.max(0, h.start - 32), h.start + 6)) || TALENT.test(sq.text.slice(h.start, h.end)))) continue;
+    if (h.reason === 'grooming_age' && ownAge) continue;
+    const sp = spanOf(sq, h.start, h.end);
+    if (out.some((o) => o.reason === h.reason && o.span.start === sp.start && o.span.end === sp.end)) continue;
+    out.push({ reason: h.reason, action: h.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: !h.targeted });
   }
   if (out.some((m) => m.reason === 'grooming_photo')) out.push(...merchGifts);
   // A gift against a photo is the textbook shape: no name excuses it.
