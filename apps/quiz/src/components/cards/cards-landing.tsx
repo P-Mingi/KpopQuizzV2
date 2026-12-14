@@ -4,6 +4,7 @@
 import Link from 'next/link';
 
 import { kcPath } from '@/lib/cards/kc-paths';
+import { KC } from '@/lib/kpopcards/contract';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import {
   CARDS_H1, CARDS_ODDS_CHANGED, CARDS_PHRASE, DISCLAIMER, cardsJsonLd, landingAnswer, landingQuestions, longDate, oddsAnswer,
@@ -19,21 +20,30 @@ export function CardsJsonLd({ page, stats = null }: { page: CardsPageKey; stats?
   return <>{cardsJsonLd(page, stats).map((d, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(d) }} />)}</>;
 }
 
-/** Set before the first paint when the browser holds a session cookie (the Supabase auth cookie), so a signed-in player's header is compact from the start (see kc-answer.tsx). */
+/** Set before the first paint when the browser holds a session cookie (the Supabase auth cookie), so the lobby can keep the space a signed-in player needs while the wallet loads (see kc-answer.tsx). */
 const SIGNED_IN_HINT = "try{if(/(?:^|;\\s*)sb-[^=;]+-auth-token/.test(document.cookie))document.documentElement.setAttribute('data-kc-in','1')}catch(e){}";
 
+const Chev = (): React.ReactElement => <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>;
+
 /**
- * The top of /kpopcards: the one H1 and, for a signed-out visitor, the 59-word answer block. The lobby ("Your packs", an H2) follows. Owner request of 2026-11-25:
- * a compact header, the wordmark "Kpop" and "Cards" in the brand colour (as the Kpopdle and Otakudle titles) with the primary phrase as a small second line inside
- * the H1 (its text is still CARDS_H1.landing), and the answer block for the signed-out only (KcAnswer).
+ * The top of /kpopcards: the one H1 and the 59-word answer block. The lobby ("Your packs", an H2) follows. Owner request of 2026-11-25: the wordmark "Kpop" and
+ * "Cards" in the brand colour with the primary phrase inside the H1 (its text is still CARDS_H1.landing). UX-1 Q4 (prototype B, P3 folded into Q4): left-aligned,
+ * the second line reads "Free K-pop photocard game. A pack every 10 min." (the phrase of the H1, its first letter set in capitals by the CSS, then the rest of
+ * the line outside the H1), and the answer block, whole in the server HTML, folds under "What is KpopCards?" for every visitor (rulebook 3.4).
  */
 export function CardsIntro({ stats }: { stats: CardsStats | null }): React.ReactElement {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: SIGNED_IN_HINT }} />
       <header className="wrap kc-intro" id="kc-intro">
-        <h1 className="kc-h1" id="t-kpopcards"><span className="kc-wm">Kpop<b>Cards</b></span><span className="kc-vh">: </span><small className="kc-sub">{CARDS_PHRASE}</small></h1>
-        <KcAnswer>{landingAnswer(stats)}</KcAnswer>
+        <div className="kc-tl">
+          <h1 className="kc-h1" id="t-kpopcards"><span className="kc-wm">Kpop<b>Cards</b></span><span className="kc-vh">: </span><small className="kc-sub">{CARDS_PHRASE}</small></h1>
+          <span className="kc-more">. <span className="nw">A pack every {KC.PERIOD_MIN} min.</span></span>
+        </div>
+        <details className="kc-about" id="kc-about">
+          <summary>What is KpopCards?<Chev /></summary>
+          <KcAnswer>{landingAnswer(stats)}</KcAnswer>
+        </details>
       </header>
     </>
   );

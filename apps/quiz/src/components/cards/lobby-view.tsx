@@ -39,8 +39,8 @@ import { RhythmInviteCard } from './rhythm-invite';
 import { RhythmBelow } from './rhythm-lobby';
 import { RhythmFullArtChip } from './rhythm-today';
 import { friendsPanelOn, useUpgrade } from './use-upgrade';
-import { demoUsed } from './demo-store';
-import { OpenDemo } from './open-demo';
+import { GuestCard } from './guest-card';
+import { StickyOpen } from './sticky-open';
 import { useLocalWhen } from './use-local-time';
 
 import type { AdsContext } from '@/lib/cards/ads';
@@ -87,8 +87,6 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const [busy, setBusy] = useState(false);
   const adBtn = useRef<HTMLButtonElement | null>(null);
   const [push, setPush] = useState<PushState>('unsupported');
-  const [demoDone, setDemoDone] = useState(false);
-  useEffect(() => { setDemoDone(demoUsed()); }, []);
 
   useEffect(() => { if (w) setThemeState(w.theme); else { try { const t = localStorage.getItem(THEME_KEY); if (isThemeId(t)) setThemeState(t); } catch { /* private mode */ } } }, [w?.theme]);
   useEffect(() => { void pushState().then(setPush); }, []);
@@ -141,9 +139,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
     void c.refresh();
   };
 
+  // The main action of a signed-in player (the guest card has its own, components/cards/guest-card.tsx).
   const primary = (): void => {
-    if (guest && c.demo && !demoDone) { router.push(`${kcPath.open('all')}?demo=1`); return; }
-    if (guest) { signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' }); return; }
     if (!ready) return;
     if (main.kind === 'open') goOpen('stock');
     else if (main.kind === 'shards') goOpen('shards');
@@ -192,21 +189,19 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
   const weekView = useMemo(() => (w ? weekOf(w.week, now ?? 0) : null), [w, now]);
   const bonusLeft = w?.bonusLeft ?? 0;
 
-  const guestText = guest ? (c.demo ? <><b>Not signed in yet?</b> Open one demo pack, no account needed. Sign in with your Bunnyverse account to keep the cards.</> : <><b>Not signed in yet?</b> Sign in with your Bunnyverse account to keep a stack of packs and your collection.</>) : null;
-
   return (
-    <div className={`wrap page packs2 lobby${rhythm ? ' kcu-rhythm' : ''}`}>
+    <div className={`wrap page packs2 lobby${rhythm ? ' kcu-rhythm' : ''}${ready ? ' has-sticky' : ''}`}>
       <div className="p-head2">
-        {/* The one H1 of /kpopcards is in the server HTML above (CardsIntro); "Your packs" is the H2 of this section. */}
+        {/* The one H1 of /kpopcards is in the server HTML above (CardsIntro); "Your packs" is the H2 of this section. UX-1 Q4: the rhythm of the packs is
+            the subtitle of the H1 now ("A pack every 10 min."), so no lede here. */}
         <h2 className="h1" id="t-lobby">Your packs</h2>
-        <p className="lede">A free pack every {KC.PERIOD_MIN} minutes, up to {cap} waiting.{reset ? ` Full again at ${reset.time}, your time.` : ''}</p>
       </div>
+      {/* UX-1 Q4 (prototype B): a visitor gets one card with one button in place of the stage, and the rule of the stack under it. */}
       {guest ? (
-        <div className="guest" id="guest">
-          <p id="guest-t">{guestText}</p>
-          {c.demo ? <OpenDemo className="btn-primary" id="guest-demo" /> : null}
-          <button type="button" className="btn-quiet" id="guest-in" onClick={() => signIn({ title: 'Sign in to open packs', sub: 'Your collection lives with your account.' })}>Sign in</button>
-        </div>
+        <>
+          <GuestCard inks={inks} />
+          <p className="after-line" id="guest-after">With an account: 1 new pack every {KC.PERIOD_MIN} min, up to {cap} waiting.</p>
+        </>
       ) : null}
       {/* Lot 5: the quiet "still there?" check. After 2 hours without an action the server pauses the pack timer; one tap restarts it. It never costs a pack. */}
       {ready && w?.stillThere?.due ? (
@@ -216,26 +211,25 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
         </div>
       ) : null}
 
-      <div className="stage" id="stage">
-        <span className={`golden-chip${golden ? ' now' : ''}`} id="golden-chip" hidden={guest ? false : !ready || toGolden === null}>
+      {guest ? null : <div className="stage" id="stage">
+        <span className={`golden-chip${golden ? ' now' : ''}`} id="golden-chip" hidden={!ready || toGolden === null}>
           <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg>
           {/* before the wallet is read nobody knows when the golden pack comes: the rule of the game is written (the server HTML said "in null packs") */}
-          {guest || toGolden === null ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
+          {toGolden === null ? <><span className="lg">Every {KC.GOLDEN_EVERY}th pack is golden</span><span className="sh">Every {KC.GOLDEN_EVERY}th golden</span></> : <><span className="lg">{golden ? 'Next pack is golden' : `Golden pack in ${toGolden} packs`}</span><span className="sh">{golden ? 'Golden next' : `Golden in ${toGolden}`}</span></>}
         </span>
-        <PackHand id="pack" count={ready ? stock : 1} goldenIn={guest ? null : toGolden} theme={inks} empty={ready && !hasPack} label={guest ? 'Sign in to open a pack' : 'Open a pack'} disabled={!(guest || !ready || hasPack || !main.disabled)} onOpen={primary} />
-        {ready || guest ? (
+        <PackHand id="pack" count={ready ? stock : 1} goldenIn={toGolden} theme={inks} empty={ready && !hasPack} label="Open a pack" disabled={!(!ready || hasPack || !main.disabled)} onOpen={primary} />
+        {ready ? (
           <div className="stackrow">
             <div className="stack" id="stack" aria-hidden="true">{Array.from({ length: Math.max(cap, stock) }, (_, i) => <i key={i} className={i < stock ? 'on' : undefined} />)}</div>
-            <p className="stack-label" id="stack-label" aria-live="polite">{guest ? <><b className="num">-</b> of {cap} packs ready</> : <><b className="num">{stock}</b> of {cap} packs ready{stock > cap ? ' (with bonus packs)' : ''}</>}</p>
+            <p className="stack-label" id="stack-label" aria-live="polite"><b className="num">{stock}</b> of {cap} packs ready{stock > cap ? ' (with bonus packs)' : ''}</p>
           </div>
         ) : null}
         <div className="openrow">
-          <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || (!guest && (!ready || main.disabled))}><span id="open-label">{guest ? (c.demo && !demoDone ? 'Open a free pack, no account needed' : 'Open a pack') : !ready ? 'Open a pack' : main.label}</span></button>
+          <button type="button" className="btn-primary xl" id="open-btn" onClick={primary} disabled={busy || !ready || main.disabled}><span id="open-label">{!ready ? 'Open a pack' : main.label}</span></button>
           {/* "Open all (N)": N is what the opening really takes in one go. The database opens one pack or exactly five (cards_open), so the button
               is there from a full stack of five; above five it opens five, and says so. */}
-          {guest ? <button type="button" className="btn-x5" id="open5-btn" disabled aria-describedby="open5-why">Open all</button> : ready && openN !== null ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', openN)}>{openLabel}</button> : null}
+          {ready && openN !== null ? <button type="button" className="btn-x5" id="open5-btn" onClick={() => goOpen('stock', openN)}>{openLabel}</button> : null}
         </div>
-        {guest ? <span className="why" id="open5-why">Sign in to open several packs at once.</span> : null}
         {ready && bonusLeft > 0 ? (
           // The pack a Kpopdle win or the quiz of the day earned. It is not in the stack: it opens from here, on its own button.
           <div className="bonus-line" id="bonus-line" role="status">
@@ -243,25 +237,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             <button type="button" className="btn-primary" id="bonus-btn" onClick={() => goOpen('bonus')}>Open</button>
           </div>
         ) : null}
-        <p className="hint" id="cta-sub">{guest ? 'Packs belong to your account.' : !ready ? '' : hasPack ? 'You can also tap the pack.' : rested ? restingLine({ timerLeft: w?.timerLeft ?? 0, stock, cap }, reset?.time ?? null) ?? '' : main.kind === 'wait' && w?.nextAt ? `Or wait ${fmtClock(nextMs)} for a free pack.` : ''}</p>
-        {guest ? (
-          // A visitor has no wallet: the chips state the rules (no number of a player), and no pity chip.
-          <div className="ichips">
-            <span className="ichip">
-              <span className="ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle className="bg" cx="24" cy="24" r="20" /></svg></span>
-              <span className="ct"><b className="num">{KC.PERIOD_MIN}:00</b><small>next pack · every {KC.PERIOD_MIN} mins</small></span>
-            </span>
-            <span className="ichip">
-              <span className="moon"><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg></span>
-              <span className="ct"><b className="num">{reset ? reset.time : 'Midnight'}</b><small>{reset ? 'refill, your time' : 'to the midnight refill'}</small></span>
-            </span>
-            <span className="ichip gold">
-              <span className="moon gold"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-UR" /></svg></span>
-              <span className="ct"><b className="num">{KC.GOLD_BY_PACK} packs</b><small><Link href={kcPath.odds}>to a sure Gold</Link></small></span>
-              <span className="pity" aria-hidden="true"><i /></span>
-            </span>
-          </div>
-        ) : null}
+        <p className="hint" id="cta-sub">{!ready ? '' : hasPack ? 'You can also tap the pack.' : rested ? restingLine({ timerLeft: w?.timerLeft ?? 0, stock, cap }, reset?.time ?? null) ?? '' : main.kind === 'wait' && w?.nextAt ? `Or wait ${fmtClock(nextMs)} for a free pack.` : ''}</p>
         {ready ? (
           <div className="ichips">
             <span className="ichip">
@@ -282,7 +258,9 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
             {rhythm ? <RhythmFullArtChip up={w?.up} /> : null}
           </div>
         ) : null}
-      </div>
+      </div>}
+      {/* UX-1 Q4: when "Open a pack" leaves the screen, a bar above the tabs takes it up (phones and tablets, where the tabs are at the bottom). */}
+      {ready ? <StickyOpen label={main.label} disabled={busy || main.disabled} onOpen={primary} all={openN !== null && openLabel !== null ? { label: openLabel, onOpen: () => goOpen('stock', openN) } : null} /> : null}
       {rhythm && ready ? <RhythmBelow up={w?.up} line={timerLine({ full, rested, nextMs: w?.nextAt ? nextMs : null, resetTime: reset?.time ?? null, stock, cap })} daily={daily ? { name: daily.name } : null} dailyUsed={dailyUsed} goldLeft={toGolden} endOfStack={stock === 0} /> : null}
 
       <section className="shelf" aria-labelledby="t-shelf">

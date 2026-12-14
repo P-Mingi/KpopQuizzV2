@@ -19,6 +19,35 @@ test('guest opens the demo pack and is asked to sign in', async ({ page }) => {
   await expect(page.locator(OPENING.signIn)).toContainText(/sign in/i);
 });
 
+test('UX-1 Q4: a visitor sees one card with one button; once the demo pack is opened, the card says so (app only)', async ({ page }) => {
+  test.skip(TARGET === 'proto', 'the guest card is prototype B, not the v6 prototype');
+  await go(page, '', { state: 'guest' });
+  await expect(page.locator('#guest h3')).toHaveText('Try KpopCards');
+  await expect(page.locator('#guest .btn-primary')).toHaveCount(1);
+  await expect(page.locator('#open5-btn, #stack, #open-btn')).toHaveCount(0);
+  await page.click('#guest-demo');
+  await finishOpening(page);
+  await go(page, '', { state: 'guest' });
+  await expect(page.locator('#guest-demo')).toHaveCount(0);
+  await expect(page.locator('#guest h3')).toHaveText(/^(Your demo pack is waiting\.|You opened your demo pack on this device\.)$/);
+  await expect(page.locator('#guest-in')).toHaveText(/^(Sign in to keep my cards|Sign in)$/);
+});
+
+test('UX-1 Q4: on a phone, the bar above the tabs takes up "Open a pack" once the stage button leaves the screen (app only)', async ({ page }) => {
+  test.skip(TARGET === 'proto', 'the bar is prototype B, not the v6 prototype');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page);
+  await expect(page.locator('#open-sticky')).toBeHidden();
+  await page.locator('#t-shelf').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 500);
+  await expect(page.locator('#open-sticky')).toBeVisible();
+  const bar = await page.locator('#open-sticky').boundingBox();
+  const tabs = await page.locator('.bottomnav').boundingBox();
+  expect(Math.round((bar?.y ?? 0) + (bar?.height ?? 0))).toBe(Math.round(tabs?.y ?? -1));
+  await page.locator('#open-sticky .btn-primary').click();
+  await page.waitForSelector(OPENING.root, { state: 'visible' });
+});
+
 test('open 1 pack: the stock drops by one and the summary shows 5 cards', async ({ page }) => {
   await go(page);
   const before = await packs(page);

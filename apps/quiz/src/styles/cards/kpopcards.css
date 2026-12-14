@@ -122,16 +122,26 @@
 }
 .bvc .h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .bvc .lede{margin-top:8px;font-size:16px;color:var(--txt2);max-width:60ch}
-.bvc .kc-intro{text-align:center;padding-top:14px}
-.bvc .kc-h1{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
-.bvc .kc-wm{font-size:32px;color:var(--txt1)}
-.bvc .kc-wm b{color:var(--brand);font-weight:800}
-.bvc .kc-sub{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--txt2)}
+/* UX-1 Q4 (prototype B, P3 folded into Q4): the top of /kpopcards, left-aligned in the 760 px column of the lobby. The wordmark of the H1 on its own line, then
+   one line "Free K-pop photocard game. A pack every 10 min." (the H1's phrase, its first letter set in capitals here, and the rest of the line outside the
+   H1), then "What is KpopCards?" that unfolds the answer block, for every visitor. Mockup values kept against the kit: "Cards" #D6457A (kit --brand #E8457A). */
+.bvc .kc-intro{max-width:808px;text-align:left;padding-top:16px}
+.bvc .kc-tl{font-size:15px;font-weight:600;line-height:22.5px;letter-spacing:-.15px;color:var(--txt2)}
+.bvc .kc-h1{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+.bvc .kc-wm{display:block;margin-bottom:4px;font-size:30px;font-weight:800;line-height:33px;letter-spacing:-.6px;color:var(--txt1)}
+.bvc .kc-wm b{color:#D6457A;font-weight:800}
+.bvc .kc-sub{display:inline-block;font:inherit;letter-spacing:inherit;color:inherit}
+.bvc .kc-sub::first-letter{text-transform:uppercase}
+.bvc .kc-more .nw{white-space:nowrap}
 .bvc .kc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bvc #kc-answer{margin:6px auto 0;max-width:620px;font-size:13px;line-height:1.5}
-html[data-kc-in] .bvc #kc-answer{display:none}
-.bvc .kc-intro + .packs2{padding-top:6px!important}
-@media (max-width:600px){.bvc .kc-wm{font-size:26px}}
+.bvc .kc-about{margin-top:4px}
+.bvc .kc-about summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:700;line-height:1.5;color:var(--brand-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bvc .kc-about summary::-webkit-details-marker{display:none}
+.bvc .kc-about summary .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.bvc .kc-about[open] summary .chev{transform:rotate(180deg)}
+.bvc #kc-answer{margin:0;max-width:none;font-size:14px;line-height:1.55;color:#3A342E}
+.bvc .kc-intro + .packs2{padding-top:0!important}
+@media (min-width:761px){.bvc .kc-intro{padding-top:24px}}
 .bvc .h2{font-size:22px;font-weight:800;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
 .bvc .h2 .ico{color:var(--brand-btn);width:22px;height:22px;stroke-width:1.7}
 .bvc .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:40px 0 14px}
@@ -1351,4 +1361,49 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
   .bvc .ux-sw .brand.kc,.bvc .brand.kc{gap:4px}
   .bvc .kc-ico{width:30px;height:30px}
   .bvc .kc-word{display:none}
+}
+/* UX-1 Q4 (prototype B, Q4): the lobby under the intro. "Your packs" left-aligned at 22 px, no lede (the subtitle of the H1 says the rhythm). A visitor
+   gets one card with one button (components/cards/guest-card.tsx), "Open all" and "- of 5 packs ready" are gone for them; in a row from 761 px (the
+   prototype's 1440 px frame). A signed-in player gets the bar "Open a pack" above the tabs once the button leaves the screen (sticky-open.tsx).
+   Mockup values kept against the kit: the card's button 17px/700 with no shadow (kit .btn-primary.xl, kpopcards.css:744, 18px/800 with a shadow), the
+   bar's "Open all" 700 (kit .btn-x5 800). */
+.bvc .p-head2{max-width:760px;text-align:left}
+.bvc .p-head2 .h1{margin:10px 0;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.bvc .stage{margin-top:0}
+.bvc .gcard{position:relative;isolation:isolate;overflow:hidden;max-width:760px;margin:0 auto;padding:14px 16px 4px;border-radius:24px;background:var(--surface);border:1px solid var(--border);text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.03),0 24px 60px -28px rgba(197,91,255,.45)}
+.bvc .gcard::before{content:"";position:absolute;left:50%;top:-40px;width:420px;height:420px;margin-left:-210px;border-radius:50%;background:radial-gradient(closest-side,rgba(197,91,255,.16),rgba(255,62,134,.08) 55%,transparent);z-index:-1;pointer-events:none}
+.bvc .gcard h3{margin:2px 0 0;font-size:18px;font-weight:800;line-height:1.25}
+.bvc .gcard .g-body > p{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--txt2)}
+.bvc .gcard .btn-primary.xl{width:100%;min-height:52px;margin-top:12px;padding:0 24px;font-size:17px;font-weight:700;box-shadow:none}
+.bvc .gcard .btn-quiet{margin:4px auto 10px}
+.bvc .g-pack{display:flex;justify-content:center;width:116px;height:182px;margin:0 auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bvc .g-pack:focus-visible{outline:2px solid #C55BFF;outline-offset:4px;border-radius:12px}
+.bvc .g-pk{position:relative;width:90px;height:150px;margin-top:10px}
+.bvc .gcard.used{padding-bottom:16px}
+.bvc .gcard .backs{display:flex;justify-content:center;gap:8px;margin:6px 0 12px}
+.bvc .gcard .backs i{position:relative;width:48px;height:64px;border-radius:6px;background:linear-gradient(168deg,#FF3E86 0%,#C55BFF 46%,#4CC9FF 100%);box-shadow:0 4px 10px rgba(197,91,255,.28)}
+.bvc .gcard .backs i::after{content:"";position:absolute;inset:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.55)}
+.bvc .gcard .backs i:nth-child(2){transform:rotate(-4deg)}
+.bvc .gcard .backs i:nth-child(4){transform:rotate(4deg)}
+.bvc .gcard .backs i.mini{width:41.4px;background:none;box-shadow:none}
+.bvc .gcard .backs i.mini::after{content:none}
+.bvc .gcard .backs i.mini .card{box-shadow:0 4px 10px rgba(197,91,255,.28)}
+.bvc .after-line{max-width:760px;margin:10px auto 0;font-size:14px;line-height:1.5;color:var(--txt2);text-align:center}
+.bvc .after-line + .shelf{margin-top:22px}
+@media (min-width:761px){
+  .bvc .gcard:not(.used){display:flex;align-items:center;gap:28px;padding:20px 32px;text-align:left}
+  .bvc .gcard:not(.used) .g-body{flex:1;min-width:0}
+  .bvc .gcard:not(.used) .g-pack{flex:none;width:150px;height:236px;margin:0}
+  .bvc .gcard:not(.used) .g-pk{width:116px;height:193px;margin-top:14px}
+  .bvc .gcard .btn-primary.xl{width:auto;padding:0 34px}
+  .bvc .gcard:not(.used) .btn-quiet{margin:4px 0 0}
+  .bvc .after-line{text-align:left}
+}
+.bvc .kc-sticky{display:none}
+@media (max-width:1000px){
+  .bvc .kc-sticky{position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom,0px));z-index:49;display:flex;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:rgba(250,248,245,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  .bvc .kc-sticky[hidden]{display:none}
+  .bvc .kc-sticky .btn-primary{flex:1 1 0;min-width:0;min-height:48px;padding:0 24px;font-size:16px;font-weight:700;box-shadow:none}
+  .bvc .kc-sticky .btn-x5{flex:none;min-height:48px;padding:0 18px;font-size:16px;font-weight:700}
+  .bvc .page.lobby.has-sticky{padding-bottom:129px}
 }
