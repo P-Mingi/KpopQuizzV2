@@ -30,7 +30,7 @@ describe('the answer block of the game page', () => {
   });
 
   it('has a title in both languages and the block keeps its words', () => {
-    expect(dleCopy('fr').whatIsTitle('Kpopdle')).toBe('Qu’est-ce que Kpopdle ?');
+    expect(dleCopy('fr').whatIsTitle('Kpopdle')).toBe('Qu\'est-ce que Kpopdle ?');
     expect(dleCopy('en').whatIsTitle('Kpopdle')).toBe('What is Kpopdle?');
     expect(gameAnswerBlock('kpopdle-idol', 'fr', 216, '2026-11-16')).toContain('Le jeu compte 216 idols au 16 novembre 2026.');
   });

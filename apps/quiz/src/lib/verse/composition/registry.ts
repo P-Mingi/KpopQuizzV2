@@ -45,11 +45,11 @@ const TEXTBOX: BlockStyleOption[] = [...BOX, 'text'];
 // Per-type metadata the BlockDef does not carry: the blueprint category, an icon,
 // the real-data source, a one-line description, and its min-gate sentence.
 const META: Record<string, { category: BlockCategory; icon: string; dataSource: BlockDataSource; desc: string; minGate: string; text?: boolean }> = {
-  intro:          { category: 'text', icon: 'text', dataSource: 'curator', desc: 'The welcome lede - what this fandom is, in the curator’s voice.', minGate: 'Hidden when the intro prose is empty.', text: true },
+  intro:          { category: 'text', icon: 'text', dataSource: 'curator', desc: 'The welcome lede - what this fandom is, in the curator\'s voice.', minGate: 'Hidden when the intro prose is empty.', text: true },
   vitals:         { category: 'text', icon: 'info', dataSource: 'entity', desc: 'One quiet line of vitals (debut year, generation, members).', minGate: 'Always shows for a real entity (seoCritical).', text: true },
   members:        { category: 'live', icon: 'people', dataSource: 'entity', desc: 'The member grid, straight from the entity roster.', minGate: 'Hidden below 1 active member.' },
-  story:          { category: 'text', icon: 'book', dataSource: 'curator', desc: 'The story so far - the curator’s prose history.', minGate: 'Hidden when the story prose is empty.', text: true },
-  discography:    { category: 'live', icon: 'music', dataSource: 'entity', desc: 'Latest releases from the entity’s real discography.', minGate: 'Hidden with no published releases.' },
+  story:          { category: 'text', icon: 'book', dataSource: 'curator', desc: 'The story so far - the curator\'s prose history.', minGate: 'Hidden when the story prose is empty.', text: true },
+  discography:    { category: 'live', icon: 'music', dataSource: 'entity', desc: 'Latest releases from the entity\'s real discography.', minGate: 'Hidden with no published releases.' },
   facts:          { category: 'live', icon: 'info', dataSource: 'entity', desc: 'The facts / infobox card.', minGate: 'Hidden below the fact floor.' },
   timeline:       { category: 'live', icon: 'timeline', dataSource: 'entity', desc: 'The era spine / timeline.', minGate: 'Hidden with no timeline entries.' },
   eras:           { category: 'live', icon: 'timeline', dataSource: 'entity', desc: 'Era chapters.', minGate: 'Hidden with no eras.' },
@@ -62,7 +62,7 @@ const META: Record<string, { category: BlockCategory; icon: string; dataSource: 
   shelf_widget:   { category: 'live', icon: 'grid', dataSource: 'community', desc: 'Collectibles shelf widget.', minGate: 'Renders null at 0 catalog.' },
   featured_essay: { category: 'live', icon: 'feather', dataSource: 'community', desc: 'Featured essay pick.', minGate: 'Hidden with no featured hero pick.' },
   featured_thread:{ category: 'live', icon: 'chat', dataSource: 'community', desc: 'Featured discussion pick.', minGate: 'Hidden with no thread yet.' },
-  community:      { category: 'live', icon: 'chat', dataSource: 'community', desc: 'Community widget - the space’s activity.', minGate: 'Hidden below the activity floor.' },
+  community:      { category: 'live', icon: 'chat', dataSource: 'community', desc: 'Community widget - the space\'s activity.', minGate: 'Hidden below the activity floor.' },
   collections:    { category: 'live', icon: 'grid', dataSource: 'community', desc: 'Collections - the collectibles shelf doorway.', minGate: 'Hidden with no published catalog.' },
   go_deeper:      { category: 'doorway', icon: 'link', dataSource: 'entity', desc: 'Go deeper - doorways into wiki, atlas, and pages.', minGate: 'Hidden with no deeper pages.' },
   game_widgets:   { category: 'live', icon: 'game', dataSource: 'community', desc: 'Play - quizzes and games for this fandom.', minGate: 'Hidden with no games.' },
@@ -70,7 +70,7 @@ const META: Record<string, { category: BlockCategory; icon: string; dataSource: 
   poll:           { category: 'live', icon: 'poll', dataSource: 'community', desc: 'A fan poll.', minGate: 'Hidden with no active poll.' },
   quote:          { category: 'text', icon: 'quote', dataSource: 'curator', desc: 'A fan-written pull-quote (no lyrics).', minGate: 'Hidden when the quote text is empty.', text: true },
   social_embed:   { category: 'media', icon: 'signal', dataSource: 'curator', desc: 'An official social post (click-to-load).', minGate: 'Hidden when no post is set.' },
-  discord:        { category: 'media', icon: 'chat', dataSource: 'curator', desc: 'The space’s Discord widget.', minGate: 'Hidden when no Discord is linked.' },
+  discord:        { category: 'media', icon: 'chat', dataSource: 'curator', desc: 'The space\'s Discord widget.', minGate: 'Hidden when no Discord is linked.' },
   live_now:       { category: 'live', icon: 'signal', dataSource: 'curator', desc: 'Live now - a curator-armed, auto-expiring live banner.', minGate: 'Auto-hidden past its 12h window.' },
 };
 

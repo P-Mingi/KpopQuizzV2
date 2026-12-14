@@ -30,7 +30,7 @@ export function DiscordCommunity(): React.ReactElement {
   }, []);
 
   // Reserve the count height + avatar row height so async fetch causes no shift.
-  const onlineLabel = data?.online != null ? `${data.online.toLocaleString('en-US')} online now` : 'See who’s online';
+  const onlineLabel = data?.online != null ? `${data.online.toLocaleString('en-US')} online now` : 'See who\'s online';
   const invite = data?.invite ?? 'https://discord.gg/X7AW95WFT?utm_source=discord&utm_medium=site&utm_campaign=community-static';
 
   return (

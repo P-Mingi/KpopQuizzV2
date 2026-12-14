@@ -83,12 +83,12 @@ export function RoleAffordance({ groupSlug, owner, edit, suggest, lockNote, comp
         </p>
       ) : state.role === 'visitor' && state.signedIn ? (
         <p className="text-[12px] leading-snug text-tertiary">
-          Suggestions are reviewed by the space&rsquo;s curators.{' '}
+          Suggestions are reviewed by the space&apos;s curators.{' '}
           <Link href={`/verse/${groupSlug}`} className="font-semibold underline decoration-dotted underline-offset-2 hover:text-secondary">Join the space</Link> to build a contributor record.
         </p>
       ) : state.role === 'visitor' ? (
         <p className="text-[12px] leading-snug text-tertiary">
-          Suggestions are reviewed by the space&rsquo;s curators.{' '}
+          Suggestions are reviewed by the space&apos;s curators.{' '}
           <Link href={`/login?returnTo=/verse/${groupSlug}`} className="font-semibold underline decoration-dotted underline-offset-2 hover:text-secondary">Sign in</Link> to build a contributor record.
         </p>
       ) : null}

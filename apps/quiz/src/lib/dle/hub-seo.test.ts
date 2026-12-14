@@ -324,11 +324,11 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
       // The same text is also the description of the JSON-LD node (S1), so look for the visible one: the first paragraph of the fold, after the game.
       const guide = html.indexOf('<details class="hub-dle-howto"');
       expect(guide, p.path).toBeGreaterThan(html.indexOf('<h1'));
-      const at = html.indexOf(head, guide);
+      const at = html.indexOf(head.replace(/'/g, '&#x27;'), guide);
       expect(at, p.path).toBeGreaterThan(guide);
       expect(html.slice(guide, html.indexOf('>', guide)), p.path).toContain(' open');
       expect(html.slice(guide, at), p.path).not.toContain('<details class="hub-dle-q"');
-      expect(at, p.path).toBeLessThan(html.indexOf(gameIntro(p.game!, p.locale).slice(0, 40), guide));
+      expect(at, p.path).toBeLessThan(html.indexOf(gameIntro(p.game!, p.locale).slice(0, 40).replace(/'/g, '&#x27;'), guide));
     }
   });
 
@@ -351,7 +351,7 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
         expect(html.lastIndexOf('<details', i), p.path).toBeGreaterThan(-1);
         expect(html.slice(html.lastIndexOf('<details', i), i), p.path).not.toContain(' open');
         // Review fix 17: "Bunnyverse" of the third answer is a link to /about, so the text is compared without its tags.
-        expect(html.replace(/<[^>]+>/g, ''), p.path).toContain(x.a);
+        expect(html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'"), p.path).toContain(x.a);
       }
       expect(html, p.path).not.toMatch(/FAQPage/);
     }

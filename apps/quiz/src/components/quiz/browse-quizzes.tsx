@@ -501,7 +501,7 @@ export function BrowseQuizzes({
       {/* Search result count */}
       {isSearchActive && !searching && results !== null && (
         <p className="search-count">
-          {results.length} {results.length === 1 ? 'result' : 'results'} for “{query.trim()}”
+          {results.length} {results.length === 1 ? 'result' : 'results'} for "{query.trim()}"
         </p>
       )}
 
@@ -527,7 +527,7 @@ export function BrowseQuizzes({
           <p className="empty-title">No quizzes found</p>
           <p className="empty-desc">
             {isSearchActive
-              ? `Nothing matches “${query.trim()}”. Try another search.`
+              ? `Nothing matches "${query.trim()}". Try another search.`
               : `No ${activeGroupName ?? 'matching'} quizzes yet. Be the first to create one.`}
           </p>
           <Link href="/create" className="btn-primary">

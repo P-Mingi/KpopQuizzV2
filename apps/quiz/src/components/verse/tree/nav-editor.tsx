@@ -129,7 +129,7 @@ function NavRow({ node, selected, onSelect, onRename, onAttach, onUp, onDown, on
     <div className={`vnave-row${selected ? ' sel' : ''}`}>
       <div className="vnave-rowmain">
         <span className="vnave-grip" aria-hidden="true">⋮⋮</span>
-        <button type="button" className="vnave-label" onClick={() => onSelect?.()} disabled={!onSelect} title={onSelect ? 'Edit this entry’s children' : undefined}>{node.label}</button>
+        <button type="button" className="vnave-label" onClick={() => onSelect?.()} disabled={!onSelect} title={onSelect ? 'Edit this entry\'s children' : undefined}>{node.label}</button>
         <span className={`vnave-type${type === 'EMPTY' ? ' warn' : ''}`}>{type === 'PAGE' ? 'PAGE' : type === 'INDEX' ? 'INDEX AUTO' : type === 'MENU' ? 'MENU' : 'NO TARGET'}</span>
         <button type="button" className="vnave-ic" onClick={() => setOpen((o) => !o)} aria-label="Edit">✎</button>
         <button type="button" className="vnave-ic" onClick={() => onUp?.()} disabled={!onUp} aria-label="Move up">↑</button>

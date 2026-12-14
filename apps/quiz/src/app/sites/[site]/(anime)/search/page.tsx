@@ -71,7 +71,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
       <div className="py-6">
         <h1 className="text-xl font-bold text-primary mb-4">Search</h1>
         <SearchForm initial="" />
-        <p className="text-sm text-secondary text-center py-8">Search quizzes, series and creators. Try “BTS”.</p>
+        <p className="text-sm text-secondary text-center py-8">Search quizzes, series and creators. Try "BTS".</p>
       </div>
     );
   }
@@ -209,7 +209,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
             {/* F5 - sad mascot above the no-exact-match message. */}
             <div className="flex justify-center mb-2"><Mascot variant="sad" size={88} /></div>
             <p className="text-sm text-secondary">
-              No exact match for <strong className="text-primary">“{query}”</strong>. Here&apos;s what fans are playing right now.
+              No exact match for <strong className="text-primary">"{query}"</strong>. Here&apos;s what fans are playing right now.
             </p>
           </div>
           {fbQuizzes.length > 0 && (

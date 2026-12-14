@@ -561,7 +561,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         href={`/q/${c.quizSlug}`}
                         prefetch={false}
                         lead={<UxAvatar name={c.author?.username ?? 'K'} src={c.author?.avatarUrl ?? null} size={40} team={c.author?.team} />}
-                        title={`“${commentLine(c.text)}”`}
+                        title={`"${commentLine(c.text)}"`}
                         sub={(
                           <>
                             {c.author ? <PersonName name={c.author.username} accent={c.author.accent} font={c.author.font} showBias={false} isTeam={c.author.team} /> : 'Someone'}

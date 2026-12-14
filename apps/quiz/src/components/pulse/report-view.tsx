@@ -166,7 +166,7 @@ export function PulseReportView({ payload }: { payload: PulsePayload }): React.R
             <h2 className="pulse-section-title">Debate of the month</h2>
           </div>
           <p className="pulse-section-desc">
-            &ldquo;{payload.debate.prompt}&rdquo; drew {payload.debate.totalVotes.toLocaleString('en-US')} votes on {formatDay(payload.debate.date)}.
+            &quot;{payload.debate.prompt}&quot; drew {payload.debate.totalVotes.toLocaleString('en-US')} votes on {formatDay(payload.debate.date)}.
           </p>
           <div className="pulse-splits">
             {payload.debate.splits.map((s) => (

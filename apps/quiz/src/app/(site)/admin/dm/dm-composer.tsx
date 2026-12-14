@@ -154,7 +154,7 @@ export function DmComposer(): React.ReactElement {
           cursor: 'pointer',
         }}
       >
-        Use the &ldquo;Thanks &amp; join {SOCIAL_LINKS.discord.name}&rdquo; template
+        Use the &quot;Thanks &amp; join {SOCIAL_LINKS.discord.name}&quot; template
       </button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 4 }}>

@@ -41,15 +41,15 @@ describe('yesterdayName', () => {
 
 describe('yesterdayWasText, with the line each game already has', () => {
   it('Kpopdle says idol, in the typography of the French copy (curly apostrophe)', () => {
-    expect(yesterdayWasText('en', gameCopy('kpopdle-idol', 'en').yesterdayLine, 'Karina')).toBe('Yesterday’s idol was Karina');
-    expect(yesterdayWasText('fr', gameCopy('kpopdle-idol', 'fr').yesterdayLine, 'Karina')).toBe('L’idol d’hier était Karina');
+    expect(yesterdayWasText('en', gameCopy('kpopdle-idol', 'en').yesterdayLine, 'Karina')).toBe('Yesterday\'s idol was Karina');
+    expect(yesterdayWasText('fr', gameCopy('kpopdle-idol', 'fr').yesterdayLine, 'Karina')).toBe('L\'idol d\'hier était Karina');
   });
 
   it('Otakudle and the series games say character', () => {
-    expect(yesterdayWasText('en', gameCopy('otakudle', 'en').yesterdayLine, 'Luffy')).toBe('Yesterday’s character was Luffy');
-    expect(yesterdayWasText('fr', gameCopy('otakudle', 'fr').yesterdayLine, 'Luffy')).toBe('Le personnage d’hier était Luffy');
-    expect(yesterdayWasText('en', gameCopy('otakudle-one-piece', 'en').yesterdayLine, 'Zoro')).toBe('Yesterday’s One Piece character was Zoro');
-    expect(yesterdayWasText('fr', gameCopy('otakudle-dragon-ball', 'fr').yesterdayLine, 'Goku')).toBe('Le personnage Dragon Ball d’hier était Goku');
+    expect(yesterdayWasText('en', gameCopy('otakudle', 'en').yesterdayLine, 'Luffy')).toBe('Yesterday\'s character was Luffy');
+    expect(yesterdayWasText('fr', gameCopy('otakudle', 'fr').yesterdayLine, 'Luffy')).toBe('Le personnage d\'hier était Luffy');
+    expect(yesterdayWasText('en', gameCopy('otakudle-one-piece', 'en').yesterdayLine, 'Zoro')).toBe('Yesterday\'s One Piece character was Zoro');
+    expect(yesterdayWasText('fr', gameCopy('otakudle-dragon-ball', 'fr').yesterdayLine, 'Goku')).toBe('Le personnage Dragon Ball d\'hier était Goku');
   });
 });
 

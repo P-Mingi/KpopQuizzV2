@@ -121,7 +121,7 @@ export function LoginBody({ words }: { words?: SignInWords | undefined } = {}): 
               </span>
               <span>{words ? words.brand.toLowerCase() : 'kpopquiz'}</span>
             </div>
-            <h1 className="bp-head">{words ? words.headline : <>Prove you&rsquo;re a real fan.</>}</h1>
+            <h1 className="bp-head">{words ? words.headline : <>Prove you&apos;re a real fan.</>}</h1>
             <p className="bp-sub">
               {words ? words.sub : <>Save your scores, climb the leaderboards, battle other fans, and build quizzes only
               true stans can pass.</>}

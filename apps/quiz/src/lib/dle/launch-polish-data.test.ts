@@ -304,7 +304,7 @@ describe('the game words: Unknown / Inconnue, distinct from No bounty', () => {
 
   it('the bounty help says it, in both languages, with no dash', () => {
     expect(ONE_PIECE_COLUMNS.en.bounty!.help).toMatch(/Unknown when it was never revealed/);
-    expect(ONE_PIECE_COLUMNS.fr.bounty!.help).toMatch(/Inconnue quand elle n’a jamais été révélée/);
+    expect(ONE_PIECE_COLUMNS.fr.bounty!.help).toMatch(/Inconnue quand elle n'a jamais été révélée/);
     for (const l of ['en', 'fr'] as const) expect(ONE_PIECE_COLUMNS[l].bounty!.help).not.toMatch(DASHES);
   });
 

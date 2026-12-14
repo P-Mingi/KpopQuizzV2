@@ -104,7 +104,7 @@ describe('L18: the Genres column of Otakudle', () => {
     expect(valueLabel('genres', ['mystery-thriller', 'slice-of-life'], 'en')).toBe('Mystery and thriller, Slice of life');
     expect(OTAKUDLE_COLUMNS.en.genres).toMatchObject({ label: 'Genres', help: 'Genres of the work. Yellow: one genre in common.' });
     expect(OTAKUDLE_COLUMNS.fr.genres!.label).toBe('Thèmes');
-    expect(OTAKUDLE_COLUMNS.fr.genres!.help.startsWith('Genres de l’œuvre')).toBe(true);
+    expect(OTAKUDLE_COLUMNS.fr.genres!.help.startsWith('Genres de l\'œuvre')).toBe(true);
     expect(OTAKUDLE_COLUMNS.fr.gender!.label).toBe('Genre');
     expect(OTAKUDLE_COLUMNS.en.year!.label).toBe('Series year');
     expect(OTAKUDLE_COLUMNS.fr.year!.label).toBe('Année de la série');
