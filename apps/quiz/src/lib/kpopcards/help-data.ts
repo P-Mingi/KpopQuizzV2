@@ -59,14 +59,14 @@ export function helpData(flags: UpgradeFlags = upgradeFlags()): HelpData {
       { title: 'Choose your pack', text: 'Pick All idols, Girl groups, Boy groups or Soloists. The pack of the day is one group, free once a day.' },
       { title: 'Golden packs and the Gold guarantee', text: `Every ${KC.GOLDEN_EVERY}th pack is golden and its fifth card is Holo or better. A Gold card is sure by the ${KC.GOLD_BY_PACK}th pack.` },
       { title: `${RARITY_LABEL.L} guarantee`, text: fullArtGuaranteeText() },
-      { title: 'Shards', text: `${flags.autoShards ? 'A copy of a card you own turns into shards when you open it.' : 'Extra copies recycle into shards.'} ${KC.SHARD_PACK} shards open a pack. ${craftText()} Shards from ads open packs only, and the cards in those packs stay with you.` },
+      { title: 'Shards', text: `${flags.autoShards ? 'A copy of a card you own turns into shards when you open it.' : 'Duplicates recycle into shards.'} ${KC.SHARD_PACK} shards open a pack. ${craftText()} Shards from ads open packs only, and the cards in those packs stay with you.` },
       { title: 'Collect and compare', text: 'Finish groups and sets for reward packs, climb the level every 10 cards, and compare completion with friends. Nobody can buy a pack for money.' },
     ],
     faq: [
       { q: 'Is it free?', a: 'Yes. Packs come from the timer, the pack of the day, sets and the weekly list. No pack is sold for money.' },
       { q: 'Why does an idol have fewer editions than another?', a: 'Each edition uses its own free photo, taken on a different day. When another free photo is approved, the next edition is issued.' },
       { q: 'How often do I get a card I already own?', a: `${dupBiasRule()} ${dupBiasExempt()}` },
-      { q: 'What happens to my extra copies?', a: flags.autoShards ? copiesText() : 'You can recycle them into shards. One copy of every card stays, locked cards are never recycled, and Gold and Full Art extras are never recycled in bulk.' },
+      { q: 'What happens to my duplicates?', a: flags.autoShards ? copiesText() : 'You can recycle them into shards. One copy of every card stays, locked cards are never recycled, and Gold and Full Art duplicates are never recycled in bulk.' },
       { q: 'What does the lock do?', a: 'A locked card can never be recycled by mistake.' },
       { q: 'Who can see my collection?', a: flags.invites
         ? 'Your nickname, level, completion, three showcase cards and badges are public in the ranking. Anyone who has your invite link sees your nickname and up to three of your cards on the page of that link: your starred cards first, then your rarest. Your wishlist is visible to your friends only. There is no chat.'

@@ -1447,3 +1447,35 @@ html[data-kc-in] .bvc .avatar.kc-ld-av .av{background:#EFEAE3;color:transparent}
   .bvc .hist .when{min-width:92px}
   .bvc .hist .best{min-width:0}
 }
+/* UX-1 GLOSS (prototype B, the guest binder of the glossary frame): the account line in a pink box, Sign in on its own line under it (B-kpopcards.html .b-note,
+   .b-note p, .b-note .btn-out). Mockup values kept against the kit: the button 15px/700 on white, 40 px tall (kpopcards.css:108 .btn-outline 14px/600 on
+   transparent, 44 px); the line 15px/1.45 in ink (kpopcards.css:299 .b-note 14px in --txt2). */
+.bvc .b-note.b-sign{padding:12px 14px;border-radius:16px;background:var(--brand-light);color:var(--txt1)}
+.bvc .b-note.b-sign p{margin:0;font-size:15px;line-height:1.45}
+.bvc .b-note.b-sign .btn-outline{margin-top:10px;min-height:40px;font-size:15px;font-weight:700;background:var(--surface)}
+.bvc .b-note.b-sign .btn-outline:hover{background:var(--brand-light)}
+/* UX-1 GLOSS (prototype B, the signed-in binder of the glossary frame): "Recycle 12 duplicates (+24 shards)", the shard count shown on a phone too, in the
+   prototype's .btn-out (B-kpopcards.html .btn-out, .btn-out .dim). Mockup values kept against the kit: 15px/700 on white, padding 0 18px on a phone
+   (kpopcards.css:108 .btn-outline 14px/600 on transparent, :644 padding 0 14px), and the count shown on a phone (kpopcards.css:1206 hides it). */
+.bvc .b-actions #recycle{font-size:15px;font-weight:700;background:var(--surface)}
+.bvc .b-actions #recycle:hover:not(:disabled){background:var(--brand-light)}
+.bvc .b-actions #recycle .long{font-weight:600;opacity:.85}
+@media (max-width:760px){
+  .bvc .b-actions #recycle{padding:0 18px}
+  .bvc .b-actions #recycle .long{display:inline}
+}
+/* UX-1 GLOSS (prototype B, the toast of the glossary and texts frames, .toast): a fixed box at left:50% can only shrink to half the screen, so on a phone the
+   recycle toast wrapped in six lines of 195 px; max-content lets it take the width the prototype draws. Mockup values kept against the kit on a phone:
+   14px/1.4, padding 12px 16px, at most 340 px (kpopcards.css:492 #toast 14.5px, padding 12px 18px, min(520px, 100% - 32px)). */
+.bvc #toast{width:max-content}
+@media (max-width:760px){
+  .bvc #toast{max-width:min(340px,calc(100% - 32px));padding:12px 16px;font-size:14px;line-height:1.4}
+}
+/* UX-1 GLOSS (prototype B, the Help frame of the glossary, .demo): the demo box of Help on a phone. Mockup values kept against the kit: padding 14px 16px,
+   10 px between the line and the button, the line 15px/1.45, the button 700 (kpopcards.css:703 .demo padding 18px 20px, gap 12px; :704 line 1.5; :102
+   .btn-primary 600). */
+@media (max-width:760px){
+  .bvc #help-demo-box{padding:14px 16px;row-gap:10px}
+  .bvc #help-demo-box p{line-height:1.45}
+  .bvc #help-demo-box .btn-primary{font-weight:700}
+}

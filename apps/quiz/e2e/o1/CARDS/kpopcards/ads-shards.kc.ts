@@ -204,7 +204,7 @@ for (const vp of VPS) {
       await pill.click();
       const w = page.getByTestId('cards-wallet');
       await expect(w).toBeVisible();
-      await w.getByRole('link', { name: 'Recycle extras' }).click();
+      await w.getByRole('link', { name: 'Recycle duplicates' }).click();
       await expect(w).toBeHidden();
     });
 
@@ -224,7 +224,7 @@ for (const vp of VPS) {
       await expect(w).toContainText('Ads (50 each, up to 3 a day)');
       await expect(w).toContainText('Open a pack 50 (kept shards are used first)');
       await expect(w).toContainText('free shards only');
-      await expect(w.getByRole('link', { name: 'Recycle extras' })).toBeVisible();
+      await expect(w.getByRole('link', { name: 'Recycle duplicates' })).toBeVisible();
       await expect(w.getByRole('link', { name: 'Craft' })).toHaveAttribute('href', /collection\?show=want$/);
       await shot(page, 'A03-wallet', vp);
       await axe(page);
@@ -234,12 +234,12 @@ for (const vp of VPS) {
       // The states: zero shards, only kept shards.
       await open(page, 'kcshards=0&kckept=0', vp);
       await walletPill(page, vp).click();
-      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Recycle extras, finish missions or watch an ad to get shards.');
+      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Recycle duplicates, finish missions or watch an ad to get shards.');
       await expect(page.getByTestId('cards-wallet-free')).toHaveCount(0);
       await shot(page, 'A03-state-zero', vp);
       await open(page, 'kcshards=50&kckept=50', vp);
       await walletPill(page, vp).click();
-      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Your kept shards open packs. Recycle extras or finish missions to get free shards.');
+      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Your kept shards open packs. Recycle duplicates or finish missions to get free shards.');
       await expect(page.getByTestId('cards-wallet-free')).toHaveCount(0);
       await shot(page, 'A03-state-only-kept', vp);
     });

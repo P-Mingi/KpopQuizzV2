@@ -385,7 +385,7 @@ describe('R11 one ad gives 50 KEPT shards: never a pack, never free shards, up t
     expect(craftView('C', 40, false, 0).reason).toBe('You need 60 more shards (100 in all).');
     const w = walletView({ shards: 50, shardsKept: 50, adsEnabled: true, adsCap: 3 });
     expect([w.free, w.kept, w.rows.map((r) => r.kind)]).toEqual([0, 50, ['kept']]);
-    expect(w.message).toBe('Your kept shards open packs. Recycle extras or finish missions to get free shards.');
+    expect(w.message).toBe('Your kept shards open packs. Recycle duplicates or finish missions to get free shards.');
     expect(w.goes.map((x) => x.a)).toEqual(['Open a pack', 'Craft a missing card']);
     expect(w.goes[1]!.b).toContain('free shards only');
   });

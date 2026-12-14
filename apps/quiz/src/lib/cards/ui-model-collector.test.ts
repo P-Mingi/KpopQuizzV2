@@ -120,7 +120,8 @@ describe('the review of copies (C2#8, D7)', () => {
     { n: 4, name: 'D', group: null, rarity: 'UR', extras: 1, shards: 30 },
   ];
   it('the texts are the spec\'s', () => {
-    expect(reviewButton(34)).toBe('Review 34 extras');
+    expect(reviewButton(34)).toBe('Review 34 duplicates');
+    expect(reviewButton(1)).toBe('Review 1 duplicate');
     expect(recycleConfirm(21, 38)).toBe('Recycle 21 cards for 38 shards');
     expect(BAD.test(reviewButton(1) + recycleConfirm(1, 1))).toBe(false);
   });

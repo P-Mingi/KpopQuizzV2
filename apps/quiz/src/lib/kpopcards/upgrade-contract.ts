@@ -143,7 +143,7 @@ export const UPGRADE_COPY = Object.freeze({
   welcomeDay: 'Day {d} of 7. Come back any day for gift {next}.',
   holdToSpeedUp: 'Hold to speed up',
   revealAll: 'Reveal all',
-  reviewExtras: 'Review {n} extras',
+  reviewExtras: 'Review {n} duplicates',
   recycleFor: 'Recycle {n} cards for {s} shards',
   panoMissing: '{k} of {n} parts. Missing: {list}.',
   starter: 'Starter set: {k} of {n}. Finish it for 2 packs.',

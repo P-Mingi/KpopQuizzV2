@@ -165,7 +165,7 @@ test('an idol page (app only)', async ({ page }) => {
   await expect(page.locator('.card').first()).toBeVisible();
 });
 
-test('locks and recycle: recycling extras turns them into shards', async ({ page }) => {
+test('locks and recycle: recycling duplicates turns them into shards', async ({ page }) => {
   await go(page, '/collection');
   const before = await shards(page);
   const rec = page.locator('#recycle');

@@ -241,7 +241,7 @@ function WalletPop({ stock, cap, shards, kept, adsEnabled, adsCap, onClose }: { 
         <b className="wp-sub">Where they go</b>
         <ul>{v.goes.map((x) => <li key={x.a}><b>{x.a}</b>{x.b}</li>)}</ul>
         <div className="wp-links">
-          <Link href={kcPath.collection} onClick={onClose}>Recycle extras</Link>
+          <Link href={kcPath.collection} onClick={onClose}>Recycle duplicates</Link>
           <Link href={`${kcPath.collection}?show=want`} onClick={onClose}>Craft</Link>
         </div>
       </div>

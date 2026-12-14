@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { RARITY_LABEL } from '@/lib/cards/rules';
+import { duplicates } from '@/lib/cards/glossary';
 import { REVIEW_DEFAULTS, recycleConfirm, reviewByEdition, reviewPlan, wishGroups } from '@/lib/cards/ui-model-collector';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { newKey } from '@/lib/kpopcards/registry';
@@ -57,12 +58,12 @@ export function ReviewSheet({ mode, lines, onClose, onDone }: ReviewSheetProps):
         if (!api) { toast('Something went wrong. Try again.'); return; }
         const r = await api.convert({ key: newKey(), cards: plan.items.map((x) => x.n) });
         if (isApiError(r)) { toast(r.error === 'nothing_to_convert' ? 'Nothing is left to convert.' : 'Something went wrong. Try again.'); return; }
-        toast(`${r.converted} extra ${r.converted === 1 ? 'copy' : 'copies'} became ${r.shards} shards.`);
+        toast(`${duplicates(r.converted)} became ${r.shards} shards.`);
       } else if (!opts.keepSpare && !opts.keepWishGroups && off.size === 0) {
         // Everything on the list goes: the one bulk call of today.
         const r = await recycle();
         if ('error' in r) { toast('Could not recycle. Try again.'); return; }
-        toast(`Recycled ${r.recycled} extras for ${r.shards} shards.`);
+        toast(`Recycled ${duplicates(r.recycled)} for ${r.shards} shards.`);
       } else {
         if (!kc) { toast('Something went wrong. Try again.'); return; }
         let cards = 0;
@@ -86,17 +87,17 @@ export function ReviewSheet({ mode, lines, onClose, onDone }: ReviewSheetProps):
   };
 
   return (
-    <div className="dt kcu-col" role="dialog" aria-modal="true" aria-label="Review your extra copies" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
+    <div className="dt kcu-col" role="dialog" aria-modal="true" aria-label="Review your duplicates" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <div className="sheet kcu-review" id="review-sheet">
         <button type="button" className="close" aria-label="Close" ref={closeRef} onClick={onClose} disabled={busy}><Ico name="x" /></button>
-        <h2 className="rv-h">{mode === 'convert' ? `Turn ${total} extra ${total === 1 ? 'copy' : 'copies'} into shards` : `Review ${total} extra ${total === 1 ? 'copy' : 'copies'}`}</h2>
+        <h2 className="rv-h">{/* UX-1 GLOSS (prototype B, W6) */}{mode === 'convert' ? `Turn ${duplicates(total)} into shards` : `Review ${duplicates(total)}`}</h2>
         <p className="d-sub">
           {mode === 'convert'
-            ? 'One time only. Each card keeps one copy and the extras become shards. Tick what you want to convert. Anything you leave out stays in your binder.'
-            : 'One copy of each card always stays. Locked cards, Gold and Full Art extras are never recycled here.'}
+            ? 'One time only. Each card keeps one copy and the duplicates become shards. Tick what you want to convert. Anything you leave out stays in your binder.'
+            : 'One copy of each card always stays. Locked, Gold and Full Art cards are never recycled here.'}
         </p>
         <div className="rv-opts">
-          <label className="privacy-row"><span><b>Keep 1 spare of Holo and up</b>{mode === 'convert' ? <small className="why">Holo, Era, Gold and Full Art extras stay as they are.</small> : null}</span><input type="checkbox" className="switch" checked={opts.keepSpare} onChange={(e) => setOpts({ ...opts, keepSpare: e.target.checked })} /></label>
+          <label className="privacy-row"><span><b>Keep 1 spare of Holo and up</b>{mode === 'convert' ? <small className="why">Holo, Era, Gold and Full Art duplicates stay as they are.</small> : null}</span><input type="checkbox" className="switch" checked={opts.keepSpare} onChange={(e) => setOpts({ ...opts, keepSpare: e.target.checked })} /></label>
           <label className="privacy-row"><span><b>Keep spares of my wishlist groups</b></span><input type="checkbox" className="switch" checked={opts.keepWishGroups} onChange={(e) => setOpts({ ...opts, keepWishGroups: e.target.checked })} /></label>
         </div>
         <div className="rv-groups">

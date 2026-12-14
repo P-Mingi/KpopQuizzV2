@@ -220,9 +220,9 @@ export function reviewPlan(lines: readonly ReviewLine[], opts: ReviewOptions, mo
   return { items, cards: items.reduce((a, x) => a + x.give, 0), shards: items.reduce((a, x) => a + x.shards, 0) };
 }
 
-/** "Review 34 extras" and "Recycle 21 cards for 38 shards" (the texts of the spec). */
+/** "Review 34 duplicates" ("Review 1 duplicate") and "Recycle 21 cards for 38 shards" (the texts of the spec; UX-1 GLOSS: duplicates, W6). */
 export function reviewButton(extrasCount: number): string {
-  return UPGRADE_COPY.reviewExtras.replace('{n}', String(extrasCount));
+  return UPGRADE_COPY.reviewExtras.replace('{n}', String(extrasCount)).replace(/^Review 1 duplicates$/, 'Review 1 duplicate');
 }
 export function recycleConfirm(cards: number, shards: number): string {
   return UPGRADE_COPY.recycleFor.replace('{n}', String(cards)).replace('{s}', String(shards));

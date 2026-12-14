@@ -7,6 +7,7 @@ import { adRewardMode } from '@/lib/cards/ad-reward';
 import { SLOT_RE } from '@/lib/cards/ads';
 import { adsPerDay, cardsAdsOn, cardsAdsPublicOn } from '@/lib/cards/flags';
 import { kcPath } from '@/lib/cards/kc-paths';
+import { ACCOUNT_LINE } from '@/lib/cards/glossary';
 import { AD_SHARDS, RARITY_LABEL, SHARDS, SHARD_PACK_COST, TIMER_PACKS_PER_DAY } from '@/lib/cards/rules';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { KC } from '@/lib/kpopcards/contract';
@@ -53,7 +54,7 @@ function RewardAnswer(): React.ReactElement {
 export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
   return [
     { id: 'free', q: 'Is it free?', a: <>Yes. Packs are never sold, and cards can&apos;t be sold or turned into money. The game pays for itself with a few ads on bunnyverse.org.</> },
-    { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one demo pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in with your free Bunnyverse account, the same one as kpopquiz.org. KpopCards is for players aged 15 and up.</> },
+    { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one free pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in. {ACCOUNT_LINE.slice(0, -1)}: Google, Discord or an email link. KpopCards is for players aged 15 and up.</> },
     { id: 'crypto', q: 'Is there crypto, NFTs or a marketplace?', a: <>No. Cards have no money value, there is no market and no auction, and no card is ever numbered to look scarce.</> },
     {
       id: 'odds', q: 'How do the odds work?',
@@ -61,7 +62,7 @@ export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
     },
     {
       id: 'shards', q: 'What are shards?',
-      a: <>{flags.autoShards ? <>A copy of a card you already own turns into shards when you open it: {shardLine}.</> : <>Extra copies become shards when you recycle them: {shardLine}.</>} {SHARD_PACK_COST} shards open a pack. {craftText()} Shards from ads ({AD_SHARDS} an ad) only open packs, and the cards in those packs stay with you.</>,
+      a: <>{flags.autoShards ? <>A copy of a card you already own turns into shards when you open it: {shardLine}.</> : <>Duplicates become shards when you recycle them: {shardLine}.</>} {SHARD_PACK_COST} shards open a pack. {craftText()} Shards from ads ({AD_SHARDS} an ad) only open packs, and the cards in those packs stay with you.</>,
     },
     {
       id: 'locked', q: 'Why is a card locked?',
@@ -78,7 +79,7 @@ export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
       a: <>Only if you turn them on: one when your stack of {CAP} is full, never between 22:00 and 08:00 in your time zone. The timer gives up to {TIMER_PACKS_PER_DAY} packs a day, so leaving a tab open all day brings nothing more.</>,
     },
     { id: 'home', q: 'Can I put it on my home screen?', a: <>Yes. On iPhone, tap Share and then Add to Home Screen. On Android, open the browser menu and tap Install app.</> },
-    ...(flags.autoShards ? [{ id: 'copies', q: 'What happens to my extra copies?', a: <>{copiesText()}</> }] : []),
+    ...(flags.autoShards ? [{ id: 'copies', q: 'What happens to my duplicates?', a: <>{copiesText()}</> }] : []),
     ...(flags.rhythm ? [
       { id: 'group', q: 'What is My group?', a: <>{myGroupText()}</> },
       { id: 'welcome', q: 'What is the welcome week?', a: <>{welcomeText()}</> },
@@ -99,7 +100,7 @@ export function CardsFaq({ children, flags = upgradeFlags() }: { children?: Reac
       <div className="steps" aria-labelledby="faq-how">
         <div className="stepc"><span className="n">1</span><b>Open</b><p>A free pack every {KC.PERIOD_MIN} minutes, up to {CAP} waiting. <LocalReset before="The stack fills up again at " after=", your time." fallback="The stack fills up again once a day." /></p></div>
         <div className="stepc"><span className="n">2</span><b>Collect</b><p>Every idol has up to {editionCount()} editions, from {RARITY_LABEL.C} to {RARITY_LABEL.L}, and each edition uses its own photo.</p></div>
-        <div className="stepc"><span className="n">3</span><b>Complete</b><p>Sets and the weekly list give packs. Extra copies turn into shards, and shards craft the cards you miss.</p></div>
+        <div className="stepc"><span className="n">3</span><b>Complete</b><p>Sets and the weekly list give packs. Duplicates turn into shards, and shards craft the cards you miss.</p></div>
       </div>
       {children}
       <h2 id="faq-q">Questions</h2>
