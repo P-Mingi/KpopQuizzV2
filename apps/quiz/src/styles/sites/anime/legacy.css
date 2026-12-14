@@ -97,5 +97,7 @@ html.ux-v1[data-site="anime"] .p4-nextc { background: #C46535; }
 html.ux-v1[data-site="anime"] .p6-hero::before { background: radial-gradient(520px 260px at 0% 0%, rgba(232, 123, 69, .16), transparent 60%), radial-gradient(420px 260px at 100% 100%, rgba(122, 80, 220, .14), transparent 60%); }
 html.ux-v1[data-site="anime"] .p6-bars i { background: linear-gradient(180deg, #FFB48F, #7A50DC); }
 html.ux-v1[data-site="anime"] .p6-eq i { background: linear-gradient(180deg, #FFBE9D, #E87B45); }
+html.ux-v1[data-site="anime"] .p6-next { background: #C46535; }
+html.ux-v1[data-site="anime"] .p6-next { border-color: #C46535; }
 html.ux-v1[data-site="anime"] .p6-btcard::before { background: radial-gradient(420px 220px at 50% 0%, rgba(232, 123, 69, .16), transparent 65%); }
 html.ux-v1[data-site="anime"] .p7-t-legend { --p7-tc: #E87B45; }
