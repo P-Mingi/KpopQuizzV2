@@ -108,6 +108,8 @@ export interface SlimCard {
   soon?: true;
   /** CARDS-UPGRADE-1 (lane D seam for lane E): the card's new type, copied from the catalog row; absent for every card of today. */
   variant?: CardVariant;
+  /** CARDS-DESIGN-2: the YEAR the photo was taken (the year of cards_photos.event_date), the one the Era poster prints. Never a full date. Absent: the debut year is printed. */
+  photoYear?: number | null;
 }
 
 /** One pocket of the binder: a card, or an edition that cannot exist yet. */

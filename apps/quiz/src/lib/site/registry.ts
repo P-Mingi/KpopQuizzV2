@@ -481,6 +481,7 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NET_CARDS_BRIDGES', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_BRIDGES', scope: 'public', lane: 'ORCH', reserved: false },
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'CARDS_H5_ADS', scope: 'server', lane: 'CARDS', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
   // CARDS-WEEK1 point 10: hides the KpopCards friends panel and the "Everyone" ranking. Off by default (today's screens).
   { name: 'NET_CARDS_SOCIAL_HIDDEN', scope: 'server', lane: 'CARDS', reserved: false },

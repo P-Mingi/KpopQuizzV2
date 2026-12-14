@@ -1,5 +1,6 @@
 // Run O1 twin (rule 18) of apps/quiz/src/app/(site)/contact/page.tsx, rows 26c and the hub's: one page file at the root of app/sites/[site] for both sites (not in the (anime) or (hub)
 // group: one path cannot have two files, as /credits and /legal). It dispatches on SITE_ID: anime keeps its page below, hub renders components/hub/legal/hub-legal-pages.tsx, any other build is a 404.
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { HubContact, hubContactMetadata } from '@/components/hub/legal/hub-legal-pages';
@@ -22,6 +23,17 @@ function AnimeContactPage(): React.ReactElement {
         
         Questions, feedback, or an idea for a quiz? We would love to hear from you.
         OtakuQuiz is made by fans, for fans, and we read every message.
+      </p>
+
+      <h2 className="mt-8 text-lg font-medium text-[var(--text-primary)]">What you can write to us</h2>
+      <ul className="mt-2 list-disc pl-5 space-y-1 text-sm text-[var(--text-secondary)] leading-relaxed">
+        <li>A mistake in a quiz or a fact: say which page and what is wrong, and we check it.</li>
+        <li>An idea for a quiz or a series we do not cover yet.</li>
+        <li>A request about your data, such as access, correction or deletion: the <Link href="/privacy" className="underline">privacy policy</Link> explains each right.</li>
+        <li>A problem signing in or playing: say which browser and device you use.</li>
+      </ul>
+      <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+        One mailbox serves all the sites of the network. Write in English or in French. Quizzes are made and checked as the <Link href="/editorial-policy" className="underline">editorial policy</Link> describes.
       </p>
 
       <div className="mt-6 flex flex-col gap-4">

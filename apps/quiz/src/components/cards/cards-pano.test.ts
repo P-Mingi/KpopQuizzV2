@@ -135,7 +135,7 @@ describe('the panorama card: landscape, the v6 frame, its P number', () => {
     expect(html).toContain(three.num);
     expect(html).toContain(`>${three.name}</b>`);
     expect(html).toContain('Panorama');
-    expect(html).toContain('c-frame');
+    expect(html).toContain('kb-face');
   });
   it('shows the source photo cropped at the focal point when nothing is cut, the parts side by side, or its own file', () => {
     expect(renderToStaticMarkup(createElement(PanoFront, { pano: two }))).toContain('object-position:50% 50%');
@@ -147,10 +147,10 @@ describe('the panorama card: landscape, the v6 frame, its P number', () => {
     expect(file).not.toContain('object-position');
   });
   it('the CSS is the window of the photo (11:8.5 and 16.5:8.5), with every size divided by the number of parts', () => {
-    const css = readFileSync(join(__dirname, '../../styles/cards/cards-pano.css'), 'utf8');
+    const css = readFileSync(join(__dirname, '../../styles/cards/cards-face.css'), 'utf8');
     expect(css).toContain('aspect-ratio:11/8.5');
     expect(css).toContain('aspect-ratio:16.5/8.5');
-    expect(css).toContain('--cq:calc(1cqi / var(--np))');
+    expect(css).toContain('--q:calc(1cqi / var(--np))');
   });
 });
 

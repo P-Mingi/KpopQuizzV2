@@ -54,10 +54,10 @@ describe('the face of a card (points A5, A2)', () => {
     for (const r of RARITIES) {
       const html = renderToStaticMarkup(createElement(CardFront, { card: card({ rarity: r }) }));
       expect(html).not.toContain('c-ed');
-      expect(html).toContain(`<span>${RARITY_LABEL[r]}</span>`);
-      expect(html.indexOf('class="c-name"')).toBeLessThan(html.indexOf(`class="c-rar rc-${r}"`));
-      expect(html.indexOf(`class="c-rar rc-${r}"`)).toBeLessThan(html.indexOf('class="c-meta"'));
-      expect(html).toContain('<svg class="" viewBox="0 0 24 24"');
+      expect(html).toContain(`<span class="kb-edw">${RARITY_LABEL[r]}</span>`);
+      expect(html.indexOf('class="kb-name"')).toBeLessThan(html.indexOf('class="kb-edl"'));
+      expect(html.indexOf('class="kb-edl"')).toBeLessThan(html.indexOf('class="kb-meta"'));
+      expect(html).toContain(`<use href="#bvc-g-${r}"`);
       expect(html).not.toMatch(OLD_NAMES);
     }
   });
@@ -96,24 +96,24 @@ describe('the face of a card (points A5, A2)', () => {
 describe('the small card (point A2) and the motion rules, read in the style sheet lifted from the v6 prototype', () => {
   const css = readFileSync(join(__dirname, '../../styles/cards/kpopcards.css'), 'utf8');
   const block = (c: string, start: string): string => { const i = c.indexOf(start); let d = 0; for (let j = c.indexOf('{', i); j < c.length; j++) { if (c[j] === '{') d++; if (c[j] === '}' && --d === 0) return c.slice(i, j + 1); } return ''; };
-  it('under 150 px of card width only the name and the rarity line stay, the gem at least 10 px', () => {
-    const q = [...css.matchAll(/@container \(max-width:149px\)/g)].map((m) => block(css, css.slice(m.index!, m.index! + 140))).join('\n');
+  const face = readFileSync(join(__dirname, '../../styles/cards/cards-face.css'), 'utf8');
+  it('under 150 px of card width only the name and the edition line stay, the gem at least 14 px', () => {
+    const q = [...face.matchAll(/@container kbc \(max-width:149px\)/g)].map((m) => block(face, face.slice(m.index!, m.index! + 140))).join('\n');
     expect(q).not.toBe('');
-    expect(q).toMatch(/\.c-meta[^{]*\{[^}]*display:none/);
-    expect(q).toMatch(/text-overflow:ellipsis/);
-    expect(q).toMatch(/\.c-rar svg\{width:max\(10px/);
-    expect(q).toMatch(/\.c-rar\{[^}]*font-size:max\(8px/);
-    expect(q).toMatch(/\.c-kind \.kw\{display:none\}/);
+    expect(q).toMatch(/\.kb-meta[^{]*\{[^}]*display:none/);
+    expect(q).toMatch(/\.kb-gem\{width:max\(14px/);
+    expect(q).toMatch(/\.kb-edl\{[^}]*font-size:max\(9\.5px/);
   });
-  it('the card is its own container', () => { expect(css).toMatch(/\.bvc \.card\{[^}]*container-type:inline-size/); });
+  it('the card is its own container', () => { expect(face).toMatch(/\.bvc \.card\{[^}]*container:kbc \/ inline-size/); });
   it('every keyframe of the lifted sheet is named kc-*, and the Full Art rim turns by transform', () => {
     for (const m of css.matchAll(/@keyframes ([\w-]+)\{/g)) expect(m[1]).toMatch(/^kc-/);
     expect(readFileSync(join(__dirname, '../../styles/cards/cards-tokens.css'), 'utf8')).not.toContain('@property');
-    expect(css).toMatch(/@keyframes kc-rimspin\{to\{transform:rotate\(360deg\)\}\}/);
+    expect(readFileSync(join(__dirname, '../../styles/cards/cards-face.css'), 'utf8')).toMatch(/@keyframes kb-spin\{to\{transform:rotate\(360deg\)\}\}/);
   });
-  it('the card transitions transform and shadow only; the glare layer is moved by transform', () => {
-    const card = /\.bvc \.card\{[^}]*\}/.exec(css)![0];
-    expect(card).toMatch(/transition:transform \.45s var\(--ease\),box-shadow \.3s/);
+  it('the shadow sits on the tilt node and the light layers are moved by transform and opacity only', () => {
+    const face = readFileSync(join(__dirname, '../../styles/cards/cards-face.css'), 'utf8');
+    expect(face).toMatch(/\.bvc \.kb-tilt\{[^}]*box-shadow/);
+    expect(face).toMatch(/\.bvc \.kb-lit \.kb-glare\{transform:translate3d\([^}]*opacity:/);
   });
   it('the sheen sweep uses the house easing, and the dragged card spring-backs', () => {
     expect(css).toContain('.bvc .card.sweep .c-sheen::before{animation:kc-sweep .9s var(--ease) both}');

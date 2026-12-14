@@ -111,6 +111,8 @@ export interface CatalogCard {
   debutYear: number | null;
   /** Lot 2: the year a disbanded group disbanded (cards_entities.end_year, file 102), null otherwise. Optional for older payloads. */
   endYear?: number | null;
+  /** CARDS-DESIGN-2: the YEAR of the photo (from cards_photos.event_date), for the Era plate; never a full date. Absent when the photo has none. */
+  photoYear?: number | null;
   photo: PhotoCredit | null;
   /** Added by lane C after the first commit; optional so older fixtures still type-check. */
   image?: CardImage | null;

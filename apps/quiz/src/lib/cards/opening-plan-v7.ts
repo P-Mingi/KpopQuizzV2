@@ -6,6 +6,8 @@
 import { RARITIES } from '@/lib/cards/rules';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
+import { AFTER_HIT, FAN, SPEC, hitMs, shownMs, tapAdvances } from './opening-plan-d2';
+
 import type { Rarity } from '@/lib/cards/types';
 
 export const RAR = RARITIES;
@@ -26,30 +28,20 @@ export const TONE: Record<Rarity, string> = { C: '201,206,219', U: '75,227,163',
 export type Warn = 'UR' | 'L' | null;
 export const TEARCOL: Record<'none' | 'UR' | 'L', readonly string[]> = { none: ['#FFFFFF', '#FFD6EC', '#FF8DB8', '#C9B8FF', '#9EE7FF'], UR: ['#FFF1B8', '#FFC94D', '#FF9E5E', '#FFFFFF'], L: RCOL.L };
 /** The light that escapes the pack (MOTION-SPEC section 2 and 3), the warnLevel rule of today. */
-export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,236,246', UR: '255,206,96', L: '255,150,214' };
+export const LC: Record<'none' | 'UR' | 'L', string> = { none: '255,242,228', UR: '255,206,118', L: '255,206,118' };
 export const GOLD_PACK: readonly [string, string, string] = ['#FFF1B8', '#F2B53A', '#B77A0E'];
 
 /* ------------------------------------------------------------------ timings per edition (prototype TL) */
 
 export interface Timeline { charge: number; flip: number; hit: number; stamp: number; dwell: number }
-export const TL: Record<Rarity, Timeline> = {
-  C: { charge: 0, flip: 380, hit: 0.5, stamp: 90, dwell: 150 },
-  U: { charge: 0, flip: 440, hit: 0.5, stamp: 110, dwell: 150 },
-  R: { charge: 140, flip: 540, hit: 0.5, stamp: 150, dwell: 150 },
-  SR: { charge: 420, flip: 700, hit: 0.46, stamp: 220, dwell: 450 },
-  UR: { charge: 1000, flip: 1150, hit: 0.6, stamp: 320, dwell: 700 },
-  L: { charge: 1200, flip: 900, hit: 0.42, stamp: 1500, dwell: 900 },
-};
-/** The first rarity whose moment a tap only finishes (it never moves on): Era and up. */
-export const TAP_ONLY_FINISHES_FROM = 3;
-export const tapAlsoAdvances = (r: Rarity): boolean => ri(r) < TAP_ONLY_FINISHES_FROM;
+/** CARDS-DESIGN-2: the timings are the SPEC table of opening-plan-d2.ts (charge, flip, hit, shown, dwell); `stamp` is when the NEW mark comes after the hit. */
+export const TL: Record<Rarity, Timeline> = Object.fromEntries(RARITIES.map((r) => [r, { charge: SPEC[r].charge, flip: SPEC[r].flip, hit: SPEC[r].hit, stamp: AFTER_HIT[r].mark, dwell: SPEC[r].dwell }])) as Record<Rarity, Timeline>;
+/** A tap only finishes the moment from Era up; below Era it also moves on. */
+export const tapAlsoAdvances = tapAdvances;
 /** ms from the card becoming the top card to the hit (the face is seen). */
-export const hitAt = (r: Rarity): number => TL[r].charge + TL[r].flip * TL[r].hit;
-/** ms from the card becoming the top card to "shown" (it can be swiped): flip end + stamp + 420 for a new card, flip end + 200 for a copy. */
-export function shownAt(r: Rarity, isNew: boolean): number {
-  const t = TL[r];
-  return t.charge + t.flip + (isNew ? t.stamp + 420 : 200);
-}
+export const hitAt = hitMs;
+/** ms from the card becoming the top card to "shown" (it can be swiped): the same for a new card and a copy. */
+export const shownAt = (r: Rarity, _isNew = true): number => shownMs(r);
 /** Under reduced motion the wait of a charge is a still pause of at most 600 ms, then a 200 ms cross-fade; the card is shown 200 ms later. */
 export const RM_FADE = 200;
 export const rmShownAt = (r: Rarity): number => (TL[r].charge ? Math.min(TL[r].charge, 600) : 0) + RM_FADE;
@@ -59,8 +51,8 @@ export const SLOWMO = { from: 0.7, factor: 0.3 } as const;
 /** The flip of Gold (slow motion: a quick start, a long slow pass through the edge, then a snap with overshoot). */
 export const GOLD_FLIP = [
   { transform: 'rotateY(0deg)', easing: 'cubic-bezier(.3,.6,.4,1)' },
-  { transform: 'rotateY(68deg)', offset: 0.2, easing: 'linear' },
-  { transform: 'rotateY(106deg)', offset: 0.6, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
+  { transform: 'rotateY(70deg)', offset: 0.22, easing: 'linear' },
+  { transform: 'rotateY(108deg)', offset: 0.62, easing: 'cubic-bezier(.25,1.1,.3,1.35)' },
   { transform: 'rotateY(180deg)' },
 ] as const;
 /** The spring (damping ratio) of the flip of each edition; Gold uses GOLD_FLIP. */
@@ -108,7 +100,7 @@ export const NEXT_AFTER = { fling: 300, shatter: 420, reduced: 220 } as const;
 
 export const VIBE_V7 = {
   tearTick: 6, tear: [18], C: null, U: [8], R: [12], SR: [16, 40, 16], SRcharge: [10, 40, 10], URcharge: [8, 70, 8, 70, 8, 70, 8], UR: [30, 40, 60],
-  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
+  Lcharge: [10, 60, 10, 60, 10, 60, 10, 60, 10], cannon: [20], L: [30, 40, 30, 40, 140], stamp: [12], crack: [6, 30, 6, 30, 6], fling: [5], warn: [12, 80, 12], land: [10], warnTear: [18, 40, 24],
 } as const;
 
 /** The warn level of a pack: Gold or Full Art in it (today's rule). */
@@ -148,38 +140,52 @@ export function layoutV7(vw: number, vh: number): Layout {
   return { vw, vh, desk, hudH, botH, packW, packH, cardW, cardH, cy, labelY, hintY, slotW: desk ? 54 : 46, floorY: Math.round(cy + packH / 2 + packH * 0.07) };
 }
 
-/** The Full Art takeover: the card sits under the typed name, as big as the screen allows (scale between .8 and 1.3). */
+/** The Full Art takeover: the card sits under the typed name and above its four lines (rarity, ladder, first, tags), as big as the screen allows (scale between .8 and 1.3). */
 export function takeoverScale(L: Layout): { s: number; dy: number } {
-  const fs = Math.min(120, Math.max(54, L.vw * 0.15));
-  const nameBottom = L.hudH + L.vh * 0.02 + fs * 0.86 + 62;
-  const avail = L.vh - 24 - nameBottom - 14;
+  const nameBottom = L.hudH + L.vh * 0.02 + 57;
+  const avail = L.vh - 152 - nameBottom - 14;
   const s = Math.min(1.3, Math.max(0.8, Math.min(avail / L.cardH, (L.vw * 0.88) / L.cardW)));
   const centre = nameBottom + 14 + (L.cardH * s) / 2;
   return { s: +s.toFixed(3), dy: Math.round(centre - L.cy) };
 }
 
-export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number }
-/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. */
-export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0): SummaryGeom {
+export interface SummaryGeom { w: number; h: number; pos: { x: number; y: number; rot: number; s: number; z: number }[]; titleY: number; totY: number; actY: number; rowY: number; lift: number; ladder: boolean; progress: boolean }
+/** What U1 W1 adds to the summary: the idol ladder under the headline, the progress chips under the totals, and rows of totals beyond the first one. */
+export interface SummaryMore { ladder?: boolean; progress?: boolean; rows?: number }
+/** The summary row: a fan on phones, a straight row on desktop; the best card in the centre, held up. A short screen (an iPhone in
+ *  Safari gives 664 px) first gets smaller cards, then loses the progress chips, then the ladder: the buttons are never pushed off the screen. */
+export function summaryGeom(L: Layout, n: number, bestPos: number, extra = 0, more?: SummaryMore): SummaryGeom {
+  if (!more) return summaryAt(L, n, bestPos, extra, 64, L.vw < 420 ? 80 : 42).geom;
+  const totals = 42 + 42 * (more.rows ?? 0);
+  const tries: [boolean, boolean, readonly number[]][] = [[!!more.ladder, !!more.progress, FIT], [!!more.ladder, false, FIT], [false, false, [...FIT, 0.75, 0.7]]];
+  let geom: SummaryGeom | null = null;
+  for (const [ladder, progress, scales] of tries) for (const k of scales) {
+    const at = summaryAt(L, n, bestPos, extra, 64 + (ladder ? 34 : 0), totals + (progress ? 52 : 0), k);
+    geom = { ...at.geom, ladder, progress };
+    if (at.fits) return geom;
+  }
+  return geom!;
+}
+/** The sizes the cards of the summary may take to make room, from the plain one down. */
+const FIT = [1, 0.95, 0.9, 0.85, 0.8] as const;
+function summaryAt(L: Layout, n: number, bestPos: number, extra: number, titleH: number, chipsH: number, k0 = 1): { geom: SummaryGeom; fits: boolean } {
   const desk = L.desk;
-  const w = desk ? Math.round(Math.min(178, (L.vw - 260) / 5.6)) : Math.round(Math.min(124, L.vw * 0.3));
+  const w = Math.round((desk ? Math.min(178, (L.vw - 260) / 5.6) : Math.min(FAN.card, L.vw * 0.27)) * k0);
   const h = Math.round(w / 0.647);
   const gap = desk ? w * 1.14 : Math.min(w * 0.58, (L.vw / 2 - 14 - w * 0.56) / 2);
-  const lift = desk ? 44 : 34;
-  const bs = desk ? 1.16 : 1.22;
-  const titleH = 64;
-  const chipsH = L.vw < 420 ? 80 : 42;
+  const lift = desk ? 44 : FAN.lift;
+  const bs = desk ? 1.16 : FAN.best / FAN.card;
   const actH = 56;
-  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + 30 + chipsH + 18 + actH + extra;
+  const block = titleH + 26 + (h * bs - h) / 2 + lift + h + 26 + (desk ? 30 : 60) + chipsH + 18 + actH + extra;
   const top = Math.max(L.hudH + 10, L.hudH + (L.vh - L.hudH - 20 - block) / 2);
   const rowY = top + titleH + 26 + (h * bs - h) / 2 + lift + h / 2;
   const pos: SummaryGeom['pos'] = [];
   for (let k = 0; k < n; k++) {
     const o = k - (n - 1) / 2;
     const best = k === bestPos;
-    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * 5, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
+    pos.push({ x: L.vw / 2 + o * gap, y: rowY + (desk ? 0 : Math.abs(o) * Math.abs(o) * 6) - (best ? lift : 0), rot: best ? 0 : desk ? 0 : o * FAN.tilt, s: best ? bs : 1, z: best ? 20 : 10 - Math.abs(o) });
   }
-  return { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 14), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 14), rowY, lift };
+  return { geom: { w, h, pos, titleY: top, totY: rowY + h / 2 + 30 + (desk ? 0 : 30), actY: rowY + h / 2 + 30 + chipsH + 18 + (desk ? 0 : 30), rowY, lift, ladder: false, progress: false }, fits: L.hudH + 10 + block <= L.vh - 8 };
 }
 /** The order of the summary row: the best card in the centre, the others in draw order around it. */
 export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPos: number } {
@@ -189,22 +195,24 @@ export function summaryOrder(rars: readonly Rarity[]): { order: number[]; bestPo
   return { order, bestPos: bi >= 0 ? order.indexOf(bi) : -1 };
 }
 
-export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number }
+export interface GridGeom { w: number; h: number; pos: { x: number; y: number }[]; top: number; bottom: number; titleY: number; cols: number; ladder: boolean }
 /** Open 5: 25 cards in a grid of 5 columns on phones and 10 on desktop; it shrinks to fit the height. */
 /** `extra`: px kept under the buttons for the lines the summary adds (a second row of buttons, the idol link). 0 is the prototype's own layout. */
-export function gridGeom(L: Layout, n: number, extra = 0): GridGeom {
+export function gridGeom(L: Layout, n: number, extra = 0, ladder = false): GridGeom {
   const desk = L.desk;
   const cols = desk ? 10 : 5;
   const rows = Math.ceil(n / cols);
   const gapX = desk ? 14 : 8;
   const gapY = desk ? 22 : 13;
-  const titleH = 50;
+  const titleH = 50 + (ladder ? 34 : 0);
   const below = (L.vw < 420 ? 80 + 18 + 56 : 42 + 18 + 56) + extra;
   const availH = L.vh - L.hudH - titleH - below - 40;
   let w = Math.min(desk ? 100 : 68, (L.vw - 32 - (cols - 1) * gapX) / cols);
   const hFor = (ww: number): number => rows * (ww / 0.647) + (rows - 1) * gapY;
   while (hFor(w) > availH && w > 44) w -= 1;
   w = Math.floor(w);
+  // The idol ladder under the headline is left out before the grid is made to overflow.
+  if (ladder && hFor(w) > availH) return gridGeom(L, n, extra);
   const h = Math.round(w / 0.647);
   const gh = hFor(w);
   const top = L.hudH + titleH + Math.max(6, (availH - gh) / 2);
@@ -216,7 +224,7 @@ export function gridGeom(L: Layout, n: number, extra = 0): GridGeom {
     const rowW = inRow * w + (inRow - 1) * gapX;
     pos.push({ x: (L.vw - rowW) / 2 + col * (w + gapX), y: top + row * (h + gapY) });
   }
-  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols };
+  return { w, h, pos, top, bottom: top + gh, titleY: top - titleH, cols, ladder };
 }
 /** The mini packs of Open 5: width and spread. */
 export function miniPacks(L: Layout, n = 5): { mpW: number; spread: number } {
@@ -299,9 +307,10 @@ export const plural = (n: number, one: string, many: string): string => (n === 1
 export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string }[] {
   const t: { kind: string; text: string }[] = [{ kind: `t-${x.r}`, text: LABEL[x.r] }];
   if (demo) return t;
-  if (x.isNew) t.push({ kind: 'new', text: 'New' });
+  // CARDS-DESIGN-2: New is quieter than the rarity: a small chip below Holo, an ink stamp from Holo (the engine draws it after the rarity line), never a tag here.
+  if (x.isNew) { if (ri(x.r) < 2) t.push({ kind: 'new', text: 'New' }); }
   else if (x.converted) t.push({ kind: 'dup', text: fill(UPGRADE_COPY.copyShards, { n: x.shards }) });
-  else t.push({ kind: 'dup', text: `+1 copy · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else t.push({ kind: 'dup', text: `Spare kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });

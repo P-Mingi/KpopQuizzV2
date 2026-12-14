@@ -36,6 +36,11 @@ describe('the shell with the flag on', () => {
     expect(h).not.toMatch(/Something shines/);
     expect(h).toContain('class="kcu-v7"');
   });
+  it('names the pack by where it comes from: a visitor reads that it is a demo', () => {
+    expect(html({ demo: { onSignIn: vi.fn() } })).toContain('<span class="v7-path">DEMO PACK</span>');
+    expect(html({ source: 'daily' })).toContain('<span class="v7-path">PACK OF THE DAY</span>');
+    expect(html({ source: 'bonus' })).toContain('<span class="v7-path">BONUS PACK</span>');
+  });
   it('the demo hides the shard counter', () => { expect(html({ demo: { onSignIn: vi.fn() } })).toMatch(/class="v7-pill" hidden/); });
   it('shows no sound chip on the server render (it reads the device after mount)', () => { expect(html()).not.toContain('Sound on</span>'); });
 });
@@ -99,17 +104,19 @@ describe('the one canvas', () => {
 
 describe('the mount and the sources', () => {
   const read = (p: string): string => readFileSync(join(__dirname, p), 'utf8');
-  it('the mount picks the opening with the flag, the old one stays imported', () => {
+  it('the mount always runs the new opening, whatever NET_CARDS_V7_OPENING says', () => {
     const m = read('opening-mount.tsx');
-    expect(m).toMatch(/useUpgrade\(\)\.v7Opening/);
-    expect(m).toMatch(/v7 \? PackOpeningV7 : PackOpening\)/);
+    expect(m).not.toMatch(/v7Opening/);
+    expect(m).toMatch(/const Opening = PackOpeningV7;/);
+    expect(m).not.toMatch(/from '\.\/pack-opening'/);
   });
   it('only transform and opacity animate: no layout property in a keyframe of the engine', () => {
     const e = read('v7-engine.tsx');
     expect(e).not.toMatch(/\b(?:left|top|width|height|margin|filter|boxShadow):\s*['`"]?[\d-][^,}]*\}\s*(?:,|\])\s*,?\s*\{\s*duration/);
     expect(e).not.toMatch(/mix-blend-mode/);
   });
-  it('the old opening files are untouched by the lot (frozen)', () => {
-    expect(read('pack-opening.tsx')).not.toMatch(/v7|UPGRADE/);
+  it('the old opening component is gone; the panorama reveal keeps the old stage files it still uses', () => {
+    expect(() => read('pack-opening.tsx')).toThrow();
+    expect(read('pano-reveal.tsx')).toMatch(/cards-opening\.css/);
   });
 });
