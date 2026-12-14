@@ -178,6 +178,9 @@
 .p6-k { width: 28px; height: 28px; border-radius: 8px; background: var(--ux-surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ux-muted); flex: 0 0 auto; }
 .p6-kt { display: none; }
 @media (hover: none) { .p6-kd { display: none; } .p6-kt { display: inline; } }
+/* UX-1 A3: "Keyboard shortcuts" off, the chips read A to D as on a phone */
+html[data-kq-nokeys] .p6-kd { display: none; }
+html[data-kq-nokeys] .p6-kt { display: inline; }
 .p6-at { min-width: 0; }
 .p6-lab { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .p6-lab:empty { display: none; }

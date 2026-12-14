@@ -694,6 +694,8 @@ html.ux-create .ux-tabbar, html.ux-create .ux-foot,
   .ux-medals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (hover: none) { .ux-kbd { display: none !important; } }
+/* UX-1 A3: no "Enter" key hint while "Keyboard shortcuts" is off */
+html[data-kq-nokeys] .ux-kbd { display: none !important; }
 @media (pointer: coarse) {
   .ux-ib { width: 44px; height: 44px; }
   .ux-sbtn { width: 44px; height: 44px; }

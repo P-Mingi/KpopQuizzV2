@@ -7,6 +7,7 @@ import { CoverImg } from '@/components/ux-v1/cover-img';
 import { Icon } from '@/components/ux-v1/icon';
 import { UxIconButton } from '@/components/ux-v1/button';
 import { BT_STRINGS_EN } from '@/lib/growth/bt-strings';
+import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 import { comboLabel } from '@/lib/ux-v1/p6/points';
 import { isUxV12 } from '@/lib/ux-v12';
 
@@ -73,10 +74,11 @@ export function BtGame({ run, chip, intro, onTap, strings: s = BT_STRINGS_EN }: 
     im.src = cover;
   }, [cover, phase]);
 
-  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter.
+  // Keys 1-4 answer, Enter goes on (16.7). Buttons keep their own Enter. Nothing while "Keyboard shortcuts" is off (UX-1 A3).
+  useShortcuts();
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn()) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (phase === 'playing' && /^[1-4]$/.test(e.key)) { e.preventDefault(); run.pickAnswer(Number(e.key) - 1); return; }

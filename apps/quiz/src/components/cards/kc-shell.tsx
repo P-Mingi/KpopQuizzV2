@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 
 import { useMe } from '@/lib/auth/use-me';
 import { useKcPrefs } from '@/lib/cards/kc-prefs';
+import { useShortcuts } from '@/lib/keyboard-shortcuts';
 import { AD_PILL_CHIP, AD_PILL_CHIP_MS, AD_KEPT_CHIP } from '@/lib/cards/ads';
 import { walletView } from '@/lib/cards/economy';
 import { KC } from '@/lib/kpopcards/contract';
@@ -56,6 +57,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   const tab = tabOf(path);
   const me = useMe();
   const [prefs, setPrefs] = useKcPrefs();
+  const [keys, setKeys] = useShortcuts();
   const [open, setOpen] = useState<'bell' | 'profile' | 'wallet' | null>(null);
   // ADS-READY-1 (A02): the chip "50 from ads" under the shards pill for 4 seconds after a rewarded ad gave its shards (the lobby sends the event).
   const [adChip, setAdChip] = useState(false);
@@ -169,6 +171,8 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
                 ) : null}
                 <label className="srow"><span><b>Sound</b><small>Rip, flip and reveal sounds</small></span><input type="checkbox" className="switch" id="o-snd" checked={prefs.sound} onChange={(e) => { setPrefs({ sound: e.target.checked }); if (e.target.checked) previewTick(); }} /></label>
                 <label className="srow"><span><b>Vibration</b><small>On phones that support it</small></span><input type="checkbox" className="switch" id="o-hap" checked={prefs.vibration} onChange={(e) => setPrefs({ vibration: e.target.checked })} /></label>
+                {/* UX-1 A3 (prototype D): on by default; off, 1 to 4, Enter and F do nothing (voice control types digits) */}
+                <label className="srow"><span><b>Keyboard shortcuts (1 to 4, Enter, F)</b><small>Turn off if you use voice control.</small></span><input type="checkbox" className="switch" id="o-kbd" checked={keys} onChange={(e) => setKeys(e.target.checked)} /></label>
                 {signedIn ? (
                   <Link className="srow linkrow" href={kcPath.ranking}><span><b>Your profile and ranking</b><small>Showcase, badges, friends</small></span><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></Link>
                 ) : null}

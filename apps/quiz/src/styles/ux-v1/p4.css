@@ -165,6 +165,9 @@
 .p4-ans .p4-k { width: 28px; height: 28px; border-radius: 8px; background: var(--ux-surface); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ux-muted); flex: 0 0 auto; }
 .p4-ans .p4-k .p4-t { display: none; }
 @media (hover: none) { .p4-ans .p4-k .p4-d { display: none; } .p4-ans .p4-k .p4-t { display: inline; } }
+/* UX-1 A3: "Keyboard shortcuts" off, the chips read A to D as on a phone (lib/keyboard-shortcuts.ts) */
+html[data-kq-nokeys] .p4-ans .p4-k .p4-d { display: none; }
+html[data-kq-nokeys] .p4-ans .p4-k .p4-t { display: inline; }
 .p4-ans .p4-lab { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .p4-ans .p4-lab .ux-ico { width: 16px; height: 16px; }
 .p4-ans.is-ok { border-color: var(--ux-ok); background: var(--ux-ok-soft); animation: p4-okp .5s var(--ux-ease); }
@@ -187,6 +190,8 @@
 .p4-ians .p4-il .p4-k { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 12px; }
 .p4-ians .p4-il .p4-k .p4-t { display: none; }
 @media (hover: none) { .p4-ians .p4-il .p4-k .p4-d { display: none; } .p4-ians .p4-il .p4-k .p4-t { display: inline; } }
+html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-d { display: none; }
+html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-ians .p4-il .p4-lab { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .p4-ians.is-ok { border-color: var(--ux-ok); }
 .p4-ians.is-no { border-color: var(--ux-no); }
