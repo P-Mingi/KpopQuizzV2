@@ -5173,7 +5173,11 @@ blockquote.ped-body { border-left: 2.5px solid var(--verse-accent); padding-left
 .cf-answer.correct { border-color: var(--correct-border); background: var(--correct-bg); }
 .cf-radio { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #fff; padding: 0; transition: border-color 150ms ease, background 150ms ease; }
 .cf-answer.correct .cf-radio { background: var(--correct); border-color: var(--correct); }
-.cf-answer-input { flex: 1; min-width: 0; border: none; background: none; color: var(--txt1); font-size: 14px; padding: 8px 6px; }
+/* UX-1 Q11 (MO8): 16 px, so Safari iOS does not zoom the page when an answer field takes the focus. */
+.cf-answer-input { flex: 1; min-width: 0; border: none; background: none; color: var(--txt1); font-size: 16px; padding: 8px 6px; }
+
+/* UX-1 Q11: the /search field is type=search; the form draws its own 40 px clear button, so the native one stays hidden. */
+.kq-search-form input::-webkit-search-cancel-button, .kq-search-form input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 
 /* Owner / admin affordances on the quiz page. Subtle row, never the focal point. */
 .quiz-owner-actions { margin: 18px 0 4px; }
