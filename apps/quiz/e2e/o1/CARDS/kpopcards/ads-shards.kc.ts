@@ -168,7 +168,8 @@ for (const vp of VPS) {
       await open(page, 'kcshards=120&kckept=0&kcads=3', vp);
       await page.locator('#tile-ad .btn-ad').click();
       await page.getByTestId('cards-ad-intro-watch').click();
-      await expect(page.getByRole('status').filter({ hasText: 'No more ads today. Back after midnight, Paris time.' }).first()).toBeVisible({ timeout: 20_000 });
+      // UX-1 Q19 (prototype B, W7): a countdown to the reset of the ads, no time zone named
+      await expect(page.getByRole('status').filter({ hasText: /No more ads today\. New ads in (\d+ h( \d+ min)?|\d+ min)\./ }).first()).toBeVisible({ timeout: 20_000 });
       await expect(page.locator('#w-shards')).toHaveText('120');
       await expect(page.getByTestId('cards-ad-chip')).toHaveCount(0);
       await shot(page, 'A02-cap', vp);

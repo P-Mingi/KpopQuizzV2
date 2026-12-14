@@ -1439,3 +1439,11 @@ html[data-kc-in] .bvc .avatar.kc-ld-av .av{background:#EFEAE3;color:transparent}
 /* Inter is the site's face, but no KpopCards text uses it (the faces the Cards layout loads: DM Sans, Archivo, Martian Mono): only the skip link outside
    the Cards root asked for it, so the KpopCards pages downloaded it for that link. It takes the system face there. */
 .ux-app:has(.bvc) > .ux-skip{font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+/* UX-1 Q19 (prototype B, the pull history of the texts frame): on a phone the row is "when, best, Opened with shards" on one line and the count of new
+   cards under it at the right, as the prototype draws it. Mockup values kept against the kit (kpopcards.css:619, :621, :622: gap 4px 14px, padding
+   12px 16px, .when 118 px, .best 96 px); the desktop keeps the kit's columns (the prototype draws no desktop history). */
+@media (max-width:620px){
+  .bvc .hist li{gap:4px 12px;padding:12px 14px}
+  .bvc .hist .when{min-width:92px}
+  .bvc .hist .best{min-width:0}
+}

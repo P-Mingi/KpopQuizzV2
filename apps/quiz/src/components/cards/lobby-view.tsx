@@ -60,7 +60,8 @@ type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
  *  A win is a Kpopdle win (a quiz of the day is finished, never won). At most the width of "+1 pack each" (78.6 px at 12.5 px), or the heading wraps. */
 const QUIZ_ASIDE_DLE = 'Win: +1 pack';
 
-const SOURCE_LABEL: Record<string, string> = { stock: 'Pack', shards: 'Bought with shards', ad: 'Pack', bonus: 'Bonus pack', daily: 'Pack of the day', demo: 'Demo pack' };
+// UX-1 Q19 (prototype B, W5): a pack is opened with shards, never bought ("Packs are never sold").
+const SOURCE_LABEL: Record<string, string> = { stock: 'Pack', shards: 'Opened with shards', ad: 'Pack', bonus: 'Bonus pack', daily: 'Pack of the day', demo: 'Demo pack' };
 
 /** `dailyGuest`: the group of today's pack of the day (server data, the same for everyone), for the signed-out visitor who has no wallet to read it from. */
 export interface LobbyProps { ads: AdsContext; odds: CatalogOdds | null; dailyGuest?: { slug: string; name: string } | null }
@@ -138,7 +139,8 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       flyReward(document.getElementById(ad.flyTo), ad.flyAmount, adBtn.current);
       if (w?.adReward !== 'pack') window.dispatchEvent(new Event(AD_GRANTED_EVENT));
     } else if (r.reason === 'too_soon') toast(AD_TOAST_SOON);
-    else if (!r.replayed) toast(ad.toastCap);
+    // UX-1 Q19: the time left to the reset of the ads (Paris midnight, the server's day), said as a countdown that is right in every zone
+    else if (!r.replayed) toast(ad.toastCap((w ? Date.parse(w.midnightAt) : nextParisMidnight(Date.now())) - Date.now()));
     void c.refresh();
   };
 
