@@ -22,3 +22,5 @@ export const QotdNote = ON ? dynamic(() => import('./qotd-note').then((m) => m.Q
 export const QotdStatus = ON ? dynamic(() => import('./qotd-status').then((m) => m.QotdStatus)) : Off;
 export const ContinuePlaying = ON ? dynamic(() => import('./continue-playing').then((m) => m.ContinuePlaying)) : Off;
 export const BlindtestBand = ON ? dynamic(() => import('./blindtest-band').then((m) => m.BlindtestBand)) : Off;
+export const HomeStatus = ON ? dynamic(() => import('./home-status').then((m) => m.HomeStatus)) : Off;
+export const LocalDate = ON ? dynamic(() => import('./home-status').then((m) => m.LocalDate)) : Off;

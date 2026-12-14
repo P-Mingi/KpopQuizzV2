@@ -1,0 +1,81 @@
+/* UX-2: the new kpopquiz.org home (mockup validated by the owner on 2026-12-14, FINAL-accueil.html, section 4 "Specification").
+   Imported by app/(site)/page.tsx alone, like home-surprise.css: the UX sheet is linked by every page, so a rule added there would change
+   all of them. Every rule targets a .kqh-* class that only the kpop home renders. The values are the mockup's (getComputedStyle of the
+   frames); a value that differs from a kit token is noted at its line. Breakpoints: under 761 mobile, 761 to 1099 tablet, 1100 and up desktop. */
+
+/* ---------- new tokens (spec 4.1, prefix kq-) ---------- */
+html.ux-v1 {
+  --kq-cobalt: #2E3FCF; --kq-cobalt-soft: #EEF0FF; --kq-holo-ink: #5B3FB8;
+  --kq-tint-quiz: linear-gradient(100deg, #FFF3F7, #FBE4EC);
+  --kq-tint-song: linear-gradient(100deg, #F2F4FF, #E3E7FF);
+  --kq-tint-idol: linear-gradient(100deg, #FBF5FF, #EEF9F6 60%, #FFF1F8);
+  --kq-art-song: radial-gradient(120% 90% at 20% 10%, #4757E6, #2E3FCF 55%, #1C2899);
+  --kq-holo: linear-gradient(125deg, #FFD1E6 0%, #D9C8FF 22%, #BFF3E3 44%, #C6E6FF 62%, #FFD9EC 80%, #E5D4FF 100%);
+  --kq-band-idol: linear-gradient(180deg, #FF9CC8, #B9A2FF, #7FE3C6, #8CCBFF);
+  --kq-band-idol-h: linear-gradient(90deg, #FF9CC8, #B9A2FF, #7FE3C6, #8CCBFF);
+  --kq-scrim: linear-gradient(180deg, rgba(20, 10, 14, .10) 0%, rgba(20, 10, 14, 0) 35%, rgba(20, 10, 14, .78) 100%);
+  --kq-shadow-hero: 0 2px 4px rgba(31, 27, 23, .06), 0 14px 34px rgba(196, 53, 101, .16);
+  --kq-shadow-row: 0 1px 0 rgba(31, 27, 23, .06), 0 10px 24px -18px rgba(31, 27, 23, .5);
+  --kq-shadow-cta: 0 6px 16px rgba(209, 58, 110, .32), inset 0 -3px 0 rgba(0, 0, 0, .12);
+  --kq-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --kq-grain-op: .22;
+}
+html.ux-v1.dark, .ux-theme-dark {
+  --kq-cobalt: #8C98FF; --kq-cobalt-soft: #1E2240; --kq-holo-ink: #C9B8FF;
+  --kq-tint-quiz: linear-gradient(100deg, #36202B, #2B1D25);
+  --kq-tint-song: linear-gradient(100deg, #1D2140, #1A1E33);
+  --kq-tint-idol: linear-gradient(100deg, #2A2140, #1F2A2A 60%, #2E1F2A);
+  --kq-grain-op: .14;
+}
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) {
+    --kq-cobalt: #8C98FF; --kq-cobalt-soft: #1E2240; --kq-holo-ink: #C9B8FF;
+    --kq-tint-quiz: linear-gradient(100deg, #36202B, #2B1D25);
+    --kq-tint-song: linear-gradient(100deg, #1D2140, #1A1E33);
+    --kq-tint-idol: linear-gradient(100deg, #2A2140, #1F2A2A 60%, #2E1F2A);
+    --kq-grain-op: .14;
+  }
+}
+
+/* ---------- the page frame: gutters 16 (390) and 24 (768), 40 px above the title on desktop (spec 4.3, 4.4 A) ---------- */
+html.ux-v1 .kqh-home.ux-pg { padding-top: 16px; }
+@media (max-width: 760px) { html.ux-v1 .kqh-home.ux-wrap { padding-inline: 16px; } }
+@media (min-width: 761px) and (max-width: 1099px) { html.ux-v1 .kqh-home.ux-wrap { padding-inline: 24px; } }
+@media (min-width: 761px) { html.ux-v1 .kqh-home.ux-pg { padding-top: 40px; } }
+/* Without the chip the quiz of the day card shows on a phone again until the Today block replaces it (commit 2). */
+@media (max-width: 760px) { html.ux-v1 .p1-home.kqh-home .p1-qotd { display: flex; } }
+
+/* ---------- A. header and title (spec 4.4 A and 4.5 first screen) ---------- */
+html.ux-v1 .kqh-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin: 0; text-align: left; }
+html.ux-v1 .kqh-hero-t { min-width: 0; }
+html.ux-v1 .kqh-eye { display: none; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ux-muted); }
+html.ux-v1 .kqh-eye i { width: 6px; height: 6px; border-radius: 50%; background: var(--ux-pink-fill); display: inline-block; }
+html.ux-v1 .kqh-hero h1 { margin: 0; font-size: clamp(32px, 6vw, 48px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+html.ux-v1 .kqh-hero h1 em { font-style: normal; color: var(--ux-pink-ink); white-space: nowrap; padding: 0; }
+html.ux-v1 .kqh-sub { margin: 8px 0 0; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--ux-muted); max-width: none; }
+html.ux-v1 .kqh-sub-d { display: none; }
+html.ux-v1 .kqh-status { display: none; }
+@media (min-width: 761px) {
+  html.ux-v1 .kqh-eye { display: flex; }
+  html.ux-v1 .kqh-hero h1 { margin: 10px 0; line-height: 1.05; }
+  html.ux-v1 .kqh-sub { margin: 0; font-size: 18px; max-width: 620px; }
+  html.ux-v1 .kqh-sub-m { display: none; }
+  html.ux-v1 .kqh-sub-d { display: inline; }
+  html.ux-v1 .kqh-status { display: grid; gap: 10px; justify-items: end; flex: none; }
+}
+@media (min-width: 1100px) { html.ux-v1 .kqh-hero h1 { letter-spacing: -0.03em; } }
+/* Streak pill (.streak.big): the mockup's white pill; active = the kit's theme band. */
+html.ux-v1 .kqh-streak { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ux-edge); background: var(--ux-raised); color: var(--ux-ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+html.ux-v1 .kqh-streak .ux-ico { width: 14px; height: 14px; color: var(--ux-acc-coral); }
+html.ux-v1 .kqh-streak.is-on { background: var(--ux-theme-band); border-color: #F3CDB8; color: var(--ux-acc-coral); }
+html.ux-v1.dark .kqh-streak.is-on, html.ux-v1 .ux-theme-dark .kqh-streak.is-on { border-color: var(--ux-edge); }
+html.ux-v1 .kqh-prog { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--ux-ink); white-space: nowrap; }
+html.ux-v1 .kqh-dots { display: flex; gap: 4px; }
+html.ux-v1 .kqh-dots i { width: 32px; height: 7px; border-radius: 999px; background: var(--ux-edge); }
+html.ux-v1 .kqh-dots i.is-on { background: var(--ux-pink-fill); }
+html.ux-v1 .kqh-reset { font-size: 14px; line-height: 1.45; color: var(--ux-muted); }
+html.ux-v1 .kqh-reset b { color: var(--ux-ink); font-weight: 700; display: inline-block; min-width: 8ch; font-variant-numeric: tabular-nums; }
+/* The Surprise me block keeps its place under the header until commit 4 moves it under Trending (its negative top margin was made for the old header). */
+html.ux-v1 .kqh-hero + .kpop-h2-surprise { margin-top: 24px; }
+/* A phone always breaks the title after "Play today's": a fallback font that fits it on one line before Inter loads would add a line (a 35 px shift) when the web font swaps in. */
+@media (max-width: 760px) { html.ux-v1 .kqh-hero h1 em { display: block; } }

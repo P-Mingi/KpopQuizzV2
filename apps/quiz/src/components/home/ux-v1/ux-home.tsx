@@ -17,6 +17,7 @@ import { RenderHealth, settleRender } from '@/lib/ux-v1/p1/render-health';
 
 import { CommunityRows } from './community-rows';
 import { GroupsRail } from './groups-rail';
+import { KpopHomeHeader } from './home-header-kpop';
 import { BlindtestBand, ContinuePlaying, HomeHeader } from './islands';
 import { QotdRow } from './qotd-row';
 import { BestRows, NewRows } from './quiz-rows';
@@ -77,13 +78,19 @@ export async function UxHome({ head, afterHeader, foot }: {
   );
 
   return (
-    <UxPage width="wide" className="p1-home">
+    <UxPage width="wide" className={IS_KPOP ? 'p1-home kqh-home' : 'p1-home'}>
       {head}
-      {/* Live ticker: the live component, imported as is (its two endpoints). The
-          slot keeps its height so the page does not jump when it fills in. */}
-      <div className="p1-ticker"><ActivityTicker /></div>
-
-      <HomeHeader {...(qotd ? { daily: { slug: qotd.slug, title: qotd.title } } : {})} />
+      {/* UX-2 section A (kpopquiz.org): the live ticker (HE11) leaves the home, and the header is the new one (home-header-kpop.tsx). OtakuQuiz keeps both as they were. */}
+      {IS_KPOP ? (
+        <KpopHomeHeader total={(qotd ? 1 : 0) + (SITE.features.dailyBlindTest ? 1 : 0) + (kpopdle ? 1 : 0)} />
+      ) : (
+        <>
+          {/* Live ticker: the live component, imported as is (its two endpoints). The
+              slot keeps its height so the page does not jump when it fills in. */}
+          <div className="p1-ticker"><ActivityTicker /></div>
+          <HomeHeader {...(qotd ? { daily: { slug: qotd.slug, title: qotd.title } } : {})} />
+        </>
+      )}
 
       {/* The quiz of the day. With an afterHeader block, the two share this one place of the tree (a fragment). */}
       {/* Owner, 2026-11-09: Surprise me first, then the quiz of the day, on both sites (the kpop-first order of audit 01 P0-2 is

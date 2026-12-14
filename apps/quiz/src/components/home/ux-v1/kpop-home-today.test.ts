@@ -19,7 +19,7 @@ describe('1 and 2. the quiz of the day and the Kpopdle card side by side, a gap 
     anime.mockReset();
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
     vi.doMock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => h('div', { className: 'p1-cont' }), BlindtestBand: () => null, QotdNote: () => null }));
+    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => h('div', { className: 'p1-cont' }), BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null }));
     vi.doMock('@/components/home/ux-v1/qotd-row', () => ({ QotdRow: () => h('section', { className: 'p1-qotd' }) }));
     vi.doMock('@/lib/ux-v1/p1/kpopdle-home', () => ({ loadKpopdleHome: async () => (kd.on ? h('section', { className: 'p1-kd' }) : null) }));
     vi.doMock('@/lib/ux-v1/p1/anime-daily-home', () => ({ loadAnimeDailyHome: async () => { anime(); return null; } }));

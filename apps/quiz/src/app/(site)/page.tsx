@@ -29,6 +29,7 @@ import { cardAnchorOf } from '@/lib/seo/card-title';
 
 // Imported here, not added to the UX sheet: every page links that one sheet, and this block belongs to this page (CR-015).
 import '@/styles/kpop/home-surprise.css';
+import '@/styles/kpop/home-ux2.css';
 
 import type { Metadata } from 'next';
 
