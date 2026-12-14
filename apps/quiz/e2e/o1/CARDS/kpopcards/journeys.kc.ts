@@ -38,8 +38,9 @@ test('UX-1 Q4: on a phone, the bar above the tabs takes up "Open a pack" once th
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page);
   await expect(page.locator('#open-sticky')).toBeHidden();
-  await page.locator('#t-shelf').scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 500);
+  // the stage button goes under the header (64 px): its bottom 20 px above the top of the screen
+  const btn = await page.locator('#open-btn').boundingBox();
+  await page.mouse.wheel(0, Math.ceil((btn?.y ?? 0) + (btn?.height ?? 0)) + 20);
   await expect(page.locator('#open-sticky')).toBeVisible();
   const bar = await page.locator('#open-sticky').boundingBox();
   const tabs = await page.locator('.bottomnav').boundingBox();
