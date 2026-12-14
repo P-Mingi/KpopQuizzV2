@@ -60,7 +60,8 @@
       "UXD",
       "UXB",
       "UXA",
-      "UXC"
+      "UXC",
+      "UXH"
     ]
   },
   "ORCH": [
@@ -673,5 +674,15 @@
     "docs/seo/TARGETS.md",
     "docs/ux/**",
     "docs/pending-migrations/UX-1-*"
+  ],
+  "UXH": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-2/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/scripts/ux-2/**"
   ]
 }
