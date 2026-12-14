@@ -49,7 +49,8 @@ function columns(showFandoms: boolean): FooterCol[] {
     { title: 'Play', links: [
       // main (SEO Mission 2 A): /kpop-games, the page of every game of kpopquiz.org.
       ...link('K-pop games', '/kpop-games', KPOP),
-      ...link('Daily quiz', '/daily', F.dailyQuiz),
+      // UX-1 T7 (prototype C): /daily is the page "Today" on kpopquiz.org; the other builds keep their word.
+      ...link(KPOP ? 'Today' : 'Daily quiz', '/daily', F.dailyQuiz),
       ...link('Blindtest', '/blindtest', F.blindTest),
       ...link('Ranked', '/blindtest/ranked', F.ranked),
       ...link('All quizzes', '/quizzes', F.quizzes),

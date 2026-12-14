@@ -149,3 +149,41 @@ html.ux-v1 .kqc-youmore { display: none; }
   html.ux-v1 .kqc-youmore { display: block; margin: 8px 0 4px; }
 }
 html.ux-v1 .kq-c .kqc-av.kqc-av-pink { background: var(--c-pink-soft); color: var(--c-pink); }
+
+/* ---------- T7: /daily, the page "Today" (the Today block, the change note, the last 7 days table) ---------- */
+html.ux-v1 .kq-c .kqc-crumb { gap: .3em; font-size: 13.5px; color: var(--c-muted); margin: 4px 0 10px; }
+html.ux-v1 .kq-c .ux-ph .kqc-eyebrow { font-size: 13.5px; font-weight: 700; color: var(--c-pink); margin: 0 0 2px; line-height: normal; max-width: none; }
+html.ux-v1 .kq-c.kqc-daily .ux-ph h1 { margin: 2px 0 12px; }
+/* On a phone the page takes the prototype's frame (.scr: 16 px sides, 10 px top) and its 26 px 800 H1, wrapped as the prototype wraps it.
+   Kept against the kit: --ux-gut 20px (a0.css:121) and the page top 28px (a0.css:697); the H1 is not balanced (a0.css:137 balances every H1). */
+@media (max-width: 640px) {
+  html.ux-v1 .kq-c.kqc-daily { --ux-gut: 16px; padding-top: 10px; }
+  html.ux-v1 .kq-c.kqc-daily .ux-ph h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; text-wrap: wrap; }
+}
+html.ux-v1 .kq-c .ux-ph .kqc-ans { font-size: 15px; line-height: 1.6; color: var(--c-ink-2); margin: 4px 0 0; max-width: none; }
+
+/* The block: 20 px card, a header line (Today, the countdown), three 64 px rows with a 32 px icon, a 16 px title and a 13 px status. */
+html.ux-v1 .kq-c .kqc-today { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 20px; padding: 4px 14px 2px; margin-top: 18px; }
+html.ux-v1 .kq-c .kqc-today-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0 8px; }
+html.ux-v1 .kq-c .kqc-today-h h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; line-height: normal; color: var(--c-ink); }
+html.ux-v1 .kq-c .kqc-cd { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--c-muted); white-space: nowrap; }
+html.ux-v1 .kq-c .kqc-trow { display: flex; align-items: center; gap: 12px; height: 64px; border-top: 1px solid var(--c-line); }
+html.ux-v1 .kq-c .kqc-tic { width: 32px; height: 32px; border-radius: 10px; background: var(--c-pink-soft); color: var(--c-pink); display: grid; place-items: center; flex: none; }
+html.ux-v1 .kq-c .kqc-tt { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--c-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ux-v1 .kq-c .kqc-ts { display: block; font-size: 13px; line-height: 1.35; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ux-v1 .kq-c .kqc-bv { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; }
+html.ux-v1 .kq-c .kqc-tst { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--c-muted); white-space: nowrap; }
+html.ux-v1 .kq-c .kqc-tst.kqc-done { color: var(--c-pink); font-weight: 600; }
+html.ux-v1 .kq-c .kqc-trow.is-done .kqc-tt { color: var(--c-muted); }
+html.ux-v1 .kq-c a.kqc-trow:hover .kqc-tt { color: var(--c-pink); }
+html.ux-v1 .kq-c .kqc-utc { font-size: 13px; color: var(--c-muted); margin-top: 8px; }
+
+/* The last 7 days: a two-column table (Day, Quiz), dates in UTC, the quiz titles in pink. */
+html.ux-v1 .kq-c .kqc-mini-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+html.ux-v1 .kq-c .kqc-mini-tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--c-muted); padding: 6px 0; border-bottom: 1px solid var(--c-line-2); }
+html.ux-v1 .kq-c .kqc-mini-tbl td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+html.ux-v1 .kq-c .kqc-mini-tbl td:first-child { white-space: nowrap; color: var(--c-muted); }
+html.ux-v1 .kq-c .kqc-mini-tbl a { color: var(--c-pink); font-weight: 600; }
+html.ux-v1 .kq-c .kqc-mini-tbl a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.ux-v1 .kq-c .kqc-more { margin-top: 24px; }
+html.ux-v1 .kq-c .kqc-more a:hover { color: var(--c-pink); }
