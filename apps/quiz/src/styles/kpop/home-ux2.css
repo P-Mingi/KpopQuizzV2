@@ -415,3 +415,13 @@ html.ux-v1 .kqh-fb .kqh-fbm { position: absolute; right: 10px; top: 10px; width:
   html.ux-v1 .kqh-fb .ux-fbn { left: 18px; bottom: 16px; font-size: 30px; }
   html.ux-v1 .kqh-fb .kqh-fbm { right: 16px; top: 16px; width: 56px; height: 56px; }
 }
+
+/* All time best: the first four cards from 1100 px (the six are all in the HTML and on a phone or tablet rail) */
+@media (min-width: 1100px) {
+  html.ux-v1 .kqh-best { display: block; }
+  html.ux-v1 .kqh-best .kqh-th { display: flex; align-items: center; justify-content: space-between; }
+  html.ux-v1 .kqh-best .kqh-th h2 { margin-bottom: 0; }
+  html.ux-v1 .kqh-best .kqh-tall { margin: 0; }
+  html.ux-v1 .kqh-best .ux-qgrid > .ux-qcard:nth-child(n+5) { display: none; }
+  html.ux-v1 .kqh-best .ux-qf { padding-top: 4px; }
+}

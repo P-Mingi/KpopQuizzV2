@@ -150,7 +150,33 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
         </section>
       ) : null}
 
-      {lists.best.length > 0 || lists.fresh.length > 0 ? (
+      {/* UX-2 section "All time best" (kpopquiz.org): its own section after Trending, the same card (UxQuizCard) on the same rail, no rank, six on a phone,
+          the first four from 1100 px. New quizzes stays where it was (its own two-column row comes with section G). OtakuQuiz keeps the two-column row. */}
+      {IS_KPOP ? (
+        <>
+          {lists.best.length > 0 ? (
+            <section className="ux-sec ux-sec-lg p1-trend-sec kqh-trend kqh-best" aria-labelledby="p1-best-h">
+              <div className="kqh-th">
+                <h2 id="p1-best-h"><Icon name="trophy" className="ux-si" />All time best</h2>
+                <Link className="kqh-tall" href="/most-liked">Most liked</Link>
+              </div>
+              <div className="p1-trend">
+                <UxQuizGrid>
+                  {lists.best.map((q) => <UxQuizCard key={q.id} quiz={q} groupTag />)}
+                </UxQuizGrid>
+              </div>
+            </section>
+          ) : null}
+          {lists.fresh.length > 0 ? (
+            <section className="ux-sec ux-sec-lg p1-two" aria-label="New quizzes">
+              <div>
+                <SectionHeader id="p1-new-h" icon="star" title="New quizzes" action={{ href: '/new', label: 'See all new' }} />
+                <NewRows quizzes={lists.fresh} now={now} />
+              </div>
+            </section>
+          ) : null}
+        </>
+      ) : lists.best.length > 0 || lists.fresh.length > 0 ? (
         <section className="ux-sec ux-sec-lg p1-two" aria-label="All time best and new quizzes">
           {lists.best.length > 0 ? (
             <div>
