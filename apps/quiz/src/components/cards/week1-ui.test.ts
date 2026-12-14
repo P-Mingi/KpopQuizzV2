@@ -69,7 +69,9 @@ describe('point 2: the bonus pack', () => {
 describe('points 1, 5, 6, 9: lobby texts', () => {
   it('the guest main button offers a free pack when the demo is on, and no banned text remains', () => {
     const html = lobbyHtml();
-    expect(text(html)).toContain('Open a free pack, no account needed');
+    // UX-1 Q4: the one button of the guest card says "Open my free pack" (it said "Open a free pack, no account needed").
+    expect(text(html)).toContain('Open my free pack');
+    expect(text(html)).toContain('No account needed.');
     expect(text(html)).toContain('KpopCards is for players aged 15 and up.');
     expect(text(html)).not.toMatch(FAN);
   });

@@ -948,7 +948,7 @@ export class Engine {
       this.fade(this.n.tint, 0, 360); this.fade(this.n.dim, 0, 360); if (ri === 4) this.fade(this.n.rays, 0, 420);
       if (ri === 4) this.dimChrome(1, 300);
       if (!vx && !vy) { vx = 1700; vy = -260; }
-      // Standard to Era copies that the server turned into shards break; a Gold or Full Art copy NEVER breaks (it leaves whole and its shards arrive); a spare that stays in the binder just leaves.
+      // Standard to Era copies that the server turned into shards break; a Gold or Full Art copy NEVER breaks (it leaves whole and its shards arrive); a duplicate that stays in the binder just leaves.
       const fate = this.o.demo ? 'new' : copyFate(c);
       const conv = fate === 'shatter';
       if (conv) this.shatter(rc, c, vx, vy); else this.fling(rc, vx, vy);
@@ -1117,12 +1117,12 @@ export class Engine {
       const p = geo.pos[k]!;
       const b = el('button', 'sc');
       (b as HTMLButtonElement).type = 'button';
-      b.setAttribute('aria-label', `${c.card.name}${c.group ? `, ${c.group}` : ''}, ${LABEL[c.r]}${this.o.demo ? '' : c.isNew ? ', new' : ', copy'}`);
+      b.setAttribute('aria-label', `${c.card.name}${c.group ? `, ${c.group}` : ''}, ${LABEL[c.r]}${this.o.demo ? '' : c.isNew ? ', new' : ', duplicate'}`);
       b.style.width = `${geo.w}px`; b.style.zIndex = String(p.z);
       if (k === bestPos) b.classList.add('v7-sc-best');
       b.style.setProperty('--sg', GLOW[c.r]);
       const chip = chipText(c);
-      b.innerHTML = `<i class="v7-sc-glow"></i>${cardHTML(c.card)}${this.o.demo ? '' : `<span class="v7-chip v7-${chip.cls}">${chip.text}</span>`}`;
+      b.innerHTML = `<i class="v7-sc-glow"></i>${cardHTML(c.card)}${this.o.demo ? '' : `<span class="v7-chip v7-${chip.cls}">${chip.text.replace(/^(x\d+) (.+)$/, '<span><span class="v7-chip-n">$1 </span>$2</span>')}</span>`}`;
       b.addEventListener('click', () => { if (this.G.phase === 'summary' && !this.o.demo) this.o.onCard(c); });
       sum.appendChild(b);
       const end = `translate3d(${p.x - geo.w / 2}px,${p.y - geo.h / 2}px,0) rotate(${p.rot}deg) scale(${p.s})`;
@@ -1327,7 +1327,7 @@ export class Engine {
       const p = geo.pos[pos]!;
       const b = el('button', 'mc');
       (b as HTMLButtonElement).type = 'button';
-      b.setAttribute('aria-label', `${o.c.card.name}, ${LABEL[o.c.r]}${this.o.demo ? '' : o.c.isNew ? ', new' : ', copy'}`);
+      b.setAttribute('aria-label', `${o.c.card.name}, ${LABEL[o.c.r]}${this.o.demo ? '' : o.c.isNew ? ', new' : ', duplicate'}`);
       b.style.setProperty('--hc', GLOW[o.c.r]);
       const tag = o.c.isNew ? 'NEW' : o.c.converted ? `+${o.c.shards}` : o.c.copy > 1 ? `x${o.c.copy}` : 'x2';
       b.innerHTML = `<i class="v7-mc-glow"></i><div class="v7-mc-in" style="transform:rotateY(180deg)"><div class="v7-side v7-front">${cardHTML(o.c.card)}</div><div class="v7-side v7-back">${backHTML()}</div></div><span class="v7-mc-tag ${o.c.isNew ? 'v7-new' : 'v7-dup'}">${tag}</span>`;

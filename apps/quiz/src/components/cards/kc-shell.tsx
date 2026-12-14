@@ -52,7 +52,7 @@ export function tabOf(path: string): TabId | null {
 // on the other sites: the button holds the rabbit and the KPOPCARDS wordmark. The model is read on the server (the layout); with none the bar keeps the
 // plain brand link to the lobby, which the Lobby tab and the phone tab bar reach anyway.
 export function KcShell({ children, switcher = null }: { children: React.ReactNode; switcher?: SiteSwitchModel | null }): React.ReactElement {
-  const { status, lobby: w, newSet, refresh, toast } = useCards();
+  const { status, lobby: w, newSet, refresh, toast, demo } = useCards();
   const path = usePathname() ?? '';
   const tab = tabOf(path);
   const me = useMe();
@@ -96,6 +96,9 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   const badges: Partial<Record<TabId, number>> = { collection: Math.max(newSet.size, w?.newCards ?? 0), missions: w?.claimable ?? 0 };
   const toggle = useCallback((which: 'bell' | 'profile' | 'wallet') => setOpen((o) => (o === which ? null : which)), []);
   const signedIn = status === 'ready' && !!w;
+  // UX-1 T4: before the wallet is read, the bar holds the pills of both cases with grey bars for the numbers; the CSS keeps the one the head hint
+  // (html[data-kc-in]) points to, so nothing in the bar moves when the answer comes.
+  const loading = status === 'loading';
   // CARDS-UPGRADE-1 (NET_CARDS_RHYTHM): the browser's zone goes to the server once per visit, so the days of the rhythm are the player's own.
   useZonePost(signedIn, () => { void refresh(); });
   // NET_CARDS_INVITES: a friendship a visitor left waiting on an invite page is made once they are signed in (the sign-in button), or asked for once
@@ -117,7 +120,7 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
     <>
       <header className="top" ref={bar}>
         <div className="wrap">
-          {switcher ? <SiteSwitch model={switcher} brand={<span className="brand kc kc-brand">{brandMark}</span>} /> : (
+          {switcher ? <SiteSwitch model={switcher} label="KpopCards, switch site" brand={<span className="brand kc kc-brand">{brandMark}</span>} /> : (
             <Link className="brand kc" href={kcPath.lobby} aria-label="KpopCards lobby">{brandMark}</Link>
           )}
           <nav className="tabs" aria-label="KpopCards">
@@ -126,24 +129,32 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
             ))}
           </nav>
           <div className="wallet">
-            {status === 'guest' ? (
-              // A visitor has no wallet: the two pills are drawn empty (no number that would be invented), the bell has nothing new.
+            {(status === 'guest' || loading) && demo ? (
+              // UX-1 Q3 (HE9): a visitor has no wallet, so no empty pills with a dash: one pill says what they can do now and leads to the guest card of the lobby.
+              <Link className={`pill pill-free${loading ? ' kc-ld-out' : ''}`} id="pill-free" href={`${kcPath.lobby}#guest`}><Ico name="pack" /><b>1 free pack</b></Link>
+            ) : null}
+            {loading ? (
               <>
-                <span className="pill" id="pill-packs" title="Free packs waiting"><Ico name="pack" /><span className="num"><b id="w-packs">-</b>/{KC.STACK_CAP}</span><span className="lbl">packs</span></span>
-                <span className="pill" id="pill-shards" title="Shards"><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-R" /></svg><b id="w-shards" className="num"><i className="dash">-</i></b><span className="lbl">shards</span></span>
+                <span className="pill sk-packs kc-ld-in" aria-hidden="true"><Ico name="pack" /><span className="slot"><i className="sk" /></span><span className="lbl">packs</span></span>
+                <span className="walletwrap kc-ld-in" aria-hidden="true">
+                  <span className="pill pill-merged"><Ico name="pack" /><span className="slot"><i className="sk" /></span><span className="sep">·</span><svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg><span className="slot"><i className="sk" /></span></span>
+                  <span className="pill sk-shards"><svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg><span className="slot"><i className="sk" /></span><span className="lbl">shards</span></span>
+                </span>
               </>
             ) : null}
             {signedIn && w ? (
               <>
                 <span className="pill" id="pill-packs" title="Free packs waiting"><Ico name="pack" /><span className="num"><b id="w-packs">{w.stock}</b>/{w.cap}</span><span className="lbl">packs</span></span>
                 <div className="setwrap walletwrap">
+                  {/* UX-1 Q3: up to 480 px the packs and the shards are one pill, "3/5 · 120", that opens the wallet (the CSS shows it there and hides the two others). */}
+                  <button type="button" className="pill pillbtn pill-merged" id="pill-merged" aria-label={`${w.stock} of ${w.cap} packs ready, ${fmtN(w.shards)} shards. ${open === 'wallet' ? 'Wallet open.' : 'Open the wallet.'}`} aria-expanded={open === 'wallet'} aria-controls="wallet-pop" aria-haspopup="dialog" onClick={() => toggle('wallet')}><Ico name="pack" /><span className="slot"><b className="num">{w.stock}/{w.cap}</b></span><span className="sep" aria-hidden="true">·</span><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-R" /></svg><span className="slot"><b className="num">{fmtN(w.shards)}</b></span></button>
                   <button type="button" className="pill pillbtn" id="pill-shards" title="Shards" aria-label={`Shards ${w.shards}, ${open === 'wallet' ? 'wallet open' : 'open the wallet'}`} aria-expanded={open === 'wallet'} aria-controls="wallet-pop" aria-haspopup="dialog" onClick={() => toggle('wallet')}><svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#bvc-g-R" /></svg><b id="w-shards" className="num">{w.shards}</b><span className="lbl">shards</span></button>
                   {adChip ? <span className="pillchip" role="status" data-testid="cards-ad-chip">{AD_PILL_CHIP}</span> : null}
-                  {open === 'wallet' ? <WalletPop shards={w.shards} kept={w.shardsKept ?? 0} adsEnabled={w.adsEnabled && w.adReward !== 'pack'} adsCap={w.adsCap ?? KC.ADS_PER_DAY} onClose={() => setOpen(null)} /> : null}
+                  {open === 'wallet' ? <WalletPop stock={w.stock} cap={w.cap} shards={w.shards} kept={w.shardsKept ?? 0} adsEnabled={w.adsEnabled && w.adReward !== 'pack'} adsCap={w.adsCap ?? KC.ADS_PER_DAY} onClose={() => setOpen(null)} /> : null}
                 </div>
               </>
             ) : null}
-            {signedIn || status === 'guest' ? (
+            {signedIn || status === 'guest' || loading ? (
               <div className="setwrap">
                 <button className="iconbtn" id="bell-btn" type="button" aria-label="Notifications" aria-expanded={open === 'bell'} aria-controls="bell-pop" onClick={() => toggle('bell')}>
                   <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
@@ -158,8 +169,9 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
               </div>
             ) : null}
             <div className="setwrap">
-              <button className="avatar" id="set-btn" type="button" aria-label="Your profile, sound and vibration" aria-expanded={open === 'profile'} aria-controls="set-pop" onClick={() => toggle('profile')}>
-                <span className="av">{initial}</span>{signedIn ? <span className="lv" id="lv-chip">Lv {lv.level}</span> : status === 'guest' ? <span className="lv" id="lv-chip">Lv <i className="dash">-</i></span> : null}
+              {/* UX-1 Q3 (HE9): a visitor has no level, so no "Lv -" chip: the avatar is the round button of the prototype. */}
+              <button className={`avatar${signedIn ? '' : loading ? ' kc-ld-av' : ' solo'}`} id="set-btn" type="button" aria-label="Your profile, sound and vibration" aria-expanded={open === 'profile'} aria-controls="set-pop" onClick={() => toggle('profile')}>
+                <span className="av">{initial}</span>{signedIn ? <span className="lv" id="lv-chip">Lv {lv.level}</span> : loading ? <span className="lv kc-ld-in" aria-hidden="true"><i className="sk" /></span> : null}
               </button>
               <div className="setpop" id="set-pop" hidden={open !== 'profile'}>
                 {signedIn ? (
@@ -192,6 +204,14 @@ export function KcShell({ children, switcher = null }: { children: React.ReactNo
   );
 }
 
+const fmtN = (n: number): string => n.toLocaleString('en-US');
+
+/** The wallet pill the player sees: the merged one up to 480 px, the shards pill above (UX-1 Q3). */
+function walletPill(): HTMLElement | null {
+  const m = document.getElementById('pill-merged');
+  return m && m.getClientRects().length > 0 ? m : document.getElementById('pill-shards');
+}
+
 /** The event the lobby sends when a rewarded ad gave its shards: the bar shows the chip "50 from ads" under the shards pill for a few seconds. */
 export const AD_GRANTED_EVENT = 'kc:ad-granted';
 
@@ -199,7 +219,7 @@ export const AD_GRANTED_EVENT = 'kc:ad-granted';
  * A03, the shard wallet: a popover under the shards pill on a desktop, a sheet from the bottom edge on a phone (the same element, the sheet is CSS). Free shards
  * and kept shards, where shards come from and where they go. It closes on Escape, on an outside tap and on a route change (the shell does that).
  */
-function WalletPop({ shards, kept, adsEnabled, adsCap, onClose }: { shards: number; kept: number; adsEnabled: boolean; adsCap: number; onClose: () => void }): React.ReactElement {
+function WalletPop({ stock, cap, shards, kept, adsEnabled, adsCap, onClose }: { stock: number; cap: number; shards: number; kept: number; adsEnabled: boolean; adsCap: number; onClose: () => void }): React.ReactElement {
   const v = walletView({ shards, shardsKept: kept, adsEnabled, adsCap });
   const box = useRef<HTMLDivElement>(null);
   // The focus moves into the wallet when it opens, and back to the pill on Escape.
@@ -209,8 +229,10 @@ function WalletPop({ shards, kept, adsEnabled, adsCap, onClose }: { shards: numb
   const body = (
     <>
       <div className="wallet-scrim" aria-hidden="true" onClick={onClose} />
-      <div className="walletpop" id="wallet-pop" role="dialog" aria-label="Shards" data-testid="cards-wallet" tabIndex={-1} ref={box} onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); document.getElementById('pill-shards')?.focus(); } }}>
+      <div className="walletpop" id="wallet-pop" role="dialog" aria-label="Shards" data-testid="cards-wallet" tabIndex={-1} ref={box} onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); walletPill()?.focus(); } }}>
         <h2 className="wp-h">Shards <span className="num" data-testid="cards-wallet-total">{v.total}</span></h2>
+        {/* UX-1 Q3: on a phone the one pill that opens the wallet also shows the packs, so the wallet says them too. */}
+        <p className="wp-packs" data-testid="cards-wallet-packs"><b className="num">{stock}</b> of {cap} packs ready</p>
         {v.rows.map((r) => (
           <div className={`wp-row ${r.kind}`} key={r.kind} data-testid={`cards-wallet-${r.kind}`}>
             <span className="wp-ico" aria-hidden="true">{r.kind === 'kept' ? <svg viewBox="0 0 24 24" className="ico"><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3" /></svg> : <svg className="gem" viewBox="0 0 24 24"><use href="#bvc-g-R" /></svg>}</span>
@@ -223,7 +245,7 @@ function WalletPop({ shards, kept, adsEnabled, adsCap, onClose }: { shards: numb
         <b className="wp-sub">Where they go</b>
         <ul>{v.goes.map((x) => <li key={x.a}><b>{x.a}</b>{x.b}</li>)}</ul>
         <div className="wp-links">
-          <Link href={kcPath.collection} onClick={onClose}>Recycle extras</Link>
+          <Link href={kcPath.collection} onClick={onClose}>Recycle duplicates</Link>
           <Link href={`${kcPath.collection}?show=want`} onClick={onClose}>Craft</Link>
         </div>
       </div>

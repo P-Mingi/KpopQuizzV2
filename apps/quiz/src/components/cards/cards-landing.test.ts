@@ -12,6 +12,7 @@ import { buildSlim } from '@/lib/cards/ui-model';
 import { KC } from '@/lib/kpopcards/contract';
 import { CARDS_H1, cardsStats, landingAnswer, oddsAnswer } from '@/lib/kpopcards/seo';
 import { atLeast } from '@/lib/stats/site-stats';
+import { KcStateHint } from './cards-landing';
 
 const slim = buildSlim(buildFixtureCatalog());
 const ctx = {
@@ -56,18 +57,25 @@ describe('/kpopcards server HTML (a guest, Googlebot)', () => {
     expect(answer).toContain(`every ${KC.PERIOD_MIN} minutes`);
     expect(answer).toContain(`${atLeast(stats.cards)} cards are in the packs`);
   });
-  it('the answer block is for the signed out: a signed-in player does not get it, and the server HTML hints the state before the first paint (owner request of 2026-11-25)', async () => {
+  it('UX-1 Q4 (P3 folded in): the answer block folds under "What is KpopCards?" for every visitor, whole in the server HTML; the state hint stays before the first paint', async () => {
     const guest = await landing();
-    expect(guest).toContain('id="kc-answer"');
-    expect(guest).toContain("document.documentElement.setAttribute('data-kc-in','1')");
-    expect(guest.indexOf('data-kc-in')).toBeLessThan(guest.indexOf('<header class="wrap kc-intro"'));
+    expect(guest).toMatch(/<details class="kc-about" id="kc-about"><summary>What is KpopCards\?<svg class="chev"[^>]*>.*?<\/svg><\/summary><p class="lede" id="kc-answer">/);
+    // UX-1 T4: the hint moved in front of the KpopCards bar (the layout writes KcStateHint before KcShell), so it is set before the bar is painted too
+    expect(guest).not.toContain('data-kc-in');
+    expect(renderToStaticMarkup(createElement(KcStateHint))).toBe(`<script>try{if(/(?:^|;\\s*)sb-[^=;]+-auth-token/.test(document.cookie))document.documentElement.setAttribute('data-kc-in','1')}catch(e){}</script>`);
+    const layout = readFileSync(join(__dirname, '../../app/sites/[site]/(hub)/kpopcards/layout.tsx'), 'utf8');
+    expect(layout.indexOf('<KcStateHint />')).toBeGreaterThan(0);
+    expect(layout.indexOf('<KcStateHint />')).toBeLessThan(layout.indexOf('<KcShell'));
+    // the line under the wordmark: the phrase of the H1, then the rest outside the H1
+    expect(guest).toContain('</small></h1><span class="kc-more">. <span class="nw">A pack every 10 min.</span></span>');
     const css = readFileSync(join(__dirname, '../../styles/cards/kpopcards.css'), 'utf8');
-    expect(css).toContain('html[data-kc-in] .bvc #kc-answer{display:none}');
+    expect(css).not.toContain('html[data-kc-in] .bvc #kc-answer{display:none}');
+    expect(css).toContain('.bvc .kc-sub::first-letter{text-transform:uppercase}');
     const was = ctx.status;
     ctx.status = 'ready';
     try {
       const player = await landing();
-      expect(player).not.toContain('id="kc-answer"');
+      expect(player).toContain('id="kc-answer"');
       expect(count(player, /<h1[ >]/g)).toBe(1);
       expect(player).toContain('Kpop<b>Cards</b>');
     } finally {
@@ -86,7 +94,9 @@ describe('/kpopcards server HTML (a guest, Googlebot)', () => {
     const html = await landing();
     expect(html).toContain('<h2 class="h1" id="t-lobby">Your packs</h2>');
     expect(html).toContain('id="guest"');
-    expect(html).toContain(`A free pack every ${KC.PERIOD_MIN} minutes`);
+    // UX-1 Q4: the rhythm is the subtitle of the H1 and the line under the guest card (the lede "A free pack every 10 minutes" went)
+    expect(html).toContain(`A pack every ${KC.PERIOD_MIN} min.`);
+    expect(html).toContain(`With an account: 1 new pack every ${KC.PERIOD_MIN} min, up to ${KC.STACK_CAP} waiting.`);
   });
   it('shows no idol photo above the fold: no image before the lobby, and no photo of a card face in the server text', async () => {
     const html = await landing();

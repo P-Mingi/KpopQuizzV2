@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { kcPath } from '@/lib/cards/kc-paths';
+import { ACCOUNT_LINE } from '@/lib/cards/glossary';
 import { weekOf } from '@/lib/cards/kc-views';
 import { isApiError } from '@/lib/kpopcards/contract';
 import { newKey } from '@/lib/kpopcards/registry';
@@ -64,7 +65,7 @@ export function MissionsView(): React.ReactElement {
     <div className="wrap page">
       <h1 className="h1" id="t-goals">Missions</h1>
       <p className="lede">Each set gives its reward once. The weekly list starts over every Monday, and missing a week costs nothing.</p>
-      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse account to see your missions.</p> : null}
+      {status === 'guest' ? <p className="page-note" role="status">Sign in to see your missions. {ACCOUNT_LINE}</p> : null}
       <div className="box week" id="week">
         <div className="week-head"><h2 className="h2"><Ico name="goals" />This week</h2><span>{week?.leftLabel ?? ''}</span></div>
         <WeekList week={week} />

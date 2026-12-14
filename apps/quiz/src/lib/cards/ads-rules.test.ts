@@ -19,7 +19,7 @@ import { SHARD_PACK_COST } from './rules';
 import { KC } from '@/lib/kpopcards/contract';
 
 import {
-  AD_BOX_LINE, AD_BOX_NONE, AD_COPY, adCopy, AD_BOX_SIGNED_OUT, AD_INTRO_BODY, AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_KEPT_CHIP, AD_KEPT_PACK_LINE, AD_PILL_CHIP, AD_TOAST_CAP, AD_TOAST_GRANTED, AD_TOAST_SOON, adLeftLine, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, ATTR_AGE_TREATMENT, createRewardController, isKnownMinor,
+  AD_BOX_LINE, AD_BOX_NONE, AD_COPY, adCopy, AD_BOX_SIGNED_OUT, AD_INTRO_BODY, AD_INTRO_ODDS_PATH, AD_INTRO_TITLE, AD_KEPT_CHIP, AD_KEPT_PACK_LINE, AD_PILL_CHIP, adBackIn, adToastCap, AD_TOAST_GRANTED, AD_TOAST_SOON, adLeftLine, AD_PROVIDER_PATH, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, adMinSeconds, adPersonalisation, adProviderOf, adsContext, ATTR_AGE_TREATMENT, createRewardController, isKnownMinor,
   scriptAttributes,
 } from './ads';
 
@@ -346,7 +346,10 @@ describe('R11 one ad gives 50 KEPT shards: never a pack, never free shards, up t
     expect(AD_PILL_CHIP).toBe('50 from ads');
     expect(AD_BOX_SIGNED_OUT).toBe('Watch an ad, get 50 shards. Sign in to watch.');
     expect(AD_BOX_NONE).toBe('No ads left today. More after midnight.');
-    expect(AD_TOAST_CAP).toBe('No more ads today. Back after midnight, Paris time.');
+    // UX-1 Q19 (prototype B, W7): a countdown to the reset instead of "Back after midnight, Paris time."
+    expect(adToastCap((5 * 60 + 12) * 60000)).toBe('No more ads today. New ads in 5 h 12 min.');
+    expect([adBackIn(12 * 60000), adBackIn(3 * 3600000), adBackIn(1), adBackIn(0), adBackIn((60 + 0.5) * 60000)]).toEqual(['New ads in 12 min', 'New ads in 3 h', 'New ads in 1 min', 'New ads in 1 min', 'New ads in 1 h 1 min']);
+    expect(adToastCap(3600000)).not.toMatch(/Paris|midnight/);
     expect(AD_TOAST_SOON).toBe("That ad ended too soon to count. Nothing was given.");
     expect(AD_KEPT_PACK_LINE).toBe('From shards that stay with you: these cards stay with you too.');
     expect([adLeftLine(2, 3), adLeftLine(1, 3), adLeftLine(0, 3)]).toEqual(['2 of 3 ads left today', 'Your last ad today', 'Your last ad today']);
@@ -382,7 +385,7 @@ describe('R11 one ad gives 50 KEPT shards: never a pack, never free shards, up t
     expect(craftView('C', 40, false, 0).reason).toBe('You need 60 more shards (100 in all).');
     const w = walletView({ shards: 50, shardsKept: 50, adsEnabled: true, adsCap: 3 });
     expect([w.free, w.kept, w.rows.map((r) => r.kind)]).toEqual([0, 50, ['kept']]);
-    expect(w.message).toBe('Your kept shards open packs. Recycle extras or finish missions to get free shards.');
+    expect(w.message).toBe('Your kept shards open packs. Recycle duplicates or finish missions to get free shards.');
     expect(w.goes.map((x) => x.a)).toEqual(['Open a pack', 'Craft a missing card']);
     expect(w.goes[1]!.b).toContain('free shards only');
   });
@@ -423,6 +426,7 @@ describe('R12 a rewarded ad delivers the reward its screens state: the texts fol
       const c = adCopy(m);
       expect(c.title).toBe('Watch an ad, get 50 shards');
       expect(c.toastGranted).toBe('+50 shards from the ad.');
+      expect(c.toastCap(5 * 3600000)).toBe('No more ads today. New ads in 5 h.');
       expect(c.tile).toEqual({ n: '+50', unit: 'shards' });
       expect([c.flyTo, c.flyAmount]).toEqual(['pill-shards', 50]);
       expect(c.chip).toBe(AD_KEPT_CHIP);
@@ -431,10 +435,13 @@ describe('R12 a rewarded ad delivers the reward its screens state: the texts fol
   });
   it('pack mode (the lever) uses the "Today" column of PLAN-auction 1.4: one pack, no shards word, the pack pill', () => {
     const c = adCopy('pack');
-    expect(c).toEqual({
+    // UX-1 Q19: the cap toast is a countdown (a function of the time left to the reset), the same in both modes
+    expect(c.toastCap((5 * 60 + 12) * 60000)).toBe('No more ad packs today. New ads in 5 h 12 min.');
+    expect(c.toastCap(60000)).not.toMatch(/shard/i);
+    expect({ ...c, toastCap: null }).toEqual({
       title: 'Watch an ad, get 1 pack', body: null, chip: null,
       boxLine: 'Watch an ad, get 1 pack. You choose to watch.', boxSignedOut: 'Watch an ad, get 1 pack. Sign in to watch.', boxNone: 'No ads left today. More after midnight.',
-      toastGranted: '+1 pack from the ad.', toastCap: 'No more ad packs today. Back after midnight.', tile: { n: '+1', unit: 'pack' }, flyTo: 'pill-packs', flyAmount: 1,
+      toastGranted: '+1 pack from the ad.', toastCap: null, tile: { n: '+1', unit: 'pack' }, flyTo: 'pill-packs', flyAmount: 1,
     });
     expect(Object.values({ ...c, tile: '', flyTo: '' }).filter((v) => typeof v === 'string').join(' ')).not.toMatch(/shard/i);
     expect(AD_COPY.pack.boxNone).toBe(AD_COPY.shards.boxNone);

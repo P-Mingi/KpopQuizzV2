@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { kcPath } from '@/lib/cards/kc-paths';
+import { ACCOUNT_LINE } from '@/lib/cards/glossary';
 import { isApiError } from '@/lib/kpopcards/contract';
 
 import { pageShowcase } from '@/lib/cards/ui-model-collector';
@@ -82,7 +83,7 @@ export function RankingView(): React.ReactElement {
     <div className="wrap page">
       <h1 className="h1" id="t-ranking">Ranking</h1>
       <p className="lede">{socialHidden ? 'Your level, your showcase and your badges.' : 'Ranked by how complete each collection is, never by packs opened. Only nicknames show, and you choose who sees you.'}</p>
-      {status === 'guest' ? <p className="page-note" role="status">Sign in with your Bunnyverse account to see where you stand.</p> : null}
+      {status === 'guest' ? <p className="page-note" role="status">Sign in to see where you stand. {ACCOUNT_LINE}</p> : null}
       <div className="rk-layout">
         {socialHidden ? (panelOn ? <div>{status === 'ready' ? <FriendsPanel onChange={() => setReload((v) => v + 1)} /> : null}</div> : <div />) : <div>
           {status === 'ready' ? (

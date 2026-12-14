@@ -10,11 +10,14 @@ import { buildFixtureCatalog } from '@/lib/cards/ui-fixture';
 import { buildSlim } from '@/lib/cards/ui-model';
 import { KC } from '@/lib/kpopcards/contract';
 import { helpData } from '@/lib/kpopcards/help-data';
+import { fixtureCatalog } from '@/lib/cards/ui-fixture';
+import { createMockApi, fixtureWorld } from '@/lib/kpopcards/mock-api';
+import { isApiError } from '@/lib/kpopcards/contract';
 
 import type { AdsContext } from '@/lib/cards/ads';
 
 const slim = buildSlim(buildFixtureCatalog());
-const ctx = {
+const ctx: Record<string, unknown> = {
   status: 'guest', now: null, catalog: slim, owned: new Map(), lastPack: null, byN: new Map(slim.cards.map((c) => [c.n, c])), toast: vi.fn(), kc: null, lobby: null,
   state: null, fixture: false, demo: true, protoExample: false, refresh: vi.fn(), applyResult: vi.fn(), clearNew: vi.fn(), toggleFav: vi.fn(), recycle: vi.fn(), api: null, newSet: new Set(),
 };
@@ -35,13 +38,25 @@ describe('the stack cap of 5 in the texts', () => {
     expect(KC.OPEN_MANY).toBe(5);
     expect(KC.OPEN_MANY).toBeLessThanOrEqual(KC.STACK_CAP);
   });
-  it('the lobby says "up to 5 waiting" and "of 5 packs ready", and keeps its open-many button (disabled "Open all" for a guest)', () => {
+  it('the lobby says "up to 5 waiting" and "of 5 packs ready"; UX-1 Q4: the guest card has no stack and no "Open all", a signed-in player has both', async () => {
     expect(text(lobby)).toContain('up to 5 waiting');
-    expect(lobby).toContain('of 5 packs ready');
-    expect(lobby).not.toMatch(/of (7|10) packs ready/);
-    expect(lobby).toMatch(/<button[^>]*id="open5-btn"[^>]*disabled=""[^>]*>Open all<\/button>/);
-    const stack = /id="stack"[^>]*>(.*?)<\/div>/.exec(lobby)?.[1] ?? '';
-    expect(stack.match(/<i[ >]/g)?.length).toBe(KC.STACK_CAP);
+    expect(lobby).not.toMatch(/of (7|10) packs ready|up to (7|10) waiting/);
+    // UX-1 Q4 (prototype B): "Open all", its reason and "- of 5 packs ready" are hidden for a visitor (they were a disabled button and a dash)
+    expect(lobby).not.toContain('id="open5-btn"');
+    expect(lobby).not.toContain('id="stack"');
+    const api = createMockApi({ world: fixtureWorld(fixtureCatalog()), example: true, nickname: 'mingi' });
+    const st = await api.state();
+    if (isApiError(st)) throw new Error('state');
+    Object.assign(ctx, { status: 'ready', lobby: st, state: st, now: Date.now(), demo: false });
+    try {
+      const player = renderToStaticMarkup(createElement(LobbyView, { odds: null, ads: ADS_OFF }));
+      expect(player).toContain(`<b class="num">${st.stock}</b> of 5 packs ready`);
+      expect(player).not.toMatch(/of (7|10) packs ready/);
+      const stack = /id="stack"[^>]*>(.*?)<\/div>/.exec(player)?.[1] ?? '';
+      expect(stack.match(/<i[ >]/g)?.length).toBe(Math.max(KC.STACK_CAP, st.stock));
+    } finally {
+      Object.assign(ctx, { status: 'guest', lobby: null, state: null, now: null, demo: true });
+    }
   });
   it('the help says the stack holds 5, and the rules in numbers say 5', () => {
     const h = helpData();

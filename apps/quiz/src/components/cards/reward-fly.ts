@@ -12,9 +12,11 @@ export function bump(el: Element | null): void {
   el.classList.add('bump');
 }
 
-/** pill: the counter in the top bar; n: the amount; from: the element the reward comes from; icon: the markup of the flying icon. */
-export function flyReward(pill: HTMLElement | null, n: number, from?: Element | null, icon: string = GEM_ICON): void {
-  if (!pill || typeof document === 'undefined') return;
+/** target: the counter in the top bar; n: the amount; from: the element the reward comes from; icon: the markup of the flying icon. */
+export function flyReward(target: HTMLElement | null, n: number, from?: Element | null, icon: string = GEM_ICON): void {
+  if (!target || typeof document === 'undefined') return;
+  // UX-1 Q3: up to 480 px the packs and shards pills are hidden behind one merged pill; the reward flies to the pill the player sees.
+  const pill = target.getClientRects().length > 0 ? target : document.getElementById('pill-merged') ?? target;
   bump(pill);
   const r = pill.getBoundingClientRect();
   const label = document.createElement('span');
