@@ -39,11 +39,10 @@ const P4_LANDMARKS: Record<string, Landmark[]> = {
     { proto: '.sec-h h2', impl: '.ux-sec-h h2', state: 'quiz', box: ['height'] },
     { proto: '.btn-primary', impl: '.p4-act .ux-btn-primary', state: 'quiz', box: ['height'] },
   ],
-  play: [
-    { proto: '.tring', impl: '.p4-tring', state: 'play', box: ['width', 'height'] },
-  ],
+  // UX-1 T10 (prototype A, 2026-12-14): the ring left the v11 76 px slot for 40 px in the game bar; it is checked
+  // against prototype A's .ring.r40 below (RING_T10), no longer against the v11 .tring.
+  play: [],
   answered: [
-    { proto: '.tring', impl: '.p4-tring', state: 'play-answered', box: ['width', 'height'] },
     { proto: '.btn-primary', impl: '.p4-nextrow .ux-btn-primary', state: 'play-answered', box: ['height'] },
   ],
   end: [
@@ -52,6 +51,15 @@ const P4_LANDMARKS: Record<string, Landmark[]> = {
     { proto: '.btn-primary', impl: '.p4-resact .ux-btn-primary', state: 'end-guest', box: ['height'] },
   ],
 };
+
+/** UX-1 T10 (prototype A .ring.r40): the ring is 40 x 40 inside the game bar, before the sound button. */
+async function expectRingT10(page: Page): Promise<void> {
+  const ring = page.locator('.p4-gbar-in .p4-ringw [data-testid="p4-ring"]');
+  await expect(ring).toHaveCount(1);
+  await expect(ring).toHaveCSS('width', '40px');
+  await expect(ring).toHaveCSS('height', '40px');
+  await expect(page.locator('.p4-play-in [data-testid="p4-ring"]')).toHaveCount(0);
+}
 
 interface Q { question: string; options?: unknown[]; correct: number | boolean; clues?: string[] }
 
@@ -315,6 +323,7 @@ for (const theme of THEMES) {
       const w = widthOf(page);
       let cmp = await compareLandmarks(page, w, theme, P4_LANDMARKS.play!);
       expect(cmp.mismatches, 'ring before the answer').toEqual([]);
+      await expectRingT10(page);
 
       const q = qs.get()[0]!;
       const right = correctIndex(q);
@@ -330,6 +339,7 @@ for (const theme of THEMES) {
       await expect(page.getByTestId('ux-live')).toContainText(/Not quite\. The answer is/);
       await expect(page.locator('.p4-segs span').first()).toHaveClass(/is-no/);
 
+      await expectRingT10(page);
       cmp = await compareLandmarks(page, w, theme, P4_LANDMARKS.answered!);
       await info.attach('landmarks-answered.json', { body: JSON.stringify(cmp, null, 1), contentType: 'application/json' });
       expect(cmp.missing).toEqual([]);

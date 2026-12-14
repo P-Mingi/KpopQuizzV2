@@ -124,14 +124,18 @@
 /* ---------- game (focus mode) ---------- */
 .p4-page { min-height: 60vh; }
 .p4-gbar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--ux-nav-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.p4-gbar-in { height: 64px; display: flex; align-items: center; gap: 16px; }
+/* UX-1 T10 (prototype A .gbar.v2): a 56 px bar, gap 8: quit | progress (4 px segments, the current one in
+   --ux-pink-fill) | "N correct" | the 40 px ring | sound (32 px wide) */
+.p4-gbar-in { height: 56px; display: flex; align-items: center; gap: 8px; }
+.p4-gbar-in > .ux-ib { color: var(--ux-ink); }
+.p4-gbar-in > .ux-ib:last-child { width: 32px; }
 .p4-gt { font-size: 14px; font-weight: 600; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
 .p4-gch { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .p4-segs { flex: 1; display: flex; gap: 4px; min-width: 80px; }
-.p4-segs span { flex: 1; height: 6px; border-radius: 3px; background: var(--ux-hair); transition: background .25s; }
+.p4-segs span { flex: 1; height: 4px; border-radius: 999px; background: var(--ux-hair); transition: background .25s; }
 .p4-segs span.is-ok { background: var(--ux-ok); }
 .p4-segs span.is-no { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ux-no); }
-.p4-segs span.is-cur { background: var(--ux-ink); }
+.p4-segs span.is-cur { background: var(--ux-pink-fill); }
 .p4-gscore { position: relative; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.6; }
 /* UX-1 Q6 (prototype A .plus1, .bump): a right answer sends a "+1" (13/600, green) up 24 px in 600 ms from the counter, which
    swells to 1.15 in 180 ms */
@@ -143,14 +147,17 @@
 .p4-gscore small { color: var(--ux-muted); font-weight: 500; font-size: 13px; }
 .p4-inrow { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-size: 13px; font-weight: 600; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; animation: ux-popin .3s var(--ux-spring); }
 .p4-inrow .ux-ico { width: 14px; height: 14px; }
-.p4-play-in { padding-top: 40px; padding-bottom: 96px; }
+.p4-play-in { padding-top: 14px; padding-bottom: 96px; }
 
-.p4-tring { width: 76px; height: 76px; position: relative; margin: 0 auto 24px; border-radius: 50%; }
-.p4-tring > svg { width: 76px; height: 76px; transform: rotate(-90deg); }
-.p4-tring .p4-bg { fill: none; stroke: var(--ux-hair); stroke-width: 5; }
-.p4-tring .p4-fg { fill: none; stroke: var(--ux-pink); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .3s; }
-.p4-tring .p4-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.p4-tring .p4-n .ux-ico { width: 26px; height: 26px; }
+/* UX-1 T10 (prototype A .ring.r40): 40 px in the bar, a 3 px stroke (5.4 in the 72 unit box), the number 14/700; the
+   is-danger pulse stays (off with reduced motion) */
+.p4-ringw { position: relative; flex: none; }
+.p4-tring { width: 40px; height: 40px; position: relative; margin: 0; border-radius: 50%; }
+.p4-tring > svg { width: 40px; height: 40px; transform: rotate(-90deg); }
+.p4-tring .p4-bg { fill: none; stroke: var(--ux-hair); stroke-width: 5.4; }
+.p4-tring .p4-fg { fill: none; stroke: var(--ux-pink); stroke-width: 5.4; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .3s; }
+.p4-tring .p4-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.p4-tring .p4-n .ux-ico { width: 18px; height: 18px; }
 .p4-tring.is-warn .p4-fg { stroke: var(--ux-warn); }
 .p4-tring.is-danger .p4-fg { stroke: var(--ux-no); }
 .p4-tring.is-danger { animation: p4-ringp 1s ease-out infinite; }
@@ -162,7 +169,7 @@
    --ux-muted) and the line under it says "Paused" (13/600 muted, 12 px under the ring, 20 px tall even when empty). */
 .p4-tring.is-paused .p4-fg { stroke: var(--ux-muted); transition: none; }
 .p4-tring.is-paused .p4-n { color: var(--ux-muted); }
-.p4-ringcap { text-align: center; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ux-muted); margin: -12px 0 12px; min-height: 20px; }
+.p4-ringcap { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ux-muted); margin: 0; pointer-events: none; }
 /* UX-1 T3 (prototype A .t3.loading, .dots, .pop): until the question's pictures are decoded (2.5 s at most) the ring is a
    full grey circle with three pulsing dots and "Get ready..." under it; the tiles shimmer with their letter hidden. Then
    the ring turns pink with a 220 ms pop and the count starts. */
@@ -199,8 +206,9 @@
   .ux-sheet.p4-leave .ux-sh-b { padding: 6px 16px 20px; }
 }
 .p4-tring.is-no .p4-n { color: var(--ux-no); }
-.p4-qn { text-align: center; font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--ux-muted); margin-bottom: 10px; }
-.p4-qq { font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; text-align: center; max-width: 26ch; margin: 0 auto 32px; }
+/* UX-1 T10 (prototype A .qn, .qq.v2): the question is the first thing read, 26/32 px 700 at every width */
+.p4-qn { text-align: center; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--ux-muted); margin-bottom: 8px; }
+.p4-qq { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em; text-align: center; max-width: 26ch; margin: 4px auto 20px; }
 .p4-qimg { display: flex; align-items: center; justify-content: center; max-height: 280px; border-radius: 16px; overflow: hidden; background: var(--ux-surface); margin: 0 auto 24px; }
 .p4-qimg img { width: 100%; height: 100%; max-height: 280px; object-fit: contain; }
 .p4-clues { border: 1px solid var(--ux-line); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px; background: var(--ux-raised); }
@@ -263,6 +271,17 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
 .p4-ians.is-ok .p4-il { background: linear-gradient(0deg, rgba(37, 117, 71, .92), rgba(37, 117, 71, 0)); }
 .p4-ians.is-no .p4-il { background: linear-gradient(0deg, rgba(184, 58, 52, .92), rgba(184, 58, 52, 0)); }
 .p4-ians.is-rest { opacity: .4; filter: grayscale(.6); animation: none; }
+/* UX-1 T10 (prototype A .tile .pk): captions that do not tell the photos apart leave the letter alone in a pill (24 px,
+   white .9, 12/700); "Correct" and "Your pick" take the pill, green or red */
+.p4-ians .p4-pk { position: absolute; left: 8px; bottom: 8px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; min-width: 24px; padding: 0 7px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ux-ink); font-size: 12px; font-weight: 700; line-height: 1.5; }
+.p4-ians .p4-pk .ux-ico { width: 14px; height: 14px; }
+.p4-ians.is-ok .p4-pk { background: var(--ux-ok); color: #fff; }
+.p4-ians.is-no .p4-pk { background: var(--ux-no); color: #fff; }
+.p4-ians .p4-pk .p4-k .p4-t { display: none; }
+@media (hover: none) { .p4-ians .p4-pk .p4-k .p4-d { display: none; } .p4-ians .p4-pk .p4-k .p4-t { display: inline; } }
+html[data-kq-nokeys] .p4-ians .p4-pk .p4-k .p4-d { display: none; }
+html[data-kq-nokeys] .p4-ians .p4-pk .p4-k .p4-t { display: inline; }
+.p4-igrid.is-loading .p4-ians .p4-pk { opacity: 0; }
 
 .p4-fact { display: flex; gap: 14px; margin-top: 24px; padding: 18px 20px; background: var(--ux-surface); border-radius: 16px; animation: p4-fadeup .35s var(--ux-ease) both; }
 .p4-fact > .ux-ico { color: var(--ux-bulb); fill: var(--ux-bulb-fill); margin-top: 2px; }
@@ -412,7 +431,6 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
   .p4-sstart { display: flex; position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 56; padding: 12px var(--ux-gut); background: var(--ux-tabbar-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--ux-hair); transform: translateY(120%); visibility: hidden; transition: transform .25s var(--ux-ease), visibility .25s; }
   .p4-sstart.is-shown { transform: none; visibility: visible; }
   .p4-more-grid { grid-template-columns: 1fr !important; gap: 0; }
-  .p4-qq { font-size: 22px; margin-bottom: 24px; }
   .p4-gt, .p4-gch { display: none; }
   .p4-nextrow { margin-top: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .p4-pcwrap { width: 248px; }

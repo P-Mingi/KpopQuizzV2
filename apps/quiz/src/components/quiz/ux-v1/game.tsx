@@ -8,6 +8,7 @@ import { challengeChip } from '@/lib/ux-v1/p4/challenge';
 import { getCorrectIndex, getEffectiveOptions, progressMarks, trailingStreak } from '@/lib/ux-v1/p4/engine';
 import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { QIMG_SIZES, QIMG_WIDTHS, TILE_SIZES, TILE_WIDTHS, shownImage } from '@/lib/ux-v1/p4/question-images';
+import { labelsTellApart } from '@/lib/ux-v1/p4/tile-labels';
 import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 
 import type { RunState } from '@/lib/ux-v1/p4/engine';
@@ -141,6 +142,8 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
     if (i === selected) return ' is-no';
     return ' is-rest';
   };
+  // UX-1 T10: captions that do not tell the photos apart ("is it her?" x3, "...") leave the letter alone in a pill
+  const plainTiles = isIntruder && !labelsTellApart((q.options as unknown as Array<{ label?: string }>).map((o) => o?.label));
   const labelOf = (i: number): React.ReactNode => {
     if (!answered) return null;
     if (i === correctIdx) return <><Icon name="check" size="sm" />Correct</>;
@@ -166,11 +169,32 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
             ? <span className="p4-gscore"><span>{state.score}</span> <small>pts</small></span>
             : (
               <span className="p4-gscore">
-                <span className={`p4-gn${answered && state.isCorrect ? ' is-bump' : ''}`}>{state.score}</span><small>/{state.questionIndex + (answered ? 1 : 0)}</small><span className="ux-sr"> correct</span>
+                <span className={`p4-gn${answered && state.isCorrect ? ' is-bump' : ''}`}>{state.score}</span> <small>correct</small>
                 {/* UX-1 Q6: "+1" rises from the counter on a right answer */}
                 {answered && state.isCorrect ? <span className="p4-plus1" aria-hidden="true">+1</span> : null}
               </span>
             )}
+          {/* UX-1 T10 (prototype A): the ring, 40 px, at the end of the progress line; its caption ("Paused",
+              "Get ready...") hangs under it */}
+          <div className="p4-ringw">
+            <div className={`${ringCls}${pop ? ' is-go' : ''}`} role="timer" aria-label={ringLabel} data-testid="p4-ring">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <circle className="p4-bg" cx="36" cy="36" r={R} />
+                <circle key={state.questionIndex} className="p4-fg" cx="36" cy="36" r={R} strokeDasharray={CIRC.toFixed(1)} strokeDashoffset={offset.toFixed(1)} />
+              </svg>
+              <div className="p4-n" aria-hidden="true">
+                {answered
+                  ? <Icon name={state.isCorrect ? 'check' : 'x'} style={{ strokeWidth: 2.5 }} />
+                  : loading ? <span className="p4-dots"><i /><i /><i /></span>
+                  : hasTimer ? left : <Icon name="clock" style={{ strokeWidth: 2 }} />}
+              </div>
+            </div>
+            {/* UX-1 Q5 (prototype A .ringcap): "Paused" under the ring while "Leave this quiz?" is open */}
+            {paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p>
+              : loading && !answered ? <p className="p4-ringcap" aria-hidden="true">Get ready...</p>
+              // UX-1 T3 / T10: an empty caption once ready (it hangs under the ring, the question never moves)
+              : <p className="p4-ringcap" aria-hidden="true" />}
+          </div>
           <button type="button" className="ux-ib" onClick={toggleSound} aria-label={sound ? 'Sound on' : 'Sound off'} aria-pressed={!sound}>
             <Icon name={sound ? 'vol' : 'mute'} />
           </button>
@@ -178,24 +202,6 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
       </div>
 
       <div className="ux-stage p4-play-in">
-        <div className={`${ringCls}${pop ? ' is-go' : ''}`} role="timer" aria-label={ringLabel} data-testid="p4-ring">
-          <svg viewBox="0 0 72 72" aria-hidden="true">
-            <circle className="p4-bg" cx="36" cy="36" r={R} />
-            <circle key={state.questionIndex} className="p4-fg" cx="36" cy="36" r={R} strokeDasharray={CIRC.toFixed(1)} strokeDashoffset={offset.toFixed(1)} />
-          </svg>
-          <div className="p4-n" aria-hidden="true">
-            {answered
-              ? <Icon name={state.isCorrect ? 'check' : 'x'} style={{ strokeWidth: 2.5 }} />
-              : loading ? <span className="p4-dots"><i /><i /><i /></span>
-              : hasTimer ? left : <Icon name="clock" style={{ strokeWidth: 2 }} />}
-          </div>
-        </div>
-        {/* UX-1 Q5 (prototype A .ringcap): "Paused" under the ring while "Leave this quiz?" is open */}
-        {paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p>
-          : loading && !answered ? <p className="p4-ringcap" aria-hidden="true">Get ready...</p>
-          // UX-1 T3 (prototype A, ready frame): the caption row stays, empty, so the question does not move when it clears
-          : <p className="p4-ringcap" aria-hidden="true" />}
-
         <div key={state.questionIndex}>
           <p className="p4-qn">Question {state.questionIndex + 1} of {total}</p>
           {/* SEO-2 A7-04: a file of public/idols (no recorded source) is never drawn; the tile or the question keeps its text. */}
@@ -217,11 +223,20 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
               {(q.options as unknown as Array<{ label: string; image_url: string }>).map((o, i) => (
                 <button key={i} type="button" className={`p4-ians${stateOf(i)}`} disabled={answered || loading} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
                   {o.image_url && !isUnrecordedPhoto(o.image_url) ? <QImg url={o.image_url} widths={TILE_WIDTHS} sizes={TILE_SIZES} alt="" /> : null}
-                  <span className="p4-il">
-                    <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>
-                    <span>{o.label}</span>
-                    <span className="p4-lab">{labelOf(i)}</span>
-                  </span>
+                  {plainTiles ? (
+                    <>
+                      <span className="p4-pk">
+                        {labelOf(i) ?? <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>}
+                      </span>
+                      <span className="ux-sr">{o.label}</span>
+                    </>
+                  ) : (
+                    <span className="p4-il">
+                      <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>
+                      <span>{o.label}</span>
+                      <span className="p4-lab">{labelOf(i)}</span>
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
