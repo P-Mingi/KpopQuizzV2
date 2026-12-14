@@ -163,9 +163,9 @@ export interface ReviewLine {
   shards: number;
 }
 export interface ReviewOptions {
-  /** "Keep 1 spare of Holo and up" (on by default). */
+  /** "Keep 1 duplicate of Holo and up" (on by default). */
   keepSpare: boolean;
-  /** "Keep spares of my wishlist groups". */
+  /** "Keep duplicates of my wishlist groups". */
   keepWishGroups: boolean;
 }
 export const REVIEW_DEFAULTS: ReviewOptions = { keepSpare: true, keepWishGroups: false };

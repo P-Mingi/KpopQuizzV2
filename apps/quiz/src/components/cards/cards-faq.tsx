@@ -62,7 +62,7 @@ export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
     },
     {
       id: 'shards', q: 'What are shards?',
-      a: <>{flags.autoShards ? <>A copy of a card you already own turns into shards when you open it: {shardLine}.</> : <>Duplicates become shards when you recycle them: {shardLine}.</>} {SHARD_PACK_COST} shards open a pack. {craftText()} Shards from ads ({AD_SHARDS} an ad) only open packs, and the cards in those packs stay with you.</>,
+      a: <>{flags.autoShards ? <>Duplicates become shards when you open them: {shardLine}.</> : <>Duplicates become shards when you recycle them: {shardLine}.</>} {SHARD_PACK_COST} shards open a pack. {craftText()} Shards from ads ({AD_SHARDS} an ad) only open packs, and the cards in those packs stay with you.</>,
     },
     {
       id: 'locked', q: 'Why is a card locked?',

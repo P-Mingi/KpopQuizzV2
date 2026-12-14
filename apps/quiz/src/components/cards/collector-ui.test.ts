@@ -191,8 +191,8 @@ describe('the review sheet', () => {
     expect(h).toContain('Review 5 duplicates');
     expect(h).toContain('aria-label="Review your duplicates"');
     expect(h).toContain('One copy of each card always stays. Locked, Gold and Full Art cards are never recycled here.');
-    expect(h).toContain('Keep 1 spare of Holo and up');
-    expect(h).toContain('Keep spares of my wishlist groups');
+    expect(h).toContain('Keep 1 duplicate of Holo and up');
+    expect(h).toContain('Keep duplicates of my wishlist groups');
     expect(h).toContain('Recycle 4 cards for 8 shards');
     expect(h).toContain('role="dialog"');
   });

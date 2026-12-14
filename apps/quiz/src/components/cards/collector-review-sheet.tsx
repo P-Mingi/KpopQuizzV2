@@ -1,8 +1,8 @@
 'use client';
 
-// KpopCards CARDS-UPGRADE-1, lane D (NET_CARDS_COLLECTOR and NET_CARDS_AUTO_SHARDS, C2#8 and decision 7): the review sheet of extra copies. The button of the
-// binder says "Review 34 extras" and opens this sheet: what would go, grouped by edition, with two toggles ("Keep 1 spare of Holo and up", on by default, and
-// "Keep spares of my wishlist groups") and a tick on every card. The confirm says exactly what it does: "Recycle 21 cards for 38 shards".
+// KpopCards CARDS-UPGRADE-1, lane D (NET_CARDS_COLLECTOR and NET_CARDS_AUTO_SHARDS, C2#8 and decision 7): the review sheet of the duplicates. The button of the
+// binder says "Review 34 duplicates" and opens this sheet: what would go, grouped by edition, with two toggles ("Keep 1 duplicate of Holo and up", on by
+// default, and "Keep duplicates of my wishlist groups") and a tick on every card. The confirm says exactly what it does: "Recycle 21 cards for 38 shards".
 // Mode 'convert' is the one-time conversion of the copies already held (POST /api/cards/convert, once per player, the listed cards only, each left at one copy);
 // mode 'recycle' is today's recycle, one extra at a time, or the bulk call when nothing was changed from "everything".
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -97,8 +97,8 @@ export function ReviewSheet({ mode, lines, onClose, onDone }: ReviewSheetProps):
             : 'One copy of each card always stays. Locked, Gold and Full Art cards are never recycled here.'}
         </p>
         <div className="rv-opts">
-          <label className="privacy-row"><span><b>Keep 1 spare of Holo and up</b>{mode === 'convert' ? <small className="why">Holo, Era, Gold and Full Art duplicates stay as they are.</small> : null}</span><input type="checkbox" className="switch" checked={opts.keepSpare} onChange={(e) => setOpts({ ...opts, keepSpare: e.target.checked })} /></label>
-          <label className="privacy-row"><span><b>Keep spares of my wishlist groups</b></span><input type="checkbox" className="switch" checked={opts.keepWishGroups} onChange={(e) => setOpts({ ...opts, keepWishGroups: e.target.checked })} /></label>
+          <label className="privacy-row"><span><b>Keep 1 duplicate of Holo and up</b>{mode === 'convert' ? <small className="why">Holo, Era, Gold and Full Art duplicates stay as they are.</small> : null}</span><input type="checkbox" className="switch" checked={opts.keepSpare} onChange={(e) => setOpts({ ...opts, keepSpare: e.target.checked })} /></label>
+          <label className="privacy-row"><span><b>Keep duplicates of my wishlist groups</b></span><input type="checkbox" className="switch" checked={opts.keepWishGroups} onChange={(e) => setOpts({ ...opts, keepWishGroups: e.target.checked })} /></label>
         </div>
         <div className="rv-groups">
           {reviewByEdition(lines).map((g) => (

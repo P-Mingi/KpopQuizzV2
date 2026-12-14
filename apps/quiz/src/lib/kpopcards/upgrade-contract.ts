@@ -39,7 +39,7 @@ export type UpgradeFlags = Readonly<Record<UpgradeFlagKey, boolean>>;
 export const UPGRADE_FLAGS_OFF: UpgradeFlags = Object.freeze({ v7Opening: false, rhythm: false, autoShards: false, invites: false, collector: false, newTypes: false });
 
 /** A flag that is only effective when these are on too. NET_CARDS_AUTO_SHARDS without NET_CARDS_V7_OPENING reads as off: the conversion is shown by
- *  the v7 shatter (decision 7), and today's opening has no way to say "Copy: +5 shards", so the server must not convert behind its back. */
+ *  the v7 shatter (decision 7), and today's opening has no way to say "Duplicate: +5 shards", so the server must not convert behind its back. */
 export const UPGRADE_FLAG_NEEDS: Readonly<Partial<Record<UpgradeFlagKey, readonly UpgradeFlagKey[]>>> = Object.freeze({ autoShards: ['v7Opening'] });
 
 /* ------------------------------------------------------------------ economy (decisions 2, 3, 4, 7) */
@@ -131,7 +131,7 @@ export type CardVariant = (typeof CARD_VARIANTS)[number];
 /* ------------------------------------------------------------------ texts fixed by the spec (fill {n}, {s}, {date}; never an em dash) */
 
 export const UPGRADE_COPY = Object.freeze({
-  copyShards: 'Copy: +{n} shards',
+  copyShards: 'Duplicate: +{n} shards',
   noNewCards: 'No new cards, +{n} shards',
   fullArtIn: 'Full Art guaranteed in {n} packs',
   pulled: 'Pulled {date} · pack {n}',

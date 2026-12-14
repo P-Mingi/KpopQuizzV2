@@ -34,6 +34,16 @@ describe('the glossary', () => {
     expect(texts.length).toBeGreaterThan(1000);
     expect(texts.filter((t) => /\b[Ee]xtras\b|[Ee]xtra cop|Bunnyverse account|spares of this/.test(t))).toEqual([]);
   });
+
+  it('UX-1 GLOSS2: the opening (tags, chips, totals, toast, screen reader), the review sheet and the help say duplicate, never spare or copy', () => {
+    const files = readdirSync(__dirname).filter((f) => f.endsWith('.tsx')).map((f) => read(f))
+      .concat(['../../lib/cards/opening-plan-v7.ts', '../../lib/cards/opening-plan-d2.ts', '../../lib/kpopcards/help-data.ts', '../../lib/kpopcards/upgrade-contract.ts'].map(read));
+    const texts = files.flatMap((s) => literals(s).concat(jsxText(s)));
+    expect(texts.filter((t) => /\b[Ss]pares?\b|Copy: |Only copies|A copy of a card|any other copy|keeps its copies|^, copy$|^copy$|copy, you have/.test(t))).toEqual([]);
+    const sheet = read('collector-review-sheet.tsx');
+    expect(sheet).toContain('<b>Keep 1 duplicate of Holo and up</b>');
+    expect(sheet).toContain('<b>Keep duplicates of my wishlist groups</b>');
+  });
 });
 
 describe('the binder', () => {

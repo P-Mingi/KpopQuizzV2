@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
 import {
-  FULL_ART_GUARANTEED, TEAR_V7, TL, autoTearMs, bestIndex, cardTags, chipText, gridGeom, gridOrder, hitAt, isFling, layoutV7, oddsChip, releaseFinishes, shownAt, stackPose,
+  FULL_ART_GUARANTEED, TEAR_V7, TL, arrivalToast, autoTearMs, bestIndex, cardTags, chipText, gridGeom, gridOrder, hitAt, isFling, layoutV7, oddsChip, releaseFinishes, shownAt, stackPose,
   stripPose, summaryGeom, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances, triangles, warnOf, wishedToast,
 } from './opening-plan-v7';
 
@@ -73,17 +73,24 @@ describe('scenario: Full Art and the Full Art guarantee', () => {
 });
 describe('scenario: copies, all copies, wished', () => {
   const dups = [row('C', { isNew: false, copy: 2, converted: true, shards: 1 }), row('R', { isNew: false, copy: 3, converted: true, shards: 5 })];
-  it('a converted copy says "Copy: +5 shards" with the words of the spec', () => {
+  it('a converted duplicate says "Duplicate: +5 shards" with the words of the spec (UX-1 GLOSS2), and one shard in the singular', () => {
+    expect(UPGRADE_COPY.copyShards).toBe('Duplicate: +{n} shards');
     expect(cardTags(dups[1]!, false)[1]!.text).toBe(UPGRADE_COPY.copyShards.replace('{n}', '5')); expect(chipText(dups[1]!)).toEqual({ cls: 'dup', text: '+5 shards' });
+    expect(cardTags(dups[0]!, false)[1]!.text).toBe('Duplicate: +1 shard');
+    expect([arrivalToast(1, true), arrivalToast(5, true)]).toEqual(['Duplicate: +1 shard', 'Duplicate: +5 shards']);
   });
-  it('a copy that stays says copy, x and what it is worth, and the chip says spare', () => {
+  it('a duplicate that stays says duplicate, x and what it is worth, and so do its chip and its toast (UX-1 GLOSS2)', () => {
     const c = row('U', { isNew: false, copy: 2 });
-    expect(cardTags(c, false)[1]!.text).toBe('Spare kept · x2 · worth 2 shards'); expect(chipText(c).text).toBe('x2 spare');
+    expect(cardTags(c, false)[1]!.text).toBe('Duplicate kept · x2 · worth 2 shards'); expect(chipText(c).text).toBe('x2 duplicate');
+    expect(chipText(row('U', { isNew: false, copy: 0 })).text).toBe('duplicate');
+    expect([arrivalToast(1, false), arrivalToast(2, false)]).toEqual(['Duplicate worth +1 shard', 'Duplicate worth +2 shards']);
   });
-  it('all copies: "No new cards, +N shards" when converted, "Only copies this time" when not', () => {
+  it('all duplicates: "No new cards, +N shards" when converted, "Only duplicates this time" when not, and the totals say duplicates (UX-1 GLOSS2)', () => {
     const t = summaryText(dups, { multi: false, demo: false });
-    expect(t.title).toBe('No new cards, +6 shards'); expect(t.dupValue).toBe(6); expect(t.totals[1]!.parts[1]!.t).toContain('+6 shards');
-    expect(summaryText(pack(['C', 'C'], { isNew: false, copy: 2 }), { multi: false, demo: false }).title).toBe('Only copies this time');
+    expect(t.title).toBe('No new cards, +6 shards'); expect(t.dupValue).toBe(6); expect(t.totals[1]!.parts[1]!.t).toBe('duplicates, +6 shards');
+    const kept = summaryText(pack(['C', 'C'], { isNew: false, copy: 2 }), { multi: false, demo: false });
+    expect(kept.title).toBe('Only duplicates this time'); expect(kept.totals[1]!.parts[1]!.t).toBe('duplicates, worth 2 shards');
+    expect(summaryText([row('C', { isNew: false, copy: 2 }), row('U')], { multi: false, demo: false }).totals[1]!.parts[1]!.t).toBe('duplicate, worth 1 shard');
   });
   it('wished toast uses the spec words', () => { expect(wishedToast('Vega', 'R')).toBe('Wishlist card: Vega, Holo. Off your list.'); });
   it('the demo summary has no count', () => { const t = summaryText(pack(['C', 'U']), { multi: false, demo: true }); expect(t.title).toBe('Your demo pack'); expect(t.totals).toHaveLength(1); });
