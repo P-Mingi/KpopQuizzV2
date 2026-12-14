@@ -2,7 +2,7 @@
 // Plain sentences, no em dash, no en dash, no ellipsis character, no emoji (a test scans this file). `copy/kpop`, `copy/anime`,
 // `copy/hub` wrap the site vocabulary (Space, Lounge, the fandom name); the components take those words as props.
 
-import { FILTER_MESSAGES } from '@/lib/community/filters';
+import { FILTER_MESSAGES } from '@/lib/community/filters/messages';
 
 import type { ChatError } from '@/lib/community/chat-store';
 

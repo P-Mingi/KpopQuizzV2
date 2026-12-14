@@ -15,7 +15,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChatError } from '@/lib/community/chat-store';
 import { SIZES } from '@/lib/community/types';
 import { MENTIONS_PER_MESSAGE } from '@/lib/community/limits';
-import { countMentions } from '@/lib/community/filters';
+import { countMentions } from '@/lib/community/filters/mentions';
 import { GifButton } from '../gifs/gif-button';
 import { GifAttachment } from '../gifs/gif-attachment';
 import { CHAT, refusalText } from './copy';
