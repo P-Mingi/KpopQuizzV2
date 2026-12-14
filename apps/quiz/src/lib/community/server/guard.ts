@@ -26,8 +26,16 @@ let cache: Lists | null = null;
 const TTL = 5 * 60_000;
 
 let fixed: { abuse: Lists['abuse']; linkAllow: Array<{ domain: string; site: 'all' | SiteId }> } | null = null;
-/** Tests fix the lists instead of reading the database (never used by production code). */
-export function useFilterLists(l: typeof fixed): void { fixed = l; cache = null; }
+/** The clock of the engine's time cap while a test fixes the lists (AM1-08 `FilterContext.now`). */
+let fixedClock: (() => number) | null = null;
+/** A clock that never moves: the cap is never reached. */
+const STILL_CLOCK = (): number => 0;
+/** Tests fix the lists instead of reading the database (never used by production code). They fix the clock of the time cap too, as the chat's
+ *  tests do with `ChatKit.filterClock`: with the real `performance.now` a loaded machine (a CI runner, a full suite) passed the 10 ms cap of a
+ *  short comment and the engine held it (`automod_budget`), so a route test failed at random (lot G2, 2026-12-14: community.routes.test.ts,
+ *  a different test in 2 of 3 runs under load, none in 4 runs idle). The cap itself is proved in filters/budget.test.ts and bench.test.ts.
+ *  A test that wants the real clock passes `clock: null`. */
+export function useFilterLists(l: typeof fixed, clock: (() => number) | null = STILL_CLOCK): void { fixed = l; fixedClock = l ? clock : null; cache = null; }
 
 async function abuseTerms(): Promise<Lists['abuse']> {
   if (fixed) return fixed.abuse;
@@ -66,7 +74,7 @@ export async function loadFilterContext(o: { site: SiteId; tier: Tier; names: re
   if (o.lists || fixed) {
     const abuse = o.lists ? o.lists.abuse : await abuseTerms();
     const allow = o.lists ? o.lists.linkAllow : await linkAllow(o.site);
-    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), night: isNight(Date.now()), ...(allow && allow.length ? { linkAllow: allow } : {}) } };
+    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), night: isNight(Date.now()), ...(allow && allow.length ? { linkAllow: allow } : {}), ...(fixed && fixedClock ? { now: fixedClock } : {}) } };
   }
   const data = await loadFilterData();
   const sp = o.space ? await loadSpaceNames(o.space) : null;
