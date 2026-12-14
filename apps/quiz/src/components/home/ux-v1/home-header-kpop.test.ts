@@ -18,4 +18,13 @@ describe('KpopHomeHeader', () => {
     expect(html).not.toContain('p1-dchip');
     expect(html).not.toMatch(new RegExp("[\\u2013\\u2014\\u2026]"));
   });
+
+  it('counts the games this render offers: two without Kpopdle, never a typed number', async () => {
+    const { KpopHomeHeader, gamesPhrase } = await import('./home-header-kpop');
+    const html = renderToStaticMarkup(h(KpopHomeHeader, { games: ['quiz', 'song'] }));
+    expect(html).toContain('Two free games every day, no account needed.');
+    expect(html).toContain('How well do you know your faves? Two new games every day, the same for every fan.');
+    expect(gamesPhrase(1, 'free')).toBe('One free game');
+    expect(gamesPhrase(0, 'new')).toBe('New games');
+  });
 });
