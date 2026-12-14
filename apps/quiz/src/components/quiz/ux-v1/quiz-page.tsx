@@ -19,7 +19,7 @@ import { formatCount } from '@/lib/utils';
 import { jsonLdScript } from '@/lib/verse/jsonld';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { formatDuration } from '@/lib/ux-v1/p4/engine';
-import { aboutMinutes, cardAverage } from '@/lib/ux-v1/p4/format';
+import { aboutMinutes, cardAverage, fastestLabel, introStatLine } from '@/lib/ux-v1/p4/format';
 import { averageText } from '@/lib/quiz/quiz-average';
 
 // client islands through code-split loaders (flag-off pages never download them)
@@ -116,7 +116,8 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
   // v12 F5a: an editorial (team) account carries the Team badge and no level (SYSTEM.md 5.6)
   const team = p.creator?.team === true && isUxV12();
   const perfect = p.perQuestionScore && p.extra.perfectScoreCount > 0 ? p.extra.perfectScoreCount : 0;
-  const fastest = p.perQuestionScore && p.extra.fastestTimeSeconds !== null ? formatDuration(p.extra.fastestTimeSeconds) : null;
+  // UX-1 Q7: no fastest time under 1 s per question; "4.2 s" under 10 s, else "0:17"
+  const fastest = p.perQuestionScore ? fastestLabel(p.extra.fastestTimeSeconds, q.questionCount) : null;
   const hofMeta = [perfect > 0 ? `${perfect.toLocaleString('en-US')} perfect ${perfect === 1 ? 'score' : 'scores'}` : null, fastest ? `fastest ${fastest}` : null].filter(Boolean).join(' · ');
   const top = p.hof.slice(0, 5);
   const moreSameGroup = p.related.length > 0 && p.related.every((r) => r.group_slug === q.groupSlug);
@@ -167,9 +168,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             <span>{LEVEL[q.difficulty] ?? q.difficulty}</span>
             <span className="ux-num">{q.questionCount} {q.questionCount === 1 ? 'question' : 'questions'}</span>
             <span>{aboutMinutes(q.questionCount, p.run.timerOn, p.run.timerSeconds)}</span>
-            <span className="ux-num">{q.playCount.toLocaleString('en-US')} plays</span>
-            {p.introAvg !== null && p.introAvgOf ? <span className="ux-num">{averageText({ pct: p.introAvg, completions: p.introAvgOf })}</span> : null}
           </div>
+          {/* UX-1 Q7 (prototype A .statl): the plays and the average in one line, the shared number said once */}
+          <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p>
           <div className="p4-author">
             <UxAvatar name={q.creatorUsername} src={p.creator?.avatarUrl ?? q.creatorAvatarUrl} size={28} team={team} />
             {team

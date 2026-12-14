@@ -22,6 +22,8 @@
 .p4-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 15px; line-height: 1.6; color: var(--ux-muted); margin-top: 12px; }
 .p4-meta > span { display: inline-flex; align-items: center; }
 .p4-meta .ux-ico { width: 18px; height: 18px; margin-right: 6px; }
+/* UX-1 Q7 (prototype A .statl): the plays and the average under the meta row, 15 px muted, 4 px under it */
+.p4-statl { font-size: 15px; line-height: 1.6; color: var(--ux-muted); margin-top: 4px; }
 .p4-meta > span + span::before { content: "\00B7"; margin: 0 10px; }
 .p4-author { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; line-height: 1.6; color: var(--ux-muted); flex-wrap: wrap; }
 .p4-author .ux-ava { width: 28px; height: 28px; }
@@ -40,8 +42,10 @@
 /* UX-1 Q14: "Play without a timer" keeps its text size, its touch zone is 44 px tall. */
 .p4-timerline .ux-lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 500; vertical-align: middle; }
 
-.p4-hof-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
-.p4-hof-h small { font-size: 14px; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
+/* UX-1 Q7 (prototype A .hofl): the perfect scores and the fastest time on their own line under "Hall of fame", 15 px muted, 6 px under it */
+.p4-hof-h { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 8px; }
+.p4-hof-h small { font-size: 15px; line-height: 1.6; color: var(--ux-muted); font-variant-numeric: tabular-nums; }
+.p4-hof-h .ux-h2 { font-weight: 700; } /* mockup .hof 700 against the kit .ux-h2 600 (a0.css:329) */
 .p4-hrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; min-width: 0; }
 .p4-hrow .p4-rk { width: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ux-muted); flex: 0 0 auto; }
 .p4-hrow .ux-ava { width: 32px; height: 32px; }

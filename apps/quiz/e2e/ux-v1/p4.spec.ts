@@ -268,7 +268,8 @@ for (const theme of THEMES) {
       await expect(page.locator('.p4-crumb a[href="/"]')).toBeVisible();
       await expect(page.locator('.p4-crumb a[href="/bts-quiz"]')).toBeVisible();
       await expect(page.locator('.p4-meta')).toContainText(/\d+ questions/);
-      await expect(page.locator('.p4-meta')).toContainText(/plays/);
+      // UX-1 Q7: the plays (and the average) moved to their own line under the meta row
+      await expect(page.locator('.p4-statl')).toContainText(/plays/);
       await expect(page.locator('.p4-author a.p4-handle')).toHaveAttribute('href', /^\/u\//);
       await expect(page.locator('.p4-timerline')).toContainText(/seconds per question/);
       const rows = await page.locator('.p4-hrow').count();

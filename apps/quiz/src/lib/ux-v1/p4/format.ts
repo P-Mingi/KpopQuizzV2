@@ -42,3 +42,26 @@ export function cardAverage(q: { quiz_type: QuizType; play_count: number; total_
 export function stampWords(label: { kr: string; en: string }): { kr: string; en: string } {
   return { kr: label.kr, en: label.en.replace(/!+$/, '') };
 }
+
+/**
+ * UX-1 Q7 (prototype A, after P6's floor): the Hall of fame's fastest time. Under 1 s per question it cannot be a real run,
+ * so it is not shown (null); under 10 s it reads "4.2 s"; from 10 s "0:17".
+ */
+export function fastestLabel(seconds: number | null, questionCount: number): string | null {
+  if (seconds === null || !Number.isFinite(seconds) || seconds < Math.max(1, questionCount)) return null;
+  const tenth = Number(seconds.toFixed(1));
+  if (tenth < 10) return `${tenth} s`;
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/**
+ * UX-1 Q7 (prototype A): the plays and the average in one line under the meta row. The average keeps the rulebook's
+ * wording (4.3, owner 2026-10-28: "X% average of N completed plays"); when the plays are those completed plays (the
+ * same number) it is said once: "81% average of 5,217 completed plays"; without an average, "5,217 plays".
+ */
+export function introStatLine(plays: number, average: string | null, completions: number | null): string {
+  const p = `${plays.toLocaleString('en-US')} ${plays === 1 ? 'play' : 'plays'}`;
+  if (!average) return p;
+  return completions === plays ? average : `${p} · ${average}`;
+}
