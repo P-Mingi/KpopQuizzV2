@@ -97,3 +97,27 @@ for (const [w, h] of OPENING_SIZES) {
     expect(bad, bad.join('\n')).toEqual([]);
   });
 }
+
+// UX-1 Q3 (prototype B, Q3): the KpopCards bar fits from 320 to 480 px, signed in (the fixture's wallet, "5/5 · 12,480" at worst) and as a visitor:
+// nothing scrolls inside the bar and the avatar ends 16 px from the right edge (it was cut by 6 px at 390 and 36 px at 360 before).
+test('the KpopCards bar fits from 320 to 480 px, signed in and as a visitor', async ({ page }) => {
+  test.skip(TARGET === 'proto', 'the prototype v6 has the old bar');
+  const bad: string[] = [];
+  for (const state of ['', 'guest']) {
+    for (const w of [320, 360, 390, 430, 480]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await go(page, '', state ? { state } : {});
+      await page.waitForSelector('#set-btn');
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const top = document.querySelector('.bvc .top') as HTMLElement;
+        const av = (document.getElementById('set-btn') as HTMLElement).getBoundingClientRect();
+        return { sw: top.scrollWidth, cw: top.clientWidth, right: Math.round(av.right), W: document.documentElement.clientWidth };
+      });
+      if (r.sw > r.cw) bad.push(`${state || 'signed in'} ${w}px: the bar scrolls (${r.sw} > ${r.cw})`);
+      if (r.right > r.W - 15) bad.push(`${state || 'signed in'} ${w}px: the avatar ends at ${r.right}, past ${r.W - 16}`);
+    }
+  }
+  record({ kind: 'overflow', screen: 'bar-compact', target: TARGET, pass: bad.length === 0, bad });
+  expect(bad, bad.join('\n')).toEqual([]);
+});

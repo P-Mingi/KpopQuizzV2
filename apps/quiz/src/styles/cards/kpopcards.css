@@ -1319,3 +1319,36 @@ html.ux-v1 .bvc .ux-sw.ux-sw{--ux-ink:var(--txt1);--ux-muted:var(--txt2);--ux-su
 .bvc .age-note,.bvc #age-note{flex-basis:100%}
 .bvc .idol-quiz{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 4px}
 .bvc .privacy-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
+
+/* UX-1 Q3 (prototype B, Q3): the compact header up to 480 px (owner decision; the prototype's note hides the wordmark under 420 px only, and with 5-digit
+   shards the bar then overflows by 12 px at 421 to 440 px, so the owner's 480 px applies to the wordmark too). One pill "3/5 · 120" that opens the wallet
+   instead of the packs and shards pills, a 40 px bell and avatar, the rabbit and the chevron alone.
+   A visitor sees one "1 free pack" pill (HE9) at every width instead of two pills with a dash. */
+.bvc .pill-merged{display:none}
+.bvc .pill .slot{display:inline-flex;min-width:25px}
+.bvc .pill .sep{color:#B3ACA4;margin:0 1px}
+.bvc .pill.pill-free{height:36px;padding:0 11px;gap:5px;font-size:13px;background:#F9E3EA;border-color:transparent;text-decoration:none}
+.bvc .pill.pill-free b{color:#B5345F}
+.bvc .pill.pill-free .ico{width:16px;height:16px;color:#B5345F}
+.bvc .avatar .av{font-size:14px}
+@media (min-width:1401px){.bvc .avatar.solo{width:44px;padding:0;justify-content:center}}
+.bvc .walletpop .wp-packs{margin:0;font-size:15px;color:var(--txt2)}
+.bvc .walletpop .wp-packs b{color:var(--txt1);font-weight:700}
+@media (max-width:480px){
+  .bvc .top .wrap{gap:8px;min-height:64px}
+  .bvc .wallet{gap:8px}
+  .bvc .wallet #pill-packs,.bvc .wallet #pill-shards{display:none}
+  .bvc .pill.pill-merged{display:inline-flex}
+  .bvc .pill{height:36px;padding:0 11px;gap:5px;font-size:13px}
+  .bvc .pill .ico{width:16px;height:16px}
+  .bvc .pill .gem{width:15px;height:15px}
+  .bvc .iconbtn{width:40px;height:40px}
+  .bvc .iconbtn .ico{width:19px;height:19px}
+  .bvc .avatar{width:40px;height:40px}
+  .bvc .avatar .av{width:32px;height:32px}
+  .bvc .ux-sw-btn{gap:4px;padding:0;margin-left:0;min-width:44px}
+  .bvc .ux-sw-btn .ux-sw-chev{width:14px;height:14px}
+  .bvc .ux-sw .brand.kc,.bvc .brand.kc{gap:4px}
+  .bvc .kc-ico{width:30px;height:30px}
+  .bvc .kc-word{display:none}
+}

@@ -60,7 +60,8 @@ const CSS = [
 
 // KpopCards (owner, 2026-11-23): the bar of KpopCards passes its own brand (the rabbit and the KPOPCARDS wordmark) to put inside the button; every other
 // caller leaves it out and gets the brand of the site. The KpopCards model adds a fourth row, KpopCards (current, no link), after Bunnyverse.
-export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchModel; locale?: SwitchLocale; brand?: React.ReactNode }): React.ReactElement {
+// UX-1 Q3: `label` names the button when its brand shows no text (the KpopCards bar hides its wordmark on a phone); without it the brand's own text names it.
+export function SiteSwitch({ model, locale = 'en', brand, label }: { model: SiteSwitchModel; locale?: SwitchLocale; brand?: React.ReactNode; label?: string }): React.ReactElement {
   const copy = SWITCH_COPY[locale];
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -86,7 +87,7 @@ export function SiteSwitch({ model, locale = 'en', brand }: { model: SiteSwitchM
   return (
     <div className="ux-sw" ref={root} data-testid="site-switch" {...(open ? { 'data-open': '' } : {})}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <button type="button" className="ux-sw-btn" aria-haspopup="true" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="ux-sw-btn" {...(label ? { 'aria-label': label } : {})} aria-haspopup="true" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen((o) => !o)}>
         {brand ?? <UxBrandMark />}
         <Icon name="chev" className="ux-sw-chev" />
       </button>
