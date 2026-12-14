@@ -485,26 +485,37 @@ function scan(text: string): ContactHit[] {
   const views = new Views(text);
   const found: ContactHit[] = [];
   const seen = new Set<string>();
-  for (const r of MERGED) {
-    let read: Folded[] | undefined;
-    for (const name of r.views) {
-      const v = views.get(name);
-      if (v.text.length === 0) continue;
-      // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
-      if (read?.some((o) => o === v || o.text === v.text)) continue;
-      if (r.gate && !views.hasPlatform(name)) continue;
-      if (r.pre && !r.pre.test(v.text)) continue;
-      (read ??= []).push(v);
-      for (const m of v.text.matchAll(r.re)) {
-        if (!m[0] || r.skip?.(m, v)) continue;
-        const s = m.index ?? 0;
-        const sp = spanOf(v, s, s + m[0].length);
-        const key = r.kind + (r.verdict ?? 'block') + sp.start + ':' + sp.end;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        found.push({ kind: r.kind, span: { start: sp.start, end: sp.end, role: 'pattern' }, ...(r.verdict ? { verdict: r.verdict } : {}) });
+  // One pass over the rules, reading the views from `from` to `to` (the rule's own list). A long text is read in two passes (AM1-08, round 6): the
+  // first view of each rule, and only when it found no block the other views (leet, closed gaps, folded), because a long text that already holds a
+  // block is blocked and a second look at it only adds spans.
+  const pass = (from: number, to: number): void => {
+    for (const r of MERGED) {
+      let read: Folded[] | undefined;
+      for (const name of r.views.slice(from, to)) {
+        const v = views.get(name);
+        if (v.text.length === 0) continue;
+        // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
+        if (read?.some((o) => o === v || o.text === v.text)) continue;
+        if (r.gate && !views.hasPlatform(name)) continue;
+        if (r.pre && !r.pre.test(v.text)) continue;
+        (read ??= []).push(v);
+        for (const m of v.text.matchAll(r.re)) {
+          if (!m[0] || r.skip?.(m, v)) continue;
+          const s = m.index ?? 0;
+          const sp = spanOf(v, s, s + m[0].length);
+          const key = r.kind + (r.verdict ?? 'block') + sp.start + ':' + sp.end;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          found.push({ kind: r.kind, span: { start: sp.start, end: sp.end, role: 'pattern' }, ...(r.verdict ? { verdict: r.verdict } : {}) });
+        }
       }
     }
+  };
+  if (text.length > 400) {
+    pass(0, 1);
+    if (!found.some((h) => h.verdict !== 'hold')) pass(1, 99);
+  } else {
+    pass(0, 99);
   }
   // Blocks first (the engine reads the first one for the reason), then holds; a hit inside a stronger one adds nothing.
   const rank = (h: ContactHit): number => (h.verdict === 'hold' ? 1 : 0);
