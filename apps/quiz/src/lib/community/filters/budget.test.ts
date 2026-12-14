@@ -52,6 +52,28 @@ describe('AM1-08: the time cap', () => {
     expect(r.hits.some((h) => h.category === 'contact')).toBe(true);
   });
 
+  it('a link off the list is refused even when the budget is spent at the first look: the link rule runs before the clock', () => {
+    for (const channel of ['chat', 'board', 'comment'] as const) {
+      const r = filterText('see https://not-listed.example/page', ctx({ channel, now: lateClock(1).now }));
+      expect(r.verdict).toBe('block');
+      expect(r.category).toBe('link');
+      expect(r.reason).toBe('link_not_listed');
+      expect(r.hits.map((h) => h.reason)).toContain('automod_budget');
+    }
+    expect(filterText('see https://not-listed.example/page', ctx({ tier: 'new', now: lateClock(1).now })).reason).toBe('link_new_member');
+  });
+
+  it('a link, a digit or an at sign make a new kind of text with its own first runs (their regexes compile then)', () => {
+    resetColdRuns();
+    const slowFirst = (): { now: () => number } => { let t = 0; return { now: () => (t += 50) }; };
+    for (const t of ['plain text one', 'plain text two']) expect(filterText(t, ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    expect(filterText('plain text three', ctx({ now: slowFirst().now, coldPause: true })).reason).toBe('automod_budget');
+    expect(filterText('plain text with 4 words', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    expect(filterText('plain text for @someone', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    expect(filterText('plain text www.youtube.com/watch', ctx({ now: slowFirst().now, coldPause: true })).reason).not.toBe('automod_budget');
+    resetColdRuns();
+  });
+
   it('the budget is a parameter: a step of 4 ms per look holds with a budget of 10 ms and not with 1000 ms', () => {
     expect(filterText('hello everyone', ctx({ now: stepClock(4).now, budgetMs: 10 })).reason).toBe('automod_budget');
     expect(filterText('hello everyone', ctx({ now: stepClock(4).now, budgetMs: 1000 })).verdict).toBe('pass');

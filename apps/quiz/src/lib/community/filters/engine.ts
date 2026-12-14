@@ -556,7 +556,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
   // The first runs of a stage for a kind of text (its script mask and room kind) include V8 compiling its regexes: that time is paused, not counted.
   // A test that injects its own clock gets no pause unless it asks (`coldPause`), so a fake clock stays a plain clock.
   const pauseCold = opts.coldPause ?? opts.now === undefined;
-  const kind = `${scriptMask(text)}${mod ? 'm' : ''}${alt ? 'a' : ''}${opts.gif ? 'g' : ''}${opts.recentTexts?.length ? 'r' : ''}`;
+  // A link, a digit or an at sign send the text down other regexes (contact, doxxing, links): their first runs are their own too.
+  const kind = `${scriptMask(text)}${mod ? 'm' : ''}${alt ? 'a' : ''}${opts.gif ? 'g' : ''}${opts.recentTexts?.length ? 'r' : ''}${/https?:\/\/|www\.|\.[a-z]{2,}\//i.test(text) ? 'u' : ''}${/\d/.test(text) ? 'd' : ''}${text.includes('@') ? '@' : ''}`;
   let paused = 0;
   let last = t0;
   let seg = 0;
@@ -581,11 +582,6 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     return conclude(active, shadow, escalate);
   };
 
-  const scan = scanText(text, opts.terms, opts.names, allTitles(opts.titles));
-  if (over()) return stop();
-  const all = fired(scan, opts);
-  const by = (c: FilterTermRow['category']): Fired[] => all.filter((f) => f.row.category === c);
-
   /** Files a hit by its rule's mode (`off` drops it, `shadow` keeps it as "would have") or by its row's. */
   const push = (h: FilterHit, shadowRow = false): 'on' | 'shadow' | 'off' => {
     const m: RuleMode = ruleMode(h.reason, opts.ruleModes);
@@ -597,6 +593,24 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     active.push(h);
     return 'on';
   };
+
+  // R7 links, before the clock is read: a link off the list is a rule, not a judgement, and a spent budget must never turn its block into a hold.
+  if (!opts.gif) {
+    const links = extractLinks(text);
+    if (links.length) {
+      if (alt) push(hit(opts, 'link', 'block', 'link_in_alt', links.map((l) => l.span), null, FILTER_MESSAGES.gifAltNoLinkOrMention));
+      else if (opts.tier === 'new') push(hit(opts, 'link', 'block', 'link_new_member', links.map((l) => l.span), null, FILTER_MESSAGES.linkNewMember));
+      else {
+        const bad = disallowedLinks(text, allowedDomains(opts.linkAllow, opts.site));
+        if (bad.length) push(hit(opts, 'link', 'block', 'link_not_listed', bad.map((l) => l.span), bad[0]!.host, FILTER_MESSAGES.linkNotListed));
+      }
+    }
+  }
+
+  const scan = scanText(text, opts.terms, opts.names, allTitles(opts.titles));
+  if (over()) return stop();
+  const all = fired(scan, opts);
+  const by = (c: FilterTermRow['category']): Fired[] => all.filter((f) => f.row.category === c);
 
   /** One hit per mode group of rows: the strongest action of the group wins, not the first row. */
   const pushRows = (category: FilterCategory, reason: string, rows: Fired[], override?: (a: Act) => Act): void => {
@@ -714,20 +728,6 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       // A term row already said it about the same words: one hit, not two.
       if (active.some((h) => h.category === g.category && h.spans.some((a) => g.spans.some((b) => b.start < a.end && a.start < b.end)))) continue;
       push(hit(opts, g.category, strongest(g.acts), reason, g.spans, null));
-    }
-  }
-
-  if (over()) return stop();
-  // R7 links.
-  if (!opts.gif) {
-    const links = extractLinks(text);
-    if (links.length) {
-      if (alt) push(hit(opts, 'link', 'block', 'link_in_alt', links.map((l) => l.span), null, FILTER_MESSAGES.gifAltNoLinkOrMention));
-      else if (opts.tier === 'new') push(hit(opts, 'link', 'block', 'link_new_member', links.map((l) => l.span), null, FILTER_MESSAGES.linkNewMember));
-      else {
-        const bad = disallowedLinks(text, allowedDomains(opts.linkAllow, opts.site));
-        if (bad.length) push(hit(opts, 'link', 'block', 'link_not_listed', bad.map((l) => l.span), bad[0]!.host, FILTER_MESSAGES.linkNotListed));
-      }
     }
   }
 
