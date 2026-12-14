@@ -31,6 +31,9 @@ const STUB_AD = `
   q.loaded = true;
   var n = q.length;
   q.push = function () { n++; setTimeout(serve, 50); return n; };
+  // Like the real script (and the stub of side-ad.ads.ts): a unit pushed before the script loaded is served on load. Outside the consent regions the rail
+  // pushes before the script arrives.
+  if (q.length) setTimeout(serve, 50);
 })();
 `;
 
@@ -59,7 +62,8 @@ async function prepare(browser: Browser, country: string, tcf: boolean): Promise
   await ctx.route(/googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: STUB_AD }));
   await ctx.route(/(fundingchoicesmessages\.google\.com|doubleclick\.net|google\.com\/pagead)/, (r) => r.abort());
   await ctx.route('**/api/quiz/*/questions', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ questions: QUESTIONS, settings: { timer: false, timer_seconds: 15, shuffle: false, show_answers: true }, quiz_type: 'multiple_choice' }) }));
-  await page.addInitScript(() => { Math.random = () => 0.01; });
+  // A visitor, not a robot (as in side-ad.ads.ts): Playwright's browser reports navigator.webdriver, which the side ad test refuses (isRobot).
+  await page.addInitScript(() => { Math.random = () => 0.01; Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
   if (tcf) await page.addInitScript(TCF);
   return { ctx, page, google };
 }
@@ -89,12 +93,15 @@ async function finish(page: Page): Promise<void> {
   }
   await page.locator('[data-phase="result"]').waitFor();
 }
-/** Plays quiz 1, then opens quiz 2 and starts it: the moment the rail may ask. */
+/** Plays quiz 1, then follows its "Next quiz" link to quiz 2 and starts it: the moment the rail may ask. The link is a client side navigation, as for a
+ *  player: in a consent region the visit lives in the tab's memory until Google's message allows storage, so a full reload (page.goto) starts a new visit. */
 async function toSecondQuizStart(page: Page): Promise<void> {
   await openQuiz(page, 1);
   await start(page);
   await finish(page);
-  await openQuiz(page, 2);
+  await page.getByRole('link', { name: /Next quiz/ }).first().click();
+  await page.waitForURL(/\/q\/bts-quiz-2$/);
+  await page.getByText('BTS quiz number 2').first().waitFor();
   await start(page);
 }
 const rail = (page: Page) => page.getByTestId('quiz-side-ad');
