@@ -11,7 +11,8 @@ import { RARITY_LABEL } from '@/lib/cards/rules';
 import { Gem, Ico, PanoFront } from './card-art';
 import { useCards } from './cards-provider';
 import { PanoMissingBody, PanoStarButton } from './collector-pano';
-import { reduced, tilt } from './kc-tilt';
+import { reduced } from './kc-tilt';
+import { attachTilt } from './card-light';
 import { useUpgrade } from './use-upgrade';
 
 import type { SlimPano } from '@/lib/cards/ui-types';
@@ -79,7 +80,7 @@ export function PanoSheet({ pano, onClose }: { pano: SlimPano; onClose: () => vo
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', key);
     const el = missing ? null : (big.current?.querySelector<HTMLElement>('.card') ?? null);
-    const off = tilt(el, 12, true);
+    const off = attachTilt(el);
     if (el && !reduced()) { el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); window.setTimeout(() => el.classList.remove('sweep'), 1000); }
     return () => { document.removeEventListener('keydown', key); off(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -14,6 +14,7 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 
 import { CardFront, Gem, LOCK_ICON } from './card-art';
+import { EditionLadder } from './edition-ladder';
 import { useCards } from './cards-provider';
 import { useUpgrade } from './use-upgrade';
 
@@ -41,6 +42,7 @@ export function IdolView({ slug }: { slug: string }): React.ReactElement {
       <p><a className="btn-primary idol-quiz" id="idol-quiz" href={cta.url} target="_blank" rel="noopener">{cta.text}</a></p>
       {!open && (!col || status === 'guest') ? <p className="page-note" role="status" id="idol-locked">{status === 'guest' ? 'Sign in and open a pack to see the cards of ' : 'Own a card of '}{info.name}{status === 'guest' ? '.' : ' to see its pictures.'}</p> : null}
       <h2 className="ladder-h" style={{ marginTop: 22 }}>All editions of {info.name}</h2>
+      {col ? <EditionLadder theme="light" owned={RARITIES.filter((r) => info.editions[r] && owned.has(info.editions[r]!.n))} exists={RARITIES.filter((r) => !!info.editions[r])} className="idol-ladder" /> : null}
       <div className="ladder" id="ladder">
         {RARITIES.map((r) => {
           const c = info.editions[r];

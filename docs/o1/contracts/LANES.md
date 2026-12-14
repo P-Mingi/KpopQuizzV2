@@ -109,7 +109,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | C2 | none | none | none | none | none | none | none |
 | C3 | none | none | none | none | none | none | none |
 | RPT | none | none | none | none | none | none | none |
-| CARDS | none | none | none | none | none | NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
+| CARDS | none | none | none | none | none | CARDS_H5_ADS, NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
 | CMA | none | none | none | none | none | none | none |
 | CMB | none | none | none | none | none | none | none |
 | CMC | none | 23i, 23j, 23c, 23d, 23e, 23f, 23g, 23h, 23k, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23 | none | none | none | none | none |
@@ -222,7 +222,7 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **C3**: `registry.md` (`routes.allow`, SEO fields), `routes.md` 3 to 5, `flags-env.md` 1 and 2,
   `link-allowlist.md`, `TWINS.md` 1.
 - **RPT**: `manifest.md` 2 (the exact SQL order for the owner).
-- **CARDS**: `flags-env.md` 3 (the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08); its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
+- **CARDS**: `flags-env.md` 3 (the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08, and CARDS_H5_ADS, owner request of 2026-12-12); its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
 - **CMA**: nothing beyond the four; COMMUNITY-1 lane A (data and contract), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/A.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMB**: nothing beyond the four; COMMUNITY-1 lane B (chat), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/B.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMC**: `TWINS.md` 1 (the rows 23i, 23j, 23c to 23h and H-15 to H-22 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).

@@ -37,7 +37,7 @@ import { FriendsPanel } from './friends-panel';
 import { KcShell } from './kc-shell';
 import { LobbyView } from './lobby-view';
 import { MissionsView } from './missions-view';
-import { PackOpening } from './pack-opening';
+import { PackOpeningV7 } from './v7-opening';
 import { RankingView } from './ranking-view';
 
 const ADS_OFF: AdsContext = { enabled: false, client: null, bannerSlot: null, country: null, knownMinor: false, consentRequired: true, test: false };
@@ -89,9 +89,9 @@ describe('every flag off: the screens the lot touches render as at hour 0', () =
 
   it('the opening of one pack and of five packs', async () => {
     Object.assign(ctx, ready);
-    await expect(html(createElement(PackOpening, { cards: pack, source: 'stock', onClose: vi.fn() }))).toMatchFileSnapshot(pin('opening-one'));
+    await expect(html(createElement(PackOpeningV7, { cards: pack, source: 'stock', onClose: vi.fn() }))).toMatchFileSnapshot(pin('opening-one'));
     const five = [...pack, ...pack, ...pack, ...pack, ...pack];
-    await expect(html(createElement(PackOpening, { cards: five, source: 'stock', packs: 5, onClose: vi.fn() }))).toMatchFileSnapshot(pin('opening-five'));
+    await expect(html(createElement(PackOpeningV7, { cards: five, source: 'stock', packs: 5, onClose: vi.fn() }))).toMatchFileSnapshot(pin('opening-five'));
   });
 
   it('the binder', async () => {

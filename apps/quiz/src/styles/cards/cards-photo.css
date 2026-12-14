@@ -1,7 +1,6 @@
 /* KpopCards: what the prototype does not draw because its photos are placeholders: the real photo of a card, and the window of a half of a group photo.
    Everything else of the card is styles/cards/kpopcards.css (the prototype's CSS, lifted as is). */
 .bvc .c-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
-.bvc .c-photo + .c-foil{z-index:2}
 /* A half of a group photo from the source photo: a box twice the card width (the 11:8.5 window), the card shows its side of it. A cut half is its own file. */
 .bvc .c-pair{position:absolute;top:0;bottom:0;width:200%;display:block}
 .bvc .c-pair.c-half1{left:0}
@@ -9,7 +8,6 @@
 /* Lot 7: a photo in 3 cards, a window three cards wide: the third part shows its right side */
 .bvc .c-pair.c-p3{width:300%}
 .bvc .c-pair.c-p3.c-half3{left:-200%}
-.bvc .c-pair + .c-foil{z-index:2}
 /* the page shell */
 .bvc{min-height:100vh}
 .bvc .kc-main{min-height:60vh}
@@ -72,7 +70,6 @@
 .bvc .d-back{--rx:0deg;--ry:0deg;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s var(--spring)}
 .bvc .d-back.tilting{transition:transform .08s linear}
 .bvc .d-flip .card{transition:transform .6s var(--spring),box-shadow .3s}
-.bvc .d-flip .card.tilting{transition:transform .08s linear}
 .bvc .foot a{display:block;padding:12px 0;margin:-12px 0}/* a 45 px target that takes the layout room of the prototype's 21 px line */
 .bvc .faq-credits{margin-top:40px}
 .bvc .faq-credits li a{display:inline-flex;align-items:center;min-height:44px}

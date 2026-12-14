@@ -498,6 +498,7 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NET_CARDS_BRIDGES', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_BRIDGES', scope: 'public', lane: 'ORCH', reserved: false },
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'CARDS_H5_ADS', scope: 'server', lane: 'CARDS', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
   // COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 11.11 and 17.15): all off by default, set per Vercel project. The lane column reads ORCH like Cards;
   // the readers are lib/community/flags.ts (communityOn(), chatOn(), emailOn(), indexingOn(), gifsOn()) and the public twin in client islands.

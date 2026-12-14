@@ -4,7 +4,7 @@ import { initials } from '@/lib/ux-v1/p3/model';
 
 interface GroupAvatarProps {
   name: string;
-  /** The group's credited Commons photo (groupPhotoUrl; never a file of public/idols, SEO-2 A7-04), or null. */
+  /** The group's credited Commons photo (groupPhotoUrl, else the site's own file), or null. */
   photo: string | null;
   /** Rendered size in px (80 rail, 40 rows, 32 A to Z). */
   size: number;

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { go, TARGET } from './helpers/target';
+import { go, OPENING, TARGET } from './helpers/target';
 import { record } from './helpers/results';
 import { SCREENS } from './helpers/screens';
 
@@ -89,19 +89,20 @@ test('reduced motion: no flips or flights, short fades only', async ({ page }) =
   await page.setViewportSize({ width: 1366, height: 657 });
   await go(page);
   await page.click('#open-btn');
-  await page.waitForSelector('#opk');
-  await page.click('#opk');
+  await page.waitForSelector(OPENING.pack);
+  await page.waitForTimeout(TARGET === 'proto' ? 0 : 1500);
+  await page.click(OPENING.pack);
   await page.waitForTimeout(1500);
-  const longMotion = await page.evaluate(() =>
+  const longMotion = await page.evaluate((root) =>
     document.getAnimations().filter((a) => {
       const t = a.effect?.getTiming(); const d = Number(t?.duration || 0);
       const kf = (a.effect as KeyframeEffect | null)?.getKeyframes?.() || [];
-      return d > 400 && kf.some((k) => 'transform' in k && k.transform && k.transform !== 'none') && (a.effect as KeyframeEffect).target?.closest?.('#ov');
-    }).map((a) => ((a.effect as KeyframeEffect).target as HTMLElement).className),
+      return d > 400 && kf.some((k) => 'transform' in k && k.transform && k.transform !== 'none') && (a.effect as KeyframeEffect).target?.closest?.(root);
+    }).map((a) => ((a.effect as KeyframeEffect).target as HTMLElement).className), OPENING.root,
   );
-  await page.click('#ov-skip');
-  await page.waitForSelector('#ov-add', { timeout: 20_000 });
-  await page.click('#ov-add');
+  await page.click(OPENING.skip);
+  await page.waitForSelector(OPENING.done, { timeout: 20_000 });
+  await page.click(OPENING.done);
   await go(page, '/collection');
   await page.click('#f-view [data-v="grid"]');
   await page.click('#grid .card >> nth=0');

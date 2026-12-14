@@ -172,6 +172,8 @@ export class V7Sound {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + d * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.08);
     o.connect(f); f.connect(g); g.connect(this.out!); o.start(t); o.stop(t + d + 0.12); lfo.start(t); lfo.stop(t + d + 0.12);
   }
+  /** A confetti cannon: a low pop and a puff of noise. */
+  cannon(): void { this.nz(0, 0.3, 1200, 200, 0.7, 0.2, 'lowpass'); this.tone(110, 0, 0.2, 'sine', 0.2, 0, 50); }
   glass(): void { this.tone(2600 + Math.random() * 1600, 0, 0.11, 'sine', 0.035, 0.6); }
   crack(): void { this.nz(0, 0.12, 5000, 1800, 1.4, 0.3, 'bandpass'); this.tone(3200, 0, 0.05, 'square', 0.02); }
   tick(): void { this.tone(2300, 0, 0.018, 'square', 0.016); }
