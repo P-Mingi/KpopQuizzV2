@@ -28,3 +28,4 @@ export const TodayCount = ON ? dynamic(() => import('./today-progress').then((m)
 export const TodayEffects = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayEffects)) : Off;
 export const GuestLine = ON ? dynamic(() => import('./today-progress').then((m) => m.GuestLine)) : Off;
 export const GroupPick = ON ? dynamic(() => import('./group-pick').then((m) => m.GroupPick)) : Off;
+export const GroupCorner = ON ? dynamic(() => import('./group-corner').then((m) => m.GroupCorner)) : Off;

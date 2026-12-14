@@ -9,7 +9,7 @@ const RAIL = { slug: 'a-group', name: 'A Group', photo: null, initials: 'AG', qu
 vi.mock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
 vi.mock('@/components/ux-v1/use-ux-me', () => ({ useUxMe: () => null }));
 vi.mock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-vi.mock('./islands', () => ({ HomeHeader: () => null, ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null }));
+vi.mock('./islands', () => ({ HomeHeader: () => null, ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null, GroupCorner: () => null }));
 vi.mock('@/lib/ux-v1/p1/home-data', () => ({
   getHomeQotd: async () => null,
   getHomeGroups: async () => ({ groups: [RAIL], visibleGroups: 12 }),

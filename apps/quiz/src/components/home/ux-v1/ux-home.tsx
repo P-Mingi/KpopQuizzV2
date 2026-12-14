@@ -18,7 +18,7 @@ import { RenderHealth, settleRender } from '@/lib/ux-v1/p1/render-health';
 import { CommunityRows } from './community-rows';
 import { GroupsRail } from './groups-rail';
 import { KpopHomeHeader } from './home-header-kpop';
-import { BlindtestBand, ContinuePlaying, HomeHeader } from './islands';
+import { BlindtestBand, ContinuePlaying, GroupCorner, HomeHeader } from './islands';
 import { HomeGroups } from './home-groups';
 import { QotdRow } from './qotd-row';
 import { TodayBlock, todayGames } from './today-block';
@@ -114,6 +114,10 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
           also in a list below: it is the fan's own run, with its resume link. */}
       {/* With the OtakuQuiz Daily games module the two share this one place of the tree, as afterHeader above, so the page data of a home without it keeps its bytes. */}
       {animeDaily ? <><ContinuePlaying />{animeDaily}</> : <ContinuePlaying />}
+
+      {/* UX-2 D (kpopquiz.org): "Your {Group} corner", only for a fan who remembered a group on this device. The slot is empty on the server (state 1: Googlebot sees no corner);
+          html[data-kq-group], set by the head script before the first paint, reserves its height so nothing moves when it fills in. */}
+      {IS_KPOP ? <div className="kqh-c-slot"><GroupCorner /></div> : null}
 
       {IS_KPOP ? <HomeGroups groups={groups.groups} visibleGroups={groups.visibleGroups} /> : groups.groups.length > 0 ? (
         <section className="ux-sec ux-sec-lg" aria-labelledby="p1-groups-h">

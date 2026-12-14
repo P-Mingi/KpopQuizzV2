@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
-import { forgetGroupMemory, GROUP_EVENT, GROUP_KEY, parseGroupMemory, syncGroupMemory, writeGroupMemory } from '@/lib/home/group-memory';
+import { forgetGroupMemory, GROUP_CHANGE_EVENT, GROUP_EVENT, GROUP_KEY, parseGroupMemory, syncGroupMemory, writeGroupMemory } from '@/lib/home/group-memory';
 
 interface PickGroup { slug: string; name: string }
 
@@ -32,10 +32,12 @@ export function GroupPick({ groups }: { groups: PickGroup[] }): React.ReactEleme
       if (a?.dataset.kqGslug) writeGroupMemory(a.dataset.kqGslug, a.dataset.kqGname ?? a.dataset.kqGslug);
     };
     document.addEventListener('click', onClick);
+    const open = (): void => { if (!dialog.current?.open) dialog.current?.showModal(); };
+    window.addEventListener(GROUP_CHANGE_EVENT, open);
     // Keep the attribute right when another tab changed the key.
     syncGroupMemory();
     window.addEventListener('storage', syncGroupMemory);
-    return () => { document.removeEventListener('click', onClick); window.removeEventListener('storage', syncGroupMemory); };
+    return () => { window.removeEventListener(GROUP_CHANGE_EVENT, open); document.removeEventListener('click', onClick); window.removeEventListener('storage', syncGroupMemory); };
   }, []);
 
   const shown = useMemo(() => {

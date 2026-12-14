@@ -20,7 +20,7 @@ vi.mock('@/lib/site/hub/data/surprise', () => ({
 vi.mock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
 vi.mock('@/components/ux-v1/use-ux-me', () => ({ useUxMe: () => null }));
 vi.mock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-vi.mock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null }));
+vi.mock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null, GroupCorner: () => null }));
 vi.mock('@/components/home/ux-v1/qotd-row', () => ({ QotdRow: () => h('section', { className: 'p1-qotd' }) }));
 vi.mock('@/lib/ux-v1/p1/home-data', () => ({
   getHomeQotd: async () => ({ id: 'qotd-1' }),
@@ -102,20 +102,20 @@ describe('its place on the home', () => {
     expect(at('class="p1-qotd"')).toBeGreaterThan(at('class="anime-h2-surprise"'));
   });
 
-  // Owner, 2026-11-09 (lot o1/next): an eleventh entry (UX-2: the head script and the KpopCards row take it to eleven again with the KpopCards row moved into section G), the generations link at the foot of the kpop home (null on the anime build).
-  it('with none passed: no block, and the same eleven entries in the page, the quiz of the day fourth (its page data keeps its bytes)', async () => {
+  // Owner, 2026-11-09 (lot o1/next): an eleventh entry (UX-2: the head script and the KpopCards row UX-2 D adds the twelfth: the slot of the group corner (null on the anime build)), the generations link at the foot of the kpop home (null on the anime build).
+  it('with none passed: no block, and the same twelve entries in the page, the quiz of the day fourth (its page data keeps its bytes)', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', '');
     const kpop = await home();
     const html = renderToStaticMarkup(kpop);
     expect(html).not.toContain('anime-h2');
     expect(pool.calls).toEqual([]);
     const children = (kpop.props as { children: unknown[] }).children;
-    expect(children).toHaveLength(11);
+    expect(children).toHaveLength(12);
     const fourth = children[3];
     expect(isValidElement(fourth) && (fourth.type as { name?: string }).name).toBe('TodayBlock');
-    expect(renderToStaticMarkup(children[10] as React.ReactElement)).toContain('href="/articles/kpop-generations-explained"');
+    expect(renderToStaticMarkup(children[11] as React.ReactElement)).toContain('href="/articles/kpop-generations-explained"');
     // With a block, it shares that one entry with the quiz of the day.
     const anime = await home(h('i', { className: 'marker' }));
-    expect((anime.props as { children: unknown[] }).children).toHaveLength(11);
+    expect((anime.props as { children: unknown[] }).children).toHaveLength(12);
   });
 });

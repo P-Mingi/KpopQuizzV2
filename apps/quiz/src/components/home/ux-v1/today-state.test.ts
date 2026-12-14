@@ -40,6 +40,25 @@ describe('today-state', () => {
     expect(readPlayedToday(['quiz'], NOW)).toEqual([]);
   });
 
+  it('the head script sets data-kq-cont only for a started, unfinished, unexpired run saved on this device (the rules of readContinueRuns)', () => {
+    const js = todayHeadScript(['quiz']);
+    const now = Date.now();
+    const e = (o: Record<string, unknown> = {}) => ({ quizId: 'q', slug: 's', savedAt: now, run: { questions: [] }, total: 10, answered: 3, ...o });
+    const attrs = (list: unknown): Record<string, string> => {
+      const a: Record<string, string> = {};
+      vi.stubGlobal('document', { documentElement: { setAttribute: (k: string, v: string) => { a[k] = v; } } });
+      vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'ux:continue:v1' ? JSON.stringify(list) : null) });
+      new Function(js)();
+      return a;
+    };
+    expect(attrs([e()])['data-kq-cont']).toBe('1');
+    expect(attrs([e({ answered: 10 })])['data-kq-cont']).toBeUndefined();
+    expect(attrs([e({ answered: 0 })])['data-kq-cont']).toBeUndefined();
+    expect(attrs([e({ savedAt: now - 15 * 24 * 3600 * 1000 })])['data-kq-cont']).toBeUndefined();
+    expect(attrs([e({ run: null })])['data-kq-cont']).toBeUndefined();
+    expect(attrs('nope')['data-kq-cont']).toBeUndefined();
+  });
+
   it('the head script names the keys of the games offered and sets both attributes, and never throws on blocked storage', () => {
     const js = todayHeadScript(['quiz', 'song']);
     expect(js).toContain('kq_daily_quiz_played');

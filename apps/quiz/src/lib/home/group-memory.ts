@@ -4,6 +4,8 @@
 
 export const GROUP_KEY = 'kq_home_group';
 export const GROUP_EVENT = 'kq:home-group';
+/** Asks the "Change your group" sheet (island GroupPick) to open, from the corner's own Change button. */
+export const GROUP_CHANGE_EVENT = 'kq:home-group-change';
 
 export interface GroupMemory { v: 1; slug: string; name: string; at: string }
 

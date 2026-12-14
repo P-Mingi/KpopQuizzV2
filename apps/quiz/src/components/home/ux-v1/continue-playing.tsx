@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { readContinueRuns, resumeHref } from '@/lib/ux-v1/p4/continue';
+import { IS_KPOP } from '@/lib/site/genre';
 import { groupInitials } from '@/lib/ux-v1/p1/format';
 
 // The runs the quiz game (P4) saved on this device, read through P4's own module
@@ -46,6 +47,8 @@ export function ContinuePlaying(): React.ReactElement | null {
     }
   }, [raw]);
 
+  // UX-2 C (kpopquiz.org): one row in a slot that is on the page from the server, so the head script's data-kq-cont can reserve its room before the first paint.
+  if (IS_KPOP) return <div className="kqh-cont-slot">{runs.length > 0 ? <ContinueOne run={runs[0]!} /> : null}</div>;
   if (runs.length === 0) return null;
   return (
     <section className="ux-sec ux-sec-lg" aria-labelledby="p1-cont-h">
@@ -70,6 +73,31 @@ export function ContinuePlaying(): React.ReactElement | null {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/**
+ * UX-2 C (kpopquiz.org): the newest unfinished run as one row: a thumbnail, the title, a progress bar (answered over total) and "Resume". On a phone it is a row
+ * of a list, from 1100 px a card of at most 560 px (CSS, styles/kpop/home-ux2.css). No skeleton: it mounts after the first paint, below the fold on a phone.
+ */
+export function ContinueOne({ run }: { run: Row }): React.ReactElement {
+  const photo = groupPhotoUrl(run.groupSlug);
+  const pct = Math.max(0, Math.min(100, Math.round((run.answered / run.total) * 100)));
+  return (
+    <section className="kqh-cont" aria-labelledby="p1-cont-h">
+      <h2 id="p1-cont-h" className="kqh-cont-h">Continue playing</h2>
+      <Link href={resumeHref(run.slug)} className="kqh-cont-row">
+        <span className={`kqh-cont-th${photo ? '' : ' is-ini'}`} aria-hidden="true">
+          {photo ? <Image src={photo} alt="" fill sizes="56px" className="p1-img" /> : groupInitials(run.title)}
+        </span>
+        <span className="kqh-cont-tx">
+          <b>{run.title}</b>
+          <span className="kqh-cont-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+          <small>Question {Math.min(run.answered + 1, run.total)} of {run.total}</small>
+        </span>
+        <span className="kqh-cont-go" aria-hidden="true">Resume</span>
+      </Link>
     </section>
   );
 }

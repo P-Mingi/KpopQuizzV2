@@ -474,3 +474,98 @@ html.ux-v1 .kqh-what .p1-gen a { display: inline-flex; align-items: center; gap:
   html.ux-v1 .kqh-wm { width: 32px; height: 32px; }
   html.ux-v1 .kqh-what .p1-answer-t { font-size: 17px; line-height: 1.6; }
 }
+
+/* ---------- C. Continue playing (one row, spec 4.4 C): a row of a list on phone and tablet, a card of at most 560 px from 1100 px. ---------- */
+/* the slot reserves the row's room from the first paint when a run is saved on this device (html[data-kq-cont], head script) */
+html.ux-v1[data-kq-cont] .kqh-cont-slot, html.ux-v1 .kqh-cont-slot:has(> .kqh-cont) { margin-top: 32px; }
+html.ux-v1[data-kq-cont] .kqh-cont-slot:empty { min-height: 113px; }
+html.ux-v1 .kqh-cont-h { margin: 0 0 12px; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+html.ux-v1 .kqh-cont-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 12px 12px 16px; border: 1px solid var(--ux-line); border-radius: 16px; background: var(--ux-raised); color: var(--ux-ink); }
+html.ux-v1 .kqh-cont-row:active { background: var(--ux-surface); }
+html.ux-v1 .kqh-cont-th { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: var(--ux-surface); font-size: 13px; font-weight: 800; }
+html.ux-v1 .kqh-cont-tx { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+html.ux-v1 .kqh-cont-tx b { order: 1; font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ux-v1 .kqh-cont-tx small { order: 2; font-size: 13px; color: var(--ux-muted); }
+html.ux-v1 .kqh-cont-bar { order: 3; display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: var(--ux-line); overflow: hidden; }
+html.ux-v1 .kqh-cont-bar i { display: block; height: 100%; background: var(--ux-pink-fill); }
+html.ux-v1 .kqh-cont-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 600; color: var(--ux-pink-ink); transition: transform .15s var(--ux-ease); }
+html.ux-v1 .kqh-cont-row:active .kqh-cont-go { transform: scale(.98); }
+@media (min-width: 1100px) {
+  html.ux-v1[data-kq-cont] .kqh-cont-slot, html.ux-v1 .kqh-cont-slot:has(> .kqh-cont) { margin-top: 64px; }
+  html.ux-v1[data-kq-cont] .kqh-cont-slot:empty { min-height: 123px; }
+  html.ux-v1 .kqh-cont-h { font-size: 24px; font-weight: 800; }
+  html.ux-v1 .kqh-cont-row { max-width: 560px; min-height: 0; padding: 12px; border-radius: 18px; box-shadow: var(--ux-shadow-card); }
+  html.ux-v1 .kqh-cont-th { width: 56px; height: 56px; border-radius: 14px; }
+  html.ux-v1 .kqh-cont-tx b { font-size: 15px; font-weight: 700; }
+  html.ux-v1 .kqh-cont-bar { order: 2; height: 6px; margin: 7px 0 4px; border-radius: 999px; }
+  html.ux-v1 .kqh-cont-tx small { order: 3; font-size: 12px; }
+  html.ux-v1 .kqh-cont-go { min-height: 0; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--ux-ink); color: #fff; font-size: 14px; }
+}
+
+/* ---------- D. Your {Group} corner (client, spec 4.4 D). The slot reserves the corner's height as soon as html[data-kq-group] is set (320 phone, 340 from 1100 px). ---------- */
+html.ux-v1 .kqh-c-slot:has(> .kqh-corner) { margin-top: 32px; }
+html.ux-v1[data-kq-group] .kqh-c-slot:empty { margin-top: 32px; min-height: 320px; border-radius: 16px; background: var(--ux-surface); }
+html.ux-v1 .kqh-corner { color: var(--ux-ink); }
+html.ux-v1 .kqh-c-side { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+html.ux-v1 .kqh-c-bg, html.ux-v1 .kqh-c-k, html.ux-v1 .kqh-c-m, html.ux-v1 .kqh-c-saved { display: none; }
+html.ux-v1 .kqh-c-av { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--ux-pink-soft); color: var(--ux-pink-ink); font-size: 13px; font-weight: 800; }
+html.ux-v1 .kqh-c-ttl { min-width: 0; }
+html.ux-v1 .kqh-c-ttl h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+html.ux-v1 .kqh-c-sv { margin: 0; font-size: 14px; line-height: 1.3; color: var(--ux-muted); }
+html.ux-v1 .kqh-c-chg { margin-left: auto; flex: none; position: relative; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1.5px solid var(--ux-pink-ink); border-radius: 999px; background: none; color: var(--ux-pink-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+html.ux-v1 .kqh-c-chg::after { content: ""; position: absolute; inset: -4px; }
+html.ux-v1 .kqh-c-main { display: block; overflow: hidden; border: 1px solid var(--ux-line); border-radius: 16px; background: var(--ux-raised); }
+html.ux-v1 .kqh-c-best { display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--ux-ink); }
+html.ux-v1 .kqh-c-cv { position: relative; display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--ux-surface); font-weight: 800; }
+html.ux-v1 .kqh-c-bt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+html.ux-v1 .kqh-c-bk { font-size: 13px; font-weight: 600; color: var(--ux-pink-ink); }
+html.ux-v1 .kqh-c-bt b { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+html.ux-v1 .kqh-c-bt small { font-size: 13px; color: var(--ux-muted); }
+html.ux-v1 .kqh-c-bd, html.ux-v1 .kqh-c-go { display: none; }
+html.ux-v1 .kqh-c-chev { flex: none; color: var(--ux-input); display: inline-flex; }
+html.ux-v1 .kqh-c-play { border-top: 1px solid var(--ux-line); }
+html.ux-v1 .kqh-c-best:not(:first-child) { border-top: 0; }
+html.ux-v1 .kqh-c-ph { display: block; padding: 12px 12px 8px; }
+html.ux-v1 .kqh-c-ph h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ux-muted); }
+html.ux-v1 .kqh-c-hub { display: none; }
+html.ux-v1 .kqh-c-hub-solo { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--ux-pink-ink); }
+html.ux-v1 .kqh-c-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+html.ux-v1 .kqh-c-tile { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px; border-radius: 12px; background: var(--ux-surface); color: var(--ux-ink); }
+html.ux-v1 .kqh-c-tile:active { background: var(--ux-surface-2); }
+html.ux-v1 .kqh-c-tile svg { flex: none; color: var(--ux-pink-ink); }
+html.ux-v1 .kqh-c-tile span { min-width: 0; }
+html.ux-v1 .kqh-c-tile b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
+html.ux-v1 .kqh-c-tile small { display: block; font-size: 13px; color: var(--ux-muted); line-height: 1.25; }
+@media (min-width: 761px) and (max-width: 1099px) { html.ux-v1 .kqh-c-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  html.ux-v1 .kqh-c-slot:has(> .kqh-corner) { margin-top: 64px; }
+  html.ux-v1[data-kq-group] .kqh-c-slot:empty { margin-top: 64px; min-height: 340px; border-radius: 24px; }
+  html.ux-v1 .kqh-corner { display: grid; grid-template-columns: 340px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--ux-line); border-radius: 24px; background: var(--ux-raised); box-shadow: var(--ux-shadow-card); }
+  html.ux-v1 .kqh-c-side { position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; margin: 0; padding: 28px; overflow: hidden; background: #3b1d33; color: #fff; }
+  html.ux-v1 .kqh-c-bg { display: block; object-fit: cover; filter: blur(14px); transform: scale(1.1); }
+  html.ux-v1 .kqh-c-side::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(160deg, rgba(36, 12, 30, .45), rgba(36, 12, 30, .82)); }
+  html.ux-v1 .kqh-c-side > :not(.kqh-c-bg) { position: relative; z-index: 2; }
+  html.ux-v1 .kqh-c-av { width: 88px; height: 88px; margin-bottom: 10px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); font-size: 22px; }
+  html.ux-v1 .kqh-c-k { display: block; margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  html.ux-v1 .kqh-c-ttl h2 { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: 0; }
+  html.ux-v1 .kqh-c-m { display: block; margin: 0; font-size: 15px; }
+  html.ux-v1 .kqh-c-sv, html.ux-v1 .kqh-c-chg { display: none; }
+  html.ux-v1 .kqh-c-saved { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; opacity: .95; }
+  html.ux-v1 .kqh-c-saved button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  html.ux-v1 .kqh-c-main { display: grid; gap: 8px; align-content: start; padding: 24px 28px; border: 0; border-radius: 0; background: none; }
+  html.ux-v1 .kqh-c-best { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 20px; padding: 0; }
+  html.ux-v1 .kqh-c-cv { width: 200px; height: 150px; border-radius: 16px; }
+  html.ux-v1 .kqh-c-bt { gap: 3px; }
+  html.ux-v1 .kqh-c-bk { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; }
+  html.ux-v1 .kqh-c-bt b { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  html.ux-v1 .kqh-c-bt small { font-size: 14px; }
+  html.ux-v1 .kqh-c-bd { display: inline; }
+  html.ux-v1 .kqh-c-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; height: 48px; padding: 0 28px; border-radius: 999px; background: var(--ux-pink-soft); color: var(--ux-pink-ink); font-size: 16px; font-weight: 700; }
+  html.ux-v1 .kqh-c-chev { display: none; }
+  html.ux-v1 .kqh-c-play { border-top: 0; }
+  html.ux-v1 .kqh-c-ph { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+  html.ux-v1 .kqh-c-ph h3 { font-size: 16px; font-weight: 800; color: var(--ux-ink); }
+  html.ux-v1 .kqh-c-hub { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--ux-pink-ink); }
+  html.ux-v1 .kqh-c-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; }
+  html.ux-v1 .kqh-c-tile { height: auto; min-height: 64px; padding: 12px 16px; border-radius: 16px; }
+}

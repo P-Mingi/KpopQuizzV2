@@ -8,7 +8,7 @@ const quiz = (id: string, slug: string) => ({ id, slug, title: `Quiz ${id}`, gro
 describe('All time best on the kpop home', () => {
   beforeEach(() => {
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
-    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => null, ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null }));
+    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => null, ContinuePlaying: () => null, BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null, GroupCorner: () => null }));
     vi.doMock('@/lib/ux-v1/p1/home-data', () => ({
       getHomeQotd: async () => null,
       getHomeGroups: async () => ({ groups: [], visibleGroups: 0 }),
