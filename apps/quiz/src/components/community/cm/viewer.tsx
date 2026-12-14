@@ -9,6 +9,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { hasAuthCookie } from '@/lib/auth/use-me';
 import { call } from '@/lib/community/client';
 import { communityPublicOn } from '@/lib/community/flags';
+import { sharedMe } from '@/lib/community/me-shared';
 
 import type { CmViewerState, MeResponse } from '@/lib/community/contract.types';
 
@@ -24,9 +25,10 @@ const Refresh = createContext<() => void>(() => {});
 export type CmViewerSpaceLabelled = CmViewerState['spaces'][number] & { label?: string };
 
 /** The viewer of this page: a guest with no request when there is no session cookie (CM-1b OPS5), else one GET /api/community/me. Exported for the tests. */
-export async function readViewer(labels: boolean): Promise<CmViewer> {
+export async function readViewer(labels: boolean, fresh = false): Promise<CmViewer> {
   if (!hasAuthCookie()) return { status: 'guest', gifsOn: false, chatOn: false };
-  const r = await call<MeResponse & { signed_in: boolean }>('GET', labels ? '/api/community/me?labels=1' : '/api/community/me');
+  // The plain read of a page load shares its request with the nav dot (CM-1b CMB10); the labels variant and a refresh() are their own request.
+  const r = labels ? await call<MeResponse & { signed_in: boolean }>('GET', '/api/community/me?labels=1') : fresh ? await call<MeResponse & { signed_in: boolean }>('GET', '/api/community/me') : await sharedMe();
   if (!r.ok) return { status: 'guest', gifsOn: false, chatOn: false };
   const d = r.data;
   if (!d.signed_in) return { status: 'guest', gifsOn: d.gifs?.on === true, chatOn: d.chat_on === true };
@@ -40,7 +42,7 @@ export function CmViewerProvider({ children, labels = false }: { children: React
   useEffect(() => {
     if (!communityPublicOn()) return;
     let live = true;
-    void readViewer(labels).then((v) => { if (live) setViewer(v); });
+    void readViewer(labels, tick > 0).then((v) => { if (live) setViewer(v); });
     return () => { live = false; };
   }, [tick, labels]);
   const refresh = useMemo(() => () => setTick((n) => n + 1), []);

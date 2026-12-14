@@ -10,7 +10,7 @@ import { StatementLine } from './local-time';
 
 import type { CmNotice } from '@/lib/community/contract.types';
 
-const view = (n: CmNotice): ReturnType<typeof noticeView> => noticeView(n, statementOf(n));
+const view = (n: CmNotice, chatOn = true): ReturnType<typeof noticeView> => noticeView(n, statementOf(n), 'UTC', chatOn);
 const page = (n: CmNotice, extra: Record<string, unknown> = {}): string => html(createElement(NoticeView, { view: view(n), ...extra }));
 
 describe('S21 notice page: the eight states', () => {
@@ -80,6 +80,15 @@ describe('S21 notice page: the eight states', () => {
     expect(t).toContain('Your restriction was lifted. Sorry for the trouble.');
     expect(t).toContain('See your message in #general');
     expect(m).toContain('href="/community/stray-kids/chat/general"');
+  });
+  it('CM-1b CMB10: 6 reversed with the chat off links to the space, never to "your message in #room"; fail closed without the flag', () => {
+    const n = withAppeal({ state: 'reversed', can_appeal: false, appeal_id: 7, decided_at: '2026-11-25T10:00:00.000Z' }, { lifted: true, active_until: null });
+    for (const v of [view(n, false), noticeView(n, statementOf(n))]) {
+      expect(v.restore?.href).toBe('/community/stray-kids');
+      expect(v.restore?.label).not.toContain('See your message');
+      expect(v.restore?.label).not.toContain('#general');
+    }
+    expect(view(n, true).restore?.label).toBe('See your message in #general');
   });
   it('7 expired: the window closed, the text wiped, no form', () => {
     const n = withAppeal({ state: 'expired', can_appeal: false, until: '2027-05-23T18:40:00.000Z' }, { content: null });
