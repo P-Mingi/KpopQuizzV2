@@ -7,7 +7,7 @@
 --         the whole scan, which is why it is a separate paste (the same reason as C06v).
 -- Rows:   none changed.
 -- Needs:  AM01 applied (a database without the widened checks raises).
--- WHEN:   right after AM01, outside 23:50 to 00:30 UTC like the others.
+-- WHEN:   right after AM01, outside 23:50 to 00:30 UTC like the others (the block refuses to run then).
 -- Verify: select count(*) from pg_constraint where connamespace = 'public'::regnamespace and conname in ('cm_filter_terms_category_check','cm_filter_hits_category_check','cm_reports_filter_category_check','cm_filter_proposals_category_check') and convalidated;   expect 4
 -- Undo:   AM01v-validate.rollback.sql (changes nothing: a validated check accepts exactly the rows the NOT VALID one accepted)
 -- o1-transaction: single, ONE DO block. Idempotent: a second run changes nothing.
@@ -15,6 +15,10 @@
 do $am01v$
 declare r record;
 begin
+  -- AM1-11: the daily jobs run 23:50 to 00:30 UTC; this block refuses to run in that window.
+  if (now() at time zone 'UTC')::time >= time '23:50' or (now() at time zone 'UTC')::time < time '00:30' then
+    raise exception 'AM01v: refused between 23:50 and 00:30 UTC (the daily jobs run then); paste it again after 00:30 UTC';
+  end if;
   perform set_config('lock_timeout', '5s', true);
   for r in select * from (values
       ('cm_filter_terms', 'cm_filter_terms_category_check'), ('cm_filter_hits', 'cm_filter_hits_category_check'),

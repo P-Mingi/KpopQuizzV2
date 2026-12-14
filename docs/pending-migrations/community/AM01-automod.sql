@@ -8,9 +8,9 @@
 --         cm_automod_rule_set, cm_automod_overview (all service role only) and the internal helper cm_automod_int.
 --         It replaces, with the same signatures (create or replace), four functions of earlier files: cm_filter_report (C04) and cm_c03_filter_row (C03) file a queue row
 --         for EVERY category (MOD11: abuse to insult P1, sexual_idol to sexual P1, grooming to minor_risk P0, doxxing to private_life P1, scam to spam P2, rumour to
---         other P2) and every P0 filter row is under legal_hold (MOD9); cm_filter_propose (C04) accepts the new categories; cm_report (C04) lets fans of 13 and 14
---         report (MOD12), puts every P0 report under legal_hold (MOD9), counts for the auto-hide only a reporter who has been a member of the space for
---         report_tenure_days (not the age of the quiz account) and at most minor_risk_reports_per_day minor_risk reports of one reporter per day (MOD8), and hides
+--         other P2) and every P0 filter row except self_harm is under legal_hold (MOD9, AM1-05); cm_filter_propose (C04) accepts the new categories; cm_report (C04) lets fans of 13 and 14
+--         report (MOD12), puts every P0 report except self_harm under legal_hold (MOD9, AM1-05), counts for the auto-hide only a reporter who has been a member of the space for
+--         report_tenure_days (not the age of the quiz account) and at most minor_risk_reports_per_day minor_risk and as many sasaeng reports of one reporter per day (MOD8, AM1-04), and hides
 --         at once on ONE minor_risk or sasaeng report at night (MOD2; self_harm and other still never hide).
 --         cm_send, cm_post_create, cm_post_edit, cm_comment_create and cm_comment_edit need no change: they pass p_hold and p_flag to cm_filter_report or
 --         cm_c03_filter_row without any list of categories, so the widened mapping reaches them.
@@ -20,7 +20,7 @@
 --         minor_risk_reports_per_day = 3); nothing else is inserted and no existing row is changed. Existing cm_filter_terms rows get mode 'on'.
 --         cm_automod_decisions keeps author_id as a plain uuid (no foreign key, like cm_mod_actions: it is append-only) for 730 days; C07's erasure does not touch it.
 -- Needs:  C01 to C04 (the owner pastes it after C07, see README.md). Not C05: nothing here calls it, but C05's rollback refuses while this file is applied.
--- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC, then AM01v-validate.sql in its own paste, then AM02-terms.sql, then the Verify lines.
+-- WHEN:   apply by the owner after a backup, never between 23:50 and 00:30 UTC (the block refuses to run then), then AM01v-validate.sql in its own paste, then AM02-terms.sql, then the Verify lines.
 -- Verify: select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('cm_automod_rules','cm_automod_settings','cm_automod_decisions','cm_legacy_screen') and relrowsecurity;   expect 4
 -- Verify: select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cm_filter_terms' and column_name = 'mode';   expect 1
 -- Verify: select count(*) from pg_constraint where connamespace = 'public'::regnamespace and conname in ('cm_filter_terms_category_check','cm_filter_hits_category_check','cm_reports_filter_category_check','cm_filter_proposals_category_check') and pg_get_constraintdef(oid) like '%''rumour''%';   expect 4
@@ -36,6 +36,10 @@ do $am01$
 declare
   r record; v_oid oid;
 begin
+  -- AM1-11: the daily jobs run 23:50 to 00:30 UTC; this block refuses to run in that window.
+  if (now() at time zone 'UTC')::time >= time '23:50' or (now() at time zone 'UTC')::time < time '00:30' then
+    raise exception 'AM01: refused between 23:50 and 00:30 UTC (the daily jobs run then); paste it again after 00:30 UTC';
+  end if;
   perform set_config('lock_timeout', '5s', true);
 
   -- Preconditions.
@@ -205,6 +209,7 @@ begin
   insert into public.cm_automod_decisions (site_id, space_id, surface, target_type, target_id, author_id, verdict, effect, rules, engine_version, night, spans, legal_hold)
   select e ->> 'site_id', nullif(e ->> 'space_id', '')::bigint, e ->> 'surface', e ->> 'target_type', e ->> 'target_id', nullif(e ->> 'author_id', '')::uuid, e ->> 'verdict', e ->> 'effect',
          coalesce(e -> 'rules', '[]'::jsonb), e ->> 'engine_version', coalesce((e ->> 'night')::boolean, false), coalesce(e -> 'spans', '[]'::jsonb), coalesce((e ->> 'legal_hold')::boolean, false)
+           and not (jsonb_typeof(e -> 'rules') = 'array' and jsonb_array_length(e -> 'rules') > 0 and not exists (select 1 from jsonb_array_elements(e -> 'rules') x where x ->> 'category' is distinct from 'self_harm'))
     from jsonb_array_elements(p_rows) e;
   get diagnostics v_n = row_count;
   return v_n;
@@ -225,7 +230,7 @@ begin
   if p_space is not null and not exists (select 1 from public.cm_spaces where id = p_space) then perform public.cm_raise('space_not_found'); end if;
   insert into public.cm_reports (site_id, space_id, target_type, target_id, target_author, snapshot, reporter_id, notifier, reason, details, priority, status, is_notice, source, filter_category, ip_hash, legal_hold)
   values (p_site, p_space, 'member', p_author::text, p_author,
-          jsonb_build_object('kind', 'escalation', 'surface', left(coalesce(p_surface, ''), 40)) || coalesce(p_snapshot, '{}'::jsonb), null, null, p_reason, null, 0, 'open', false, 'filter', p_category, null, true)
+          jsonb_build_object('kind', 'escalation', 'surface', left(coalesce(p_surface, ''), 40)) || coalesce(p_snapshot, '{}'::jsonb), null, null, p_reason, null, 0, 'open', false, 'filter', p_category, null, p_category <> 'self_harm' and p_reason <> 'self_harm')
   returning id into v_id;
   v_fx := public.cm_fx_add(v_fx, 'alerts', jsonb_build_object('kind', 'p0', 'space_id', p_space, 'ref', 'report:' || v_id));
   return jsonb_build_object('report_id', v_id, 'effects', v_fx);
@@ -283,14 +288,14 @@ end $$;
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_fx jsonb := coalesce(p_fx, '{}'::jsonb); v_reason text; v_prio int;
 begin
-  -- MOD11: every filter category files a queue row. MOD9: a P0 row (sasaeng, self_harm, grooming) is under legal hold.
+  -- MOD11: every filter category files a queue row. MOD9: a P0 row (sasaeng, grooming) is under legal hold; AM1-05: self_harm is P0 for the alert but never under legal hold.
   select m.reason, m.prio into v_reason, v_prio from (values
     ('private_life', 'private_life', 2), ('sasaeng', 'sasaeng', 0), ('contact', 'other', 1), ('self_harm', 'self_harm', 0), ('lyrics', 'lyrics', 3), ('spam', 'spam', 2),
     ('abuse', 'insult', 1), ('sexual_idol', 'sexual', 1), ('grooming', 'minor_risk', 0), ('doxxing', 'private_life', 1), ('scam', 'spam', 2), ('rumour', 'other', 2)
   ) as m(cat, reason, prio) where m.cat = p_category;
   if v_reason is null then return v_fx; end if;
   insert into public.cm_reports (site_id, space_id, target_type, target_id, target_author, snapshot, reporter_id, notifier, reason, details, priority, status, is_notice, source, filter_category, ip_hash, legal_hold)
-  values (p_site, p_space, p_target_type, p_target_id, p_author, coalesce(p_snapshot, '{}'::jsonb), null, null, v_reason, null, v_prio, 'open', false, 'filter', p_category, null, v_prio = 0);
+  values (p_site, p_space, p_target_type, p_target_id, p_author, coalesce(p_snapshot, '{}'::jsonb), null, null, v_reason, null, v_prio, 'open', false, 'filter', p_category, null, v_prio = 0 and p_category <> 'self_harm');
   if v_prio = 0 then
     v_fx := public.cm_fx_add(v_fx, 'alerts', jsonb_build_object('kind', 'p0', 'space_id', p_space, 'ref', p_target_type || ':' || p_target_id));
   end if;
@@ -307,7 +312,7 @@ end $$;
     v_fx jsonb := p_fx;
   begin
     if v_reason is null then
-      -- MOD11: every filter category files a queue row. MOD9: a P0 row (sasaeng, self_harm, grooming) is under legal hold.
+      -- MOD11: every filter category files a queue row. MOD9: a P0 row (sasaeng, grooming) is under legal hold; AM1-05: self_harm is P0 for the alert but never under legal hold.
       select m.reason, m.priority into v_reason, v_priority from (values
         ('private_life', 'private_life', 2), ('sasaeng', 'sasaeng', 0), ('contact', 'other', 1), ('self_harm', 'self_harm', 0), ('lyrics', 'lyrics', 3), ('spam', 'spam', 2),
     ('abuse', 'insult', 1), ('sexual_idol', 'sexual', 1), ('grooming', 'minor_risk', 0), ('doxxing', 'private_life', 1), ('scam', 'spam', 2), ('rumour', 'other', 2)
@@ -315,7 +320,7 @@ end $$;
       if v_reason is null then return v_fx; end if;
     end if;
     insert into public.cm_reports (site_id, space_id, target_type, target_id, target_author, snapshot, reason, priority, status, is_notice, source, filter_category, legal_hold)
-    values (p_site, p_space, p_target_type, p_target_id, p_author, p_snapshot, v_reason, v_priority, 'open', false, 'filter', p_cat, coalesce(v_priority = 0, false));
+    values (p_site, p_space, p_target_type, p_target_id, p_author, p_snapshot, v_reason, v_priority, 'open', false, 'filter', p_cat, coalesce(v_priority = 0 and p_cat <> 'self_harm', false));
     if v_priority = 0 then
       v_fx := public.cm_fx_add(v_fx, 'alerts', jsonb_build_object('kind', 'p0', 'space_id', p_space, 'ref', p_target_type || ':' || p_target_id));
     end if;
@@ -417,24 +422,25 @@ begin
                           when 'private_life' then 2 when 'spam' then 2 when 'spoiler' then 2 when 'impersonation' then 2 else 3 end;
   insert into public.cm_reports (site_id, space_id, target_type, target_id, target_author, snapshot, reporter_id, notifier, reason, details, priority, status, is_notice, source, filter_category, ip_hash, legal_hold)
   values (v_site, case when v_has_space then v_space.id end, p_target_type, p_target_id, v_author, v_snap, p_actor, case when p_actor is null then p_notifier end, p_reason, p_details, v_prio,
-          'open', p_actor is null, case when p_actor is null then 'notice' else 'fan' end, null, case when p_actor is null then p_ip_hash end, v_prio = 0)
+          'open', p_actor is null, case when p_actor is null then 'notice' else 'fan' end, null, case when p_actor is null then p_ip_hash end, v_prio = 0 and p_reason <> 'self_harm')
   returning id into v_rep;
   if v_prio = 0 then
     v_fx := public.cm_fx_add(v_fx, 'alerts', jsonb_build_object('kind', 'p0', 'space_id', case when v_has_space then v_space.id end, 'ref', 'report:' || v_rep));
   end if;
-  -- MOD9: a P0 report (minor_risk, sasaeng, self_harm) is under legal hold.
+  -- MOD9: a P0 report (minor_risk, sasaeng) is under legal hold. AM1-05: not a self_harm one, a help card is no evidence and is kept like any other row.
   -- auto-hide while waiting (9.3)
   if p_actor is not null and v_content and v_tstatus = 'visible' and v_has_space then
     v_tenure := public.cm_automod_int('report_tenure_days', 7);
     v_mrcap := public.cm_automod_int('minor_risk_reports_per_day', 3);
     v_night := public.cm_automod_is_night();
-    -- MOD8: a reporter counts only when a member of this space for report_tenure_days (not the age of the quiz account), and a minor_risk report counts only
-    -- among the first minor_risk_reports_per_day minor_risk reports of its reporter in the last day.
+    -- MOD8: a reporter counts only when a member of this space for report_tenure_days (not the age of the quiz account), and a minor_risk or sasaeng report counts
+    -- only among the first minor_risk_reports_per_day reports of that reason of its reporter in the last day (AM1-04: sasaeng shares the one setting, each reason
+    -- counted on its own, so one reporter cannot hide many messages at night by filing many reports).
     select array_agg(distinct r.reporter_id) into v_reporters from public.cm_reports r
      where r.source = 'fan' and r.target_type = p_target_type and r.target_id = p_target_id and r.reporter_id is not null
        and r.created_at > now() - interval '24 hours'
        and exists (select 1 from public.cm_members mm where mm.space_id = v_space.id and mm.user_id = r.reporter_id and mm.status = 'active' and mm.joined_at <= now() - make_interval(days => v_tenure))
-       and (r.reason <> 'minor_risk' or (select count(*) from public.cm_reports q where q.reporter_id = r.reporter_id and q.reason = 'minor_risk' and q.id <= r.id and q.created_at > now() - interval '1 day') <= v_mrcap);
+       and (r.reason not in ('minor_risk', 'sasaeng') or (select count(*) from public.cm_reports q where q.reporter_id = r.reporter_id and q.reason = r.reason and q.id <= r.id and q.created_at > now() - interval '1 day') <= v_mrcap);
     v_cnt := coalesce(array_length(v_reporters, 1), 0);
     foreach v_u in array coalesce(v_reporters, '{}'::uuid[]) loop
       if public.cm_tier(v_space.id, v_u) = 'trusted' then v_weight := v_weight + 2; v_trusted := v_trusted + 1; else v_weight := v_weight + 1; end if;

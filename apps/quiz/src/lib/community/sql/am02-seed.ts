@@ -87,7 +87,7 @@ export function am02Sql(rows: readonly SeedRow[], starter: readonly StarterRow[]
 --         verse_banned_terms.
 -- Rows:   inserts, updates and deletes rows of cm_filter_terms with no author; writes one cm_automod_settings row (am02_terms_seed: the rows and the keys this run seeded).
 -- Needs:  AM01 (cm_filter_terms.mode, the four new categories, cm_automod_settings). The checks AM01 added NOT VALID do not need to be validated first.
--- WHEN:   apply by the owner after AM01 and AM01v, outside 23:50 to 00:30 UTC, then the Verify lines. A second run changes nothing.
+-- WHEN:   apply by the owner after AM01 and AM01v, outside 23:50 to 00:30 UTC (the block refuses to run then), then the Verify lines. A second run changes nothing.
 -- Verify: select count(*) filter (where mode = 'on'), count(*) filter (where mode = 'shadow'), count(*) filter (where mode = 'off') from public.cm_filter_terms where created_by is null;   expect ${byMode.join(', ')}
 -- Verify: select string_agg(category || ' ' || n, ', ' order by category) from (select category, count(*) n from public.cm_filter_terms where created_by is null group by category) q;   expect ${countBy(rows, (r) => r.category)}
 -- Verify: select value ->> 'rows' from public.cm_automod_settings where key = 'am02_terms_seed';   expect ${n}
@@ -102,6 +102,10 @@ declare
   v_starter jsonb := $j$${JSON.stringify(starter.map((r) => [r.term, r.category]))}$j$::jsonb;
   v_old jsonb; v_ins int; v_upd int; v_del int;
 begin
+  -- AM1-11: the daily jobs run 23:50 to 00:30 UTC; this block refuses to run in that window.
+  if (now() at time zone 'UTC')::time >= time '23:50' or (now() at time zone 'UTC')::time < time '00:30' then
+    raise exception 'AM02: refused between 23:50 and 00:30 UTC (the daily jobs run then); paste it again after 00:30 UTC';
+  end if;
   perform set_config('lock_timeout', '5s', true);
 
   -- Preconditions.
