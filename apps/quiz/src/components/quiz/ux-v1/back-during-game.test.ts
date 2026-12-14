@@ -24,10 +24,11 @@ describe('back during a game', () => {
   });
 
   it('the timer stands still while the sheet is open, and the paused time is not counted', () => {
-    expect(run).toContain('if (!timerOn || confirmOpen) return;');
+    // UX-1 T3 adds the wait for the question's pictures to the same guard
+    expect(run).toContain('if (!timerOn || confirmOpen || !questionReady) return;');
     expect(run).toContain('questionStart.current += Date.now() - pausedAt.current;');
     expect(game).toContain("else if (paused) { ringCls += ' is-paused'; ringLabel = 'Paused'; }");
-    expect(game).toContain('{paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p> : null}');
+    expect(game).toContain('{paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p>');
     expect(css).toContain('.p4-tring.is-paused .p4-fg { stroke: var(--ux-muted); transition: none; }');
   });
 

@@ -26,6 +26,7 @@ import { challengeOutcome, parseChallengeParam } from '@/lib/ux-v1/p4/challenge'
 import { parseResume } from '@/lib/ux-v1/p4/comments';
 import { clearContinueRun, peekContinueRun, saveContinueRun } from '@/lib/ux-v1/p4/continue';
 import { markPlayed } from '@/lib/ux-v1/p4/played';
+import { allDecoded, preloadImages, questionImages } from '@/lib/ux-v1/p4/question-images';
 import { rankBeatPct } from '@/lib/ux-v1/p4/standing';
 import {
   getCorrectIndex, getEffectiveOptions, isAnswerCorrect, maxScoreFor, playPayload, questionSeconds, runReducer,
@@ -264,12 +265,39 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   // ---- timer (quiz-player: one tick a second while playing with a timer)
   const playingIndex = state.phase === 'playing' ? state.questionIndex : -1;
   const timerOn = state.phase === 'playing' && state.settings.timer;
-  // UX-1 Q5: the timer stands still while "Leave this quiz?" is open (the X or the system back)
+
+  // UX-1 T3 (prototype A): a question is playable once its pictures are decoded (2.5 s at most); until then the ring waits
+  // with "Get ready...", the answers wait, the timer and the question's own time have not started. The next question's
+  // pictures load meanwhile. A question without a picture is ready at once.
+  const curQ = state.phase === 'playing' ? state.questions[state.questionIndex] : undefined;
+  const nextQ = state.phase === 'playing' ? state.questions[state.questionIndex + 1] : undefined;
+  const runType = state.phase === 'playing' ? state.quizType : '';
+  const qKey = state.phase === 'playing' ? `${state.startTime}:${state.questionIndex}` : '';
+  const curImages = useMemo(() => questionImages(curQ, runType, BASE_PATH), [curQ, runType]);
+  const [readyKey, setReadyKey] = useState('');
+  const questionReady = qKey === '' || curImages.length === 0 || readyKey === qKey || allDecoded(curImages);
   useEffect(() => {
-    if (!timerOn || confirmOpen) return;
+    if (qKey === '' || curImages.length === 0) return undefined;
+    const ahead = questionImages(nextQ, runType, BASE_PATH);
+    if (ahead.length > 0) void preloadImages(ahead, 30000);
+    if (allDecoded(curImages)) return undefined;
+    let live = true;
+    void preloadImages(curImages).then(() => {
+      if (!live) return;
+      questionStart.current = Date.now();
+      setReadyKey(qKey);
+    });
+    return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qKey, curImages]);
+
+  // UX-1 Q5: the timer stands still while "Leave this quiz?" is open (the X or the system back); T3: and until the
+  // question is playable
+  useEffect(() => {
+    if (!timerOn || confirmOpen || !questionReady) return;
     const t = setInterval(() => dispatch({ type: 'TICK' }), 1000);
     return () => clearInterval(t);
-  }, [timerOn, playingIndex, confirmOpen]);
+  }, [timerOn, playingIndex, confirmOpen, questionReady]);
   const timeLeft = state.phase === 'playing' ? state.timeRemaining : null;
   useEffect(() => {
     if (!timerOn || timeLeft === null) return;
@@ -328,14 +356,14 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   }, [loading, quiz.id, quiz.quizType, quiz.relaxedLive, challenge, relaxed, toast]);
 
   const answer = useCallback((i: number) => {
-    if (state.phase !== 'playing') return;
+    if (state.phase !== 'playing' || !questionReady) return;
     if (state.quizType === 'guess_from_clues' && state.questions[state.questionIndex]?.clues?.length) {
       dispatch({ type: 'CLUE_ANSWER', selectedAnswer: i, cluesUsed: state.cluesRevealed });
       return;
     }
     perQ.current.push(questionSeconds(questionStart.current, Date.now()));
     dispatch({ type: 'ANSWER', selectedAnswer: i });
-  }, [state]);
+  }, [state, questionReady]);
 
   const revealClue = useCallback(() => dispatch({ type: 'REVEAL_CLUE' }), []);
 
@@ -768,6 +796,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             challenge={runChallenge.current}
             relaxed={runRelaxed.current}
             paused={confirmOpen}
+            loading={!questionReady}
             onAnswer={answer}
             onRevealClue={revealClue}
             onNext={next}

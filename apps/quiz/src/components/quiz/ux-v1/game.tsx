@@ -7,6 +7,7 @@ import { isSoundEnabled, setSoundEnabled } from '@/lib/sounds';
 import { challengeChip } from '@/lib/ux-v1/p4/challenge';
 import { getCorrectIndex, getEffectiveOptions, progressMarks, trailingStreak } from '@/lib/ux-v1/p4/engine';
 import { isUnrecordedPhoto } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { QIMG_SIZES, QIMG_WIDTHS, TILE_SIZES, TILE_WIDTHS, shownImage } from '@/lib/ux-v1/p4/question-images';
 import { shortcutsOn, useShortcuts } from '@/lib/keyboard-shortcuts';
 
 import type { RunState } from '@/lib/ux-v1/p4/engine';
@@ -28,6 +29,9 @@ interface GameProps {
   saving?: boolean;
   /** UX-1 Q5: "Leave this quiz?" is open, the timer stands still */
   paused?: boolean;
+  /** UX-1 T3: the question's pictures are on their way (2.5 s at most): the ring waits in grey with "Get ready...", the
+   *  answers wait too, the timer has not started */
+  loading?: boolean;
   onAnswer: (i: number) => void;
   onRevealClue: () => void;
   onNext: () => void;
@@ -42,7 +46,7 @@ interface GameProps {
  * pick labels, the "Did you know" fact, Next + Enter. Focus moves to the question on
  * each question and to Next after an answer; results are announced by the run.
  */
-export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused = false, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
+export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused = false, loading = false, onAnswer, onRevealClue, onNext, onQuit }: GameProps): React.ReactElement {
   const q = state.questions[state.questionIndex];
   const total = state.questions.length;
   const answered = state.phase === 'answered';
@@ -85,7 +89,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (document.querySelector('.ux-sheet')) return;
-      if (!answered && /^[1-4]$/.test(e.key)) {
+      if (!answered && !loading && /^[1-4]$/.test(e.key)) {
         const i = Number(e.key) - 1;
         if (i < optCount) { e.preventDefault(); onAnswer(i); }
         return;
@@ -97,7 +101,19 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [answered, optCount, onAnswer, onNext]);
+  }, [answered, loading, optCount, onAnswer, onNext]);
+
+  // UX-1 T3: the ring pops (220 ms) as the count starts, once the pictures are in
+  const [pop, setPop] = useState(false);
+  const waited = useRef(false);
+  useEffect(() => {
+    if (loading) { waited.current = true; return undefined; }
+    if (!waited.current) return undefined;
+    waited.current = false;
+    setPop(true);
+    const t = window.setTimeout(() => setPop(false), 240);
+    return () => window.clearTimeout(t);
+  }, [loading]);
 
   if (!q) return <div className="ux-stage p4-loading" role="status">Loading your quiz...</div>;
 
@@ -113,6 +129,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
   let ringLabel = hasTimer ? `${left} seconds left` : 'No timer';
   if (answered) { ringCls += state.isCorrect ? ' is-ok' : ' is-no'; ringLabel = state.isCorrect ? 'Right answer' : 'Wrong answer'; }
   else if (paused) { ringCls += ' is-paused'; ringLabel = 'Paused'; }
+  else if (loading) { ringCls += ' is-wait'; ringLabel = 'Get ready'; }
   else if (hasTimer && left <= 5) ringCls += ' is-danger';
   else if (hasTimer && left <= 8) ringCls += ' is-warn';
   const offset = hasTimer && timerTotal > 0 ? CIRC * (1 - left / timerTotal) : 0;
@@ -161,7 +178,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
       </div>
 
       <div className="ux-stage p4-play-in">
-        <div className={ringCls} role="timer" aria-label={ringLabel} data-testid="p4-ring">
+        <div className={`${ringCls}${pop ? ' is-go' : ''}`} role="timer" aria-label={ringLabel} data-testid="p4-ring">
           <svg viewBox="0 0 72 72" aria-hidden="true">
             <circle className="p4-bg" cx="36" cy="36" r={R} />
             <circle key={state.questionIndex} className="p4-fg" cx="36" cy="36" r={R} strokeDasharray={CIRC.toFixed(1)} strokeDashoffset={offset.toFixed(1)} />
@@ -169,19 +186,23 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
           <div className="p4-n" aria-hidden="true">
             {answered
               ? <Icon name={state.isCorrect ? 'check' : 'x'} style={{ strokeWidth: 2.5 }} />
+              : loading ? <span className="p4-dots"><i /><i /><i /></span>
               : hasTimer ? left : <Icon name="clock" style={{ strokeWidth: 2 }} />}
           </div>
         </div>
         {/* UX-1 Q5 (prototype A .ringcap): "Paused" under the ring while "Leave this quiz?" is open */}
-        {paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p> : null}
+        {paused && !answered ? <p className="p4-ringcap" aria-hidden="true">Paused</p>
+          : loading && !answered ? <p className="p4-ringcap" aria-hidden="true">Get ready...</p>
+          // UX-1 T3 (prototype A, ready frame): the caption row stays, empty, so the question does not move when it clears
+          : <p className="p4-ringcap" aria-hidden="true" />}
 
         <div key={state.questionIndex}>
           <p className="p4-qn">Question {state.questionIndex + 1} of {total}</p>
           {/* SEO-2 A7-04: a file of public/idols (no recorded source) is never drawn; the tile or the question keeps its text. */}
           {state.quizType === 'image' && q.image_url && !isUnrecordedPhoto(q.image_url) ? (
-            <div className="p4-qimg">
-              {/* eslint-disable-next-line @next/next/no-img-element -- creator-supplied question image, any host, shown as is */}
-              <img src={q.image_url} alt={q.question} loading="eager" />
+            <div className={`p4-qimg${loading ? ' is-loading' : ''}`}>
+              {/* UX-1 T3: the same picture through the optimizer when its host allows, else the file */}
+              <QImg url={q.image_url} widths={QIMG_WIDTHS} sizes={QIMG_SIZES} alt={q.question} />
             </div>
           ) : null}
           {isClues ? (
@@ -192,11 +213,10 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
           <h1 className="p4-qq" tabIndex={-1} ref={h1}>{q.question}</h1>
 
           {isIntruder ? (
-            <div className="p4-igrid" role="group" aria-label="Answers">
+            <div className={`p4-igrid${loading ? ' is-loading' : ''}`} role="group" aria-label="Answers">
               {(q.options as unknown as Array<{ label: string; image_url: string }>).map((o, i) => (
-                <button key={i} type="button" className={`p4-ians${stateOf(i)}`} disabled={answered} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- creator-supplied option image */}
-                  {o.image_url && !isUnrecordedPhoto(o.image_url) ? <img src={o.image_url} alt="" loading="eager" /> : null}
+                <button key={i} type="button" className={`p4-ians${stateOf(i)}`} disabled={answered || loading} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
+                  {o.image_url && !isUnrecordedPhoto(o.image_url) ? <QImg url={o.image_url} widths={TILE_WIDTHS} sizes={TILE_SIZES} alt="" /> : null}
                   <span className="p4-il">
                     <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>
                     <span>{o.label}</span>
@@ -208,7 +228,7 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
           ) : (
             <div className="p4-answers" role="group" aria-label="Answers">
               {options.map((o, i) => (
-                <button key={i} type="button" className={`p4-ans${stateOf(i)}`} disabled={answered} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
+                <button key={i} type="button" className={`p4-ans${stateOf(i)}`} disabled={answered || loading} aria-keyshortcuts={String(i + 1)} onClick={() => onAnswer(i)}>
                   <span className="p4-k" aria-hidden="true"><span className="p4-d">{i + 1}</span><span className="p4-t">{LETTERS[i]}</span></span>
                   <span>{o}</span>
                   <span className="p4-lab">{labelOf(i)}</span>
@@ -243,5 +263,30 @@ export function P4Game({ quiz, state, challenge, relaxed, saving = false, paused
         </div>
       </div>
     </>
+  );
+}
+
+const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
+
+/** UX-1 T3: a question picture, smaller (AVIF or WebP from the site's optimizer) when its host allows; on any error the
+ *  original file, so the picture is never lost. */
+function QImg({ url, widths, sizes, alt }: { url: string; widths: readonly number[]; sizes: string; alt: string }): React.ReactElement {
+  const shown = shownImage(url, widths, sizes, BASE_PATH);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- creator-supplied picture, any host (next/image would throw on an unlisted one)
+    <img
+      src={shown.src}
+      srcSet={shown.srcSet}
+      sizes={shown.sizes}
+      alt={alt}
+      loading="eager"
+      onError={(e) => {
+        const el = e.currentTarget;
+        if (el.dataset.orig === '1' || shown.src === shown.original) return;
+        el.dataset.orig = '1';
+        el.removeAttribute('srcset');
+        el.src = shown.original;
+      }}
+    />
   );
 }

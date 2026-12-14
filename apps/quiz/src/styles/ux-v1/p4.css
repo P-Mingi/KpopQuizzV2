@@ -163,6 +163,23 @@
 .p4-tring.is-paused .p4-fg { stroke: var(--ux-muted); transition: none; }
 .p4-tring.is-paused .p4-n { color: var(--ux-muted); }
 .p4-ringcap { text-align: center; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ux-muted); margin: -12px 0 12px; min-height: 20px; }
+/* UX-1 T3 (prototype A .t3.loading, .dots, .pop): until the question's pictures are decoded (2.5 s at most) the ring is a
+   full grey circle with three pulsing dots and "Get ready..." under it; the tiles shimmer with their letter hidden. Then
+   the ring turns pink with a 220 ms pop and the count starts. */
+.p4-tring.is-wait .p4-fg { stroke: #CFC8C0; stroke-dashoffset: 0 !important; transition: none; }
+.p4-dots { position: relative; display: flex; gap: 4px; }
+.p4-dots i { width: 6px; height: 6px; border-radius: 50%; background: #8C857C; animation: p4-dotp .6s ease-in-out infinite alternate; }
+.p4-dots i:nth-child(2) { animation-delay: .2s; }
+.p4-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes p4-dotp { from { opacity: .3; } to { opacity: 1; } }
+.p4-tring.is-go { animation: p4-ringpop 220ms var(--ux-spring); }
+@keyframes p4-ringpop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.p4-ians img, .p4-qimg img { transition: opacity .25s; }
+.p4-igrid.is-loading .p4-ians img, .p4-qimg.is-loading img { opacity: 0; }
+.p4-igrid.is-loading .p4-ians::before, .p4-qimg.is-loading::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ECE8E3 0%, #F6F3EF 50%, #ECE8E3 100%); background-size: 200% 100%; animation: p4-shim 1.2s linear infinite; }
+.p4-igrid.is-loading .p4-ians .p4-il .p4-k { opacity: 0; }
+.p4-qimg.is-loading { position: relative; min-height: 200px; }
+.p4-ians:disabled { cursor: default; }
 /* UX-1 Q5 (prototype A .sheet): "Leave this quiz?" from the X or the system back. Keep playing (filled) then Leave, full
    width, 48 px, 8 px apart; title 20/700; text 15 muted, line 1.5, 6 px under the title and 16 px over the buttons; on a
    phone the sheet's top corners are 16 px (kit 24) with 16 px sides (kit 24/20). Keep playing in the mockup's #C43565
@@ -421,6 +438,9 @@ html[data-kq-nokeys] .p4-ians .p4-il .p4-k .p4-t { display: inline; }
   .p4-plus1 { animation: none; opacity: 1; transform: none; }
   /* UX-1 T2: the spinner and the skeletons stand still */
   .p4-spin, .p4-sk { animation: none; }
+  /* UX-1 T3: the dots stand still, no pop, the pictures appear without a fade */
+  .p4-dots i, .p4-tring.is-go, .p4-igrid.is-loading .p4-ians::before, .p4-qimg.is-loading::before { animation: none; }
+  .p4-ians img, .p4-qimg img { transition: none; }
   /* UX-1 Q8: the next card does not shrink on press */
   .p4-nextc { transition: none; }
   .p4-nextc:active { transform: none; }
