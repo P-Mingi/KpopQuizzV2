@@ -42,6 +42,9 @@ export const SIGNIN_STATES = ['true', 'false'] as const;
 export const SIDE_AD_ARMS = ['ad', 'control'] as const;
 export const SIDE_AD_REGIONS = ['other', 'consent'] as const;
 export const SIDE_AD_STEPS = ['assigned', 'ad_shown', 'ad_unfilled', 'ad_blocked', 'q2_done', 'q3_start', 'q5_start'] as const;
+/** ADS-3: the ad format of the window width (lib/ads/quiz-side-ad.ts adFormat) and the place of the quiz in the visit (only 2 or 3, the quizzes with an ad). */
+export const SIDE_AD_FORMATS = ['300x600', '160x600', '320x100'] as const;
+export const SIDE_AD_QUIZ_NOS = [2, 3] as const;
 
 export type Site = (typeof SITES)[number];
 export type Game = (typeof GAMES)[number];
@@ -55,6 +58,8 @@ export type Depth = (typeof DEPTHS)[number];
 export type SideAdArm = (typeof SIDE_AD_ARMS)[number];
 export type SideAdRegion = (typeof SIDE_AD_REGIONS)[number];
 export type SideAdStep = (typeof SIDE_AD_STEPS)[number];
+export type SideAdFormat = (typeof SIDE_AD_FORMATS)[number];
+export type SideAdQuizNo = (typeof SIDE_AD_QUIZ_NOS)[number];
 
 // Kept for the callers that only say which play surface they are on.
 export type GameType = 'quiz' | 'blindtest';
@@ -282,7 +287,11 @@ export function buildEvent(name: string, input: Record<string, unknown>): Props 
       // The side ad A/B test (lib/ads/quiz-side-ad.ts). Three enums and the site, never a quiz slug, an id or a username.
       const site = (input.site ?? currentSite()) as unknown;
       if (!oneOf(SITES, site) || !oneOf(SIDE_AD_ARMS, input.arm) || !oneOf(SIDE_AD_REGIONS, input.region) || !oneOf(SIDE_AD_STEPS, input.step)) return null;
-      return { site, arm: input.arm, region: input.region, step: input.step };
+      const p: Record<string, string | number> = { site, arm: input.arm, region: input.region, step: input.step };
+      // ADS-3: two more enums, each kept only when valid (an absent or bad one is dropped, never the event).
+      if (oneOf(SIDE_AD_FORMATS, input.format)) p.format = input.format;
+      if (input.quiz === 2 || input.quiz === 3) p.quiz = input.quiz;
+      return p;
     }
     default:
       return null;
@@ -332,5 +341,6 @@ export const analytics = {
   ): boolean => ev('claim_funnel', { step, surface, reason: detail?.reason, moved: detail?.moved }),
 
   /** The side ad test (ADS-READY-1 part B): a step of the visit, with the arm and the region. Enum values only. */
-  sideAdTest: (step: SideAdStep, arm: SideAdArm, region: SideAdRegion): boolean => ev('side_ad_test', { step, arm, region }),
+  sideAdTest: (step: SideAdStep, arm: SideAdArm, region: SideAdRegion, extra: { format?: SideAdFormat; quiz?: SideAdQuizNo } = {}): boolean =>
+    ev('side_ad_test', { step, arm, region, ...(extra.format ? { format: extra.format } : {}), ...(extra.quiz ? { quiz: extra.quiz } : {}) }),
 };
