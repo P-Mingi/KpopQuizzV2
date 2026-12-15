@@ -2,6 +2,8 @@
 
 Branche `o1/ads-2`. Jamais poussée. Aucun build ni Playwright lancé (disque plein, consigne ORCH).
 
+Note du 15 décembre : la règle du refus a changé depuis ce rapport (propriétaire, 14 décembre, G4) : drapeau allumé, un refus donne une pub limitée de Google, non personnalisée, et le hub suit la même règle. Les builds et le Playwright ont été faits depuis. Voir `docs/o1/reports/ORCH/G4-ADS.md`.
+
 ## 1. Ce qui est fait
 
 - **G4-1** (d2e2e0e): la route `/api/ads/side-eligibility` lit `NET_QUIZ_SIDE_AD_CONSENT_REGIONS` (défaut off). À 1 ou `true`, les régions à consentement et le pays inconnu ne sont plus exclus. Flag off: réponse inchangée pour tous les pays.
