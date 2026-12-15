@@ -10,3 +10,9 @@
 - Toi, dans AdSense : cree 2 blocs d'annonces display de taille fixe, 160 x 600 et 320 x 100, et note leurs numeros.
 - Toi, dans Vercel (projet kpopquiz) : pose `NEXT_PUBLIC_QUIZ_RAIL160_SLOT` et `NEXT_PUBLIC_QUIZ_INLINE_SLOT`, puis redeploie (variables lues au build ; vides, le slot du rail actuel sert).
 - Verifie ensuite sur le site : `/q/<un quiz>?adpreview=1`, puis joue 2 quiz par les liens du site.
+
+## Correctif avant push (15/12)
+
+- Commit 4d5a837 : en apercu, la vraie region est gardee (route lue une fois ; 'consent' si la lecture echoue) ; seuls l'eligibilite et le bras ad sont forces. En Europe, le message de Google s'affiche donc aussi en apercu.
+- Preuves [Verifie] : tsc 0 ; tests touches 161/161 ; build kpop code 0, check:trace OK ; Playwright apercu 5/5 (390, 820, 1280, 1440 en US, et un cas GB : requete en pause jusqu'a la reponse du message, puis pub test non personnalisee apres un refus, rien de stocke, aucun evenement).
+- Push et titre de PR inchanges.
