@@ -71,7 +71,9 @@ describe('bunnyverse.org /privacy, Advertising', () => {
   });
   it('the new line is the hub\'s p3 with the kpopquiz.org sentence on a refusal, in the plain voice', () => {
     expect(COPY['privacyUp.ads.p3']).toBe(COPY['privacy.ads.p3'].slice(0, -HUB_REFUSAL_OFF.length) + P3_REFUSAL_LIMITED);
-    expect(COPY['privacyUp.ads.p3']).not.toMatch(/[—–…‘’“”]/);
+    // The forbidden characters (long and middle dash, ellipsis, curly quotes), built from their code points so that this file holds none of them.
+    const forbidden = new RegExp(`[${[0x2014, 0x2013, 0x2026, 0x2018, 0x2019, 0x201c, 0x201d].map((c) => String.fromCharCode(c)).join('')}]`);
+    expect(COPY['privacyUp.ads.p3']).not.toMatch(forbidden);
   });
   it('the served page follows the flag; off it renders the same markup as unset', async () => {
     const unset = await render('hub', {});
