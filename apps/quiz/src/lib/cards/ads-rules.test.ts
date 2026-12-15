@@ -213,7 +213,7 @@ describe('R6 one consent tool only: Google\'s (TCF)', () => {
   it('no consent script of ours: the AdSense code carries the message, and the TCF API is read in one component', () => {
     expect(files(SRC, isSource).filter((f) => /fundingchoicesmessages/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f))).toEqual([]);
     const users = files(SRC, isSource).filter((f) => /__tcfapi/.test(readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f));
-    expect(users).toEqual(['components/cards-bridge/ads-client.tsx']);
+    expect(users).toEqual(['components/ads/quiz-side-rail.tsx', 'components/cards-bridge/ads-client.tsx']);
   });
   it('the AdSense code loads in every country (Google decides who sees a message), and in the consent regions every ad request is paused before the script and until the answer', () => {
     for (const c of ['FR', 'JP', null]) expect(scriptAttributes(adsContext(ENV_ON, c, 'hub')), String(c)).not.toBeNull();

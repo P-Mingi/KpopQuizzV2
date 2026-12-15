@@ -44,6 +44,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const env = {
     NET_QUIZ_SIDE_AD: process.env.NET_QUIZ_SIDE_AD,
     NEXT_PUBLIC_NET_QUIZ_SIDE_AD: process.env.NEXT_PUBLIC_NET_QUIZ_SIDE_AD,
+    NET_QUIZ_SIDE_AD_CONSENT_REGIONS: process.env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS,
   };
   if (!sideServerOn(env, SITE_ID)) return NextResponse.json({ error: 'not_found' }, { status: 404, headers: HEADERS });
   const country = req.headers.get('x-vercel-ip-country');

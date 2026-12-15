@@ -6,16 +6,23 @@
 //   - It stands 48 px right of the column (lib/ads/quiz-side-ad.ts railPlace). If the window shrinks until it no longer fits, it moves BELOW the quiz, in the
 //     flow of the page: it never covers the quiz and is never hidden with display none.
 //   - The ad script loads here and nowhere else, after the first question is on screen and the browser is idle, and pushes this one unit.
-//   - Non personalised (data-npa-on-unknown-consent and requestNonPersonalizedAds = 1): phase 1 serves no consent region, so nothing here reads a consent signal.
+//   - Non personalised (data-npa-on-unknown-consent and requestNonPersonalizedAds = 1), except with Google's consent message (TCF, carried by the AdSense code,
+//     the hub's path: no consent script of ours). In a consent region (only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on) the ad requests are PAUSED from before
+//     the script until the TCF answer comes; then the request goes out, a refusal included (Google serves limited ads), personalised only with the consent for
+//     purposes 1, 3 and 4 and no known minor, and the visit is written in the browser only with the consent for purpose 1. This file and the hub's ads-client
+//     are the two places that read the TCF API (gate R6 of lib/cards/ads-rules.test.ts lists both).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { sideAdController } from '@/lib/ads/quiz-side-ad-client';
-import { SIDE_AD, railPlace, sideAdConfig, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs } from '@/lib/ads/quiz-side-ad';
+import { SIDE_AD, railPlace, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs, storageAllowed } from '@/lib/ads/quiz-side-ad';
 
 import type { RailPhase } from '@/lib/ads/quiz-side-ad';
+import type { SideAdRegion } from '@/lib/analytics';
+import type { AdsContext, TcData } from '@/lib/cards/ads';
 
 type W = Window & {
-  adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number; loaded?: boolean };
+  adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: number; pauseAdRequests?: number; loaded?: boolean };
+  __tcfapi?: (cmd: string, v: number, cb: (d: TcData, ok: boolean) => void) => void;
 };
 
 type Status = 'pending' | 'filled' | 'unfilled';
@@ -44,14 +51,29 @@ function afterFirstQuestion(stopped: () => boolean): Promise<boolean> {
   });
 }
 
-export default function QuizSideRail({ phase }: { phase: RailPhase }): React.ReactElement {
+/** Consent region only: waits for Google's consent message (TCF v2) to report an answer that allows the request (any answer, limitedAds). Resolves that answer, or null when the rail is gone first. */
+function waitForConsent(ctx: AdsContext, stopped: () => boolean): Promise<TcData | null> {
+  return new Promise((resolve) => {
+    const w = window as W;
+    let attached = false;
+    const attach = (): void => {
+      if (attached || typeof w.__tcfapi !== 'function') return;
+      attached = true;
+      w.__tcfapi('addEventListener', 2, (tc, ok) => { if (ok && requestAllowed(ctx, tc)) resolve(tc); });
+    };
+    const timer = setInterval(() => { if (stopped()) { clearInterval(timer); resolve(null); return; } attach(); }, 500);
+    attach();
+  });
+}
+
+export default function QuizSideRail({ region, phase }: { region: SideAdRegion; phase: RailPhase }): React.ReactElement {
   const cfg = useMemo(() => sideAdConfig(sideAdPublicEnv()), []);
-  const unit = useMemo(() => sideAdUnitAttrs(cfg), [cfg]);
+  const unit = useMemo(() => sideAdUnitAttrs(cfg, sideAdContext(cfg, region).knownMinor), [cfg, region]);
   const asideRef = useRef<HTMLElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
   const [status, setStatus] = useState<Status>('pending');
-  // Nothing is drawn (no label, no box) until the controller has let this page ask for its ad.
+  // Nothing is drawn (no label, no box) until the controller has let this page ask for its ad; a consent message that never answers leaves it undrawn.
   const [claimed, setClaimed] = useState(false);
 
   // Place the rail beside the quiz column, and again when the window or the column changes. Nothing here moves the column.
@@ -87,20 +109,41 @@ export default function QuizSideRail({ phase }: { phase: RailPhase }): React.Rea
     const stopped = (): boolean => stop;
     const ctl = sideAdController();
     const cleanups: Array<() => void> = [];
+    const ctx = sideAdContext(cfg, region);
     void (async () => {
       if (!(await afterFirstQuestion(stopped))) return;
-      const attrs = sideAdScriptAttrs(cfg);
+      const attrs = sideAdScriptAttrs(cfg, ctx.knownMinor);
       if (!attrs || !ctl.claimRequest()) return;
+      const w = window as W;
+      let settled = false;
+      const settle = (st: 'ad_unfilled' | 'ad_blocked'): void => { if (settled) return; settled = true; ctl.report(st); };
+      const addScript = (): void => {
+        const s = document.createElement('script');
+        s.async = true;
+        for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+        s.onerror = () => { settle('ad_blocked'); };
+        document.head.appendChild(s);
+      };
+      let personalised = false;
+      if (region === 'consent') {
+        // The AdSense code carries Google's message. Every request is non personalised and PAUSED before the script, until the answer. Nothing is drawn meanwhile.
+        w.adsbygoogle = w.adsbygoogle || [];
+        w.adsbygoogle.requestNonPersonalizedAds = 1;
+        w.adsbygoogle.pauseAdRequests = 1;
+        addScript();
+        const tc = await waitForConsent(ctx, stopped);
+        if (!tc || stop) return;
+        // A refusal still gets its (limited, non personalised) ad, but the visit stays in this tab's memory: nothing is written in the browser.
+        if (storageAllowed(ctx, tc)) ctl.consentGranted();
+        personalised = requestMode(ctx, tc) === 'personalised';
+      }
       // Draw the unit (the aside appears, placed), then let React commit it before the ad script is asked to fill it.
       setClaimed(true);
       await new Promise<void>((r) => setTimeout(r, 50));
       const ins = insRef.current;
       if (stop || !ins) return;
-      const w = window as W;
       w.adsbygoogle = w.adsbygoogle || [];
-      w.adsbygoogle.requestNonPersonalizedAds = 1;
-      let settled = false;
-      const settle = (s: 'ad_unfilled' | 'ad_blocked'): void => { if (settled) return; settled = true; ctl.report(s); };
+      w.adsbygoogle.requestNonPersonalizedAds = personalised ? 0 : 1;
       // filled or unfilled, written by the ad script on the unit
       const mo = new MutationObserver(() => {
         const st = ins.getAttribute('data-ad-status');
@@ -109,18 +152,15 @@ export default function QuizSideRail({ phase }: { phase: RailPhase }): React.Rea
       });
       mo.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
       cleanups.push(() => mo.disconnect());
-      const s = document.createElement('script');
-      s.async = true;
-      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-      s.onerror = () => { settle('ad_blocked'); };
-      document.head.appendChild(s);
+      if (region === 'consent') w.adsbygoogle.pauseAdRequests = 0;
+      else addScript();
       // this rail's unit, and nothing else
       try { w.adsbygoogle.push({}); } catch { settle('ad_blocked'); }
       const t = setTimeout(() => { if (!settled && ins.getAttribute('data-ad-status') === null && !w.adsbygoogle?.loaded) settle('ad_blocked'); }, SIDE_AD.BLOCKED_AFTER_MS);
       cleanups.push(() => clearTimeout(t));
     })();
     return () => { stop = true; for (const c of cleanups) c(); };
-  }, [cfg]);
+  }, [cfg, region]);
 
   if (!claimed) return <></>;
   const flow = placed?.mode === 'flow';

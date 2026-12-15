@@ -20,5 +20,5 @@ export function QuizSideAdMount({ quizId, phase }: { quizId: string; phase: Rail
   useEffect(() => () => { clearRail(quizId); }, [quizId]);
   // Nothing on the intro page (the 720 px page column, and after Quit or Play again): the rail belongs to a running quiz.
   if (!Rail || !rail || rail.quizId !== quizId || phase === 'intro') return null;
-  return <Suspense fallback={null}><Rail phase={phase} /></Suspense>;
+  return <Suspense fallback={null}><Rail region={rail.region} phase={phase} /></Suspense>;
 }

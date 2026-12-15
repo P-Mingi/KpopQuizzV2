@@ -323,7 +323,7 @@ test.describe('who gets nothing', () => {
     expect(await events(page)).toEqual([]);
     await ctx.close();
   });
-  test('a consent country (phase 2 off): the route says no, nothing is stored, no rail', async ({ browser }) => {
+  test('a consent country (consent flag off): the route says no, nothing is stored, no rail', async ({ browser }) => {
     const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: 1440, height: 900 }, country: 'FR' });
     await visitToSecondQuiz(page, ON);
     await start(page);

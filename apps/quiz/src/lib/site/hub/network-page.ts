@@ -53,7 +53,7 @@ export const SHARES_HIDES = ['shares.hidesEmail', 'shares.hidesSignIn', 'shares.
 
 /** One block of a section: a paragraph, a bullet list, the sign-in methods of the sites, the pointer to the legal notice, or the "What your passport shares" block. */
 export type PrivacyBlock =
-  | { readonly kind: 'p'; readonly key: PrivacyKey }
+  | { readonly kind: 'p'; readonly key: PrivacyKey | PrivacyUpKey }
   | { readonly kind: 'list'; readonly keys: readonly (PrivacyKey | PrivacyUpKey)[] }
   | { readonly kind: 'signins' }
   | { readonly kind: 'legal'; readonly key: PrivacyKey; readonly link: PrivacyKey }
@@ -157,6 +157,18 @@ export function privacySectionsFor(f: PrivacyUpFlags): readonly PrivacySection[]
   return PRIVACY_SECTIONS.map((s) => s.title !== 'privacy.cards.title' ? s : {
     ...s,
     blocks: s.blocks.map((b) => (b.kind === 'list' ? { kind: 'list' as const, keys: b.keys.flatMap(swap) } : b)),
+  });
+}
+
+/**
+ * G4 (owner, 2026-12-14, ads in Europe): with NET_QUIZ_SIDE_AD_CONSENT_REGIONS on, a refusal of Google's consent message still gets a limited ad (never
+ * personalised), so the third line of the Advertising section says so (privacyUp.ads.p3). Off: the sections given, the very same object.
+ */
+export function privacyAdsFor(sections: readonly PrivacySection[], limitedAds: boolean): readonly PrivacySection[] {
+  if (!limitedAds) return sections;
+  return sections.map((s) => s.title !== 'privacy.ads.title' ? s : {
+    ...s,
+    blocks: s.blocks.map((b): PrivacyBlock => (b.kind === 'p' && b.key === 'privacy.ads.p3' ? { kind: 'p', key: 'privacyUp.ads.p3' } : b)),
   });
 }
 

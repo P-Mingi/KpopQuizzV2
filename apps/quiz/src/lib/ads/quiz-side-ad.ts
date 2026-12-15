@@ -1,16 +1,20 @@
 // ADS-READY-1 part B: the side ad test of kpopquiz.org, the pure part (no React, no window, no network). One display unit of 300 x 600 in the right gutter
 // of a quiz, shown once per visit at the 2nd distinct quiz, to half of the eligible visits (an A/B test of what an ad does to the players). Never the
-// 1st quiz, never from the 3rd quiz on, never on a phone, never to a robot, an admin, a Team account or a visitor of the consent regions (phase 1).
+// 1st quiz, never from the 3rd quiz on, never on a phone, never to a robot, an admin, a Team account or (unless NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on) a visitor of the consent regions.
 //
 // Built on the exported helpers of lib/cards/ads.ts and lib/site/adsense.ts, which it never changes: the hub's behaviour and tests stay as they are.
 // Both flags are build or runtime switches read here:
 //   NET_QUIZ_SIDE_AD (server, runtime)             0 or unset: the route answers 404, so nobody new is eligible. Takes effect at the next deployment (a redeploy), not at once;
 //                                                a tab already holding a yes keeps it until its visit ends.
 //   NEXT_PUBLIC_NET_QUIZ_SIDE_AD (build)           unset: the code of the test is not in the next build.
+//   NET_QUIZ_SIDE_AD_CONSENT_REGIONS (server, runtime) off by default (owner decision of 2026-12-14, ads in all countries): 1 or true makes the consent regions
+//                                                (EEA, UK, Switzerland, unknown country) eligible, behind Google's consent message (TCF), the hub's path. Once the
+//                                                message has answered the request goes out, a refusal included (Google's limited ads, never personalised).
 // On kpopquiz.org the ad script pushes ONE thing, the unit of the rail: never the page-level ads call, never any call at page level (a test reads the sources).
-import { AD_SCRIPT_BASE, ATTR_NPA_UNKNOWN, SLOT_RE, consentRequired, normalizeCountry } from '@/lib/cards/ads';
+import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, SLOT_RE, adPersonalisation, consentAllows, consentRequired, deviceStorageAllowed, normalizeCountry } from '@/lib/cards/ads';
 import { parseAdsenseAccount } from '@/lib/site/adsense';
 
+import type { AdPersonalisation, AdsContext, TcData } from '@/lib/cards/ads';
 import type { SideAdArm, SideAdRegion, SideAdStep } from '@/lib/analytics';
 
 /** Every number of the test, in one place. */
@@ -104,6 +108,7 @@ export function sideAdConfig(env: SideAdPublicEnv): SideAdConfig {
 export interface SideAdServerEnv {
   NET_QUIZ_SIDE_AD?: string | undefined;
   NEXT_PUBLIC_NET_QUIZ_SIDE_AD?: string | undefined;
+  NET_QUIZ_SIDE_AD_CONSENT_REGIONS?: string | undefined;
 }
 
 /** The route answers only when both flags are on and this is the kpopquiz.org build: otherwise a 404, and nobody is eligible. */
@@ -116,11 +121,11 @@ export interface SideEligibility {
   region: SideAdRegion;
 }
 
-/** An unknown country counts as a consent region (consentRequired). Eligible: never an admin or a Team account; a consent region (and an unknown country) never. */
-export function decideSideEligibility(_env: SideAdServerEnv, countryHeader: string | null | undefined, who: { admin: boolean; team: boolean }): SideEligibility {
+/** An unknown country counts as a consent region (consentRequired). Eligible: never an admin or a Team account; a consent region (and an unknown country) only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on. */
+export function decideSideEligibility(env: SideAdServerEnv, countryHeader: string | null | undefined, who: { admin: boolean; team: boolean }): SideEligibility {
   const region: SideAdRegion = consentRequired(normalizeCountry(countryHeader)) ? 'consent' : 'other';
   if (who.admin || who.team) return { eligible: false, region };
-  return { eligible: region === 'other', region };
+  return { eligible: region === 'other' || on(env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS), region };
 }
 
 /** The shape of the answer, checked by the client before it trusts it. */
@@ -265,18 +270,52 @@ export function isSecondQuizDone(visit: Visit | null, quizId: string): boolean {
 
 // ---- the ad request -----------------------------------------------------------------------
 
-/** The attributes of the ad script tag: the client in the address and the non personalised flag. Never data-ad-client on the script (that is the page-level snippet). */
-export function sideAdScriptAttrs(cfg: SideAdConfig): Record<string, string> | null {
+/**
+ * Does the site KNOW this visitor is under 18? The same answer as the hub (lib/cards/ads-server.ts playerKnownMinor): kpopquiz.org holds no age of any
+ * visitor (no age question, nothing of the kind is read or stored here), so nobody is a known minor today and this answers false. When the community lot adds an
+ * age one day, read it here and return isKnownMinor(age) (lib/cards/ads.ts): the age tags and the non personalised mode already follow from this value.
+ */
+export function sideAdKnownMinor(): boolean {
+  return false;
+}
+
+/** The Google context of the rail: a consent region waits for Google's consent message (TCF, carried by the AdSense code), the others never do. A consent
+ *  region reaches the rail only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on (decideSideEligibility), so its context has limitedAds, the flag's rule. */
+export function sideAdContext(cfg: SideAdConfig, region: SideAdRegion, knownMinor: boolean = sideAdKnownMinor()): AdsContext {
+  const consent = region === 'consent';
+  return { enabled: cfg.active, client: cfg.client, bannerSlot: cfg.slot, country: null, knownMinor, consentRequired: consent, test: cfg.test, ...(consent ? { limitedAds: true } : {}) };
+}
+
+/** The attributes of the ad script tag: the client in the address and the non personalised flag (the age tags for a known minor, as on the hub). Never data-ad-client on the script (that is the page-level snippet). */
+export function sideAdScriptAttrs(cfg: SideAdConfig, knownMinor: boolean = false): Record<string, string> | null {
   if (!cfg.active || !cfg.client) return null;
-  return { src: `${AD_SCRIPT_BASE}?client=${cfg.client}`, crossorigin: 'anonymous', [ATTR_NPA_UNKNOWN]: 'true' };
+  const a: Record<string, string> = { src: `${AD_SCRIPT_BASE}?client=${cfg.client}`, crossorigin: 'anonymous', [ATTR_NPA_UNKNOWN]: 'true' };
+  if (knownMinor) { a[ATTR_AGE_TREATMENT] = '1'; a[ATTR_UNDER_AGE] = '1'; }
+  return a;
 }
 
 /** The attributes of the one ad unit: fixed size (set by the style), the slot, non personalised, and the test mode when asked. */
-export function sideAdUnitAttrs(cfg: SideAdConfig): Record<string, string> | null {
+export function sideAdUnitAttrs(cfg: SideAdConfig, knownMinor: boolean = false): Record<string, string> | null {
   if (!cfg.active || !cfg.client || !cfg.slot) return null;
   const a: Record<string, string> = { 'data-ad-client': cfg.client, 'data-ad-slot': cfg.slot, [ATTR_NPA_UNKNOWN]: 'true' };
+  if (knownMinor) a[ATTR_AGE_TREATMENT] = '1';
   if (cfg.test) a['data-adtest'] = 'on';
   return a;
+}
+
+/** May the request go out? Outside the consent regions always; inside, once Google's message has answered, a refusal included (limitedAds), the hub's rule. */
+export function requestAllowed(ctx: AdsContext, tc: TcData | null): boolean {
+  return consentAllows(ctx, tc);
+}
+
+/** May the visit be written in the browser? Outside the consent regions always; inside, only with the consent for purpose 1. A refusal keeps it in the tab. */
+export function storageAllowed(ctx: AdsContext, tc: TcData | null): boolean {
+  return deviceStorageAllowed(ctx, tc);
+}
+
+/** Personalised only with Google's consent for purposes 1, 3 and 4 and no known minor; everything else is non personalised (the hub's rule). */
+export function requestMode(ctx: AdsContext, tc: TcData | null): AdPersonalisation {
+  return adPersonalisation(tc, { knownMinor: ctx.knownMinor });
 }
 
 // ---- where the rail stands -----------------------------------------------------------------

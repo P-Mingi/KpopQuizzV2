@@ -47,14 +47,28 @@ describe('the route', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ eligible: true, region: 'other' });
   });
-  it('a consent country, or no country header: not eligible, region consent', async () => {
-    expect(await (await get('FR')).json()).toEqual({ eligible: false, region: 'consent' });
-    expect(await (await get('GB')).json()).toEqual({ eligible: false, region: 'consent' });
-    expect(await (await get(null)).json()).toEqual({ eligible: false, region: 'consent' });
+  it('flag off (default): a consent country, or no country header, is not eligible, region consent', async () => {
+    for (const c of ['FR', 'DE', 'GB', 'CH', null]) {
+      const res = await get(c);
+      expect(res.status, String(c)).toBe(200);
+      expect(await res.json(), String(c)).toEqual({ eligible: false, region: 'consent' });
+    }
+    for (const v of ['0', '', 'false', 'yes']) {
+      vi.stubEnv('NET_QUIZ_SIDE_AD_CONSENT_REGIONS', v);
+      expect(await (await get('DE')).json(), v).toEqual({ eligible: false, region: 'consent' });
+    }
   });
-  it('QUIZ_SIDE_AD_CONSENT_REGIONS is not read: a consent country stays not eligible even with it set', async () => {
-    vi.stubEnv('QUIZ_SIDE_AD_CONSENT_REGIONS', '1');
-    expect(await (await get('DE')).json()).toEqual({ eligible: false, region: 'consent' });
+  it('NET_QUIZ_SIDE_AD_CONSENT_REGIONS=1 or true: a consent country and an unknown country are eligible, region consent; the others do not change', async () => {
+    for (const v of ['1', 'true']) {
+      vi.stubEnv('NET_QUIZ_SIDE_AD_CONSENT_REGIONS', v);
+      for (const c of ['DE', 'GB', 'CH', 'FR', null]) expect(await (await get(c)).json(), `${v} ${String(c)}`).toEqual({ eligible: true, region: 'consent' });
+      expect(await (await get('US')).json()).toEqual({ eligible: true, region: 'other' });
+    }
+  });
+  it('the consent flag alone never opens the route: NET_QUIZ_SIDE_AD off is still a 404', async () => {
+    vi.stubEnv('NET_QUIZ_SIDE_AD_CONSENT_REGIONS', '1');
+    vi.stubEnv('NET_QUIZ_SIDE_AD', '0');
+    expect((await get('DE')).status).toBe(404);
   });
   it('NET_QUIZ_SIDE_AD=0 answers 404 at once, with the no-store header; so does an unset flag, a missing public flag, and the hub and anime builds', async () => {
     vi.stubEnv('NET_QUIZ_SIDE_AD', '0');
@@ -89,6 +103,15 @@ describe('the route', () => {
   it('a Team account is never eligible', async () => {
     session.token = 't'; session.user = { id: 'team-1' }; session.team = new Set(['team-1']);
     expect(await (await get('US')).json()).toEqual({ eligible: false, region: 'other' });
+  });
+  it('with the consent flag on, an admin and a Team account are still never eligible, in a consent region or without a country', async () => {
+    vi.stubEnv('NET_QUIZ_SIDE_AD_CONSENT_REGIONS', '1');
+    session.token = 't'; session.user = { id: 'admin-1' };
+    for (const c of ['DE', 'GB', null]) expect(await (await get(c)).json(), String(c)).toEqual({ eligible: false, region: 'consent' });
+    session.user = { id: 'team-1' }; session.team = new Set(['team-1']);
+    for (const c of ['DE', 'CH', null]) expect(await (await get(c)).json(), String(c)).toEqual({ eligible: false, region: 'consent' });
+    session.throws = true;
+    expect(await (await get('DE')).json()).toEqual({ eligible: false, region: 'consent' });
   });
   it('an ordinary signed in player is eligible; a token the auth server refuses counts as a visitor', async () => {
     session.token = 't'; session.user = { id: 'fan-1' };

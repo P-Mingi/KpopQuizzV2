@@ -4,10 +4,10 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { AD_SCRIPT_BASE, ATTR_NPA_UNKNOWN, CONSENT_COUNTRIES } from '@/lib/cards/ads';
+import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, CONSENT_COUNTRIES, consentAllows } from '@/lib/cards/ads';
 import {
   SIDE_AD, advanceVisit, clientMayAsk, columnHalf, decideSideEligibility, drawArm, freshVisit, isRobot, isSecondQuizDone, parseEligibility, parseShare, parseVisit, railPlace,
-  readVisit, sideAdConfig, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, writeVisit,
+  readVisit, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, storageAllowed, writeVisit,
 } from './quiz-side-ad';
 
 import type { SideAdPublicEnv, Visit } from './quiz-side-ad';
@@ -67,19 +67,18 @@ describe('the server decision', () => {
   it('a country outside the consent regions is eligible, region other', () => {
     for (const c of ['US', 'us', 'KR', 'BR', 'JP']) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: true, region: 'other' });
   });
-  it('every consent country, an unknown or a malformed country is a consent region and not eligible while phase 2 is off', () => {
+  it('every consent country, an unknown or a malformed country is a consent region and not eligible while NET_QUIZ_SIDE_AD_CONSENT_REGIONS is off', () => {
     for (const c of CONSENT_COUNTRIES) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: false, region: 'consent' });
     for (const c of [null, undefined, '', 'XX1', 'a', '??']) expect(decideSideEligibility(ON, c, { admin: false, team: false })).toEqual({ eligible: false, region: 'consent' });
   });
-  it('there is no phase 2 here: QUIZ_SIDE_AD_CONSENT_REGIONS is not read by this code', () => {
-    const src = readFileSync(new URL('./quiz-side-ad.ts', import.meta.url), 'utf8');
-    expect(src).not.toContain('QUIZ_SIDE_AD_CONSENT_REGIONS');
-    const withVar = { ...ON, QUIZ_SIDE_AD_CONSENT_REGIONS: '1' } as typeof ON;
-    expect(decideSideEligibility(withVar, 'FR', { admin: false, team: false }).eligible).toBe(false);
-    expect(decideSideEligibility(withVar, null, { admin: false, team: false }).eligible).toBe(false);
+  it('NET_QUIZ_SIDE_AD_CONSENT_REGIONS (1 or true) makes the consent regions eligible, still region consent', () => {
+    const flagOn = { ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '1' };
+    expect(decideSideEligibility(flagOn, 'FR', { admin: false, team: false })).toEqual({ eligible: true, region: 'consent' });
+    expect(decideSideEligibility(flagOn, null, { admin: false, team: false })).toEqual({ eligible: true, region: 'consent' });
+    expect(decideSideEligibility({ ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '0' }, 'FR', { admin: false, team: false }).eligible).toBe(false);
   });
-  it('an admin and a Team account are never eligible, in any region', () => {
-    for (const env of [ON]) for (const c of ['US', 'FR', null]) {
+  it('an admin and a Team account are never eligible, in any region, flag on or off', () => {
+    for (const env of [ON, { ...ON, NET_QUIZ_SIDE_AD_CONSENT_REGIONS: '1' }]) for (const c of ['US', 'FR', null]) {
       expect(decideSideEligibility(env, c, { admin: true, team: false }).eligible).toBe(false);
       expect(decideSideEligibility(env, c, { admin: false, team: true }).eligible).toBe(false);
     }
@@ -261,6 +260,51 @@ describe('the ad request', () => {
   it('the unit carries the client, the slot and the non personalised flag', () => {
     const a = sideAdUnitAttrs(CFG)!;
     expect(a).toEqual({ 'data-ad-client': ID, 'data-ad-slot': '1234567890', [ATTR_NPA_UNKNOWN]: 'true' });
+  });
+  // G4 (owner, 2026-12-14, ads in Europe): once Google's message has answered, the request goes out, a refusal included (Google serves limited ads), never
+  // personalised for it, and nothing is written in the browser without the consent for purpose 1.
+  it('no consent script of ours: the request waits for Google\'s message in a consent region only, then goes out on any answer, stored only with purpose 1', () => {
+    const other = sideAdContext(CFG, 'other');
+    const consent = sideAdContext(CFG, 'consent');
+    expect(other.consentRequired).toBe(false);
+    expect(consent.consentRequired).toBe(true);
+    expect(other).not.toHaveProperty('limitedAds');
+    expect(consent.limitedAds).toBe(true);
+    expect(requestAllowed(other, null)).toBe(true);
+    expect(storageAllowed(other, null)).toBe(true);
+    expect(requestAllowed(consent, null)).toBe(false);
+    expect(storageAllowed(consent, null)).toBe(false);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'cmpuishown', purpose: { consents: { '1': true } } })).toBe(false);
+    const refused = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false, '3': false, '4': false } } };
+    expect(requestAllowed(consent, refused)).toBe(true);
+    expect(requestMode(consent, refused)).toBe('non_personalised');
+    expect(storageAllowed(consent, refused)).toBe(false);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+    expect(storageAllowed(consent, { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true } } })).toBe(true);
+    expect(requestAllowed(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } })).toBe(consentAllows(consent, { gdprApplies: true, eventStatus: 'tcloaded', purpose: { consents: { '1': true } } }));
+  });
+  it('personalised only with the consent for purposes 1, 3 and 4 and no known minor; otherwise non personalised', () => {
+    const consent = sideAdContext(CFG, 'consent');
+    const all = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true, '3': true, '4': true } } };
+    const partial = { gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': true, '3': false, '4': true } } };
+    expect(requestMode(consent, all)).toBe('personalised');
+    expect(requestMode(consent, partial)).toBe('non_personalised');
+    expect(requestMode(consent, null)).toBe('non_personalised');
+    expect(requestMode(sideAdContext(CFG, 'consent', true), all)).toBe('non_personalised');
+    expect(requestMode(sideAdContext(CFG, 'other', true), all)).toBe('non_personalised');
+  });
+  it('the site knows no minor today (same as the hub): false, and the age tags appear only for a known minor, as on the hub', () => {
+    expect(sideAdKnownMinor()).toBe(false);
+    expect(sideAdContext(CFG, 'consent').knownMinor).toBe(false);
+    expect(sideAdScriptAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
+    expect(sideAdUnitAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
+    expect(sideAdScriptAttrs(CFG, true)).toMatchObject({ [ATTR_AGE_TREATMENT]: '1', [ATTR_UNDER_AGE]: '1', [ATTR_NPA_UNKNOWN]: 'true' });
+    expect(sideAdUnitAttrs(CFG, true)).toMatchObject({ [ATTR_AGE_TREATMENT]: '1', [ATTR_NPA_UNKNOWN]: 'true' });
+  });
+  it('no birth date or age is read or stored by the side ad code', () => {
+    for (const f of ['./quiz-side-ad.ts', './quiz-side-ad-client.ts', '../../components/ads/quiz-side-rail.tsx']) {
+      expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(/birth|birthday|date_of_birth|dob\b/i);
+    }
   });
 });
 

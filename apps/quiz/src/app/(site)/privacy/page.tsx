@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { KPOP_ADS_PRIVACY } from '@/lib/privacy/kpop-ads-privacy';
+import { limitedAdsOn } from '@/lib/cards/ads';
+import { kpopAdsPrivacy } from '@/lib/privacy/kpop-ads-privacy';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -80,7 +81,7 @@ export default function PrivacyPage(): React.ReactElement {
       </p>
 
       <h2 className="text-lg font-medium mt-8 mb-3">Advertising</h2>
-      {Object.values(KPOP_ADS_PRIVACY).map((text) => (
+      {Object.values(kpopAdsPrivacy(limitedAdsOn(process.env.NET_QUIZ_SIDE_AD_CONSENT_REGIONS))).map((text) => (
         <p key={text.slice(0, 24)} className="text-sm text-secondary leading-relaxed mt-3">{text}</p>
       ))}
 
