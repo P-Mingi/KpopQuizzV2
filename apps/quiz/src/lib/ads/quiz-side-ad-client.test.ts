@@ -307,3 +307,20 @@ describe('review fixes: the rail and the visit of one tab', () => {
     expect(JSON.parse(m.get('kq_visit')!).done).toBe(true);
   });
 });
+
+describe('ADS-3: the owner preview (?adpreview=1)', () => {
+  it('forces eligible and the ad arm, keeps the real region (a failed read counts as consent), stores nothing and reports nothing', async () => {
+    for (const [el, region] of [[{ eligible: true, region: 'other' }, 'other'], [{ eligible: false, region: 'consent' }, 'consent'], [null, 'consent']] as const) {
+      setRail(null);
+      const s = setup({ el, rand: 0.99, robot: () => true, preview: () => true });
+      await play(s, 'a'); await play(s, 'b');
+      expect(getRail(), String(region)).toEqual({ quizId: 'b', arm: 'ad', region });
+      expect(getRailMeta().preview).toBe(true);
+      expect(s.fetchEligibility).toHaveBeenCalledTimes(1);
+      expect(s.c.claimRequest()).toBe(true);
+      s.c.consentGranted();
+      expect(s.storage.setItem).not.toHaveBeenCalled();
+      expect(s.events).toEqual([]);
+    }
+  });
+});

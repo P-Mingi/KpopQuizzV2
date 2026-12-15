@@ -57,7 +57,8 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
   /** ADS-3: the place in the visit of the quiz that holds the rail (2 or 3), and the format of the window at the start of the latest run. */
   let grantedNo: SideAdQuizNo | null = null;
   let format: SideAdFormat = '300x600';
-  /** ADS-3: the owner's preview (?adpreview=1, latched for the tab): eligible, ad arm, test ads, the visit in memory only, and no event at all. */
+  /** ADS-3: the owner's preview (?adpreview=1, latched for the tab): eligible and the ad arm forced, the real region kept (the consent message in Europe), test
+   *  ads, the visit in memory only, and no event at all. */
   let preview = false;
 
   const quizOf = (step: SideAdStep): SideAdQuizNo | undefined =>
@@ -94,7 +95,9 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
         persist = false;
         mem = null;
         arm = null;
-        eligibility = Promise.resolve({ eligible: true, region: 'other' });
+        // Eligible always, but the REAL region (owner, 2026-12-15): in Europe Google's consent message shows in the preview too. A failed read counts as a
+        // consent region, the safe side.
+        eligibility = d.fetchEligibility().catch(() => null).then((el) => ({ eligible: true, region: el?.region ?? 'consent' }));
       }
       facts = clientMayAsk(d.cfg, { site: d.site, mode: a.mode, robot: preview ? false : d.robot() });
       format = adFormat(d.width());

@@ -1,5 +1,6 @@
 // ADS-3 (owner, 2026-12-15): the owner's preview, ?adpreview=1, at the four widths of the brief (390, 820, 1280, 1440), on the ON server (README-RUN.txt).
-// The preview forces the eligibility and the ad arm, picks the format of the width, and asks for test ads (data-adtest="on") with no event at all. The browser
+// The preview forces the eligibility and the ad arm, keeps the real region (Google's consent message in Europe, the GB case), picks the format of the width,
+// and asks for test ads (data-adtest="on") with no event at all. The browser
 // stays an automated one (navigator.webdriver is true here): the preview does not need the robot check, and no Math.random is faked (the arm is forced).
 // Each case plays four quizzes through the "Next quiz" link (a client navigation, as a player does): an ad at the 2nd and the 3rd, none at the 1st and the 4th,
 // none during a question for the banner, no horizontal scroll, no layout shift.
@@ -90,7 +91,7 @@ const adEvents = (page: Page): Promise<number> =>
 
 for (const v of WIDTHS) {
   test(`${v.w}: preview, ${v.format} at the 2nd and the 3rd quiz, none at the 1st and the 4th`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, extraHTTPHeaders: { 'x-vercel-ip-country': 'FR' }, ...(v.touch ? { hasTouch: true, isMobile: true } : {}) });
+    const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, extraHTTPHeaders: { 'x-vercel-ip-country': 'US' }, ...(v.touch ? { hasTouch: true, isMobile: true } : {}) });
     const page = await ctx.newPage();
     await ctx.route(/googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: STUB_AD }));
     await ctx.route(/(fundingchoicesmessages\.google\.com|doubleclick\.net|google\.com\/pagead)/, (r) => r.abort());
@@ -179,10 +180,56 @@ for (const v of WIDTHS) {
     await expect(banner).toHaveCount(0);
     expect(await noHScroll(page)).toBe(true);
 
-    // the preview: no route asked, no event, nothing stored
-    expect(asked).toEqual([]);
+    // the preview: the route asked once (for the region), no event, nothing stored
+    expect(asked).toHaveLength(1);
     expect(await adEvents(page)).toBe(0);
     expect(await page.evaluate(() => localStorage.getItem('kq_visit'))).toBeNull();
     await ctx.close();
   });
 }
+
+/** Google's consent message (TCF v2), as side-ad-consent.ads.ts stubs it: the page answers through window.__tcfAnswer. */
+const TCF = `
+(function () {
+  var listeners = [];
+  window.__tcfCalls = 0;
+  window.__tcfLast = null;
+  window.__tcfapi = function (cmd, v, cb) {
+    if (cmd !== 'addEventListener') return;
+    window.__tcfCalls++;
+    listeners.push(cb);
+    if (window.__tcfLast) cb(window.__tcfLast, true);
+  };
+  window.__tcfAnswer = function (tc) { window.__tcfLast = tc; listeners.forEach(function (cb) { cb(tc, true); }); };
+})();
+`;
+
+test('GB: the preview keeps the consent region, so Google\'s message comes first, then the test ad (here a refusal: limited, non personalised)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, extraHTTPHeaders: { 'x-vercel-ip-country': 'GB' } });
+  const page = await ctx.newPage();
+  await ctx.route(/googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: STUB_AD }));
+  await ctx.route(/(fundingchoicesmessages\.google\.com|doubleclick\.net|google\.com\/pagead)/, (r) => r.abort());
+  await ctx.route('**/api/quiz/*/questions', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ questions: QUESTIONS, settings: { timer: false, timer_seconds: 15, shuffle: false, show_answers: true }, quiz_type: 'multiple_choice' }) }));
+  await page.addInitScript(TCF);
+  const rail = page.getByTestId('quiz-side-ad');
+  await page.goto(`${ON}/q/bts-quiz-1?adpreview=1`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Start quiz' }).first().waitFor();
+  await page.waitForFunction(() => document.querySelector('[data-p4-quiz]') !== null);
+  await start(page);
+  await finish(page);
+  await next(page, [1]);
+  // the message is asked, the requests are paused, nothing is drawn before its answer
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __tcfCalls: number }).__tcfCalls), { timeout: 10_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as unknown as { adsbygoogle?: { pauseAdRequests?: number } }).adsbygoogle?.pauseAdRequests)).toBe(1);
+  await expect(rail).toHaveCount(0);
+  // the answer: a refusal; the test ad comes, non personalised, and nothing is stored
+  await page.evaluate(() => (window as unknown as { __tcfAnswer: (t: unknown) => void }).__tcfAnswer({ gdprApplies: true, eventStatus: 'useractioncomplete', purpose: { consents: { '1': false } } }));
+  await expect(rail).toHaveAttribute('data-status', 'filled', { timeout: 10_000 });
+  await expect(rail.locator('ins')).toHaveAttribute('data-adtest', 'on');
+  // adsbygoogle is an array: its two flags are read one by one (an array serialises without them)
+  expect(await page.evaluate(() => { const a = (window as unknown as { adsbygoogle: { requestNonPersonalizedAds?: number; pauseAdRequests?: number } }).adsbygoogle; return { npa: a.requestNonPersonalizedAds, paused: a.pauseAdRequests }; })).toEqual({ npa: 1, paused: 0 });
+  expect(await adEvents(page)).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('kq_visit'))).toBeNull();
+  await ctx.close();
+});
