@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { QuizInlineAdMount } from '@/components/ads/quiz-side-ad-mount';
 import { BragButton } from '@/components/discord/brag-button';
 import { DiscordResultsLine } from '@/components/discord/discord-results-line';
 import { LevelUpOverlay } from '@/components/quiz/level-up-overlay';
@@ -14,6 +15,7 @@ import { UxStatsRow } from '@/components/ux-v1/panel';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
+import { SIDE_AD_BUILT } from '@/lib/ads/quiz-side-ad-hook';
 import { haptic } from '@/lib/haptics';
 import { decideResultDebate, peekResultDebate, readShownThisVisit, readVotedOnDevice } from '@/lib/result-debate/decide';
 import { getResultLabel } from '@/lib/korean-moments';
@@ -303,6 +305,9 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
           ) : null}
         </div>
       </section>
+
+      {/* ADS-3: under 1100 px, the 320 x 100 banner of the 2nd and the 3rd quiz of a visit (ad arm), here and nowhere else. Flag off at build: not rendered. */}
+      {SIDE_AD_BUILT ? <QuizInlineAdMount quizId={quiz.id} /> : null}
 
       <section className="ux-sec">
         <P4Comments quizId={quiz.id} isClues={result.quizType === 'guess_from_clues'} count={quiz.commentCount} chip={`Your score ${chipScore} is shown`} pending={pendingComment} />

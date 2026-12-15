@@ -4,12 +4,12 @@ import { analytics } from '@/lib/analytics';
 import { withBasePath } from '@/lib/site/base-path';
 
 import {
-  DESKTOP_POINTER_QUERY, SIDE_AD, SIDE_ELIGIBILITY_PATH, advanceVisit, clientMayAsk, isRobot, isSecondQuizDone, parseEligibility, readVisit, sideAdConfig, sideAdPublicEnv,
+  SIDE_AD, SIDE_ELIGIBILITY_PATH, adFormat, advanceVisit, clientMayAsk, isRobot, isSecondQuizDone, parseEligibility, readVisit, sideAdConfig, sideAdPublicEnv,
   writeVisit,
 } from './quiz-side-ad';
 import { setRail } from './quiz-side-ad-store';
 
-import type { SideAdArm, SideAdRegion, SideAdStep } from '@/lib/analytics';
+import type { SideAdArm, SideAdFormat, SideAdQuizNo, SideAdRegion, SideAdStep } from '@/lib/analytics';
 import type { SideAdConfig, SideEligibility, StorageLike, Visit } from './quiz-side-ad';
 
 export interface ControllerDeps {
@@ -19,12 +19,14 @@ export interface ControllerDeps {
   rand: () => number;
   /** localStorage, or null when the browser has none. */
   storage: () => StorageLike | null;
+  /** window.innerWidth: picks the format (adFormat). */
   width: () => number;
-  desktopPointer: () => boolean;
   robot: () => boolean;
+  /** ADS-3: the page address carries ?adpreview=1 (the owner's preview). Optional: absent means never. */
+  preview?: () => boolean;
   /** The route, answered once per tab. null: any failure. */
   fetchEligibility: () => Promise<SideEligibility | null>;
-  report: (step: SideAdStep, arm: SideAdArm, region: SideAdRegion) => void;
+  report: (step: SideAdStep, arm: SideAdArm, region: SideAdRegion, extra: { format?: SideAdFormat; quiz?: SideAdQuizNo }) => void;
 }
 
 export interface SideAdController {
@@ -48,14 +50,22 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
   /** The browser storage may be used (not before the consent of a consent region). */
   let persist = true;
   let queue: Promise<void> = Promise.resolve();
-  /** This page already asked for its ad: it belongs to ONE visit, so a new visit (30 minutes gap) resets it. (q2_done is kept on the visit record.) */
+  /** This page already asked for its ad (reset at every run start; the visit record says which quiz already had one). */
   let requested = false;
-  /** This page was given the rail (2nd quiz, ad arm, no ad yet in the visit): the only case where a request may go out. */
+  /** This page was given the rail (2nd or 3rd quiz, ad arm, no ad yet for this quiz in the visit): the only case where a request may go out. */
   let granted = false;
+  /** ADS-3: the place in the visit of the quiz that holds the rail (2 or 3), and the format of the window at the start of the latest run. */
+  let grantedNo: SideAdQuizNo | null = null;
+  let format: SideAdFormat = '300x600';
+  /** ADS-3: the owner's preview (?adpreview=1, latched for the tab): eligible, ad arm, test ads, the visit in memory only, and no event at all. */
+  let preview = false;
 
+  const quizOf = (step: SideAdStep): SideAdQuizNo | undefined =>
+    step === 'assigned' || step === 'q2_done' ? 2 : step === 'q3_start' ? 3 : step === 'q5_start' ? undefined : grantedNo ?? undefined;
   const emit = (step: SideAdStep): void => {
-    if (arm === null) return;
-    try { d.report(step, arm, region); } catch { /* an event never breaks the quiz */ }
+    if (arm === null || preview) return;
+    const quiz = quizOf(step);
+    try { d.report(step, arm, region, { format, ...(quiz ? { quiz } : {}) }); } catch { /* an event never breaks the quiz */ }
   };
 
   const load = (now: number): Visit | null | 'dead' => {
@@ -72,11 +82,22 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
   const run = async (a: { quizId: string; mode: string }): Promise<void> => {
     // A run starts: nothing of a former run may stay on screen or be claimed (Back, resume, daily and challenge starts take this early exit with no rail).
     granted = false;
+    grantedNo = null;
+    requested = false;
     setRail(null);
     if (dead) return;
     let facts: boolean;
     try {
-      facts = clientMayAsk(d.cfg, { site: d.site, mode: a.mode, width: d.width(), desktopPointer: d.desktopPointer(), robot: d.robot() });
+      if (!preview && d.preview?.() === true) {
+        // The preview starts: a visit of its own, in memory only, never the stored one (nothing real is read, counted or written).
+        preview = true;
+        persist = false;
+        mem = null;
+        arm = null;
+        eligibility = Promise.resolve({ eligible: true, region: 'other' });
+      }
+      facts = clientMayAsk(d.cfg, { site: d.site, mode: a.mode, robot: preview ? false : d.robot() });
+      format = adFormat(d.width());
     } catch { dead = true; return; }
     if (!facts) return;
     eligibility ??= d.fetchEligibility().catch(() => null);
@@ -88,24 +109,24 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
     const now = d.now();
     let before = load(now);
     if (before === 'dead') { dead = true; return; }
-    let adv = advanceVisit(before, a.quizId, now, d.rand, d.cfg.share);
+    const share = preview ? 100 : d.cfg.share;
+    let adv = advanceVisit(before, a.quizId, now, d.rand, share);
     if (adv.isNew && persist) {
       // Another tab may have written the record since we read it: read again just before saving and keep what is stored (its arm above all).
       const again = load(d.now());
       if (again === 'dead') { dead = true; return; }
       if (again !== null && JSON.stringify(again) !== JSON.stringify(before)) {
         before = again;
-        adv = advanceVisit(before, a.quizId, d.now(), d.rand, d.cfg.share);
+        adv = advanceVisit(before, a.quizId, d.now(), d.rand, share);
       }
     }
-    // A new visit (none before, or the last one older than the gap): the ad of the former one is over.
-    if (before === null || now - before.last > SIDE_AD.VISIT_GAP_MS) { requested = false; }
     if (adv.isNew && !save(adv.visit)) { dead = true; setRail(null); return; }
     mem = adv.visit;
     arm = adv.visit.arm;
     granted = adv.wantsAd && adv.visit.arm === 'ad';
+    grantedNo = granted && (adv.index === 2 || adv.index === 3) ? adv.index : null;
     for (const s of adv.steps) emit(s);
-    if (granted) setRail({ quizId: a.quizId, arm: 'ad', region });
+    if (granted) setRail({ quizId: a.quizId, arm: 'ad', region }, { format, preview });
   };
 
   return {
@@ -126,9 +147,10 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
       } catch { /* nothing */ }
     },
     claimRequest() {
-      if (requested || dead || !granted || mem === null) return false;
+      if (requested || dead || !granted || mem === null || grantedNo === null) return false;
+      if (grantedNo === 2 ? mem.shown : mem.shown3 === true) return false;
       requested = true;
-      const v: Visit = { ...mem, shown: true };
+      const v: Visit = grantedNo === 2 ? { ...mem, shown: true } : { ...mem, shown3: true };
       if (!save(v)) { dead = true; requested = false; return false; }
       return true;
     },
@@ -136,7 +158,7 @@ export function createSideAdController(d: ControllerDeps): SideAdController {
       emit(step);
     },
     consentGranted() {
-      if (persist || dead) return;
+      if (persist || dead || preview) return;
       persist = true;
       if (mem && !writeVisit(d.storage(), mem)) dead = true;
     },
@@ -154,8 +176,8 @@ function browserDeps(): ControllerDeps {
     rand: () => Math.random(),
     storage: () => { try { return window.localStorage; } catch { return null; } },
     width: () => window.innerWidth,
-    desktopPointer: () => window.matchMedia(DESKTOP_POINTER_QUERY).matches,
     robot: () => isRobot(navigator),
+    preview: () => { try { return new URLSearchParams(window.location.search).get('adpreview') === '1'; } catch { return false; } },
     fetchEligibility: async () => {
       try {
         const r = await fetch(withBasePath(SIDE_ELIGIBILITY_PATH), { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
@@ -165,7 +187,7 @@ function browserDeps(): ControllerDeps {
         return null;
       }
     },
-    report: (step, a, r) => { analytics.sideAdTest(step, a, r); },
+    report: (step, a, r, extra) => { analytics.sideAdTest(step, a, r, extra); },
   };
 }
 

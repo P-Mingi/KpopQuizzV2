@@ -5,7 +5,7 @@ vi.mock('@vercel/analytics', () => ({ track: () => undefined }));
 
 import { SIDE_AD, sideAdConfig } from './quiz-side-ad';
 import { createSideAdController } from './quiz-side-ad-client';
-import { getRail, setRail } from './quiz-side-ad-store';
+import { getRail, getRailMeta, setRail } from './quiz-side-ad-store';
 
 import type { SideAdArm, SideAdRegion, SideAdStep } from '@/lib/analytics';
 import type { ControllerDeps } from './quiz-side-ad-client';
@@ -23,7 +23,7 @@ function setup(all: Omit<Partial<ControllerDeps>, 'rand'> & { el?: SideEligibili
   const events: Array<[SideAdStep, SideAdArm, SideAdRegion]> = [];
   const fetchEligibility = vi.fn(async () => (el === undefined ? { eligible: true, region: 'other' as const } : el));
   const deps: ControllerDeps = {
-    cfg: CFG, site: 'kpop', now: () => clock.t, rand: () => rand ?? 0.1, storage: () => storage, width: () => 1440, desktopPointer: () => true, robot: () => false,
+    cfg: CFG, site: 'kpop', now: () => clock.t, rand: () => rand ?? 0.1, storage: () => storage, width: () => 1440, robot: () => false,
     fetchEligibility, report: (s, a, r) => { events.push([s, a, r]); }, ...over,
   };
   return { c: createSideAdController(deps), m, clock, storage, events, fetchEligibility };
@@ -33,7 +33,7 @@ const play = async (s: ReturnType<typeof setup>, id: string, mode = 'classic', g
 beforeEach(() => setRail(null));
 
 describe('the flow of a visit in the ad arm', () => {
-  it('1st quiz: a visit is written, nothing else. 2nd: assigned and the rail. 3rd: q3_start, no new rail', async () => {
+  it('1st quiz: a visit is written, nothing else. 2nd: assigned and the rail. 3rd: q3_start and its own rail (ADS-3). 4th: nothing', async () => {
     const s = setup();
     await play(s, 'a');
     expect(JSON.parse(s.m.get('kq_visit')!)).toMatchObject({ v: 1, quizzes: ['a'], arm: null, shown: false });
@@ -48,6 +48,18 @@ describe('the flow of a visit in the ad arm', () => {
     setRail(null);
     await play(s, 'c');
     expect(s.events.at(-1)).toEqual(['q3_start', 'ad', 'other']);
+    expect(getRail()).toEqual({ quizId: 'c', arm: 'ad', region: 'other' });
+    expect(s.c.claimRequest()).toBe(true);
+    expect(s.c.claimRequest()).toBe(false);
+    expect(JSON.parse(s.m.get('kq_visit')!)).toMatchObject({ shown: true, shown3: true });
+    setRail(null);
+    await play(s, 'd');
+    expect(getRail()).toBeNull();
+    expect(s.c.claimRequest()).toBe(false);
+    // Back to the 2nd or the 3rd quiz: each already had its ad.
+    await play(s, 'b');
+    expect(getRail()).toBeNull();
+    await play(s, 'c');
     expect(getRail()).toBeNull();
   });
   it('asks the route once for the whole tab', async () => {
@@ -108,11 +120,18 @@ describe('who gets nothing at all: no storage write, no event, no rail', () => {
   it('a route that says not eligible (admin, Team, consent region, flag off)', async () => quiet(setup({ el: { eligible: false, region: 'consent' } })));
   it('a route that fails or answers 404', async () => quiet(setup({ el: null })));
   it('a robot', async () => { const s = setup({ robot: () => true }); await quiet(s); expect(s.fetchEligibility).not.toHaveBeenCalled(); });
-  it('a window narrower than the tier, and a phone', async () => {
-    const s = setup({ width: () => SIDE_AD.TIER - 1 }); await quiet(s); expect(s.fetchEligibility).not.toHaveBeenCalled();
-    const p = setup({ width: () => 390, desktopPointer: () => false }); await quiet(p);
+  it('ADS-3: every window width is asked, and the format follows it (300 x 600, 160 x 600, 320 x 100) on the rail and in the events', async () => {
+    for (const [w, f] of [[SIDE_AD.TIER, '300x600'], [SIDE_AD.TIER - 1, '160x600'], [SIDE_AD.NARROW_TIER, '160x600'], [SIDE_AD.NARROW_TIER - 1, '320x100'], [390, '320x100']] as const) {
+      setRail(null);
+      const got: unknown[] = [];
+      const s = setup({ width: () => w, report: (st, _a, _r, x) => { got.push([st, x]); } });
+      await play(s, 'a'); await play(s, 'b');
+      expect(s.fetchEligibility, String(w)).toHaveBeenCalledTimes(1);
+      expect(getRail()?.quizId, String(w)).toBe('b');
+      expect(getRailMeta(), String(w)).toEqual({ format: f, preview: false });
+      expect(got, String(w)).toEqual([['assigned', { format: f, quiz: 2 }]]);
+    }
   });
-  it('a touch screen on a wide window', async () => { const s = setup({ desktopPointer: () => false }); await quiet(s); expect(s.fetchEligibility).not.toHaveBeenCalled(); });
   it('the other modes: daily, challenge, embed, resume', async () => {
     for (const mode of ['daily', 'challenge', 'embed', 'resume']) {
       const s = setup();
@@ -176,7 +195,7 @@ describe('the visit across time and pages', () => {
     expect(s2.events).toEqual([['assigned', 'ad', 'other']]);
     expect(getRail()?.quizId).toBe('b');
   });
-  it('after the ad of the visit was requested, reloading the 2nd quiz shows nothing more', async () => {
+  it('after the ad of the 2nd quiz was requested, reloading the 2nd quiz shows nothing more', async () => {
     const s = setup();
     await play(s, 'a'); await play(s, 'b');
     s.c.claimRequest();

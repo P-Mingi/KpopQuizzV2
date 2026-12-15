@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AD_SCRIPT_BASE, ATTR_AGE_TREATMENT, ATTR_NPA_UNKNOWN, ATTR_UNDER_AGE, CONSENT_COUNTRIES, consentAllows } from '@/lib/cards/ads';
 import {
-  SIDE_AD, advanceVisit, clientMayAsk, columnHalf, decideSideEligibility, drawArm, freshVisit, isRobot, isSecondQuizDone, parseEligibility, parseShare, parseVisit, railPlace,
+  SIDE_AD, adFormat, advanceVisit, clientMayAsk, columnHalf, formatSize, decideSideEligibility, drawArm, freshVisit, isRobot, isSecondQuizDone, parseEligibility, parseShare, parseVisit, railPlace,
   readVisit, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdScriptAttrs, sideAdUnitAttrs, sideServerOn, storageAllowed, writeVisit,
 } from './quiz-side-ad';
 
@@ -17,7 +17,7 @@ const ENV: SideAdPublicEnv = { NEXT_PUBLIC_NET_QUIZ_SIDE_AD: '1', NEXT_PUBLIC_QU
 const CFG = sideAdConfig(ENV);
 const T0 = 1_800_000_000_000;
 const MIN = 60_000;
-const FACTS = { site: 'kpop', mode: 'classic', width: 1440, desktopPointer: true, robot: false };
+const FACTS = { site: 'kpop', mode: 'classic', robot: false };
 
 const SRC = path.resolve(__dirname, '../..');
 function files(dir: string): string[] {
@@ -100,9 +100,6 @@ describe('what the browser checks before it asks', () => {
     expect(clientMayAsk(CFG, { ...FACTS, mode: 'relaxed' })).toBe(true);
     expect(clientMayAsk(CFG, { ...FACTS, site: 'hub' })).toBe(false);
     expect(clientMayAsk(CFG, { ...FACTS, site: 'anime' })).toBe(false);
-    expect(clientMayAsk(CFG, { ...FACTS, width: SIDE_AD.TIER - 1 })).toBe(false);
-    expect(clientMayAsk(CFG, { ...FACTS, width: 390 })).toBe(false);
-    expect(clientMayAsk(CFG, { ...FACTS, desktopPointer: false })).toBe(false);
     expect(clientMayAsk(CFG, { ...FACTS, robot: true })).toBe(false);
   });
   it('robots: webdriver, a robot user agent, or no navigator', () => {
@@ -161,15 +158,34 @@ describe('the visit', () => {
     for (let i = 0; i < 1000; i++) if (drawArm(() => (i + 0.5) / 1000, 50) === 'ad') ad++;
     expect(ad).toBe(500);
   });
-  it('one ad per visit: shown stays true and the 2nd quiz asks no more; from the 3rd quiz on nothing is wanted in either arm', () => {
+  it('ADS-3: one ad at the 2nd and one at the 3rd quiz of a visit, each asked once; nothing from the 4th quiz on, and never in the control arm', () => {
     let v = advanceVisit(null, 'q1', T0, rnd(0), 100).visit;
     v = advanceVisit(v, 'q2', T0 + MIN, rnd(0), 100).visit;
     expect(advanceVisit(v, 'q2', T0 + MIN, rnd(0), 100).wantsAd).toBe(true);
     v = { ...v, shown: true };
     expect(advanceVisit(v, 'q2', T0 + 2 * MIN, rnd(0), 100).wantsAd).toBe(false);
+    const third = advanceVisit(v, 'q3', T0 + 3 * MIN, rnd(0), 100);
+    expect(third.wantsAd).toBe(true);
+    expect(advanceVisit({ ...third.visit, shown3: true }, 'q3', T0 + 4 * MIN, rnd(0), 100).wantsAd).toBe(false);
     for (const arm of ['ad', 'control'] as const) {
-      let w: Visit = { ...v, arm, shown: false };
-      for (let i = 3; i <= 10; i++) { const a = advanceVisit(w, `q${i}`, T0 + i * MIN, rnd(0), 100); w = a.visit; expect(a.wantsAd, `${arm} q${i}`).toBe(false); }
+      let w: Visit = { ...third.visit, arm, shown: false };
+      for (let i = 4; i <= 10; i++) { const a = advanceVisit(w, `q${i}`, T0 + i * MIN, rnd(0), 100); w = a.visit; expect(a.wantsAd, `${arm} q${i}`).toBe(false); }
+    }
+    let c = advanceVisit(null, 'q1', T0, rnd(0.99), 50).visit;
+    for (let i = 2; i <= 4; i++) { const a = advanceVisit(c, `q${i}`, T0 + i * MIN, rnd(0.99), 50); c = a.visit; expect(a.wantsAd, `control q${i}`).toBe(false); }
+  });
+  it('ADS-3: the format of a window width, its size, and its slot (each new slot falls back to the rail slot)', () => {
+    expect([1920, 1440, 1439, 1280, 1100, 1099, 820, 390].map(adFormat)).toEqual(['300x600', '300x600', '160x600', '160x600', '160x600', '320x100', '320x100', '320x100']);
+    expect(formatSize('160x600')).toEqual({ width: 160, height: 600 });
+    expect(formatSize('320x100')).toEqual({ width: 320, height: 100 });
+    const both = sideAdConfig({ ...ENV, NEXT_PUBLIC_QUIZ_RAIL160_SLOT: '2222222222', NEXT_PUBLIC_QUIZ_INLINE_SLOT: '3333333333' });
+    expect(sideAdUnitAttrs(both, false, '300x600')?.['data-ad-slot']).toBe(CFG.slot);
+    expect(sideAdUnitAttrs(both, false, '160x600')?.['data-ad-slot']).toBe('2222222222');
+    expect(sideAdUnitAttrs(both, false, '320x100')?.['data-ad-slot']).toBe('3333333333');
+    for (const bad of [undefined, '', '  ', 'abc']) {
+      const c = sideAdConfig({ ...ENV, NEXT_PUBLIC_QUIZ_RAIL160_SLOT: bad, NEXT_PUBLIC_QUIZ_INLINE_SLOT: bad });
+      expect(sideAdUnitAttrs(c, false, '160x600')?.['data-ad-slot'], String(bad)).toBe(CFG.slot);
+      expect(sideAdUnitAttrs(c, false, '320x100')?.['data-ad-slot'], String(bad)).toBe(CFG.slot);
     }
   });
   it('q3_start and q5_start are reported once, at the 3rd and 5th distinct quiz, in both arms', () => {

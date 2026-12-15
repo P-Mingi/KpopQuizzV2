@@ -42,7 +42,8 @@ const STUB_AD = (fill: string): string => `
       if (fill === 'unfilled') { u.setAttribute('data-ad-status', 'unfilled'); return; }
       var f = document.createElement('iframe');
       f.setAttribute('data-stub-ad', '1');
-      f.style.cssText = 'width:300px;height:600px;border:0;display:block';
+      // ADS-3: the size of the unit it fills (300 x 600, 160 x 600 or 320 x 100).
+      f.style.cssText = 'width:' + (u.style.width || '300px') + ';height:' + (u.style.height || '600px') + ';border:0;display:block';
       f.srcdoc = '<body style="margin:0;background:#dcd6f7;font:600 18px sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">Test ad 300 x 600</body>';
       u.appendChild(f);
       u.setAttribute('data-ad-status', 'filled');
@@ -148,7 +149,7 @@ async function visitToSecondQuiz(page: Page, base: string): Promise<void> {
 
 for (const w of [1440, 1920]) {
   test.describe(`${w} wide, the ad arm`, () => {
-    test(`no rail at the 1st quiz, the rail at the 2nd (one ad, one iframe, 48 px from the answers), nothing at the 3rd`, async ({ browser }) => {
+    test(`no rail at the 1st quiz, the rail at the 2nd (one ad, one iframe, 48 px from the answers), its own rail at the 3rd (ADS-3), nothing at the 4th`, async ({ browser }) => {
       const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: w, height: 900 } });
       // 1st quiz
       await openQuiz(page, ON, 1);
@@ -203,21 +204,29 @@ for (const w of [1440, 1920]) {
       // ad_shown: filled and 50 % visible for a second
       await expect.poll(async () => (await events(page)).map((e) => e.step), { timeout: 8000 }).toContain('ad_shown');
       expect((await events(page)).filter((e) => e.step === 'ad_shown')).toHaveLength(1);
-      expect((await events(page)).every((e) => e.arm === 'ad' && e.region === 'other' && Object.keys(e).sort().join() === 'arm,region,site,step')).toBe(true);
+      // ADS-3: every event of the ad also says its format and the place of its quiz (2 or 3)
+      expect((await events(page)).every((e) => e.arm === 'ad' && e.region === 'other' && Object.keys(e).sort().join() === 'arm,format,quiz,region,site,step' && e.format === '300x600' && Number(e.quiz) === 2)).toBe(true);
       await shot(page, `rail-${w}.png`);
       // finish the 2nd quiz: still one ad, q2_done reported
       await finish(page);
       await expect(adFrames(page)).toHaveCount(1);
       await expect.poll(async () => (await events(page)).map((e) => e.step)).toContain('q2_done');
-      // 3rd quiz: nothing
-      const googleBefore3 = google.length;
+      // 3rd quiz (ADS-3): its own rail, one iframe, the events say quiz 3
       await openQuiz(page, ON, 3);
+      await start(page);
+      await expect(adFrames(page)).toHaveCount(1, { timeout: 10_000 });
+      await expect(rail(page)).toHaveAttribute('data-format', '300x600');
+      expect((await events(page))[0]).toMatchObject({ step: 'q3_start', arm: 'ad', quiz: 3 });
+      // 4th quiz: nothing
+      const googleBefore4 = google.length;
+      await finish(page);
+      await openQuiz(page, ON, 4);
       await start(page);
       await page.waitForTimeout(2000);
       await expect(rail(page)).toHaveCount(0);
       await expect(adFrames(page)).toHaveCount(0);
-      expect(google.length).toBe(googleBefore3);
-      expect(await events(page)).toEqual([expect.objectContaining({ step: 'q3_start', arm: 'ad' })]);
+      expect(google.length).toBe(googleBefore4);
+      expect(await events(page)).toEqual([]);
       await ctx.close();
     });
   });
@@ -256,46 +265,51 @@ test.describe('the control arm', () => {
 });
 
 test.describe('who gets nothing', () => {
-  test('1280: the window is under the tier, so no rail, no request to the route, nothing stored', async ({ browser }) => {
-    const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: 1280, height: 800 } });
-    const asked: string[] = [];
-    page.on('request', (r) => { if (/side-eligibility/.test(r.url())) asked.push(r.url()); });
+});
+
+// ADS-3 (owner, 2026-12-15): every screen size gets the ad; these three cases used to get nothing and now state the new rule.
+test.describe('every screen size (ADS-3)', () => {
+  test('1280: the narrow 160 x 600 rail at the 2nd quiz, 48 px right of the answers, inside the window; the events carry the format', async ({ browser }) => {
+    const { ctx, page } = await prepare(browser, { arm: 'ad', viewport: { width: 1280, height: 800 } });
     await visitToSecondQuiz(page, ON);
     await start(page);
-    await page.waitForTimeout(2000);
-    await expect(rail(page)).toHaveCount(0);
-    expect(google).toEqual([]);
-    expect(asked).toEqual([]);
-    expect(await page.evaluate(() => localStorage.getItem('kq_visit'))).toBeNull();
-    expect(await events(page)).toEqual([]);
+    await expect(rail(page)).toHaveAttribute('data-status', 'filled', { timeout: 15_000 });
+    await expect(rail(page)).toHaveAttribute('data-format', '160x600');
+    const g = await geometry(page);
+    expect(g.unit).toEqual({ w: 160, h: 600 });
+    expect(g.railLeft - g.answersRight).toBeGreaterThanOrEqual(48);
+    expect(g.railRight).toBeLessThanOrEqual(g.vw);
+    expect((await events(page)).find((e) => e.step === 'assigned')).toMatchObject({ format: '160x600', quiz: 2 });
     await ctx.close();
   });
-  test('390 phone: never a rail, never a request', async ({ browser }) => {
-    const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: 390, height: 844 }, touch: true });
-    const asked: string[] = [];
-    page.on('request', (r) => { if (/side-eligibility/.test(r.url())) asked.push(r.url()); });
-    await openQuiz(page, ON, 1);
-    await start(page);
-    await openQuiz(page, ON, 2);
-    await start(page);
-    await page.waitForTimeout(2000);
-    await expect(rail(page)).toHaveCount(0);
-    expect(google).toEqual([]);
-    expect(asked).toEqual([]);
-    expect(await page.evaluate(() => localStorage.getItem('kq_visit'))).toBeNull();
-    await ctx.close();
-  });
-  test('1440 with a touch screen and no fine pointer: nothing', async ({ browser }) => {
-    const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: 1440, height: 900 }, touch: true });
-    await openQuiz(page, ON, 1);
-    await start(page);
-    await openQuiz(page, ON, 2);
+  test('390 phone: no ad during the questions; the 320 x 100 banner on the end screen of the 2nd quiz, under Keep playing', async ({ browser }) => {
+    const { ctx, page } = await prepare(browser, { arm: 'ad', viewport: { width: 390, height: 844 }, touch: true });
+    await visitToSecondQuiz(page, ON);
     await start(page);
     await page.waitForTimeout(1500);
     await expect(rail(page)).toHaveCount(0);
-    expect(google).toEqual([]);
+    await expect(page.getByTestId('quiz-inline-ad')).toHaveCount(0);
+    await finish(page);
+    const banner = page.getByTestId('quiz-inline-ad');
+    await banner.scrollIntoViewIfNeeded();
+    await expect(banner).toHaveAttribute('data-status', 'filled', { timeout: 15_000 });
+    const keepBottom = await page.locator('.p4-keep').evaluate((e) => e.getBoundingClientRect().bottom);
+    const box = (await banner.boundingBox())!;
+    expect(box.y - keepBottom).toBeGreaterThanOrEqual(48);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await ctx.close();
   });
+  test('1440 with a touch screen and no fine pointer: the 300 x 600 rail too (the width decides, not the pointer)', async ({ browser }) => {
+    const { ctx, page } = await prepare(browser, { arm: 'ad', viewport: { width: 1440, height: 900 }, touch: true });
+    await visitToSecondQuiz(page, ON);
+    await start(page);
+    await expect(rail(page)).toHaveAttribute('data-status', 'filled', { timeout: 15_000 });
+    await expect(rail(page)).toHaveAttribute('data-format', '300x600');
+    await ctx.close();
+  });
+});
+
+test.describe('who gets nothing, continued', () => {
   test('storage blocked: no ad, no event, the quiz still plays', async ({ browser }) => {
     const { ctx, page, google } = await prepare(browser, { arm: 'ad', viewport: { width: 1440, height: 900 }, blockStorage: true });
     await openQuiz(page, ON, 1);
@@ -420,16 +434,16 @@ test.describe('after the display', () => {
 });
 
 test.describe('one ad iframe at most', () => {
-  test('across the three quizzes of a visit the page never holds more than one ad iframe, and only at the 2nd quiz of the ad arm', async ({ browser }) => {
+  test('across the four quizzes of a visit the page never holds more than one ad iframe, and only at the 2nd and the 3rd quiz of the ad arm (ADS-3)', async ({ browser }) => {
     const { ctx, page } = await prepare(browser, { arm: 'ad', viewport: { width: 1920, height: 1000 } });
     const counts: number[] = [];
-    for (const n of [1, 2, 3]) {
+    for (const n of [1, 2, 3, 4]) {
       await openQuiz(page, ON, n);
       await start(page);
-      await page.waitForTimeout(n === 2 ? 3000 : 1500);
+      await page.waitForTimeout(n === 2 || n === 3 ? 3000 : 1500);
       counts.push(await page.locator('iframe').count());
     }
-    expect(counts).toEqual([0, 1, 0]);
+    expect(counts).toEqual([0, 1, 1, 0]);
     await ctx.close();
   });
 });
