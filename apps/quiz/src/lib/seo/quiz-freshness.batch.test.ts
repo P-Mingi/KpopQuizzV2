@@ -44,6 +44,21 @@ describe('a batch of changed quizzes', () => {
     expect(calls.pinged).toEqual([['/q/quiz-a', '/bts-quiz', '/new', '/q/quiz-b', '/twice-quiz']]);
   });
 
+  it('a quiz of another site is expired like the others, and IndexNow does not hear of its addresses', async () => {
+    onQuizzesChanged('removed', [{ slug: 'quiz-a', groupSlug: 'bts', announce: true }, { slug: 'quiz-z', groupSlug: 'naruto', announce: false }]);
+    expect(tagNames()).toEqual(['quizzes', 'quiz:quiz-a', 'quiz:quiz-z', 'groups']);
+    expect(calls.paths).toEqual(['/q/quiz-a', '/bts-quiz', '/new', '/q/quiz-z', '/naruto-quiz', '/', '/sitemap.xml']);
+    expect(calls.after).toHaveLength(1);
+    await calls.after[0]!();
+    expect(calls.pinged).toEqual([['/q/quiz-a', '/bts-quiz', '/new']]);
+  });
+
+  it('a batch with nothing to announce expires its quizzes and schedules no IndexNow request', () => {
+    onQuizzesChanged('removed', [{ slug: 'quiz-z', groupSlug: 'naruto', announce: false }]);
+    expect(tagNames()).toEqual(['quizzes', 'quiz:quiz-z', 'groups']);
+    expect(calls.after).toEqual([]);
+  });
+
   it('a quiz named twice is expired once', () => {
     onQuizzesChanged('removed', [{ slug: 'quiz-a', groupSlug: 'bts' }, { slug: 'quiz-a', groupSlug: 'bts' }]);
     expect(tagNames()).toEqual(['quizzes', 'quiz:quiz-a', 'groups']);

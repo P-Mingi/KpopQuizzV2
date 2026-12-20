@@ -1,10 +1,14 @@
 // P1b: one quiz an action changed, as the cache expiry of lib/seo/quiz-freshness.ts needs it: its slug and the slug of its
 // group. Its own module, with no import: the routes and reads that only build such an entry do not load next/cache.
 
-/** One quiz of a batch: its slug and the slug of its group. */
+/**
+ * One quiz of a batch: its slug and the slug of its group. `announce: false` marks a quiz whose cache this build must expire
+ * (it serves the page) but whose address IndexNow must not hear from this build: the quiz belongs to another site.
+ */
 export interface ChangedQuiz {
   slug: string;
   groupSlug: string | null;
+  announce?: boolean;
 }
 
 /**

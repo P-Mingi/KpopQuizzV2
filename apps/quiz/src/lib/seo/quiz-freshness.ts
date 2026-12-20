@@ -39,11 +39,15 @@ export function quizChangePaths(slug: string, groupSlugs: ReadonlyArray<string |
 
 /**
  * onQuizChanged for every quiz one action changed: the lists and the counts expire once, each quiz expires its own tag,
- * each page is refreshed once and IndexNow gets one request for the whole batch. An empty batch does nothing. Never throws.
+ * each page is refreshed once and IndexNow gets one request for the whole batch. A quiz marked `announce: false` is expired
+ * like the others and left out of that request; with nothing to announce no request is scheduled. An empty batch does
+ * nothing. Never throws.
  */
 export function onQuizzesChanged(change: QuizChange, quizzes: ReadonlyArray<ChangedQuiz>): void {
   if (quizzes.length === 0) return;
-  const paths = [...new Set(quizzes.flatMap((q) => quizChangePaths(q.slug, [q.groupSlug])))];
+  const pathsOf = (list: ReadonlyArray<ChangedQuiz>): string[] => [...new Set(list.flatMap((q) => quizChangePaths(q.slug, [q.groupSlug])))];
+  const paths = pathsOf(quizzes);
+  const announced = pathsOf(quizzes.filter((q) => q.announce !== false));
   try {
     revalidateTag('quizzes', { expire: 0 });
     for (const slug of new Set(quizzes.map((q) => q.slug))) revalidateTag(quizTag(slug), { expire: 0 });
@@ -52,9 +56,10 @@ export function onQuizzesChanged(change: QuizChange, quizzes: ReadonlyArray<Chan
   } catch (err) {
     console.error('[quiz-freshness] revalidate failed:', err);
   }
+  if (announced.length === 0) return;
   try {
     after(async () => {
-      await pingIndexNow(paths);
+      await pingIndexNow(announced);
     });
   } catch (err) {
     console.error('[quiz-freshness] IndexNow not scheduled:', err);

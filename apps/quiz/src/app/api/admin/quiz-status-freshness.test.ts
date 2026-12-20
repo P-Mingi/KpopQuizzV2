@@ -288,10 +288,20 @@ describe('admin: ban an account', () => {
     expect(state.pinged.flat()).not.toContain('/q/quiz-z');
   });
 
-  it('with the site scope off, the build serves every quiz, so every quiz it removed is expired', async () => {
+  it('with the site scope off, the build serves every quiz: every quiz it removed is expired, and IndexNow hears of this site only', async () => {
     state.quizzes.push(quiz('z', 'published', 'fan-1', 'naruto', 'anime'));
     await banUser(post('/api/admin/user/fan-1/ban'), ctx('fan-1'));
     expect(quizTags()).toEqual(['quiz:quiz-a', 'quiz:quiz-b', 'quiz:quiz-z']);
+    expect(state.paths).toContain('/q/quiz-z');
+    await state.after[0]!();
+    expect(state.pinged).toEqual([['/q/quiz-a', '/bts-quiz', '/new', '/q/quiz-b', '/twice-quiz']]);
+  });
+
+  it('an account whose only published quiz is on another site (scope off): it is expired and IndexNow hears nothing', async () => {
+    state.quizzes = [quiz('z', 'published', 'fan-1', 'naruto', 'anime'), quiz('d', 'published', 'fan-2')];
+    await banUser(post('/api/admin/user/fan-1/ban'), ctx('fan-1'));
+    expect(quizTags()).toEqual(['quiz:quiz-z']);
+    expect(state.after).toEqual([]);
   });
 
   it('a failed ban answers 500 as before: no quiz is read, removed or expired', async () => {
@@ -341,6 +351,14 @@ describe('admin: restore an account', () => {
     expect(statusOf('z')).toBe('published');
     expect(quizTags()).toEqual(['quiz:quiz-a', 'quiz:quiz-b']);
     expect(state.paths).not.toContain('/q/quiz-z');
+  });
+
+  it('with the site scope off, every quiz it publishes again is expired, and IndexNow hears of this site only', async () => {
+    state.quizzes.push(quiz('z', 'removed', 'fan-1', 'naruto', 'anime'));
+    await unbanUser(post('/api/admin/user/fan-1/unban'), ctx('fan-1'));
+    expect(quizTags()).toEqual(['quiz:quiz-a', 'quiz:quiz-b', 'quiz:quiz-z']);
+    await state.after[0]!();
+    expect(state.pinged).toEqual([['/q/quiz-a', '/bts-quiz', '/new', '/q/quiz-b', '/twice-quiz']]);
   });
 
   it('a failed unban answers 500 as before: no quiz is read, published or expired', async () => {
