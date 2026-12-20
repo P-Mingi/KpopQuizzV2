@@ -1,7 +1,7 @@
 // CHANTIER-1 lot T4, reserve R1 of the kq-guardian: the nightly gate (scripts/net-seo-gates.mts) and its workflow, run as they are.
 // net-gates.test.ts proves the rules; this file proves the script applies them. The script is launched, unchanged, against a small
 // local server that plays bunnyverse.org and bunnyverse.org/anime: robots.txt, the sitemap index, its two child sitemaps and 227
-// pages. No request leaves this machine. What it pins: exit 1 on a new finding and on an early stop, every kind of finding printed,
+// pages. No request leaves this machine. What it pins: exit 1 on a new finding and on an early stop, a finding of every kind printed,
 // one second try and no more, plain GET requests two at a time with the pause between them, and a workflow that cannot go green
 // by sampling, by ignoring the exit code, or by running with more rights.
 import { execFile, type ExecFileException } from 'node:child_process';
@@ -13,7 +13,9 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// Eight tests start the script once each (tsx, then up to 231 local requests). Measured alone at load 3: file 10.7 s, slowest
+import { SITEMAP_FLOORS } from './net-gates';
+
+// Eight tests start the script once each (tsx, then a few hundred local requests). Measured alone at load 3: file 10.7 s, slowest
 // test 4.0 s (it waits for three second tries of one second and for one page of 1.5 s). The script gets 90 s before it is killed.
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -29,16 +31,24 @@ type Route = string | Answer | ((hit: number) => string | Answer);
 const loc = (p: string): string => `${O}${p === '/' ? '' : p}`;
 const urlset = (locs: string[]): string => `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${locs.map((l) => `<url><loc>${l}</loc></url>`).join('')}</urlset>`;
 const sitemapIndex = (locs: string[]): string => `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${locs.map((l) => `<sitemap><loc>${l}</loc></sitemap>`).join('')}</sitemapindex>`;
-const page = (p: string, links: string[], o: { title?: string; canonical?: string; head?: string } = {}): string =>
-  `<!DOCTYPE html><html><head><title>${o.title ?? `Title of ${p}`}</title><meta name="description" content="Description of ${p}, long enough to be a real one."/>${o.head ?? ''}<link rel="canonical" href="${o.canonical ?? loc(p)}"/></head><body><h1>${p}</h1>${links.map((l) => `<a href="${l}">${l}</a>`).join('')}</body></html>`;
+const page = (p: string, links: string[], o: { title?: string; description?: string; canonical?: string; head?: string } = {}): string =>
+  `<!DOCTYPE html><html><head><title>${o.title ?? `Title of ${p}`}</title><meta name="description" content="${o.description ?? `Description of ${p}, long enough to be a real one.`}"/>${o.head ?? ''}<link rel="canonical" href="${o.canonical ?? loc(p)}"/></head><body><h1>${p}</h1>${links.map((l) => `<a href="${l}">${l}</a>`).join('')}</body></html>`;
 
-const HUB = ['/', ...Array.from({ length: 11 }, (_, i) => `/hub-page-${i}`)];
+// The fixture is sized from the floors of the gate, two pages above each: a floor that moves does not break these tests.
+const HUB_FLOOR = SITEMAP_FLOORS['/sitemap-hub.xml']!;
+const ANIME_FLOOR = SITEMAP_FLOORS['/anime/sitemap.xml']!;
+/** The pages of the sound anime sitemap: two above its floor, and never fewer than the 101 the defects below name (quiz-0 to quiz-99). */
+const ANIME = Math.max(ANIME_FLOOR + 2, 101);
+const HUB = ['/', ...Array.from({ length: HUB_FLOOR + 1 }, (_, i) => `/hub-page-${i}`)];
+/** Every page of the sound network, and every address the script asks for on it (robots.txt, the index and its two children more). */
+const PAGES = HUB.length + ANIME;
+const ASKED = PAGES + 4;
 const animePages = (n: number): string[] => ['/anime', ...Array.from({ length: n - 1 }, (_, i) => `/anime/q/quiz-${i}`)];
 const quiz = (n: number): string => `/anime/q/quiz-${n}`;
 
-/** A sound network: 12 hub pages and `anime` OtakuQuiz pages, each linked from its home, each home linked from every page. */
+/** A sound network: the hub pages and `anime` OtakuQuiz pages, each linked from its home, each home linked from every page. */
 function network(o: { anime?: number; unlinked?: string[] } = {}): Record<string, Route> {
-  const anime = animePages(o.anime ?? 215);
+  const anime = animePages(o.anime ?? ANIME);
   const linkedFrom = (home: string, pages: string[], other: string): string[] => [...pages.filter((p) => p !== home && !(o.unlinked ?? []).includes(p)), other];
   const routes: Record<string, Route> = {
     '/robots.txt': { type: 'text/plain', body: 'User-agent: *\nAllow: /\nDisallow: /api/\n', headers: { 'set-cookie': 'session=fixture; Path=/' } },
@@ -111,15 +121,15 @@ describe('the gate script on a sound network', () => {
   it('passes, reading every listed page once with a plain GET, two at a time at most, and sending no cookie back', async () => {
     const seen = await serve(network());
     const r = await gate(seen.base);
-    expect(r.out).toContain('/sitemap-hub.xml: 12 pages');
-    expect(r.out).toContain('/anime/sitemap.xml: 215 pages');
-    expect(r.out).toContain('pages read: 227 of 227; answered 200: 227');
+    expect(r.out).toContain(`/sitemap-hub.xml: ${HUB.length} pages`);
+    expect(r.out).toContain(`/anime/sitemap.xml: ${ANIME} pages`);
+    expect(r.out).toContain(`pages read: ${PAGES} of ${PAGES}; answered 200: ${PAGES}`);
     expect(fresh(r.out)).toEqual([]);
     expect(r.out).toContain('net-seo gate passed: 0 new finding');
     expect(r.code).toBe(0);
-    // robots.txt, the index, its two children and the 227 pages: each asked once, nothing else asked.
-    expect(seen.asked).toHaveLength(231);
-    expect(new Set(seen.asked).size).toBe(231);
+    // robots.txt, the index, its two children and every page: each asked once, nothing else asked.
+    expect(seen.asked).toHaveLength(ASKED);
+    expect(new Set(seen.asked).size).toBe(ASKED);
     expect([...seen.methods]).toEqual(['GET']);
     // robots.txt sets a cookie: no later request carries it, and none carries an authorization header.
     expect(seen.credentials).toEqual([]);
@@ -130,11 +140,11 @@ describe('the gate script on a sound network', () => {
   it('a sampled run reads that many pages, says it gives no duplicate and no orphan verdict, and waits the pause after each request', async () => {
     const seen = await serve(network());
     const r = await gate(seen.base, ['--sample', '10', '--pause', '120']);
-    expect(r.out).toContain('pages read: 10 of 227 (a sample: no duplicate and no orphan verdict); answered 200: 10');
+    expect(r.out).toContain(`pages read: 10 of ${PAGES} (a sample: no duplicate and no orphan verdict); answered 200: 10`);
     expect(r.code).toBe(0);
     expect(seen.asked).toHaveLength(14);
     // Four requests one after the other, then two workers of five pages each: the last request leaves at least 8 pauses after the
-    // first (960 ms). A timer never fires early; 900 leaves room for its rounding only.
+    // first (960 ms). 900 leaves room for the rounding of the timers.
     expect(seen.at[seen.at.length - 1]! - seen.at[0]!).toBeGreaterThanOrEqual(900);
   });
 });
@@ -152,7 +162,7 @@ describe('the gate script and a request that fails', () => {
     const r = await gate(seen.base);
     expect(fresh(r.out)).toEqual([`NEW status: ${loc(quiz(12))} (HTTP 503)`]);
     expect(r.out).toContain('asked a second time: 3 request(s)');
-    expect(r.out).toContain('pages read: 227 of 227; answered 200: 226');
+    expect(r.out).toContain(`pages read: ${PAGES} of ${PAGES}; answered 200: ${PAGES - 1}`);
     expect(r.code).toBe(1);
     expect(times(seen.asked, '/robots.txt')).toBe(2);
     expect(times(seen.asked, quiz(11))).toBe(2);
@@ -176,6 +186,7 @@ describe('the gate script on a network with defects', () => {
     routes[quiz(10)] = page(quiz(10), links, { title: '' });
     routes[quiz(14)] = { status: 308, type: 'text/plain', body: '', headers: { location: quiz(15) } };
     routes[quiz(16)] = page(quiz(16), links, { canonical: `${loc(quiz(16))}?ref=home` });
+    routes[quiz(17)] = page(quiz(17), links, { description: '' });
     const seen = await serve(routes);
     const r = await gate(seen.base);
     const found = fresh(r.out);
@@ -192,18 +203,25 @@ describe('the gate script on a network with defects', () => {
       // A redirect is not followed: the listed address itself must answer 200.
       `NEW status: ${loc(quiz(14))} (HTTP 308)`,
       `NEW canonical: ${loc(quiz(16))} (the canonical is another address: ${loc(quiz(16))}?ref=home)`,
+      `NEW description: ${loc(quiz(17))} (no meta description)`,
     ]) expect(found).toContain(line);
-    expect(found).toHaveLength(11);
+    expect(found).toHaveLength(12);
     expect(times(seen.asked, quiz(15))).toBe(1);
-    expect(r.out).toContain('net-seo gate FAILED: 11 finding(s) the baseline does not list');
+    expect(r.out).toContain('net-seo gate FAILED: 12 finding(s) the baseline does not list');
     expect(r.out).not.toContain('net-seo gate passed');
     expect(r.code).toBe(1);
   });
 
+  it('the floors only go up: the fixture follows them, so their values are held here', () => {
+    // A floor lowered is how a site closed to indexing would pass unseen. Raising one needs no change in this file.
+    expect(HUB_FLOOR).toBeGreaterThanOrEqual(10);
+    expect(ANIME_FLOOR).toBeGreaterThanOrEqual(213);
+  });
+
   it('a sitemap one page under its floor fails the run', async () => {
-    const seen = await serve(network({ anime: 212 }));
+    const seen = await serve(network({ anime: ANIME_FLOOR - 1 }));
     const r = await gate(seen.base);
-    expect(fresh(r.out)).toEqual(['NEW floor: /anime/sitemap.xml (212 pages, floor 213)']);
+    expect(fresh(r.out)).toEqual([`NEW floor: /anime/sitemap.xml (${ANIME_FLOOR - 1} pages, floor ${ANIME_FLOOR})`]);
     expect(r.code).toBe(1);
   });
 
@@ -218,7 +236,7 @@ describe('the gate script on a network with defects', () => {
     expect(found).toContain('NEW status: https://example.org/sitemap.xml (a child sitemap on another host)');
     expect(found).toContain('NEW status: https://example.org/elsewhere (listed by /sitemap-hub.xml but on another host)');
     expect(found).toContain(`NEW status: ${O}/anime/sitemap.xml (a sitemap index inside the index)`);
-    expect(found).toContain('NEW floor: /anime/sitemap.xml (0 pages, floor 213)');
+    expect(found).toContain(`NEW floor: /anime/sitemap.xml (0 pages, floor ${ANIME_FLOOR})`);
     expect(r.code).toBe(1);
     // The inner index is not walked, and nothing of the other host is asked for on this one.
     expect(seen.asked).not.toContain('/anime/sitemap-1.xml');
@@ -265,10 +283,13 @@ describe('the text of the script and of the workflow', () => {
     return out;
   };
 
-  it('the script reads no environment variable, in any spelling', () => {
+  it('the script reads no environment variable: no process.env, no bracket form, no destructuring, no import.meta.env', () => {
     const code = script.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     expect(code).not.toMatch(/\bprocess\s*(?:\?\.|\.|\[)\s*['"`]?env\b/);
+    expect(code).not.toMatch(/\benv\b[^;\n]*=\s*process\b/);
     expect(code).not.toMatch(/import\.meta\.env/);
+    // process is used for its arguments and its exit only.
+    expect([...new Set(code.match(/\bprocess\b\s*\S{0,6}/g) ?? [])].sort()).toEqual(['process.argv.', 'process.argv[', 'process.exit(']);
   });
 
   it('the script stops on a baseline file the rules refuse, before any request', () => {
@@ -290,8 +311,11 @@ describe('the text of the script and of the workflow', () => {
   it('the workflow reads the whole network and its job fails when the gate fails', () => {
     const run = wf.split('\n').filter((l) => l.includes('gate:net-seo') && !l.trim().startsWith('#') && !l.trim().startsWith('- name:'));
     expect(run.map((l) => l.trim())).toEqual(['pnpm run gate:net-seo --out /tmp/net-seo-report.json 2>&1 | tee /tmp/net-seo.txt']);
-    // tee would hide the exit code of the gate: the step gives it back.
-    expect(wf).toContain('exit "${PIPESTATUS[0]}"');
+    // tee would hide the exit code of the gate: the step gives it back, on the next line, and no other line of the file exits.
+    expect(wf).toMatch(/tee \/tmp\/net-seo\.txt\n\s+exit "\$\{PIPESTATUS\[0\]\}"\n/);
+    expect((wf.match(/^\s*exit\b.*$/gm) ?? []).map((l) => l.trim())).toEqual(['exit "${PIPESTATUS[0]}"']);
+    // The job and the step that runs the gate have no condition: the only two are the steps that report, after it, whatever it gave.
+    expect((wf.match(/^\s*if:.*$/gm) ?? []).map((l) => l.trim())).toEqual(['if: always()', 'if: always()']);
     expect(wf).not.toContain('continue-on-error');
     expect(wf).not.toMatch(/\|\|\s*true/);
     // No expression at all: no secret, no variable and no input can reach the run.
