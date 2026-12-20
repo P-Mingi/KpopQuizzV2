@@ -19,11 +19,12 @@ vi.mock('react', async (importOriginal) => ({
 import { PUBLIC_READ_TIMEOUT_MS, createPublicReadClient, createServiceRoleClient, fetchWithTimeout } from './server';
 
 const seen = { requests: 0, closedByClient: 0 };
-let mode: 'answer' | 'hang' | 'big' | 'slow-body' | 'missing' = 'answer';
+let mode: 'answer' | 'hang' | 'big' | 'slow-body' | 'missing' | 'no-content' = 'answer';
 const BIG = Array.from({ length: 12_000 }, (_, i) => ({ id: `q${i}`, title: 'x'.repeat(40) }));
 const server = http.createServer((req, res) => {
   seen.requests++;
   if (mode === 'hang') { req.on('close', () => { if (!res.writableEnded) seen.closedByClient++; }); return; }
+  if (mode === 'no-content') { res.writeHead(204); res.end(); return; }
   if (mode === 'missing') { res.writeHead(404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ code: 'PGRST205', message: 'no such table' })); return; }
   // The headers and the start of the body arrive at once, the end never does.
   if (mode === 'slow-body') { req.on('close', () => { if (!res.writableEnded) seen.closedByClient++; }); res.writeHead(200, { 'content-type': 'application/json' }); res.write('[{"id":'); return; }
@@ -199,6 +200,46 @@ describe('a read the database answered stays answered for the whole render', () 
     expect(a.data).toBeNull();
     expect(seen.requests).toBe(1);
     await vi.waitFor(() => expect(seen.closedByClient).toBe(1));
+  });
+});
+
+// Four cases the first proofs left open (reviewer, 2026-12-20): each one is a line of fetchWithTimeout a change could break in silence.
+describe('the edges of the limit and of the sharing', () => {
+  it("a caller's signal that never fires does not lift the limit", async () => {
+    const asked = shortTimeouts(80);
+    mode = 'hang';
+    const t0 = Date.now();
+    await expect(fetchWithTimeout(`${url}/rest/v1/quizzes`, { signal: new AbortController().signal })).rejects.toThrow(/timeout|aborted/i);
+    expect(Date.now() - t0).toBeLessThan(3000);
+    expect(asked).toEqual([PUBLIC_READ_TIMEOUT_MS]);
+    await vi.waitFor(() => expect(seen.closedByClient).toBe(1));
+  });
+
+  it('a GET that carries a signal is never shared, even inside one render', async () => {
+    render.scope = {};
+    const a = await fetchWithTimeout(`${url}/rest/v1/quizzes`, { signal: new AbortController().signal });
+    const b = await fetchWithTimeout(`${url}/rest/v1/quizzes`, { signal: new AbortController().signal });
+    expect([await a.json(), await b.json()]).toEqual([[{ id: 'q1' }], [{ id: 'q1' }]]);
+    expect(seen.requests).toBe(2);
+  });
+
+  it('a read cancelled at the limit is kept for the render: a later reader gets the same error and no second request leaves', async () => {
+    shortTimeouts(80);
+    mode = 'hang';
+    render.scope = {};
+    await expect(fetchWithTimeout(`${url}/rest/v1/quizzes`)).rejects.toThrow(/timeout|aborted/i);
+    await expect(fetchWithTimeout(`${url}/rest/v1/quizzes`)).rejects.toThrow(/timeout|aborted/i);
+    expect(seen.requests).toBe(1);
+  });
+
+  it('an answer with no body (204) reaches every reader of the render as it is', async () => {
+    mode = 'no-content';
+    render.scope = {};
+    const first = await fetchWithTimeout(`${url}/rest/v1/quizzes`);
+    const late = await fetchWithTimeout(`${url}/rest/v1/quizzes`);
+    expect([first.status, late.status]).toEqual([204, 204]);
+    expect([await first.text(), await late.text()]).toEqual(['', '']);
+    expect(seen.requests).toBe(1);
   });
 });
 

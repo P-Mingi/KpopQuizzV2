@@ -51,7 +51,8 @@ export function createServiceRoleClient() {
  * page for its row: 8 s at request time, 25 s at build (app/(site)/q/[slug]/page.tsx). It covers the whole answer, body included.
  * Three callers waited longer and are now cut at the limit: the two tries of that quiz row (the second one joined the request
  * still in flight, 16.75 s in all, about 50 s at build), the reads of app/sitemap.ts (15 s) and the hub blocks
- * (lib/site/hub/data/cache.ts, 15 s). So are the API routes that set no timer of their own.
+ * (lib/site/hub/data/cache.ts, 15 s). So is every caller that sets no timer of its own: API routes, and pages or components that
+ * read directly (the personality pages, the live stickers, the verse pages).
  */
 export const PUBLIC_READ_TIMEOUT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 25_000 : 8_000;
 
