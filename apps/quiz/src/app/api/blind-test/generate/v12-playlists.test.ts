@@ -31,6 +31,9 @@ function builder(table: string): unknown {
   return proxy;
 }
 
+// P4: the counts are cached (next/cache). Here the cache is a pass-through, as in the other tests of cached readers; what the cache
+// keeps and what it never keeps is proven in src/lib/blind-test-playlists.cache.test.ts.
+vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', () => ({
   createServerClient: async () => ({ from: (t: string) => builder(t) }),
   createPublicReadClient: () => ({ from: (t: string) => builder(t) }),
