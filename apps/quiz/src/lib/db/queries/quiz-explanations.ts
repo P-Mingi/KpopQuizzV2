@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, quizTag } from '@/lib/db/cache-policy';
 import { SITE_ID } from '@/lib/site/registry';
 
 import type { StoredExplanation } from '@/lib/quiz/answers';
@@ -47,17 +47,15 @@ async function readQuizExplainedAt(quizId: string): Promise<number | undefined> 
   return Number.isFinite(t) ? t : undefined;
 }
 
-export const getQuizExplainedAt = unstable_cache(
-  readQuizExplainedAt,
-  ['db:quiz-explained-at:v1', SITE_ID],
-  { revalidate: CACHE_TTL.stats, tags: ['quiz-explanations', 'quizzes'] },
-);
+// Tagged with the quiz's own tag (its slug), not 'quizzes': an edit of this quiz still refreshes them at once (onQuizChanged), and a
+// change of another quiz no longer drops them.
+export function getQuizExplainedAt(quizId: string, slug: string): Promise<number | undefined> {
+  return unstable_cache(() => readQuizExplainedAt(quizId), ['db:quiz-explained-at:v1', SITE_ID, quizId], { revalidate: CACHE_TTL.stats, tags: ['quiz-explanations', quizTag(slug)] })();
+}
 
-export const getQuizExplanations = unstable_cache(
-  readQuizExplanations,
-  ['db:quiz-explanations:v1', SITE_ID],
-  { revalidate: CACHE_TTL.stats, tags: ['quiz-explanations', 'quizzes'] },
-);
+export function getQuizExplanations(quizId: string, slug: string): Promise<StoredExplanation[]> {
+  return unstable_cache(() => readQuizExplanations(quizId), ['db:quiz-explanations:v1', SITE_ID, quizId], { revalidate: CACHE_TTL.stats, tags: ['quiz-explanations', quizTag(slug)] })();
+}
 
 /**
  * Newest verified explanation per quiz (quiz id -> epoch ms), for the sitemap lastmod: a new verified

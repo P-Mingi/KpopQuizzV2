@@ -4,7 +4,9 @@
 //
 // 1. The cached lists expire now: the 'quizzes' data (/new, the group hub, related
 //    quizzes, the home rails) and, when a quiz appears or goes, 'groups' (the hub's
-//    published count). They used to wait up to 6 hours (CACHE_TTL.catalog).
+//    published count). They used to wait up to 6 hours (CACHE_TTL.catalog). The quiz's
+//    own row and explanations expire with its own tag (quizTag): the rows of the other
+//    quizzes stay cached.
 // 2. The pages that list it re-render on their next request: the quiz page itself,
 //    its group hub (old and new group on an edit that moves it), /new, the home page
 //    and /sitemap.xml.
@@ -18,6 +20,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { after } from 'next/server';
 
+import { quizTag } from '@/lib/db/cache-policy';
 import { pingIndexNow } from '@/lib/indexnow';
 
 export type QuizChange = 'published' | 'edited' | 'removed';
@@ -32,6 +35,7 @@ export function onQuizChanged(change: QuizChange, slug: string, groupSlugs: Read
   const paths = quizChangePaths(slug, groupSlugs);
   try {
     revalidateTag('quizzes', { expire: 0 });
+    revalidateTag(quizTag(slug), { expire: 0 });
     if (change !== 'edited') revalidateTag('groups', { expire: 0 });
     for (const p of [...paths, '/', '/sitemap.xml']) revalidatePath(p);
   } catch (err) {

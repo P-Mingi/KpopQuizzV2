@@ -168,7 +168,7 @@ async function quizOr404(slug: string): Promise<NonNullable<Awaited<ReturnType<t
 /** What the floor reads of a quiz (SEO-2 A7-06). A failed or slow read gives null (unknown), never 'no explanation' or 'not Team': ISR must not cache a noindex made of a read that failed. */
 async function floorInput(quiz: NonNullable<Awaited<ReturnType<typeof getQuizBySlug>>>, slug: string): Promise<UgcFloorInput> {
   const unknown = Symbol('unknown');
-  const explained = await safeFetch<number | undefined | typeof unknown>(getQuizExplainedAt(quiz.id), unknown, '[q/[slug]] floor explained at');
+  const explained = await safeFetch<number | undefined | typeof unknown>(getQuizExplainedAt(quiz.id, quiz.slug), unknown, '[q/[slug]] floor explained at');
   const team = await getTeamIds().catch(() => null);
   const creator = (quiz as { creator_id?: string }).creator_id ?? null;
   return {
@@ -474,7 +474,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
   // - Multiple crawlable stats already inline in DOM via QuizStatsBlock.
   const heading = shownTitle(quiz);
   // O1 audit 03 P2-3: dateModified is the sitemap's lastmod for this quiz (creation, or its newest verified explanation when later).
-  const modified = quizDateModified(quiz.created_at, await safeFetch(getQuizExplainedAt(quiz.id), undefined, '[q/[slug]] explained at'));
+  const modified = quizDateModified(quiz.created_at, await safeFetch(getQuizExplainedAt(quiz.id, quiz.slug), undefined, '[q/[slug]] explained at'));
   const quizJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Quiz',
@@ -540,7 +540,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // explanation (verified with its source, else the creator's fun fact); the JSON-LD Questions
     // carry the same answers. Only the UX page shows the block, so only its JSON-LD gets them.
     const shown = seoQuestions.map((q, qIndex) => ({ q, qIndex }));
-    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id), [], '[q/[slug]] explanations'));
+    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations'));
     return renderUxQuizPage({
       quiz,
       heading,

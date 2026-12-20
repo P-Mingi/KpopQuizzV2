@@ -471,7 +471,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // their index in quiz.questions (the key of quiz_explanations); the JSON-LD carries the same answers.
     const shown = withoutTaggedQuestions(((quiz.questions as Array<{ question?: string; options?: string[]; correct?: number | boolean; fun_fact?: string; spoiler?: QuestionSpoiler }>) ?? [])
       .map((q, qIndex) => ({ q, qIndex, spoiler: q.spoiler })));
-    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id), [], '[q/[slug]] explanations'));
+    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations'));
     return renderUxQuizPage({
       quiz,
       // Fusion A5: main's page takes the shown title; the anime H1 stays the stored title until the SEO lot of the quiz pages.
