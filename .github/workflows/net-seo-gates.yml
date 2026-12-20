@@ -1,0 +1,73 @@
+name: SEO gates of the network (nightly)
+
+# CHANTIER-1 lot T4. The SEO gates (seo-gates.yml) grade kpopquiz.org only. This one reads PRODUCTION of the two other
+# sites, https://bunnyverse.org and https://bunnyverse.org/anime, the pages Google receives: every page their sitemaps
+# list must answer 200, say no noindex, be open in robots.txt, carry itself as its one canonical, share its title and
+# its description with no other page, and be linked from another page; and each sitemap must list at least its floor
+# of pages, which is how a site closed by a lost variable shows up. Rules: apps/quiz/src/lib/seo/net-gates.ts.
+#
+# It builds nothing and needs no secret: plain GET requests (2 workers, 750 ms after each, a generic user agent, no
+# cookie, one second try on a 429, a 5xx or no answer). About 450 pages, under ten minutes. Known findings live in apps/quiz/scripts/net-seo-gates-baseline.json, each
+# with its reason; the job fails only on a finding that is not in it.
+#
+# Nightly and by hand, never on push: it grades what is live, not the commit.
+
+on:
+  schedule:
+    - cron: '10 5 * * *' # 05:10 UTC daily, after the kpopquiz.org gates (04:30) and clear of the content crons
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A run by hand while the nightly one is going waits for it: the site is never crawled twice at once.
+concurrency:
+  group: net-seo-gates
+  cancel-in-progress: false
+
+jobs:
+  net-crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: gate:net-seo (bunnyverse.org and bunnyverse.org/anime, production)
+        id: crawl
+        working-directory: apps/quiz
+        shell: bash
+        run: |
+          pnpm run gate:net-seo --out /tmp/net-seo-report.json 2>&1 | tee /tmp/net-seo.txt
+          exit "${PIPESTATUS[0]}"
+
+      - name: Summary for the Actions page
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '### SEO gate of bunnyverse.org and bunnyverse.org/anime'
+            echo '```'
+            if [ -f /tmp/net-seo.txt ]; then sed -n '/net-seo gate/,$p' /tmp/net-seo.txt | head -n 400; else echo 'no output'; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: net-seo-report
+          path: /tmp/net-seo-report.json
+          if-no-files-found: ignore
+          retention-days: 30
