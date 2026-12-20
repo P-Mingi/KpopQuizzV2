@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { quizzesOfAccount } from '@/lib/admin/account-quizzes';
+import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
 
 import type { NextRequest } from 'next/server';
 
@@ -24,10 +26,18 @@ export async function POST(
     return NextResponse.json({ error: 'Failed to ban user' }, { status: 500 });
   }
 
-  await adminDb
+  // Read before the write: the published quizzes of the account are the ones whose pages are live.
+  const live = await quizzesOfAccount(adminDb, id, 'published');
+
+  const { error: quizzesError } = await adminDb
     .from('quizzes')
     .update({ status: 'removed' })
     .eq('creator_id', id);
+
+  // Their pages answer 404 now, and the hubs, /new and the sitemap drop them now (P1b): the row of a quiz is cached under
+  // its own tag, so without this each page stays served until its cache entry is an hour old. Not when the update failed:
+  // no page changed, and IndexNow is only told of a page that changed. The answer is the one of before either way.
+  if (!quizzesError) onQuizzesChanged('removed', live);
 
   return NextResponse.json({ success: true });
 }
