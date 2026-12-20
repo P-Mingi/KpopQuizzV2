@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Populate blind_test_songs with ~500 songs. Run: python3 scripts/populate-songs.py"""
+"""Populate blind_test_songs with ~500 songs. Run: python3 scripts/populate-songs.py
+
+Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment. Never write a key in this file."""
 
 import json
+import os
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -9,8 +12,11 @@ import re
 import time
 import sys
 
-URL = "https://rdkgouofytwfdpbxbzio.supabase.co"
-KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJka2dvdW9meXR3ZmRwYnhiemlvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDU0NzE4NSwiZXhwIjoyMDkwMTIzMTg1fQ.bLOCbY2i_UEWU4iw8MoymkgchoDxc60Kr11mi07R4Q4"
+URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+MISSING = [name for name, value in (("SUPABASE_URL", URL), ("SUPABASE_SERVICE_ROLE_KEY", KEY)) if not value]
+if MISSING:
+    sys.exit("Missing environment variable(s): " + ", ".join(MISSING))
 
 # Get group IDs
 def get_group_ids():
