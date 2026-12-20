@@ -3,40 +3,38 @@ import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
+import { liveTotal } from '@/lib/stats/live-totals';
 
 interface LiveStats { online: number; todayPlays: number; totalPlays: number }
 
 // FREE-VIABILITY: this route is fetched on mount by the home/community activity
 // ticker, so it ran 3 fresh `plays` head counts per JS pageview. Wrapping them in
-// unstable_cache (60s) collapses every pageview inside a minute to ONE set of
-// reads. Only a successful read is cached; a timeout/error is never cached, so the
-// fail-soft below still returns live null counts when the DB is choking.
-const getLiveStats = unstable_cache(
-  async (): Promise<LiveStats> => {
+// unstable_cache collapses every pageview inside the cache window to ONE set of reads.
+//
+// P7a (database report of 2026-12-20): the two totals left this cache for their own (lib/stats/live-totals.ts), counted
+// again every 10 minutes at the earliest. `online`, the only figure a screen shows, keeps its 60 s.
+// Same response, same exact figures.
+
+/** Fans seen in the last 15 minutes (the figure the ticker shows). 60 s, as before. */
+const getOnline = unstable_cache(
+  async (): Promise<number> => {
     const supabase = createPublicReadClient();
     const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const todayStart = new Date();
-    todayStart.setUTCHours(0, 0, 0, 0);
     // v12: an editorial account is not a fan online. Flag off: no read, same query.
     const team = await teamIdsToExclude();
     let recentQ = supabase.from('plays').select('*', { count: 'exact', head: true }).gte('created_at', fifteenMinAgo);
     if (team) recentQ = recentQ.or(`player_id.is.null,player_id.not.in.${pgList(team)}`);
-
-    const [recentRes, todayRes, totalRes] = await Promise.all([
-      recentQ,
-      supabase.from('plays').select('*', { count: 'exact', head: true }).gte('created_at', todayStart.toISOString()),
-      supabase.from('plays').select('*', { count: 'exact', head: true }),
-    ]);
-
-    return {
-      online: Math.max(recentRes.count ?? 0, 1),
-      todayPlays: todayRes.count ?? 0,
-      totalPlays: totalRes.count ?? 0,
-    };
+    const recentRes = await recentQ;
+    return Math.max(recentRes.count ?? 0, 1);
   },
-  ['api:stats:live:v1'],
+  ['api:stats:live:online:v1'],
   { revalidate: 60, tags: ['plays'] },
 );
+
+async function getLiveStats(): Promise<LiveStats> {
+  const [online, todayPlays, totalPlays] = await Promise.all([getOnline(), liveTotal('today'), liveTotal('total')]);
+  return { online, todayPlays, totalPlays };
+}
 
 /**
  * GET /api/stats/live
