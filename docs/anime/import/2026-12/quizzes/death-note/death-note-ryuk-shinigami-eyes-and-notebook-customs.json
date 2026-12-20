@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Ryuk, Shinigami Eyes and Notebook Customs",
+ "slug": "death-note-ryuk-shinigami-eyes-and-notebook-customs",
+ "description": "How the notebook world works: Ryuk's habits, the price of shinigami eyes, what shinigami gain and lose, and the first victim. Includes spoilers about a shinigami's fate.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A shinigami let a notebook fall into the human world, and Light Yagami picked it up. Which one dropped it?",
+   "options": [
+    "Rem",
+    "Gelus",
+    "Ryuk",
+    "Sidoh"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-001"
+   ]
+  },
+  {
+   "question": "To obtain shinigami eyes, a human pays with what portion of the life they have left?",
+   "options": [
+    "Half of it",
+    "A quarter of it",
+    "Three quarters of it",
+    "All of it"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-003"
+   ]
+  },
+  {
+   "question": "For Ryuk, one fruit is as vital as cigarettes or drink is to a human addict. Which fruit?",
+   "options": [
+    "Pears",
+    "Oranges",
+    "Lemons",
+    "Apples"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-008"
+   ]
+  },
+  {
+   "question": "Which situation can bring about the end of a shinigami's life?",
+   "options": [
+    "Losing their own notebook",
+    "Developing deep feelings for a human",
+    "Falling for another shinigami",
+    "Being stabbed in the heart"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-012"
+   ]
+  },
+  {
+   "question": "Why could Light not harm Misa without risking his own life?",
+   "options": [
+    "Rem was ready to take his life if he hurt her",
+    "Ryuk would take his life first",
+    "Misa would strike him first",
+    "Notebook rules forbid killing another owner"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-014"
+   ]
+  },
+  {
+   "question": "Which shinigami gives up his own life to protect Misa?",
+   "options": [
+    "Sidoh",
+    "Ryuk",
+    "Gelus",
+    "Rem"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-040"
+   ]
+  },
+  {
+   "question": "Who is the very first victim of Kira in the story?",
+   "options": [
+    "A terrorist on the run",
+    "A man attacking a girl on the street",
+    "A bank robber in a getaway car",
+    "A man holding hostages in a school building"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-065"
+   ]
+  },
+  {
+   "question": "What do shinigami gain by using their notebooks to kill?",
+   "options": [
+    "A stronger body",
+    "More years added to their lives",
+    "A higher rank among shinigami",
+    "Amusement only"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-066"
+   ]
+  },
+  {
+   "question": "Which piece of information do shinigami eyes NOT reveal about a person?",
+   "options": [
+    "Their real first name",
+    "Their real last name",
+    "Their home address",
+    "Their remaining lifespan"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-068"
+   ]
+  },
+  {
+   "question": "Which colour is associated with shinigami eyes?",
+   "options": [
+    "Red",
+    "Purple",
+    "Blue",
+    "Black"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-076"
+   ]
+  }
+ ]
+}

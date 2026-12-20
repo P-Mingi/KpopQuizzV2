@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Hiei's Blades and Black Flames",
+ "slug": "yu-yu-hakusho-hiei-blades-and-black-flames",
+ "description": "Test what you remember about Hiei's weapons, signature attack and opponents from the Saint Beasts through the Dark Tournament. Contains spoilers for later fights.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Hiei boasts that just one teammate is enough for him in a big fight. Which two partners does he name, first before the Saint Beasts battle and then when the Dark Tournament opens?",
+   "options": [
+    "Yusuke first, then Kurama",
+    "Kuwabara first, then Yusuke",
+    "Kurama first, then Yusuke",
+    "Kurama first, then Kuwabara"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-001"
+   ]
+  },
+  {
+   "question": "On one single day, Hiei is pushed into summoning his Dragon of the Darkness Flame two separate times. Which enemy drives him to it?",
+   "options": [
+    "Bui",
+    "Toguro",
+    "Zeru",
+    "Sensui"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-003"
+   ]
+  },
+  {
+   "question": "Kuro Momotaro meets his end at Hiei's hands. Which technique does Hiei use to finish him?",
+   "options": [
+    "Sword of the Darkness Flame",
+    "Fist of the Mortal Flame",
+    "Double Fist of the Mortal Flame",
+    "Dragon of the Darkness Flame"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-005"
+   ]
+  },
+  {
+   "question": "Sensui's team of seven psychics tries to hold back the heroes. Which one of them is beaten by Hiei?",
+   "options": [
+    "Doctor",
+    "Sniper",
+    "Gate Keeper",
+    "Game Master"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-006"
+   ]
+  },
+  {
+   "question": "At one point Hiei drives his blade through a friend. Which of these characters takes the stab?",
+   "options": [
+    "Tarukane",
+    "Yusuke",
+    "Kurama",
+    "Mukuro"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-007"
+   ]
+  },
+  {
+   "question": "Hiei's most devastating attack is a fiery summoned beast. What is this technique called?",
+   "options": [
+    "Dragon of the Darkness Flame",
+    "Serpent of the Darkness Flame",
+    "Dragon of the Crimson Blaze",
+    "Phoenix of the Darkness Flame"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-031"
+   ]
+  },
+  {
+   "question": "Hiei fights with a traditional curved Japanese blade. What type of sword is it?",
+   "options": [
+    "Rapier",
+    "Claymore",
+    "Scimitar",
+    "Katana"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-034"
+   ]
+  },
+  {
+   "question": "Hiei, Kurama and Gouki steal three Artifacts of Darkness in the episode where Hiei debuts. Which artifact does Hiei take for himself?",
+   "options": [
+    "The Orb of Baast",
+    "The Shadow Sword",
+    "The Forlorn Hope",
+    "All three of them"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-061"
+   ]
+  },
+  {
+   "question": "Yusuke, Kuwabara, Kurama and Hiei each take down one of the four Saint Beasts. Which Saint Beast falls to Hiei?",
+   "options": [
+    "Genbu the Stone Beast",
+    "Byakko the White Tiger",
+    "Seiryu the Blue Dragon",
+    "Suzaku, the leader of the group"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-062"
+   ]
+  },
+  {
+   "question": "In the Dark Tournament Hiei meets Zeru, Makintaro, Kuro Momotaro and Bui. Which two of those matches does he win thanks to his Dragon of the Darkness Flame?",
+   "options": [
+    "Bui and Makintaro",
+    "Kuro Momotaro and Zeru",
+    "Every one of the four",
+    "Bui and Zeru"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-064"
+   ]
+  }
+ ]
+}

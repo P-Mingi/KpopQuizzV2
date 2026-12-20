@@ -1,0 +1,23 @@
+{
+ "group_slug": "fushigi-yugi",
+ "source_count": 46,
+ "used": 42,
+ "dropped": [
+  {
+   "id": "fushigi-yugi-012",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-019",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-039",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-040",
+   "reason": "answer cannot be verified"
+  }
+ ]
+}

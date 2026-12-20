@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fushigi-yugi",
+ "title": "Fushigi Yuugi: Who Is This Character?",
+ "slug": "fushigi-yuugi-who-is-this-character",
+ "description": "Identify Fushigi Yuugi characters from short third-person descriptions of their role, personality and history.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A schoolgirl follows her best friend into the National Library and is pulled into an ancient book. Who is she?",
+   "options": [
+    "Yui",
+    "Miaka",
+    "Houki",
+    "Taka"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-001"
+   ]
+  },
+  {
+   "question": "A red-haired bandit leader lies to the Priestess, saying the warrior she wants was his former chief and has died, though he is that very warrior. Who is he?",
+   "options": [
+    "Tamahome",
+    "Mitsukake",
+    "Hotohori",
+    "Tasuki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-002"
+   ]
+  },
+  {
+   "question": "Which character is devoted to Nakago and will do anything to help and protect him?",
+   "options": [
+    "Soi",
+    "Miboshi",
+    "Yui",
+    "Miaka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-003"
+   ]
+  },
+  {
+   "question": "This man looks young but is dying inside, controls plants, and once had his heart broken by the second priestess to enter the book world. Who is he?",
+   "options": [
+    "Tomite",
+    "Tokaki",
+    "Tatara",
+    "Hikitsu"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-004"
+   ]
+  },
+  {
+   "question": "A quiet traveling healer could save everyone except the person he loved most. Who is he?",
+   "options": [
+    "Chichiri",
+    "Tamahome",
+    "Chiriko",
+    "Mitsukake"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-005"
+   ]
+  },
+  {
+   "question": "The empress of Konan is content in her role. When the Priestess returns, Tasuki panics and says Nuriko has come back from the dead. Who is the empress?",
+   "options": [
+    "Houki",
+    "Shouka",
+    "Xi Fang",
+    "Tokaki"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-006"
+   ]
+  },
+  {
+   "question": "Rejected everywhere because he was born a werewolf, he is welcomed only by Nakago, who lets him use his power freely. Who is he?",
+   "options": [
+    "Tomo",
+    "Suboshi",
+    "Ashitare",
+    "Hikitsu"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-007"
+   ]
+  },
+  {
+   "question": "Who was the first priestess in the book written by her father, who ended her life when the beast god was consuming her from within?",
+   "options": [
+    "Suzuno Osugi",
+    "Takiko Okuda",
+    "Miaka Yuki",
+    "Yui Hongo"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-008"
+   ]
+  },
+  {
+   "question": "Guided by the stars, the last Suzaku warrior reaches the Priestess in time to save the group from a deadly flute melody. Who is he?",
+   "options": [
+    "Nuriko",
+    "Tamahome",
+    "Chiriko",
+    "Chichiri"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-009"
+   ]
+  },
+  {
+   "question": "Which character ends up becoming Yui's boyfriend?",
+   "options": [
+    "Tetsuya",
+    "Keisuke",
+    "Suboshi",
+    "Taka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-034"
+   ]
+  }
+ ]
+}

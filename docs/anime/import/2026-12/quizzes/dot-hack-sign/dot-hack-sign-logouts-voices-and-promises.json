@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_54",
+ "group_slug": "dot-hack-sign",
+ "title": ".hack//Sign: Logouts, Voices and Promises",
+ "slug": "dot-hack-sign-logouts-voices-and-promises",
+ "description": "Plot and gameplay details from .hack//Sign: Tsukasa's trouble leaving The World, a mysterious voice, and ties formed between players.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which sleeping character does Tsukasa eventually manage to wake?",
+   "options": [
+    "Maha",
+    "Aura",
+    "Helba",
+    "Sora"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-016"
+   ]
+  },
+  {
+   "question": "How often does Tsukasa use the Data Drain skill?",
+   "options": [
+    "Three times",
+    "Seven times",
+    "Ten times",
+    "Never"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-017"
+   ]
+  },
+  {
+   "question": "How does Maha's story end?",
+   "options": [
+    "Killed by guardians",
+    "Logs out",
+    "Is killed by Tsukasa",
+    "It is never stated"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-018"
+   ]
+  },
+  {
+   "question": "Whom does A-20 enter the dungeon with?",
+   "options": [
+    "B.T.",
+    "Bear",
+    "Mimiru",
+    "Samual"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-019"
+   ]
+  },
+  {
+   "question": "Which statement describes Tsukasa's ability to leave The World?",
+   "options": [
+    "Tsukasa logs out whenever desired",
+    "Tsukasa leaves each night at midnight",
+    "Tsukasa can only log out in towns",
+    "Tsukasa cannot log out by choice"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-021"
+   ]
+  },
+  {
+   "question": "Not counting the bonus DVD episodes, how many episodes does .hack//Sign have?",
+   "options": [
+    "26",
+    "11",
+    "28",
+    "30"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-026"
+   ]
+  },
+  {
+   "question": "Mimiru and Tsukasa agree to do something together in real life. What?",
+   "options": [
+    "Go swimming",
+    "Play board games",
+    "Go shopping",
+    "Study together"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-027"
+   ]
+  },
+  {
+   "question": "A mysterious voice speaks to Tsukasa. What is the name behind it?",
+   "options": [
+    "Kite",
+    "Morgana",
+    "Sora",
+    "Blackrose"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-028"
+   ]
+  },
+  {
+   "question": "Which class does Tsukasa play in The World?",
+   "options": [
+    "Twin Blade",
+    "Long Arm",
+    "Wavemaster",
+    "Blademaster"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-030"
+   ]
+  }
+ ]
+}

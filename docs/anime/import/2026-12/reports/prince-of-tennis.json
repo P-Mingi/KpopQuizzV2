@@ -1,0 +1,19 @@
+{
+ "group_slug": "prince-of-tennis",
+ "source_count": 30,
+ "used": 27,
+ "dropped": [
+  {
+   "id": "prince-of-tennis-025",
+   "reason": "true/false source, correct answer unknown"
+  },
+  {
+   "id": "prince-of-tennis-027",
+   "reason": "true/false source, correct answer unknown"
+  },
+  {
+   "id": "prince-of-tennis-028",
+   "reason": "answer doubtful, cannot correct"
+  }
+ ]
+}

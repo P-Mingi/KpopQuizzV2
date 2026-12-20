@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: Jelly Jiggler Up Close",
+ "slug": "bobobo-bo-bo-bobo-jelly-jiggler-up-close",
+ "description": "Ten questions about Jelly Jiggler, from his Japanese name and Hair Hunt rank to his oddest moments alongside Bobobo.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What is Jelly Jiggler called in the Japanese version?",
+   "options": [
+    "Tokoro Tennosuke",
+    "Tokoroten Jetere",
+    "Jelly-sama",
+    "Tokoro Tenzaemon"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-013"
+   ]
+  },
+  {
+   "question": "How big a part was Jelly Jiggler supposed to play when the series first began?",
+   "options": [
+    "He was planned as Bobobo's main rival",
+    "He was not meant to be a major character",
+    "He was planned as the final villain",
+    "He was planned as Bobobo's brother"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-014"
+   ]
+  },
+  {
+   "question": "Which block of the Hair Hunt troopers did Jelly Jiggler command?",
+   "options": [
+    "A Block",
+    "B Block",
+    "C Block",
+    "Z Block"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-015"
+   ]
+  },
+  {
+   "question": "Jelly's time in charge of A Block ended when he lost to whom?",
+   "options": [
+    "Bobobo",
+    "OVER",
+    "Czar Baldy Bald IV",
+    "Bobopatch"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-016"
+   ]
+  },
+  {
+   "question": "What got Jelly Jiggler arrested?",
+   "options": [
+    "Copyright infringement",
+    "Being a hair hunter",
+    "Causing a commotion on Mars",
+    "Nothing, he was never arrested"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-017"
+   ]
+  },
+  {
+   "question": "Which character of the Japanese writing system is Jelly obsessed with?",
+   "options": [
+    "The ne character",
+    "The nu character",
+    "The mu character",
+    "The ku character"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-018"
+   ]
+  },
+  {
+   "question": "How does Jelly help Bobobo fight Hanpen?",
+   "options": [
+    "He fuses with him to form Tenbobo (Jellybobo)",
+    "He beats Hanpen on his own",
+    "He lends him his nu handkerchief",
+    "He distracts Hanpen with a song"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-019"
+   ]
+  },
+  {
+   "question": "Bad Bard hit the group with his Memory Destruction Formation. What did Jelly turn into?",
+   "options": [
+    "A turtle",
+    "Nothing, he was unaffected",
+    "A hamster",
+    "A red-faced ghost"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-012"
+   ]
+  },
+  {
+   "question": "Whose wallet did Bobobo take in episode 45?",
+   "options": [
+    "Jelly Jiggler's",
+    "Sonic's",
+    "Gasser's",
+    "Halekulani's"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-038"
+   ]
+  },
+  {
+   "question": "In episode 44, Jelly Jiggler and Don Patch tried to blend in by pretending to be what?",
+   "options": [
+    "Mud",
+    "Softon",
+    "Rocks",
+    "Sand"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-040"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Z: Who Said It? Moments of Pride and Power",
+ "slug": "dragon-ball-z-who-said-it-moments-of-pride-and-power",
+ "description": "Eight questions that describe famous declarations across Dragon Ball Z and ask who made them. Contains spoilers for the Saiyan, Namek and Buu stories.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Saiyan proudly claims the title of prince over all of his people?",
+   "options": [
+    "Bardock",
+    "Gohan",
+    "Goku",
+    "Vegeta"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-076"
+   ]
+  },
+  {
+   "question": "Facing Majin Buu, which hero says that his plan is the one real chance to beat the monster?",
+   "options": [
+    "Krillin",
+    "Goku",
+    "Yamcha",
+    "Tien"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 17,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-077"
+   ]
+  },
+  {
+   "question": "Which Saiyan tells Goku that he plans to wipe out the inhabitants of Earth and wants his brother's help?",
+   "options": [
+    "Vegeta",
+    "Broly",
+    "Raditz",
+    "Bardock"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-078"
+   ]
+  },
+  {
+   "question": "Which Saiyan soldier, seen in a scene from the past, urges his people to fulfil their fate and stop Frieza?",
+   "options": [
+    "Yamcha",
+    "Master Roshi",
+    "Vegeta",
+    "Bardock"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-079"
+   ]
+  },
+  {
+   "question": "Under Babidi's spell, which fighter declares that the one thing he keeps is his pride?",
+   "options": [
+    "Majin Vegeta",
+    "Tien Shinhan",
+    "Babidi",
+    "Chiaotzu"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 17,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-080"
+   ]
+  },
+  {
+   "question": "Which villain waves off his first display of power as nothing but a warm-up?",
+   "options": [
+    "Frieza",
+    "King Cold",
+    "Cooler",
+    "Cell"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 14,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-082"
+   ]
+  },
+  {
+   "question": "Which dragon offers to grant three wishes within his power?",
+   "options": [
+    "Dende",
+    "Recoome",
+    "Porunga",
+    "Jeice"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-083"
+   ]
+  },
+  {
+   "question": "Which master demands a funny joke before he agrees to train a student?",
+   "options": [
+    "Piccolo",
+    "King Kai",
+    "Goku",
+    "Yamcha"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-084"
+   ]
+  }
+ ]
+}

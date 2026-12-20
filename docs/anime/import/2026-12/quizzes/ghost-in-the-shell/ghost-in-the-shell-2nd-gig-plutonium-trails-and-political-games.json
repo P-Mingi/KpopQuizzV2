@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "ghost-in-the-shell",
+ "title": "Ghost in the Shell 2nd Gig: Plutonium Trails and Political Games",
+ "slug": "ghost-in-the-shell-2nd-gig-plutonium-trails-and-political-games",
+ "description": "Questions on the plutonium thread and the schemes around it, with Ghoda, Kuze and Section 9 caught in the middle. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In Pu239, Section 9 pulls cases out of the refugee district. What was inside them?",
+   "options": [
+    "Nothing",
+    "Trinitrotoluene",
+    "Plutonium",
+    "Uranium"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-025"
+   ]
+  },
+  {
+   "question": "Ghoda tells a GSDA soldier that a refugee has a pistol, setting off a massacre. What was the refugee really holding?",
+   "options": [
+    "A toy",
+    "A hat",
+    "A pipe",
+    "A rock"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-026"
+   ]
+  },
+  {
+   "question": "In Fake Food, Ghoda manipulates Section 9 and who else?",
+   "options": [
+    "Section 1",
+    "The police",
+    "Section 7",
+    "The military"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-027"
+   ]
+  },
+  {
+   "question": "Batou tells Togusa what life with a full prosthetic body is like. Which sense does he call nostalgic?",
+   "options": [
+    "Smell",
+    "Touch",
+    "Sight",
+    "Taste"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-028"
+   ]
+  },
+  {
+   "question": "Batou and Kuze fight at the start of Embarrassment. Which injury does Batou NOT suffer?",
+   "options": [
+    "A broken leg",
+    "A gunshot",
+    "A pipe through the shoulder",
+    "All three of these"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-031"
+   ]
+  },
+  {
+   "question": "What did the cases that Kuze bought turn out to contain?",
+   "options": [
+    "Lead",
+    "Tri-Nitro Toluene",
+    "Uranium",
+    "Plutonium"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-032"
+   ]
+  },
+  {
+   "question": "Natural Enemy is the first appearance of Kazundo Gouda. Which organization does he work for?",
+   "options": [
+    "The Cabinet Intelligence Service",
+    "Section 9",
+    "He works alone",
+    "He works directly for the president"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-048"
+   ]
+  },
+  {
+   "question": "Saito recalls meeting the Major in a sniping duel. Which of these does NOT appear in the flashback?",
+   "options": [
+    "Batou",
+    "Ishikawa",
+    "Borma",
+    "All of them appear"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-053"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Heirs of L and Their Rivalry",
+ "slug": "death-note-heirs-of-l-and-their-rivalry",
+ "description": "The orphanage children raised to succeed L: their country, their quirks, their rivalry and their real names. Contains spoilers for Part II.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these is NOT an alias that L has used?",
+   "options": [
+    "Ryuzaki",
+    "Eraldo Coil",
+    "Lawliet",
+    "Hideki Ryuga"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-027"
+   ]
+  },
+  {
+   "question": "Which country was home to L, Near and Mello during their upbringing?",
+   "options": [
+    "England",
+    "The United States",
+    "Japan",
+    "Germany"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-034"
+   ]
+  },
+  {
+   "question": "Which habit do L and Mello have in common?",
+   "options": [
+    "Their way of walking",
+    "Playing with toys",
+    "Their posture",
+    "A craving for sweets"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-037"
+   ]
+  },
+  {
+   "question": "Which two boys raised at the orphanage competed to become L's successor?",
+   "options": [
+    "Mello and Matt",
+    "Mello and Near",
+    "Near and Matt",
+    "Beyond Birthday and Near"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-054"
+   ]
+  },
+  {
+   "question": "What is Mello's real name?",
+   "options": [
+    "Mikael Jeevas",
+    "Mero Keehl",
+    "Mihael Keehl",
+    "Mail Keehl"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-055"
+   ]
+  },
+  {
+   "question": "What is Near constantly shown doing?",
+   "options": [
+    "Twirling his hair and playing with toys",
+    "Gnawing on his fingernails",
+    "Fiddling with socks and flipping cards",
+    "Nothing at all"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-079"
+   ]
+  },
+  {
+   "question": "Called into Roger Ruvie's office, Near was busy with which toy?",
+   "options": [
+    "A toy robot",
+    "A golden retriever puzzle",
+    "Throwing darts",
+    "A puzzle with a capital L in one corner"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-080"
+   ]
+  },
+  {
+   "question": "What does the abbreviation SPK stand for?",
+   "options": [
+    "Secret Provision for Kira",
+    "Special Provision for Kira",
+    "Special Protection for Kira",
+    "Secret Procedure for Kira"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-039"
+   ]
+  },
+  {
+   "question": "What is the Japanese reading of Light's name?",
+   "options": [
+    "Mamoru",
+    "Takumi",
+    "Raito",
+    "Kiyoshi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-083"
+   ]
+  }
+ ]
+}

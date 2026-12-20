@@ -1,0 +1,19 @@
+{
+ "group_slug": "last-exile",
+ "source_count": 24,
+ "used": 21,
+ "dropped": [
+  {
+   "id": "last-exile-002",
+   "reason": "true/false whose answer cannot be verified"
+  },
+  {
+   "id": "last-exile-011",
+   "reason": "garbled direction question"
+  },
+  {
+   "id": "last-exile-017",
+   "reason": "joke style question without a clear answer"
+  }
+ ]
+}

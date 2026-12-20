@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids Limited Editions, Remakes and Repaints",
+ "slug": "zoids-limited-editions-remakes-and-repaints",
+ "description": "Questions on special releases of Zoids machines: renamed versions, repaints, limited editions and unusual variants.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The BZ-011 Lord Gale came back in a limited edition repaint. What was it called?",
+   "options": [
+    "King Gale",
+    "Limited Edition Lord Gale",
+    "Lord Gale Mk II",
+    "Saint Gale"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-090"
+   ]
+  },
+  {
+   "question": "How does a Hammerhead differ from a Hammer Kaiser?",
+   "options": [
+    "One is a combat Zoid and the other is not",
+    "They only differ in color scheme",
+    "They are exactly the same",
+    "The Hammer Kaiser is not a real Zoid"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-091"
+   ]
+  },
+  {
+   "question": "How many times has the Heldigunner been remade?",
+   "options": [
+    "Never, it has only one version",
+    "Two times",
+    "Four times",
+    "Three times"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-092"
+   ]
+  },
+  {
+   "question": "The Strike Zilla appeared in which Zoids anime?",
+   "options": [
+    "Zoids: New Century/0",
+    "Zoids: Chaotic Century",
+    "Zoids: Fuzors",
+    "Zoids: Guardian Force"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-093"
+   ]
+  },
+  {
+   "question": "The Storm Tiger is incredibly quick in the air, second only to the Gil Vader. Under which other name was it later repainted and sold?",
+   "options": [
+    "Thunder Cat",
+    "War Lion",
+    "Lightning Panther",
+    "Battle Cougar"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-094"
+   ]
+  },
+  {
+   "question": "How many versions of the Dark Horn exist?",
+   "options": [
+    "One",
+    "Four",
+    "Three",
+    "Two"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-096"
+   ]
+  },
+  {
+   "question": "The limited Salamander Bombvern carries an extra weapon. Which of these Zoids does not use that weapon?",
+   "options": [
+    "Gojulas",
+    "Gunguyarados",
+    "Gordos",
+    "Konig Wolf"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-097"
+   ]
+  },
+  {
+   "question": "The Konig Wolf LR is fitted with which unusual weapon?",
+   "options": [
+    "Lances",
+    "Lasers",
+    "A heavy beam cannon",
+    "None, since no Konig Wolf LR exists"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-098"
+   ]
+  },
+  {
+   "question": "Which existing Blade Liger model was repainted white to create the Blade Liger Mirage?",
+   "options": [
+    "Blade Liger LS",
+    "Blade Liger AS",
+    "Blade Liger AB",
+    "Just a regular Blade Liger with white paint"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-099"
+   ]
+  },
+  {
+   "question": "In the Zoids web comic, a Molga in loud blue and neon green carries a CP-07 Cannonry Unit. Its pilot Rokurou uses it to take down which Zoid?",
+   "options": [
+    "Firefox",
+    "Deathsaurer",
+    "Cannoneer Gordos",
+    "Gojulas Giga"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-101"
+   ]
+  },
+  {
+   "question": "Before it got its present name, the Furolesios was known as what?",
+   "options": [
+    "Aquazoid",
+    "It was nameless at first",
+    "Plesiozoid",
+    "Hydrazoid"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-102"
+   ]
+  },
+  {
+   "question": "A small redesign of the Zatton produced which Zoid?",
+   "options": [
+    "Dambuster",
+    "Zabat",
+    "Wardick",
+    "Brachios"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-103"
+   ]
+  }
+ ]
+}

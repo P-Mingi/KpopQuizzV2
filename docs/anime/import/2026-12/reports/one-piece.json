@@ -1,0 +1,83 @@
+{
+ "group_slug": "one-piece",
+ "source_count": 117,
+ "used": 98,
+ "dropped": [
+  {
+   "id": "one-piece-004",
+   "reason": "ambiguous count of captains"
+  },
+  {
+   "id": "one-piece-005",
+   "reason": "answer not certain"
+  },
+  {
+   "id": "one-piece-007",
+   "reason": "unsure which technique appeared first"
+  },
+  {
+   "id": "one-piece-014",
+   "reason": "order of arrival not certain"
+  },
+  {
+   "id": "one-piece-015",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-018",
+   "reason": "ambiguous motive"
+  },
+  {
+   "id": "one-piece-022",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-043",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-047",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-056",
+   "reason": "source answer doubtful, Garp is known to use Conqueror's Haki"
+  },
+  {
+   "id": "one-piece-059",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-069",
+   "reason": "confused question"
+  },
+  {
+   "id": "one-piece-087",
+   "reason": "duplicate of one-piece-038"
+  },
+  {
+   "id": "one-piece-088",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "one-piece-103",
+   "reason": "ambiguous"
+  },
+  {
+   "id": "one-piece-104",
+   "reason": "duplicate of one-piece-029"
+  },
+  {
+   "id": "one-piece-105",
+   "reason": "duplicate of one-piece-064"
+  },
+  {
+   "id": "one-piece-107",
+   "reason": "ambiguous count"
+  },
+  {
+   "id": "one-piece-114",
+   "reason": "duplicate of one-piece-026"
+  }
+ ]
+}

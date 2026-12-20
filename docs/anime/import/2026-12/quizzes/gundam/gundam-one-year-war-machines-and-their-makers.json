@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Gundam One Year War Machines and Their Makers",
+ "slug": "gundam-one-year-war-machines-and-their-makers",
+ "description": "Test your knowledge of the mobile suits and mobile armors of the One Year War: Zakus, Gelgoogs, Zocks and the people tied to them.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which mobile suit formed the backbone of Zeon's forces, since it could operate in space as well as on land?",
+   "options": [
+    "Zock",
+    "Rick Dias",
+    "Dom",
+    "Zaku"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-088"
+   ]
+  },
+  {
+   "question": "Zeon developed a suit armed with a long beam rifle to answer the danger posed by the RX-78-2 Gundam. Which suit?",
+   "options": [
+    "Rick Dias",
+    "Gelgoog",
+    "Gouf",
+    "Zock"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-089"
+   ]
+  },
+  {
+   "question": "Kai Shiden rode one of White Base's machines through the war. Which one was it?",
+   "options": [
+    "Core Booster",
+    "Guntank",
+    "Guncannon",
+    "Core Fighter"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-091"
+   ]
+  },
+  {
+   "question": "Where did the GM Sniper II make its first appearance?",
+   "options": [
+    "Mobile Suit Gundam",
+    "Mobile Suit Gundam: The 08th MS Team",
+    "Mobile Suit Gundam 0083: Stardust Memory",
+    "Mobile Suit Gundam 0080: War in the Pocket"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-093"
+   ]
+  },
+  {
+   "question": "Which of these pilots never flew the Hygogg?",
+   "options": [
+    "Mikhail Kaminsky",
+    "Gabriel Ramirez Garcia",
+    "Andy Strauss",
+    "Bernie Wiseman"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-094"
+   ]
+  },
+  {
+   "question": "Who is the man behind the design of the RX-78-2 Gundam?",
+   "options": [
+    "Amuro Ray",
+    "Tem Ray",
+    "Bright Noa",
+    "Mikhail Kaminsky"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-095"
+   ]
+  },
+  {
+   "question": "An amphibious mobile armor works like a moving tank thanks to eight mega particle cannons on its chest. Which one is it?",
+   "options": [
+    "Gogg",
+    "Z'Gog",
+    "Gundam Ez 8",
+    "Zock"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-096"
+   ]
+  }
+ ]
+}

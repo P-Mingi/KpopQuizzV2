@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_57",
+ "group_slug": "hellsing",
+ "title": "Missions, Orders and Enemies of Hellsing",
+ "slug": "hellsing-missions-orders-and-enemies",
+ "description": "Episodes, groups and mission details from Hellsing, with spoilers for key plot turns.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Alucard and Seras carry out an early mission in which English place?",
+   "options": [
+    "Whitby",
+    "Manchester",
+    "Cheddar",
+    "London"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-012"
+   ]
+  },
+  {
+   "question": "Which episode is the first to show Alucard's Jackal alongside Seras' Harkonnen?",
+   "options": [
+    "Order 5",
+    "Order 3",
+    "Order 4",
+    "Order 6"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-014"
+   ]
+  },
+  {
+   "question": "Which group was crossing the line of its jurisdiction in the story?",
+   "options": [
+    "Millennium",
+    "Hellsing",
+    "The freak vampires",
+    "Iscariot Section XIII"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-016"
+   ]
+  },
+  {
+   "question": "According to Alucard, who alone can defeat a monster?",
+   "options": [
+    "A dog",
+    "A human",
+    "Another monster",
+    "A regenerator"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-017"
+   ]
+  },
+  {
+   "question": "Incognito first shows up in which numbered episode?",
+   "options": [
+    "The 6th",
+    "The 8th",
+    "The 7th",
+    "The 9th"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-018"
+   ]
+  },
+  {
+   "question": "Integra ends up with a wound on her neck. How does it happen?",
+   "options": [
+    "Alucard cuts it to taste her blood",
+    "A vampire bites her",
+    "Someone shoots her",
+    "She stabs herself"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-019"
+   ]
+  },
+  {
+   "question": "Integra goes down to the dungeon to speak to Alucard. What does he ask her?",
+   "options": [
+    "Whether she wants to mix his blood with hers",
+    "Whether she can kill him",
+    "Whether she wants to marry him",
+    "For an order to carry out"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-021"
+   ]
+  }
+ ]
+}

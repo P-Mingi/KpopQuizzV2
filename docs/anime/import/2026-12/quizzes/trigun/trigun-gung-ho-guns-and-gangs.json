@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "trigun",
+ "title": "Trigun: Gung-Ho Guns and Gangs",
+ "slug": "trigun-gung-ho-guns-and-gangs",
+ "description": "Tougher questions on Trigun's outlaw gangs, the elite Gung-Ho Guns and Vash's fights against them.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Neon of Brilliant Dynamite leads which gang?",
+   "options": [
+    "The Rodericks",
+    "The Bad Lads",
+    "The Thieves",
+    "The Gung-Ho Guns"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-019"
+   ]
+  },
+  {
+   "question": "Wolfwood's full name includes a single middle initial. Which letter is it?",
+   "options": [
+    "J",
+    "L",
+    "T",
+    "D"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-020"
+   ]
+  },
+  {
+   "question": "Monev the Gale spent how long preparing to face Vash?",
+   "options": [
+    "20 years",
+    "2 weeks",
+    "5 years",
+    "1 hour"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-022"
+   ]
+  },
+  {
+   "question": "Who is counted as the fifth Gung-Ho Gun?",
+   "options": [
+    "Rai-Dei the Blade",
+    "Dominique the Cyclops",
+    "E. G. Mine",
+    "Zazie the Beast"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-024"
+   ]
+  },
+  {
+   "question": "How many people make up the Nebraska Family?",
+   "options": [
+    "2",
+    "5",
+    "24",
+    "7"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-025"
+   ]
+  },
+  {
+   "question": "Which of these Gung-Ho Guns does not end up taking his own life, on purpose or by accident?",
+   "options": [
+    "Dominique the Cyclops",
+    "Midvalley the Hornfreak",
+    "Hoppered the Gauntlet",
+    "Cane the Longshot"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-030"
+   ]
+  },
+  {
+   "question": "In the Demon's Eye episode, Legato and the Gung-Ho Guns wipe out a gang. Which one?",
+   "options": [
+    "The Zeni",
+    "The Bad Lads",
+    "The Rodericks",
+    "The Mummies"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-031"
+   ]
+  },
+  {
+   "question": "Wolfwood says Knives can be found in which place?",
+   "options": [
+    "Inepril",
+    "Dimithri",
+    "Augusta",
+    "December"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-032"
+   ]
+  },
+  {
+   "question": "Vash breaks one note on Midvalley's instrument. Which note is it?",
+   "options": [
+    "D sharp",
+    "C sharp",
+    "B flat",
+    "G flat"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-033"
+   ]
+  },
+  {
+   "question": "Out of the eleven Gung-Ho Guns, how many does Vash actually fight?",
+   "options": [
+    "7",
+    "1",
+    "4",
+    "11"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-034"
+   ]
+  }
+ ]
+}

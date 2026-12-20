@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball: Names, Numbers and Facts About the Cast",
+ "slug": "dragon-ball-names-numbers-and-facts-about-the-cast",
+ "description": "Ten harder questions on family names, pets, tutors and the franchise's creator and logo.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Within Goku's family, Chi-Chi holds which role?",
+   "options": [
+    "His sister",
+    "His mother",
+    "His cousin",
+    "His wife"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-001"
+   ]
+  },
+  {
+   "question": "Which Saiyan is known for having no hair at all on top of his head?",
+   "options": [
+    "Goku",
+    "Nappa",
+    "Vegeta",
+    "Raditz"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-004"
+   ]
+  },
+  {
+   "question": "What is the name of Gohan's pet dragon?",
+   "options": [
+    "Icarus",
+    "Porunga",
+    "Daedalus",
+    "Turles"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "anime"
+   },
+   "src": [
+    "dragon-ball-006"
+   ]
+  },
+  {
+   "question": "Bulma's family name is what?",
+   "options": [
+    "Gero",
+    "Briefs",
+    "Capsule",
+    "Boxers"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-007"
+   ]
+  },
+  {
+   "question": "The English name of Gohan's tutor sounds roughly like which of these?",
+   "options": [
+    "Mr. Sock",
+    "Mr. Foot",
+    "Mr. Shoe",
+    "Mr. Toe"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "anime"
+   },
+   "src": [
+    "dragon-ball-008"
+   ]
+  },
+  {
+   "question": "Which statement about the person Gohan is named after is correct?",
+   "options": [
+    "He was Goku's biological father",
+    "He was Goku's biological brother",
+    "He was Goku's biological grandfather",
+    "He was no blood relative of Goku"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-009"
+   ]
+  },
+  {
+   "question": "In the Dragon Ball Z logo, the letter Z is drawn in which colour?",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Blue"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "dragon-ball-018"
+   ]
+  },
+  {
+   "question": "Which other video game had its characters designed by Dragon Ball creator Akira Toriyama?",
+   "options": [
+    "Wild Arms",
+    "Mega Man X",
+    "Final Fantasy VII",
+    "Chrono Trigger"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-019"
+   ]
+  },
+  {
+   "question": "Despite his strength, Goku fears just one person. Who?",
+   "options": [
+    "Chi-Chi",
+    "Launch",
+    "Puar",
+    "Bulma"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-046"
+   ]
+  },
+  {
+   "question": "Who is the small companion that travels with Yamcha?",
+   "options": [
+    "Puar",
+    "Oolong",
+    "Krillin",
+    "Turtle"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-049"
+   ]
+  }
+ ]
+}

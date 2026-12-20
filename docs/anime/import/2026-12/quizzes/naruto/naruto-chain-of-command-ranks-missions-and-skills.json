@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "naruto",
+ "title": "Naruto Chain of Command: Ranks, Missions and Skills",
+ "slug": "naruto-chain-of-command-ranks-missions-and-skills",
+ "description": "Eight questions on how the shinobi world is organized, from fresh Genin to the Hokage and the units hunting traitors.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which rank of shinobi usually takes on D-rank missions?",
+   "options": [
+    "Genin",
+    "Hokage",
+    "Chunin",
+    "Jonin"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-018"
+   ]
+  },
+  {
+   "question": "Which of these characters is a kunoichi?",
+   "options": [
+    "Naruto Uzumaki",
+    "Orochimaru",
+    "Sakura Haruno",
+    "Gaara"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-022"
+   ]
+  },
+  {
+   "question": "What is the highest title a ninja can hold in Konoha?",
+   "options": [
+    "Jonin",
+    "ANBU",
+    "Chunin",
+    "Hokage"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-064"
+   ]
+  },
+  {
+   "question": "Which term describes an elite, upper-ranked shinobi?",
+   "options": [
+    "Jonin",
+    "Genin",
+    "Chunin",
+    "Academy Student"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-065"
+   ]
+  },
+  {
+   "question": "Which special unit exists solely to chase down renegade shinobi?",
+   "options": [
+    "Jonin",
+    "Hunter-nin",
+    "Missing-nin",
+    "ANBU"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-066"
+   ]
+  },
+  {
+   "question": "What label is given to a shinobi who abandons their home village?",
+   "options": [
+    "Missing-nin",
+    "Hunter-nin",
+    "Sannin",
+    "Sennin"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-068"
+   ]
+  },
+  {
+   "question": "Students must master the Substitution Technique before graduating to which rank?",
+   "options": [
+    "Jonin",
+    "Chunin",
+    "Genin",
+    "ANBU"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-093"
+   ]
+  },
+  {
+   "question": "Before becoming a teacher, which role did Kakashi have?",
+   "options": [
+    "Spy",
+    "ANBU",
+    "Hunter-nin",
+    "Interrogation squad captain"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-095"
+   ]
+  }
+ ]
+}

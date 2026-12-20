@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket Zodiac Match-Up: Who Becomes Which Animal?",
+ "slug": "fruits-basket-zodiac-match-up-who-becomes-which-animal",
+ "description": "Match twelve Sohma family members to the zodiac animal they turn into. Light spoilers for later cast members.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Kyo's cursed animal form is which creature?",
+   "options": [
+    "Snake",
+    "Rat",
+    "Cat",
+    "Horse"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-031"
+   ]
+  },
+  {
+   "question": "When a girl hugs Yuki, what animal does he turn into?",
+   "options": [
+    "Rat",
+    "Monkey",
+    "Horse",
+    "Dog"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-032"
+   ]
+  },
+  {
+   "question": "Momiji changes into which animal?",
+   "options": [
+    "Boar",
+    "Monkey",
+    "Sheep",
+    "Rabbit"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-033"
+   ]
+  },
+  {
+   "question": "Rin carries the spirit of which zodiac animal?",
+   "options": [
+    "Tiger",
+    "Horse",
+    "Dog",
+    "Ox"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-034"
+   ]
+  },
+  {
+   "question": "Haru's cursed form is which animal?",
+   "options": [
+    "Snake",
+    "Ox",
+    "Dragon",
+    "Rat"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-035"
+   ]
+  },
+  {
+   "question": "Ritsu takes on the shape of which animal?",
+   "options": [
+    "Rabbit",
+    "Tiger",
+    "Boar",
+    "Monkey"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-036"
+   ]
+  },
+  {
+   "question": "Kureno is bound to the spirit of which animal?",
+   "options": [
+    "Rooster",
+    "Dragon",
+    "Cat",
+    "Horse"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-037"
+   ]
+  },
+  {
+   "question": "Which zodiac animal does Ayame turn into?",
+   "options": [
+    "Sheep",
+    "Dog",
+    "Snake",
+    "Rabbit"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-038"
+   ]
+  },
+  {
+   "question": "Kisa becomes which animal when the curse activates?",
+   "options": [
+    "Horse",
+    "Sheep",
+    "Snake",
+    "Tiger"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-039"
+   ]
+  },
+  {
+   "question": "Hiro's animal form is what?",
+   "options": [
+    "Tiger",
+    "Sheep",
+    "Rabbit",
+    "Dog"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-040"
+   ]
+  },
+  {
+   "question": "Hatori is the Sohma who holds which zodiac spirit?",
+   "options": [
+    "Rat",
+    "Monkey",
+    "Dragon",
+    "Tiger"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-041"
+   ]
+  },
+  {
+   "question": "Shigure, the family's novelist, changes into which animal?",
+   "options": [
+    "Dog",
+    "Snake",
+    "Rabbit",
+    "Rat"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-042"
+   ]
+  }
+ ]
+}

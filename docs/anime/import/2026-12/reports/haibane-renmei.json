@@ -1,0 +1,11 @@
+{
+ "group_slug": "haibane-renmei",
+ "source_count": 10,
+ "used": 9,
+ "dropped": [
+  {
+   "id": "haibane-renmei-010",
+   "reason": "claim that the Housemaker is the oldest Haibane is doubtful and cannot be corrected with certainty"
+  }
+ ]
+}

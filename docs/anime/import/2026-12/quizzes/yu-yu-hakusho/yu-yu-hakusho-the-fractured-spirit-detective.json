@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: The Fractured Spirit Detective",
+ "slug": "yu-yu-hakusho-the-fractured-spirit-detective",
+ "description": "A deep dive into the former Spirit Detective behind the Black Chapter saga, his split mind and his plan. Full of spoilers for the late story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Sensui tells Sniper that they should each prepare a grave, and that seven would be a fair start. Whose graves does he have in mind?",
+   "options": [
+    "The seven psychics on his team",
+    "Yusuke and his friends",
+    "Seven of Koenma's agents",
+    "The personalities living inside him"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-038"
+   ]
+  },
+  {
+   "question": "Sensui was chosen as a Spirit Detective largely because of one personal quality. What was it?",
+   "options": [
+    "A strong sense of right and wrong",
+    "A great hunger to be a hero",
+    "A love of hunting demons",
+    "A huge reserve of spirit energy"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-039"
+   ]
+  },
+  {
+   "question": "Besides spirit energy, Sensui has learned to control another form of power. What is it called?",
+   "options": [
+    "Holy energy",
+    "Demon energy",
+    "Sacred energy",
+    "Divine energy"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-040"
+   ]
+  },
+  {
+   "question": "Kazuya is a name that comes up around Sensui. Who or what is Kazuya?",
+   "options": [
+    "A member of the seven psychics",
+    "One of the three kings of Demon World",
+    "Yusuke after he turns demon",
+    "One of the seven personalities inside Sensui"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-041"
+   ]
+  },
+  {
+   "question": "Sensui vanished for ten years. During that time he mastered a fighting technique. Which one?",
+   "options": [
+    "The Wind Scar",
+    "The Resshu-ken",
+    "The Prism of Seven",
+    "The Spirit Wave"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-042"
+   ]
+  },
+  {
+   "question": "Sensui deliberately arranges the death of Amanuma, also known as Game Master. What does he gain from it?",
+   "options": [
+    "He enjoys harming children",
+    "It makes Yusuke furious enough to fight seriously",
+    "He never intended for Amanuma to die",
+    "It drains Koenma of the Mafukan energy he holds"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-043"
+   ]
+  },
+  {
+   "question": "Sensui carries several personalities in one body. Which of them is the original one?",
+   "options": [
+    "Kazuya",
+    "Naru",
+    "Shinobu",
+    "Minoru"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-044"
+   ]
+  },
+  {
+   "question": "Who is the one that finally brings Sensui down for good?",
+   "options": [
+    "Hiei",
+    "Koenma",
+    "Raizen",
+    "Yusuke, once his demon blood takes over"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-045"
+   ]
+  },
+  {
+   "question": "After Sensui dies, what becomes of his body?",
+   "options": [
+    "It is cremated",
+    "It crumbles into dust",
+    "Itsuki takes it away",
+    "It is sent to Spirit World"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-046"
+   ]
+  }
+ ]
+}

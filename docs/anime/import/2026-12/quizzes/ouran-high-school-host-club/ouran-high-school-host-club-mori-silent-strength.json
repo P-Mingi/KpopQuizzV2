@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Mori's Silent Strength",
+ "slug": "ouran-high-school-host-club-mori-silent-strength",
+ "description": "Everything about the quiet third-year: his age, his birthday, his titles and how he looks after Honey.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which school year is Mori in at Ouran Academy?",
+   "options": [
+    "First",
+    "Second",
+    "Third",
+    "Fourth"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-051"
+   ]
+  },
+  {
+   "question": "On what date is Mori's birthday?",
+   "options": [
+    "May 13th",
+    "May 5th",
+    "June 7th",
+    "February 1st"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-052"
+   ]
+  },
+  {
+   "question": "Mori uses a certain name when speaking to Honey. Which one?",
+   "options": [
+    "Honey",
+    "Honey-senpai",
+    "Haninozuka Mitsukuni",
+    "Mitsukuni"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-053"
+   ]
+  },
+  {
+   "question": "How old is Mori when the story begins?",
+   "options": [
+    "18",
+    "19",
+    "17",
+    "16"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-054"
+   ]
+  },
+  {
+   "question": "Mori holds a national title in one sport. Which?",
+   "options": [
+    "Judo",
+    "Kendo",
+    "Kenpo",
+    "Aikido"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-055"
+   ]
+  },
+  {
+   "question": "Who is Mori's English voice actor?",
+   "options": [
+    "Travis Willingham",
+    "J. Michael Tatum",
+    "Todd Haberkorn",
+    "Vic Mignogna"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-056"
+   ]
+  },
+  {
+   "question": "Honey ends up with a cavity. How does Mori take it?",
+   "options": [
+    "He blames the whole club for feeding Honey sweets",
+    "He blames himself and tries to make Honey hate him",
+    "He gets angry with Honey",
+    "He bans all sweets from Honey for good"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-057"
+   ]
+  },
+  {
+   "question": "How are Mori and Honey related?",
+   "options": [
+    "Uncle and nephew",
+    "Brothers",
+    "Neighbors",
+    "Cousins"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-059"
+   ]
+  },
+  {
+   "question": "Apart from Honey, Mori also tends to look after another person. Who?",
+   "options": [
+    "Satoshi",
+    "Tamaki",
+    "Haruhi",
+    "Kyoya"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-060"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "flcl",
+ "title": "Mabase Is Weird: FLCL Cast and Quirks",
+ "slug": "flcl-mabase-is-weird-cast-and-quirks",
+ "description": "Test what you remember about the people of Mabase in FLCL, from the scooter-riding alien to the mayor and his family.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Haruko rides a scooter with a letter on its logo. What colour is the scooter and which letter does it show?",
+   "options": [
+    "Blue, with a C",
+    "Yellow, with a P",
+    "Red, with a U",
+    "Black, with a T"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-001"
+   ]
+  },
+  {
+   "question": "Which weapon-turned-instrument does Haruko swing around in her fights?",
+   "options": [
+    "A violin",
+    "A tuba",
+    "A keyboard",
+    "An electric guitar"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-004"
+   ]
+  },
+  {
+   "question": "Naota and Mamimi share a nickname-heavy friendship. What does Mamimi call Naota over and over?",
+   "options": [
+    "Takun",
+    "Naota-sama",
+    "Squirt",
+    "Taro"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-026"
+   ]
+  },
+  {
+   "question": "Who is the one that gives the robot Canti its name?",
+   "options": [
+    "Haruko",
+    "Naota",
+    "Mamimi",
+    "Naota's grandfather"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-005"
+   ]
+  },
+  {
+   "question": "Mamimi is dating someone while hanging around Naota. Who is her actual boyfriend?",
+   "options": [
+    "The town mayor",
+    "Naota's father",
+    "Naota's older brother",
+    "A British businessman"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-003"
+   ]
+  },
+  {
+   "question": "General Amaro has a facial feature that is hard to ignore. Which one is it?",
+   "options": [
+    "Huge fake eyebrows",
+    "Bushy sideburns",
+    "A long beard",
+    "A thick moustache"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-006"
+   ]
+  },
+  {
+   "question": "Ninamori goes to Naota's class. What job does her father hold in town?",
+   "options": [
+    "Baker",
+    "Security guard",
+    "Fisherman",
+    "Mayor"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-007"
+   ]
+  },
+  {
+   "question": "Amaro claims to know the name Haruko was born with. Which one does he give?",
+   "options": [
+    "Mitsuko",
+    "Raharu",
+    "Aravis",
+    "Janice"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-008"
+   ]
+  },
+  {
+   "question": "Naota's family runs a business at home. What kind of shop is it?",
+   "options": [
+    "A bakery",
+    "A comic book shop",
+    "A grocery store",
+    "A shoe store"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-022"
+   ]
+  },
+  {
+   "question": "Roughly how old is Haruko supposed to be?",
+   "options": [
+    "20",
+    "21",
+    "19",
+    "22"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-025"
+   ]
+  },
+  {
+   "question": "Where has Naota's older brother gone, leaving the family behind?",
+   "options": [
+    "He passed away",
+    "Nobody knows",
+    "Prison",
+    "To America"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-027"
+   ]
+  },
+  {
+   "question": "When the series wraps up, Mamimi leaves Mabase to take up which career?",
+   "options": [
+    "Writer",
+    "Photographer",
+    "Business intern",
+    "Contractor"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-010"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_34",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Labyrinths and Duelist Kingdom Rivals",
+ "slug": "yu-gi-oh-labyrinths-and-duelist-kingdom-rivals",
+ "description": "The Paradox Brothers, Panik and Weevil all appear here, along with the cards they used.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which monster stands guard at the exit of the Paradox Brothers' labyrinth?",
+   "options": [
+    "Blue-Eyes Ultimate Dragon",
+    "Dark Magician",
+    "The Gate Guardian",
+    "Red-Eyes Black Dragon"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-015"
+   ]
+  },
+  {
+   "question": "Why did the Paradox Brothers believe Black Skull Dragon could not help Yugi and Joey?",
+   "options": [
+    "The labyrinth is a no-fly zone.",
+    "Gate Guardian resists dragon attacks.",
+    "Black Skull Dragon is too weak to beat Gate Guardian.",
+    "Suijin's Tidal Shield would protect Gate Guardian."
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-055"
+   ]
+  },
+  {
+   "question": "Which card did the Paradox Brothers NOT play against Yugi and Joey?",
+   "options": [
+    "Labyrinth Tank",
+    "Monster Tamer",
+    "Gate Guardian",
+    "Mask of Restrict"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-068"
+   ]
+  },
+  {
+   "question": "In the duel with the Paradox Brothers, which of their monsters gained an effect it does not normally have?",
+   "options": [
+    "Wall Shadow",
+    "Monster Tamer",
+    "Labyrinth Tank",
+    "Gate Guardian"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-095"
+   ]
+  },
+  {
+   "question": "Panik's whole strategy aims to push his opponents into what state?",
+   "options": [
+    "Giving up",
+    "Panic",
+    "Rage",
+    "Reckless attacking"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-010"
+   ]
+  },
+  {
+   "question": "To break through Yellow Luster Shield's huge defense, which two cards did Yugi pair against Panik?",
+   "options": [
+    "Reinforcements and Stop Defense",
+    "Dark Magician and Spellbinding Circle",
+    "Summoned Skull and Makiu, the Magical Mist",
+    "Gaia the Dragon Champion and Catapult Turtle"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-083"
+   ]
+  },
+  {
+   "question": "Which three monsters did Panik play first against Yugi?",
+   "options": [
+    "Castle of Dark Illusions, Barox and Dark Chimera",
+    "Dark Chimera, Metal Guardian and Castle of Dark Illusions",
+    "Barox, Dark Chimera and King of Yamimakai",
+    "Metal Guardian, King of Yamimakai and Barox"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-091"
+   ]
+  },
+  {
+   "question": "How many life points did Weevil have left once Mirror Force hit in his duel with Yugi?",
+   "options": [
+    "500",
+    "1480",
+    "555",
+    "None, he took no damage"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-088"
+   ]
+  },
+  {
+   "question": "Weakened by Great Moth's poison, Gaia the Dragon Champion dropped to how many attack points?",
+   "options": [
+    "2050",
+    "2000",
+    "1900",
+    "1950"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-054"
+   ]
+  },
+  {
+   "question": "Who was the first opponent Yugi faced in Duelist Kingdom?",
+   "options": [
+    "Mako Tsunami",
+    "Weevil Underwood",
+    "Rex Raptor",
+    "Mai Valentine"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-060"
+   ]
+  }
+ ]
+}

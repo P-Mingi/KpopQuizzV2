@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Virtual World, Rituals and Mighty Monsters",
+ "slug": "yu-gi-oh-virtual-world-rituals-and-mighty-monsters",
+ "description": "From the Mythic Dragon to ritual monsters and big attacks, test your memory of the anime's flashiest creatures.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Time Wizard spins time forward a thousand years on Dark Magician. What does it become?",
+   "options": [
+    "Magician of Black Chaos",
+    "Light Magician",
+    "Dark Sage",
+    "It stays unchanged"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-047"
+   ]
+  },
+  {
+   "question": "What is the main goal inside the virtual world storyline?",
+   "options": [
+    "Stop the Mythic Dragon",
+    "Win the tournament",
+    "Reach the exit gate",
+    "Defeat the Gate Guardian"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-048"
+   ]
+  },
+  {
+   "question": "Which two duelists team up to beat the Mythic Dragon?",
+   "options": [
+    "Yugi and Joey",
+    "Joey and Kaiba",
+    "Mai and Yugi",
+    "Yugi and Kaiba"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-049"
+   ]
+  },
+  {
+   "question": "What final attack total does Dragon Master Knight reach against the Mythic Dragon?",
+   "options": [
+    "8000",
+    "9000",
+    "10,000",
+    "7000"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-050"
+   ]
+  },
+  {
+   "question": "The princess within the virtual world turns out to be what?",
+   "options": [
+    "A human girl",
+    "A Mystical Elf",
+    "A fairy",
+    "Magician of Faith"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-051"
+   ]
+  },
+  {
+   "question": "Which monster unleashes the Neutron Blast attack?",
+   "options": [
+    "Blue-Eyes White Dragon",
+    "Black Skull Dragon",
+    "Obelisk the Tormentor",
+    "Blue-Eyes Ultimate Dragon"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-057"
+   ]
+  },
+  {
+   "question": "Which monster appears on the poster for the Duelist Kingdom tournament?",
+   "options": [
+    "Black Luster Soldier",
+    "Magician of Black Chaos",
+    "Dark Mage",
+    "Relinquished"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-070"
+   ]
+  },
+  {
+   "question": "Which is the strongest ritual monster?",
+   "options": [
+    "Relinquished",
+    "Magician of Black Chaos",
+    "Black Luster Soldier",
+    "Crab Turtle"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-073"
+   ]
+  },
+  {
+   "question": "How many ritual monsters appear in the anime up to the end of the Duel Monsters tournament?",
+   "options": [
+    "1",
+    "2",
+    "4",
+    "3"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-076"
+   ]
+  },
+  {
+   "question": "Though allowed by the rules, what made the Kaiba and Joey duel with the new technology unusual?",
+   "options": [
+    "The decks were entirely virtual.",
+    "Each side fielded only one monster at a time.",
+    "Trap cards could not be activated.",
+    "Kaiba played Joey's deck and Joey played Kaiba's."
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-085"
+   ]
+  }
+ ]
+}

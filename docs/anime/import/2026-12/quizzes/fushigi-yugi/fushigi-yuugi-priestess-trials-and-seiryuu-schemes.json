@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fushigi-yugi",
+ "title": "Fushigi Yuugi: Priestess Trials and Seiryuu Schemes",
+ "slug": "fushigi-yuugi-priestess-trials-and-seiryuu-schemes",
+ "description": "Plot details about the Suzaku Priestess, her warriors and the enemy warriors working for Seiryuu.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Nakago sends a man to Konan to pose as one of the Suzaku warriors. Who is it?",
+   "options": [
+    "Suboshi",
+    "Amiboshi",
+    "Tomo",
+    "Soi"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-010"
+   ]
+  },
+  {
+   "question": "After Miaka returns home for a while and then re-enters the book, who takes over reading the story in the real world?",
+   "options": [
+    "Tetsuya",
+    "Yui",
+    "Nobody",
+    "Keisuke"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-011"
+   ]
+  },
+  {
+   "question": "To prove to Taiitsukun that she is truly the Suzaku Priestess, Miaka has to defeat whom?",
+   "options": [
+    "Herself",
+    "Hotohori",
+    "Nuriko",
+    "Tamahome"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-013"
+   ]
+  },
+  {
+   "question": "Only one member of the Seiryuu Seven makes it out alive. Which one?",
+   "options": [
+    "Soi",
+    "Suboshi",
+    "Amiboshi",
+    "Tomo"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-014"
+   ]
+  },
+  {
+   "question": "After Mitsukake is gone, who looks after his cat Tama?",
+   "options": [
+    "Tasuki",
+    "Miaka",
+    "Tamahome",
+    "Chichiri"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-015"
+   ]
+  },
+  {
+   "question": "Once the Suzaku Seven wound him, Miboshi takes over the body of which warrior?",
+   "options": [
+    "Chiriko",
+    "Nuriko",
+    "Miaka",
+    "Tamahome"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-016"
+   ]
+  },
+  {
+   "question": "Which country was home to the Byakko Seven?",
+   "options": [
+    "Konan",
+    "Hokkan",
+    "Sairou",
+    "Kutou"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-022"
+   ]
+  },
+  {
+   "question": "Miaka falls ill with the deadly Kukonki. Who agrees to kill her so Shouka can later revive her?",
+   "options": [
+    "Tasuki",
+    "Hotohori",
+    "Nuriko",
+    "Shouka"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-023"
+   ]
+  },
+  {
+   "question": "Why is Mitsukake unable to heal Nuriko?",
+   "options": [
+    "His powers are too weak",
+    "He lacks a needed medicine",
+    "Healing cannot bring back the dead",
+    "He thinks Nuriko's time has come"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-025"
+   ]
+  },
+  {
+   "question": "Hands burst from nowhere and drag Miaka into the trees. Whose are they?",
+   "options": [
+    "Chichiri's",
+    "Nakago's",
+    "Hotohori's",
+    "Koji's"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-028"
+   ]
+  }
+ ]
+}

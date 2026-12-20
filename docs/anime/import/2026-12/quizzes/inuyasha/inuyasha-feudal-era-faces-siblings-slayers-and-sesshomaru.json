@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Feudal Era Faces: Siblings, Slayers and Sesshomaru",
+ "slug": "inuyasha-feudal-era-faces-siblings-slayers-and-sesshomaru",
+ "description": "Nine questions about the demon slayers, their companions and a few allies and rivals of the travelling party. Contains spoilers for Sango's family and for Rin.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Sango's father and fellow slayers were killed by one character who then turned on her. Who was it?",
+   "options": [
+    "Miroku",
+    "Kohaku",
+    "Kurama",
+    "Inuyasha"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-008"
+   ]
+  },
+  {
+   "question": "Which character is Sango's younger brother?",
+   "options": [
+    "Sesshomaru",
+    "Inuyasha",
+    "Miroku",
+    "Kohaku"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-058"
+   ]
+  },
+  {
+   "question": "At a castle, Naraku ties a string to one demon slayer so he can control them. Which slayer does he choose?",
+   "options": [
+    "Kohaku",
+    "Sango",
+    "A random slayer",
+    "Sango's father"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-071"
+   ]
+  },
+  {
+   "question": "Which character is a half-demon, like Inuyasha?",
+   "options": [
+    "Koga",
+    "Jinenji",
+    "Sesshomaru",
+    "Jaken"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-080"
+   ]
+  },
+  {
+   "question": "Sango's flying companion is a twin-tailed demon cat. Which name does it have?",
+   "options": [
+    "Shippo",
+    "Ralala",
+    "Mukotsu",
+    "Kilala"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-097"
+   ]
+  },
+  {
+   "question": "What does Sesshomaru do when he sees that Rin is dead?",
+   "options": [
+    "Walks away",
+    "Brings her back with the Tenseiga",
+    "Weeps over her",
+    "Buries her"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-103"
+   ]
+  },
+  {
+   "question": "What type of creature is Shippo?",
+   "options": [
+    "A human",
+    "A cat demon",
+    "A fox demon",
+    "A tanuki"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-036"
+   ]
+  },
+  {
+   "question": "Why does Koga want both Naraku and Kagura dead?",
+   "options": [
+    "To impress Kagome",
+    "To take their jewel shards",
+    "Naraku used Kagura to wipe out his tribe",
+    "To become famous"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-016"
+   ]
+  },
+  {
+   "question": "Which person is the only one who can rein in Inuyasha?",
+   "options": [
+    "Kaede",
+    "Sango",
+    "Kikyo",
+    "Kagome"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-024"
+   ]
+  }
+ ]
+}

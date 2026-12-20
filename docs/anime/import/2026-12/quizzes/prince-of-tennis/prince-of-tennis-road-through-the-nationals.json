@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_55",
+ "group_slug": "prince-of-tennis",
+ "title": "Prince of Tennis: Road Through the Nationals",
+ "slug": "prince-of-tennis-road-through-the-nationals",
+ "description": "Match-ups, results and key moments from Seigaku's run through the National Tournament in Prince of Tennis.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Seigaku player hands his regular spot to Ryoma so that Ryoma can take part in the National Tournament?",
+   "options": [
+    "Kawamura",
+    "Oishi",
+    "Eiji",
+    "Momoshiro"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-001"
+   ]
+  },
+  {
+   "question": "Seigaku's first opponent at the Nationals is which school?",
+   "options": [
+    "Shitenhouji",
+    "Hyotei",
+    "St. Rudolph",
+    "Higa Chuu"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-002"
+   ]
+  },
+  {
+   "question": "Against Higa Chuu, which match slot does Eiji Kikumaru play?",
+   "options": [
+    "Singles 2",
+    "Singles 3",
+    "Doubles 1",
+    "Doubles 2"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-003"
+   ]
+  },
+  {
+   "question": "Fuji's match against Shitenhouji ends in defeat. Who beats him?",
+   "options": [
+    "Niou",
+    "Kintarou",
+    "Shiraishi",
+    "Gin"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-004"
+   ]
+  },
+  {
+   "question": "The Golden Pair first click as a synchronized duo during a match against which two players?",
+   "options": [
+    "Marui and Jackal",
+    "Yanagi and Kirihara",
+    "Koharu and Hitouji",
+    "Ootori and Shishido"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-005"
+   ]
+  },
+  {
+   "question": "Seigaku faces which school in a beach volleyball game?",
+   "options": [
+    "Rokkaku",
+    "Hyotei",
+    "Fudomine",
+    "Shitenhouji"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-006"
+   ]
+  },
+  {
+   "question": "Tooyama Kintarou and Ryoma Echizen play a one-point match. About how long does it last?",
+   "options": [
+    "10 minutes",
+    "30 minutes",
+    "40 minutes",
+    "1 hour"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-007"
+   ]
+  },
+  {
+   "question": "One player loses every memory of tennis during the National finals. Who?",
+   "options": [
+    "Yukimura",
+    "Ryoma",
+    "Eiji",
+    "Akaya"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-008"
+   ]
+  },
+  {
+   "question": "Seigaku meets Rikkai Dai in Singles 3. Who takes the win?",
+   "options": [
+    "Fuji",
+    "Tezuka",
+    "Sanada",
+    "Niou"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-009"
+   ]
+  },
+  {
+   "question": "Which school ends up as National champion?",
+   "options": [
+    "Seigaku",
+    "Hyotei",
+    "Rikkai Dai",
+    "Shitenhouji"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-010"
+   ]
+  }
+ ]
+}

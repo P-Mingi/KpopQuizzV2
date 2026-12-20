@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Side Stories and Small Details",
+ "slug": "yu-yu-hakusho-side-stories-and-small-details",
+ "description": "Minor characters, running gags and odd facts from across the series, from taboo games to a mysterious tape. Contains light spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which two characters are shown together at the very end of the credits of the first saga?",
+   "options": [
+    "Yusuke and Genkai",
+    "Kuwabara and Yukina",
+    "Yusuke and Botan",
+    "Yusuke and Kuwabara"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-071"
+   ]
+  },
+  {
+   "question": "Kaitou, Kido and Mitsunari kidnap Yusuke. Who actually arranged the whole thing behind the scenes?",
+   "options": [
+    "Koenma",
+    "Elder Toguro",
+    "Sensui",
+    "Genkai"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-081"
+   ]
+  },
+  {
+   "question": "Koenma gets a new female assistant. What is her name?",
+   "options": [
+    "Ayame",
+    "Yukina",
+    "Botan",
+    "Genkai"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-082"
+   ]
+  },
+  {
+   "question": "Koenma's blue ogre helper has a human-style first name. Which one?",
+   "options": [
+    "Harold",
+    "Richard",
+    "George",
+    "Samuel"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-083"
+   ]
+  },
+  {
+   "question": "Team Urameshi searches for Yusuke, and a game bans certain words. Which word is the first one forbidden, and who is the first to slip and say it?",
+   "options": [
+    "Cold, said by Kuwabara",
+    "Hot, said by Kuwabara",
+    "Warm, said by Botan",
+    "Hot, said by Hiei"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-084"
+   ]
+  },
+  {
+   "question": "Chapter Black is mentioned as a major threat. What exactly is it?",
+   "options": [
+    "A video tape",
+    "Sensui's plan to rule the world",
+    "One of Koenma's case files",
+    "A book of dark magic"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-090"
+   ]
+  },
+  {
+   "question": "Kuwabara has lost to Yusuke many times by his own count. Which number is it?",
+   "options": [
+    "20 times",
+    "99 times",
+    "132 times",
+    "156 times"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-010"
+   ]
+  },
+  {
+   "question": "Keiko kisses Yusuke a small number of times over the whole show. How many?",
+   "options": [
+    "Twice",
+    "Seven times",
+    "Three times",
+    "Once an episode"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-025"
+   ]
+  }
+ ]
+}

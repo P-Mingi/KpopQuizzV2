@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids New Century: Rival Teams and Pilots",
+ "slug": "zoids-new-century-rival-teams-and-pilots",
+ "description": "How well do you know the teams, pilots and robot sidekicks of Zoids: New Century? It covers Blitz Team, Fluegel and the Royal Cup.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Bit is the lead hero of New Century. Which squad does he end up joining?",
+   "options": [
+    "The Tigers team",
+    "The Champ team",
+    "The Fluegel team",
+    "The Blitz team"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-104"
+   ]
+  },
+  {
+   "question": "After leaving Bit's side, Leon becomes part of which team?",
+   "options": [
+    "The Fuma team",
+    "The Fluegel team",
+    "The Champ team",
+    "The Tigers team"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-106"
+   ]
+  },
+  {
+   "question": "Harry is accompanied by two robots. What are their names?",
+   "options": [
+    "Benjamin and Sebastian",
+    "Lenny and Karl",
+    "Nathan and Brian",
+    "Edward and Clinton"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-107"
+   ]
+  },
+  {
+   "question": "Who looks after Vega as a guardian?",
+   "options": [
+    "Carrie",
+    "Stoller",
+    "Sarah",
+    "Karen"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-109"
+   ]
+  },
+  {
+   "question": "Which of these robots develops feelings for a judge?",
+   "options": [
+    "Edward",
+    "Brian",
+    "Lenny",
+    "Benjamin"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-110"
+   ]
+  },
+  {
+   "question": "Harry has a sister. What is her name?",
+   "options": [
+    "Courtney",
+    "Mary",
+    "April",
+    "Sue"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-111"
+   ]
+  },
+  {
+   "question": "Which Blitz Team member was once seized as a hostage by the Backdraft group?",
+   "options": [
+    "Leena",
+    "Brad",
+    "Bit",
+    "Jamie"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-112"
+   ]
+  },
+  {
+   "question": "One Blitz Team member has a subconscious state that lets them pilot their Zoid extremely well. Who?",
+   "options": [
+    "Bit",
+    "Brad",
+    "Leena",
+    "Jamie"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-113"
+   ]
+  },
+  {
+   "question": "Who was the very first person to join the Fluegel team?",
+   "options": [
+    "Madeline",
+    "Karen",
+    "Naomi",
+    "Kimberley"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-114"
+   ]
+  },
+  {
+   "question": "Which squad took the title at the Royal Cup?",
+   "options": [
+    "The Tigers team",
+    "Harry's team",
+    "Vega's team",
+    "Bit's team"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-115"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "naruto",
+ "title": "Naruto Chunin Exam Days: Rivals, Frogs and Teachers",
+ "slug": "naruto-chunin-exam-days-rivals-frogs-and-teachers",
+ "description": "Ten questions about the exam arc and what comes after: duels, new teachers and a giant toad. Some spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "After the preliminaries, how many Leaf Village ninja advance to the third stage of the Chunin Exams?",
+   "options": [
+    "Five",
+    "Four",
+    "Six",
+    "Three"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-024"
+   ]
+  },
+  {
+   "question": "Which forbidden technique does Rock Lee unleash against Dosu and Gaara?",
+   "options": [
+    "Fiery Lotus",
+    "Shadow Lotus",
+    "Primary Lotus",
+    "Crimson Lotus"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-014"
+   ]
+  },
+  {
+   "question": "Whom does Neji fight in the Chunin Exam finals, and later on the Sasuke retrieval mission?",
+   "options": [
+    "Sasuke and Jirobo",
+    "Naruto and Kidomaru",
+    "Naruto and Tayuya",
+    "Shikamaru and Kidomaru"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-053"
+   ]
+  },
+  {
+   "question": "Which jonin does Kakashi pick to coach Naruto once the exam preliminaries end?",
+   "options": [
+    "Ebisu",
+    "Jiraiya",
+    "The Third Hokage",
+    "Iruka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-082"
+   ]
+  },
+  {
+   "question": "After Ebisu gets knocked out, who becomes Naruto's new teacher?",
+   "options": [
+    "Iruka",
+    "Tsunade",
+    "The Third Hokage",
+    "Jiraiya"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-083"
+   ]
+  },
+  {
+   "question": "Jiraiya helps Naruto summon a giant boss toad. What is its name?",
+   "options": [
+    "Gamakichi",
+    "Manda",
+    "Gamabunta",
+    "Katsuyu"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-084"
+   ]
+  },
+  {
+   "question": "The bug-using Aburame clan member Shino was placed on which team?",
+   "options": [
+    "Team Eight",
+    "Team Three",
+    "Team Five",
+    "Team Ten"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-086"
+   ]
+  },
+  {
+   "question": "Which trio are Gai's students?",
+   "options": [
+    "Naruto, Neji and Tenten",
+    "Neji, Tenten and Rock Lee",
+    "Naruto, Sakura and Rock Lee",
+    "Neji, Sakura and Rock Lee"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-047"
+   ]
+  },
+  {
+   "question": "Whom does Kabuto serve?",
+   "options": [
+    "Sasuke",
+    "Orochimaru",
+    "Tsunade",
+    "Jiraiya"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-048"
+   ]
+  },
+  {
+   "question": "Which statement about Naruto and Iruka is true?",
+   "options": [
+    "Iruka was Naruto's teacher",
+    "Both lost their parents when they were young",
+    "Both were class clowns in school",
+    "All of these"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-021"
+   ]
+  }
+ ]
+}

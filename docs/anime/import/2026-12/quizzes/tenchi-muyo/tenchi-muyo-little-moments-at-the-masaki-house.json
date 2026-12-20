@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: Little Moments at the Masaki House",
+ "slug": "tenchi-muyo-little-moments-at-the-masaki-house",
+ "description": "Small episode details, cameos, TV quirks and Galaxy Police facts from across the franchise.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which show does Mihoshi love to watch in Tenchi in Tokyo?",
+   "options": [
+    "Pokemon",
+    "Magical Girl Pretty Sammy",
+    "Space Police Policeman",
+    "Moldiver"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-079"
+   ]
+  },
+  {
+   "question": "Galaxy Police officer Kiyone has eyes of which color?",
+   "options": [
+    "Green",
+    "Blue",
+    "Pink",
+    "Red"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-080"
+   ]
+  },
+  {
+   "question": "A quick cameo in the film Tenchi Forever hides a key plot point. Which duo makes it?",
+   "options": [
+    "Azaka and Kamidake as wooden guardians",
+    "Azaka and Kamidake as Jurai knights",
+    "Nagi and Ken-Ohki",
+    "Mitsuki and Operative A"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-082"
+   ]
+  },
+  {
+   "question": "What is the first snack Sasami eats at the carnival?",
+   "options": [
+    "Shrimp",
+    "Fried noodles",
+    "Miso soup",
+    "Cotton candy"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-101"
+   ]
+  },
+  {
+   "question": "In Ayeka's tale of the carnival on Jurai, what is Ryoko trying to sell?",
+   "options": [
+    "Pottery",
+    "Wall scrolls",
+    "Stuffed animals",
+    "Ryo-ohki"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-102"
+   ]
+  },
+  {
+   "question": "The gang plans to sell a frozen treat in the swimsuit episode but devours the whole stock. What is it?",
+   "options": [
+    "Popcorn",
+    "Ice cream",
+    "Shaved ice",
+    "Cotton candy"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-103"
+   ]
+  },
+  {
+   "question": "A notable change in the American TV broadcast of Tenchi Muyo was the addition of what?",
+   "options": [
+    "American flags",
+    "Mount Rushmore",
+    "Santa Claus",
+    "Bathing suits"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-105"
+   ]
+  },
+  {
+   "question": "What do the letters GP stand for in the Tenchi universe?",
+   "options": [
+    "Galaxy Police",
+    "General Practitioner",
+    "Grand Police",
+    "Galaxy Practitioner"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-107"
+   ]
+  },
+  {
+   "question": "When Misaki comes to visit, who does she mistake Ryoko for?",
+   "options": [
+    "Tokimi",
+    "Tsunami",
+    "Sasami",
+    "Washu"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-108"
+   ]
+  },
+  {
+   "question": "How does Tenchi get the better of Yugi in Tenchi in Tokyo?",
+   "options": [
+    "He invites her to live with them",
+    "He knocks her crown off and hugs her",
+    "He kisses her",
+    "He curls up into a ball"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-109"
+   ]
+  }
+ ]
+}

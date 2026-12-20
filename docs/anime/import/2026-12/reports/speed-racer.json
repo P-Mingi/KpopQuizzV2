@@ -1,0 +1,39 @@
+{
+ "group_slug": "speed-racer",
+ "source_count": 14,
+ "used": 6,
+ "dropped": [
+  {
+   "id": "speed-racer-001",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-002",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-003",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-004",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-005",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-006",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-007",
+   "reason": "song lyric fill-in, lyrics cannot be quoted or rephrased as a fair question"
+  },
+  {
+   "id": "speed-racer-009",
+   "reason": "yes/no about gold bars has no sensible four-option form"
+  }
+ ]
+}

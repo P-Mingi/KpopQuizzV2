@@ -1,0 +1,23 @@
+{
+ "group_slug": "saikano",
+ "source_count": 25,
+ "used": 21,
+ "dropped": [
+  {
+   "id": "saikano-003",
+   "reason": "motive unclear and conflicts with saikano-022"
+  },
+  {
+   "id": "saikano-005",
+   "reason": "conflicts with saikano-019 about what SDF stands for"
+  },
+  {
+   "id": "saikano-006",
+   "reason": "question too garbled to restate"
+  },
+  {
+   "id": "saikano-017",
+   "reason": "duplicate of saikano-001"
+  }
+ ]
+}

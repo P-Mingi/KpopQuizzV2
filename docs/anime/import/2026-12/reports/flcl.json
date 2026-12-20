@@ -1,0 +1,35 @@
+{
+ "group_slug": "flcl",
+ "source_count": 28,
+ "used": 21,
+ "dropped": [
+  {
+   "id": "flcl-011",
+   "reason": "crude of unclear answer (false statement about a minor character), cannot verify"
+  },
+  {
+   "id": "flcl-012",
+   "reason": "answer cannot be verified"
+  },
+  {
+   "id": "flcl-013",
+   "reason": "opinion style question"
+  },
+  {
+   "id": "flcl-015",
+   "reason": "true/false about a detail that cannot be verified"
+  },
+  {
+   "id": "flcl-016",
+   "reason": "near duplicate of flcl-009"
+  },
+  {
+   "id": "flcl-017",
+   "reason": "duplicate of flcl-006"
+  },
+  {
+   "id": "flcl-018",
+   "reason": "true/false about a vague detail"
+  }
+ ]
+}

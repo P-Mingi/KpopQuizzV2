@@ -1,0 +1,71 @@
+{
+ "group_slug": "tenchi-muyo",
+ "source_count": 109,
+ "used": 93,
+ "dropped": [
+  {
+   "id": "tenchi-muyo-006",
+   "reason": "crude, sexual content"
+  },
+  {
+   "id": "tenchi-muyo-016",
+   "reason": "unverifiable visual detail"
+  },
+  {
+   "id": "tenchi-muyo-017",
+   "reason": "single true/false, cannot be turned into a multiple choice without inventing facts"
+  },
+  {
+   "id": "tenchi-muyo-018",
+   "reason": "quote fill-in of a line"
+  },
+  {
+   "id": "tenchi-muyo-036",
+   "reason": "yes/no trivia about a minor scene, no clean 4-option form"
+  },
+  {
+   "id": "tenchi-muyo-037",
+   "reason": "obscure, ambiguous wording"
+  },
+  {
+   "id": "tenchi-muyo-041",
+   "reason": "ambiguous flashback detail"
+  },
+  {
+   "id": "tenchi-muyo-047",
+   "reason": "song title spelling unverifiable"
+  },
+  {
+   "id": "tenchi-muyo-067",
+   "reason": "duplicate of tenchi-muyo-069"
+  },
+  {
+   "id": "tenchi-muyo-085",
+   "reason": "about Cardcaptor Sakura, not Tenchi"
+  },
+  {
+   "id": "tenchi-muyo-086",
+   "reason": "about Outlaw Star, not Tenchi"
+  },
+  {
+   "id": "tenchi-muyo-089",
+   "reason": "song title spelling unverifiable"
+  },
+  {
+   "id": "tenchi-muyo-096",
+   "reason": "about Ah! My Goddess, not Tenchi"
+  },
+  {
+   "id": "tenchi-muyo-097",
+   "reason": "about Cardcaptor Sakura lyrics"
+  },
+  {
+   "id": "tenchi-muyo-098",
+   "reason": "song lyrics"
+  },
+  {
+   "id": "tenchi-muyo-099",
+   "reason": "song lyrics"
+  }
+ ]
+}

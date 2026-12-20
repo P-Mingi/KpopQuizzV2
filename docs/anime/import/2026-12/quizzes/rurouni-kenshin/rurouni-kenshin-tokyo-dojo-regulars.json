@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Tokyo Dojo Regulars",
+ "slug": "rurouni-kenshin-tokyo-dojo-regulars",
+ "description": "Meet the people around the Kamiya dojo in Tokyo: who trains whom, who runs which shop, and who stands closest to the wandering swordsman.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Dr. Genzai looks after two little girls who are his granddaughters. What are their names?",
+   "options": [
+    "Yahiko and Tsubame",
+    "Ayame and Suzume",
+    "Tae and Megumi",
+    "Misao and Kaoru"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-001"
+   ]
+  },
+  {
+   "question": "Which dojo owner is the woman whose heart belongs to the wandering swordsman Kenshin?",
+   "options": [
+    "Megumi Takani",
+    "Misao Makimachi",
+    "Yumi Komagata",
+    "Kaoru Kamiya"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-006"
+   ]
+  },
+  {
+   "question": "What set off the very first meeting between Kenshin and Kaoru?",
+   "options": [
+    "Kaoru challenged him to a fight",
+    "They both ate at the same restaurant",
+    "Kaoru stumbled over his foot",
+    "Kenshin rescued her from a lost duel"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-011"
+   ]
+  },
+  {
+   "question": "Which woman, linked to his assassin days, was the first love of Kenshin's life?",
+   "options": [
+    "Kaoru",
+    "Misao",
+    "Tomoe",
+    "Megumi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-012"
+   ]
+  },
+  {
+   "question": "Yahiko learns to fight in which sword school?",
+   "options": [
+    "Hiten Mitsurugi style",
+    "Kamiya Kasshin style",
+    "Kendo",
+    "Judo"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-014"
+   ]
+  },
+  {
+   "question": "Tae owns a restaurant in town. Under what name does it operate?",
+   "options": [
+    "Shirobeko",
+    "Kuroneko",
+    "Higurashi",
+    "Akabeko"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-015"
+   ]
+  },
+  {
+   "question": "Which fighter, famous for his powerful right fist, counts as Kenshin's closest friend?",
+   "options": [
+    "Sanosuke Sagara",
+    "Hajime Saito",
+    "Makoto Shishio",
+    "Aoshi Shinomori"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-016"
+   ]
+  },
+  {
+   "question": "What name did Kenshin and Kaoru choose for their son?",
+   "options": [
+    "Kenta",
+    "Shinta",
+    "Kenji",
+    "Hiroshi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-019"
+   ]
+  },
+  {
+   "question": "Whom does Kaoru Kamiya take on as a student at her dojo?",
+   "options": [
+    "Megumi",
+    "Yahiko",
+    "Sanosuke",
+    "Kenshin"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-059"
+   ]
+  },
+  {
+   "question": "Kenshin learned his swordsmanship from which master?",
+   "options": [
+    "Seijuro Hiko",
+    "Aoshi Shinomori",
+    "Dr. Genzai",
+    "Kanryu Takeda"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-064"
+   ]
+  }
+ ]
+}

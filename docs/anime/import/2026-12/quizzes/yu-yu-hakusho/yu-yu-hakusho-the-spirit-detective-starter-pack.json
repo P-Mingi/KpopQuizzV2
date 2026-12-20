@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: The Spirit Detective Starter Pack",
+ "slug": "yu-yu-hakusho-the-spirit-detective-starter-pack",
+ "description": "Easy questions on the main heroes, their signature moves and a few headline facts about the series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which character is the lead of the series?",
+   "options": [
+    "Kurama",
+    "Yusuke",
+    "Hiei",
+    "Kuwabara"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-018"
+   ]
+  },
+  {
+   "question": "Who is Yusuke's ongoing rival and frequent sparring partner?",
+   "options": [
+    "Botan",
+    "Hiei",
+    "Genkai",
+    "Kuwabara"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-019"
+   ]
+  },
+  {
+   "question": "Yusuke's guide to the afterlife rides an oar and is known as the Grim Reaper. Who is she?",
+   "options": [
+    "Botan",
+    "Keiko",
+    "Kurama",
+    "Younger Toguro"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-020"
+   ]
+  },
+  {
+   "question": "About how many episodes does the anime run for in total?",
+   "options": [
+    "52",
+    "212",
+    "112",
+    "312"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-026"
+   ]
+  },
+  {
+   "question": "Kuwabara's signature move is a blade of energy from his hand. What is it called?",
+   "options": [
+    "Spirit Lump",
+    "Spirit Gun",
+    "Spirit Sword",
+    "Spirit Jump"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-029"
+   ]
+  },
+  {
+   "question": "One of these is a real technique used by Yusuke. Which?",
+   "options": [
+    "Spirit Sonic",
+    "Spirit Wave",
+    "Spirit Attack",
+    "Spirit Boom"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-030"
+   ]
+  },
+  {
+   "question": "What is the name of Yusuke's mother?",
+   "options": [
+    "Atsuko",
+    "Atnuko",
+    "Atquko",
+    "Akemi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-032"
+   ]
+  },
+  {
+   "question": "What is the name of Yusuke's spirit beast companion?",
+   "options": [
+    "Buu",
+    "Puu",
+    "Blue",
+    "Boo"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-073"
+   ]
+  }
+ ]
+}

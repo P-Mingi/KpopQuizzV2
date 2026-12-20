@@ -1,0 +1,74 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha True or False: Reincarnation, Noses and Friend Order",
+ "slug": "inuyasha-true-or-false-reincarnation-noses-and-friend-order",
+ "description": "Five true or false statements about Inuyasha's heritage, his senses, Kagome's past life and the order the party forms.",
+ "quiz_type": "true_false",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Midoriko, the priestess who forged the jewel, is the past life of Kagome.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-004"
+   ]
+  },
+  {
+   "question": "Inuyasha is a pure-blooded demon with no human ancestry.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-010"
+   ]
+  },
+  {
+   "question": "Naraku is romantically devoted to the priestess Kikyo.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-017"
+   ]
+  },
+  {
+   "question": "Inuyasha has an excellent sense of smell.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-077"
+   ]
+  },
+  {
+   "question": "Among Kagome's travelling companions, Shippo is met before both Miroku and Sango.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-099"
+   ]
+  }
+ ]
+}

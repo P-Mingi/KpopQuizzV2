@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Duelist Kingdom Semi-Finals: Mai, Keith and Joey",
+ "slug": "yu-gi-oh-duelist-kingdom-semi-finals-mai-keith-and-joey",
+ "description": "Questions on the semi-final round of Duelist Kingdom, with Mai Valentine, Bandit Keith, Joey and Yugi in the spotlight.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which monster let Joey beat Mai in the Duelist Kingdom tournament?",
+   "options": [
+    "Rude Kaiser",
+    "Panther Warrior",
+    "Thousand Dragon",
+    "Alligator Sword"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-004"
+   ]
+  },
+  {
+   "question": "Which pair faced each other in the first semi-final match?",
+   "options": [
+    "Mai and Yugi",
+    "Yugi and Joey",
+    "Joey and Mai",
+    "Bandit Keith and Yugi"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-021"
+   ]
+  },
+  {
+   "question": "Which two duelists met in the second semi-final?",
+   "options": [
+    "Yugi and Joey",
+    "Mai and Bandit Keith",
+    "Mai and Yugi",
+    "Bandit Keith and Joey"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-022"
+   ]
+  },
+  {
+   "question": "What kind of deck does Bandit Keith play?",
+   "options": [
+    "Fighter",
+    "Machine",
+    "Fairy",
+    "Aqua"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-024"
+   ]
+  },
+  {
+   "question": "How does Mai show that she has surrendered a duel?",
+   "options": [
+    "She tells Yugi aloud that she concedes.",
+    "She rests a hand on top of her deck.",
+    "She lays her cards face down.",
+    "She walks off the platform."
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-026"
+   ]
+  },
+  {
+   "question": "Four slips of paper with letters turn up in a soup before the semi-finals. In which order do the letters appear?",
+   "options": [
+    "A, C, B, D",
+    "D, C, B, A",
+    "B, D, A, C",
+    "A, B, D, C"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-027"
+   ]
+  },
+  {
+   "question": "How many life points did Yugi have left when he let Yami take over against Mai?",
+   "options": [
+    "300",
+    "767",
+    "101",
+    "33"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-029"
+   ]
+  },
+  {
+   "question": "Which monster did Yugi use to beat Mai?",
+   "options": [
+    "Dark Magician",
+    "Gaia the Dragon Champion",
+    "Black Luster Soldier",
+    "Magician of Black Chaos"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-046"
+   ]
+  },
+  {
+   "question": "Which card is Mai's personal favourite?",
+   "options": [
+    "Harpie's Pet Dragon",
+    "Dark Witch",
+    "Dark Magician Girl",
+    "Harpie Lady"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-061"
+   ]
+  },
+  {
+   "question": "Tea relies on which main monster in her duel with Mai?",
+   "options": [
+    "Petit Angel",
+    "Shining Friendship",
+    "Dark Witch",
+    "Magician of Faith"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-094"
+   ]
+  }
+ ]
+}

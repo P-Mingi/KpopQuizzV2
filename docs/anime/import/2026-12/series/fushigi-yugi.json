@@ -1,0 +1,45 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "fushigi-yugi",
+    "name": "Fushigi Yugi",
+    "site": "anime",
+    "display_color": "#9D174D",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Fushigi Yugi",
+    "title_native": "ふしぎ遊戯",
+    "aliases": [
+      "Fushigi Yuugi",
+      "The Mysterious Play"
+    ],
+    "studios": [
+      {
+        "name": "Studio Pierrot"
+      }
+    ],
+    "director": "Hajime Kamegaki",
+    "authors": [
+      {
+        "name": "Yuu Watase",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Shōjo Comic",
+    "publisher": "Shogakukan",
+    "anime_start_year": 1995,
+    "anime_end_year": 1996,
+    "manga_start_year": 1992,
+    "manga_end_year": 1996,
+    "status": "finished",
+    "episodes": 52,
+    "volumes": 18,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

@@ -1,0 +1,47 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "slayers",
+    "name": "Slayers",
+    "site": "anime",
+    "display_color": "#B91C1C",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Slayers",
+    "title_native": "スレイヤーズ",
+    "aliases": [
+      "The Slayers"
+    ],
+    "studios": [
+      {
+        "name": "E&G Films"
+      },
+      {
+        "name": "J.C.Staff"
+      }
+    ],
+    "director": "Takashi Watanabe",
+    "authors": [
+      {
+        "name": "Hajime Kanzaka",
+        "role": "story"
+      },
+      {
+        "name": "Rui Araizumi",
+        "role": "art"
+      }
+    ],
+    "anime_start_year": 1995,
+    "anime_end_year": 2009,
+    "status": "finished",
+    "episodes": 104,
+    "seasons": 5,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

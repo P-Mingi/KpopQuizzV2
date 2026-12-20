@@ -1,0 +1,19 @@
+{
+ "group_slug": "blood-plus",
+ "source_count": 24,
+ "used": 21,
+ "dropped": [
+  {
+   "id": "blood-plus-013",
+   "reason": "true/false with unverifiable answer"
+  },
+  {
+   "id": "blood-plus-017",
+   "reason": "duplicate of blood-plus-016"
+  },
+  {
+   "id": "blood-plus-022",
+   "reason": "answer cannot be verified"
+  }
+ ]
+}

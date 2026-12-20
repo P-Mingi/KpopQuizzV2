@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball: The Demon King Saga Challenge",
+ "slug": "dragon-ball-the-demon-king-saga-challenge",
+ "description": "Ten questions about the dark saga where an ancient demon returns and the heroes scramble to stop him. Contains spoilers for how the saga ends.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which villain accidentally lets King Piccolo out of his prison?",
+   "options": [
+    "Commander Red",
+    "Master Roshi",
+    "Emperor Pilaf",
+    "Tambourine"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-036"
+   ]
+  },
+  {
+   "question": "Krillin is murdered while the martial arts tournament is underway. Which of these villains is the culprit?",
+   "options": [
+    "Cymbal",
+    "Tambourine",
+    "King Piccolo",
+    "Drum"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-037"
+   ]
+  },
+  {
+   "question": "King Piccolo dispatches which of his spawn to round up the Dragon Balls around the world?",
+   "options": [
+    "Snare",
+    "Triangle",
+    "Cymbal",
+    "Seeker"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-038"
+   ]
+  },
+  {
+   "question": "To shift the Kame House somewhere else, what does Goku's group do with it?",
+   "options": [
+    "Take it apart and rebuild it",
+    "Drag it behind a boat",
+    "Store it in a capsule",
+    "Move the whole island"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-039"
+   ]
+  },
+  {
+   "question": "Which warrior takes it upon himself to haul an injured Goku up to Korin's Tower?",
+   "options": [
+    "Yajirobe",
+    "Yamcha",
+    "Master Roshi",
+    "Emperor Pilaf"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-040"
+   ]
+  },
+  {
+   "question": "How does Roshi's attempt to seal King Piccolo with the Evil Containment Wave turn out?",
+   "options": [
+    "It fails to trap him",
+    "It succeeds in sealing him away",
+    "It is called off at the last moment",
+    "It traps only his spawn"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-041"
+   ]
+  },
+  {
+   "question": "Which realm falls first once the Eternal Dragon is back and King Piccolo starts conquering?",
+   "options": [
+    "Desert Kingdom",
+    "Chow Kingdom",
+    "Fire Kingdom",
+    "Animal Kingdom"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-042"
+   ]
+  },
+  {
+   "question": "Inside the icy labyrinth, which item does Goku come across?",
+   "options": [
+    "A Dragon Ball",
+    "The Flying Nimbus",
+    "A Power Pole",
+    "Ultra Divine Water"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-043"
+   ]
+  },
+  {
+   "question": "King Piccolo picks a place to wipe out seemingly at random. Which one does he choose?",
+   "options": [
+    "West City",
+    "Papaya Island",
+    "Fire Kingdom",
+    "The Northern Mountains"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-044"
+   ]
+  },
+  {
+   "question": "Which fighter finally takes down King Piccolo?",
+   "options": [
+    "Tien",
+    "Master Roshi",
+    "Yamcha",
+    "Goku"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-045"
+   ]
+  }
+ ]
+}

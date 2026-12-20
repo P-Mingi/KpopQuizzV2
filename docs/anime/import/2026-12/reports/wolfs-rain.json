@@ -1,0 +1,19 @@
+{
+ "group_slug": "wolfs-rain",
+ "source_count": 29,
+ "used": 26,
+ "dropped": [
+  {
+   "id": "wolfs-rain-019",
+   "reason": "duplicate of wolfs-rain-009"
+  },
+  {
+   "id": "wolfs-rain-021",
+   "reason": "duplicate of wolfs-rain-017"
+  },
+  {
+   "id": "wolfs-rain-027",
+   "reason": "duplicate of wolfs-rain-008"
+  }
+ ]
+}

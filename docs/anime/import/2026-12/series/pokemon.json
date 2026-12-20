@@ -1,0 +1,31 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "pokemon",
+    "name": "Pokémon",
+    "site": "anime",
+    "display_color": "#B45309",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "franchise",
+    "title_en": "Pokémon",
+    "title_native": "ポケットモンスター",
+    "aliases": [
+      "Pokemon",
+      "Pocket Monsters"
+    ],
+    "studios": [
+      {
+        "name": "OLM"
+      }
+    ],
+    "anime_start_year": 1997,
+    "status": "ongoing",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

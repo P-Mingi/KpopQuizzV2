@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "bleach",
+ "title": "Bleach Hollow Hunt: Early Monsters and Memories",
+ "slug": "bleach-hollow-hunt-early-monsters-and-memories",
+ "description": "Eight questions about the first hollows Ichigo and his friends face and the loss that shapes him. Contains mild spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which hollow appears in the very first episode and is never seen again?",
+   "options": [
+    "Acidwire",
+    "Bulbous G",
+    "Fishbone D",
+    "Shrieker"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-085"
+   ]
+  },
+  {
+   "question": "The third hollow Ichigo meets, Acidwire, is hunting which important character?",
+   "options": [
+    "Orihime Inoue",
+    "Yasutora Sado",
+    "Uryu Ishida",
+    "Ichigo Kurosaki"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-086"
+   ]
+  },
+  {
+   "question": "Whom is Chad protecting when he first unleashes the Right Arm of the Giant?",
+   "options": [
+    "Yuzu Kurosaki",
+    "Isshin Kurosaki",
+    "Ichigo Kurosaki",
+    "Karin Kurosaki"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-087"
+   ]
+  },
+  {
+   "question": "In the park, whom is the hollow Hexapodus going after while Ichigo and Rukia walk by?",
+   "options": [
+    "A dog",
+    "A boy",
+    "An elderly woman",
+    "A bird"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-089"
+   ]
+  },
+  {
+   "question": "Which hollow shows up because of the contest between Uryu and Ichigo over who can slay the most hollows?",
+   "options": [
+    "Metastacia",
+    "Menos Grande",
+    "Fishbone D",
+    "Grand Fisher"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-091"
+   ]
+  },
+  {
+   "question": "Which artificial hollow, created by Sosuke Aizen, caused the death of Kaien Shiba?",
+   "options": [
+    "Menos Grande",
+    "Grand Fisher",
+    "Bulbous G",
+    "Metastacia"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-094"
+   ]
+  },
+  {
+   "question": "Which lower-class hollow has evaded Soul Reapers for fifty years, uses a lure to attract strong spirit energy and killed Ichigo's mother?",
+   "options": [
+    "Grand Fisher",
+    "Fishbone D",
+    "Acidwire",
+    "Menos Grande"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-021"
+   ]
+  },
+  {
+   "question": "Which name belongs to the woman who raised Ichigo, lost to a hollow?",
+   "options": [
+    "Yuzu",
+    "Tatsuki",
+    "Masaki",
+    "Karin"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-100"
+   ]
+  }
+ ]
+}

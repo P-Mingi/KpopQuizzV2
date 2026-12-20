@@ -1,0 +1,15 @@
+{
+ "group_slug": "ghost-in-the-shell",
+ "source_count": 60,
+ "used": 58,
+ "dropped": [
+  {
+   "id": "ghost-in-the-shell-020",
+   "reason": "crude pickup-line question, not suitable"
+  },
+  {
+   "id": "ghost-in-the-shell-047",
+   "reason": "answer options overlap and are ambiguous (dies vs kills himself)"
+  }
+ ]
+}

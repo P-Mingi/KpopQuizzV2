@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "cowboy-bebop",
+ "title": "Cowboy Bebop: Faye, Freezers and Bounty TV",
+ "slug": "cowboy-bebop-faye-freezers-and-bounty-tv",
+ "description": "Questions on Faye Valentine's past, her aliases and the people who sell bounties to the crew. Mild spoilers from the middle of the series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Faye is meant to collect something from a player while she works the casino. What is it?",
+   "options": [
+    "A chip",
+    "Cash",
+    "A coin",
+    "A gun"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-003"
+   ]
+  },
+  {
+   "question": "In which city did Faye live before being put into cryosleep?",
+   "options": [
+    "Tokyo",
+    "Hong Kong",
+    "Shanghai",
+    "Singapore"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-027"
+   ]
+  },
+  {
+   "question": "Faye's accident has a name in the show's history. What is it?",
+   "options": [
+    "The Mars Crash",
+    "The Syndicate Tragedy",
+    "The Gate Incident",
+    "The Earth Eclipse"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-034"
+   ]
+  },
+  {
+   "question": "What happened to Faye right after her accident?",
+   "options": [
+    "She was badly disfigured",
+    "She was placed in cryogenic sleep",
+    "She sued and became rich",
+    "She joined the Bebop crew"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-035"
+   ]
+  },
+  {
+   "question": "What was the original price of the operation that kept Faye in cryogenic storage?",
+   "options": [
+    "30,000,000 woolong",
+    "54,000,000 woolong",
+    "154,000,000 woolong",
+    "308,500,000 woolong"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-048"
+   ]
+  },
+  {
+   "question": "Which of these was NOT an alias used by Faye?",
+   "options": [
+    "Romani",
+    "Poker Alice",
+    "Queen of Hearts",
+    "Red"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-040"
+   ]
+  },
+  {
+   "question": "The tape in Speak Like a Child shows which character in childhood?",
+   "options": [
+    "Jet",
+    "Spike",
+    "Faye",
+    "Ed"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-041"
+   ]
+  },
+  {
+   "question": "Which duo presents available bounties on a TV show?",
+   "options": [
+    "Miles and Tetsuya",
+    "Punch and Judy",
+    "Charley and Dizzie",
+    "Babe and Ruth"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-019"
+   ]
+  },
+  {
+   "question": "Three Old Men turn up in several episodes. Which name is NOT one of them?",
+   "options": [
+    "Miguel",
+    "Antonio",
+    "Jobim",
+    "Carlos"
+   ],
+   "correct": 0,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-014"
+   ]
+  },
+  {
+   "question": "Which three things does Spike dislike most?",
+   "options": [
+    "Murderers, kids and spaghetti",
+    "Kids, thieves and women with attitude",
+    "Women with attitude, thieves and cigarettes",
+    "Kids, animals and women with attitude"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-042"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "one-piece",
+ "title": "Treasure, Titles and Later Voyages: Deeper Cuts",
+ "slug": "one-piece-treasure-titles-and-later-voyages-deeper-cuts",
+ "description": "A mix of harder questions about the legendary treasure, famous ranks and the story's creator.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Zoro owns several swords. Who owned the Sandai Kitetsu before him?",
+   "options": [
+    "Koshiro",
+    "Yosaku",
+    "T-Bone",
+    "Ippon-Matsu"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-037"
+   ]
+  },
+  {
+   "question": "Doflamingo's family has four elite officers codenamed Trebol, Diamante, Pica and Corazon. Who held the Corazon title first?",
+   "options": [
+    "Vergo",
+    "Trafalgar Law",
+    "Donquixote Rosinante",
+    "Caesar Clown"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-049"
+   ]
+  },
+  {
+   "question": "Sabo, Luffy's other sworn brother, serves in the Revolutionary Army. What is his rank?",
+   "options": [
+    "Lieutenant Commander",
+    "Chief of Staff",
+    "Chief Petty Officer",
+    "Commander"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-050"
+   ]
+  },
+  {
+   "question": "After the two-year time skip, who serves as Chief Warden of Impel Down?",
+   "options": [
+    "Hannyabal",
+    "Sadi",
+    "Magellan",
+    "Domino"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-051"
+   ]
+  },
+  {
+   "question": "Who confirmed that the legendary treasure truly exists?",
+   "options": [
+    "Fleet Admiral Sengoku",
+    "Pirate King Gol D. Roger",
+    "Silvers Rayleigh",
+    "Edward Newgate, known as Whitebeard"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-115"
+   ]
+  },
+  {
+   "question": "What does becoming Pirate King stand for in the eyes of the Straw Hats' captain?",
+   "options": [
+    "Adventure",
+    "A promise",
+    "Freedom",
+    "Friendship"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-117"
+   ]
+  },
+  {
+   "question": "Which artist created the One Piece manga?",
+   "options": [
+    "Masashi Kishimoto",
+    "Eiichiro Oda",
+    "Yoshihiro Togashi",
+    "Hayao Miyazaki"
+   ],
+   "correct": 1,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-113"
+   ]
+  },
+  {
+   "question": "What color is Chopper's nose?",
+   "options": [
+    "Blue",
+    "Black",
+    "Red",
+    "Gray"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-116"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Kurama's Roses and the Fox Within",
+ "slug": "yu-yu-hakusho-kurama-roses-and-the-fox-within",
+ "description": "Kurama's thieving past, his plant-based attacks and his key fights in the Dark Tournament and the tunnel saga. Includes spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of the four main fighters is a demon thief living inside a human body?",
+   "options": [
+    "Hiei",
+    "Kuwabara",
+    "Kurama",
+    "Yusuke"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-028"
+   ]
+  },
+  {
+   "question": "Kurama's best-known weapon is a thorned plant used like a lash. What is the attack called?",
+   "options": [
+    "Petal Whip",
+    "Rosse Whip",
+    "Rose Whip",
+    "Vine Lash"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-033"
+   ]
+  },
+  {
+   "question": "Kurama transforms into his white fox form for the first time during a fight. Who is his opponent?",
+   "options": [
+    "Touya",
+    "Karasu",
+    "Genbu",
+    "Ura Urishima"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-074"
+   ]
+  },
+  {
+   "question": "Kurama steals three artifacts together with Hiei and Gouki. Which one does Kurama keep for himself?",
+   "options": [
+    "The Shadow Sword",
+    "The Forlorn Hope",
+    "All three of them",
+    "The Orb of Baast"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-048"
+   ]
+  },
+  {
+   "question": "Who is the first fighter Kurama has to face in the Dark Tournament?",
+   "options": [
+    "Roto",
+    "Toya",
+    "Gama",
+    "Rinku"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-047"
+   ]
+  },
+  {
+   "question": "Team Masho fields several fighters. Counting them up, Kurama wins against how many of its members?",
+   "options": [
+    "None",
+    "Three",
+    "One",
+    "Two"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-049"
+   ]
+  },
+  {
+   "question": "Soon after the group hears how far the tunnel to Demon World has progressed, Kurama vanishes for a day. Where does he go?",
+   "options": [
+    "Spirit World",
+    "Demon World",
+    "The cave of Demon's Door",
+    "Genkai's temple"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-050"
+   ]
+  },
+  {
+   "question": "The seven psychics help create the tunnel and slow the heroes down. Which pair of them does Kurama beat?",
+   "options": [
+    "Sniper and Game Master",
+    "Doctor and Sea Man",
+    "Gourmet and Doctor",
+    "Game Master and Gourmet"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-051"
+   ]
+  },
+  {
+   "question": "Kurama and Kaitou play the alphabet taboo game. How does Kurama come out on top?",
+   "options": [
+    "He cheats and steals the win",
+    "He makes Kaitou burst into laughter",
+    "He stays silent throughout",
+    "He uses plants to distract Kaitou"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-085"
+   ]
+  }
+ ]
+}

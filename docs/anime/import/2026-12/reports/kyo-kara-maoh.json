@@ -1,0 +1,15 @@
+{
+ "group_slug": "kyo-kara-maoh",
+ "source_count": 20,
+ "used": 18,
+ "dropped": [
+  {
+   "id": "kyo-kara-maoh-009",
+   "reason": "conflicts with kyo-kara-maoh-012 about the identity of the Great One"
+  },
+  {
+   "id": "kyo-kara-maoh-015",
+   "reason": "duplicate of kyo-kara-maoh-002"
+  }
+ ]
+}

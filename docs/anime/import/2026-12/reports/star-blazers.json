@@ -1,0 +1,31 @@
+{
+ "group_slug": "star-blazers",
+ "source_count": 49,
+ "used": 43,
+ "dropped": [
+  {
+   "id": "star-blazers-041",
+   "reason": "duplicate of star-blazers-001"
+  },
+  {
+   "id": "star-blazers-042",
+   "reason": "duplicate of star-blazers-003"
+  },
+  {
+   "id": "star-blazers-043",
+   "reason": "duplicate of star-blazers-011"
+  },
+  {
+   "id": "star-blazers-044",
+   "reason": "duplicate of star-blazers-015"
+  },
+  {
+   "id": "star-blazers-045",
+   "reason": "duplicate of star-blazers-005"
+  },
+  {
+   "id": "star-blazers-047",
+   "reason": "duplicate of star-blazers-017"
+  }
+ ]
+}

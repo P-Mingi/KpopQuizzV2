@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Rivals, Eccentrics and Surprise Twists",
+ "slug": "ouran-high-school-host-club-rivals-eccentrics-and-twists",
+ "description": "Renge, Nekozawa, the Zuka Club and other side characters, plus a look at the anime's final moments. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Renge usually makes a flashy entrance. How does she do it?",
+   "options": [
+    "She descends from a helicopter on a ladder",
+    "She rises from the basement on a motorized spinning platform",
+    "She leaps onto a table and shouts",
+    "She slams the doors open"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-025"
+   ]
+  },
+  {
+   "question": "In the final episode Tamaki nearly leaves for France with Eclair. Which character manages to bring him back?",
+   "options": [
+    "Honey",
+    "Hikaru",
+    "Kaoru",
+    "Haruhi"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-040"
+   ]
+  },
+  {
+   "question": "What hair color does Umehito Nekozawa have under his usual look?",
+   "options": [
+    "Black",
+    "Blue",
+    "Brown",
+    "Blond"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-067"
+   ]
+  },
+  {
+   "question": "Who leads the Zuka Club at Lobelia Academy?",
+   "options": [
+    "Kanako Kasugazaki",
+    "Benio Amakusa",
+    "Ritsu Kasanoda",
+    "Renge Houshakuji"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-069"
+   ]
+  },
+  {
+   "question": "Nekozawa adores an animal that frightens his sister. Which animal?",
+   "options": [
+    "Panthers",
+    "Dogs",
+    "Cats",
+    "Wolves"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-071"
+   ]
+  },
+  {
+   "question": "After a meal at Kyoya's home, Haruhi never wants to eat a certain seafood again. Which one?",
+   "options": [
+    "Lobster",
+    "Salmon",
+    "Crab",
+    "Sushi"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-073"
+   ]
+  },
+  {
+   "question": "Among these characters, who appears only in the anime and not in the manga?",
+   "options": [
+    "Ranka",
+    "Kasanoda",
+    "Nekozawa",
+    "Eclair Tonnerre"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-074"
+   ]
+  },
+  {
+   "question": "Which pair of hosts has to compete over Haruhi's hand in marriage?",
+   "options": [
+    "Kyoya and Tamaki",
+    "Tamaki and Kasanoda",
+    "Honey and Tamaki",
+    "Kyoya and Mori"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-075"
+   ]
+  }
+ ]
+}

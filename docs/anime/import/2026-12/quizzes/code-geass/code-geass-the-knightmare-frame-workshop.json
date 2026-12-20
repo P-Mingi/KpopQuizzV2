@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass: The Knightmare Frame Workshop",
+ "slug": "code-geass-the-knightmare-frame-workshop",
+ "description": "Test your hardware knowledge: generations, inventors, weapons and the machines that power the war. Contains spoilers for late designs.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Honorary Britannian Suzaku Kururugi pilots which experimental Knightmare frame?",
+   "options": [
+    "Guren",
+    "Vincent",
+    "Tristan",
+    "Lancelot"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-052"
+   ]
+  },
+  {
+   "question": "Which of these is NOT a weapon used by some version of the Lancelot?",
+   "options": [
+    "F.L.E.I.J.A.",
+    "Six-tube missile shield",
+    "Revolving Blade Sword",
+    "VARIS rifle"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-061"
+   ]
+  },
+  {
+   "question": "Which revolutionary weapon appeared first on the Gawain?",
+   "options": [
+    "Hadron Cannon",
+    "Slash Harken",
+    "Maser Vibration Sword",
+    "Zero Beam"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-063"
+   ]
+  },
+  {
+   "question": "Rakshata Chawla's inventions include all of these except one. Which?",
+   "options": [
+    "Guren",
+    "Air Glide System",
+    "Gefjun Disturber",
+    "Needle Blazer"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-064"
+   ]
+  },
+  {
+   "question": "Which of these Knightmares is classed as sixth generation?",
+   "options": [
+    "Lancelot",
+    "Gawain",
+    "Guren MKII",
+    "Vincent"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-066"
+   ]
+  },
+  {
+   "question": "The Ganymede belongs to which generation of Knightmare frames?",
+   "options": [
+    "7th generation",
+    "3rd generation",
+    "2nd generation",
+    "8th generation"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-068"
+   ]
+  },
+  {
+   "question": "Which character invented the dreaded F.L.E.I.J.A. bomb?",
+   "options": [
+    "Rakshata Chawla",
+    "V.V.",
+    "Nina Einstein",
+    "Lloyd Asplund"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-043"
+   ]
+  },
+  {
+   "question": "Schneizel commands an airborne fortress holding every F.L.E.I.J.A. in the world. What is its name?",
+   "options": [
+    "Xanadu",
+    "Labyrinth",
+    "Atlantis",
+    "Damocles"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-047"
+   ]
+  }
+ ]
+}

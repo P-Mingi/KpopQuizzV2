@@ -1,0 +1,39 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "ghost-in-the-shell",
+    "name": "Ghost in the Shell",
+    "site": "anime",
+    "display_color": "#0F766E",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "franchise",
+    "title_en": "Ghost in the Shell",
+    "title_native": "攻殻機動隊",
+    "aliases": [
+      "GITS",
+      "Stand Alone Complex"
+    ],
+    "studios": [
+      {
+        "name": "Production I.G"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Masamune Shirow",
+        "role": "story_art"
+      }
+    ],
+    "publisher": "Kodansha",
+    "anime_start_year": 1995,
+    "manga_start_year": 1989,
+    "status": "finished",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

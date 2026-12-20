@@ -1,0 +1,63 @@
+{
+ "group_slug": "evangelion",
+ "source_count": 101,
+ "used": 87,
+ "dropped": [
+  {
+   "id": "evangelion-004",
+   "reason": "unclear which moment is meant, answer uncertain"
+  },
+  {
+   "id": "evangelion-011",
+   "reason": "answer uncertain"
+  },
+  {
+   "id": "evangelion-015",
+   "reason": "answer doubtful, cannot correct"
+  },
+  {
+   "id": "evangelion-018",
+   "reason": "duplicate of evangelion-056"
+  },
+  {
+   "id": "evangelion-045",
+   "reason": "answer doubtful, cannot correct"
+  },
+  {
+   "id": "evangelion-050",
+   "reason": "opinion-like and unclear"
+  },
+  {
+   "id": "evangelion-052",
+   "reason": "answer doubtful, cannot correct"
+  },
+  {
+   "id": "evangelion-064",
+   "reason": "opinion-like fan interpretation"
+  },
+  {
+   "id": "evangelion-073",
+   "reason": "answer unclear"
+  },
+  {
+   "id": "evangelion-078",
+   "reason": "answer doubtful and crude wording"
+  },
+  {
+   "id": "evangelion-080",
+   "reason": "answer doubtful, cannot correct"
+  },
+  {
+   "id": "evangelion-090",
+   "reason": "muddled question"
+  },
+  {
+   "id": "evangelion-091",
+   "reason": "ambiguous answer"
+  },
+  {
+   "id": "evangelion-097",
+   "reason": "near duplicate of evangelion-096"
+  }
+ ]
+}

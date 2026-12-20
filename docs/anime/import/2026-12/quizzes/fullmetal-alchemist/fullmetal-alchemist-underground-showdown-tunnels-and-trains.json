@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Underground Showdown: Tunnels and Trains",
+ "slug": "fullmetal-alchemist-underground-showdown-tunnels-and-trains",
+ "description": "Questions about the tense run-up to the Promised Day, from a wrecked train to the dark passages under Central. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What sets off the return of Greed's memories even though his soul was purged?",
+   "options": [
+    "Drinking a cup of coffee",
+    "Using a favorite phrase",
+    "Killing an old friend",
+    "Hearing a certain chime"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-033"
+   ]
+  },
+  {
+   "question": "Which season hosts the solar eclipse of the Promised Day?",
+   "options": [
+    "Spring",
+    "Autumn",
+    "Winter",
+    "Summer"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-034"
+   ]
+  },
+  {
+   "question": "Where is King Bradley's train wrecked on its way to Central?",
+   "options": [
+    "In a tunnel",
+    "At the station",
+    "In an Ishvalan camp",
+    "Above a ravine"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-035"
+   ]
+  },
+  {
+   "question": "How does Ed keep Pride from attacking?",
+   "options": [
+    "By starting an avalanche",
+    "By causing a blackout",
+    "By stirring up a tornado",
+    "By triggering an earthquake"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-036"
+   ]
+  },
+  {
+   "question": "Which homunculus does Pride swallow to try to turn the fight around?",
+   "options": [
+    "Greed",
+    "Gluttony",
+    "Envy",
+    "Sloth"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-037"
+   ]
+  },
+  {
+   "question": "Who stays trapped with Pride so everyone else can get away?",
+   "options": [
+    "Ling",
+    "Van Hohenheim",
+    "Edward",
+    "Alphonse"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-038"
+   ]
+  },
+  {
+   "question": "What route does Ed suggest for his team to reach the tunnels under Central?",
+   "options": [
+    "Through the Third Laboratory",
+    "Through the sewers",
+    "Along a new alchemy-made tunnel",
+    "Down the tunnel built around Amestris"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-039"
+   ]
+  },
+  {
+   "question": "After the hospital stay, what lasting injury does Havoc seem to have?",
+   "options": [
+    "Coma",
+    "Infection",
+    "Paralysis",
+    "Memory loss"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-040"
+   ]
+  },
+  {
+   "question": "How does Lan Fan shake Wrath off her and Ling's trail?",
+   "options": [
+    "By jumping from a bridge",
+    "By covering them in garbage",
+    "By hiding underground",
+    "By cutting off her own arm"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-042"
+   ]
+  },
+  {
+   "question": "Which of these characters is not swallowed by Gluttony?",
+   "options": [
+    "Edward",
+    "Alphonse",
+    "Envy",
+    "Ling"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-043"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Cast Call: Characters and Roles from Across Anime",
+ "slug": "mix-cast-call-characters-and-roles-from-across-anime",
+ "description": "Ten medium questions about who plays which part in Haikyu!!, Sailor Moon, Shirobako, Gintama and other series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these players does NOT belong to the Karasuno volleyball club in Haikyu!!?",
+   "options": [
+    "Hisashi Kinoshita",
+    "Tadashi Yamaguchi",
+    "Kazuhito Narita",
+    "Shigeru Yahaba"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-050"
+   ]
+  },
+  {
+   "question": "What is the everyday name of Sailor Jupiter in Sailor Moon?",
+   "options": [
+    "Minako Aino",
+    "Rei Hino",
+    "Makoto Kino",
+    "Ami Mizuno"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-057"
+   ]
+  },
+  {
+   "question": "What is the little brother of Madoka called in Puella Magi Madoka Magica?",
+   "options": [
+    "Minato",
+    "Tatsuya",
+    "Montoya",
+    "Tomohisa"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-059"
+   ]
+  },
+  {
+   "question": "Land of the Lustrous follows a young gem eager to be useful. Which gem is it?",
+   "options": [
+    "Phosphophyllite",
+    "Padparadscha",
+    "Watermelon Tourmaline",
+    "Cinnabar"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-061"
+   ]
+  },
+  {
+   "question": "Which alias does Shiny Chariot use at Luna Nova Academy in Little Witch Academia?",
+   "options": [
+    "Croix Meridies",
+    "Anne Finnelan",
+    "Miranda Holbrook",
+    "Ursula Callistis"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-067"
+   ]
+  },
+  {
+   "question": "Which class does Korosensei teach in Assassination Classroom?",
+   "options": [
+    "Class 3-A",
+    "Class 3-B",
+    "Class 3-E",
+    "Class 3-D"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-069"
+   ]
+  },
+  {
+   "question": "In Shirobako, Aoi Miyamori works as production manager on which anime within the story?",
+   "options": [
+    "Angel Beats!",
+    "The Third Aerial Girls Squad",
+    "Exodus!",
+    "Andes Chucky"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-072"
+   ]
+  },
+  {
+   "question": "In Humanity Has Declined, the heroine acts as a go-between for humankind and which beings?",
+   "options": [
+    "Fairies",
+    "Robots",
+    "Animals",
+    "Elves"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-083"
+   ]
+  },
+  {
+   "question": "Gintama keeps joking that Shinpachi is really just which accessory?",
+   "options": [
+    "Underwear",
+    "A T-shirt",
+    "A nose ring",
+    "Glasses"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-086"
+   ]
+  },
+  {
+   "question": "What is Shana's famous title in Shakugan no Shana?",
+   "options": [
+    "Flame-Haired Burning-Eyed Sentinel",
+    "Crimson-Haired Burning-Eyed Hunter",
+    "Flame-Haired Burning-Eyed Hunter",
+    "Flame-Haired Golden-Eyed Hunter"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-087"
+   ]
+  }
+ ]
+}

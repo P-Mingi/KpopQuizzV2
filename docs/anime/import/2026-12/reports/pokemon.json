@@ -1,0 +1,15 @@
+{
+ "group_slug": "pokemon",
+ "source_count": 9,
+ "used": 7,
+ "dropped": [
+  {
+   "id": "pokemon-005",
+   "reason": "claim about why episode 35 was banned is unreliable and cannot be corrected with certainty"
+  },
+  {
+   "id": "pokemon-008",
+   "reason": "which legendary Ash first defeated is disputed and cannot be corrected with certainty"
+  }
+ ]
+}

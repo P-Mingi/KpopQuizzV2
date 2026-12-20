@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "one-piece",
+ "title": "Devil Fruits, Haki and Hidden Powers",
+ "slug": "one-piece-devil-fruits-haki-and-hidden-powers",
+ "description": "Powers and abilities across the story: fruit types, who holds which fruit, and the forms of Haki and Gear techniques.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these is not an actual type of Haki?",
+   "options": [
+    "Kamishoku (divinity)",
+    "Kenbunshoku (observation)",
+    "Haoshoku (conqueror's)",
+    "Busoshoku (armament)"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 28,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-001"
+   ]
+  },
+  {
+   "question": "Who is the only character shown to have eaten an Ancient Zoan Devil Fruit?",
+   "options": [
+    "Marco",
+    "Capone Bege",
+    "Oars",
+    "Drake"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-002"
+   ]
+  },
+  {
+   "question": "Which of these characters has not eaten a Paramecia Devil Fruit?",
+   "options": [
+    "Whitebeard",
+    "Blackbeard",
+    "Marco",
+    "Capone Bege"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-010"
+   ]
+  },
+  {
+   "question": "Sanji shows interest in exactly one Devil Fruit. Which one?",
+   "options": [
+    "The Mera Mera no Mi, fire",
+    "The Suke Suke no Mi, invisibility",
+    "The Horu Horu no Mi, hormones",
+    "The Mero Mero no Mi, love"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-040"
+   ]
+  },
+  {
+   "question": "What is the name of the Devil Fruit eaten by Basil Hawkins?",
+   "options": [
+    "The Straw-Straw Fruit",
+    "The Magic-Magic Fruit",
+    "The Doll-Doll Fruit",
+    "The Voodoo-Voodoo Fruit"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 28,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-057"
+   ]
+  },
+  {
+   "question": "Luffy's Gear Fourth comes in several forms. Which of these is not one of them?",
+   "options": [
+    "Tankman",
+    "Boundman",
+    "Snakeman",
+    "Speedman"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-058"
+   ]
+  },
+  {
+   "question": "What are the artificial Devil Fruits created by Caesar Clown called?",
+   "options": [
+    "LAUGH",
+    "SAD",
+    "SMILE",
+    "ZOAN"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 35,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-060"
+   ]
+  },
+  {
+   "question": "Which Devil Fruit gave Luffy his stretchy body?",
+   "options": [
+    "The Wax Fruit",
+    "The Gum-Gum Fruit",
+    "The Lava Fruit",
+    "The Invisibility Fruit"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-101"
+   ]
+  },
+  {
+   "question": "Which Devil Fruit does Bartholomew Kuma possess?",
+   "options": [
+    "The Paw-Paw Fruit",
+    "The Lava Fruit",
+    "The Invisibility Fruit",
+    "The Sand Fruit"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 28,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-109"
+   ]
+  },
+  {
+   "question": "Trafalgar Law's crew includes three of these names. Which one never sailed with it?",
+   "options": [
+    "Jean Bart",
+    "Shachi",
+    "Penguin",
+    "Killer"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 39,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-003"
+   ]
+  }
+ ]
+}

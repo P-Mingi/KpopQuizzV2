@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "bleach",
+ "title": "Bleach Blades and Bearers: Who Wields What",
+ "slug": "bleach-blades-and-bearers-who-wields-what",
+ "description": "Match zanpakuto to their owners and recall a few facts about the Gotei 13. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which zanpakuto belongs to Kisuke Urahara, the man in the hat and clogs?",
+   "options": [
+    "Zabimaru",
+    "Sode no Shirayuki",
+    "Benihime",
+    "Senbonzakura"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-064"
+   ]
+  },
+  {
+   "question": "Who wields the zanpakuto Hyorinmaru?",
+   "options": [
+    "Captain Toshiro Hitsugaya",
+    "Captain Sajin Komamura",
+    "Captain Gin Ichimaru",
+    "Captain Kaname Tosen"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-071"
+   ]
+  },
+  {
+   "question": "Who is the owner of Suzumebachi?",
+   "options": [
+    "Yoruichi Shihoin",
+    "Rangiku Matsumoto",
+    "Marechiyo Omaeda",
+    "Soi Fon"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-079"
+   ]
+  },
+  {
+   "question": "Whose zanpakuto is Ashisogi Jizo?",
+   "options": [
+    "Nemu Kurotsuchi",
+    "Mayuri Kurotsuchi",
+    "Gin Ichimaru",
+    "Isane Kotetsu"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-080"
+   ]
+  },
+  {
+   "question": "Whose released zanpakuto takes the shape of twin fishing spears?",
+   "options": [
+    "Kaien Shiba",
+    "Jushiro Ukitake",
+    "Shunsui Kyoraku",
+    "Nanao Ise"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-082"
+   ]
+  },
+  {
+   "question": "In its shikai, what shape does Kaien Shiba's zanpakuto take?",
+   "options": [
+    "A war hammer",
+    "A longbow",
+    "A scythe",
+    "A trident"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-099"
+   ]
+  },
+  {
+   "question": "What rank does Ikkaku Madarame hold in Squad 11?",
+   "options": [
+    "Third seat",
+    "Vice captain",
+    "Fifth seat",
+    "Captain"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-095"
+   ]
+  },
+  {
+   "question": "What is Yoruichi's family name?",
+   "options": [
+    "Shiba",
+    "Kuchiki",
+    "Shihoin",
+    "Kasumioji"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-096"
+   ]
+  },
+  {
+   "question": "Which captain defeated the fifth Espada?",
+   "options": [
+    "Ichigo Kurosaki",
+    "Sosuke Aizen",
+    "Byakuya Kuchiki",
+    "Kenpachi Zaraki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-104"
+   ]
+  }
+ ]
+}

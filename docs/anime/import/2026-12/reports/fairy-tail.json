@@ -1,0 +1,27 @@
+{
+ "group_slug": "fairy-tail",
+ "source_count": 40,
+ "used": 35,
+ "dropped": [
+  {
+   "id": "fairy-tail-011",
+   "reason": "ambiguous, changes over time"
+  },
+  {
+   "id": "fairy-tail-013",
+   "reason": "opinion-like and unsure"
+  },
+  {
+   "id": "fairy-tail-038",
+   "reason": "answer doubtful, Cait Shelter is a real guild"
+  },
+  {
+   "id": "fairy-tail-039",
+   "reason": "unsure of the answer"
+  },
+  {
+   "id": "fairy-tail-040",
+   "reason": "trivia that was never stated"
+  }
+ ]
+}

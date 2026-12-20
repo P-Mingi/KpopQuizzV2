@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Z: The Saiyan Invasion Begins",
+ "slug": "dragon-ball-z-the-saiyan-invasion-begins",
+ "description": "Eleven questions on the first Dragon Ball Z story, from Raditz's landing to the clash with Vegeta and Nappa. Contains spoilers for who falls in these battles.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which name did Goku carry as a Saiyan at birth?",
+   "options": [
+    "Kakarot",
+    "Turles",
+    "Nappa",
+    "Zarbon"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-056"
+   ]
+  },
+  {
+   "question": "What is the family tie between Raditz and Goku?",
+   "options": [
+    "Cousins",
+    "Father and son",
+    "Brothers",
+    "No relation"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-057"
+   ]
+  },
+  {
+   "question": "Which hero deals Raditz's deathblow, and with which technique?",
+   "options": [
+    "Piccolo with the Special Beam Cannon",
+    "Krillin using a Destructo Disc",
+    "Goku firing a Kamehameha",
+    "Gohan with a Kamehameha"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-058"
+   ]
+  },
+  {
+   "question": "Who does Goku train under on the road to the fight with Vegeta and Nappa?",
+   "options": [
+    "Master Roshi",
+    "Kami",
+    "The Supreme Kai",
+    "King Kai"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-059"
+   ]
+  },
+  {
+   "question": "The defenders of Earth fall one after another. Which list gives the exact order of their deaths?",
+   "options": [
+    "Chiaotzu, Tien, Yamcha, Krillin",
+    "Yamcha, Chiaotzu, Tien, Piccolo",
+    "Piccolo, Tien, Krillin, Yamcha",
+    "Yamcha, Tien, Gohan, Piccolo"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-060"
+   ]
+  },
+  {
+   "question": "Nappa personally kills only one Z Fighter, if you are technical about it. Who is that?",
+   "options": [
+    "Tien",
+    "Piccolo",
+    "Chiaotzu",
+    "Yamcha"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-061"
+   ]
+  },
+  {
+   "question": "Which character finishes Nappa off?",
+   "options": [
+    "Krillin",
+    "Gohan",
+    "Goku",
+    "Vegeta"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-062"
+   ]
+  },
+  {
+   "question": "Which Vegeta attack goes head to head with Goku's Kamehameha?",
+   "options": [
+    "Final Flash",
+    "Big Bang Attack",
+    "Galick Gun",
+    "Special Beam Cannon"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-063"
+   ]
+  },
+  {
+   "question": "Which character cuts the tail off the giant ape Vegeta, reversing the transformation?",
+   "options": [
+    "Krillin",
+    "Gohan",
+    "Yajirobe",
+    "Goku"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-064"
+   ]
+  },
+  {
+   "question": "How does Vegeta describe himself when he talks about his royal rank?",
+   "options": [
+    "The King of Saiyans",
+    "The Prince of Saiyans",
+    "The Emperor of Saiyans",
+    "The Legendary Super Saiyan"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-065"
+   ]
+  },
+  {
+   "question": "Which person appears on screen first in the episode where Raditz arrives?",
+   "options": [
+    "Gohan",
+    "Piccolo",
+    "Raditz",
+    "A farmer"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 10,
+    "scope": "anime"
+   },
+   "src": [
+    "dragon-ball-025"
+   ]
+  }
+ ]
+}

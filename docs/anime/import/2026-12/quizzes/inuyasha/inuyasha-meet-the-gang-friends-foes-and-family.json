@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Meet the Gang: Friends, Foes and Family",
+ "slug": "inuyasha-meet-the-gang-friends-foes-and-family",
+ "description": "Eleven questions on the main faces of the series, from Kagome's family to Inuyasha's brother and his wolf-demon rival.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which character is the male lead of the series?",
+   "options": [
+    "Miroku",
+    "Shippo",
+    "Sesshomaru",
+    "Inuyasha"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-056"
+   ]
+  },
+  {
+   "question": "Which character is Inuyasha's older half-brother?",
+   "options": [
+    "Sesshomaru",
+    "Naraku",
+    "Souta",
+    "Miroku"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-057"
+   ]
+  },
+  {
+   "question": "Which wolf demon is Inuyasha's rival for Kagome's attention?",
+   "options": [
+    "Shippo",
+    "Miroku",
+    "Koga",
+    "Kagome"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-019"
+   ]
+  },
+  {
+   "question": "Which character is the little sister of the priestess Kikyo?",
+   "options": [
+    "Kagome",
+    "Kaede",
+    "Sango",
+    "Yura"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-038"
+   ]
+  },
+  {
+   "question": "What is the name of Kagome's younger brother?",
+   "options": [
+    "Sota",
+    "Jiji",
+    "Kanos",
+    "Miklo"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-034"
+   ]
+  },
+  {
+   "question": "Which little girl follows Sesshomaru on his travels?",
+   "options": [
+    "Mali",
+    "Rye",
+    "Rin",
+    "Sango"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-035"
+   ]
+  },
+  {
+   "question": "What kind of demon was the father of both Inuyasha and Sesshomaru?",
+   "options": [
+    "A bat demon",
+    "A wolf demon",
+    "A fox demon",
+    "A dog demon"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-101"
+   ]
+  },
+  {
+   "question": "Which weapon does Kagome rely on in a fight?",
+   "options": [
+    "A bow and arrows",
+    "A sword",
+    "An ax",
+    "Karate moves"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-032"
+   ]
+  },
+  {
+   "question": "Which of these characters is able to fire sacred arrows?",
+   "options": [
+    "Naraku",
+    "Sango",
+    "Kagome",
+    "Inuyasha"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-061"
+   ]
+  },
+  {
+   "question": "Which character goes by the title of Wind Sorceress?",
+   "options": [
+    "Rin",
+    "Kagura",
+    "Kanna",
+    "Kagome"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-020"
+   ]
+  },
+  {
+   "question": "Which enemy does Inuyasha hate more than any other?",
+   "options": [
+    "Sesshomaru",
+    "Kouga",
+    "Naraku",
+    "Kagura"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-059"
+   ]
+  }
+ ]
+}

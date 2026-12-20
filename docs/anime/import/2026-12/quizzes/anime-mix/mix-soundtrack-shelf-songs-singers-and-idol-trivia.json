@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_52",
+ "group_slug": "anime-mix",
+ "title": "Soundtrack Shelf: Songs, Singers and Idol Facts",
+ "slug": "mix-soundtrack-shelf-songs-singers-and-idol-trivia",
+ "description": "Ten questions about theme songs, bands and idol-themed anime, plus a few facts about virtual singer Hatsune Miku.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which song serves as the opening theme of Neon Genesis Evangelion?",
+   "options": [
+    "God Knows",
+    "Tank!",
+    "Unravel",
+    "A Cruel Angel's Thesis"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-039"
+   ]
+  },
+  {
+   "question": "Which track is Ryuko Matoi's signature theme in Kill la Kill?",
+   "options": [
+    "Till I Die",
+    "Don't Lose Your Way",
+    "Before My Body Is Dry",
+    "Suck Your Blood"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-048"
+   ]
+  },
+  {
+   "question": "The band put together to perform the music of Guilty Crown goes by what name?",
+   "options": [
+    "Garnidelia",
+    "Egoist",
+    "Goose house",
+    "Babymetal"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-074"
+   ]
+  },
+  {
+   "question": "Ergo Proxy plays its end credits over which rock song?",
+   "options": [
+    "Paranoid Android",
+    "Sadistic Summer",
+    "Bittersweet Symphony",
+    "Mad World"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-093"
+   ]
+  },
+  {
+   "question": "KANA-BOON's Silhouette is the sixteenth opening theme of which series?",
+   "options": [
+    "Naruto",
+    "One Piece",
+    "Gurren Lagann",
+    "Naruto: Shippuden"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-121"
+   ]
+  },
+  {
+   "question": "Which song plays as Kanon and her friends escape from prison in Jewelpet Sunshine?",
+   "options": [
+    "Born to Be Wild",
+    "Eye of the Tiger",
+    "I Don't Want to Miss a Thing",
+    "Ruby Ring"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-118"
+   ]
+  },
+  {
+   "question": "Which pizza chain sponsored the virtual singer Hatsune Miku in 2013?",
+   "options": [
+    "Sbarro",
+    "Domino's",
+    "Pizza Hut",
+    "Papa John's"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-008"
+   ]
+  },
+  {
+   "question": "What is the name of Iori's stuffed rabbit in the 2011 anime The iDOLM@STER?",
+   "options": [
+    "Charles",
+    "Bubsy",
+    "Kero",
+    "Usagi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-068"
+   ]
+  },
+  {
+   "question": "Which fake name does Kotori Minami use while working as a maid in Love Live! School Idol Project?",
+   "options": [
+    "Aqours",
+    "Kuznetsov",
+    "Stanoytchev",
+    "Minalinsky"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-053"
+   ]
+  },
+  {
+   "question": "In the Super Sonico anime, which treat does the title idol love most?",
+   "options": [
+    "Potato chips",
+    "Ice cream",
+    "Macarons",
+    "Pizza"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-101"
+   ]
+  }
+ ]
+}

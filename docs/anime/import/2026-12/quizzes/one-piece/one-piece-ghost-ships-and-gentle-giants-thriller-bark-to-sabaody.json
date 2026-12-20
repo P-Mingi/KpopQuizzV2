@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "one-piece",
+ "title": "Ghost Ships and Gentle Giants: Thriller Bark to Sabaody",
+ "slug": "one-piece-ghost-ships-and-gentle-giants-thriller-bark-to-sabaody",
+ "description": "Oddities from Moria's haunted ship through the first Sabaody visit, including swords, shadows and a dangerous warning.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these is not one of Brook's nicknames?",
+   "options": [
+    "Humming swordsman",
+    "Gentleman skeleton",
+    "Dead bones",
+    "Undead poet"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-042"
+   ]
+  },
+  {
+   "question": "Counting all nine Straw Hat members, how many have eaten a Devil Fruit?",
+   "options": [
+    "Three",
+    "Five",
+    "Four",
+    "Six"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-067"
+   ]
+  },
+  {
+   "question": "Moria's zombie that took over Brook's shadow was named what?",
+   "options": [
+    "Kohza",
+    "Ryuma",
+    "Absalom",
+    "It was never named"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-081"
+   ]
+  },
+  {
+   "question": "Which of these swords has Zoro never owned or used?",
+   "options": [
+    "Katen Kyokotsu",
+    "Wado Ichimonji",
+    "Shusui",
+    "Sandai Kitetsu"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-082"
+   ]
+  },
+  {
+   "question": "Sanji once dreamed of something that was crushed during the Thriller Bark events. What was it?",
+   "options": [
+    "Eating a fruit that makes him irresistible to women",
+    "Having a body built from different animal parts",
+    "Sailing on a ship as big as Thriller Bark",
+    "Eating a Devil Fruit that makes you invisible"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-083"
+   ]
+  },
+  {
+   "question": "Luffy had a huge number of shadows inside him when he fought Oz. How many?",
+   "options": [
+    "50",
+    "99",
+    "100",
+    "200"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 26,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-108"
+   ]
+  },
+  {
+   "question": "Luffy was warned never to touch a Celestial Dragon. What finally made him punch one?",
+   "options": [
+    "One bought Caimie and wouldn't return her",
+    "One of them shot Hachi",
+    "One refused to let a wounded man see a doctor",
+    "One declared he would be Pirate King"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 28,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-084"
+   ]
+  },
+  {
+   "question": "Which pirate captain leads the Heart Pirates?",
+   "options": [
+    "Trafalgar Law",
+    "X Drake",
+    "Eustass Kid",
+    "Shanks"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 28,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-090"
+   ]
+  },
+  {
+   "question": "When Zoro unleashes his signature technique, how many swords does he use?",
+   "options": [
+    "Two",
+    "Six",
+    "Nine",
+    "Three"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-102"
+   ]
+  },
+  {
+   "question": "Chopper was an animal before he ate his Devil Fruit. Which animal?",
+   "options": [
+    "An elk",
+    "A moose",
+    "A reindeer",
+    "A raccoon"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-106"
+   ]
+  }
+ ]
+}

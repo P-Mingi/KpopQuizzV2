@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "fairy-tail",
+ "title": "Magnolia Roll Call: Mages, Magic and Guild Essentials",
+ "slug": "fairy-tail-magnolia-roll-call-mages-magic-and-guild-essentials",
+ "description": "Easy questions on the best-known Fairy Tail wizards, their nicknames, magic types and the cat companions.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which wizard goes by the nickname Salamander?",
+   "options": [
+    "Gray",
+    "Natsu",
+    "Wendy",
+    "Gajeel"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-007"
+   ]
+  },
+  {
+   "question": "The knight-like mage called Titania in the guild is which person?",
+   "options": [
+    "Erza",
+    "Mirajane",
+    "Levy",
+    "Lisanna"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-001"
+   ]
+  },
+  {
+   "question": "Who currently runs the Fairy Tail guild as its master?",
+   "options": [
+    "Mirajane",
+    "Laxus Dreyar",
+    "Loke",
+    "Makarov"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-024"
+   ]
+  },
+  {
+   "question": "Which member of the guild summons Celestial Spirits with gate keys?",
+   "options": [
+    "Cana Alberona",
+    "Gray Fullbuster",
+    "Lucy Heartfilia",
+    "Erza Scarlet"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-028"
+   ]
+  },
+  {
+   "question": "Gray Fullbuster fights with which element?",
+   "options": [
+    "Fire",
+    "Ice",
+    "Earth",
+    "Water"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-029"
+   ]
+  },
+  {
+   "question": "Erza's signature magic lets her swap armor and weapons in an instant. What is it called?",
+   "options": [
+    "Re-quip",
+    "Dark",
+    "Bend",
+    "Break"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-030"
+   ]
+  },
+  {
+   "question": "Natsu Dragneel wields which type of Dragon Slayer magic?",
+   "options": [
+    "Poison",
+    "Sky",
+    "Thunder",
+    "Fire"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-021"
+   ]
+  },
+  {
+   "question": "Which Dragon Slayer element belongs to Wendy Marvell?",
+   "options": [
+    "Fire",
+    "Thunder",
+    "Sky",
+    "Iron"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 7,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-022"
+   ]
+  },
+  {
+   "question": "Gajeel Redfox is a Dragon Slayer of which element?",
+   "options": [
+    "Poison",
+    "Iron",
+    "Sky",
+    "Thunder"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-023"
+   ]
+  },
+  {
+   "question": "The Exceed, like Happy and Carla, belong to which kind of creature?",
+   "options": [
+    "Winged cats",
+    "Winged rats",
+    "Winged dogs",
+    "Winged lions"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 9,
+    "scope": "both"
+   },
+   "src": [
+    "fairy-tail-025"
+   ]
+  }
+ ]
+}

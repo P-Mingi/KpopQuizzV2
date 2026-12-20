@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Villains and the Shishio Showdown",
+ "slug": "rurouni-kenshin-villains-and-the-shishio-showdown",
+ "description": "Drug lords, flame-wielding rebels and the fight in Kyoto. Contains spoilers for the Kyoto storyline, including how the final duel ends.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which corrupt drug trader wiped out the Oniwaban group and spared only Aoshi?",
+   "options": [
+    "Makoto Shishio",
+    "Hyottoko",
+    "Kanryu Takeda",
+    "Jin-e Udo"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-002"
+   ]
+  },
+  {
+   "question": "Which fighter finishes off Makoto Shishio?",
+   "options": [
+    "None of them, he is lost to his own body",
+    "Kenshin Himura",
+    "Sanosuke Sagara",
+    "Hajime Saito"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-005"
+   ]
+  },
+  {
+   "question": "Among these characters, who dies by his own hand?",
+   "options": [
+    "Kenshin Himura",
+    "Megumi Takani",
+    "Yahiko Myojin",
+    "Houji Satojima"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-007"
+   ]
+  },
+  {
+   "question": "In the anime, who faces Shishio and in what order?",
+   "options": [
+    "Kenshin, Aoshi, Sanosuke, Saitou, Kenshin",
+    "Kenshin, Saitou, Sanosuke, Aoshi, Kenshin",
+    "Kenshin, Sanosuke, Aoshi, Saitou, Kenshin",
+    "Kenshin, Saitou, Aoshi, Sanosuke, Kenshin"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-017"
+   ]
+  },
+  {
+   "question": "How does Shishio's life end?",
+   "options": [
+    "His body bursts into flames",
+    "He takes his own life as defeat nears",
+    "Kenshin strikes him down",
+    "All four challengers cut him down together"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-018"
+   ]
+  },
+  {
+   "question": "Which of these is NOT a member of the Juppon Gatana?",
+   "options": [
+    "Iwanbou",
+    "Kamatari",
+    "Shikijou",
+    "Soujirou"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-028"
+   ]
+  },
+  {
+   "question": "Megumi trained as a doctor to make up for her past. What was her wrongdoing?",
+   "options": [
+    "She worked as an assassin",
+    "She produced opium",
+    "She poisoned her father",
+    "She betrayed her husband"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-029"
+   ]
+  },
+  {
+   "question": "At what point did Makoto Shishio step into Kenshin's role as the shadow assassin?",
+   "options": [
+    "Right after Kenshin vanished",
+    "After Kenshin refused secret missions",
+    "When the government wanted a fresh blade",
+    "After Kenshin began fighting the Shinsengumi in the open"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-033"
+   ]
+  },
+  {
+   "question": "What trait makes Kamatari stand out?",
+   "options": [
+    "He can copy any sword technique",
+    "He is strikingly huge",
+    "People often take him for a woman",
+    "He plays dumb but is actually clever"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-034"
+   ]
+  },
+  {
+   "question": "On the road to Kyoto, what made Kenshin hand his money over to Misao?",
+   "options": [
+    "She grabbed his sword",
+    "She warned she would tell the police about his blade",
+    "She told a sad story of poverty",
+    "He never gave her anything"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-035"
+   ]
+  }
+ ]
+}

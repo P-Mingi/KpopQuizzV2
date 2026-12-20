@@ -1,0 +1,46 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "to-love-ru",
+    "name": "To Love Ru",
+    "site": "anime",
+    "display_color": "#BE123C",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "To Love Ru",
+    "title_native": "To LOVEる -とらぶる-",
+    "aliases": [
+      "To Love-Ru",
+      "To LOVE-Ru"
+    ],
+    "studios": [
+      {
+        "name": "Xebec"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Saki Hasemi",
+        "role": "story"
+      },
+      {
+        "name": "Kentaro Yabuki",
+        "role": "art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Jump",
+    "publisher": "Shueisha",
+    "anime_start_year": 2008,
+    "manga_start_year": 2006,
+    "manga_end_year": 2009,
+    "status": "finished",
+    "volumes": 18,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

@@ -1,0 +1,27 @@
+{
+ "group_slug": "anime-mix",
+ "source_count": 137,
+ "used": 132,
+ "dropped": [
+  {
+   "id": "anime-mix-056",
+   "reason": "answer ambiguous: Yugi hair colors not clearly matching any option"
+  },
+  {
+   "id": "anime-mix-085",
+   "reason": "answer disputed (Ley Batenkaitos vs Roy Alphard) and cannot be corrected with certainty"
+  },
+  {
+   "id": "anime-mix-105",
+   "reason": "duplicate of anime-mix-126"
+  },
+  {
+   "id": "anime-mix-117",
+   "reason": "claim about Goku killing only two characters cannot be verified"
+  },
+  {
+   "id": "anime-mix-125",
+   "reason": "answer is a long quoted line, no clean rewrite possible"
+  }
+ ]
+}

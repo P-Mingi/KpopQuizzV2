@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: Villains, Songs and Silly Details",
+ "slug": "bobobo-bo-bo-bobo-villains-songs-and-silly-details",
+ "description": "A mixed bag covering the anime theme song, the Big Four, the wealthiest villain and several absurd episode moments.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What is the name of the recurring cinema segment that sometimes interrupts an episode?",
+   "options": [
+    "Bobobo/Don Patch Theater",
+    "Idiot Theater",
+    "Afro Cinemas",
+    "The Silly Screening"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-006"
+   ]
+  },
+  {
+   "question": "In episode 22, Hatenko wants Lemon Fizz to hand back what?",
+   "options": [
+    "His house keys",
+    "Don Patch's patch",
+    "His copy of episode 5 of the Bobobo DVD",
+    "His scarf"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-031"
+   ]
+  },
+  {
+   "question": "Which of these characters is NOT part of the Big Four?",
+   "options": [
+    "OVER",
+    "Giga",
+    "Captain Battleship",
+    "Halekulani"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-033"
+   ]
+  },
+  {
+   "question": "Which judgment did NOT appear in Bobobo's Planet Judge attack?",
+   "options": [
+    "Jupiter: hurling a crumpled paper ball at everyone",
+    "Mercury: dunking Torpedo Girl, Don Patch and Jelly Jiggler in a river and shocking them",
+    "Jupiter: running everyone over with a Christmas sleigh",
+    "Neptune: lifting Serviceman's blanket so he can moon everyone"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-036"
+   ]
+  },
+  {
+   "question": "Unknown Sad-sack had one single reason to keep living. What was it?",
+   "options": [
+    "Bungee jumping",
+    "Beauty",
+    "Helping Sonic",
+    "More cookies"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-037"
+   ]
+  },
+  {
+   "question": "Which villain Bobobo faced is the richest?",
+   "options": [
+    "Dengaku Man",
+    "Halekulani",
+    "OVER",
+    "Kitty-poo"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-043"
+   ]
+  },
+  {
+   "question": "Which act performs the anime's opening theme, Wild Challenger?",
+   "options": [
+    "Jindou",
+    "ULFULS",
+    "Mihimaru GT",
+    "Freenote"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-044"
+   ]
+  }
+ ]
+}

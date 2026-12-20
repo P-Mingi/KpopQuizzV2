@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_57",
+ "group_slug": "jojo",
+ "title": "Stands, Parts and Protagonists of the Joestar Saga",
+ "slug": "jojo-stands-parts-and-protagonists-of-the-joestar-saga",
+ "description": "Who headlines each part and which Stands belong to whom, from the earliest parts to the horse race across America.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is the lead character of the fourth part of the series?",
+   "options": [
+    "Koichi Hirose",
+    "Joey JoJo",
+    "Josuke Higashikata",
+    "Yoshikage Kira"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-003"
+   ]
+  },
+  {
+   "question": "Which part of the manga follows a horse race across the United States?",
+   "options": [
+    "Part 5: Golden Wind",
+    "Part 7: Steel Ball Run",
+    "Part 3: Stardust Crusaders",
+    "Part 6: Stone Ocean"
+   ],
+   "correct": 1,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 7,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-004"
+   ]
+  },
+  {
+   "question": "Which Stand belongs to the president Funny Valentine in the horse-race storyline?",
+   "options": [
+    "Dirty Deeds Done Dirt Cheap",
+    "Filthy Acts Done For A Reasonable Price",
+    "God Bless The USA",
+    "Civil War"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 7,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-005"
+   ]
+  },
+  {
+   "question": "Which Stand takes the form of a tomato?",
+   "options": [
+    "Cream Starter",
+    "Nut King Call",
+    "Red Hot Chili Pepper",
+    "Pearl Jam"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-006"
+   ]
+  },
+  {
+   "question": "What is Jotaro's family name in Stardust Crusaders?",
+   "options": [
+    "Higashikata",
+    "Joestar",
+    "Kujo",
+    "Cujoh"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-009"
+   ]
+  },
+  {
+   "question": "Which character owns the Stand called Silver Chariot?",
+   "options": [
+    "Hermes Costello",
+    "Jean Pierre Polnareff",
+    "Noriaki Kakyoin",
+    "Hol Horse"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-013"
+   ]
+  },
+  {
+   "question": "What is the title of Part 5?",
+   "options": [
+    "Vento Aureo",
+    "Vanto Aureo",
+    "Vento Eureo",
+    "Vento Oreo"
+   ],
+   "correct": 0,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-017"
+   ]
+  },
+  {
+   "question": "Which hero leads the fifth part of the story?",
+   "options": [
+    "Joey JoJo",
+    "Jonathan Joestar",
+    "Guido Mista",
+    "Giorno Giovanna"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-018"
+   ]
+  },
+  {
+   "question": "Who is the main villain of the second part?",
+   "options": [
+    "Wired Beck",
+    "Santana",
+    "Kars",
+    "Erina Joestar"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-021"
+   ]
+  }
+ ]
+}

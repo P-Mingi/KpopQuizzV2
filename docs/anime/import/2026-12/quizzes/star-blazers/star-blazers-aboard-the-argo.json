@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "star-blazers",
+ "title": "Star Blazers: Aboard the Argo",
+ "slug": "star-blazers-aboard-the-argo",
+ "description": "Crew, rivals and mission details from the first Star Blazers voyage, including the fighter squadron, the robot and the deadline.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who serves as military commander and ruler of the Gamilon empire?",
+   "options": [
+    "Lysis",
+    "Desslok",
+    "Lumb",
+    "Koren"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-011"
+   ]
+  },
+  {
+   "question": "The Argo's science officer Sandor stands out from the rest of the crew. How?",
+   "options": [
+    "He is a full robot",
+    "He has several personalities",
+    "He is secretly an alien spy",
+    "He is a cyborg"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-012"
+   ]
+  },
+  {
+   "question": "The Argo carries a squadron of fighter craft. What is that unit's name?",
+   "options": [
+    "Black Tigers",
+    "Black Knights",
+    "Black Panthers",
+    "Blackhawks"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-013"
+   ]
+  },
+  {
+   "question": "The first captain does not survive the trip home. What takes his life?",
+   "options": [
+    "Cancer",
+    "Food poisoning",
+    "Radiation sickness",
+    "A laser pistol shot"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-014"
+   ]
+  },
+  {
+   "question": "The theme song gives the Star Force a time limit for the round trip to Iscandar, after which Earth is doomed. How long is it?",
+   "options": [
+    "Five Earth years",
+    "Seven Earth years",
+    "Ten Earth years",
+    "One Earth year"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-015"
+   ]
+  },
+  {
+   "question": "Who takes over the Argo's command once its first captain dies?",
+   "options": [
+    "Wildstar",
+    "Nova",
+    "Venture",
+    "Conroy"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-017"
+   ]
+  },
+  {
+   "question": "To collect the radiation-cleaning device, the Argo must journey to which planet?",
+   "options": [
+    "Ishtar",
+    "Allahbander",
+    "Iscandar",
+    "Avatar"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-046"
+   ]
+  },
+  {
+   "question": "One crew member is a wisecracking robot who keeps handing out unrequested advice. Which model is it?",
+   "options": [
+    "IQ-10",
+    "IQ-9",
+    "IQ-88",
+    "EV-9D9"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-048"
+   ]
+  }
+ ]
+}

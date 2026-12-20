@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Z: Saiyan Numbers, Power Levels and Namek Clocks",
+ "slug": "dragon-ball-z-saiyan-numbers-power-levels-and-namek-clocks",
+ "description": "A mixed set on Saiyan survivors, scouter numbers, the Ginyu Force and the countdown on Namek. Contains spoilers for the fight against Frieza.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "According to what King Kai tells Goku, how many Saiyans lived through the destruction of their home world?",
+   "options": [
+    "Seven",
+    "Three",
+    "Five",
+    "Four"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-002"
+   ]
+  },
+  {
+   "question": "On Earth, what power level does Raditz's scouter show for him?",
+   "options": [
+    "1,200",
+    "1,700",
+    "2,500",
+    "3,300"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-013"
+   ]
+  },
+  {
+   "question": "Which trio of Saiyans lands on Earth, leaving out Goku and his son?",
+   "options": [
+    "Raditz, Nappa and Vegeta",
+    "Raditz, Turles and Vegeta",
+    "Nappa, Paragus and Vegeta",
+    "Raditz, Nappa and Bardock"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-048"
+   ]
+  },
+  {
+   "question": "Which of these fighters was never a member of the Ginyu Force?",
+   "options": [
+    "Jeice",
+    "Recoome",
+    "Zarbon",
+    "Guldo"
+   ],
+   "correct": 2,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-005"
+   ]
+  },
+  {
+   "question": "Which special talent belongs to Burter of the Ginyu Force?",
+   "options": [
+    "Body swapping",
+    "Time freezing",
+    "Immense strength",
+    "Blinding speed"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-021"
+   ]
+  },
+  {
+   "question": "Which team lands on Namek to back Frieza up?",
+   "options": [
+    "The Ginyu Force",
+    "The Namekian elders",
+    "The Saiyan survivors",
+    "The Spice Boys"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-053"
+   ]
+  },
+  {
+   "question": "Frieza wrecks the core of Namek. How long does Goku have to beat him and get off the planet?",
+   "options": [
+    "Thirty minutes",
+    "Five minutes",
+    "One hour",
+    "Three hours"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-017"
+   ]
+  },
+  {
+   "question": "During the fight with Frieza, Piccolo merges with which Namekian?",
+   "options": [
+    "Dende",
+    "Gohan",
+    "Nail",
+    "Vegeta"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-020"
+   ]
+  },
+  {
+   "question": "Goku turns Super Saiyan for the first time right after the death of which character?",
+   "options": [
+    "Gohan",
+    "Piccolo",
+    "Frieza",
+    "Krillin"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-024"
+   ]
+  }
+ ]
+}

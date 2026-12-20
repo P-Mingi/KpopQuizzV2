@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Core Concepts: Evas, Angels and AT Fields",
+ "slug": "evangelion-core-concepts-evas-angels-and-at-fields",
+ "description": "A friendly round on the building blocks of the show: pilots, enemies, machines and the secrets behind them. Includes spoilers about SEELE's plan.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The giant organic machines that the heroes pilot are called what?",
+   "options": [
+    "Jaegers",
+    "Evas",
+    "Titans",
+    "Kaiju"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-067"
+   ]
+  },
+  {
+   "question": "The mysterious beings that keep attacking the city are known as what?",
+   "options": [
+    "Angels",
+    "Demons",
+    "Gods",
+    "Shades"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-068"
+   ]
+  },
+  {
+   "question": "When Shinji arrives at NERV, which pilot title does he hold?",
+   "options": [
+    "The First Child",
+    "The Second Child",
+    "The Fourth Child",
+    "The Third Child"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-033"
+   ]
+  },
+  {
+   "question": "NERV's trio of supercomputers is called MAGI. Which names belong to its three units?",
+   "options": [
+    "Shinji, Asuka and Rei",
+    "NERV, SEELE and Gehirn",
+    "Balthasar, Melchior and Caspar",
+    "Ritsuko, Yui and Naoko"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-034"
+   ]
+  },
+  {
+   "question": "What secret is hidden behind Shinji's classmates at school?",
+   "options": [
+    "They will turn into Angels",
+    "They are all potential Eva pilots",
+    "They are subjects of cloning experiments",
+    "They are trained to distrust adults"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-069"
+   ]
+  },
+  {
+   "question": "Angels, Evas and humans all share which kind of barrier?",
+   "options": [
+    "An AT Field",
+    "An S2 engine",
+    "An inner child",
+    "An artificial mind"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-098"
+   ]
+  },
+  {
+   "question": "S2 engines give Angels near-limitless power. What does the S2 stand for?",
+   "options": [
+    "Super Spiral",
+    "Soul Synthesis",
+    "Super Solenoid",
+    "Spiral Source"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-099"
+   ]
+  },
+  {
+   "question": "Pilots sit surrounded by a fluid called LCL. Which part of an Eva holds it?",
+   "options": [
+    "The armor plating",
+    "The umbilical cable",
+    "The core",
+    "The entry plug"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-101"
+   ]
+  },
+  {
+   "question": "What is the real goal behind the shadowy group SEELE?",
+   "options": [
+    "To carry out the Human Instrumentality Project",
+    "To protect Tokyo-3",
+    "To wipe out every Angel",
+    "To run research labs"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-096"
+   ]
+  }
+ ]
+}

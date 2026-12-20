@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball: Baba's Five Fighters and the Final Dragon Ball",
+ "slug": "dragon-ball-babas-five-fighters-and-the-final-dragon-ball",
+ "description": "Questions about the search for the last Dragon Ball and the fortuneteller's five-match challenge. Contains spoilers for who holds the missing ball.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "After leaving the Red Ribbon Army base, Goku carries six Dragon Balls. Bulma suggests the last one is missing from the Radar because of what?",
+   "options": [
+    "It was never made",
+    "A creature swallowed it",
+    "It has left Earth",
+    "The Radar and the ball are one object"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-096"
+   ]
+  },
+  {
+   "question": "In Fortuneteller Baba's five-fight challenge, which hero is the first to lose?",
+   "options": [
+    "Goku",
+    "Yamcha",
+    "Krillin",
+    "Puar"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-097"
+   ]
+  },
+  {
+   "question": "Baba's second champion has what special advantage?",
+   "options": [
+    "Super speed",
+    "Invulnerability",
+    "Flight",
+    "Invisibility"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-098"
+   ]
+  },
+  {
+   "question": "For the third match, which has a mummy as the opponent, what is the arena called?",
+   "options": [
+    "The Bubbling Pit",
+    "The Devil's Toilet",
+    "The Festering Hall",
+    "The Witch's Cauldron"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-099"
+   ]
+  },
+  {
+   "question": "Spike, the fourth fighter Baba sends, attacks Goku with a move that barely hurts. Which move is it?",
+   "options": [
+    "The Devilmite Beam",
+    "The Wolf Fang Fist",
+    "The Lightning Flash Surprise",
+    "The Kamehameha"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-100"
+   ]
+  },
+  {
+   "question": "Who is revealed to be holding the seventh Dragon Ball?",
+   "options": [
+    "Fortuneteller Baba",
+    "Master Roshi",
+    "Colonel Violet",
+    "Emperor Pilaf"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-101"
+   ]
+  },
+  {
+   "question": "The next World Martial Arts Tournament takes place on which island?",
+   "options": [
+    "Papaya Island",
+    "Mango Island",
+    "Banana Island",
+    "Starfruit Island"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-104"
+   ]
+  },
+  {
+   "question": "What number of Dragon Balls must be assembled before Shenron will grant a wish?",
+   "options": [
+    "Three",
+    "Five",
+    "Ten",
+    "Seven"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-003"
+   ]
+  }
+ ]
+}

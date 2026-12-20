@@ -1,0 +1,40 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "kyo-kara-maoh",
+    "name": "Kyo Kara Maoh!",
+    "site": "anime",
+    "display_color": "#5B21B6",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Kyo Kara Maoh!",
+    "title_native": "今日からマ王!",
+    "aliases": [
+      "Kyou Kara Maou",
+      "KKM"
+    ],
+    "studios": [
+      {
+        "name": "Studio Deen"
+      }
+    ],
+    "director": "Junji Nishimura",
+    "authors": [
+      {
+        "name": "Tomo Takabayashi",
+        "role": "story"
+      }
+    ],
+    "anime_start_year": 2004,
+    "anime_end_year": 2009,
+    "status": "finished",
+    "episodes": 117,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

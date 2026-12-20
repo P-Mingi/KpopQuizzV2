@@ -1,0 +1,34 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "martian-successor-nadesico",
+    "name": "Martian Successor Nadesico",
+    "site": "anime",
+    "display_color": "#0E7490",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_original",
+    "title_en": "Martian Successor Nadesico",
+    "title_native": "機動戦艦ナデシコ",
+    "aliases": [
+      "Nadesico"
+    ],
+    "studios": [
+      {
+        "name": "Xebec"
+      }
+    ],
+    "director": "Tatsuo Sato",
+    "anime_start_year": 1996,
+    "anime_end_year": 1997,
+    "status": "finished",
+    "episodes": 26,
+    "seasons": 1,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

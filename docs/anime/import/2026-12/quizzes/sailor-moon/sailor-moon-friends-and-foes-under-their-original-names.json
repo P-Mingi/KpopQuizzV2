@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: Friends and Foes Under Their Original Names",
+ "slug": "sailor-moon-friends-and-foes-under-their-original-names",
+ "description": "The supporting cast and the Ayakashi Sisters, from their dub names back to the Japanese ones. Contains spoilers for the Black Moon story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Serena's best friend Molly in the dub is called what in Japan?",
+   "options": [
+    "Furuhata Motoki",
+    "Ayakashi Beruche",
+    "Hino Rei",
+    "Osaka Naru"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-018"
+   ]
+  },
+  {
+   "question": "Serena's little brother is named Sam in one dub. What is his Japanese name?",
+   "options": [
+    "Furuhata Motoki",
+    "Tsukino Shingo",
+    "Umino Gurio",
+    "Kumada Yuuichirou"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-023"
+   ]
+  },
+  {
+   "question": "Serena's classmate Melvin goes by which name in the Japanese original?",
+   "options": [
+    "Umino Gurio",
+    "Chiba Mamoru",
+    "Tsukino Shingo",
+    "Kumada Yuuichirou"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-024"
+   ]
+  },
+  {
+   "question": "The arcade worker Andrew has which Japanese name?",
+   "options": [
+    "Mizuno Ami",
+    "Chiba Mamoru",
+    "Furuhata Motoki",
+    "Umino Gurio"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-033"
+   ]
+  },
+  {
+   "question": "Raye's temple admirer Chad is known as what in Japan?",
+   "options": [
+    "Furuhata Motoki",
+    "Chiba Mamoru",
+    "Umino Gurio",
+    "Kumada Yuuichirou"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-019"
+   ]
+  },
+  {
+   "question": "Which Japanese name belongs to the villainess Birdie from the dub?",
+   "options": [
+    "Ayakashi Petz",
+    "Ayakashi Koan",
+    "Ayakashi Beruche",
+    "Ayakashi Karaberas"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-020"
+   ]
+  },
+  {
+   "question": "The dub's Avery is which of the Ayakashi Sisters in the original?",
+   "options": [
+    "Ayakashi Beruche",
+    "Ayakashi Karaberas",
+    "Ayakashi Petz",
+    "Ayakashi Koan"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-025"
+   ]
+  },
+  {
+   "question": "Which Ayakashi Sister is called Catsy in the English dub?",
+   "options": [
+    "Ayakashi Koan",
+    "Ayakashi Beruche",
+    "Ayakashi Petz",
+    "Ayakashi Karaberas"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-028"
+   ]
+  },
+  {
+   "question": "Prisma of the dub corresponds to which Ayakashi Sister?",
+   "options": [
+    "Ayakashi Karaberas",
+    "Ayakashi Koan",
+    "Ayakashi Beruche",
+    "Ayakashi Petz"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-034"
+   ]
+  },
+  {
+   "question": "What is Sailor Moon's civilian name in the English dub?",
+   "options": [
+    "Michelle",
+    "Amy",
+    "Serena",
+    "Lita"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-040"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note The Detective's Last Stand",
+ "slug": "death-note-the-detective-s-last-stand",
+ "description": "L's habits and the episode of his death: his shirt, his sweet tooth, his handler and the final moments with Light. Contains spoilers for the end of Part I.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the episode titled Silence, which of these characters survives?",
+   "options": [
+    "L",
+    "Watari",
+    "Rem",
+    "Ryuk"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-025"
+   ]
+  },
+  {
+   "question": "What is the full name of the series' protagonist?",
+   "options": [
+    "Sayu Yagami",
+    "Light Yagami",
+    "Soichiro Yagami",
+    "Sachiko Yagami"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-026"
+   ]
+  },
+  {
+   "question": "Which treat is L famously obsessed with?",
+   "options": [
+    "Sweets",
+    "Spicy ramen",
+    "Black coffee",
+    "Fried food"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-058"
+   ]
+  },
+  {
+   "question": "Who is the original Kira?",
+   "options": [
+    "Misa Amane",
+    "Ryuk",
+    "Light Yagami",
+    "Kyosuke Higuchi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-069"
+   ]
+  },
+  {
+   "question": "What did Light conceal in a bag of potato chips after L placed cameras around his room?",
+   "options": [
+    "A hidden camera",
+    "A tiny TV screen",
+    "A flavour sachet",
+    "His notebook"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-075"
+   ]
+  },
+  {
+   "question": "What colour is the shirt L usually wears?",
+   "options": [
+    "Black",
+    "Gray",
+    "Red",
+    "White"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-085"
+   ]
+  },
+  {
+   "question": "Who is L's handler and assistant?",
+   "options": [
+    "Watari",
+    "Soichiro Yagami",
+    "Aizawa",
+    "Matsuda"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-087"
+   ]
+  },
+  {
+   "question": "Who ends L's life with a notebook?",
+   "options": [
+    "Rem",
+    "Ryuk",
+    "Light Yagami",
+    "Misa Amane"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-088"
+   ]
+  },
+  {
+   "question": "In whose arms does L take his last breath?",
+   "options": [
+    "Watari's",
+    "Light's",
+    "Matsuda's",
+    "Soichiro's"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-089"
+   ]
+  },
+  {
+   "question": "What does L say he can hear in the episode where he dies?",
+   "options": [
+    "Screams",
+    "A bell",
+    "Footsteps",
+    "A whisper"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-090"
+   ]
+  },
+  {
+   "question": "Which taskforce member does L keep calling an idiot?",
+   "options": [
+    "Ide",
+    "Mogi",
+    "Matsuda",
+    "Aizawa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-091"
+   ]
+  }
+ ]
+}

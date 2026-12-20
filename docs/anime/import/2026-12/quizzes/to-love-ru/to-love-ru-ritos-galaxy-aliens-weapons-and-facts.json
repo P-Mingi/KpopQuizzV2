@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "to-love-ru",
+ "title": "Rito's Galaxy: Aliens, Weapons and Facts in To Love-Ru",
+ "slug": "to-love-ru-ritos-galaxy-aliens-weapons-and-facts",
+ "description": "Eight questions on Peke, Yami, the Trans-weapons, the home worlds of the cast and the production of the To Love-Ru anime.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Whom is Golden Darkness originally sent to eliminate?",
+   "options": [
+    "Rito Yuuki",
+    "Lala Deviluke",
+    "Mikan Yuuki",
+    "Haruna Sairenji"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-007"
+   ]
+  },
+  {
+   "question": "Which planet do Ren and Run come from?",
+   "options": [
+    "Mistletoe",
+    "Okiwana",
+    "Deviluke",
+    "Memorze"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-008"
+   ]
+  },
+  {
+   "question": "Who is the first person to hear about Yami's past straight from her?",
+   "options": [
+    "Lala",
+    "Mikan",
+    "Rito",
+    "Haruna"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-003"
+   ]
+  },
+  {
+   "question": "How is Peke, Lala's outfit-changing robot helper, regarded in terms of gender?",
+   "options": [
+    "As a male robot",
+    "As a female robot",
+    "As a genderless machine",
+    "As a robot that changes each episode"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-001"
+   ]
+  },
+  {
+   "question": "How many Trans-weapons exist in the To Love-Ru universe?",
+   "options": [
+    "3",
+    "1",
+    "2",
+    "4"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-004"
+   ]
+  },
+  {
+   "question": "What real name does Yami reveal in To Love-Ru Darkness?",
+   "options": [
+    "Echo",
+    "Ellen",
+    "Elsie",
+    "Eve"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-005"
+   ]
+  },
+  {
+   "question": "The To Love-Ru manga began its serialization in which year?",
+   "options": [
+    "2004",
+    "2005",
+    "2006",
+    "2007"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-006"
+   ]
+  },
+  {
+   "question": "Which animation studio produced the To Love-Ru anime?",
+   "options": [
+    "Trigger",
+    "Xebec",
+    "Kyoto Animation",
+    "Sunrise"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "to-love-ru-009"
+   ]
+  }
+ ]
+}

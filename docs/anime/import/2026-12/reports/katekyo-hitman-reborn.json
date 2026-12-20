@@ -1,0 +1,11 @@
+{
+ "group_slug": "katekyo-hitman-reborn",
+ "source_count": 20,
+ "used": 19,
+ "dropped": [
+  {
+   "id": "katekyo-hitman-reborn-019",
+   "reason": "ambiguous question about winning by default"
+  }
+ ]
+}

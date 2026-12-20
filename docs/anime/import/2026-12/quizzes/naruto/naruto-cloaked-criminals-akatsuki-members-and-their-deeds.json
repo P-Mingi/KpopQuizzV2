@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "naruto",
+ "title": "Naruto Cloaked Criminals: Akatsuki Members and Their Deeds",
+ "slug": "naruto-cloaked-criminals-akatsuki-members-and-their-deeds",
+ "description": "Ten questions about the red-cloud organization hunting the tailed beasts. Full of spoilers for the later story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which description fits every member of Akatsuki?",
+   "options": [
+    "An S-rank criminal",
+    "A former Kage",
+    "A master swordsman",
+    "A kunoichi"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-019"
+   ]
+  },
+  {
+   "question": "Which Akatsuki member sliced off Orochimaru's left hand?",
+   "options": [
+    "Pein",
+    "Itachi",
+    "Hidan",
+    "Kisame"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-026"
+   ]
+  },
+  {
+   "question": "Which Akatsuki ninja was once counted among the Mist Village's Seven Swordsmen?",
+   "options": [
+    "Kisame",
+    "Deidara",
+    "Itachi",
+    "Kakuzu"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-027"
+   ]
+  },
+  {
+   "question": "Which Akatsuki member claims to have fought the First Hokage?",
+   "options": [
+    "Pein",
+    "Konan",
+    "Kakuzu",
+    "Kisame"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-028"
+   ]
+  },
+  {
+   "question": "Which Akatsuki ninja has a habit of devouring people?",
+   "options": [
+    "Sasori",
+    "Kisame",
+    "Hidan",
+    "Zetsu"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 10,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-029"
+   ]
+  },
+  {
+   "question": "Which Akatsuki ninja meets his end against Sasuke?",
+   "options": [
+    "Hidan",
+    "Deidara",
+    "Sasori",
+    "Kakuzu"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 14,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-030"
+   ]
+  },
+  {
+   "question": "Which seemingly immortal Akatsuki member keeps going even after his head is cut off?",
+   "options": [
+    "Hidan",
+    "Sasori",
+    "Kisame",
+    "Kakuzu"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-031"
+   ]
+  },
+  {
+   "question": "Which Akatsuki member has called himself Madara Uchiha?",
+   "options": [
+    "Konan",
+    "Itachi",
+    "Tobi",
+    "Pein"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-032"
+   ]
+  },
+  {
+   "question": "Which former Leaf ninja once worked as a spy for Sasori?",
+   "options": [
+    "Sai",
+    "Kabuto",
+    "Orochimaru",
+    "Itachi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-033"
+   ]
+  },
+  {
+   "question": "Which Leaf jonin is killed by the Akatsuki member Hidan?",
+   "options": [
+    "Kakashi",
+    "Kurenai",
+    "Kotetsu",
+    "Asuma"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-049"
+   ]
+  }
+ ]
+}

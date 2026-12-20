@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "ghost-in-the-shell",
+ "title": "Ghost in the Shell 2nd Gig: Standalone Cases and Film Homages",
+ "slug": "ghost-in-the-shell-2nd-gig-standalone-cases-and-film-homages",
+ "description": "Test your memory of the side episodes: a terrorist in Berlin, film pastiches, a thief, and the origin of the Tachikomas.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Trans Parent takes Motoko and Batou away from the main plot to which recovering capital?",
+   "options": [
+    "Berlin",
+    "London",
+    "Paris",
+    "Washington DC"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-013"
+   ]
+  },
+  {
+   "question": "The terrorist in that episode earns his alias from his method of attack. What is it?",
+   "options": [
+    "Angel's Wings",
+    "Angel's Feathers",
+    "Angel's Tears",
+    "Angel's Eyes"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-014"
+   ]
+  },
+  {
+   "question": "Night Cruise is a long homage to which Martin Scorsese film?",
+   "options": [
+    "Taxi Driver",
+    "Raging Bull",
+    "Goodfellas",
+    "Gangs of New York"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-043"
+   ]
+  },
+  {
+   "question": "What is the aspiring hero of Night Cruise called?",
+   "options": [
+    "Sawa",
+    "Mazu",
+    "Katakura",
+    "Gino"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-044"
+   ]
+  },
+  {
+   "question": "In Cash Eye, a thief breaks into a building in the opening scene. Which name shows on its big neon sign?",
+   "options": [
+    "Tadokoro",
+    "Ishikowa",
+    "Tanku Trading",
+    "Tokyo"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-045"
+   ]
+  },
+  {
+   "question": "What crime is the company chairman in Cash Eye suspected of?",
+   "options": [
+    "Kidnapping",
+    "Murder",
+    "Fraud and money laundering",
+    "Pimping"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-046"
+   ]
+  },
+  {
+   "question": "Poker Face pays tribute to which Stanley Kubrick film?",
+   "options": [
+    "Full Metal Jacket",
+    "Eyes Wide Shut",
+    "The Shining",
+    "A Clockwork Orange"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-054"
+   ]
+  },
+  {
+   "question": "Dr Assuda, who created the Tachikomas' AI chip, wants to leave the country. What is his reason?",
+   "options": [
+    "He is running from his wife",
+    "He cannot patent his work in Japan",
+    "He is a convict on the run",
+    "He is eloping with his secretary"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-055"
+   ]
+  },
+  {
+   "question": "Where are the Tachikomas' AI chips actually kept?",
+   "options": [
+    "On a satellite in space",
+    "In the Section 9 base",
+    "In the Tachikomas' heads",
+    "At a base outside Japan"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-056"
+   ]
+  }
+ ]
+}

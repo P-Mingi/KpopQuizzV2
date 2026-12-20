@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Road Trips and Reunions: Rush Valley to Xerxes",
+ "slug": "fullmetal-alchemist-road-trips-and-reunions-rush-valley-to-xerxes",
+ "description": "Brotherhood episode facts about journeys, teachers and surprising new faces. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "After Mustang's team is split up across Amestris, where does Hawkeye end up working?",
+   "options": [
+    "North City",
+    "East City",
+    "Central Command",
+    "West City"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-044"
+   ]
+  },
+  {
+   "question": "What lies inside Gluttony's fake Gate of Truth?",
+   "options": [
+    "Fragments of the ruins of Xerxes",
+    "Ishvalan refugees",
+    "Failed homunculi",
+    "Father himself"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-045"
+   ]
+  },
+  {
+   "question": "Which character's dream forms the frame of the Interlude Party episode?",
+   "options": [
+    "Edward Elric",
+    "Alphonse Elric",
+    "Winry Rockbell",
+    "Van Hohenheim"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-046"
+   ]
+  },
+  {
+   "question": "Whose body becomes the host for Greed?",
+   "options": [
+    "Scar's",
+    "Ling's",
+    "Xiao-Mei's",
+    "May's"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-047"
+   ]
+  },
+  {
+   "question": "What does May admit to Al about herself?",
+   "options": [
+    "That she is Ling's sister",
+    "That she is a princess",
+    "That she is a homunculus",
+    "That she is dead"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-048"
+   ]
+  },
+  {
+   "question": "Which word does Scar scrawl in his cell after the apparent murder of Dr. Marcoh?",
+   "options": [
+    "Freedom",
+    "Ishval",
+    "Homunculi",
+    "Vengeance"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-049"
+   ]
+  },
+  {
+   "question": "While visiting Rush Valley, Edward has which item stolen?",
+   "options": [
+    "His pocket watch",
+    "His jacket",
+    "His luggage",
+    "His automail leg"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-050"
+   ]
+  },
+  {
+   "question": "As children in training, what did Izumi do to the brothers?",
+   "options": [
+    "Locked them in a cage",
+    "Buried them underground",
+    "Left them stranded on an island",
+    "Made them march in chains"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-051"
+   ]
+  },
+  {
+   "question": "Which homunculus kidnaps Alphonse?",
+   "options": [
+    "Lust",
+    "Envy",
+    "Pride",
+    "Greed"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-052"
+   ]
+  },
+  {
+   "question": "Ling Yao has traveled to Amestris from which foreign land?",
+   "options": [
+    "Aerugo",
+    "Xing",
+    "Drachma",
+    "Creta"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-053"
+   ]
+  }
+ ]
+}

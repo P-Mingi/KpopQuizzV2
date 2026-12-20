@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids True or False: Pilots, Teams and Machines",
+ "slug": "zoids-true-or-false-pilots-teams-and-machines",
+ "description": "Decide whether each statement about Zoids pilots, families and machines is true or false, across Chaotic Century and New Century.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Irvine lost his sister to a gang of bandits.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-003"
+   ]
+  },
+  {
+   "question": "Thomas has a brother named Karl who also served in the army.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-005"
+   ]
+  },
+  {
+   "question": "Irvine has feelings for Moonbay.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-010"
+   ]
+  },
+  {
+   "question": "At one point Brad fought against Blitz Team.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-019"
+   ]
+  },
+  {
+   "question": "A Dambuster is at its best when fighting at night.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-031"
+   ]
+  },
+  {
+   "question": "Sieg has only ever fused with Van's Shield Liger and its upgraded forms.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-088"
+   ]
+  },
+  {
+   "question": "Shadow Fox and Scout Fox are simply two names for one and the same Zoid.",
+   "correct": false,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-095"
+   ]
+  },
+  {
+   "question": "Brad worked as a mercenary at one time.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-105"
+   ]
+  },
+  {
+   "question": "Leena and Jamie are brother and sister.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-108"
+   ]
+  }
+ ]
+}

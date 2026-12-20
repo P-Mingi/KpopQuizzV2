@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fushigi-yugi",
+ "title": "Fushigi Yuugi: Books, Beasts and Backstories",
+ "slug": "fushigi-yuugi-books-beasts-and-backstories",
+ "description": "Lore questions on the Universe of the Four Gods book, its past owners and priestesses, and the powers and weapons of several warriors.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Lord Taiso was the first to receive the Universe of the Four Gods book. Which country did he rule as its first emperor?",
+   "options": [
+    "Kutou",
+    "Konan",
+    "Sairou",
+    "Hokkan"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-017"
+   ]
+  },
+  {
+   "question": "When the heroes come back to Konan, whom do most of them mistake Hotohori's new wife Houki for?",
+   "options": [
+    "Chiriko",
+    "Soi",
+    "Kourin",
+    "Nuriko"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-020"
+   ]
+  },
+  {
+   "question": "Which man falls for Suzuno but cannot stay by her side?",
+   "options": [
+    "Tatara",
+    "Renhou",
+    "Hakitsu",
+    "Tomite"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-021"
+   ]
+  },
+  {
+   "question": "Who is credited with translating the book The Universe of the Four Gods?",
+   "options": [
+    "Chen Entato",
+    "Lanva Hahmu",
+    "Einosuke Okuda",
+    "Chamka Tan"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-024"
+   ]
+  },
+  {
+   "question": "Which member of the Seiryuu Seven is almost helpless in hand-to-hand fighting?",
+   "options": [
+    "Soi",
+    "Suboshi",
+    "Amiboshi",
+    "Miboshi"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-026"
+   ]
+  },
+  {
+   "question": "What is the name of the illusion clamshell used by Tomo?",
+   "options": [
+    "Shin",
+    "Whip",
+    "Scepter",
+    "Ryuseisui"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-027"
+   ]
+  },
+  {
+   "question": "Which battle cry does Tasuki use to make flames burst from his tessen?",
+   "options": [
+    "Flame Sniper!",
+    "Rekka!",
+    "Rekka shinnen!",
+    "Flames!"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-033"
+   ]
+  },
+  {
+   "question": "What was the name of the woman Mitsukake loved, who has died?",
+   "options": [
+    "Kourin",
+    "Shouka",
+    "Miyuki",
+    "Akane"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-035"
+   ]
+  },
+  {
+   "question": "One of these is not a Byakko warrior. Which one?",
+   "options": [
+    "Amefuri",
+    "Kokie",
+    "Uruki",
+    "Karasuki"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-036"
+   ]
+  },
+  {
+   "question": "Of Tamahome's relatives, who is the last to die?",
+   "options": [
+    "Yuiren",
+    "Kourin",
+    "Chuei",
+    "Gyoukuran"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-037"
+   ]
+  },
+  {
+   "question": "What is the name of the weapon Suboshi fights with?",
+   "options": [
+    "Death yo-yo",
+    "Comet Yo-yo",
+    "Miraseusui",
+    "Ryuuseisui"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-038"
+   ]
+  },
+  {
+   "question": "What was the name of the Byakko priestess?",
+   "options": [
+    "Miyuki",
+    "Suzuno",
+    "Rika",
+    "Naru"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-045"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_53",
+ "group_slug": "eureka-seven",
+ "title": "Eureka Seven: The Girl in the Pink Dress",
+ "slug": "eureka-seven-the-girl-in-the-pink-dress",
+ "description": "Everything about Anemone: her origin, her pet, her machine and her feelings. Contains spoilers for the second half of the series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What does the TV series say about Anemone's exact age?",
+   "options": [
+    "She is 16",
+    "Nothing, it is never stated",
+    "She is 17",
+    "She is 18"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-011"
+   ]
+  },
+  {
+   "question": "Which statement about Anemone is correct?",
+   "options": [
+    "She is a Coralian by birth",
+    "She is a natural Scub Coral spirit",
+    "She is Eureka's biological sister",
+    "She was turned into a Coralian by experiments and is not one genetically"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-012"
+   ]
+  },
+  {
+   "question": "Anemone remarks that the world is overflowing with one negative thing for no reason at all. Which?",
+   "options": [
+    "Hate",
+    "War",
+    "Unhappiness",
+    "Conflict"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-013"
+   ]
+  },
+  {
+   "question": "By the end of the series, Anemone has fallen for someone. Who?",
+   "options": [
+    "Renton",
+    "Dewey Novac",
+    "Dominic",
+    "Nobody"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-014"
+   ]
+  },
+  {
+   "question": "Eureka has the Nirvash typeZERO. Which machine plays the same role for Anemone?",
+   "options": [
+    "Nirvash typeONE",
+    "Black KLF",
+    "None",
+    "Nirvash typeTheEND"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-015"
+   ]
+  },
+  {
+   "question": "What is the name of Anemone's pet?",
+   "options": [
+    "Gulliver",
+    "George",
+    "Fluffy",
+    "Bob"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-016"
+   ]
+  },
+  {
+   "question": "Anemone often grumbles that a certain part of her body aches. Which?",
+   "options": [
+    "Her arms",
+    "Her stomach",
+    "Her head",
+    "Her throat"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-017"
+   ]
+  },
+  {
+   "question": "Several girls were experimented on to become Coralians. Why did the government use only Anemone?",
+   "options": [
+    "She matched the requirements perfectly",
+    "She was the sole survivor",
+    "She never caught Desperation Disease",
+    "She needed the least supervision afterward"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-018"
+   ]
+  },
+  {
+   "question": "Anemone's usual outfit is a dress in which colors?",
+   "options": [
+    "Red and white",
+    "Plain pink",
+    "Pink and white",
+    "Plain white"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-019"
+   ]
+  },
+  {
+   "question": "In which episode does Anemone first show up?",
+   "options": [
+    "Episode 10",
+    "Episode 6",
+    "Episode 18",
+    "Episode 20"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-020"
+   ]
+  }
+ ]
+}

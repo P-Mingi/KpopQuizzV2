@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Marik's Rare Hunters and Egyptian Gods",
+ "slug": "yu-gi-oh-mariks-rare-hunters-and-egyptian-gods",
+ "description": "Ten questions on Marik, the Rare Hunters, the Millennium Rod and the Egyptian God Cards. May include spoilers about his dark side.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Under what false name did Marik introduce himself to Yugi and his friends?",
+   "options": [
+    "Dartz",
+    "Valon",
+    "Namu",
+    "Odion"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-008"
+   ]
+  },
+  {
+   "question": "What job did Marik's ancestors hold in ancient Egypt, serving the pharaoh?",
+   "options": [
+    "Tomb Keepers",
+    "Palace scribes",
+    "Temple priests",
+    "Royal oracles"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-030"
+   ]
+  },
+  {
+   "question": "Which Millennium Item does Marik wield?",
+   "options": [
+    "Millennium Necklace",
+    "Millennium Puzzle",
+    "Millennium Eye",
+    "Millennium Rod"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-031"
+   ]
+  },
+  {
+   "question": "Duelists who lose to Marik are banished to which place?",
+   "options": [
+    "The Other Side",
+    "Shadow Realm",
+    "The Dark Rift",
+    "The Void Below"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-032"
+   ]
+  },
+  {
+   "question": "Which Egyptian God Card does Marik command in his duels?",
+   "options": [
+    "Obelisk the Tormentor",
+    "Winged Dragon of Ra",
+    "Slifer the Sky Dragon",
+    "Blue-Eyes White Dragon"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-033"
+   ]
+  },
+  {
+   "question": "Yami Marik's forehead glows with which golden symbol?",
+   "options": [
+    "A circle",
+    "A pentagram",
+    "A diamond",
+    "An eye"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-034"
+   ]
+  },
+  {
+   "question": "Who among these shares no blood relation with Marik?",
+   "options": [
+    "Odion",
+    "Ishizu",
+    "Marik's mother",
+    "Marik's father"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-035"
+   ]
+  },
+  {
+   "question": "At the start of Battle City, Marik is revealed as the head of which group?",
+   "options": [
+    "The Tomb Raiders",
+    "Kaiba Corp",
+    "The Rare Hunters",
+    "The Big Five"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-038"
+   ]
+  },
+  {
+   "question": "Who becomes Marik's partner in the effort to stop Yami Marik?",
+   "options": [
+    "Yugi Muto",
+    "Seto Kaiba",
+    "Joey Wheeler",
+    "Yami Bakura"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-039"
+   ]
+  },
+  {
+   "question": "How many Egyptian God Cards exist?",
+   "options": [
+    "1",
+    "3",
+    "2",
+    "4"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-005"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "group_slug": "beyblade",
+ "source_count": 55,
+ "used": 50,
+ "dropped": [
+  {
+   "id": "beyblade-004",
+   "reason": "depends on a picture and unclear equipment list"
+  },
+  {
+   "id": "beyblade-008",
+   "reason": "duplicate of beyblade-048"
+  },
+  {
+   "id": "beyblade-010",
+   "reason": "duplicate of beyblade-046"
+  },
+  {
+   "id": "beyblade-033",
+   "reason": "duplicate of beyblade-048"
+  },
+  {
+   "id": "beyblade-045",
+   "reason": "asks for song lyrics"
+  }
+ ]
+}

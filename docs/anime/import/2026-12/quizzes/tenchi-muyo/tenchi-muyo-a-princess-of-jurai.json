@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: A Princess of Jurai",
+ "slug": "tenchi-muyo-a-princess-of-jurai",
+ "description": "Trivia about Ayeka, the proud Juraian princess, covering her family, guardians, jobs and birthday.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Ayeka holds the rank of princess in which realm?",
+   "options": [
+    "Jurai",
+    "Earth",
+    "Mars",
+    "Neptune"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-033"
+   ]
+  },
+  {
+   "question": "Who is Ayeka's younger sister?",
+   "options": [
+    "Misaki",
+    "Funaho",
+    "Sasami",
+    "Kiyone"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-034"
+   ]
+  },
+  {
+   "question": "What brings Ayeka to Earth in the OVA?",
+   "options": [
+    "Her search for Tenchi",
+    "Chasing after Ryoko",
+    "The hunt for her brother Yosho",
+    "A distress call from Mihoshi"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-035"
+   ]
+  },
+  {
+   "question": "What are the names of the two guardians who serve Ayeka?",
+   "options": [
+    "Azaka and Kamidake",
+    "Tetta and Kamidake",
+    "Azaka and Seiryo",
+    "Nagi and Azaka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-038"
+   ]
+  },
+  {
+   "question": "Which name belongs to Ayeka's tree-ship?",
+   "options": [
+    "Ryo-ohki",
+    "Soja",
+    "Yagami",
+    "Ryu-oh"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-039"
+   ]
+  },
+  {
+   "question": "On which date does Ayeka celebrate her birthday?",
+   "options": [
+    "April 15",
+    "September 7",
+    "September 21",
+    "June 28"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-040"
+   ]
+  },
+  {
+   "question": "Ayeka's mother goes by what name?",
+   "options": [
+    "Misaki",
+    "Washu",
+    "Tsunami",
+    "Funaho"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-042"
+   ]
+  },
+  {
+   "question": "What charge gets Ayeka arrested in Tenchi Universe?",
+   "options": [
+    "Murder",
+    "Kidnapping",
+    "Robbery",
+    "Treason"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-043"
+   ]
+  },
+  {
+   "question": "In the Tenchi manga, which character abducts Ayeka?",
+   "options": [
+    "Kagato",
+    "Kain",
+    "Yakage",
+    "Washu"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-044"
+   ]
+  },
+  {
+   "question": "When they first spot Tenchi and Haruna in Tenchi Forever, Ayeka and Ryoko hold what jobs?",
+   "options": [
+    "Cashiers",
+    "Waitresses",
+    "Bank tellers",
+    "Shop clerks"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-045"
+   ]
+  },
+  {
+   "question": "Ayeka's name carries which meaning?",
+   "options": [
+    "Delicate",
+    "Beautiful",
+    "Wise",
+    "Brave"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-046"
+   ]
+  }
+ ]
+}

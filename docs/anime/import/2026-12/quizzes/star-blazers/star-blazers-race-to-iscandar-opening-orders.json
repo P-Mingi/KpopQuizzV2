@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "star-blazers",
+ "title": "Star Blazers: Race to Iscandar Opening Orders",
+ "slug": "star-blazers-race-to-iscandar-opening-orders",
+ "description": "Opening-saga essentials of Star Blazers: the doomed Earth, the rebuilt battleship, the enemy empire and the long trip to Iscandar.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The first Star Blazers saga is set in which year?",
+   "options": [
+    "2055",
+    "2199",
+    "2010",
+    "1999"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-001"
+   ]
+  },
+  {
+   "question": "Earth is dying when the story opens. What kind of attack ruined the planet's surface?",
+   "options": [
+    "A giant asteroid strike",
+    "The Sun going dark",
+    "A massive alien ground invasion",
+    "Radioactive bombardment"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-002"
+   ]
+  },
+  {
+   "question": "One hostile empire keeps attacking Earth, yet it is really hunting for a new homeland and wants to reshape our planet for itself. Which world does it rule from?",
+   "options": [
+    "Gamilon",
+    "Pluto",
+    "Brumus",
+    "Iscandar"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-003"
+   ]
+  },
+  {
+   "question": "Humanity sets up a defense group against threats from deep space. What is it called?",
+   "options": [
+    "Star Command",
+    "G-Force",
+    "Star Force",
+    "Starship Troopers"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-004"
+   ]
+  },
+  {
+   "question": "The space battleship is built inside the hull of a real warship from the 1900s. Which ship is it?",
+   "options": [
+    "Bismarck",
+    "Arizona",
+    "Enterprise",
+    "Yamato"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-005"
+   ]
+  },
+  {
+   "question": "Japanese viewers know the space battleship as Yamato. What name did it get when the show aired on American television?",
+   "options": [
+    "Argo",
+    "Freedom",
+    "Intrepid",
+    "Enterprise"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-006"
+   ]
+  },
+  {
+   "question": "Which character is the Argo's very first captain?",
+   "options": [
+    "Wildstar",
+    "Conroy",
+    "Avatar",
+    "Venture"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-007"
+   ]
+  },
+  {
+   "question": "Queen Starsha's sister brings Earth the blueprints for a faster-than-light drive. What is the technology named?",
+   "options": [
+    "Doppler pulse",
+    "Wave motion",
+    "Warp drive",
+    "Super speed"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-008"
+   ]
+  },
+  {
+   "question": "About how far is Iscandar from Earth?",
+   "options": [
+    "380,000 light years",
+    "25 light years",
+    "148,000 light years",
+    "964 billion miles"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-009"
+   ]
+  },
+  {
+   "question": "Iscandar holds a device able to cleanse Earth of its lethal radiation. What is it called?",
+   "options": [
+    "Cosmo DNA",
+    "Super Sweep",
+    "Starlance",
+    "RAD b-gone"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-010"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: All About Torpedo Girl",
+ "slug": "bobobo-bo-bo-bobo-all-about-torpedo-girl",
+ "description": "Torpedo Girl, her catchphrase, her family and her return appearances. Contains spoilers about a hidden identity.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is hiding underneath OVER?",
+   "options": [
+    "Giga",
+    "Torpedo Guy",
+    "Torpedo Girl",
+    "Super OVER"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-035"
+   ]
+  },
+  {
+   "question": "Torpedo Girl gets married in episode 46. Who is the groom?",
+   "options": [
+    "Softon",
+    "Beauty",
+    "Hatenko",
+    "Bobobo"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-039"
+   ]
+  },
+  {
+   "question": "At the end of episode 35, where does Bobobo send OVER?",
+   "options": [
+    "Inside his afro",
+    "A sixth-grade algebra class",
+    "Into his castle one second before it explodes",
+    "Nowhere at all"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-042"
+   ]
+  },
+  {
+   "question": "Which phrase is Torpedo Girl's signature line?",
+   "options": [
+    "Because I'm a torpedo!",
+    "Because I felt like it.",
+    "Torpedo power!",
+    "I'll blow you away!"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-046"
+   ]
+  },
+  {
+   "question": "Which technique shut down Torpedo Girl's powers?",
+   "options": [
+    "Judgement of the Nine Planets",
+    "Wonderful, 7-day Trial Offer",
+    "Man's Fist",
+    "Bobobo World"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-047"
+   ]
+  },
+  {
+   "question": "In which arc does Torpedo Girl come back to lend a hand?",
+   "options": [
+    "Cyber City Arc",
+    "OVER Arc",
+    "Halekulani Arc",
+    "Wiggin Block Base Arc"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-048"
+   ]
+  },
+  {
+   "question": "Torpedo Girl develops a crush on which character?",
+   "options": [
+    "Hatenko",
+    "Bobobo",
+    "Softon",
+    "Gasser"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-049"
+   ]
+  },
+  {
+   "question": "Why does Torpedo Girl turn up in the Return of the Third Era Arc?",
+   "options": [
+    "She heard the gang was goofing off",
+    "She is used as an attack",
+    "She sensed Softon was in danger",
+    "She wanted to get rid of OVER"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-050"
+   ]
+  },
+  {
+   "question": "During the Reverse Cromedome Empire Arc, OVER reverts to Torpedo Girl in the middle of a fight. Who is the opponent?",
+   "options": [
+    "Crimson",
+    "Hydrate",
+    "LOVE",
+    "Byakko"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-051"
+   ]
+  },
+  {
+   "question": "Who is Torpedo Girl's father?",
+   "options": [
+    "Landmine Daddy",
+    "Torpedo Man",
+    "Crimson",
+    "Nobody, she has no father"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-052"
+   ]
+  },
+  {
+   "question": "Who voices Torpedo Girl in the English dub?",
+   "options": [
+    "Kirk Thornton",
+    "Melodee Spevack",
+    "Richard Epcar",
+    "Wendee Lee"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-053"
+   ]
+  }
+ ]
+}

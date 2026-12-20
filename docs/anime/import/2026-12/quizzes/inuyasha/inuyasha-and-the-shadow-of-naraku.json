@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha and the Shadow of Naraku",
+ "slug": "inuyasha-and-the-shadow-of-naraku",
+ "description": "Eleven questions about the main villain, the curse on Miroku's family and Sango's reasons for revenge. Contains spoilers for Naraku's past and Kikyo's fate.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Before he turned into a demon, what name did Naraku go by as a human?",
+   "options": [
+    "Hiten",
+    "Onigumo",
+    "Miroku",
+    "Sesshomaru"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-002"
+   ]
+  },
+  {
+   "question": "Kikyo once tended to a wicked-hearted man who would later become Naraku. What was his name?",
+   "options": [
+    "Takeda",
+    "Tsukumo",
+    "Suikotsu",
+    "Onigumo"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-070"
+   ]
+  },
+  {
+   "question": "What shape does the mark on Naraku's back take?",
+   "options": [
+    "A snake",
+    "A spider",
+    "A cross",
+    "The letter N"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-033"
+   ]
+  },
+  {
+   "question": "Who is the central villain of the story?",
+   "options": [
+    "The Band of Seven",
+    "Sesshomaru",
+    "Koga",
+    "Naraku"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-023"
+   ]
+  },
+  {
+   "question": "Who kills the priestess Kikyo?",
+   "options": [
+    "Naraku",
+    "Sesshomaru",
+    "Inuyasha",
+    "Kaede"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-007"
+   ]
+  },
+  {
+   "question": "What curse did Naraku place on the men of Miroku's family?",
+   "options": [
+    "Eternal life",
+    "Blindness",
+    "A hand that opens a wind tunnel",
+    "A monstrous body for each firstborn son"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-006"
+   ]
+  },
+  {
+   "question": "Which of Miroku's ancestors was the first to be cursed with the Wind Tunnel?",
+   "options": [
+    "Miroku's father",
+    "Miroku himself",
+    "Miroku's great-grandfather",
+    "Miroku's grandfather"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-013"
+   ]
+  },
+  {
+   "question": "What is unusual about Miroku's hand?",
+   "options": [
+    "It is paralysed",
+    "It hides a wind tunnel",
+    "It was amputated",
+    "It is poisoned"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-040"
+   ]
+  },
+  {
+   "question": "Which request does Miroku make to almost every pretty girl he meets?",
+   "options": [
+    "Will you marry me?",
+    "Will you slap me?",
+    "Will you bear my child?",
+    "Will you live with me?"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-037"
+   ]
+  },
+  {
+   "question": "Which demon slayer hunts Naraku because her younger brother was possessed and her village destroyed?",
+   "options": [
+    "Kikyo",
+    "Kaede",
+    "Sango",
+    "Kagome"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-047"
+   ]
+  },
+  {
+   "question": "Why is Sango determined to see Naraku dead?",
+   "options": [
+    "For money",
+    "To rescue her friend",
+    "Revenge for her family and fellow slayers",
+    "She has no real reason"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-015"
+   ]
+  }
+ ]
+}

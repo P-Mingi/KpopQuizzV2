@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "bleach",
+ "title": "Bleach Zanpakuto Facts: Commands, Forms and Powers",
+ "slug": "bleach-zanpakuto-facts-commands-forms-and-powers",
+ "description": "Ten questions on release commands, sealed shapes, special abilities and bankai names. Contains spoilers for several arcs.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which zanpakuto is unleashed with a command meaning growl?",
+   "options": [
+    "Zangetsu",
+    "Hozukimaru",
+    "Haineko",
+    "Senbonzakura"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-032"
+   ]
+  },
+  {
+   "question": "Who carries the zanpakuto Hisagomaru?",
+   "options": [
+    "Hanataro Yamada",
+    "Marechiyo Omaeda",
+    "Kaien Shiba",
+    "Zennosuke Kurumadani"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-033"
+   ]
+  },
+  {
+   "question": "Which zanpakuto has a name meaning a thousand cherry blossoms?",
+   "options": [
+    "Tobiume",
+    "Tenken",
+    "Wabisuke",
+    "Senbonzakura"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-034"
+   ]
+  },
+  {
+   "question": "Which of these is not the name of a Soul Reaper's zanpakuto?",
+   "options": [
+    "Minazuki",
+    "Volcanica",
+    "Ryujin Jakka",
+    "Itegumo"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 20,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-035"
+   ]
+  },
+  {
+   "question": "Which zanpakuto makes whatever it hits twice as heavy?",
+   "options": [
+    "Suzumebachi",
+    "Wabisuke",
+    "Kyoka Suigetsu",
+    "Minazuki"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-036"
+   ]
+  },
+  {
+   "question": "Which pair of zanpakuto look like canes in their sealed forms?",
+   "options": [
+    "Suzumebachi and Hisagomaru",
+    "Benihime and Senbonzakura",
+    "Zabimaru and Wabisuke",
+    "Benihime and Ryujin Jakka"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-038"
+   ]
+  },
+  {
+   "question": "Whose blade looks worn and dulled, matching his habit of holding himself back?",
+   "options": [
+    "Kenpachi Zaraki",
+    "Ikkaku Madarame",
+    "Yachiru Kusajishi",
+    "Maki Ichinose"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-039"
+   ]
+  },
+  {
+   "question": "Which zanpakuto is able to absorb an opponent's spiritual energy?",
+   "options": [
+    "Haineko",
+    "Tenken",
+    "Fuji Kujaku",
+    "Hozukimaru"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 20,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-040"
+   ]
+  },
+  {
+   "question": "Which captain is the only one who cannot release his zanpakuto?",
+   "options": [
+    "Shunsui Kyoraku",
+    "Sajin Komamura",
+    "Soi Fon",
+    "Kenpachi Zaraki"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-075"
+   ]
+  },
+  {
+   "question": "What is the bankai of Renji Abarai called?",
+   "options": [
+    "Senbonzakura Kageyoshi",
+    "Hihio Zabimaru",
+    "Daiguren Hyorinmaru",
+    "Tensa Zangetsu"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-076"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass: Season One Episode Rewind",
+ "slug": "code-geass-season-one-episode-rewind",
+ "description": "A walk through the second half of the first season, from Mao's hunt to the school festival. Spoilers for Euphemia's fate.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Shirley tells Lelouch that a family member of hers died at Narita. Which relative is it?",
+   "options": [
+    "Her sister",
+    "Her mother",
+    "Her father",
+    "Her brother"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-012"
+   ]
+  },
+  {
+   "question": "Mao also has a geass, but it works differently from Lelouch's. What does Mao's power do?",
+   "options": [
+    "It lets him hear every thought within 500 meters",
+    "It shows him the immediate future",
+    "It freezes perception of time in an area",
+    "It is exactly the same as Lelouch's"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-014"
+   ]
+  },
+  {
+   "question": "Mao kidnaps C.C., and Lelouch uses geass to get a group to shoot Mao. Whom does he control?",
+   "options": [
+    "Mao himself",
+    "The Britannian army",
+    "The Britannian police",
+    "The Black Knights"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-015"
+   ]
+  },
+  {
+   "question": "Just before Mao dies, he exposes a secret. What does Lelouch learn?",
+   "options": [
+    "Suzaku finds out Lelouch is Zero",
+    "That Suzaku killed Suzaku's own father",
+    "That Suzaku pilots the Lancelot",
+    "Suzaku finds out Lelouch has geass"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-016"
+   ]
+  },
+  {
+   "question": "Suzaku is made the personal knight of which royal?",
+   "options": [
+    "Prince Schneizel",
+    "Princess Euphemia",
+    "Princess Cornelia",
+    "Emperor Charles"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-017"
+   ]
+  },
+  {
+   "question": "Suzaku grows popular with the Japanese, and the Black Knights worry about losing support. Who proposes killing him?",
+   "options": [
+    "Kallen",
+    "Ohgi",
+    "Diethard",
+    "Rakshata"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-018"
+   ]
+  },
+  {
+   "question": "To get off Kamine Island, Zero and Kallen steal a Knightmare with what special ability?",
+   "options": [
+    "Moving underwater",
+    "Crossing the surface of water",
+    "Teleporting back to Tokyo",
+    "Flying through the air"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-019"
+   ]
+  },
+  {
+   "question": "Exiled Japanese officials launch an assault on Kyushu. Which power backs them in the fight?",
+   "options": [
+    "The Black Knights",
+    "The Chinese Federation",
+    "The European Union",
+    "The Japan Liberation Front"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-020"
+   ]
+  },
+  {
+   "question": "At the school festival, Princess Euphemia makes a public announcement. What is it?",
+   "options": [
+    "She will create a Specially Administrative Zone of Japan",
+    "Britannia is surrendering to the Black Knights",
+    "She is renouncing her claim to the throne",
+    "She is exposing Zero's identity"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-021"
+   ]
+  },
+  {
+   "question": "During the massacre, Euphemia is shot and killed. Who fires the shot?",
+   "options": [
+    "C.C.",
+    "Zero",
+    "Kallen",
+    "A Britannian soldier"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-023"
+   ]
+  },
+  {
+   "question": "A mysterious boy tells Suzaku that Zero holds the power of geass. Who is the boy?",
+   "options": [
+    "Z.Z.",
+    "D.D.",
+    "T.T.",
+    "V.V."
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-024"
+   ]
+  }
+ ]
+}

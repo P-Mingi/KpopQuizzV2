@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "star-blazers",
+ "title": "Star Blazers: Bolar Wars Final Hope",
+ "slug": "star-blazers-bolar-wars-final-hope",
+ "description": "Second half of the Bolar Wars saga: a key decision by an old rival, a hunt for a new homeland and the cannon meant to save the Sun.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The Eastern Task Force seizes the Argo. How does Desslok respond when he hears of it?",
+   "options": [
+    "He orders the ship destroyed but the crew spared",
+    "He orders the ship and crew set free",
+    "He orders the ship sent back to Earth under escort",
+    "He orders the ship destroyed and the crew executed"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-034"
+   ]
+  },
+  {
+   "question": "A Galman scientist tries and fails to rescue the Sun. What is his surname?",
+   "options": [
+    "Lydon",
+    "Gates",
+    "Bull",
+    "Kranshaw"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-035"
+   ]
+  },
+  {
+   "question": "Desslok points the Star Force toward an Earth-like world that could be settled. What is it called?",
+   "options": [
+    "Phantom",
+    "Phobos",
+    "Phaethon",
+    "Phyrigia"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-036"
+   ]
+  },
+  {
+   "question": "While hunting for a new home, the Star Force saves the queen of a secretive empire. What is her name?",
+   "options": [
+    "Marianne",
+    "Marvina",
+    "Mariposa",
+    "Martricia"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-037"
+   ]
+  },
+  {
+   "question": "On Guardiana, the locals hand over a special weapon that might save Earth. What is it named?",
+   "options": [
+    "Excelsior cannon",
+    "Superflex cannon",
+    "Transverse antimatter cannon",
+    "Hydro cosmo penultimate cannon"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-038"
+   ]
+  },
+  {
+   "question": "A Bolar fleet attacks just as the Argo readies its Sun-saving cannon, and the cannon's cover jams. Who risks his life to force it open?",
+   "options": [
+    "Jason Jenner",
+    "Stephen Sandor",
+    "Derek Wildstar",
+    "Flash Contrail"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-039"
+   ]
+  },
+  {
+   "question": "The Bolar Wars was meant to be the biggest Star Blazers adventure, but only 25 episodes were made. How many had been planned originally?",
+   "options": [
+    "46",
+    "48",
+    "52",
+    "50"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-040"
+   ]
+  }
+ ]
+}

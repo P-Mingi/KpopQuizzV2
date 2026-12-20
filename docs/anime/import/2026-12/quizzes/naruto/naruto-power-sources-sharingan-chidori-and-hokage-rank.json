@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "naruto",
+ "title": "Naruto Power Sources: Sharingan, Chidori and Hokage Rank",
+ "slug": "naruto-power-sources-sharingan-chidori-and-hokage-rank",
+ "description": "Ten questions about famous techniques, eye powers and legendary ninja. Some spoilers about the Leaf invasion.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The name of the jutsu Chidori translates to what?",
+   "options": [
+    "A thousand birds",
+    "Five thousand swords",
+    "Five hundred punches",
+    "Ten thousand stones"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-016"
+   ]
+  },
+  {
+   "question": "Which of the three legendary Sannin becomes the Fifth Hokage?",
+   "options": [
+    "Tsunade",
+    "Jiraiya",
+    "Orochimaru",
+    "Kakashi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-017"
+   ]
+  },
+  {
+   "question": "Which category does the Sharingan fall into?",
+   "options": [
+    "Taijutsu",
+    "Ninjutsu",
+    "Dojutsu",
+    "Genjutsu"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-023"
+   ]
+  },
+  {
+   "question": "Which ninja plans the invasion of the Leaf Village that costs the Third Hokage his life?",
+   "options": [
+    "Kakuzu",
+    "Orochimaru",
+    "Gaara",
+    "Sasori"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-025"
+   ]
+  },
+  {
+   "question": "Whom does Sasuke hunt, and why?",
+   "options": [
+    "Itachi, who murdered Sasuke's family",
+    "Naruto, to prove he is stronger",
+    "Sakura, because she annoys him",
+    "Kakashi, who failed to protect the clan"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-045"
+   ]
+  },
+  {
+   "question": "What shape is the mark on Tsunade's forehead?",
+   "options": [
+    "A square",
+    "A circle",
+    "A triangle",
+    "A diamond"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-050"
+   ]
+  },
+  {
+   "question": "Which ability passes down through the Uchiha bloodline?",
+   "options": [
+    "The Sharingan",
+    "The Byakugan",
+    "Shadow Clone Jutsu",
+    "Hidden Mist Jutsu"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-072"
+   ]
+  },
+  {
+   "question": "Which nickname is attached to the Uchiha clan?",
+   "options": [
+    "The Moon Clan",
+    "The Cursed Clan",
+    "The Silent Clan",
+    "The Storm Clan"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-074"
+   ]
+  },
+  {
+   "question": "Which feat is not something the Sharingan can do?",
+   "options": [
+    "Read a person's mind",
+    "See a person's chakra",
+    "See through an illusion",
+    "Copy almost any technique"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-088"
+   ]
+  },
+  {
+   "question": "Which technique here is one that Orochimaru never uses?",
+   "options": [
+    "Edo Tensei",
+    "Kanashibari no Jutsu",
+    "Fuuja Houin",
+    "Cursed Seal"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-094"
+   ]
+  }
+ ]
+}

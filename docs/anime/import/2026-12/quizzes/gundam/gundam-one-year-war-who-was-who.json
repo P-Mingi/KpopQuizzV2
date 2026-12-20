@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "Gundam One Year War: Who Was Who",
+ "slug": "gundam-one-year-war-who-was-who",
+ "description": "Guess the character from a short description. This set covers the major figures of the original Mobile Suit Gundam and the One Year War.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which man of British descent, once only an ensign, unexpectedly ends up in command of the carrier White Base?",
+   "options": [
+    "Amuro Ray",
+    "General Revil",
+    "Kai Shiden",
+    "Bright Noa"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-097"
+   ]
+  },
+  {
+   "question": "Which leader was captured by the enemy and escaped with help, then died while negotiating peace? His flagship was the Ananke.",
+   "options": [
+    "General Revil",
+    "Zeon Deikun",
+    "Degwin Sodo Zabi",
+    "Sleggar Law"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-098"
+   ]
+  },
+  {
+   "question": "Who was Ramba Ral's aide and lover, and attacked the Gundam herself after his death? She would have destroyed it if a Core Fighter had not crashed into her plane.",
+   "options": [
+    "Quess Paraya",
+    "Crowley Hamon",
+    "Ryu Jose",
+    "Hayato Kobayashi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-099"
+   ]
+  },
+  {
+   "question": "Which character is probably the most recognizable face of the original Mobile Suit Gundam, known for a mask and mobile suits painted red?",
+   "options": [
+    "Shin Matsunaga",
+    "Johnny Ridden",
+    "Char Aznable",
+    "Anavel Gato"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-100"
+   ]
+  },
+  {
+   "question": "A boy raised by his father Tem in Side Seven turns his talent with technology into piloting the RX-78-2 Gundam. Who is he?",
+   "options": [
+    "Fraw Bow",
+    "Char Aznable",
+    "Amuro Ray",
+    "Bright Noa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-102"
+   ]
+  },
+  {
+   "question": "Which battle-scarred, heavy-set officer leads Zeon's Space Attack Force and flies a custom Zaku II?",
+   "options": [
+    "Kycilia Zabi",
+    "Gihren Zabi",
+    "Sleggar Law",
+    "Dozle Zabi"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-103"
+   ]
+  },
+  {
+   "question": "Who is the short White Base pilot who is a rival to Amuro and later marries Fraw Bow, then shows up again in Zeta Gundam?",
+   "options": [
+    "Hayato Kobayashi",
+    "Ryu Jose",
+    "Sleggar Law",
+    "Kai Shiden"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-104"
+   ]
+  },
+  {
+   "question": "Which blue-haired officer runs the mining base at Odessa and uses the Gyan as his personal mobile suit?",
+   "options": [
+    "Johnny Ridden",
+    "M'Quve",
+    "Gihren Zabi",
+    "Char Aznable"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-105"
+   ]
+  }
+ ]
+}

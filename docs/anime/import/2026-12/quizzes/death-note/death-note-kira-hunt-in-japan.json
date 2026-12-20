@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Kira Hunt in Japan",
+ "slug": "death-note-kira-hunt-in-japan",
+ "description": "The early investigation: L's first moves, the FBI agent shadowing Light, the taskforce and the standoff over confinement. Contains spoilers for Part I.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is the first detective to take on the Kira case?",
+   "options": [
+    "Watari",
+    "L",
+    "Aiber",
+    "Soichiro Yagami"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-002"
+   ]
+  },
+  {
+   "question": "Which FBI agent was assigned to watch Light as a Kira suspect?",
+   "options": [
+    "Raye Penber",
+    "Jay Pender",
+    "Shea Pennington",
+    "Wayne Paddington"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-004"
+   ]
+  },
+  {
+   "question": "After the twelve FBI agents sent by L were killed, how many Japanese police officers stayed on the case?",
+   "options": [
+    "Five",
+    "Seven",
+    "Four",
+    "Six"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-005"
+   ]
+  },
+  {
+   "question": "What name did L ask the Japanese police to use when addressing him?",
+   "options": [
+    "Ryuga",
+    "Eraldo Coil",
+    "Ryuzaki",
+    "Deneuve"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-006"
+   ]
+  },
+  {
+   "question": "Which woman was the fiancee of the FBI agent tailing Light?",
+   "options": [
+    "Naomi Maki",
+    "Naomi Misora",
+    "Sayu Yagami",
+    "Takako Misora"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-007"
+   ]
+  },
+  {
+   "question": "When Light first met L in person, which name did L give?",
+   "options": [
+    "Hideki Ryuga",
+    "Ryuzaki",
+    "Eraldo Coil",
+    "Light Yagami"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-009"
+   ]
+  },
+  {
+   "question": "L and Light go head to head in which sport?",
+   "options": [
+    "Basketball",
+    "Ping pong",
+    "Tennis",
+    "Badminton"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-010"
+   ]
+  },
+  {
+   "question": "Which taskforce member was killed outside the Sakura TV building?",
+   "options": [
+    "Mogi",
+    "Matsuda",
+    "Aizawa",
+    "Ukita"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-011"
+   ]
+  },
+  {
+   "question": "How did Light arrange the death of the FBI agent tailing him?",
+   "options": [
+    "The agent did not die",
+    "By tricking him into showing his badge so the name could be read",
+    "Misa killed him",
+    "Ryuk killed him"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-030"
+   ]
+  },
+  {
+   "question": "How did L first come face to face with Kira?",
+   "options": [
+    "He walked up to Light and introduced himself",
+    "They had known each other since childhood",
+    "Light tricked L into a meeting",
+    "They met at the police station"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-073"
+   ]
+  },
+  {
+   "question": "For how many days did the taskforce keep Light in isolation?",
+   "options": [
+    "Thirty",
+    "Forty",
+    "Sixty",
+    "Fifty"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-017"
+   ]
+  },
+  {
+   "question": "Which pair of criminals did L hire to help with the Kira investigation?",
+   "options": [
+    "A murderer and a con man",
+    "A murderer and a thief",
+    "A con man and a thief",
+    "Two thieves"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-018"
+   ]
+  }
+ ]
+}

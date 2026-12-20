@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Endgame Recap: Gate, Sacrifice and Journey",
+ "slug": "fullmetal-alchemist-endgame-recap-gate-sacrifice-and-journey",
+ "description": "Late-story facts about the final fights and how the journey wraps up, plus a movie question from the 2003 series. Full of spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Why is Hawkeye used as a bargaining chip against Mustang?",
+   "options": [
+    "To force him to resign",
+    "To make him reveal the Stone's location",
+    "To make him agree to be the fifth sacrifice",
+    "To lure Edward into a trap"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-075"
+   ]
+  },
+  {
+   "question": "What does Mustang lose when he is dragged through the Gate?",
+   "options": [
+    "His eyesight",
+    "His hands",
+    "His movement",
+    "His alchemy knowledge"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-076"
+   ]
+  },
+  {
+   "question": "Whose image shows up as a vision in Pride's mind?",
+   "options": [
+    "Wrath's",
+    "Ling's",
+    "Father's",
+    "Zolf Kimblee's"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-078"
+   ]
+  },
+  {
+   "question": "Who gives up themselves to restore Ed's arm to his body?",
+   "options": [
+    "Van Hohenheim",
+    "Alphonse",
+    "Greed",
+    "Izumi"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-079"
+   ]
+  },
+  {
+   "question": "Who has a Philosopher's Stone that can heal Mustang?",
+   "options": [
+    "Edward",
+    "Dr. Marcoh",
+    "Ling",
+    "Van Hohenheim"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-081"
+   ]
+  },
+  {
+   "question": "In the end, what do Edward and Alphonse decide to do to keep learning about alchemy?",
+   "options": [
+    "Return to the Other Side",
+    "Study to get their alchemy back",
+    "Settle down and perfect their craft",
+    "Go separate ways to explore the world"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-082"
+   ]
+  },
+  {
+   "question": "Father and his homunculi regard certain people as sacrifices. What do these people share?",
+   "options": [
+    "They have all opened the Gate",
+    "They are all related to Hohenheim",
+    "They all made homunculi",
+    "They are all military leaders"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-089"
+   ]
+  },
+  {
+   "question": "Why do May Chang and Ling Yao hunt for secrets of immortality?",
+   "options": [
+    "They want to live forever",
+    "They aim to destroy immortality",
+    "It could make one of them the next ruler of Xing",
+    "They collect knowledge for its own sake"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-085"
+   ]
+  },
+  {
+   "question": "Shou Tucker turns his young daughter and her dog into a chimera to keep his license. What are their names?",
+   "options": [
+    "Elicia Hughes and Billy",
+    "Gracia Hughes and Bobby",
+    "Alexandria Tucker and Benjamin",
+    "Nina Tucker and Alexander"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-086"
+   ]
+  },
+  {
+   "question": "The film Conqueror of Shamballa shows Al forcing the Gate open. Which method does he use?",
+   "options": [
+    "By having Gluttony eat it open",
+    "By transmuting Wrath",
+    "By taking his own life",
+    "By killing his closest friend"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "fullmetal-alchemist-010"
+   ]
+  }
+ ]
+}

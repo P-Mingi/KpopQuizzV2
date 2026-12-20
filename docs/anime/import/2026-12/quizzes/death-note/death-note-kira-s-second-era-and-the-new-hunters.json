@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Kira's Second Era and the New Hunters",
+ "slug": "death-note-kira-s-second-era-and-the-new-hunters",
+ "description": "Later schemes in the story: a new Kira, a rival's deals, television fanfare and the final exposure. Contains spoilers for Part II, including how it ends.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the English dub, which word does the later notebook user keep uttering as he kills?",
+   "options": [
+    "Eliminate",
+    "Delete",
+    "Die",
+    "Kill"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-036"
+   ]
+  },
+  {
+   "question": "In which city was the swap involving the notebook and Sayu Yagami meant to take place?",
+   "options": [
+    "San Francisco",
+    "Tokyo",
+    "Kyoto",
+    "Los Angeles"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-042"
+   ]
+  },
+  {
+   "question": "Which shinigami informed Mello that one rule in the notebook was a fake?",
+   "options": [
+    "Sidoh",
+    "Rem",
+    "Ryuk",
+    "Gelus"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-043"
+   ]
+  },
+  {
+   "question": "Which Sakura TV program was devoted to worshipping Kira?",
+   "options": [
+    "Kira's World",
+    "Kira's Justice",
+    "Kira's Kingdom",
+    "Kira's New World"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-044"
+   ]
+  },
+  {
+   "question": "How did Near's team in New York slip away from the furious pro-Kira crowd?",
+   "options": [
+    "They scattered money from their rooftop",
+    "They flew off in a helicopter",
+    "They threw smoke bombs",
+    "They left before the crowd arrived"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-045"
+   ]
+  },
+  {
+   "question": "After Light told Misa to give up her notebook, who received it to become the new Kira?",
+   "options": [
+    "Teru Mikami",
+    "Kiyomi Takada",
+    "Light kept it himself",
+    "Misa remained Kira"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-046"
+   ]
+  },
+  {
+   "question": "Which taskforce officer entered the NHN studios as Misa's manager?",
+   "options": [
+    "Mogi",
+    "Aizawa",
+    "Matsuda",
+    "Ide"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-047"
+   ]
+  },
+  {
+   "question": "How is Kira ultimately exposed?",
+   "options": [
+    "He surrenders",
+    "Cameras catch him using the notebook",
+    "A notebook is swapped for a fake",
+    "An innocent man is jailed and the killings stop"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-071"
+   ]
+  },
+  {
+   "question": "Which character finishes Kira off in the end?",
+   "options": [
+    "Misa Amane",
+    "Near",
+    "Teru Mikami",
+    "Ryuk"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-072"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "group_slug": "soul-eater",
+ "source_count": 40,
+ "used": 34,
+ "dropped": [
+  {
+   "id": "soul-eater-008",
+   "reason": "crude and not a clean fact"
+  },
+  {
+   "id": "soul-eater-014",
+   "reason": "duplicate of soul-eater-040"
+  },
+  {
+   "id": "soul-eater-024",
+   "reason": "duplicate of soul-eater-016"
+  },
+  {
+   "id": "soul-eater-032",
+   "reason": "vague question"
+  },
+  {
+   "id": "soul-eater-033",
+   "reason": "duplicate of soul-eater-023"
+  },
+  {
+   "id": "soul-eater-037",
+   "reason": "duplicate of soul-eater-017"
+  }
+ ]
+}

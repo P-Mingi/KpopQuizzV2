@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "soul-eater",
+ "title": "Cowards, Crons and Curious Tattoos: Soul Eater Details",
+ "slug": "soul-eater-cowards-crons-and-curious-tattoos-soul-eater-details",
+ "description": "Smaller facts and plot points: Crona's mother, Eruka's pet, Free's tattoo and how the final fight ends.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is Crona's mother?",
+   "options": [
+    "Diana",
+    "Amplia",
+    "Medusa",
+    "Zena"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-023"
+   ]
+  },
+  {
+   "question": "What name does the witch Eruka give her favorite tadpole?",
+   "options": [
+    "Tadpole Jack",
+    "Tadpole Jackson",
+    "Jackson Jr.",
+    "Jack"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-026"
+   ]
+  },
+  {
+   "question": "Free has words inked above his left eye. What do they say?",
+   "options": [
+    "No Future",
+    "Free",
+    "Future Withstanding",
+    "Future"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-027"
+   ]
+  },
+  {
+   "question": "Excalibur's top hat is made of which unusual material?",
+   "options": [
+    "Glass",
+    "Paper",
+    "Leather",
+    "Sushi"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-030"
+   ]
+  },
+  {
+   "question": "Does the TV series ever state whether Crona is a boy or a girl?",
+   "options": [
+    "Yes, a boy",
+    "Yes, a girl",
+    "No, it is never specified",
+    "Yes, intersex"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-034"
+   ]
+  },
+  {
+   "question": "For what purpose did Lord Death bind his soul to Death City?",
+   "options": [
+    "So his face would not scare children",
+    "To seal away the kishin Asura",
+    "Because he simply wanted to",
+    "Because of social anxiety"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-035"
+   ]
+  },
+  {
+   "question": "Who defeated Arachne?",
+   "options": [
+    "Asura",
+    "Lord Death",
+    "Maka",
+    "Medusa"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-038"
+   ]
+  },
+  {
+   "question": "What finally brought Asura down?",
+   "options": [
+    "A disease",
+    "A gunshot",
+    "A slash across the chest",
+    "A punch to the face"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-039"
+   ]
+  },
+  {
+   "question": "Which character is the one who beat Asura?",
+   "options": [
+    "Patty Thompson",
+    "Liz Thompson",
+    "Maka Albarn",
+    "Tsubaki Nakatsukasa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-040"
+   ]
+  }
+ ]
+}

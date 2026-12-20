@@ -1,0 +1,40 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "log-horizon",
+    "name": "Log Horizon",
+    "site": "anime",
+    "display_color": "#0F766E",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Log Horizon",
+    "title_native": "ログ・ホライズン",
+    "studios": [
+      {
+        "name": "Satelight"
+      },
+      {
+        "name": "Studio Deen"
+      }
+    ],
+    "director": "Shinji Ishihira",
+    "authors": [
+      {
+        "name": "Mamare Touno",
+        "role": "story"
+      }
+    ],
+    "anime_start_year": 2013,
+    "anime_end_year": 2021,
+    "status": "finished",
+    "episodes": 62,
+    "seasons": 3,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

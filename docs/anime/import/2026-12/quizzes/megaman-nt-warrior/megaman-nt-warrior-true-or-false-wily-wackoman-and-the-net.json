@@ -1,0 +1,74 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "megaman-nt-warrior",
+ "title": "True or False: Wily, Wackoman and the Net",
+ "slug": "megaman-nt-warrior-true-or-false-wily-wackoman-and-the-net",
+ "description": "Quick true or false statements about Navis, operators and voice actors from MegaMan NT Warrior.",
+ "quiz_type": "true_false",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Maylu's Net Navi is Gutsman.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-007"
+   ]
+  },
+  {
+   "question": "The operator of Wackoman is a woman.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-009"
+   ]
+  },
+  {
+   "question": "Dr. Wily is the mastermind behind the criminal group World Three.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-010"
+   ]
+  },
+  {
+   "question": "Jocelyne Loewen is the English voice of Yai.",
+   "correct": true,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-015"
+   ]
+  },
+  {
+   "question": "Lenore Zann provides the English voice of Maylu.",
+   "correct": false,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-017"
+   ]
+  }
+ ]
+}

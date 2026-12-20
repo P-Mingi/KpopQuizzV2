@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Early Cases: From Central to the Fifth Lab",
+ "slug": "fullmetal-alchemist-early-cases-from-central-to-the-fifth-lab",
+ "description": "Brotherhood episode details from the first stretch of the journey, from a chimera tragedy to the mystery of a hidden laboratory. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which alchemist title belongs to the man who attacks Central City in the opening episode?",
+   "options": [
+    "Burning Alchemist",
+    "Strong Arm Alchemist",
+    "Freezing Alchemist",
+    "Fullmetal Alchemist"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-011"
+   ]
+  },
+  {
+   "question": "Which relative were the brothers hoping to bring back when they attempted human transmutation?",
+   "options": [
+    "Their mother",
+    "Their father",
+    "Their brother",
+    "Their friend"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-012"
+   ]
+  },
+  {
+   "question": "What unsettling ability does Shou Tucker's chimera gain?",
+   "options": [
+    "It breathes fire",
+    "It copies other faces",
+    "It changes shape",
+    "It can talk"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-014"
+   ]
+  },
+  {
+   "question": "The scarred killer targeting State Alchemists comes from which region?",
+   "options": [
+    "Resembool",
+    "Ishval",
+    "Dublith",
+    "Liore"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-015"
+   ]
+  },
+  {
+   "question": "Where was Dr. Marcoh's Philosopher's Stone research said to have been left?",
+   "options": [
+    "The Fifth Laboratory",
+    "Central Library, First Branch",
+    "Central Academy Archives",
+    "Ishval"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-016"
+   ]
+  },
+  {
+   "question": "In what disguise was Marcoh's research hidden?",
+   "options": [
+    "Sheet music",
+    "Poems",
+    "Paintings",
+    "Cooking recipes"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-017"
+   ]
+  },
+  {
+   "question": "The guards patrolling the Fifth Laboratory hold the souls of which group?",
+   "options": [
+    "Former death row inmates",
+    "Children",
+    "Retired scientists",
+    "Ishvalan soldiers"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-018"
+   ]
+  },
+  {
+   "question": "While visiting Central, Winry stays in the apartment of which person?",
+   "options": [
+    "Edward Elric",
+    "Major Armstrong",
+    "Lt. Colonel Hughes",
+    "2nd Lt. Maria Ross"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-019"
+   ]
+  },
+  {
+   "question": "Which officer is silenced for digging up the truth behind events in Central and East City?",
+   "options": [
+    "Fuhrer King Bradley",
+    "Colonel Mustang",
+    "Winry Rockbell",
+    "Lt. Colonel Hughes"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-020"
+   ]
+  },
+  {
+   "question": "Where did Scar conceal his late brother's research notes?",
+   "options": [
+    "In Central",
+    "In the North",
+    "In Xing",
+    "In the ruins of Ishval"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-021"
+   ]
+  }
+ ]
+}

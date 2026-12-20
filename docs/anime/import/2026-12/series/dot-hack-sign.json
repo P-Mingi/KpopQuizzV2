@@ -1,0 +1,33 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "dot-hack-sign",
+    "name": ".hack//Sign",
+    "site": "anime",
+    "display_color": "#92400E",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_original",
+    "title_en": ".hack//Sign",
+    "aliases": [
+      ".hack",
+      "dot hack Sign"
+    ],
+    "studios": [
+      {
+        "name": "Bee Train"
+      }
+    ],
+    "director": "Koichi Mashimo",
+    "anime_start_year": 2002,
+    "anime_end_year": 2002,
+    "status": "finished",
+    "episodes": 26,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

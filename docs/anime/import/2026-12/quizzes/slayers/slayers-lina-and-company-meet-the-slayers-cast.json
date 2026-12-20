@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "slayers",
+ "title": "Lina and Company: Meet the Slayers Cast",
+ "slug": "slayers-lina-and-company-meet-the-slayers-cast",
+ "description": "Ten easy questions about the sorceress Lina Inverse, her companions and her rivals in the Slayers anime.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which sorceress is famed for her black magic and for terrorizing bandits across the land?",
+   "options": [
+    "Lina",
+    "Eris",
+    "Naga",
+    "Rani"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-001"
+   ]
+  },
+  {
+   "question": "Who carries the legendary Sword of Light?",
+   "options": [
+    "Lina",
+    "Glenn",
+    "Rezo",
+    "Gourry"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-002"
+   ]
+  },
+  {
+   "question": "Which member of the group was turned into a chimera?",
+   "options": [
+    "Naga",
+    "Xellos",
+    "Zelgadis",
+    "Filia"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-003"
+   ]
+  },
+  {
+   "question": "Which princess loudly calls herself a champion of justice?",
+   "options": [
+    "Sylphiel",
+    "Amelia",
+    "Martina",
+    "Gourry"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-004"
+   ]
+  },
+  {
+   "question": "Who serves as the shrine maiden of the city of Sairaag?",
+   "options": [
+    "Sylphiel",
+    "Filia",
+    "Eris",
+    "Amelia"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-005"
+   ]
+  },
+  {
+   "question": "Which flamboyant sorceress is Lina's long-standing rival?",
+   "options": [
+    "Zelgadis",
+    "Gourry",
+    "Martina",
+    "Naga"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-006"
+   ]
+  },
+  {
+   "question": "Which mysterious priest likes to answer prying questions by calling the answer a secret?",
+   "options": [
+    "Zelgadis",
+    "Amelia",
+    "Xellos",
+    "Zangulus"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-007"
+   ]
+  },
+  {
+   "question": "Which character offers prayers to an invented monster god called Zomogustar?",
+   "options": [
+    "Eris",
+    "Martina",
+    "Filia",
+    "Naga"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-008"
+   ]
+  },
+  {
+   "question": "Which character is among the last remaining golden dragons?",
+   "options": [
+    "Filia",
+    "Eris",
+    "Naga",
+    "Gourry"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-009"
+   ]
+  },
+  {
+   "question": "Who holds the title of crown prince of Saillune?",
+   "options": [
+    "Xellos",
+    "Vin",
+    "Gourry",
+    "Philionel"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-010"
+   ]
+  }
+ ]
+}

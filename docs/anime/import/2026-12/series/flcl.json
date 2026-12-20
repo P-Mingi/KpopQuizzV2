@@ -1,0 +1,35 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "flcl",
+    "name": "FLCL",
+    "site": "anime",
+    "display_color": "#CA8A04",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_original",
+    "title_en": "FLCL",
+    "title_native": "フリクリ",
+    "aliases": [
+      "Fooly Cooly",
+      "Furi Kuri"
+    ],
+    "studios": [
+      {
+        "name": "Gainax"
+      },
+      {
+        "name": "Production I.G"
+      }
+    ],
+    "director": "Kazuya Tsurumaki",
+    "anime_start_year": 2000,
+    "status": "finished",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

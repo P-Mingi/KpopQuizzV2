@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Gundam True or False: Seed, Endless Waltz and X",
+ "slug": "gundam-true-or-false-seed-endless-waltz-and-x",
+ "description": "Decide whether each statement is true or false about Gundam Seed, the Wing movie Endless Waltz and After War Gundam X. It includes details from late episodes, so there are spoilers.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Democracy is the political system of the Earth Sphere Unified Nation.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-002"
+   ]
+  },
+  {
+   "question": "Tolle and Nicol both survive to the end of Gundam Seed.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-015"
+   ]
+  },
+  {
+   "question": "Athrun is the pilot of the Justice.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-016"
+   ]
+  },
+  {
+   "question": "The letters in ZAFT stand for Zodiac Allied Forces Together.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-028"
+   ]
+  },
+  {
+   "question": "The Earth Alliance's secret battleship is the Archangel.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-030"
+   ]
+  },
+  {
+   "question": "Justice is the final Gundam to be powered up in Seed.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-058"
+   ]
+  },
+  {
+   "question": "Olba never once calls Shagia by his name.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-069"
+   ]
+  },
+  {
+   "question": "In Gundam X, the D.O.M.E. system turns out to be the mind of Amuro Ray.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-070"
+   ]
+  },
+  {
+   "question": "Gundam X names every episode after a line of dialogue from it.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-073"
+   ]
+  }
+ ]
+}

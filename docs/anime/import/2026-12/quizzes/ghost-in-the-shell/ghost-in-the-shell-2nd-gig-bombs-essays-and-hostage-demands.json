@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "ghost-in-the-shell",
+ "title": "Ghost in the Shell 2nd Gig: Bombs, Essays and Hostage Demands",
+ "slug": "ghost-in-the-shell-2nd-gig-bombs-essays-and-hostage-demands",
+ "description": "Questions about the terror plot threading through the second season, from the bombings to the mysterious essay. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the Ambivalence episode, Batou and Togusa chase suicide bombers. Which group is revealed to be behind the attacks?",
+   "options": [
+    "A rogue agent",
+    "The Individual 11",
+    "The refugees",
+    "Ghoda"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-001"
+   ]
+  },
+  {
+   "question": "Motoko digs into Ghoda's background. Which of these is NOT something she learns?",
+   "options": [
+    "He is Togusa's father",
+    "He once worked for Greater Japan Research & Technology",
+    "He is connected to the Individual 11",
+    "He is a master of linguistics"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-002"
+   ]
+  },
+  {
+   "question": "Togusa tries to track down a first-edition print of the eleventh essay. How big was the print run, he learns?",
+   "options": [
+    "Ten",
+    "Twenty",
+    "Five",
+    "Thirty"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-007"
+   ]
+  },
+  {
+   "question": "The men claiming to be the Individual 11 reach a rooftop. What do they do there?",
+   "options": [
+    "They behead one another",
+    "They kill some refugees",
+    "They leap off the building",
+    "They hold a sit-in"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-008"
+   ]
+  },
+  {
+   "question": "Which author penned a set of essays about revolution, plus a hard-to-find final one that gave a movement its name?",
+   "options": [
+    "John Smith",
+    "Shirow Matsika",
+    "Kenji Kawatiso",
+    "Patrick Sylvester"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-021"
+   ]
+  },
+  {
+   "question": "What arrived at Prime Minister Kayabuki's home as an intimidation tactic?",
+   "options": [
+    "A bullet engraved with her name",
+    "A box holding eleven fingers",
+    "A bomb",
+    "A threatening letter"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-022"
+   ]
+  },
+  {
+   "question": "At the start of Reemboy, a terrorist group seizes the Chinese Embassy. What name does it go by?",
+   "options": [
+    "The Individual 11",
+    "Section 97",
+    "The ARVN",
+    "The Refugee Front"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-041"
+   ]
+  },
+  {
+   "question": "What does the embassy group demand in Reemboy?",
+   "options": [
+    "One million yen",
+    "Liberation for the refugees",
+    "An end to the refugee policy",
+    "The resignation of Prime Minister Kayabuki"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-042"
+   ]
+  },
+  {
+   "question": "What message is written on the bomb planted in the Kyushu radio tower?",
+   "options": [
+    "Vive la revolucion",
+    "To Kyabuki with love",
+    "Die! Die! Die!",
+    "Free the refugees"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-033"
+   ]
+  },
+  {
+   "question": "Batou takes Ghoda to the roof where the Individual Eleven died. Which animals stand in for them there?",
+   "options": [
+    "Crows",
+    "Cats",
+    "Pigeons",
+    "Dogs"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-034"
+   ]
+  }
+ ]
+}

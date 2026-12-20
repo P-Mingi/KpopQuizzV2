@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: The Guardians by Their Japanese Names",
+ "slug": "sailor-moon-the-guardians-by-their-japanese-names",
+ "description": "Match the English dub names of the Sailor Guardians and Darien to the names they carry in the Japanese original. Contains spoilers for later seasons.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the Japanese original, the dub's Raye is known as which character?",
+   "options": [
+    "Mizuno Ami",
+    "Hino Rei",
+    "Kino Makoto",
+    "Aino Minako"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-015"
+   ]
+  },
+  {
+   "question": "The heroine called Serena in the English dub goes by what name in Japan?",
+   "options": [
+    "Aino Minako",
+    "Mizuno Ami",
+    "Tsukino Usagi",
+    "Hino Rei"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-021"
+   ]
+  },
+  {
+   "question": "Which Japanese name belongs to the dub's Mina?",
+   "options": [
+    "Mizuno Ami",
+    "Kino Makoto",
+    "Hino Rei",
+    "Aino Minako"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-022"
+   ]
+  },
+  {
+   "question": "Lita of the English dub appears under which name in the Japanese version?",
+   "options": [
+    "Kino Makoto",
+    "Tsukino Usagi",
+    "Mizuno Ami",
+    "Kaiou Michiru"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-026"
+   ]
+  },
+  {
+   "question": "What is the Japanese name of the dub's Amy?",
+   "options": [
+    "Ten'ou Haruka",
+    "Mizuno Ami",
+    "Aino Minako",
+    "Hino Rei"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-032"
+   ]
+  },
+  {
+   "question": "The English dub's Michelle is called what in the Japanese original?",
+   "options": [
+    "Meiou Setsuna",
+    "Ten'ou Haruka",
+    "Kaiou Michiru",
+    "Tomoe Hotaru"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-017"
+   ]
+  },
+  {
+   "question": "Which Japanese name matches the dub's Amara?",
+   "options": [
+    "Ten'ou Haruka",
+    "Kaiou Michiru",
+    "Meiou Setsuna",
+    "Tomoe Hotaru"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-031"
+   ]
+  },
+  {
+   "question": "Trista in the English dub is known as which character in Japan?",
+   "options": [
+    "Kaiou Michiru",
+    "Ten'ou Haruka",
+    "Tomoe Hotaru",
+    "Meiou Setsuna"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-029"
+   ]
+  },
+  {
+   "question": "Rini from the dub has what name in the Japanese original?",
+   "options": [
+    "Osaka Naru",
+    "Umino Gurio",
+    "Chibiusa",
+    "Ayakashi Beruche"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-016"
+   ]
+  },
+  {
+   "question": "The dub's Darien carries which name in Japan?",
+   "options": [
+    "Furuhata Motoki",
+    "Chiba Mamoru",
+    "Umino Gurio",
+    "Kumada Yuuichirou"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-027"
+   ]
+  }
+ ]
+}

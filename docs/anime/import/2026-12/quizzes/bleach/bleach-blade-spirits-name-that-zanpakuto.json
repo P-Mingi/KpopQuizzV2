@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "bleach",
+ "title": "Bleach Blade Spirits: Name That Zanpakuto",
+ "slug": "bleach-blade-spirits-name-that-zanpakuto",
+ "description": "Ten blade descriptions, each matched to a zanpakuto. Pick the correct name from the powers on display. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which large black cleaver fires crescent-shaped energy and takes the form of a middle-aged man in tinted glasses?",
+   "options": [
+    "Zabimaru",
+    "Hyorinmaru",
+    "Zangetsu",
+    "Senbonzakura"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-011"
+   ]
+  },
+  {
+   "question": "Which zanpakuto is a segmented saw blade held together by stretching bands, usable like a whip only three times in a row?",
+   "options": [
+    "Zabimaru",
+    "Minazuki",
+    "Hozukimaru",
+    "Suzumebachi"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-012"
+   ]
+  },
+  {
+   "question": "Which ice zanpakuto, rumored to be the strongest of its kind, conjures a huge dragon of frozen water?",
+   "options": [
+    "Sode no Shirayuki",
+    "Tobiume",
+    "Senbonzakura",
+    "Hyorinmaru"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-013"
+   ]
+  },
+  {
+   "question": "Which blade worn as a stinger on the fist leaves a butterfly mark, and kills when the same spot is struck twice?",
+   "options": [
+    "Wabisuke",
+    "Suzumebachi",
+    "Shinso",
+    "Kyoka Suigetsu"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-014"
+   ]
+  },
+  {
+   "question": "Which blade seems useless because it heals what it strikes, then stores the damage and unleashes it all as a scalpel form?",
+   "options": [
+    "Wabisuke",
+    "Hisagomaru",
+    "Hozukimaru",
+    "Tenken"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-015"
+   ]
+  },
+  {
+   "question": "Which plain-looking zanpakuto with a ring on its hilt makes a piercing sound that knocks listeners out?",
+   "options": [
+    "Haineko",
+    "Tobiume",
+    "Tenken",
+    "Suzumushi"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-016"
+   ]
+  },
+  {
+   "question": "Which zanpakuto, called the most beautiful of all, turns pure white and freezes everything in a circle around the foe?",
+   "options": [
+    "Sode no Shirayuki",
+    "Senbonzakura",
+    "Haineko",
+    "Tobiume"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-017"
+   ]
+  },
+  {
+   "question": "Which zanpakuto calls up parts of a giant that copy every move of its wielder?",
+   "options": [
+    "Itegumo",
+    "Hozukimaru",
+    "Tenken",
+    "Wabisuke"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-018"
+   ]
+  },
+  {
+   "question": "Which zanpakuto traps anyone who sees it in flawless illusions that stay unbroken even when the victim knows the trick?",
+   "options": [
+    "Katen Kyokotsu",
+    "Ashisogi Jizo",
+    "Sogyo no Kotowari",
+    "Kyoka Suigetsu"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-019"
+   ]
+  },
+  {
+   "question": "Which very rare zanpakuto bends light, cutting with it or hiding its wielder in blinding brilliance?",
+   "options": [
+    "Tobiume",
+    "Nijigasumi",
+    "Haineko",
+    "Sogyo no Kotowari"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 20,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-020"
+   ]
+  }
+ ]
+}

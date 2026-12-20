@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Kira, L and the Orphanage True or False",
+ "slug": "death-note-kira-l-and-the-orphanage-true-or-false",
+ "description": "Decide whether each statement about the notebooks, the detective and his heirs is true or false. Contains spoilers for both parts.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Only two notebooks ever exist in the human world.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-032"
+   ]
+  },
+  {
+   "question": "Aiber is secretly the detective known as Eraldo Coil.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-033"
+   ]
+  },
+  {
+   "question": "Near and L both sit in odd ways and fidget with nearby objects.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-038"
+   ]
+  },
+  {
+   "question": "Light eventually admitted to the task force and Near that he was the original Kira.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-049"
+   ]
+  },
+  {
+   "question": "Light Yagami is a strong student.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-060"
+   ]
+  },
+  {
+   "question": "L and Light work side by side on the investigation to catch Kira.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-063"
+   ]
+  },
+  {
+   "question": "L and Beyond Birthday were twin brothers.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-093"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "yu-gi-oh",
+    "name": "Yu-Gi-Oh!",
+    "site": "anime",
+    "display_color": "#6D28D9",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Yu-Gi-Oh!",
+    "title_native": "遊☆戯☆王",
+    "aliases": [
+      "Yu-Gi-Oh! Duel Monsters"
+    ],
+    "studios": [
+      {
+        "name": "Toei Animation"
+      },
+      {
+        "name": "Gallop"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Kazuki Takahashi",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Jump",
+    "publisher": "Shueisha",
+    "anime_start_year": 1998,
+    "anime_end_year": 2004,
+    "manga_start_year": 1996,
+    "manga_end_year": 2004,
+    "status": "finished",
+    "volumes": 38,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

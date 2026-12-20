@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "soul-eater",
+ "title": "Why Soul Eater Characters Do What They Do",
+ "slug": "soul-eater-why-soul-eater-characters-do-what-they-do",
+ "description": "Motives, goals and backstories of the main cast, from Maka's family troubles to Kid's symmetry habit.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Why did Maka and Soul go after Blair at the start of the story?",
+   "options": [
+    "She was assembling a demon army",
+    "They believed she was a witch",
+    "She had attacked the academy",
+    "She stole brew from Arachnophobia"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-001"
+   ]
+  },
+  {
+   "question": "What explains Death the Kid's fixation on symmetry?",
+   "options": [
+    "Obsessive-compulsive disorder",
+    "He is an artist who loves symmetric art",
+    "Too many Reaper Chops to the head",
+    "There is no reason"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-002"
+   ]
+  },
+  {
+   "question": "Crona's demon weapon has a name and is made of something unusual. Which is correct?",
+   "options": [
+    "Francium, made from iron",
+    "Excalibur, made from gold and steel",
+    "Crusher, made from stone ore",
+    "Ragnarok, made from Crona's blood"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-003"
+   ]
+  },
+  {
+   "question": "What is Black Star's grand ambition?",
+   "options": [
+    "To beat Mifune",
+    "To master the Enchanted Sword",
+    "To surpass God",
+    "To win Tsubaki's love"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-004"
+   ]
+  },
+  {
+   "question": "Who became the youngest Death Scythe ever?",
+   "options": [
+    "Soul Eater Evans",
+    "Justin Law",
+    "Azusa",
+    "Ms. Marie"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-005"
+   ]
+  },
+  {
+   "question": "What is the reason Maka dislikes her father?",
+   "options": [
+    "He cheated on her mother",
+    "He left to see the world",
+    "He joined Arachnophobia",
+    "He became Lord Death's personal weapon"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-006"
+   ]
+  },
+  {
+   "question": "What does Death the Kid call his skateboard?",
+   "options": [
+    "Death Whirlwind",
+    "Shinigami 360",
+    "Devil's Eye",
+    "Beelzebub"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-007"
+   ]
+  },
+  {
+   "question": "Which phrase is the full form of the academy's abbreviation, DWMA?",
+   "options": [
+    "Death's Wonderful Magic Academy",
+    "Destroying Witches Master Academy",
+    "Death Weapon Meister Academy",
+    "Deadly Weapon Matchup Academy"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-009"
+   ]
+  },
+  {
+   "question": "What best describes Asura, the evil kishin, as a person?",
+   "options": [
+    "He is dim-witted",
+    "He is cowardly",
+    "His skin is reddish",
+    "He controls shadows"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-010"
+   ]
+  }
+ ]
+}

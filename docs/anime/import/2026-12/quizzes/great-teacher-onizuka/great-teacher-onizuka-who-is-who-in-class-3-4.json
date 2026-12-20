@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "great-teacher-onizuka",
+ "title": "Who Is Who in Class 3-4: Onizuka and His Students",
+ "slug": "great-teacher-onizuka-who-is-who-in-class-3-4",
+ "description": "Identify the teachers and students of GTO from short descriptions of their looks and personalities.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which blond 22-year-old takes over the toughest class the school has ever had?",
+   "options": [
+    "Urumi Kanzaki",
+    "Eikichi Onizuka",
+    "Vice Principal Uchiyamada",
+    "Azusa Fuyutsuki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-001"
+   ]
+  },
+  {
+   "question": "A long-haired blonde student has one blue and one brown eye and a reputation as the teacher killer. Who is she?",
+   "options": [
+    "Azusa Fuyutsuki",
+    "Kuneo Murai",
+    "Miyabi Aizawa",
+    "Urumi Kanzaki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-002"
+   ]
+  },
+  {
+   "question": "Which blond classmate grows up without a father and has a very young mother?",
+   "options": [
+    "Kuneo Murai",
+    "Tomoko Nomura",
+    "Miyabi Aizawa",
+    "Kikuchi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-003"
+   ]
+  },
+  {
+   "question": "A brown-haired teacher is quietly unsure whether her colleague feels the same about her. Who is she?",
+   "options": [
+    "Urumi Kanzaki",
+    "Tomoko Nomura",
+    "Azusa Fuyutsuki",
+    "Miyabi Aizawa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-004"
+   ]
+  },
+  {
+   "question": "Which blue-haired student wants Onizuka gone and turns against the allies she once counted on?",
+   "options": [
+    "Urumi Kanzaki",
+    "Tomoko Nomura",
+    "Miyabi Aizawa",
+    "Azusa Fuyutsuki"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-006"
+   ]
+  },
+  {
+   "question": "Which glasses-wearing man with a ponytail runs his own shop?",
+   "options": [
+    "Ryuji Danma",
+    "Eikichi Onizuka",
+    "Principal Sakurai",
+    "None of them"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-008"
+   ]
+  },
+  {
+   "question": "Who has long blue hair and holds down two jobs?",
+   "options": [
+    "Ryuji Danma",
+    "Eikichi Onizuka",
+    "Vice Principal Uchiyamada",
+    "Nao Kadena"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-009"
+   ]
+  },
+  {
+   "question": "Which staff member never stops trying to get Onizuka dismissed?",
+   "options": [
+    "Azusa Fuyutsuki",
+    "Vice Principal Uchiyamada",
+    "Ryuji Danma",
+    "Urumi Kanzaki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "great-teacher-onizuka-011"
+   ]
+  }
+ ]
+}

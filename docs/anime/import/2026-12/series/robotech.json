@@ -1,0 +1,40 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "robotech",
+    "name": "Robotech",
+    "site": "anime",
+    "display_color": "#1F2937",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_original",
+    "title_en": "Robotech",
+    "aliases": [
+      "The Macross Saga"
+    ],
+    "studios": [
+      {
+        "name": "Tatsunoko Production"
+      },
+      {
+        "name": "Harmony Gold USA"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Carl Macek",
+        "role": "story"
+      }
+    ],
+    "anime_start_year": 1985,
+    "anime_end_year": 1985,
+    "status": "finished",
+    "episodes": 85,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Kaiba vs Pegasus: Cards, Clowns and Stolen Souls",
+ "slug": "yu-gi-oh-kaiba-vs-pegasus-cards-clowns-and-stolen-souls",
+ "description": "Revisit the key duels of Seto Kaiba and Maximillion Pegasus, from Saggi the Dark Clown to Relinquished.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the first duel Kaiba fights in the series, who sits across the table from him?",
+   "options": [
+    "Yugi Muto",
+    "Joey Wheeler",
+    "Solomon Muto, Yugi's grandfather",
+    "Marik Ishtar"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-001"
+   ]
+  },
+  {
+   "question": "With Saggi the Dark Clown on the field, Kaiba triggers which trap card?",
+   "options": [
+    "Crush Card Virus",
+    "Ring of Destruction",
+    "Mirror Force",
+    "Robbin' Goblin"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-002"
+   ]
+  },
+  {
+   "question": "Kaiba opens his first duel against Yugi with which monster?",
+   "options": [
+    "Blue-Eyes White Dragon",
+    "Mystic Horseman",
+    "The Wicked Worm Beast",
+    "Hitotsu-Me Giant"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-011"
+   ]
+  },
+  {
+   "question": "What fate struck Kaiba after he lost his duel to Pegasus?",
+   "options": [
+    "Nothing happened to him.",
+    "His soul was taken.",
+    "He was thrown into a dungeon.",
+    "He became Pegasus's servant."
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-019"
+   ]
+  },
+  {
+   "question": "Pegasus's late wife went by what name?",
+   "options": [
+    "Sally",
+    "Cecilia",
+    "Celina",
+    "Cassandra"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-028"
+   ]
+  },
+  {
+   "question": "How did Yugi win his very first duel against Kaiba?",
+   "options": [
+    "By a direct hit from Summoned Skull",
+    "By triggering Mirror Force",
+    "By Kaiba running out of cards",
+    "By assembling Exodia"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-064"
+   ]
+  },
+  {
+   "question": "Which ritual monster does Pegasus call forth in his second Shadow Realm duel with Yugi?",
+   "options": [
+    "Relinquished",
+    "Thousand-Eyes Idol",
+    "Dark Eyes Illusionist",
+    "Thousand-Eyes Restrict"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-071"
+   ]
+  },
+  {
+   "question": "How many times does Kaiba summon Blue-Eyes Ultimate Dragon?",
+   "options": [
+    "1",
+    "3",
+    "2",
+    "4"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-074"
+   ]
+  },
+  {
+   "question": "Which card does Kaiba play to wipe out Blue-Eyes Toon Dragon?",
+   "options": [
+    "Negate Attack",
+    "Mirror Force",
+    "Mesmeric Control",
+    "Shadow Spell"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-100"
+   ]
+  },
+  {
+   "question": "Which monster is the first one absorbed by Relinquished?",
+   "options": [
+    "Jigen Bakudan",
+    "Curse of Dragon",
+    "Feral Imp",
+    "Dark Magician"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-101"
+   ]
+  }
+ ]
+}

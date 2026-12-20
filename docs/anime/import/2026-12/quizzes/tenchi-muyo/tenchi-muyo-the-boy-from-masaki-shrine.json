@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: The Boy from Masaki Shrine",
+ "slug": "tenchi-muyo-the-boy-from-masaki-shrine",
+ "description": "Questions about Tenchi himself: his family, his sword, his powers and the girls around him.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Tenchi's family name is what?",
+   "options": [
+    "Muyo",
+    "Universe",
+    "Jurai",
+    "Masaki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-024"
+   ]
+  },
+  {
+   "question": "At his grandfather's home in the first OVA episode, Tenchi is hunting for which item?",
+   "options": [
+    "The keys to the cave",
+    "Some money",
+    "Old photos of his mother",
+    "Yosho's sword"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-025"
+   ]
+  },
+  {
+   "question": "How many Light Hawk Wings is Tenchi able to summon in the OVA?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "10"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-026"
+   ]
+  },
+  {
+   "question": "In Tenchi in Tokyo, Tenchi falls for which girl?",
+   "options": [
+    "Yugi",
+    "Ryoko",
+    "Haruna",
+    "Sakuya"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-027"
+   ]
+  },
+  {
+   "question": "Tenchi has a final duel in the OVA finale so that Ayeka and Sasami can stay on Earth. Who is his opponent?",
+   "options": [
+    "Azuza",
+    "Seiryo",
+    "Dr. Clay",
+    "Kagato"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-028"
+   ]
+  },
+  {
+   "question": "Tenchi's late mother goes by which name?",
+   "options": [
+    "Acheka",
+    "Washu",
+    "Achika",
+    "Misaki"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-029"
+   ]
+  },
+  {
+   "question": "In the film Daughter of Darkness, what is Tenchi's daughter called?",
+   "options": [
+    "Mayuka",
+    "Yazuha",
+    "Minagi",
+    "Ryo-ohki"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-030"
+   ]
+  },
+  {
+   "question": "What color are Tenchi's eyes?",
+   "options": [
+    "Black",
+    "Brown",
+    "Maroon",
+    "Purple"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-031"
+   ]
+  },
+  {
+   "question": "Translated from Japanese, Tenchi stands for which phrase?",
+   "options": [
+    "Wisdom",
+    "Bravery",
+    "Heaven and Earth",
+    "No need for"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-032"
+   ]
+  },
+  {
+   "question": "Yosho hands Tenchi a sword in the OVA and in Tenchi Universe. What name does the blade carry?",
+   "options": [
+    "Tenchi",
+    "Sword of Omens",
+    "Yosho",
+    "Light-Hawk Sword"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-077"
+   ]
+  }
+ ]
+}

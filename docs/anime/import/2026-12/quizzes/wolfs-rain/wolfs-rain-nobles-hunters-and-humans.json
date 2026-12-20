@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "wolfs-rain",
+ "title": "Wolf's Rain: Nobles, Hunters and Humans",
+ "slug": "wolfs-rain-nobles-hunters-and-humans",
+ "description": "Plot and character questions about the humans and nobles surrounding the wolves, including deaths and Darcia's end. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of the nobles is the first to be killed?",
+   "options": [
+    "Homina",
+    "Orkham",
+    "Darcia",
+    "Jaguara"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-004"
+   ]
+  },
+  {
+   "question": "Which town is the home of Blue and Quent?",
+   "options": [
+    "Eastern City",
+    "Gotham",
+    "Metropolis",
+    "Corious"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-006"
+   ]
+  },
+  {
+   "question": "What does Hubb do for a living?",
+   "options": [
+    "Investigator",
+    "Librarian",
+    "Police chief",
+    "Scientist"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-007"
+   ]
+  },
+  {
+   "question": "After the group escapes Jaguara's Keep, who is the first of them to die?",
+   "options": [
+    "Blue",
+    "Cheza",
+    "Cher",
+    "Quent"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-010"
+   ]
+  },
+  {
+   "question": "What is the name of Quent's child?",
+   "options": [
+    "Brent",
+    "Billy",
+    "Bart",
+    "Bruce"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-022"
+   ]
+  },
+  {
+   "question": "What pretext does Cher use to send Hubb to her home?",
+   "options": [
+    "Watering her plants",
+    "Turning off the lights",
+    "Feeding her bird",
+    "Closing the windows"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-024"
+   ]
+  },
+  {
+   "question": "Why does Blue part ways with Quent?",
+   "options": [
+    "She is in love with Hige",
+    "She killed a human",
+    "Because she is half wolf",
+    "He no longer wants her"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-028"
+   ]
+  },
+  {
+   "question": "What does Jaguara want more than anything?",
+   "options": [
+    "To rule Paradise",
+    "Lord Darcia",
+    "Her sister's beauty",
+    "Wolf's blood"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-029"
+   ]
+  },
+  {
+   "question": "What happens to Darcia once he steps into Paradise?",
+   "options": [
+    "He is welcomed in",
+    "He rewrites history",
+    "He is destroyed",
+    "Nothing"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "wolfs-rain-009"
+   ]
+  }
+ ]
+}

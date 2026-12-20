@@ -1,0 +1,104 @@
+{
+ "site": "anime",
+ "account": "oq_creator_54",
+ "group_slug": "log-horizon",
+ "title": "Elder Tale Briefing: Guilds, Classes and Studio in Log Horizon",
+ "slug": "log-horizon-elder-tale-briefing-guilds-classes-and-studio",
+ "description": "Five questions on the game world of Log Horizon, its guilds and character classes, and the studio behind the anime.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which online game traps the players in the story of Log Horizon?",
+   "options": [
+    "Elder Tale",
+    "Tower Unite",
+    "Sword Art Online",
+    "Yggdrasil"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "log-horizon-002"
+   ]
+  },
+  {
+   "question": "Which studio animated Log Horizon?",
+   "options": [
+    "Xebec",
+    "Production I.G",
+    "Sunrise",
+    "Satelite"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "log-horizon-001"
+   ]
+  },
+  {
+   "question": "Which guild does Krusty lead in Log Horizon?",
+   "options": [
+    "Silver Sword",
+    "Oceanic Systems",
+    "D.D.D",
+    "West Wind Brigade"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "log-horizon-003"
+   ]
+  },
+  {
+   "question": "Which role group does the Druid class belong to in Log Horizon?",
+   "options": [
+    "Mage",
+    "Healer",
+    "Warrior",
+    "Assassin"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "log-horizon-004"
+   ]
+  },
+  {
+   "question": "Which subclass does Akatsuki hold in Log Horizon?",
+   "options": [
+    "Tracker",
+    "Assassin",
+    "Scribe",
+    "Apprentice"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "log-horizon-005"
+   ]
+  }
+ ]
+}

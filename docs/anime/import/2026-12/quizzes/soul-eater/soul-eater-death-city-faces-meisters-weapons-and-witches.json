@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "soul-eater",
+ "title": "Death City Faces: Meisters, Weapons and Witches",
+ "slug": "soul-eater-death-city-faces-meisters-weapons-and-witches",
+ "description": "Starter questions on the main students, teachers and villains of the Death Weapon Meister Academy.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A meister who insists on perfect symmetry and glides on a skateboard is whom?",
+   "options": [
+    "Justin Law",
+    "Tsubaki Nakatsukasa",
+    "Black Star",
+    "Death the Kid"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-011"
+   ]
+  },
+  {
+   "question": "Which character wields the demon sword Ragnarok and has black blood?",
+   "options": [
+    "Arachne",
+    "Free",
+    "Crona",
+    "Asura"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-012"
+   ]
+  },
+  {
+   "question": "A DWMA teacher who is especially vulnerable to the kishin's madness is which person?",
+   "options": [
+    "Sid Barrett",
+    "Franken Stein",
+    "Justin Law",
+    "Joe Buttataki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-013"
+   ]
+  },
+  {
+   "question": "Which student used piano playing to help his team reach soul resonance?",
+   "options": [
+    "Soul Evans",
+    "Black Star",
+    "Mosquito",
+    "Death the Kid"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-015"
+   ]
+  },
+  {
+   "question": "Which villain is associated with snakes and with arrows?",
+   "options": [
+    "Eruka",
+    "Asura",
+    "Arachne",
+    "Medusa"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-017"
+   ]
+  },
+  {
+   "question": "Which meister is known for being cocky and self-absorbed?",
+   "options": [
+    "Justin Law",
+    "Spirit Albarn",
+    "Black Star",
+    "Franken Stein"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-018"
+   ]
+  },
+  {
+   "question": "What is the kishin called?",
+   "options": [
+    "Giriko",
+    "Asura",
+    "Crona",
+    "Mifune"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-019"
+   ]
+  },
+  {
+   "question": "Which weapon could become the Enchanted Sword once her corrupted brother was beaten?",
+   "options": [
+    "Tsubaki Nakatsukasa",
+    "Patty Thompson",
+    "Azusa Yumi",
+    "Marie Mjolnir"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-020"
+   ]
+  },
+  {
+   "question": "Who is the head of the Death Weapon Meister Academy?",
+   "options": [
+    "Stein",
+    "Medusa",
+    "Arachne",
+    "Lord Death"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-031"
+   ]
+  },
+  {
+   "question": "Kid and Black Star set out to find a legendary weapon. Which one?",
+   "options": [
+    "Shurikin",
+    "A magic bo staff",
+    "Excalibur",
+    "A cannon"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "soul-eater-036"
+   ]
+  }
+ ]
+}

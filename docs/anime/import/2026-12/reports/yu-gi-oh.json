@@ -1,0 +1,35 @@
+{
+ "group_slug": "yu-gi-oh",
+ "source_count": 102,
+ "used": 95,
+ "dropped": [
+  {
+   "id": "yu-gi-oh-013",
+   "reason": "duplicate of yu-gi-oh-003"
+  },
+  {
+   "id": "yu-gi-oh-023",
+   "reason": "unverifiable claim about arena colour"
+  },
+  {
+   "id": "yu-gi-oh-036",
+   "reason": "believe the answer is wrong (Mai was also controlled) and cannot correct"
+  },
+  {
+   "id": "yu-gi-oh-044",
+   "reason": "opinion style, ambiguous strongest card"
+  },
+  {
+   "id": "yu-gi-oh-045",
+   "reason": "duplicate of yu-gi-oh-060"
+  },
+  {
+   "id": "yu-gi-oh-067",
+   "reason": "unclear which part of the duel, near duplicate of yu-gi-oh-071"
+  },
+  {
+   "id": "yu-gi-oh-080",
+   "reason": "unclear context, cannot verify the answer"
+  }
+ ]
+}

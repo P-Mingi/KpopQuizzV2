@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "kyo-kara-maoh",
+ "title": "Flushed to Another World: The Start of Kyo Kara Maoh",
+ "slug": "kyo-kara-maoh-flushed-to-another-world-the-start",
+ "description": "Early story beats, characters and episodes from Kyo Kara Maoh, from Yuri's arrival to the people around him.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How does Yuri get to the demon kingdom for the first time?",
+   "options": [
+    "He falls into a stream",
+    "Through a toilet in a ladies' room",
+    "He is knocked into a dolphin tank",
+    "He is pushed into a pond"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-001"
+   ]
+  },
+  {
+   "question": "After Yuri accidentally makes a certain character furious, a proposal follows. Which character is involved?",
+   "options": [
+    "Gwendal von Voltaire",
+    "Conrart Weller",
+    "Gunter von Crist",
+    "Wolfram von Bielefeld"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-002"
+   ]
+  },
+  {
+   "question": "In the duel episode with Pretty Boy against Baseball Boy, which magical creatures turn up?",
+   "options": [
+    "A fire lion and two water dragons",
+    "Three earth dragons",
+    "A horse and two wolves",
+    "A fire phoenix and two water turtles"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-003"
+   ]
+  },
+  {
+   "question": "Which woman has been friends with Gwendal since childhood, and he would do almost anything to avoid her?",
+   "options": [
+    "Cecilie von Spitzweg",
+    "Greta",
+    "Anissina von Karbelnikoff",
+    "Susannah Julia von Wincott"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-004"
+   ]
+  },
+  {
+   "question": "Yuri goes on a quest for a legendary blade of the demons. What is it called?",
+   "options": [
+    "Morgeeks",
+    "Mordred",
+    "Morgif",
+    "Morgrid"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-005"
+   ]
+  },
+  {
+   "question": "The former Demon Queen Cecilie von Spitzweg first crosses paths with Yuri in what setting?",
+   "options": [
+    "In the bath",
+    "At a family dinner",
+    "On a ship",
+    "In the castle garden"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-006"
+   ]
+  },
+  {
+   "question": "Yuri makes a creature out of food scraps. What shape does it take?",
+   "options": [
+    "A fish",
+    "A bear",
+    "A cat",
+    "A skeleton"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-007"
+   ]
+  },
+  {
+   "question": "Water is Yuri's main element. Which other two has he also controlled?",
+   "options": [
+    "Wind and fire",
+    "Lightning and earth",
+    "Fire and lightning",
+    "Earth and wind"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-008"
+   ]
+  },
+  {
+   "question": "Yozak sneaks Yuri out of Stoffel's castle in a disguise. What is it?",
+   "options": [
+    "A maid's outfit",
+    "A knight",
+    "A dancer",
+    "A painter"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-010"
+   ]
+  }
+ ]
+}

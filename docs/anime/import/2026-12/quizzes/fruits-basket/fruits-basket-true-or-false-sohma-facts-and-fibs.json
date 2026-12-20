@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket True or False: Sohma Facts and Fibs",
+ "slug": "fruits-basket-true-or-false-sohma-facts-and-fibs",
+ "description": "Seven statements about the Sohmas, some true and some false. Includes a spoiler about Kyo's feelings.",
+ "quiz_type": "true_false",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "As the story unfolds, Kyo grows to love Tohru.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-029"
+   ]
+  },
+  {
+   "question": "Hatori is the one person able to keep Ayame in line.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-069"
+   ]
+  },
+  {
+   "question": "Kisa is the older of the two when compared with Momiji.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-084"
+   ]
+  },
+  {
+   "question": "Kyo holds one of the twelve places in the Sohma zodiac.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-085"
+   ]
+  },
+  {
+   "question": "Yuki has a brother who is older than he is.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-086"
+   ]
+  },
+  {
+   "question": "The teacher in charge of Kyo's class wants his hair dyed brown.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-096"
+   ]
+  },
+  {
+   "question": "Kagura holds no grudge against Tohru for getting close to Kyo.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-100"
+   ]
+  }
+ ]
+}

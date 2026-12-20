@@ -1,0 +1,45 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "saikano",
+    "name": "Saikano",
+    "site": "anime",
+    "display_color": "#475569",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Saikano",
+    "title_native": "最終兵器彼女",
+    "aliases": [
+      "Saishu Heiki Kanojo",
+      "She, the Ultimate Weapon"
+    ],
+    "studios": [
+      {
+        "name": "Gonzo"
+      }
+    ],
+    "director": "Mitsuko Kase",
+    "authors": [
+      {
+        "name": "Shin Takahashi",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Big Comic Spirits",
+    "publisher": "Shogakukan",
+    "anime_start_year": 2002,
+    "anime_end_year": 2002,
+    "manga_end_year": 2001,
+    "status": "finished",
+    "episodes": 13,
+    "seasons": 1,
+    "volumes": 7,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

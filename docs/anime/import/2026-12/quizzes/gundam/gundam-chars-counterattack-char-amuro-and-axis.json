@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Gundam Char's Counterattack: Char, Amuro and Axis",
+ "slug": "gundam-chars-counterattack-char-amuro-and-axis",
+ "description": "Facts about the movie Mobile Suit Gundam: Char's Counterattack, covering its ships, pilots, asteroids and its place in the Universal Century. It includes spoilers about the plot.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In Char's Counterattack, Bright Noa is the captain of which ship?",
+   "options": [
+    "Argama",
+    "White Base",
+    "Ra Cailum",
+    "Salamis"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-044"
+   ]
+  },
+  {
+   "question": "Bright Noa has a son. What is his name?",
+   "options": [
+    "Cheimin",
+    "Dirk",
+    "Mirai",
+    "Hathaway"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-045"
+   ]
+  },
+  {
+   "question": "Which pilot fights alongside Char as his wingman?",
+   "options": [
+    "Gyunei Guss",
+    "Amuro Ray",
+    "Quess Paraya",
+    "Chan Agi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-046"
+   ]
+  },
+  {
+   "question": "Char plans to send an asteroid crashing down on Earth. What is it called?",
+   "options": [
+    "Spacenoid",
+    "Migration",
+    "Axis",
+    "Newtype"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-047"
+   ]
+  },
+  {
+   "question": "The movie is set in which year of the Universal Century?",
+   "options": [
+    "0091",
+    "0092",
+    "0090",
+    "0093"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-048"
+   ]
+  },
+  {
+   "question": "Fifth Luna crashes into which place?",
+   "options": [
+    "Lhasa, Tibet",
+    "New York, United States",
+    "Beijing, China",
+    "Dublin, Ireland"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-050"
+   ]
+  },
+  {
+   "question": "Rezin Schnyder leads an assault on the Ra Cailum. Which mobile suit does he use?",
+   "options": [
+    "Sazabi",
+    "Geara Doga",
+    "Jagd Doga",
+    "Zaku III Kai"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-051"
+   ]
+  },
+  {
+   "question": "Where does Char agree to give up his fleet?",
+   "options": [
+    "Sweetwater",
+    "Fifth Luna",
+    "Axis",
+    "Luna II"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-052"
+   ]
+  }
+ ]
+}

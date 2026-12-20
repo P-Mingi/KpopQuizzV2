@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "Gundam Seed: The Mobile Suits and Their Pilots",
+ "slug": "gundam-seed-the-mobile-suits-and-their-pilots",
+ "description": "Mobile suits of Mobile Suit Gundam Seed, from the five stolen machines to ZAFT and Orb units. It covers events from later in the series, so there are spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which trio of Earth Alliance Extended pilots flies the Forbidden, Calamity and Raider?",
+   "options": [
+    "Shani, Orga and Clotho",
+    "Yzak, Nicol and Tolle",
+    "Stellar, Auel and Sting",
+    "Sting, Shani and Auel"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-012"
+   ]
+  },
+  {
+   "question": "Which machine is the very first mobile suit that Kira pilots?",
+   "options": [
+    "Aegis",
+    "Buster",
+    "Strike",
+    "Blitz"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-019"
+   ]
+  },
+  {
+   "question": "Out of the Heliopolis mobile suits, how many did ZAFT end up capturing?",
+   "options": [
+    "5",
+    "2",
+    "4",
+    "7"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-020"
+   ]
+  },
+  {
+   "question": "Which mobile suit does Kira receive after the Strike?",
+   "options": [
+    "Destiny",
+    "Justice",
+    "Providence",
+    "Freedom"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-021"
+   ]
+  },
+  {
+   "question": "After the Aegis, Athrun gets a new mobile suit. Which one is it?",
+   "options": [
+    "Freedom",
+    "Justice",
+    "Raider",
+    "Calamity"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-026"
+   ]
+  },
+  {
+   "question": "Nicol is the pilot of which Gundam?",
+   "options": [
+    "Strike",
+    "Aegis",
+    "Buster",
+    "Blitz"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-029"
+   ]
+  },
+  {
+   "question": "Which Gundam is the first one to be powered up in the series?",
+   "options": [
+    "Duel",
+    "Buster",
+    "Strike",
+    "Blitz"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-053"
+   ]
+  },
+  {
+   "question": "Which ZAFT mobile suit was designed for flying in combat on Earth?",
+   "options": [
+    "GOOhN",
+    "CGUE",
+    "DINN",
+    "GuAIZ"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-054"
+   ]
+  },
+  {
+   "question": "Among these Gundams, which one has the greatest number of different forms?",
+   "options": [
+    "Duel",
+    "Strike",
+    "Aegis",
+    "Blitz"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-055"
+   ]
+  },
+  {
+   "question": "What is the mass-produced mobile suit of the Orb Union called?",
+   "options": [
+    "Strike Rouge",
+    "Dagger",
+    "M1 Astray",
+    "GINN"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-056"
+   ]
+  },
+  {
+   "question": "Which model was the last mass-produced suit that ZAFT built?",
+   "options": [
+    "CGUE",
+    "GuAIZ",
+    "BuCUE",
+    "LaGOWE"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-057"
+   ]
+  },
+  {
+   "question": "Late in the series, the Earth Alliance builds a long-range artillery mobile suit. What is it called?",
+   "options": [
+    "Forbidden",
+    "Buster",
+    "Raider",
+    "Calamity"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-059"
+   ]
+  }
+ ]
+}

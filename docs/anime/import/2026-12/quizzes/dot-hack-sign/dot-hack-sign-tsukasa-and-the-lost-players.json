@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_54",
+ "group_slug": "dot-hack-sign",
+ "title": ".hack//Sign: Tsukasa and the Lost Players",
+ "slug": "dot-hack-sign-tsukasa-and-the-lost-players",
+ "description": "Characters and their real-world details from .hack//Sign, the quiet drama about a player who cannot log out of The World.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which character is the lead of .hack//Sign?",
+   "options": [
+    "Sora",
+    "Tsukasa",
+    "Bear",
+    "Mimiru"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-011"
+   ]
+  },
+  {
+   "question": "Who offers to take Tsukasa in and adopt him or her?",
+   "options": [
+    "Sora",
+    "B.T.",
+    "Aura",
+    "Bear"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-012"
+   ]
+  },
+  {
+   "question": "What school grade is Sora in outside the game?",
+   "options": [
+    "4th grade",
+    "12th grade",
+    "Dropped out",
+    "Already graduated"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-013"
+   ]
+  },
+  {
+   "question": "What sets Subaru apart in the real world?",
+   "options": [
+    "She works for CC Corp",
+    "The show never says",
+    "She uses a wheelchair",
+    "Nothing at all"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-014"
+   ]
+  },
+  {
+   "question": "How is the title .hack//Sign said aloud?",
+   "options": [
+    "Hack sign",
+    "Hacksign",
+    "Hack slash sign",
+    "Dot hack sign"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-015"
+   ]
+  },
+  {
+   "question": "Who heads the Crimson Knights?",
+   "options": [
+    "Lady Subaru",
+    "B.T.",
+    "Bear",
+    "Silver Knight"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-022"
+   ]
+  },
+  {
+   "question": "Tsukasa often visits a mysterious sleeping girl. What is her name?",
+   "options": [
+    "Helba",
+    "Maha",
+    "Aura",
+    "Sora"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-023"
+   ]
+  },
+  {
+   "question": "Why do the Crimson Knights want to catch Tsukasa?",
+   "options": [
+    "He killed Gruntys",
+    "He is carrying an illegal guardian",
+    "He player-killed a member",
+    "He stole an item from a shop"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-024"
+   ]
+  },
+  {
+   "question": "What does Bear have in his real life?",
+   "options": [
+    "A twin brother",
+    "A younger sister",
+    "A son",
+    "No family"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-025"
+   ]
+  },
+  {
+   "question": "What is Tsukasa's gender in the real world?",
+   "options": [
+    "Female",
+    "Male",
+    "Not a person, but an AI",
+    "It is never revealed"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-029"
+   ]
+  }
+ ]
+}

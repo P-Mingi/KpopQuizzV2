@@ -1,0 +1,86 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Real or Made Up: Rei, Weddings and Logos",
+ "slug": "evangelion-real-or-made-up-rei-weddings-and-logos",
+ "description": "Decide whether each statement about Evangelion is true or false, from Rei's diet to emblems and an episode 15 wedding. Contains a few spoilers.",
+ "quiz_type": "true_false",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Rei Ayanami regularly eats meat as part of her normal diet.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-007"
+   ]
+  },
+  {
+   "question": "Rei is capable of projecting her own AT Field.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-014"
+   ]
+  },
+  {
+   "question": "Neon Genesis Evangelion literally translates to The New Gospel of the Century.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-054"
+   ]
+  },
+  {
+   "question": "Across the franchise, Shinji is the only character who ever swings an axe.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-053"
+   ]
+  },
+  {
+   "question": "Misato, Kaji and Ritsuko all attend a wedding reception in episode 15.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-055"
+   ]
+  },
+  {
+   "question": "SEELE's emblem shows seven eyes within an upside-down triangle, and a separate logo features a serpent, a fruit and some German text in a similar triangle.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-065"
+   ]
+  }
+ ]
+}

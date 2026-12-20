@@ -1,0 +1,39 @@
+{
+ "group_slug": "hellsing",
+ "source_count": 21,
+ "used": 13,
+ "dropped": [
+  {
+   "id": "hellsing-001",
+   "reason": "duplicate of hellsing-013"
+  },
+  {
+   "id": "hellsing-003",
+   "reason": "answer disputed"
+  },
+  {
+   "id": "hellsing-005",
+   "reason": "opinion style yes/no question"
+  },
+  {
+   "id": "hellsing-006",
+   "reason": "odd-one-out unrelated to the series"
+  },
+  {
+   "id": "hellsing-007",
+   "reason": "unclear question"
+  },
+  {
+   "id": "hellsing-008",
+   "reason": "quote question with unreliable answer"
+  },
+  {
+   "id": "hellsing-010",
+   "reason": "crude or sexual question"
+  },
+  {
+   "id": "hellsing-015",
+   "reason": "quotes a line of the show"
+  }
+ ]
+}

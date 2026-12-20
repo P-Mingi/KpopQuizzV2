@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Truth or Bluff Round",
+ "slug": "fullmetal-alchemist-truth-or-bluff-round",
+ "description": "Seven short statements about the story. Decide which ones are true and which are false. Contains spoilers for Brotherhood.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Scar gave himself the tattoos on his arms.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-041"
+   ]
+  },
+  {
+   "question": "Father succeeds in carrying out his ritual during the eclipse.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-077"
+   ]
+  },
+  {
+   "question": "The Philosopher's Stone that Father Cornello shows off in Liore turns out to be genuine.",
+   "correct": false,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-013"
+   ]
+  },
+  {
+   "question": "Kimblee survives the explosions at Baschool.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-030"
+   ]
+  },
+  {
+   "question": "Mustang is the one who ends Envy's life with his flame alchemy.",
+   "correct": false,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-072"
+   ]
+  },
+  {
+   "question": "Alphonse eventually gets back to the real world with his body whole.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-080"
+   ]
+  },
+  {
+   "question": "In the Brotherhood ending, Edward and Winry end up together.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-092"
+   ]
+  }
+ ]
+}

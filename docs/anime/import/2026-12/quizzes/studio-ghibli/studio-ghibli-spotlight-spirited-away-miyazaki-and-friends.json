@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "studio-ghibli",
+ "title": "Ghibli Spotlight: Spirited Away, Miyazaki and Friends",
+ "slug": "studio-ghibli-spotlight-spirited-away-miyazaki-and-friends",
+ "description": "Six questions on Spirited Away, its director and award, plus a few facts about other famous Ghibli films.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What new name does Chihiro receive at the bathhouse in the 2001 film Spirited Away?",
+   "options": [
+    "Sen (Thousand)",
+    "Ichiman (Ten Thousand)",
+    "Juu (Ten)",
+    "Hyaku (Hundred)"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-001"
+   ]
+  },
+  {
+   "question": "Which filmmaker both wrote and directed Spirited Away?",
+   "options": [
+    "Hidetaka Miyazaki",
+    "Isao Takahata",
+    "Mamoru Hosoda",
+    "Hayao Miyazaki"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-002"
+   ]
+  },
+  {
+   "question": "Which of these movies was NOT directed by Hayao Miyazaki?",
+   "options": [
+    "Spirited Away",
+    "Kiki's Delivery Service",
+    "Wolf Children",
+    "Princess Mononoke"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-003"
+   ]
+  },
+  {
+   "question": "Spirited Away took the Oscar for Best Animated Feature at which Academy Awards ceremony?",
+   "options": [
+    "The 74th, held in 2002",
+    "The 75th, held in 2003",
+    "The 76th, held in 2004",
+    "The 73rd, held in 2001"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-004"
+   ]
+  },
+  {
+   "question": "Which actor lent his voice to the English dub of Howl's Moving Castle?",
+   "options": [
+    "Christian Bale",
+    "Joseph Gordon-Levitt",
+    "Matt Damon",
+    "Willem Dafoe"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-005"
+   ]
+  },
+  {
+   "question": "Who directed the 1988 film Grave of the Fireflies?",
+   "options": [
+    "Sunao Katabuchi",
+    "Hayao Miyazaki",
+    "Satoshi Kon",
+    "Isao Takahata"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "studio-ghibli-006"
+   ]
+  }
+ ]
+}

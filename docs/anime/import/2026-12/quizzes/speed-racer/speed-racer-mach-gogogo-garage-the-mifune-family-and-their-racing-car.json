@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "speed-racer",
+ "title": "Mach GoGoGo Garage: The Mifune Family and Their Racing Car",
+ "slug": "speed-racer-mach-gogogo-garage-the-mifune-family-and-their-racing-car",
+ "description": "Six questions on the original Japanese cast of Speed Racer, known there as Mach GoGoGo, and on the Mach 5 itself.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is the inventor and builder of the Mach 5 in Speed Racer?",
+   "options": [
+    "Pops",
+    "Chim-Chim",
+    "Sparky",
+    "Trixie"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-008"
+   ]
+  },
+  {
+   "question": "What is the name of the family father in the Japanese version of Speed Racer?",
+   "options": [
+    "Kenichi Shimura",
+    "Kurio Mifune",
+    "Sabu Mifune",
+    "Daisuke Mifune"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-010"
+   ]
+  },
+  {
+   "question": "In the Japanese version, how is Kenichi Mifune related to the lead racer, Go?",
+   "options": [
+    "He is Kurio's mother",
+    "He is the family mechanic",
+    "He is Go's brother",
+    "He is Sabu's son"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-011"
+   ]
+  },
+  {
+   "question": "In the Japanese cast, Sanpei is the pet of which character?",
+   "options": [
+    "Daisuke Shimura",
+    "Kurio Mifune",
+    "Michi Mifune",
+    "Aya Mifune"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-012"
+   ]
+  },
+  {
+   "question": "How many episodes did the original Speed Racer TV series run for?",
+   "options": [
+    "52",
+    "32",
+    "132",
+    "152"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-013"
+   ]
+  },
+  {
+   "question": "In the Japanese version, who is Michi Shimura to Go?",
+   "options": [
+    "His long-lost sister",
+    "His mechanic",
+    "His rival's mother",
+    "His girlfriend"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "speed-racer-014"
+   ]
+  }
+ ]
+}

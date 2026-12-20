@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball: Bulma, Goku and the Hunt for Seven Wishes",
+ "slug": "dragon-ball-bulma-goku-and-the-hunt-for-seven-wishes",
+ "description": "Ten questions about the very first adventure of Goku and Bulma, from the giant turtle to the Dragon Ball hunt and the first wish.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "At the moment the girl from West City meets the mountain boy, how many Dragon Balls does the pair own between them?",
+   "options": [
+    "None",
+    "One",
+    "Three",
+    "Two"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-026"
+   ]
+  },
+  {
+   "question": "A huge turtle needs help from the two travelers. Where must they carry it back to?",
+   "options": [
+    "A zoo",
+    "The sea",
+    "The summit of a nearby peak",
+    "The finish line of a race"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-027"
+   ]
+  },
+  {
+   "question": "Master Roshi parts with his Dragon Ball by giving it to whom?",
+   "options": [
+    "Goku",
+    "Emperor Pilaf",
+    "Oolong",
+    "Bulma"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-028"
+   ]
+  },
+  {
+   "question": "Beneath all of his shapeshifting disguises, what animal is Oolong really?",
+   "options": [
+    "A cat",
+    "A pig",
+    "A dragon",
+    "A boy"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-029"
+   ]
+  },
+  {
+   "question": "Crossing the Diablo Desert, the heroes run into a bandit who goes by which name?",
+   "options": [
+    "Yamcha",
+    "Roshi",
+    "Puar",
+    "Chi-Chi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-030"
+   ]
+  },
+  {
+   "question": "Which martial arts master shows Goku how to fire the Kamehameha?",
+   "options": [
+    "Krillin",
+    "The Ox-King",
+    "Master Roshi",
+    "Emperor Pilaf"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-031"
+   ]
+  },
+  {
+   "question": "Stopping in a village to refuel the car, Bulma puts on an item that scares the locals. What is it?",
+   "options": [
+    "Bunny ears",
+    "Leather gloves",
+    "A fake tail",
+    "Rubber boots"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-032"
+   ]
+  },
+  {
+   "question": "Which villain ends up gathering all seven Dragon Balls first?",
+   "options": [
+    "Goku",
+    "Bulma",
+    "Yamcha",
+    "Emperor Pilaf"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-033"
+   ]
+  },
+  {
+   "question": "When Shenron appears for the first time, what wish is actually made?",
+   "options": [
+    "Pilaf rules the whole world",
+    "Oolong receives a pair of underwear",
+    "Goku's grandfather returns",
+    "Bulma gets a boyfriend"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-034"
+   ]
+  },
+  {
+   "question": "What sets off Goku's transformation into a giant ape?",
+   "options": [
+    "Getting splashed with water",
+    "Having his tail tugged",
+    "Looking up at the full moon",
+    "Speaking a magic phrase"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-035"
+   ]
+  }
+ ]
+}

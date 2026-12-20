@@ -1,0 +1,27 @@
+{
+ "group_slug": "martian-successor-nadesico",
+ "source_count": 22,
+ "used": 17,
+ "dropped": [
+  {
+   "id": "martian-successor-nadesico-008",
+   "reason": "age of Ruri uncertain, source answer likely wrong"
+  },
+  {
+   "id": "martian-successor-nadesico-012",
+   "reason": "garbled character name"
+  },
+  {
+   "id": "martian-successor-nadesico-014",
+   "reason": "true/false with unverifiable answer"
+  },
+  {
+   "id": "martian-successor-nadesico-019",
+   "reason": "question about an unclear source detail"
+  },
+  {
+   "id": "martian-successor-nadesico-020",
+   "reason": "answer disputed, likely wrong"
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "ranma",
+ "title": "Happosai, Takoyaki and Strange Curses: Ranma 1/2 Deeper",
+ "slug": "ranma-happosai-takoyaki-and-strange-curses-deeper",
+ "description": "Episodes, OVAs and side characters of Ranma 1/2, with questions beyond the basics.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the very first episode, Soun Tendo's daughters are about to meet Ranma. Which of them is the most excited?",
+   "options": [
+    "Kasumi",
+    "Akane",
+    "Nabiki",
+    "None of them"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-011"
+   ]
+  },
+  {
+   "question": "How do Genma and Soun feel about Happosai, the master who taught them both?",
+   "options": [
+    "He annoys them but they hide it",
+    "They worship him",
+    "They love him deeply",
+    "They feel nothing for him"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-012"
+   ]
+  },
+  {
+   "question": "Shampoo and her great-grandmother run a Chinese restaurant. What is it called?",
+   "options": [
+    "Tokyo Cafe",
+    "Okonomiyaki Joint",
+    "It is never named",
+    "The Cat Cafe, or Neko Hanten"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-013"
+   ]
+  },
+  {
+   "question": "A box of takoyaki that Kasumi bought turns out to be empty. Who is the one who works out the truth?",
+   "options": [
+    "Sasuke Uchiha",
+    "Sasuke Sarugakure",
+    "Sasuke Sakuraba",
+    "Sasuke Mikazuki"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-014"
+   ]
+  },
+  {
+   "question": "Happosai helps a woman give birth at Jusenkyo and gets to name the baby. What name does he pick?",
+   "options": [
+    "Tongs Taro",
+    "Pantyhose Taro",
+    "Brassiere Taro",
+    "Underwear Taro"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-015"
+   ]
+  },
+  {
+   "question": "Azusa Shiratori of the Golden Pair, a pair of skating martial artists, has a habit. What is it?",
+   "options": [
+    "Collecting anything pink",
+    "Adopting and naming cute animals",
+    "Getting anything tasty",
+    "Taking and naming anything cute"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-016"
+   ]
+  },
+  {
+   "question": "In the first OVA, Shampoo's feelings toward Ranma are flipped. What causes this?",
+   "options": [
+    "The Curse of the Contrary Jewel",
+    "The Curse of the Spirit Pendant",
+    "The Curse of the Hope Diamond",
+    "The Curse of the Reversed Amethyst"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-017"
+   ]
+  },
+  {
+   "question": "In the second OVA, the Tendo Family Christmas Scramble, what gift does Akane plan to give Ranma?",
+   "options": [
+    "Gloves she knitted",
+    "A handkerchief she sewed",
+    "A scarf she knitted",
+    "A shirt she sewed"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-018"
+   ]
+  },
+  {
+   "question": "Who is the creator of Ranma 1/2?",
+   "options": [
+    "Akira Amano",
+    "Katsumi Enami",
+    "Jin Kobayashi",
+    "Rumiko Takahashi"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-020"
+   ]
+  }
+ ]
+}

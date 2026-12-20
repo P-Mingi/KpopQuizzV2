@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "cowboy-bebop",
+ "title": "Cowboy Bebop: Meet the Bebop Crew",
+ "slug": "cowboy-bebop-meet-the-bebop-crew",
+ "description": "Who lives on the ship, who cooks, who sings badly and what the Bebop used to be. A friendly check of the main cast and their home.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Before anyone else came aboard, which two people made up the Bebop's original crew?",
+   "options": [
+    "Jet and Spike",
+    "Jet and Ed",
+    "Jet and Faye",
+    "Spike and Faye"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-001"
+   ]
+  },
+  {
+   "question": "Apart from the founding pair, which member of the household was the first to arrive?",
+   "options": [
+    "Faye",
+    "Ed",
+    "Andy",
+    "Ein"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-002"
+   ]
+  },
+  {
+   "question": "Which character rounds out the Bebop household as its final addition?",
+   "options": [
+    "Faye",
+    "Ein",
+    "Ed",
+    "Spike"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-009"
+   ]
+  },
+  {
+   "question": "Who takes care of cooking aboard the Bebop?",
+   "options": [
+    "Faye Valentine",
+    "Jet Black",
+    "Spike Spiegel",
+    "Ed"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-017"
+   ]
+  },
+  {
+   "question": "Which description fits the ship's pet, Ein?",
+   "options": [
+    "A Welsh corgi who is also a data dog",
+    "A cyborg Doberman",
+    "A stray Shiba Inu",
+    "A trained police hound"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "cowboy-bebop-029"
+   ]
+  },
+  {
+   "question": "Ed's full given name is revealed in the series. Which of these is it?",
+   "options": [
+    "Francis Appledelhi",
+    "Francesca Appledelhi",
+    "Francine Appledelhi",
+    "Francoise Appledelhi"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-037"
+   ]
+  },
+  {
+   "question": "What sort of vessel was the Bebop when it was first built?",
+   "options": [
+    "A cruise ship",
+    "A cargo hauler",
+    "A fishing vessel",
+    "A yacht"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-038"
+   ]
+  },
+  {
+   "question": "In the show's world, the word Tomato refers to what?",
+   "options": [
+    "Faye's favorite lipstick shade",
+    "Ed's computer",
+    "Ein's brand of dog food",
+    "Spike's gun"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-043"
+   ]
+  },
+  {
+   "question": "According to Spike, which crew member sings off-key?",
+   "options": [
+    "Faye Valentine",
+    "Jet Black",
+    "Ed",
+    "Spike himself"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-013"
+   ]
+  },
+  {
+   "question": "In Mushroom Samba, who goes out to gather food for the household?",
+   "options": [
+    "Ein",
+    "Punch",
+    "Judy",
+    "Ed"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-016"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "group_slug": "trigun",
+ "source_count": 34,
+ "used": 30,
+ "dropped": [
+  {
+   "id": "trigun-006",
+   "reason": "answer cannot be turned into a verifiable multiple choice"
+  },
+  {
+   "id": "trigun-016",
+   "reason": "duplicate of trigun-007"
+  },
+  {
+   "id": "trigun-028",
+   "reason": "answer cannot be verified"
+  },
+  {
+   "id": "trigun-029",
+   "reason": "duplicate of trigun-012"
+  }
+ ]
+}

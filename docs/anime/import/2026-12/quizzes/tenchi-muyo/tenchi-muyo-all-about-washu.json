@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: All About Washu",
+ "slug": "tenchi-muyo-all-about-washu",
+ "description": "Facts about Washu, the self-proclaimed greatest scientist: her age, her voices, her creations and her gadgets.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Where do the heroes of Tenchi Universe first come across Washu?",
+   "options": [
+    "Inside a cave",
+    "At the bottom of a lake",
+    "Aboard Kagato's ship",
+    "Deep in the forest"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-001"
+   ]
+  },
+  {
+   "question": "Which actress gives Washu her English dub voice?",
+   "options": [
+    "Petra Burchard",
+    "K.T. Vogt",
+    "Jennifer Darling",
+    "Sherry Lynn"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-002"
+   ]
+  },
+  {
+   "question": "Roughly how many years old is Washu?",
+   "options": [
+    "12",
+    "720",
+    "2,000",
+    "20,000"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-003"
+   ]
+  },
+  {
+   "question": "Washu is the creator of which two beings?",
+   "options": [
+    "Ryoko and Ryo-ohki",
+    "Ryu-oh and Ryo-ohki",
+    "Ryo-ohki and Minagi",
+    "Ryoko and Ryu-oh"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-004"
+   ]
+  },
+  {
+   "question": "What height is Washu listed at?",
+   "options": [
+    "100 cm",
+    "122 cm",
+    "133 cm",
+    "144 cm"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-005"
+   ]
+  },
+  {
+   "question": "One of Washu's experiments in Tenchi Universe turns Ryoko and Ayeka into what?",
+   "options": [
+    "Frogs",
+    "Toads",
+    "Bugs",
+    "Water sprites"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-007"
+   ]
+  },
+  {
+   "question": "Which voice actress plays Washu in the Japanese version?",
+   "options": [
+    "Ai Orikasa",
+    "Yuko Kobayashi",
+    "Yumi Takada",
+    "Chisa Yokoyama"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-008"
+   ]
+  },
+  {
+   "question": "Washu cooks up a scheme in the Tenchi Universe episode called No Need for a Genius. Which code name does it carry?",
+   "options": [
+    "Operation: Mayhem",
+    "Operation: Mindcrime",
+    "Operation: Volleyball",
+    "Operation: Meteor"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-078"
+   ]
+  },
+  {
+   "question": "In Tenchi in Tokyo, Washu builds a gadget to keep tabs on Sakuya. What is it called?",
+   "options": [
+    "Mr. Roboto",
+    "Mr. Data",
+    "Mr. Analytica",
+    "Mr. Eye"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-081"
+   ]
+  },
+  {
+   "question": "Washu proudly names herself the greatest scientist of which realm?",
+   "options": [
+    "The galaxy",
+    "The world",
+    "The whole of Jurai",
+    "The universe"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-104"
+   ]
+  }
+ ]
+}

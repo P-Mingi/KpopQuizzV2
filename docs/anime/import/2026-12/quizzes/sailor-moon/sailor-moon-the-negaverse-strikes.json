@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: The Negaverse Strikes",
+ "slug": "sailor-moon-the-negaverse-strikes",
+ "description": "Queen Beryl's generals, the Rainbow Crystals and other first-season lore. Contains spoilers for the Dark Kingdom story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Under what name does Mina fight crime back in London?",
+   "options": [
+    "Super Mina",
+    "Sailor Moon",
+    "Sailor V",
+    "Sailor Victory"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-007"
+   ]
+  },
+  {
+   "question": "Which form does Serena take for the final clash with Queen Beryl?",
+   "options": [
+    "Princess Serenity",
+    "Sailor Moon",
+    "Queen Serenity",
+    "Sailor Venus"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-014"
+   ]
+  },
+  {
+   "question": "In the Japanese version, which entity stands behind Queen Beryl as the real power of the first season?",
+   "options": [
+    "Queen Beryl alone",
+    "Queen Metallia",
+    "Jedite",
+    "Nephlite"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-046"
+   ]
+  },
+  {
+   "question": "What civilian name does Tuxedo Mask use?",
+   "options": [
+    "Nephlite",
+    "Darien",
+    "Rubeus",
+    "Andrew"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-064"
+   ]
+  },
+  {
+   "question": "Molly falls for which Negaverse villain?",
+   "options": [
+    "Nephlite",
+    "Zoisite",
+    "Jedite",
+    "Malachite"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-066"
+   ]
+  },
+  {
+   "question": "Queen Beryl dispatches which of her generals to the human world before the rest?",
+   "options": [
+    "Malachite",
+    "Nephlite",
+    "Jedite",
+    "Zoisite"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-067"
+   ]
+  },
+  {
+   "question": "Which of these names does NOT belong to one of Queen Beryl's four generals?",
+   "options": [
+    "Jadeite",
+    "Zoisite",
+    "Nephrite",
+    "Rubeus"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-069"
+   ]
+  },
+  {
+   "question": "How many Rainbow Crystals exist before they merge into the Silver Crystal?",
+   "options": [
+    "Seven",
+    "Six",
+    "Eight",
+    "Ten"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-070"
+   ]
+  },
+  {
+   "question": "What is the name of the arcade where Andrew works?",
+   "options": [
+    "Saffron Games",
+    "Crown Game Center",
+    "Clock Game Center",
+    "Motoki Games"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-071"
+   ]
+  },
+  {
+   "question": "Before settling in Tokyo, Sailor V is based in which city?",
+   "options": [
+    "Paris",
+    "Seoul",
+    "Washington D.C.",
+    "London"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-075"
+   ]
+  },
+  {
+   "question": "In which year did the Sailor Moon anime first air in Japan?",
+   "options": [
+    "1993",
+    "1992",
+    "1991",
+    "1990"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-077"
+   ]
+  }
+ ]
+}

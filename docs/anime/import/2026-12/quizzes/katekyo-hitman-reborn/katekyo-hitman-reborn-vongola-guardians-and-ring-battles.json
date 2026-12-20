@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "katekyo-hitman-reborn",
+ "title": "Vongola Guardians and Ring Battles: Reborn! Warm-Up",
+ "slug": "katekyo-hitman-reborn-vongola-guardians-and-ring-battles",
+ "description": "Questions about Tsuna's friends, their animals and quirks and the Ring Battles in Katekyo Hitman Reborn!, with a few spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Guardian almost loses his life during the Vongola Ring battles?",
+   "options": [
+    "Gokudera",
+    "Lambo",
+    "Ryohei",
+    "Chrome"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-001"
+   ]
+  },
+  {
+   "question": "Look closely at Yamamoto's sword and you will spot an animal. Which one?",
+   "options": [
+    "A snake",
+    "A ferret",
+    "A mouse",
+    "A swallow"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-002"
+   ]
+  },
+  {
+   "question": "While the Ring Battles rage, Ryohei tells his little sister Kyoko what is going on. What does he call it?",
+   "options": [
+    "Sumo wrestling",
+    "Wrestling bears",
+    "A tennis match",
+    "Boxing practice"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-003"
+   ]
+  },
+  {
+   "question": "After the Kokuyo arc, where does Mukuro end up?",
+   "options": [
+    "Free around Namimori",
+    "Living in Italy",
+    "In the Vindice prison",
+    "Working for the Varia"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-004"
+   ]
+  },
+  {
+   "question": "Whom does Mukuro send out to face Marmon in the Ring Battles?",
+   "options": [
+    "Chikusa Kakimoto",
+    "Ken Joshima",
+    "Chrome Dokuro",
+    "Kyoya Hibari"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-005"
+   ]
+  },
+  {
+   "question": "In one of the early episodes, what happens to Gokudera?",
+   "options": [
+    "He is turned into a child",
+    "He is turned into a girl",
+    "He loses his memory",
+    "He becomes invisible"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-006"
+   ]
+  },
+  {
+   "question": "There is something that Hibari finds hard to deal with. What is it?",
+   "options": [
+    "Canaries",
+    "Roses",
+    "Pineapples",
+    "Cherry blossoms"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-007"
+   ]
+  },
+  {
+   "question": "What is the name of the little yellow bird that trails around after Hibari?",
+   "options": [
+    "Cabari",
+    "Hibird",
+    "Tweety",
+    "Hibari's Bird"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-008"
+   ]
+  },
+  {
+   "question": "Who helps Yamamoto train during the Future arc?",
+   "options": [
+    "Squalo",
+    "Bel",
+    "Xanxus",
+    "Lussuria"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-009"
+   ]
+  },
+  {
+   "question": "In the Future arc, Ryohei's box weapon contains which animal?",
+   "options": [
+    "A lion",
+    "A mouse",
+    "A kangaroo",
+    "A tiger"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-010"
+   ]
+  }
+ ]
+}

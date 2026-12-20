@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_53",
+ "group_slug": "last-exile",
+ "title": "Mysteriums, Moves and Maps: Last Exile Deep Cuts",
+ "slug": "last-exile-mysteriums-moves-and-maps-deep-cuts",
+ "description": "Harder Last Exile questions about the Guild riddles, episode titles, ships and plot dates, with spoilers about the finale.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Apart from names of characters, the titles of the episodes use terms from which game?",
+   "options": [
+    "Draughts",
+    "Backgammon",
+    "Chess",
+    "Shogi"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-010"
+   ]
+  },
+  {
+   "question": "Claus flies his vanship with several navigators over the series. How many different ones does he have?",
+   "options": [
+    "5",
+    "3",
+    "4",
+    "6"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-012"
+   ]
+  },
+  {
+   "question": "Duke Maddosein commands a ship that Moran Shetland also served on early on. What is that ship called?",
+   "options": [
+    "Answera",
+    "Brewnac",
+    "Alster",
+    "Clau Solace"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-013"
+   ]
+  },
+  {
+   "question": "Which event does NOT take place on the fifteenth of Toragos?",
+   "options": [
+    "The Guild youths hold their Ceremony of Allegiance",
+    "Sophia is crowned Empress of Anatore",
+    "Dio turns seventeen",
+    "The Anatore and Dusis fleets start their joint attack"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-014"
+   ]
+  },
+  {
+   "question": "What is the name of Claus's mother?",
+   "options": [
+    "Yuris",
+    "Justina",
+    "Sylvana",
+    "Holly"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-016"
+   ]
+  },
+  {
+   "question": "Yuris was once engaged to Alex. Who is her father?",
+   "options": [
+    "Emperor Anatore",
+    "Duke Nouls",
+    "Ressius Dagobel",
+    "Marius Bashianus"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-018"
+   ]
+  },
+  {
+   "question": "When Sophia steps down as first officer, who does she choose to take over?",
+   "options": [
+    "Tatiana Vizsla",
+    "Moran Shetland",
+    "Lieutenant Colonel Campbell",
+    "Claus Valka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-019"
+   ]
+  },
+  {
+   "question": "Four Mysteriums are held by four Guild Families. The one that asks what lies past the sky points to which object?",
+   "options": [
+    "The blue planet",
+    "The Grand Stream",
+    "EXILE",
+    "The wheat-covered earth"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-020"
+   ]
+  },
+  {
+   "question": "The Mysterium about a wave tinting the ground gold refers to which object?",
+   "options": [
+    "The Grand Stream",
+    "EXILE",
+    "The blue planet",
+    "The wheat-covered earth"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-021"
+   ]
+  },
+  {
+   "question": "The Mysterium about the route an angel takes when descending refers to which object?",
+   "options": [
+    "The Grand Stream",
+    "EXILE",
+    "The blue planet",
+    "The wheat-covered earth"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-022"
+   ]
+  },
+  {
+   "question": "The Mysterium about what lies past memories refers to which object?",
+   "options": [
+    "EXILE",
+    "The blue planet",
+    "The Grand Stream",
+    "The wheat-covered earth"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "last-exile-023"
+   ]
+  }
+ ]
+}

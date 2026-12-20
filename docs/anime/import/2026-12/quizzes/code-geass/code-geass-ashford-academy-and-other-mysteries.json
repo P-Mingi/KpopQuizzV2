@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass: Ashford Academy and Other Mysteries",
+ "slug": "code-geass-ashford-academy-and-other-mysteries",
+ "description": "Student life, hidden identities and small trivia around the cast, from names to eye colors to voice actors.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Lelouch uses the surname Lamperouge while living as a student. Where does that name come from?",
+   "options": [
+    "He invented it on the spot",
+    "The Ashford family picked it for him",
+    "Suzaku proposed it",
+    "It was his mother's maiden name"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-001"
+   ]
+  },
+  {
+   "question": "What is C.C.'s true given name?",
+   "options": [
+    "The anime never tells us",
+    "Caitlyn Cherish",
+    "Abigail Williams",
+    "Cinthia Ci Britannia"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-002"
+   ]
+  },
+  {
+   "question": "Which of these companies originally held the license for Code Geass in North America?",
+   "options": [
+    "Aniplex",
+    "FUNimation",
+    "Bandai",
+    "Viz"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-003"
+   ]
+  },
+  {
+   "question": "In the first season, Milly Ashford has an arranged engagement. With whom?",
+   "options": [
+    "Suzaku Kururugi",
+    "Lloyd Asplund",
+    "Kanon Maldini",
+    "Kizuna Kagesaki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-004"
+   ]
+  },
+  {
+   "question": "Nearly every member of the Britannian royal family shares one eye color. Which?",
+   "options": [
+    "Blue",
+    "Brown",
+    "Red",
+    "Violet"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-005"
+   ]
+  },
+  {
+   "question": "Which character jokingly calls Lloyd Asplund the Earl of Pudding?",
+   "options": [
+    "Cecile Croomy",
+    "Lelouch Lamperouge",
+    "Rakshata Chawla",
+    "Suzaku Kururugi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-006"
+   ]
+  },
+  {
+   "question": "C.C. has one favorite food. What is it?",
+   "options": [
+    "Pizza",
+    "Lasagna",
+    "Ice cream",
+    "Chocolate pudding"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-007"
+   ]
+  },
+  {
+   "question": "Lelouch's English voice actor also stars in another series that aired on Adult Swim. Which hero does he play there?",
+   "options": [
+    "Spike Spiegel",
+    "Ichigo Kurosaki",
+    "Light Yagami",
+    "Mugen"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-009"
+   ]
+  },
+  {
+   "question": "Which two characters learn Zero's true identity but then lose the memory?",
+   "options": [
+    "Nunnally and Milly",
+    "Shirley and Villetta",
+    "C.C. and Mao",
+    "Euphemia and Clovis"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-010"
+   ]
+  },
+  {
+   "question": "Who saves Princess Cornelia from Kallen and Zero at Narita?",
+   "options": [
+    "Gilbert Guilford",
+    "Andreas Dalton",
+    "Jeremiah Gottwald",
+    "Suzaku Kururugi"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-011"
+   ]
+  }
+ ]
+}

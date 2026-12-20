@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Crew Room: Hobbies, Pets and Pilot Deals",
+ "slug": "evangelion-crew-room-hobbies-pets-and-pilot-deals",
+ "description": "Pick through the small personal details of the NERV staff and pilots, from favourite pastimes to a penguin's strange name. Contains a few spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which NERV official does Ryoji Kaji kidnap?",
+   "options": [
+    "Katsuragi",
+    "Ikari",
+    "Fuyutsuki",
+    "Akagi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-036"
+   ]
+  },
+  {
+   "question": "What is Ryoji Kaji's hobby?",
+   "options": [
+    "Collecting stamps",
+    "Growing melons",
+    "Collecting guns",
+    "Growing berries"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-037"
+   ]
+  },
+  {
+   "question": "What does Shigeru Aoba see right before he dissolves into LCL?",
+   "options": [
+    "A crowd of Reis",
+    "Ritsuko Akagi",
+    "Misato Katsuragi",
+    "Yui Ikari"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-042"
+   ]
+  },
+  {
+   "question": "What is the full official name given to Misato's pet penguin Pen-Pen?",
+   "options": [
+    "Pen to the Fourth Power",
+    "Pen-Pen the Great",
+    "Penguin Number One",
+    "The 2nd Power of Pen"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-049"
+   ]
+  },
+  {
+   "question": "Which of these four has the rarest blood type?",
+   "options": [
+    "Ritsuko Akagi",
+    "Kozo Fuyutsuki",
+    "Ryoji Kaji",
+    "Gendo Ikari"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-051"
+   ]
+  },
+  {
+   "question": "In episode 12, one woman tells another not to let her private hatred make other people suffer. Who is speaking, and to whom?",
+   "options": [
+    "Ritsuko to Misato",
+    "Misato to Ritsuko",
+    "Misato to Asuka",
+    "Ritsuko to Naoko"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-057"
+   ]
+  },
+  {
+   "question": "What does Toji Suzuhara ask for in return for agreeing to pilot Unit-03?",
+   "options": [
+    "Impressing Hikari with a heroic image",
+    "A large sum of money",
+    "Moving his sister to NERV's medical facilities",
+    "A room in Misato's home"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-081"
+   ]
+  },
+  {
+   "question": "A poster in Misato's room shows which blue sports car?",
+   "options": [
+    "Porsche 356B Super Coupe",
+    "Alpine Berlinette A110",
+    "Fiat Barchetta",
+    "Renault Dauphine"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-085"
+   ]
+  },
+  {
+   "question": "In episode 10, which magazine makes Makoto Hyuga laugh at his desk?",
+   "options": [
+    "Weekly Boo!",
+    "Weekly Shonen Jump",
+    "Time",
+    "Nerv Monthly"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-087"
+   ]
+  },
+  {
+   "question": "Which of these characters is not named after a Japanese warship of the Second World War?",
+   "options": [
+    "Misato Katsuragi",
+    "Rei Ayanami",
+    "Ritsuko Akagi",
+    "Ryoji Kaji"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-062"
+   ]
+  }
+ ]
+}

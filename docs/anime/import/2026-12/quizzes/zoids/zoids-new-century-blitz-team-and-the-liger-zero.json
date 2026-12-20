@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids New Century: Blitz Team and the Liger Zero",
+ "slug": "zoids-new-century-blitz-team-and-the-liger-zero",
+ "description": "A look at the early story of Zoids: New Century, with Bit, Leena and Harry, the Liger Zero and the first battles on Zi.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "At the very start of New Century, one of these Zoids was not yet in Blitz Team's lineup. Which one?",
+   "options": [
+    "Dibison",
+    "Liger Zero",
+    "Pteras",
+    "Command Wolf AC"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-011"
+   ]
+  },
+  {
+   "question": "Which Zoid burst into the battle against Viper Team and wrecked the Dibison?",
+   "options": [
+    "Berserk Fury",
+    "Severe Tiger",
+    "Whale King",
+    "Elephander"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-013"
+   ]
+  },
+  {
+   "question": "Which Blitz Team member is the quickest to open fire?",
+   "options": [
+    "Jamie",
+    "Brad",
+    "Leena",
+    "Bit"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-014"
+   ]
+  },
+  {
+   "question": "Harry fought Blitz Team for the first time in a customized Zoid. Which one was it?",
+   "options": [
+    "Gun Sniper",
+    "Whale King",
+    "Stealth Viper",
+    "Dark Horn"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-015"
+   ]
+  },
+  {
+   "question": "What method did Bit use at first to put a stop to Harry's customized Dark Horn?",
+   "options": [
+    "He used the Jager armor to gain extra speed",
+    "He cut it down with a single slash",
+    "He left it to the Dibison to handle",
+    "He burned out its thrusters"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-016"
+   ]
+  },
+  {
+   "question": "Which dangerous weapon does the Berserk Fury rely on again and again?",
+   "options": [
+    "Charged Particle Cannon",
+    "Geno Breaker",
+    "Strike Laser Claw",
+    "Energy Shield"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-017"
+   ]
+  },
+  {
+   "question": "Early on, Harry resents Bit. What is the reason?",
+   "options": [
+    "Bit has a better Zoid pilot's record",
+    "He suspects Leena is dating Bit",
+    "Bit owns the Liger Zero",
+    "Bit is on the same team as Leena"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-020"
+   ]
+  },
+  {
+   "question": "What is Leena's father's job?",
+   "options": [
+    "He coaches Zoid battle tactics",
+    "He is a Zoid warrior",
+    "He collects scrap",
+    "He runs the Hover Cargo"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-021"
+   ]
+  },
+  {
+   "question": "Which attack is the Liger Zero best known for?",
+   "options": [
+    "Strike Laser Claw",
+    "Charged Particle Cannon",
+    "Buster Slash",
+    "Power Slash"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-022"
+   ]
+  },
+  {
+   "question": "Out of these Zoids, which one depends on its ammunition more than any other?",
+   "options": [
+    "Shadow Fox",
+    "Raynos",
+    "Gun Sniper",
+    "Liger Zero"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-023"
+   ]
+  },
+  {
+   "question": "The planet where New Century takes place has how many moons?",
+   "options": [
+    "Three",
+    "One",
+    "Two",
+    "None"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-024"
+   ]
+  },
+  {
+   "question": "How did Blitz Team come to own the Liger Zero?",
+   "options": [
+    "Harry presented it to Leena",
+    "They dug it up from underwater",
+    "They built it from scratch",
+    "Leena's father bought it"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-025"
+   ]
+  }
+ ]
+}

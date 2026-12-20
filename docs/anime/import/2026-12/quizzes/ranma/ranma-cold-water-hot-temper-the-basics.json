@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "ranma",
+ "title": "Cold Water, Hot Temper: The Basics of Ranma 1/2",
+ "slug": "ranma-cold-water-hot-temper-the-basics",
+ "description": "The core set-up of Ranma 1/2: names, curses and who is who in the Saotome and Tendo families.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which family name does Ranma carry?",
+   "options": [
+    "Tendo",
+    "Saotome",
+    "Hibiki",
+    "Habiki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-001"
+   ]
+  },
+  {
+   "question": "What is Akane's family name?",
+   "options": [
+    "Saotome",
+    "Soun",
+    "Genma",
+    "Tendo"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-002"
+   ]
+  },
+  {
+   "question": "When cursed, Ranma changes into what?",
+   "options": [
+    "A girl",
+    "A pig",
+    "A panda",
+    "A cat"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-003"
+   ]
+  },
+  {
+   "question": "What sets off Ranma's transformation?",
+   "options": [
+    "Strong emotions",
+    "Spinning in a circle three times",
+    "A splash of cold water",
+    "Magic words"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-004"
+   ]
+  },
+  {
+   "question": "What is Ranma's father called?",
+   "options": [
+    "Ryoga",
+    "Soun",
+    "Genma",
+    "Tendo"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-005"
+   ]
+  },
+  {
+   "question": "Which boy swears revenge on Ranma and follows him all the way to China?",
+   "options": [
+    "Ryoga",
+    "Mousse",
+    "Soun",
+    "Genma"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-006"
+   ]
+  },
+  {
+   "question": "When Ryoga is splashed with cold water, what does he become?",
+   "options": [
+    "A panda",
+    "A duck",
+    "A girl",
+    "A pig"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-007"
+   ]
+  },
+  {
+   "question": "And what does Genma become when splashed with cold water?",
+   "options": [
+    "A pig",
+    "A panda",
+    "A cat",
+    "A girl"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-008"
+   ]
+  },
+  {
+   "question": "Ranma is brave about nearly everything except one animal. Which one?",
+   "options": [
+    "Cats",
+    "Birds",
+    "Mice",
+    "Dogs"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-009"
+   ]
+  },
+  {
+   "question": "How would you describe the relationship Akane has with Ranma?",
+   "options": [
+    "She is his mother",
+    "She is his sister",
+    "She is his fiancee",
+    "She is already his wife"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ranma-010"
+   ]
+  }
+ ]
+}

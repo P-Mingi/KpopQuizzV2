@@ -1,0 +1,35 @@
+{
+ "group_slug": "cowboy-bebop",
+ "source_count": 58,
+ "used": 51,
+ "dropped": [
+  {
+   "id": "cowboy-bebop-010",
+   "reason": "duplicate of cowboy-bebop-033, answer corrected to Alisa"
+  },
+  {
+   "id": "cowboy-bebop-011",
+   "reason": "duplicate of cowboy-bebop-045"
+  },
+  {
+   "id": "cowboy-bebop-012",
+   "reason": "duplicate of cowboy-bebop-035"
+  },
+  {
+   "id": "cowboy-bebop-015",
+   "reason": "ambiguous: several characters fit the description"
+  },
+  {
+   "id": "cowboy-bebop-028",
+   "reason": "asks to pick near-identical transcriptions of a spoken intro, unfit"
+  },
+  {
+   "id": "cowboy-bebop-046",
+   "reason": "duplicate of cowboy-bebop-031"
+  },
+  {
+   "id": "cowboy-bebop-053",
+   "reason": "depends on a picture to identify the speaker"
+  }
+ ]
+}

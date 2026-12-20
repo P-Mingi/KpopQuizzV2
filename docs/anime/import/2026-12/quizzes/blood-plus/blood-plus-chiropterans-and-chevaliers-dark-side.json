@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "blood-plus",
+ "title": "Chiropterans and Chevaliers: The Dark Side of Blood+",
+ "slug": "blood-plus-chiropterans-and-chevaliers-dark-side",
+ "description": "About the Schiff, the queens, chevaliers and the creatures of Blood+, with many spoilers for the late story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What goal drives the Schiff to attack Saya?",
+   "options": [
+    "They follow Diva's orders",
+    "They want revenge for Boris",
+    "They want her blood to live forever",
+    "They see her as a danger to their existence"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-008"
+   ]
+  },
+  {
+   "question": "James builds a force of his own. What is it called?",
+   "options": [
+    "Corpse Corps",
+    "Schiff 2",
+    "Cinq Fleches",
+    "Chevaliers"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-009"
+   ]
+  },
+  {
+   "question": "How does Saya end Karl's life?",
+   "options": [
+    "She cuts off his head with her sword",
+    "She does not kill him",
+    "She tears his heart out with a kitchen knife",
+    "She drives a blade through her own body into him"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-010"
+   ]
+  },
+  {
+   "question": "Which physical feature does Hagi show when his chevalier form appears?",
+   "options": [
+    "Horns",
+    "Wings",
+    "Extra arms",
+    "A tail"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-011"
+   ]
+  },
+  {
+   "question": "Why can Diva's blood not kill Saya in the end?",
+   "options": [
+    "Diva was struck by the Thorn",
+    "Its strength had been passed to her twin daughters",
+    "Saya's blood was stronger",
+    "Julia found an antidote that Saya drank beforehand"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-012"
+   ]
+  },
+  {
+   "question": "Two rival females rule the chiropterans as queens. Which pair is it?",
+   "options": [
+    "Diva and Mao",
+    "Saya and Mao",
+    "Mao and Lydia",
+    "Saya and Diva"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-015"
+   ]
+  },
+  {
+   "question": "Which one of these is not a chevalier of Diva?",
+   "options": [
+    "Hagi",
+    "Nathan",
+    "Gregory",
+    "Solomon"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-016"
+   ]
+  },
+  {
+   "question": "What is used to make artificial chiropterans?",
+   "options": [
+    "Hagi's blood",
+    "Saya's blood",
+    "Delta 67",
+    "Delta 306.7"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-018"
+   ]
+  },
+  {
+   "question": "Who is the person hiding behind the masked Phantom?",
+   "options": [
+    "James",
+    "Solomon",
+    "Amshel",
+    "Karl"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-019"
+   ]
+  },
+  {
+   "question": "Which trio are the three longest-surviving Schiff?",
+   "options": [
+    "Moses, Karman and Lulu",
+    "Karman, Lulu and Irene",
+    "Moses, Irene and Karman",
+    "Ghee, Lulu and Irene"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-020"
+   ]
+  },
+  {
+   "question": "Which of these characters survives to the end of the series?",
+   "options": [
+    "Diva",
+    "David",
+    "Irene",
+    "Amshel"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-021"
+   ]
+  }
+ ]
+}

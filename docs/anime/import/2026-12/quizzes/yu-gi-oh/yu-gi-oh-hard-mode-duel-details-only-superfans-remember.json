@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Hard Mode: Duel Details Only Superfans Remember",
+ "slug": "yu-gi-oh-hard-mode-duel-details-only-superfans-remember",
+ "description": "Tough questions about exact hands, counts and card combos from across the early duels.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How many Exodia pieces did Joey fish out of the sea after Weevil threw them in?",
+   "options": [
+    "1",
+    "3",
+    "2",
+    "4"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-009"
+   ]
+  },
+  {
+   "question": "Which four cards did Yugi hold when Pegasus read his hand, just before he drew Summoned Skull?",
+   "options": [
+    "Horn Imp, Magical Hats, Celtic Guardian, Spellbinding Circle",
+    "Horn Imp, Magical Hats, Giant Soldier of Stone, Spellbinding Circle",
+    "Horn Imp, Mystic Box, Celtic Guardian, Spellbinding Circle",
+    "Feral Imp, Mystic Box, Celtic Guardian, Spellbinding Circle"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-058"
+   ]
+  },
+  {
+   "question": "Mako Tsunami exploited a card Yugi had played earlier because it shifted the tide. Which card was it?",
+   "options": [
+    "Metal Reflect Slime (Trap, Continuous)",
+    "Silver Fang (Monster)",
+    "Giant Soldier of Stone (Monster)",
+    "The Moon (Magic, Equip)"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-078"
+   ]
+  },
+  {
+   "question": "Tiger Axe and Harpie Lady both got the field bonus and tied at 1690, yet Harpie Lady won unharmed. Why?",
+   "options": [
+    "Mai activated Mirror Wall, which halves attacks.",
+    "Flying monsters have an edge over land monsters.",
+    "The field bonus cancelled Tiger Axe's magic attack.",
+    "Elegant Egotist made her harpies stronger."
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-079"
+   ]
+  },
+  {
+   "question": "Which two cards did Yugi combine to weaken Blue-Eyes Ultimate Dragon in the duel with Kaiba?",
+   "options": [
+    "Kuriboh and Multiply",
+    "Living Arrow and Mammoth Graveyard",
+    "Swords of Revealing Light and Summoned Skull",
+    "Celtic Guardian and Dark Magician"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-090"
+   ]
+  },
+  {
+   "question": "Which field power bonus is seen first in the series?",
+   "options": [
+    "Wasteland",
+    "Night",
+    "Plains",
+    "Forest"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-096"
+   ]
+  },
+  {
+   "question": "Across all his duels, Magical Hats was put to use by Yugi how often?",
+   "options": [
+    "Four",
+    "Three",
+    "Five",
+    "Six"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-098"
+   ]
+  },
+  {
+   "question": "How many duels in the series ended with a surrender?",
+   "options": [
+    "Zero",
+    "One",
+    "Two",
+    "Three"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-099"
+   ]
+  },
+  {
+   "question": "Which card did Yugi pair with Curse of Dragon to defeat Mako Tsunami?",
+   "options": [
+    "Mirror Force",
+    "Full Moon",
+    "Living Arrow",
+    "Burning Land"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-102"
+   ]
+  }
+ ]
+}

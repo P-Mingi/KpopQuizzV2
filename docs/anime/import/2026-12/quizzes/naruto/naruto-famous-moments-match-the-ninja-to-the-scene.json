@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "naruto",
+ "title": "Naruto Famous Moments: Match the Ninja to the Scene",
+ "slug": "naruto-famous-moments-match-the-ninja-to-the-scene",
+ "description": "Nine well-known moments from the early story. Work out which ninja was behind each one.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "During the forest stage of the Chunin Exams, which Team 10 member prepares to shield his ears from the Sound ninja's sonic attacks?",
+   "options": [
+    "Shikamaru",
+    "Ino",
+    "Choji",
+    "Zaku"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-034"
+   ]
+  },
+  {
+   "question": "Which ninja tells an opponent that he was never afraid of losing from the very start of the fight?",
+   "options": [
+    "Naruto",
+    "Kakashi",
+    "Haku",
+    "Sakura"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-035"
+   ]
+  },
+  {
+   "question": "Which weapons user starts planning a new approach after her opponent dodges her projectiles?",
+   "options": [
+    "Neji",
+    "Tenten",
+    "Naruto",
+    "Ino"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-036"
+   ]
+  },
+  {
+   "question": "Which sharp-eyed ninja points out to an opponent that the string she holds casts a suspicious shadow?",
+   "options": [
+    "Shikamaru",
+    "Sakura",
+    "Kin",
+    "Dosu"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-037"
+   ]
+  },
+  {
+   "question": "Which girl says she will become a real shinobi, able to stand up to her rival, once a headband sits on her forehead?",
+   "options": [
+    "Tenten",
+    "Ino",
+    "Hinata",
+    "Sakura"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-038"
+   ]
+  },
+  {
+   "question": "Which ninja wants to prove that a person can become a splendid shinobi without ninjutsu or genjutsu?",
+   "options": [
+    "Asuma",
+    "Rock Lee",
+    "Kurenai",
+    "Neji"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-039"
+   ]
+  },
+  {
+   "question": "Which ninja arrogantly asks an opponent whether they realize they are facing a member of the Uchiha clan?",
+   "options": [
+    "Rock Lee",
+    "Orochimaru",
+    "Sasuke",
+    "Anko"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-040"
+   ]
+  },
+  {
+   "question": "Which kunoichi vows not to lose now that the person she admires most is finally watching the real her?",
+   "options": [
+    "Sakura",
+    "Ino",
+    "Tenten",
+    "Hinata"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-041"
+   ]
+  },
+  {
+   "question": "Which kunoichi traps Sakura and tells her she can no longer move?",
+   "options": [
+    "Ino",
+    "Naruto",
+    "Rock Lee",
+    "Hinata"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-042"
+   ]
+  }
+ ]
+}

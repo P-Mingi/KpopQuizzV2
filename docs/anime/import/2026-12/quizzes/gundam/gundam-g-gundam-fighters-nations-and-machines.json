@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "G Gundam: Fighters, Nations and Machines",
+ "slug": "gundam-g-gundam-fighters-nations-and-machines",
+ "description": "A hard round on Mobile Fighter G Gundam and its Gundam Fight: teams from different Neo countries, their machines and special moves.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The Kowloon Gundam, model GF13-001NH, is flown by someone using an alias. What is that pilot's actual name?",
+   "options": [
+    "Ulube Ishikawa",
+    "Wong Yun Fat",
+    "Toho Fuhai",
+    "Sai Saici"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-060"
+   ]
+  },
+  {
+   "question": "Neo Mexico's amphibious P-143S Pescatore served as their shock troop. Which Gundam destroyed it?",
+   "options": [
+    "Shining Gundam",
+    "Tequila Gundam",
+    "Devil Gundam",
+    "Gundam Maxter"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-061"
+   ]
+  },
+  {
+   "question": "Which of these nations took no part in the 13th Gundam Fight?",
+   "options": [
+    "Neo Iraq",
+    "Neo Iceland",
+    "Neo Malaysia",
+    "Neo Poland"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-062"
+   ]
+  },
+  {
+   "question": "The GF13-051NE Pharaoh Gundam XIII was taken down by which fighter?",
+   "options": [
+    "Sai Feilong",
+    "Domon Kasshu",
+    "Dahal Muhammad",
+    "Sai Saici"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-063"
+   ]
+  },
+  {
+   "question": "Who was the first fighter to beat the GF13-013NR Bolt Gundam?",
+   "options": [
+    "Domon Kasshu",
+    "Allenby Beardsley",
+    "Andrew Graham",
+    "Master Asia"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-064"
+   ]
+  },
+  {
+   "question": "The mobile suits of one nation closely resemble those of Zeon and the Earth Federation Forces from the Universal Century. Which nation?",
+   "options": [
+    "Neo Hong Kong",
+    "Neo China",
+    "Neo Mexico",
+    "Neo Japan"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-065"
+   ]
+  },
+  {
+   "question": "Which technique, used by the GF13-001NHII Master Gundam, was also performed by the GF13-001NH Kowloon Gundam?",
+   "options": [
+    "Juuni Ouhouhai",
+    "Darkness Finger",
+    "Sekiha Tenkyoken",
+    "Choukyuu Haou Den'eidan"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-066"
+   ]
+  },
+  {
+   "question": "How many Gundams in total signed up for the 13th Gundam Fight?",
+   "options": [
+    "50",
+    "40",
+    "30",
+    "20"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-067"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids Designations, Model Codes and Tactics",
+ "slug": "zoids-designations-model-codes-and-tactics",
+ "description": "A deep-cut round for Zoids collectors: official model codes, affiliations, toy changes and a few tactical tips.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What is the best way to wear down a Merda?",
+   "options": [
+    "Cut its speed",
+    "Break its wings",
+    "Knock out its main cannon",
+    "Hit it and retreat repeatedly"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-038"
+   ]
+  },
+  {
+   "question": "In the Zoids: New Century/0 battle system, which Battle Mode is a poor fit for the Konig Wolf?",
+   "options": [
+    "0973",
+    "0982",
+    "1001",
+    "0999"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-039"
+   ]
+  },
+  {
+   "question": "Both the Empire and the Republic field the Gustav, but its designation reveals an original affiliation. Which one?",
+   "options": [
+    "Guylos Empire",
+    "No affiliation at all",
+    "Zenebas Empire",
+    "Helic Republic"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-075"
+   ]
+  },
+  {
+   "question": "The standard Shield Liger is RZ-007. Which designation belongs to the upgraded Shield Liger DCS-J?",
+   "options": [
+    "RZ-007A",
+    "RPZ-07",
+    "RZ-07",
+    "RPZ-007"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-076"
+   ]
+  },
+  {
+   "question": "The Sturm Tyrann, the Berserk Fury's evolution, got no designation of its own. What is the reason?",
+   "options": [
+    "It is just a red Berserk Fury with a storm CAS",
+    "It was only ever sold as a toy repaint",
+    "It does have its own designation",
+    "It was never really an evolution to begin with"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-077"
+   ]
+  },
+  {
+   "question": "Hasbro released the Dimetroptera as a toy. Which part was left alone?",
+   "options": [
+    "The designation",
+    "The weaponry",
+    "The name",
+    "The coloring"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-078"
+   ]
+  },
+  {
+   "question": "Three different Command Wolf platforms appear across the shows. Which list gives their designations in order of first appearance?",
+   "options": [
+    "RZ-009, RZ-042, Zi-024",
+    "Zi-024, RZ-009, RZ-042",
+    "RZ-009, Zi-024, RZ-042",
+    "RZ-042, RZ-009, Zi-024"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-079"
+   ]
+  },
+  {
+   "question": "Which of these designations does not belong to a flying Zoid?",
+   "options": [
+    "RZ-010",
+    "RPZ-12",
+    "RPZ-001",
+    "RZ-029"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-080"
+   ]
+  },
+  {
+   "question": "Only one Zoid has a designation that starts with DBOZ. Which is it?",
+   "options": [
+    "Battlesaurus",
+    "Gil Vader",
+    "Radox",
+    "Descat"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-081"
+   ]
+  },
+  {
+   "question": "The suffix codes SS, AT, RS and TS are used for which Zoid?",
+   "options": [
+    "Rev Raptor",
+    "Gun Sniper",
+    "Cannon Tortoise",
+    "Severe Tiger"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-100"
+   ]
+  }
+ ]
+}

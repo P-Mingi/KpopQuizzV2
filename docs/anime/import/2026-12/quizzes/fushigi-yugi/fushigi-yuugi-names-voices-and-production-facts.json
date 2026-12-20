@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fushigi-yugi",
+ "title": "Fushigi Yuugi: Names, Voices and Production Facts",
+ "slug": "fushigi-yuugi-names-voices-and-production-facts",
+ "description": "Harder questions on the creator, the cast's real names, voice actors, music and the TV series itself.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which manga artist created Fushigi Yuugi?",
+   "options": [
+    "CLAMP",
+    "Yuu Watase",
+    "Akira Toriyama",
+    "Kosuke Fujishima"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-029"
+   ]
+  },
+  {
+   "question": "Which voice actress performs both Nuriko and Houki in the Japanese version?",
+   "options": [
+    "Megumi Hayashibara",
+    "Kotono Mitsuishi",
+    "Hekiru Shiina",
+    "Chika Sakamoto"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-018"
+   ]
+  },
+  {
+   "question": "In one episode a character imitates a famous magical-girl series. Which one?",
+   "options": [
+    "Sailor Moon",
+    "Cardcaptor Sakura",
+    "Magic Knight Rayearth",
+    "Fruits Basket"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-030"
+   ]
+  },
+  {
+   "question": "What is Hotohori's true name?",
+   "options": [
+    "Kou Ryuuen",
+    "Saihitei Gyoushukun",
+    "Seishuku Saihitei",
+    "Boshuku Ken"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-031"
+   ]
+  },
+  {
+   "question": "What is Nuriko's real name?",
+   "options": [
+    "Kou Genrou",
+    "Chou Kourin",
+    "Kou Shounen",
+    "Chou Ryuuen"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-032"
+   ]
+  },
+  {
+   "question": "One of these is not a song from the series. Which one?",
+   "options": [
+    "Moonlight Densetsu",
+    "Suzaku no Densetsu",
+    "Tokimeki no doukasen",
+    "Itou Oshii Hito no Tameni"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-041"
+   ]
+  },
+  {
+   "question": "What is Taka's surname?",
+   "options": [
+    "Yuuki",
+    "Susuki",
+    "Sukunami",
+    "Suzumi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-042"
+   ]
+  },
+  {
+   "question": "How many episodes does the TV anime run for?",
+   "options": [
+    "20",
+    "52",
+    "34",
+    "85"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-043"
+   ]
+  },
+  {
+   "question": "What title did the Singaporean English dub use?",
+   "options": [
+    "Mysterious Play",
+    "Strange Game",
+    "Curious Play",
+    "Celestial Dance"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-044"
+   ]
+  },
+  {
+   "question": "The voice actors of Tamahome, Chichiri, Tasuki and Hotohori formed a singing group. What is it called?",
+   "options": [
+    "THTC",
+    "GUTS",
+    "Fushigi na seiyuu",
+    "Aoi sora shirui nozomi"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fushigi-yugi-046"
+   ]
+  }
+ ]
+}

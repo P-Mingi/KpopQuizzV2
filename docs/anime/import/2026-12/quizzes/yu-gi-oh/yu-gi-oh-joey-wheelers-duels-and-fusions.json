@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_34",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Joey Wheeler's Duels and Fusions",
+ "slug": "yu-gi-oh-joey-wheelers-duels-and-fusions",
+ "description": "Follow Joey's duels through Duelist Kingdom and Battle City, plus a few fusion rules he helps explain.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Beating Rex Raptor earns Joey which card?",
+   "options": [
+    "Copy Cat",
+    "Blue-Eyes White Dragon",
+    "Red-Eyes Black Dragon",
+    "Summoned Skull"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-017"
+   ]
+  },
+  {
+   "question": "Joey's win over Espa Roba in Battle City came thanks to which card?",
+   "options": [
+    "Roulette Spider",
+    "Thousand Dragon",
+    "Time Wizard",
+    "Flame Swordsman"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-066"
+   ]
+  },
+  {
+   "question": "Which duelist did Joey NOT face in Duelist Kingdom?",
+   "options": [
+    "Mai Valentine",
+    "Bonz",
+    "Rex Raptor",
+    "Mako Tsunami"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-069"
+   ]
+  },
+  {
+   "question": "Time Wizard's effect backfired on Joey during a duel against which opponent?",
+   "options": [
+    "Rex Raptor",
+    "Bonz",
+    "Bandit Keith",
+    "The Paradox Brothers"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-089"
+   ]
+  },
+  {
+   "question": "Which monster let Joey sidestep the field power bonus against Rex Raptor?",
+   "options": [
+    "Time Wizard",
+    "Flame Swordsman",
+    "Thousand Dragon",
+    "Leogun"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-092"
+   ]
+  },
+  {
+   "question": "Joey takes the victory over Bandit Keith by destroying which of Keith's creatures?",
+   "options": [
+    "Barrel Dragon",
+    "Blast Sphere",
+    "Pendulum Machine",
+    "Slot Machine"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-093"
+   ]
+  },
+  {
+   "question": "Which of Joey's favourite cards has he never created by fusing its materials?",
+   "options": [
+    "Flame Swordsman",
+    "B. Skull Dragon",
+    "Thousand Dragon",
+    "Red-Eyes Black Dragon"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-084"
+   ]
+  },
+  {
+   "question": "Which scene proves that a duelist does not need to own a fusion monster, only its materials and Polymerization?",
+   "options": [
+    "Yugi fused Mammoth Graveyard with Blue-Eyes Ultimate Dragon.",
+    "Yugi fused Time Wizard and Dark Magician.",
+    "Joey summoned B. Skull Dragon without owning a Summoned Skull.",
+    "Joey fused Time Wizard and Baby Dragon."
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-081"
+   ]
+  },
+  {
+   "question": "Which of these fusions was never made during Duelist Kingdom?",
+   "options": [
+    "Gaia the Fierce Knight and Curse of Dragon",
+    "Relinquished and Thousand-Eyes Idol",
+    "Red-Eyes Black Dragon and Summoned Skull",
+    "Mammoth Graveyard and Blue-Eyes Ultimate Dragon"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-082"
+   ]
+  },
+  {
+   "question": "Against Mai, what did Yugi's intense focus seem to turn Joey's draw into, sparing him a gamble?",
+   "options": [
+    "Graverobber, with no discard needed",
+    "Time Wizard, with no coin toss needed",
+    "Graceful Dice, with no die roll needed",
+    "Red-Eyes Black Dragon, with no tributes needed"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-087"
+   ]
+  }
+ ]
+}

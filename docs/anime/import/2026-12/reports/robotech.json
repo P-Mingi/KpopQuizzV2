@@ -1,0 +1,47 @@
+{
+ "group_slug": "robotech",
+ "source_count": 28,
+ "used": 18,
+ "dropped": [
+  {
+   "id": "robotech-015",
+   "reason": "duplicate of robotech-001"
+  },
+  {
+   "id": "robotech-016",
+   "reason": "duplicate of robotech-002"
+  },
+  {
+   "id": "robotech-017",
+   "reason": "duplicate of robotech-003"
+  },
+  {
+   "id": "robotech-018",
+   "reason": "duplicate of robotech-004"
+  },
+  {
+   "id": "robotech-020",
+   "reason": "duplicate of robotech-005"
+  },
+  {
+   "id": "robotech-022",
+   "reason": "duplicate of robotech-006"
+  },
+  {
+   "id": "robotech-023",
+   "reason": "duplicate of robotech-007"
+  },
+  {
+   "id": "robotech-024",
+   "reason": "duplicate of robotech-009"
+  },
+  {
+   "id": "robotech-025",
+   "reason": "duplicate of robotech-012"
+  },
+  {
+   "id": "robotech-028",
+   "reason": "duplicate of robotech-010"
+  }
+ ]
+}

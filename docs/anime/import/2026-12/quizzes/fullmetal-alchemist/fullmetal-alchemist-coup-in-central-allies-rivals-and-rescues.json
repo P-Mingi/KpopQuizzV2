@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Coup in Central: Allies, Rivals and Rescues",
+ "slug": "fullmetal-alchemist-coup-in-central-allies-rivals-and-rescues",
+ "description": "Plot points from the climbing conflict inside Central, covering framed soldiers, daring break-ins and surprising returns. Contains major spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which innocent soldier is blamed for the death of Hughes?",
+   "options": [
+    "Colonel Mustang",
+    "Second Lieutenant Havoc",
+    "Second Lieutenant Ross",
+    "Lieutenant Hawkeye"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-054"
+   ]
+  },
+  {
+   "question": "Who breaks into Central Prison?",
+   "options": [
+    "Barry the Chopper",
+    "Edward Elric",
+    "Ling Yao's servants",
+    "The scarred assassin"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-055"
+   ]
+  },
+  {
+   "question": "Edward and Major Armstrong cross the desert toward which ancient ruin?",
+   "options": [
+    "Ishval",
+    "Bonath",
+    "Xing",
+    "Xerxes"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-056"
+   ]
+  },
+  {
+   "question": "Which homunculus does Mustang defeat in the basement of the Third Laboratory?",
+   "options": [
+    "Gluttony",
+    "Lust",
+    "Greed",
+    "Envy"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-057"
+   ]
+  },
+  {
+   "question": "Who helps Ed dig up the body that the brothers created in Resembool?",
+   "options": [
+    "Van Hohenheim",
+    "Pinako",
+    "Winry",
+    "Major Armstrong"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-058"
+   ]
+  },
+  {
+   "question": "Who sets Pride free from the earth prison near Kanama?",
+   "options": [
+    "Wrath",
+    "Father",
+    "Alphonse",
+    "Zolf Kimblee"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-069"
+   ]
+  },
+  {
+   "question": "Which homunculus boasts of being the speediest of them all?",
+   "options": [
+    "Sloth",
+    "Greed",
+    "Pride",
+    "Envy"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-070"
+   ]
+  },
+  {
+   "question": "Who goes on the radio in Central to cast Mustang's side in a good light during the coup?",
+   "options": [
+    "Hawkeye",
+    "Scar",
+    "Mrs. Bradley",
+    "Alphonse"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-071"
+   ]
+  },
+  {
+   "question": "Through which entrance does King Bradley retake his captured palace?",
+   "options": [
+    "The back door",
+    "The sewers",
+    "The garrison",
+    "The main gate"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-073"
+   ]
+  },
+  {
+   "question": "Beneath Central, Ed meets the doctor who made King Bradley. What does the doctor do?",
+   "options": [
+    "Takes Hawkeye hostage",
+    "Sends Ed back to the Other Side",
+    "Destroys Central Command",
+    "Introduces Ed to Father"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-074"
+   ]
+  }
+ ]
+}

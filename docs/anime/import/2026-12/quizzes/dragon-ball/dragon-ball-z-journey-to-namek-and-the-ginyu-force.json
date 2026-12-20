@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Z: Journey to Namek and the Ginyu Force",
+ "slug": "dragon-ball-z-journey-to-namek-and-the-ginyu-force",
+ "description": "Ten questions about the trip to Namek, Frieza's henchmen and the arrival of the elite Ginyu squad. Contains spoilers for several deaths.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "After Vegeta's defeat, three people head for Namek. Who are they?",
+   "options": [
+    "Krillin, Gohan and Goku",
+    "Master Roshi, Gohan and Bulma",
+    "Krillin, Bulma and Gohan",
+    "Yajirobe, Krillin and Gohan"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-086"
+   ]
+  },
+  {
+   "question": "What is the reason the Z Fighters head to Namek?",
+   "options": [
+    "To warn Piccolo's relatives",
+    "To hunt down the Namekian Dragon Balls",
+    "To finish Vegeta",
+    "To keep Frieza from conquering the universe"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-087"
+   ]
+  },
+  {
+   "question": "When the heroes land on Namek, how many Dragon Balls has Frieza already gathered?",
+   "options": [
+    "One",
+    "Three",
+    "Four",
+    "Six"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-088"
+   ]
+  },
+  {
+   "question": "Which of Frieza's henchmen is about to execute a young Namekian, later revealed as Dende?",
+   "options": [
+    "Cui",
+    "Zarbon",
+    "Guldo",
+    "Dodoria"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-089"
+   ]
+  },
+  {
+   "question": "Who disposes of Dodoria?",
+   "options": [
+    "Vegeta",
+    "Krillin",
+    "Gohan",
+    "Frieza"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-090"
+   ]
+  },
+  {
+   "question": "Once six Dragon Balls are in hand, Krillin goes to which Namekian elder for the last one?",
+   "options": [
+    "Nail",
+    "Guru",
+    "Piccolo",
+    "Dende"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-091"
+   ]
+  },
+  {
+   "question": "Which Ginyu Force member falls first, and who is responsible?",
+   "options": [
+    "Burter, by Vegeta",
+    "Guldo, by Gohan",
+    "Guldo, by Vegeta",
+    "Captain Ginyu, by Goku"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-092"
+   ]
+  },
+  {
+   "question": "What does Vegeta suspect when Goku first arrives on Namek and faces the Ginyu Force?",
+   "options": [
+    "That Goku has become a Super Saiyan",
+    "That Goku has died",
+    "That Goku has joined Frieza",
+    "That Goku has lost his tail"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-093"
+   ]
+  },
+  {
+   "question": "Who defeats both Recoome and Burter?",
+   "options": [
+    "Goku",
+    "Gohan",
+    "Vegeta",
+    "Krillin"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-094"
+   ]
+  },
+  {
+   "question": "In a desperate bid to swap bodies with Vegeta, Captain Ginyu ends up inside which creature?",
+   "options": [
+    "A cat",
+    "A dinosaur",
+    "A crab",
+    "A frog"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-095"
+   ]
+  }
+ ]
+}

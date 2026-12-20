@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Deep Cuts: The Final Stretch",
+ "slug": "evangelion-deep-cuts-the-final-stretch",
+ "description": "Eight questions about the darkest and most revealing moments of the story. Full spoilers for the series and its film ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is responsible for destroying the Dummy System?",
+   "options": [
+    "Misato Katsuragi",
+    "Ritsuko Akagi",
+    "Ryoji Kaji",
+    "Shinji Ikari"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-013"
+   ]
+  },
+  {
+   "question": "Seen from a wider angle, whom does Misato name as the final Angel?",
+   "options": [
+    "Humanity",
+    "Kaworu",
+    "Shinji",
+    "Bardiel"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-039"
+   ]
+  },
+  {
+   "question": "Once Asuka revives inside Unit-02, which force does she fight first?",
+   "options": [
+    "NERV security staff",
+    "The US military",
+    "The JSSDF",
+    "Unit-01"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-040"
+   ]
+  },
+  {
+   "question": "How long does Asuka have to beat the Eva series before Unit-02's power runs out?",
+   "options": [
+    "Two and a half minutes",
+    "Five minutes",
+    "Four minutes",
+    "Three and a half minutes"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-041"
+   ]
+  },
+  {
+   "question": "Which SEELE member is the second-to-last to turn into LCL?",
+   "options": [
+    "SEELE 06",
+    "SEELE 05",
+    "SEELE 07",
+    "SEELE 08"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-058"
+   ]
+  },
+  {
+   "question": "Rei Ayanami was brought into the world through which process?",
+   "options": [
+    "She was grown from Adam's embryo",
+    "Yui's remains were mixed with LCL",
+    "She was born to ordinary parents",
+    "The MAGI built her as a robot"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-094"
+   ]
+  },
+  {
+   "question": "Whose soul is believed to dwell inside Unit-01?",
+   "options": [
+    "Adam's",
+    "Lilith's",
+    "Yui Ikari's",
+    "Nobody's"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-095"
+   ]
+  },
+  {
+   "question": "Which of these characters shows any sign of existing in the alternate world of the final TV episode?",
+   "options": [
+    "Pen-Pen",
+    "Ritsuko Akagi",
+    "Ryoji Kaji",
+    "Maya Ibuki"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-086"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Cast Call: Who, What and Where",
+ "slug": "fullmetal-alchemist-cast-call-who-what-and-where",
+ "description": "Meet the regulars of the story: soldiers, mechanics, wanderers and the odd magical detail that goes with them. Light spoilers for a couple of homunculus facts.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the 2003 anime, what brings a homunculus into existence?",
+   "options": [
+    "Blending two animals together",
+    "Mixing special chemicals",
+    "A failed human transmutation",
+    "A forbidden ritual in the desert"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "fullmetal-alchemist-002"
+   ]
+  },
+  {
+   "question": "What ties Alphonse's soul to the suit of armor he lives in?",
+   "options": [
+    "A blood seal drawn inside it",
+    "A Philosopher's Stone",
+    "Edward's pocket watch",
+    "A crest on the helmet"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-004"
+   ]
+  },
+  {
+   "question": "Which trade does Winry practice?",
+   "options": [
+    "Carpenter",
+    "Singer",
+    "Hairdresser",
+    "Mechanic"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-005"
+   ]
+  },
+  {
+   "question": "Roy Mustang's gloves are woven from what material?",
+   "options": [
+    "Plain leather",
+    "Ignition cloth",
+    "Rubber",
+    "Asbestos"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-006"
+   ]
+  },
+  {
+   "question": "Which member of Mustang's team is regarded as his most trusted subordinate?",
+   "options": [
+    "Jean Havoc",
+    "Riza Hawkeye",
+    "Heymans Breda",
+    "Kain Fuery"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-007"
+   ]
+  },
+  {
+   "question": "Maes Hughes has a young daughter. What is she called?",
+   "options": [
+    "Gracia",
+    "Trisha",
+    "Nina",
+    "Elicia"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-008"
+   ]
+  },
+  {
+   "question": "The scarred man who hunts State Alchemists belongs to which people?",
+   "options": [
+    "The Ishvalans",
+    "The Xingese",
+    "The Cretans",
+    "The Amestrians"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-009"
+   ]
+  },
+  {
+   "question": "Which officer served beside Mustang in Ishval and remains his oldest friend?",
+   "options": [
+    "Jean Havoc",
+    "Alex Armstrong",
+    "Maes Hughes",
+    "Kain Fuery"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-088"
+   ]
+  },
+  {
+   "question": "Which deity do the Ishvalans worship?",
+   "options": [
+    "Ishbal",
+    "Isha",
+    "Ishvara",
+    "Ishbala"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-098"
+   ]
+  },
+  {
+   "question": "Which practice is forbidden under Ishvalan religious belief?",
+   "options": [
+    "Praying in public",
+    "Practicing alchemy",
+    "Marrying outsiders",
+    "Working the land"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-099"
+   ]
+  }
+ ]
+}

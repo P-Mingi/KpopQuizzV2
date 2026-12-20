@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_55",
+ "group_slug": "prince-of-tennis",
+ "title": "Prince of Tennis: Rival Schools and Their Stars",
+ "slug": "prince-of-tennis-rival-schools-and-their-stars",
+ "description": "Players and quirks from the schools Seigaku meets, from Fudoumine and St. Rudolph to Hyotei, Rokkaku, Higa and Rikkai Dai.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Honey-brown hair and cerulean eyes belong to which Seigaku starter?",
+   "options": [
+    "Tezuka Kunimitsu",
+    "Fuji Shuusuke",
+    "Kawamura Takashi",
+    "Oishi Shuuichirou"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-011"
+   ]
+  },
+  {
+   "question": "In the Tokyo preliminary final against Fudoumine, which player faces Ryoma Echizen and loses?",
+   "options": [
+    "Kamio Akira",
+    "Tachibana Kippei",
+    "Ishida Tetsu",
+    "Ibu Shinji"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-012"
+   ]
+  },
+  {
+   "question": "One boy at St. Rudolph has a twin enrolled at another school. Which twin is the St. Rudolph one?",
+   "options": [
+    "Kisarazu Atsushi",
+    "Akazawa Yoshirou",
+    "Mizuki Hajime",
+    "Yanagisawa Shinya"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-013"
+   ]
+  },
+  {
+   "question": "One Hyotei regular was removed from the team, cut his hair and earned his way back. Who is that player's doubles partner?",
+   "options": [
+    "Shishido Ryou",
+    "Atobe Keigo",
+    "Ootori Choutarou",
+    "Akutagawa Jirou"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-014"
+   ]
+  },
+  {
+   "question": "Jousei Shounan appears only in the anime. Which of its players has a strange crush on the coach and uses a technique called Deep Impulse?",
+   "options": [
+    "Kajimoto Takahisa",
+    "Tanaka Youhei",
+    "Wakato Hiroshi",
+    "Shinjou Reiji"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-015"
+   ]
+  },
+  {
+   "question": "Which Yamabuki regular belongs to the group called The Jimmies?",
+   "options": [
+    "Minami Kentarou",
+    "Sengoku Kiyosumi",
+    "Akutsu Jin",
+    "Muromachi Touji"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-016"
+   ]
+  },
+  {
+   "question": "Rokkaku uses wooden rackets matched to each player's style. Which player is the friend of the teammate who tells lame puns?",
+   "options": [
+    "Saeki Kojirou",
+    "Amane Hikaru",
+    "Kurobane Harukaze",
+    "Itsuki Marehiko"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-017"
+   ]
+  },
+  {
+   "question": "Against Tezuka, which Higa player shows himself to be a very dirty competitor?",
+   "options": [
+    "Chinen Hiroshi",
+    "Kite Eishirou",
+    "Kai Yuujirou",
+    "Tanishi Kei"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-018"
+   ]
+  },
+  {
+   "question": "Three Shitenhouji players have ties to people on other teams. Which one is connected with Tachibana Kippei?",
+   "options": [
+    "Shiraishi Kuranosuke",
+    "Ishida Gin",
+    "Chitose Senri",
+    "Oshitari Kenya"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-019"
+   ]
+  },
+  {
+   "question": "Rikkai Daigaku Fuzoku players all carry nicknames. Which one is called The Gentleman?",
+   "options": [
+    "Yagyuu Hiroshi",
+    "Sanada Genichirou",
+    "Niou Masaharu",
+    "Marui Bunta"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-020"
+   ]
+  }
+ ]
+}

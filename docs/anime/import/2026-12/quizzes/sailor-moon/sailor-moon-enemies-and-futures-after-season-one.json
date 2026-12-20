@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: Enemies and Futures After Season One",
+ "slug": "sailor-moon-enemies-and-futures-after-season-one",
+ "description": "Villains and future identities from the later seasons. Contains spoilers for Black Moon, Infinity, Dream and Stars.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the Japanese version, who is the main enemy of the fourth season?",
+   "options": [
+    "Amazon Quartet",
+    "Neherenia",
+    "Amazon Trio",
+    "Mistress 9"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-047"
+   ]
+  },
+  {
+   "question": "Which being is the final menace of the third season?",
+   "options": [
+    "Mistress 9",
+    "The Witches 5",
+    "Sailor Saturn",
+    "Pharaoh 90"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-048"
+   ]
+  },
+  {
+   "question": "In the Japanese version, which force controls Galaxia?",
+   "options": [
+    "Chaos",
+    "Neherenia",
+    "Mistress 9",
+    "Sailor Lead Crow"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-049"
+   ]
+  },
+  {
+   "question": "Which character does Mistress 9 take possession of?",
+   "options": [
+    "Chibi Chibi",
+    "Rini",
+    "Hotaru",
+    "Serena"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-044"
+   ]
+  },
+  {
+   "question": "Luna and Artemis have a daughter. What is her name?",
+   "options": [
+    "Prisma",
+    "Diana",
+    "Emerald",
+    "Molly"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-063"
+   ]
+  },
+  {
+   "question": "What title will Serena hold in the future?",
+   "options": [
+    "Queen Metallia",
+    "Lady Badiyanu",
+    "Neo-Queen Serenity",
+    "Rini"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-065"
+   ]
+  },
+  {
+   "question": "What does Sailor Moon turn into for the last fight against Wiseman, also called the Doom Phantom?",
+   "options": [
+    "Eternal Sailor Moon",
+    "Princess Serena",
+    "Neo-Queen Serenity",
+    "Super Sailor Moon"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-068"
+   ]
+  },
+  {
+   "question": "Which of these is NOT a persona that Darien uses?",
+   "options": [
+    "King Endymion",
+    "Moonlight Knight",
+    "Prince Darien",
+    "Sailor Guardian"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-073"
+   ]
+  },
+  {
+   "question": "In which season does Rini finally become a Sailor Scout?",
+   "options": [
+    "Sailor Moon R",
+    "Sailor Moon S",
+    "Sailor Moon SuperS",
+    "Sailor Moon Stars"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-074"
+   ]
+  },
+  {
+   "question": "Serena's future daughter becomes a Sailor Scout. Which pair gives her Japanese name and her Scout name?",
+   "options": [
+    "Hotaru and Sailor Saturn",
+    "Chibi Chibi and Sailor Chibi Chibi Moon",
+    "Chibiusa and Sailor Chibimoon",
+    "Setsuna and Sailor Pluto"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-041"
+   ]
+  }
+ ]
+}

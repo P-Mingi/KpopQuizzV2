@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Mobile Suit Zeta Gundam: Kamille, the Titans and the AEUG",
+ "slug": "gundam-zeta-kamille-the-titans-and-the-aeug",
+ "description": "Pilots, rebels and machines from Mobile Suit Zeta Gundam. It includes character fates, so there are spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these characters is the lead hero of Zeta Gundam?",
+   "options": [
+    "Judau Ashta",
+    "Quattro Bajeena",
+    "Kamille Bidan",
+    "Amuro Ray"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-033"
+   ]
+  },
+  {
+   "question": "Who is the usual pilot of the Hyaku Shiki?",
+   "options": [
+    "Paptimus Scirocco",
+    "Amuro Ray",
+    "Jerid Messa",
+    "Quattro Bajeena"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-034"
+   ]
+  },
+  {
+   "question": "Which character is responsible for the death of Four Murasame?",
+   "options": [
+    "Kamille Bidan",
+    "Haman Karn",
+    "Jerid Messa",
+    "Paptimus Scirocco"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-036"
+   ]
+  },
+  {
+   "question": "The A.E.U.G. fights the Titans, but it is not the only resistance group. Who leads the Karaba?",
+   "options": [
+    "Bright Noah",
+    "Hayato Kobayashi",
+    "Fa Yuiry",
+    "Amuro Ray"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-037"
+   ]
+  },
+  {
+   "question": "Kamille's romantic partner during most of the series is which character?",
+   "options": [
+    "Mineva Lao",
+    "Quess Paraya",
+    "Haman Karn",
+    "Four Murasame"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-038"
+   ]
+  },
+  {
+   "question": "Which character is the usual pilot of The-O?",
+   "options": [
+    "Jerid Messa",
+    "Paptimus Scirocco",
+    "Hathaway Noa",
+    "Haman Karn"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-039"
+   ]
+  },
+  {
+   "question": "Who explains to Kamille that the Zeta Gundam is able to turn human will into power?",
+   "options": [
+    "Fa Yuiry",
+    "Reccoa Londe",
+    "Emma Sheen",
+    "Emary Ounce"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-040"
+   ]
+  },
+  {
+   "question": "Which of these characters is still alive when the series ends?",
+   "options": [
+    "Jerid Messa",
+    "Katz Kobayashi",
+    "Emma Sheen",
+    "Fa Yuiry"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-041"
+   ]
+  },
+  {
+   "question": "Reccoa Londe is the pilot of which mobile suit?",
+   "options": [
+    "Pallas Athene",
+    "The-O",
+    "Hyaku Shiki",
+    "Hambrabi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-042"
+   ]
+  }
+ ]
+}

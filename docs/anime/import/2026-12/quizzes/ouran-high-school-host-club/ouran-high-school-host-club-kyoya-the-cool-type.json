@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Kyoya, the Cool Type",
+ "slug": "ouran-high-school-host-club-kyoya-the-cool-type",
+ "description": "Family, rank and habits of the club's calculating vice-president. Covers his background and a few trivia tidbits.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Within the Host Club's hierarchy, which title does Kyoya hold?",
+   "options": [
+    "Treasurer",
+    "President",
+    "Secretary",
+    "Vice-President"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-011"
+   ]
+  },
+  {
+   "question": "Not counting Kyoya himself, how many brothers does he have?",
+   "options": [
+    "Just a sister, no brothers",
+    "Three",
+    "Two",
+    "One"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-066"
+   ]
+  },
+  {
+   "question": "Counting both brothers and sisters, how many siblings does Kyoya have?",
+   "options": [
+    "He is an only child",
+    "Three",
+    "Two",
+    "Four"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-012"
+   ]
+  },
+  {
+   "question": "Kyoya's family makes its fortune in one field. Which?",
+   "options": [
+    "Glass manufacturing",
+    "Fashion",
+    "Land ownership",
+    "Medicine"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-013"
+   ]
+  },
+  {
+   "question": "Kyoya shares a blood type with exactly one other host named below. Who?",
+   "options": [
+    "Honey",
+    "Mori",
+    "Tamaki",
+    "Haruhi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-014"
+   ]
+  },
+  {
+   "question": "Each host represents a particular character type for the customers. Which type is Kyoya?",
+   "options": [
+    "The strong silent type",
+    "The natural type",
+    "The cool type",
+    "The mischievous type"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-016"
+   ]
+  },
+  {
+   "question": "In Haruhi's Alice in Wonderland style dream, the hosts take on roles from the story. Which role goes to Kyoya?",
+   "options": [
+    "The Mad Hatter",
+    "The Caterpillar",
+    "The Cheshire Cat",
+    "The March Hare"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-017"
+   ]
+  },
+  {
+   "question": "Which actor gives Kyoya his voice in the English dub?",
+   "options": [
+    "Travis Willingham",
+    "Todd Haberkorn",
+    "J. Michael Tatum",
+    "Greg Ayres"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-020"
+   ]
+  }
+ ]
+}
