@@ -154,7 +154,7 @@ export async function POST(
       // kpop branch of trg_notify_badge_earned files a kpop notification), so only the kpop build grants them; a
       // world grants its own badges through award_world_xp and checkTierBadges.
       if (SITE_ID === 'kpop' && score === effectiveMaxScore) {
-        await supabase.from('user_badges').upsert(
+        await admin.from('user_badges').upsert(
           { user_id: playerId, badge_id: 'perfect_score' },
           { onConflict: 'user_id,badge_id', ignoreDuplicates: true },
         );
@@ -162,7 +162,7 @@ export async function POST(
 
       if (quizData) {
         if (SITE_ID === 'kpop' && quizData.difficulty === 'hard' && score / effectiveMaxScore >= 0.7) {
-          await supabase.from('user_badges').upsert(
+          await admin.from('user_badges').upsert(
             { user_id: playerId, badge_id: 'hard_mode' },
             { onConflict: 'user_id,badge_id', ignoreDuplicates: true },
           );
@@ -175,7 +175,7 @@ export async function POST(
 
         // Check viral_hit badge for creator
         if (SITE_ID === 'kpop' && quizData.creator_id && quizData.play_count + 1 >= 1000) {
-          await supabase.from('user_badges').upsert(
+          await admin.from('user_badges').upsert(
             { user_id: quizData.creator_id, badge_id: 'viral_hit' },
             { onConflict: 'user_id,badge_id', ignoreDuplicates: true },
           );
