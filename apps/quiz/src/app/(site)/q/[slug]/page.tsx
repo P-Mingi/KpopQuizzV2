@@ -61,6 +61,8 @@ const NO_ENTITIES: GroupEntities = { members: [], songs: [], albums: [] };
 // NANO instance. Anything outside the top N still works via on-demand ISR
 // (Next caches on first request, served from cache thereafter).
 export const revalidate = 3600;
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 const TOP_PRERENDER = 1000;
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   // Fail-soft: if the DB is saturated at build time, fall back to [] (every
