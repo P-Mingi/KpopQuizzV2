@@ -45,7 +45,7 @@
     "@vercel/microfrontends": "2.4.1",
     "@vercel/og": "^0.11.1",
     "jpeg-js": "0.4.4",
-    "next": "^16.2.1",
+    "next": "^16.4.5",
     "nsfwjs": "4.4.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
