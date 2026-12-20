@@ -16,6 +16,8 @@ import type { NextRequest } from 'next/server';
 // their order are in lib/name-all/submit.ts. Flag off: 404.
 
 export const dynamic = 'force-dynamic';
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' } as const;
 /** 12 finished rounds a minute per browser: a round lasts up to 60 seconds. */

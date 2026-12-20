@@ -29,6 +29,8 @@ import type { BadgeDefinition, UserBadge } from '@/lib/db/types';
 // (settings control, Liked tab) live in client islands that hit /api/auth/me,
 // never inline server auth. The public passport is the harmonized profile basis.
 export const revalidate = 3600;
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 
 // No profile is prerendered at build time (R1, F7). The passport reads of this
 // page throw on a failed read, on purpose, so a failed read is never cached; at

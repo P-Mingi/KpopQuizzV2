@@ -38,6 +38,8 @@ import type { Metadata } from 'next';
 // we let Next.js decide: if any descendant reads cookies/headers it auto-dynamic
 // (SSR), otherwise this revalidate window kicks in and Supabase load drops.
 export const revalidate = 3600;
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 
 // Owner, 2026-10-14: the quiz count is live (lib/stats/site-stats.ts), the same number the
 // rest of the site prints; it said "380+" for 455 published quizzes.
