@@ -16,6 +16,10 @@
 //    function before its request left.
 //
 // Never throws: a failed revalidation or ping must not fail a publish.
+//
+// Every code path that changes the status of a quiz calls this (P1b): the row of a quiz is cached under its own tag, so a
+// removal that does not call it leaves the page served until the cache entry is an hour old. An action that changes many
+// quizzes at once (an account banned or restored) calls onQuizzesChanged, the same work done once for the batch.
 
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { after } from 'next/server';
@@ -23,12 +27,38 @@ import { after } from 'next/server';
 import { quizTag } from '@/lib/db/cache-policy';
 import { pingIndexNow } from '@/lib/indexnow';
 
+import type { ChangedQuiz } from './changed-quiz';
+
 export type QuizChange = 'published' | 'edited' | 'removed';
 
 /** The pages that show this quiz: its own page, its group hubs, /new. */
 export function quizChangePaths(slug: string, groupSlugs: ReadonlyArray<string | null | undefined>): string[] {
   const hubs = [...new Set(groupSlugs.filter((g): g is string => !!g))].map((g) => `/${g}-quiz`);
   return [`/q/${slug}`, ...hubs, '/new'];
+}
+
+/**
+ * onQuizChanged for every quiz one action changed: the lists and the counts expire once, each quiz expires its own tag,
+ * each page is refreshed once and IndexNow gets one request for the whole batch. An empty batch does nothing. Never throws.
+ */
+export function onQuizzesChanged(change: QuizChange, quizzes: ReadonlyArray<ChangedQuiz>): void {
+  if (quizzes.length === 0) return;
+  const paths = [...new Set(quizzes.flatMap((q) => quizChangePaths(q.slug, [q.groupSlug])))];
+  try {
+    revalidateTag('quizzes', { expire: 0 });
+    for (const slug of new Set(quizzes.map((q) => q.slug))) revalidateTag(quizTag(slug), { expire: 0 });
+    if (change !== 'edited') revalidateTag('groups', { expire: 0 });
+    for (const p of new Set([...paths, '/', '/sitemap.xml'])) revalidatePath(p);
+  } catch (err) {
+    console.error('[quiz-freshness] revalidate failed:', err);
+  }
+  try {
+    after(async () => {
+      await pingIndexNow(paths);
+    });
+  } catch (err) {
+    console.error('[quiz-freshness] IndexNow not scheduled:', err);
+  }
 }
 
 export function onQuizChanged(change: QuizChange, slug: string, groupSlugs: ReadonlyArray<string | null | undefined>): void {
