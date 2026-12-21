@@ -1,10 +1,13 @@
 import { requireAdmin } from '@/lib/admin/guard';
 import { forSite } from '@/lib/site/scope';
 import { avgScorePct } from '@/lib/quiz/scoring';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 import { AdminDashboard } from './admin-dashboard';
 
 export default async function AdminPage(): Promise<React.ReactElement> {
   const { supabase } = await requireAdmin();
+  // The SELECT policy of reports shows a user their own reports only, so the queue is read with the service role, after the guard.
+  const adminDb = createServiceRoleClient();
 
   const now = new Date();
   const periodStart = new Date(now.getTime() - 7 * 86400000).toISOString();
@@ -39,7 +42,7 @@ export default async function AdminPage(): Promise<React.ReactElement> {
     supabase.from('plays').select('id', { count: 'exact', head: true }).gte('created_at', todayStart),
     supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', todayStart),
     forSite(supabase.from('quizzes').select('id', { count: 'exact', head: true })).eq('status', 'published').gte('created_at', todayStart),
-    forSite(supabase.from('reports').select('id', { count: 'exact', head: true })).eq('status', 'pending'),
+    forSite(adminDb.from('reports').select('id', { count: 'exact', head: true })).eq('status', 'pending'),
     forSite(supabase.from('quizzes').select('play_count, total_completions')).eq('status', 'published').gt('play_count', 0),
     supabase.from('plays').select('created_at').gte('created_at', periodStart).order('created_at', { ascending: true }),
     supabase.from('profiles').select('created_at').gte('created_at', periodStart).order('created_at', { ascending: true }),
@@ -48,7 +51,7 @@ export default async function AdminPage(): Promise<React.ReactElement> {
     forSite(supabase.from('quizzes').select('title, slug, play_count, groups(name), profiles!quizzes_creator_id_fkey(username)')).eq('status', 'published').gte('created_at', periodStart).order('play_count', { ascending: false }).limit(10),
     forSite(supabase.from('quizzes').select('play_count, creator_id, profiles!quizzes_creator_id_fkey(username, total_quizzes_created)')).eq('status', 'published').gte('created_at', periodStart).order('play_count', { ascending: false }),
     // Moderation queue
-    forSite(supabase.from('reports').select('id, reason, details, created_at, status, quiz_id, quizzes!inner(id, title, slug, status, report_count), profiles!reports_reporter_id_fkey(username)')).eq('status', 'pending').order('created_at', { ascending: false }).limit(50),
+    forSite(adminDb.from('reports').select('id, reason, details, created_at, status, quiz_id, quizzes!inner(id, title, slug, status, report_count), profiles!reports_reporter_id_fkey(username)')).eq('status', 'pending').order('created_at', { ascending: false }).limit(50),
     // Current QOTD
     forSite(supabase.from('quizzes').select('id, title, slug, quiz_of_the_day_date, profiles!quizzes_creator_id_fkey(username)')).eq('is_quiz_of_the_day', true).eq('quiz_of_the_day_date', now.toISOString().split('T')[0]!).maybeSingle(),
     // Upcoming QOTD

@@ -255,6 +255,9 @@ export function lockedIds(entities: readonly EntityRow[], answer: readonly AgeLo
 }
 
 let cached: { at: number; key: string; payload: CatalogPayload } | null = null;
+// P6 (outage of 2026-12-20): the read in flight, shared by every caller that arrives before it ends. On a cold instance each
+// request used to start its own full read of cards_catalog, cards_entities and cards_photos; now they wait for the first one.
+let loading: { key: string; promise: Promise<CatalogPayload> } | null = null;
 
 const parisDay = (now: number): string => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
 
@@ -264,6 +267,14 @@ export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayl
   const day = parisDay(now);
   const key = typesOn ? day : '';
   if (cached && cached.key === key && now - cached.at < CATALOG_TTL_MS) return cached.payload;
+  if (loading && loading.key === key) return loading.promise;
+  // A read that fails is forgotten at once: every waiter gets its error, and the next caller reads again.
+  const promise = readCatalog(now, typesOn, day, key).finally(() => { if (loading?.promise === promise) loading = null; });
+  loading = { key, promise };
+  return promise;
+}
+
+async function readCatalog(now: number, typesOn: boolean, day: string, key: string): Promise<CatalogPayload> {
   const db = createServiceRoleClient();
   const [cards, entities, photos, retiredRows] = await Promise.all([
     fetchAllRows<CardRow>(() =>
@@ -306,4 +317,5 @@ export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayl
 
 export function resetCatalogCache(): void {
   cached = null;
+  loading = null;
 }

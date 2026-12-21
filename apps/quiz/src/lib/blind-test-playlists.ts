@@ -1,5 +1,8 @@
+import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 
+import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { SITE_ID } from '@/lib/site/registry';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { forSite } from '@/lib/site/scope';
 import { STATIC_MODES, THEMED_MODE_IDS, themedModesOn, themedVisible } from '@/lib/blind-test-modes';
@@ -108,25 +111,33 @@ export function visibleStaticModes(modes: readonly BlindTestMode[], counts: Read
   return modes.filter((m) => !THEMED_MODE_IDS.includes(m.id) || themedVisible(counts[m.id] ?? 0));
 }
 
-async function countThemed(): Promise<Record<string, number>> {
+/** The exact count of one themed pool. THROWS when the read fails, so a failure is never kept in the cache. */
+async function readThemedCount(id: string, curated: boolean): Promise<number> {
+  const spec = themedSpec(id);
+  if (!spec) return 0;
   const db = createPublicReadClient();
+  let q = forSite(db.from('songs').select('id', { count: 'exact', head: true }))
+    .in('status', [...specStatuses(spec)])
+    .not('title', 'ilike', '%remix%').not('title', 'ilike', '%instrumental%').not('title', 'ilike', '%inst.%').not('title', 'ilike', '%karaoke%');
+  if (curated && specFollowsCuratedSwitch(spec)) q = q.eq('is_curated', true);
+  const { count, error } = await applyPlaylistSpec(q, spec);
+  // An answer without a count (no error, no figure, or a figure that is not a number) is a failed read too: kept as 0 it would hide
+  // the playlist for the whole TTL.
+  if (error || typeof count !== 'number' || !Number.isFinite(count)) throw new Error(`[themed count] ${id}`);
+  return spec.topByRank ? Math.min(count, spec.topByRank) : count;
+}
+
+// P4 (outage of 2026-12-20): these exact counts ran on every render of /blindtest, of a mode page and of the modes API, one per
+// themed pool, each a scan of `songs`. Kept for CACHE_TTL.catalog under the 'songs' tag, as the legacy count next door already is
+// (lib/growth/bt-data.ts). The key holds the site and the curated switch; the mode id is the argument.
+const getThemedCount = unstable_cache(readThemedCount, ['bt:themed-count:v1', SITE_ID], { revalidate: CACHE_TTL.catalog, tags: ['songs'] });
+
+async function countThemed(): Promise<Record<string, number>> {
   const curated = process.env.SONGS_IS_CURATED === 'true';
   const out: Record<string, number> = {};
   await Promise.all(THEMED_MODE_IDS.map(async (id) => {
-    const spec = themedSpec(id);
-    if (!spec) { out[id] = 0; return; }
-    try {
-      let q = forSite(db.from('songs').select('id', { count: 'exact', head: true }))
-        .in('status', [...specStatuses(spec)])
-        .not('title', 'ilike', '%remix%').not('title', 'ilike', '%instrumental%').not('title', 'ilike', '%inst.%').not('title', 'ilike', '%karaoke%');
-      if (curated && specFollowsCuratedSwitch(spec)) q = q.eq('is_curated', true);
-      const { count, error } = await applyPlaylistSpec(q, spec);
-      // Fail closed: a read that fails hides the playlist instead of advertising a dead door.
-      const n = error ? 0 : count ?? 0;
-      out[id] = spec.topByRank ? Math.min(n, spec.topByRank) : n;
-    } catch {
-      out[id] = 0;
-    }
+    // Fail closed: a read that fails hides the playlist instead of advertising a dead door (and is asked again next time).
+    try { out[id] = await getThemedCount(id, curated); } catch { out[id] = 0; }
   }));
   return out;
 }
@@ -175,6 +186,19 @@ function namedPoolCount(modeId: string, curated: boolean): PromiseLike<{ count: 
   return null;
 }
 
+const NAMED_POOL_IDS: readonly string[] = ['kpop-legends', 'title-tracks'];
+
+/** The exact count of a named pool. THROWS when the read fails, so a failure is never kept in the cache. */
+async function readNamedPoolCount(modeId: string, curated: boolean): Promise<number> {
+  const read = namedPoolCount(modeId, curated);
+  if (!read) return 0;
+  const { count, error } = await read;
+  if (error || typeof count !== 'number' || !Number.isFinite(count)) throw new Error(`[named pool count] ${modeId}`);
+  return count;
+}
+
+const getNamedPoolCount = unstable_cache(readNamedPoolCount, ['bt:named-pool-count:v1', SITE_ID], { revalidate: CACHE_TTL.catalog, tags: ['songs'] });
+
 /**
  * Does a named legacy mode (kpop-legends, title-tracks) fill a round from its own pool? False
  * with the flag off (no query), for any other id, and when the read fails (the page then keeps
@@ -182,11 +206,9 @@ function namedPoolCount(modeId: string, curated: boolean): PromiseLike<{ count: 
  */
 export async function isNamedModePlayable(modeId: string): Promise<boolean> {
   if (!themedModesOn()) return false;
+  if (!NAMED_POOL_IDS.includes(modeId)) return false;
   try {
-    const read = namedPoolCount(modeId, process.env.SONGS_IS_CURATED === 'true');
-    if (!read) return false;
-    const { count, error } = await read;
-    return !error && themedVisible(count ?? 0);
+    return themedVisible(await getNamedPoolCount(modeId, process.env.SONGS_IS_CURATED === 'true'));
   } catch {
     return false;
   }

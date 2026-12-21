@@ -33,17 +33,20 @@ import type { HubQuiz } from '@/lib/ux-v1/p3/model';
 
 const SITE = 'https://kpopquiz.org';
 
-/** The published General K-pop quizzes, read like the hub (fail closed: a failed read is served degraded). */
-async function readCategory(where: string): Promise<HubQuiz[]> {
+/**
+ * The published General K-pop quizzes, read like the hub (fail closed: a failed read is served degraded). `failed` says the
+ * list is empty because a read failed, not because the category holds nothing: the caller must not take it for a thin page.
+ */
+async function readCategory(where: string): Promise<{ quizzes: HubQuiz[]; failed: boolean }> {
   const g = await readAll({ group: () => read(getGroupBySlug(CATCH_ALL_SLUG), `[${where}] category`) });
   if (g.group === READ_FAILED || !g.group) {
     await failClosed(where, failedReads(g));
-    return [];
+    return { quizzes: [], failed: g.group === READ_FAILED };
   }
   const groupId = g.group.id;
   const reads = await readAll({ quizzes: () => read(getHubQuizzes(groupId), `[${where}] quizzes`) });
   await failClosed(where, failedReads(reads));
-  return reads.quizzes === READ_FAILED ? [] : reads.quizzes;
+  return reads.quizzes === READ_FAILED ? { quizzes: [], failed: true } : { quizzes: reads.quizzes, failed: false };
 }
 
 /** The group the theme quizzes belong to (the hub /general-kpop-quiz owns its "quiz" words). */
@@ -52,13 +55,18 @@ const GENERAL_NAME = 'General K-pop';
 export async function themeMetadata(slug: string): Promise<Metadata> {
   const theme = themeBySlug(slug);
   if (!theme || SITE_ID !== 'kpop') return {};
-  const view = buildThemeView(theme, await readCategory(slug));
+  const { quizzes, failed } = await readCategory(slug);
+  const view = buildThemeView(theme, quizzes);
+  // P5 (kq-seo-lead, 2026-12-20): a noindex is a statement about the page, never about a read that failed. The empty list of a
+  // failed read used to make the page "under the floor", so one slow read wrote noindex on a full page for the 60 s of the
+  // degraded render. A failed read now says nothing about robots (the head of a page that is indexable).
+  const thin = !failed && !view.indexable;
   return {
     title: theme.title,
     description: theme.description,
     alternates: { canonical: `/${slug}` },
     openGraph: { title: `${theme.title} | KpopQuiz`, description: theme.description, url: `/${slug}`, images: [DEFAULT_OG_IMAGE] },
-    ...(view.indexable ? {} : { robots: { index: false, follow: true } }),
+    ...(thin ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -81,7 +89,7 @@ function faqs(v: ThemeView): Array<{ q: string; a: string }> {
 export async function renderThemePage(slug: string): Promise<React.ReactElement> {
   const theme = themeBySlug(slug);
   if (!theme || SITE_ID !== 'kpop') notFound();
-  const published = await readCategory(slug);
+  const { quizzes: published } = await readCategory(slug);
   const v = buildThemeView(theme, published);
   const counts = themeCounts(new Set(published.map((q) => q.slug)));
   const siblings = GENERAL_THEMES.filter((t) => t.slug !== slug && (counts.get(t.slug) ?? 0) > 0);

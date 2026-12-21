@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "NODE_OPTIONS='--max-http-header-size=32768' next dev -p 3021",
-    "build": "npm run check:routes && npm run check:verse-tokens && npm run check:env && next build && npm run check:trace",
+    "build": "npm run check:routes && npm run check:verse-tokens && npm run check:env && npm run guard:prod-env && next build && npm run check:trace",
     "check:env": "tsx scripts/check-env.mts",
     "check:trace": "tsx scripts/trace-guard.mts",
+    "guard:prod-env": "tsx scripts/prod-env-guard.mts",
     "start": "next start",
     "lint": "next lint",
     "check:routes": "tsx scripts/check-route-allowlist.mts",
@@ -18,6 +19,7 @@
     "check:fact-lint": "vitest run src/lib/trivia/sourced/fact-lint.test.ts",
     "check:fact-lint-refs": "tsx scripts/sourced-trivia-refs.mts",
     "check:prod-seo": "tsx scripts/seo-prod-crawl.mts",
+    "gate:net-seo": "tsx scripts/net-seo-gates.mts",
     "data-guard": "tsx scripts/data-guard.ts",
     "check:docs-secrets": "tsx scripts/check-docs-secrets.mts",
     "check:verse-tokens": "tsx scripts/check-verse-tokens.mts",
@@ -45,11 +47,10 @@
     "@vercel/microfrontends": "2.4.1",
     "@vercel/og": "^0.11.1",
     "jpeg-js": "0.4.4",
-    "next": "^16.2.1",
+    "next": "^16.4.5",
     "nsfwjs": "4.4.0",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "swr": "^2.4.1"
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.10",
