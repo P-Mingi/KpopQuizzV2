@@ -1,4 +1,5 @@
 import { isCronAuthorized } from '@/lib/cron-auth';
+import { quizTag } from '@/lib/db/cache-policy';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { ensureDailyQuizRpc } from '@/lib/daily-quiz';
 import { runDleMaintenance } from '@/lib/dle/maintenance';
@@ -67,9 +68,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const target = publishTarget(new Date(), today);
 
   try {
-    const res = await publishDailyQuiz(supabase, target.date);
+    const { res, quizId } = await publishDailyQuiz(supabase, target.date);
     // Audit 01 P0-4: the pick is published before the day turns over, so the caches must forget the old one now.
-    if (res.status < 400) bustQotdCaches();
+    if (res.status < 400) bustQotdCaches(await slugOfQuiz(supabase, quizId));
     return res;
   } finally {
     // The nightly dle maintenance keeps its 00:05 UTC slot (after the games' change of day); the evening run is for the quiz only.
@@ -87,9 +88,27 @@ export function publishTarget(now: Date, today: string = now.toISOString().split
   return { date: next.toISOString().split('T')[0]!, early: true };
 }
 
-function bustQotdCaches(): void {
+/**
+ * The slug of the quiz of the day, for its cache tag. Null when the publish named no quiz or the read fails: the caches then
+ * fall back to their own TTL, as before. Never throws.
+ */
+async function slugOfQuiz(supabase: ReturnType<typeof createServiceRoleClient>, quizId: string | null): Promise<string | null> {
+  if (!quizId) return null;
+  try {
+    const { data } = await supabase.from('quizzes').select('slug').eq('id', quizId).maybeSingle();
+    const slug = (data as { slug?: unknown } | null)?.slug;
+    return typeof slug === 'string' && slug !== '' ? slug : null;
+  } catch {
+    return null;
+  }
+}
+
+function bustQotdCaches(slug: string | null): void {
   try {
     revalidateTag('quizzes', { expire: 0 });
+    // P1b: the publish can CREATE the quiz (a bank row becomes a quiz). A "not found" read of its page before that is cached
+    // under the quiz's own tag, which the 'quizzes' tag no longer covers: without this the new page could stay a 404 for an hour.
+    if (slug) revalidateTag(quizTag(slug), { expire: 0 });
     revalidatePath('/');
   } catch (err) {
     // a failed bust never fails the publish: the caches then fall back to their short TTLs
@@ -97,29 +116,30 @@ function bustQotdCaches(): void {
   }
 }
 
-async function publishDailyQuiz(supabase: ReturnType<typeof createServiceRoleClient>, today: string): Promise<NextResponse> {
+/** The response of the run, and the id of the quiz of the day when the publish named one. */
+async function publishDailyQuiz(supabase: ReturnType<typeof createServiceRoleClient>, today: string): Promise<{ res: NextResponse; quizId: string | null }> {
   if (qotdRotationFixEnabled()) {
     try {
       const result = await rotateQotd(supabaseQotdStore(supabase, SITE.id), today);
       console.log(`[ensure-daily-quiz] ${today}: ${result.method}${result.quizId ? ` ${result.quizId}` : ''}`);
       const bank = await bankStatus(supabase);
       if (result.method === 'none') {
-        return NextResponse.json({ ok: false, date: today, method: result.method, reason: result.reason, ...bank }, { status: 500 });
+        return { res: NextResponse.json({ ok: false, date: today, method: result.method, reason: result.reason, ...bank }, { status: 500 }), quizId: null };
       }
-      return NextResponse.json({ ok: true, date: today, method: result.method, quiz_id: result.quizId, ...bank });
+      return { res: NextResponse.json({ ok: true, date: today, method: result.method, quiz_id: result.quizId, ...bank }), quizId: result.quizId };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error('[ensure-daily-quiz]', message);
-      return NextResponse.json({ error: message }, { status: 500 });
+      return { res: NextResponse.json({ error: message }, { status: 500 }), quizId: null };
     }
   }
 
-  const { error } = await ensureDailyQuizRpc(supabase, today, SITE.id);
+  const { data, error } = await ensureDailyQuizRpc(supabase, today, SITE.id);
   if (error) {
     console.error('[ensure-daily-quiz]', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return { res: NextResponse.json({ error: error.message }, { status: 500 }), quizId: null };
   }
 
   console.log(`[ensure-daily-quiz] ensured daily quiz for ${today}`);
-  return NextResponse.json({ ok: true, date: today, ...(await bankStatus(supabase)) });
+  return { res: NextResponse.json({ ok: true, date: today, ...(await bankStatus(supabase)) }), quizId: typeof data === 'string' && data !== '' ? data : null };
 }

@@ -55,6 +55,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const revalidate = 3600;
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 
 // PERF NAV: the "300+ songs / 60+ groups" label counts. The old `await
 // createServerClient()` (cookie client) opted the WHOLE /blindtest route into

@@ -162,7 +162,7 @@ describe('the post-publish hooks of a normal quiz creation', () => {
 
   it('the quiz page, its group page, /new, the home page and the sitemap are refreshed, and IndexNow hears of the three URLs after the response', async () => {
     await afterQuizPublished(pub);
-    expect(calls.tags).toEqual([['quizzes', { expire: 0 }], ['groups', { expire: 0 }]]);
+    expect(calls.tags).toEqual([['quizzes', { expire: 0 }], ['quiz:aespa-era-check-1', { expire: 0 }], ['groups', { expire: 0 }]]);
     expect(calls.paths).toEqual(['/q/aespa-era-check-1', '/aespa-quiz', '/new', '/', '/sitemap.xml']);
     expect(calls.pinged).toEqual([]);
     await calls.after[0]!();

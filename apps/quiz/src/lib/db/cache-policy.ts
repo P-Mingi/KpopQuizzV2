@@ -24,3 +24,25 @@ export const CACHE_TTL = {
    *  revalidate, so nothing becomes more stale than it already was). */
   stats: 3600,
 } as const;
+
+/**
+ * The cache tag of ONE quiz, by slug: its row (getQuizBySlug) and its explanations carry it, and onQuizChanged expires it. They no
+ * longer carry 'quizzes', the tag of the lists, which every publish, edit and removal expires: one quiz changing used to drop the cached
+ * row of every quiz, and the next crawl read them all again (outage of 2026-12-20).
+ *
+ * The slug can be the raw one of a URL (/q/<anything>), read before the quiz is known to exist, and Next writes the tags of a
+ * page in a response header (x-next-cache-tags): a character outside ASCII, or a line break, makes that header invalid and the
+ * page a 500 instead of a 404. So the slug is percent-encoded, which leaves a real slug (a-z, 0-9, hyphen) as it is, and cut
+ * so that the tag stays far under Next's limit of 256 characters. Two very long slugs may then share a tag: the price is one
+ * extra re-read, never a wrong page (the cache KEY holds the whole slug).
+ */
+export function quizTag(slug: string): string {
+  let safe: string;
+  try {
+    safe = encodeURIComponent(slug);
+  } catch {
+    // A lone surrogate (half of a character) makes encodeURIComponent throw: it is replaced, never a crash for a tag.
+    safe = encodeURIComponent(slug.replace(/[\uD800-\uDFFF]/g, "\uFFFD"));
+  }
+  return `quiz:${safe.slice(0, 200)}`;
+}

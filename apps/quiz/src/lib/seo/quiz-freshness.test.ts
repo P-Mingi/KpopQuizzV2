@@ -22,7 +22,7 @@ describe('quiz freshness', () => {
 
   it('a published quiz expires the lists and counts at once, refreshes its pages and the sitemap, pings after the response', async () => {
     onQuizChanged('published', 'bts-era-quiz', ['bts']);
-    expect(calls.tags).toEqual([['quizzes', { expire: 0 }], ['groups', { expire: 0 }]]);
+    expect(calls.tags).toEqual([['quizzes', { expire: 0 }], ['quiz:bts-era-quiz', { expire: 0 }], ['groups', { expire: 0 }]]);
     expect(calls.paths).toEqual(['/q/bts-era-quiz', '/bts-quiz', '/new', '/', '/sitemap.xml']);
     expect(calls.pinged).toEqual([]); // nothing sent before the response
     await calls.after[0]!();
@@ -31,7 +31,12 @@ describe('quiz freshness', () => {
 
   it('an edit leaves the group counts alone', () => {
     onQuizChanged('edited', 'bts-era-quiz', ['bts']);
-    expect(calls.tags.map(([t]) => t)).toEqual(['quizzes']);
+    expect(calls.tags.map(([t]) => t)).toEqual(['quizzes', 'quiz:bts-era-quiz']);
+  });
+
+  it('a change expires the lists and the tag of that quiz only, never the tag of another quiz', () => {
+    onQuizChanged('removed', 'twice-true-or-false', ['twice']);
+    expect(calls.tags.map(([t]) => t)).toEqual(['quizzes', 'quiz:twice-true-or-false', 'groups']);
   });
 
   it('never throws, even outside a request', async () => {

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { quizzesOfAccount } from '@/lib/admin/account-quizzes';
+import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
 
 import type { NextRequest } from 'next/server';
 
@@ -24,11 +26,19 @@ export async function POST(
     return NextResponse.json({ error: 'Failed to unban user' }, { status: 500 });
   }
 
-  await adminDb
+  // Read before the write: the removed quizzes of the account are the ones this publishes again.
+  const back = await quizzesOfAccount(adminDb, id, 'removed');
+
+  const { error: quizzesError } = await adminDb
     .from('quizzes')
     .update({ status: 'published' })
     .eq('creator_id', id)
     .eq('status', 'removed');
+
+  // Their pages are back now, with the hubs, /new and the sitemap (P1b): a "not found" read while a quiz was removed is
+  // cached under the quiz's own tag, so without this each page stays a 404 until that entry is an hour old. Not when the
+  // update failed: no page changed, and IndexNow is only told of a page that changed. The answer is the one of before.
+  if (!quizzesError) onQuizzesChanged('published', back);
 
   return NextResponse.json({ success: true });
 }

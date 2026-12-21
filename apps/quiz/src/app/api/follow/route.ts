@@ -13,6 +13,8 @@ import type { NextRequest } from 'next/server';
 // rejects self-follow, validates the target exists. Counts are maintained by the
 // DB trigger, so this route never touches follower_count directly.
 export const dynamic = 'force-dynamic';
+// P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
+export const maxDuration = 30;
 
 // Run O1 (lot b, P1; apis.md section 6): on a world site the follow graph is `world_follows` of that site, and an
 // editorial (Team) account neither follows nor is followed (RUN-4). kpop keeps today's `follows` and its notification.
