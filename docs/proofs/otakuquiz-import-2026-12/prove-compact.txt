@@ -1,0 +1,4 @@
+ok   compact rows are byte-identical to I03 (269 quizzes, 2459 questions, 619379 bytes compared)
+ok   second run of the compact files changes nothing
+ok   a file with one changed letter is refused before any write
+PROVED

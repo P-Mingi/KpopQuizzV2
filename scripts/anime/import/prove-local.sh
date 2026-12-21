@@ -40,7 +40,7 @@ create table public.series (
   check (jsonb_typeof(studios) = 'array'), check (jsonb_typeof(authors) = 'array'));
 create table public.quizzes (id uuid primary key default gen_random_uuid(), creator_id uuid not null references public.profiles(id) on delete cascade,
   group_id integer not null references public.groups(id), title text not null, slug text unique not null, quiz_type text not null, questions jsonb not null,
-  difficulty text not null, status text not null, question_count integer, site_id text not null, spoiler_arc_ord integer, spoiler_scope text,
+  difficulty text not null, status text not null, question_count integer, site_id text not null, spoiler_arc_ord integer check (spoiler_arc_ord >= 0), spoiler_scope text check (spoiler_scope = any (array['anime', 'manga', 'both'])),
   play_count integer not null default 0, updated_at timestamptz not null default now());
 create table public.editorial_accounts (user_id uuid primary key references public.profiles(id), display_name text, beat text, active boolean, site_id text);
 create table public.world_memberships (user_id uuid references public.profiles(id), site_id text, joined_via text, activated_at timestamptz, bio text, header_url text, primary key (user_id, site_id));
