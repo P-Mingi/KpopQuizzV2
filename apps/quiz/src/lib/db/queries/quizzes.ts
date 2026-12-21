@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { createServiceRoleClient, createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, quizTag } from '@/lib/db/cache-policy';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { SITE } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
@@ -107,9 +107,13 @@ export async function getQuizCardsByIds(ids: string[]): Promise<QuizCardData[]> 
 // DB read AND lets a crawl wave on the same URL share the row within the TTL. This
 // is the top table in the baseline (/rest/v1/quizzes 17,548 GET). Kept at the
 // stats TTL (1h) so a creator's edit still surfaces within the hour, exactly as
-// today's hourly page revalidate did. tag: quizzes (for future on-demand busting).
-export const getQuizBySlug = unstable_cache(
-  async (slug: string): Promise<QuizWithGroup | null> => {
+// today's hourly page revalidate did. Tag: the quiz's own (quizTag), which onQuizChanged expires when THIS quiz changes. Not
+// 'quizzes': every publish, edit or removal of any quiz expires that one, and it used to drop the cached row of every quiz.
+export function getQuizBySlug(slug: string): Promise<QuizWithGroup | null> {
+  return unstable_cache(() => readQuizBySlug(slug), ['db:quizzes:getQuizBySlug:v1', slug], { revalidate: CACHE_TTL.stats, tags: [quizTag(slug)] })();
+}
+
+async function readQuizBySlug(slug: string): Promise<QuizWithGroup | null> {
     const supabase = createPublicReadClient();
 
     const { data, error } = await forSite(supabase
@@ -141,10 +145,7 @@ export const getQuizBySlug = unstable_cache(
       creator_avatar_text: row.profiles.avatar_text,
       creator_xp: row.profiles.xp ?? null,
     } as QuizWithGroup;
-  },
-  ['db:quizzes:getQuizBySlug:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },
-);
+}
 
 export async function getQuizById(id: string): Promise<QuizWithGroup | null> {
   const supabase = createPublicReadClient();

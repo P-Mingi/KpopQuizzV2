@@ -24,17 +24,17 @@ afterEach(() => { state.filters = []; state.pages = []; state.ranges = []; });
 describe('getQuizExplanations', () => {
   it('reads the verified rows of the quiz', async () => {
     state.result = { data: [row], error: null };
-    expect(await getQuizExplanations('quiz-1')).toEqual([row]);
+    expect(await getQuizExplanations('quiz-1', 'a-quiz')).toEqual([row]);
     expect(state.filters).toEqual(['quiz_id=quiz-1', 'status=verified']);
   });
 
   it('answers [] while the table does not exist, and throws on any other error', async () => {
     state.result = { data: null, error: { code: 'PGRST205', message: 'not found' } };
-    expect(await getQuizExplanations('quiz-1')).toEqual([]);
+    expect(await getQuizExplanations('quiz-1', 'a-quiz')).toEqual([]);
     state.result = { data: null, error: { code: '42P01', message: 'relation does not exist' } };
-    expect(await getQuizExplanations('quiz-1')).toEqual([]);
+    expect(await getQuizExplanations('quiz-1', 'a-quiz')).toEqual([]);
     state.result = { data: null, error: { code: '57014', message: 'canceling statement due to statement timeout' } };
-    await expect(getQuizExplanations('quiz-1')).rejects.toThrow('quiz explanations');
+    await expect(getQuizExplanations('quiz-1', 'a-quiz')).rejects.toThrow('quiz explanations');
   });
 });
 
