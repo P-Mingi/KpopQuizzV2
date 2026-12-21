@@ -101,24 +101,6 @@
    ]
   },
   {
-   "question": "After taking the Imperial Ring from Rudolph, who got away with it?",
-   "options": [
-    "Russo",
-    "Medlonik",
-    "Stinger",
-    "Prozen"
-   ],
-   "correct": 1,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-068"
-   ]
-  },
-  {
    "question": "Fiona first brings up Zoid Eve in which episode number?",
    "options": [
     "2",

@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Who takes over as viceroy of Area 11 after Viceroy Calares dies?",
-   "options": [
-    "Andreas Dalton",
-    "Gilbert Guilford",
-    "Jeremiah Gottwald",
-    "Villetta Nu"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "code-geass-028"
-   ]
-  },
-  {
    "question": "Lelouch's supposed brother Rolo has geass. What does it do?",
    "options": [
     "It moves his soul into other bodies",

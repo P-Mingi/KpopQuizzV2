@@ -119,24 +119,6 @@
    ]
   },
   {
-   "question": "Rokkaku uses wooden rackets matched to each player's style. Which player is the friend of the teammate who tells lame puns?",
-   "options": [
-    "Saeki Kojirou",
-    "Amane Hikaru",
-    "Kurobane Harukaze",
-    "Itsuki Marehiko"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "prince-of-tennis-017"
-   ]
-  },
-  {
    "question": "Against Tezuka, which Higa player shows himself to be a very dirty competitor?",
    "options": [
     "Chinen Hiroshi",

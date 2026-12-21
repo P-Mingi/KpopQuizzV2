@@ -1,11 +1,15 @@
 {
  "group_slug": "dot-hack-sign",
  "source_count": 30,
- "used": 29,
+ "used": 28,
  "dropped": [
   {
    "id": "dot-hack-sign-020",
    "reason": "answer cannot be verified and a true/false set is too small to keep"
+  },
+  {
+   "id": "dot-hack-sign-029",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

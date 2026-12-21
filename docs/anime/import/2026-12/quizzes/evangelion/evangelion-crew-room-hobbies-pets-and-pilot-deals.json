@@ -83,24 +83,6 @@
    ]
   },
   {
-   "question": "Which of these four has the rarest blood type?",
-   "options": [
-    "Ritsuko Akagi",
-    "Kozo Fuyutsuki",
-    "Ryoji Kaji",
-    "Gendo Ikari"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "evangelion-051"
-   ]
-  },
-  {
    "question": "In episode 12, one woman tells another not to let her private hatred make other people suffer. Who is speaking, and to whom?",
    "options": [
     "Ritsuko to Misato",
@@ -152,24 +134,6 @@
    },
    "src": [
     "evangelion-085"
-   ]
-  },
-  {
-   "question": "In episode 10, which magazine makes Makoto Hyuga laugh at his desk?",
-   "options": [
-    "Weekly Boo!",
-    "Weekly Shonen Jump",
-    "Time",
-    "Nerv Monthly"
-   ],
-   "correct": 0,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 1,
-    "scope": "both"
-   },
-   "src": [
-    "evangelion-087"
    ]
   },
   {

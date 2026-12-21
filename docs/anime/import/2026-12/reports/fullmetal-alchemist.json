@@ -1,7 +1,7 @@
 {
  "group_slug": "fullmetal-alchemist",
  "source_count": 107,
- "used": 97,
+ "used": 95,
  "dropped": [
   {
    "id": "fullmetal-alchemist-001",
@@ -42,6 +42,14 @@
   {
    "id": "fullmetal-alchemist-107",
    "reason": "duplicate of 093"
+  },
+  {
+   "id": "fullmetal-alchemist-058",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "fullmetal-alchemist-074",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

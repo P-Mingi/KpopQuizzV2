@@ -2,8 +2,8 @@ ok   I01 refuses without the auth users
 ok   I03 refuses before I01
 ok   I01 applied: 30 Team accounts, 30 memberships
 ok   I03 refuses before I02
-ok   I02 applied: 38 series, 54 groups in all
-ok   I03 applied: 271 quizzes, 2544 questions, 30 accounts sign them
+ok   I02 applied: 37 series, 53 groups in all
+ok   I03 applied: 269 quizzes, 2459 questions, 30 accounts sign them
 ok   second run of every file changes nothing
 ok   I03 refuses a slug that belongs to another account
 ok   I01 rollback refuses while the accounts have quizzes

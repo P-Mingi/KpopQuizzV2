@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Claus flies his vanship with several navigators over the series. How many different ones does he have?",
-   "options": [
-    "5",
-    "3",
-    "4",
-    "6"
-   ],
-   "correct": 0,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "last-exile-012"
-   ]
-  },
-  {
    "question": "Duke Maddosein commands a ship that Moran Shetland also served on early on. What is that ship called?",
    "options": [
     "Answera",

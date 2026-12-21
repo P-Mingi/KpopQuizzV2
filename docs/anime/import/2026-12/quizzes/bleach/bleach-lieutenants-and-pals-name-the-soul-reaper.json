@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Which Squad 2 lieutenant is famous for loving fried rice crackers?",
-   "options": [
-    "Marechiyo Omaeda",
-    "Sajin Komamura",
-    "Chojiro Sasakibe",
-    "Retsu Unohana"
-   ],
-   "correct": 0,
-   "kind": "character",
-   "spoiler": {
-    "arc": 3,
-    "scope": "both"
-   },
-   "src": [
-    "bleach-052"
-   ]
-  },
-  {
    "question": "Which small lieutenant presides over the Shinigami Women's Association and was born in Kusajishi in Rukongai?",
    "options": [
     "Rangiku Matsumoto",

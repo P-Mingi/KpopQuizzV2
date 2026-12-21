@@ -119,24 +119,6 @@
    ]
   },
   {
-   "question": "Inside Schneizel's flying fortress, Lelouch uses geass on him. What order does he give?",
-   "options": [
-    "Kill himself",
-    "Announce his surrender to the world",
-    "Obey Zero",
-    "Obey Lelouch"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "code-geass-049"
-   ]
-  },
-  {
    "question": "Two months after beating Schneizel, Lelouch is killed by someone dressed as Zero. Who is it?",
    "options": [
     "C.C.",
@@ -152,6 +134,78 @@
    },
    "src": [
     "code-geass-050"
+   ]
+  },
+  {
+   "question": "Honorary Britannian Suzaku Kururugi pilots which experimental Knightmare frame?",
+   "options": [
+    "Guren",
+    "Vincent",
+    "Tristan",
+    "Lancelot"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-052"
+   ]
+  },
+  {
+   "question": "Which revolutionary weapon appeared first on the Gawain?",
+   "options": [
+    "Hadron Cannon",
+    "Slash Harken",
+    "Maser Vibration Sword",
+    "Zero Beam"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-063"
+   ]
+  },
+  {
+   "question": "Which character invented the dreaded F.L.E.I.J.A. bomb?",
+   "options": [
+    "Rakshata Chawla",
+    "V.V.",
+    "Nina Einstein",
+    "Lloyd Asplund"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-043"
+   ]
+  },
+  {
+   "question": "Schneizel commands an airborne fortress holding every F.L.E.I.J.A. in the world. What is its name?",
+   "options": [
+    "Xanadu",
+    "Labyrinth",
+    "Atlantis",
+    "Damocles"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-047"
    ]
   }
  ]

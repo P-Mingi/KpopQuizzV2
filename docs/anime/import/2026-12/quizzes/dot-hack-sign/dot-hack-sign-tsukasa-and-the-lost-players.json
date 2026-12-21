@@ -171,24 +171,6 @@
    "src": [
     "dot-hack-sign-025"
    ]
-  },
-  {
-   "question": "What is Tsukasa's gender in the real world?",
-   "options": [
-    "Female",
-    "Male",
-    "Not a person, but an AI",
-    "It is never revealed"
-   ],
-   "correct": 0,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "dot-hack-sign-029"
-   ]
   }
  ]
 }

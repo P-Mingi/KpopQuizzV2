@@ -117,42 +117,6 @@
    "src": [
     "great-teacher-onizuka-018"
    ]
-  },
-  {
-   "question": "Whom does Onizuka win over by the end of the first volume of the manga?",
-   "options": [
-    "Kikuchi",
-    "Miyabi Aizawa",
-    "Tomoko Nomura",
-    "Kuneo Murai"
-   ],
-   "correct": 0,
-   "kind": "manga",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "great-teacher-onizuka-019"
-   ]
-  },
-  {
-   "question": "Which student is the one Anko comes to realise she has a crush on?",
-   "options": [
-    "Kuneo Murai",
-    "Tomoko Nomura",
-    "Yoshikawa",
-    "Urumi Kanzaki"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "great-teacher-onizuka-020"
-   ]
   }
  ]
 }

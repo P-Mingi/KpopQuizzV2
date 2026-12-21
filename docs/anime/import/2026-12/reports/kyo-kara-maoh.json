@@ -1,7 +1,7 @@
 {
  "group_slug": "kyo-kara-maoh",
  "source_count": 20,
- "used": 18,
+ "used": 16,
  "dropped": [
   {
    "id": "kyo-kara-maoh-009",
@@ -10,6 +10,14 @@
   {
    "id": "kyo-kara-maoh-015",
    "reason": "duplicate of kyo-kara-maoh-002"
+  },
+  {
+   "id": "kyo-kara-maoh-008",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "kyo-kara-maoh-016",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

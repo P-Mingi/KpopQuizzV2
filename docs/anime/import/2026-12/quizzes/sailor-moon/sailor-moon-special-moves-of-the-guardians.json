@@ -119,24 +119,6 @@
    ]
   },
   {
-   "question": "Sailor Jupiter gathers lightning for her attacks with which device?",
-   "options": [
-    "Rose earrings",
-    "Star Power Stick",
-    "Lightning Rod",
-    "Crystal Change Rod"
-   ],
-   "correct": 2,
-   "kind": "ability",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "sailor-moon-055"
-   ]
-  },
-  {
    "question": "Sailor Mars recites a long nine-part chant before which attack?",
    "options": [
     "Burning Mandala",

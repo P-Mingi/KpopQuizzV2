@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Doflamingo's family has four elite officers codenamed Trebol, Diamante, Pica and Corazon. Who held the Corazon title first?",
-   "options": [
-    "Vergo",
-    "Trafalgar Law",
-    "Donquixote Rosinante",
-    "Caesar Clown"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 37,
-    "scope": "both"
-   },
-   "src": [
-    "one-piece-049"
-   ]
-  },
-  {
    "question": "Sabo, Luffy's other sworn brother, serves in the Revolutionary Army. What is his rank?",
    "options": [
     "Lieutenant Commander",

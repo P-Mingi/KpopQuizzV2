@@ -180,7 +180,7 @@ begin
     ('oq_creator_51', 'Zoe Hartmann', 'Anime Mix: warm up rounds across every era'),
     ('oq_creator_52', 'Kenta Morales', 'Anime Mix: expert rounds and deep cuts'),
     ('oq_creator_53', 'Sienna Dufour', 'Sky adventures: Eureka Seven and Last Exile'),
-    ('oq_creator_54', 'Arjun Mehta', 'Game worlds: .hack//Sign and Log Horizon'),
+    ('oq_creator_54', 'Arjun Mehta', 'Game worlds: .hack//Sign and online game stories'),
     ('oq_creator_55', 'Haruka Lindqvist', 'Sports anime: The Prince of Tennis and rival schools'),
     ('oq_creator_56', 'Odette Laurent', 'Quiet dramas: Saikano and Haibane Renmei'),
     ('oq_creator_57', 'Gideon Stahl', 'Dark action: Hellsing and JoJo''s Bizarre Adventure'),

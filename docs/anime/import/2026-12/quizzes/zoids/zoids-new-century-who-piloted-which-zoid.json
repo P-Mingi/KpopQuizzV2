@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Leon started out piloting which Zoid?",
-   "options": [
-    "Liger Zero X",
-    "Blade Liger",
-    "Liger Zero",
-    "Shield Liger"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-052"
-   ]
-  },
-  {
    "question": "Which Zoid did Leon switch to after his first one?",
    "options": [
     "Shield Liger",
@@ -80,60 +62,6 @@
    },
    "src": [
     "zoids-054"
-   ]
-  },
-  {
-   "question": "Which Zoid took over from the Command Wolf as Brad's ride?",
-   "options": [
-    "Dibison",
-    "Command Wolf",
-    "Gun Sniper",
-    "Shadow Fox"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-055"
-   ]
-  },
-  {
-   "question": "Leena began with which Zoid?",
-   "options": [
-    "Dibison",
-    "Pteras",
-    "Gun Sniper",
-    "Raynos"
-   ],
-   "correct": 0,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-056"
-   ]
-  },
-  {
-   "question": "Which Zoid did Leena pilot after her first one?",
-   "options": [
-    "Pteras",
-    "Gun Sniper",
-    "Raynos",
-    "Dibison"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-057"
    ]
   },
   {

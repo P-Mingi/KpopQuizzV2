@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "In the opening scenes, how many skateboarding delinquents does Ichigo knock down?",
-   "options": [
-    "Three",
-    "Four",
-    "Five",
-    "Six"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "bleach-041"
-   ]
-  },
-  {
    "question": "How old is Ichigo at the start of the story?",
    "options": [
     "15",

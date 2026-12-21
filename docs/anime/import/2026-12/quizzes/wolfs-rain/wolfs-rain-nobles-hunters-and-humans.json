@@ -153,24 +153,6 @@
    "src": [
     "wolfs-rain-029"
    ]
-  },
-  {
-   "question": "What happens to Darcia once he steps into Paradise?",
-   "options": [
-    "He is welcomed in",
-    "He rewrites history",
-    "He is destroyed",
-    "Nothing"
-   ],
-   "correct": 2,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "wolfs-rain-009"
-   ]
   }
  ]
 }

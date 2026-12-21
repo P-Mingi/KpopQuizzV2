@@ -1,7 +1,7 @@
 {
  "group_slug": "saikano",
  "source_count": 25,
- "used": 21,
+ "used": 20,
  "dropped": [
   {
    "id": "saikano-003",
@@ -18,6 +18,10 @@
   {
    "id": "saikano-017",
    "reason": "duplicate of saikano-001"
+  },
+  {
+   "id": "saikano-016",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

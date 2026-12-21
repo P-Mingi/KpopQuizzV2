@@ -189,6 +189,24 @@
    "src": [
     "anime-mix-087"
    ]
+  },
+  {
+   "question": "Which guild does Krusty lead in Log Horizon?",
+   "options": [
+    "Silver Sword",
+    "Oceanic Systems",
+    "D.D.D",
+    "West Wind Brigade"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-140"
+   ]
   }
  ]
 }

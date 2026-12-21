@@ -191,24 +191,6 @@
    ]
   },
   {
-   "question": "The internet meme character known as 404 Girl first appeared in which manga?",
-   "options": [
-    "Azumanga Daioh",
-    "Lucky Star",
-    "Clover",
-    "Yotsuba&!"
-   ],
-   "correct": 3,
-   "kind": "manga",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-134"
-   ]
-  },
-  {
    "question": "Under what title was Smile Precure released for English-speaking audiences?",
    "options": [
     "Fairy Tale Patrol",

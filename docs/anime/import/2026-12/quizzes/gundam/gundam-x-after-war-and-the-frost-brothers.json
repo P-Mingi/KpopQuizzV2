@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "What becomes of the Frost Brothers by the end of Gundam X?",
-   "options": [
-    "Neither of them survives",
-    "Shagia lives while Olba dies",
-    "Olba lives while Shagia dies",
-    "Both live, but Shagia is left crippled"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "gundam-071"
-   ]
-  },
-  {
    "question": "In Gundam X, the Newtype label Category F stands for which word?",
    "options": [
     "Freak",

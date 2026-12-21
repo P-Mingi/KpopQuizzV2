@@ -171,24 +171,6 @@
    "src": [
     "anime-mix-053"
    ]
-  },
-  {
-   "question": "In the Super Sonico anime, which treat does the title idol love most?",
-   "options": [
-    "Potato chips",
-    "Ice cream",
-    "Macarons",
-    "Pizza"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-101"
-   ]
   }
  ]
 }

@@ -47,24 +47,6 @@
    ]
   },
   {
-   "question": "Against Higa Chuu, which match slot does Eiji Kikumaru play?",
-   "options": [
-    "Singles 2",
-    "Singles 3",
-    "Doubles 1",
-    "Doubles 2"
-   ],
-   "correct": 0,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "prince-of-tennis-003"
-   ]
-  },
-  {
    "question": "Fuji's match against Shitenhouji ends in defeat. Who beats him?",
    "options": [
     "Niou",
@@ -152,24 +134,6 @@
    },
    "src": [
     "prince-of-tennis-008"
-   ]
-  },
-  {
-   "question": "Seigaku meets Rikkai Dai in Singles 3. Who takes the win?",
-   "options": [
-    "Fuji",
-    "Tezuka",
-    "Sanada",
-    "Niou"
-   ],
-   "correct": 2,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "prince-of-tennis-009"
    ]
   },
   {

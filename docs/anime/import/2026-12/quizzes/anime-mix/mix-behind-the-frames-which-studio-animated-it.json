@@ -189,6 +189,24 @@
    "src": [
     "anime-mix-114"
    ]
+  },
+  {
+   "question": "Which studio animated Log Horizon?",
+   "options": [
+    "Xebec",
+    "Production I.G",
+    "Sunrise",
+    "Satelite"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-138"
+   ]
   }
  ]
 }

@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "Which statement fits Inuyasha, Shippo, Miroku, Sango and Kohaku alike?",
-   "options": [
-    "All of them have black hair",
-    "All of them are fully human",
-    "All of them lost their fathers",
-    "All of them want to kill Koga"
-   ],
-   "correct": 2,
-   "kind": "odd_one_out",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "inuyasha-084"
-   ]
-  },
-  {
    "question": "What do Kagome, Kikyo and Kaede have in common?",
    "options": [
     "Each loves Inuyasha",

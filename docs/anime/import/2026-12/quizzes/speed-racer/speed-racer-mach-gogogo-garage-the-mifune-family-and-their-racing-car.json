@@ -65,24 +65,6 @@
    ]
   },
   {
-   "question": "In the Japanese cast, Sanpei is the pet of which character?",
-   "options": [
-    "Daisuke Shimura",
-    "Kurio Mifune",
-    "Michi Mifune",
-    "Aya Mifune"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "speed-racer-012"
-   ]
-  },
-  {
    "question": "How many episodes did the original Speed Racer TV series run for?",
    "options": [
     "52",

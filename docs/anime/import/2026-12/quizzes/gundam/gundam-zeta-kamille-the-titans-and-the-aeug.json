@@ -47,24 +47,6 @@
    ]
   },
   {
-   "question": "Which character is responsible for the death of Four Murasame?",
-   "options": [
-    "Kamille Bidan",
-    "Haman Karn",
-    "Jerid Messa",
-    "Paptimus Scirocco"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "gundam-036"
-   ]
-  },
-  {
    "question": "The A.E.U.G. fights the Titans, but it is not the only resistance group. Who leads the Karaba?",
    "options": [
     "Bright Noah",
@@ -116,24 +98,6 @@
    },
    "src": [
     "gundam-039"
-   ]
-  },
-  {
-   "question": "Who explains to Kamille that the Zeta Gundam is able to turn human will into power?",
-   "options": [
-    "Fa Yuiry",
-    "Reccoa Londe",
-    "Emma Sheen",
-    "Emary Ounce"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "gundam-040"
    ]
   },
   {

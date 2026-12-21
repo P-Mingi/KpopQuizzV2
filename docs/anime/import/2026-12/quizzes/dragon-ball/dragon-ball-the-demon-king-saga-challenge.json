@@ -119,24 +119,6 @@
    ]
   },
   {
-   "question": "Which realm falls first once the Eternal Dragon is back and King Piccolo starts conquering?",
-   "options": [
-    "Desert Kingdom",
-    "Chow Kingdom",
-    "Fire Kingdom",
-    "Animal Kingdom"
-   ],
-   "correct": 1,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 8,
-    "scope": "both"
-   },
-   "src": [
-    "dragon-ball-042"
-   ]
-  },
-  {
    "question": "Inside the icy labyrinth, which item does Goku come across?",
    "options": [
     "A Dragon Ball",

@@ -101,24 +101,6 @@
    ]
   },
   {
-   "question": "What part of McMan puts Moonbay off?",
-   "options": [
-    "His spending",
-    "His grin",
-    "His temperament",
-    "His music"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "zoids-009"
-   ]
-  },
-  {
    "question": "Who is the very first character to show up on screen in Chaotic Century?",
    "options": [
     "Bull",

@@ -65,24 +65,6 @@
    ]
   },
   {
-   "question": "Only one member of the Seiryuu Seven makes it out alive. Which one?",
-   "options": [
-    "Soi",
-    "Suboshi",
-    "Amiboshi",
-    "Tomo"
-   ],
-   "correct": 2,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "fushigi-yugi-014"
-   ]
-  },
-  {
    "question": "After Mitsukake is gone, who looks after his cat Tama?",
    "options": [
     "Tasuki",

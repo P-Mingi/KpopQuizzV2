@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Kaitou, Kido and Mitsunari kidnap Yusuke. Who actually arranged the whole thing behind the scenes?",
-   "options": [
-    "Koenma",
-    "Elder Toguro",
-    "Sensui",
-    "Genkai"
-   ],
-   "correct": 3,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "yu-yu-hakusho-081"
-   ]
-  },
-  {
    "question": "Koenma gets a new female assistant. What is her name?",
    "options": [
     "Ayame",
@@ -134,24 +116,6 @@
    },
    "src": [
     "yu-yu-hakusho-010"
-   ]
-  },
-  {
-   "question": "Keiko kisses Yusuke a small number of times over the whole show. How many?",
-   "options": [
-    "Twice",
-    "Seven times",
-    "Three times",
-    "Once an episode"
-   ],
-   "correct": 0,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "yu-yu-hakusho-025"
    ]
   }
  ]

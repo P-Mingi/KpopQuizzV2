@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "What goal drives the Schiff to attack Saya?",
-   "options": [
-    "They follow Diva's orders",
-    "They want revenge for Boris",
-    "They want her blood to live forever",
-    "They see her as a danger to their existence"
-   ],
-   "correct": 2,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "blood-plus-008"
-   ]
-  },
-  {
    "question": "James builds a force of his own. What is it called?",
    "options": [
     "Corpse Corps",
@@ -152,42 +134,6 @@
    },
    "src": [
     "blood-plus-018"
-   ]
-  },
-  {
-   "question": "Who is the person hiding behind the masked Phantom?",
-   "options": [
-    "James",
-    "Solomon",
-    "Amshel",
-    "Karl"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "blood-plus-019"
-   ]
-  },
-  {
-   "question": "Which trio are the three longest-surviving Schiff?",
-   "options": [
-    "Moses, Karman and Lulu",
-    "Karman, Lulu and Irene",
-    "Moses, Irene and Karman",
-    "Ghee, Lulu and Irene"
-   ],
-   "correct": 0,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "blood-plus-020"
    ]
   },
   {

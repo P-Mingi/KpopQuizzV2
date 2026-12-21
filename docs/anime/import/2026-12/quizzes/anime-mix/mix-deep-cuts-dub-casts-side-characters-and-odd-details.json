@@ -29,60 +29,6 @@
    ]
   },
   {
-   "question": "Which actor performs Shou Suzuki in the English-language version of Mob Psycho 100?",
-   "options": [
-    "Chris Niosi",
-    "Ben Diskin",
-    "David Naughton",
-    "Casey Mongillo"
-   ],
-   "correct": 3,
-   "kind": "production",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-064"
-   ]
-  },
-  {
-   "question": "Reigen speaks with whose voice in the English-language release of Mob Psycho 100?",
-   "options": [
-    "Kyle McCarley",
-    "Casey Mongillo",
-    "Chris Niosi",
-    "Max Mittelman"
-   ],
-   "correct": 2,
-   "kind": "production",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-070"
-   ]
-  },
-  {
-   "question": "In the ADV English dub of Ghost Stories, which character is written as a Pentecostal Christian?",
-   "options": [
-    "Mio Itai",
-    "Momoko Koigakubo",
-    "Satsuki Miyanoshita",
-    "Hajime Aoyama"
-   ],
-   "correct": 1,
-   "kind": "production",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-071"
-   ]
-  },
-  {
    "question": "How is Dragowizard Qinus Axia from Buddyfight changed between the Japanese and English versions?",
    "options": [
     "The gender is different",
@@ -155,24 +101,6 @@
    ]
   },
   {
-   "question": "After the bus explosion in Highschool of the Dead, where do Komuro and Saeko agree to meet up?",
-   "options": [
-    "Eastern Police Station",
-    "The main bridge",
-    "The Center Mall",
-    "Komuro's house"
-   ],
-   "correct": 0,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-110"
-   ]
-  },
-  {
    "question": "Which of these characters comes from Legendz: Tale of the Dragon Kings?",
    "options": [
     "Drum",
@@ -188,24 +116,6 @@
    },
    "src": [
     "anime-mix-116"
-   ]
-  },
-  {
-   "question": "Seto Kaiba is reading a philosophy book in the opening Domino High scene of Yu-Gi-Oh! Duel Monsters. Which book is it?",
-   "options": [
-    "Beyond Good and Evil",
-    "Meditations",
-    "Thus Spoke Zarathustra",
-    "The Republic"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-131"
    ]
   }
  ]

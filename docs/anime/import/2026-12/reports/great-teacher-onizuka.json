@@ -1,7 +1,7 @@
 {
  "group_slug": "great-teacher-onizuka",
  "source_count": 20,
- "used": 16,
+ "used": 14,
  "dropped": [
   {
    "id": "great-teacher-onizuka-005",
@@ -18,6 +18,14 @@
   {
    "id": "great-teacher-onizuka-015",
    "reason": "answer conflicts with other source data"
+  },
+  {
+   "id": "great-teacher-onizuka-019",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "great-teacher-onizuka-020",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

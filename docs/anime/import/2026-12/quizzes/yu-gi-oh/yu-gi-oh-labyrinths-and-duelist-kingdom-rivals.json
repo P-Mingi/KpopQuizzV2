@@ -137,42 +137,6 @@
    ]
   },
   {
-   "question": "How many life points did Weevil have left once Mirror Force hit in his duel with Yugi?",
-   "options": [
-    "500",
-    "1480",
-    "555",
-    "None, he took no damage"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "yu-gi-oh-088"
-   ]
-  },
-  {
-   "question": "Weakened by Great Moth's poison, Gaia the Dragon Champion dropped to how many attack points?",
-   "options": [
-    "2050",
-    "2000",
-    "1900",
-    "1950"
-   ],
-   "correct": 3,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "yu-gi-oh-054"
-   ]
-  },
-  {
    "question": "Who was the first opponent Yugi faced in Duelist Kingdom?",
    "options": [
     "Mako Tsunami",

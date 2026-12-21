@@ -119,24 +119,6 @@
    ]
   },
   {
-   "question": "How does Jelly help Bobobo fight Hanpen?",
-   "options": [
-    "He fuses with him to form Tenbobo (Jellybobo)",
-    "He beats Hanpen on his own",
-    "He lends him his nu handkerchief",
-    "He distracts Hanpen with a song"
-   ],
-   "correct": 0,
-   "kind": "ability",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "bobobo-bo-bo-bobo-019"
-   ]
-  },
-  {
    "question": "Bad Bard hit the group with his Memory Destruction Formation. What did Jelly turn into?",
    "options": [
     "A turtle",

@@ -1,7 +1,7 @@
 {
  "group_slug": "prince-of-tennis",
  "source_count": 30,
- "used": 27,
+ "used": 22,
  "dropped": [
   {
    "id": "prince-of-tennis-025",
@@ -14,6 +14,26 @@
   {
    "id": "prince-of-tennis-028",
    "reason": "answer doubtful, cannot correct"
+  },
+  {
+   "id": "prince-of-tennis-003",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "prince-of-tennis-009",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "prince-of-tennis-017",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "prince-of-tennis-022",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "prince-of-tennis-024",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
   }
  ]
 }

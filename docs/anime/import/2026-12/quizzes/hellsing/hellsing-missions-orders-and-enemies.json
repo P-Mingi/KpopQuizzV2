@@ -101,24 +101,6 @@
    ]
   },
   {
-   "question": "Integra ends up with a wound on her neck. How does it happen?",
-   "options": [
-    "Alucard cuts it to taste her blood",
-    "A vampire bites her",
-    "Someone shoots her",
-    "She stabs herself"
-   ],
-   "correct": 3,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "hellsing-019"
-   ]
-  },
-  {
    "question": "Integra goes down to the dungeon to speak to Alucard. What does he ask her?",
    "options": [
     "Whether she wants to mix his blood with hers",

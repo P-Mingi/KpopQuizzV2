@@ -171,24 +171,6 @@
    "src": [
     "bleach-030"
    ]
-  },
-  {
-   "question": "Rukia and Renji are the same age. About how old are they?",
-   "options": [
-    "15",
-    "150",
-    "50",
-    "1500"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "bleach-067"
-   ]
   }
  ]
 }

@@ -65,42 +65,6 @@
    ]
   },
   {
-   "question": "The GF13-051NE Pharaoh Gundam XIII was taken down by which fighter?",
-   "options": [
-    "Sai Feilong",
-    "Domon Kasshu",
-    "Dahal Muhammad",
-    "Sai Saici"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "gundam-063"
-   ]
-  },
-  {
-   "question": "Who was the first fighter to beat the GF13-013NR Bolt Gundam?",
-   "options": [
-    "Domon Kasshu",
-    "Allenby Beardsley",
-    "Andrew Graham",
-    "Master Asia"
-   ],
-   "correct": 1,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "gundam-064"
-   ]
-  },
-  {
    "question": "The mobile suits of one nation closely resemble those of Zeon and the Earth Federation Forces from the Universal Century. Which nation?",
    "options": [
     "Neo Hong Kong",

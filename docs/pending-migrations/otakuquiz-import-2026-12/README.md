@@ -4,11 +4,11 @@ NOT APPLIED. Owner-run, in this order. Every SQL file is one DO block, atomic an
 
 ## What the lot is
 
-- 271 quizzes (2544 questions) rewritten in original wording from an owner supplied list of 2887 questions.
-  Each new question asks about the same fact as its source and keeps the same right answer; 343 source questions were
-  dropped (duplicates, opinion or crude questions, lyrics, answers that looked wrong). The reason for every drop is in
+- 269 quizzes (2459 questions) rewritten in original wording from an owner supplied list of 2887 questions.
+  Each new question asks about the same fact as its source and keeps the same right answer; 428 source questions were
+  dropped (duplicates, opinion or crude questions, lyrics, answers that looked wrong, and on the owner's rule of 2026-12-21 every answer that was not certain). The reason for every drop is in
   `docs/anime/import/2026-12/reports/<series>.json`.
-- 38 new series with their basic sheet only (title, studios, authors, years, counts): no arc, no character, no opening.
+- 37 new series with their basic sheet only (title, studios, authors, years, counts): no arc, no character, no opening.
 - 30 new Team accounts (oq_creator_31 to 60) that sign the quizzes. They are Team personas like the first 30: Team badge,
   off every board. No play, score, follower or other statistic is written for them.
 

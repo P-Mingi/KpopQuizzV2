@@ -65,24 +65,6 @@
    ]
   },
   {
-   "question": "How long does Asuka have to beat the Eva series before Unit-02's power runs out?",
-   "options": [
-    "Two and a half minutes",
-    "Five minutes",
-    "Four minutes",
-    "Three and a half minutes"
-   ],
-   "correct": 3,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 4,
-    "scope": "both"
-   },
-   "src": [
-    "evangelion-041"
-   ]
-  },
-  {
    "question": "Which SEELE member is the second-to-last to turn into LCL?",
    "options": [
     "SEELE 06",

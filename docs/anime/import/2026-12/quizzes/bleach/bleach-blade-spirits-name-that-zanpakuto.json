@@ -171,24 +171,6 @@
    "src": [
     "bleach-019"
    ]
-  },
-  {
-   "question": "Which very rare zanpakuto bends light, cutting with it or hiding its wielder in blinding brilliance?",
-   "options": [
-    "Tobiume",
-    "Nijigasumi",
-    "Haineko",
-    "Sogyo no Kotowari"
-   ],
-   "correct": 1,
-   "kind": "ability",
-   "spoiler": {
-    "arc": 20,
-    "scope": "both"
-   },
-   "src": [
-    "bleach-020"
-   ]
   }
  ]
 }

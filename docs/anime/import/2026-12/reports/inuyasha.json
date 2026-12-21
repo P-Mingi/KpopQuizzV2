@@ -1,24 +1,79 @@
 {
  "group_slug": "inuyasha",
  "source_count": 103,
- "used": 86,
+ "used": 85,
  "dropped": [
-  {"id": "inuyasha-060", "reason": "duplicate of inuyasha-007"},
-  {"id": "inuyasha-062", "reason": "duplicate of inuyasha-003"},
-  {"id": "inuyasha-063", "reason": "duplicate of inuyasha-035"},
-  {"id": "inuyasha-078", "reason": "duplicate of inuyasha-040"},
-  {"id": "inuyasha-102", "reason": "duplicate of inuyasha-040"},
-  {"id": "inuyasha-046", "reason": "duplicate of inuyasha-037"},
-  {"id": "inuyasha-096", "reason": "duplicate of inuyasha-037 and inuyasha-040"},
-  {"id": "inuyasha-021", "reason": "duplicate of inuyasha-094"},
-  {"id": "inuyasha-069", "reason": "duplicate of inuyasha-042"},
-  {"id": "inuyasha-030", "reason": "duplicate of inuyasha-002"},
-  {"id": "inuyasha-012", "reason": "duplicate of inuyasha-001"},
-  {"id": "inuyasha-098", "reason": "duplicate of inuyasha-035"},
-  {"id": "inuyasha-100", "reason": "duplicate of inuyasha-072, answer muddled"},
-  {"id": "inuyasha-041", "reason": "scene detail uncertain"},
-  {"id": "inuyasha-075", "reason": "answer cannot be confirmed"},
-  {"id": "inuyasha-082", "reason": "episode title wording unverifiable"},
-  {"id": "inuyasha-086", "reason": "believed wrong (Koga owns no sword) and cannot correct"}
+  {
+   "id": "inuyasha-060",
+   "reason": "duplicate of inuyasha-007"
+  },
+  {
+   "id": "inuyasha-062",
+   "reason": "duplicate of inuyasha-003"
+  },
+  {
+   "id": "inuyasha-063",
+   "reason": "duplicate of inuyasha-035"
+  },
+  {
+   "id": "inuyasha-078",
+   "reason": "duplicate of inuyasha-040"
+  },
+  {
+   "id": "inuyasha-102",
+   "reason": "duplicate of inuyasha-040"
+  },
+  {
+   "id": "inuyasha-046",
+   "reason": "duplicate of inuyasha-037"
+  },
+  {
+   "id": "inuyasha-096",
+   "reason": "duplicate of inuyasha-037 and inuyasha-040"
+  },
+  {
+   "id": "inuyasha-021",
+   "reason": "duplicate of inuyasha-094"
+  },
+  {
+   "id": "inuyasha-069",
+   "reason": "duplicate of inuyasha-042"
+  },
+  {
+   "id": "inuyasha-030",
+   "reason": "duplicate of inuyasha-002"
+  },
+  {
+   "id": "inuyasha-012",
+   "reason": "duplicate of inuyasha-001"
+  },
+  {
+   "id": "inuyasha-098",
+   "reason": "duplicate of inuyasha-035"
+  },
+  {
+   "id": "inuyasha-100",
+   "reason": "duplicate of inuyasha-072, answer muddled"
+  },
+  {
+   "id": "inuyasha-041",
+   "reason": "scene detail uncertain"
+  },
+  {
+   "id": "inuyasha-075",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "inuyasha-082",
+   "reason": "episode title wording unverifiable"
+  },
+  {
+   "id": "inuyasha-086",
+   "reason": "believed wrong (Koga owns no sword) and cannot correct"
+  },
+  {
+   "id": "inuyasha-084",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
  ]
 }

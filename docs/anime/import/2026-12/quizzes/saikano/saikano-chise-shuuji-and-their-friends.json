@@ -155,24 +155,6 @@
    ]
   },
   {
-   "question": "To save Shuuji at the end of the anime, what does Chise destroy?",
-   "options": [
-    "The Earth",
-    "A battleship",
-    "All of Japan",
-    "The whole universe"
-   ],
-   "correct": 3,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "saikano-016"
-   ]
-  },
-  {
    "question": "Atsushi goes to war for what reason?",
    "options": [
     "To protect Akemi",

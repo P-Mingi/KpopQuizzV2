@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "How many episodes does the Garlic Jr. story run for?",
-   "options": [
-    "Thirteen",
-    "Sixteen",
-    "Ten",
-    "Fifteen"
-   ],
-   "correct": 2,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 13,
-    "scope": "anime"
-   },
-   "src": [
-    "dragon-ball-010"
-   ]
-  },
-  {
    "question": "Garlic Jr. assembles a band of henchmen. What are they called?",
    "options": [
     "The Touch-Up Crew",
@@ -134,24 +116,6 @@
    },
    "src": [
     "dragon-ball-016"
-   ]
-  },
-  {
-   "question": "While taking driving lessons, Piccolo wears a different top. What word is printed on it?",
-   "options": [
-    "Postman",
-    "Postbox",
-    "Postal",
-    "Postboy"
-   ],
-   "correct": 3,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 16,
-    "scope": "anime"
-   },
-   "src": [
-    "dragon-ball-015"
    ]
   },
   {

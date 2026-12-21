@@ -619,10 +619,9 @@
    "username": "oq_creator_54",
    "display_name": "Arjun Mehta",
    "bio": "Covers stories set inside online games, where the class and the guild matter as much as the name.",
-   "beat": "Game worlds: .hack//Sign and Log Horizon",
+   "beat": "Game worlds: .hack//Sign and online game stories",
    "groups": [
-    "dot-hack-sign",
-    "log-horizon"
+    "dot-hack-sign"
    ],
    "style": {
     "voice": "Analytical and calm, patch notes with a heart.",

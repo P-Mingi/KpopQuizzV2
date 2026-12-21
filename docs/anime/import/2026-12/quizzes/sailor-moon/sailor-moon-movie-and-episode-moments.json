@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "Who are the main villains of the Sailor Moon R movie?",
-   "options": [
-    "Jadeite and Zoisite",
-    "Fiore and Kisenian",
-    "Malachite and Nephrite",
-    "Alan and Fiore"
-   ],
-   "correct": 1,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 2,
-    "scope": "anime"
-   },
-   "src": [
-    "sailor-moon-078"
-   ]
-  },
-  {
    "question": "In the Doom Tree episodes, on whom do the twins Alan and Ann each have a crush?",
    "options": [
     "Alan on Serena, Ann on Darien",

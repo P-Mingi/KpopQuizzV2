@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "What role does Hatori fill for the Sohma family?",
-   "options": [
-    "Family lawyer",
-    "Head chef",
-    "Family doctor",
-    "Martial arts teacher"
-   ],
-   "correct": 2,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "fruits-basket-065"
-   ]
-  },
-  {
    "question": "At the Sohma summer house, who woke Hatori from a nap on the couch?",
    "options": [
     "Ayame",

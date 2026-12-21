@@ -29,24 +29,6 @@
    ]
   },
   {
-   "question": "Among Hikari Horaki, Shinji Ikari, Kensuke Aida and Asuka Langley Soryu, who is the second oldest?",
-   "options": [
-    "Hikari Horaki",
-    "Kensuke Aida",
-    "Shinji Ikari",
-    "Asuka Langley Soryu"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "evangelion-048"
-   ]
-  },
-  {
    "question": "Which piece do Shinji, Rei, Asuka and Kaworu gather to play at their school rehearsal in Death?",
    "options": [
     "The fourth movement of Beethoven's Ninth",
@@ -134,24 +116,6 @@
    },
    "src": [
     "evangelion-084"
-   ]
-  },
-  {
-   "question": "Among Shinji Ikari, Kensuke Aida, Hikari Horaki and Toji Suzuhara, who is the oldest?",
-   "options": [
-    "Kensuke Aida",
-    "Shinji Ikari",
-    "Hikari Horaki",
-    "Toji Suzuhara"
-   ],
-   "correct": 1,
-   "kind": "character",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "evangelion-088"
    ]
   }
  ]

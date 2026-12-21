@@ -83,18 +83,6 @@
    ]
   },
   {
-   "question": "Lelouch blames himself for Shirley's death during the Geass Hunt episode.",
-   "correct": false,
-   "kind": "episode",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "code-geass-039"
-   ]
-  },
-  {
    "question": "Lelouch admits to Suzaku that he is Zero during the United Federation of Nations resolution episode.",
    "correct": true,
    "kind": "episode",

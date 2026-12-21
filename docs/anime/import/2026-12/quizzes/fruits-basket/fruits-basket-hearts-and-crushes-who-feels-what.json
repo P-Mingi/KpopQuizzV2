@@ -189,24 +189,6 @@
    "src": [
     "fruits-basket-097"
    ]
-  },
-  {
-   "question": "Kagura's English-dub voice actress also appeared in Pokemon. Which role did she play?",
-   "options": [
-    "Mew",
-    "Nurse Joy",
-    "Misty",
-    "Officer Jenny"
-   ],
-   "correct": 2,
-   "kind": "production",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "fruits-basket-102"
-   ]
   }
  ]
 }

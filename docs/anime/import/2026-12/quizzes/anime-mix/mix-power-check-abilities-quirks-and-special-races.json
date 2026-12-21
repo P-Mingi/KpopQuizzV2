@@ -137,24 +137,6 @@
    ]
   },
   {
-   "question": "In Toriko, which of these foods is known to be a natural match for Toriko himself?",
-   "options": [
-    "Mors Oil",
-    "Alpacookie",
-    "Parmesansho Fruit",
-    "Poison Potato"
-   ],
-   "correct": 3,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "anime-mix-078"
-   ]
-  },
-  {
    "question": "Koneko Toujou in Highschool DxD belongs to which supernatural race?",
    "options": [
     "Kappa",
@@ -206,6 +188,24 @@
    },
    "src": [
     "anime-mix-102"
+   ]
+  },
+  {
+   "question": "Which role group does the Druid class belong to in Log Horizon?",
+   "options": [
+    "Mage",
+    "Healer",
+    "Warrior",
+    "Assassin"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-141"
    ]
   }
  ]

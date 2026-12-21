@@ -137,24 +137,6 @@
    ]
   },
   {
-   "question": "Water is Yuri's main element. Which other two has he also controlled?",
-   "options": [
-    "Wind and fire",
-    "Lightning and earth",
-    "Fire and lightning",
-    "Earth and wind"
-   ],
-   "correct": 1,
-   "kind": "ability",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "kyo-kara-maoh-008"
-   ]
-  },
-  {
    "question": "Yozak sneaks Yuri out of Stoffel's castle in a disguise. What is it?",
    "options": [
     "A maid's outfit",

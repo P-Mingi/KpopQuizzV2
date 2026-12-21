@@ -83,24 +83,6 @@
    ]
   },
   {
-   "question": "Which part of Gwendal is the key to the box called The End of the Earth?",
-   "options": [
-    "His left leg",
-    "His left eye",
-    "His right ear",
-    "His left ear"
-   ],
-   "correct": 1,
-   "kind": "lore",
-   "spoiler": {
-    "arc": 0,
-    "scope": "both"
-   },
-   "src": [
-    "kyo-kara-maoh-016"
-   ]
-  },
-  {
    "question": "Who goes by the name of the Great Sage?",
    "options": [
     "Greta",

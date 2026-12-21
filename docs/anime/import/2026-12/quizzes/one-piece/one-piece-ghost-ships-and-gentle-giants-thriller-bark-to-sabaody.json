@@ -11,24 +11,6 @@
  "title_gives_nothing_away": true,
  "questions": [
   {
-   "question": "Which of these is not one of Brook's nicknames?",
-   "options": [
-    "Humming swordsman",
-    "Gentleman skeleton",
-    "Dead bones",
-    "Undead poet"
-   ],
-   "correct": 3,
-   "kind": "character",
-   "spoiler": {
-    "arc": 26,
-    "scope": "both"
-   },
-   "src": [
-    "one-piece-042"
-   ]
-  },
-  {
    "question": "Counting all nine Straw Hat members, how many have eaten a Devil Fruit?",
    "options": [
     "Three",

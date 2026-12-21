@@ -83,24 +83,6 @@
    ]
   },
   {
-   "question": "Who helps Ed dig up the body that the brothers created in Resembool?",
-   "options": [
-    "Van Hohenheim",
-    "Pinako",
-    "Winry",
-    "Major Armstrong"
-   ],
-   "correct": 1,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "fullmetal-alchemist-058"
-   ]
-  },
-  {
    "question": "Who sets Pride free from the earth prison near Kanama?",
    "options": [
     "Wrath",
@@ -170,24 +152,6 @@
    },
    "src": [
     "fullmetal-alchemist-073"
-   ]
-  },
-  {
-   "question": "Beneath Central, Ed meets the doctor who made King Bradley. What does the doctor do?",
-   "options": [
-    "Takes Hawkeye hostage",
-    "Sends Ed back to the Other Side",
-    "Destroys Central Command",
-    "Introduces Ed to Father"
-   ],
-   "correct": 1,
-   "kind": "arc",
-   "spoiler": {
-    "arc": 2,
-    "scope": "both"
-   },
-   "src": [
-    "fullmetal-alchemist-074"
    ]
   }
  ]
