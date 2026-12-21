@@ -77,9 +77,11 @@
 //     fails the test.
 //   - no-pretty-rule: an address typed by hand with ?via=pretty would say index. Nothing on the site produces it.
 //
-// The two trees (PAGE_TREES) hold pages without an entry of their own:
+// The three trees (PAGE_TREES) hold pages without an entry of their own:
 //   (site)/admin  closed twice: the headers of next.config.ts send X-Robots-Tag noindex (executed) and the layout says
 //                 noindex (read). No admin page sets robots to index.
+//   sites/[site]/(anime)/admin  every page sets noindex in its own metadata (read). One line for the folder and not one per
+//                 page: the addresses of the admin lock are named by its own files only (admin-lock.static.test.ts).
 //   (site)/verse  closed by the middleware: while VERSE_PUBLIC is not "true" every address under /verse and /build
 //                 but /verse and /verse/promises redirects a visitor without a session. The test executes
 //                 isGatedVersePath on the route of each page and verseHidden() with and without the switch.
@@ -179,26 +181,26 @@ export const PAGES: readonly PageEntry[] = [
   { file: '(site)/join/page.tsx', site: 'kpop', urls: ['/join'], type: 'game', index: 'no', by: 'metadata' },
   {
     file: '(site)/kpop-awards-quiz/page.tsx', site: 'kpop', urls: ['/kpop-awards-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-company-quiz/page.tsx', site: 'kpop', urls: ['/kpop-company-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-dance-quiz/page.tsx', site: 'kpop', urls: ['/kpop-dance-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-debut-quiz/page.tsx', site: 'kpop', urls: ['/kpop-debut-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
@@ -209,39 +211,39 @@ export const PAGES: readonly PageEntry[] = [
   },
   {
     file: '(site)/kpop-discography-quiz/page.tsx', site: 'kpop', urls: ['/kpop-discography-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-drama-variety-quiz/page.tsx', site: 'kpop', urls: ['/kpop-drama-variety-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-fandom-quiz/page.tsx', site: 'kpop', urls: ['/kpop-fandom-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   { file: '(site)/kpop-games/page.tsx', site: 'kpop', urls: ['/kpop-games'], type: 'game', index: 'yes', by: 'open', canonical: ['components/games/kpop-games-page.tsx'], schema: [], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
   {
     file: '(site)/kpop-groups-quiz/page.tsx', site: 'kpop', urls: ['/kpop-groups-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-history-quiz/page.tsx', site: 'kpop', urls: ['/kpop-history-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   {
     file: '(site)/kpop-idol-quiz/page.tsx', site: 'kpop', urls: ['/kpop-idol-quiz'], type: 'theme-hub', index: 'conditional',
-    on: ['view.indexable'],
-    when: 'noindex while the theme lists fewer quizzes than its floor',
+    on: ['thin'],
+    when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   { file: '(site)/kpop-quiz-2026/page.tsx', site: 'kpop', urls: ['/kpop-quiz-2026'], type: 'theme-hub', index: 'no', by: 'listRobots' },
@@ -321,12 +323,6 @@ export const PAGES: readonly PageEntry[] = [
     when: 'noindex while the series lists fewer published quizzes than the floor',
     canonical: ['lib/anime/series-model.ts'], schema: [], sitemap: 'rows', inbound: 'app/sites/[site]/(anime)/series/page.tsx',
   },
-  { file: 'sites/[site]/(anime)/admin/k7q2m/code/page.tsx', site: 'anime', urls: ['/admin/k7q2m/code'], type: 'admin', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/admin/k7q2m/setup/page.tsx', site: 'anime', urls: ['/admin/k7q2m/setup'], type: 'admin', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/admin/page.tsx', site: 'anime', urls: ['/admin'], type: 'admin', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/admin/quiz/[id]/edit/page.tsx', site: 'anime', urls: ['/admin/quiz/[id]/edit'], type: 'admin', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/admin/quiz/search/page.tsx', site: 'anime', urls: ['/admin/quiz/search'], type: 'admin', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/admin/review/page.tsx', site: 'anime', urls: ['/admin/review'], type: 'admin', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/blindtest/[mode]/page.tsx', site: 'anime', urls: ['/blindtest/[mode]'], type: 'game', index: 'no', by: 'unreachable-mode' },
   { file: 'sites/[site]/(anime)/blindtest/page.tsx', site: 'anime', urls: ['/blindtest'], type: 'game', index: 'no', by: 'feature-off' },
   { file: 'sites/[site]/(anime)/community/[kind]/[id]/page.tsx', site: 'anime', urls: ['/community/[kind]/[id]'], type: 'community', index: 'no', by: 'metadata' },
@@ -425,7 +421,7 @@ export const PAGES: readonly PageEntry[] = [
     file: 'sites/[site]/(hub)/kpopcards/odds/page.tsx', site: 'hub', urls: ['/kpopcards/odds'], type: 'game', index: 'conditional',
     on: ['!cat'],
     when: 'noindex while the card catalog cannot be read',
-    canonical: ['lib/kpopcards/seo.ts'], schema: [], sitemap: 'cards', inbound: 'components/cards-bridge/ads-client.tsx',
+    canonical: ['lib/kpopcards/seo.ts'], schema: [], sitemap: 'cards', inbound: 'components/cards/cards-landing.tsx',
   },
   { file: 'sites/[site]/(hub)/kpopcards/open/[theme]/page.tsx', site: 'hub', urls: ['/kpopcards/open/[theme]'], type: 'game', index: 'no', by: 'metadata' },
   {
@@ -504,7 +500,7 @@ export interface PageTree {
   readonly dir: string;
   readonly site: Site;
   /** The proof the test runs for the tree. */
-  readonly proof: 'admin' | 'verse-gate';
+  readonly proof: 'admin' | 'metadata' | 'verse-gate';
   /** Pages under the folder that have an entry of their own in PAGES. */
   readonly except: readonly string[];
   /** The pages the reader does not call "no" from their own metadata and layouts: what only the proof of the tree closes. */
@@ -513,6 +509,7 @@ export interface PageTree {
 
 export const PAGE_TREES: readonly PageTree[] = [
   { dir: '(site)/admin', site: 'kpop', proof: 'admin', except: [], openIfPublic: 0 },
+  { dir: 'sites/[site]/(anime)/admin', site: 'anime', proof: 'metadata', except: [], openIfPublic: 0 },
   { dir: '(site)/verse', site: 'kpop', proof: 'verse-gate', except: ['(site)/verse/page.tsx', '(site)/verse/promises/page.tsx'], openIfPublic: 33 },
 ];
 

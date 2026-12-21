@@ -910,6 +910,19 @@ describe('page register: the admin tree', () => {
   });
 });
 
+describe('page register: the admin tree of the anime site', () => {
+  const tree = PAGE_TREES.find((t) => t.proof === 'metadata');
+  const pages = tree ? treePages(tree) : [];
+
+  it('every page of the folder says noindex in its own metadata (read)', () => {
+    expect(tree?.site).toBe('anime');
+    expect(pages.length).toBeGreaterThan(0);
+    const problems = pages.filter((f) => { const v = verdictOf(f, 'anime'); return v.index !== 'no' || v.by !== 'metadata'; }).map((f) => `${f}: not closed by its own metadata`);
+    expect(problems).toEqual([]);
+    expect(tree?.openIfPublic).toBe(0);
+  });
+});
+
 describe('page register: the Verse tree', () => {
   const tree = PAGE_TREES.find((t) => t.proof === 'verse-gate');
   const pages = tree ? treePages(tree) : [];
