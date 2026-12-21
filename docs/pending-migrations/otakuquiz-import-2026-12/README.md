@@ -31,7 +31,7 @@ NOT APPLIED. Owner-run, in this order. Every SQL file is one DO block, atomic an
 2. Create the 30 auth users (same script as launch day, pointed at the lot):
    `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node apps/quiz/e2e/o1/L1/team-auth.mjs --project-ref <ref> --data docs/anime/import/2026-12 --apply`
    (without `--apply` it only prints how many users it would create).
-3. `I01-team-accounts.sql`, then `I02-series.sql`, then `I03-quizzes-01.sql`, `-02`, `-03`. Each file has its `Verify:` line.
+3. `I01-team-accounts.sql`, then `I02-series.sql`, then `I03-quizzes-01.sql` to `I03-quizzes-08.sql` in order. Each file has its `Verify:` line.
 4. Add the series pictures in the admin (Photos). Until then each new series page draws its art from the slug.
 
 Undo, in reverse order: the `I03-*.rollback.sql` files (refused once a quiz has been played), `I02-series.rollback.sql`,

@@ -7,7 +7,7 @@
 // Writes, each with its .rollback.sql:
 //   I01-team-accounts   the 30 new Team accounts (their auth users must exist first: team-auth.mjs with --data, see the README)
 //   I02-series          the new series: one groups row and one series row each (no arc, no character, no theme)
-//   I03-quizzes-NN      the quizzes, published, signed by the new Team accounts (cut into files of at most ~400 kB)
+//   I03-quizzes-NN      the quizzes, published, signed by the new Team accounts (cut into files of at most ~120 kB)
 // Every file is ONE DO block (the Supabase SQL Editor rule of scripts/anime/sql/single-do-block.mjs), atomic and safe to
 // run twice. The plan (accounts, spoiler level of each quiz) is built by scripts/anime/k1/data-load.mjs, the loader of the
 // launch files, so the rows have the same shape as the launch catalogue. What differs, by owner decision for this lot:
@@ -26,7 +26,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const LOT = join(ROOT, 'docs/anime/import/2026-12');
 const DATA = join(ROOT, 'docs/anime/data');
 const A = "'anime'";
-const MAX_BYTES = 400_000;
+const MAX_BYTES = 120_000; // small enough to copy from a phone into the SQL Editor
 
 const lit = (v) => (v === null || v === undefined ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'boolean' ? String(v) : sqlText(v));
 const jsonb = (v) => `${sqlText(JSON.stringify(v))}::jsonb`;
