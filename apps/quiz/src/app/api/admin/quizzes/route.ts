@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { forSite } from '@/lib/site/scope';
 import { avgScorePct } from '@/lib/quiz/scoring';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 
 import type { NextRequest } from 'next/server';
 
@@ -16,6 +17,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
   const { supabase } = gate;
+  // The SELECT policy of quizzes shows published rows only, so flagged and removed quizzes are read with the service role, after the guard.
+  const adminDb = createServiceRoleClient();
 
   const { searchParams } = new URL(request.url);
   const query = searchParams.get('q')?.trim() ?? '';
@@ -25,7 +28,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') ?? 20)));
 
   // Run O1: the build's site only (a no-op on kpop with SITE_SCOPE off).
-  let q = forSite(supabase
+  let q = forSite(adminDb
     .from('quizzes')
     .select('id, title, slug, status, quiz_type, play_count, report_count, total_score_sum, total_completions, difficulty, created_at, questions, groups(name), profiles!quizzes_creator_id_fkey(username)'));
 
