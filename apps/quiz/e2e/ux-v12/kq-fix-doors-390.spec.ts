@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // KQ-FIX-1 P8: no door of kpopquiz.org scrolls sideways on a 390 px phone. The doors are the first ten of
-// docs/challenge/2026-12-13/kq-doors.md ("Carte des portes"). A local run against a kpop build or dev server:
-//   PLAYWRIGHT_BASE_URL=http://127.0.0.1:3431 npx playwright test e2e/kq-fix --project=desktop
+// docs/challenge/2026-12-13/kq-doors.md ("Carte des portes"). The doors are the UX v1 and v12 pages production serves, so the
+// spec lives with the UX specs (owner decision, wave 2): it runs against a build with NEXT_PUBLIC_UX_V1=1 and NEXT_PUBLIC_UX_V12=1,
+// never on the flag-off CI build. A local run against such a kpop build or dev server:
+//   PLAYWRIGHT_BASE_URL=http://127.0.0.1:3431 npx playwright test e2e/ux-v12/kq-fix-doors-390.spec.ts --project=ux-390
 // The doors that depend on data (a quiz, a challenge link, a profile) read their path from KQ_DOORS
 // (comma-separated, in the same order) so the same spec runs on o1-dev data and on production data.
 // Read only: every request other than GET or HEAD is aborted, so a run writes nothing anywhere.

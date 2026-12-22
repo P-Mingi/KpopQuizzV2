@@ -77,7 +77,7 @@
 //     fails the test.
 //   - no-pretty-rule: an address typed by hand with ?via=pretty would say index. Nothing on the site produces it.
 //
-// The three trees (PAGE_TREES) hold pages without an entry of their own:
+// The trees (PAGE_TREES) hold pages without an entry of their own:
 //   (site)/admin  closed twice: the headers of next.config.ts send X-Robots-Tag noindex (executed) and the layout says
 //                 noindex (read). No admin page sets robots to index.
 //   sites/[site]/(anime)/admin  every page sets noindex in its own metadata (read). One line for the folder and not one per
@@ -87,6 +87,12 @@
 //                 isGatedVersePath on the route of each page and verseHidden() with and without the switch.
 //                 With VERSE_PUBLIC=true the gate is gone: `openIfPublic` pages of the tree carry no noindex of their
 //                 own and would be indexable. The test holds that number. /verse and /verse/promises are entries.
+//   cm-k and sites/[site]/cm  the community pages (COMMUNITY-1), served by kpop and by hub and anime (one line for the
+//                 shared folder: the proof runs for each site that serves the file). Closed twice while NET_COMMUNITY is
+//                 off: no rewrite of next.config.ts reaches the folders (executed for the three sites), and the middleware
+//                 sends a direct request to /cm-k/ or /cm/ to the 404 (read). With NET_COMMUNITY on, /community/** is
+//                 rewritten to them: openIfPublic is the number of (page, site) pairs the reader does not call "no" from
+//                 their own metadata; the full classification of these pages is lot F (wave 4).
 
 export const SITES = ['kpop', 'hub', 'anime'] as const;
 export type Site = (typeof SITES)[number];
@@ -500,7 +506,7 @@ export interface PageTree {
   readonly dir: string;
   readonly site: Site;
   /** The proof the test runs for the tree. */
-  readonly proof: 'admin' | 'metadata' | 'verse-gate';
+  readonly proof: 'admin' | 'metadata' | 'verse-gate' | 'community-gate';
   /** Pages under the folder that have an entry of their own in PAGES. */
   readonly except: readonly string[];
   /** The pages the reader does not call "no" from their own metadata and layouts: what only the proof of the tree closes. */
@@ -511,6 +517,8 @@ export const PAGE_TREES: readonly PageTree[] = [
   { dir: '(site)/admin', site: 'kpop', proof: 'admin', except: [], openIfPublic: 0 },
   { dir: 'sites/[site]/(anime)/admin', site: 'anime', proof: 'metadata', except: [], openIfPublic: 0 },
   { dir: '(site)/verse', site: 'kpop', proof: 'verse-gate', except: ['(site)/verse/page.tsx', '(site)/verse/promises/page.tsx'], openIfPublic: 33 },
+  { dir: 'cm-k', site: 'kpop', proof: 'community-gate', except: [], openIfPublic: 7 },
+  { dir: 'sites/[site]/cm', site: 'hub', proof: 'community-gate', except: [], openIfPublic: 14 },
 ];
 
 // The gaps known today, one line each: kind, site, file. The test computes the same list from the code and compares the

@@ -89,6 +89,9 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://kpopquiz.org
       NEXT_PUBLIC_SITE_NAME: KpopQuiz
       SUPABASE_SERVICE_ROLE_KEY: not-a-credential-ci-placeholder
+      # The CI build has NET_COMMUNITY and the other community flags off: the community specs run their flag-off checks
+      # (every community route answers the 404), as e2e/community/chat-helpers.ts reads it (owner decision, wave 2).
+      COMMUNITY_E2E_FLAGS: off
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

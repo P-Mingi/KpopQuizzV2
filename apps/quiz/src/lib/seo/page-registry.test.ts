@@ -26,7 +26,7 @@
 //   - a flag that closes a whole page with a not-found is not followed;
 //   - in the metadata a value passed through a function parameter is not followed, and in a robots value only `index`
 //     and `follow` are read: for both the reader says "unknown" and the test fails.
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -968,5 +968,66 @@ describe('page register: the network switch', () => {
     expect([indexingOpenFor('hub', '1'), indexingOpenFor('anime', '1')]).toEqual([true, true]);
     const robots = src.metadataOutcomes('app/sites/[site]/layout.tsx', new Set(['robotsFor'])).map((o) => (o.robots.is === 'call' ? `${o.robots.fn}(${o.robots.args.join(', ')})` : o.robots.is));
     expect(robots).toEqual(['robotsFor(true)']);
+  });
+});
+
+describe('page register: the community trees', () => {
+  const trees = PAGE_TREES.filter((t) => t.proof === 'community-gate');
+  const pairs = trees.flatMap((t) => treePages(t).flatMap((f) => sitesOf(f).map((site) => ({ tree: t, file: f, site }))));
+  /** The internal path of a community page on its site: the folder no public URL names. */
+  const internal = (file: string, site: Site): string => (site === 'kpop' ? sample(routeOf(file)) : `/sites/${site}${sample(routeOf(file))}`);
+  /** Every rewrite of next.config.ts for one site build, with NET_COMMUNITY set to `community` (executed). */
+  async function rewritesOf(site: Site, community: string): Promise<Rule[]> {
+    vi.resetModules();
+    for (const [k, v] of [['NEXT_PUBLIC_SITE_ID', site], ['SITE_ID', site], ['NEXT_PUBLIC_UX_V1', '1'], ['NEXT_PUBLIC_UX_V12', '1'], ['PRIVATE_LAUNCH', ''], ['PRIVATE_LAUNCH_ALLOW', ''], ['PRIVATE_LAUNCH_KEY', ''], ['NET_COMMUNITY', community]] as const) vi.stubEnv(k, v);
+    const config = (await import('../../../next.config')).default as NextConfigLike;
+    const r = (await config.rewrites?.()) ?? [];
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    return Array.isArray(r) ? r : [...(r.beforeFiles ?? []), ...(r.afterFiles ?? []), ...(r.fallback ?? [])];
+  }
+  /** The public address of the page: /community/** (on hub and anime as the catch-all of rewritesFor leaves it). */
+  const publicOf = (file: string, site: Site): string => internal(file, site).replace(site === 'kpop' ? '/cm-k/community' : `/sites/${site}/cm/community`, site === 'kpop' ? '/community' : `/sites/${site}/community`);
+  /** The rule that sends the public address to the page, if one does; with `anyFolder`, also any rule whose destination names a community folder. */
+  const reaching = (rules: readonly Rule[], file: string, site: Site, anyFolder = false): Rule | undefined =>
+    rules.find((r) => (anyFolder && /\/cm-k\/|\/cm\/community/.test(r.destination)) || through(r, publicOf(file, site))?.pathname === internal(file, site));
+
+  it('the two folders hold the community pages of the three sites', () => {
+    expect(trees.map((t) => t.dir)).toEqual(['cm-k', 'sites/[site]/cm']);
+    expect(new Set(pairs.map((p) => p.site))).toEqual(new Set(['kpop', 'hub', 'anime']));
+    expect(pairs.every((p) => routeOf(p.file).startsWith(p.site === 'kpop' ? '/cm-k/community' : '/cm/community'))).toBe(true);
+  });
+
+  it('NET_COMMUNITY off: no rewrite of any site build reaches a community page (executed); on: one rule reaches each, so the check sees the real rule', async () => {
+    const problems: string[] = [];
+    for (const site of ['kpop', 'hub', 'anime'] as const) {
+      const off = await rewritesOf(site, '');
+      const on = await rewritesOf(site, '1');
+      for (const p of pairs.filter((x) => x.site === site)) {
+        const open = reaching(off, p.file, site, true);
+        if (open) problems.push(`${site} ${p.file}: with NET_COMMUNITY off, ${open.source} is rewritten to ${open.destination}`);
+        if (!reaching(on, p.file, site)) problems.push(`${site} ${p.file}: with NET_COMMUNITY on, no rule reaches ${internal(p.file, site)} (the check does not see the community rule)`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('the middleware runs on the internal paths and sends a direct request to them to the 404 (read)', () => {
+    const mw = readFileSync(join(SRC, 'middleware.ts'), 'utf8');
+    const literal = /matcher:\s*\[\s*'((?:[^'\\]|\\.)*)'/.exec(mw)?.[1];
+    expect(literal).toBeDefined();
+    const runs = new RegExp(`^${(literal ?? '').replace(/\\\\/g, '\\')}$`);
+    expect(pairs.filter((p) => !runs.test(internal(p.file, p.site).replace(/^\/sites\/[a-z]+/, ''))).map((p) => p.file)).toEqual([]);
+    const gate = src.ifStatements('middleware.ts').filter((i) => i.cond.includes("pathname.startsWith('/cm-k/')") && i.cond.includes("pathname.startsWith('/cm/')"));
+    expect(gate.length).toBe(1);
+    expect(gate[0]?.thenReturns && gate[0].thenCalls.includes('NextResponse.rewrite')).toBe(true);
+    expect(src.ifStatements('middleware.ts').indexOf(gate[0]!)).toBeLessThan(src.ifStatements('middleware.ts').findIndex((i) => i.cond.includes("step === 'not-found'")));
+  });
+
+  it('the switch: openIfPublic is the number of (page, site) pairs the reader does not call "no" from their own metadata', () => {
+    for (const t of trees) {
+      const open = pairs.filter((p) => p.tree === t && verdictOf(p.file, p.site).index !== 'no');
+      expect(open.length, `${t.dir}: pairs not closed by their own metadata: ${open.map((p) => `${p.site} ${p.file}`).join(', ')}`).toBe(t.openIfPublic);
+    }
   });
 });
