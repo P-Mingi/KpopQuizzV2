@@ -20,7 +20,7 @@ async function SocialPageBody({ searchParams }: { searchParams: Promise<{ week?:
   const db = socialDb();
   const live = await socialLive(db).catch(() => false);
   // The week runs Monday 00:00 UTC to the next Monday; the cards show Paris time.
-  const posts = live ? (await listWindow(db, start.toISOString(), end.toISOString())).map(toCard) : [];
+  const posts = live ? (await listWindow(db, start.toISOString(), end.toISOString())).map((r) => toCard(r, now)) : [];
   return (
     <SocialBoard
       live={live}

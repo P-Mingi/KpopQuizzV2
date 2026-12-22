@@ -62,7 +62,7 @@ export function SocialBoard({ live, posts, autopublishAsked, title, prevWeek, ne
           {posts.length} post{posts.length > 1 ? 's' : ''} cette semaine, {guardedIds.length} à approuver, {manual} à faire à la main. Heures de Paris.
         </p>
         <p className={NOTE_WARN}>
-          Publication auto coupée dans ce lot (SOCIAL-2 la branchera). Approuver ne publie rien : Reddit et les posts manuels se font à la main avec le kit.
+          Instagram : publication auto coupée dans ce lot (SOCIAL-2 la branchera). Reddit et les posts manuels se font à la main avec le kit. Pinterest : un Pin approuvé entre dans le flux de son tableau à son heure, et Pinterest le publie.
           {autopublishAsked ? ' SOCIAL_AUTOPUBLISH vaut 1 mais est ignoré ici.' : ''}
         </p>
       </header>
@@ -118,7 +118,7 @@ function PostCard({ card: c }: { card: SocialCard }): React.ReactElement {
           <span className={CHIP}>{PLATFORM_FR[c.platform]}</span>
           <span className={CHIP}>{FORMAT_FR[c.format]}{c.media.length > 1 ? ` ${c.media.length}` : ''}</span>
           <span className={CHIP}>{c.pillar.toUpperCase()}</span>
-          <span className={CHIP}>{STATUS_FR[c.status]}</span>
+          <span className={CHIP}>{c.inFeed ? STATUS_FR.published_pending_pinterest : STATUS_FR[c.status]}</span>
           <span className={CHIP}>{parisLabel(c.at)}</span>
           <span className={CHIP}>{c.platform === 'reddit' ? `r/${c.account}` : c.account}</span>
         </div>

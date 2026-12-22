@@ -51,7 +51,9 @@ export async function approveAction(_prev: ActionState, fd: FormData): Promise<A
     if (!post) return refused('Ce post n\'existe plus.');
     const row = await approvePost(c.db, post, c.adminId);
     if (!row) return STALE;
-    return done(row.status === 'manual_pending' ? 'Approuvé : à poster à la main (kit prêt).' : 'Approuvé. Rien ne part tant que la publication auto est coupée.');
+    return done(row.status === 'manual_pending' ? 'Approuvé : à poster à la main (kit prêt).'
+      : row.platform === 'pinterest' ? 'Approuvé : le Pin entre dans le flux de son tableau à son heure.'
+        : 'Approuvé. Rien ne part tant que la publication auto est coupée.');
   });
 }
 

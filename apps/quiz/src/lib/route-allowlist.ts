@@ -41,6 +41,9 @@ export const KNOWN_ROUTES = [
   '/api/home/group-corner',
   // O1 audit 03 P2-1: the segment sitemaps, /sitemaps/<segment>.xml (app/sitemaps/[segment]/route.ts).
   '/sitemaps/',
+  // SOCIAL-1 S1d: the Pinterest RSS feeds, /feeds/pinterest/<board>.xml (app/feeds/pinterest/[board]/route.ts): noindex, in no sitemap, a 404 for any
+  // board outside lib/social/boards.ts.
+  '/feeds/pinterest/',
   // '/me' (the passport, where /profile redirects) and '/notifications' (the
   // bell) are real signed-in pages that were never allowlisted, so the
   // unknown-route rule 301'd them to / and made both unreachable. They guard
