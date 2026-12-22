@@ -315,8 +315,8 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
         expect(block, p.path).toMatch(/2026/);
         expect(block, p.path).not.toMatch(/[\u2013\u2014]/);
       }
-      // The owner removed the block from the game page on 2026-11-26 ("too much"). SEO-2 G1: it comes back as the first paragraph inside the CLOSED How to play fold (server HTML, no visual change):
-      // after the H1 and the game, inside a <details> that has no `open` attribute, before the intro of the guide.
+      // The owner removed the block from the game page on 2026-11-26 ("too much"). SEO-2 G1: it comes back as the first paragraph inside the How to play fold (server HTML, no visual change):
+      // after the H1 and the game, inside a <details> that is open by default since BV2-a (2026-12-14, the rules must show), before the intro of the guide.
       const html = await render(p);
       const whole = gameAnswerBlock(p.game!, p.locale, NAMES.length, DATE);
       const head = whole.slice(0, whole.indexOf(String(NAMES.length)));
@@ -324,11 +324,11 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
       // The same text is also the description of the JSON-LD node (S1), so look for the visible one: the first paragraph of the fold, after the game.
       const guide = html.indexOf('<details class="hub-dle-howto"');
       expect(guide, p.path).toBeGreaterThan(html.indexOf('<h1'));
-      const at = html.indexOf(head, guide);
+      const at = html.indexOf(head.replace(/'/g, '&#x27;'), guide);
       expect(at, p.path).toBeGreaterThan(guide);
-      expect(html.slice(guide, html.indexOf('>', guide)), p.path).not.toContain(' open');
+      expect(html.slice(guide, html.indexOf('>', guide)), p.path).toContain(' open');
       expect(html.slice(guide, at), p.path).not.toContain('<details class="hub-dle-q"');
-      expect(at, p.path).toBeLessThan(html.indexOf(gameIntro(p.game!, p.locale).slice(0, 40), guide));
+      expect(at, p.path).toBeLessThan(html.indexOf(gameIntro(p.game!, p.locale).slice(0, 40).replace(/'/g, '&#x27;'), guide));
     }
   });
 
@@ -351,13 +351,13 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
         expect(html.lastIndexOf('<details', i), p.path).toBeGreaterThan(-1);
         expect(html.slice(html.lastIndexOf('<details', i), i), p.path).not.toContain(' open');
         // Review fix 17: "Bunnyverse" of the third answer is a link to /about, so the text is compared without its tags.
-        expect(html.replace(/<[^>]+>/g, ''), p.path).toContain(x.a);
+        expect(html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'"), p.path).toContain(x.a);
       }
       expect(html, p.path).not.toMatch(/FAQPage/);
     }
   });
 
-  // SEO-2 S1, S10, G1 (A5 section 6.4): the game node has a stable @id and its description IS the text the page prints in the closed How to play fold; no ItemList of the pool is printed any more.
+  // SEO-2 S1, S10, G1 (A5 section 6.4): the game node has a stable @id and its description IS the text the page prints in the How to play fold; no ItemList of the pool is printed any more.
   it('S1, S10: the game node has an @id, isPartOf the hub WebSite, a description equal to the visible answer block, and no ItemList of every name of the pool', async () => {
     gate.open = true;
     gate.live = new Set(ALL_GAMES);

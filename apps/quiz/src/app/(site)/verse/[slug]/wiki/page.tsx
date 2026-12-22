@@ -51,7 +51,7 @@ export default async function AtlasPage({ params, searchParams }: { params: Prom
 
   const indexSlot = pageCount === 0 ? (
     <p className="text-sm text-tertiary" style={{ maxWidth: 'var(--v-measure)' }}>
-      No pages written yet. The map still charts this space&rsquo;s members, eras and releases; the first fan to write a page adds it here.
+      No pages written yet. The map still charts this space&apos;s members, eras and releases; the first fan to write a page adds it here.
     </p>
   ) : (
     <>

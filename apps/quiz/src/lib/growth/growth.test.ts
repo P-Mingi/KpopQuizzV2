@@ -189,7 +189,7 @@ describe('landings', () => {
     }
     expect(landingEyebrow(LANDING_COPY.en, real)).toBe('1,204 fans playing today');
     expect(landingEyebrow(LANDING_COPY.en, { ...real, fansToday: 1 })).toBe('1 fan playing today');
-    expect(landingEyebrow(LANDING_COPY.fr, real)).toBe('1 204 fans jouent aujourd’hui');
+    expect(landingEyebrow(LANDING_COPY.fr, real)).toBe('1 204 fans jouent aujourd\'hui');
     expect(landingEyebrow(LANDING_COPY.es, real)).toBe('1.204 fans jugando hoy');
     expect(landingEyebrow(LANDING_COPY.id, real)).toBe('1.204 fans bermain hari ini');
   });

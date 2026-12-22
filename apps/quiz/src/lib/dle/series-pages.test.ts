@@ -179,9 +179,9 @@ describe('the words, in English and French', () => {
   it('the column labels are the eight of the owner, in French too', () => {
     const labels = (id: DleGameId, l: DleLocale): string[] => Object.values(gameCopy(id, l).columns).map((c) => c.label);
     expect(labels('otakudle-one-piece', 'en')).toEqual(['Gender', 'Affiliation', 'Devil Fruit', 'Haki', 'Bounty', 'Height', 'Sea of origin', 'Debut arc']);
-    expect(labels('otakudle-one-piece', 'fr')).toEqual(['Genre', 'Affiliation', 'Fruit du démon', 'Haki', 'Prime', 'Taille', 'Mer d’origine', 'Arc de début']);
+    expect(labels('otakudle-one-piece', 'fr')).toEqual(['Genre', 'Affiliation', 'Fruit du démon', 'Haki', 'Prime', 'Taille', 'Mer d\'origine', 'Arc de début']);
     expect(labels('otakudle-dragon-ball', 'en')).toEqual(['Gender', 'Race', 'Affiliation', 'Home planet', 'Universe', 'Debut series', 'Debut saga', 'Good or evil']);
-    expect(labels('otakudle-dragon-ball', 'fr')).toEqual(['Genre', 'Race', 'Affiliation', 'Planète d’origine', 'Univers', 'Série de début', 'Saga de début', 'Gentil ou méchant']);
+    expect(labels('otakudle-dragon-ball', 'fr')).toEqual(['Genre', 'Race', 'Affiliation', 'Planète d\'origine', 'Univers', 'Série de début', 'Saga de début', 'Gentil ou méchant']);
   });
 
   it('the title, the description and the answer block follow the rules of section 11 (title with the suffix at 60 or fewer, description 120 to 160, answer 40 to 60 words with the date)', () => {
@@ -237,7 +237,7 @@ describe('the table of the values that change in French', () => {
     expect(valueLabel('gender', 'female', 'fr', { series: true })).toBe('Féminin');
     expect(valueLabel('gender', 'male', 'fr', { series: true })).toBe('Masculin');
     // The games across all series keep their words: a series name changes in French only when it is shown, and a role of Kpopdle is unchanged.
-    expect(valueLabel('series', 'Attack on Titan', 'fr')).toBe('L’Attaque des Titans');
+    expect(valueLabel('series', 'Attack on Titan', 'fr')).toBe('L\'Attaque des Titans');
     expect(valueLabel('series', 'Attack on Titan', 'en')).toBe('Attack on Titan');
     expect(valueLabel('series', 'Naruto', 'fr')).toBe('Naruto');
     expect(valueLabel('gender', 'male', 'en')).toBe('Male');
@@ -376,8 +376,8 @@ describe('the grid: 8 columns, the cells, the arrows', () => {
         const html = renderToStaticMarkup(createElement(DleGrid, {
           locale: l, game: c.id, pool: c.pool, guesses: c.rows, byId: new Map(c.pool.entities.map((e) => [e.id, e])), wonId: null, fresh: null, words,
         }));
-        const heads = [...html.matchAll(/<th scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]!.replace(/&#x27;/g, '’').replace(/&amp;/g, '&'));
-        expect(heads, `${c.id} ${l}`).toEqual([w.rowHead, ...Object.values(w.columns).map((x) => x.label.replace(/'/g, '’'))]);
+        const heads = [...html.matchAll(/<th scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]!.replace(/&#x27;/g, '\'').replace(/&amp;/g, '&'));
+        expect(heads, `${c.id} ${l}`).toEqual([w.rowHead, ...Object.values(w.columns).map((x) => x.label.replace(/'/g, '\''))]);
         expect(html.match(/role="img"/g), `${c.id} ${l} cells`).toHaveLength(8);
         expect(html).toContain('hub-dle-grid-wide');
       }
@@ -453,8 +453,8 @@ describe('the chain: Otakudle, then One Piece, then Dragon Ball; Dragon Ball is 
     for (const l of LOCALES) {
       const c = dleCopy(l);
       const last = render('otakudle-dragon-ball', l, true, 'Dragon Ball', 'https://bunnyverse.org/anime/dragon-ball-quiz');
-      expect(last, l).toContain(c.allDone);
-      expect(last, l).toContain(c.allDoneLine);
+      expect(last, l).toContain(c.allDone.replace(/'/g, '&#x27;'));
+      expect(last, l).toContain(c.allDoneLine.replace(/'/g, '&#x27;'));
       expect(last, l).toContain(`href="${localePath('/daily', l)}"`);
       expect(last, l).toContain(c.backToBurrow);
       expect(last, l).toContain(c.quizOf('Dragon Ball'));
@@ -465,7 +465,7 @@ describe('the chain: Otakudle, then One Piece, then Dragon Ball; Dragon Ball is 
     }
     expect(dleCopy('en').allDone).toBe('All done today');
     expect(dleCopy('en').allDoneLine).toBe('New puzzles at midnight UTC.');
-    expect(dleCopy('fr').allDone).toBe('Tout est fait aujourd’hui');
+    expect(dleCopy('fr').allDone).toBe('Tout est fait aujourd\'hui');
     // Kpopdle has no such line: its result keeps the way back it always had.
     expect(render('kpopdle-idol', 'en', true, 'TWICE')).not.toContain(t.allDone);
   });
@@ -533,7 +533,7 @@ describe('the pages behind the flag', () => {
       expect(html).toContain(w.howTitle);
       // the how-to table lists the eight columns, each with its rule and its source
       const rows = html.slice(html.indexOf('<tbody>', html.indexOf('hub-dle-howto')));
-      for (const c of Object.values(w.columns)) expect(rows.replace(/&#x27;/g, '’'), `${rel} ${c.label}`).toContain(`<strong>${c.label.replace(/'/g, '’')}</strong>`);
+      for (const c of Object.values(w.columns)) expect(rows.replace(/&#x27;/g, '\''), `${rel} ${c.label}`).toContain(`<strong>${c.label.replace(/'/g, '\'')}</strong>`);
       // The answer block is not under the H1 (owner, 2026-11-26); SEO-2 G1 prints it as the first paragraph of the closed How to play fold.
       expect(html).toContain(gameAnswerBlock(id, l, (gate.pool as DlePool).entities.length, '2026-11-03'));
       // yesterday's answer, behind a native fold, with the name of the series and the link to its quiz
@@ -595,7 +595,7 @@ describe('the pages behind the flag', () => {
       expect(html).toContain(dleGame('otakudle-dragon-ball').guess[l]);
       expect(html).toContain(dleCopy(l).seriesTilesTitle);
       // the series name in French on /fr/otakudle, from the table
-      expect(html).toContain(l === 'fr' ? 'L’Attaque des Titans' : 'Attack on Titan');
+      expect(html).toContain(l === 'fr' ? 'L&#x27;Attaque des Titans' : 'Attack on Titan');
     }
   });
 });

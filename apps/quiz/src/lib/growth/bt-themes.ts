@@ -39,7 +39,7 @@ export const BT_THEMES: readonly BtTheme[] = [
     lead: 'This year\'s biggest K-pop songs, added as they chart.',
     sub: { kind: 'text', text: 'Updated every week' }, themed: true,
     loc: {
-      fr: { sub: 'Mise à jour chaque semaine', lead: 'Les plus gros titres K-pop de l’année.' },
+      fr: { sub: 'Mise à jour chaque semaine', lead: 'Les plus gros titres K-pop de l\'année.' },
       es: { sub: 'Actualizada cada semana', lead: 'Los mayores éxitos K-pop del año.' },
       id: { sub: 'Update tiap minggu', lead: 'Lagu K-pop paling hits tahun ini.' },
     },
@@ -79,7 +79,7 @@ export const BT_THEMES: readonly BtTheme[] = [
     lead: 'The songs that defined last year.',
     sub: { kind: 'count' }, themed: true,
     loc: {
-      fr: { lead: 'Les chansons qui ont marqué l’an dernier.' },
+      fr: { lead: 'Les chansons qui ont marqué l\'an dernier.' },
       es: { lead: 'Las canciones que marcaron el año pasado.' },
       id: { lead: 'Lagu-lagu paling hits tahun lalu.' },
     },

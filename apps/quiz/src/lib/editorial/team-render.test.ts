@@ -42,12 +42,12 @@ function teamPosts(author: P8Person): { feed: FeedPost; post: P8Post } {
   const at = new Date(NOW - 2 * 3600_000).toISOString();
   const feed: FeedPost = {
     kind: 'thread', key: 'e1', href: '/community/thread/e1', title: 'Which b-side deserves a comeback stage?',
-    excerpt: 'One b-side from any group that never got a music show stage. Say why in one line. The best answers go in Friday’s recap.',
+    excerpt: 'One b-side from any group that never got a music show stage. Say why in one line. The best answers go in Friday\'s recap.',
     group: GENERAL, author, at, ago: '2 hours ago', replies: 57, likes: 31, editorialId: 1,
   };
   const post: P8Post = {
     ...feed, excerpt: null, likes: 64,
-    paragraphs: ['One b-side from any group that never got a music show stage. Say why in one line.', 'The best answers go in Friday’s recap, with your name.'],
+    paragraphs: ['One b-side from any group that never got a music show stage. Say why in one line.', 'The best answers go in Friday\'s recap, with your name.'],
     html: null, likeType: 'editorial', openingCommentId: null, comments: [], commentCount: 57,
     replyTo: { store: 'community', target_type: 'editorial', target_id: 1 }, sources: [],
   };

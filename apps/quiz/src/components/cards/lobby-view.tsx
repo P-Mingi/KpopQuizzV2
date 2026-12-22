@@ -213,7 +213,7 @@ export function LobbyView({ ads, odds, dailyGuest = null }: LobbyProps): React.R
       {ready && w?.stillThere?.due ? (
         <div className="nudge" id="still-there" role="status">
           <p><b>Still there?</b> Your pack timer is paused after a while without any action. Tap to start it again. Nothing is taken.</p>
-          <button type="button" className="btn-primary" id="still-btn" onClick={() => { void c.kc?.stillThere().then(() => c.refresh()); }}>I&rsquo;m here</button>
+          <button type="button" className="btn-primary" id="still-btn" onClick={() => { void c.kc?.stillThere().then(() => c.refresh()); }}>I&apos;m here</button>
         </div>
       ) : null}
 

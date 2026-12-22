@@ -14,14 +14,14 @@ const css = read('styles/sites/hub/dle.css');
 const rule = (sel: string): string => new RegExp(`${sel.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`).exec(css)![1]!;
 
 // The answer block opened the page under the H1 since SEO-LAUNCH-1 (owner, 2026-11-23, rule 3.1). The owner removed it on 2026-11-26 ("too much"). SEO-2 G1 (A5, owner lot of 2026-11-27) brings the
-// text back with no visual change: the first paragraph inside the closed How to play fold, in the server HTML. Never under the H1, never passed to the game.
+// text back with no visual change: the first paragraph inside the How to play fold (open by default since BV2-a), in the server HTML. Never under the H1, never passed to the game.
 describe('the answer block of the game page', () => {
   it('is the first paragraph of the How to play fold: not passed to the game, not drawn under the H1, before the intro of the guide (SEO-2 G1)', () => {
     const page = read('components/hub/dle/dle-game-page.tsx');
     expect(page).not.toContain('intro={intro}');
     expect(page).toContain('gameAnswerBlock(game, locale, pool.entities.length, day.date');
     expect(page).not.toContain('hub-dle-about');
-    const fold = page.slice(page.indexOf('<details className="hub-dle-howto">'));
+    const fold = page.slice(page.indexOf('<details className="hub-dle-howto" open>'));
     expect(fold.indexOf('{intro ? <p>{intro}</p> : null}')).toBeGreaterThan(0);
     expect(fold.indexOf('{intro ? <p>{intro}</p> : null}')).toBeLessThan(fold.indexOf('<p>{gameIntro(game, locale)}</p>'));
     const game = read('components/hub/dle/dle-game.tsx');
@@ -30,7 +30,7 @@ describe('the answer block of the game page', () => {
   });
 
   it('has a title in both languages and the block keeps its words', () => {
-    expect(dleCopy('fr').whatIsTitle('Kpopdle')).toBe('Qu’est-ce que Kpopdle ?');
+    expect(dleCopy('fr').whatIsTitle('Kpopdle')).toBe('Qu\'est-ce que Kpopdle ?');
     expect(dleCopy('en').whatIsTitle('Kpopdle')).toBe('What is Kpopdle?');
     expect(gameAnswerBlock('kpopdle-idol', 'fr', 216, '2026-11-16')).toContain('Le jeu compte 216 idols au 16 novembre 2026.');
   });

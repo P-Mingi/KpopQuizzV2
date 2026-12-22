@@ -43,10 +43,10 @@ describe('the ordinals', () => {
 describe('the words', () => {
   it('French', () => {
     const c = liveCopy('fr');
-    expect(c.rankLine('Mikasa Ackerman', 1)).toBe('Tu es le 1er à trouver Mikasa Ackerman aujourd’hui');
-    expect(c.rankLine('Mikasa Ackerman', 7)).toBe('Tu es le 7e à trouver Mikasa Ackerman aujourd’hui');
+    expect(c.rankLine('Mikasa Ackerman', 1)).toBe('Tu es le 1er à trouver Mikasa Ackerman aujourd\'hui');
+    expect(c.rankLine('Mikasa Ackerman', 7)).toBe('Tu es le 7e à trouver Mikasa Ackerman aujourd\'hui');
     expect(c.outOf(1234)).toMatch(/^sur 1.234 joueurs$/);
-    expect(c.playersToday(12)).toBe('12 joueurs aujourd’hui');
+    expect(c.playersToday(12)).toBe('12 joueurs aujourd\'hui');
     expect(c.nextShort).toBe('prochain dans');
     expect(c.yesterdayShort).toBe('Hier : ');
   });

@@ -22,7 +22,7 @@ export default async function AdminDmPage(): Promise<React.ReactElement> {
         Send a direct notification
       </h1>
       <p style={{ fontSize: 14, color: 'var(--txt2)', lineHeight: 1.55, margin: '8px 0 28px' }}>
-        Posts a notification to a single user. They&rsquo;ll see it in their profile
+        Posts a notification to a single user. They&apos;ll see it in their profile
         notifications strip; click-through opens the link you set.
       </p>
       <DmComposer />

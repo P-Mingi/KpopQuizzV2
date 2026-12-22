@@ -31,13 +31,13 @@ export function ordinal(n: number, locale: DleLocale): string {
 }
 
 export interface LiveCopy {
-  /** "1 234 joueurs aujourd’hui" */
+  /** "1 234 joueurs aujourd'hui" */
   readonly playersToday: (n: number) => string;
   /** "prochain dans", before the clock */
   readonly nextShort: string;
   /** "Hier : ", before the name of yesterday's answer */
   readonly yesterdayShort: string;
-  /** "Tu es le 3e à trouver Mikasa aujourd’hui" */
+  /** "Tu es le 3e à trouver Mikasa aujourd'hui" */
   readonly rankLine: (name: string, rank: number) => string;
   /** "sur 1 234 joueurs" */
   readonly outOf: (n: number) => string;
@@ -52,10 +52,10 @@ const WORDS: Readonly<Record<DleLocale, LiveCopy>> = {
     outOf: (n) => `out of ${formatCount(n, 'en')} players`,
   },
   fr: {
-    playersToday: (n) => `${formatCount(n, 'fr')} ${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
+    playersToday: (n) => `${formatCount(n, 'fr')} ${n === 1 ? 'joueur' : 'joueurs'} aujourd'hui`,
     nextShort: 'prochain dans',
     yesterdayShort: 'Hier : ',
-    rankLine: (name, rank) => `Tu es le ${ordinal(rank, 'fr')} à trouver ${name} aujourd’hui`,
+    rankLine: (name, rank) => `Tu es le ${ordinal(rank, 'fr')} à trouver ${name} aujourd'hui`,
     outOf: (n) => `sur ${formatCount(n, 'fr')} joueurs`,
   },
 };

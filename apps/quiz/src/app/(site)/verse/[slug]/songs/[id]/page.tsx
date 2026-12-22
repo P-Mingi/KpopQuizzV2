@@ -125,7 +125,7 @@ export default async function SongPage({ params }: { params: Promise<{ slug: str
               <h2 className="v-section-title">The story</h2>
               <div className="v-section-rule" aria-hidden />
               <p className="max-w-[66ch] text-sm leading-relaxed text-secondary">
-                {space.group.fandom_name} wrote this song&rsquo;s story.{' '}
+                {space.group.fandom_name} wrote this song&apos;s story.{' '}
                 <Link href={`/verse/${slug}/wiki/${story.slug}`} className="verse-link font-bold">Read {story.title}</Link>
               </p>
             </section>

@@ -127,7 +127,7 @@ export function MemberManager({ groupId, groupSlug, isSpaceAdmin }: { groupId: n
                 <span className="font-semibold text-primary">{l.target}</span>
                 <span className="text-secondary"> {l.from ? `${l.from.replace('_', ' ')} to ` : ''}{(l.to ?? '').replace('_', ' ')}</span>
                 <span className="text-tertiary"> · {l.at.slice(0, 10)}</span>
-                {l.reason ? <p className="mt-0.5 text-tertiary">&ldquo;{l.reason}&rdquo;</p> : null}
+                {l.reason ? <p className="mt-0.5 text-tertiary">&quot;{l.reason}&quot;</p> : null}
               </li>
             ))}
           </ul>

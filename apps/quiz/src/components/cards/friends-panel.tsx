@@ -117,13 +117,13 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
             <div className="fr-body">
               {inviteOn ? (
                 <>
-                  <p className="fr-note">Friends see each other&rsquo;s completion and wishlist. There is no chat and no message.</p>
+                  <p className="fr-note">Friends see each other&apos;s completion and wishlist. There is no chat and no message.</p>
                   <h3>Your invite link</h3>
                   <RhythmInviteCard />
                 </>
               ) : (
                 <>
-                  <p className="fr-note">Friends see each other&rsquo;s completion and wishlist. There is no chat and no message. You add a friend with a one-time code.</p>
+                  <p className="fr-note">Friends see each other&apos;s completion and wishlist. There is no chat and no message. You add a friend with a one-time code.</p>
                   <h3>Your code</h3>
                   {code ? (
                     <p className="fr-code"><b id="friend-code">{code.code}</b><small>Runs out {new Date(code.expiresAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}. A new code replaces this one.</small></p>
@@ -133,7 +133,7 @@ export function FriendsPanel({ onChange }: { onChange?: () => void }): React.Rea
               )}
               <h3>Add a friend</h3>
               <form className="fr-add" onSubmit={(e) => { e.preventDefault(); void redeem(); }}>
-                <label className="sr-only" htmlFor="friend-in">Your friend&rsquo;s code</label>
+                <label className="sr-only" htmlFor="friend-in">Your friend&apos;s code</label>
                 <input id="friend-in" className="search-in" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Friend's code" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={32} />
                 <button type="submit" className="btn-primary" id="friend-add" disabled={busy || !typed.trim()}>Add</button>
               </form>

@@ -51,7 +51,7 @@ describe('validateDraft', () => {
     [JSON.stringify({ title: 'T', summary: 'only one line' }), 'summary_lines'],
     [JSON.stringify({ title: 'T', summary: '1\n2\n3\n4\n5' }), 'summary_lines'],
     [JSON.stringify({ title: 'They said "wow"', summary: 'a\nb' }), 'quotes'],
-    [JSON.stringify({ title: 'T', summary: 'a\n“wow”' }), 'quotes'],
+    [JSON.stringify({ title: 'T', summary: 'a\n\u201Cwow\u201D' }), 'quotes'],
     [JSON.stringify({ title: 'T', summary: "it was 'huge'\nb" }), 'quotes'],
     [JSON.stringify({ title: 'Big \u2014 news', summary: 'a\nb' }), 'forbidden_text'],
     [JSON.stringify({ title: 'T', summary: 'a...\nb' }), 'forbidden_text'],
