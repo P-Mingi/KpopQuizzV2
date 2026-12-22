@@ -7,6 +7,8 @@ export const ADMIN_TABS = [
   { id: 'photos', label: 'Photos' },
   // Owner, 2026-11-23: the figures of every KpopCards player (SQL 128), with filters and sort in the URL.
   { id: 'cards-stats', label: 'KpopCards' },
+  // Owner, 2026-11-27: the statistics of the daily games (SQL L57), with the period and the game in the URL.
+  { id: 'dle-stats', label: 'Jeux du jour' },
 ] as const;
 
 export type AdminTabId = (typeof ADMIN_TABS)[number]['id'];

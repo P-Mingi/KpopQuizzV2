@@ -4,6 +4,10 @@
    dark theme follow without a rule of their own. The shared kit (UxButton, Panel, UxField, Segmented) draws its own parts. */
 
 html.ux-v1[data-site="anime"] .anime-adm-tabs { margin: 0 0 20px; overflow-x: auto; }
+/* On a phone five tabs do not fit in one row and the strip would hide the open one: let them wrap onto two rows instead. */
+@media (max-width: 640px) {
+  html.ux-v1[data-site="anime"] .anime-adm-tabs .anime-adm-seg { flex-wrap: wrap; overflow-x: visible; border-radius: 24px; }
+}
 html.ux-v1[data-site="anime"] .anime-adm-counts { margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--ux-ink); }
 html.ux-v1[data-site="anime"] .anime-adm-cols { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
 html.ux-v1[data-site="anime"] .anime-adm-list-box { position: sticky; top: 72px; }
@@ -135,3 +139,30 @@ html.ux-v1[data-site="anime"] .anime-adm-kc-off { opacity: .5; }
   html.ux-v1[data-site="anime"] .anime-adm-series-list { max-height: 320px; }
   html.ux-v1[data-site="anime"] .anime-adm-url-row { flex-wrap: wrap; }
 }
+/* DLE4 (owner, 2026-11-27): the tab "Jeux du jour": filters as links, a card per game, CSS bars. */
+html.ux-v1[data-site="anime"] .anime-adm-dle-filters { display: grid; gap: 8px; margin: 0 0 14px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-filters ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-filters a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--ux-line); border-radius: 999px; background: var(--ux-raised); color: var(--ux-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-filters a[aria-current="true"] { border-color: var(--ux-pink-ink); color: var(--ux-pink-ink); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-filters a:focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; margin: 0 0 18px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-card { min-width: 0; padding: 16px; border: 1px solid var(--ux-line); border-radius: 14px; background: var(--ux-raised); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-h { margin: 0 0 10px; font-size: 18px; font-weight: 700; color: var(--ux-ink); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-h4 { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--ux-muted); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 0; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-stats > div { padding: 8px 10px; border: 1px solid var(--ux-line); border-radius: 10px; background: var(--ux-surface); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-stats dt { font-size: 12px; font-weight: 600; color: var(--ux-muted); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; color: var(--ux-ink); font-variant-numeric: tabular-nums; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bars { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bars li { display: grid; grid-template-columns: 5.5em 1fr 3.5em; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ux-ink); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bar-label { color: var(--ux-muted); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bar-track { display: block; height: 10px; border-radius: 5px; background: var(--ux-surface); overflow: hidden; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bar { display: block; height: 100%; border-radius: 5px; background: var(--ux-pink-ink); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-bar-count { text-align: right; font-weight: 600; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-hints { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ux-ink); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-table th:nth-child(2), html.ux-v1[data-site="anime"] .anime-adm-dle-table td:nth-child(2) { text-align: left; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-table td.anime-adm-dle-detail-cell { position: static; padding: 0; white-space: normal; text-align: left; background: var(--ux-raised); }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail { position: sticky; left: 0; box-sizing: border-box; width: min(560px, calc(100vw - 56px)); padding: 4px 10px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail > summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; color: var(--ux-pink-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail > summary:focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; border-radius: 4px; }
+html.ux-v1[data-site="anime"] .anime-adm-dle-detail-body { padding: 4px 0 12px; }

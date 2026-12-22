@@ -1,11 +1,11 @@
 // Lane DLE2-A: the live numbers of a daily game page (the plays of the day in the meta line, the rank of a win), from L40 (dle_day.players_today, dle_plays.solve_rank). Pure, no I/O.
-// Owner rule (2026-11-25): under 10 players the line and the rank are hidden. A missing number (L40 not applied yet) is hidden too.
+// Owner rule of 2026-11-27: the numbers show from the 1st player (the floor of 10 of 2026-11-25 is gone). A missing number (L40 not applied yet) is hidden, and a shown number is always a real one.
 import { formatCount } from './copy';
 
 import type { DleLocale } from './types';
 
 /** From this many players the count and the rank show. */
-export const LIVE_FLOOR = 10;
+export const LIVE_FLOOR = 1;
 /** The count of the meta line is read again this often while the tab is visible. */
 export const LIVE_REFRESH_MS = 60_000;
 
@@ -37,7 +37,7 @@ export interface LiveCopy {
   readonly nextShort: string;
   /** "Hier : ", before the name of yesterday's answer */
   readonly yesterdayShort: string;
-  /** "Tu es le 3e à trouver Mikasa aujourd’hui" */
+  /** From the rank of the win (solve_rank), the finders before the player: "3 joueurs ont trouvé Mikasa avant toi aujourd’hui". */
   readonly rankLine: (name: string, rank: number) => string;
   /** "sur 1 234 joueurs" */
   readonly outOf: (n: number) => string;
@@ -45,18 +45,26 @@ export interface LiveCopy {
 
 const WORDS: Readonly<Record<DleLocale, LiveCopy>> = {
   en: {
-    playersToday: (n) => `${formatCount(n, 'en')} ${n === 1 ? 'player' : 'players'} today`,
+    playersToday: (n) => `${formatCount(n, 'en')}\u00A0${n === 1 ? 'player' : 'players'} today`,
     nextShort: 'next in',
     yesterdayShort: 'Yesterday: ',
-    rankLine: (name, rank) => `You are the ${ordinal(rank, 'en')} to find ${name} today`,
-    outOf: (n) => `out of ${formatCount(n, 'en')} players`,
+    rankLine: (name, rank) => {
+      const k = rank - 1;
+      if (k <= 0) return `You are the first to find ${name} today`;
+      return k === 1 ? `1\u00A0player found ${name} before you today` : `${formatCount(k, 'en')}\u00A0players found ${name} before you today`;
+    },
+    outOf: (n) => `out\u00A0of\u00A0${formatCount(n, 'en')}\u00A0${n === 1 ? 'player' : 'players'}`,
   },
   fr: {
-    playersToday: (n) => `${formatCount(n, 'fr')} ${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
+    playersToday: (n) => `${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
     nextShort: 'prochain dans',
     yesterdayShort: 'Hier : ',
-    rankLine: (name, rank) => `Tu es le ${ordinal(rank, 'fr')} à trouver ${name} aujourd’hui`,
-    outOf: (n) => `sur ${formatCount(n, 'fr')} joueurs`,
+    rankLine: (name, rank) => {
+      const k = rank - 1;
+      if (k <= 0) return `Tu es le premier à trouver ${name} aujourd’hui`;
+      return k === 1 ? `1\u00A0joueur a trouvé ${name} avant toi aujourd’hui` : `${formatCount(k, 'fr')}\u00A0joueurs ont trouvé ${name} avant toi aujourd’hui`;
+    },
+    outOf: (n) => `sur\u00A0${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'}`,
   },
 };
 
