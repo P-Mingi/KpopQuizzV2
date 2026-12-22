@@ -1,0 +1,26 @@
+{
+  "site": "kpop",
+  "build": true,
+  "quizzesInDb": 1000,
+  "q": {
+    "pages": 1000,
+    "paramsRequests": 1,
+    "pageRequests": 10007
+  },
+  "embed": {
+    "pages": 200,
+    "paramsRequests": 1,
+    "pageRequests": 0
+  },
+  "total": 10009,
+  "byTable": {
+    "quizzes": 1007,
+    "plays": 5000,
+    "songs": 1,
+    "idols": 1,
+    "trivia": 1000,
+    "quiz_comments": 1000,
+    "quiz_reactions": 1000,
+    "quiz_explanations": 1000
+  }
+}

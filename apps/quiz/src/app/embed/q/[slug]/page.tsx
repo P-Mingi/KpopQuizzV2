@@ -8,6 +8,7 @@ import { parseEmbedTheme, embedStyle } from '@/lib/embed/theme';
 import { avgScorePct } from '@/lib/quiz/scoring';
 
 import type { Metadata } from 'next';
+import { SITE_ID } from '@/lib/site/registry';
 
 // W4 - the embeddable quiz widget (docs/WIDGET-EMBED-SPEC.md).
 //
@@ -27,6 +28,10 @@ export const revalidate = 3600;
 const TOP_PRERENDER = 200;
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  // BUILD-DB: the anime and hub builds rewrite every public path to /sites/<site>/ (beforeFiles catch-all of lib/site/routing.ts), so this page is
+  // never reached there, and its scoped reads find no row. Prerendering the kpop top list there only cost database reads: on demand it
+  // renders the same page, so nothing served changes. The kpop build lists what it always listed.
+  if (SITE_ID !== 'kpop') return [];
   try {
     const { createPublicReadClient } = await import('@/lib/supabase/server');
     const supabase = createPublicReadClient();

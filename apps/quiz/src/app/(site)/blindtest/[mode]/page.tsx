@@ -17,6 +17,7 @@ import { demandRobots } from '@/lib/seo/demand-gate';
 
 import type { Metadata } from 'next';
 import type { BlindTestMode } from '@/lib/blind-test-modes';
+import { SITE_ID } from '@/lib/site/registry';
 
 interface ModePageProps {
   params: Promise<{ mode: string }>;
@@ -35,6 +36,9 @@ export const revalidate = 3600;
 // prerendered page, no metadata, a 404 like any unknown mode. Flag off: the list
 // is STATIC_MODES itself and no query runs, exactly as before.
 export async function generateStaticParams(): Promise<Array<{ mode: string }>> {
+  // BUILD-DB: the anime and hub builds rewrite every public path to /sites/<site>/ (beforeFiles catch-all of lib/site/routing.ts), so this page is
+  // never reached there: prerendering it on them only cost database reads, and on demand it renders the same page. kpop lists what it always listed.
+  if (SITE_ID !== 'kpop') return [];
   if (!isUxV12()) return STATIC_MODES.map((m) => ({ mode: m.id }));
   let modes = STATIC_MODES;
   try {
