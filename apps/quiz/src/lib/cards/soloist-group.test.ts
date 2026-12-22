@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({}) })
 
 import { CardFront } from '@/components/cards/card-art';
 import { sectionsOf } from '@/lib/kpopcards/model';
-import { lineThemeProbe, worldFrom } from '@/lib/kpopcards/server';
+import { dbFollowsLineThemes, lineThemeProbe, worldFrom } from '@/lib/kpopcards/server';
 import { buildCatalog, groupLineOf, groupLineRows } from './catalog';
 import { SOLOIST, buildSlim } from './ui-model';
 import { fromPayload } from './ui-catalog';
@@ -132,8 +132,8 @@ describe('the server world: the Soloists pack and the sections', () => {
     const w = worldFrom(after(), TYPES, opts);
     return Object.fromEntries(['idol:momo', 'idol:jennie', 'idol:rose', 'idol:felix', 'idol:iu', 'idol:ghost'].map((id) => [id, w.themeOf.get(id) ?? null]));
   };
-  it('a member of a group with no card is no soloist: out of the Soloists pack at once, in All idols only until the database follows', () => {
-    expect(themes()).toEqual({ 'idol:momo': 'girls', 'idol:jennie': null, 'idol:rose': null, 'idol:felix': null, 'idol:iu': 'solo', 'idol:ghost': 'solo' });
+  it('until the database follows, a member of a group with no card stays in the Soloists pack (the rule of 110), so the draw and cards_open agree', () => {
+    expect(themes()).toEqual({ 'idol:momo': 'girls', 'idol:jennie': 'solo', 'idol:rose': 'solo', 'idol:felix': 'solo', 'idol:iu': 'solo', 'idol:ghost': 'solo' });
   });
   it('once the database follows, such an idol takes the type of its group (none for a group of no type)', () => {
     expect(themes({ lineGroupThemes: true })).toEqual({ 'idol:momo': 'girls', 'idol:jennie': 'girls', 'idol:rose': 'girls', 'idol:felix': null, 'idol:iu': 'solo', 'idol:ghost': 'solo' });
@@ -151,11 +151,21 @@ describe('the server world: the Soloists pack and the sections', () => {
     const byName = Object.fromEntries(secs.map((s) => [s.name, s.ids.filter((i) => i.startsWith('idol:')).sort()]));
     expect(byName).toEqual({ BLACKPINK: ['idol:jennie', 'idol:rose'], SEVENTEEN: ['idol:felix'], TWICE: ['idol:momo'], Soloists: ['idol:ghost', 'idol:iu'] });
   });
-  it('the probe names one idol whose pack depends on the database: a member of a group with no card and a girl or boy type', () => {
-    expect(lineThemeProbe(after(), TYPES)).toMatchObject({ theme: 'girls' });
-    expect(['idol:jennie', 'idol:rose']).toContain(lineThemeProbe(after(), TYPES)!.id);
-    expect(lineThemeProbe(after(), new Map([['group:twice', 'girl']]))).toBeNull();
+  it('the probe names one idol whose pack depends on the database (a member of a group with no card) and the theme of the new rule', () => {
+    const p = lineThemeProbe(after(), TYPES)!;
+    expect(['idol:jennie', 'idol:rose', 'idol:felix']).toContain(p.id);
+    expect(p.theme).toBe(p.id === 'idol:felix' ? null : 'girls');
+    // a group of no type: the probe still asks, and the new rule answers no themed pack
+    expect(lineThemeProbe(after(), new Map([['group:twice', 'girl']]))!.theme).toBeNull();
     expect(lineThemeProbe(before(), TYPES)).toBeNull();
+  });
+  it('the database follows only when it answers the new rule: the old answer solo, another answer or an error keep the rule of 110', () => {
+    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'girls' })).toBe(true);
+    expect(dbFollowsLineThemes({ theme: null }, { error: null, data: null })).toBe(true);
+    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'solo' })).toBe(false);
+    expect(dbFollowsLineThemes({ theme: null }, { error: null, data: 'solo' })).toBe(false);
+    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: { message: 'x' }, data: 'girls' })).toBe(false);
+    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'boys' })).toBe(false);
   });
 });
 

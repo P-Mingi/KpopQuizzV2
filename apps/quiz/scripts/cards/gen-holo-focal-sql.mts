@@ -1,6 +1,6 @@
 // CARDS-C1b: writes the Holo face frame SQL (apply and rollback) from docs/design/cards/data/holo-focal/focal.json. The files go outside git
 // (the owner runs them in the Supabase SQL Editor). No network, no database.
-//   tsx scripts/cards/gen-holo-focal-sql.mts <out dir>     (for example /Users/louis/IT/Dev/projects/KpopQuizzV2/docs/chantier/sql)
+//   tsx scripts/cards/gen-holo-focal-sql.mts <out dir>     (for example docs/chantier/sql of the main checkout)
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

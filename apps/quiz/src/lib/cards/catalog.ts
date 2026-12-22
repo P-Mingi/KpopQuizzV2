@@ -158,7 +158,7 @@ export function groupLineOf(groupId: string | null | undefined, names: ReadonlyM
 export function groupLineRows(active: readonly EntityRow[], inactive: readonly EntityRow[]): EntityRow[] {
   const have = new Set(active.map((e) => e.id));
   const wanted = new Set(active.map((e) => e.group_id).filter((g): g is string => typeof g === 'string' && g !== ''));
-  return inactive.filter((r) => r.kind === 'group' && wanted.has(r.id) && !have.has(r.id) && r.name.trim() !== '');
+  return inactive.filter((r) => r.kind === 'group' && r.age_lock !== true && wanted.has(r.id) && !have.has(r.id) && r.name.trim() !== '');
 }
 
 /** Builds the payload from the table reads (pure, tested without a database). */
