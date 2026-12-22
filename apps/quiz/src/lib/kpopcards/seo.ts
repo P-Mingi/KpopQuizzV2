@@ -111,10 +111,12 @@ export function cardsStats(cat: UiCatalog | null): CardsStats | null {
   if (!cat || cat.cards.length === 0) return null;
   const idols = new Set<string>();
   const groups = new Set<string>();
+  // CARDS-C1a: a group that only names its idols has no card: it is not counted, so the published count stays the one of before that lot.
+  const nameOnly = new Set(cat.entities.filter((e) => e.nameOnly).map((e) => e.name));
   for (const c of cat.cards) {
     if (c.kind === 'idol') idols.add(c.entity);
     if (c.kind === 'group') groups.add(c.name);
-    else if (c.kind === 'idol' && c.group) groups.add(c.group);
+    else if (c.kind === 'idol' && c.group && !nameOnly.has(c.group)) groups.add(c.group);
   }
   const cards = cat.cards.length;
   return {

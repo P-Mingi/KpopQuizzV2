@@ -42,6 +42,8 @@ export interface UiEntity {
   id: string;
   kind: CatalogCard['kind'];
   name: string;
+  /** CARDS-C1a: a group that only names its idols (no card). */
+  nameOnly?: true;
   /** Group name for an idol. */
   group: string | null;
   debutYear: number | null;

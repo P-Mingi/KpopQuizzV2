@@ -153,12 +153,16 @@ export function groupLineOf(groupId: string | null | undefined, names: ReadonlyM
 
 /**
  * The rows that only NAME a group: the inactive group rows (no card in packs) that an active entity points to by group_id. They are listed as
- * entities without a card, never as a card source (buildCatalog keeps cards of active entities only), and they are never age-locked.
+ * entities without a card, never as a card source (buildCatalog keeps cards of active entities only), and they are never age-locked. A row whose name
+ * is the name of an active group is skipped (kq-guardian): the pools of the daily pack, My group, the missions and the Full Art pick find a group by its
+ * NAME (model.ts groupIdOf), so such an idol would join the pool of the other group; it keeps the line "Soloist", as before this lot.
  */
 export function groupLineRows(active: readonly EntityRow[], inactive: readonly EntityRow[]): EntityRow[] {
   const have = new Set(active.map((e) => e.id));
   const wanted = new Set(active.map((e) => e.group_id).filter((g): g is string => typeof g === 'string' && g !== ''));
-  return inactive.filter((r) => r.kind === 'group' && r.age_lock !== true && wanted.has(r.id) && !have.has(r.id) && r.name.trim() !== '');
+  const key = (s: string) => s.trim().toLowerCase();
+  const activeNames = new Set(active.filter((e) => e.kind === 'group').map((e) => key(e.name)));
+  return inactive.filter((r) => r.kind === 'group' && r.age_lock !== true && wanted.has(r.id) && !have.has(r.id) && r.name.trim() !== '' && !activeNames.has(key(r.name)));
 }
 
 /** Builds the payload from the table reads (pure, tested without a database). */
@@ -180,7 +184,7 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
   });
   // CARDS-C1a: a group that only names its idols is an entity with no card (no pocket, no pack); it keeps the section of its idols under their real group.
   for (const r of lines) {
-    outEntities.push({ id: r.id, kind: 'group', name: r.name, groupId: null, group: null, debutYear: r.debut_year, sortKey: r.sort_key, lockReasons: {}, ...(typeof r.end_year === 'number' ? { endYear: r.end_year } : {}) });
+    outEntities.push({ id: r.id, kind: 'group', name: r.name, groupId: null, group: null, debutYear: r.debut_year, sortKey: r.sort_key, lockReasons: {}, nameOnly: true, ...(typeof r.end_year === 'number' ? { endYear: r.end_year } : {}) });
   }
   const outCards: CatalogCard[] = [];
   // Lot 2: the other half of a pair is the card of the same subject, edition and the other part.

@@ -8,6 +8,7 @@ vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({}) })
 
 import { CardFront } from '@/components/cards/card-art';
 import { sectionsOf } from '@/lib/kpopcards/model';
+import { cardsStats } from '@/lib/kpopcards/seo';
 import { worldFrom } from '@/lib/kpopcards/server';
 import { buildCatalog, groupLineOf, groupLineRows } from './catalog';
 import { SOLOIST, buildSlim } from './ui-model';
@@ -157,5 +158,23 @@ describe('an age-locked group keeps the rule of today', () => {
   it('its members stay in the Soloists pack (the age rule is not touched here)', () => {
     const p = buildCatalog(CARDS, ACTIVE, [], NOW, undefined, new Set(['group:twice']), null, [], undefined, groupLineRows(ACTIVE, INACTIVE));
     expect(worldFrom(p, TYPES).themeOf.get('idol:momo')).toBe('solo');
+  });
+});
+
+describe('kq-guardian: no group line may be taken for another group, and no published count moves', () => {
+  it('an inactive group row named like an active group is skipped: its idols keep "Soloist" and join no pool by name', () => {
+    const twin = [...INACTIVE, ent('group:twice2', 'group', ' twice ')];
+    const act = [...ACTIVE, ent('idol:sana', 'idol', 'Sana', 'group:twice2')];
+    expect(groupLineRows(act, twin).map((r) => r.id).sort()).toEqual(['group:blackpink', 'group:seventeen']);
+    const p = buildCatalog([...CARDS, card('idol:sana')], act, [], NOW, undefined, new Set(), null, [], undefined, groupLineRows(act, twin));
+    expect(p.cards.find((c) => c.entity === 'idol:sana')?.group).toBeNull();
+    expect(p.entities.filter((e) => e.kind === 'group' && e.name.trim().toLowerCase() === 'twice').map((e) => e.id)).toEqual(['group:twice']);
+  });
+  it('the line rows are marked nameOnly in the payload and in the UI catalog', () => {
+    expect(after().entities.filter((e) => e.nameOnly).map((e) => e.id).sort()).toEqual(['group:blackpink', 'group:seventeen']);
+    expect(fromPayload(after()).entities.filter((e) => e.nameOnly).map((e) => e.id).sort()).toEqual(['group:blackpink', 'group:seventeen']);
+  });
+  it('the counts of /kpopcards (text, meta, JSON-LD) are the same with and without the group lines', () => {
+    expect(cardsStats(fromPayload(after()))).toEqual(cardsStats(fromPayload(before())));
   });
 });
