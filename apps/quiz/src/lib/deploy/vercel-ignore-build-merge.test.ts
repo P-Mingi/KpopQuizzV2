@@ -1,4 +1,4 @@
-// Merge commits of main carry no PR title, so no [deploy: ...] tag (#280 and #281, 2026-12-22: three simultaneous builds).
+// Merge commits of main carry no PR title, so no [deploy: kpop|anime|hub|none] tag (#280 and #281, 2026-12-22: three simultaneous builds).
 // The script keeps the file rules for them and says so in the log. Same throwaway repository setup as vercel-ignore-build.test.ts.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ const at = (project: string, message: string, prev: string, head: string): { cod
   return { code: r.status ?? -1, out: r.stdout };
 };
 const PROJECTS = ['kpopquiz', 'otakuquiz', 'fandomverse'];
-const NOTE = /merge commit without a usable \[deploy: \.\.\.\] tag/;
+const NOTE = /merge commit without a usable \[deploy: kpop\|anime\|hub\|none\] tag/;
 
 describe('merge commit of main without a tag', () => {
   it('keeps the file rules (code changed: all three build) and says why in the log', () => {

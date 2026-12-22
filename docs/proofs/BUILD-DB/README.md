@@ -2,7 +2,7 @@
 
 Context: about 167 5xx on 2026-12-22 (19:22 to 19:24 UTC) while three Vercel builds ran at once. The prerender of every build reads the production database.
 
-## 1. What each build prerenders (read from the code and from docs/o1/evidence/DUMMY/.../build-*.log)
+## 1. What each build prerenders (read from the code and from docs/o1/evidence/DUMMY/<run>/build-*.log)
 
 The three builds (kpop, anime, hub) compile the same app tree: the route tables of the three offline build logs are identical (70 static, 9 SSG routes, 163 static pages each). SITE_ID only changes the rewrites. On anime and hub every public path (all but /_next, /api, /auth, files) is rewritten to /sites/<site>/ (beforeFiles catch-all, lib/site/routing.ts), so the kpop pages of app/(site) and app/embed are never reached there.
 
