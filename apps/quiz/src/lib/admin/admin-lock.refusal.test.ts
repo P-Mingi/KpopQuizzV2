@@ -92,7 +92,7 @@ async function expectAdminNotFound(res: Response, label: string): Promise<void> 
 
 describe('admin pages: notFound() (or the MFA page for an admin it serves), before any read, and no title from generateMetadata', () => {
   it('covers every page of both admin trees', () => {
-    expect(PAGES.length).toBe(38); // 37 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests)
+    expect(PAGES.length).toBe(39); // 37 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests) + /admin/social (SOCIAL-1 S1b)
   });
 
   for (const [name, auth, enrol] of REFUSED) {

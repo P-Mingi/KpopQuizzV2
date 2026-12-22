@@ -72,10 +72,10 @@ function pageGuarded(f: string, seen: Set<string> = new Set()): boolean {
 }
 
 describe('every admin page calls requireAdmin', () => {
-  it('finds the 22 kpop pages and the anime ones of ADMIN-0, the 7 of the INSTA-1 panel (2026-12-09, /admin/insta), plus the two MFA pages on each build', () => {
+  it('finds the 22 kpop pages and the anime ones of ADMIN-0, the 7 of the INSTA-1 panel (2026-12-09, /admin/insta), /admin/social (SOCIAL-1, 2026-12-22), plus the two MFA pages on each build', () => {
     const kpop = adminPages.filter((f) => f.startsWith(KPOP_ADMIN) && !isMfa(f));
     const anime = adminPages.filter((f) => f.startsWith(ANIME_ADMIN) && !isMfa(f));
-    expect(kpop.length).toBe(30); // 29 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests)
+    expect(kpop.length).toBe(31); // 29 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests) + /admin/social (SOCIAL-1 S1b)
     expect(anime.length).toBe(4);
     expect(adminPages.filter(isMfa).sort()).toEqual([
       `${KPOP_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${KPOP_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
