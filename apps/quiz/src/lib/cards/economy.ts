@@ -136,12 +136,12 @@ export function walletView(i: { shards: number; shardsKept: number; adsEnabled: 
   if (kept > 0) rows.push({ kind: 'kept', title: `Kept shards ${kept}`, text: ': open packs only. They come from ads and from recycling cards that stay with you.' });
   const craft = RARITIES.filter((r) => CRAFT_COST[r] !== undefined).map((r) => `${RARITY_LABEL[r]} ${CRAFT_COST[r]}`).join(', ');
   const message = total === 0
-    ? (i.adsEnabled ? 'Recycle extras, finish missions or watch an ad to get shards.' : 'Recycle extras or finish missions to get shards.')
-    : free === 0 ? 'Your kept shards open packs. Recycle extras or finish missions to get free shards.' : null;
+    ? (i.adsEnabled ? 'Recycle duplicates, finish missions or watch an ad to get shards.' : 'Recycle duplicates or finish missions to get shards.')
+    : free === 0 ? 'Your kept shards open packs. Recycle duplicates or finish missions to get free shards.' : null;
   return {
     total, free, kept, rows, message,
     comes: [
-      { a: 'Recycle extra copies', b: '' },
+      { a: 'Recycle duplicates', b: '' },
       { a: 'Missions and the week', b: '' },
       ...(i.adsEnabled ? [{ a: 'Ads', b: ` (${AD_SHARDS} each, up to ${i.adsCap} a day)` }] : []),
     ],

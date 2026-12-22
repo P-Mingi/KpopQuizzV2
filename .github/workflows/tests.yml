@@ -6,8 +6,8 @@ name: Tests
 # it.
 #
 # WHAT THIS COVERS, in numbers, so a green is not over-read:
-#   unit: 51 vitest tests (pure: they mock fetch, no DB, no secrets) - runs on every
-#         push and every PR.
+#   unit: the whole vitest suite (pure: it mocks fetch, no hosted DB, no secrets) - runs on
+#         every push and every PR, in four shards (job unit-shard) summed up by the job "unit".
 #   e2e:  26 Playwright tests (+ 8 skipped: the desktop-only discovery/wizard specs
 #         skip on the mobile project), built and started against the app on :3021
 #         with the anon Supabase key (same posture as seo-gates.yml: no service-role
@@ -22,13 +22,23 @@ on:
 jobs:
   # Pure unit tests: no server, no database, no secrets - so this gates every push
   # and stays fast.
-  unit:
+  # Four shards (lot G2, owner brief of 2026-12-14): the whole suite outgrew one runner. #273 was cancelled at the 25 min limit
+  # (pull_request) while #272 needed 19 min, so every test file now runs in one of four parallel jobs (vitest --shard, by file;
+  # the light and heavy projects of vitest.config.ts keep their worker caps inside each shard). No test is left out: the four
+  # shards together run every file once. The limit stays at 25 min per shard (the brief caps it at 30).
+  unit-shard:
+    name: unit shard ${{ matrix.shard }} of 4
     runs-on: ubuntu-latest
     # 15 (owner, 2026-11-17): the suite takes 5 to 10 minutes on a runner (the PGlite files of KpopCards); at 10 a slow runner cancelled a
     # green run of #234 with 610 of 616 files done.
     # 25 (CI-HOOKS-1, owner 2026-12-09): the unit job of #260 was cancelled at 15 min 17 s and the pull_request run of #261 at 15 min 16 s
     # while the suite passes (12,670 and 12,787 tests locally; the push run of #261 passed in 13 min 13 s).
     timeout-minutes: 25
+    strategy:
+      # Every shard runs to its end, so one red run shows every failing file at once.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -42,9 +52,25 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: test:unit
+      - name: test:unit (shard ${{ matrix.shard }} of 4)
         working-directory: apps/quiz
-        run: pnpm run test:unit
+        run: pnpm run test:unit --shard=${{ matrix.shard }}/4
+
+  # The check named "unit", as before the shards: green only when all four shards are green. It runs even when a shard
+  # fails or is cancelled (if: always()), so a red or cancelled shard can never leave "unit" skipped, which GitHub would
+  # count as passed for a required check.
+  unit:
+    needs: unit-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All four unit shards passed
+        env:
+          RESULT: ${{ needs.unit-shard.result }}
+        run: |
+          echo "unit shards: $RESULT"
+          [ "$RESULT" = "success" ]
 
   # e2e: builds and boots the app, so it needs the Supabase env and a browser. Runs
   # on main / preview/** / PRs only (a full build + start is too heavy for every

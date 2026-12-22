@@ -3086,6 +3086,9 @@ a.game-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px
 @media (max-width: 680px) { .auth-panel { padding: 30px 26px 34px; } }
 .auth-h { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; color: var(--txt1); margin-bottom: 5px; }
 .auth-sub { font-size: 14px; line-height: 1.5; color: var(--txt2); margin-bottom: 24px; }
+/* UX-1 Glossary (prototype D): "The same free account on KpopQuiz and KpopCards.", 12 px under the lead, 16 px over the buttons */
+.auth-same { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--ux-ink, #1F1B17); background: var(--ux-surface, #F1EFEA); border-radius: 10px; padding: 10px 12px; margin: -12px 0 16px; }
+.auth-same .ux-ico { width: 16px; height: 16px; margin-top: 1px; flex: none; stroke-width: 2; color: var(--ux-pink-ink, #C43565); }
 
 .auth-btn {
   width: 100%;
@@ -5173,7 +5176,13 @@ blockquote.ped-body { border-left: 2.5px solid var(--verse-accent); padding-left
 .cf-answer.correct { border-color: var(--correct-border); background: var(--correct-bg); }
 .cf-radio { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #fff; padding: 0; transition: border-color 150ms ease, background 150ms ease; }
 .cf-answer.correct .cf-radio { background: var(--correct); border-color: var(--correct); }
-.cf-answer-input { flex: 1; min-width: 0; border: none; background: none; color: var(--txt1); font-size: 14px; padding: 8px 6px; }
+/* UX-1 Q11 (MO8): 16 px, so Safari iOS does not zoom the page when an answer field takes the focus. */
+.cf-answer-input { flex: 1; min-width: 0; border: none; background: none; color: var(--txt1); font-size: 16px; padding: 8px 6px; }
+
+/* UX-1 Q11: the /search field is type=search; the form draws its own 40 px clear button, so the native one stays hidden. */
+.kq-search-form input::-webkit-search-cancel-button, .kq-search-form input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+/* UX-1 A6 (prototype D, WCAG 2.4.7): the /search field shows a 2 px pink outline, 2 px out, while it has the focus. */
+.kq-search-form:focus-within { outline: 2px solid var(--ux-pink-fill, #D13A6E); outline-offset: 2px; }
 
 /* Owner / admin affordances on the quiz page. Subtle row, never the focal point. */
 .quiz-owner-actions { margin: 18px 0 4px; }

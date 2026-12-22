@@ -65,7 +65,8 @@ export type SideAdQuizNo = (typeof SIDE_AD_QUIZ_NOS)[number];
 export type GameType = 'quiz' | 'blindtest';
 
 /** Where the claim block was rendered. Small enum on purpose. */
-export type ClaimSurface = 'quiz-result' | 'battle-result' | 'game-result' | 'stats';
+/** UX-1 T9: 'passport' is the guest passport's "On this device" card on /me. */
+export type ClaimSurface = 'quiz-result' | 'battle-result' | 'game-result' | 'stats' | 'passport';
 
 /** Why a claim did not move any rows. Fixed codes, never free text. */
 export type ClaimRefusal = 'no_browser_id' | 'anon_id_mismatch' | 'nothing_to_claim' | 'sign_in_required' | 'error';
@@ -84,7 +85,7 @@ export type CrossPromoTarget =
 const CROSS_TARGETS: readonly string[] = ['quiz', 'group-quiz', 'quizzes', 'blindtest', 'daily', 'create', 'login-debate', 'verse'];
 const CROSS_FROM: readonly string[] = ['quiz', 'blindtest', 'community', 'verse'];
 const CLAIM_STEPS: readonly string[] = ['shown', 'started', 'completed', 'refused'];
-const CLAIM_SURFACES: readonly string[] = ['quiz-result', 'battle-result', 'game-result', 'stats'];
+const CLAIM_SURFACES: readonly string[] = ['quiz-result', 'battle-result', 'game-result', 'stats', 'passport'];
 const CLAIM_REASONS: readonly string[] = ['no_browser_id', 'anon_id_mismatch', 'nothing_to_claim', 'sign_in_required', 'error'];
 
 type Props = Record<string, string | number | boolean>;

@@ -84,7 +84,7 @@
   },
   {
    "value": "31",
-   "label": "blindtests played"
+   "label": "blind tests played"
   }
  ],
  "war": {
@@ -155,7 +155,7 @@
    },
    {
     "kind": "blindtest",
-    "title": "Blindtest",
+    "title": "Blind test",
     "href": null,
     "groupSlug": null,
     "score": 8,

@@ -11,7 +11,7 @@ const POPULAR_GROUPS = [
   { name: 'SEVENTEEN', slug: 'seventeen' },
   { name: 'TWICE', slug: 'twice' },
   { name: 'NewJeans', slug: 'newjeans' },
-  { name: '(G)I-DLE', slug: 'g-i-dle' },
+  { name: 'i-dle', slug: 'g-i-dle' },
 ];
 
 export default function NotFound(): React.ReactElement {

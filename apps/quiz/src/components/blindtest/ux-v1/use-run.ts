@@ -89,6 +89,15 @@ export interface RunApi {
   playClip: (url: string) => void;
   stopClip: () => void;
   clearError: () => void;
+  /** UX-1 T8: "Play without a timer" is on for the next free run (free runs only: the daily and a friend's challenge
+   *  keep their 10 s, their scores are compared). */
+  untimed: boolean;
+  setUntimed: (on: boolean) => void;
+  /** UX-1 T8: this run has no clip timer: the orb shows a clock, nothing times out. */
+  timerOff: boolean;
+  /** UX-1 T8: the 3 s auto-next stands still ("Paused. Press Next when you are ready."); the next song resets it. */
+  paused: boolean;
+  pause: () => void;
 }
 
 const DAILY_PICK: BtPick = { playlist: 'daily', label: 'Blindtest of the day' };
@@ -151,6 +160,14 @@ export function useBlindtestRun(opts: {
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [daily, setDaily] = useState<DailyOutcome>({ rank: null, total: null, xp: null, signedIn: null });
+  // UX-1 T8: the choice (a ref too, so a start in the same tap reads it), the run's own state, the auto-next pause
+  const [untimed, setUntimedState] = useState(false);
+  const untimedRef = useRef(false);
+  const [timerOff, setTimerOff] = useState(false);
+  const timerOffRef = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const setUntimed = useCallback((on: boolean) => { untimedRef.current = on; setUntimedState(on); }, []);
+  const pause = useCallback(() => setPaused(true), []);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const blockedRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -231,6 +248,7 @@ export function useBlindtestRun(opts: {
     setSelected(null);
     setBlocked(false);
     setTimeLeft(TIMER_S);
+    setPaused(false);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
     loadAndPlay(q.preview_url);
     if (audioRef.current) audioRef.current.muted = mutedRef.current;
@@ -248,8 +266,9 @@ export function useBlindtestRun(opts: {
     startRef.current = Date.now();
     stopTimer();
     const run = runRef.current;
-    const handle = setInterval(() => {
-      if (runRef.current !== run) { clearInterval(handle); return; }
+    // UX-1 T8: a run without a timer never times out (the clip still plays, the answer time is still kept)
+    const handle: ReturnType<typeof setInterval> | null = timerOffRef.current ? null : setInterval(() => {
+      if (runRef.current !== run) { if (handle) clearInterval(handle); return; }
       const { left, done } = countdown(Date.now() - startRef.current, TIMER_S);
       if (done) {
         stopTimer();
@@ -289,6 +308,9 @@ export function useBlindtestRun(opts: {
     setAnswers([]);
     submittedRef.current = false;
     setDaily({ rank: null, total: null, xp: null, signedIn: null });
+    const off = m === 'free' && untimedRef.current;
+    timerOffRef.current = off;
+    setTimerOff(off);
     analytics.gameStart({ game: 'blindtest', ...btRunAnalytics(m, p.playlist, Boolean(p.group)), from: readFrom() });
     setPhase('playing');
     playQuestion(qs[0]!, qs[1]?.preview_url);
@@ -381,13 +403,13 @@ export function useBlindtestRun(opts: {
     playQuestion(questions[n]!, questions[n + 1]?.preview_url);
   }, [finish, index, phase, playQuestion, questions]);
 
-  // Auto-next from the reveal (the live game auto-advances too).
+  // Auto-next from the reveal (the live game auto-advances too); UX-1 T8: not while paused.
   useEffect(() => {
-    if (phase !== 'reveal') return;
+    if (phase !== 'reveal' || paused) return;
     const run = runRef.current;
     const t = setTimeout(() => { if (runRef.current === run) next(); }, AUTO_NEXT_MS);
     return () => clearTimeout(t);
-  }, [phase, next]);
+  }, [phase, next, paused]);
 
   const pickAnswer = useCallback((i: number) => {
     if (answeredRef.current || phase !== 'playing') return;
@@ -492,5 +514,6 @@ export function useBlindtestRun(opts: {
   return {
     phase, mode, pick, count, questions, index, answers, selected, timeLeft, isPlaying, blocked, muted, error, summary, daily,
     startFree, startDaily, prepareDaily, prepareChallenge, startChallenge, pickAnswer, next, quit, replay, toggleMute, resume, playClip, stopClip, clearError,
+    untimed, setUntimed, timerOff, paused, pause,
   };
 }

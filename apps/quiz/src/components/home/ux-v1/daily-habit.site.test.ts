@@ -10,7 +10,7 @@ vi.mock('./islands', () => ({ QotdNote: () => null, QotdStatus: () => null }));
 import { HomeHeader } from './home-header';
 import { QotdRow } from './qotd-row';
 
-const QOTD = { id: 'q1', slug: 'the-quiz', title: 'The quiz', quizType: 'multiple_choice', difficulty: 'easy', questionCount: 10, averagePct: null, time: null, featuredDate: '2026-11-09', servedDate: '2026-11-09' };
+const QOTD = { id: 'q1', slug: 'the-quiz', title: 'The quiz', quizType: 'multiple_choice', difficulty: 'easy', questionCount: 10, averagePct: null, time: null, featuredDate: '2026-11-09', servedDate: '2026-11-09', coverUrl: null, groupSlug: null, groupName: null };
 
 describe('home daily CTA', () => {
   it('the card has one Play link, with from=home, and no nested link', () => {

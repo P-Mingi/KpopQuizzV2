@@ -60,7 +60,7 @@ function TodayPanel({ today, qotd }: Pick<AroundData, 'today' | 'qotd'>): React.
             <Tile icon="music" />
             <span className="p9-hn-b">
               <Link href="/blindtest?daily=true" className="p9-hn-t">{`Name that ${GENRE} ${SITE.vocabulary.song}`}</Link>
-              <span className="p9-tm">Blindtest of the day</span>
+              <span className="p9-tm">Blind test of the day</span>
             </span>
           </div>
         ) : null}

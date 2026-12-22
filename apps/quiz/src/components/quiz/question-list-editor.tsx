@@ -181,6 +181,9 @@ function QuestionEditor({ quizType, q, onPatch, index, imageMode }: {
             <input
               key={ci}
               className="cf-answer-input qle-clue"
+              autoCorrect="off"
+              autoCapitalize="words"
+              spellCheck={false}
               value={q.clues?.[ci] ?? ''}
               onChange={(e) => {
                 const clues = [...(q.clues ?? ['', '', ''])];
@@ -213,6 +216,9 @@ function QuestionEditor({ quizType, q, onPatch, index, imageMode }: {
               />
               <input
                 className="cf-answer-input"
+                autoCorrect="off"
+                autoCapitalize="words"
+                spellCheck={false}
                 value={opt.label}
                 onChange={(e) => {
                   const opts = [...(q.options as IntruderOption[])];
@@ -239,6 +245,9 @@ function QuestionEditor({ quizType, q, onPatch, index, imageMode }: {
                 </button>
                 <input
                   className="cf-answer-input"
+                  autoCorrect="off"
+                  autoCapitalize="words"
+                  spellCheck={false}
                   value={a}
                   onChange={(e) => {
                     const opts = [...(q.options as string[])];

@@ -174,7 +174,8 @@ describe('display helpers', () => {
     expect(aboutMinutes(8, true, 15)).toBe('About 2 min');
     expect(aboutMinutes(10, true, 10)).toBe('About 2 min');
     expect(aboutMinutes(3, false, 0)).toBe('About 1 min');
-    expect(stampWords({ kr: '올킬!', en: 'PERFECT!' })).toEqual({ kr: '올킬!', en: 'PERFECT' });
+    // UX-1 Q10: the stamp keeps the tier's words and its "!", in normal case
+    expect(stampWords({ kr: '올킬!', en: 'Perfect!' })).toEqual({ kr: '올킬!', en: 'Perfect!' });
     expect(cardAverage({ quiz_type: 'multiple_choice', play_count: 100, total_score_sum: 400, total_completions: 100, question_count: 8 })).toBe(50);
     expect(cardAverage({ quiz_type: 'multiple_choice', play_count: 5, total_score_sum: 20, total_completions: 5, question_count: 8 })).toBeNull();
     expect(cardAverage({ quiz_type: 'guess_from_clues', play_count: 100, total_score_sum: 400, total_completions: 100, question_count: 8 })).toBeNull();

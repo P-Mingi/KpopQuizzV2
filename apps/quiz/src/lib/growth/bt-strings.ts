@@ -60,6 +60,9 @@ export interface BtStrings {
   nextIn: (last: boolean, seconds: number) => string;
   seeResults: string;
   next: string;
+  /** UX-1 T8: the 44 px "Pause" left of Next after an answer, and the line once paused (nothing leaves by itself). */
+  pause: string;
+  paused: (last: boolean) => string;
   speed: (bonus: number) => string;
   /** Live region after each answer. */
   announce: (kind: 'correct' | 'timeout' | 'missed', points: number, song: { title: string; artist: string } | null) => string;
@@ -156,6 +159,8 @@ export const BT_STRINGS_EN: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Results' : 'Next song'} in ${seconds} seconds`,
   seeResults: 'See results',
   next: 'Next',
+  pause: 'Pause',
+  paused: (last) => `Paused. Press ${last ? 'See results' : 'Next'} when you are ready.`,
   speed: (bonus) => `speed +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Correct, plus ${points} points.` : kind === 'timeout' ? 'Time is up.' : 'Missed.';
@@ -227,6 +232,8 @@ export const BT_STRINGS_FR: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Résultats' : 'Chanson suivante'} dans ${seconds} ${seconds === 1 ? 'seconde' : 'secondes'}`,
   seeResults: 'Voir les résultats',
   next: 'Suivant',
+  pause: 'Pause',
+  paused: (last) => `En pause. Touche ${last ? 'Voir les résultats' : 'Suivant'} quand tu veux.`,
   speed: (bonus) => `vitesse +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Bonne réponse, plus ${points} points.` : kind === 'timeout' ? 'Temps écoulé.' : 'Raté.';
@@ -298,6 +305,8 @@ export const BT_STRINGS_ES: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Resultados' : 'Siguiente canción'} en ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`,
   seeResults: 'Ver resultados',
   next: 'Siguiente',
+  pause: 'Pausa',
+  paused: (last) => `En pausa. Pulsa ${last ? 'Ver resultados' : 'Siguiente'} cuando quieras.`,
   speed: (bonus) => `velocidad +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Correcto, más ${points} puntos.` : kind === 'timeout' ? 'Se acabó el tiempo.' : 'Fallaste.';
@@ -369,6 +378,8 @@ export const BT_STRINGS_ID: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Hasil' : 'Lagu berikutnya'} dalam ${seconds} detik`,
   seeResults: 'Lihat hasil',
   next: 'Lanjut',
+  pause: 'Jeda',
+  paused: (last) => `Dijeda. Tekan ${last ? 'Lihat hasil' : 'Lanjut'} kalau sudah siap.`,
   speed: (bonus) => `kecepatan +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Benar, tambah ${points} poin.` : kind === 'timeout' ? 'Waktu habis.' : 'Salah.';

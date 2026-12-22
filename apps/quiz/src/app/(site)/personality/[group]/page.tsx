@@ -7,6 +7,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { WaysTile, WaysTiles } from '@/components/ux-v1/ways-tile';
 import { getAllGroups } from '@/lib/db/queries/groups';
+import { nameAllPageExists } from '@/lib/name-all/server';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { metaDescription } from '@/lib/personality/page-copy';
 import { getWmaPage, SITE } from '@/lib/personality/server';
@@ -74,7 +75,7 @@ export default async function WhichMemberPage({ params }: Props): Promise<React.
   const { group, view, blindtestSongs, roster, common, trivia } = page;
   const hub = `/${group.slug}-quiz`;
   // The cross-links below the quiz: settled reads, so a blip drops a link, never the page.
-  const [wma, groups] = await Promise.all([getWmaGroupSlugs(), settle(() => getAllGroups(), null)]);
+  const [wma, groups, nameAll] = await Promise.all([getWmaGroupSlugs(), settle(() => getAllGroups(), null), nameAllPageExists(group.slug)]);
   const names = new Map((groups.value ?? []).map((g) => [g.slug, g.name] as const));
 
   // "Also on <group>": real doors only, and the grid only with two of them.
@@ -124,7 +125,7 @@ export default async function WhichMemberPage({ params }: Props): Promise<React.
       <div className="ux-pers-body">
         <PersonalityQuiz view={view} also={also} />
       </div>
-      <WmaAbout group={group} view={view} wmaSlugs={wma} names={names} roster={roster} common={common} blindtestSongs={blindtestSongs} trivia={trivia} />
+      <WmaAbout group={group} view={view} wmaSlugs={wma} names={names} roster={roster} common={common} blindtestSongs={blindtestSongs} trivia={trivia} nameAll={nameAll} />
     </UxPage>
   );
 }

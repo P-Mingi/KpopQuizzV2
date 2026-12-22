@@ -167,7 +167,7 @@ export function subscribeLive(
 /** What a person reads when a call is refused. */
 export function liveErrorText(error: LiveErrorCode): string {
   switch (error) {
-    case 'not_live': return 'Live blindtest is not open yet.';
+    case 'not_live': return 'Live blind test is not open yet.';
     case 'not_found':
     case 'bad_code': return 'No room with this code. Check the big screen.';
     case 'gone': return 'This room is closed.';

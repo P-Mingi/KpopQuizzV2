@@ -194,6 +194,10 @@ New kpop routes in the run, all covered by today's prefixes (`/auth/`, `/api/`, 
 needs no kpop change: `/auth/passport/out`, `/auth/arrive`, `/auth/authorize`, `/auth/land`, `/api/passport/redeem`,
 `/api/passport/revalidate`, `/api/n/me`, `/api/n/b`, `/admin/network`. kpop keeps `/auth/callback`; there is no
 `/auth/confirm` on kpop. No other kpop route may be added inside the run (5.3).
+Exception asked by the owner (UX-2 home specification, validated 2026-12-14, docs/ux-review/2026-12-14/home/FINAL-accueil.html):
+`GET /api/home/group-corner?slug=` (kpop build only, 404 elsewhere; public and the same for everyone; `s-maxage=3600,
+stale-while-revalidate=86400`; 404 for an unknown group, a category or a group under 3 published quizzes). Covered by `/api/`,
+named in `route-allowlist.ts` so it cannot be dropped.
 
 ### anime (otakuquiz.org)
 

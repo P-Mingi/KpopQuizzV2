@@ -159,7 +159,7 @@ export function personalStats(s: { quizzesPlayed: number; averagePct: number | n
   if (s.averagePct !== null) out.push({ value: `${s.averagePct}%`, label: 'average score' });
   out.push({ value: streakLabel(s.streak), label: words ? words.streak : 'streak' });
   out.push({ value: countLabel(s.quizzesMade), label: words ? words.made : 'quizzes made' });
-  if (SITE.features.blindTest) out.push({ value: countLabel(s.blindtestsPlayed), label: 'blindtests played' });
+  if (SITE.features.blindTest) out.push({ value: countLabel(s.blindtestsPlayed), label: 'blind tests played' });
   return out;
 }
 

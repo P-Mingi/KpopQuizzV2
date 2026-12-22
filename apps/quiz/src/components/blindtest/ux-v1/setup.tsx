@@ -111,6 +111,10 @@ export function BtSetup(): React.ReactElement | null {
           ))}
         </div>
         <UxButton size="lg" icon="play" onClick={hub.startSelected} aria-busy={loading || undefined}>Start</UxButton>
+        {/* UX-1 T8 (prototype A, quiz model intro-islands.tsx): the next free run without the 10 s clip timer */}
+        <button type="button" className="p6-tlink" aria-pressed={hub.run.untimed} onClick={() => hub.run.setUntimed(!hub.run.untimed)}>
+          <Icon name="clock" size="sm" />{hub.run.untimed ? 'Use the timer' : 'Play without a timer'}
+        </button>
         {me && me.best !== null ? (
           <span className="p6-btbest">Your best <b className="ux-num">{me.best}/10</b>{me.rankTitle ? ` · ${me.rankTitle.charAt(0).toUpperCase()}${me.rankTitle.slice(1)}` : ''}</span>
         ) : null}

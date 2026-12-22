@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { idolSlug, albumSlug } from '@/lib/verse/slug';
+import { groupSlugsForQuery, withAliasRows } from '@/lib/groups/renamed';
 
 import type { NextRequest } from 'next/server';
 
@@ -23,11 +24,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const db = createPublicReadClient();
   const like = `%${q}%`;
 
-  const [{ data: groups }, { data: idols }, { data: albums }] = await Promise.all([
+  // KQ-FIX-1 P3: a former spelling of a renamed group ("gidle", "(G)I-DLE") still finds it (lib/groups/renamed.ts).
+  const aliasSlugs = groupSlugsForQuery(q);
+  const [{ data: byName }, { data: idols }, { data: albums }, { data: byAlias }] = await Promise.all([
     db.from('groups').select('name, slug').ilike('name', like).limit(4),
     db.from('idols').select('name, photo_url, groups(name, slug)').eq('active', true).ilike('name', like).limit(6),
     db.from('albums').select('title, groups(name, slug)').ilike('title', like).limit(4),
+    aliasSlugs.length > 0 ? db.from('groups').select('name, slug').in('slug', aliasSlugs).limit(4) : Promise.resolve({ data: [] as { name: string; slug: string }[] }),
   ]);
+  const groups = withAliasRows(byAlias, byName, 4);
 
   const gslug = (g: unknown): { name: string; slug: string } | null => {
     const v = Array.isArray(g) ? g[0] : g;

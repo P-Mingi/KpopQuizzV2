@@ -5,6 +5,8 @@ import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { getLevelInfo } from '@/lib/constants';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { forSite } from '@/lib/site/scope';
+import { findGroups } from '@/lib/search/group-match';
+import { getSearchGroups } from '@/lib/search/group-search';
 
 import type { NextRequest } from 'next/server';
 
@@ -42,7 +44,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       .limit(8);
     if (team) peopleQ = peopleQ.not('id', 'in', pgList(team));
 
-    const [quizzesResult, groupsResult, creatorsResult, peopleResult] = await Promise.all([
+    // UX-1 T1: the groups come from the matcher /search uses (lib/search/group-match.ts) over the cached group list with its
+    // aliases: "bangtan", "방탄소년단", "svt", a typo ("blakpink") and the former spellings of a renamed group ("gidle",
+    // KQ-FIX-1 P3) find their group, and its count is the hub's (published quizzes, rulebook 4.2).
+    const [quizzesResult, searchGroups, creatorsResult, peopleResult] = await Promise.all([
       // Quizzes by title
       forSite(supabase
         .from('quizzes')
@@ -55,13 +60,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         .order('play_count', { ascending: false })
         .limit(5),
 
-      // Groups by name
-      forSite(supabase
-        .from('groups')
-        .select('id, name, slug, display_color, text_color, logo_url, quiz_count'))
-        .ilike('name', pattern)
-        .order('quiz_count', { ascending: false })
-        .limit(3),
+      // Groups: the cached list with its aliases (never throws; a failed read gives no group)
+      getSearchGroups(),
 
       // Creators by username (kept for the existing autocomplete consumers)
       creatorsQ,
@@ -106,7 +106,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     return NextResponse.json({
       quizzes,
-      groups: groupsResult.data ?? [],
+      groups: findGroups(searchGroups, query, 3).hits.map(({ group: g }) => ({
+        id: g.id, name: g.name, slug: g.slug, display_color: g.color, text_color: g.textColor, logo_url: g.logoUrl, quiz_count: g.quizzes,
+      })),
       creators: creatorsResult.data ?? [],
       people,
     });

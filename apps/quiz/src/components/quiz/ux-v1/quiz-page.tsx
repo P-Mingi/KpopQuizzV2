@@ -19,13 +19,15 @@ import { formatCount } from '@/lib/utils';
 import { jsonLdScript } from '@/lib/verse/jsonld';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { formatDuration } from '@/lib/ux-v1/p4/engine';
-import { aboutMinutes, cardAverage } from '@/lib/ux-v1/p4/format';
+import { aboutMinutes, cardAverage, fastestLabel, introStatLine } from '@/lib/ux-v1/p4/format';
 import { averageText } from '@/lib/quiz/quiz-average';
 
 // client islands through code-split loaders (flag-off pages never download them)
 import { P4Follow, P4HofMine, P4ReportButton, P4Run, P4StartActions, P4StickyStart } from './islands';
+import { AlsoFor } from './also-for';
 
 import type { AnswerRow } from '@/lib/quiz/answers';
+import type { AlsoForLink } from '@/lib/groups/play-formats';
 import type { QuizCardData, QuizType } from '@/lib/db/types';
 import type { P4Creator, P4HofRow } from '@/lib/ux-v1/p4/queries';
 import type { P4RunQuiz } from './run-context';
@@ -101,6 +103,8 @@ export interface P4QuizPageProps {
   gate?: React.ReactNode;
   /** SEO Mission 3, part F.1: the public "Embed this quiz" island, passed in by the route. */
   embedAction?: React.ReactNode;
+  /** UX-1 Q9: the group's other formats ("Also for {Group}:"), kpopquiz.org only. Absent or empty: no line, the tree as it was. */
+  alsoFor?: AlsoForLink[];
 }
 
 /**
@@ -116,10 +120,21 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
   // v12 F5a: an editorial (team) account carries the Team badge and no level (SYSTEM.md 5.6)
   const team = p.creator?.team === true && isUxV12();
   const perfect = p.perQuestionScore && p.extra.perfectScoreCount > 0 ? p.extra.perfectScoreCount : 0;
-  const fastest = p.perQuestionScore && p.extra.fastestTimeSeconds !== null ? formatDuration(p.extra.fastestTimeSeconds) : null;
+  // UX-1 Q7: no fastest time under 1 s per question; "4.2 s" under 10 s, else "0:17"
+  const fastest = p.perQuestionScore ? fastestLabel(p.extra.fastestTimeSeconds, q.questionCount) : null;
   const hofMeta = [perfect > 0 ? `${perfect.toLocaleString('en-US')} perfect ${perfect === 1 ? 'score' : 'scores'}` : null, fastest ? `fastest ${fastest}` : null].filter(Boolean).join(' · ');
   const top = p.hof.slice(0, 5);
   const moreSameGroup = p.related.length > 0 && p.related.every((r) => r.group_slug === q.groupSlug);
+  // UX-1 Q9: the line ends the "More" section (prototype C), or stands alone where that section is absent. Null: every slot below holds
+  // exactly what it held before.
+  const alsoFor = p.alsoFor && p.alsoFor.length > 0 ? <AlsoFor groupName={q.groupName} links={p.alsoFor} /> : null;
+  const readsNav = p.articleLinks.length > 0 ? (
+    <nav className="p4-reads" aria-label={`Read more about ${q.groupName}`}>
+      <span className="ux-muted">Read more about {q.groupName}:</span>
+      {p.articleLinks.map((l) => <UxLink key={l.slug} href={`/articles/${l.slug}`}>{l.label}</UxLink>)}
+      <UxLink href={`/${q.groupSlug}-quiz`}>All {q.groupName} quizzes</UxLink>
+    </nav>
+  ) : null;
   // SEO-2 A7-03 (rulebook 8.2): on kpopquiz.org the hub /{group}-quiz owns "{group} quiz"; each /q/ page links it once in the body, right under
   // its intro, with that exact anchor. The section action below says the same words (the count moves to the section sub line).
   const hubLink = SITE_ID === 'kpop' && q.groupSlug !== '';
@@ -167,9 +182,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             <span>{LEVEL[q.difficulty] ?? q.difficulty}</span>
             <span className="ux-num">{q.questionCount} {q.questionCount === 1 ? 'question' : 'questions'}</span>
             <span>{aboutMinutes(q.questionCount, p.run.timerOn, p.run.timerSeconds)}</span>
-            <span className="ux-num">{q.playCount.toLocaleString('en-US')} plays</span>
-            {p.introAvg !== null && p.introAvgOf ? <span className="ux-num">{averageText({ pct: p.introAvg, completions: p.introAvgOf })}</span> : null}
           </div>
+          {/* UX-1 Q7 (prototype A .statl): the plays and the average in one line, the shared number said once */}
+          <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p>
           <div className="p4-author">
             <UxAvatar name={q.creatorUsername} src={p.creator?.avatarUrl ?? q.creatorAvatarUrl} size={28} team={team} />
             {team
@@ -286,15 +301,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
                   <TextCard key={r.id} href={`/q/${r.slug}`} title={cardAnchorTitle({ title: r.title, groupName: r.group_name, groupSlug: r.group_slug, fandomName: r.fandom_name, quizType: r.quiz_type, difficulty: r.difficulty })} quizType={r.quiz_type} difficulty={r.difficulty} plays={r.play_count} averagePct={cardAverage(r)} titleAs="h3" />
                 ))}
               </TextCardGrid>
-              {p.articleLinks.length > 0 ? (
-                <nav className="p4-reads" aria-label={`Read more about ${q.groupName}`}>
-                  <span className="ux-muted">Read more about {q.groupName}:</span>
-                  {p.articleLinks.map((l) => <UxLink key={l.slug} href={`/articles/${l.slug}`}>{l.label}</UxLink>)}
-                  <UxLink href={`/${q.groupSlug}-quiz`}>All {q.groupName} quizzes</UxLink>
-                </nav>
-              ) : null}
+              {readsNav ? (alsoFor ? <>{readsNav}{alsoFor}</> : readsNav) : alsoFor}
             </section>
-          ) : null}
+          ) : alsoFor ? <div className="ux-sec">{alsoFor}</div> : null}
 
           <section className="ux-sec p4-madeby-sec" aria-label="Made by">
             <div className="p4-madeby">

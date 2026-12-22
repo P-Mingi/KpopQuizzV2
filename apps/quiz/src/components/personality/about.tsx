@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Icon } from '@/components/ux-v1/icon';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { prettyPath } from '@/lib/name-all/round';
-import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
+import { hasStaticNameAllPage } from '@/lib/name-all/spellings';
 import { formatDay, joinNames, membersSentence, mostCommonText } from '@/lib/personality/page-copy';
 import { axisEnds } from '@/lib/personality/traits';
 import { whichMemberPath } from '@/lib/personality/view';
@@ -48,6 +48,8 @@ export interface WmaAboutProps {
   blindtestSongs?: number | null;
   /** The group has a trivia page. */
   trivia?: boolean;
+  /** The group's Name them all page answers 200 (nameAllPageExists). Absent: only a group whose page never depends on the database (KQ1-02). */
+  nameAll?: boolean;
 }
 
 export interface WmaAboutWords {
@@ -77,7 +79,7 @@ function hostOf(url: string): string {
 export function WmaAbout(props: WmaAboutProps): React.ReactElement {
   // Run O1 (PERS-2): the anime page passes its words and keeps its own layout (SeriesAbout); the kpop page is main's.
   if (props.words) return <SeriesAbout {...props} />;
-  const { group, view, wmaSlugs, names, roster = null, common = null, blindtestSongs = null, trivia = false, pathFor = whichMemberPath } = props;
+  const { group, view, wmaSlugs, names, roster = null, common = null, blindtestSongs = null, trivia = false, pathFor = whichMemberPath, nameAll = hasStaticNameAllPage(props.group.slug) } = props;
   const w = KPOP_WORDS;
   const results = view.results;
   const scales = axisEnds();
@@ -94,7 +96,7 @@ export function WmaAbout(props: WmaAboutProps): React.ReactElement {
     { href: hub, label: `${group.name} quiz`, line: `The ${group.name} quizzes made by fans.` },
   ];
   if (blindtestSongs !== null && blindtestSongs > 0) games.push({ href: `/blindtest/group-${group.slug}`, label: `${group.name} blind test`, line: `Guess the song from ten-second clips: ${blindtestSongs} songs.` });
-  if ((NAME_ALL_GROUPS as readonly string[]).includes(group.slug)) games.push({ href: prettyPath(group.slug), label: `Name all ${group.name} members`, line: 'Type every member you can name from memory.' });
+  if (nameAll) games.push({ href: prettyPath(group.slug), label: `Name all ${group.name} members`, line: 'Type every member you can name from memory.' });
   if (trivia) games.push({ href: `/${group.slug}-trivia`, label: `${group.name} trivia`, line: `Questions and answers about ${group.name}.` });
   const others = wmaSlugs.filter((s) => s !== group.slug && names.has(s)).sort((a, b) => names.get(a)!.localeCompare(names.get(b)!, 'en'));
 
@@ -212,12 +214,12 @@ export function WmaAbout(props: WmaAboutProps): React.ReactElement {
 }
 
 /** Run O1 (PERS-2): the Which character are you block of the anime page, the layout it had before the kpop page grew its sourced sections. */
-function SeriesAbout({ group, view, wmaSlugs, names, words, pathFor = whichMemberPath }: WmaAboutProps): React.ReactElement {
+function SeriesAbout({ group, view, wmaSlugs, names, words, pathFor = whichMemberPath, nameAll = hasStaticNameAllPage(group.slug) }: WmaAboutProps): React.ReactElement {
   const w = { ...KPOP_WORDS, ...words };
   const results = view.results;
   const top = topResults(view.distribution);
   const links: Array<{ href: string; label: string }> = [];
-  if ((NAME_ALL_GROUPS as readonly string[]).includes(group.slug)) links.push({ href: prettyPath(group.slug), label: `Name all ${group.name} members` });
+  if (nameAll) links.push({ href: prettyPath(group.slug), label: `Name all ${group.name} members` });
   const others = wmaSlugs.filter((s) => s !== group.slug && names.has(s)).sort((a, b) => names.get(a)!.localeCompare(names.get(b)!, 'en'));
 
   return (

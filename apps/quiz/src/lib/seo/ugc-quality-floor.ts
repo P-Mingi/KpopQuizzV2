@@ -4,7 +4,8 @@
 // it would touch (docs/o1/reports/SEO2/low-demand-lists.md, src/lib/seo/ugc-floor-list.cli.ts). The thresholds are the audit's PROPOSALS: the owner
 // changes a number here, in one reviewed edit, before the switch goes on. The anime site has its own, simpler floor (lib/seo/quiz-floor.ts, A7-12).
 //
-// A quiz is below the floor when (a) it has fewer than UGC_FLOOR_MIN_QUESTIONS questions, or (b) ALL of these hold:
+// A quiz is below the floor when (a) it has fewer than UGC_FLOOR_MIN_QUESTIONS questions and fewer than UGC_FLOOR_SHORT_PLAYS_EXEMPT completed
+// plays (KQ-FIX-1 P4, owner 2026-12-13: a short quiz that fans really play is not thin), or (b) ALL of these hold:
 //   - it was created more than UGC_FLOOR_MIN_AGE_DAYS days ago,
 //   - the Search Console export of UGC_SEARCH_EXPORT shows 0 clicks and fewer than UGC_FLOOR_IMPRESSIONS_UNDER impressions for its URL over 90 days
 //     (a URL absent from an export that is loaded has none),
@@ -27,6 +28,8 @@ export const UGC_FLOOR_MAX_CLICKS = 0;
 export const UGC_FLOOR_IMPRESSIONS_UNDER = 10;
 /** (b) completed plays must be under this many. */
 export const UGC_FLOOR_PLAYS_UNDER = 25;
+/** (a) a quiz under UGC_FLOOR_MIN_QUESTIONS questions with at least this many completed plays is exempt (KQ-FIX-1 P4). */
+export const UGC_FLOOR_SHORT_PLAYS_EXEMPT = 25;
 
 const DAY_MS = 86_400_000;
 
@@ -58,7 +61,7 @@ export function searchStatsOf(slug: string, exported: string | null = UGC_SEARCH
 
 /** The floor itself. Pure: no switch read here, so a test (and the list script) can ask it directly. */
 export function belowUgcFloor(q: UgcFloorInput, now: Date = new Date(), stats: SearchStats | null = searchStatsOf(q.slug)): boolean {
-  if (q.questionCount !== null && q.questionCount < UGC_FLOOR_MIN_QUESTIONS) return true;
+  if (q.questionCount !== null && q.questionCount < UGC_FLOOR_MIN_QUESTIONS && q.completedPlays < UGC_FLOOR_SHORT_PLAYS_EXEMPT) return true;
   if (stats === null) return false;
   // Rule (b) needs every input known: a failed read of the explanations or of the Team accounts never pushes a quiz below the floor.
   if (q.verifiedExplanation === null || q.team === null) return false;

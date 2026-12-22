@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { UxButton } from '@/components/ux-v1/button';
@@ -8,7 +9,10 @@ import { ShareSheet } from '@/components/ux-v1/share-sheet';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { BASE_PATH } from '@/lib/site/client-base-path';
+import { analytics } from '@/lib/analytics';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
+import { KEEP_ACTION, KEEP_FAILED, keptToast } from '@/lib/ux-v1/p10/device-runs';
+import { keepDeviceRuns } from '@/lib/ux-v1/p10/keep-runs';
 
 import { useIsOwner } from './passport-band';
 
@@ -70,6 +74,25 @@ export function PassportActions({ username, displayName, owner, level, words }: 
       setPending(false);
     }
   };
+
+  // UX-1 T9: "Keep these N quizzes, sign in" (the guest passport's "On this device" card) stored KEEP_ACTION; back on /me
+  // signed in (owner 'server'), this browser's runs go on the account once, then the passport is read again.
+  const router = useRouter();
+  useEffect(() => {
+    if (owner !== 'server' || !takePendingAction(KEEP_ACTION)) return;
+    void keepDeviceRuns().then((out) => {
+      if (out.kind === 'kept') {
+        analytics.claimFunnel('completed', 'passport', { moved: out.moved });
+        toast(keptToast(out.moved));
+        router.refresh();
+        return;
+      }
+      analytics.claimFunnel('refused', 'passport', { reason: out.reason });
+      if (out.reason !== 'nothing_to_claim' && out.reason !== 'no_browser_id') toast(KEEP_FAILED);
+    });
+    // a one-shot resume on the first render of /me
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner]);
 
   // Resume a follow started as a guest, once signed in.
   useEffect(() => {

@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 export function generateMetadata(): Metadata {
   if (!isUxV12()) return {};
   return {
-    title: 'Join a live blindtest',
+    title: 'Join a live blind test',
     description: JOIN_DESCRIPTION,
     alternates: { canonical: '/join' },
     robots: { index: false, follow: false },

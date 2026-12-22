@@ -77,6 +77,13 @@ describe('isFilePath: an unknown file path goes on to Next', () => {
   });
 });
 
+describe('UX-2 D: the group corner route', () => {
+  it('/api/home/group-corner is named in the allowlist and known in every flag state', () => {
+    expect(KNOWN_ROUTES).toContain('/api/home/group-corner');
+    for (const flags of FLAGS) expect(isKnownRouteWith('/api/home/group-corner', flags), JSON.stringify(flags)).toBe(true);
+  });
+});
+
 describe('ADS-READY-1 part B: the side ad route', () => {
   it('/api/ads/side-eligibility is named in the allowlist and known in every flag state', () => {
     expect(KNOWN_ROUTES).toContain('/api/ads/side-eligibility');

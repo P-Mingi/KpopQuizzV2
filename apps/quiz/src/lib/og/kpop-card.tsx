@@ -28,7 +28,7 @@ export interface KpopCardSpec {
 
 const ABBREVIATIONS: Readonly<Record<string, string>> = {
   'BTS': 'BTS', 'BLACKPINK': 'BP', 'Stray Kids': 'SKZ', 'TWICE': 'TW', 'aespa': 'ae',
-  'NewJeans': 'NJ', 'SEVENTEEN': 'SVT', 'EXO': 'EXO', '(G)I-DLE': 'IDLE', 'IVE': 'IVE',
+  'NewJeans': 'NJ', 'SEVENTEEN': 'SVT', 'EXO': 'EXO', 'i-dle': 'IDLE', '(G)I-DLE': 'IDLE', 'IVE': 'IVE',
   'LE SSERAFIM': 'LSF', 'NCT': 'NCT', 'Red Velvet': 'RV', 'ATEEZ': 'ATZ', 'ENHYPEN': 'ENH',
   'TXT': 'TXT', 'ITZY': 'ITZY', 'General K-pop': 'K',
 };

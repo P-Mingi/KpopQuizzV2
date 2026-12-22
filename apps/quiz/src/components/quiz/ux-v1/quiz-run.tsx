@@ -16,12 +16,18 @@ import { prefetchResultDebate } from '@/lib/result-debate/decide';
 import { SITE } from '@/lib/site/registry';
 import { isUxV12 } from '@/lib/ux-v12';
 import { percentileShown } from '@/lib/quiz/result-levels';
+import { beatLine, beatText, isFirstPlay, percentileFloor } from '@/lib/quiz/beat-line';
+import { isSlowDown } from '@/lib/quiz/play-feedback';
+import { CHALLENGE_NOTE, resultShareCopy } from '@/lib/quiz/share-copy';
 import { quizSharePicture } from '@/lib/quiz/share-picture';
 import { playCorrect, playShare, playTap, playWrong } from '@/lib/sounds';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
 import { challengeOutcome, parseChallengeParam } from '@/lib/ux-v1/p4/challenge';
 import { parseResume } from '@/lib/ux-v1/p4/comments';
 import { clearContinueRun, peekContinueRun, saveContinueRun } from '@/lib/ux-v1/p4/continue';
+import { markPlayed } from '@/lib/ux-v1/p4/played';
+import { allDecoded, preloadImages, questionImages } from '@/lib/ux-v1/p4/question-images';
+import { rankBeatPct } from '@/lib/ux-v1/p4/standing';
 import {
   getCorrectIndex, getEffectiveOptions, isAnswerCorrect, maxScoreFor, playPayload, questionSeconds, runReducer,
 } from '@/lib/ux-v1/p4/engine';
@@ -47,6 +53,14 @@ export interface RunExtras {
   saved: boolean;
   /** outcome of a challenge run */
   outcome: ChallengeOutcome | null;
+  /** KQ-FIX-1 P7: this play is the quiz's first (the route's play count after it is 1). Absent on older saved runs. */
+  firstPlay?: boolean;
+  /** KQ1-05: the route refused this play with 429, so nothing was saved and the results say so. */
+  refused?: boolean;
+  /** UX-1 W15: the XP of a save that went through on Retry (the result phase keeps the 0 of the failed save). */
+  xp?: number;
+  /** UX-1 T2: the end screen is up and POST /play has not answered yet (skeletons, "Saving..."). Never stored. */
+  saving?: boolean;
 }
 
 interface LastRun {
@@ -85,7 +99,6 @@ type ShareKind = { kind: 'quiz' } | { kind: 'best'; score: number; total: number
 export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.ReactNode }): React.ReactElement {
   const [state, dispatch] = useReducer(runReducer, { phase: 'intro' } as RunState);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [relaxed, setRelaxedState] = useState(false);
   const [challenge, setChallenge] = useState<LoadedChallenge | null>(null);
   const [extras, setExtras] = useState<RunExtras>({ playId: null, relaxed: false, saved: false, outcome: null });
@@ -104,8 +117,28 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const perQ = useRef<number[]>([]);
   // one save per run, even when Enter and a click land in the same tick
   const savingRef = useRef(false);
+  // UX-1 W15: the play of the last finish, kept so the score line's Retry sends the same one again (the result is in memory).
+  const lastPlay = useRef<{ payload: ReturnType<typeof playPayload>; relaxed: boolean } | null>(null);
+  const [retryable, setRetryable] = useState(false);
+  /** UX-1 T2: the last save failed with the device offline (the request never left), so coming back online may send it again */
+  const offlineFail = useRef(false);
+  const [retrying, setRetrying] = useState(false);
   const runRelaxed = useRef(false);
   const runChallenge = useRef<LoadedChallenge | null>(null);
+  // UX-1 Q5: the run's history entry (on top while true), a popstate of our own to skip, a sheet opened by the system
+  // back, the moment the sheet paused the timer, and the run state for the window listeners
+  const runEntry = useRef(false);
+  const ignorePop = useRef(false);
+  const viaBack = useRef(false);
+  const pausedAt = useRef<number | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const dropRunEntry = useCallback(() => {
+    if (!runEntry.current) return;
+    runEntry.current = false;
+    ignorePop.current = true;
+    window.history.back();
+  }, []);
   // the analytics mode of the run on screen (one game_start and one game_complete per run)
   const runMode = useRef<Mode>('classic');
   // Restoring a finished run after sign-in: the reducer has no "load result" action on
@@ -218,7 +251,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         });
         if (res.ok) {
           setClaimed(true);
-          toast(`Signed in. Your ${result ? `${result.score}/${maxScoreFor(result.quizType, result.totalQuestions)}` : 'run'} is saved`);
+          // UX-1 Q1 (prototype A): the guest card folds away and this toast says where the score went (glossary: Account)
+          toast('Saved to your account');
           refreshUxMe();
         } else {
           toast('Could not attach this run right now.');
@@ -231,11 +265,39 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   // ---- timer (quiz-player: one tick a second while playing with a timer)
   const playingIndex = state.phase === 'playing' ? state.questionIndex : -1;
   const timerOn = state.phase === 'playing' && state.settings.timer;
+
+  // UX-1 T3 (prototype A): a question is playable once its pictures are decoded (2.5 s at most); until then the ring waits
+  // with "Get ready...", the answers wait, the timer and the question's own time have not started. The next question's
+  // pictures load meanwhile. A question without a picture is ready at once.
+  const curQ = state.phase === 'playing' ? state.questions[state.questionIndex] : undefined;
+  const nextQ = state.phase === 'playing' ? state.questions[state.questionIndex + 1] : undefined;
+  const runType = state.phase === 'playing' ? state.quizType : '';
+  const qKey = state.phase === 'playing' ? `${state.startTime}:${state.questionIndex}` : '';
+  const curImages = useMemo(() => questionImages(curQ, runType, BASE_PATH), [curQ, runType]);
+  const [readyKey, setReadyKey] = useState('');
+  const questionReady = qKey === '' || curImages.length === 0 || readyKey === qKey || allDecoded(curImages);
   useEffect(() => {
-    if (!timerOn) return;
+    if (qKey === '' || curImages.length === 0) return undefined;
+    const ahead = questionImages(nextQ, runType, BASE_PATH);
+    if (ahead.length > 0) void preloadImages(ahead, 30000);
+    if (allDecoded(curImages)) return undefined;
+    let live = true;
+    void preloadImages(curImages).then(() => {
+      if (!live) return;
+      questionStart.current = Date.now();
+      setReadyKey(qKey);
+    });
+    return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qKey, curImages]);
+
+  // UX-1 Q5: the timer stands still while "Leave this quiz?" is open (the X or the system back); T3: and until the
+  // question is playable
+  useEffect(() => {
+    if (!timerOn || confirmOpen || !questionReady) return;
     const t = setInterval(() => dispatch({ type: 'TICK' }), 1000);
     return () => clearInterval(t);
-  }, [timerOn, playingIndex]);
+  }, [timerOn, playingIndex, confirmOpen, questionReady]);
   const timeLeft = state.phase === 'playing' ? state.timeRemaining : null;
   useEffect(() => {
     if (!timerOn || timeLeft === null) return;
@@ -294,21 +356,20 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   }, [loading, quiz.id, quiz.quizType, quiz.relaxedLive, challenge, relaxed, toast]);
 
   const answer = useCallback((i: number) => {
-    if (state.phase !== 'playing') return;
+    if (state.phase !== 'playing' || !questionReady) return;
     if (state.quizType === 'guess_from_clues' && state.questions[state.questionIndex]?.clues?.length) {
       dispatch({ type: 'CLUE_ANSWER', selectedAnswer: i, cluesUsed: state.cluesRevealed });
       return;
     }
     perQ.current.push(questionSeconds(questionStart.current, Date.now()));
     dispatch({ type: 'ANSWER', selectedAnswer: i });
-  }, [state]);
+  }, [state, questionReady]);
 
   const revealClue = useCallback(() => dispatch({ type: 'REVEAL_CLUE' }), []);
 
   const finish = useCallback(async () => {
     if (state.phase !== 'answered' || savingRef.current) return;
     savingRef.current = true;
-    setSaving(true);
     const now = Date.now();
     const relaxedRun = runRelaxed.current;
     const payload = playPayload({
@@ -321,6 +382,28 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
       anonId: getAnonId(),
       relaxed: relaxedRun,
     });
+    lastPlay.current = { payload, relaxed: relaxedRun };
+    const timeTaken = Math.round((now - state.startTime) / 1000);
+    const max = maxScoreFor(state.quizType, state.questions.length);
+    const ch = runChallenge.current;
+    const outcome = ch ? challengeOutcome(state.score, ch) : null;
+
+    // UX-1 T2 (prototype A): the end screen at once, from the score counted on the device (score, %, average, time); only
+    // the percentage, the rank and the XP wait for the save, as skeletons under "Saving...". Was: SHOW_RESULT after the POST.
+    // UX-1 Q8: the quiz is marked first, so the results' Next quiz and Keep playing skip it for 24 hours.
+    markPlayed(quiz.slug);
+    setExtras({ playId: null, relaxed: relaxedRun, saved: false, saving: true, outcome, firstPlay: false });
+    setRetryable(false);
+    dispatch({ type: 'SHOW_RESULT', percentile: null, passRate: null, timeTaken, xpEarned: 0, leveledUp: false, newLevel: null, newLevelName: null });
+    dropRunEntry();
+    analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
+    sideAdComplete(quiz.id, runMode.current);
+    window.scrollTo(0, 0);
+    clearContinueRun(quiz.id);
+    // UX-1 Q2: the percentage is the rank line's, read after the save; the announce gives the score now (Perfect score too)
+    const said = beatText(beatLine({ score: state.score, max, percentile: null, firstPlay: false }));
+    announce(`Quiz finished. ${state.score} out of ${max}.${said ? ` ${said.replace('%', ' percent')}.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
+
     let percentile: number | null = null;
     let passRate: number | null = null;
     let xpEarned = 0;
@@ -329,6 +412,9 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     let newLevelName: string | null = null;
     let playId: string | null = null;
     let saved = false;
+    let firstPlay = false;
+    let refused = false;
+    offlineFail.current = false;
     try {
       const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
         method: 'POST',
@@ -336,35 +422,30 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        const d = (await res.json()) as { play_id?: string | null; percentile?: number; xp_earned?: number; pass_rate?: number | null; leveled_up?: boolean; new_level?: number | null; new_level_name?: string | null };
+        const d = (await res.json()) as { play_id?: string | null; percentile?: number | null; plays?: number | null; xp_earned?: number; pass_rate?: number | null; leveled_up?: boolean; new_level?: number | null; new_level_name?: string | null };
         saved = true;
         playId = d.play_id ?? null;
-        // A level-result quiz shows its percentile only from 200 attempts (lib/quiz/result-levels.ts);
-        // every other quiz keeps it as before.
-        percentile = percentileShown(typeof d.percentile === 'number' ? d.percentile : null, quiz);
+        // KQ-FIX-1 P7: a percentile only from 30 plays of the quiz (lib/quiz/beat-line.ts); a level-result quiz keeps
+        // its own floor of 200 attempts on top (lib/quiz/result-levels.ts).
+        percentile = percentileShown(percentileFloor(d.percentile, d.plays), quiz);
+        firstPlay = isFirstPlay(d.plays);
         xpEarned = d.xp_earned ?? 0;
         passRate = d.pass_rate ?? null;
         leveledUp = d.leveled_up ?? false;
         newLevel = d.new_level ?? null;
         newLevelName = d.new_level_name ?? null;
+      } else if (isSlowDown(res.status)) {
+        refused = true;
       }
     } catch {
-      toast("Couldn't save your score. Your result is still valid!");
+      // UX-1 T2: no toast any more; the results say "We could not save your score." with Retry (W15), for guests too
+      offlineFail.current = typeof navigator !== 'undefined' && navigator.onLine === false;
     }
-    const timeTaken = Math.round((now - state.startTime) / 1000);
-    const max = maxScoreFor(state.quizType, state.questions.length);
-    const ch = runChallenge.current;
-    const outcome = ch ? challengeOutcome(state.score, ch) : null;
-    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome };
+    const ex: RunExtras = { playId, relaxed: relaxedRun, saved, outcome, firstPlay, ...(refused ? { refused: true } : {}) };
     setExtras(ex);
-    dispatch({ type: 'SHOW_RESULT', percentile, passRate, timeTaken, xpEarned, leveledUp, newLevel, newLevelName });
-    setSaving(false);
+    setRetryable(!saved && !refused);
+    dispatch({ type: 'SAVED', percentile, passRate, xpEarned, leveledUp, newLevel, newLevelName });
     savingRef.current = false;
-    analytics.gameComplete({ game: 'quiz', mode: runMode.current, kind: state.quizType, score: state.score, max, from: readFrom() });
-    sideAdComplete(quiz.id, runMode.current);
-    window.scrollTo(0, 0);
-    clearContinueRun(quiz.id);
-    announce(`Quiz finished. ${state.score} out of ${max}.${percentile !== null ? ` You beat ${percentile} percent of players.` : ''}${outcome ? ` ${outcome.line}` : ''}`);
     saveLastRun({
       quizId: quiz.id,
       at: Date.now(),
@@ -401,7 +482,56 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     // Audit 01 P1-5: the streak is saved on the server before the profile is read again, or "streak day N saved" could be missed.
     if (dailyPending) await dailyPending;
     refreshUxMe();
-  }, [state, quiz.id, toast, announce, signedIn]);
+  }, [state, quiz.id, toast, announce, signedIn, dropRunEntry]);
+
+  // UX-1 W15 (prototype D): Retry on "We could not save your score." sends the kept play again. The route has no run id, so
+  // a Retry after a save that was written but whose answer was lost records the play twice; the XP cannot double (play XP
+  // is for the first completion only, route.ts L1 anti-farm).
+  const retrySave = useCallback(async () => {
+    const kept = lastPlay.current;
+    if (!kept || savingRef.current) return;
+    savingRef.current = true;
+    setRetrying(true);
+    try {
+      const res = await fetch(`${BASE_PATH}/api/quiz/${quiz.id}/play`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kept.payload),
+      });
+      if (res.ok) {
+        const d = (await res.json()) as { play_id?: string | null; xp_earned?: number };
+        const playId = d.play_id ?? null;
+        setRetryable(false);
+        setExtras((e) => {
+          const ex: RunExtras = { ...e, playId, saved: true, xp: d.xp_earned ?? 0 };
+          const last = readLastRun(quiz.id);
+          if (last) saveLastRun({ ...last, extras: ex });
+          return ex;
+        });
+        if (kept.relaxed && playId) {
+          void fetch(`${BASE_PATH}/api/ux-v1/p4/relaxed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ playId }) }).catch(() => {});
+        }
+        refreshUxMe();
+      } else if (isSlowDown(res.status)) {
+        setRetryable(false);
+        setExtras((e) => ({ ...e, refused: true }));
+      }
+    } catch {
+      /* still not saved: the line keeps its Retry */
+      offlineFail.current = typeof navigator !== 'undefined' && navigator.onLine === false;
+    }
+    setRetrying(false);
+    savingRef.current = false;
+  }, [quiz.id]);
+
+  // UX-1 T2: a save that failed while the device was offline goes again by itself when the connection comes back (that
+  // request never reached the server, so it cannot count twice). Retry stays for every other failure.
+  useEffect(() => {
+    if (!retryable || !offlineFail.current) return undefined;
+    const back = (): void => { void retrySave(); };
+    window.addEventListener('online', back);
+    return () => window.removeEventListener('online', back);
+  }, [retryable, retrySave]);
 
   const next = useCallback(() => {
     if (state.phase !== 'answered') return;
@@ -415,44 +545,103 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const answeredCount = inGame ? (state as { answers: unknown[] }).answers.length : 0;
   const quit = useCallback(() => {
     if (!inGame) return;
-    if (answeredCount === 0) { dispatch({ type: 'RESET' }); return; }
+    if (answeredCount === 0) { dispatch({ type: 'RESET' }); dropRunEntry(); return; }
+    pausedAt.current = Date.now();
     setConfirmOpen(true);
-  }, [inGame, answeredCount]);
+  }, [inGame, answeredCount, dropRunEntry]);
+
+  /** Puts the run on screen into Continue playing (this device); false when there is nothing to keep. */
+  const stashRun = useCallback((): boolean => {
+    const s = stateRef.current;
+    if (s.phase !== 'playing' && s.phase !== 'answered') return false;
+    const nextIndex = s.phase === 'answered' ? s.questionIndex + 1 : s.questionIndex;
+    if (nextIndex >= s.questions.length) return false;
+    saveContinueRun({
+      quizId: quiz.id,
+      slug: quiz.slug,
+      title: quiz.title,
+      groupName: quiz.groupName,
+      groupSlug: quiz.groupSlug,
+      quizType: s.quizType,
+      difficulty: quiz.difficulty,
+      total: s.questions.length,
+      answered: s.answers.length,
+      savedAt: Date.now(),
+      perQuestionTimes: perQ.current,
+      relaxed: runRelaxed.current,
+      run: {
+        questionIndex: nextIndex,
+        score: s.score,
+        answers: s.answers,
+        questions: s.questions,
+        settings: s.settings,
+        quizType: s.quizType,
+        clueResults: s.clueResults,
+        elapsedMs: Date.now() - s.startTime,
+      },
+    });
+    return true;
+  }, [quiz]);
 
   const leave = useCallback(() => {
     setConfirmOpen(false);
     if (state.phase !== 'playing' && state.phase !== 'answered') return;
-    const nextIndex = state.phase === 'answered' ? state.questionIndex + 1 : state.questionIndex;
-    if (nextIndex < state.questions.length) {
-      saveContinueRun({
-        quizId: quiz.id,
-        slug: quiz.slug,
-        title: quiz.title,
-        groupName: quiz.groupName,
-        groupSlug: quiz.groupSlug,
-        quizType: state.quizType,
-        difficulty: quiz.difficulty,
-        total: state.questions.length,
-        answered: state.answers.length,
-        savedAt: Date.now(),
-        perQuestionTimes: perQ.current,
-        relaxed: runRelaxed.current,
-        run: {
-          questionIndex: nextIndex,
-          score: state.score,
-          answers: state.answers,
-          questions: state.questions,
-          settings: state.settings,
-          quizType: state.quizType,
-          clueResults: state.clueResults,
-          elapsedMs: Date.now() - state.startTime,
-        },
-      });
-      toast('Saved to Continue playing');
-    }
+    if (stashRun()) toast('Saved to Continue playing');
     dispatch({ type: 'RESET' });
     window.scrollTo(0, 0);
-  }, [state, quiz, toast]);
+    // UX-1 Q5: after the system back, Leave goes on to where the player was going; after the X, the intro stays and the
+    // run's history entry goes
+    if (viaBack.current) { viaBack.current = false; window.history.back(); } else dropRunEntry();
+  }, [state.phase, stashRun, toast, dropRunEntry]);
+
+  /** "Keep playing": the sheet closes, the timer goes on; after the system back the run's history entry comes back. */
+  const keepPlaying = useCallback(() => {
+    setConfirmOpen(false);
+    if (pausedAt.current !== null) { questionStart.current += Date.now() - pausedAt.current; pausedAt.current = null; }
+    if (viaBack.current) {
+      viaBack.current = false;
+      window.history.pushState({ kqRun: 1 }, '', window.location.href);
+      runEntry.current = true;
+    }
+  }, []);
+
+  // ---- UX-1 Q5 (prototype A): the system back (iOS edge swipe, Android back) during a run opens the same "Leave this
+  // quiz?" sheet as the X, timer paused. Start (and Resume) adds a history entry { kqRun: 1 } on the same URL; its
+  // popstate is the back. The entry is taken off again when the run ends or is left with the X, so a back from the
+  // results leaves the page. A hidden tab or a closed page keeps the run in Continue playing without asking.
+  useEffect(() => {
+    if (!inGame || runEntry.current) return;
+    window.history.pushState({ kqRun: 1 }, '', window.location.href);
+    runEntry.current = true;
+  }, [inGame]);
+  useEffect(() => {
+    const onPop = (): void => {
+      if (ignorePop.current) { ignorePop.current = false; return; }
+      if (!runEntry.current) return;
+      runEntry.current = false;
+      const s = stateRef.current;
+      if (s.phase !== 'playing' && s.phase !== 'answered') return;
+      if (s.answers.length === 0) { dispatch({ type: 'RESET' }); return; }
+      viaBack.current = true;
+      pausedAt.current = Date.now();
+      setConfirmOpen(true);
+    };
+    const onHide = (): void => {
+      const s = stateRef.current;
+      if ((s.phase === 'playing' || s.phase === 'answered') && s.answers.length > 0) stashRun();
+    };
+    const onVis = (): void => { if (document.visibilityState === 'hidden') onHide(); };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVis);
+      // the page goes away inside the app (a second back with the sheet open, a link): the run is kept the same way
+      onHide();
+    };
+  }, [stashRun]);
 
   const playAgain = useCallback(() => {
     restoreResult.current = null;
@@ -525,6 +714,24 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     return () => { cancelled = true; };
   }, [share, signedIn, quiz.id, quiz.slug]);
 
+  // UX-1 Q16: the story image of this run (its end card), and the same card in small for the share sheet's thumbnail.
+  const resultStory = useMemo(() => {
+    if (!result) return null;
+    const max = maxScoreFor(result.quizType, result.totalQuestions);
+    // UX-1 Q2: the same "You beat N%" as the card, on the rank line's base (lib/ux-v1/p4/standing.ts rankBeatPct)
+    const line = beatText(beatLine({ score: result.score, max, percentile: percentileShown(rankBeatPct(rank), quiz), firstPlay: extras.firstPlay === true }));
+    const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatLine: line, stamp: 'KpopQuiz' };
+    return story;
+  }, [result, extras.firstPlay, quiz, rank]);
+  const [thumb, setThumb] = useState<string | null>(null);
+  useEffect(() => {
+    if (share?.kind !== 'result' || !resultStory || !ui) return;
+    let cancelled = false;
+    let made: string | null = null;
+    void ui.storyFile(resultStory).then((f) => { if (!cancelled && f) { made = URL.createObjectURL(f); setThumb(made); } }).catch(() => {});
+    return () => { cancelled = true; if (made) URL.revokeObjectURL(made); setThumb(null); };
+  }, [share, resultStory, ui]);
+
   const api: P4RunApi = useMemo(() => ({
     quiz,
     start: () => { void start(); },
@@ -540,20 +747,27 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
   const shareProps = (() => {
     if (!share) return null;
     const avg = quiz.averagePct;
-    if (share.kind === 'result' && result) {
-      const max = maxScoreFor(result.quizType, result.totalQuestions);
+    if (share.kind === 'result' && result && resultStory) {
+      const max = resultStory.maxScore;
+      // KQ-FIX-1 P7: the same line as the photocard (Perfect score, First play of this quiz, or the floored percentile).
+      const line = resultStory.beatLine;
       const beat = [
-        result.percentile !== null ? `You beat ${result.percentile}% of players` : null,
+        line,
         rank ? `#${rank.rank.toLocaleString('en-US')} of ${rank.total.toLocaleString('en-US')}` : null,
       ].filter(Boolean).join(' · ') || null;
-      const story = { photo: quizSharePicture(quiz), groupName: quiz.groupName, title: quiz.title, score: result.score, maxScore: max, beatPct: result.percentile, stamp: 'KpopQuiz' };
+      const story = resultStory;
+      // UX-1 Q16: once the challenge link is minted it IS the link of the sheet (Copy link writes a sentence and it, the
+      // Challenge link block gives way to a 13 px line); until then, or for a relaxed run, the quiz link.
       return {
         title: 'Share your score',
-        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz` },
+        // the group's picture until the end card (drawn from that same picture) is ready, then the card itself
+        preview: { image: quizSharePicture(quiz), line1: `${result.score}/${max} on ${quiz.title}`, line2: beat ?? `${quiz.groupName} quiz`, ...(thumb ? { image: thumb, card: true } : {}) },
         text: `I scored ${result.score}/${max} on "${quiz.title}". Can you beat me?`,
         onStoryImage: async () => { toast((await (await loadRunUi()).downloadStory(story)) ? 'Story image saved' : 'Could not make the story image'); },
         storyFile: async () => (await loadRunUi()).storyFile(story),
-        challenge: challengeUrl ? { url: challengeUrl } : undefined,
+        url: challengeUrl ?? undefined,
+        copy: resultShareCopy({ score: result.score, max, title: quiz.title, challengeUrl, quizUrl: shareUrl }),
+        note: challengeUrl ? CHALLENGE_NOTE : undefined,
       };
     }
     if (share.kind === 'best') {
@@ -581,7 +795,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             state={state}
             challenge={runChallenge.current}
             relaxed={runRelaxed.current}
-            saving={saving}
+            paused={confirmOpen}
+            loading={!questionReady}
             onAnswer={answer}
             onRevealClue={revealClue}
             onNext={next}
@@ -595,6 +810,8 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
             extras={extras}
             signedIn={signedIn}
             claimed={claimed}
+            onRetrySave={retryable ? () => { void retrySave(); } : undefined}
+            retrying={retrying}
             onShare={openResultShare}
             onPlayAgain={playAgain}
             onRank={setRank}
@@ -611,7 +828,9 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           confirmLabel="Leave"
           cancelLabel="Keep playing"
           onConfirm={leave}
-          onCancel={() => setConfirmOpen(false)}
+          onCancel={keepPlaying}
+          stacked
+          className="p4-leave"
         />
       ) : null}
       {ui && shareProps ? (
@@ -620,10 +839,11 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
           onClose={() => setShare(null)}
           title={shareProps.title}
           preview={shareProps.preview}
-          url={shareUrl}
+          url={('url' in shareProps && shareProps.url) || shareUrl}
           text={shareProps.text}
           {...('onStoryImage' in shareProps ? { onStoryImage: shareProps.onStoryImage, storyFile: shareProps.storyFile } : {})}
-          {...(shareProps.challenge ? { challenge: shareProps.challenge } : {})}
+          {...('challenge' in shareProps && shareProps.challenge ? { challenge: shareProps.challenge } : {})}
+          {...('copy' in shareProps ? { copy: shareProps.copy, note: shareProps.note } : {})}
         />
       ) : null}
     </P4RunContext>

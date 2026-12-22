@@ -109,7 +109,7 @@ export function waysToPlay(i: WaysInput, w: GrowthWords = KPOP_GROWTH_WORDS): Wa
       key: 'blindtest',
       href: `/blindtest/group-${i.slug}`,
       icon: 'music',
-      title: 'Blindtest',
+      title: 'Blind test',
       isNew: false,
       body: `${n(i.songs)} ${i.name} ${w.songs}, ten-second clips.`,
       foot: i.live ? 'Solo or live with friends' : null,
@@ -155,7 +155,7 @@ export function waysToPlay(i: WaysInput, w: GrowthWords = KPOP_GROWTH_WORDS): Wa
       icon: 'users',
       title: 'Play live',
       isNew: false,
-      body: `Host a ${i.name} blindtest on a big screen.`,
+      body: `Host a ${i.name} blind test on a big screen.`,
       foot: 'Friends join with their phone',
     });
   }
@@ -186,8 +186,8 @@ export interface FirstSignal {
  */
 export function firstSignals(i: { name: string; songs: number; btPlays: number | null }, w: GrowthWords = KPOP_GROWTH_WORDS): FirstSignal[] {
   const out: FirstSignal[] = [];
-  if (i.songs > 0) out.push({ icon: 'music', text: `${n(i.songs)} ${i.name} ${w.songs} are already in the blindtest, so fans are here.` });
-  if (i.btPlays !== null && i.btPlays >= MIN_BT_PLAYS) out.push({ icon: 'play', text: `Fans played the ${i.name} blindtest ${n(i.btPlays)} times.` });
+  if (i.songs > 0) out.push({ icon: 'music', text: `${n(i.songs)} ${i.name} ${w.songs} are already in the blind test, so fans are here.` });
+  if (i.btPlays !== null && i.btPlays >= MIN_BT_PLAYS) out.push({ icon: 'play', text: `Fans played the ${i.name} blind test ${n(i.btPlays)} times.` });
   out.push({ icon: 'star', text: 'Your name stays on this page as its first creator.' });
   out.push({ icon: 'bell', text: 'You get the Quiz maker badge and an alert at 10, 100 and 1,000 plays.' });
   return out;

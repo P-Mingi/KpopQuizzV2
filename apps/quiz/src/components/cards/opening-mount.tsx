@@ -31,7 +31,7 @@ import type { OpeningInput } from '@/lib/cards/opening-input';
 import type { OpenedCard } from '@/lib/cards/types';
 
 const ERRORS: Record<string, string> = {
-  empty: 'No pack left. The next one comes soon.', bonus: 'No bonus pack is waiting right now.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs.', limit: 'That pack was already opened today.',
+  empty: 'No pack left. The next one comes soon.', bonus: 'No bonus pack is waiting right now.', shards: 'You need 50 shards for a pack.', forbidden: 'This account cannot open packs. Contact us from the Help page.', limit: 'That pack was already opened today.',
   network: 'The connection dropped. Try again.', failed: 'Something went wrong. Try again.',
 };
 

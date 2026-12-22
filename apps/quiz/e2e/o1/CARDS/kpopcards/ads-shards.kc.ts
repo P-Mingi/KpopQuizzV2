@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
 import { runAxe } from '../../../ux-v1/helpers/a11y';
 
@@ -50,6 +50,10 @@ async function shot(page: Page, name: string, vp: (typeof VPS)[number], full = f
   fs.mkdirSync(OUT, { recursive: true });
   await page.screenshot({ path: `${OUT}/${name}-${vp.n}.png`, fullPage: full, animations: 'disabled', caret: 'hide' });
 }
+
+/** UX-1 Q3: up to 480 px the wallet opens from the merged pill "3/5 · 120" (the packs and shards pills are hidden there); above, from the shards pill. */
+const walletPill = (page: Page, vp: (typeof VPS)[number]): Locator => page.locator(vp.width <= 480 ? '#pill-merged' : '#pill-shards');
+const walletName = (vp: (typeof VPS)[number], shards: number): string | RegExp => (vp.width <= 480 ? new RegExp(`^\\d+ of 5 packs ready, ${shards} shards\\. Open the wallet\\.$`) : `Shards ${shards}, open the wallet`);
 
 const axe = async (page: Page): Promise<void> => {
   const v = await runAxe(page, { exclude: ['nextjs-portal', '#__next-build-watcher'] });
@@ -164,7 +168,8 @@ for (const vp of VPS) {
       await open(page, 'kcshards=120&kckept=0&kcads=3', vp);
       await page.locator('#tile-ad .btn-ad').click();
       await page.getByTestId('cards-ad-intro-watch').click();
-      await expect(page.getByRole('status').filter({ hasText: 'No more ads today. Back after midnight, Paris time.' }).first()).toBeVisible({ timeout: 20_000 });
+      // UX-1 Q19 (prototype B, W7): a countdown to the reset of the ads, no time zone named
+      await expect(page.getByRole('status').filter({ hasText: /No more ads today\. New ads in (\d+ h( \d+ min)?|\d+ min)\./ }).first()).toBeVisible({ timeout: 20_000 });
       await expect(page.locator('#w-shards')).toHaveText('120');
       await expect(page.getByTestId('cards-ad-chip')).toHaveCount(0);
       await shot(page, 'A02-cap', vp);
@@ -194,21 +199,21 @@ for (const vp of VPS) {
       await arm(page);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${BASE}/kpopcards/collection?kcshards=170&kckept=50`, { waitUntil: 'domcontentloaded' });
-      const pill = page.locator('#pill-shards');
+      const pill = walletPill(page, vp);
       await expect(pill).toBeVisible({ timeout: 90_000 });
       await pill.click();
       const w = page.getByTestId('cards-wallet');
       await expect(w).toBeVisible();
-      await w.getByRole('link', { name: 'Recycle extras' }).click();
+      await w.getByRole('link', { name: 'Recycle duplicates' }).click();
       await expect(w).toBeHidden();
     });
 
     test(`A03 the wallet: free and kept shards, where they come from and go; Escape closes it (${vp.n})`, async ({ page }) => {
       await arm(page);
       await open(page, 'kcshards=170&kckept=50', vp);
-      const pill = page.locator('#pill-shards');
+      const pill = walletPill(page, vp);
       await expect(pill).toBeVisible();
-      await expect(pill).toHaveAttribute('aria-label', 'Shards 170, open the wallet');
+      await expect(pill).toHaveAttribute('aria-label', walletName(vp, 170));
       await pill.click();
       const w = page.getByTestId('cards-wallet');
       await expect(w).toBeVisible();
@@ -219,7 +224,7 @@ for (const vp of VPS) {
       await expect(w).toContainText('Ads (50 each, up to 3 a day)');
       await expect(w).toContainText('Open a pack 50 (kept shards are used first)');
       await expect(w).toContainText('free shards only');
-      await expect(w.getByRole('link', { name: 'Recycle extras' })).toBeVisible();
+      await expect(w.getByRole('link', { name: 'Recycle duplicates' })).toBeVisible();
       await expect(w.getByRole('link', { name: 'Craft' })).toHaveAttribute('href', /collection\?show=want$/);
       await shot(page, 'A03-wallet', vp);
       await axe(page);
@@ -228,13 +233,13 @@ for (const vp of VPS) {
       await expect(pill).toBeFocused();
       // The states: zero shards, only kept shards.
       await open(page, 'kcshards=0&kckept=0', vp);
-      await page.locator('#pill-shards').click();
-      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Recycle extras, finish missions or watch an ad to get shards.');
+      await walletPill(page, vp).click();
+      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Recycle duplicates, finish missions or watch an ad to get shards.');
       await expect(page.getByTestId('cards-wallet-free')).toHaveCount(0);
       await shot(page, 'A03-state-zero', vp);
       await open(page, 'kcshards=50&kckept=50', vp);
-      await page.locator('#pill-shards').click();
-      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Your kept shards open packs. Recycle extras or finish missions to get free shards.');
+      await walletPill(page, vp).click();
+      await expect(page.getByTestId('cards-wallet-msg')).toHaveText('Your kept shards open packs. Recycle duplicates or finish missions to get free shards.');
       await expect(page.getByTestId('cards-wallet-free')).toHaveCount(0);
       await shot(page, 'A03-state-only-kept', vp);
     });

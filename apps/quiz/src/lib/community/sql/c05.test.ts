@@ -1,0 +1,184 @@
+// C05 (growth): the five tables and fifteen functions on top of C01 to C04. The shared contract cases of the domain (requests, applications,
+// invites, cron) run through the PGlite driver; the rest checks what the cases cannot reach (retention, bands, trusted, role decay, raid guard).
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { CASES, nonce, runCase, seedWorld, uniqueText } from '../contract-cases';
+
+import { SqlDriver } from './driver';
+import { apply, catalogue, failure, freshDb, one, readSql, rollbackOf, rows } from './harness';
+
+import type { PGlite } from '@electric-sql/pglite';
+
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
+
+const UP_TO_C04 = ['C01-core.sql', 'C02-chat.sql', 'C03-posts.sql', 'C04-safety.sql'];
+const C05 = 'C05-growth.sql';
+const C06 = 'C06-notifications.sql';
+const DAY = 86400_000;
+let db: PGlite;
+
+beforeAll(async () => {
+  db = await freshDb([...UP_TO_C04, C05, C06]);
+});
+
+describe('C05 files', () => {
+  it('a second run changes nothing (catalogue, grants, rows)', async () => {
+    const before = await catalogue(db);
+    const grants = await rows(db, `select p.proname, p.proacl::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cm\\_%' order by 1`);
+    await apply(db, [C05]);
+    expect(await catalogue(db)).toEqual(before);
+    expect(await rows(db, `select p.proname, p.proacl::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cm\\_%' order by 1`)).toEqual(grants);
+  });
+
+  it('the Verify lines of the header', async () => {
+    expect(await one(db, `select count(*) from pg_class where relname in ('cm_space_requests','cm_mod_applications','cm_invites','cm_stats_daily','cm_digest_sends') and relrowsecurity`)).toBe(5);
+    expect(await one(db, `select count(*) from pg_indexes where indexname = 'cm_stats_daily_day_key' and indexdef like '%NULLS NOT DISTINCT%'`)).toBe(1);
+    expect(await one(db, `select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark')`)).toBe(15);
+    expect(await rows(db, `select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute') a, has_function_privilege('service_role', 'public.cm_daily(date)', 'execute') s, has_function_privilege('anon', 'public.cm_request_board(text)', 'execute') r`)).toEqual([{ a: false, s: true, r: true }]);
+    expect(await one(db, `select count(*) from public.cm_space_requests`)).toBe(0);
+  });
+
+  it('the rollback refuses while rows exist, drops tables and functions, and the file applies again', async () => {
+    const d = await freshDb([...UP_TO_C04, C05, C06]);
+    const drv = await SqlDriver.create(d);
+    await seedWorld(drv);
+    await drv.call('service', 'cm_vote_request', { p_actor: drv.world.user.hanbyul, p_site: 'kpop', p_target: 'bts', p_on: true });
+    expect(await failure(d, readSql(rollbackOf(C05)))).toMatch(/cm_space_requests holds rows/);
+    await d.exec(`delete from public.cm_space_requests where true`);
+    await d.exec(`delete from public.cm_stats_daily where true`);
+    await d.exec(readSql(rollbackOf(C05)));
+    expect(await one(d, `select count(*) from pg_proc where proname in ('cm_daily', 'cm_vote_request', 'cm_posters')`)).toBe(0);
+    expect(await one(d, `select to_regclass('public.cm_invites') is null`)).toBe(true);
+    await d.exec(readSql(rollbackOf(C05))); // a second rollback changes nothing
+    await d.exec(readSql(C05));
+    expect(await one(d, `select count(*) from pg_class where relname = 'cm_invites'`)).toBe(1);
+  });
+
+  it('refuses when an earlier file is missing', async () => {
+    expect(await failure(await freshDb(['C01-core.sql']), readSql(C05))).toMatch(/apply C02 first|helper functions of C01/);
+  });
+});
+
+describe('C05 shared contract cases through PGlite', () => {
+  const ids = (p: string): typeof CASES => CASES.filter((c) => c.id.startsWith(p));
+  const wanted = [...ids('requests.'), ...ids('apply.'), ...ids('cron.'), ...CASES.filter((c) => c.id === 'join.invite-only-needs-a-code'), ...CASES.filter((c) => c.id === 'cron.digest-batch-is-opt-in')];
+  for (const c of new Map(wanted.map((x) => [x.id, x])).values()) {
+    it(`${c.id}: ${c.title}`, async () => {
+      await runCase(await SqlDriver.create(db), c);
+    });
+  }
+});
+
+describe('C05 behaviour the cases do not reach', () => {
+  const U = (d: SqlDriver, k: string): string => d.world.user[k]!;
+
+  it('cm_daily purges old chat but keeps pinned messages, wipes hidden text after the appeal window, deletes audit rows only through the purge', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const send = async (k: string): Promise<number> => ((await d.call('service', 'cm_send', { p_actor: U(d, k), p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText(k), p_nonce: nonce() })) as { message: { id: number } }).message.id;
+    const old = await send('mira');
+    const pinned = await send('lucie');
+    await d.call('service', 'cm_pin', { p_actor: U(d, 'lucie'), p_message: pinned, p_on: true });
+    const hidden = await send('sol');
+    await d.call('service', 'cm_mod_act', { p_actor: U(d, 'lucie'), p_space: d.world.space.stay, p_target_type: 'message', p_target_id: String(hidden), p_actions: [{ action: 'hide' }], p_rule: 'R1', p_reason: 'No.' });
+    await d.advance(200 * DAY);
+    const day = new Date().toISOString().slice(0, 10);
+    const r1 = (await d.call('service', 'cm_daily', { p_day: day })) as { purged: { hidden_text: number; messages: number } };
+    expect(r1.purged.hidden_text).toBe(1);
+    expect(await one(d.db, `select body from public.cm_messages where id = $1`, [hidden])).toBeNull();
+    await d.advance(200 * DAY);
+    const r2 = (await d.call('service', 'cm_daily', { p_day: day })) as { purged: { messages: number; actions: number } };
+    expect(r2.purged.messages).toBeGreaterThan(0);
+    expect(await one(d.db, `select count(*) from public.cm_messages where id = $1`, [old])).toBe(0);
+    expect(await one(d.db, `select count(*) from public.cm_messages where id = $1`, [pinned])).toBe(1);
+    // 400 days later every audit row is older than 24 months: the purge deletes them, and a direct delete is still refused
+    await d.advance(400 * DAY);
+    const r3 = (await d.call('service', 'cm_daily', { p_day: day })) as { purged: { actions: number } };
+    expect(r3.purged.actions).toBeGreaterThan(0);
+    await d.call('service', 'cm_pin', { p_actor: U(d, 'mingi'), p_message: pinned, p_on: false }); // a fresh audit row
+    await expect(d.mutateAudit('delete')).rejects.toMatchObject({ code: 'forbidden' });
+    expect(await one(d.db, `select current_setting('cm.purge', true)`)).not.toBe('on');
+  });
+
+  it('cm_daily is idempotent: the day is replaced, the numbers are those of the day', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    await d.call('service', 'cm_send', { p_actor: U(d, 'mira'), p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText('m'), p_nonce: nonce() });
+    const a = (await d.call('service', 'cm_daily', { p_day: day })) as { stats_rows: number };
+    const snap = JSON.stringify(await rows(d.db, `select site_id, space_id, day::text, messages, posts, comments, posters, new_members from public.cm_stats_daily order by space_id`));
+    const b = (await d.call('service', 'cm_daily', { p_day: day })) as { stats_rows: number };
+    expect(b.stats_rows).toBe(a.stats_rows);
+    expect(JSON.stringify(await rows(d.db, `select site_id, space_id, day::text, messages, posts, comments, posters, new_members from public.cm_stats_daily order by space_id`))).toEqual(snap);
+    const stay = await rows<{ messages: number; posters: number }>(d.db, `select messages, posters from public.cm_stats_daily where space_id = $1 and day = $2`, [d.world.space.stay, day]);
+    expect(stay[0]!.messages).toBe(1);
+    expect(stay[0]!.posters).toBe(1);
+  });
+
+  it('cm_daily recomputes bands on the birthday month, sets and clears trusted, reports quiet windows, archives event rooms, reopens an abandoned seat', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    // band: a 14 year old whose 15th birthday month has come
+    await d.db.query(`update public.cm_age set birth_ym = (date_trunc('month', now()) - interval '15 years')::date where user_id = $1`, [U(d, 'kai')]);
+    await d.db.query(`update public.cm_profiles set age_band = '13_14' where user_id = $1`, [U(d, 'kai')]);
+    // trusted: hanbyul loses it (not enough items), noor gets it
+    await d.db.query(`update public.cm_members set joined_at = now() - interval '40 days', active_days = 20, visible_messages = 150 where user_id = $1 and space_id = $2`, [U(d, 'noor'), d.world.space.stay]);
+    // an event room that ended 8 days ago
+    const ev = (await d.call('service', 'cm_channel_create', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_kind: 'event', p_slug: 'old-event', p_name: 'Old event', p_starts_at: new Date(Date.now() - 10 * DAY).toISOString(), p_ends_at: new Date(Date.now() - 8 * DAY).toISOString() })) as { channel: { id: number } };
+    // an abandoned seat: teo (probation moderator) did nothing for 61 days
+    await d.db.query(`update public.cm_members set last_staff_action_at = null, last_seen_at = null, joined_at = now() - interval '61 days' where user_id = $1 and space_id = $2`, [U(d, 'teo'), d.world.space.stay]);
+    const r = (await d.call('service', 'cm_daily', { p_day: day })) as { bands_changed: number; trusted_set: number; trusted_cleared: number; events_archived: number; seats_reopened: number; quiet_spaces: Array<{ space_id: number; windows: number }> };
+    expect(r.bands_changed).toBeGreaterThanOrEqual(1);
+    expect(await one(d.db, `select age_band from public.cm_profiles where user_id = $1`, [U(d, 'kai')])).toBe('15_17');
+    expect(r.trusted_set).toBeGreaterThanOrEqual(1);
+    expect(await one(d.db, `select trusted_at is not null from public.cm_members where user_id = $1 and space_id = $2`, [U(d, 'noor'), d.world.space.stay])).toBe(true);
+    expect(r.trusted_cleared).toBeGreaterThanOrEqual(1); // hanbyul was set trusted by the seed, with 5 messages
+    expect(await one(d.db, `select trusted_at is null from public.cm_members where user_id = $1 and space_id = $2`, [U(d, 'hanbyul'), d.world.space.stay])).toBe(true);
+    expect(r.events_archived).toBe(1);
+    expect(await one(d.db, `select status from public.cm_channels where id = $1`, [ev.channel.id])).toBe('archived');
+    expect(r.seats_reopened).toBe(1);
+    expect(await one(d.db, `select role from public.cm_members where user_id = $1 and space_id = $2`, [U(d, 'teo'), d.world.space.stay])).toBe('member');
+    expect(await d.bell('teo')).toContain('cm_role');
+    expect(r.quiet_spaces.map((q) => q.space_id)).toContain(d.world.space.stay); // 5 posters, under 40 items: quiet
+  });
+
+  it('cm_daily marks a post indexable only when all the conditions hold, and clears it when one stops', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const day = new Date().toISOString().slice(0, 10);
+    const text = Array.from({ length: 320 }, (_, i) => `w${i}`).join(' ');
+    const summary = Array.from({ length: 45 }, (_, i) => `s${i}`).join(' ');
+    const doc = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] };
+    await d.db.query(`update public.cm_profiles set age_band = '18p' where user_id = $1`, [U(d, 'mira')]);
+    const p = (await d.call('service', 'cm_post_create', { p_actor: U(d, 'mira'), p_space: d.world.space.stay, p_flair: 'Blog', p_title: 'A long and careful blog', p_slug: 'a-long-blog', p_body: doc, p_body_text: text, p_summary: summary, p_search_opt_in: true })) as { post: { id: number } };
+    await d.call('service', 'cm_mod_act', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_target_type: 'post', p_target_id: String(p.post.id), p_actions: [{ action: 'feature' }] });
+    const q = (): Promise<unknown> => one(d.db, `select indexable from public.cm_posts where id = $1`, [p.post.id]);
+    expect(((await d.call('service', 'cm_daily', { p_day: day })) as { indexable_changed: number[] }).indexable_changed).toEqual([]); // under 7 days
+    await d.advance(8 * DAY);
+    expect(((await d.call('service', 'cm_daily', { p_day: day })) as { indexable_changed: number[] }).indexable_changed).toEqual([p.post.id]);
+    expect(await q()).toBe(true);
+    await d.call('service', 'cm_report', { p_actor: U(d, 'noor'), p_site: 'kpop', p_target_type: 'post', p_target_id: String(p.post.id), p_reason: 'lyrics' });
+    await d.call('service', 'cm_daily', { p_day: day });
+    expect(await q()).toBe(false);
+  });
+
+  it('a redeemed invite that fills a space in 10 minutes raises the raid guard', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    await d.call('service', 'cm_space_set_status', { p_actor: U(d, 'mingi'), p_space: d.world.space.stay, p_status: 'open', p_access: 'invite' });
+    const hash = 'ab'.repeat(32);
+    await d.call('service', 'cm_invite_create', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_code_hash: hash, p_max_uses: 100 });
+    // the seed already joined 8 fans in the last days; make the 10 joins fall in the last 10 minutes
+    await d.db.query(`update public.cm_members set joined_at = now() - interval '2 minutes' where space_id = $1 and status = 'active'`, [d.world.space.stay]);
+    const r = (await d.call('service', 'cm_redeem_invite', { p_actor: U(d, 'emi'), p_code_hash: hash })) as { joined: boolean; raid_guard: boolean; effects: { alerts: Array<{ kind: string }>; room_state: unknown[] } };
+    expect(r.joined).toBe(true);
+    expect(r.raid_guard).toBe(true);
+    expect(r.effects.alerts[0]!.kind).toBe('raid');
+    expect(await one(d.db, `select slow_temp_new_only from public.cm_channels where id = $1`, [d.world.channel.stay_general])).toBe(true);
+    expect(await one(d.db, `select uses from public.cm_invites where code_hash = $1`, [hash])).toBe(1);
+    // an expired invite and a space ban on redemption
+    await d.call('service', 'cm_invite_create', { p_actor: U(d, 'dawoon'), p_space: d.world.space.stay, p_code_hash: 'cd'.repeat(32), p_max_uses: 5, p_expires_at: new Date(Date.now() - 1000).toISOString() });
+    await expect(d.call('service', 'cm_redeem_invite', { p_actor: U(d, 'rin'), p_code_hash: 'cd'.repeat(32) })).rejects.toMatchObject({ code: 'invite_invalid' });
+  });
+});

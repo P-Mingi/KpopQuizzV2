@@ -15,10 +15,17 @@ export interface LbPane {
   icon: UxIconName;
   /** URL hash of the tab (#fandom-war, #players...): shareable, and the group hubs link /leaderboard#fandom-war. */
   hash: string;
+  /** UX-1 glossary: an older hash that still opens this tab (kpopquiz.org: #fandom-war for the Fandoms tab, #fandoms). */
+  alias?: string;
   content: React.ReactNode;
 }
 
 const PREFIX = 'lb';
+
+/** The pane a URL hash opens: its own hash or its older alias (kpopquiz.org: #fandoms and #fandom-war open the Fandoms tab). */
+export function paneForHash<P extends Pick<LbPane, 'hash' | 'alias'>>(panes: readonly P[], hash: string): P | undefined {
+  return hash ? panes.find((p) => p.hash === hash || (p.alias !== undefined && p.alias === hash)) : undefined;
+}
 
 /**
  * Fandom war / Players / Ranked / Creators (prototype #leaderboard .utabs). A0's
@@ -40,7 +47,7 @@ export function LbTabs({ panes }: { panes: LbPane[] }): React.ReactElement {
   useEffect(() => {
     const follow = (): void => {
       const hash = window.location.hash.slice(1);
-      const pane = panes.find((p) => p.hash === hash);
+      const pane = paneForHash(panes, hash);
       if (!pane) return;
       open(pane.id);
       if (pane.id !== first) {

@@ -19,7 +19,7 @@ export function P4EmbedButton({ slug, title }: { slug: string; title: string }):
   return (
     <>
       <button type="button" className="p4-report" onClick={() => setOpen(true)} aria-haspopup="dialog" data-ready={ready ? '' : undefined}>
-        <Icon name="link" />Embed this quiz
+        <Icon name="code" />Embed this quiz
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Embed this quiz" width={560}>
         <p className="ux-sh-p">

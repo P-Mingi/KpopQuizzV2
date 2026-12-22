@@ -8,6 +8,10 @@
 /* ---------- tabs + panes ---------- */
 .p9-tabs { margin-top: 28px; }
 .p9-pane:focus-visible { outline-offset: 6px; }
+/* UX-1 glossary (prototype C .lb-sub, kpopquiz.org): the board's heading shows under the tabs, "Fandoms, last 7 days". */
+.p9-lbsub { margin: 14px 0 8px; font-size: 13px; font-weight: 400; line-height: normal; color: var(--ux-muted); }
+/* 8px from the heading to the raised #1 ring (prototype C), the podium keeps its 40px elsewhere. */
+.p9-lbsub + .p9-podium { margin-top: 38px; }
 .p9-empty { margin-top: 32px; font-size: 15px; line-height: 1.6; color: var(--ux-muted); }
 
 /* ---------- podium (prototype .podium / .pod) ---------- */

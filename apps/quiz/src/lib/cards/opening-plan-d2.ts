@@ -129,7 +129,7 @@ export function promiseHolds(promised: Rarity | null, left: readonly Rarity[]): 
 export interface CopyRow { r: Rarity; isNew: boolean; /** The copy this is for the player (1 = new); 0 when the server did not say. */ copy?: number; /** The copy became shards at the reveal (NET_CARDS_AUTO_SHARDS effective). */ converted?: boolean }
 /**
  * What happens to a card that is not new. 'shatter': the copy was turned into shards (Standard to Era), it breaks and its shards fly into the counter.
- * 'convert': a Gold or a Full Art copy was turned into shards, but it NEVER shatters: it leaves whole and the shards arrive. 'keep': the spare stays in
+ * 'convert': a Gold or a Full Art copy was turned into shards, but it NEVER shatters: it leaves whole and the shards arrive. 'keep': the duplicate stays in
  * the binder (the server did not convert it), and the words say so. A copy is never said to become shards unless the server converted it.
  */
 export type Fate = 'new' | 'keep' | 'convert' | 'shatter';
@@ -200,10 +200,10 @@ export function progressChips(best: { n: number; rarity: Rarity }, sections: rea
 export function ladderLine(name: string, owned: number, exists: number): string {
   return `${name} · ${owned} of ${exists} edition${exists === 1 ? '' : 's'}`;
 }
-/** The words said to a screen reader at each hit: "Gold, 5 of 6, Yeji, ITZY, new, Your first Gold". */
+/** The words said to a screen reader at each hit: "Gold, 5 of 6, Yeji, ITZY, new, Your first Gold" (a card already owned: "duplicate, you have 3"). */
 export function announce(r: Rarity, name: string, group: string | null, o: { isNew: boolean; copy?: number; first?: string | null; demo?: boolean }): string {
   const parts = [editionName(r), `${rIdx(r) + 1} of 6`, group ? `${name}, ${group}` : name];
-  if (!o.demo) parts.push(o.isNew ? 'new' : o.copy && o.copy > 1 ? `copy, you have ${o.copy}` : 'copy');
+  if (!o.demo) parts.push(o.isNew ? 'new' : o.copy && o.copy > 1 ? `duplicate, you have ${o.copy}` : 'duplicate');
   if (o.first) parts.push(o.first);
   return parts.join(', ');
 }
@@ -227,10 +227,10 @@ export function headline(rows: readonly { r: Rarity; isNew: boolean; name: strin
     const sub = [!o.demo ? o.first : null, `1 in ${oneIn(best.r, o.odds)} cards`].filter((x): x is string => !!x).join(' · ');
     return { chip: best.r, title: best.group ? `${best.name}, ${best.group}` : best.name, sub };
   }
-  const title = o.demo ? 'Your demo pack' : newN ? `${newN} new card${newN > 1 ? 's' : ''} for your binder` : 'Only copies this time';
+  const title = o.demo ? 'Your demo pack' : newN ? `${newN} new card${newN > 1 ? 's' : ''} for your binder` : 'Only duplicates this time';
   return { chip: null, title, sub: `Best this time: ${editionName(best.r)}` };
 }
-/** "(gem) Gold 5 of 6 · 3 new · 1 spare kept · +1 shard": the parts of the chips line that are true (a part with a zero count is left out). */
+/** "(gem) Gold 5 of 6 · 3 new · 1 duplicate kept · +1 shard": the parts of the chips line that are true (a part with a zero count is left out). */
 export function chipsLine(rows: readonly CopyRow[], o: { demo: boolean }): string[] {
   const out: string[] = [];
   if (o.demo) return out;
@@ -238,7 +238,7 @@ export function chipsLine(rows: readonly CopyRow[], o: { demo: boolean }): strin
   const kept = rows.filter((x) => copyFate(x) === 'keep').length;
   const gained = rows.reduce((s, x) => s + (copyFate(x) === 'shatter' || copyFate(x) === 'convert' ? SHARD_VALUE[x.r] : 0), 0);
   if (newN) out.push(`${newN} new`);
-  if (kept) out.push(`${kept} spare${kept > 1 ? 's' : ''} kept`);
+  if (kept) out.push(`${kept} duplicate${kept > 1 ? 's' : ''} kept`);
   if (gained) out.push(`+${gained} shard${gained > 1 ? 's' : ''}`);
   return out;
 }

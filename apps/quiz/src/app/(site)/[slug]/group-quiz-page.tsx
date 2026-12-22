@@ -20,6 +20,7 @@ import { atLeast } from '@/lib/stats/site-stats';
 import { groupHubDescription, groupHubTitle } from '@/lib/seo/group-meta';
 import { groupHubHead } from '@/lib/seo/frozen-heads';
 import { liftedHubHead } from '@/lib/seo/hub-heads';
+import { groupNameWithFormer } from '@/lib/groups/renamed';
 import { withOfficialName } from '@/lib/seo/official-name';
 import { GENERAL_THEMES } from '@/lib/hubs/general-themes';
 import { topicList } from '@/lib/hubs/theme-view';
@@ -115,7 +116,8 @@ export function generateGroupQuizMetadata(row: Group, levels = 1, published?: nu
   // SEO phase 1, PR 16: the General K-pop category is not a group (no members, no fandom); its description names
   // its theme pages (the same topic names as the hub's FAQ).
   const fresh = {
-    title: lifted?.title ?? groupHubTitle(input),
+    // KQ-FIX-1 P3: a renamed group's title names its former name too ("i-dle (formerly (G)I-DLE) Quiz: ..."), so a fan who types the old name finds it.
+    title: lifted?.title ?? groupHubTitle({ ...input, name: groupNameWithFormer(group.slug, group.name) }),
     description: lifted
       ? lifted.description
       : isCategoryGroup(group.slug)
@@ -163,7 +165,7 @@ export async function GroupQuizPage({ group }: { group: Group }): Promise<React.
     // Kept for the member count (hero + answer-first) and the roster strip. The
     // name-all GAME it used to link into was removed (REFONTE P1); this reads the
     // still-present games row only for the roster facts, no dead link.
-    safeFetch(getGroupNameAllGame(group.id), null, '[group-quiz] getGroupNameAllGame'),
+    safeFetch(getGroupNameAllGame(group.id, group.slug), null, '[group-quiz] getGroupNameAllGame'),
     safeFetch(getGroupBlindtestInfo(group.id), { qualifies: false, songs: 0 }, '[group-quiz] getGroupBlindtestInfo'),
     safeFetch(getGroupWarRank(group.slug), null, '[group-quiz] getGroupWarRank'),
     safeFetch(getGroupFanKnowledge(group.id, group.slug), { masteredCount: 0, avgAccuracy: null, trackedPlays: 0, topFans: [] }, '[group-quiz] getGroupFanKnowledge'),

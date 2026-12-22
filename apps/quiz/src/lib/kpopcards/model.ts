@@ -529,7 +529,7 @@ export function recyclePreview(w: World, p: PlayerData): RecyclePreview {
   }
   return {
     extras, shards, skipped: { locked, goldAndFullArt: gold }, canRecycle: extras > 0,
-    confirm: extras > 0 ? `Recycle ${extras} extra${extras === 1 ? '' : 's'} for ${shards} shard${shards === 1 ? '' : 's'}? One copy of each card stays. Locked cards and ${RARITY_LABEL.UR} and ${RARITY_LABEL.L} extras are never recycled in bulk.` : 'No extras to recycle.',
+    confirm: extras > 0 ? `Recycle ${extras} duplicate${extras === 1 ? '' : 's'} for ${shards} shard${shards === 1 ? '' : 's'}? One copy of each card stays. Locked, ${RARITY_LABEL.UR} and ${RARITY_LABEL.L} cards are never recycled in bulk.` : 'No duplicates to recycle.',
   };
 }
 

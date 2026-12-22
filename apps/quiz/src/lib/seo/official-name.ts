@@ -4,7 +4,10 @@
 // one apart from case: after the rename this is a no-op, and a row renamed to anything else is left as it is. Delete an entry once the row carries the name.
 // Each entry has two agreeing sources, one of them Wikidata or official (rulebook 5.4). The Wikidata item is the one the generations file holds for the act
 // (lib/generations/group-generations.json, script-written): never a typed QID (rulebook 7, check S2B-ADV-07).
+// KQ-FIX-1 P3: one exception to "only the letter case": a group that changed its name (lib/groups/renamed.ts, (G)I-DLE to i-dle) is written with
+// its new name while the row still holds the old one, and only when the row holds one of the two.
 
+import { RENAMED_GROUPS } from '@/lib/groups/renamed';
 import { groupGeneration } from '@/lib/generations/generations';
 
 interface OfficialName { readonly name: string; readonly sources: readonly string[] }
@@ -28,6 +31,11 @@ const OFFICIAL_NAMES: Readonly<Record<string, OfficialName>> = {
 
 /** The name a page writes for this group: the official stylization when the stored name is the same word in another case, else the stored name. */
 export function officialGroupName(slug: string, stored: string): string {
+  const r = RENAMED_GROUPS[slug];
+  if (r) {
+    const s = stored.trim().toLowerCase();
+    return s === r.name.toLowerCase() || s === r.formerly.toLowerCase() ? r.name : stored;
+  }
   const o = OFFICIAL_NAMES[slug];
   return o && o.name.toLowerCase() === stored.trim().toLowerCase() ? o.name : stored;
 }

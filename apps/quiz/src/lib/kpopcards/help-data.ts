@@ -47,9 +47,9 @@ export const waitText = (): string =>
 export const inviteText = (): string =>
   `Your invite link makes friends in both directions and replaces the one-time code. You have one link at a time, up to ${INVITE.linkUseCap} friends per link (${KC.FRIENDS_MAX} friends in all), and you can turn it off and make a new one, up to ${INVITE.newLinksPerDay} new links a day. The page of the link shows your nickname and up to 3 of your cards. When a new player (account at most ${INVITE.newPlayerHours} hours old) opens a pack, you both get ${INVITE.rewardPacks} pack, up to ${INVITE.rewardCap} times for you. There is no chat.`;
 
-/** NET_CARDS_AUTO_SHARDS: copies become shards when a pack is opened, and the one-time conversion. */
+/** NET_CARDS_AUTO_SHARDS: duplicates become shards when a pack is opened, and the one-time conversion (UX-1 GLOSS2: one noun, "duplicate"). */
 export const copiesText = (): string =>
-  `A card you already own turns into shards when you open it: ${copyShardsLine()}. A copy from a pack you opened with shards from ads gives shards from ads, any other copy gives free shards. A locked card keeps its copies. The copies you hold today can be converted once, after you review the list and pick the cards: the ones you leave out stay, and you can still recycle them.`;
+  `Duplicates become shards when you open them: ${copyShardsLine()}. A duplicate from a pack you opened with shards from ads gives shards from ads, any other duplicate gives free shards. A locked card keeps its duplicates. The duplicates you hold today can be converted once, after you review the list and pick the cards: the ones you leave out stay, and you can still recycle them.`;
 
 export function helpData(flags: UpgradeFlags = upgradeFlags()): HelpData {
   const ads = adsPerDay();
@@ -59,14 +59,14 @@ export function helpData(flags: UpgradeFlags = upgradeFlags()): HelpData {
       { title: 'Choose your pack', text: 'Pick All idols, Girl groups, Boy groups or Soloists. The pack of the day is one group, free once a day.' },
       { title: 'Golden packs and the Gold guarantee', text: `Every ${KC.GOLDEN_EVERY}th pack is golden and its fifth card is Holo or better. A Gold card is sure by the ${KC.GOLD_BY_PACK}th pack.` },
       { title: `${RARITY_LABEL.L} guarantee`, text: fullArtGuaranteeText() },
-      { title: 'Shards', text: `${flags.autoShards ? 'A copy of a card you own turns into shards when you open it.' : 'Extra copies recycle into shards.'} ${KC.SHARD_PACK} shards open a pack. ${craftText()} Shards from ads open packs only, and the cards in those packs stay with you.` },
+      { title: 'Shards', text: `${flags.autoShards ? 'Duplicates turn into shards when you open them.' : 'Duplicates recycle into shards.'} ${KC.SHARD_PACK} shards open a pack. ${craftText()} Shards from ads open packs only, and the cards in those packs stay with you.` },
       { title: 'Collect and compare', text: 'Finish groups and sets for reward packs, climb the level every 10 cards, and compare completion with friends. Nobody can buy a pack for money.' },
     ],
     faq: [
       { q: 'Is it free?', a: 'Yes. Packs come from the timer, the pack of the day, sets and the weekly list. No pack is sold for money.' },
       { q: 'Why does an idol have fewer editions than another?', a: 'Each edition uses its own free photo, taken on a different day. When another free photo is approved, the next edition is issued.' },
       { q: 'How often do I get a card I already own?', a: `${dupBiasRule()} ${dupBiasExempt()}` },
-      { q: 'What happens to my extra copies?', a: flags.autoShards ? copiesText() : 'You can recycle them into shards. One copy of every card stays, locked cards are never recycled, and Gold and Full Art extras are never recycled in bulk.' },
+      { q: 'What happens to my duplicates?', a: flags.autoShards ? copiesText() : 'You can recycle them into shards. One copy of every card stays, locked cards are never recycled, and Gold and Full Art duplicates are never recycled in bulk.' },
       { q: 'What does the lock do?', a: 'A locked card can never be recycled by mistake.' },
       { q: 'Who can see my collection?', a: flags.invites
         ? 'Your nickname, level, completion, three showcase cards and badges are public in the ranking. Anyone who has your invite link sees your nickname and up to three of your cards on the page of that link: your starred cards first, then your rarest. Your wishlist is visible to your friends only. There is no chat.'

@@ -303,14 +303,14 @@ export function rowValue(x: Pick<RowV7, 'r' | 'converted' | 'shards'>): number {
 export const fill = (t: string, v: Record<string, string | number>): string => t.replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
 export const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 
-/** The words under a card once it is shown: the edition, then New, or the copy line. The Gold guarantee, the Full Art guarantee and the wished flag join the row. */
+/** The words under a card once it is shown: the edition, then New, or the duplicate line. The Gold guarantee, the Full Art guarantee and the wished flag join the row. */
 export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string }[] {
   const t: { kind: string; text: string }[] = [{ kind: `t-${x.r}`, text: LABEL[x.r] }];
   if (demo) return t;
   // CARDS-DESIGN-2: New is quieter than the rarity: a small chip below Holo, an ink stamp from Holo (the engine draws it after the rarity line), never a tag here.
   if (x.isNew) { if (ri(x.r) < 2) t.push({ kind: 'new', text: 'New' }); }
-  else if (x.converted) t.push({ kind: 'dup', text: fill(UPGRADE_COPY.copyShards, { n: x.shards }) });
-  else t.push({ kind: 'dup', text: `Spare kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else if (x.converted) t.push({ kind: 'dup', text: dupShards(x.shards) });
+  else t.push({ kind: 'dup', text: `Duplicate kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });
@@ -338,13 +338,13 @@ export interface SummaryText {
   title: string;
   newN: number;
   dupN: number;
-  /** Total shards of the copies (gained when converted, else what they are worth). */
+  /** Total shards of the duplicates (gained when converted, else what they are worth). */
   dupValue: number;
   best: Rarity;
   conv: boolean;
   totals: { kind: 'new' | 'dup' | 'best'; parts: TotPart[] }[];
 }
-/** The summary's words. `multi` says "cards" and "spares"; `conv` says the shards were added. The title of a pull with no new card says what happened to the copies. */
+/** The summary's words (UX-1 GLOSS2: one noun, "duplicate"). `conv` says the shards were added. The title of a pull with no new card says what happened to the duplicates. */
 export function summaryText(rows: readonly RowV7[], opts: { multi: boolean; demo: boolean }): SummaryText {
   const newN = rows.filter((x) => x.isNew).length;
   const dups = rows.filter((x) => !x.isNew);
@@ -354,27 +354,29 @@ export function summaryText(rows: readonly RowV7[], opts: { multi: boolean; demo
   let title: string;
   if (opts.demo) title = 'Your demo pack';
   else if (newN) title = `${newN} new card${newN > 1 ? 's' : ''} for your collection`;
-  else title = conv ? fill(UPGRADE_COPY.noNewCards, { n: dupValue }) : 'Only copies this time';
+  else title = conv ? fill(UPGRADE_COPY.noNewCards, { n: dupValue }) : 'Only duplicates this time';
   const totals: SummaryText['totals'] = [];
   if (!opts.demo) {
     totals.push({ kind: 'new', parts: [{ t: String(newN), b: true }, { t: 'new' }] });
     if (dups.length) {
       totals.push({ kind: 'dup', parts: conv
-        ? [{ t: String(dups.length), b: true }, { t: `${plural(dups.length, 'copy', 'copies')}, +${dupValue} shard${dupValue > 1 ? 's' : ''}` }]
-        : [{ t: String(dups.length), b: true }, { t: `spare${dups.length > 1 ? 's' : ''}, worth ${dupValue} shard${dupValue > 1 ? 's' : ''}` }] });
+        ? [{ t: String(dups.length), b: true }, { t: `${plural(dups.length, 'duplicate', 'duplicates')}, +${dupValue} shard${dupValue > 1 ? 's' : ''}` }]
+        : [{ t: String(dups.length), b: true }, { t: `${plural(dups.length, 'duplicate', 'duplicates')}, worth ${dupValue} shard${dupValue > 1 ? 's' : ''}` }] });
     }
   }
   totals.push({ kind: 'best', parts: [{ t: 'Best: ' }, { t: LABEL[best], b: true, cls: `v7-rt-${best}` }] });
   return { title, newN, dupN: dups.length, dupValue, best, conv, totals };
 }
-/** The chip over a summary card: New, or what the copy did. */
+/** The chip over a summary card: New, or what the duplicate did. */
 export function chipText(x: RowV7): { cls: 'new' | 'dup'; text: string } {
   if (x.isNew) return { cls: 'new', text: 'New' };
-  return { cls: 'dup', text: x.converted ? `+${x.shards} shard${x.shards > 1 ? 's' : ''}` : (x.copy > 1 ? `x${x.copy} spare` : 'spare') };
+  return { cls: 'dup', text: x.converted ? `+${x.shards} shard${x.shards > 1 ? 's' : ''}` : (x.copy > 1 ? `x${x.copy} duplicate` : 'duplicate') };
 }
-/** The toast when a copy's shards arrive: the exact words of the spec when the server converted it. */
+/** The words of a converted duplicate, the spec's text with one shard said in the singular ("Duplicate: +1 shard"). */
+export const dupShards = (n: number): string => fill(UPGRADE_COPY.copyShards, { n }).replace(/ \+1 shards$/, ' +1 shard');
+/** The toast when a duplicate's shards arrive: the words of the spec when the server converted it. */
 export function arrivalToast(v: number, converted: boolean): string {
-  return converted ? fill(UPGRADE_COPY.copyShards, { n: v }) : `Spare worth +${v} shard${v > 1 ? 's' : ''}`;
+  return converted ? dupShards(v) : `Duplicate worth +${v} shard${v > 1 ? 's' : ''}`;
 }
 /** The Full Art odds chip: "0.3% of cards, 1 in 333", the same as today's stamp; null when the odds are not known. */
 export function oddsChip(odds: number | null | undefined): string | null {
