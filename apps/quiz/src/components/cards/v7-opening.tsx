@@ -4,7 +4,7 @@
 // the shell (the room layers, the bar, the buttons, the words of the summary, the panorama reveal); the stage is the imperative engine (v7-engine.tsx).
 // The flag NET_CARDS_V7_OPENING no longer picks the opening: this one always runs. It keeps its other meaning (the automatic shards need it).
 import Link from 'next/link';
-import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { analytics } from '@/lib/analytics';
@@ -119,7 +119,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
       lineInfo: (i) => live.current.lineInfo(i),
       ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder, { owned, exists, fresh, size: 'md', label: false, className: 'v7-ladder' })),
       onSummary: (s) => {
-        setSum(s);
+        startTransition(() => setSum(s)); // the words of the summary render in slices, never in the frame of a card
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
       },
       onLeave: (then: Then) => live.current.onClose(then),

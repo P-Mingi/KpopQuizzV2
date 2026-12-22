@@ -385,3 +385,12 @@ export function oddsChip(odds: number | null | undefined): string | null {
 
 /** The "Bonus pack ready" offer of the summary (RHYTHM): shown when the server says bonus packs still wait. */
 export const BONUS_OFFER = 'Bonus pack ready';
+
+/** Order in which the summary mounts its pieces: with motion, one per frame, the words of the summary after the second card (so the
+ *  style and layout of five cards and of the words never fall in one frame); with reduced motion, all at once, the words first. */
+export function summaryMountPlan(n: number, reduced: boolean): ('announce' | number)[] {
+  const cards = Array.from({ length: n }, (_, k) => k);
+  if (reduced) return ['announce', ...cards];
+  const at = Math.min(2, n);
+  return [...cards.slice(0, at), 'announce', ...cards.slice(at)];
+}

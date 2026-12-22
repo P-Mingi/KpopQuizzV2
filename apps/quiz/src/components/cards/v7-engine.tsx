@@ -6,7 +6,7 @@
 import {
   GLOW, LABEL, LC, NEXT_AFTER, RCOL, SHARDS_V7, SLOWMO, SWIPE, TEAR_V7, TEARCOL, TL, TONE, VIBE_V7, FLIP_SPRING, MULTI_V7, RM_FADE,
   arrivalToast, autoTearMs, bestIndex, cardTags, chargeHint, chipText, gridGeom, gridOrder, hitAt, holdRate, inOut, isFling, layoutV7, miniPacks, packHint, releaseFinishes,
-  ri as RI, rmShownAt, rowValue, shownAt, shownHint, stackPose, summaryGeom, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances,
+  ri as RI, rmShownAt, rowValue, shownAt, shownHint, stackPose, summaryGeom, summaryMountPlan, summaryOrder, summaryText, swipeMode, swipeProgress, takeoverScale, tapAlsoAdvances,
   tearSparks, triangles, warnOf, wishedToast,
 } from '@/lib/cards/opening-plan-v7';
 import type { SummaryMore } from '@/lib/cards/opening-plan-v7';
@@ -146,6 +146,7 @@ export class Engine {
     this.dead = true;
     this.dropPack();
     cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.sumRaf);
     this.offs.forEach((f) => f());
     this.core.reset();
     this.snd.destroy();
@@ -1105,6 +1106,28 @@ export class Engine {
   }
 
   /* ------------------------------------------------------------------ the summary: the cards fly into a row, the best is held up */
+  /** The rects the cards of the summary fly from: the tray slot of a card already landed, else the pile (or the zone). Reads only. */
+  private readSummarySources(): { pileRect: DOMRect | null; zoneRect: DOMRect | null; srcRects: (DOMRect | null)[] } {
+    const R = this.R;
+    const pileRect = R.pile ? (R.pile as HTMLElement).getBoundingClientRect() : null;
+    const zoneRect = R.zone ? (R.zone as HTMLElement).getBoundingClientRect() : null;
+    const srcRects = this.rows.map((_, i) => { const s = this.n.tray.children[i] as HTMLElement | undefined; return s?.firstElementChild ? s.getBoundingClientRect() : pileRect ?? zoneRect; });
+    return { pileRect, zoneRect, srcRects };
+  }
+  private sumStart = 0;
+  private sumRaf = 0;
+  /** The steps of the summary, one per frame (the cards were mounted in one go: 76 ms of style and layout in a single frame at CPU 4x). Reduced motion: all at once. */
+  private runSumSteps(steps: (() => void)[], sync: boolean, tok: number): void {
+    if (sync) { steps.forEach((st) => st()); return; }
+    let i = 0;
+    const tick = (): void => {
+      this.sumRaf = 0;
+      if (this.dead || tok !== this.G.token || this.G.phase !== 'summary') return;
+      steps[i++]!();
+      if (i < steps.length) this.sumRaf = requestAnimationFrame(tick);
+    };
+    this.sumRaf = requestAnimationFrame(tick);
+  }
   private summaryNodes: { b: HTMLElement; c: EngineRow; k: number; best: boolean; end: string }[] = [];
   private toSummary(): void {
     const G = this.G;
@@ -1115,18 +1138,17 @@ export class Engine {
     this.core.cancel();
     if (G.holding) this.stopHold();
     this.snd.tearStop();
+    // Every rect the summary needs is read here, before the first style write below: one layout, never a forced one per write.
+    const R = this.R;
+    const { srcRects } = this.readSummarySources();
     this.n.label.innerHTML = ''; this.setHint('');
     this.takeoverOut(); this.fade(this.n.tint, 0, 300); this.fade(this.n.dim, 0, 300); this.fade(this.n.rays, 0, 300);
     this.n.ffBtn.hidden = true; this.n.allBtn.hidden = true;
     this.fx.slow = 1;
-    const R = this.R;
-    const pileRect = R.pile ? (R.pile as HTMLElement).getBoundingClientRect() : null;
-    const zoneRect = R.zone ? (R.zone as HTMLElement).getBoundingClientRect() : null;
     // what is still in the pile (Reveal all): its copies count now
     let rest = 0;
     this.rows.forEach((c, i) => { const inTray = !!(this.n.tray.children[i] as HTMLElement | undefined)?.firstElementChild; if (!inTray && !c.isNew && !this.o.demo) rest += rowValue(c); });
     if (rest) { this.bumpPill(); this.addShards(rest, red, this.rows.some((c) => !c.isNew && c.converted)); }
-    const srcRects = this.rows.map((_, i) => { const s = this.n.tray.children[i] as HTMLElement | undefined; return s?.firstElementChild ? s.getBoundingClientRect() : pileRect ?? zoneRect; });
     if (R.pile) { const p = R.pile as HTMLElement; this.fade(p, 0, red ? RM_FADE : 160); this.later(() => p.remove(), 220); R.pile = null; }
     if (R.zone) { const z = R.zone as HTMLElement; this.fade(z, 0, RM_FADE); this.later(() => z.remove(), 220); R.zone = null; G.packLive = false; }
     this.fade(this.n.tray, 0, red ? RM_FADE : 260, red ? 0 : 200);
@@ -1139,9 +1161,13 @@ export class Engine {
     sum.append(cone, pool);
     this.n.scene.appendChild(sum);
     R.sum = sum;
-    this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, ladder: geo.ladder, progress: geo.progress }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
+    const announce = (): void => this.o.onSummary({ text: summaryText(this.rows, { multi: false, demo: this.o.demo }), vars: { titleY: geo.titleY, totY: geo.totY, actY: geo.actY, ladder: geo.ladder, progress: geo.progress }, multi: false, best: this.rows[bestIndex(rars) >= 0 ? bestIndex(rars) : 0]!, bestPos });
     this.summaryNodes = [];
-    order.forEach((ci, k) => {
+    this.sumStart = performance.now();
+    // One card per frame (see sumSteps): the cards keep the delay they had, less the frames already spent.
+    const mountCard = (k: number): void => {
+      const lag = red ? 0 : performance.now() - this.sumStart;
+      const ci = order[k]!;
       const c = this.rows[ci]!;
       const p = geo.pos[k]!;
       const b = el('button', 'sc');
@@ -1165,24 +1191,28 @@ export class Engine {
         const mid = `translate3d(${lerp(sx, p.x - geo.w / 2, 0.5)}px,${Math.min(sy, p.y - geo.h / 2) - 40}px,0) rotate(${(k - 2) * -8}deg) scale(${lerp(ss, 1, 0.6)})`;
         const landing = k === bestPos ? this.heldDown(end, geo) : end;
         b.style.transformOrigin = '50% 50%';
-        this.anim(b, [{ transform: `translate3d(${sx - (geo.w - sr.width) / 2}px,${sy - (geo.h - sr.height) / 2}px,0) scale(${ss})`, easing: 'cubic-bezier(.3,.2,.4,1)' }, { transform: mid, offset: 0.45, easing: spring(0.55) }, { transform: landing }], { duration: 760, delay: 140 + k * 70 });
-        this.later(() => this.snd.whoosh(0.35), 140 + k * 70);
+        this.anim(b, [{ transform: `translate3d(${sx - (geo.w - sr.width) / 2}px,${sy - (geo.h - sr.height) / 2}px,0) scale(${ss})`, easing: 'cubic-bezier(.3,.2,.4,1)' }, { transform: mid, offset: 0.45, easing: spring(0.55) }, { transform: landing }], { duration: 760, delay: Math.max(0, 140 + k * 70 - lag) });
+        this.later(() => this.snd.whoosh(0.35), Math.max(0, 140 + k * 70 - lag));
       }
       const chipN = b.querySelector('.v7-chip') as HTMLElement | null;
-      if (chipN) { if (red) this.fade(chipN, 1, RM_FADE); else this.anim(chipN, [{ opacity: 0, transform: 'translateX(-50%) scale(.6)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 380, delay: 900 + k * 60, easing: spring(0.45) }); }
-    });
+      if (chipN) { if (red) this.fade(chipN, 1, RM_FADE); else this.anim(chipN, [{ opacity: 0, transform: 'translateX(-50%) scale(.6)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 380, delay: Math.max(0, 900 + k * 60 - lag), easing: spring(0.45) }); }
+      if (red && k === bestPos) this.fade($('.sc-glow', b), 1, RM_FADE);
+    };
+    this.runSumSteps(summaryMountPlan(order.length, red).map((st) => (st === 'announce' ? announce : () => mountCard(st))), red, tok);
     const t0 = red ? 0 : 140 + order.length * 70 + 700;
     G.sumT0 = t0;
-    const bs = this.summaryNodes.find((s) => s.best);
-    if (bs) {
+    const bestC = this.rows[order[bestPos]!];
+    if (bestC) {
       const p = geo.pos[bestPos]!;
       cone.style.left = `${p.x}px`; cone.style.top = `${Math.max(0, p.y - geo.h * 1.6)}px`; cone.style.height = `${geo.h * 2.4}px`;
       pool.style.left = `${p.x}px`; pool.style.top = `${p.y + (geo.h * p.s) / 2 + geo.lift - 22}px`;
-      this.n.app.style.setProperty('--tone', TONE[bs.c.r]);
-      if (red) { this.fade(cone, 1, RM_FADE); this.fade(pool, 1, RM_FADE); this.fade($('.sc-glow', bs.b), 1, RM_FADE); }
+      this.n.app.style.setProperty('--tone', TONE[bestC.r]);
+      if (red) { this.fade(cone, 1, RM_FADE); this.fade(pool, 1, RM_FADE); }
       else {
         this.core.at(t0, () => {
           if (tok !== G.token) return;
+          const bs = this.summaryNodes.find((s) => s.best);
+          if (!bs) return;
           this.anim(bs.b, [{ transform: this.heldDown(bs.end, geo) }, { transform: bs.end }], { duration: 620, easing: spring(0.5) });
           this.anim(cone, [{ opacity: 0, transform: 'scaleY(.6)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EXPO_OUT });
           this.fade(pool, 1, 600);
@@ -1206,11 +1236,13 @@ export class Engine {
   sumTextIn(): void {
     const red = this.rm;
     const t0 = this.G.sumT0;
+    // the words mount a few frames after the click: they keep the time they had
+    const lag = red ? 0 : Math.max(0, performance.now() - this.sumStart);
     ([['.sum-title', 0], ['.sum-tot', 1], ['.sum-act', 2], ['.sum-extra', 3]] as const).forEach(([s, k]) => {
       const n = this.n.app.querySelector(`.v7-sum-text ${pfx2(s)}`) as HTMLElement | null;
       if (!n) return;
       if (red) this.fade(n, 1, RM_FADE);
-      else this.anim(n, [{ opacity: 0, transform: 'translate3d(0,14px,0)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: k === 0 ? 200 : t0 - 200 + k * 90, easing: EXPO_OUT });
+      else this.anim(n, [{ opacity: 0, transform: 'translate3d(0,14px,0)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: Math.max(0, (k === 0 ? 200 : t0 - 200 + k * 90) - lag), easing: EXPO_OUT });
     });
   }
 
