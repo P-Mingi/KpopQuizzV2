@@ -80,7 +80,7 @@ export function NoticeView({ view, aside, appealAction, timeZone }: NoticeViewPr
   );
 }
 
-type Load = { phase: 'loading' } | { phase: 'ready'; notice: CmNotice; statement: Statement } | { phase: 'error'; code: string; status: number };
+type Load = { phase: 'loading' } | { phase: 'ready'; notice: CmNotice; statement: Statement; chatOn: boolean } | { phase: 'error'; code: string; status: number };
 
 export interface NoticePageProps {
   id: number;
@@ -96,7 +96,7 @@ export function NoticePage({ id, getNotice = fanApi.getNotice, appeal = fanApi.a
 
   const fetchIt = useCallback(async (): Promise<void> => {
     const res = await getNotice(id);
-    if (res.ok) setLoad({ phase: 'ready', notice: res.data.notice, statement: res.data.statement });
+    if (res.ok) setLoad({ phase: 'ready', notice: res.data.notice, statement: res.data.statement, chatOn: res.data.chat_on === true });
     else setLoad({ phase: 'error', code: res.error.error, status: res.status });
   }, [getNotice, id]);
 
@@ -127,7 +127,7 @@ export function NoticePage({ id, getNotice = fanApi.getNotice, appeal = fanApi.a
     );
   }
 
-  const view = noticeView(load.notice, load.statement);
+  const view = noticeView(load.notice, load.statement, undefined, load.chatOn);
   const showAside = view.canAppeal || justSent;
   const onSent = (): void => {
     setJustSent(true);
@@ -141,7 +141,7 @@ export function NoticePage({ id, getNotice = fanApi.getNotice, appeal = fanApi.a
         view={view}
         aside={showAside ? (
           <aside id="appeal" aria-label={APPEAL_HEADING} className="ux-box hidden lg:block">
-            <AppealForm noticeId={id} variant="card" onSent={onSent} sent={justSent} appeal={appeal} />
+            <AppealForm noticeId={id} variant="card" onSent={onSent} sent={justSent} appeal={appeal} ownerDecision={view.ownerDecision} />
           </aside>
         ) : undefined}
         appealAction={view.canAppeal ? (
@@ -149,7 +149,7 @@ export function NoticePage({ id, getNotice = fanApi.getNotice, appeal = fanApi.a
         ) : undefined}
       />
       <Sheet open={sheet} onClose={() => setSheet(false)} title={APPEAL_HEADING} width={480}>
-        <AppealForm noticeId={id} variant="sheet" onSent={onSent} onCancel={() => setSheet(false)} appeal={appeal} />
+        <AppealForm noticeId={id} variant="sheet" onSent={onSent} onCancel={() => setSheet(false)} appeal={appeal} ownerDecision={view.ownerDecision} />
       </Sheet>
     </>
   );

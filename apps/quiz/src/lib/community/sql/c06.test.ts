@@ -15,7 +15,7 @@ const FILE = 'C06-notifications.sql';
 
 async function liveMd5(db: PGlite): Promise<{ c: string; g: string }> {
   return {
-    c: await one<string>(db, `select md5(pg_get_constraintdef(oid)) from pg_constraint where conname = 'creator_notifications_type_check'`),
+    c: await one<string>(db, `select md5(regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '')) from pg_constraint where conname = 'creator_notifications_type_check'`),
     g: await one<string>(db, `select md5(pg_get_functiondef('public.gate_notification_prefs()'::regprocedure))`),
   };
 }
@@ -24,6 +24,55 @@ const forDb = (sql: string, m: { c: string; g: string }): string => sql.replaceA
 describe('C06 notifications', () => {
   it('keeps the production md5 values in the shipped files', () => {
     for (const f of [FILE, rollbackOf(FILE)]) { expect(readSql(f)).toContain(PROD_CONSTRAINT_MD5); expect(readSql(f)).toContain(PROD_GATE_MD5); }
+  });
+
+  it('CM-1b SEC3: C06 and QC add the check NOT VALID with no inline validate; C06v validates it; every guard reads the definition without the suffix', async () => {
+    for (const f of [FILE, 'QC-quiz-corrections-schema.sql']) {
+      const sql = readSql(f);
+      for (const a of sql.split('add constraint creator_notifications_type_check').slice(1)) expect(a.slice(0, a.indexOf(';')), f).toMatch(/\)\s*not valid$/);
+      expect(sql, f).not.toContain('validate constraint');
+    }
+    for (const f of [rollbackOf(FILE), 'QC-quiz-corrections-schema.rollback.sql']) {
+      const sql = readSql(f);
+      for (const a of sql.split('add constraint creator_notifications_type_check').slice(1)) expect(a.slice(0, a.indexOf(';')), f).toMatch(/\)\s*not valid$/);
+      // CM-1b CMB7: the rollback stops at NOT VALID; the validation is the separate paste of C06v-validate.sql, named in its Verify lines
+      expect(sql, f).not.toMatch(/validate constraint/i);
+      expect(sql, f).toMatch(/-- Verify: .*convalidated.*C06v-validate\.sql/);
+    }
+    for (const f of [FILE, rollbackOf(FILE), 'QC-quiz-corrections-schema.sql', 'QC-quiz-corrections-schema.rollback.sql']) {
+      for (const l of readSql(f).split('\n')) if (l.includes('pg_get_constraintdef(oid)') && !/^\s*if md5\(\(select pg_get_constraintdef/.test(l)) expect(l, f).toContain("regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '')");
+    }
+    const valid = (db: PGlite): Promise<boolean> => one<boolean>(db, `select convalidated from pg_constraint where conname = 'creator_notifications_type_check'`);
+    const db = await freshDb();
+    const m = await liveMd5(db);
+    await db.exec(forDb(readSql(FILE), m));
+    expect(await valid(db)).toBe(false);
+    expect(await one(db, `select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') like '%cm_appeal%' and pg_get_constraintdef(oid) like '% NOT VALID' from pg_constraint where conname = 'creator_notifications_type_check'`)).toBe(true);
+    await db.exec(forDb(readSql(FILE), m)); // C06 twice on an unvalidated check: no error
+    expect(await valid(db)).toBe(false);
+    await db.exec(readSql('C06v-validate.sql'));
+    expect(await valid(db)).toBe(true);
+    await db.exec(readSql('C06v-validate.sql')); // twice: nothing
+    expect(await valid(db)).toBe(true);
+    await db.exec(readSql(rollbackOf('C06v-validate.sql'))); // changes nothing
+    expect(await valid(db)).toBe(true);
+    await db.exec(forDb(readSql(FILE), m)); // C06 after C06v: still no error
+    // the rollback in both states
+    const down = await freshDb();
+    const m2 = await liveMd5(down);
+    await down.exec(forDb(readSql(FILE), m2));
+    await down.exec(forDb(readSql(rollbackOf(FILE)), m2)); // unvalidated state
+    expect(await valid(down)).toBe(false); // CMB7: the rollback leaves the restored check NOT VALID and stops
+    await down.exec(readSql('C06v-validate.sql')); // the separate paste validates it
+    expect(await valid(down)).toBe(true);
+    await down.exec(forDb(readSql(FILE), m2));
+    await down.exec(readSql('C06v-validate.sql'));
+    await down.exec(forDb(readSql(rollbackOf(FILE)), m2)); // validated state
+    expect(await valid(down)).toBe(false); // the rollback adds it back NOT VALID, whatever it found
+    await down.exec(readSql('C06v-validate.sql'));
+    expect(await valid(down)).toBe(true);
+    // C06v refuses before C06
+    expect(await failure(await freshDb(), readSql('C06v-validate.sql'))).toBeNull(); // production already has a validated check: a no-op
   });
 
   it('widens the type list, teaches the gate, and a second run changes nothing', async () => {

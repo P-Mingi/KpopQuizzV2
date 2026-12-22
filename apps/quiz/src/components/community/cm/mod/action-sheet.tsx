@@ -252,6 +252,7 @@ export function ActionSheet({ ctx, variant = 'panel', initialPicks, draft: draft
             <option value="">Pick</option>
             <option value={900}>15 min</option>
             {ROLE_RANK[ctx.role] >= ROLE_RANK.space_admin ? <option value={86400}>24 h</option> : null}
+            {ROLE_RANK[ctx.role] >= ROLE_RANK.global_admin ? <option value={604800}>7 days</option> : null}
           </select></label>
       ) : null}
 

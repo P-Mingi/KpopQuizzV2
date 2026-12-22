@@ -74,10 +74,13 @@ describe('the heavy-case email waits for the undo window, then sends unless undo
     expect(await sendNoticeEmailAfterUndo(job(b))).toBe(false);
     expect(sent).toHaveLength(0);
   });
-  it('does not send with the email flag off, or when the case is not heavy', async () => {
+  it('does not send with NET_COMMUNITY off, or when the case is not heavy; NET_COMMUNITY_EMAIL plays no part (CM-1b MOD1)', async () => {
     const b = await ban();
-    vi.stubEnv('NET_COMMUNITY_EMAIL', '');
+    vi.stubEnv('NET_COMMUNITY', '');
     expect(await sendNoticeEmailAfterUndo(job(b))).toBe(false);
+    vi.stubEnv('NET_COMMUNITY', '1');
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '');
+    expect(await sendNoticeEmailAfterUndo(job(b))).toBe(true);
     vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
     expect(await sendNoticeEmailAfterUndo({ ...job(b), result: { ...(b.res as object), notify_email: false } as never })).toBe(false);
   });

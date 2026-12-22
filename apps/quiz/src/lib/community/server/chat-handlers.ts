@@ -63,7 +63,8 @@ export function messagesGet(req: Request, ctx: { params: Params }): Promise<Next
       : await me.call('cm_history', { p_channel: id, ...(before !== undefined ? { p_before_seq: before } : {}), ...(after !== undefined ? { p_after_seq: after } : {}), p_limit: limit });
     // The pinned rows older than the page (text, author, date): the viewer is a member (the RPC above answered), so the public rows of the pins are safe.
     let pinned: unknown[] = [];
-    if (before === undefined && out.pins.length > 0) {
+    // Read on the first load (and when a pin change event asks for the room again), never on a catch-up (`after`) or an older page (`before`): CM-1b OPS3.
+    if (before === undefined && after === undefined && out.pins.length > 0) {
       const have = new Set(out.items.flatMap((it) => ('id' in it && typeof it.id === 'number' ? [it.id] : [])));
       const rows = await Promise.all(out.pins.filter((p) => !have.has(p)).slice(0, 5).map((p) => cmService().call('cm_message_out', { p_message: p }).catch(() => null)));
       pinned = rows.filter((r) => r && r.status === 'visible' && r.channel_id === id);
@@ -161,18 +162,20 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       const fctx = await filterContextFor(info, 'gif_alt');
       const altVerdict = await screenText(user, alt, { ...fctx, channel: 'gif_alt' }, info?.space.id ?? null);
       if (altVerdict.refusal) return altVerdict.refusal;
-      if (altVerdict.hold || altVerdict.flag) return failBody(422, { error: 'blocked_term' });
+      if (altVerdict.hold || altVerdict.flag) { await altVerdict.journal(); return failBody(422, { error: 'blocked_term' }); }
+      await altVerdict.journal();
       gif = { ...gif, alt };
     }
 
     // The filters (step 5).
     let care = false;
+    let screened: Awaited<ReturnType<typeof screenText>> | null = null;
     let holdCat: Awaited<ReturnType<typeof screenText>>['hold'] = null; let flagCat: Awaited<ReturnType<typeof screenText>>['flag'] = null;
     if (text !== undefined && text.trim() !== '') {
-      const fctx = await filterContextFor(info, 'chat');
-      const s = await screenText(user, text, fctx, info?.space.id ?? null);
+      const fctx = await filterContextFor(info, 'chat', 'member', { userId: user.id });
+      const s = await screenText(user, text, fctx, info?.space.id ?? null, channel);
       if (s.refusal) return s.refusal;
-      holdCat = s.hold; flagCat = s.flag; care = s.care;
+      holdCat = s.hold; flagCat = s.flag; care = s.care; screened = s;
     }
 
     T.mark('filter');
@@ -189,6 +192,8 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       ...(typeof raw.reply_to === 'number' ? { p_reply_to: raw.reply_to } : {}), ...(holdCat ? { p_hold: holdCat } : {}), ...(flagCat ? { p_flag: flagCat } : {}), ...(gif ? { p_gif: gif } : {}),
     });
     T.mark('rpc');
+    // The journal of the decision (AUTOMOD-1 piece 1), after the answer, with the message the write made. Never blocks or fails the write.
+    if (screened && r.created) await screened.journal({ type: 'message', id: r.message.id });
     // Realtime from what the RPC says (7): a held message is never sent as `m`; a replay (created = false) sends nothing. The write is saved, so
     // the sender does not wait for the broadcast (it runs after the answer and never fails the write).
     const loaders = kit().loaders;
@@ -214,9 +219,10 @@ export function messagePatch(req: Request, ctx: { params: Params }): Promise<Nex
     const fctx = await filterContextFor(info, 'chat');
     const s = await screenText(user, raw.body, fctx, info?.space.id ?? mctx.space_id);
     if (s.refusal) return s.refusal;
-    if (s.hold) return failBody(422, { error: 'blocked_term' }); // an edit is never held: nothing to hold it with
+    if (s.hold) { await s.journal({ type: 'message', id }); return failBody(422, { error: 'blocked_term' }); } // an edit is never held: nothing to hold it with
     const entities = buildEntities(raw.body, await mentionMap(user, mctx.space_id, raw.body), () => true, MENTION_CAP + 1);
     const r = await cmService().call('cm_edit_message', { p_actor: user.id, p_message: id, p_body: raw.body, ...(entities ? { p_entities: entities } : {}), ...(raw.remove_gif === true ? { p_remove_gif: true } : {}) });
+    await s.journal({ type: 'message', id });
     if (r.message.status === 'visible') await dispatch(r.effects, [msgEdit(r.message)], kit().loaders);
     return json(200, { message: r.message });
   });

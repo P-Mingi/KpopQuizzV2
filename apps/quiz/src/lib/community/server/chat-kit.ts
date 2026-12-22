@@ -4,8 +4,11 @@
 // Contract section 6: the verified user comes from `supabase.auth.getUser()` (never `getSession` alone). `session.ts` of the
 // plan (lane C or D) may replace `defaultUser` later: only this file would change.
 
+import { ABUSE_SEED } from '../filters/abuse-seed';
+import { assembleNight, assembleRuleModes, assembleTerms } from '../filters/load';
 import { BASE_LINK_ALLOW } from '../filters/links';
 import { buildTermSet, compileNames } from '../filters';
+import { DEFAULT_NIGHT_WINDOW } from '../filters/night';
 import { fixtureAdapter } from '../gifs/providers/fixture';
 import { klipyAdapter } from '../gifs/providers/klipy';
 import { GifPageCache } from '../gifs/service';
@@ -19,7 +22,8 @@ import { verifiedUser } from './session';
 import type { VerifiedUser } from './session';
 
 import type { CmSpaceView } from '../contract.types';
-import type { FilterTermSet, GifFilterContext, LinkAllowEntry } from '../filters';
+import type { FilterTermSet, GifFilterContext, LinkAllowEntry, RuleMode } from '../filters';
+import type { NightWindow } from '../filters/night';
 import type { GifAdapter } from '../gifs/provider';
 import type { MediaStore } from '../gifs/media-store';
 import type { QuizReader } from './cards';
@@ -30,13 +34,22 @@ import type { NetOriginEnv } from '@/lib/site/registry';
 export type { VerifiedUser };
 
 /** The words and lists a filter needs, loaded once in a while (5 minutes) and shared by every room of the site. */
-export interface FilterBase { terms: FilterTermSet; linkAllow: readonly (string | LinkAllowEntry)[] | undefined }
+export interface FilterBase {
+  terms: FilterTermSet;
+  linkAllow: readonly (string | LinkAllowEntry)[] | undefined;
+  /** AUTOMOD-1: the owner's rule modes (`cm_automod_rules`). Omitted = none. */
+  ruleModes?: Readonly<Record<string, RuleMode>>;
+  /** AUTOMOD-1: the day window (`cm_automod_settings.night`). Omitted = the default window. */
+  night?: NightWindow;
+}
 
 export interface ChatKit {
   site: SiteId;
   originEnv(): NetOriginEnv;
   user(): Promise<VerifiedUser | null>;
   now(): number;
+  /** The clock the text filter reads for its time cap (milliseconds, monotonic). Omitted = the real one (`performance.now`), with the 10 ms cap of the chat. A test passes a fixed clock so the cap never depends on how loaded the machine is. */
+  filterClock?: () => number;
   adapter(): GifAdapter | null;
   media(): Promise<MediaStore>;
   quizzes(): Promise<QuizReader>;
@@ -54,21 +67,29 @@ let baseCache: { at: number; base: FilterBase } | null = null;
 export async function loadFilterBase(db: { from: (t: string) => unknown }): Promise<FilterBase> {
   type Q<T> = PromiseLike<{ data: T | null; error: unknown }>;
   const t = db as unknown as { from: (t: string) => { select: (c: string) => { range: (a: number, b: number) => Q<unknown[]> } } };
-  const [abuse, rows, links] = await Promise.all([
+  const [abuse, withMode, links, ruleRes, settingRes] = await Promise.all([
     t.from('verse_banned_terms').select('term, action').range(0, 999),
-    t.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999),
+    t.from('cm_filter_terms').select('term, lang, category, action, near_name, mode').range(0, 4999),
     t.from('cm_link_allow').select('domain, site_id').range(0, 499),
+    t.from('cm_automod_rules').select('id, mode').range(0, 999),
+    t.from('cm_automod_settings').select('key, value').range(0, 49),
   ]);
+  // Before AM01 the mode column does not exist: the same read without it gives every row `on`, as before.
+  const rows = withMode.error || !withMode.data ? await t.from('cm_filter_terms').select('term, lang, category, action, near_name').range(0, 4999) : withMode;
   // The 238 starter terms live in cm_filter_terms: a failed read of it removes the core of the filter, so it fails closed like the abuse list.
   if (abuse.error || !abuse.data || rows.error || !rows.data) throw new CmError('not_live');
   const abuseTerms = (abuse.data as Array<{ term: string | null; action: string | null }>)
     .filter((r) => r.term).map((r) => ({ term: String(r.term), action: r.action === 'flag' ? 'flag' as const : 'block' as const }));
-  const termRows = ((rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean }>)
-    .map((r) => ({ term: r.term, lang: r.lang, category: r.category, action: r.action, nearName: r.near_name })) as never[];
+  const rawRows = (rows.data ?? []) as Array<{ term: string; lang: string; category: string; action: string; near_name: boolean; mode?: string | null }>;
   const fromDb = links.error || !links.data ? [] : (links.data as Array<{ domain: string; site_id: SiteId | null }>).map((l) => ({ domain: l.domain, site: l.site_id ?? 'all' as const }));
   const linkAllow = fromDb.length > 0 ? fromDb : BASE_LINK_ALLOW.map((domain) => ({ domain, site: 'all' as const }));
+  const ruleModes = ruleRes.error || !ruleRes.data ? {} : assembleRuleModes(ruleRes.data as Array<{ id: string; mode: string | null }>);
+  const nightRow = settingRes.error || !settingRes.data ? undefined : (settingRes.data as Array<{ key: string; value: unknown }>).find((x) => x.key === 'night');
   return {
-    terms: termRows.length > 0 ? { abuse: abuseTerms, rows: termRows } : buildTermSet(abuseTerms),
+    // The chat still fails closed above when verse_banned_terms cannot be read; an empty list falls back to the embedded one, never to nothing.
+    terms: rawRows.length > 0 ? assembleTerms(abuseTerms, rawRows as never[]) : buildTermSet(abuseTerms.length > 0 ? abuseTerms : ABUSE_SEED),
+    ruleModes,
+    night: nightRow ? assembleNight(nightRow.value) : DEFAULT_NIGHT_WINDOW,
     // A failed or empty read of the allowlist falls back to the strict base list, never to an empty list or "allow all".
     linkAllow: linkAllow,
   };
@@ -95,10 +116,11 @@ async function defaultNames(space: Pick<CmSpaceView, 'id' | 'name' | 'fandom_nam
     const { createServiceRoleClient } = await import('@/lib/supabase/server');
     const db = createServiceRoleClient();
     // A Lounge covers every group of the site; a fandom space its own group.
-    const q = db.from('idols').select('name, groups(name)').eq('active', true).range(0, 4999);
+    // The Hangul and romanised names too, as the posts do (load.ts): the closeness rules are armed in Korean in the chat.
+    const q = db.from('idols').select('name, name_hangul, name_romanized, groups(name)').eq('active', true).range(0, 4999);
     const { data } = await (space.group_id !== null && space.kind === 'fandom' ? q.eq('group_id', space.group_id) : q);
-    for (const r of (data ?? []) as unknown as Array<{ name: string | null; groups: { name: string } | { name: string }[] | null }>) {
-      if (r.name) names.add(r.name);
+    for (const r of (data ?? []) as unknown as Array<{ name: string | null; name_hangul?: string | null; name_romanized?: string | null; groups: { name: string } | { name: string }[] | null }>) {
+      for (const n of [r.name, r.name_hangul, r.name_romanized]) if (n && n.trim()) names.add(n.trim());
       const g = Array.isArray(r.groups) ? r.groups[0] : r.groups;
       if (g?.name) names.add(g.name);
     }

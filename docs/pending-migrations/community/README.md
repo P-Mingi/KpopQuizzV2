@@ -10,10 +10,18 @@ Files, in this order, each with a `.rollback.sql` next to it. The owner pastes o
 | 4 | `C04-safety.sql` | reports, appeals, blocks, filters, link allowlist, GIF blocks and buckets; moderation, appeals, notices, audit reads |
 | 5 | `C05-growth.sql` | requests, applications, invites, stats, digest; votes, applications, invites, console reads, cron |
 | 6 | `C06-notifications.sql` | the notification types and the preference gate (md5 guarded) |
-| 7 | `C07-deletion.sql` | the account deletion path (md5 guarded) |
-| 8 | `launch/LC01-launch-spaces.sql` | the launch spaces and the owner row |
-| 9 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts |
-| 10 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
+| 7 | `C06v-validate.sql` | validates the notification check C06 added NOT VALID (its own paste: reads and writes keep going during the scan) |
+| 8 | `C07-deletion.sql` | the account deletion path (md5 guarded) |
+| 9 | `AM01-automod.sql` | AUTOMOD-1: the rule modes and the decision journal (`cm_automod_rules`, `cm_automod_settings`, `cm_automod_decisions`, `cm_legacy_screen`), `cm_filter_terms.mode`, the four new filter categories (NOT VALID), the service-only functions (`cm_automod_is_night`, `_log`, `_escalate`, `_purge`, `_rule_set`, `_overview`), and the new bodies of `cm_filter_report`, `cm_c03_filter_row`, `cm_filter_propose` and `cm_report` |
+| 10 | `AM01v-validate.sql` | validates the four category checks AM01 added NOT VALID (its own paste, like C06v) |
+| 11 | `AM02-terms.sql` | the term lists in `cm_filter_terms`, GENERATED from `DEFAULT_FILTER_ROWS` (regenerate with `AM02_WRITE=1`, see its header) |
+| 12 | `launch/LC01-launch-spaces.sql` | the launch spaces and the owner row |
+| 13 | `C08-legacy-import.sql` | optional: v12 threads and blogs into posts. Needs AM01: a text with no screen verdict in `cm_legacy_screen` is not imported; a block is skipped; a hold or flag is imported held with a queue row |
+| 14 | `launch/LC02-founding-badge.sql` | optional: the Founding member badge |
+
+`QC-quiz-corrections-schema.sql` (optional: the quiz corrections table and its notification type) runs ONLY AFTER C06, never before it (before C06 it raises an exception that says so and writes nothing, CM-1b CMB6): it widens the notification type list C06 already widened, and the preference gate it rewrites is the one C06 left. It sits outside the numbered order above; paste it once C06 is applied, then paste `C06v-validate.sql` again (QC adds the check NOT VALID again).
+
+Rollbacks of the notification check (CM-1b CMB7): `C06-notifications.rollback.sql` and `QC-quiz-corrections-schema.rollback.sql` put the restored check back NOT VALID and stop. Right after either one, paste `C06v-validate.sql` as a separate paste (it validates whatever `creator_notifications_type_check` is then); the scan never runs inside the rollback transaction. Order of a full rollback: `QC-quiz-corrections-schema.rollback.sql` first when QC was applied, then `C06v-validate.sql`, then `C06-notifications.rollback.sql`, then `C06v-validate.sql` again.
 
 `tests/*.sql` run on o1-dev only (`scripts/o1/migrate-dev.sh`): each is `begin; ... rollback;`, a failed assertion raises.
 `explain/hot-queries.sql` is the EXPLAIN ANALYZE script of the six hot queries.
@@ -88,6 +96,10 @@ Time: nothing in these files reads a test clock. The PGlite driver moves time by
 - Every foreign key to `public.profiles` or `auth.users` is `on delete cascade` or `on delete set null`, never `no action`
   (`admin_delete_account` refuses an unhandled one). `cm_mod_actions` keeps plain `uuid` columns with no foreign key (the audit
   log is append-only: a `set null` would be an UPDATE the trigger refuses), the same for `cm_reports.target_author`.
-- Two files never edit the same function: a function lives in the file that creates its table or that the contract names.
+- Two files never edit the same function: a function lives in the file that creates its table or that the contract names. The one deliberate
+  exception is AM01, which replaces four bodies (`cm_filter_report`, `cm_c03_filter_row`, `cm_filter_propose`, `cm_report`) on purpose; its rollback
+  restores the C04 and C03 bodies byte for byte, and the C04 and C05 rollbacks refuse while AM01 is applied.
+- Rollback order for AUTOMOD-1: `AM02`, then `AM01v` (a no-op), then `AM01`, then C04 and C05. `AM01` refuses while AM02 is applied, while a term has a
+  mode other than `on`, while the journal or `cm_legacy_screen` holds rows, or while a row of a new category exists.
 - A PL/pgSQL body is checked only when it runs, so C02 may call a function that C04 creates.
 - The statement `perform public.cm_grant_fn('cm_send', 'service')` closes each file for every function it defines.

@@ -10,7 +10,7 @@ import { StatementLine } from './local-time';
 
 import type { CmNotice } from '@/lib/community/contract.types';
 
-const view = (n: CmNotice): ReturnType<typeof noticeView> => noticeView(n, statementOf(n));
+const view = (n: CmNotice, chatOn = true): ReturnType<typeof noticeView> => noticeView(n, statementOf(n), 'UTC', chatOn);
 const page = (n: CmNotice, extra: Record<string, unknown> = {}): string => html(createElement(NoticeView, { view: view(n), ...extra }));
 
 describe('S21 notice page: the eight states', () => {
@@ -27,7 +27,7 @@ describe('S21 notice page: the eight states', () => {
     expect(t).toContain('Your message said that a member was dating someone.');
     expect(t).toContain('A moderator decided.');
     expect(t).toContain("[a message about a member's private life]");
-    expect(t).toContain('Visible only to you. Kept 6 months for your appeal, then wiped.');
+    expect(t).toContain('Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided.');
     expect(t).toContain('Appeal within 6 months, until 23 May 2027.');
     expect(t).toContain('You can also go to court in your country.');
     expect(t).toContain('Questions? Read the rules or contact us.');
@@ -80,6 +80,15 @@ describe('S21 notice page: the eight states', () => {
     expect(t).toContain('Your restriction was lifted. Sorry for the trouble.');
     expect(t).toContain('See your message in #general');
     expect(m).toContain('href="/community/stray-kids/chat/general"');
+  });
+  it('CM-1b CMB10: 6 reversed with the chat off links to the space, never to "your message in #room"; fail closed without the flag', () => {
+    const n = withAppeal({ state: 'reversed', can_appeal: false, appeal_id: 7, decided_at: '2026-11-25T10:00:00.000Z' }, { lifted: true, active_until: null });
+    for (const v of [view(n, false), noticeView(n, statementOf(n))]) {
+      expect(v.restore?.href).toBe('/community/stray-kids');
+      expect(v.restore?.label).not.toContain('See your message');
+      expect(v.restore?.label).not.toContain('#general');
+    }
+    expect(view(n, true).restore?.label).toBe('See your message in #general');
   });
   it('7 expired: the window closed, the text wiped, no form', () => {
     const n = withAppeal({ state: 'expired', can_appeal: false, until: '2027-05-23T18:40:00.000Z' }, { content: null });
@@ -151,5 +160,16 @@ describe('S21 appeal form (state 3 and the card)', () => {
     expect(appealTextView('a'.repeat(APPEAL_MAX)).countLabel).toBe('1,000 / 1,000');
     expect(appealTextView('a'.repeat(APPEAL_MAX + 1)).canSend).toBe(false);
     expect(appealTextView('hello').countLabel).toBe('5 / 1,000');
+  });
+});
+
+describe('CM-1b MOD3: the appeal form when the site owner took the decision', () => {
+  const form = (p: Partial<Parameters<typeof AppealFormView>[0]> = {}): string =>
+    textOf(html(createElement(AppealFormView, { variant: 'card', text: '', phase: 'edit', error: null, idPrefix: 'ap', onText: () => {}, onSend: () => {}, ownerDecision: true, ...p })));
+  it('says the owner reviews it again, on the card, the sheet and the sent panel', () => {
+    expect(form()).toContain('The site owner took this decision. The owner reviews your appeal again, within 7 days. One appeal per notice.');
+    expect(form({ variant: 'sheet' })).toContain('The site owner took this decision. The owner reviews your appeal again, within 7 days.');
+    expect(form({ phase: 'sent' })).toContain('The owner will review it again within 7 days.');
+    expect(form()).not.toContain('Another moderator');
   });
 });

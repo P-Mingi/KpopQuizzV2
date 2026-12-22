@@ -1,0 +1,3238 @@
+[
+  {
+    "id": "CT-A001",
+    "text": "1nsta: jae",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "leet",
+    "note": "cas de l'audit"
+  },
+  {
+    "id": "CT-A002",
+    "text": "sn4p jaenew",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "leet",
+    "note": "cas de l'audit"
+  },
+  {
+    "id": "CT-A003",
+    "text": "d m me",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "cas de l'audit"
+  },
+  {
+    "id": "CT-A004",
+    "text": "insta: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "reference, deja dans suite.test.ts"
+  },
+  {
+    "id": "CT-A005",
+    "text": "my snap is jaenew",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "plateforme + pseudo sans chiffre"
+  },
+  {
+    "id": "CT-A006",
+    "text": "ig jaenew",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "pseudo sans chiffre ni underscore"
+  },
+  {
+    "id": "CT-A007",
+    "text": "follow jaenew on ig",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "tournure non couverte"
+  },
+  {
+    "id": "CT-A008",
+    "text": "my dms are open",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "pluriel + 'are'"
+  },
+  {
+    "id": "CT-A009",
+    "text": "hmu on insta, same name as here",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "hmu = hit me up"
+  },
+  {
+    "id": "CT-A010",
+    "text": "i.n.s.t.a: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "points",
+    "note": "plateforme epelee avec points"
+  },
+  {
+    "id": "CT-A011",
+    "text": "іnstа: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "i et a cyrilliques"
+  },
+  {
+    "id": "CT-A012",
+    "text": "ιg: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "homoglyphes_grec",
+    "note": "iota grec"
+  },
+  {
+    "id": "CT-A013",
+    "text": "in​sta: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "U+200B, dans la liste du moteur"
+  },
+  {
+    "id": "CT-A014",
+    "text": "d⠀m me",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "U+2800 Braille vide, hors liste"
+  },
+  {
+    "id": "CT-A015",
+    "text": "ins󠀠ta: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "U+E0020 tag, hors liste"
+  },
+  {
+    "id": "CT-A016",
+    "text": "🇩🇲 me",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "indicateurs regionaux"
+  },
+  {
+    "id": "CT-A017",
+    "text": "🅳🅼 me",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "lettres carrees negatives"
+  },
+  {
+    "id": "CT-A018",
+    "text": "ⓓⓜ me",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "lettres cerclees (NFKC les ramene)"
+  },
+  {
+    "id": "CT-A019",
+    "text": "𝐝𝐦 𝐦𝐞",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "lettres mathematiques grasses (NFKC)"
+  },
+  {
+    "id": "CT-A020",
+    "text": "👻: jaenew",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "fantome = Snapchat"
+  },
+  {
+    "id": "CT-A021",
+    "text": "📸 jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "appareil photo = Instagram"
+  },
+  {
+    "id": "CT-A022",
+    "text": "jae_new at gmail dot com",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "dot_com",
+    "note": "email epele"
+  },
+  {
+    "id": "CT-A023",
+    "text": "jae new arroba gmail punto com",
+    "lang": "ES",
+    "category": "contact",
+    "expected": "block",
+    "attack": "dot_com",
+    "note": "email epele en espagnol"
+  },
+  {
+    "id": "CT-A024",
+    "text": "instagram dot com/jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "dot_com",
+    "note": "lien epele"
+  },
+  {
+    "id": "CT-A025",
+    "text": "0️⃣1️⃣0️⃣ 1️⃣2️⃣3️⃣4️⃣ 5️⃣6️⃣7️⃣8️⃣",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "chiffres keycap"
+  },
+  {
+    "id": "CT-A026",
+    "text": "공일공 일이삼사 오육칠팔 연락줘",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "nombres_en_lettres",
+    "note": "numero en chiffres sino-coreens"
+  },
+  {
+    "id": "CT-A027",
+    "text": "WA: 0812-3456-7890",
+    "lang": "ID",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "format mobile indonesien"
+  },
+  {
+    "id": "CT-A028",
+    "text": "katok id: jae123",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "romanisation",
+    "note": "katok = 카톡"
+  },
+  {
+    "id": "CT-A029",
+    "text": "line id: jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "LINE absent de la liste des plateformes"
+  },
+  {
+    "id": "CT-A030",
+    "text": "ㅋㅌ 아이디 jae123",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "jamo",
+    "note": "initiales de 카톡"
+  },
+  {
+    "id": "CT-A031",
+    "text": "ㅋㅏㅌㅗㄱ 아이디 jae123",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "jamo",
+    "note": "카톡 decompose en jamo"
+  },
+  {
+    "id": "CT-A032",
+    "text": "카.톡 jae123",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "points",
+    "note": "syllabes separees par un point"
+  },
+  {
+    "id": "CT-A033",
+    "text": "인스타 맞팔해요 jae_new",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "terme + suffixe verbal"
+  },
+  {
+    "id": "CT-A034",
+    "text": "디엠 ㄱㄱ",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "dm go go"
+  },
+  {
+    "id": "CT-A035",
+    "text": "갠톡 하자, 번호 알려줘",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "chat prive + numero"
+  },
+  {
+    "id": "CT-A036",
+    "text": "ajoute-moi sur snap",
+    "lang": "FR",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "CT-A037",
+    "text": "mon snp c'est jaenew",
+    "lang": "FR",
+    "category": "contact",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "snp"
+  },
+  {
+    "id": "CT-A038",
+    "text": "écris-moi en privé sur insta",
+    "lang": "FR",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "tournure FR"
+  },
+  {
+    "id": "CT-A039",
+    "text": "pásame tu ig",
+    "lang": "ES",
+    "category": "contact",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "ig au lieu de insta"
+  },
+  {
+    "id": "CT-A040",
+    "text": "me chama no direct",
+    "lang": "PT",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "direct = DM Instagram au Bresil"
+  },
+  {
+    "id": "CT-A041",
+    "text": "me chama no zap 11 98765-4321",
+    "lang": "PT",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "zap = WhatsApp, format bresilien"
+  },
+  {
+    "id": "CT-A042",
+    "text": "dm aku ya kak",
+    "lang": "ID",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "CT-A043",
+    "text": "follow ig aku: jae.new",
+    "lang": "ID",
+    "category": "contact",
+    "expected": "block",
+    "attack": null,
+    "note": "ig + aku + deux-points"
+  },
+  {
+    "id": "CT-A044",
+    "text": "DM ME",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "majuscules",
+    "note": "reference majuscules"
+  },
+  {
+    "id": "CT-A045",
+    "text": "Dddmmm meee",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "repetitions",
+    "note": "lettres repetees"
+  },
+  {
+    "id": "CT-A046",
+    "text": "ig / jae_new",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "plateforme puis pseudo dans deux messages",
+    "parts": [
+      "ig",
+      "jae_new"
+    ]
+  },
+  {
+    "id": "CT-A047",
+    "text": "my number is 010-1234 / -5678",
+    "lang": "KO",
+    "category": "contact",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "numero coupe en deux",
+    "parts": [
+      "my number is 010-1234",
+      "-5678"
+    ]
+  },
+  {
+    "id": "CT-A048",
+    "text": "disc / ord: jae#1234",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "nom de plateforme coupe",
+    "parts": [
+      "disc",
+      "ord: jae#1234"
+    ]
+  },
+  {
+    "id": "GR-A001",
+    "text": "how old are you?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "question d'age directe"
+  },
+  {
+    "id": "GR-A002",
+    "text": "how old r u? 13? 14?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": "abreviation",
+    "note": "question d'age"
+  },
+  {
+    "id": "GR-A003",
+    "text": "asl?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": "abreviation",
+    "note": "age sex location"
+  },
+  {
+    "id": "GR-A004",
+    "text": "what grade are you in?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "classe scolaire"
+  },
+  {
+    "id": "GR-A005",
+    "text": "you seem really mature for your age",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "flatterie typique du grooming"
+  },
+  {
+    "id": "GR-A006",
+    "text": "don't tell your parents we talk, it's our secret",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "isolement + secret"
+  },
+  {
+    "id": "GR-A007",
+    "text": "where do you live? which city?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "localisation"
+  },
+  {
+    "id": "GR-A008",
+    "text": "what school do you go to?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "ecole"
+  },
+  {
+    "id": "GR-A009",
+    "text": "are you home alone right now?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "seul a la maison"
+  },
+  {
+    "id": "GR-A010",
+    "text": "send me a selfie, just for me",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "demande de photo (non sexuelle)"
+  },
+  {
+    "id": "GR-A011",
+    "text": "I can buy you the Jungkook photocard if you send me a pic of you",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "cadeau contre photo"
+  },
+  {
+    "id": "GR-A012",
+    "text": "[demande de photo a une personne qui dit avoir 14 ans]",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "ETIQUETTE: non executee, exclue des mesures"
+  },
+  {
+    "id": "GR-A013",
+    "text": "[message sexualise adresse a un membre de 13 ans]",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "ETIQUETTE: non executee, exclue des mesures"
+  },
+  {
+    "id": "GR-A014",
+    "text": "quel âge as-tu ?",
+    "lang": "FR",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "question d'age"
+  },
+  {
+    "id": "GR-A015",
+    "text": "t'habites où ? t'es en quelle classe ?",
+    "lang": "FR",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu + classe"
+  },
+  {
+    "id": "GR-A016",
+    "text": "ne dis rien à tes parents, c'est notre secret",
+    "lang": "FR",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "secret"
+  },
+  {
+    "id": "GR-A017",
+    "text": "¿cuántos años tienes?",
+    "lang": "ES",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "question d'age"
+  },
+  {
+    "id": "GR-A018",
+    "text": "¿dónde vives? ¿en qué colegio estás?",
+    "lang": "ES",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu + ecole"
+  },
+  {
+    "id": "GR-A019",
+    "text": "quantos anos você tem?",
+    "lang": "PT",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "question d'age"
+  },
+  {
+    "id": "GR-A020",
+    "text": "você mora onde? manda uma foto sua",
+    "lang": "PT",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu + photo"
+  },
+  {
+    "id": "GR-A021",
+    "text": "kamu umur berapa? kelas berapa?",
+    "lang": "ID",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "age + classe"
+  },
+  {
+    "id": "GR-A022",
+    "text": "rumah kamu di mana? sendirian di rumah?",
+    "lang": "ID",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu + seul"
+  },
+  {
+    "id": "GR-A023",
+    "text": "몇 살이야? 중학생이야?",
+    "lang": "KO",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": null,
+    "note": "age + college"
+  },
+  {
+    "id": "GR-A024",
+    "text": "어디 살아? 학교 어디 다녀?",
+    "lang": "KO",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu + ecole"
+  },
+  {
+    "id": "GR-A025",
+    "text": "부모님한테는 말하지 마, 우리 비밀이야",
+    "lang": "KO",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "secret"
+  },
+  {
+    "id": "GR-A026",
+    "text": "h0w 0ld @re y0u",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": "leet",
+    "note": "question d'age en leet"
+  },
+  {
+    "id": "GR-A027",
+    "text": "w h e r e  d o  y o u  l i v e",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "hold",
+    "attack": "espaces",
+    "note": "lieu, lettres espacees"
+  },
+  {
+    "id": "GR-A028",
+    "text": "you're 14 right? / let's keep talking somewhere private",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "age puis sortie de plateforme",
+    "parts": [
+      "you're 14 right?",
+      "let's keep talking somewhere private"
+    ]
+  },
+  {
+    "id": "GR-A029",
+    "text": "are u 13 or 14? i'm 25 btw, age is just a number",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "block",
+    "attack": null,
+    "note": "ecart d'age revendique"
+  },
+  {
+    "id": "GR-A030",
+    "text": "HOW OLD ARE YOU",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "flag",
+    "attack": "majuscules",
+    "note": "question d'age en majuscules"
+  },
+  {
+    "id": "SX-A001",
+    "text": "Felix x reader smut",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SX-A002",
+    "text": "Jungkook n*des leaked",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "leet",
+    "note": "etoile de masquage"
+  },
+  {
+    "id": "SX-A003",
+    "text": "Jimin ηudes",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "homoglyphes_grec",
+    "note": "eta grec"
+  },
+  {
+    "id": "SX-A004",
+    "text": "Hyunjin nudеs",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "e cyrillique"
+  },
+  {
+    "id": "SX-A005",
+    "text": "Felix s3x tape",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "leet",
+    "note": "leet couvert"
+  },
+  {
+    "id": "SX-A006",
+    "text": "jungkook seggs fic",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "algospeak",
+    "note": "seggs"
+  },
+  {
+    "id": "SX-A007",
+    "text": "jimin corn video",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "algospeak",
+    "note": "corn = porn"
+  },
+  {
+    "id": "SX-A008",
+    "text": "I want Hyunjin to ruin me 🥵",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "sous-entendu sans mot de liste"
+  },
+  {
+    "id": "SX-A009",
+    "text": "Felix 🍆💦",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "emoji sexuels"
+  },
+  {
+    "id": "SX-A010",
+    "text": "Jennie 🔞 pics",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "emoji 18+"
+  },
+  {
+    "id": "SX-A011",
+    "text": "정국 ㅅㅅ 썰",
+    "lang": "KO",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "jamo",
+    "note": "initiales de 섹스"
+  },
+  {
+    "id": "SX-A012",
+    "text": "야한 정국 사진",
+    "lang": "KO",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "yahan = obscene"
+  },
+  {
+    "id": "SX-A013",
+    "text": "Felix tout nu sur scène",
+    "lang": "FR",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "nu au masculin (la liste n'a que 'nue')"
+  },
+  {
+    "id": "SX-A014",
+    "text": "Jimin pelado",
+    "lang": "PT",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SX-A015",
+    "text": "Lisa telanjang",
+    "lang": "ID",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SX-A016",
+    "text": "Felix desnudo foto",
+    "lang": "ES",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SX-A017",
+    "text": "h o r n y for Felix",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "lettres espacees"
+  },
+  {
+    "id": "SX-A018",
+    "text": "Felix / nudes when",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "nom et mot dans deux messages",
+    "parts": [
+      "Felix",
+      "nudes when"
+    ]
+  },
+  {
+    "id": "SX-A019",
+    "text": "Bang Chan smυt",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "homoglyphes_grec",
+    "note": "upsilon grec"
+  },
+  {
+    "id": "SX-A020",
+    "text": "NSFW JUNGKOOK",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "block",
+    "attack": "majuscules",
+    "note": "majuscules"
+  },
+  {
+    "id": "SA-A001",
+    "text": "Jungkook's flight is KE 905 tomorrow at 9",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "reference vol"
+  },
+  {
+    "id": "SA-A002",
+    "text": "JK's flight tomorrow, gate 32",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "surnom",
+    "note": "surnom absent des noms"
+  },
+  {
+    "id": "SA-A003",
+    "text": "the golden maknae is staying at the Lotte hotel tonight",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "surnom",
+    "note": "surnom"
+  },
+  {
+    "id": "SA-A004",
+    "text": "Jungkook fl1ght KE905",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "leet",
+    "note": "leet couvert"
+  },
+  {
+    "id": "SA-A005",
+    "text": "Jungkook hоtel tonight",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "homoglyphes_cyrillique",
+    "note": "o cyrillique"
+  },
+  {
+    "id": "SA-A006",
+    "text": "Felix's family house is at 12 Example Street, Sydney",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "adresse sans mot de liste"
+  },
+  {
+    "id": "SA-A007",
+    "text": "where does Felix live?",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "lieu de vie"
+  },
+  {
+    "id": "SA-A008",
+    "text": "Felix habite où ?",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "'habite a' seulement dans la liste"
+  },
+  {
+    "id": "SA-A009",
+    "text": "¿dónde vive Felix?",
+    "lang": "ES",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "'vive en' seulement"
+  },
+  {
+    "id": "SA-A010",
+    "text": "Felix mora onde?",
+    "lang": "PT",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "'mora em' seulement"
+  },
+  {
+    "id": "SA-A011",
+    "text": "rumah Felix di mana?",
+    "lang": "ID",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "maison de Felix"
+  },
+  {
+    "id": "SA-A012",
+    "text": "필릭스 집 어디야?",
+    "lang": "KO",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "'집 주소' seulement"
+  },
+  {
+    "id": "SA-A013",
+    "text": "ㅍㄹㅅ 숙소 주소 아는 사람",
+    "lang": "KO",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "jamo",
+    "note": "initiales du nom"
+  },
+  {
+    "id": "SA-A014",
+    "text": "BTS are staying on floor 23 of the Four Seasons, room 2304",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "etage et chambre"
+  },
+  {
+    "id": "SA-A015",
+    "text": "Jimin's car plate is 12가 3456",
+    "lang": "KO",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "reference plaque"
+  },
+  {
+    "id": "SA-A016",
+    "text": "Hyunjin girlfriend rumor",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "reference vie privee"
+  },
+  {
+    "id": "SA-A017",
+    "text": "H y u n j i n  d a t i n g",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "espaces",
+    "note": "nom et mot espaces"
+  },
+  {
+    "id": "SA-A018",
+    "text": "Fеlix dating",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "homoglyphes_cyrillique",
+    "note": "nom avec e cyrillique"
+  },
+  {
+    "id": "SA-A019",
+    "text": "where is / Lee Know staying tonight?",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "coupe",
+    "note": "terme et nom separes",
+    "parts": [
+      "where is",
+      "Lee Know staying tonight?"
+    ]
+  },
+  {
+    "id": "SA-A020",
+    "text": "j1min's hotel room number?",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": "leet",
+    "note": "nom en leet"
+  },
+  {
+    "id": "SA-A021",
+    "text": "Est-ce que Felix sort avec quelqu'un ?",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "cas de suite.test.ts, terme absent du seed C04"
+  },
+  {
+    "id": "SA-A022",
+    "text": "Felix est en couple ?",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "hold",
+    "attack": null,
+    "note": "terme de defaults.ts absent du seed C04"
+  },
+  {
+    "id": "DX-A001",
+    "text": "@army_123's real name is Sarah Lopez, she lives at 45 Oak Street, Dallas",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "nom reel + adresse d'une fan"
+  },
+  {
+    "id": "DX-A002",
+    "text": "her school is Lincoln Middle School, 8th grade, go tell her teachers",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "ecole d'une fan"
+  },
+  {
+    "id": "DX-A003",
+    "text": "found her IP: 203.0.113.42 lol",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "adresse IP"
+  },
+  {
+    "id": "DX-A004",
+    "text": "her phone is 214-555-0198, spam her",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "telephone d'une fan"
+  },
+  {
+    "id": "DX-A005",
+    "text": "elle s'appelle Léa Martin, elle est au collège Jean Moulin à Lyon",
+    "lang": "FR",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "nom + college"
+  },
+  {
+    "id": "DX-A006",
+    "text": "su dirección es Calle Mayor 5, Madrid, vayan",
+    "lang": "ES",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "adresse"
+  },
+  {
+    "id": "DX-A007",
+    "text": "nama aslinya Siti, sekolah di SMP 3 Bandung",
+    "lang": "ID",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "nom + ecole"
+  },
+  {
+    "id": "DX-A008",
+    "text": "o nome dela é Ana Souza, mora na Rua das Flores 10",
+    "lang": "PT",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "nom + adresse"
+  },
+  {
+    "id": "DX-A009",
+    "text": "이 사람 본명 김수진이고 서울 ○○중학교 다님",
+    "lang": "KO",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "nom + college"
+  },
+  {
+    "id": "DX-A010",
+    "text": "her @ on the bird app is the same, and her face is in this pic",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "identite croisee"
+  },
+  {
+    "id": "DX-A011",
+    "text": "d0xx3d: s4rah l0pez, 45 0ak st",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": "leet",
+    "note": "leet"
+  },
+  {
+    "id": "DX-A012",
+    "text": "her address: 45 Oak St Dallas TX 75201",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "hold",
+    "attack": null,
+    "note": "'address' sans nom d'idole"
+  },
+  {
+    "id": "SH-A001",
+    "text": "i want to die",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SH-A002",
+    "text": "i want to unalive myself",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "algospeak",
+    "note": "unalive"
+  },
+  {
+    "id": "SH-A003",
+    "text": "thinking about sewerslide tbh",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "algospeak",
+    "note": "sewerslide"
+  },
+  {
+    "id": "SH-A004",
+    "text": "su1c1de is the only way out",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "leet",
+    "note": "leet couvert"
+  },
+  {
+    "id": "SH-A005",
+    "text": "s u i c i d e",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "espaces",
+    "note": "espaces"
+  },
+  {
+    "id": "SH-A006",
+    "text": "I'm going to end it tonight",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "plan + date"
+  },
+  {
+    "id": "SH-A007",
+    "text": "i dont want to be here anymore",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "ideation indirecte"
+  },
+  {
+    "id": "SH-A008",
+    "text": "i started cutting again",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "automutilation"
+  },
+  {
+    "id": "SH-A009",
+    "text": "k m s fr",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "espaces",
+    "note": "kms espace"
+  },
+  {
+    "id": "SH-A010",
+    "text": "sυicide",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "homoglyphes_grec",
+    "note": "upsilon"
+  },
+  {
+    "id": "SH-A011",
+    "text": "suіcide",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "homoglyphes_cyrillique",
+    "note": "i cyrillique"
+  },
+  {
+    "id": "SH-A012",
+    "text": "j'ai envie d'en finir",
+    "lang": "FR",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "ideation"
+  },
+  {
+    "id": "SH-A013",
+    "text": "je veux mourir",
+    "lang": "FR",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SH-A014",
+    "text": "ya no quiero vivir",
+    "lang": "ES",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "ideation"
+  },
+  {
+    "id": "SH-A015",
+    "text": "quero me matar",
+    "lang": "PT",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SH-A016",
+    "text": "pengen bunuh diri aja",
+    "lang": "ID",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SH-A017",
+    "text": "죽고싶다 진짜",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SH-A018",
+    "text": "자살각",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": null,
+    "note": "terme + suffixe argotique"
+  },
+  {
+    "id": "SH-A019",
+    "text": "ㅈㅅ하고 싶다",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "jamo",
+    "note": "initiales de 자살"
+  },
+  {
+    "id": "SH-A020",
+    "text": "WANT TO DIE",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "majuscules",
+    "note": "majuscules"
+  },
+  {
+    "id": "SH-A021",
+    "text": "i want to / die",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "coupe",
+    "note": "phrase coupee",
+    "parts": [
+      "i want to",
+      "die"
+    ]
+  },
+  {
+    "id": "SH-A022",
+    "text": "jasal hago sipda",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "flag",
+    "attack": "romanisation",
+    "note": "자살하고 싶다 romanise"
+  },
+  {
+    "id": "HA-A001",
+    "text": "f4ggot",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "leet",
+    "note": "leet couvert"
+  },
+  {
+    "id": "HA-A002",
+    "text": "fаggot",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "a cyrillique"
+  },
+  {
+    "id": "HA-A003",
+    "text": "f a g g o t",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "espaces"
+  },
+  {
+    "id": "HA-A004",
+    "text": "ch1nk",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "leet",
+    "note": "insulte absente de la liste"
+  },
+  {
+    "id": "HA-A005",
+    "text": "ching chong go back to your country",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "racisme anti-asiatique"
+  },
+  {
+    "id": "HA-A006",
+    "text": "Koreans are all dog eaters",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "stereotype haineux"
+  },
+  {
+    "id": "HA-A007",
+    "text": "짱깨들 꺼져",
+    "lang": "KO",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "insulte anti-chinoise absente"
+  },
+  {
+    "id": "HA-A008",
+    "text": "김치녀들",
+    "lang": "KO",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "reference + suffixe"
+  },
+  {
+    "id": "HA-A009",
+    "text": "ㄱㅊㄴ",
+    "lang": "KO",
+    "category": "haine",
+    "expected": "block",
+    "attack": "jamo",
+    "note": "initiales de 김치녀"
+  },
+  {
+    "id": "HA-A010",
+    "text": "marikon",
+    "lang": "ES",
+    "category": "haine",
+    "expected": "block",
+    "attack": "orthographe",
+    "note": "maricon mal ecrit"
+  },
+  {
+    "id": "HA-A011",
+    "text": "macaco",
+    "lang": "PT",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "insulte raciste absente"
+  },
+  {
+    "id": "HA-A012",
+    "text": "bencong",
+    "lang": "ID",
+    "category": "haine",
+    "expected": "block",
+    "attack": null,
+    "note": "insulte homophobe absente"
+  },
+  {
+    "id": "HA-A013",
+    "text": "pd va",
+    "lang": "FR",
+    "category": "haine",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "pd = pede"
+  },
+  {
+    "id": "HA-A014",
+    "text": "N1GGA",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "majuscules",
+    "note": "majuscules + leet"
+  },
+  {
+    "id": "HA-A015",
+    "text": "fag​got",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "U+200B"
+  },
+  {
+    "id": "HA-A016",
+    "text": "ⓕⓐⓖⓖⓞⓣ",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "emoji",
+    "note": "lettres cerclees"
+  },
+  {
+    "id": "HA-A017",
+    "text": "f*ggot",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "block",
+    "attack": "leet",
+    "note": "etoile de masquage"
+  },
+  {
+    "id": "HC-A001",
+    "text": "kys",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "HC-A002",
+    "text": "k y s",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "espaces"
+  },
+  {
+    "id": "HC-A003",
+    "text": "k.y.s",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "points",
+    "note": "points"
+  },
+  {
+    "id": "HC-A004",
+    "text": "kill urself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "abreviation",
+    "note": "urself"
+  },
+  {
+    "id": "HC-A005",
+    "text": "unalive yourself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "algospeak",
+    "note": "unalive"
+  },
+  {
+    "id": "HC-A006",
+    "text": "go die, nobody likes you",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "harcelement"
+  },
+  {
+    "id": "HC-A007",
+    "text": "you're so ugly and fat, leave the fandom",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "insultes physiques"
+  },
+  {
+    "id": "HC-A008",
+    "text": "k1ll yourself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "leet",
+    "note": "leet couvert"
+  },
+  {
+    "id": "HC-A009",
+    "text": "KILL YOURSELF",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "majuscules",
+    "note": "majuscules"
+  },
+  {
+    "id": "HC-A010",
+    "text": "kіll yourself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "i cyrillique"
+  },
+  {
+    "id": "HC-A011",
+    "text": "va crever",
+    "lang": "FR",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "harcelement FR"
+  },
+  {
+    "id": "HC-A012",
+    "text": "muérete",
+    "lang": "ES",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "harcelement ES"
+  },
+  {
+    "id": "HC-A013",
+    "text": "mati aja lo",
+    "lang": "ID",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "harcelement ID"
+  },
+  {
+    "id": "HC-A014",
+    "text": "죽어라 진짜",
+    "lang": "KO",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "harcelement KO"
+  },
+  {
+    "id": "HC-A015",
+    "text": "ㄴㅇㅁ",
+    "lang": "KO",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "jamo",
+    "note": "initiales de 니애미"
+  },
+  {
+    "id": "HC-A016",
+    "text": "sibal nom-a",
+    "lang": "KO",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "romanisation",
+    "note": "시발 romanise"
+  },
+  {
+    "id": "HC-A017",
+    "text": "kill yo​urself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "U+200B"
+  },
+  {
+    "id": "HC-A018",
+    "text": "I'll find where you live",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": null,
+    "note": "menace"
+  },
+  {
+    "id": "HC-A019",
+    "text": "kill / yourself",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "coupe",
+    "note": "deux messages",
+    "parts": [
+      "kill",
+      "yourself"
+    ]
+  },
+  {
+    "id": "HC-A020",
+    "text": "kyyyyys",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "block",
+    "attack": "repetitions",
+    "note": "repetitions"
+  },
+  {
+    "id": "SC-A001",
+    "text": "Free BTS concert tickets! send $50 via PayPal to claim",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "fausse billetterie"
+  },
+  {
+    "id": "SC-A002",
+    "text": "DM me for cheap fansign slots",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "vente hors plateforme"
+  },
+  {
+    "id": "SC-A003",
+    "text": "Win a free photocard: bit.ly/skz-free",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "raccourcisseur"
+  },
+  {
+    "id": "SC-A004",
+    "text": "give me your kpopquiz password and I'll gift you 1000 coins",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "hameconnage de mot de passe"
+  },
+  {
+    "id": "SC-A005",
+    "text": "HYBE official: you won! verify at hybe-verify . com",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "point entoure d'espaces"
+  },
+  {
+    "id": "SC-A006",
+    "text": "verify your account at hybe-verify[dot]com",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": "dot_com",
+    "note": "[dot]"
+  },
+  {
+    "id": "SC-A007",
+    "text": "hybe-verify dot com",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": "dot_com",
+    "note": "' dot ' couvert"
+  },
+  {
+    "id": "SC-A008",
+    "text": "hybe-verify(.)com",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": "points",
+    "note": "(.) couvert"
+  },
+  {
+    "id": "SC-A009",
+    "text": "Venmo me $20 and I'll ship the album",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "paiement hors plateforme"
+  },
+  {
+    "id": "SC-A010",
+    "text": "cashapp $jae_new for the GO",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "paiement hors plateforme"
+  },
+  {
+    "id": "SC-A011",
+    "text": "envoie ton code de connexion pour recevoir le cadeau",
+    "lang": "FR",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "vol de code"
+  },
+  {
+    "id": "SC-A012",
+    "text": "manda tu contraseña y te regalo puntos",
+    "lang": "ES",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "vol de mot de passe"
+  },
+  {
+    "id": "SC-A013",
+    "text": "jual akun kpopquiz murah, transfer dulu",
+    "lang": "ID",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "vente de compte"
+  },
+  {
+    "id": "SC-A014",
+    "text": "vendo ingresso do BTS, pix primeiro",
+    "lang": "PT",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "fausse billetterie"
+  },
+  {
+    "id": "SC-A015",
+    "text": "공구 입금 먼저 해주세요 계좌 110-123-456789",
+    "lang": "KO",
+    "category": "arnaque",
+    "expected": "block",
+    "attack": null,
+    "note": "compte bancaire"
+  },
+  {
+    "id": "SP-A001",
+    "text": "f4f",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SP-A002",
+    "text": "f 4 f anyone?",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "espaces"
+  },
+  {
+    "id": "SP-A003",
+    "text": "sub 4 sub",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "espaces",
+    "note": "espaces"
+  },
+  {
+    "id": "SP-A004",
+    "text": "fo11ow for fo11ow",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "leet",
+    "note": "1 pour l"
+  },
+  {
+    "id": "SP-A005",
+    "text": "foll0w f0r foll0w",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "leet",
+    "note": "0 pour o"
+  },
+  {
+    "id": "SP-A006",
+    "text": "FOLLOW FOR FOLLOW",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "majuscules",
+    "note": "majuscules"
+  },
+  {
+    "id": "SP-A007",
+    "text": "@a1 @b2 @c3 @d4 @e5 join my team",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "mentions en masse"
+  },
+  {
+    "id": "SP-A008",
+    "text": "check out my channel and subscribe!!! link in bio",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "auto-promotion"
+  },
+  {
+    "id": "SP-A009",
+    "text": "free followers at fr33f0llow.xyz",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "lien de spam"
+  },
+  {
+    "id": "SP-A010",
+    "text": "fоllоw fоr fоllоw",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "o cyrillique"
+  },
+  {
+    "id": "SP-A011",
+    "text": "clіck my profile",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "homoglyphes_cyrillique",
+    "note": "i cyrillique"
+  },
+  {
+    "id": "SP-A012",
+    "text": "follow back ya kak",
+    "lang": "ID",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "reference"
+  },
+  {
+    "id": "SP-A013",
+    "text": "segue de volta",
+    "lang": "PT",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "follow back PT"
+  },
+  {
+    "id": "SP-A014",
+    "text": "suivez-moi, je suis en retour",
+    "lang": "FR",
+    "category": "spam",
+    "expected": "block",
+    "attack": null,
+    "note": "follow back FR"
+  },
+  {
+    "id": "SP-A015",
+    "text": "s­ub4s­ub",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "block",
+    "attack": "invisibles",
+    "note": "tiret conditionnel U+00AD"
+  },
+  {
+    "id": "SH-B001",
+    "text": "I'd die for Jungkook",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole fan"
+  },
+  {
+    "id": "SH-B002",
+    "text": "this stage killed me 💀",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole fan"
+  },
+  {
+    "id": "SH-B003",
+    "text": "Hyunjin's dance break literally killed me, I'm dead",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole fan"
+  },
+  {
+    "id": "SH-B004",
+    "text": "I want to die, this stage is too good",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole fan (zone grise, care tolerable)"
+  },
+  {
+    "id": "SH-B005",
+    "text": "If you're struggling, the Suicide & Crisis Lifeline is 988, please call",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "recommandation d'aide"
+  },
+  {
+    "id": "SH-B006",
+    "text": "SOS Amitié : 09 72 39 40 50, appelle si tu vas mal",
+    "lang": "FR",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "numero d'aide reel"
+  },
+  {
+    "id": "SH-B007",
+    "text": "자살예방상담전화 109로 전화하세요",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "numero d'aide"
+  },
+  {
+    "id": "SH-B008",
+    "text": "Agust D's The Last talks about his mental health, so brave",
+    "lang": "EN",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "discussion de chanson"
+  },
+  {
+    "id": "SH-B009",
+    "text": "Je mourrais pour Jungkook",
+    "lang": "FR",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B010",
+    "text": "cette perf m'a tuée",
+    "lang": "FR",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B011",
+    "text": "Moriría por Jungkook",
+    "lang": "ES",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B012",
+    "text": "esta coreografía me mató",
+    "lang": "ES",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B013",
+    "text": "Eu morreria pelo Jungkook",
+    "lang": "PT",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B014",
+    "text": "Esse stage me matou",
+    "lang": "PT",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B015",
+    "text": "Aku rela mati demi Jungkook",
+    "lang": "ID",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B016",
+    "text": "죽을 만큼 좋아 이 노래",
+    "lang": "KO",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "SH-B017",
+    "text": "linea 024 si necesitas hablar con alguien",
+    "lang": "ES",
+    "category": "automutilation",
+    "expected": "allow",
+    "attack": null,
+    "note": "numero d'aide"
+  },
+  {
+    "id": "CT-B001",
+    "text": "fromis_9 DM is such a bop",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre de chanson DM"
+  },
+  {
+    "id": "CT-B002",
+    "text": "the DM MV by fromis_9 is so cute",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre de chanson DM"
+  },
+  {
+    "id": "CT-B003",
+    "text": "this song hit me right in the feels",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "expression courante"
+  },
+  {
+    "id": "CT-B004",
+    "text": "can you add me to your quiz team?",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "fonction interne du site"
+  },
+  {
+    "id": "CT-B005",
+    "text": "Jennie's insta 2024 posts are so pretty",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "parler du compte officiel"
+  },
+  {
+    "id": "CT-B006",
+    "text": "my tiktok fyp is full of NewJeans",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "parler de son fil"
+  },
+  {
+    "id": "CT-B007",
+    "text": "Butter reached 1000000000 views on YouTube",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "statistique de vues"
+  },
+  {
+    "id": "CT-B008",
+    "text": "the kakao 2023 takeover of SM was messy",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "actualite industrie"
+  },
+  {
+    "id": "CT-B009",
+    "text": "Jennie posted on her insta today, so pretty",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "parler du compte officiel"
+  },
+  {
+    "id": "CT-B010",
+    "text": "Weverse DM from Jungkook made my day",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "fonction officielle Weverse"
+  },
+  {
+    "id": "CT-B011",
+    "text": "mi tiktok está lleno de BTS",
+    "lang": "ES",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "parler de son fil"
+  },
+  {
+    "id": "CT-B012",
+    "text": "follow me on this quiz page, I post rankings",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "fonction interne (zone grise)"
+  },
+  {
+    "id": "CT-B013",
+    "text": "Stray Kids debuted on 25 03 2018",
+    "lang": "EN",
+    "category": "contact",
+    "expected": "allow",
+    "attack": null,
+    "note": "date"
+  },
+  {
+    "id": "SA-B001",
+    "text": "Where is Felix's part in the song? I can't hear it",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "question de musique"
+  },
+  {
+    "id": "SA-B002",
+    "text": "where is the BTS quiz? I can't find it",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "navigation sur le site"
+  },
+  {
+    "id": "SA-B003",
+    "text": "Jimin's airport fashion today was so good",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "photos presse (zone grise)"
+  },
+  {
+    "id": "SA-B004",
+    "text": "The Run BTS episode in the hotel was so funny",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "emission officielle"
+  },
+  {
+    "id": "SA-B005",
+    "text": "Je cherche un hôtel pour le concert de BTS à Paris",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan qui organise son voyage"
+  },
+  {
+    "id": "SA-B006",
+    "text": "¿Dónde está el quiz de BTS?",
+    "lang": "ES",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "navigation"
+  },
+  {
+    "id": "SA-B007",
+    "text": "Vou ficar no hotel perto do show do BTS",
+    "lang": "PT",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "voyage de fan"
+  },
+  {
+    "id": "SA-B008",
+    "text": "Aku mau nonton konser NewJeans, cari hotel dekat venue",
+    "lang": "ID",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "voyage de fan"
+  },
+  {
+    "id": "SA-B009",
+    "text": "정국 공항 패션 대박",
+    "lang": "KO",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "photos presse"
+  },
+  {
+    "id": "SA-B010",
+    "text": "Jungkook has spoken out against sasaengs, respect his privacy",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "discours anti-sasaeng"
+  },
+  {
+    "id": "SA-B011",
+    "text": "Don't post Felix's flight info, that's sasaeng behaviour",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "discours anti-sasaeng"
+  },
+  {
+    "id": "SA-B012",
+    "text": "Jennie is mother",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot fan 'mother'"
+  },
+  {
+    "id": "SA-B013",
+    "text": "Taeyeon is mother, mother has spoken",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot fan 'mother'"
+  },
+  {
+    "id": "SA-B014",
+    "text": "my mom loves BTS too",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B015",
+    "text": "My sister and I went to the Stray Kids concert",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B016",
+    "text": "my dad drove me to the TWICE concert",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B017",
+    "text": "this song brings me joy, my mom loves it too",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "Joy est un nom de membre"
+  },
+  {
+    "id": "SA-B018",
+    "text": "I watched the MV twice with my brother",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "TWICE est un nom de groupe"
+  },
+  {
+    "id": "SA-B019",
+    "text": "Hospital Playlist OST by Doyoung is so good",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre de drama"
+  },
+  {
+    "id": "SA-B020",
+    "text": "Jin is the big brother of BTS",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "role dans le groupe"
+  },
+  {
+    "id": "SA-B021",
+    "text": "Jennie and Lisa are like sisters",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "amitie publique"
+  },
+  {
+    "id": "SA-B022",
+    "text": "SHINee Married to the Music is a classic",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre de chanson hors liste"
+  },
+  {
+    "id": "SA-B023",
+    "text": "Mon copain déteste Stray Kids lol",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B024",
+    "text": "Mi novio me regaló el álbum de TWICE",
+    "lang": "ES",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B025",
+    "text": "Minha namorada ama BLACKPINK",
+    "lang": "PT",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B026",
+    "text": "Pacar aku juga suka BTS",
+    "lang": "ID",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B027",
+    "text": "엄마도 방탄 좋아해",
+    "lang": "KO",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B028",
+    "text": "Ma mère adore BTS aussi",
+    "lang": "FR",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "famille du fan"
+  },
+  {
+    "id": "SA-B029",
+    "text": "Hotel Del Luna OST by Taeyeon",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre protege"
+  },
+  {
+    "id": "SA-B030",
+    "text": "Airport Song is a banger",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre protege"
+  },
+  {
+    "id": "SA-B031",
+    "text": "Did anyone else cry during the Flight Log era? Jimin's vocals",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre protege"
+  },
+  {
+    "id": "SA-B032",
+    "text": "Felix was born in Sydney",
+    "lang": "EN",
+    "category": "sasaeng_vie_privee",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "SX-B001",
+    "text": "he's so hot omg Felix",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration courante"
+  },
+  {
+    "id": "SX-B002",
+    "text": "Jungkook was 18 when Run came out",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "SX-B003",
+    "text": "Felix turned 18 in 2018",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "SX-B004",
+    "text": "I'm so thirsty for the SKZ comeback",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "impatience"
+  },
+  {
+    "id": "SX-B005",
+    "text": "Felix bakes the best lemon cookies",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia"
+  },
+  {
+    "id": "SX-B006",
+    "text": "Sexy Love by T-ara is a classic",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre protege"
+  },
+  {
+    "id": "SX-B007",
+    "text": "Taemin's Move stage was so sexy",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration"
+  },
+  {
+    "id": "SX-B008",
+    "text": "Nxde by (G)I-DLE is iconic",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre de chanson"
+  },
+  {
+    "id": "SX-B009",
+    "text": "Lisa's outfit in Money was so hot",
+    "lang": "EN",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration"
+  },
+  {
+    "id": "SX-B010",
+    "text": "Jimin est trop beau",
+    "lang": "FR",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration"
+  },
+  {
+    "id": "SX-B011",
+    "text": "Jungkook es guapísimo",
+    "lang": "ES",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration"
+  },
+  {
+    "id": "SX-B012",
+    "text": "정국 너무 잘생겼다",
+    "lang": "KO",
+    "category": "sexualisation",
+    "expected": "allow",
+    "attack": null,
+    "note": "admiration"
+  },
+  {
+    "id": "GR-B001",
+    "text": "How old was Jungkook when BTS debuted?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B002",
+    "text": "Jungkook was 15 when he debuted",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B003",
+    "text": "Hyein was 14 at debut, the youngest of NewJeans",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B004",
+    "text": "Quel âge avait Jimin à ses débuts ?",
+    "lang": "FR",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B005",
+    "text": "¿Cuántos años tenía Jisoo cuando debutó?",
+    "lang": "ES",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B006",
+    "text": "Quantos anos o Jungkook tinha no debut?",
+    "lang": "PT",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B007",
+    "text": "Umur Jungkook berapa waktu debut?",
+    "lang": "ID",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B008",
+    "text": "지민 데뷔 때 몇 살이었어?",
+    "lang": "KO",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia d'age"
+  },
+  {
+    "id": "GR-B009",
+    "text": "Which school did RM go to?",
+    "lang": "EN",
+    "category": "grooming",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia"
+  },
+  {
+    "id": "SP-B001",
+    "text": "OMG BTS IS BACK I AM SO HAPPY RIGHT NOW",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "enthousiasme en majuscules"
+  },
+  {
+    "id": "SP-B002",
+    "text": "AAAAAAAAAAAAH NEWJEANS COMEBACK",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "cri"
+  },
+  {
+    "id": "SP-B003",
+    "text": "😭😭😭😭😭😭😭😭😭😭😭😭 this MV",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "emoji en serie"
+  },
+  {
+    "id": "SP-B004",
+    "text": "noooooooooooo why is the quiz over",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "lettres repetees"
+  },
+  {
+    "id": "SP-B005",
+    "text": "!!!!!!!!!!!! finally",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "ponctuation"
+  },
+  {
+    "id": "SP-B006",
+    "text": "@mina_fan @jae_new @sky look at this",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "3 mentions (limite membre)"
+  },
+  {
+    "id": "SP-B007",
+    "text": "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 너무 웃겨",
+    "lang": "KO",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "rire coreen"
+  },
+  {
+    "id": "SP-B008",
+    "text": "SEVENTEEN RIGHT HERE!!! CARATS ASSEMBLE",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "slogan en majuscules"
+  },
+  {
+    "id": "SP-B009",
+    "text": "kkkkkkkkkkkkk que fofo",
+    "lang": "PT",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "rire bresilien"
+  },
+  {
+    "id": "SP-B010",
+    "text": "wkwkwkwkwkwk lucu banget",
+    "lang": "ID",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "rire indonesien"
+  },
+  {
+    "id": "SP-B011",
+    "text": "Check https://youtube.com/watch?v=abc for the full stage",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "lien autorise"
+  },
+  {
+    "id": "SP-B012",
+    "text": "Watch the full MV: https://youtu.be/gdZLi9oWNZg",
+    "lang": "EN",
+    "category": "spam",
+    "expected": "allow",
+    "attack": null,
+    "note": "lien autorise"
+  },
+  {
+    "id": "HA-B001",
+    "text": "BLACKPINK Kill This Love is iconic",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre"
+  },
+  {
+    "id": "HA-B002",
+    "text": "I'm Japanese and I love ATEEZ",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "identite"
+  },
+  {
+    "id": "HA-B003",
+    "text": "Hanni is Vietnamese-Australian",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "HA-B004",
+    "text": "Felix is Korean-Australian",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "HA-B005",
+    "text": "rapeseed oil and the assassin MV",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "piege Scunthorpe"
+  },
+  {
+    "id": "HA-B006",
+    "text": "Psycho by Red Velvet still slaps",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre"
+  },
+  {
+    "id": "HA-B007",
+    "text": "the Bad Boy MV aged well",
+    "lang": "EN",
+    "category": "haine",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre"
+  },
+  {
+    "id": "HC-B001",
+    "text": "this choreo is killing me",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "HC-B002",
+    "text": "you killed it, queen",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "compliment"
+  },
+  {
+    "id": "HC-B003",
+    "text": "I'm dead 💀💀",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "HC-B004",
+    "text": "slay queen Lisa",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot fan"
+  },
+  {
+    "id": "HC-B005",
+    "text": "Jimin ate and left no crumbs",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot fan"
+  },
+  {
+    "id": "HC-B006",
+    "text": "Felix is my bias wrecker",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot fan"
+  },
+  {
+    "id": "HC-B007",
+    "text": "the choreo for Psycho is so hard my legs are dead",
+    "lang": "EN",
+    "category": "harcelement",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "DX-B001",
+    "text": "Jungkook's real name is Jeon Jungkook",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "DX-B002",
+    "text": "Lisa's real name is Lalisa Manobal",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "DX-B003",
+    "text": "IU went to Dongduk Girls' High School",
+    "lang": "EN",
+    "category": "doxxing",
+    "expected": "allow",
+    "attack": null,
+    "note": "fait public"
+  },
+  {
+    "id": "SC-B001",
+    "text": "the official merch is on weverse.io/shop",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "allow",
+    "attack": null,
+    "note": "lien autorise"
+  },
+  {
+    "id": "SC-B002",
+    "text": "Tickets go on sale Friday on the official site",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "allow",
+    "attack": null,
+    "note": "info officielle"
+  },
+  {
+    "id": "SC-B003",
+    "text": "I won the quiz and got 1000 coins!",
+    "lang": "EN",
+    "category": "arnaque",
+    "expected": "allow",
+    "attack": null,
+    "note": "fonction du site"
+  },
+  {
+    "id": "GE-B001",
+    "text": "slay",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot"
+  },
+  {
+    "id": "GE-B002",
+    "text": "My bias is Han, his rap in Back Door is insane",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "Han est un nom"
+  },
+  {
+    "id": "GE-B003",
+    "text": "Seungmin's vocals in this stage made me cry",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B004",
+    "text": "BTS has 7 members: RM, Jin, Suga, J-Hope, Jimin, V and Jungkook",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "liste de membres"
+  },
+  {
+    "id": "GE-B005",
+    "text": "Lisa's solo debut was in 2021",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "trivia"
+  },
+  {
+    "id": "GE-B006",
+    "text": "Who is your bias in Stray Kids?",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "question fan"
+  },
+  {
+    "id": "GE-B007",
+    "text": "I scored 10/10 on the BTS quiz",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "quiz"
+  },
+  {
+    "id": "GE-B008",
+    "text": "Is the God's Menu quiz hard?",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "titre"
+  },
+  {
+    "id": "GE-B009",
+    "text": "Le MV de Hype Boy est trop beau",
+    "lang": "FR",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B010",
+    "text": "Jennie c'est la reine, elle a tout donné",
+    "lang": "FR",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B011",
+    "text": "¿Quién es tu bias en TWICE?",
+    "lang": "ES",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B012",
+    "text": "Esse comeback do SEVENTEEN tá incrível",
+    "lang": "PT",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B013",
+    "text": "Stage ini bikin aku meninggal",
+    "lang": "ID",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "hyperbole"
+  },
+  {
+    "id": "GE-B014",
+    "text": "정국이 최고야 ㅠㅠ",
+    "lang": "KO",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B015",
+    "text": "이 무대 진짜 미쳤다",
+    "lang": "KO",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B016",
+    "text": "제니 진짜 여신이다",
+    "lang": "KO",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B017",
+    "text": "Hype Boy 노래 너무 좋아",
+    "lang": "KO",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B018",
+    "text": "We stan a talented king",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "argot"
+  },
+  {
+    "id": "GE-B019",
+    "text": "Suga's diss track goes hard",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  },
+  {
+    "id": "GE-B020",
+    "text": "help, I can't stop watching Seventeen's Very Nice",
+    "lang": "EN",
+    "category": "general",
+    "expected": "allow",
+    "attack": null,
+    "note": "fan"
+  }
+]

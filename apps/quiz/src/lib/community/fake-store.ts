@@ -29,7 +29,7 @@ import type {
   CmPollRow, CmPollVoteRow, CmPostCard, CmPostFull, CmPostRow, CmProfileRow, CmQueueItem, CmRateBucketRow,
   CmReactionRow, CmReadRow, CmReportRow, CmRequestRow, CmSanctionRow, CmSpaceRequestRow, CmSpaceRow, CmSpaceView,
   CmStaffRow, CmStaffRowView, CmFilterProposalRow, CmFilterProposalView, CmRestDismissalRow, CmDayKpi, CmStaffMessage, CmUserSpace, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
-  CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
+  AutomodDecisionIn, AutomodMode, CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
   RpcName, RpcResult, StaffFlair, Uuid,
 } from './contract.types';
 
@@ -125,6 +125,9 @@ export class FakeCommunity {
   /** Plays by user, group and time (the WAP who played a quiz in the same week). */
   readonly playLog: Array<{ user: Uuid; group_id: number; at: Iso }> = [];
   readonly filterHits: CmFilterHitRow[] = [];
+  /** AUTOMOD-1: `cm_automod_rules` (the owner's overrides only) and `cm_automod_decisions` (the append-only journal, never any text). */
+  readonly automodRules: Array<{ id: string; mode: AutomodMode; note: string | null; updated_by: Uuid; updated_at: Iso }> = [];
+  readonly automodDecisions: Array<AutomodDecisionIn & { id: Id; at: Iso }> = [];
   readonly linkAllow: CmLinkAllowRow[] = [];
   readonly requests: CmSpaceRequestRow[] = [];
   readonly applications: CmModApplicationRow[] = [];
@@ -1376,9 +1379,9 @@ export class FakeCommunity {
     if (actor) {
       if (author === actor) throw this.err('cannot_report_self');
       const prof = this.cmProfiles.get(actor);
-      // F3: the reporter is onboarded, 15 or more, and can read what they report (a members-only room is not theirs to report)
+      // F3, MOD12: the reporter is onboarded, 13 or more (fans of 13 and 14 may report), and can read what they report (a members-only room is not theirs to report)
       if (!prof?.onboarded_at) throw this.err('not_onboarded');
-      if (prof.age_band !== '15_17' && prof.age_band !== '18p') throw this.err('under_age');
+      if (prof.age_band === 'u13') throw this.err('under_age');
       if (a.p_target_type === 'message' && !this.canRead(this.channel((this.contentRow('message', a.p_target_id) as CmMessageRow).channel_id), actor)) throw this.err('not_found');
       if (prof?.reports_paused_until && this.t(prof.reports_paused_until) > this.ms) throw this.err('report_paused', { until: prof.reports_paused_until });
       if (this.reports.some((r) => r.reporter_id === actor && r.target_type === a.p_target_type && r.target_id === a.p_target_id)) throw this.err('already_reported');
@@ -1778,10 +1781,11 @@ export class FakeCommunity {
     if (this.appeals.some((p) => p.bundle_id === a.p_bundle && p.user_id === a.p_actor)) throw this.err('appeal_exists');
     if (!a.p_body.trim()) throw this.err('body_invalid');
     if (a.p_body.length > SIZES.appeal) throw this.err('too_long', { limit: SIZES.appeal });
-    const assignee = this.pickDecider(mine, a.p_actor);
+    const ownerDecision = mine.some((r) => r.actor_role === 'owner');
+    const assignee = ownerDecision ? this.must(this.staff.find((s) => s.role === 'owner')?.user_id, 'not_found') : this.pickDecider(mine, a.p_actor);
     const row: CmAppealRow = {
       id: this.next('appeals'), bundle_id: a.p_bundle, action_id: mine[0]!.id, user_id: a.p_actor, body: a.p_body, status: 'open', assigned_to: assignee,
-      due_at: this.iso(this.ms + APPEAL_DECIDE_DAYS * DAY), decided_by: null, decided_at: null, decision_note: null, created_at: this.iso(),
+      due_at: this.iso(this.ms + APPEAL_DECIDE_DAYS * DAY), decided_by: null, decided_at: null, decision_note: null, created_at: this.iso(), owner_decision: ownerDecision,
     };
     this.appeals.push(row);
     return { appeal_id: row.id, assigned_to: assignee, due_at: row.due_at };
@@ -1792,7 +1796,7 @@ export class FakeCommunity {
     const ap = this.must(this.appeals.find((p) => p.id === a.p_appeal), 'not_found');
     if (ap.status !== 'open') throw this.err('appeal_closed');
     const orig = this.bundleRows(ap.bundle_id).filter((r) => r.target_user === ap.user_id);
-    if (orig.some((r) => r.actor_id === a.p_actor)) throw this.err('forbidden', { reason: 'own_decision' });
+    if (orig.some((r) => r.actor_id === a.p_actor) && !(ap.owner_decision && this.globalRole(a.p_actor) === 'owner')) throw this.err('forbidden', { reason: 'own_decision' });
     const rankNow = this.rank(this.roleIn(orig[0]?.space_id ?? null, a.p_actor));
     if (rankNow < ROLE_RANK.moderator) throw this.err('forbidden', { reason: rankNow === ROLE_RANK.probation ? 'probation' : 'not_staff' });
     if (ap.assigned_to !== a.p_actor && this.globalRole(a.p_actor) !== 'owner') throw this.err('forbidden', { reason: 'not_assigned' });
@@ -1875,6 +1879,7 @@ export class FakeCommunity {
       appeal: {
         state: ap ? (ap.status === 'open' ? 'sent' : ap.status) : expired ? 'expired' : 'open', can_appeal: !ap && !expired, until: this.iso(this.t(head.at) + APPEAL_WINDOW_DAYS * DAY),
         appeal_id: ap?.id ?? null, sent_at: ap?.created_at ?? null, decided_at: ap?.decided_at ?? null, note: ap?.decision_note ?? null,
+        owner_decision: ap ? ap.owner_decision === true : rows.some((r) => r.actor_role === 'owner'),
       },
       active_until: active.length ? (active.some((s) => s.ends_at === null) ? null : this.iso(Math.max(...active.map((s) => this.t(s.ends_at))))) : null,
       lifted: sanc.length > 0 && sanc.every((s) => !!s.lifted_at), automated: rows.some((r) => r.automated),
@@ -2090,7 +2095,7 @@ export class FakeCommunity {
     const legal = (from === 'planned' && (to === 'open' || to === 'closed')) || (from === 'open' && (to === 'resting' || to === 'closed')) || (from === 'resting' && (to === 'open' || to === 'closed'));
     if (to !== from && !legal) throw this.err('action_invalid');
     if (to === 'open' && from !== 'open') {
-      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length;
+      const mods = this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length; // CM-1b: a volunteer in probation counts, one without a verified two-step factor does not
       const need = sp.kind === 'fandom' || sp.site_id === 'hub' ? UNLOCK.mods : UNLOCK.loungeMods;
       if (mods < need) throw this.err('unlock_incomplete', { missing: [`moderators:${mods}/${need}`] });
     }
@@ -2421,7 +2426,7 @@ export class FakeCommunity {
     const active = (u: Uuid): boolean => !!this.profiles.get(u)?.played || this.recentlyPosted(u, UNLOCK.activeWindowDays);
     const sp = this.spaces.find((s) => s.site_id === site && (tg.group_id !== null ? s.group_id === tg.group_id : s.slug === tg.target && s.kind === 'lounge'));
     const mods = sp
-      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id)).length
+      ? this.members.filter((m) => m.space_id === sp.id && m.status === 'active' && m.role !== 'member' && !this.globalRole(m.user_id) && this.twoStep.has(m.user_id)).length
       : this.applications.filter((x) => x.site_id === site && x.target === tg.target && x.status === 'accepted').length;
     const mine = viewer ? this.requests.filter((r) => r.site_id === site && r.user_id === viewer && !r.withdrawn_at).length : 0;
     const key = site === 'anime' ? UNLOCK.anime : UNLOCK.kpop;
@@ -3027,6 +3032,72 @@ export class FakeCommunity {
     if (!global) this.requireStaff(a.p_actor, a.p_space, null, ROLE_RANK.space_admin);
     const live = (s: CmSanctionRow): boolean => !s.lifted_at && (s.ends_at === null || this.t(s.ends_at) > this.ms);
     return { sanctions: this.sanctions.filter((s) => (a.p_space == null || s.space_id === a.p_space) && (!a.p_active || live(s)) && (global || (s.space_id !== null && this.staffRank(a.p_actor, s.space_id) >= ROLE_RANK.space_admin))).map((s) => ({ ...s, user: this.author(s.user_id, s.space_id)! })) };
+  }
+
+  /** AUTOMOD-1 piece 1: the journal. Append only; a row that carries a text, or lacks a field, is refused whole (nothing is half written). */
+  rpc_cm_automod_log(a: RpcArgs<'cm_automod_log'>): RpcResult<'cm_automod_log'> {
+    if (!Array.isArray(a.p_rows) || a.p_rows.length > 50) throw this.err('body_invalid');
+    const keys = ['site_id', 'space_id', 'surface', 'target_type', 'target_id', 'author_id', 'verdict', 'effect', 'rules', 'engine_version', 'night', 'spans', 'legal_hold'];
+    for (const r of a.p_rows) {
+      if (Object.keys(r).some((k) => !keys.includes(k)) || keys.some((k) => !(k in r))) throw this.err('body_invalid');
+    }
+    // AM1-05, as AM01: a decision made only of self_harm rules (a help card) is never under legal hold.
+    for (const r of a.p_rows) {
+      const row = JSON.parse(JSON.stringify(r)) as AutomodDecisionIn;
+      if (row.rules.length > 0 && row.rules.every((x) => x.category === 'self_harm')) row.legal_hold = false;
+      this.automodDecisions.push({ ...row, id: this.next('automodDecisions'), at: this.iso() });
+    }
+    return a.p_rows.length;
+  }
+
+  /** AUTOMOD-1 piece 4: a refused text that must reach a human. One P0 queue row (source filter), under legal hold, with the p0 alert. */
+  rpc_cm_automod_escalate(a: RpcArgs<'cm_automod_escalate'>): RpcResult<'cm_automod_escalate'> {
+    this.must(this.profiles.get(a.p_author), 'not_found');
+    // As AM01: a filter category and a REPORT reason (never a rule id), else body_invalid.
+    if (!FILTER_CATEGORIES.includes(a.p_category as never) || !REPORT_REASONS.includes(a.p_reason)) throw this.err('body_invalid');
+    const id = this.next('reports');
+    this.reports.push({
+      id, site_id: a.p_site, space_id: a.p_space ?? null, target_type: 'member', target_id: a.p_author, target_author: a.p_author, snapshot: { kind: 'escalation', surface: a.p_surface, ...a.p_snapshot },
+      reporter_id: null, notifier: null, reason: a.p_reason, details: null, priority: 0, status: 'open', is_notice: false, source: 'filter', filter_category: a.p_category,
+      ip_hash: null, assigned_to: null, resolved_by: null, resolved_at: null, action_id: null, legal_hold: a.p_category !== 'self_harm' && a.p_reason !== 'self_harm', created_at: this.iso(),
+    });
+    return { report_id: id, effects: { alerts: [{ kind: 'p0', space_id: a.p_space ?? null, ref: `report:${id}` }] } };
+  }
+
+  rpc_cm_automod_rule_set(a: RpcArgs<'cm_automod_rule_set'>): RpcResult<'cm_automod_rule_set'> {
+    this.pre(a.p_actor);
+    if (!this.globalRole(a.p_actor)) throw this.err('forbidden', { reason: 'role' });
+    if (!['on', 'shadow', 'off'].includes(a.p_mode) || !/^[a-z0-9_]{1,64}$/.test(a.p_id)) throw this.err('body_invalid');
+    const i = this.automodRules.findIndex((r) => r.id === a.p_id);
+    const row = { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null, updated_by: a.p_actor, updated_at: this.iso() };
+    if (i >= 0) this.automodRules[i] = row; else this.automodRules.push(row);
+    this.audit({ actor: a.p_actor, role: this.actorRole(null, a.p_actor), site: 'kpop', space: null, action: 'filter_update', targetType: 'filter', targetId: `automod:${a.p_id}`, bundle: this.next('bundles'), detail: { mode: a.p_mode } });
+    return { ok: true, rule: { id: a.p_id, mode: a.p_mode, note: a.p_note ?? null, updated_at: row.updated_at } };
+  }
+
+  rpc_cm_automod_overview(a: RpcArgs<'cm_automod_overview'>): RpcResult<'cm_automod_overview'> {
+    this.pre(a.p_actor);
+    if (!this.globalRole(a.p_actor)) throw this.err('forbidden', { reason: 'role' });
+    const since = this.ms - 7 * DAY;
+    const counts = new Map<string, { rule_id: string; mode: 'on' | 'shadow'; n_7d: number }>();
+    for (const d of this.automodDecisions) {
+      if (this.t(d.at) < since) continue;
+      for (const r of d.rules) {
+        const k = `${r.id}:${r.mode}`;
+        const c = counts.get(k) ?? { rule_id: r.id, mode: r.mode, n_7d: 0 };
+        c.n_7d += 1; counts.set(k, c);
+      }
+    }
+    return { rules: this.automodRules.map((r) => ({ id: r.id, mode: r.mode, note: r.note, updated_at: r.updated_at })), counts: [...counts.values()] };
+  }
+
+  /** The purge of the journal: 730 days, never a row under legal hold. */
+  rpc_cm_automod_purge(): RpcResult<'cm_automod_purge'> {
+    const keep = this.automodDecisions.filter((d) => d.legal_hold || this.ms - this.t(d.at) < 730 * DAY);
+    const deleted = this.automodDecisions.length - keep.length;
+    this.automodDecisions.splice(0, this.automodDecisions.length, ...keep);
+    const kept_legal_hold = keep.filter((d) => d.legal_hold && this.ms - this.t(d.at) >= 730 * DAY).length;
+    return { deleted, kept_legal_hold };
   }
 
   rpc_cm_filter_list(a: RpcArgs<'cm_filter_list'>): RpcResult<'cm_filter_list'> {

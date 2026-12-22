@@ -192,6 +192,36 @@ describe('C04 SQL cases (plan 11.15)', () => {
     await expectCode(call(d, 'service', 'cm_mod_undo', { p_actor: U.lucie, p_bundle: a3.bundle_id }), 'undo_expired');
   });
 
+  it('CM-1b MOD3: an appeal against a decision of the owner is decided by the owner and says so; one against a moderator keeps the another-moderator rule', async () => {
+    const d = await SqlDriver.create(db);
+    await seedWorld(d);
+    const U = d.world.user;
+    // (a) the owner took the decision: the owner decides the appeal, the mention is stored with it and read in the notice
+    const m1 = (await call(d, 'service', 'cm_send', { p_actor: U.yuna, p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText('own'), p_nonce: nonce() })).message.id;
+    const a1 = await call(d, 'service', 'cm_mod_act', { p_actor: U.mingi, p_space: d.world.space.stay, p_target_type: 'message', p_target_id: String(m1), p_actions: [{ action: 'hide' }], p_rule: 'R2', p_reason: 'Rumour about a member.' });
+    expect((await call(d, 'yuna', 'cm_my_notice', { p_id: a1.bundle_id })).appeal.owner_decision).toBe(true);
+    const ap1 = await call(d, 'service', 'cm_appeal', { p_actor: U.yuna, p_bundle: a1.bundle_id, p_body: 'Please look again.' });
+    expect(ap1.assigned_to).toBe(U.mingi);
+    expect(await one(d.db, `select owner_decision from public.cm_appeals where id = $1`, [ap1.appeal_id])).toBe(true);
+    await expectCode(call(d, 'service', 'cm_appeal_decide', { p_actor: U.lucie, p_appeal: ap1.appeal_id, p_outcome: 'reversed', p_note: 'x' }), 'forbidden');
+    const dec1 = await call(d, 'service', 'cm_appeal_decide', { p_actor: U.mingi, p_appeal: ap1.appeal_id, p_outcome: 'reversed', p_note: 'Looked again.' });
+    expect(dec1.status).toBe('reversed');
+    expect(await one(d.db, `select status from public.cm_messages where id = $1`, [m1])).toBe('visible');
+    const n1 = await call(d, 'yuna', 'cm_my_notice', { p_id: a1.bundle_id });
+    expect([n1.appeal.state, n1.appeal.owner_decision]).toEqual(['reversed', true]);
+    // (b) a moderator took the decision: the same moderator is still refused and the mention is false
+    await d.advance(30_000);
+    const m2 = (await call(d, 'service', 'cm_send', { p_actor: U.sol, p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText('mod'), p_nonce: nonce() })).message.id;
+    const a2 = await call(d, 'service', 'cm_mod_act', { p_actor: U.lucie, p_space: d.world.space.stay, p_target_type: 'message', p_target_id: String(m2), p_actions: [{ action: 'hide' }], p_rule: 'R5', p_reason: 'Fan wars.' });
+    expect((await call(d, 'sol', 'cm_my_notice', { p_id: a2.bundle_id })).appeal.owner_decision).toBe(false);
+    const ap2 = await call(d, 'service', 'cm_appeal', { p_actor: U.sol, p_bundle: a2.bundle_id, p_body: 'Please look again.' });
+    expect(await one(d.db, `select owner_decision from public.cm_appeals where id = $1`, [ap2.appeal_id])).toBe(false);
+    await expectCode(call(d, 'service', 'cm_appeal_decide', { p_actor: U.lucie, p_appeal: ap2.appeal_id, p_outcome: 'upheld', p_note: 'x' }), 'forbidden');
+    const dec2 = await call(d, 'service', 'cm_appeal_decide', { p_actor: U.dawoon, p_appeal: ap2.appeal_id, p_outcome: 'upheld', p_note: 'Kept.' });
+    expect(dec2.status).toBe('upheld');
+    expect((await call(d, 'sol', 'cm_my_notice', { p_id: a2.bundle_id })).appeal.owner_decision).toBe(false);
+  });
+
   it('a GIF block tombstones a message, a comment and a post block, makes one notice per author and returns places = 3 (17.5)', async () => {
     const d = await SqlDriver.create(db);
     await seedWorld(d);

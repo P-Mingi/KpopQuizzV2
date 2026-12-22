@@ -14,7 +14,7 @@
 --         deletion, the admin delete, a manual delete) and none of the md5-guarded production functions is edited. The same row-level
 --         cascade could not wipe the TEXT of a message or comment whose author column is "set null": the trigger can, before the row is
 --         orphaned. The audit log (cm_mod_actions) keeps plain uuid columns with no foreign key (it is append-only, a "set null" would be an
---         UPDATE it refuses) and keeps its rows for 24 months, then cm_daily purges them. The owner account is refused (cm:forbidden).
+--         UPDATE it refuses) and keeps its rows for 730 days, then cm_daily purges them. The owner account is refused (cm:forbidden).
 -- Guards: the file refuses unless passport_run_deletion (md5 6f3228ecfef0fbd97a8c9444494d5d82), passport_world_purge
 --         (476523d31dd35babb915b880dead29e9) and admin_delete_account (b166900ee8a1172bc9269135e9d83873) are exactly the live ones: the choice
 --         above relies on how they end (a delete of auth.users). Every cm_* foreign key to profiles or auth.users must be cascade or set null:

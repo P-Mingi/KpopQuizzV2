@@ -116,7 +116,7 @@ export class SqlDriver implements CaseDriver {
            and (c.table_name like 'cm\\_%' or c.table_name in ('profiles', 'plays', 'creator_notifications', 'world_memberships'))`);
       this.shiftSql = cols.map((x) => `update public.${x.t} set ${x.c} = ${x.c} - interval '__S__ seconds' where ${x.c} is not null;`).join('\n');
     }
-    await this.db.exec(`select set_config('cm.purge', 'on', true);\n${this.shiftSql.replaceAll('__S__', String(ms / 1000))}`);
+    await this.db.exec(`select set_config('cm.purge', 'on', true), set_config('cm.automod_purge', 'on', true);\n${this.shiftSql.replaceAll('__S__', String(ms / 1000))}`);
   }
   now(): number { return Date.now(); }
 

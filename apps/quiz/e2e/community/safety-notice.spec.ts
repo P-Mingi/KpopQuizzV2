@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 import { buildStatement } from '../../src/lib/community/server/notices';
 
+import { precondition } from './run-mode';
+
 import type { Page } from '@playwright/test';
 import type { CmNotice } from '../../src/lib/community/contract.types';
 
@@ -32,7 +34,7 @@ async function serve(page: Page, notice: CmNotice): Promise<{ appeals: string[] 
 
 async function open(page: Page): Promise<void> {
   const res = await page.goto('/community/notices/123');
-  test.skip(!res || res.status() === 404, 'the community flag is off on this build (404)');
+  precondition(test, !res || res.status() === 404, 'the community flag is off on this build (404)');
 }
 
 const phone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1024;
@@ -100,7 +102,8 @@ test.describe('notice page, real path (plan 11.15)', () => {
   test.use({ storageState: process.env.COMMUNITY_E2E_FAN_STATE || undefined });
 
   test('the fan reads the six parts of a real notice and sends the appeal', async ({ page }) => {
-    test.skip(process.env.COMMUNITY_E2E_WRITES !== '1' || !/^\d+$/.test(process.env.COMMUNITY_E2E_NOTICE_ID ?? ''), 'needs COMMUNITY_E2E_WRITES=1, COMMUNITY_E2E_NOTICE_ID and COMMUNITY_E2E_FAN_STATE on o1-dev (ORCH)');
+    test.skip(process.env.COMMUNITY_E2E_WRITES !== '1', 'needs COMMUNITY_E2E_WRITES=1 on o1-dev (ORCH)');
+    precondition(test, !/^\d+$/.test(process.env.COMMUNITY_E2E_NOTICE_ID ?? '') || !process.env.COMMUNITY_E2E_FAN_STATE, 'needs COMMUNITY_E2E_NOTICE_ID and COMMUNITY_E2E_FAN_STATE on o1-dev (ORCH)');
     const res = await page.goto(`/community/notices/${process.env.COMMUNITY_E2E_NOTICE_ID}`);
     expect(res?.status()).toBe(200);
     for (const label of ['What we did', 'Why', 'The facts', 'How we decided']) await expect(page.getByRole('heading', { name: label })).toBeVisible({ timeout: 15_000 });

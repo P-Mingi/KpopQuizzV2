@@ -4,8 +4,12 @@
 // Every sentence says what the code does: the rules of KpopCards are the ones of lib/cards (rules, ad-packs, ads, report, push, social).
 import Link from 'next/link';
 
+import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
+import { legalDraftsOn } from '@/lib/community/flags';
+import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
+import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS } from '@/lib/community/legal/terms';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { siteAddress } from '@/lib/site/brand';
 import { HUB_EMAIL, MIN_AGE } from '@/lib/site/hub/copy';
@@ -54,6 +58,9 @@ export function HubTerms(): React.ReactElement {
   const anime = siteConfig('anime').brand.name;
   // CARDS-UPGRADE-1 (NET_CARDS_INVITES): the invite link and its page. Off, the text is today's.
   const invites = upgradeFlags().invites;
+  // CM-1b MOD4 and MOD5: with NET_COMMUNITY on, the community text replaces the sentences that clash with it and two sections join the page; off, the page is today's.
+  const community = legalDraftsOn();
+  const names = legalNamesFor(SITE);
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-2xl font-medium mb-2">Terms of Service</h1>
@@ -74,12 +81,18 @@ export function HubTerms(): React.ReactElement {
       </p>
 
       <h2 className={H2}>2. Your account</h2>
-      <p className={P}>
-        You sign in with Google or Discord. You are responsible for what happens on your account, so keep your sign-in safe. You must be at
-        least {MIN_AGE} years old to have an account. If you are under 18, you confirm that a parent or guardian agrees that you use it.
-        Please keep one account for yourself. You can leave a site or delete your whole account from your settings, and the privacy policy
-        says what is deleted.
-      </p>
+      {community ? (
+        <p className={P}>
+          {`You sign in with Google or Discord. You are responsible for what happens on your account, so keep your sign-in safe. ${fill(TERMS_ACCOUNT_AGE, names)} If you are under 18, you confirm that a parent or guardian agrees that you use it. Please keep one account for yourself. You can leave a site or delete your whole account from your settings, and the privacy policy says what is deleted.`}
+        </p>
+      ) : (
+        <p className={P}>
+          You sign in with Google or Discord. You are responsible for what happens on your account, so keep your sign-in safe. You must be at
+          least {MIN_AGE} years old to have an account. If you are under 18, you confirm that a parent or guardian agrees that you use it.
+          Please keep one account for yourself. You can leave a site or delete your whole account from your settings, and the privacy policy
+          says what is deleted.
+        </p>
+      )}
 
       <h2 className={H2}>3. Your public profile</h2>
       {invites ? (
@@ -139,11 +152,17 @@ export function HubTerms(): React.ReactElement {
       </p>
 
       <h2 className={H2}>7. Minors</h2>
-      <p className={P}>
-        {`The sites are not for children under ${MIN_AGE}. If you are under ${MIN_AGE}, please do not create an account, and if you are a parent who finds one, write to us and we delete it. `}
-        Players between {MIN_AGE} and 17 need the agreement of a parent or guardian. Nothing in the game can be bought, so no one can spend
-        money there. We do not show personalised ads to a player we know to be under 18.
-      </p>
+      {community ? (
+        <p className={P}>
+          {`${TERMS_HUB_MINORS} Nothing in the game can be bought, so no one can spend money there.`}
+        </p>
+      ) : (
+        <p className={P}>
+          {`The sites are not for children under ${MIN_AGE}. If you are under ${MIN_AGE}, please do not create an account, and if you are a parent who finds one, write to us and we delete it. `}
+          Players between {MIN_AGE} and 17 need the agreement of a parent or guardian. Nothing in the game can be bought, so no one can spend
+          money there. We do not show personalised ads to a player we know to be under 18.
+        </p>
+      )}
 
       <h2 className={H2}>8. Conduct</h2>
       <p className={P}>You agree not to:</p>
@@ -184,7 +203,9 @@ export function HubTerms(): React.ReactElement {
         the new terms. French law applies to these terms.
       </p>
 
-      <h2 className={H2}>14. Contact</h2>
+      {community ? <CommunityLegalSections sections={fillSections(COMMUNITY_TERMS_SECTIONS, names)} first={14} h2={H2} p={P} /> : null}
+
+      <h2 className={H2}>{`${community ? 16 : 14}. Contact`}</h2>
       <p className={P}>
         For a question about these terms, write to <Mail />. The publisher and the host are named in the{' '}
         <Link href="/legal" className={A}>legal notice</Link>, and you can also use the <Link href="/contact" className={A}>contact page</Link>.

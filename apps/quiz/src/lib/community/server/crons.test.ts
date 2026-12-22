@@ -68,6 +68,33 @@ describe('with the community on', () => {
     expect((await runDigest(new Date(d.store.now() + 8 * 86_400_000), { origin: 'https://kpopquiz.org', secret: undefined })).sent).toBe(0);
   });
 
+  it('CM-1b OPS7: one run loops over the batches, so every opted-in fan gets the digest, and a spent budget stops it between two mails', async () => {
+    const sent: string[] = [];
+    useMailPort({ emailOf: async (id) => `${id.slice(-4)}@example.test`, staffEmails: async () => [], send: async (to) => { sent.push(to); return true; } });
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    const fans = ['sol', 'mira', 'noor', 'yuna', 'pablo'] as const;
+    for (const f of fans) await d.call('service', 'cm_set_prefs', { p_actor: d.world.user[f], p_digest_weekly: true });
+    await d.call('service', 'cm_post_create', { p_actor: d.world.user.hanbyul, p_space: d.world.space.stay, p_flair: 'Discussion', p_title: 'Best stage of the year', p_slug: 'best-stage-2', p_body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Tell me.' }] }] }, p_body_text: 'Tell me.' });
+    // a spent budget: one mail, then the run stops and says it is not complete
+    const cut = await runDigest(now(), { origin: 'https://kpopquiz.org', secret: 's', limit: 2, budgetMs: 0 });
+    expect(cut).toMatchObject({ sent: 1, complete: false });
+    // the next run goes on with the fans not yet marked this week, in batches of 2, until nobody is left
+    const rest = await runDigest(now(), { origin: 'https://kpopquiz.org', secret: 's', limit: 2 });
+    expect(rest).toMatchObject({ complete: true });
+    expect(rest.batches).toBeGreaterThanOrEqual(2);
+    expect(Number(cut.sent) + Number(rest.sent)).toBe(fans.length);
+    expect(new Set(sent).size).toBe(fans.length); // nobody twice
+    expect(await runDigest(now(), { origin: 'https://kpopquiz.org', secret: 's', limit: 2 })).toMatchObject({ sent: 0, complete: true });
+  });
+
+  it('CM-1b OPS7: with no secret nobody can be marked, and the run ends instead of asking for the same fans again', async () => {
+    useMailPort({ emailOf: async () => 'x@example.test', staffEmails: async () => [], send: async () => true });
+    vi.stubEnv('NET_COMMUNITY_EMAIL', '1');
+    await d.call('service', 'cm_set_prefs', { p_actor: d.world.user.sol, p_digest_weekly: true });
+    await d.call('service', 'cm_post_create', { p_actor: d.world.user.hanbyul, p_space: d.world.space.stay, p_flair: 'Discussion', p_title: 'Best stage of the year', p_slug: 'best-stage-3', p_body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Tell me.' }] }] }, p_body_text: 'Tell me.' });
+    expect(await runDigest(now(), { origin: 'https://kpopquiz.org', secret: undefined, limit: 1 })).toMatchObject({ sent: 0, batches: 1, complete: false });
+  });
+
   it('week keys start on Monday', () => {
     expect(weekStart(new Date('2026-11-24T12:00:00Z'))).toBe('2026-11-23');
     expect(weekStart(new Date('2026-11-29T23:59:00Z'))).toBe('2026-11-23');

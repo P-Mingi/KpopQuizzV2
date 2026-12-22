@@ -23,6 +23,7 @@
 -- Verify: select count(*) from pg_indexes where schemaname = 'public' and indexname in ('cm_reports_one_per_reporter_idx', 'cm_appeals_bundle_user_key', 'cm_gif_blocks_gif_active_idx', 'cm_gif_blocks_term_active_idx');   expect 4
 -- Verify: select pg_get_functiondef('public.cm_staff_list(uuid,bigint)'::regprocedure) like '%''appeals_against'', v_ap, ''appeals_reversed'', v_rev%';   expect t (R-D-31: each staff row carries the decided appeals against the fan's own actions and how many were reversed)
 -- Verify: inside a rolled-back block (tests/t05-gifs.sql does it): cm_gif_block on a fixture GIF used by 1 message, 1 comment and 1 post returns places = 3 and leaves 0 rows whose gif->>'id' is that id without removed.
+-- Verify: select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'cm_appeals' and column_name = 'owner_decision';   expect 1 (CM-1b MOD3: the owner reviews an appeal against a decision the owner took; cm_my_notice carries appeal.owner_decision)
 -- Undo:   C04-safety.rollback.sql (refused while cm_reports, cm_appeals, cm_blocks or cm_gif_blocks holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -90,6 +91,8 @@ begin
       created_at timestamptz not null default now()
     );
   end if;
+  -- CM-1b MOD3: true when the decision under appeal was taken by the site owner; the owner then reviews it again and the fan is told so.
+  alter table public.cm_appeals add column if not exists owner_decision boolean not null default false;
   create unique index if not exists cm_appeals_bundle_user_key on public.cm_appeals (bundle_id, user_id);
   create index if not exists cm_appeals_status_idx on public.cm_appeals (status, created_at);
   create index if not exists cm_appeals_assigned_idx on public.cm_appeals (assigned_to, status);
@@ -583,10 +586,10 @@ begin
         if v_cm.status = 'visible' then
           update public.cm_posts set comment_count = greatest(0, comment_count - 1) where id = v_cm.post_id;
         end if;
-        update public.cm_comments set status = 'hidden', moderation = v_mod where id = v_cm.id;
+        update public.cm_comments set status = 'hidden', moderation = v_mod, wipe_at = now() + interval '183 days' where id = v_cm.id;
       end if;
     elsif p_target_type = 'post' then
-      update public.cm_posts set status = 'hidden', moderation = v_mod, indexable = false, pinned_at = null, featured_at = null, featured_by = null where id = p_target_id::bigint;
+      update public.cm_posts set status = 'hidden', moderation = v_mod, wipe_at = now() + interval '183 days', indexable = false, pinned_at = null, featured_at = null, featured_by = null where id = p_target_id::bigint;
     end if;
 
   elsif p_action in ('restore', 'approve') then
@@ -603,7 +606,7 @@ begin
       select * into v_cm from public.cm_comments where id = p_target_id::bigint;
       if found then
         v_was_held := v_cm.status = 'held';
-        update public.cm_comments set status = 'visible', moderation = null where id = v_cm.id;
+        update public.cm_comments set status = 'visible', moderation = null, wipe_at = null where id = v_cm.id;
         update public.cm_posts set comment_count = comment_count + 1 where id = v_cm.post_id;
         if v_was_held and v_cm.author_id is not null then perform public.cm_c04_touch(v_cm.space_id, v_cm.author_id, 'message'); end if;
       end if;
@@ -611,7 +614,7 @@ begin
       select * into v_post from public.cm_posts where id = p_target_id::bigint;
       if found then
         v_was_held := v_post.status = 'held';
-        update public.cm_posts set status = 'visible', moderation = null where id = v_post.id;
+        update public.cm_posts set status = 'visible', moderation = null, wipe_at = null where id = v_post.id;
         if v_was_held and v_post.author_id is not null then perform public.cm_c04_touch(v_post.space_id, v_post.author_id, 'post'); end if;
       end if;
     end if;
@@ -1410,7 +1413,7 @@ end $$;
 
   execute $f$create or replace function public.cm_appeal(p_actor uuid, p_bundle bigint, p_body text)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_head public.cm_mod_actions; v_n int; v_assignee uuid; v_id bigint; v_due timestamptz;
+declare v_head public.cm_mod_actions; v_n int; v_assignee uuid; v_id bigint; v_due timestamptz; v_owner_dec boolean;
 begin
   perform public.cm_pre(p_actor);
   select count(*) into v_n from public.cm_mod_actions a
@@ -1427,8 +1430,15 @@ begin
   if btrim(coalesce(p_body, '')) = '' then perform public.cm_raise('body_invalid'); end if;
   if char_length(p_body) > 1000 then perform public.cm_raise('too_long', jsonb_build_object('limit', 1000)); end if;
   v_assignee := public.cm_c04_pick_decider(p_bundle, p_actor);
+  -- a decision taken by the site owner: nobody outranks the owner, so the owner reviews it again (the fan reads that in the notice)
+  v_owner_dec := exists (select 1 from public.cm_mod_actions a where a.bundle_id = p_bundle and not (a.detail ? 'undo_of') and a.target_user = p_actor and a.actor_role = 'owner'
+                           and a.action in ('hide', 'delete', 'warn', 'mute', 'ban', 'community_mute', 'community_ban', 'age_hold', 'gif_block'));
+  if v_owner_dec then
+    select user_id into v_assignee from public.cm_staff where role = 'owner' order by id limit 1;
+    if v_assignee is null then perform public.cm_raise('not_found'); end if;
+  end if;
   v_due := now() + interval '7 days';
-  insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, assigned_to, due_at) values (p_bundle, v_head.id, p_actor, p_body, 'open', v_assignee, v_due) returning id into v_id;
+  insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, assigned_to, due_at, owner_decision) values (p_bundle, v_head.id, p_actor, p_body, 'open', v_assignee, v_due, v_owner_dec) returning id into v_id;
   return jsonb_build_object('appeal_id', v_id, 'assigned_to', v_assignee, 'due_at', public.cm_iso(v_due));
 end $$;
   $f$;
@@ -1444,7 +1454,8 @@ begin
   if not found then perform public.cm_raise('not_found'); end if;
   if v_ap.status <> 'open' then perform public.cm_raise('appeal_closed'); end if;
   select * into v_first from public.cm_mod_actions a where a.bundle_id = v_ap.bundle_id and not (a.detail ? 'undo_of') and a.target_user = v_ap.user_id order by a.id limit 1;
-  if exists (select 1 from public.cm_mod_actions a where a.bundle_id = v_ap.bundle_id and not (a.detail ? 'undo_of') and a.target_user = v_ap.user_id and a.actor_id = p_actor) then
+  if exists (select 1 from public.cm_mod_actions a where a.bundle_id = v_ap.bundle_id and not (a.detail ? 'undo_of') and a.target_user = v_ap.user_id and a.actor_id = p_actor)
+     and not (v_ap.owner_decision and public.cm_global_role(p_actor) = 'owner') then
     perform public.cm_raise('forbidden', jsonb_build_object('reason', 'own_decision'));
   end if;
   v_rank := public.cm_rank(public.cm_role_in(v_first.space_id, p_actor));
@@ -1536,7 +1547,9 @@ begin
     'channel', v_channel, 'what', v_what, 'rule', v_rule, 'reason', coalesce(v_head.reason, ''), 'how', v_how, 'content', v_content,
     'appeal', jsonb_build_object('state', v_state, 'can_appeal', not v_has_ap and not v_expired, 'until', public.cm_iso(v_head.at + interval '183 days'),
                                  'appeal_id', case when v_has_ap then v_ap.id else null end, 'sent_at', case when v_has_ap then public.cm_iso(v_ap.created_at) else null end,
-                                 'decided_at', case when v_has_ap then public.cm_iso(v_ap.decided_at) else null end, 'note', case when v_has_ap then v_ap.decision_note else null end),
+                                 'decided_at', case when v_has_ap then public.cm_iso(v_ap.decided_at) else null end, 'note', case when v_has_ap then v_ap.decision_note else null end,
+                                 'owner_decision', case when v_has_ap then v_ap.owner_decision else exists (select 1 from public.cm_mod_actions a where a.bundle_id = p_id and not (a.detail ? 'undo_of') and a.target_user = v_uid and a.actor_role = 'owner'
+                                   and a.action in ('hide', 'delete', 'warn', 'mute', 'ban', 'community_mute', 'community_ban', 'age_hold', 'gif_block')) end),
     'active_until', case when v_active_n > 0 and not v_any_null then public.cm_iso(v_active) else null end,
     'lifted', v_sanc_n > 0 and v_sanc_n = v_lifted_n, 'automated', coalesce(v_auto, false));
 end $$;

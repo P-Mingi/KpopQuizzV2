@@ -7,6 +7,8 @@
 
 import { a11y, as, BASE_PATH, composerBox, expect, needs, openRoom, STATES, test, unique, WRITES } from './chat-helpers';
 
+import { precondition } from './run-mode';
+
 import type { Page } from '@playwright/test';
 
 const row = (page: Page, text: string) => page.locator('.cmc-row', { hasText: text });
@@ -62,7 +64,7 @@ test.describe('GIFs in the chat', () => {
     await openRoom(A.page);
     await A.page.locator('.cmc-row').first().waitFor({ timeout: 10_000 }); // the history has arrived
     const tile = A.page.locator('.cmg-tile[data-state]').first();
-    test.skip((await tile.count()) === 0, 'no GIF in the room yet');
+    precondition(test, (await tile.count()) === 0, 'no GIF in the room yet');
     await expect(tile).toHaveAttribute('data-state', /paused|spoiler|unavailable/);
     const play = tile.getByRole('button', { name: /^Play GIF/ });
     if (await play.count()) { await play.click(); await expect(tile).toHaveAttribute('data-state', 'playing'); await expect(tile.getByRole('button', { name: /^Pause GIF/ })).toHaveAttribute('aria-pressed', 'true'); }
@@ -74,7 +76,7 @@ test.describe('GIFs in the chat', () => {
     await openRoom(A.page);
     await A.page.locator('.cmc-row').first().waitFor({ timeout: 10_000 }); // the history has arrived
     const tile = A.page.locator('.cmg-tile[data-state]').first();
-    test.skip((await tile.count()) === 0, 'no GIF in the room yet');
+    precondition(test, (await tile.count()) === 0, 'no GIF in the room yet');
     const before = await tile.boundingBox();
     await tile.getByRole('button', { name: /^Play GIF/ }).click({ timeout: 2000 }).catch(() => {});
     const after = await tile.boundingBox();

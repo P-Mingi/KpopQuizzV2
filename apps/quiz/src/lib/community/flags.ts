@@ -8,10 +8,13 @@
 //                                       crons answer `disabled`.
 //   NEXT_PUBLIC_NET_COMMUNITY   public  the twin: nav mention dot, entry points, client islands (inlined at build).
 //   NET_COMMUNITY_CHAT          server  chat rooms, Realtime topics, chat routes (needs NET_COMMUNITY).
-//   NET_COMMUNITY_EMAIL         server  digest and moderation emails (needs NET_COMMUNITY).
+//   NET_COMMUNITY_EMAIL         server  the weekly digest only (needs NET_COMMUNITY). The safety mails (staff alerts, DSA art. 16 and 17)
+//                                       go out with NET_COMMUNITY alone (CM-1b MOD1, safetyMailOn).
 //   NET_COMMUNITY_INDEXING      server  eligible featured posts are index, follow, in the sitemap (needs NET_COMMUNITY).
 //   NET_COMMUNITY_GIFS          server  the GIF button, picker, three GIF routes and GIF writes (needs NET_COMMUNITY and a provider).
 //   NET_COMMUNITY_GIF_PROVIDER  server  `klipy` or `fixture`; unset or anything else: GIFs act as off.
+//   NET_COMMUNITY_LEGAL         server  the community legal drafts (terms, privacy, hub legal pages) replace today's texts (needs NET_COMMUNITY). The
+//                                       owner sets it only after counsel has validated the drafts (CM-1b CMB5). NET_COMMUNITY alone keeps today's texts.
 //
 // Public flags are read with the full `process.env.NAME` so Next inlines them in client code.
 
@@ -21,6 +24,7 @@ import type { GifProvider } from './types';
 
 interface Env {
   readonly NET_COMMUNITY?: string | undefined;
+  readonly NET_COMMUNITY_LEGAL?: string | undefined;
   readonly NEXT_PUBLIC_NET_COMMUNITY?: string | undefined;
   readonly NET_COMMUNITY_CHAT?: string | undefined;
   readonly NET_COMMUNITY_EMAIL?: string | undefined;
@@ -48,6 +52,7 @@ function envOf(ctx: CommunityFlagCtx | undefined): Env {
       NET_COMMUNITY_INDEXING: process.env.NET_COMMUNITY_INDEXING,
       NET_COMMUNITY_GIFS: process.env.NET_COMMUNITY_GIFS,
       NET_COMMUNITY_GIF_PROVIDER: process.env.NET_COMMUNITY_GIF_PROVIDER,
+      NET_COMMUNITY_LEGAL: process.env.NET_COMMUNITY_LEGAL,
       VERCEL_ENV: process.env.VERCEL_ENV,
       NODE_ENV: process.env.NODE_ENV,
       NET_COMMUNITY_ALLOW_FIXTURE: process.env.NET_COMMUNITY_ALLOW_FIXTURE,
@@ -60,6 +65,14 @@ export function communityOn(ctx?: CommunityFlagCtx): boolean {
   return flagOn(envOf(ctx).NET_COMMUNITY);
 }
 
+/**
+ * The community legal drafts (terms, privacy, hub legal pages, lib/community/legal) replace today's texts only when this is on: NET_COMMUNITY and the
+ * dedicated NET_COMMUNITY_LEGAL, set by the owner after counsel (CM-1b CMB5). NET_COMMUNITY alone keeps the texts of today.
+ */
+export function legalDraftsOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_LEGAL);
+}
+
 /** The public twin: client islands, the nav mention dot, the entry points. Inlined at build, so it needs a redeploy. */
 export function communityPublicOn(ctx?: CommunityFlagCtx): boolean {
   return flagOn(envOf(ctx).NEXT_PUBLIC_NET_COMMUNITY);
@@ -70,9 +83,18 @@ export function chatOn(ctx?: CommunityFlagCtx): boolean {
   return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_CHAT);
 }
 
-/** The weekly digest and the moderation notice emails. Needs NET_COMMUNITY. */
+/** The weekly digest, and only it (CM-1b MOD1). Needs NET_COMMUNITY. */
 export function emailOn(ctx?: CommunityFlagCtx): boolean {
   return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_EMAIL);
+}
+
+/**
+ * The safety mails (CM-1b MOD1, audit of 2026-12-13): the staff alerts (P0, escalation, raid guard, lockdown), the statement of reasons
+ * of a heavy case (DSA art. 17) and the acknowledgement and decision of a public notice (DSA art. 16). On as soon as NET_COMMUNITY is
+ * on, apart from the digest: a P0 never waits for NET_COMMUNITY_EMAIL.
+ */
+export function safetyMailOn(ctx?: CommunityFlagCtx): boolean {
+  return communityOn(ctx);
 }
 
 /** Eligible featured posts are index, follow and in the sitemap. Needs NET_COMMUNITY. */

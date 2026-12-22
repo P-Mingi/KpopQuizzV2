@@ -16,7 +16,8 @@ describe('SQL: the shared contract cases', () => {
   let db: PGlite;
   beforeAll(async () => {
     db = await freshDb();
-    await apply(db, FILES.filter((f) => !/C07|C08|LC0[12]/.test(f)));
+    // AUTOMOD-1 (AM0x) changes the report rules on purpose (MOD2, MOD8, MOD9, MOD11, MOD12): the cases here pin C01 to C06, see am01.test.ts for the new rules.
+    await apply(db, FILES.filter((f) => !/C07|C08|LC0[12]|AM0/.test(f)));
   });
   for (const c of CASES) {
     it(`${c.id}: ${c.title}`, async () => {

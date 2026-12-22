@@ -114,7 +114,7 @@ describe('Event cards (S33, S04, S02, S01)', () => {
 });
 
 describe('the space label, not the group name (S35, S17, S09)', () => {
-  const entry = (lounge: boolean): CommunityEntry => ({ space: { id: 1, slug: lounge ? 'lounge' : 'stray-kids', name: lounge ? 'K-pop Lounge' : 'Stray Kids', label: lounge ? 'K-pop Lounge' : 'STAY space', word: lounge ? null : 'STAY', lounge, members: '1,240 members' }, request: null });
+  const entry = (lounge: boolean): CommunityEntry => ({ space: { id: 1, slug: lounge ? 'lounge' : 'stray-kids', name: lounge ? 'K-pop Lounge' : 'Stray Kids', label: lounge ? 'K-pop Lounge' : 'STAY space', word: lounge ? null : 'STAY', lounge, members: '1,240 members' }, chat: true, request: null });
   it('the comments line says Join the STAY space, or the K-pop Lounge', () => {
     expect(html(h(CommentsChatLine, { entry: entry(false) }))).toContain('>Join the STAY space</a>');
     expect(html(h(CommentsChatLine, { entry: entry(true) }))).toContain('>Join the K-pop Lounge</a>');

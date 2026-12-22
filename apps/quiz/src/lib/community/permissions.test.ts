@@ -158,8 +158,9 @@ describe('6.2 moderation table, cell by cell (the other roles are N)', () => {
       });
     });
   });
-  it('lockdown caps: space admin 24 h, moderator 15 min, none for probation', () => {
-    expect(lockdownCapMinutes('owner')).toBe(Infinity);
+  it('lockdown caps: owner and global admin 7 days (the database cap, no open end), space admin 24 h, moderator 15 min, none for probation', () => {
+    expect(lockdownCapMinutes('owner')).toBe(7 * 24 * 60);
+    expect(lockdownCapMinutes('global_admin')).toBe(7 * 24 * 60);
     expect(lockdownCapMinutes('space_admin')).toBe(1440);
     expect(lockdownCapMinutes('moderator')).toBe(15);
     expect(lockdownCapMinutes('probation')).toBeNull();
@@ -276,10 +277,31 @@ describe('who decides an appeal (corrections 2 and 3)', () => {
     expect(canDecideAppeal({ ...f, deciderRole: 'global_admin', actorRole: 'global_admin' })).toBe(false);
     expect(canDecideAppeal({ ...f, deciderRole: 'owner', actorRole: 'global_admin' })).toBe(true);
   });
+  it('CM-1b CMB8: an appeal against a decision of the owner is decided by the owner alone', () => {
+    for (const role of ['moderator', 'space_admin', 'global_admin', 'probation'] as const) {
+      expect(canDecideAppeal({ ...f, deciderRole: role, ownerDecision: true }), role).toBe(false);
+      expect(canDecideAppeal({ ...f, deciderRole: role, actorRole: 'owner' }), `${role} (actor owner)`).toBe(false);
+    }
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true })).toBe(true);
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true, deciderIsActor: true })).toBe(true); // the owner re-examines their own decision
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', actorRole: 'owner' })).toBe(true);
+    // a decision of someone else is unchanged
+    expect(canDecideAppeal({ ...f, deciderRole: 'moderator', ownerDecision: false })).toBe(true);
+  });
 });
 
 describe('every role row is a role', () => {
   it('the matrix has all 14 roles for every action', () => {
     for (const a of ACTIONS) expect(Object.keys(MATRIX[a]).sort()).toEqual([...ROLES].sort() as Role[]);
+  });
+});
+
+describe('CM-1b MOD3: the owner decides the appeal against a decision the owner took', () => {
+  const f = { deciderIsActor: true, actionKind: 'ban_permanent', actorRole: 'owner' } as const;
+  it('only the owner, only when the decision was the owner\'s', () => {
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner', ownerDecision: true })).toBe(true);
+    expect(canDecideAppeal({ ...f, deciderRole: 'owner' })).toBe(false);
+    expect(canDecideAppeal({ ...f, deciderRole: 'global_admin', ownerDecision: true })).toBe(false);
+    expect(canDecideAppeal({ ...f, deciderRole: 'moderator', actorRole: 'moderator', ownerDecision: false })).toBe(false);
   });
 });

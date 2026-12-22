@@ -6,6 +6,8 @@ import { getAvatarColors } from '@/lib/utils';
 import { RESERVED_USERNAMES } from '@/lib/constants';
 import { isHiddenBadge } from '@/lib/badges/hidden';
 import { isValidTheme, ULT_MAX, BIAS_MAX } from '@/lib/passport-themes';
+import { communityOn } from '@/lib/community/flags';
+import { screenBio, screenDisplayName, screenUsername } from '@/lib/community/server/profile-screen';
 import { isValidNameAccent, isValidNameFont, isValidAvatarKind, isValidAvatarPreset } from '@/lib/passport-flair';
 
 import type { NextRequest } from 'next/server';
@@ -57,6 +59,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
     }
     if (trimmed !== currentProfile.username) {
+      // AUTOMOD-1 piece 6: staff, brand, agency and look-alike names. Only with the community on; a name the account already has is not re-judged.
+      if (communityOn()) {
+        const screened = screenUsername(trimmed);
+        if (!screened.ok) return NextResponse.json({ error: screened.error }, { status: 400 });
+      }
       const { data: existing } = await supabase
         .from('profiles')
         .select('id')
@@ -80,6 +87,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     } else if (typeof input.display_name === 'string') {
       if (input.display_name.length > 40) {
         return NextResponse.json({ error: 'Display name must be 40 characters or less' }, { status: 400 });
+      }
+      if (communityOn() && input.display_name !== currentProfile.display_name) {
+        const screened = screenDisplayName(input.display_name);
+        if (!screened.ok) return NextResponse.json({ error: screened.error }, { status: 400 });
       }
       updates.display_name = input.display_name;
     }
@@ -123,6 +134,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     } else if (typeof input.bio === 'string') {
       if (input.bio.length > 160) {
         return NextResponse.json({ error: 'Bio must be 160 characters or less' }, { status: 400 });
+      }
+      if (communityOn() && input.bio !== currentProfile.bio) {
+        const screened = await screenBio(user.id, input.bio);
+        if (!screened.ok) return NextResponse.json({ error: screened.error }, { status: 400 });
       }
       updates.bio = input.bio;
     }

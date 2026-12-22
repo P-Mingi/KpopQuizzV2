@@ -395,7 +395,8 @@ export function appealRouting(viewer: { id: string; role: StaffRole }, rows: Rea
   const human = rows.find((r) => r.actor_role !== 'system');
   const actorRole: StaffRole = human && human.actor_role !== 'system' ? human.actor_role : 'moderator';
   const kind = heaviestKind(rows);
-  if (canDecideAppeal({ deciderRole: viewer.role, deciderIsActor: isActor, actionKind: kind, actorRole })) return { canDecide: true, block: null, message: null };
+  const ownerDecision = rows.some((r) => r.actor_role === 'owner');
+  if (canDecideAppeal({ deciderRole: viewer.role, deciderIsActor: isActor, actionKind: kind, actorRole, ownerDecision })) return { canDecide: true, block: null, message: null };
   if (isActor) return { canDecide: false, block: 'actor', message: `You took this action, so you cannot decide this appeal. It waits for another moderator of ${spaceLabel} or the owner.` };
   if (viewer.role === 'probation') return { canDecide: false, block: 'probation', message: `You are on probation, so you cannot decide appeals. It waits for a moderator or a space admin of ${spaceLabel}.` };
   if (actorRole === 'space_admin' || actorRole === 'global_admin') return { canDecide: false, block: 'chain', message: 'An appeal against an admin goes to a global admin or the owner.' };

@@ -157,8 +157,9 @@ export type ReportStatus = (typeof REPORT_STATUSES)[number];
 export const REPORT_TARGET_TYPES = ['message', 'post', 'comment', 'member', 'space', 'url'] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
-/** Filter categories (9.2). `abuse` and `sexual_idol` and `link` are blocked in the route, so they never reach SQL as a flag. */
-export const FILTER_CATEGORIES = ['abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam'] as const;
+/** Filter categories (9.2), plus the four of AUTOMOD-1 (AM01 widens the SQL checks). Since AUTOMOD-1 every category can reach SQL as a
+ *  hold or a flag (MOD11). */
+export const FILTER_CATEGORIES = ['abuse', 'sexual_idol', 'private_life', 'sasaeng', 'contact', 'self_harm', 'lyrics', 'spam', 'grooming', 'doxxing', 'scam', 'rumour'] as const;
 export type FilterCategory = (typeof FILTER_CATEGORIES)[number];
 /** What `cm_filter_hits.category` takes: the categories above plus the two the engine files under a block (`link`, `gif_term`). */
 export const HIT_CATEGORIES = [...FILTER_CATEGORIES, 'link', 'gif_term'] as const;

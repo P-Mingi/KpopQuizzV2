@@ -148,7 +148,7 @@ export interface CmReportRow {
 export interface CmAppealRow {
   id: Id; /** Correction 2: unique on the bundle, not on the action. */ bundle_id: Id; action_id: Id; user_id: Uuid; body: string;
   status: AppealStatus; /** Correction 3. */ assigned_to: Uuid | null; due_at: Iso; decided_by: Uuid | null; decided_at: Iso | null;
-  decision_note: string | null; created_at: Iso;
+  decision_note: string | null; created_at: Iso; /** CM-1b MOD3: the decision under appeal was the site owner's. */ owner_decision?: boolean;
 }
 export interface CmBlockRow { id: Id; user_id: Uuid; other_id: Uuid; kind: BlockKind; created_at: Iso }
 export interface CmFilterTermRow {
@@ -302,6 +302,8 @@ export interface CmNotice {
   appeal: {
     state: 'open' | 'sent' | 'upheld' | 'reversed' | 'expired'; can_appeal: boolean; until: Iso; appeal_id: Id | null; sent_at: Iso | null;
     decided_at: Iso | null; note: string | null;
+    /** True when the site owner took the decision under appeal: the owner reviews it again and the notice says so (CM-1b MOD3). Always present in an answer. */
+    owner_decision?: boolean;
   };
   /** Set while a restriction is active. */ active_until: Iso | null; lifted: boolean; automated: boolean;
 }
@@ -430,6 +432,23 @@ export interface CmStatsRow {
 }
 
 type Svc<T> = T & ArgActor;
+
+// AUTOMOD-1: the journal of the automatic decisions (`cm_automod_decisions`, append only, never any text), the escalation of a refused
+// text and the console's rule switch. Rule ids are the `reason` codes of `filters/rules.ts`.
+export type AutomodMode = 'on' | 'shadow' | 'off';
+/** The surfaces a decision is logged for (`cm_automod_decisions.surface`). */
+export type AutomodSurface = 'chat' | 'event' | 'mod' | 'board' | 'comment' | 'gif_alt' | 'profile';
+export interface AutomodRuleRef { id: string; version: number; mode: 'on' | 'shadow'; category: string }
+/** One row of `cm_automod_log(p_rows)`. No text, ever: the spans are offsets. */
+export interface AutomodDecisionIn {
+  site_id: SiteId; space_id: Id | null; surface: AutomodSurface; target_type: 'message' | 'post' | 'comment' | 'profile' | null; target_id: string | null; author_id: Uuid;
+  verdict: 'pass' | 'block' | 'hold' | 'flag' | 'care'; effect: 'blocked' | 'held' | 'flagged' | 'care' | 'shadow' | 'none';
+  rules: AutomodRuleRef[]; engine_version: string; night: boolean; spans: Array<{ start: number; end: number; role: string }>; legal_hold: boolean;
+}
+export interface AutomodOverview {
+  rules: Array<{ id: string; mode: AutomodMode; note: string | null; updated_at: Iso }>;
+  counts: Array<{ rule_id: string; mode: 'on' | 'shadow'; n_7d: number }>;
+}
 
 export interface CmRpcMap {
   // ---- identity, rules, preferences
@@ -572,6 +591,12 @@ export interface CmRpcMap {
   cm_filter_decide: { args: Svc<{ p_id: Id; p_approve: boolean }>; result: { proposal: CmFilterProposalView } };
   cm_rest_dismiss: { args: Svc<{ p_space: Id; p_on?: boolean }>; result: { until: Iso | null } };
   cm_filter_list: { args: ArgActor; result: { terms: CmFilterTermRow[]; links: CmLinkAllowRow[] } };
+  // ---- AUTOMOD-1 (piece 1 the journal, piece 4 the escalation, the console switch and its read)
+  cm_automod_log: { args: { p_rows: AutomodDecisionIn[] }; result: number };
+  cm_automod_escalate: { args: { p_site: SiteId; p_space?: Id | null; p_author: Uuid; p_category: FilterCategory; p_reason: ReportReason; p_surface: AutomodSurface; p_snapshot: JsonObject }; result: { report_id: Id; effects: CmEffects } };
+  cm_automod_rule_set: { args: Svc<{ p_id: string; p_mode: AutomodMode; p_note?: string | null }>; result: { ok: true; rule: { id: string; mode: AutomodMode; note: string | null; updated_at: Iso } } };
+  cm_automod_overview: { args: ArgActor; result: AutomodOverview };
+  cm_automod_purge: { args: Record<string, never>; result: { deleted: number; kept_legal_hold: number } };
   // ---- reads for signed-in viewers (auth.uid(); the first argument of the typed caller is the viewer)
   cm_viewer_state: { args: { p_site: SiteId }; result: CmViewerState };
   /** The Realtime policy function (`cm_topic_ok`): a topic a user may join. */
@@ -620,7 +645,7 @@ export const CM_RPC_GRANTS = {
   cm_gif_blocklist: 'service', cm_gif_block_list: 'service', cm_rate_take: 'service', cm_daily: 'service', cm_daily_thread: 'service', cm_digest_batch: 'service',
   cm_digest_mark: 'service', cm_queue: 'service', cm_queue_item: 'service', cm_notice_of: 'service', cm_report_notifier: 'service', cm_notice_take: 'service', cm_audit: 'service', cm_member_list: 'service',
   cm_staff_list: 'service', cm_application_list: 'service', cm_admin_spaces: 'service', cm_site_facts: 'service', cm_stats: 'service',
-  cm_sanction_list: 'service', cm_filter_list: 'service', cm_filter_propose: 'service', cm_filter_proposals: 'service', cm_filter_decide: 'service', cm_rest_dismiss: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
+  cm_sanction_list: 'service', cm_filter_list: 'service', cm_automod_log: 'service', cm_automod_escalate: 'service', cm_automod_rule_set: 'service', cm_automod_overview: 'service', cm_automod_purge: 'service', cm_filter_propose: 'service', cm_filter_proposals: 'service', cm_filter_decide: 'service', cm_rest_dismiss: 'service', cm_viewer_state: 'authenticated', cm_topic_ok: 'authenticated', cm_history: 'authenticated',
   cm_around: 'authenticated', cm_member_search: 'authenticated', cm_reactors: 'authenticated', cm_my_notice: 'authenticated',
   cm_my_reports: 'authenticated', cm_my_blocks: 'authenticated', cm_comment_children: 'public', cm_post_comments: 'public',
   cm_request_board: 'public', cm_public_staff: 'public', cm_legacy_post: 'public', cm_profile_card: 'public', cm_user_spaces: 'public', cm_list_spaces: 'public', cm_get_space: 'public', cm_board: 'public', cm_get_post: 'public',
@@ -715,6 +740,11 @@ export const CM_RPC_PARAMS = {
   cm_filter_decide: ['p_actor', 'p_id', 'p_approve'],
   cm_rest_dismiss: ['p_actor', 'p_space', 'p_on'],
   cm_filter_list: ['p_actor'],
+  cm_automod_log: ['p_rows'],
+  cm_automod_escalate: ['p_site', 'p_space', 'p_author', 'p_category', 'p_reason', 'p_surface', 'p_snapshot'],
+  cm_automod_rule_set: ['p_actor', 'p_id', 'p_mode', 'p_note'],
+  cm_automod_overview: ['p_actor'],
+  cm_automod_purge: [],
   cm_viewer_state: ['p_site'],
   cm_topic_ok: ['p_topic'],
   cm_history: ['p_channel', 'p_before_seq', 'p_after_seq', 'p_limit'],
@@ -802,7 +832,7 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/spaces/[id]/join', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_join', 'cm_redeem_invite'], body: 'JoinBody', note: 'calls ensure_membership first on anime and hub' },
   { method: ['POST'], path: '/api/community/spaces/[id]/leave', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_leave'] },
   { method: ['POST'], path: '/api/community/invites/redeem', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_redeem_invite'], body: 'InviteRedeemBody' },
-  { method: ['GET', 'POST'], path: '/api/community/channels/[id]/messages', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_history', 'cm_around', 'cm_send', 'cm_filter_hit'], body: 'SendBody', note: 'GET: before, after, around, limit' },
+  { method: ['GET', 'POST'], path: '/api/community/channels/[id]/messages', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_history', 'cm_around', 'cm_send', 'cm_filter_hit', 'cm_automod_log', 'cm_automod_escalate'], body: 'SendBody', note: 'GET: before, after, around, limit' },
   { method: ['PATCH', 'DELETE'], path: '/api/community/messages/[id]', who: 'author', lane: 'B', flag: 'chat', rpcs: ['cm_edit_message', 'cm_delete_message'], body: 'EditMessageBody' },
   { method: ['GET', 'POST'], path: '/api/community/messages/[id]/reactions', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_reactors', 'cm_react'], body: 'ReactBody' },
   { method: ['POST'], path: '/api/community/posts/[id]/pin', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_post_pin'], body: 'PinBody', note: 'R-C-6: a post is pinned here, not through /api/community/mod/actions (pin is not a cm_mod_act action)' },
@@ -810,9 +840,9 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/messages/[id]/pin', who: 'staff_aal2', lane: 'B', flag: 'chat', rpcs: ['cm_pin'], body: 'PinBody' },
   { method: ['POST'], path: '/api/community/channels/[id]/read', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_mark_read'], body: 'ReadBody' },
   { method: ['GET'], path: '/api/community/spaces/[id]/members', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_member_search'], note: 'q= mention search' },
-  { method: ['GET', 'POST'], path: '/api/community/spaces/[id]/posts', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_board', 'cm_post_create', 'cm_filter_hit'], body: 'PostBodyIn', note: 'POST: members' },
+  { method: ['GET', 'POST'], path: '/api/community/spaces/[id]/posts', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_board', 'cm_post_create', 'cm_filter_hit', 'cm_automod_log', 'cm_automod_escalate'], body: 'PostBodyIn', note: 'POST: members' },
   { method: ['GET', 'PATCH', 'DELETE'], path: '/api/community/posts/[id]', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_get_post', 'cm_post_edit', 'cm_post_delete'], body: 'PostBodyIn', note: 'PATCH and DELETE: author' },
-  { method: ['GET', 'POST'], path: '/api/community/posts/[id]/comments', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_post_comments', 'cm_comment_children', 'cm_comment', 'cm_filter_hit'], body: 'CommentBodyIn', note: 'POST: members' },
+  { method: ['GET', 'POST'], path: '/api/community/posts/[id]/comments', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_post_comments', 'cm_comment_children', 'cm_comment', 'cm_filter_hit', 'cm_automod_log', 'cm_automod_escalate'], body: 'CommentBodyIn', note: 'POST: members' },
   { method: ['PATCH', 'DELETE'], path: '/api/community/comments/[id]', who: 'author', lane: 'C', flag: 'community', rpcs: ['cm_comment_edit', 'cm_comment_delete'], body: 'EditMessageBody' },
   { method: ['POST'], path: '/api/community/hearts', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_heart'], body: 'HeartBody' },
   { method: ['POST'], path: '/api/community/polls/[id]/vote', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_poll_vote'], body: 'PollVoteBody' },
@@ -837,12 +867,12 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['GET', 'POST'], path: '/api/community/mod/filters/propose', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_filter_propose'], note: 'a space staff member proposes a term or a link; global staff decide in the console' },
   { method: ['GET', 'POST'], path: '/api/community/mod/roles', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_grant_role', 'cm_revoke_role', 'cm_staff_list'] },
   { method: ['POST'], path: '/api/community/mod/gifs/block', who: 'staff_aal2', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_block'], body: 'ModGifBlockBody' },
-  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
+  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss', 'cm_automod_rule_set', 'cm_automod_overview'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
   { method: ['GET', 'POST', 'DELETE'], path: '/api/admin/community/gifs', who: 'owner_admin', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_unblock', 'cm_gif_term_upsert', 'cm_gif_blocklist', 'cm_gif_block_list'], note: 'blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store' },
   { method: ['GET'], path: '/api/cron/community-daily-thread', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily_thread'], note: '20 0 * * * UTC, answers disabled when the flag is off' },
   { method: ['GET'], path: '/api/community/people/[id]/card', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_profile_card'], note: 'R-C-19: the public card of a member; `space` in the query gives the site XP, the join date and the staff flair' },
   { method: ['GET', 'POST'], path: '/api/community/digest/unsubscribe', who: 'anyone', lane: 'D', flag: 'community', rpcs: ['cm_set_prefs'], note: 'one-click unsubscribe of the weekly digest (RFC 8058); account id and an HMAC of it in the query, no session' },
-  { method: ['GET'], path: '/api/cron/community-daily', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily'], note: '35 3 * * * UTC' },
+  { method: ['GET'], path: '/api/cron/community-daily', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily', 'cm_automod_purge'], note: '35 3 * * * UTC' },
   { method: ['GET'], path: '/api/cron/community-digest', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_digest_batch', 'cm_digest_mark'], note: '17 8 * * 1 UTC, also needs NET_COMMUNITY_EMAIL' },
   { method: ['POST'], path: '/api/community/gifs/search', who: 'member', lane: 'B', flag: 'gifs', rpcs: ['cm_gif_gate', 'cm_rate_take', 'cm_gif_media_upsert', 'cm_gif_blocklist', 'cm_filter_hit'], body: 'GifSearchBody' },
   { method: ['POST'], path: '/api/community/gifs/trending', who: 'member', lane: 'B', flag: 'gifs', rpcs: ['cm_gif_gate', 'cm_rate_take', 'cm_gif_media_upsert', 'cm_gif_blocklist'], body: 'GifTrendingBody' },
@@ -883,5 +913,6 @@ export const CM_TABLES = [
   'cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders',
   'cm_posts', 'cm_post_edits', 'cm_comments', 'cm_hearts', 'cm_polls', 'cm_poll_votes',
   'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets',
+  'cm_automod_rules', 'cm_automod_settings', 'cm_automod_decisions', 'cm_legacy_screen',
   'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals', 'cm_rate_hits', 'cm_notice_hits',
 ] as const;

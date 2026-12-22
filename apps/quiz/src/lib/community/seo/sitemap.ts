@@ -12,11 +12,11 @@ import type { SiteId } from '@/lib/site/types';
 export interface CommunitySitemapRow { path: string; lastModified: Date; changeFrequency: 'weekly'; priority: number }
 
 export async function communitySitemapEntries(site: SiteId): Promise<CommunitySitemapRow[]> {
-  // /community/rules is a trust page: index, follow on the three sites whatever NET_COMMUNITY_INDEXING says, so it is listed whenever the community is on
-  // (plan 10, request O2 of lane D). Posts are listed only with NET_COMMUNITY_INDEXING.
-  if (!communityOn()) return [];
-  const rules: CommunitySitemapRow[] = [{ path: '/community/rules', lastModified: new Date('2026-11-24T00:00:00Z'), changeFrequency: 'weekly', priority: 0.4 }];
-  if (!indexingOn()) return rules;
+  // CM-1b REG2: every row of the community, the rules page included, waits for NET_COMMUNITY_INDEXING (indexingOn). One rules URL is listed per domain:
+  // kpopquiz.org/community/rules and bunnyverse.org/community/rules (the hub copy; the hub sitemap only reaches this call once indexingOpenFor('hub') holds).
+  // The anime copy (bunnyverse.org/anime/community/rules) is noindex, follow and never listed.
+  if (!communityOn() || !indexingOn()) return [];
+  const rules: CommunitySitemapRow[] = site === 'anime' ? [] : [{ path: '/community/rules', lastModified: new Date('2026-11-24T00:00:00Z'), changeFrequency: 'weekly', priority: 0.4 }];
   try {
     const { createPublicReadClient } = await import('@/lib/supabase/server');
     const db = createPublicReadClient();

@@ -9,7 +9,9 @@ import { labelOfSpace } from './space-name';
 import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
-import type { CmFilterProposalView, CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
+import { RULES } from './filters/rules';
+
+import type { AutomodMode, AutomodOverview, CmFilterProposalView, CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
 import type { FilterAction, FilterCategory, ReportReason, SiteId, SpaceStatus } from './types';
 import type { UnlockGateRow } from './mod-client';
 
@@ -185,7 +187,7 @@ export function spaceConfirm(kind: 'open' | 'rest' | 'reopen' | 'close', s: Pick
     case 'reopen':
       return { title: `Reopen ${title}?`, body: 'Chat opens again and the board accepts posts. Members and staff are still in place.', confirm: 'Reopen', lines: [] };
     case 'close':
-      return { title: `Close ${title}?`, body: 'The space leaves the public list and cannot be reopened from this screen. Staff and members lose access.', confirm: 'Close', lines: [] };
+      return { title: `Close ${title}?`, body: 'The space leaves the public list. Staff and members lose access. Closing is final. A closed space cannot reopen.', confirm: 'Close', lines: [] };
     default:
       return { title: `Open ${title}?`, body: 'Opening needs the space checklist green. The fans who asked are told.', confirm: 'Open', lines: [] };
   }
@@ -578,3 +580,42 @@ export function proposalLine(p: CmFilterProposalView): string {
   const cat = p.category ? categoryMeta(p.category).label : '';
   return `${who} proposes "${p.term ?? ''}" for ${cat}, ${p.action ?? ''}${p.near_name ? ', only near a name' : ''}${p.note ? `: "${p.note}"` : ''}`;
 }
+
+// ---------------------------------------------------------------------------------------------
+// AUTOMOD-1: the rules of the engine with their mode and their 7-day count (Filters tab, owner and global admin).
+
+export const AUTOMOD_MODES: ReadonlyArray<{ id: AutomodMode; label: string; help: string }> = [
+  { id: 'on', label: 'On', help: 'The rule acts: it blocks, holds or flags.' },
+  { id: 'shadow', label: 'Shadow', help: 'The rule only writes to the decision log. Nothing changes for the fan.' },
+  { id: 'off', label: 'Off', help: 'The rule does nothing and writes nothing.' },
+];
+
+export interface AutomodRuleRow {
+  id: string;
+  category: string;
+  version: number;
+  defaultMode: AutomodMode;
+  /** The mode now: the stored one, else the default of the code. */
+  mode: AutomodMode;
+  /** True when the owner changed it (a stored row differs from the default). */
+  changed: boolean;
+  /** Hits of the last 7 days while the rule was on or in shadow, 0 when none. */
+  n7d: number;
+  note: string | null;
+}
+
+/** Every rule of `RULES` (even one that has no stored row), with its mode and its count. A stored row of a rule the code no longer has is dropped. */
+export function automodRows(o: AutomodOverview | null | undefined): AutomodRuleRow[] {
+  const stored = new Map((o?.rules ?? []).map((r) => [r.id, r]));
+  const counts = new Map<string, number>();
+  for (const c of o?.counts ?? []) counts.set(c.rule_id, (counts.get(c.rule_id) ?? 0) + c.n_7d);
+  return RULES.map((d) => {
+    const s = stored.get(d.id);
+    const mode = s?.mode ?? d.defaultMode;
+    return { id: d.id, category: d.category, version: d.version, defaultMode: d.defaultMode, mode, changed: mode !== d.defaultMode, n7d: counts.get(d.id) ?? 0, note: s?.note ?? null };
+  });
+}
+
+export const modeLabel = (m: AutomodMode): string => AUTOMOD_MODES.find((x) => x.id === m)?.label ?? m;
+export const AUTOMOD_OFF_WARNING = 'Off means this rule stops acting and stops logging. Use Shadow to watch it first.';
+export const AUTOMOD_COUNT_TEXT = (n: number): string => (n === 1 ? '1 hit in 7 days' : `${n.toLocaleString('en-US')} hits in 7 days`);

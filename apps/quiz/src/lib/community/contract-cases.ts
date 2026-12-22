@@ -223,11 +223,14 @@ export async function seedWorld(d: CaseDriver): Promise<void> {
     stay_general: find(stay, 'chat'), stay_board: find(stay, 'board'), anime_general: find(anime, 'chat'), anime_board: find(anime, 'board'), anime_mods: find(anime, 'mod'),
   };
   const grant = (space: keyof World['space'], who: string, role: string): Promise<unknown> => S('cm_grant_role', { p_actor: U.mingi, p_space: d.world.space[space], p_target: U[who], p_role: role });
+  // A volunteer counts toward the quota that opens a space only with a verified two-step factor (CM-1b): on for the opening, off again after it.
+  for (const k of ['dawoon', 'lucie', 'kenji']) await d.setTwoStep(k, true);
   await grant('stay', 'dawoon', 'space_admin');
   await grant('stay', 'lucie', 'moderator');
   await grant('lounge', 'lucie', 'moderator');
   await grant('anime', 'kenji', 'moderator');
   for (const s of ['lounge', 'stay', 'anime'] as const) await S('cm_space_set_status', { p_actor: U.mingi, p_space: d.world.space[s], p_status: 'open', p_access: 'open' });
+  for (const k of ['dawoon', 'lucie', 'kenji']) await d.setTwoStep(k, false);
   const member = ['hanbyul', 'mira', 'sol', 'yuna', 'noor', 'pablo', 'kai', 'teo'];
   for (const k of member) for (const s of ['lounge', 'stay'] as const) await S('cm_join', { p_actor: U[k], p_space: d.world.space[s] });
   for (const k of ['emi', 'rin']) await S('cm_join', { p_actor: U[k], p_space: d.world.space.anime });
@@ -1025,12 +1028,17 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: (c.v.bts as { space: { id: number } }).space.id, p_status: 'open' }), bad('unlock_incomplete', () => ({ missing: ['moderators:0/2'] }))),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: (c.v.bts as { space: { id: number } }).space.id, p_target: c.u('mira'), p_role: 'moderator' }), {}),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: (c.v.bts as { space: { id: number } }).space.id, p_target: c.u('noor'), p_role: 'moderator' }), {}),
+      // CM-1b: the two volunteers are in probation (they count) but have no verified two-step factor yet (they do not count), so the space stays closed.
+      st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: (c.v.bts as { space: { id: number } }).space.id, p_status: 'open' }), bad('unlock_incomplete', () => ({ missing: ['moderators:0/2'] }))),
+      setup(async (c) => { await c.driver.setTwoStep('mira', true); await c.driver.setTwoStep('noor', true); }),
       st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: (c.v.bts as { space: { id: number } }).space.id, p_status: 'open' }), { check: ((r: { space: { status: string; opened_at: string } }) => { expect(r.space.status).toBe('open'); expect(r.space.opened_at).toBeTruthy(); }) as never }),
       st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'resting' }), {}),
       st('service', 'cm_send', SEND('mira', 'stay_general'), bad('space_resting')),
       st('service', 'cm_post_create', POST('mira'), bad('space_resting')),
       st('service', 'cm_react', (c) => ({ p_actor: c.u('sol'), p_message: 1, p_reaction: 'fire', p_on: true }), bad('space_resting')),
       st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'planned' }), bad('action_invalid')),
+      st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'open' }), bad('unlock_incomplete', () => ({ missing: ['moderators:0/2'] }))), // the reopening counts the volunteers the same way
+      setup(async (c) => { await c.driver.setTwoStep('dawoon', true); await c.driver.setTwoStep('lucie', true); }),
       st('service', 'cm_space_set_status', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_status: 'open' }), {}),
       st('service', 'cm_send', SEND('mira', 'stay_general')),
     ],

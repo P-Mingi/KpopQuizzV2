@@ -9,8 +9,8 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 
 ## Règles pour coller le SQL
 
-- Supabase, SQL Editor du projet de production, **un fichier à la fois, dans l'ordre** : C01 à C07, puis LC01, puis C08 et LC02.
-- **Jamais entre 23:50 et 00:30 UTC** (les crons du jour tournent à ce moment-là).
+- Supabase, SQL Editor du projet de production, **un fichier à la fois, dans l'ordre** : C01 à C06, puis C06v, puis C07, puis AM01, AM01v et AM02, puis LC01, puis C08 et LC02.
+- **Jamais entre 23:50 et 00:30 UTC** (les crons du jour tournent à ce moment-là). AM01, AM01v et AM02 le refusent d'eux-mêmes : dans cette fenêtre, le bloc s'arrête avec "refused between 23:50 and 00:30 UTC" et n'écrit rien ; recolle-le après 00:30.
 - Les liens bruts, figés sur le SHA de la PR, sont dans le corps de la PR. Colle le contenu du lien, pas une copie locale.
 - Chaque fichier est un seul bloc `DO` : s'il échoue, il n'écrit rien. Il est rejouable : un second passage ne change rien.
 - Après chaque fichier, lance ses lignes Verify (section "Le SQL, fichier par fichier" ci-dessous, les mêmes qu'en tête du
@@ -18,7 +18,8 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 - Retour arrière : le fichier `.rollback.sql` du même nom, dans l'ordre inverse. C01 à C06 et LC01 refusent de tourner tant
   que leurs données existent (membres, messages, posts, signalements, notifications de la communauté) ; LC02 refuse dès qu'un
   membre a le badge ; C07 enlève seulement le déclencheur ; C08 supprime exactement les posts importés et ce qui a été écrit
-  sous eux depuis.
+  sous eux depuis. Pour AUTOMOD-1 : AM02, puis AM01v (ne change rien), puis AM01, et seulement ensuite C04 et C05, qui
+  refusent tant que AM01 est appliqué.
 
 ## Les clics, dans l'ordre (K-01 à K-14 du plan 12.3, puis K-G1 à K-G7 du plan 17.15)
 
@@ -28,18 +29,19 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 |---|---|---|
 | K-01 | Valider les décisions D-01 à D-39 et répondre à O-1 à O-6. | S0 : fait le 24 novembre 2026. |
 | K-02 | Vérifier que la sauvegarde quotidienne du jour existe et que l'usage est loin du quota (le plafond de dépense peut geler le projet). | Juste avant K-03. |
-| K-03 | Coller C01 à C07 dans le SQL Editor, un par un et dans l'ordre, lancer les lignes Verify de chacun, coller les résultats dans la PR. **Pas avant les lots CM-1b puis AUTOMOD-1** (décision du 13 décembre 2026) : ils changent encore ce SQL (contraintes en NOT VALID, gardes des retours arrière, nouvelles catégories du filtre). Le code fusionné sans le SQL reste fermé. | Après CM-1b et AUTOMOD-1, depuis les liens bruts de leur PR. |
+| K-03 | Coller C01 à C06, puis C06v, puis C07, puis AM01, AM01v et AM02 dans le SQL Editor, un par un et dans l'ordre, lancer les lignes Verify de chacun, coller les résultats dans la PR. **Pas avant les lots CM-1b puis AUTOMOD-1** (décision du 13 décembre 2026) : ils changent encore ce SQL (contraintes en NOT VALID, gardes des retours arrière, nouvelles catégories du filtre). Le code fusionné sans le SQL reste fermé. | Après CM-1b et AUTOMOD-1, depuis les liens bruts de leur PR. |
 | K-04 | Fusionner la PR avec "Create a merge commit", titre `[deploy: kpop, anime, hub]`, sans aucun SQL et sans aucun drapeau `NET_COMMUNITY*`, vérifier le déploiement (drapeaux éteints), lire le rapport de parité. | S5, maintenant, après les cartes. |
 | K-05 | Vercel, projets kpopquiz, otakuquiz et fandomverse : `NET_COMMUNITY=1`, `NEXT_PUBLIC_NET_COMMUNITY=1`, `NET_COMMUNITY_CHAT=1`, puis redéployer (une variable `NEXT_PUBLIC_` ne prend effet qu'au build). | S6. |
 | K-06 | Lire et signer l'évaluation des risques du UK Online Safety Act : `docs/community/RISK-ASSESSMENT.md` (contenus illégaux, accès des enfants). | Avant S6. |
-| K-07 | Approuver le paragraphe des conditions (section communauté), les ajouts à la politique de confidentialité (contenus de la communauté, tranche d'âge, dossiers de modération, durées de conservation) et la page des règles. Les textes sont dans `docs/o1/reports/CMD/PR-TEXT.md`. | Avant S6. |
-| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). Un espace de fandom n'ouvre jamais sans 2 bénévoles formés (O-3). | Avant S6. |
-| K-09 | Vérifier que chaque modérateur nommé a activé la double authentification (TOTP) : colonne "Two-step" de l'onglet Roles de la console. Sans elle, un modérateur ne voit la file qu'en lecture. | S6. |
+| K-07 | Faire valider par ton conseil les brouillons des conditions et de la confidentialité des 3 sites : `docs/community/LEGAL-DRAFTS.md` (CM-1b MOD4 et MOD5 : 13 et 14 ans, accord parental, modération, recours, durées de conservation). Ils ne s'affichent qu'avec `NET_COMMUNITY` ; une correction du conseil se reporte dans `apps/quiz/src/lib/community/legal/` (un test vérifie que les deux disent la même chose). Mettre à jour les dates "last updated" le jour de la mise en ligne. Approuver aussi la page des règles (`PR-TEXT.md`, bloc c). | Avant S6, avant tout `NET_COMMUNITY`. |
+| K-08 | Recruter : approuver l'annonce aux 100 meilleurs joueurs, poster sur le serveur Discord, faire passer les entretiens, nommer dans la console (`/admin/community`, onglet Roles). Chaque modérateur crée lui-même son compte et active lui-même la double authentification : personne ne le fait à sa place, aucun agent ne crée de compte. Un espace de fandom n'ouvre jamais sans 2 bénévoles formés (O-3). Avec un seul bénévole, seules les Lounges de kpopquiz.org et de /anime peuvent ouvrir : BTS, Stray Kids et la Lounge du hub en demandent 2 (C01-core.sql:1503). Un bénévole en probation (30 jours) compte aujourd'hui : à toi de dire si cela te va. | Avant S6. |
+| K-09 | Vérifier que chaque modérateur nommé a activé la double authentification (TOTP) : colonne "Two-step" de l'onglet Roles de la console. Sans elle, un modérateur ne voit la file qu'en lecture, et depuis CM-1b il ne compte plus pour ouvrir un espace (il faut un facteur vérifié). | S6, avant d'ouvrir un espace. |
 | K-10 | Coller `launch/LC01-launch-spaces.sql` (ta ligne de propriétaire et les 5 espaces prévus, tous en `planned` et sur invitation) et lancer ses lignes Verify. Puis `launch/LC02-founding-badge.sql`, avant d'ouvrir le premier espace (fichier 10 ci-dessous). Créer les codes d'invitation dans la console (onglet Spaces ; un code ne s'affiche qu'une fois) et les envoyer au groupe de bêta. | S6. |
 | K-11 | Vercel Firewall, sur chacun des trois projets : une règle de limite de débit sur `/api/community/*`, par exemple 120 requêtes par minute et par IP (pas à pas dans `PR-TEXT.md`). | S6. |
 | K-12 | Lire chaque semaine le rapport Realtime de Supabase. Le plafond de dépense reste activé (500 connexions, alerte à 350, O-4). Après 2 semaines au-dessus de 350 connexions au pic, décider du plafond. | À partir de S6. |
 | K-13 | Passer l'accès des espaces ouverts à `open` dans la console. Plus tard `NET_COMMUNITY_EMAIL=1` après une semaine propre, puis `NET_COMMUNITY_INDEXING=1` après 4 semaines et 5 posts mis en avant éligibles, chaque fois avec un redéploiement. | S7 pour l'accès, puis S8 pour les deux drapeaux. |
 | K-14 | Chaque semaine : la file des déblocages, les propositions de repos, les appels de plus de 7 jours, les escalades (pas à pas dans `PR-TEXT.md`). | À partir de S7. |
+| K-15 | Allumer les règles automatiques une par une (AUTOMOD-1). Toutes les nouvelles démarrent en shadow : elles écrivent dans le journal ce qu'elles auraient fait et ne changent rien pour le fan. Console, onglet Filters, panneau "Automatic rules" : lis le compte sur 7 jours de chaque règle, regarde dans la file ce qu'elle aurait attrapé, puis passe-la en `on`. Commence par le grooming et `contact_handle_weak`. Les 980 lignes de termes en shadow (dont LDNOOBW) ne changent pas avec ce bouton : la console ne montre pas encore le mode d'une ligne, il se change dans le SQL Editor, une catégorie à la fois, par exemple `update public.cm_filter_terms set mode = 'on' where created_by is null and mode = 'shadow' and category = 'grooming';`. | À partir de S6, après une semaine de shadow. |
 | K-G1 | Créer toi-même le compte partenaire KLIPY (bouton "Create API Key" de https://docs.klipy.com/, ton e-mail, ton mot de passe). Créer une plateforme "Bunnyverse" et une clé de test avec "Advertisements" désactivé. Régler le contenu au niveau le plus strict proposé. | Avant la fin de S2 : le fournisseur fixture couvre le build et les tests jusque-là. S2 est passée, donc maintenant. |
 | K-G2 | Écrire au support KLIPY depuis ce compte et demander un oui ou un non écrit sur : (1) appeler l'API seulement depuis notre serveur ; (2) faire passer les médias par notre domaine sans transmettre l'IP du visiteur, avec un cache navigateur de 24 h ; (3) garder les résultats de recherche 10 à 15 minutes et les métadonnées 24 heures ; (4) l'attribution exacte pour un chat web et un post web ; (5) leurs conditions de traitement des données au sens du RGPD et le lieu de traitement ; (6) si un `customer_id` par utilisateur est obligatoire. Colle la réponse (sans clé) dans `docs/community/GIF-PROVIDER.md`. **Sans le oui écrit de KLIPY sur le proxy des médias (question 2), les GIF restent éteints.** | Avant S6. |
 | K-G3 | Seulement après un oui à K-G2. Vercel, les trois projets : `KLIPY_API_KEY` en variable Sensitive (clé de production en Production, clé de test en Preview) et `NET_COMMUNITY_GIF_PROVIDER=klipy`, puis redéployer. | S6. |
@@ -53,10 +55,29 @@ Aucun agent n'a créé de compte KLIPY, vu ou manipulé une clé, changé une va
 - **Maintenant :** rien pour les GIF (en attente, voir plus haut).
 - **Avant S6 :** K-06, K-07, K-08.
 - **S5 :** K-04 (fusion sans SQL, drapeaux éteints).
-- **Après CM-1b et AUTOMOD-1 :** K-02, K-03 (C01 à C07).
+- **Après CM-1b et AUTOMOD-1 :** K-02, K-03 (C01 à C06, C06v, C07, AM01, AM01v, AM02).
 - **S6 :** K-10 (LC01, puis LC02 avant la première ouverture), K-09, K-05, K-11 ; K-12 chaque semaine dès S6.
-- **S7 :** K-13 (accès `open`) ; K-14 chaque semaine dès S7.
+- **S7 :** K-13 (accès `open`) ; K-14 chaque semaine dès S7 ; K-15 une règle à la fois, après une semaine de shadow.
 - **S8 :** K-13 (`NET_COMMUNITY_EMAIL`, puis `NET_COMMUNITY_INDEXING`), et C08 en option.
+
+### Ce que l'audit du 13 décembre laisse avant chaque étape (CM-1b)
+
+Fait dans CM-1b : MOD1, MOD3, MOD6, UX1, UX2, UX3, UX6, SEC1, SEC3, SEC4, OPS2 à OPS7, REG1 à REG4, et les brouillons MOD4
+et MOD5. Ce qui reste, rangé avant l'étape qu'il bloque :
+
+- **Avant le SQL (K-03) :** le lot AUTOMOD-1 (il change encore C04 et ajoute ses fichiers AM). MOD7, MOD8, MOD9, MOD10, MOD11,
+  MOD12 et le mode nuit de MOD2 sont dans AUTOMOD-1.
+- **Avant S6 (bêta) :** K-07 avec ton conseil (MOD4 et MOD5). SEC2 : le texte d'un fan effacé reste dans la copie d'un
+  signalement jusqu'à 365 jours après sa clôture (C05-growth.sql, purge du snapshot), décision RGPD à prendre avec ton
+  conseil. MOD2 : recruter au moins 1 bénévole (K-08).
+- **Avant l'ouverture publique (K-13, accès `open`) :** rien de plus côté code. Les entrées depuis les quiz n'apparaissent
+  que pour un espace `open` en accès `open` (UX1).
+- **Avant l'email (`NET_COMMUNITY_EMAIL`) :** OPS8 (non détaillé dans l'audit).
+- **Avant l'indexation (`NET_COMMUNITY_INDEXING`) :** REG5 à REG8 (non détaillés). Pour un vrai passage e2e de la
+  communauté, lance Playwright avec `COMMUNITY_E2E=1` : une condition manquante échoue au lieu de sauter (REG3).
+- **Avant les GIF :** OPS1.
+- **Plus tard :** UX5, UX7 à UX14, SEC5 à SEC10, OPS9, OPS11, OPS12. L'audit ne donne que leurs numéros : il faut les notes
+  des auditeurs pour les traiter.
 
 ## Le SQL, fichier par fichier
 
@@ -71,6 +92,9 @@ Dossier `docs/pending-migrations/community/`, dans cet ordre :
 | 5 | `C05-growth.sql` | K-03 |
 | 6 | `C06-notifications.sql` | K-03 |
 | 7 | `C07-deletion.sql` | K-03 |
+| 7 bis | `AM01-automod.sql` | K-03, juste après C07 |
+| 7 ter | `AM01v-validate.sql` | K-03, juste après AM01, collage à part |
+| 7 quater | `AM02-terms.sql` | K-03, juste après AM01v |
 | 8 | `launch/LC01-launch-spaces.sql` | S6 (K-10) |
 | 9 | `C08-legacy-import.sql` (option) | S8, sur ton go |
 | 10 | `launch/LC02-founding-badge.sql` (option, oui à O-6) | S6 (K-10), juste après LC01 |
@@ -415,15 +439,30 @@ production ; ils sont passés sur o1-scratch au S4.
 
 **Quand :** S5 (K-03), juste après C05.
 
-**Ce qu'il crée :** Les 7 types de notification de la communauté dans `creator_notifications_type_check`, et la porte des préférences `gate_notification_prefs()` : mentions, réponses, commentaires et espaces vont dans la catégorie "community" (un fan peut la couper), rôles, modération et appels passent toujours. Protégé par les empreintes md5 de la production lues le 24 novembre 2026 : si la contrainte ou la porte a changé depuis, le fichier refuse et n'écrit rien. **Avec les corrections de quiz :** `docs/pending-migrations/quiz-corrections-schema.sql` (#140, pas encore collé) touche la même contrainte et la même porte. C06 passe en premier. Pour les corrections, colle désormais `community/QC-quiz-corrections-schema.sql` à la place de l'ancien fichier, qui refuse après C06. Le nouveau accepte la base avant C06 comme après et garde les types de la communauté. Si l'ancien a déjà été collé avant C06, C06 refuse sans rien écrire : colle `community/QC-quiz-corrections-schema.rollback.sql` (il défait aussi l'ancien), puis C06, puis `QC-quiz-corrections-schema.sql`.
+**Ce qu'il crée :** Les 7 types de notification de la communauté dans `creator_notifications_type_check`, et la porte des préférences `gate_notification_prefs()` : mentions, réponses, commentaires et espaces vont dans la catégorie "community" (un fan peut la couper), rôles, modération et appels passent toujours. Protégé par les empreintes md5 de la production lues le 24 novembre 2026 : si la contrainte ou la porte a changé depuis, le fichier refuse et n'écrit rien. **Avec les corrections de quiz :** `docs/pending-migrations/quiz-corrections-schema.sql` (#140, pas encore collé) touche la même contrainte et la même porte. C06 passe en premier. Pour les corrections, colle désormais `community/QC-quiz-corrections-schema.sql` à la place de l'ancien fichier, qui refuse après C06. Le nouveau ne se colle qu'après C06 : avant C06 il refuse avec un message qui le dit et n'écrit rien (CM-1b CMB6). Il garde les types de la communauté. Si l'ancien a déjà été collé avant C06, C06 refuse sans rien écrire : colle `community/QC-quiz-corrections-schema.rollback.sql` (il défait aussi l'ancien), puis C06, puis `QC-quiz-corrections-schema.sql`. QC se colle seulement après C06 (CM-1b SEC4), et chaque fois suivi de `C06v-validate.sql`.
 
 **Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
 
-1. La contrainte des types est exactement la liste attendue. Attendu : t
+1. La contrainte des types est exactement la liste attendue (sans le suffixe NOT VALID). Attendu : t
 
    ```sql
-   select pg_get_constraintdef(oid) = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;
+   select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID
+2. La porte range `cm_mention` dans "community" et garde `community_comment` dans "social". Attendu : t
+
+   ```sql
+   select prosrc like '%WHEN ''cm_mention'' THEN ''community''%' and prosrc like '%WHEN ''community_comment'' THEN ''social''%' from pg_proc where oid = 'public.gate_notification_prefs()'::regprocedure;
    ```
+
+3. Le déclencheur de la porte existe une fois. Attendu : 1
+
+   ```sql
+   select count(*) from pg_trigger where tgrelid = 'public.creator_notifications'::regclass and tgfoid = 'public.gate_notification_prefs()'::regprocedure and not tgisinternal;
+   ```
+
+, '') = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text])))' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;
+   ```
+
+   Puis : `select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;` Attendu : f, jusqu'à C06v.
 
 2. La porte range `cm_mention` dans "community" et garde `community_comment` dans "social". Attendu : t
 
@@ -435,6 +474,29 @@ production ; ils sont passés sur o1-scratch au S4.
 
    ```sql
    select count(*) from pg_trigger where tgrelid = 'public.creator_notifications'::regclass and tgfoid = 'public.gate_notification_prefs()'::regprocedure and not tgisinternal;
+   ```
+
+### 6 bis. `C06v-validate.sql` (CM-1b SEC3)
+
+**Quand :** juste après C06, et à nouveau juste après QC si tu colles QC.
+
+**Ce qu'il fait :** C06 ajoute la contrainte des types en NOT VALID : la table n'est verrouillée que le temps de l'ajout. Ce
+collage à part vérifie les lignes existantes ; pendant ce contrôle, lectures et écritures de `creator_notifications`
+continuent. Il ne change aucune ligne. Le retour arrière ne change rien.
+
+**Lignes Verify :**
+
+1. La contrainte est validée. Attendu : t
+
+   ```sql
+   select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;
+   ```
+
+2. Après C06 et C06v (QC non collé), la liste est celle de C06 : la requête 1 de C06 ci-dessus, attendu t. Après QC et C06v,
+   la liste de QC. Attendu : t
+
+   ```sql
+   select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''cm_mention''::text, ''cm_reply''::text, ''cm_comment''::text, ''cm_space''::text, ''cm_role''::text, ''cm_mod''::text, ''cm_appeal''::text, ''quiz_correction''::text])))' from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;
    ```
 
 ### 7. `C07-deletion.sql`
@@ -464,6 +526,55 @@ production ; ils sont passés sur o1-scratch au S4.
    ```
 
 4. Pas une requête à lancer en production : la suppression d'un compte de test qui a écrit des messages, des commentaires et un post ne laisse que des pierres tombales. Prouvé par `tests/c07-erase.sql` sur la base de test.
+
+### 7 bis. `AM01-automod.sql` (AUTOMOD-1)
+
+**Quand :** K-03, juste après C07, après une sauvegarde.
+
+**Ce qu'il fait :** les modes des règles du filtre (`cm_automod_rules` : on, shadow ou off), les réglages (`cm_automod_settings` :
+la nuit hors 08:00 à 24:00, heure de Paris ; 7 jours de présence dans l'espace pour qu'un signalement compte ; 3 signalements
+`minor_risk` et 3 signalements `sasaeng` par signaleur et par jour au plus, sur le même réglage), le journal des décisions automatiques (`cm_automod_decisions` : en ajout
+seul, aucun texte, 730 jours sauf blocage légal ; une carte d'aide en automutilation n'est jamais sous blocage légal), la table du dépistage de l'historique (`cm_legacy_screen`, lue par C08), la
+colonne `mode` de `cm_filter_terms` et les quatre catégories grooming, doxxing, scam et rumour (contraintes élargies en NOT
+VALID). Il remplace aussi `cm_filter_report` (chaque catégorie du filtre crée une ligne de file, un P0 est sous blocage
+légal, sauf `self_harm`) et `cm_report` (les 13 et 14 ans peuvent signaler, un P0 est sous blocage légal sauf `self_harm`, la présence et le plafond
+ci-dessus, et la nuit un seul signalement `minor_risk` ou `sasaeng` d'un signaleur compté masque le contenu). Il ne change
+aucune ligne existante.
+
+**Lignes Verify** (celles de l'en-tête du fichier) : 4 tables avec RLS ; la colonne `mode` ; les 4 contraintes avec
+`rumour` ; la nuit `Europe/Paris, 08:00, 24:00` ; `cm_automod_is_night` donne `f, t, f` pour 12:00, 01:30 et 23:59 ;
+les droits `f, f, t` ; `cm_report` accepte `13_14` et lit la nuit (`t`) ; le déclencheur d'ajout seul (`1`).
+
+**Retour arrière :** `AM01-automod.rollback.sql`, refusé tant que AM02 est appliqué, qu'un terme a un autre mode que on,
+qu'une ligne d'une nouvelle catégorie existe, ou que le journal ou `cm_legacy_screen` a une ligne. C04 et C05 refusent leur
+retour arrière tant que AM01 est appliqué.
+
+### 7 ter. `AM01v-validate.sql` (AUTOMOD-1)
+
+**Quand :** juste après AM01, dans un collage à part (comme C06v).
+
+**Ce qu'il fait :** valide les 4 contraintes de catégorie que AM01 a ajoutées en NOT VALID. Il ne change aucune ligne, et son
+retour arrière ne change rien.
+
+**Ligne Verify :** les 4 contraintes sont validées. Attendu : 4
+
+```sql
+select count(*) from pg_constraint where connamespace = 'public'::regnamespace and conname in ('cm_filter_terms_category_check','cm_filter_hits_category_check','cm_reports_filter_category_check','cm_filter_proposals_category_check') and convalidated;
+```
+
+### 7 quater. `AM02-terms.sql` (AUTOMOD-1)
+
+**Quand :** juste après AM01v.
+
+**Ce qu'il fait :** met `cm_filter_terms` aux listes d'AUTOMOD-1 : 1207 lignes, 227 en on (la liste de départ de C04 avec
+ses corrections de faux positifs) et 980 en shadow (les listes relues du lot et la liste LDNOOBW filtrée, sous CC BY 4.0,
+attribution dans `docs/community/THIRD-PARTY.md`). Il est généré depuis le code (`DEFAULT_FILTER_ROWS`) : ne le modifie
+pas à la main. Il ne touche jamais une ligne que tu as ajoutée ou modifiée dans la console.
+
+**Lignes Verify** (celles de l'en-tête du fichier) : `227, 980, 0` par mode ; le compte par catégorie de l'en-tête ;
+`1207` lignes notées ; `0` terme ou langue hors minuscules.
+
+**Retour arrière :** `AM02-terms.rollback.sql` remet les 238 lignes de départ de C04.
 
 ### 8. `launch/LC01-launch-spaces.sql`
 
@@ -513,7 +624,7 @@ production ; ils sont passés sur o1-scratch au S4.
 
 **Quand :** S8, en option, sur ton go (12.2).
 
-**Ce qu'il crée :** Copie dans les posts les fils et les blogs que les fans ont postés sur `/community` avant ce lot, avec leurs commentaires visibles ; les anciennes adresses `/community/thread/{id}` et `/community/blog/{id}` redirigent ensuite vers le nouveau post. Les anciennes lignes ne sont pas touchées. Avant : lance les deux requêtes de comptage à blanc de l'en-tête du fichier, et la ligne Verify 4 pour noter le nombre de départ. Le retour arrière supprime aussi ce que les fans ont ajouté sous les posts importés depuis.
+**Ce qu'il crée :** Copie dans les posts les fils et les blogs que les fans ont postés sur `/community` avant ce lot, avec leurs commentaires visibles ; les anciennes adresses `/community/thread/{id}` et `/community/blog/{id}` redirigent ensuite vers le nouveau post. Les anciennes lignes ne sont pas touchées. Depuis AUTOMOD-1 (MOD10), rien n'est importé sans dépistage : lance d'abord, depuis ton terminal, le script `apps/quiz/src/lib/community/legacy/screen-run.ts` (commande en tête du fichier : à blanc par défaut, il n'affiche que des comptes ; puis `--write` remplit `cm_legacy_screen`). C08 ignore un texte bloqué, importe en retenu (avec une ligne de file) un texte retenu ou signalé, et n'importe pas un texte sans verdict. Avant : lance les deux requêtes de comptage à blanc de l'en-tête du fichier, et la ligne Verify 4 pour noter le nombre de départ. Le retour arrière supprime aussi ce que les fans ont ajouté sous les posts importés depuis.
 
 **Lignes Verify**, une requête à la fois dans le SQL Editor, dans l'ordre de l'en-tête du fichier :
 
@@ -568,15 +679,58 @@ production ; ils sont passés sur o1-scratch au S4.
 | `NET_COMMUNITY` | les pages, routes et crons de la communauté | pages d'aujourd'hui, routes en 404, crons `disabled` |
 | `NEXT_PUBLIC_NET_COMMUNITY` | son jumeau public : la pastille du menu, les entrées depuis les quiz, les îlots client | rien n'est rendu, les pages gardent leurs octets |
 | `NET_COMMUNITY_CHAT` | les salons de chat et Realtime | des forums seulement |
-| `NET_COMMUNITY_EMAIL` | le résumé hebdomadaire et les e-mails de modération | rien n'est envoyé par e-mail |
+| `NET_COMMUNITY_EMAIL` | le résumé hebdomadaire seulement. Les alertes P0 et d'escalade, les avis de sanction lourde et les e-mails DSA art. 16 et 17 partent dès `NET_COMMUNITY` (CM-1b MOD1) | aucun résumé n'est envoyé |
 | `NET_COMMUNITY_INDEXING` | un post mis en avant et éligible est indexable, dans le sitemap et IndexNow | tout est noindex |
 | `NET_COMMUNITY_GIFS` | les GIF | routes GIF en 404, GIF existants en "GIF unavailable" |
 | `NET_COMMUNITY_GIF_PROVIDER` | `klipy` en production, `fixture` pour le développement et les tests | GIF éteints |
 
+## Retour arrière d'urgence (CM-1b OPS6)
+
+Du plus léger au plus fort. Éteindre un drapeau n'est pas instantané : la variable ne prend effet qu'au build suivant, donc
+après un redéploiement complet du projet.
+
+1. **Un seul espace pose problème.** Console `/admin/community`, onglet Spaces : passe l'espace en `resting`. Tout reste
+   lisible, et chaque écriture est refusée (`space_resting`, C01-core.sql:988, C02-chat.sql:443, C03-posts.sql:566). Pour un
+   salon ou un espace entier, le lockdown du menu de modération coupe les envois : 7 jours au plus pour toi ou un admin
+   global, 24 heures pour un admin d'espace, 15 minutes pour un modérateur (C04-safety.sql:820).
+   Ne choisis pas `closed` : un espace fermé ne rouvre jamais (C01-core.sql:1492).
+2. **Tout un site pose problème : Instant Rollback, projet par projet** (kpopquiz pour kpopquiz.org, otakuquiz pour
+   bunnyverse.org/anime, fandomverse pour bunnyverse.org). Chaque projet se fait à part, dans cet ordre si les trois sont
+   touchés : celui qui casse d'abord.
+   - Vercel, le projet, page d'accueil du projet : sur la tuile "Production Deployment", bouton **Instant Rollback**.
+   - Choisis le dernier déploiement d'avant le problème. En plan Pro, **Choose another deployment** donne la liste de tous les
+     déploiements déjà passés en production ; en plan Hobby, seul le déploiement juste avant est possible. Pour couper la
+     communauté, prends un déploiement construit **avant** que tu poses `NET_COMMUNITY=1` : un retour arrière garde les
+     variables avec lesquelles l'ancien build a été fait, pas celles de tes réglages actuels.
+   - Vérifie la liste des domaines affichée, puis **Continue** et **Confirm Rollback**.
+   - Le SQL n'est pas annulé : il est additif, l'ancien code l'ignore. Ne lance aucun `.rollback.sql` dans l'urgence.
+   - Les crons suivent le déploiement choisi : ceux de la communauté disparaissent si tu reviens avant la fusion.
+3. **Après le retour arrière.** Vercel coupe l'attribution automatique des domaines de production : un nouveau push sur
+   `main` ne remplace plus le déploiement revenu en arrière. Quand le correctif est prêt et construit, sur la même tuile,
+   **Manage**, choisis le nouveau déploiement, **Confirm** : l'attribution automatique revient. Un seul retour arrière ou une
+   seule promotion à la fois par projet.
+4. Un déploiement supprimé par la politique de rétention ne peut plus servir de cible : garde au moins le déploiement de la
+   fusion de la communauté (S5), drapeaux éteints, tant que la communauté n'a pas passé S8.
+
+Source : documentation Vercel "Instant Rollback" et "Promoting a deployment", lue le 13 décembre 2026.
+
 ## Ce qu'il faut savoir
 
-- 15 ans et plus partout (O-1). Un fan qui déclare moins de 13 ans voit la communauté verrouillée, et la suppression de son
-  passeport démarre avec la fenêtre d'annulation de 7 jours qui existe déjà (O-2).
+- Âge (ta décision du 13 décembre 2026, CM-1b MOD5) : la communauté est ouverte dès 15 ans. Les 13 et 14 ans gardent leur
+  compte, avec l'accord d'un parent qu'ils confirment en utilisant le site, et la communauté reste verrouillée pour eux : ils
+  la lisent, mais ne rejoignent aucun espace, donc ne postent, ne commentent et ne chattent pas (C01-core.sql:975). Depuis
+  AUTOMOD-1 (MOD12), ils peuvent signaler un contenu (AM01-automod.sql:404). Un fan qui
+  déclare moins de 13 ans voit la communauté fermée, et la suppression de son passeport démarre avec la fenêtre d'annulation de
+  7 jours qui existe déjà (O-2). Aucune étape ne demande ni n'enregistre l'accord du parent : si ton conseil l'exige, c'est un
+  lot à part.
+- Filtre automatique (AUTOMOD-1) : chaque nouvelle règle démarre en shadow (K-15). La nuit, hors 08:00 à 24:00 heure de Paris,
+  un message que le filtre aurait seulement signalé (P0 à P2) est retenu, et un seul signalement `minor_risk` ou `sasaeng`
+  d'un signaleur compté (3 par jour et par motif au plus) masque le contenu. Un message qui mêle grooming et contact est refusé au fan, et son texte est gardé
+  comme preuve sous blocage légal dans un signalement P0, avec une alerte au propriétaire. Le journal des décisions ne garde
+  aucun texte, 730 jours. Pseudos, noms affichés et bios passent le filtre dès `NET_COMMUNITY`. Les numéros d'aide exclus de
+  la détection des téléphones (3114 et 09 72 39 40 50 en France, 988 aux États-Unis, 116 123 au Royaume-Uni, 1393 et 109 en
+  Corée, 024 en Espagne, 188 au Brésil) ont été écrits de mémoire : vérifie-les avant S6 (`filters/contact.ts`).
+- Un appel contre une décision que tu as prise toi-même t'est assigné : tu la réexamines, et l'avis le dit au fan (CM-1b MOD3).
 - Les 9 comptes Team ne participent jamais à un espace. Les espaces n'ont pas de logo, seulement des initiales.
 - Aucun compteur de présence n'est affiché, et chaque chiffre public respecte les seuils du plan 13.3.
 - Le guide des modérateurs est `docs/community/MOD-HANDBOOK.md`.

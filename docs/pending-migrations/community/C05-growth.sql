@@ -17,6 +17,8 @@
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('cm_invite_create','cm_redeem_invite','cm_vote_request','cm_request_board','cm_apply','cm_apply_withdraw','cm_apply_status','cm_rest_dismiss','cm_application_decide','cm_application_list','cm_admin_spaces','cm_site_facts','cm_stats','cm_daily','cm_daily_thread','cm_digest_batch','cm_digest_mark');   expect 17
 -- Verify: select has_function_privilege('authenticated', 'public.cm_daily(date)', 'execute'), has_function_privilege('service_role', 'public.cm_daily(date)', 'execute');   expect f, t
 -- Verify: select has_function_privilege('anon', 'public.cm_request_board(text)', 'execute');   expect t
+-- Verify: select pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%is_editorial(p.author_id)%' and pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%spoiler_arc_ord is not null%';   expect t (CM-1b REG1: indexable mirrors indexability.ts, no Team author, no spoiler, no lyrics flag)
+-- Verify: select pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%notifier - ''name'' - ''email'', ip_hash = null%' and pg_get_functiondef('public.cm_daily(date)'::regprocedure) like '%update public.cm_posts p set body = null%';   expect t (CM-1b RET: hidden posts and comments are wiped like messages; the notifier data goes with the snapshot)
 -- Undo:   C05-growth.rollback.sql (refused while any of the 5 tables holds a row)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
@@ -243,7 +245,8 @@ begin
    where r.site_id = p_site and r.target = p_target and r.withdrawn_at is null and now() - r.created_at < interval '60 days';
   if v_sp.id is not null then
     select count(*) into v_mods from public.cm_members m
-     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null;
+     where m.space_id = v_sp.id and m.status = 'active' and m.role <> 'member' and public.cm_global_role(m.user_id) is null
+       and coalesce(public.cm_c04_two_step(m.user_id), true); -- CM-1b: the same count as cm_space_set_status (probation counts, a verified two-step factor is needed when the database has the fact)
   else
     select count(*) into v_mods from public.cm_mod_applications x where x.site_id = p_site and x.target = p_target and x.status = 'accepted';
   end if;
@@ -636,7 +639,7 @@ declare
   v_from timestamptz := (p_day::timestamp at time zone 'UTC'); v_to timestamptz := (p_day::timestamp at time zone 'UTC') + interval '1 day';
   v_stats integer := 0; v_tset integer := 0; v_tclr integer := 0; v_bands integer := 0; v_away integer := 0; v_seats integer := 0; v_arch integer := 0;
   v_quiet jsonb := '[]'::jsonb; v_idx bigint[] := '{}'; v_s record; v_m record; v_ok boolean; v_w integer; v_band text; v_sw integer; v_open boolean;
-  v_last timestamptz; v_p record; v_pm integer; v_ph integer; v_pe integer; v_pr integer; v_pa integer; v_psn integer; v_pap integer; v_pf integer; v_pg integer; v_pb integer;
+  v_last timestamptz; v_p record; v_pm integer; v_ph integer; v_pw integer; v_pe integer; v_pr integer; v_pa integer; v_psn integer; v_pap integer; v_pf integer; v_pg integer; v_pb integer;
   v_prq integer; v_papl integer; v_site text; v_mutes integer; v_sbans integer; v_cbans integer; v_removed jsonb;
 begin
   delete from public.cm_stats_daily where day = p_day;
@@ -722,12 +725,16 @@ begin
   update public.cm_channels set status = 'archived', updated_at = now() where kind = 'event' and status <> 'archived' and ends_at is not null and now() - ends_at > interval '7 days';
   get diagnostics v_arch = row_count;
   update public.cm_events set status = 'done' where status = 'scheduled' and ends_at <= now();
-  -- indexability (plan 10, conditions 1 to 4 and 6; the flag and the title-cluster check belong to the route)
+  -- indexability (plan 10, conditions 1 to 4 and 6, as indexability.ts: a Team author and a spoiler or lyrics post never qualify; the flag and the title-cluster check belong to the route)
   for v_p in select p.id, p.indexable, p.summary,
        (p.featured_at is not null and p.status = 'visible' and p.locked_at is null and p.author_kind = 'fan' and p.search_opt_in and p.word_count >= 300
         and exists (select 1 from public.cm_profiles pr where pr.user_id = p.author_id and pr.age_band = '18p')
+        and not public.is_editorial(p.author_id)
         and now() - p.created_at >= interval '7 days'
-        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.status = 'open')) as base
+        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.status = 'open')
+        -- CM-1b REG1, condition 6 of indexability.ts: no spoiler line in an anime space, no lyrics flag open or upheld
+        and not (p.site_id = 'anime' and p.spoiler_arc_ord is not null)
+        and not exists (select 1 from public.cm_reports r where r.target_type = 'post' and r.target_id = p.id::text and r.reason = 'lyrics' and r.status in ('open', 'actioned'))) as base
      from public.cm_posts p order by p.id loop
     v_sw := case when btrim(coalesce(v_p.summary, '')) = '' then 0 else cardinality(regexp_split_to_array(btrim(v_p.summary), '\s+')) end;
     v_open := v_p.base and v_sw >= 40 and v_sw <= 60;
@@ -736,15 +743,30 @@ begin
   -- retention (9.9 and 17.12)
   with d as (delete from public.cm_messages m where m.created_at < now() - interval '365 days' and not m.legal_hold
                and not exists (select 1 from public.cm_pins pn where pn.message_id = m.id) returning 1) select count(*) into v_pm from d;
-  update public.cm_messages set body = null, gif = null, entities = null where status = 'hidden' and wipe_at is not null and wipe_at <= now() and body is not null;
+  -- CM-1b RET: hidden text is wiped 183 days after the hide (wipe_at), for messages, posts and comments alike, except a row under legal hold and a row whose
+  -- moderation bundle still has an open appeal (the appeal can still restore it; the next run wipes it once the appeal is decided).
+  update public.cm_messages m set body = null, gif = null, entities = null where m.status = 'hidden' and m.wipe_at is not null and m.wipe_at <= now() and m.body is not null and not m.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(m.moderation ->> 'bundle_id', '')::bigint);
   get diagnostics v_ph = row_count;
+  update public.cm_comments c set body = null, gif = null, entities = null where c.status = 'hidden' and c.wipe_at is not null and c.wipe_at <= now() and (c.body is not null or c.gif is not null) and not c.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(c.moderation ->> 'bundle_id', '')::bigint);
+  get diagnostics v_pw = row_count;
+  v_ph := v_ph + v_pw;
+  -- a post keeps nothing of its text; the title (not null) becomes '[removed]'
+  update public.cm_posts p set body = null, body_text = null, summary = null, cover = null, title = '[removed]' where p.status = 'hidden' and p.wipe_at is not null and p.wipe_at <= now()
+     and (p.body is not null or p.body_text is not null or p.summary is not null or p.cover is not null or p.title <> '[removed]') and not p.legal_hold
+     and not exists (select 1 from public.cm_appeals ap where ap.status = 'open' and ap.bundle_id = nullif(p.moderation ->> 'bundle_id', '')::bigint);
+  get diagnostics v_pw = row_count;
+  v_ph := v_ph + v_pw;
   -- the edit histories of messages and of posts: 30 days (security review F7); the stamps of the light actions: 1 day; the counts of the notice form: 2 days
   with d as (delete from public.cm_message_edits where edited_at < now() - interval '30 days' returning 1),
        d2 as (delete from public.cm_post_edits where edited_at < now() - interval '30 days' returning 1)
   select (select count(*) from d) + (select count(*) from d2) into v_pe;
   delete from public.cm_rate_hits where at < now() - interval '1 day';
   delete from public.cm_notice_hits where window_start < now() - interval '2 days';
-  update public.cm_reports set snapshot = '{}'::jsonb where status <> 'open' and not legal_hold and resolved_at is not null and now() - resolved_at > interval '365 days' and snapshot <> '{}'::jsonb;
+  -- the snapshot and, for a public notice, the notifier's name and email (inside notifier) and the ip_hash go together, 365 days after the report is closed
+  update public.cm_reports set snapshot = '{}'::jsonb, notifier = notifier - 'name' - 'email', ip_hash = null where status <> 'open' and not legal_hold and resolved_at is not null and now() - resolved_at > interval '365 days'
+     and (snapshot <> '{}'::jsonb or notifier ?| array['name', 'email'] or ip_hash is not null);
   get diagnostics v_pr = row_count;
   with d as (delete from public.cm_sanctions where ends_at is not null and now() - ends_at > interval '730 days' returning 1) select count(*) into v_psn from d;
   with d as (delete from public.cm_appeals where now() - created_at > interval '730 days' returning 1) select count(*) into v_pap from d;

@@ -64,10 +64,10 @@ export function EscalationsTab({ initial, resolve: resolveIn = null, open: openI
 
   return (
     <div>
-      <Heading sub="P0 by email within minutes, others in a daily summary">Escalations</Heading>
+      <Heading sub="P0 items and escalations reach you by email within minutes">Escalations</Heading>
       <Loaded loading={load.loading} error={load.error}>
         {items.length === 0 ? (
-          <p className="text-sm text-secondary">No escalations. P0 items also reach you by email within minutes.</p>
+          <p className="text-sm text-secondary">No escalations. P0 items and escalations reach you by email within minutes.</p>
         ) : (
           <ul className="flex flex-col gap-3" aria-label="Escalations">
             {items.map((e) => (

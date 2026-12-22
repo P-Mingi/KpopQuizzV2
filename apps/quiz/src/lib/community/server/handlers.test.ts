@@ -147,6 +147,10 @@ describe('report, queue, act, notice, appeal (flow-moderation)', () => {
     expect(n.statement.parts.map((p: { key: string }) => p.key)).toEqual(['what', 'why', 'facts', 'how', 'content', 'options']);
     expect(n.statement.title).toBe('We removed your message in #general of Stray Kids space.');
     expect(JSON.stringify(n)).not.toContain('lucie');
+    expect(n.chat_on).toBe(false); // CM-1b CMB10: the page links to the room only when the server says the chat is on (NET_COMMUNITY_CHAT is not set here)
+    vi.stubEnv('NET_COMMUNITY_CHAT', '1');
+    expect((await j(await getNotice(req('GET', `/api/community/notices/${done.notice_id}`), String(done.notice_id)))).chat_on).toBe(true);
+    vi.stubEnv('NET_COMMUNITY_CHAT', '');
     // 12 to 13: the appeal
     const ap = await postAppeal(req('POST', `/api/community/notices/${done.notice_id}/appeals`, { body: 'I did not know that counted.' }), String(done.notice_id));
     const apj = await j(ap);

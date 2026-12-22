@@ -549,7 +549,7 @@ pending review; the member gets a notice that the community is for 15+ and how t
 - Account age 10 minutes before the first chat message (Discord's "medium" level uses 5 minutes on Discord; ours is 10).
 - New-member limits for 72 hours (6.3).
 - Board posts by an account under 24 hours old or with zero quiz plays are held for a moderator (target: reviewed within 12 h,
-  shown to the author as "Waiting for a moderator. Usually under 12 hours. Only you can see it.").
+  shown to the author as "Waiting for a moderator. Only you can see it.").
 - GIFs unlock with the end of the new-member window (6.3).
 
 ---
@@ -948,7 +948,7 @@ browser --POST--> Next.js route /api/community/...            (Vercel, dub1)
                         Team? onboarded? 15+? rules version? member? sanctions? channel open? role? slow mode? rate? nonce?
                         insert, counters, seq, audit (staff actions), notifications rows
                    5. Realtime REST broadcast of the redacted row to private topic cm:c:{channel} (+ cm:u:{user} pings)
-                   6. email side effects (notices, P0 alerts) when NET_COMMUNITY_EMAIL is on
+                   6. email side effects (notices, P0 alerts) when NET_COMMUNITY is on (CM-1b MOD1)
                    7. JSON answer: the stored row (redacted) or { error: code, retry_after?, until?, rule? }
 
 READ
@@ -1243,7 +1243,7 @@ Sanctions expire lazily (every check compares `ends_at` with `now()`); no cron n
 | `NET_COMMUNITY` | server | the new community pages, API routes and crons act for the site of the build | kpop and anime `/community` render exactly today's page; the hub `/community` is a 404; every new `/api/community/*` route answers 404 (`/api/community/fans` unchanged); crons answer `disabled` |
 | `NEXT_PUBLIC_NET_COMMUNITY` | public | the twin: nav mention dot, entry points (quiz results, comments line, group hub card, hub tab target, Burrow line), client islands | none rendered; quiz and group pages keep their bytes |
 | `NET_COMMUNITY_CHAT` | server | chat rooms, Realtime topics, send routes | spaces are boards only; the Chat tab is hidden; chat routes 404 |
-| `NET_COMMUNITY_EMAIL` | server | digest and moderation emails | in-app only |
+| `NET_COMMUNITY_EMAIL` | server | the weekly digest only; safety mails follow `NET_COMMUNITY` (CM-1b MOD1) | no digest |
 | `NET_COMMUNITY_INDEXING` | server | eligible featured posts are index, follow, in the sitemap and the IndexNow outbox | every post noindex, no sitemap entry |
 | `NET_COMMUNITY_GIFS` | server | the GIF button, picker, the three GIF routes and GIF writes act (needs `NET_COMMUNITY`) | every GIF route answers 404, writes with a GIF answer 404 `gif_off`, existing GIFs render "GIF unavailable" with the alt text, `me.gifs.on` is false |
 | `NET_COMMUNITY_GIF_PROVIDER` | server | `klipy` (production) or `fixture` (dev, CI, e2e) picks the adapter | unset or any other value: GIFs act as off |

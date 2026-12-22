@@ -4,7 +4,7 @@
 
 import { siteConfig } from '@/lib/site/registry';
 
-import { fold, spanOf } from './normalise';
+import { deobfuscateUrls, fold, spanOf } from './normalise';
 
 import type { FilterSpan, LinkAllowEntry } from './types';
 import type { SiteId } from '@/lib/site/types';
@@ -36,15 +36,6 @@ const WWW = /(?<![\w./@-])www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s<>"')\]]*/g;
 const WITH_PATH = /(?<![\w./@-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}\/[^\s<>"')\]]*/g;
 const BARE = new RegExp('(?<![\\w./@-])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:' + BARE_TLD + ')(?![\\w-])(?::\\d+)?', 'g');
 
-/** Undo the usual disguises of a dot before scanning: "[.]", "(.)", " dot " before a known TLD, the
- *  ideographic full stop between letters. */
-function undisguise(s: string): string {
-  return s
-    .replace(/\s*[[({]\s*\.\s*[\])}]\s*/g, '.')
-    .replace(new RegExp('([a-z0-9])\\s+dot\\s+(' + BARE_TLD + ')\\b', 'g'), '$1.$2')
-    .replace(/([a-z0-9])。([a-z0-9])/g, '$1.$2');
-}
-
 function hostOf(raw: string): string | null {
   const s = /^[a-z][a-z0-9+.-]*:\/\//.test(raw) ? raw : 'http://' + raw;
   try {
@@ -56,9 +47,9 @@ function hostOf(raw: string): string | null {
 
 /** Every link-looking string, with its host (null host = unparseable, never allowed). */
 export function extractLinks(text: string): FoundLink[] {
-  const f = fold(text);
-  const t = undisguise(f.text);
-  // `undisguise` can shorten the text; when it did, offsets are approximate (clamped).
+  // "t dot me", "[.]", "(dot)", "hxxp" read as links; the view keeps offsets into the original text.
+  const f = deobfuscateUrls(fold(text));
+  const t = f.text;
   const out: FoundLink[] = [];
   const seen: Array<[number, number]> = [];
   const take = (re: RegExp): void => {

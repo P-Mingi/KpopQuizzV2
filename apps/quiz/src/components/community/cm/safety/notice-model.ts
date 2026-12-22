@@ -20,6 +20,10 @@ export const APPEAL_SUB_SHEET = 'Another moderator reviews it within 7 days.';
 export const APPEAL_LABEL = 'Why should we look again?';
 export const APPEAL_SENT_TITLE = 'Appeal sent';
 export const APPEAL_SENT_TEXT = 'Another moderator will review it within 7 days. You will get a notification: "Your appeal was decided."';
+/** CM-1b MOD3: the same three lines when the site owner took the decision under appeal. */
+export const OWNER_APPEAL_SUB = 'The site owner took this decision. The owner reviews your appeal again, within 7 days. One appeal per notice.';
+export const OWNER_APPEAL_SUB_SHEET = 'The site owner took this decision. The owner reviews your appeal again, within 7 days.';
+export const OWNER_APPEAL_SENT_TEXT = 'The owner will review it again within 7 days. You will get a notification: "Your appeal was decided."';
 
 export type NoticeState = CmNotice['appeal']['state'];
 
@@ -29,7 +33,7 @@ export interface NoticePartView {
   lines: string[];
   /** The "Why" part links the rule to /community/rules#r2. */
   ruleHref: string | null;
-  /** "Visible only to you. Kept 6 months for your appeal, then wiped." */
+  /** "Visible only to you. Kept 6 months for your appeal, then wiped. While an appeal is open, the text stays until it is decided." */
   retention: string | null;
 }
 
@@ -48,6 +52,8 @@ export interface NoticeView {
   decided: { iso: string; label: string } | null;
   /** Reversed: where the fan finds the restored content. */
   restore: { href: string; label: string } | null;
+  /** The site owner took the decision: the owner reviews the appeal again. */
+  ownerDecision: boolean;
 }
 
 /** `/community/rules#r2` for R1 to R10, the space rules block for S1 to S3, nothing for the law. */
@@ -57,14 +63,16 @@ export function ruleHref(rule: RuleCode | null): string | null {
   return `/community/rules${ruleAnchor(rule)}`;
 }
 
-function restoreOf(n: CmNotice): NoticeView['restore'] {
+function restoreOf(n: CmNotice, chatOn: boolean): NoticeView['restore'] {
   if (n.appeal.state !== 'reversed' || !n.space) return null;
-  if (n.channel && n.content?.kind === 'message') return { href: `/community/${n.space.slug}/chat/${n.channel.slug}`, label: `See your message in #${n.channel.slug}` };
+  // CM-1b CMB10: with the chat off the room does not exist for the fan (its route answers 404): the link goes to the space, never to "your message in #room".
+  if (chatOn && n.channel && n.content?.kind === 'message') return { href: `/community/${n.space.slug}/chat/${n.channel.slug}`, label: `See your message in #${n.channel.slug}` };
   return { href: `/community/${n.space.slug}`, label: `Go to ${labelOfSpace({ name: n.space.name })}` };
 }
 
 /** The page of a notice. `tz` only decides the day written under "Decided" (UTC on the server; `LocalTime` re-draws it in the browser). */
-export function noticeView(notice: CmNotice, statement: Statement, tz: string | undefined = 'UTC'): NoticeView {
+/** `chatOn` is false unless the server said the chat is on (fail closed: no link to a room that may not exist). */
+export function noticeView(notice: CmNotice, statement: Statement, tz: string | undefined = 'UTC', chatOn = false): NoticeView {
   const a = notice.appeal;
   const decidedIso = (a.state === 'upheld' || a.state === 'reversed') && a.decided_at ? a.decided_at : null;
   const parts = statement.parts.map((p): NoticePartView => {
@@ -89,7 +97,8 @@ export function noticeView(notice: CmNotice, statement: Statement, tz: string | 
     canAppeal: a.state === 'open' && a.can_appeal,
     questions: a.state === 'open',
     decided: decidedIso ? { iso: decidedIso, label: `Decided ${formatDayMonth(decidedIso, tz)}` } : null,
-    restore: restoreOf(notice),
+    restore: restoreOf(notice, chatOn),
+    ownerDecision: a.owner_decision === true,
   };
 }
 

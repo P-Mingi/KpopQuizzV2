@@ -82,7 +82,7 @@ export function SpaceOverview({ space, board, events, chatOn, chatPath, nowMs, s
       </div>
       <aside className="cm-stack" aria-label="About this space">
         {next ? (
-          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} context="space" roomHref={eventRoomHref(next, space.slug, channels)} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(next).by} cancelNote={cancelInfo(next).note} /></section>
+          <section aria-labelledby="cm-next"><h2 id="cm-next" className="cm-h3" style={{ marginBottom: 8 }}>Next event</h2><EventCard event={next} nowMs={nowMs} context="space" roomHref={chatOn ? eventRoomHref(next, space.slug, channels) : null} hostHandle={space.staff.find((s) => s.author.id === next.created_by)?.author.handle ?? null} cancelledByHandle={cancelInfo(next).by} cancelNote={cancelInfo(next).note} /></section>
         ) : null}
         {chatOn && space.chat_channel_id !== null && space.status === 'open' ? (
           <section className="cm-card" aria-labelledby="cm-chat">

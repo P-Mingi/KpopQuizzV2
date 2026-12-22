@@ -3,8 +3,10 @@
 import { expect, request, test } from '@playwright/test';
 
 import { BASE, FAN, OWNER, SPACE_MOD, STAFF, WRITES } from './mod-helpers';
+import { requireEach } from './run-mode';
 
-test.skip(!WRITES || !FAN || !STAFF || !OWNER, 'writes: needs COMMUNITY_E2E_WRITES=1 and the fan, staff and owner states (seed/sessions.mts)');
+test.skip(!WRITES, 'writes: needs COMMUNITY_E2E_WRITES=1');
+requireEach(test, !FAN || !STAFF || !OWNER, 'needs the fan, staff and owner states (seed/sessions.mts)');
 
 // Each run makes its own notice, so the spec can repeat: staff warns the fan (a decision with a notice), the fan appeals it.
 

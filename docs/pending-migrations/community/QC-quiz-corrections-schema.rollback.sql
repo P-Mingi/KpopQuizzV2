@@ -11,6 +11,9 @@
 --   join public.quizzes z on z.id = r.quiz_id where r.status = 'drafted' and z.status = 'draft';
 -- then republish them (admin quiz editor) or decide to keep them in draft and delete those request rows,
 -- and run this file again.
+-- CM-1b CMB7: this file leaves the restored check NOT VALID and stops: a VALIDATE inside this transaction would hold the ACCESS EXCLUSIVE lock of the add for the whole scan of
+-- creator_notifications. The validation is a separate paste right after: C06v-validate.sql (it works on the restored definition, validated or not).
+-- Verify: select convalidated from pg_constraint where conname = 'creator_notifications_type_check' and conrelid = 'public.creator_notifications'::regclass;   expect f here, then paste C06v-validate.sql and run it again: expect t
 -- o1-transaction: single, ONE DO block.
 
 do $qcr$
@@ -31,7 +34,7 @@ begin
     end if;
   end if;
 
-  select pg_get_constraintdef(oid) into v_def from pg_constraint
+  select regexp_replace(pg_get_constraintdef(oid), ' NOT VALID$', '') into v_def from pg_constraint
   where conrelid = 'public.creator_notifications'::regclass and conname = 'creator_notifications_type_check';
   if v_def = 'CHECK ((type = ANY (ARRAY[''milestone''::text, ''rating''::text, ''comment''::text, ''admin_dm''::text, ''new_follower''::text, ''streak_milestone''::text, ''group_mastered''::text, ''followed_new_quiz''::text, ''badge_earned''::text, ''cheer''::text, ''verse_watch''::text, ''battle_beaten''::text, ''community_reply''::text, ''community_comment''::text, ''quiz_correction''::text])))' then
     v_cm := false;
@@ -63,9 +66,9 @@ $n$, '');
   alter table public.creator_notifications drop constraint creator_notifications_type_check;
   if v_cm then
     alter table public.creator_notifications add constraint creator_notifications_type_check
-      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal'));
+      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment', 'cm_mention', 'cm_reply', 'cm_comment', 'cm_space', 'cm_role', 'cm_mod', 'cm_appeal')) not valid;
   else
     alter table public.creator_notifications add constraint creator_notifications_type_check
-      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment'));
+      check (type in ('milestone', 'rating', 'comment', 'admin_dm', 'new_follower', 'streak_milestone', 'group_mastered', 'followed_new_quiz', 'badge_earned', 'cheer', 'verse_watch', 'battle_beaten', 'community_reply', 'community_comment')) not valid;
   end if;
 end $qcr$;

@@ -11,6 +11,7 @@ import { errorText } from '@/lib/community/mod-errors';
 import {
   P0_EMAIL_LINE, QUEUE_FILTERS, SOURCE_LABEL, ageText, bulkState, claimLine, itemNote, itemTitle, p0Banner, priorityChips, selectable, sheetTargetOf, slaCountdown, sortQueue,
 } from '@/lib/community/mod-view';
+import { pollWhileVisible } from '@/lib/community/visible-poll';
 
 import { AppealReview } from './appeal-review';
 import { ModActionHost } from './action-sheet';
@@ -182,8 +183,8 @@ export function ModQueue({ space, viewer, spaceRules, channels, readOnly = false
   useEffect(() => {
     void load();
     if (readOnly) return;
-    const id = window.setInterval(() => void load(), 60000);
-    return () => window.clearInterval(id);
+    // CM-1b CMB10: no poll while the tab is hidden; one read when it comes back.
+    return pollWhileVisible(() => void load(), 60000, document, window);
   }, [load, readOnly]);
 
   const open = async (key: string): Promise<void> => {

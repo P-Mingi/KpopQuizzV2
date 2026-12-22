@@ -185,7 +185,7 @@ const MODERATION: Record<string, Row5> = {
   pin: ['Y', 'Y', 'Y', 'Y', 'N'],
   slow_temp: ['Y', 'Y', 'Y', 'Y', 'Y'], // up to 1 h
   slow_permanent: ['Y', 'Y', 'Y', 'N', 'N'],
-  lockdown: ['Y', 'Y', 'Y:1440/min', 'Y:15/min', 'N'], // always notifies the owner
+  lockdown: ['Y:10080/min', 'Y:10080/min', 'Y:1440/min', 'Y:15/min', 'N'], // always notifies the owner; the owner and a global admin stop at 7 days, like the database (CM-1b)
   feature_post: ['Y', 'Y', 'Y', 'S', 'S'],
   manage_rooms: ['Y', 'Y', 'Y', 'N', 'N'],
   edit_space_texts: ['Y', 'Y', 'Y', 'N', 'N'],
@@ -329,7 +329,7 @@ function conditionL6(c: Cell, ctx: CanContext): Decision {
   return decision(c, true, null);
 }
 
-/** Lockdown duration cap in minutes for a role (null: not allowed, Infinity: no cap). */
+/** Lockdown duration cap in minutes for a role (null: not allowed). Every role has a cap: 7 days at most, as `cm_mod_act` enforces (CM-1b). */
 export function lockdownCapMinutes(role: Role): number | null {
   const c = MATRIX.lockdown[role];
   if (c.code !== 'Y') return null;
@@ -394,13 +394,17 @@ export interface AppealFacts {
   actionKind: keyof typeof ACTION_POWER | string;
   /** The role of the staff member who acted. */
   actorRole: StaffRole;
+  /** CM-1b MOD3: the decision under appeal was the site owner's. The owner then decides the appeal again, because nobody outranks the owner. */
+  ownerDecision?: boolean;
 }
 
 /** 9.6 and correction 3: not the staff member who acted; a power at least equal to the action's
  *  (a probation moderator never decides a ban appeal); an appeal against a space admin goes to a
  *  global admin or the owner, against a global admin to the owner. A probation moderator never decides. */
 export function canDecideAppeal(f: AppealFacts): boolean {
-  if (f.deciderIsActor) return false;
+  if (f.deciderIsActor && !(f.ownerDecision === true && f.deciderRole === 'owner')) return false;
+  // CM-1b CMB8: an appeal against a decision of the owner is decided by the owner alone (the SQL answers not_assigned to anyone else), so no one else is offered it.
+  if (f.ownerDecision === true || f.actorRole === 'owner') return f.deciderRole === 'owner';
   const p = STAFF_POWER[f.deciderRole];
   if (!can(f.deciderRole, 'decide_appeal').allowed) return false;
   if (p < (ACTION_POWER[f.actionKind] ?? STAFF_POWER.moderator)) return false;

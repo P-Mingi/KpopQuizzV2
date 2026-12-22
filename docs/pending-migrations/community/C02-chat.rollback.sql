@@ -1,4 +1,5 @@
 -- C02-chat.rollback.sql: undoes C02-chat.sql.
+-- Refused while C07 is still applied (roll back C07 first): C07 depends on the objects of this file.
 -- Refused while any chat row, reaction, edit, pin, read marker, event, reminder or GIF row exists: those are fans' words and a table with data is
 -- never dropped silently. Drops the policy cm_receive (the Live mode policy live_rooms_receive is not touched), the functions and the tables of C02.
 -- o1-transaction: single, ONE DO block.
@@ -11,6 +12,10 @@ declare
   v_fn text;
 begin
   perform set_config('lock_timeout', '5s', true);
+  -- CM-1b SEC1: C07 (the deletion trigger and cm_erase_user) calls the objects of this file; it must be rolled back first.
+  if exists (select 1 from pg_trigger where tgname = 'cm_profiles_before_delete' and not tgisinternal) or to_regprocedure('public.cm_erase_user(uuid)') is not null then
+    raise exception 'C02 rollback refused: C07 is still applied, roll back C07 first';
+  end if;
   foreach v_t in array array['cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders', 'cm_gif_media'] loop
     if to_regclass('public.' || v_t) is not null then
       execute format('select count(*) from public.%I', v_t) into v_n;

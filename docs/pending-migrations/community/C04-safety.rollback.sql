@@ -1,4 +1,6 @@
 -- C04-safety.rollback.sql (undo of C04-safety.sql)
+-- Refused while C07 is still applied (roll back C07 first): C07 depends on the objects of this file.
+-- Refused while AM01 is still applied (roll back AM01 first): AM01 builds on the tables and functions of this file.
 --
 -- What:   drops the C04 functions and the eight safety tables. Refused while cm_reports, cm_appeals, cm_blocks or cm_gif_blocks holds a row (a report, an appeal, a block
 --         or a blocked GIF is evidence: delete them on purpose first). cm_filter_terms, cm_link_allow, cm_filter_hits and cm_rate_buckets hold configuration and counters only and go with it.
@@ -11,6 +13,14 @@ do $cm04r$
 declare r record; v_n bigint;
 begin
   perform set_config('lock_timeout', '5s', true);
+  -- CM-1b SEC1: C07 (the deletion trigger and cm_erase_user) calls the objects of this file; it must be rolled back first.
+  if exists (select 1 from pg_trigger where tgname = 'cm_profiles_before_delete' and not tgisinternal) or to_regprocedure('public.cm_erase_user(uuid)') is not null then
+    raise exception 'C04 rollback refused: C07 is still applied, roll back C07 first';
+  end if;
+  -- AUTOMOD-1: AM01 widens the checks of these tables, adds cm_filter_terms.mode and replaces cm_report and cm_filter_report; it must be rolled back first.
+  if to_regclass('public.cm_automod_settings') is not null then
+    raise exception 'C04 rollback refused: AM01 is still applied, roll back AM01 first';
+  end if;
   if to_regclass('public.cm_reports') is not null then execute 'select count(*) from public.cm_reports' into v_n; if v_n > 0 then raise exception 'C04 rollback refused: cm_reports holds % rows', v_n; end if; end if;
   if to_regclass('public.cm_appeals') is not null then execute 'select count(*) from public.cm_appeals' into v_n; if v_n > 0 then raise exception 'C04 rollback refused: cm_appeals holds % rows', v_n; end if; end if;
   if to_regclass('public.cm_blocks') is not null then execute 'select count(*) from public.cm_blocks' into v_n; if v_n > 0 then raise exception 'C04 rollback refused: cm_blocks holds % rows', v_n; end if; end if;

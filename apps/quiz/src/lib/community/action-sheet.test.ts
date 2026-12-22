@@ -130,6 +130,9 @@ describe('validation mirrors cm_mod_act', () => {
     expect(codes({ ...draft(['slow_mode'], null), slowSeconds: 30, forSeconds: 3600 })).toEqual([]);
     expect(codes({ ...draft(['lockdown'], null), forSeconds: LOCKDOWN_MAX_SECONDS.moderator + 1 })).toEqual(['duration_invalid']);
     expect(codes({ ...draft(['lockdown'], null), forSeconds: 900 })).toEqual([]);
+    // the owner stops at 7 days like the database: no open end (CM-1b)
+    expect(codes({ ...draft(['lockdown'], null), forSeconds: LOCKDOWN_MAX_SECONDS.owner }, ctx('owner'))).toEqual([]);
+    expect(codes({ ...draft(['lockdown'], null), forSeconds: LOCKDOWN_MAX_SECONDS.owner + 1 }, ctx('owner'))).toEqual(['duration_invalid']);
   });
   it('canConfirm follows the issues', () => {
     expect(canConfirm(draft(['hide']), ctx('moderator'))).toBe(true);
