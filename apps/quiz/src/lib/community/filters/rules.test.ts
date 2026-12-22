@@ -20,6 +20,10 @@ const TERMS = buildTermSet([{ term: 'kys', action: 'block' }], allOn(DEFAULT_FIL
 const SEEDED = buildTermSet([{ term: 'kys', action: 'block' }], DEFAULT_FILTER_ROWS);
 
 const texts = CORPUS.filter((c) => !/^\[.*\]$/.test(c.text)).flatMap((c) => c.parts ?? [c.text]);
+// The two tests below run filterText over the whole corpus. Measured on #279: about 2 s on the Mac, 5.5 to 6.8 s on a GitHub runner
+// (mean 4.67 ms a call there), over the 5 s default. 30 s is the time budget only: the mean < 5 ms assertion is unchanged.
+// AUTOMOD-PERF (before any community flag) makes filterText fast enough on CI.
+const CORPUS_TIMEOUT = 30_000;
 
 describe('the rule registry', () => {
   it('lists each reason once', () => {
@@ -37,7 +41,7 @@ describe('the rule registry', () => {
     }
     expect(seen.size).toBeGreaterThan(15);
     expect([...seen].filter((id) => !ruleDef(id))).toEqual([]);
-  });
+  }, CORPUS_TIMEOUT);
   it('grooming and contact rules start on (AM1-03)', () => {
     for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'contact_handle_weak']) expect(ruleMode(id), id).toBe('on');
   });
@@ -65,5 +69,5 @@ describe('performance', () => {
     const mean = (performance.now() - t0) / (3 * texts.length);
     console.info(`[perf] mean filterText over the corpus: ${mean.toFixed(3)} ms (${texts.length} texts, ${DEFAULT_FILTER_ROWS.length} rows)`);
     expect(mean).toBeLessThan(5);
-  });
+  }, CORPUS_TIMEOUT);
 });

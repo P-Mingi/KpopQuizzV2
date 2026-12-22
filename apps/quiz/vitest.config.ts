@@ -19,7 +19,9 @@ import { defineConfig } from 'vitest/config';
 // (vi.setConfig at the top of its file, or a third argument), with the measured time next to it.
 // src/test-support/fs-memo.setup.ts keeps the tree scanners from re-reading src/ in every `it`.
 const HEAVY_MARK = /PGlite|pg_ctl|initdb/;
-const HEAVY_NAMES = ['src/lib/kpopcards/simulation.test.ts', 'src/lib/cards/draw.test.ts'];
+// HEAVY_NAMES: files that need the small worker cap without a database. rules.test.ts runs filterText over the whole red team
+// corpus (mean 4.67 ms a call on a GitHub runner, #279): next to 4 light workers it went past its time budget.
+const HEAVY_NAMES = ['src/lib/kpopcards/simulation.test.ts', 'src/lib/cards/draw.test.ts', 'src/lib/community/filters/rules.test.ts'];
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 // Test files outside src/ that the suite runs too (CARDS-UPGRADE-1 lane G: the seeded simulation, about 1 s).
