@@ -19,7 +19,7 @@
 #    separated by commas. A project builds only if it is named. [deploy: none] builds no project (owner, 2026-12-08,
 #    ADS-READY-1 decision 6), for a change with no effect on the sites; next to a project name, none is ignored and the
 #    named projects build. A tag that names no known project counts as no tag.
-#    With no tag, the file rules of point 2 decide. docs/o1/OWNER-VERCEL-BUDGET.md says how to tag and how to preview.
+#    With no tag, the file rules of point 2 decide (a merge commit of main has no tag: the script says so in the log). docs/o1/OWNER-VERCEL-BUDGET.md says how to tag and how to preview.
 set -u
 
 NET_PRODUCTION_HOLD=0
@@ -61,6 +61,15 @@ if [ -n "$tag" ]; then
   fi
   if [ -n "$none" ]; then say "$tag: no project builds, skip"; exit 0; fi
   say "$tag names no known project, the file rules decide"
+fi
+
+# A merge commit of main ("Merge pull request #N from ...") carries no PR title, so it carries no tag. Vercel gives the
+# script no title either: VERCEL_GIT_PULL_REQUEST_ID is empty for a push to main, and the GitHub API without a token is
+# limited to 60 requests an hour per shared IP. So nothing is looked up: this line only says why the file rules decide
+# (2026-12-22, #280 and #281 merged this way: all three projects built). The fix is squash merging only, see
+# docs/o1/OWNER-VERCEL-BUDGET.md.
+if printf '%s' "${VERCEL_GIT_COMMIT_MESSAGE:-}" | head -n 1 | grep -qE '^Merge pull request #[0-9]+ '; then
+  say "merge commit without a usable [deploy: ...] tag: the file rules decide, so every project builds if code changed (squash merge to carry the PR title)"
 fi
 
 prev="${VERCEL_GIT_PREVIOUS_SHA:-}"

@@ -22,7 +22,14 @@ Ce changement réduit les builds Vercel, dont le crédit partait trop vite. Il n
 ## Comment ça marche à la fusion
 - Le script lit le message du commit de `main` (`VERCEL_GIT_COMMIT_MESSAGE`).
 - Avec « Squash and merge », la première ligne du message est le titre de la PR : l'étiquette y est.
-- Avec « Create a merge commit », GitHub met le titre de la PR sur la deuxième ligne : l'étiquette y est aussi.
+- Avec « Create a merge commit », ne compte pas dessus : le 22/12, #280 et #281 ont été fusionnés ainsi et le message ne contenait que « Merge pull request #28x from ... », sans le titre. Sans étiquette, les règles de fichiers ont décidé et les 3 projets ont construit en même temps (environ 167 erreurs 5xx).
+
+### Squash merge obligatoire (à faire par le propriétaire)
+Vercel ne donne pas le titre de la PR au script (`VERCEL_GIT_PULL_REQUEST_ID` est vide pour un push sur `main`, et l'API GitHub sans jeton est limitée à 60 requêtes par heure et par IP). La vraie correction est donc côté GitHub :
+1. GitHub, dépôt, Settings, General, section **Pull Requests**.
+2. Décoche **Allow merge commits** et **Allow rebase merging**. Laisse cochée **Allow squash merging**.
+3. Dans Allow squash merging, choisis **Default to pull request title** comme message de commit (ou « title and description »).
+4. Mets l'étiquette dans le titre de la PR avant de fusionner. Le script écrit « merge commit without a usable [deploy: ...] tag » dans le log si un merge commit passe quand même.
 - Mets donc l'étiquette dans le titre de la PR **avant** de fusionner. ORCH l'écrit dans chaque titre qu'il ouvre, et chaque rapport dit quels projets doivent construire.
 
 ## Faire une preview quand il en faut une
