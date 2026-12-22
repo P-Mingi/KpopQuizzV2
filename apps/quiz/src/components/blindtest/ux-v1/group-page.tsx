@@ -6,6 +6,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { getGroupTracks, groupBlindtestCopy, groupPages } from '@/lib/growth/bt-group';
 import { SITE } from '@/lib/growth/bt-landing';
+import { nameAllPageExists } from '@/lib/name-all/server';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { SITE_ID } from '@/lib/site/registry';
 import { modeRun } from '@/lib/ux-v1/p6/modes';
@@ -51,21 +52,22 @@ function breadcrumb(group: BtGroup): Record<string, unknown> {
 }
 
 export async function BlindtestGroupV12({ group, others }: { group: BtGroup; others: readonly BtGroup[] }): Promise<React.ReactElement> {
-  const [tracks, wma] = await Promise.all([
+  const [tracks, wma, nameAll] = await Promise.all([
     getGroupTracks(group.slug).catch(() => []),
     getWmaGroupSlugs().catch(() => [] as string[]),
+    nameAllPageExists(group.slug),
   ]);
   const copy = groupBlindtestCopy(group.name, group.songs);
   const modeId = `group-${group.slug}`;
   const preset = modeRun(modeId, group.name);
-  const pages = groupPages(group.slug, group.name, wma);
+  const pages = groupPages(group.slug, group.name, wma, nameAll);
   // Other group blindtests: the biggest pools first, a stable list (no randomness in the HTML).
   const more = [...others].filter((g) => g.slug !== group.slug).sort((a, b) => b.songs - a.songs || a.name.localeCompare(b.name, 'en')).slice(0, 8);
 
   const page = (
     <>
       <nav className="ux-crumb" aria-label="Breadcrumb">
-        <Link href="/blindtest">Blindtest</Link><span aria-hidden="true">/</span><span aria-current="page">{group.name}</span>
+        <Link href="/blindtest">Blind test</Link><span aria-hidden="true">/</span><span aria-current="page">{group.name}</span>
       </nav>
 
       <section className="g3-plhero" aria-labelledby="g3-h1" data-ux="plhero">
@@ -74,13 +76,13 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
           <small>{group.songs.toLocaleString('en-US')} songs</small>
         </div>
         <div>
-          <span className="ux-kicker"><Icon name="music" />Group blindtest</span>
+          <span className="ux-kicker"><Icon name="music" />Group blind test</span>
           <h1 id="g3-h1">{copy.h1}</h1>
           <p className="g3-lead">{copy.lead}</p>
           {/* SEO-2 A6-03: every group page links the landing that owns "guess the kpop song" (docs/seo/TARGETS.md), with its own anchor. */}
           {SITE_ID === 'kpop' ? <p className="g3-lead">More songs to guess: <Link href="/guess-the-kpop-song">Guess the K-pop song</Link>.</p> : null}
           <div className="g3-actions">
-            {preset ? <BtThemePlayLoader label="Play this blindtest" /> : null}
+            {preset ? <BtThemePlayLoader label="Play this blind test" /> : null}
             <UxButton href="/live" variant="ghost" size="lg" icon="users" prefetch={false}>Play it live</UxButton>
           </div>
           <BtModeErrorLoader />
@@ -89,7 +91,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
 
       {tracks.length > 0 ? (
         <section className="ux-sec" aria-labelledby="g3-tracks-h">
-          <SectionHeader id="g3-tracks-h" title={`${group.name} songs in this blindtest`} icon="music" sub={tracks.length < group.songs ? `${tracks.length} of ${group.songs.toLocaleString('en-US')}` : undefined} />
+          <SectionHeader id="g3-tracks-h" title={`${group.name} songs in this blind test`} icon="music" sub={tracks.length < group.songs ? `${tracks.length} of ${group.songs.toLocaleString('en-US')}` : undefined} />
           <ol className="g3-tracks" id="g3-tracks">
             {tracks.map((t, i) => (
               <li className="g3-tr" key={`${t.title}-${i}`}>
@@ -109,7 +111,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
 
       {more.length > 0 ? (
         <section className="ux-sec" aria-labelledby="g3-more-h">
-          <SectionHeader id="g3-more-h" title="Other group blindtests" icon="music" action={{ href: '/blindtest', label: 'All playlists' }} />
+          <SectionHeader id="g3-more-h" title="Other group blind tests" icon="music" action={{ href: '/blindtest', label: 'All playlists' }} />
           <ul className="g3-links">
             {more.map((g) => <li key={g.slug}><Link href={`/blindtest/group-${g.slug}`} className="ux-lnk">{g.name} blind test</Link> <span className="ux-muted">· {g.songs.toLocaleString('en-US')} songs</span></li>)}
           </ul>

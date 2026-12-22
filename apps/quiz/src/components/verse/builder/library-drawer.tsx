@@ -138,7 +138,7 @@ export function LibraryDrawer({ open, onClose, sourceReady, sheet, onInsertBlock
                 </div>
               </section>
             ))}
-            {!categories.length ? <p style={{ color: 'var(--text-tertiary)', fontSize: 13 }}>No blocks match “{query}”.</p> : null}
+            {!categories.length ? <p style={{ color: 'var(--text-tertiary)', fontSize: 13 }}>No blocks match "{query}".</p> : null}
           </>
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>

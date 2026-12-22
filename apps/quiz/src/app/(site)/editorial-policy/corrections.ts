@@ -14,6 +14,12 @@ export interface Correction {
 
 export const CORRECTIONS: readonly Correction[] = [
   {
+    date: '2026-12-13',
+    page: 'Group hubs, ENHYPEN Debut and Beyond quiz',
+    href: '/q/enhypen-debut-and-beyond-quiz',
+    what: 'The member lists of the NCT 127, ENHYPEN and NewJeans hubs still showed Taeil, Heeseung and Danielle, who are no longer members; they now show the current members only. In the ENHYPEN Debut and Beyond quiz, the right answer to "How many members does ENHYPEN have?" is now 6: Heeseung left the group in March 2026 (Sports Kyunghyang, March 10, 2026). (G)I-DLE is now written i-dle, the name Wikipedia and Wikidata give the group.',
+  },
+  {
     date: '2026-11-28',
     page: 'Who is CORTIS?',
     href: '/articles/who-is-cortis',

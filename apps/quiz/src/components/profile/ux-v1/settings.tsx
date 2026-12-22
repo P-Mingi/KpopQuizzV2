@@ -23,6 +23,7 @@ import { isHiddenBadge } from '@/lib/badges/hidden';
 import { getLevelInfo } from '@/lib/constants';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { isSoundEnabled, setSoundEnabled } from '@/lib/sounds';
+import { useShortcuts } from '@/lib/keyboard-shortcuts';
 import { AVATAR_PRESETS, NAME_ACCENTS, NAME_FONTS, NAME_FONT_KEYS } from '@/lib/passport-flair';
 import { OFFERED_AVATAR_PRESET_KEYS, OFFERED_NAME_ACCENT_KEYS, OFFERED_THEME_KEYS, themeOption } from '@/lib/passport-ui/site-options';
 import { BIAS_MAX, ULT_MAX } from '@/lib/passport-themes';
@@ -49,6 +50,10 @@ const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 // `world` prop is set and never on kpop (the sections are next/dynamic and rendered only with `world`; the kit is import()ed
 // by the load effect), so no kpop page reaches them.
 type WorldKit = typeof import('@/components/passport-ui/world-settings-kit');
+// COMMUNITY-1 (lane C): the Community section (board S36), with NEXT_PUBLIC_NET_COMMUNITY on only (next/dynamic: with it off no module of the community
+// is reached and the page is today's).
+const NET_COMMUNITY = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true');
+const CommunitySettings = NET_COMMUNITY ? dynamic(() => import('@/components/community/cm/people/settings-community').then((m) => m.CommunitySettings), { ssr: false }) : null;
 const WorldSeriesSection = dynamic(() => import('@/components/passport-ui/settings-world').then((m) => m.WorldSeriesSection), { ssr: false });
 // Run O1, lot (e), lane B7 (owner decision of 2026-10-24): with NEXT_PUBLIC_NET_DELETION on, "Delete account" starts the passport
 // deletion (components/passport-ui/account-deletion, next/dynamic: no kpop page reaches it while the flag is off). Off: the row and the
@@ -153,6 +158,8 @@ export function UxSettings({ world }: { world?: SettingsWorld | undefined } = {}
   // A world site (Run O1, lot b, P1): the oshi picked in this edit, written with the save; the world kit once loaded.
   const [oshiPick, setOshiPick] = useState<OshiPick | null>(null);
   const [kit, setKit] = useState<WorldKit | null>(null);
+  // UX-1 A3: after the other states, so the positional state of the settings tree test (o1-p1-settings-ready) keeps its order
+  const [keys, setKeys] = useShortcuts();
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const theme = useSyncExternalStore<ThemeChoice>(subscribeTheme, storedTheme, () => 'system');
 
@@ -577,6 +584,8 @@ export function UxSettings({ world }: { world?: SettingsWorld | undefined } = {}
         </div>
       </section>
 
+      {CommunitySettings ? <CommunitySettings /> : null}
+
       {/* ---------- Appearance ---------- */}
       <section className="ux-sec" aria-labelledby="p10-s-look2">
         <h2 className="ux-h2" id="p10-s-look2">{world ? world.words.appearance : 'Appearance'}</h2>
@@ -584,6 +593,11 @@ export function UxSettings({ world }: { world?: SettingsWorld | undefined } = {}
         <div className="p10-srow p10-srow-first">
           <span className="p10-srow-g"><b>Sounds in games</b><small>Taps, chimes and the results fanfare</small></span>
           <UxSwitch checked={sound} label="Sounds in games" onChange={(v) => { setSound(v); setSoundEnabled(v); }} />
+        </div>
+        {/* UX-1 A3 (prototype D): the cards panel's switch on kpopquiz.org, where F has no use */}
+        <div className="p10-srow">
+          <span className="p10-srow-g"><b>Keyboard shortcuts (1 to 4, Enter)</b><small>Turn off if you use voice control.</small></span>
+          <UxSwitch checked={keys} label="Keyboard shortcuts (1 to 4, Enter)" onChange={setKeys} />
         </div>
       </section>
 

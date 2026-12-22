@@ -198,7 +198,7 @@ export function MembersEditor({ groupId, rows, onChange, sheet }: {
               ) : null}
               {q.trim() ? (
                 <button type="button" onClick={() => void createMember(q)} disabled={busy || atCap} style={{ ...pickBtn(sheet), borderStyle: 'dashed', color: 'var(--vb-accent)', fontWeight: 700 }}>
-                  + Create &ldquo;{q.trim()}&rdquo; as a new member (sent for review)
+                  + Create &quot;{q.trim()}&quot; as a new member (sent for review)
                 </button>
               ) : <p style={{ margin: 0, fontSize: 11, color: 'var(--text-tertiary)' }}>Search runs first, always. New members are reviewed before they go public.</p>}
               <button type="button" onClick={() => { setPicker(false); setQ(''); }} style={{ alignSelf: 'flex-start', fontSize: 12, color: 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer' }}>Cancel</button>

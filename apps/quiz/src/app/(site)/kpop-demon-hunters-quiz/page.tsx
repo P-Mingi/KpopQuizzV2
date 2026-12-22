@@ -49,13 +49,13 @@ export default async function BridgeQuizPage(): Promise<React.ReactElement> {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Blindtest', item: `${SITE}/blindtest` },
+          { '@type': 'ListItem', position: 1, name: 'Blind test', item: `${SITE}/blindtest` },
           ...(playlistHref ? [{ '@type': 'ListItem', position: 2, name: 'KPop Demon Hunters songs', item: `${SITE}${playlistHref}` }] : []),
           { '@type': 'ListItem', position: playlistHref ? 3 : 2, name: 'Find your girl group' },
         ],
       })}
       <nav className="ux-crumb" aria-label="Breadcrumb">
-        <Link href="/blindtest">Blindtest</Link>
+        <Link href="/blindtest">Blind test</Link>
         <span className="ux-pers-sep" aria-hidden="true">/</span>
         {playlistHref ? (
           <>

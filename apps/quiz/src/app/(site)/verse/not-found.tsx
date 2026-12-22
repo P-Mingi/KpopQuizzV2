@@ -14,10 +14,10 @@ export default function VerseNotFound(): React.ReactElement {
       <span style={{ display: 'inline-flex', marginBottom: 20 }}><OrbitMark size={56} /></span>
       <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em', color: 'var(--verse-brand-text)', margin: 0 }}>KpopVerse</p>
       <h1 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.6rem)', fontWeight: 800, letterSpacing: '-0.03em', margin: '10px 0 14px', color: 'var(--text-primary)' }}>
-        This corner of the Verse isn&rsquo;t mapped yet
+        This corner of the Verse isn&apos;t mapped yet
       </h1>
       <p style={{ maxWidth: '52ch', margin: '0 auto', fontSize: '1.0625rem', lineHeight: 1.65, color: 'var(--text-secondary)' }}>
-        The fandom home you followed isn&rsquo;t here. It may not have a space yet, or the link has moved. Try the directory or a search.
+        The fandom home you followed isn&apos;t here. It may not have a space yet, or the link has moved. Try the directory or a search.
       </p>
       <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 28 }}>
         <Link href="/verse" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 12, background: VIOLET, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>

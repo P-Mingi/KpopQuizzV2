@@ -1,6 +1,7 @@
 // Run O1, lane O1 (lot a, finishing): the top navigation follows the site's vocabulary. kpop renders the markup it rendered
 // before this change, except the owner request of 2026-11-25 (Groups under Quizzes, Leaderboard under Community: the files of __o1_kpop_nav__/ were rewritten once for it; a plain
-// run compares).
+// run compares) and UX-1 T5 (prototype C: Groups a top-level item again, "Blind test", the .kq-links-c look; the files were rewritten
+// once more for it, in that commit).
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,21 +49,24 @@ describe('UxNavLinks, anime', () => {
   });
 });
 
-describe('UxNavLinks, kpop dropdowns (owner request 2026-11-25)', () => {
-  it('Groups sits under the Quizzes toggle and Leaderboard under Community, every link in the server HTML', async () => {
+describe('UxNavLinks, kpop dropdowns (owner request 2026-11-25, UX-1 T5)', () => {
+  it('Groups is a top-level link (UX-1 T5) and Leaderboard sits under Community, every link in the server HTML', async () => {
     const html = await nav('kpop', '/');
-    expect(html).toMatch(/<div class="ux-nd"><a data-nav="quizzes"[^>]*href="\/quizzes"/);
-    expect(html).toMatch(/<button type="button" class="ux-nd-t" aria-expanded="false" aria-controls="[^"]+" aria-label="Quizzes menu"/);
-    expect(html).toMatch(/<ul id="[^"]+" class="ux-nd-m"><li><a data-nav="groups"[^>]*href="\/groups"/);
+    expect(html).toMatch(/<nav class="ux-links kq-links-c" aria-label="Main">/);
+    expect(html).toMatch(/<a data-nav="quizzes" href="\/quizzes"/);
+    expect(html).not.toMatch(/aria-label="Quizzes menu"/);
+    expect(html).toMatch(/<a data-nav="blindtest" href="\/blindtest"><svg[^>]*>.*?<\/svg>Blind test<\/a>/);
     expect(html).toMatch(/<div class="ux-nd"><a data-nav="community"[^>]*href="\/community"/);
     expect(html).toMatch(/<ul id="[^"]+" class="ux-nd-m"><li><a data-nav="leaderboard"[^>]*href="\/leaderboard"/);
-    // No top-level Groups or Leaderboard pill: both only inside a list.
-    expect(html.match(/<nav[^>]*>.*<\/nav>/)![0].replace(/<ul .*?<\/ul>/g, '')).not.toMatch(/data-nav="(groups|leaderboard)"/);
+    // Groups is a top-level pill, Leaderboard only inside its list.
+    const top = html.match(/<nav[^>]*>.*<\/nav>/)![0].replace(/<ul .*?<\/ul>/g, '');
+    expect(top).toMatch(/<a data-nav="groups" href="\/groups"/);
+    expect(top).not.toMatch(/data-nav="leaderboard"/);
   });
 
   it('a sub-page lights its parent (aria-current true) and its own item (page)', async () => {
     const g = await nav('kpop', '/groups');
-    expect(g).toMatch(/<a data-nav="quizzes" aria-current="true"/);
+    expect(g).toMatch(/<a data-nav="quizzes" href="\/quizzes"/);
     expect(g).toMatch(/<a data-nav="groups" aria-current="page"/);
     const l = await nav('kpop', '/leaderboard');
     expect(l).toMatch(/<a data-nav="community" aria-current="true"/);

@@ -32,3 +32,17 @@ export function getAnonId(): string | null {
     return null;
   }
 }
+
+/**
+ * UX-1 T9: this browser's id when it already has one, else null. Never creates one: a page that only asks
+ * "did this browser play here?" (the guest passport's "On this device" card) must not mint an id on a visit.
+ */
+export function peekAnonId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const existing = window.localStorage.getItem(KEY);
+    return existing && /^[0-9a-f-]{36}$/i.test(existing) ? existing : null;
+  } catch {
+    return null;
+  }
+}

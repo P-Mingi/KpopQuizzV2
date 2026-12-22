@@ -8,6 +8,7 @@ import { SITE_ID } from '@/lib/site/registry';
 import { averagePct } from '@/lib/ux-v1/p4/engine';
 import { parseResultLevels } from '@/lib/quiz/result-levels';
 import { cardsEndBridge } from '@/lib/cards-bridge/quiz-end';
+import { communityEntry } from '@/lib/community/server/entry';
 import { quizEndBridge } from '@/lib/passerelles/quiz-end';
 import {
   getP4Creator, getP4GroupPlaylist, getP4GroupQuizCount, getP4HallOfFame, relaxedRunsLive,
@@ -17,6 +18,7 @@ import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import type { QuizCardData, QuizWithGroup } from '@/lib/db/types';
 import type { InThisQuizData } from '@/lib/quiz/in-this-quiz';
 import type { AnswerRow } from '@/lib/quiz/answers';
+import type { AlsoForLink } from '@/lib/groups/play-formats';
 import type { P4ReviewQuestion } from '@/components/quiz/ux-v1/quiz-page';
 import type { P4RunQuiz } from '@/components/quiz/ux-v1/run-context';
 
@@ -42,6 +44,13 @@ interface Args {
   passRate: number | null;
   seoQuestions: P4ReviewQuestion[];
   related: QuizCardData[];
+  /**
+   * UX-1 Q8: more quizzes of the same group than the related list holds, so the end screen can skip the ones played in
+   * the last 24 hours (client side), and the top quiz of each "Fans also play" group for when the group is played out.
+   * Not rendered by the page; they ride in the run's props. Absent: the related list alone, as before.
+   */
+  moreSameGroup?: QuizCardData[];
+  alsoPlay?: Array<{ slug: string; title: string; quiz_type: string; difficulty: string; play_count: number; group_name: string; group_slug: string }>;
   /** A General K-pop quiz on a theme page (PR 16b): the "More" header names and links that page. */
   moreFrom?: { title: string; href: string; count: number } | null;
   triviaAvailable: boolean;
@@ -57,7 +66,12 @@ interface Args {
   origin?: string;
   /** A site's own block above the start buttons (the anime spoiler interstitial and shield). Default: none. */
   gate?: React.ReactNode;
+  /** UX-1 Q9: the group's other formats, read by the kpopquiz.org route (lib/groups/play-formats-server.ts). Absent: no line. */
+  alsoFor?: AlsoForLink[];
 }
+
+/** UX-1 Q8: the most quizzes of the group the run carries for "Next quiz" and Keep playing. */
+const NEXT_POOL = 12;
 
 export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
   const { quiz } = a;
@@ -89,6 +103,8 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
   // P5 (CR-025): the daily game row of the results screen. Null while its switch is off: then the key is left out and the props are today's.
   const bridge = quizEndBridge();
   const cardsBridge = cardsEndBridge();
+  // COMMUNITY-1 (S35): the entry point of the group's space, or of the Lounge. Null with NET_COMMUNITY off: the props are today's.
+  const entry = await communityEntry(SITE_ID, quiz.group_slug, quiz.group_name);
   const run: P4RunQuiz = {
     id: quiz.id,
     slug: quiz.slug,
@@ -109,16 +125,22 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
     timerSeconds: settings.timer_seconds || 15,
     relaxedLive,
     commentCount: a.social.comments,
-    keepPlaying: a.related
-      .filter((r) => r.group_slug === quiz.group_slug)
-      .slice(0, 2)
+    // KQ-FIX-1 P5: the next one (the card under the score) and 2 more for Keep playing. UX-1 Q8: up to 12 of the group, in
+    // the related order then the page's other group lists, so the results can skip what this browser played in 24 hours.
+    keepPlaying: [...a.related, ...(a.moreSameGroup ?? [])]
+      .filter((r, i, all) => r.group_slug === quiz.group_slug && r.slug !== quiz.slug && all.findIndex((x) => x.slug === r.slug) === i)
+      .slice(0, NEXT_POOL)
       .map((r) => ({ slug: r.slug, title: r.title, quizType: r.quiz_type, difficulty: r.difficulty, plays: r.play_count, photo: quizGroupPhoto(site, r.group_slug) ?? r.cover_image_url ?? quizFallbackCover(site, r.group_slug) })),
+    ...(a.alsoPlay && a.alsoPlay.length > 0
+      ? { alsoPlay: a.alsoPlay.filter((r) => r.group_slug !== quiz.group_slug).map((r) => ({ slug: r.slug, title: r.title, quizType: r.quiz_type, difficulty: r.difficulty, plays: r.play_count, groupName: r.group_name, groupSlug: r.group_slug })) }
+      : {}),
     playlist,
     // SEO Mission 2: a level-result quiz (the Team "BTS ARMY level test"); null for every other quiz.
     resultLevels: parseResultLevels(quiz.settings),
     attempts: quiz.total_completions ?? 0,
     ...(bridge ? { bridge } : {}),
     ...(cardsBridge ? { cardsBridge } : {}),
+    ...(entry ? { communityEntry: entry } : {}),
   };
 
   const breadcrumbJsonLd = {
@@ -178,6 +200,7 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
       articleLinks={getGroupArticleLinks(quiz.group_slug).map((l) => ({ slug: l.slug, label: l.label }))}
       creator={creator}
       {...(a.gate ? { gate: a.gate } : {})}
+      {...(a.alsoFor && a.alsoFor.length > 0 ? { alsoFor: a.alsoFor } : {})}
       embedAction={<P4EmbedButton slug={quiz.slug} title={quiz.title} />}
     />
   );

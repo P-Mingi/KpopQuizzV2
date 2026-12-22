@@ -87,7 +87,7 @@ function input(mode: 'personal' | 'public'): PassportInput {
     averagePct: 71,
     history: [
       { kind: 'quiz', title: 'Ultimate BTS era quiz', href: '/q/ultimate-bts-era-quiz', groupSlug: 'bts', score: 2, total: 8, at: '2026-09-25T14:00:00Z' },
-      { kind: 'blindtest', title: 'Blindtest', href: null, groupSlug: null, score: 8, total: 10, at: '2026-09-24T18:00:00Z' },
+      { kind: 'blindtest', title: 'Blind test', href: null, groupSlug: null, score: 8, total: 10, at: '2026-09-24T18:00:00Z' },
       { kind: 'quiz', title: 'Stray Kids basics', href: '/q/stray-kids-basics', groupSlug: 'stray-kids', score: 10, total: 10, at: '2026-09-23T12:00:00Z' },
       { kind: 'quiz', title: 'TWICE eras', href: '/q/twice-eras', groupSlug: 'twice', score: 5, total: 10, at: '2026-09-20T12:00:00Z' },
     ],
@@ -121,9 +121,14 @@ describe('v11 passport, personal (/me props)', () => {
     expect(html).toContain('<a href="/stray-kids-quiz">STAY</a>');
     expect(html).toContain('<a href="/bts-quiz">BTS</a>');
     expect(html).toMatch(/<b>1,280<\/b> \/ \d[\d,]* XP to Lv 8/);
-    for (const label of ['quizzes played', 'average score', 'streak', 'quizzes made', 'blindtests played']) expect(html).toContain(`<span>${label}</span>`);
+    for (const label of ['quizzes played', 'average score', 'streak', 'quizzes made', 'blind tests played']) expect(html).toContain(`<span>${label}</span>`);
     expect(html).toContain('>71%<');
     expect(html).toContain('>12 days<');
+  });
+
+  it('UX-1 glossary (prototype D): the owner reads "Your passport" and what the page is, under the name and above the meta', () => {
+    expect(html).toContain('<p class="p10-meta p10-yours"><b>Your passport</b> · Your public page: scores, badges and rank.</p><p class="p10-meta">');
+    expect(count(html, /<h1[\s>]/g)).toBe(1);
   });
 
   it('four tabs, every panel in the HTML, only Overview visible', () => {
@@ -150,7 +155,7 @@ describe('v11 passport, personal (/me props)', () => {
     expect(html).toContain('href="/q/skz-quiz-1"');
     expect(html).toContain('Published · 1.4k plays · 37 likes · 72% average');
     expect(html).toContain('Show more (10)');
-    expect(html).toContain('84 quizzes and 31 blindtests');
+    expect(html).toContain('84 quizzes and 31 blind tests');
     expect(html).toContain('2 of 3 earned · colour and shape show rarity');
     expect(count(html, /class="ux-medal2 /g)).toBe(2 + 3);
     expect(html).toContain('Locked · 80% accuracy over 30+ questions on one group');
@@ -177,6 +182,9 @@ describe('v11 passport, public (/u/[username] props)', () => {
     expect(html).not.toContain('Change header');
     expect(html).not.toContain('Edit passport');
     expect(html).toContain('aria-label="Share passport"');
+    // UX-1 glossary: "Your passport" is the owner's line only (a visitor reads someone else's passport).
+    expect(html).not.toContain('Your passport');
+    expect(html).not.toContain('p10-yours');
   });
 
   it('keeps the crawlable content: H1, bio, quiz links', () => {

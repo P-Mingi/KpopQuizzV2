@@ -19,7 +19,8 @@ describe('fix 9: numbers from one source', () => {
   });
   it('the lobby, the odds box and the help page type neither the period nor the golden rhythm', () => {
     const lobby = src('components/cards/lobby-view.tsx');
-    expect(lobby).toContain('{KC.PERIOD_MIN}:00');
+    // UX-1 Q4: the guest chip "10:00 next pack" went with the guest stage; the period is the guest card's line "every {KC.PERIOD_MIN} min"
+    expect(lobby).toContain('1 new pack every {KC.PERIOD_MIN} min, up to {cap} waiting.');
     expect(lobby).toContain('Every {KC.GOLDEN_EVERY}th pack is golden');
     expect(lobby).not.toMatch(/>10:00</);
     expect(lobby).not.toContain('Every 10th');
@@ -39,7 +40,8 @@ describe('fix 10: the publisher of the game is the Organization of the network',
 describe('fix 17: contextual links', () => {
   it('the Gold chips of the lobby and the guarantee of the help page link to the odds page', () => {
     const lobby = src('components/cards/lobby-view.tsx');
-    expect(lobby.match(/<Link href=\{kcPath\.odds\}>/g)?.length).toBe(2);
+    // UX-1 Q4: one Gold chip now, the signed-in player's (the visitor's chips went with the guest stage; the server HTML never had them)
+    expect(lobby.match(/<Link href=\{kcPath\.odds\}>/g)?.length).toBe(1);
     expect(src('components/cards/cards-faq.tsx')).toMatch(/<Link href=\{kcPath\.odds\}>\{RARITY_LABEL\.UR\} guarantee<\/Link>/);
   });
   it('the disclaimer line of the landing links Bunnyverse to /about', () => {

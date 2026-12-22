@@ -16,8 +16,8 @@ import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
 
 import { legacyRows, parseRawStats, publicStats, roundRows } from './round';
-import { buildRoster } from './roster';
-import { isNameAllGroup } from './spellings';
+import { buildRoster, everyoneAdult } from './roster';
+import { STAGE_NAMES_ONLY, hasStaticNameAllPage, isNameAllGroup, sourcedLineupSize } from './spellings';
 
 import type { NameAllMember } from './match';
 import type { NameAllStats } from './round';
@@ -34,6 +34,10 @@ export interface NameAllGroup {
 export interface NameAllSet {
   group: NameAllGroup;
   members: NameAllMember[];
+  /** KQ-FIX-1 P10: the table accepts stage names and their Hangul only; the page says so. */
+  stageNamesOnly?: true;
+  /** KQ-FIX-1 P10: a member is under 18 or has no known birth date, so no per-member stat (rulebook 6.2). */
+  noMemberStats?: true;
 }
 
 async function readSet(slug: string): Promise<NameAllSet | null> {
@@ -44,20 +48,32 @@ async function readSet(slug: string): Promise<NameAllSet | null> {
   if (!group) return null;
   const { data: idols, error: iErr } = await db
     .from('idols')
-    .select('name, name_romanized, name_hangul, ord')
+    .select('name, name_romanized, name_hangul, ord, birth_date')
     .eq('group_id', group.id)
     .eq('active', true)
     .is('detached_at', null)
     .order('ord', { ascending: true })
     .order('id', { ascending: true });
   if (iErr) throw new Error(`name-all ${slug}: idols read: ${iErr.message}`);
-  const members = buildRoster(slug, (idols ?? []) as IdolRow[]);
+  const rows = (idols ?? []) as (IdolRow & { birth_date?: string | null })[];
+  const members = buildRoster(slug, rows);
   if (members.length < 2) return null;
+  // KQ-FIX-1 P10: a group added from its sourced line-up shows only once the database holds exactly that many
+  // active members (KQ-FIX-1-P10.sql), never "Name all 4 ILLIT members".
+  const sourced = sourcedLineupSize(slug);
+  if (sourced !== null && members.length !== sourced) return null;
+  // The birth dates stay here: only this boolean leaves the function (and its cache).
+  const adults = everyoneAdult(rows.map((r) => r.birth_date), new Date());
   const fandom = typeof group.fandom_name === 'string' && group.fandom_name.trim() ? group.fandom_name.trim() : null;
-  return { group: { id: group.id as number, slug: group.slug as string, name: group.name as string, fandom }, members };
+  return {
+    group: { id: group.id as number, slug: group.slug as string, name: group.name as string, fandom },
+    members,
+    ...(STAGE_NAMES_ONLY.has(slug) ? { stageNamesOnly: true as const } : {}),
+    ...(adults ? {} : { noMemberStats: true as const }),
+  };
 }
 
-const cachedSet = unstable_cache(readSet, ['db:name-all:set:v1'], { revalidate: CACHE_TTL.catalog, tags: ['groups'] });
+const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: CACHE_TTL.catalog, tags: ['groups'] });
 
 /**
  * The group and its playable roster, or null when the group has no Name them all
@@ -67,6 +83,23 @@ const cachedSet = unstable_cache(readSet, ['db:name-all:set:v1'], { revalidate: 
 export async function getNameAllSet(slug: string): Promise<NameAllSet | null> {
   if (!isNameAllGroup(slug)) return null;
   return cachedSet(slug);
+}
+
+/**
+ * KQ1-02: does the Name them all page of this group answer 200? Exactly the page's own test: getNameAllSet is not null (a group of
+ * NAME_ALL_GROUPS with a row, at least two active members, and for a sourced group exactly its line-up). The older groups need no
+ * read (their link is as it always was); a sourced group is read, and a failed read means no link (fail closed).
+ */
+export async function nameAllPageExists(slug: string): Promise<boolean> {
+  if (!isNameAllGroup(slug)) return false;
+  if (hasStaticNameAllPage(slug)) return true;
+  try { return (await getNameAllSet(slug)) !== null; } catch { return false; }
+}
+
+/** The groups of `slugs` that have a Name them all page (see nameAllPageExists), in the given order. */
+export async function nameAllPageSlugs(slugs: readonly string[]): Promise<string[]> {
+  const ok = await Promise.all(slugs.map((s) => nameAllPageExists(s)));
+  return slugs.filter((_, i) => ok[i]);
 }
 
 function service(): SupabaseClient | null {
@@ -88,7 +121,9 @@ const cachedStats = unstable_cache(readStats, ['db:name-all:stats:v1'], { revali
 /** The published aggregates of a group, or null (SQL not applied, too few rounds, an error). */
 export async function getNameAllStats(set: NameAllSet): Promise<NameAllStats | null> {
   try {
-    return publicStats(parseRawStats(await cachedStats(set.group.id)), set.members);
+    const stats = publicStats(parseRawStats(await cachedStats(set.group.id)), set.members);
+    // KQ-FIX-1 P10: "named first most often" is a per-member stat (rulebook 6.2).
+    return stats && set.noMemberStats ? { ...stats, namedFirst: null } : stats;
   } catch { return null; }
 }
 

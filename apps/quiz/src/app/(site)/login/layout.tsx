@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Sign In | KpopQuiz',
+  // UX-1 A8 (prototype D, WCAG 2.4.2): the site template adds " | KpopQuiz" once; "in" in lower case like the site's button.
+  title: 'Sign in',
   robots: { index: false, follow: true },
 };
 

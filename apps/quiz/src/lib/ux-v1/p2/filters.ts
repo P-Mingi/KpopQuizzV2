@@ -12,6 +12,7 @@
 // default view is always plain /quizzes (the canonical URL).
 
 import type { QuizCardData } from '@/lib/db/types';
+import { miniRank } from '@/lib/quiz/mini-quiz';
 
 export type P2Sort = 'trending' | 'newest' | 'most_played' | 'top_rated';
 
@@ -276,7 +277,9 @@ export function avgPct(r: Pick<P2FacetRow, 'scoreSum' | 'completions' | 'questio
 export function p2PageIds(rows: readonly P2FacetRow[], f: P2Filters, now: number, pageSize = P2_PAGE_SIZE): string[] {
   const list = rows.filter((r) => p2Matches(r, f, now));
   const byNew = (a: P2FacetRow, b: P2FacetRow): number => (b.created - a.created) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  list.sort(f.sort === 'newest' ? byNew : (a, b) => (b.plays - a.plays) || byNew(a, b));
+  // KQ-FIX-1 P4: "Most played" lists the quizzes under 5 questions after the others (lib/quiz/mini-quiz.ts).
+  const mini = (a: P2FacetRow, b: P2FacetRow): number => (f.sort === 'most_played' ? miniRank(a.questions) - miniRank(b.questions) : 0);
+  list.sort(f.sort === 'newest' ? byNew : (a, b) => mini(a, b) || (b.plays - a.plays) || byNew(a, b));
   const slice = list.slice((f.page - 1) * pageSize, f.page * pageSize);
   if (f.sort === 'top_rated') slice.sort((a, b) => avgPct(b) - avgPct(a));
   return slice.map((r) => r.id);

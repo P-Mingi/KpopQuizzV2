@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { requireAdmin } from '@/lib/admin/guard';
+import { communityOn } from '@/lib/community/flags';
 import { BT_TRACKING } from '@/lib/tracking/bt-shared';
 import { isUxV12 } from '@/lib/ux-v12';
 
@@ -48,6 +49,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps): Promi
         {BT_TRACKING && <Link href="/admin/blind-tests/runs" className="text-secondary hover:text-primary whitespace-nowrap">Blindtest runs</Link>}
         {isUxV12() && <Link href="/admin/editorial" className="text-secondary hover:text-primary whitespace-nowrap">Editorial</Link>}
         {isUxV12() && <Link href="/admin/community-reports" className="text-secondary hover:text-primary whitespace-nowrap">Reports</Link>}
+        {communityOn() && <Link href="/admin/community" className="text-secondary hover:text-primary whitespace-nowrap">Community</Link>}
       </nav>
       {children}
     </div>

@@ -35,6 +35,8 @@ export const TARGET_CLUSTERS: readonly TargetCluster[] = [
   { cluster: 'guess the kpop idol by picture', url: '/articles/guess-the-kpop-idol-guide', intent: 'learn to recognise a K-pop idol from a photo', label: 'Guess the K-pop idol by picture', status: 'live' },
   { cluster: 'guess the kpop idol', url: '/guess-the-kpop-idol', intent: 'play the clue quizzes that guess a K-pop idol', label: 'Guess the K-pop idol', status: 'live' },
   { cluster: 'which {group} member are you', url: '/which-{group}-member-are-you', intent: 'take a member personality quiz', label: 'Which member are you', status: 'live' },
+  // KQ-FIX-1 P10: the row TARGETS.md gained with the five new pages (the page type is live since V12).
+  { cluster: 'name all {group} members', url: '/{group}-name-all-members', intent: 'name every member of one group against the clock', label: 'Name all members', status: 'live' },
   { cluster: 'name them all', url: '/name-them-all', intent: 'name every member against the clock', label: 'Name them all', status: 'planned' },
   { cluster: 'browse kpop quizzes', url: '/quizzes', intent: 'browse and filter every K-pop quiz', label: 'Browse K-pop quizzes', status: 'live' },
   { cluster: 'kpop groups a-z', url: '/groups', intent: 'browse K-pop groups', label: 'K-pop groups A to Z', status: 'live' },

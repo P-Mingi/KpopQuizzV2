@@ -401,7 +401,7 @@ describe('the screens', () => {
     for (const locale of ['en', 'fr'] as const) {
       const html = renderToStaticMarkup(createElement(DleGame, { locale, game: 'kpopdle-idol', gameNo: 4, stats: null, pool: POOL, pictures: {}, quizLinks: {}, kpopName: 'KpopQuiz' }));
       expect(html.match(/<h1/g)).toHaveLength(1);
-      expect(html).toContain(gameCopy('kpopdle-idol', locale).h1.replace('’', '’'));
+      expect(html).toContain(gameCopy('kpopdle-idol', locale).h1.replace(/'/g, '&#x27;'));
       expect(html).toContain('id="dle-guess"');
       expect(html).toContain(dleCopy(locale).hintIn(5));
       expect(html).toContain(dleCopy(locale).soon);
@@ -415,7 +415,7 @@ describe('the screens', () => {
   it('a game that is off says so and has no box', async () => {
     const { DleGame } = await import('@/components/hub/dle/dle-game');
     const html = renderToStaticMarkup(createElement(DleGame, { locale: 'en', game: 'kpopdle-idol', gameNo: null, stats: null, pool: null, pictures: {}, quizLinks: {}, kpopName: 'KpopQuiz' }));
-    expect(html).toContain(dleCopy('en').unavailable);
+    expect(html).toContain(dleCopy('en').unavailable.replace(/'/g, '&#x27;'));
     expect(html).not.toContain('id="dle-guess"');
   });
 
@@ -438,7 +438,7 @@ describe('the screens', () => {
     expect(html).toContain('オタクドル');
     expect(html).toContain('40 fans found it today');
     expect(html).toContain('<details class="hub-dle-about">');
-    expect(html).toContain(dleCopy('en').about1.replace(/’/g, '’'));
+    expect(html).toContain(dleCopy('en').about1.replace(/'/g, '&#x27;'));
     expect(html).toContain('href="https://kpopquiz.org/twice-quiz"');
     expect(html).toContain('Mina');
     expect(html).not.toMatch(/<img[^>]+src="https?:/);

@@ -176,7 +176,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
       <header className="v7-hud">
         <div className="v7-hud-l"><span className="v7-path">{openingTitle({ demo: !!demo, source, title: look?.title })}</span></div>
         <div className="v7-hud-r">
-          <span className="v7-pill" hidden={!!demo} title="What the spares of this opening are worth in shards">
+          <span className="v7-pill" hidden={!!demo} title="What the duplicates of this pack are worth in shards">
             <svg className="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8L12 21.5l-2.8-6.7L2.5 12l6.7-2.8z" /></svg>
             <b className="v7-shard-n">0</b><small>shards</small>
           </span>

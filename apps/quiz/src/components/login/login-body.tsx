@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useState } from 'react';
 
+import { Icon } from '@/components/ux-v1/icon';
 import { joinBase } from '@/lib/auth/base-path';
 import { safeReturnTo } from '@/lib/auth/return-to';
 import { createBrowserClient } from '@/lib/supabase/client';
@@ -121,7 +122,7 @@ export function LoginBody({ words }: { words?: SignInWords | undefined } = {}): 
               </span>
               <span>{words ? words.brand.toLowerCase() : 'kpopquiz'}</span>
             </div>
-            <h1 className="bp-head">{words ? words.headline : <>Prove you&rsquo;re a real fan.</>}</h1>
+            <h1 className="bp-head">{words ? words.headline : <>Prove you&apos;re a real fan.</>}</h1>
             <p className="bp-sub">
               {words ? words.sub : <>Save your scores, climb the leaderboards, battle other fans, and build quizzes only
               true stans can pass.</>}
@@ -141,8 +142,10 @@ export function LoginBody({ words }: { words?: SignInWords | undefined } = {}): 
         <div className="auth-panel">
           <h2 className="auth-h">{words ? words.welcome : 'Welcome back'}</h2>
           <p className="auth-sub">
-            {words ? words.loginLead : 'Sign in to save your progress. New here? An account is created automatically.'}
+            {words ? words.loginLead : 'Sign in to save your progress. New here? Your free account is created for you.'}
           </p>
+          {/* UX-1 Glossary (prototype D, W1 HE10): one free account for KpopQuiz and KpopCards; a world site keeps its own words */}
+          {words ? null : <p className="auth-same"><Icon name="user" /><span>The same free account on KpopQuiz and KpopCards.</span></p>}
 
           <button
             type="button"

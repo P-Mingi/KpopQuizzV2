@@ -50,7 +50,7 @@ export function CommunityCrossPromo(): React.ReactElement | null {
 
   return (
     <WidgetShell framed scoped aria="Run your fandom's home">
-      <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--txt1)', margin: 0 }}>Run your fandom&rsquo;s home.</p>
+      <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--txt1)', margin: 0 }}>Run your fandom&apos;s home.</p>
       <p style={{ fontSize: 13, color: 'var(--txt2)', margin: '4px 0 10px' }}>Every space is fan-built and fan-run. Claim one, or join the fandoms you love.</p>
       <Link href="/verse" style={{ display: 'inline-block', background: 'var(--brand)', color: 'var(--brand-contrast, #fff)', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 800, textDecoration: 'none' }}>Explore spaces</Link>
     </WidgetShell>

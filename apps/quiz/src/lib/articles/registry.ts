@@ -49,7 +49,7 @@ export const ARTICLES: ArticleMeta[] = [
   },
   {
     slug: 'kpop-blind-test-2026',
-    title: 'K-pop Blind Test 2026: This Year’s Biggest Songs',
+    title: 'K-pop Blind Test 2026: This Year\'s Biggest Songs',
     description:
       'The 2026 K-pop blind test, explained: which groups you will hear, how the 10-second guessing game works, and how to name a song in the first two seconds.',
     category: 'guide',

@@ -20,6 +20,8 @@ import type { SiteId } from '../../site/types';
 // src/styles/ux-v12/<id>.css (the G agents' page sheets) follows in name order.
 // Like the v11 sheets, none of these files is ever imported.
 //
+// COMMUNITY-1: with the public community flag on, src/styles/community/*.css follow the v11 sheets (before the v12 ones); off, nothing is read from there.
+//
 // O1 (docs/o1/contracts/tokens.md 3.1): on a build whose site is `anime` or `hub`, the files of
 // src/styles/sites/<site>/ follow every sheet above, `tokens.css` first, the others by file name. The
 // kpop build reads nothing from src/styles/sites/: its bytes and its ?v= hash are today's.
@@ -59,6 +61,9 @@ export interface UxStylesheetOptions {
   stylesDir?: string;
   /** The site of the build. Default: SITE_ID of lib/site. kpop adds no site sheet. */
   site?: SiteId;
+  /** The community sheet (`styles/community/cm.css`) is appended only with the public community flag on. Default: NEXT_PUBLIC_NET_COMMUNITY === '1',
+   *  read here so next.config.ts (UX_CSS_VERSION) and the route agree without a change of their calls. Off: the bytes and the ?v= hash are today's. */
+  community?: boolean;
 }
 
 /** The ?v= of the stylesheet link: 12 hex characters of the sha256 of the served bytes, so the
@@ -75,7 +80,7 @@ export function siteSheetFiles(files: readonly string[]): string[] {
   return [...files].sort((a, b) => (a === 'tokens.css' ? -1 : b === 'tokens.css' ? 1 : a.localeCompare(b)));
 }
 
-export function buildUxStylesheet({ v12, stylesDir = path.join(process.cwd(), 'src/styles'), site = SITE_ID }: UxStylesheetOptions): string {
+export function buildUxStylesheet({ v12, stylesDir = path.join(process.cwd(), 'src/styles'), site = SITE_ID, community = process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' }: UxStylesheetOptions): string {
   const v11Dir = path.join(stylesDir, 'ux-v1');
   const v12Dir = path.join(stylesDir, 'ux-v12');
   const parts: string[] = [];
@@ -83,6 +88,11 @@ export function buildUxStylesheet({ v12, stylesDir = path.join(process.cwd(), 's
   for (const f of v11) {
     const src = fs.readFileSync(path.join(v11Dir, f), 'utf8');
     parts.push(`/* ${f} */\n${minifyCss(v12 ? src : stripV12(src))}`);
+  }
+  if (community) {
+    for (const f of cssFiles(path.join(stylesDir, 'community')).sort((a, b) => a.localeCompare(b))) {
+      parts.push(`/* community/${f} */\n${minifyCss(fs.readFileSync(path.join(stylesDir, 'community', f), 'utf8'))}`);
+    }
   }
   if (v12) {
     for (const f of cssFiles(v12Dir).sort((a, b) => a.localeCompare(b))) {

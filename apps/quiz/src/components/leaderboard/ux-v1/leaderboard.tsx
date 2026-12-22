@@ -1,8 +1,10 @@
 import { UxPage } from '@/components/ux-v1/page';
 import { safeFetch } from '@/lib/error-handling';
+import { SITE } from '@/lib/site/registry';
 import {
   creatorViews, readCreators, readFeeds, readFresh, readPlayers, readQotd, readToday, readWarBoard,
 } from '@/lib/ux-v1/p9/data';
+import { leaderboardHead } from '@/lib/ux-v1/p9/format';
 
 import { AroundCommunity } from './around';
 import { LbTabs, RankedPane } from './islands';
@@ -16,12 +18,15 @@ import type { CreatorsBoards, PersonRow, WarRow } from '@/lib/ux-v1/p9/data';
 // the change since last week, your row pinned, How points work. Server component,
 // static/ISR (the route keeps revalidate = 300); the per-viewer bits are islands.
 //
-// SEO lock (brief P9 + COMMON rule 6): the H1 and the intro stay the live page's
-// ("Community" / "Discover fans, creators, and rising stars."); title, meta and
-// canonical stay on the route. Every link of the live page is served here too (the
-// boards + "Around the community").
+// SEO lock (brief P9 + COMMON rule 6): title, meta and canonical stay on the route. UX-1 glossary (prototype C,
+// owner-accepted SEO deviation): on kpopquiz.org the H1 is "K-pop fandom leaderboard", the phrase of the title already
+// live, the intro "See who leads: fandoms, players and creators." and the first tab "Fandoms" (anchor #fandoms, the old
+// #fandom-war kept on the same board, lib/ux-v1/p9/format.ts leaderboardHead); the other sites keep "Community" and
+// "Fandom war", their owners' words. Every link of the live page is served here too (the boards + "Around the community").
 
 const NO_FEEDS = { happening: [], comments: [], badges: [] };
+
+const HEAD = leaderboardHead(SITE.id === 'kpop');
 
 export async function LeaderboardV11(): Promise<React.ReactElement> {
   const [war, players, creators, today, qotd, feeds, fresh] = await Promise.all([
@@ -39,13 +44,16 @@ export async function LeaderboardV11(): Promise<React.ReactElement> {
   return (
     <UxPage width="text" className="p9-lb">
       <header className="ux-ph">
-        <h1>Community</h1>
-        <p>Discover fans, creators, and rising stars.</p>
+        <h1>{HEAD.h1}</h1>
+        <p>{HEAD.intro}</p>
       </header>
 
       <LbTabs
         panes={[
-          { id: 'war', label: 'Fandom war', icon: 'flag', hash: 'fandom-war', content: <WarPane rows={war} /> },
+          {
+            id: 'war', label: HEAD.tab, icon: 'flag', hash: HEAD.hash, ...(HEAD.alias ? { alias: HEAD.alias } : {}),
+            content: <WarPane rows={war} anchor={HEAD.hash} heading={HEAD.heading} headingShown={HEAD.headingShown} {...(HEAD.alias ? { alias: HEAD.alias } : {})} />,
+          },
           { id: 'players', label: 'Players', icon: 'user', hash: 'players', content: <PlayersPane rows={players} /> },
           {
             id: 'ranked',

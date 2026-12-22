@@ -297,6 +297,17 @@ export const CARDS_PATHS: readonly string[] = [
   '/cards', '/cards/**',
 ];
 
+/**
+ * COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 3.2): the hub pages of the community. They are in the map only with NET_COMMUNITY on. The Bunnyverse Lounge lives at /community/lounge; rules, report, notices and apply are the hub
+ * copies of the shared pages (lane D). Spelled here, like CARDS_PATHS, so the kpop pages keep their module graph.
+ */
+export const COMMUNITY_PATHS: readonly string[] = [
+  '/community', '/community/lounge', '/community/lounge/**', '/community/requests', '/community/welcome', '/community/rules', '/community/report',
+  '/community/notices/{id}', '/community/apply',
+  // The one dispatcher file of the build serves any space slug; on the hub only `lounge` renders, every other one is a 404 of the page itself.
+  '/community/{space}', '/community/{space}/**',
+];
+
 /** Every page of the Terrier that exists, in both locales, the French credits with them. */
 export function dleLivePaths(): readonly string[] {
   const en = ['/daily', ...DLE_BUILT_GAMES.map((g) => g.path)];
@@ -317,6 +328,12 @@ export function hubRouteAllow(features: Pick<SiteFeatures, 'dailyGuess'>, cards:
     ...(features.dailyGuess === true ? dleLivePaths() : []),
     // Bunnyverse Cards (lane U): the pages are in the map only with NET_CARDS on; off, they answer as any unknown URL.
     ...(cards ? CARDS_PATHS : []),
+    // COMMUNITY-1: the community pages (their files are in app/sites/[site]/cm/community, no URL reaches them) are in the map only with NET_COMMUNITY on; off, the
+    // hub /community is the unknown-URL answer of main, byte for byte (plan 11.11).
+    ...(flagOn(process.env.NET_COMMUNITY) ? COMMUNITY_PATHS : []),
+    // The internal folder of those pages (app/sites/[site]/cm). In the map so every page file of the hub is a route of it (routing.test.ts); never a public address:
+    // middleware.ts answers a direct request to /cm/... with the unknown-URL 404, flag on or off.
+    '/cm/community', '/cm/community/**',
   ];
 }
 
@@ -483,6 +500,16 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NET_CARDS_ADS', scope: 'server', lane: 'ORCH', reserved: false },
   { name: 'CARDS_H5_ADS', scope: 'server', lane: 'CARDS', reserved: false },
   { name: 'NEXT_PUBLIC_NET_CARDS_ADS', scope: 'public', lane: 'ORCH', reserved: false },
+  // COMMUNITY-1 (docs/community/CONTRACT.md 12, plan 11.11 and 17.15): all off by default, set per Vercel project. The lane column reads ORCH like Cards;
+  // the readers are lib/community/flags.ts (communityOn(), chatOn(), emailOn(), indexingOn(), gifsOn()) and the public twin in client islands.
+  { name: 'NET_COMMUNITY', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NEXT_PUBLIC_NET_COMMUNITY', scope: 'public', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_CHAT', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_EMAIL', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_INDEXING', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_GIFS', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_GIF_PROVIDER', scope: 'server', lane: 'ORCH', reserved: false },
+  { name: 'NET_COMMUNITY_LEGAL', scope: 'server', lane: 'ORCH', reserved: false },
   // CARDS-WEEK1 point 10: hides the KpopCards friends panel and the "Everyone" ranking. Off by default (today's screens).
   { name: 'NET_CARDS_SOCIAL_HIDDEN', scope: 'server', lane: 'CARDS', reserved: false },
   // CARDS-UPGRADE-1 (owner request 2026-12-08): the six flags of the lot, off by default, read only by lib/cards/upgrade-flags.ts
@@ -504,7 +531,7 @@ export const UNTOUCHED_FLAGS: readonly string[] = [
 /** Secret names of the run (BACKLOG 5.1). Values never enter the repo, a log or a report. */
 export const O1_SECRET_NAMES: readonly string[] = [
   'PASSPORT_TICKET_SECRET', 'PASSPORT_REVALIDATE_SECRET', 'SEND_EMAIL_HOOK_SECRET',
-  'RESEND_API_KEY', 'NET_IP_HASH_SALT', 'NEXT_PUBLIC_GOOGLE_CLIENT_ID',
+  'RESEND_API_KEY', 'NET_IP_HASH_SALT', 'NEXT_PUBLIC_GOOGLE_CLIENT_ID', 'KLIPY_API_KEY',
 ];
 
 /**

@@ -29,7 +29,7 @@ describe('the page of the dle games has its new name', () => {
     expect(dleCopy('en').backToBurrow).toBe('Back to the daily games');
     expect(dleCopy('fr').backToBurrow).toBe('Retour aux jeux du jour');
     expect(dleCopy('en').aboutTitle).toBe('What are the daily games?');
-    expect(dleCopy('fr').aboutTitle).toBe('C’est quoi, les jeux du jour ?');
+    expect(dleCopy('fr').aboutTitle).toBe('C\'est quoi, les jeux du jour ?');
   });
 
   for (const locale of ['en', 'fr'] as const satisfies readonly DleLocale[]) {

@@ -3,6 +3,7 @@
 import { IconMark } from '@/components/photos/icon-mark';
 import { cardsBridgesHubOn } from '@/lib/cards-bridge/flags';
 import { CARDS_PATH } from '@/lib/cards-bridge/links';
+import { communityBurrowHref } from '@/lib/community/server/burrow';
 import { siteHasCredits } from '@/lib/credits/site-credits';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { getLiveIcons } from '@/lib/photos/icons-read';
@@ -70,6 +71,8 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
   const g = dleGame(game);
   const w = gameCopy(game, locale);
   const world = worldOf(game);
+  // COMMUNITY-1 (board S35 crop 4): null unless NET_COMMUNITY is on, the game is the K-pop one and the K-pop Lounge is open.
+  const communityHref = world.universe === 'kpop' ? await communityBurrowHref() : null;
   const [day, pool, images, icons, pictures, slugs, blindSlugs, hasCredits, idolSet] = await Promise.all([getDleDay(game, { strict: true }), getDlePool(game, { strict: true }), getDleImages(), getLiveIcons(), getDlePictures(g.photoKind), world.universe === 'anime' ? getAnimeSeriesSlugs() : getKpopGroupSlugs(), world.universe === 'kpop' ? getBlindtestSlugs() : Promise.resolve({}), siteHasCredits(), game === 'kpopdle-idol' ? getKpopdleIdolPictures() : Promise.resolve(EMPTY_IDOL_PICTURES)]);
   // Otakudle: the character's own picture on the result card, matched through its tile (lib/dle/read.ts characterPicturesOf); Kpopdle keeps its idol pictures.
   const characterPictures = world.universe === 'anime' ? await getDleCharacterPictures(pool) : {};
@@ -143,6 +146,7 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
           quizLinks={quizLinks} blindLinks={blindLinks} kpopName={REGISTRY[world.universe].brand.name} yesterday={yesterdayName(day)} icons={icons}
           seriesArt={seriesArt} ownerPreview={world.universe === 'anime' && previewConfigured()}
           {...(cardsBridgesHubOn() ? { cardsHref: CARDS_PATH } : {})}
+          {...(communityHref ? { communityHref } : {})}
         />
         {seriesGames.length ? (
           <nav aria-labelledby="dle-series-h" className="hub-dle-seriesnav">
@@ -176,7 +180,8 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
               {quizLinks[yGroup] ? <> · <a href={quizLinks[yGroup]}>{t.quizOf(yShown)}</a></> : null}
             </p>
           )) : null}
-          <details className="hub-dle-howto">
+          {/* How to play is open by default (owner, 2026-12-14, AdSense review: the rules show without a click). The questions and the pool table stay closed. */}
+          <details className="hub-dle-howto" open>
             <summary>
               <span>{howtoMark ? <IconMark cfg={howtoMark.cfg} png={howtoMark.png} state="done" size={20} glyph={20} slot="howto" /> : <Ic d={D.help} size={20} />}<h2>{w.howTitle}</h2></span>
               <Ic d={D.chev} size={20} className="hub-dle-chev" />

@@ -50,7 +50,7 @@ const QUESTION_ROWS = [
     { text: 'The leader who actually emails the teacher', weights: { care: 0, energy: 2 } },
     { text: 'The one who does it all at 3am and aces it', weights: { chaos: 3, craft: 4 } },
     { text: 'The morale officer contributing memes and one slide', weights: { chaos: 5, energy: 4 } },
-    { text: 'The one who quietly fixes everyone else’s slides', weights: { care: 0, spotlight: 5 } },
+    { text: 'The one who quietly fixes everyone else\'s slides', weights: { care: 0, spotlight: 5 } },
   ] },
   { ord: 7, question: 'Your comfort activity?', options: [
     { text: 'Gym, physical, body busy means mind quiet', weights: { craft: 0, heart: 4 } },

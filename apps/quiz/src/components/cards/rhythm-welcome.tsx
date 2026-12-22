@@ -18,7 +18,7 @@ import '@/styles/cards/cards-rhythm.css';
 
 const WORDS: Record<string, string> = {
   welcome_done: 'You have all 7 gifts.',
-  welcome_today: 'You already took today’s gift. Come back any day for the next one.',
+  welcome_today: 'You already took today\'s gift. Come back any day for the next one.',
   rate_limited: 'Too many tries. Wait a little and try again.',
 };
 

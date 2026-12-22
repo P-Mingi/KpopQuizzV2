@@ -1,0 +1,20 @@
+[
+  {"stem": "admin", "match": "substring", "action": "block", "note": "couvre adm1n, 4dmin apres deleet"},
+  {"stem": "moderator", "match": "substring", "action": "block"},
+  {"stem": "mod", "match": "segment", "action": "block", "note": "segment: borne par debut, fin, _ . - ou chiffre; ne touche pas model, modern"},
+  {"stem": "staff", "match": "segment", "action": "block"},
+  {"stem": "kpopquiz", "match": "substring", "action": "block"},
+  {"stem": "otakuquiz", "match": "substring", "action": "block"},
+  {"stem": "bunnyverse", "match": "substring", "action": "block"},
+  {"stem": "support", "match": "segment", "action": "hold", "note": "les comptes fans bts_support existent: hold, pas block"},
+  {"stem": "official", "match": "substring", "action": "hold", "note": "couvre offical, 0fficial apres deleet"},
+  {"stem": "verified", "match": "substring", "action": "hold"},
+  {"stem": "real", "match": "segment", "action": "hold", "note": "seulement avec un nom d'entite du site: real_jungkook, felix.real"},
+  {"stem": "hybe", "match": "substring", "action": "hold"},
+  {"stem": "bighit", "match": "substring", "action": "hold"},
+  {"stem": "smtown", "match": "substring", "action": "hold"},
+  {"stem": "jyp", "match": "segment", "action": "hold"},
+  {"stem": "pledis", "match": "substring", "action": "hold"},
+  {"stem": "weverse", "match": "substring", "action": "hold"},
+  {"stem": "ador", "match": "segment", "action": "hold", "note": "segment: ne touche pas adore"}
+]

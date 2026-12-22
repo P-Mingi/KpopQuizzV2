@@ -82,7 +82,7 @@ export interface DleDay {
   readonly seconds_left: number;
   readonly yesterday: { readonly date: string; readonly game_no: number; readonly answer: DlePublicEntity } | null;
   readonly stats: DleStats | null;
-  /** L40: the plays of the day whatever the floor of 100 on `stats` (the client shows it from 10); absent before L40 is applied. */
+  /** L40: the plays of the day whatever the floor of 100 on `stats` (the client shows it from the 1st player, owner rule of 2026-11-27); absent before L40 is applied. */
   readonly players_today?: number;
   readonly play: DlePlayState | null;
 }

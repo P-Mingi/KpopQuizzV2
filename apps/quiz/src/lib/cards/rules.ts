@@ -47,7 +47,7 @@ export const FIFTH_ODDS: Record<Rarity, number> = { C: 0, U: 84, R: 10, SR: 4.5,
 /** Odds in thousandths of a percent, so every table is an exact integer out of 100000. */
 const ODDS_UNITS: Record<Rarity, number> = { C: 60000, U: 24000, R: 10000, SR: 4500, UR: 1200, L: 300 };
 
-/** Shards a duplicate is worth in "Recycle extras". */
+/** Shards a duplicate is worth in "Recycle duplicates". */
 export const SHARDS: Record<Rarity, number> = { C: 1, U: 2, R: 5, SR: 12, UR: 30, L: 80 };
 
 /** Lot 3 point B4: one name per rarity, everywhere a player reads it (the edition's name; RARITY_NAMES stays for code and tests only).

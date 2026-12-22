@@ -14,7 +14,7 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 
-import { directoryStats, isCategoryGroup, isHiddenGroup } from './model';
+import { directoryStats, isCategoryGroup, isHiddenGroup, knownGeneration } from './model';
 import { forSite } from '@/lib/site/scope';
 
 import type { GroupsIndex, HubQuiz, IndexGroup } from './model';
@@ -60,6 +60,8 @@ async function fetchGroupsIndex(): Promise<GroupsIndex> {
         quizzes: count.get(g.id) ?? 0,
         plays: plays.get(g.id) ?? 0,
         photo: groupPhotoUrl(g.slug),
+        // UX-1 T5: the generation chips of /groups filter on the value the directory line counts.
+        generation: knownGeneration(g.generation),
       })),
     directory: directoryStats(rows.map((g) => ({ quizzes: count.get(g.id) ?? 0, generation: g.generation }))),
   };
@@ -68,7 +70,7 @@ async function fetchGroupsIndex(): Promise<GroupsIndex> {
 /** /groups: every visible group + today's directory numbers (see above). */
 export const getGroupsDirectoryIndex = unstable_cache(
   fetchGroupsIndex,
-  ['db:ux-v1:p3:groups-directory-index:v1'],
+  ['db:ux-v1:p3:groups-directory-index:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] },
 );
 
@@ -77,7 +79,7 @@ export const getGroupsDirectoryIndex = unstable_cache(
  *  cannot nest). */
 export const getGroupsIndex = unstable_cache(
   async (): Promise<IndexGroup[]> => (await fetchGroupsIndex()).groups,
-  ['db:ux-v1:p3:groups-index:v1'],
+  ['db:ux-v1:p3:groups-index:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] },
 );
 

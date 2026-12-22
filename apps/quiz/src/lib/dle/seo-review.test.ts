@@ -41,9 +41,9 @@ describe('fix 4: past days, from day.ts', () => {
       const fr = gameQuestions(g.id, 'fr')[1]!.a;
       expect(en.startsWith('No. ')).toBe(true);
       expect(en).toContain(`can still be finished until ${hhmm}`);
-      expect(en).toContain(`From ${hhmm}, the page shows yesterday’s`);
+      expect(en).toContain(`From ${hhmm}, the page shows yesterday's`);
       expect(fr.startsWith('Non. ')).toBe(true);
-      expect(fr).toContain(`jusqu’à ${hhmm}`);
+      expect(fr).toContain(`jusqu'à ${hhmm}`);
     }
   });
 });

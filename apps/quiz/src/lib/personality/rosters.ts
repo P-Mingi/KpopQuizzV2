@@ -108,3 +108,16 @@ export function sourcedRole(groupSlug: string, profileId: string): string | null
   const team = m.team?.toLowerCase() ?? null;
   return team && !m.role.toLowerCase().includes(team.split(' ')[0]!) ? `${m.role}, ${team}` : m.role;
 }
+
+const compactName = (s: string): string => s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * KQ-FIX-1 P3: the members of any other line-up (the group hub's member tiles read games.content, a copy written by hand) without the
+ * members both sources list as former members (ENHYPEN's Heeseung, NewJeans' Danielle in the file of 2026-10-15). Same rule as
+ * currentProfiles: a member the sources do not mention either way is kept, and a group the file does not cover is left as it is.
+ */
+export function withoutFormerMembers<T extends { name: string }>(groupSlug: string, members: readonly T[]): T[] {
+  const g = Object.prototype.hasOwnProperty.call(RAW.groups, groupSlug) ? RAW.groups[groupSlug] : undefined;
+  const former = new Set((g?.former ?? []).flatMap((f) => [f.name, f.profile ?? '']).map(compactName).filter(Boolean));
+  return former.size === 0 ? [...members] : members.filter((m) => !former.has(compactName(m.name)));
+}

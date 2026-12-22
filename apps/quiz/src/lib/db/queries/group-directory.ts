@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { forSite } from '@/lib/site/scope';
+import { groupLetter } from '@/lib/groups/sort-key';
 
 import type { Group } from '@/lib/db/types';
 
@@ -58,8 +59,8 @@ export const getDirectoryGroups = unstable_cache(
   { revalidate: TTL_SECONDS, tags: ['groups'] },
 );
 
-/** First character used for the A-Z index. Anything not A-Z lands in "#". */
+/** Letter used for the A-Z index: the first letter of the name without its punctuation (UX-1 IA12, lib/groups/sort-key.ts);
+ *  a name that starts with a digit lands in "#". */
 export function alphaKey(name: string): string {
-  const c = name.trim().charAt(0).toUpperCase();
-  return c >= 'A' && c <= 'Z' ? c : '#';
+  return groupLetter(name);
 }

@@ -54,7 +54,7 @@ export const KPOP_PAGE_KINDS: PageKindDef[] = [
   },
   {
     kind: 'item', label: 'Item',
-    description: 'A physical release or product: album versions, merch, season’s greetings.',
+    description: 'A physical release or product: album versions, merch, season\'s greetings.',
     infobox: [
       { key: 'item_type', label: 'Type', type: 'select', options: ['album-version', 'preorder-benefit', 'seasons-greetings', 'membership-kit', 'merch', 'fashion-collab'] },
       { key: 'release_year', label: 'Release year', type: 'year', fact: true },
@@ -68,7 +68,7 @@ export const KPOP_PAGE_KINDS: PageKindDef[] = [
   },
   {
     kind: 'lightstick', label: 'Lightstick',
-    description: 'The fandom’s lightstick: versions, design story, its life in the crowd.',
+    description: 'The fandom\'s lightstick: versions, design story, its life in the crowd.',
     infobox: [
       { key: 'official_name', label: 'Official name', type: 'text', fact: true },
       { key: 'generation', label: 'Version / generation', type: 'text' },
@@ -97,7 +97,7 @@ export const KPOP_PAGE_KINDS: PageKindDef[] = [
   },
   {
     kind: 'comeback', label: 'Comeback hub', idolCapable: true,
-    description: 'An era’s live page: teaser chronology, release-day notes; becomes the archive.',
+    description: 'An era\'s live page: teaser chronology, release-day notes; becomes the archive.',
     infobox: [
       { key: 'era_name', label: 'Era / album', type: 'text' },
       { key: 'release_date', label: 'Release date', type: 'date', fact: true },
@@ -109,7 +109,7 @@ export const KPOP_PAGE_KINDS: PageKindDef[] = [
   },
   {
     kind: 'episode', label: 'Episode', idolCapable: true,
-    description: 'One episode of the group’s own show: air date, what happens.',
+    description: 'One episode of the group\'s own show: air date, what happens.',
     infobox: [
       { key: 'show', label: 'Show', type: 'text' },
       { key: 'episode_no', label: 'Episode number', type: 'number' },
@@ -127,7 +127,7 @@ export const KPOP_PAGE_KINDS: PageKindDef[] = [
     kind: 'glossary-entry', label: 'Glossary entry', fanWritten: true, idolCapable: true,
     description: 'One term the fandom uses, defined. Carries the fan-written badge.',
     infobox: [],
-    sections: [{ key: 'definition', label: 'Definition' }, { key: 'usage', label: 'How it’s used' }],
+    sections: [{ key: 'definition', label: 'Definition' }, { key: 'usage', label: 'How it\'s used' }],
   },
   {
     kind: 'faq', label: 'FAQ', idolCapable: true,

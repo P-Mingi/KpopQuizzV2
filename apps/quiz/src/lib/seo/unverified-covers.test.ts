@@ -72,10 +72,15 @@ describe('R2-02: no reader of quiz covers hands out a file of public/idols', () 
     const wired: Array<[string, string]> = [
       ['app/api/ux-v1/p8/my-results/route.ts', 'thumb: recordedPhotoOrNull(q.cover_image_url) ?? groupPhotoUrl('],
       ['app/api/quizzes/liked/route.ts', 'cover_image_url: recordedPhotoOrNull(q.cover_image_url),'],
-      ['app/(site)/search/page.tsx', 'cover_image_url: recordedPhotoOrNull(row.cover_image_url),'],
       ['lib/ux-v1/p8/feed.ts', 'coverUrl: recordedPhotoOrNull(q.cover_image_url)'],
       ['lib/ux-v1/p8/post.ts', 'coverUrl: recordedPhotoOrNull(quiz.cover_image_url)'],
     ];
     for (const [file, line] of wired) expect(read(file), file).toContain(line);
+  });
+
+  it('/search shows no quiz cover at all since UX-1 T1 (prototype C draws its quiz rows with the group square): it never reads cover_image_url', () => {
+    const page = readFileSync(`${SRC}app/(site)/search/page.tsx`, 'utf8');
+    expect(page).not.toContain('cover_image_url');
+    expect(page).not.toContain('QuizCard');
   });
 });

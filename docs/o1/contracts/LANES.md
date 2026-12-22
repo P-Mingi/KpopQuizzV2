@@ -57,10 +57,20 @@ Every lane cites `CONTRACT.md`, `naming.md`, `LANES.md` and `defaults.md`. `cont
 | C3 | 4 | code (checker) | n/a | `CONTRACT.md`, `naming.md`, `registry.md`, `routes.md`, `flags-env.md`, `link-allowlist.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
 | RPT | 4 | docs | n/a | `CONTRACT.md`, `naming.md`, `manifest.md`, `LANES.md`, `defaults.md` |
 | CARDS | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `flags-env.md`, `LANES.md`, `defaults.md` |
+| CMA | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| CMB | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| CMC | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
+| CMD | 4 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md`, `TWINS.md` |
 | SEO2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `flags-env.md`, `LANES.md`, `defaults.md` |
 | BOG1 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | BOG2 | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 | INSTA | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| KQFIX | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXD | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXB | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXA | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXC | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
+| UXH | 5 | code + docs | owner-facing | `CONTRACT.md`, `naming.md`, `LANES.md`, `defaults.md` |
 
 ## 2. What the files assign to each lane
 
@@ -71,7 +81,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 
 | lane | SQL files | TWINS rows | copy namespaces | endpoints | modules | flags | formats written |
 |---|---|---|---|---|---|---|---|
-| ORCH | D01, D03, 018, 019, 020, 022, 023, 024, L13, L14, L15 | none | none | none | none | NET_CARDS, NEXT_PUBLIC_NET_CARDS, NET_CARDS_BRIDGES, NEXT_PUBLIC_NET_CARDS_BRIDGES, NET_CARDS_ADS, NEXT_PUBLIC_NET_CARDS_ADS | none |
+| ORCH | D01, D03, 018, 019, 020, 022, 023, 024, L13, L14, L15 | none | none | none | none | NET_CARDS, NEXT_PUBLIC_NET_CARDS, NET_CARDS_BRIDGES, NEXT_PUBLIC_NET_CARDS_BRIDGES, NET_CARDS_ADS, NEXT_PUBLIC_NET_CARDS_ADS, NET_COMMUNITY, NEXT_PUBLIC_NET_COMMUNITY, NET_COMMUNITY_CHAT, NET_COMMUNITY_EMAIL, NET_COMMUNITY_INDEXING, NET_COMMUNITY_GIFS, NET_COMMUNITY_GIF_PROVIDER, NET_COMMUNITY_LEGAL | none |
 | F0 | none | none | none | none | none | none | none |
 | F0s | none | none | none | none | none | none | none |
 | Q0a | none | none | none | none | none | none | none |
@@ -106,10 +116,20 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | C3 | none | none | none | none | none | none | none |
 | RPT | none | none | none | none | none | none | none |
 | CARDS | none | none | none | none | none | CARDS_H5_ADS, NET_CARDS_SOCIAL_HIDDEN, NET_CARDS_V7_OPENING, NET_CARDS_RHYTHM, NET_CARDS_AUTO_SHARDS, NET_CARDS_INVITES, NET_CARDS_COLLECTOR, NET_CARDS_NEW_TYPES | none |
+| CMA | none | none | none | none | none | none | none |
+| CMB | none | none | none | none | none | none | none |
+| CMC | none | 23i, 23j, 23c, 23d, 23e, 23f, 23g, 23h, 23k, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23 | none | none | none | none | none |
+| CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4 | none | none | none | none | none |
 | SEO2 | none | none | none | none | none | NET_UGC_FLOOR | none |
 | BOG1 | none | none | none | none | none | none | none |
 | BOG2 | none | none | none | none | none | none | none |
 | INSTA | none | none | none | none | none | none | none |
+| KQFIX | none | none | none | none | none | none | none |
+| UXD | none | none | none | none | none | none | none |
+| UXB | none | none | none | none | none | none | none |
+| UXA | none | none | none | none | none | none | none |
+| UXC | none | none | none | none | none | none | none |
+| UXH | none | none | none | none | none | none | none |
 
 Not in the table, because no file gives them one owner: `getLevelInfo` (rpcs.md 3, no owner yet: request F0-12),
 the rows 8, 23 and 23b blocks built by a second lane (the owner cell's parenthesis: O5's This or that bonus on row
@@ -215,7 +235,17 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
   `link-allowlist.md`, `TWINS.md` 1.
 - **RPT**: `manifest.md` 2 (the exact SQL order for the owner).
 - **CARDS**: `flags-env.md` 3 (the flag NET_CARDS_SOCIAL_HIDDEN, lot CARDS-WEEK1, and the six flags of lot CARDS-UPGRADE-1, NET_CARDS_V7_OPENING to NET_CARDS_NEW_TYPES, owner request of 2026-12-08, and CARDS_H5_ADS, owner request of 2026-12-12); its own contract is `docs/o1/briefs/CARDS-CONTRACT.md` and `CARDS-AMEND-1.md` (Bunnyverse Cards, owner mission of 2026-11-12; its four flags are listed under ORCH).
+- **CMA**: nothing beyond the four; COMMUNITY-1 lane A (data and contract), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/A.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMB**: nothing beyond the four; COMMUNITY-1 lane B (chat), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/B.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMC**: `TWINS.md` 1 (the rows 23i, 23j, 23c to 23h and H-15 to H-22 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMD**: `TWINS.md` (rows CM-1 to CM-4 and H-CM-1 to H-CM-4, its public safety pages) and the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **SEO2**: `flags-env.md` 3 (the flag NET_UGC_FLOOR, audit A7-06); lot SEO-2 (the SEO of kpopquiz.org and bunnyverse.org after the November 2026 Google update, PRs SEO-2A and SEO-2B), spec `Claude outputs/seo2/SEO-2-prompt.txt` and its audits A1 to A7 (owner request of 2026-11-27).
 - **BOG1**: nothing beyond the four; BRAND-OG-1 lane 1 (the hub icons, the Big mark share images, the og routes), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **BOG2**: nothing beyond the four; BRAND-OG-1 lane 2 (the unverified picture paths A and D, the og tests 1 to 6), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **INSTA**: nothing beyond the four; lot INSTA-1 (the kpopVerse Instagram account: queue, renderer, admin panel, publisher, birthday import; its flags are in the INSTA-1 block at the end of the flags contract), spec `Claude outputs/insta/INSTA-1-prompt.txt` with I2-CONTENT.md and I3-AUTOMATION.md (owner request of 2026-12-07).
+- **KQFIX**: nothing beyond the four; lot KQ-FIX-1 (eight fixes of kpopquiz.org: sideways scroll and initials, /daily, the end screen, the percentile, short quizzes, the play rate limit, the group line-ups and i-dle, the fifth generation rosters; its two SQL files are owner-run), spec `docs/challenge/2026-12-13/prototypes.md` with its brief `brief-worker.md` (owner request of 2026-12-13).
+- **UXD**: nothing beyond the four; lot UX-1 D (the 16 comfort and fix items of prototype D: search field, safe areas, touch targets, loading, share, reduced motion, focus, sorting, formats, undo, keyboard switch, error messages, the Account and Passport words, the one-line section header), spec `docs/ux-review/2026-12-14/prototypes/D-confort-et-correctifs.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXB**: nothing beyond the four; lot UX-1 B (KpopCards: compact header, the guest lobby with one button, the Sign in link, a stable lobby, the shards and local time texts, the Duplicates and Recycle words), spec `docs/ux-review/2026-12-14/prototypes/B-kpopcards.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXA**: nothing beyond the four; lot UX-1 A (the quiz game and its end screen: save my score, rank, back mid-game, intro stats, next quiz, tone by tier, instant end, timer after loading, adjustable timer, the play screen hierarchy), spec `docs/ux-review/2026-12-14/prototypes/A-partie-et-fin.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXC**: nothing beyond the four; lot UX-1 C (navigation and search: nicknames and hangul search, Groups in the bar, the /daily Today page, the Play {Group} row, the passport invite, the glossary; its alias SQL file is owner-run), spec `docs/ux-review/2026-12-14/prototypes/C-navigation-recherche.html` with its brief `brief-worker-UX-1.md` (owner request of 2026-12-14).
+- **UXH**: nothing beyond the four; lot UX-2 (the new kpopquiz.org home, pixel for pixel from docs/ux-review/2026-12-14/home/FINAL-accueil.html), spec `docs/ux-review/2026-12-14/home/FINAL-accueil.html` (owner request of 2026-12-14).

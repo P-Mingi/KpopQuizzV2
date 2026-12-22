@@ -33,6 +33,7 @@ vi.mock('@/lib/cards-bridge/collection', () => ({ loadCollectionKpop: async (id:
 
 import MyPassportPage from '@/app/(site)/me/page';
 import { UxPassport } from '@/components/profile/ux-v1/passport';
+import { YouMoreRows } from '@/components/profile/ux-v1/you-more-rows';
 
 beforeEach(() => { m.collection = null; m.ux = true; m.calls = []; });
 
@@ -48,6 +49,9 @@ describe('kpopquiz.org /me with UX_V1 on', () => {
   it('with the bridges off the element is the one of before: UxPassport with the built props and no footer', async () => {
     const el = await MyPassportPage();
     expect(el.type).toBe(UxPassport);
-    expect(el.props).toEqual({ username: 'fan', mode: 'personal' });
+    // UX-1 T5: kpopquiz.org's You page also gets its More rows (Community, Leaderboard) under the passport; still no footer.
+    const { more, ...rest } = el.props as { more?: unknown };
+    expect(rest).toEqual({ username: 'fan', mode: 'personal' });
+    expect(isValidElement(more) ? more.type : more).toBe(YouMoreRows);
   });
 });

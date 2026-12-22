@@ -60,6 +60,9 @@ export interface BtStrings {
   nextIn: (last: boolean, seconds: number) => string;
   seeResults: string;
   next: string;
+  /** UX-1 T8: the 44 px "Pause" left of Next after an answer, and the line once paused (nothing leaves by itself). */
+  pause: string;
+  paused: (last: boolean) => string;
   speed: (bonus: number) => string;
   /** Live region after each answer. */
   announce: (kind: 'correct' | 'timeout' | 'missed', points: number, song: { title: string; artist: string } | null) => string;
@@ -156,6 +159,8 @@ export const BT_STRINGS_EN: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Results' : 'Next song'} in ${seconds} seconds`,
   seeResults: 'See results',
   next: 'Next',
+  pause: 'Pause',
+  paused: (last) => `Paused. Press ${last ? 'See results' : 'Next'} when you are ready.`,
   speed: (bonus) => `speed +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Correct, plus ${points} points.` : kind === 'timeout' ? 'Time is up.' : 'Missed.';
@@ -200,16 +205,16 @@ export const BT_STRINGS_FR: BtStrings = {
   quit: 'Quitter le blind test',
   progress: (song, total, right) => `Chanson ${song} sur ${total}, ${right} ${right > 1 ? 'bonnes réponses' : 'bonne réponse'}`,
   pts: 'pts',
-  replay: 'Rejouer l’extrait',
+  replay: 'Rejouer l\'extrait',
   mute: 'Couper le son',
 
-  tap: 'Touche pour lancer l’extrait',
+  tap: 'Touche pour lancer l\'extrait',
   secondsLeft: (s) => `${s} ${s > 1 ? 'secondes restantes' : 'seconde restante'}`,
   picking: 'On choisit tes chansons',
   songOf: (song, total) => `Chanson ${song} sur ${total}`,
   listening: 'en écoute',
   tapToPlay: 'touche pour lancer',
-  loadingClip: 'chargement de l’extrait',
+  loadingClip: 'chargement de l\'extrait',
 
   artistRound: 'Manche artiste',
   songRound: 'Manche titre',
@@ -227,6 +232,8 @@ export const BT_STRINGS_FR: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Résultats' : 'Chanson suivante'} dans ${seconds} ${seconds === 1 ? 'seconde' : 'secondes'}`,
   seeResults: 'Voir les résultats',
   next: 'Suivant',
+  pause: 'Pause',
+  paused: (last) => `En pause. Touche ${last ? 'Voir les résultats' : 'Suivant'} quand tu veux.`,
   speed: (bonus) => `vitesse +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Bonne réponse, plus ${points} points.` : kind === 'timeout' ? 'Temps écoulé.' : 'Raté.';
@@ -235,7 +242,7 @@ export const BT_STRINGS_FR: BtStrings = {
 
   runTitle: (playlist) => `blind test ${playlist}`,
   resultHeading: (score, total, title) => `${score}/${total} au ${title}`,
-  scoreLabel: label5(['Oreille parfaite', 'Oreille affûtée', 'Fan solide', 'Tu progresses', 'Continue d’écouter']),
+  scoreLabel: label5(['Oreille parfaite', 'Oreille affûtée', 'Fan solide', 'Tu progresses', 'Continue d\'écouter']),
   points: (formatted) => `${formatted} points`,
   bestCombo: 'Meilleur combo',
   averageAnswer: 'Temps de réponse moyen',
@@ -243,11 +250,11 @@ export const BT_STRINGS_FR: BtStrings = {
   playAgain: 'Rejouer',
   share: 'Partager',
   yourSongs: 'Tes chansons',
-  yourSongsSub: 'Réécoute n’importe quel extrait',
-  clipButton: (playing, title) => `${playing ? 'Arrêter' : 'Écouter'} l’extrait de ${title}`,
+  yourSongsSub: 'Réécoute n\'importe quel extrait',
+  clipButton: (playing, title) => `${playing ? 'Arrêter' : 'Écouter'} l'extrait de ${title}`,
   shareTitle: 'Partage ton blind test',
   shareLine2: (points, combo) => `${points} points · meilleur combo x${combo}`,
-  shareText: (score, total) => `J’ai fait ${score}/${total} au blind test K-pop de kpopquiz.org. Tu fais mieux ?`,
+  shareText: (score, total) => `J'ai fait ${score}/${total} au blind test K-pop de kpopquiz.org. Tu fais mieux ?`,
   challengeNote: 'Tes amis jouent exactement tes chansons · 48 heures',
 
   challengeRow: 'Défie tes amis sur ces mêmes chansons',
@@ -298,6 +305,8 @@ export const BT_STRINGS_ES: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Resultados' : 'Siguiente canción'} en ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`,
   seeResults: 'Ver resultados',
   next: 'Siguiente',
+  pause: 'Pausa',
+  paused: (last) => `En pausa. Pulsa ${last ? 'Ver resultados' : 'Siguiente'} cuando quieras.`,
   speed: (bonus) => `velocidad +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Correcto, más ${points} puntos.` : kind === 'timeout' ? 'Se acabó el tiempo.' : 'Fallaste.';
@@ -369,6 +378,8 @@ export const BT_STRINGS_ID: BtStrings = {
   nextIn: (last, seconds) => `${last ? 'Hasil' : 'Lagu berikutnya'} dalam ${seconds} detik`,
   seeResults: 'Lihat hasil',
   next: 'Lanjut',
+  pause: 'Jeda',
+  paused: (last) => `Dijeda. Tekan ${last ? 'Lihat hasil' : 'Lanjut'} kalau sudah siap.`,
   speed: (bonus) => `kecepatan +${bonus}`,
   announce: (kind, points, song) => {
     const head = kind === 'correct' ? `Benar, tambah ${points} poin.` : kind === 'timeout' ? 'Waktu habis.' : 'Salah.';

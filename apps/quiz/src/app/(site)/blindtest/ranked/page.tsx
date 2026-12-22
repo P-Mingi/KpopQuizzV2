@@ -20,8 +20,8 @@ import type { Metadata } from 'next';
 export async function generateMetadata(): Promise<Metadata> {
   if (!UX_V1) return {};
   return {
-    title: 'Ranked blindtest',
-    description: 'Ranked K-pop blindtest: ten server-drawn songs, the same rules for everyone, a season ladder with tiers from Bronze to Legend.',
+    title: 'Ranked blind test',
+    description: 'Ranked K-pop blind test: ten server-drawn songs, the same rules for everyone, a season ladder with tiers from Bronze to Legend.',
     alternates: { canonical: '/blindtest/ranked' },
     robots: { index: false, follow: true },
   };
@@ -35,7 +35,7 @@ export default function RankedPage(): React.ReactElement {
     <UxPage width="full" padded={false} className="p7-page">
       <RankedControllerLoader>
         <nav className="ux-crumb p7-crumb" aria-label="Breadcrumb">
-          <Link href="/blindtest">Blindtest</Link>
+          <Link href="/blindtest">Blind test</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Ranked</span>
         </nav>

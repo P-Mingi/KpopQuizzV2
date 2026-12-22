@@ -41,7 +41,7 @@ export const SAMPLES = {
     input: {
       tag: 'AWARD WIN',
       headline: 'MIRA wins her first music show trophy',
-      summary: 'Soloist MIRA took first place on a weekly music show with her single “Paper Moon”. It is her first trophy since debut, and she thanked fans in a live chat after the show.',
+      summary: 'Soloist MIRA took first place on a weekly music show with her single "Paper Moon". It is her first trophy since debut, and she thanked fans in a live chat after the show.',
       source: 'Seoul Beat, 6 Dec 2026',
       quizLabel: 'HER QUIZ',
       quizPlays: 'N,NNN',
@@ -64,7 +64,7 @@ export const SAMPLES = {
       titleLead: 'a',
       titleHighlight: 'schedule',
       body: 'Weeks before release day, the agency posts a comeback schedule: one image that lists every teaser drop. Fans save it and start counting down.',
-      exampleTitle: 'Example: LUMINA’s schedule',
+      exampleTitle: 'Example: LUMINA\'s schedule',
       exampleSource: 'Source: official schedule',
       cells: [
         { day: 'D-13', note: 'Schedule', kind: 'beat' }, { day: 'D-12' }, { day: 'D-11' }, { day: 'D-10', note: 'Photos', kind: 'beat' }, { day: 'D-9' }, { day: 'D-8' }, { day: 'D-7', note: 'Track list', kind: 'beat' },

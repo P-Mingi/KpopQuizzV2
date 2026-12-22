@@ -116,7 +116,7 @@ export function SectionSurface(props: Props): React.ReactElement {
       ) : null}
       {!canEdit && !editing && !suggesting && !locked && viewer?.role === 'visitor' ? (
         <p className="mb-2 text-[12px] leading-snug text-tertiary">
-          Suggestions go to the space&rsquo;s curators for review.
+          Suggestions go to the space&apos;s curators for review.
         </p>
       ) : null}
       {locked && !canEdit ? (

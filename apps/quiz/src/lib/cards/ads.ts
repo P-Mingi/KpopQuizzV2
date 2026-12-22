@@ -73,7 +73,14 @@ export const AD_BOX_SIGNED_OUT = `Watch an ad, get ${AD_SHARDS} shards. Sign in 
 export const AD_BOX_NONE = 'No ads left today. More after midnight.';
 /** The toasts (A02): given, the daily cap reached during the ad (nothing given), the claim too soon (nothing given), and the chip on the shards pill for 4 seconds. */
 export const AD_TOAST_GRANTED = `+${AD_SHARDS} shards from the ad.`;
-export const AD_TOAST_CAP = 'No more ads today. Back after midnight, Paris time.';
+/** UX-1 Q19 (prototype B, W7): the cap toast counts down to the reset of the ads (midnight in Paris, the server's day) instead of naming a time zone, so
+ *  it is right in every zone without naming one: "New ads in 5 h 12 min". `ms` is the time left to the reset; at least one minute is said. */
+export function adBackIn(ms: number): string {
+  const m = Math.max(1, Math.ceil(ms / 60000));
+  const h = Math.floor(m / 60), r = m % 60;
+  return `New ads in ${h > 0 ? `${h} h${r > 0 ? ` ${r} min` : ''}` : `${r} min`}`;
+}
+export const adToastCap = (ms: number): string => `No more ads today. ${adBackIn(ms)}.`;
 export const AD_TOAST_SOON = "That ad ended too soon to count. Nothing was given.";
 export const AD_PILL_CHIP = `${AD_SHARDS} from ads`;
 export const AD_PILL_CHIP_MS = 4000;
@@ -91,7 +98,8 @@ export interface AdCopy {
   boxSignedOut: string;
   boxNone: string;
   toastGranted: string;
-  toastCap: string;
+  /** UX-1 Q19: built from the time left to the reset (adBackIn). */
+  toastCap: (msToReset: number) => string;
   /** The big number and unit of the lobby tile, the pill the reward flies into and how much flies. */
   tile: { n: string; unit: string };
   flyTo: 'pill-shards' | 'pill-packs';
@@ -100,11 +108,11 @@ export interface AdCopy {
 export const AD_COPY: Readonly<Record<AdReward, AdCopy>> = {
   shards: {
     title: AD_INTRO_TITLE, body: AD_INTRO_BODY, chip: AD_KEPT_CHIP, boxLine: AD_BOX_LINE, boxSignedOut: AD_BOX_SIGNED_OUT, boxNone: AD_BOX_NONE,
-    toastGranted: AD_TOAST_GRANTED, toastCap: AD_TOAST_CAP, tile: { n: `+${AD_SHARDS}`, unit: 'shards' }, flyTo: 'pill-shards', flyAmount: AD_SHARDS,
+    toastGranted: AD_TOAST_GRANTED, toastCap: adToastCap, tile: { n: `+${AD_SHARDS}`, unit: 'shards' }, flyTo: 'pill-shards', flyAmount: AD_SHARDS,
   },
   pack: {
     title: 'Watch an ad, get 1 pack', body: null, chip: null, boxLine: 'Watch an ad, get 1 pack. You choose to watch.', boxSignedOut: 'Watch an ad, get 1 pack. Sign in to watch.',
-    boxNone: 'No ads left today. More after midnight.', toastGranted: '+1 pack from the ad.', toastCap: 'No more ad packs today. Back after midnight.',
+    boxNone: 'No ads left today. More after midnight.', toastGranted: '+1 pack from the ad.', toastCap: (ms) => `No more ad packs today. ${adBackIn(ms)}.`,
     tile: { n: '+1', unit: 'pack' }, flyTo: 'pill-packs', flyAmount: 1,
   },
 };

@@ -112,7 +112,7 @@ describe('isUsableFact: junk is dropped', () => {
     expect(isUsableFact('Correct me if this is wrong pls😭')).toBe(false);
     expect(isUsableFact('Congrats, you finished the quiz')).toBe(false);
     expect(isUsableFact('Thanks for playing have a nice day or a nice sleep 💤')).toBe(false);
-    expect(isUsableFact('2 more questions and we’re done 😮')).toBe(false);
+    expect(isUsableFact('2 more questions and we\u2019re done 😮')).toBe(false);
     expect(isUsableFact('Can you guess who he had the most beef with That the next question')).toBe(false);
     expect(isUsableFact('tough one, but the options make it easier')).toBe(false);
     expect(isUsableFact('Sorry I know it was only ment to be one per member but how could I not 😅')).toBe(false);

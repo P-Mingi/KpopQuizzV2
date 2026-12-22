@@ -158,3 +158,14 @@ async function savedMark(): Promise<LiveIcon | undefined> {
     return undefined;
   }
 }
+
+/** UX-2: what the Today block needs of the Kpopdle module (the idol card, components/home/ux-v1/today-block.tsx): the game number and its two links.
+ *  The same gates as kpopdleHome (hub switch, route map, dle_day), the same fail-closed reads; null hides the idol card ("0 of 2"). */
+export interface KpopdleToday { gameNo: number; playHref: string; dailyHref: string; clues: number }
+
+export async function kpopdleToday(): Promise<KpopdleToday | null> {
+  if (!kpopdleHomeOpen()) return null;
+  const view = kpopdleHomeView(await readDay(createPublicReadClient(), GAME));
+  if (!view) return null;
+  return { gameNo: view.gameNo, playHref: editorialHref('hub', dleGame(GAME).path), dailyHref: editorialHref('hub', DAILY_PATH), clues: KPOPDLE_CLUES };
+}

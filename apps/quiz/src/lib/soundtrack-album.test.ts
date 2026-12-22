@@ -19,7 +19,7 @@ const SOUNDTRACKS: ReadonlyArray<[string, string]> = [
   ['THE GIRLS (BLACKPINK THE GAME OST)', 'OST'],
   ['Hotel del Luna (Original Television Soundtrack) Pt. 13', 'soundtrack'],
   ['SISYPHUS: THE MYTH (Original Television Soundtracks, Pt. 3)', 'soundtrack'],
-  ["The story of Park’s marriage contract (Original Television Sountrack)", 'soundtrack'],
+  ["The story of Park\u2019s marriage contract (Original Television Sountrack)", 'soundtrack'],
   ['School 2017 (Orignial Television Soundtrack)', 'soundtrack'],
   ['You are my destiny, Pt.6 (Original Sound Track)', 'soundtrack'],
   ['Kiss Sixth Sense, Pt. 1 (Original Soundtrack from the Disney+ Original)', 'soundtrack'],

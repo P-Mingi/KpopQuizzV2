@@ -39,11 +39,10 @@ const P4_LANDMARKS: Record<string, Landmark[]> = {
     { proto: '.sec-h h2', impl: '.ux-sec-h h2', state: 'quiz', box: ['height'] },
     { proto: '.btn-primary', impl: '.p4-act .ux-btn-primary', state: 'quiz', box: ['height'] },
   ],
-  play: [
-    { proto: '.tring', impl: '.p4-tring', state: 'play', box: ['width', 'height'] },
-  ],
+  // UX-1 T10 (prototype A, 2026-12-14): the ring left the v11 76 px slot for 40 px in the game bar; it is checked
+  // against prototype A's .ring.r40 below (RING_T10), no longer against the v11 .tring.
+  play: [],
   answered: [
-    { proto: '.tring', impl: '.p4-tring', state: 'play-answered', box: ['width', 'height'] },
     { proto: '.btn-primary', impl: '.p4-nextrow .ux-btn-primary', state: 'play-answered', box: ['height'] },
   ],
   end: [
@@ -52,6 +51,15 @@ const P4_LANDMARKS: Record<string, Landmark[]> = {
     { proto: '.btn-primary', impl: '.p4-resact .ux-btn-primary', state: 'end-guest', box: ['height'] },
   ],
 };
+
+/** UX-1 T10 (prototype A .ring.r40): the ring is 40 x 40 inside the game bar, before the sound button. */
+async function expectRingT10(page: Page): Promise<void> {
+  const ring = page.locator('.p4-gbar-in .p4-ringw [data-testid="p4-ring"]');
+  await expect(ring).toHaveCount(1);
+  await expect(ring).toHaveCSS('width', '40px');
+  await expect(ring).toHaveCSS('height', '40px');
+  await expect(page.locator('.p4-play-in [data-testid="p4-ring"]')).toHaveCount(0);
+}
 
 interface Q { question: string; options?: unknown[]; correct: number | boolean; clues?: string[] }
 
@@ -268,7 +276,8 @@ for (const theme of THEMES) {
       await expect(page.locator('.p4-crumb a[href="/"]')).toBeVisible();
       await expect(page.locator('.p4-crumb a[href="/bts-quiz"]')).toBeVisible();
       await expect(page.locator('.p4-meta')).toContainText(/\d+ questions/);
-      await expect(page.locator('.p4-meta')).toContainText(/plays/);
+      // UX-1 Q7: the plays (and the average) moved to their own line under the meta row
+      await expect(page.locator('.p4-statl')).toContainText(/plays/);
       await expect(page.locator('.p4-author a.p4-handle')).toHaveAttribute('href', /^\/u\//);
       await expect(page.locator('.p4-timerline')).toContainText(/seconds per question/);
       const rows = await page.locator('.p4-hrow').count();
@@ -314,6 +323,7 @@ for (const theme of THEMES) {
       const w = widthOf(page);
       let cmp = await compareLandmarks(page, w, theme, P4_LANDMARKS.play!);
       expect(cmp.mismatches, 'ring before the answer').toEqual([]);
+      await expectRingT10(page);
 
       const q = qs.get()[0]!;
       const right = correctIndex(q);
@@ -329,6 +339,7 @@ for (const theme of THEMES) {
       await expect(page.getByTestId('ux-live')).toContainText(/Not quite\. The answer is/);
       await expect(page.locator('.p4-segs span').first()).toHaveClass(/is-no/);
 
+      await expectRingT10(page);
       cmp = await compareLandmarks(page, w, theme, P4_LANDMARKS.answered!);
       await info.attach('landmarks-answered.json', { body: JSON.stringify(cmp, null, 1), contentType: 'application/json' });
       expect(cmp.missing).toEqual([]);
@@ -367,9 +378,10 @@ for (const theme of THEMES) {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText(new RegExp(`^${n}/${n} on Ultimate BTS era quiz`));
       await expect(page.locator('.p4-pc-b .p4-s')).toContainText(`${n}/${n}`);
-      await expect(page.locator('.p4-stamp')).toContainText(/PERFECT/);
+      await expect(page.locator('.p4-stamp')).toContainText('Perfect!'); // UX-1 Q10: normal case
       await expect(page.locator('.ux-nav')).toBeVisible();
-      await expect(page.getByTestId('p4-xpline')).toContainText(`Save your ${n}/${n} and start a streak.`);
+      // UX-1 Q1: the guest keeps the score through the "Keep your n/n" card
+      await expect(page.getByTestId('p4-save')).toContainText(`Keep your ${n}/${n}`);
       await expect(page.locator('.ux-stats3 > div')).toHaveCount(3);
       await expect(page.locator('.ux-stats3')).toContainText('100%');
       // a perfect run is above any average: Share is the primary action
@@ -571,6 +583,33 @@ test.describe('P4 interactions', () => {
     expect(calls).toEqual([]);
   });
 
+  test('system back during a run: the same sheet, timer paused; Keep playing; Leave keeps the run (UX-1 Q5)', async ({ page }) => {
+    const calls = await guardWrites(page, env.supabaseUrl);
+    test.skip(!(await openQuiz(page, SLUG.classic)), 'flag off');
+    await start(page);
+    await answerButtons(page).first().click();
+    await page.locator('.p4-nextrow .ux-btn-primary').click();
+    await expect(page.locator('.p4-qq')).toBeVisible();
+    // the back gesture (iOS edge swipe, Android back) is a popstate of the run's own history entry
+    await page.evaluate(() => history.back());
+    const dlg = page.getByRole('alertdialog', { name: 'Leave this quiz?' });
+    await expect(dlg).toContainText('You answered 1 of');
+    await expect(dlg.getByRole('button', { name: 'Keep playing' })).toBeFocused();
+    await expect(page.getByTestId('p4-ring')).toHaveClass(/is-paused/);
+    await expect(page.locator('.p4-ringcap')).toHaveText('Paused');
+    await dlg.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByTestId('p4-ring')).not.toHaveClass(/is-paused/);
+    await page.evaluate(() => history.back());
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click();
+    // Leave goes on where the back was going (the page before the quiz), the run kept on this device
+    await expect(page).not.toHaveURL(new RegExp(`/q/${SLUG.classic}`));
+    await openQuiz(page, SLUG.classic);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ux:continue:v1') ?? '[]') as Array<{ slug: string; answered: number; run: { questionIndex: number } }>);
+    expect(saved[0]).toMatchObject({ slug: SLUG.classic, answered: 1, run: { questionIndex: 1 } });
+    expect(calls).toEqual([]);
+  });
+
   test('share this quiz: sheet, copy, closes with Escape and returns focus', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     const calls = await guardWrites(page, env.supabaseUrl);
@@ -621,7 +660,7 @@ test.describe('P4 interactions', () => {
     await start(page);
     await playRun(page, qs.get, 'wrong');
     await expect(page.locator('.p4-resact .ux-btn-primary')).toHaveText(/Play again/);
-    await expect(page.locator('.p4-stamp')).toContainText(/Keep trying/i);
+    await expect(page.locator('.p4-stamp')).toContainText('화이팅! Good start'); // UX-1 Q10: the tier under 40 %
     // the Discord line stays; Brag is for a good result only (under 70%: none, webhook on or not)
     await expect(page.getByTestId('p4-discord').locator('a.discord-results-line')).toBeVisible();
     await expect(page.getByTestId('p4-discord').locator('.brag-btn')).toHaveCount(0);
@@ -715,7 +754,7 @@ test.describe('P4 interactions', () => {
     await page.keyboard.press('Escape');
     await start(page);
     const n = await playRun(page, qs.get, 'right');
-    await page.getByTestId('p4-xpline').getByRole('button', { name: 'Sign in to save' }).click();
+    await page.getByTestId('p4-save').getByRole('button', { name: 'Save my score' }).click();
     const dlg = page.getByRole('dialog', { name: `Save your ${n}/${n}` });
     await expect(dlg).toBeVisible();
     await expect(dlg.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
@@ -778,12 +817,14 @@ test.describe('P4 interactions', () => {
     await page.route(/\/api\/quiz\/[^/]+\/play$/, (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ play_id: null, percentile: 88, xp_earned: 30, pass_rate: 61, new_xp: 1200, leveled_up: true, new_level: 6, new_level_name: 'Stan' }),
+      body: JSON.stringify({ play_id: null, percentile: 88, plays: 4210, xp_earned: 30, pass_rate: 61, new_xp: 1200, leveled_up: true, new_level: 6, new_level_name: 'Stan' }),
     }));
     test.skip(!(await openQuiz(page, SLUG.classic)), 'flag off');
     await start(page);
     await playRun(page, qs.get, 'right');
-    await expect(page.locator('.p4-pc-b .p4-beat')).toContainText('You beat 88% of players');
+    // KQ-FIX-1 P7 (owner, 2026-12-13): this run answers every question right, and a perfect score says "Perfect score"
+    // instead of a percentile (lib/quiz/beat-line.ts; the percentile path is unit tested in beat-line.test.ts).
+    await expect(page.locator('.p4-pc-b .p4-beat')).toHaveText('Perfect score');
     await expect(page.getByText(/level 6|Lv\.? ?6/i).first()).toBeVisible();
   });
 

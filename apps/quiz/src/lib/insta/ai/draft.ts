@@ -52,7 +52,7 @@ export const SYSTEM_PROMPT = [
   'Plain punctuation only: no em dash, no en dash, no ellipsis, no emoji, no hashtag.',
 ].join(' ');
 
-const QUOTES = /["“”„‟«»‹›「」`]|(^|[\s(])['‘]/u;
+const QUOTES = /["\u201C\u201D„‟«»‹›「」`]|(^|[\s(])['\u2018]/u;
 
 /** Checks a model answer against the input. */
 export function validateDraft(raw: string, input: DraftInput): { ok: true; title: string; summary: string } | { ok: false; reason: DraftFailure; detail?: string } {

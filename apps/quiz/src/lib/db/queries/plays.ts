@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { MIN_SECONDS_PER_QUESTION } from '@/lib/quiz/play-guard';
 
 import { createServerClient, createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
@@ -77,7 +78,7 @@ export interface QuizExtraStats {
 // behaviour, not a regression.
 export const getQuizExtraStats = unstable_cache(
   fetchQuizExtraStats,
-  ['db:plays:getQuizExtraStats:v1'],
+  ['db:plays:getQuizExtraStats:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
 
@@ -100,6 +101,8 @@ async function fetchQuizExtraStats(
       .eq('quiz_id', quizId)
       .eq('score', totalQuestions)
       .not('time_taken_seconds', 'is', null)
+      // KQ-FIX-1 P6: a plausible time only, at least 1 second per question (lib/quiz/play-guard.ts).
+      .gte('time_taken_seconds', totalQuestions * MIN_SECONDS_PER_QUESTION)
       .order('time_taken_seconds', { ascending: true })
       .limit(1)
       .maybeSingle(),

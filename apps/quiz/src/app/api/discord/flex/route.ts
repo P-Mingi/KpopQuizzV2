@@ -91,7 +91,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   let embedTitle: string;
   let embedDesc: string;
   if (kind === 'quiz') {
-    embedTitle = displayName + ' scored ' + (score ?? '?') + '/' + (total ?? '?') + ' on “' + title + '”';
+    embedTitle = displayName + ' scored ' + (score ?? '?') + '/' + (total ?? '?') + ' on "' + title + '"';
     embedDesc = 'Can you beat it?';
   } else if (kind === 'battle') {
     embedTitle = displayName + ' just won a 1v1 battle on ' + title;

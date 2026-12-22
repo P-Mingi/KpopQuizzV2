@@ -429,7 +429,7 @@ describe('the words and the SEO of /otakudle', () => {
     const seo = GAME_SEO.otakudle!;
     // SEO-LAUNCH-1 lane D (owner, 2026-11-23): the title of agent 2 section 4, the same words as the H1.
     expect(seo.title.en).toBe('Otakudle: Guess the Anime Character of the Day');
-    expect(seo.title.fr).toBe('Otakudle : devine le perso d’anime du jour');
+    expect(seo.title.fr).toBe('Otakudle : devine le perso d\'anime du jour');
     for (const l of ['en', 'fr'] as const) {
       expect(`${seo.title[l]} | Bunnyverse`.length, l).toBeLessThanOrEqual(60);
       expect(seo.description[l].length, l).toBeGreaterThanOrEqual(120);
@@ -507,7 +507,7 @@ describe('the screen drawn on the server', () => {
       const w = gameCopy('otakudle', locale);
       const html = renderToStaticMarkup(createElement(DleGame, { locale, game: 'otakudle', gameNo: 4, stats: null, pool: POOL, pictures: {}, quizLinks: {}, kpopName: 'OtakuQuiz' }));
       expect(html.match(/<h1/g)).toHaveLength(1);
-      expect(html).toContain(w.h1);
+      expect(html).toContain(w.h1.replace(/'/g, '&#x27;'));
       expect(html).not.toMatch(/How far are you|Où en es-tu|<fieldset|<legend|type="radio"|hub-dle-seg|hub-dle-progress/);
       // CR-024: "One Otakudle per series" became the two games of One Piece and Dragon Ball, both built: only "Series of the day" is still soon.
       expect(html.match(/hub-dle-stepstate-soon/g)).toHaveLength(1);

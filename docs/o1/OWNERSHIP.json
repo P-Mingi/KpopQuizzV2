@@ -45,13 +45,23 @@
       "C2",
       "C3",
       "RPT",
-      "CARDS"
+      "CARDS",
+      "CMA",
+      "CMB",
+      "CMC",
+      "CMD"
     ],
     "5": [
       "SEO2",
       "BOG1",
       "BOG2",
-      "INSTA"
+      "INSTA",
+      "KQFIX",
+      "UXD",
+      "UXB",
+      "UXA",
+      "UXC",
+      "UXH"
     ]
   },
   "ORCH": [
@@ -563,6 +573,34 @@
       "scripts/o1/parity.sh and scripts/o1/parity/** pass from Q0a to Q0c: Q0c needs Q0a merged (D-033)"
     ]
   ],
+  "CMA": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "docs/pending-migrations/community/**"
+  ],
+  "CMB": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "apps/quiz/scripts/community-load/**"
+  ],
+  "CMC": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**",
+    "apps/quiz/public/robots.txt",
+    "docs/seo/TARGETS.md"
+  ],
+  "CMD": [
+    "apps/quiz/src/**",
+    "apps/quiz/e2e/community/**",
+    "apps/quiz/e2e/fixtures/gifs/**",
+    "docs/community/**"
+  ],
   "SEO2": [
     "apps/quiz/src/**",
     "apps/quiz/e2e/ux-v1/p5.spec.ts",
@@ -588,5 +626,63 @@
     "docs/insta/**",
     "docs/pending-migrations/insta/**",
     "docs/o1/contracts/flags-env.md"
+  ],
+  "KQFIX": [
+    "apps/quiz/src/**",
+    "apps/quiz/scripts/fetch-wma-rosters.mjs",
+    "apps/quiz/e2e/kq-fix/**",
+    "apps/quiz/e2e/ux-v1/p4.spec.ts",
+    "docs/pending-migrations/KQ-FIX-1-*",
+    "docs/seo/TARGETS.md"
+  ],
+  "UXD": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**"
+  ],
+  "UXB": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/e2e/o1/CARDS/**",
+    "apps/quiz/scripts/cards/**"
+  ],
+  "UXA": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/scripts/ux-1/**"
+  ],
+  "UXC": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-1/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "docs/pending-migrations/UX-1-*"
+  ],
+  "UXH": [
+    "apps/quiz/src/**",
+    "apps/quiz/public/**",
+    "apps/quiz/e2e/ux-2/**",
+    "apps/quiz/e2e/ux-v1/**",
+    "apps/quiz/e2e/ux-v12/**",
+    "docs/seo/TARGETS.md",
+    "docs/ux/**",
+    "apps/quiz/scripts/ux-2/**"
   ]
 }

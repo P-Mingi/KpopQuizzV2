@@ -18,6 +18,26 @@ export const WAR_VISIBLE = 10;
 export const PLAYERS_BOARD = 10;
 export const CREATORS_BOARD = 10;
 
+export interface LeaderboardHead {
+  h1: string;
+  intro: string;
+  /** The first tab (the fandom board): its label, its hash, the board's hidden heading and an older hash kept for the links that exist. */
+  tab: string;
+  hash: string;
+  heading: string;
+  /** kpopquiz.org shows the board's heading under the tabs (prototype C .lb-sub); the other sites keep it for screen readers. */
+  headingShown: boolean;
+  alias: string | null;
+}
+
+/** UX-1 glossary (prototype C, owner-accepted SEO deviation): kpopquiz.org says "K-pop fandom leaderboard" and "Fandoms"
+ *  (anchor #fandoms, the old #fandom-war kept on the same board); the other sites keep "Community" and "Fandom war". */
+export function leaderboardHead(kpop: boolean): LeaderboardHead {
+  return kpop
+    ? { h1: 'K-pop fandom leaderboard', intro: 'See who leads: fandoms, players and creators.', tab: 'Fandoms', hash: 'fandoms', heading: 'Fandoms, last 7 days', headingShown: true, alias: 'fandom-war' }
+    : { h1: 'Community', intro: 'Discover fans, creators, and rising stars.', tab: 'Fandom war', hash: 'fandom-war', heading: 'Fandom war, last 7 days', headingShown: false, alias: null };
+}
+
 /** groups.fandom_name defaults to 'fan' when nobody set it (19 groups today, Cortis
  *  among them): that is not a fandom name, so it is treated as unknown. */
 export function realFandomName(name: string | null | undefined): string | null {

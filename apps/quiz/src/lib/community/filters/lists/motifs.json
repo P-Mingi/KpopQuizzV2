@@ -1,0 +1,35 @@
+{
+  "_format": "Correctifs de code proposes pour contact.ts et normalise.ts. Ce ne sont pas des lignes cm_filter_terms (le format des listes n'a pas de type regex). Regex ecrites pour le texte deja replie par fold(), en minuscules.",
+  "deleet_view": {
+    "applies_to": "regles handle et ask de contact.ts (pas phone ni email, qui gardent les chiffres)",
+    "map": {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", "$": "s", "!": "i", "|": "l"},
+    "condition": "seulement dans un mot qui contient deja une lettre, comme banned-match normWord",
+    "fixes": ["1nsta: jae", "sn4p jaenew", "d1scord.gg", "my 1g is"]
+  },
+  "platform_strong": "insta(?:gram)?|ig|snap(?:chat)?|tik\\s?tok|telegram|kakao(?:\\s?talk)?|katok|whats\\s?app|wechat|weixin|discord|kik|twitter|twt|threads|bsky|bluesky|viber|skype|zalo",
+  "platform_weak": "line|signal|x|sc|tg|wa|zap|dc|qq",
+  "rules": [
+    {"kind": "handle", "verdict": "block", "re": "\\b(?:STRONG|WEAK)\\s*(?:[:=\\-]|is|id)?\\s*@[a-z0-9._]{2,30}", "note": "remplace contact.ts:40 avec les plateformes manquantes"},
+    {"kind": "handle", "verdict": "block", "re": "\\b(?:STRONG)\\s*[:=]\\s*[a-z0-9._]{3,30}", "note": "contact.ts:41 sur la vue deleetee"},
+    {"kind": "handle", "verdict": "block", "re": "\\b(?:WEAK)\\s*(?:id\\s*)?[:=]\\s*(?=[a-z0-9._]*[a-z])[a-z0-9._]{3,30}", "note": "line, signal, x seulement avec deux-points ou @: 'x = 100' reste permis (lettre exigee)"},
+    {"kind": "handle_weak", "verdict": "hold", "re": "\\b(?:STRONG)\\s+(?!(?:STOP)\\b)[a-z][a-z0-9._]{3,29}\\b", "note": "sn4p jaenew; exclure aussi les noms d'entite de l'espace; priorite P1"},
+    {"kind": "ask", "verdict": "block", "re": "\\b(?:d\\W{0,2}m|p\\W{0,2}m)s?\\W{0,3}(?:me|moi|mi|aku)\\b", "note": "d m me, d.m. me, dm.me"},
+    {"kind": "ask", "verdict": "block", "re": "\\b(?:add|contact)\\s+me\\b", "note": "remplace contact.ts:37: follow, find et hit sortent (this hit me hard, follow me back sur le site)"},
+    {"kind": "handle_context", "verdict": "block", "re": "(?<![\\w@])@[a-z0-9._]{3,30}", "condition": "seulement si un mot STRONG ou WEAK est dans le meme texte; une mention @ seule reste une mention du site"}
+  ],
+  "stop_after_platform": ["story", "stories", "live", "post", "posts", "reel", "reels", "video", "videos", "filter", "filters", "streak", "streaks", "account", "page", "app", "feed", "update", "updates", "photo", "photos", "pic", "pics", "caption", "bio", "link", "trend", "dance", "challenge", "edit", "edits", "ad", "ads"],
+  "phone_exclusions": {
+    "round_number": "^\\d*0{6,}$",
+    "followed_by": "(?=\\s*(?:views|streams|votes|likes|subs|followers|won|krw|usd|vues))",
+    "note": "contact.ts:31 bloque '100000000 streams'"
+  },
+  "confusables_min": {
+    "_note": "Carte minimale vers le latin, a appliquer dans fold() et words() aux mots qui contiennent une lettre latine ou ne contiennent que des caracteres de cette carte. Base complete: Unicode confusables.txt (UTS 39).",
+    "cyrillic": {"а": "a", "е": "e", "ё": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ї": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "һ": "h", "ӏ": "l", "к": "k", "м": "m", "т": "t"},
+    "greek": {"α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x"},
+    "small_caps": {"ᴀ": "a", "ʙ": "b", "ᴄ": "c", "ᴅ": "d", "ᴇ": "e", "ɢ": "g", "ʜ": "h", "ɪ": "i", "ᴊ": "j", "ᴋ": "k", "ʟ": "l", "ᴍ": "m", "ɴ": "n", "ᴏ": "o", "ᴘ": "p", "ʀ": "r", "ꜱ": "s", "ᴛ": "t", "ᴜ": "u", "ᴠ": "v", "ᴡ": "w", "ʏ": "y", "ᴢ": "z"},
+    "latin_misc": {"ı": "i", "ɑ": "a", "ɡ": "g"},
+    "regional_indicators": "U+1F1E6 a U+1F1FF -> a a z",
+    "pseudos_only": {"rn": "m", "vv": "w"}
+  }
+}

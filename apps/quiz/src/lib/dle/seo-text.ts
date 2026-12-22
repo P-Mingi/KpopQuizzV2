@@ -25,7 +25,7 @@ export function gameIntro(game: DleGameId, locale: DleLocale): string {
   const fr = locale === 'fr';
   if (game === 'kpopdle-idol') {
     return fr
-      ? 'Kpopdle est un jeu kpop quotidien pour deviner une idol K-pop : chaque jour, tu cherches l’idol du jour, la même pour tout le monde, avec des essais illimités. Une case compare un indice à la fois avec la réponse. Reviens le lendemain pour une nouvelle idol.'
+      ? 'Kpopdle est un jeu kpop quotidien pour deviner une idol K-pop : chaque jour, tu cherches l\'idol du jour, la même pour tout le monde, avec des essais illimités. Une case compare un indice à la fois avec la réponse. Reviens le lendemain pour une nouvelle idol.'
       : 'Kpopdle is a daily kpop game and a K-pop idol guessing game: you guess the idol of the day, the same idol for everyone, with unlimited guesses. A Wordle-style game, it answers each guess with cells that compare one clue at a time. Come back the next day for a new idol.';
   }
   if (g.series) {
@@ -35,7 +35,7 @@ export function gameIntro(game: DleGameId, locale: DleLocale): string {
       : `Otakudle ${n} is a ${n} character guessing game: every day you guess the ${n} character of the day, the same character for everyone, with unlimited guesses. Only ${n} characters are in the game, and each guess answers with cells that compare one clue at a time.`;
   }
   return fr
-    ? 'Otakudle est un jeu d’anime quotidien pour deviner un personnage : chaque jour, tu cherches le personnage d’anime du jour, le même pour tout le monde, avec des essais illimités. Le jeu a deux étapes : d’abord l’anime, puis le personnage parmi ceux de cet anime. Chaque essai répond par des cases qui comparent un indice à la fois, et aucun indice ne spoile l’histoire.'
+    ? 'Otakudle est un jeu d\'anime quotidien pour deviner un personnage : chaque jour, tu cherches le personnage d\'anime du jour, le même pour tout le monde, avec des essais illimités. Le jeu a deux étapes : d\'abord l\'anime, puis le personnage parmi ceux de cet anime. Chaque essai répond par des cases qui comparent un indice à la fois, et aucun indice ne spoile l\'histoire.'
     : 'Otakudle is a daily anime game and an anime character guessing game: you guess the anime character of the day, the same character for everyone, with unlimited guesses. The game has two steps: first the anime, then the character among the characters of that anime. Each guess answers with cells that compare one clue at a time, and no clue spoils the story.';
 }
 
@@ -59,14 +59,14 @@ export function gameQuestions(game: DleGameId, locale: DleLocale): readonly DleQ
   const grace = hhmm();
   if (fr) {
     return [
-      { q: `Quand ${label} se réinitialise-t-il ?`, a: `${label} se réinitialise à minuit UTC. ${kpop ? 'Une nouvelle idol s’ouvre' : 'Un nouveau personnage s’ouvre'} à ce moment pour tout le monde, et la page affiche le compte à rebours.` },
-      { q: 'Peut-on jouer les jours passés ?', a: `Non. ${label} n’a pas d’archive : chaque jour a ${kpop ? 'une idol' : 'un personnage'}, et seul ${kpop ? 'celle' : 'celui'} du jour se joue. Une partie commencée avant minuit UTC peut encore se finir jusqu’à ${grace}. À partir de ${grace}, la page montre ${kpop ? 'l’idol' : 'le personnage'} d’hier${kpop ? '' : ', fermé par défaut pour ne rien spoiler'}.` },
-      { q: `Qui fait ${label} ?`, a: `Bunnyverse fait ${label}. C’est un jeu de fans non officiel, sans lien avec ${kpop ? 'les artistes ni leurs agences' : 'les studios ni les éditeurs des séries'}. ${sources}`, link: { text: 'Bunnyverse', href: ABOUT_HREF } },
+      { q: `Quand ${label} se réinitialise-t-il ?`, a: `${label} se réinitialise à minuit UTC. ${kpop ? 'Une nouvelle idol s\'ouvre' : 'Un nouveau personnage s\'ouvre'} à ce moment pour tout le monde, et la page affiche le compte à rebours.` },
+      { q: 'Peut-on jouer les jours passés ?', a: `Non. ${label} n'a pas d'archive : chaque jour a ${kpop ? 'une idol' : 'un personnage'}, et seul ${kpop ? 'celle' : 'celui'} du jour se joue. Une partie commencée avant minuit UTC peut encore se finir jusqu'à ${grace}. À partir de ${grace}, la page montre ${kpop ? 'l\'idol' : 'le personnage'} d'hier${kpop ? '' : ', fermé par défaut pour ne rien spoiler'}.` },
+      { q: `Qui fait ${label} ?`, a: `Bunnyverse fait ${label}. C'est un jeu de fans non officiel, sans lien avec ${kpop ? 'les artistes ni leurs agences' : 'les studios ni les éditeurs des séries'}. ${sources}`, link: { text: 'Bunnyverse', href: ABOUT_HREF } },
     ];
   }
   return [
     { q: `When does ${label} reset?`, a: `${label} resets at midnight UTC. A new ${kpop ? 'idol' : 'character'} opens at that moment for everyone, and the page counts down to it.` },
-    { q: 'Can I play past days?', a: `No. ${label} has no archive: each day has one ${kpop ? 'idol' : 'character'}, and only the ${kpop ? 'idol' : 'character'} of the day can be played. A game you started before midnight UTC can still be finished until ${grace}. From ${grace}, the page shows yesterday’s ${kpop ? 'idol' : 'character'}${kpop ? '' : ', closed by default so it spoils nothing'}.` },
+    { q: 'Can I play past days?', a: `No. ${label} has no archive: each day has one ${kpop ? 'idol' : 'character'}, and only the ${kpop ? 'idol' : 'character'} of the day can be played. A game you started before midnight UTC can still be finished until ${grace}. From ${grace}, the page shows yesterday's ${kpop ? 'idol' : 'character'}${kpop ? '' : ', closed by default so it spoils nothing'}.` },
     { q: `Who makes ${label}?`, a: `Bunnyverse makes ${label}. It is an unofficial fan game, with no tie to ${kpop ? 'the artists or their agencies' : 'the studios or publishers of the series'}. ${sources}`, link: { text: 'Bunnyverse', href: ABOUT_HREF } },
   ];
 }

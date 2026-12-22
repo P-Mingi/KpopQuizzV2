@@ -19,13 +19,13 @@ describe('1 and 2. the quiz of the day and the Kpopdle card side by side, a gap 
     anime.mockReset();
     vi.doMock('next/image', () => ({ default: (p: Record<string, unknown>) => h('img', { src: p.src as string, alt: p.alt as string }) }));
     vi.doMock('@/components/home/activity-ticker', () => ({ ActivityTicker: () => null }));
-    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => h('div', { className: 'p1-cont' }), BlindtestBand: () => null, QotdNote: () => null }));
+    vi.doMock('@/components/home/ux-v1/islands', () => ({ HomeHeader: () => h('header', { className: 'p1-hhead' }), ContinuePlaying: () => h('div', { className: 'p1-cont' }), BlindtestBand: () => null, QotdNote: () => null, HomeStatus: () => null, LocalDate: () => null, TodayCount: () => null, TodayEffects: () => null, GuestLine: () => null, GroupPick: () => null, GroupCorner: () => null }));
     vi.doMock('@/components/home/ux-v1/qotd-row', () => ({ QotdRow: () => h('section', { className: 'p1-qotd' }) }));
-    vi.doMock('@/lib/ux-v1/p1/kpopdle-home', () => ({ loadKpopdleHome: async () => (kd.on ? h('section', { className: 'p1-kd' }) : null) }));
+    vi.doMock('@/lib/ux-v1/p1/kpopdle-home', () => ({ loadKpopdleHome: async () => (kd.on ? h('section', { className: 'p1-kd' }) : null), loadKpopdleToday: async () => (kd.on ? { gameNo: 17, playHref: 'https://bunnyverse.org/kpopdle', dailyHref: 'https://bunnyverse.org/daily', clues: 8 } : null) }));
     vi.doMock('@/lib/ux-v1/p1/anime-daily-home', () => ({ loadAnimeDailyHome: async () => { anime(); return null; } }));
     vi.doMock('@/lib/cards-bridge/home', () => ({ loadCardsHome: async () => h('section', { id: 'kpopcards' }) }));
     vi.doMock('@/lib/ux-v1/p1/home-data', () => ({
-      getHomeQotd: async () => ({ id: 'qotd-1', slug: 'the-quiz', title: 'The quiz' }),
+      getHomeQotd: async () => ({ id: 'qotd-1', slug: 'the-quiz', title: 'The quiz', quizType: 'multiple_choice', difficulty: 'easy', questionCount: 10, averagePct: null, time: null, featuredDate: '2026-11-23', servedDate: '2026-11-23', coverUrl: null, groupSlug: null, groupName: null }),
       getHomeGroups: async () => ({ groups: [], visibleGroups: 0 }),
       getHomeCommunity: async () => ({ rows: [], verse: null }),
       getHomeBand: async () => ({ date: '2026-11-23', fans: 0 }),
@@ -45,19 +45,28 @@ describe('1 and 2. the quiz of the day and the Kpopdle card side by side, a gap 
     return renderToStaticMarkup(await UxHome({ afterHeader: h('div', { className: 'kpop-h2-surprise' }) }));
   };
 
-  it('Surprise me, then one row with the quiz of the day and the Kpopdle card, then the banner in its own gap, then Continue playing', async () => {
+  // UX-2 B (owner, 2026-12-14): on kpopquiz.org the quiz of the day, the song test and Kpopdle are the three games of the Today block, and the
+  // KpopCards banner is a row of its own lower on the page (it was the second row, under the side-by-side pair).
+  it('Surprise me, then the Today block with the quiz of the day and the Kpopdle game, then Continue playing, then the banner under the community (UX-2 G)', async () => {
     const html = await render();
-    expect(html).toContain('<div class="kpop-h2-surprise"></div><div class="p1-today"><section class="p1-qotd"></section><section class="p1-kd"></section></div><div class="p1-cards"><section id="kpopcards"></section></div><div class="p1-cont"></div>');
-    // The OtakuQuiz module is not even asked for when Kpopdle is there.
+    const at = (n: string): number => html.indexOf(n);
+    expect(at('class="kpop-h2-surprise"')).toBeLessThan(at('class="kqh-today"'));
+    expect(html).toContain('data-games="quiz song idol"');
+    expect(html).not.toContain('p1-today');
+    expect(html).not.toContain('class="p1-qotd"');
+    expect(at('class="p1-cont"')).toBeGreaterThan(at('class="kqh-today"'));
+    expect(at('class="kqh-cards"')).toBeGreaterThan(at('class="p1-cont"'));
+    expect(at('class="kqh-cards"')).toBeGreaterThan(at('id="p1-comm-h"'));
+    // The OtakuQuiz module is not even asked for on kpopquiz.org.
     expect(anime).not.toHaveBeenCalled();
   });
 
-  it('without the Kpopdle card the row is the quiz of the day alone, as before', async () => {
+  it('without the Kpopdle game the block holds the quiz of the day and the song test, and the count is of two', async () => {
     kd.on = false;
     const html = await render();
-    expect(html).not.toContain('p1-today');
-    expect(html).toContain('<div class="kpop-h2-surprise"></div><section class="p1-qotd"></section><div class="p1-cards"><section id="kpopcards"></section></div>');
-    expect(anime).toHaveBeenCalledTimes(1);
+    expect(html).toContain('data-games="quiz song"');
+    expect(html).not.toContain('data-g="idol"');
+    expect(anime).not.toHaveBeenCalled();
   });
 
   it('the styles: two equal columns from 761px ("both in the same row side by side"), the 24px gaps; a narrow Kpopdle card stacks its picture', () => {

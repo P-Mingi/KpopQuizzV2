@@ -20,12 +20,24 @@ function Empty({ children }: { children: React.ReactNode }): React.ReactElement 
  *  page is ISR (5 min), so the next regeneration reads again. */
 const UNAVAILABLE = 'This board could not load right now. It refreshes within a few minutes.';
 
-/** Fandom war: podium, rows 4 to 10, rows 11 to 30 in a native fold (crawlable),
+/** Fandom war (kpopquiz.org: Fandoms): podium, rows 4 to 10, rows 11 to 30 in a native fold (crawlable),
  *  the fan's own fandom pinned. */
-export function WarPane({ rows }: { rows: WarRow[] | null }): React.ReactElement {
+export function WarPane({ rows, anchor = 'fandom-war', alias, heading = 'Fandom war, last 7 days', headingShown = false }: {
+  rows: WarRow[] | null;
+  /** The board's id (kpopquiz.org, UX-1 glossary: "fandoms"; the other sites: "fandom-war"). */
+  anchor?: string;
+  /** An older id kept on the same board for the links that exist (kpopquiz.org: "fandom-war"). */
+  alias?: string;
+  /** The board's hidden heading (kpopquiz.org: "Fandoms, last 7 days"). */
+  heading?: string;
+  /** Show the heading under the tabs (kpopquiz.org, prototype C .lb-sub); otherwise it is for screen readers only. */
+  headingShown?: boolean;
+}): React.ReactElement {
+  const old = alias ? <span id={alias} aria-hidden="true" /> : null;
   if (rows === null) {
     return (
-      <div id="fandom-war" className="p9-board" data-state="unavailable">
+      <div id={anchor} className="p9-board" data-state="unavailable">
+        {old}
         <Empty>{UNAVAILABLE}</Empty>
         <WarPin />
       </div>
@@ -33,7 +45,8 @@ export function WarPane({ rows }: { rows: WarRow[] | null }): React.ReactElement
   }
   if (rows.length < MIN_BOARD) {
     return (
-      <div id="fandom-war" className="p9-board">
+      <div id={anchor} className="p9-board">
+        {old}
         <Empty>No fandom has points this week yet. Every quiz played for a group adds a point to its fandom.</Empty>
         <WarPin />
       </div>
@@ -43,8 +56,9 @@ export function WarPane({ rows }: { rows: WarRow[] | null }): React.ReactElement
   const listed = rows.slice(podium.length, WAR_VISIBLE);
   const more = rows.slice(WAR_VISIBLE);
   return (
-    <div id="fandom-war" className="p9-board">
-      <h2 className="ux-sr">Fandom war, last 7 days</h2>
+    <div id={anchor} className="p9-board">
+      {old}
+      <h2 className={headingShown ? 'p9-lbsub' : 'ux-sr'}>{heading}</h2>
       <Podium items={warPodiumItems(podium)} label="Top 3 fandoms" />
       <BoardRows items={warRowItems(listed)} top label={`Fandoms ${listed[0]?.rank ?? 1} to ${listed[listed.length - 1]?.rank ?? 1}`} />
       {more.length ? (

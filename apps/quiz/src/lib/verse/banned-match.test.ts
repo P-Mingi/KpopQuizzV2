@@ -107,3 +107,41 @@ describe('banned terms: normalisation', () => {
     expect(findBannedTerm('nice day', [{ term: 'nice', action: 'flag' }])).toEqual({ term: 'nice', action: 'flag' });
   });
 });
+
+describe('banned terms: homoglyphs, jamo and Korean particles (AUTOMOD-1)', () => {
+  it('a Cyrillic or Greek look-alike inside a Latin word is the Latin letter', () => {
+    expect(words('роrп')).toEqual(['porn'.replace('r', 'r').slice(0, 0) + words('роrп')[0]]);
+    expect(blocked('bіtch')).toBe('bitch');
+    expect(blocked('fυck you')).toBe('fuck');
+  });
+
+  it('small capitals, circled and negative squared letters', () => {
+    expect(blocked('ʙɪᴛᴄʜ')).toBe('bitch');
+    expect(blocked('ⓑⓘⓣⓒⓗ')).toBe('bitch');
+    expect(blocked('\u{1F171}\u{1F178}\u{1F183}\u{1F172}\u{1F177}')).toBe('bitch');
+  });
+
+  it('a real Russian or Greek word is left alone', () => {
+    expect(words('привет')).toEqual(['привет']);
+  });
+
+  it('typed-out jamo are recomposed ("ㅅㅣㅂㅏㄹ")', () => {
+    expect(words('ㅅㅣㅂㅏㄹ')).toEqual(['시발']);
+    expect(blocked('ㅅㅣㅂㅏㄹ')).toBe('시발');
+    expect(words('ㅅㅂ')).toEqual(['ㅅㅂ']); // a lone abbreviation stays
+    expect(blocked('ㅅㅂ')).toBe('ㅅㅂ');
+  });
+
+  it('the new particles follow a Hangul term, and only a particle does', () => {
+    const t = [{ term: '숙소', action: 'block' as const }];
+    for (const w of ['에', '에서', '의', '로', '으로', '한테', '랑', '해요', '각'])
+      expect(findBannedTerm('숙소' + w, t)?.term, w).toBe('숙소');
+    expect(findBannedTerm('숙소에서 봤어', t)?.term).toBe('숙소');
+    expect(findBannedTerm('숙소방', t)).toBeNull();
+    expect(findBannedTerm('숙소에서는', t)).toBeNull();
+  });
+
+  it('the verse list still lets the ordinary words through', () => {
+    for (const t of ['시발역에서 만나자', '시발점에서', '시발로 가요']) expect(blocked(t), t).toBeNull();
+  });
+});

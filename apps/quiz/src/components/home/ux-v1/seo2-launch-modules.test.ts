@@ -95,9 +95,13 @@ describe('T-04: every /q/ link of the BTS hub lists and the fan rows is without 
 describe('T-02: the home starts the Kpopdle module with the health reads', () => {
   it('loadKpopdleHome is started before the Promise.all of the health reads and awaited after settleRender', () => {
     const home = src('./ux-home.tsx');
-    const start = home.indexOf('const kpopdlePromise = loadKpopdleHome()');
+    const start = home.indexOf('const kpopdlePromise = IS_KPOP ? Promise.resolve(null) : loadKpopdleHome()');
+    const idolStart = home.indexOf('const idolPromise = IS_KPOP ? loadKpopdleToday()');
     expect(start).toBeGreaterThan(-1);
+    expect(idolStart).toBeGreaterThan(-1);
     expect(start).toBeLessThan(home.indexOf("health.read('qotd'"));
+    expect(idolStart).toBeLessThan(home.indexOf("health.read('qotd'"));
+    expect(home.indexOf('await idolPromise')).toBeGreaterThan(home.indexOf('await settleRender(health)'));
     expect(home.indexOf('await kpopdlePromise')).toBeGreaterThan(home.indexOf('await settleRender(health)'));
     expect(home).not.toContain('await loadKpopdleHome()');
   });

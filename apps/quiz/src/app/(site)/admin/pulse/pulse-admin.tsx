@@ -148,7 +148,7 @@ export function PulseAdmin({ citations, reports, currentMonth }: Props): React.R
             <input className="aiv-input" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required />
           </label>
           <label className="aiv-label">
-            Claim (the sentence shown, e.g. &ldquo;According to soridata, ...&rdquo;)
+            Claim (the sentence shown, e.g. &quot;According to soridata, ...&quot;)
             <textarea className="aiv-textarea" rows={2} value={form.claim} onChange={(e) => setForm({ ...form, claim: e.target.value })} required />
           </label>
           <label className="aiv-checkbox-label aiv-label">

@@ -78,7 +78,7 @@ function input(mode: 'personal' | 'public'): PassportInput {
     averagePct: 71,
     history: [
       { kind: 'quiz', title: 'Ultimate BTS era quiz', href: '/q/ultimate-bts-era-quiz', groupSlug: 'bts', score: 2, total: 8, at: '2026-09-25T14:00:00Z' },
-      { kind: 'blindtest', title: 'Blindtest', href: null, groupSlug: null, score: 8, total: 10, at: '2026-09-24T18:00:00Z' },
+      { kind: 'blindtest', title: 'Blind test', href: null, groupSlug: null, score: 8, total: 10, at: '2026-09-24T18:00:00Z' },
       { kind: 'quiz', title: 'Stray Kids basics', href: '/q/stray-kids-basics', groupSlug: 'stray-kids', score: 10, total: 10, at: '2026-09-23T12:00:00Z' },
       { kind: 'quiz', title: 'TWICE eras', href: '/q/twice-eras', groupSlug: 'twice', score: 5, total: 10, at: '2026-09-20T12:00:00Z' },
     ],

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { hubTopSlug } from '@/lib/quiz/mini-quiz';
 import Link from 'next/link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
@@ -29,6 +30,8 @@ import { themeCounts, topicList } from '@/lib/hubs/theme-view';
 import { monthYear, pooledScore, rankByMeasuredScore } from '@/lib/hubs/hub-scores';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { loadCardsGroup } from '@/lib/cards-bridge/group';
+import { playRowFormats } from '@/lib/groups/play-formats';
+import { groupCardsDoor } from '@/lib/groups/play-formats-server';
 import { loadAlbumBlock } from '@/lib/affiliate/album-loader';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
 import { joinSiteUrl } from '@/lib/site/base-path';
@@ -37,6 +40,7 @@ import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo
 import { cardAnchorOf, cardAnchorTitle } from '@/lib/seo/card-title';
 import { gamesSectionProps } from '@/lib/seo/games-lead';
 import { activeHubEvents } from '@/lib/seo/hub-events';
+import { groupNameWithFormer } from '@/lib/groups/renamed';
 import { buildHubIntro, introLinksWhichMember } from '@/lib/seo/hub-intro';
 import { SONGS_SECTION_ID, songsSection } from '@/lib/seo/hub-songs';
 import { musicGroupEntity } from '@/lib/seo/wikidata';
@@ -48,6 +52,7 @@ import { generationShort, groupGeneration } from '@/lib/generations/generations'
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
 import { getGroupCommentsWithTeam, getGroupsIndex, getHubQuizzes, getPlayableSongs } from '@/lib/ux-v1/p3/data';
+import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { mergeHubFaqs } from '@/lib/ux-v1/p3/faq';
 import { READ_FAILED, failClosed, failedReads, read, readAll } from '@/lib/ux-v1/p3/reads';
 import { verseSpaceOpen } from '@/lib/ux-v1/p3/verse';
@@ -69,9 +74,14 @@ import { jsonLdScript } from '@/lib/verse/jsonld';
 import { GenerationAnswer } from '../generation-answer';
 import { GroupAvatar } from './group-avatar';
 import { HubGrowth } from './hub-growth';
+import { CommunityHubBlocks } from '@/components/community/cm/entry/hub-blocks';
+import { communityOn } from '@/lib/community/flags';
+import { SITE_ID } from '@/lib/site/registry';
+
 import { HubPlusFacts, HubPlusTop } from './hub-plus';
 import { HubNotifyLoader, HubQuizzesLoader } from './loader';
 import { MemberTiles } from './member-tiles';
+import { PlayRow } from './play-row';
 import { ThemeTopics } from './theme-topics';
 
 import type { Group } from '@/lib/db/types';
@@ -125,7 +135,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5), '[group-hub v11] getNewestByGroup'),
     relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs), '[group-hub v11] getRelatedQuizzes'),
     triviaAvailable: () => read(slots ? Promise.resolve(slots.triviaAvailable) : hasTriviaPage(g.id, g.slug), '[group-hub v11] hasTriviaPage'),
-    nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id), '[group-hub v11] getGroupNameAllGame'),
+    nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id, g.slug), '[group-hub v11] getGroupNameAllGame'),
     blindtest: () => read(slots ? Promise.resolve({ qualifies: false, songs: 0 }) : getGroupBlindtestInfo(g.id), '[group-hub v11] getGroupBlindtestInfo'),
     warRank: () => read(slots ? Promise.resolve(null) : getGroupWarRank(g.slug), '[group-hub v11] getGroupWarRank'),
     fanKnowledge: () => read(getGroupFanKnowledge(g.id, g.slug), '[group-hub v11] getGroupFanKnowledge'),
@@ -205,7 +215,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const hubIntro = slots || cat || plus || g.seo_intro || got.quizzes === READ_FAILED
     ? null
     : buildHubIntro({
-      slug: g.slug, name: g.name, quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
+      slug: g.slug, name: g.name, actName: groupNameWithFormer(g.slug, g.name), quizzes, blindtest: songs > 0 || blindtest.qualifies, sourcedTrivia: triviaAvailable && getSourcedTrivia(g.slug) !== null,
       whichMember: ok(got.wmaSlugs, []).includes(g.slug) ? whichMemberPath(g.slug) : null, asOfMonth: monthYear(asOf),
     });
   const intro = slots
@@ -227,7 +237,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const events = slots || cat ? [] : activeHubEvents(g.slug, new Date());
   const hasQuizzes = published > 0;
   const isEmptyGroup = !hasQuizzes;
-  const mostPlayedSlug = initialQuizzes[0]?.slug ?? quizzes[0]?.slug ?? null;
+  // KQ-FIX-1 P4: the top quiz is the most played one of 7 or more questions, else the most played one (lib/quiz/mini-quiz.ts).
+  const mostPlayedSlug = hubTopSlug(initialQuizzes) ?? quizzes[0]?.slug ?? null;
   const topSlug = plus ? flagshipSlug(plus, new Set(quizzes.map((q) => q.slug)), mostPlayedSlug) : mostPlayedSlug;
   const photo = groupPhotoUrl(g.slug);
   const fandom = realFandomName(g.fandom_name);
@@ -292,6 +303,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const masteredNoun = fandom ? `${fandom}s` : 'fans';
   const showBlindtest = slots ? Boolean(slots.blindtest) : songs > 0 || blindtest.qualifies;
 
+  // UX-1 Q9 (prototype C, "Play BTS"): a row of tiles right after the answer block, one per format the group has (lib/groups/play-formats.ts),
+  // built from the reads of the "Ways to play" section (getHubGrowth, read here once and handed to HubGrowth) and of the Cards block. Its
+  // blind test tile replaces the ghost "Blindtest" button. A kpop group hub with quizzes under V12 only (the prototype's case): the category
+  // hub, an empty hub, a site that passes slots and the v11-only page keep the hero they had, node for node.
+  const growth = isUxV12() && !slots && !category && hasQuizzes ? await getHubGrowth(g, published, songs) : null;
+  const playTiles = growth ? playRowFormats({
+    slug: g.slug, name: g.name, quizzes: published, blindtest: showBlindtest, songs,
+    nameAll: growth.ways.nameAll ? { href: growth.ways.nameAll.href, members: growth.ways.nameAll.members } : null,
+    whichMember: growth.ways.whichMember ? { href: growth.ways.whichMember.href } : null,
+    cards: cardsCard ? await groupCardsDoor(g.slug, true) : null,
+  }) : [];
+  const playRow = playTiles.length > 0 ? <PlayRow name={g.name} formats={playTiles} /> : null;
+
   // C2-006 / C2-007: the group's Verse space is a working door only when it is
   // open (lib/ux-v1/p3/verse.ts). A parked space answers 404, so the hub neither
   // links it nor sends fans to the community editor, which only offers threads
@@ -343,7 +367,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const quizzesBlock = isUxV12() ? (
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
-    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp}>
+    <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp} {...(growth ? { data: growth } : {})}>
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
@@ -426,6 +450,10 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     </section>
   ) : null;
 
+  const lead = introSources.length > 0 ? (
+    <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
+  ) : <p className="p3-lead">{intro}</p>;
+
   return (
     <UxPage width="wide" className="p3 p3-hub">
       {/* SEO-2 S4: the BreadcrumbList is the visible trail below (Groups / <Group>; Quizzes / General K-pop on the category hub; the series list on an anime hub), with the same labels. */}
@@ -473,9 +501,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               {slots?.h1 ? <span className="p3-h1-tail">{slots.h1.tail}</span> : <span className="p3-h1-tail">Test How Well You Know {knowSubject(g.slug, g.name)}</span>}
             </h1>
           )}
-          {introSources.length > 0 ? (
-            <p className="p3-lead">{introNode}{' '}<SourceLinks sources={introSources} /></p>
-          ) : <p className="p3-lead">{intro}</p>}
+          {playRow ? <>{lead}{playRow}</> : lead}
           <div className="p3-actions" id="ghub-play">
             {isEmptyGroup ? (
               <>
@@ -485,7 +511,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
             ) : (
               <>
                 {topSlug ? <UxButton href={`/q/${topSlug}`} size="lg" icon="play">{plus ? plus.startLabel : slots?.startLabel ?? 'Play the top quiz'}</UxButton> : null}
-                {showBlindtest ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blindtest</UxButton> : null}
+                {showBlindtest && !playRow ? <UxButton href={slots?.blindtest?.href ?? `/blindtest/group-${g.slug}`} variant={topSlug ? 'ghost' : 'primary'} size="lg" icon="music">Blind test</UxButton> : null}
               </>
             )}
           </div>
@@ -561,7 +587,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         href={`/q/${c.quizSlug}`}
                         prefetch={false}
                         lead={<UxAvatar name={c.author?.username ?? 'K'} src={c.author?.avatarUrl ?? null} size={40} team={c.author?.team} />}
-                        title={`“${commentLine(c.text)}”`}
+                        title={`"${commentLine(c.text)}"`}
                         sub={(
                           <>
                             {c.author ? <PersonName name={c.author.username} accent={c.author.accent} font={c.author.font} showBias={false} isTeam={c.author.team} /> : 'Someone'}
@@ -605,7 +631,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
             {warRank ? (
               <p className="p3-note p3-war">
-                {fandom ?? g.name} is <b>#{warRank.rank}</b> in this week&apos;s fandom war. <UxLink href="/leaderboard#fandom-war">See the war</UxLink>
+                {fandom ?? g.name} is <b>#{warRank.rank}</b> on this week&apos;s fandom leaderboard. <UxLink href="/leaderboard#fandoms">See the full board</UxLink>
               </p>
             ) : null}
 
@@ -631,16 +657,20 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
               </section>
             ) : null}
 
-            {articles.length > 0 ? (
-              <section className="p3-side-sec" aria-labelledby="p3-read-h">
-                <SectionHeader id="p3-read-h" title={`Read more about ${g.name}`} />
-                <div className="ux-rows">
-                  {articles.map((a) => (
-                    <UxRow key={a.slug} href={`/articles/${a.slug}`} lead={<span className="p3-rowico"><Icon name="book" /></span>} title={a.label} />
-                  ))}
-                </div>
-              </section>
-            ) : null}
+            {/* COMMUNITY-1 (board S35, plan 3.3 and 10): the Fan space card and "From the fans" go before "Read more", only with NET_COMMUNITY on. The slot holds the same single child as today with the flag off (parity trees of o1-kpop-tree). */}
+            {(() => {
+              const readMore = articles.length > 0 ? (
+                <section className="p3-side-sec" aria-labelledby="p3-read-h">
+                  <SectionHeader id="p3-read-h" title={`Read more about ${g.name}`} />
+                  <div className="ux-rows">
+                    {articles.map((a) => (
+                      <UxRow key={a.slug} href={`/articles/${a.slug}`} lead={<span className="p3-rowico"><Icon name="book" /></span>} title={a.label} />
+                    ))}
+                  </div>
+                </section>
+                ) : null;
+              return communityOn() ? <><CommunityHubBlocks site={SITE_ID} groupSlug={g.slug} groupName={g.name} />{readMore}</> : readMore;
+            })()}
 
             {showMastered || showAccuracy || showFans ? (
               <section className="p3-side-sec" aria-labelledby="p3-fk-h">

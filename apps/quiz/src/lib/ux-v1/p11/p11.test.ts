@@ -256,7 +256,9 @@ describe('search model', () => {
     expect(quizzesLabel(1)).toBe('1 quiz');
     expect(quizzesLabel(0)).toBe('No quiz yet');
     expect(playsLabel(3)).toBe('New');
-    expect(playsLabel(2400)).toBe('2.4k plays');
+    // UX-1 W14: the exact number under 10,000, "k" only from 10,000.
+    expect(playsLabel(2400)).toBe('2,400 plays');
+    expect(playsLabel(12_400)).toBe('12.4k plays');
   });
   it('a song opens its group playlist only when the playlist exists', () => {
     const playable = new Set(['bts']);

@@ -16,9 +16,9 @@ vi.mock('@/lib/site/registry', async (original) => {
 describe('the H1 of the daily games', () => {
   it('opens with the brand of the title, in both languages', () => {
     expect(gameCopy('kpopdle-idol', 'en').h1).toBe('Kpopdle: guess the K-pop idol of the day');
-    expect(gameCopy('kpopdle-idol', 'fr').h1).toBe('Kpopdle : devine l’idol K-pop du jour');
+    expect(gameCopy('kpopdle-idol', 'fr').h1).toBe('Kpopdle : devine l\'idol K-pop du jour');
     expect(gameCopy('otakudle', 'en').h1).toBe('Otakudle: guess the anime character of the day');
-    expect(gameCopy('otakudle', 'fr').h1).toBe('Otakudle : devine le personnage d’anime du jour');
+    expect(gameCopy('otakudle', 'fr').h1).toBe('Otakudle : devine le personnage d\'anime du jour');
     for (const game of ['kpopdle-idol', 'otakudle'] as const) for (const l of ['en', 'fr'] as const) {
       const brand = GAME_SEO[game]!.title[l].split(/\s*:/)[0]!;
       expect(gameCopy(game, l).h1.startsWith(`${brand}`), `${game} ${l}`).toBe(true);

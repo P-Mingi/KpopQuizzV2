@@ -22,10 +22,10 @@ export function VerseFooter(): React.ReactElement {
           <div style={{ maxWidth: 380 }}>
             <OrbitLockup height={22} color="var(--text-primary)" />
             <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.65, color: 'var(--text-secondary)' }}>
-              Fans build their fandom&rsquo;s home here. Sourced, fan-run, and yours to shape.
+              Fans build their fandom&apos;s home here. Sourced, fan-run, and yours to shape.
             </p>
             <Link href="/verse" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, fontSize: 13, fontWeight: 700, color: 'var(--verse-brand-text)', textDecoration: 'none' }}>
-              Run your fandom&rsquo;s home
+              Run your fandom&apos;s home
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </Link>
           </div>

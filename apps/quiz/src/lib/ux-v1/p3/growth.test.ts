@@ -91,10 +91,10 @@ describe('G8 hub growth: fans create', () => {
     const none = firstSignals({ name: 'RIIZE', songs: 0, btPlays: null });
     expect(none.map((s) => s.icon)).toEqual(['star', 'bell']);
     const songs = firstSignals({ name: 'RIIZE', songs: 18, btPlays: MIN_BT_PLAYS - 1 });
-    expect(songs[0]!.text).toBe('18 RIIZE songs are already in the blindtest, so fans are here.');
+    expect(songs[0]!.text).toBe('18 RIIZE songs are already in the blind test, so fans are here.');
     expect(songs).toHaveLength(3);
     const all = firstSignals({ name: 'RIIZE', songs: 18, btPlays: 1240 });
-    expect(all[1]!.text).toBe('Fans played the RIIZE blindtest 1,240 times.');
+    expect(all[1]!.text).toBe('Fans played the RIIZE blind test 1,240 times.');
     expect(all).toHaveLength(4);
   });
 

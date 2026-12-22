@@ -223,7 +223,7 @@ export function SearchResults({ query, onNavigate }: SearchResultsProps): React.
       ) : null}
       {shown.songs.length ? (
         <>
-          <div className="ux-sov-l" id={`${uid}-s`}>Songs in the blindtest</div>
+          <div className="ux-sov-l" id={`${uid}-s`}>Songs in the blind test</div>
           <ul aria-labelledby={`${uid}-s`}>
             {shown.songs.map((s, k) => (
               <li key={`${s.title}|${s.sub}|${k}`}>

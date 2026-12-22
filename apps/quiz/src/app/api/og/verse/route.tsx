@@ -27,7 +27,7 @@ export function GET(): Response {
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: 82, fontWeight: 800, color: INK, lineHeight: 1.02, letterSpacing: -2.5 }}>Fans build their</div>
           <div style={{ display: 'flex', fontSize: 82, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2.5 }}>
-            <span style={{ color: INK }}>fandom&rsquo;s&nbsp;</span><span style={{ color: VIOLET }}>home</span><span style={{ color: INK }}>&nbsp;here</span>
+            <span style={{ color: INK }}>fandom&apos;s&nbsp;</span><span style={{ color: VIOLET }}>home</span><span style={{ color: INK }}>&nbsp;here</span>
           </div>
         </div>
 
