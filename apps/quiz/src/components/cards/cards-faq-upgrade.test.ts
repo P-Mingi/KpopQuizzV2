@@ -24,7 +24,10 @@ describe('every flag off: today\'s Help questions', () => {
     expect(faqFor(UPGRADE_FLAGS_OFF).map((f) => f.q)).toEqual(FAQ.map((f) => f.q));
     const t = html(UPGRADE_FLAGS_OFF);
     expect(t).not.toMatch(/My group|welcome week|Play while you wait|invite link/);
-    expect(t).toContain('Extra copies become shards when you recycle them');
+    // UX-1 GLOSS (prototype B, W6): one noun, duplicates
+    expect(t).toContain('Duplicates become shards when you recycle them');
+    expect(t).not.toMatch(/[Ee]xtra cop|Bunnyverse account|demo pack/);
+    expect(t).toContain("Not to try it: anyone can open one free pack. To keep cards and get a pack every 10 minutes, sign in. It's the same free account on KpopQuiz and KpopCards: Google, Discord or an email link. KpopCards is for players aged 15 and up.");
     expect(helpData(UPGRADE_FLAGS_OFF).faq).toHaveLength(8);
     expect(JSON.stringify(helpData(UPGRADE_FLAGS_OFF))).not.toMatch(/My group|welcome week|Play while you wait|invite link/);
   });
@@ -61,14 +64,15 @@ describe('a flag adds its lines, and only its own', () => {
     expect(faqFor({ ...UPGRADE_FLAGS_OFF, rhythm: true })).toHaveLength(14);
     expect(helpData({ ...UPGRADE_FLAGS_OFF, rhythm: true }).faq.map((f) => f.q)).toEqual(expect.arrayContaining(['What is My group?', 'What is the welcome week?', 'What is Play while you wait?']));
   });
-  it('autoShards: copies turn into shards at once, and the one-time conversion is told', () => {
+  it('autoShards: duplicates turn into shards at once, and the one-time conversion is told (UX-1 GLOSS2: one noun)', () => {
     const t = html({ ...UPGRADE_FLAGS_OFF, v7Opening: true, autoShards: true });
-    expect(t).toContain('turns into shards when you open it');
-    expect(t).not.toContain('Extra copies become shards when you recycle them');
+    expect(t).toContain('Duplicates become shards when you open them');
+    expect(t).not.toContain('Duplicates become shards when you recycle them');
+    expect(t).toContain('What happens to my duplicates?');
     expect(t).toContain(`Standard ${COPY_SHARDS.C}, Stage ${COPY_SHARDS.U}, Holo ${COPY_SHARDS.R}, Era ${COPY_SHARDS.SR}, Gold ${COPY_SHARDS.UR}, Full Art ${COPY_SHARDS.L}`);
     expect(t).toContain('can be converted once');
-    expect(t).toContain('A locked card keeps its copies');
-    expect(helpData({ ...UPGRADE_FLAGS_OFF, autoShards: true }).faq.find((f) => f.q === 'What happens to my extra copies?')?.a).toContain('converted once');
+    expect(t).toContain('A locked card keeps its duplicates');
+    expect(helpData({ ...UPGRADE_FLAGS_OFF, autoShards: true }).faq.find((f) => f.q === 'What happens to my duplicates?')?.a).toContain('converted once');
   });
   it('invites: the link replaces the one-time code in the Help data, with its numbers from INVITE', () => {
     const t = html({ ...UPGRADE_FLAGS_OFF, invites: true });

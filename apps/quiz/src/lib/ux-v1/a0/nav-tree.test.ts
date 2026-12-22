@@ -1,4 +1,5 @@
 // Owner request 2026-11-25 (kpopquiz.org): Groups under Quizzes, Leaderboard under Community. The tree keeps every URL; the other sites keep the flat bar.
+// UX-1 T5 (prototype C, finding IA2): Groups left the Quizzes menu and is a top-level item again; Leaderboard stays under Community.
 import { describe, expect, it } from 'vitest';
 
 import { REGISTRY } from '@/lib/site/registry';
@@ -6,10 +7,11 @@ import { REGISTRY } from '@/lib/site/registry';
 import { NAV_ITEMS, activeNav, navItemsFor, navTreeFor } from './nav';
 
 describe('navTreeFor', () => {
-  it('kpop: Quizzes holds Groups, Community holds Leaderboard, every URL unchanged', () => {
+  it('kpop: Groups is a top-level item (UX-1 T5), Community holds Leaderboard, every URL unchanged', () => {
     const tree = navTreeFor(REGISTRY.kpop);
-    expect(tree.map((n) => n.key)).toEqual(['home', 'quizzes', 'blindtest', 'community']);
-    expect(tree.find((n) => n.key === 'quizzes')!.children.map((c) => [c.key, c.href])).toEqual([['groups', '/groups']]);
+    expect(tree.map((n) => n.key)).toEqual(['home', 'quizzes', 'groups', 'blindtest', 'community']);
+    expect(tree.find((n) => n.key === 'quizzes')!.children).toEqual([]);
+    expect(tree.find((n) => n.key === 'groups')!.href).toBe('/groups');
     expect(tree.find((n) => n.key === 'community')!.children.map((c) => [c.key, c.href])).toEqual([['leaderboard', '/leaderboard']]);
     const hrefs = tree.flatMap((n) => [n.href, ...n.children.map((c) => c.href)]).sort();
     expect(hrefs).toEqual(NAV_ITEMS.map((i) => i.href).sort());

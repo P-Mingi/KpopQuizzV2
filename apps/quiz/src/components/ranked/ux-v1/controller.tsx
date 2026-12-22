@@ -9,6 +9,7 @@ import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useAnnounce, useUxToast } from '@/components/ux-v1/toast';
 import { useShellMode } from '@/components/ux-v1/use-shell-mode';
 import { UxButton } from '@/components/ux-v1/button';
+import { useBlindtestRun } from '@/components/blindtest/ux-v1/use-run';
 import { ALL_PICK } from '@/lib/ux-v1/p6/playlists';
 
 import { RankedApiError, rankedApi } from './api';
@@ -46,6 +47,9 @@ export interface RankedApi {
   starting: boolean;
   signIn: () => void;
   retry: () => void;
+  /** UX-1 T8 (owner): "Play without a timer (practice, not ranked)": a free run of 10 songs from all K-pop, no clip
+   *  timer, nothing sent to the ranked engine (inside the tap: unlocks audio). Absent: no link. */
+  practice?: () => void;
 }
 
 export const RankedCtx = createContext<RankedApi | null>(null);
@@ -114,7 +118,15 @@ export function RankedController({ children }: { children: React.ReactNode }): R
   const onClosedEarly = useCallback((message: string) => { toast(message); }, [toast]);
 
   const run: RankedRunApi = useRankedRun({ announce, onClosedEarly, onRecorded: refresh, onRefused });
-  const inGame = IN_GAME.has(run.phase);
+  // UX-1 T8 (owner): the practice run, the blindtest's own free run (it saves nothing, exactly like a free run)
+  const drill = useBlindtestRun({ announce });
+  const practice = useCallback(() => {
+    if (IN_GAME.has(run.phase)) return;
+    drill.setUntimed(true);
+    void drill.startFree(ALL_PICK, 10);
+  }, [drill, run.phase]);
+  const inPractice = IN_GAME.has(drill.phase);
+  const inGame = IN_GAME.has(run.phase) || inPractice;
   useShellMode(inGame ? 'focus' : null);
 
   const [starting, setStarting] = useState(false);
@@ -137,6 +149,11 @@ export function RankedController({ children }: { children: React.ReactNode }): R
     if (lastPhase.current !== run.phase && (run.phase === 'results' || run.phase === 'idle')) window.scrollTo({ top: 0 });
     lastPhase.current = run.phase;
   }, [run.phase]);
+  const lastDrill = useRef(drill.phase);
+  useEffect(() => {
+    if (lastDrill.current !== drill.phase && (drill.phase === 'results' || drill.phase === 'idle')) window.scrollTo({ top: 0 });
+    lastDrill.current = drill.phase;
+  }, [drill.phase]);
 
   const api = useMemo<RankedApi>(() => ({
     status,
@@ -148,10 +165,24 @@ export function RankedController({ children }: { children: React.ReactNode }): R
     starting,
     signIn,
     retry: () => { setStatus('loading'); refresh(); },
-  }), [card, ladders, play, refresh, scope, setScope, signIn, starting, status]);
+    practice,
+  }), [card, ladders, play, practice, refresh, scope, setScope, signIn, starting, status]);
 
   let body: React.ReactNode;
-  if (inGame) {
+  if (inPractice) {
+    body = <BtGame run={drill} chip="Practice, not ranked" />;
+  } else if (drill.phase === 'results') {
+    body = (
+      <BtResults
+        run={drill}
+        board={null}
+        onAgain={practice}
+        onBoard={() => drill.quit()}
+        kicker="Practice, not ranked"
+        challenge={<div className="p7-qact"><UxButton size="lg" variant="ghost" icon="arrow" onClick={() => drill.quit()}>Back to ranked</UxButton></div>}
+      />
+    );
+  } else if (inGame) {
     body = <BtGame run={run} />;
   } else if (run.phase === 'results') {
     const season = run.issued?.season.id ?? card?.season.id ?? null;

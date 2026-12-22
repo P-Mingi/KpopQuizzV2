@@ -1,0 +1,69 @@
+// AUTOMOD-1 piece 1 (CMB): every reason the engine emits is a rule of the registry, every rule that AUTOMOD-1 adds starts in shadow, and the
+// mean time of a filterText over the red team corpus stays small.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText } from './index';
+import { ruleDef, RULES, ruleMode } from './rules';
+import { ALL_RULES_ON } from './rules';
+
+import type { RedteamCase } from './redteam/score';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const CORPUS: RedteamCase[] = JSON.parse(fs.readFileSync(path.join(here, 'redteam/corpus.json'), 'utf8'));
+const NAMES = compileNames(['BTS', 'Jungkook', 'Jimin', 'Felix', 'Stray Kids', 'Lisa', 'Jennie', 'RM', 'Hyunjin', '정국', '지민']);
+const TERMS = buildTermSet([{ term: 'kys', action: 'block' }], allOn(DEFAULT_FILTER_ROWS));
+const SEEDED = buildTermSet([{ term: 'kys', action: 'block' }], DEFAULT_FILTER_ROWS);
+
+const texts = CORPUS.filter((c) => !/^\[.*\]$/.test(c.text)).flatMap((c) => c.parts ?? [c.text]);
+
+describe('the rule registry', () => {
+  it('lists each reason once', () => {
+    expect(new Set(RULES.map((r) => r.id)).size).toBe(RULES.length);
+  });
+  it('every reason the engine emits over the whole corpus is in RULES (hits and shadow, all modes on and as seeded)', () => {
+    const seen = new Set<string>();
+    for (const [terms, ruleModes] of [[TERMS, ALL_RULES_ON], [SEEDED, undefined]] as const) {
+      for (const t of texts) {
+        const base = { site: 'kpop', channel: 'chat', tier: 'member', terms, names: NAMES, titles: ['Maniac', 'Run', 'Money'], recentTexts: [t] } as const;
+        const r = filterText(t, ruleModes ? { ...base, ruleModes } : base);
+        for (const h of [...r.hits, ...(r.shadow ?? [])]) seen.add(h.reason);
+        if (r.escalate) seen.add(r.escalate.reason);
+      }
+    }
+    expect(seen.size).toBeGreaterThan(15);
+    expect([...seen].filter((id) => !ruleDef(id))).toEqual([]);
+  });
+  it('grooming and contact rules start on (AM1-03)', () => {
+    for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'contact_handle_weak']) expect(ruleMode(id), id).toBe('on');
+  });
+  it('a rule AUTOMOD-1 adds starts in shadow, with version 1; the old ones are on', () => {
+    for (const id of ['doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'rumour_term']) {
+      expect(ruleDef(id), id).toMatchObject({ defaultMode: 'shadow', version: 1 });
+      expect(ruleMode(id)).toBe('shadow');
+    }
+    for (const id of ['abuse_term', 'spam_run', 'sasaeng_near_name', 'private_life_near_name', 'self_harm_term']) expect(ruleMode(id)).toBe('on');
+  });
+  it('an override wins over the default', () => {
+    expect(ruleMode('grooming_age', { grooming_age: 'on' })).toBe('on');
+    expect(ruleMode('abuse_term', { abuse_term: 'off' })).toBe('off');
+  });
+});
+
+describe('performance', () => {
+  it('compiles the lists once: the mean time per filterText over the corpus is small', () => {
+    const run = (): void => {
+      for (const t of texts) filterText(t, { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: ['Maniac'], ruleModes: ALL_RULES_ON });
+    };
+    run(); // compiles the lists
+    const t0 = performance.now();
+    for (let i = 0; i < 3; i++) run();
+    const mean = (performance.now() - t0) / (3 * texts.length);
+    console.info(`[perf] mean filterText over the corpus: ${mean.toFixed(3)} ms (${texts.length} texts, ${DEFAULT_FILTER_ROWS.length} rows)`);
+    expect(mean).toBeLessThan(5);
+  });
+});

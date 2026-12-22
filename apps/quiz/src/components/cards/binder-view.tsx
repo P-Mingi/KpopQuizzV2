@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { kcPath } from '@/lib/cards/kc-paths';
+import { ACCOUNT_LINE, duplicates } from '@/lib/cards/glossary';
 import { LOCK_SENTENCES, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { isError } from '@/lib/cards/ui-api';
 import { isApiError } from '@/lib/kpopcards/contract';
@@ -385,7 +386,8 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
     const r = await c.recycle();
     if (isError(r)) { toast('Could not recycle. Try again.'); return; }
     flyReward(document.getElementById('pill-shards'), r.shards, document.getElementById('recycle'));
-    toast(`Recycled ${r.recycled} extras for ${r.shards} shards. One copy of each card stays, and locked cards, Gold and Full Art extras are never recycled.`);
+    // UX-1 GLOSS (prototype B, W6): one noun, duplicates, and one verb, Recycle
+    toast(`Recycled ${duplicates(r.recycled)} for ${r.shards} shards. One copy of each card stays. Locked, Gold and Full Art cards are never recycled.`);
   };
 
   const firstSec = pages[pg]?.sec;
@@ -435,7 +437,8 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
       {up.rhythm && only === null && !guest ? <RhythmGroupPin group={c.lobby?.up?.myGroup} own={pinSec?.ns.filter((n) => owned.has(n)).length ?? 0} total={pinSec?.ns.length ?? 0} /> : null}
       {col && sec && !isPano ? <CollectorSets name={sec.name} cards={scopedCards} owned={owned} /> : null}
       {guest ? (
-        <p className="b-note" id="b-note">You are not signed in, so every pocket is empty. <button type="button" className="btn-outline sm" onClick={() => signIn({ title: 'Sign in to see your binder', sub: 'Your collection lives with your account.' })}>Sign in</button></p>
+        // UX-1 GLOSS (prototype B, HE10 and W1): the account line of the glossary, and Sign in on its own line under it (it no longer cuts the sentence in two)
+        <div className="b-note b-sign" id="b-note"><p>Sign in to keep your cards. {ACCOUNT_LINE}</p><button type="button" className="btn-outline" onClick={() => signIn({ title: 'Sign in to see your binder', sub: 'Your collection lives with your account.' })}>Sign in</button></div>
       ) : c.protoExample ? (
         <p className="b-note" id="b-note">This binder starts with an example collection. &quot;Empty binder&quot; under Prototype controls starts from zero.</p>
       ) : null}
@@ -452,9 +455,9 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
         <button type="button" ref={fbtn} className="btn-quiet fbtn" id="fbtn" aria-expanded={panel} aria-controls="fpanel" onClick={() => setPanel(true)}><Ico name="filter" />Filters{nFilters > 0 ? <span className="badge" id="fcount">{nFilters}</span> : null}</button>
         <div className="b-actions">
           {reviewOn ? (
-            reviewHidden ? null : <button type="button" className="btn-outline" id="recycle" onClick={() => setReview(true)} disabled={!reviewCount || !state}>{reviewCount ? reviewButton(reviewCount) : 'No extras to review'}</button>
+            reviewHidden ? null : <button type="button" className="btn-outline" id="recycle" onClick={() => setReview(true)} disabled={!reviewCount || !state}>{reviewCount ? reviewButton(reviewCount) : 'No duplicates to review'}</button>
           ) : (
-            <button type="button" className="btn-outline" id="recycle" onClick={() => void recycle()} disabled={!ex.n || !state}>{ex.n ? <>Recycle {ex.n} extras <span className="long">(+{ex.shards} shards)</span></> : 'No extras to recycle'}</button>
+            <button type="button" className="btn-outline" id="recycle" onClick={() => void recycle()} disabled={!ex.n || !state}>{ex.n ? <>Recycle {duplicates(ex.n)} <span className="long">(+{ex.shards} shards)</span></> : 'No duplicates to recycle'}</button>
           )}
           {col && status === 'ready' ? <Link className="btn-quiet" id="wishlist-link" href={kcPath.wishlist}>Wishlist{wishSet.size ? ' (' + wishSet.size + ')' : ''}</Link> : null}
         </div>

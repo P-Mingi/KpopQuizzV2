@@ -364,7 +364,7 @@ test.describe('P11 guest', () => {
         await page.locator('#ux-sq').fill('bts');
         const box = page.locator('#ux-sov .p11-sres');
         await expect(box.locator('.ux-sov-l').first()).toHaveText('Groups', { timeout: 20_000 });
-        await expect(box.locator('.ux-sov-l')).toHaveText(['Groups', 'Quizzes', 'Songs in the blindtest']);
+        await expect(box.locator('.ux-sov-l')).toHaveText(['Groups', 'Quizzes', 'Songs in the blind test']);
         await expect(box.locator('ul').nth(0).locator('.ux-srow').first()).toHaveAttribute('href', '/bts-quiz');
         const quizSubs = await box.locator('ul').nth(1).locator('small').allTextContents();
         expect(quizSubs.length).toBeGreaterThan(0);

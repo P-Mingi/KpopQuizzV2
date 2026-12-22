@@ -35,7 +35,7 @@ export function BtHubLiveBand(): React.ReactElement {
           <h2 id="g3-live-h">Play live with friends</h2>
           <p>One screen hosts, everyone plays on their phone. Scan the code, pick a name, and the fastest right answer wins. Perfect for a party, a class or a stream.</p>
           <div className="g3-actions">
-            <UxButton href="/live" size="lg" icon="play" prefetch={false}>Host a live blindtest</UxButton>
+            <UxButton href="/live" size="lg" icon="play" prefetch={false}>Host a live blind test</UxButton>
             <UxButton href="/join" variant="ghost" size="lg" prefetch={false}>Join with a code</UxButton>
           </div>
         </div>

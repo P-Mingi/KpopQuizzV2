@@ -35,6 +35,7 @@ import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { getAllGroups } from '@/lib/db/queries/groups';
 import { isLiveOpen } from '@/lib/live/server';
+import { nameAllPageSlugs } from '@/lib/name-all/server';
 import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
 import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { ROUND_COUNT as RANKED_ROUNDS } from '@/lib/ranked/constants';
@@ -252,6 +253,8 @@ export const getKpopGamesData = cache(async (): Promise<KpopGamesData> => {
     db ? soft('difficulty', () => readDifficulty()) : Promise.resolve({ value: null, ok: true }),
   ]);
 
+  // KQ1-02: a Name them all link only for a page that answers 200 (the sourced groups are read, the older ones are as they were).
+  const nameAllSlugs = v12 && db ? await nameAllPageSlugs(NAME_ALL_GROUPS) : [];
   const names = new Map((groups.value ?? []).map((g) => [g.slug, g.name] as const));
   const named = (slugs: readonly string[]): GroupRef[] =>
     slugs.filter((s) => names.has(s)).map((s) => ({ slug: s, name: names.get(s)! })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -280,7 +283,7 @@ export const getKpopGamesData = cache(async (): Promise<KpopGamesData> => {
     liveOpen,
     stats,
     playlistGroups: playlistSlugs ? playlistSlugs.size : null,
-    nameAll: v12 ? named(NAME_ALL_GROUPS) : [],
+    nameAll: v12 ? named(nameAllSlugs) : [],
     wma: named(wmaSlugs),
     formats: q ? { choice: q.formats.choice, trueFalse: q.formats.trueFalse, clues: q.formats.clues } : null,
   };

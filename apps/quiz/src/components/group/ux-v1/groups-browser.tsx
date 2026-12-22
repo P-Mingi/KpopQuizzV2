@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/ux-v1/section-header';
 import { useIsClient } from '@/components/ux-v1/use-is-client';
 import { azBlocks, groupCountLabel, matchGroups, quizzesLabel } from '@/lib/ux-v1/p3/model';
 
+import { AzBlocks } from './az-blocks';
 import { GroupAvatar } from './group-avatar';
 
 import type { IndexGroup } from '@/lib/ux-v1/p3/model';
@@ -84,31 +85,7 @@ export function GroupsBrowser({ groups, top }: GroupsBrowserProps): React.ReactE
               Check the spelling, or search quizzes and songs with /.
             </div>
           ) : (
-            <>
-              <nav className="kpop-az-jump" aria-label="Jump to letter">
-                {blocks.map((b) => <a key={b.key} href={`#${b.id}`}>{b.key}</a>)}
-              </nav>
-              {blocks.map((b) => (
-                <div key={b.key} className="p3-azl">
-                  {/* Same anchor ids as the live directory (#letter-A ... #letter-other),
-                      each letter a self-link so every existing jump target still resolves. */}
-                  <h3 id={b.id}><a href={`#${b.id}`}>{b.key}</a></h3>
-                  <ul>
-                    {b.groups.map((g) => (
-                      <li key={g.slug}>
-                        <Link href={`/${g.slug}-quiz`} className={g.quizzes > 0 ? 'p3-azr' : 'p3-azr is-zero'}>
-                          <GroupAvatar name={g.name} photo={g.photo} size={44} />
-                          <span className="kpop-az-text">
-                            <span className="p3-azr-n">{g.name}</span>
-                            <small className="ux-num">{g.quizzes > 0 ? quizzesLabel(g.quizzes) : 'No quiz yet'}</small>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </>
+            <AzBlocks blocks={blocks} />
           )}
         </div>
       </section>

@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 
 import { CardsProvider } from '@/components/cards/cards-provider';
 import { CardsSprite } from '@/components/cards/card-art';
+import { KcStateHint } from '@/components/cards/cards-landing';
 import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
@@ -39,6 +40,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
       <CardsSprite />
       {cat ? (
         <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()}>
+          <KcStateHint />
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>
       ) : (

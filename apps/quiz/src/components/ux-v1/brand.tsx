@@ -18,7 +18,7 @@ export function UxBrandMark(): React.ReactElement {
     <>
       {/* Run O1 (H2a, owner 2026-10-25): the rabbit is the mark of the three sites, then the wordmark of the site: it replaces the letter tile
           (F, O) of the hub and the anime site. */}
-      <Image src={`${BASE_PATH}/mascot/mascot-default.png`} alt="" width={28} height={28} loading="eager" className="ux-brand-rabbit" aria-hidden="true" />
+      <Image src={`${BASE_PATH}/mascot/mascot-default.png`} alt="" width={28} height={28} loading="lazy" className="ux-brand-rabbit" aria-hidden="true" />
       <span>{brandWordmark().head}<b className={TAIL_CLASS}>{brandWordmark().tail}</b></span>
     </>
   );

@@ -74,7 +74,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
     const txt = await page.locator('.bvc').innerText();
     note(`binder ${w}: card numbers "S1 · 042/1050" style`, /S1 · \d{3}\/\d+/.test(txt));
     note(`binder ${w}: Missing in the plate`, (await page.locator('.c-miss').count()) > 0);
-    note(`binder ${w}: "Review N extras" button`, /Review \d+ extras|No extras to review/.test(txt));
+    note(`binder ${w}: "Review N duplicates" button (UX-1 GLOSS)`, /Review \d+ duplicates?|No duplicates to review/.test(txt));
     await shot('binder');
     await go('/collection?view=grid', 'collector');
     await shot('binder-grid');
@@ -134,7 +134,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   if (want('review')) {
     await go('/collection', 'v7,auto,collector', '&kcup=extras');
     const btn = page.locator('#recycle');
-    note(`review ${w}: button says Review N extras`, /Review \d+ extras/.test(await btn.innerText().catch(() => '')));
+    note(`review ${w}: button says Review N duplicates (UX-1 GLOSS)`, /Review \d+ duplicates?/.test(await btn.innerText().catch(() => '')));
     await btn.click().catch(() => {});
     await page.waitForSelector('#review-sheet', { timeout: 10_000 }).catch(() => {});
     await page.waitForTimeout(500);

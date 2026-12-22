@@ -18,16 +18,19 @@ const V11: Array<[string, string | null, string | null]> = [
   ['/quizzes', 'quizzes', 'quizzes'],
   ['/quizzes/popular-this-week', 'quizzes', 'quizzes'],
   ['/q/some-quiz', 'quizzes', 'quizzes'],
-  ['/groups', 'groups', 'quizzes'],
-  ['/bts-quiz', 'groups', 'quizzes'],
-  ['/twice-trivia', 'groups', 'quizzes'],
+  // UX-1 T5 (prototype C): the kpop phone bar has a Groups tab, lit by the directory and the hubs.
+  ['/groups', 'groups', 'groups'],
+  ['/bts-quiz', 'groups', 'groups'],
+  ['/twice-trivia', 'groups', 'groups'],
   ['/blindtest', 'blindtest', 'blindtest'],
   ['/blindtest/ranked', 'blindtest', 'blindtest'],
   ['/blindtest/tiktok-viral', 'blindtest', 'blindtest'],
-  ['/community', 'community', 'community'],
-  ['/leaderboard', 'leaderboard', 'community'],
+  // UX-1 T5: Community left the kpop phone bar; its rows open the You page, so You is lit.
+  ['/community', 'community', 'you'],
+  ['/leaderboard', 'leaderboard', 'you'],
   ['/profile', null, 'you'],
-  ['/u/someone', null, 'you'],
+  // KQ-FIX-1 P8: another fan's profile lights no tab (own profile: see "the You tab" below).
+  ['/u/someone', null, null],
   ['/settings', null, 'you'],
   ['/notifications', null, 'you'],
   ['/create', null, null],
@@ -45,7 +48,7 @@ const WMA = ['stray-kids', 'bts', 'g-i-dle', 'le-sserafim'].map((g) => whichMemb
 describe('nav model, V12 pages', () => {
   it('the fixtures are the real paths', () => {
     expect(LANDINGS).toEqual(['/guess-the-kpop-song', '/fr/blind-test-kpop', '/es/adivina-la-cancion-kpop', '/id/tebak-lagu-kpop']);
-    expect(NAME_ALL).toHaveLength(17);
+    expect(NAME_ALL).toHaveLength(22); // 17 + the 5 groups of KQ-FIX-1 P10
     expect(NAME_ALL).toContain('/stray-kids-name-all-members');
     expect(WMA[0]).toBe('/which-stray-kids-member-are-you');
     expect(BRIDGE_PATH).toBe('/kpop-demon-hunters-quiz');
@@ -65,21 +68,22 @@ describe('nav model, V12 pages', () => {
     expect(activeNav(`${p}?c=abc`, true)).toBe('blindtest');
   });
 
-  it.each(NAME_ALL)('G6 R3: %s lights Groups (top bar) and Quizzes (tab bar)', (p) => {
+  // UX-1 T5: the kpop tab bar has its own Groups tab since prototype C (it was Quizzes).
+  it.each(NAME_ALL)('G6 R3: %s lights Groups (top bar and tab bar)', (p) => {
     expect(activeNav(p, true)).toBe('groups');
-    expect(activeTab(p, true)).toBe('quizzes');
+    expect(activeTab(p, true)).toBe('groups');
   });
 
   it('G6 R3 and G5 R3: the internal routes answer like their pretty URL', () => {
     for (const p of ['/name-all/stray-kids', '/personality/bts']) {
       expect(activeNav(p, true)).toBe('groups');
-      expect(activeTab(p, true)).toBe('quizzes');
+      expect(activeTab(p, true)).toBe('groups');
     }
   });
 
-  it.each(WMA)('G5 R3: %s lights Groups (top bar) and Quizzes (tab bar)', (p) => {
+  it.each(WMA)('G5 R3: %s lights Groups (top bar and tab bar)', (p) => {
     expect(activeNav(p, true)).toBe('groups');
-    expect(activeTab(p, true)).toBe('quizzes');
+    expect(activeTab(p, true)).toBe('groups');
   });
 
   it('G5 R3: the bridge quiz lights Blindtest, not Groups', () => {
@@ -89,13 +93,13 @@ describe('nav model, V12 pages', () => {
 
   it('flag off: every one of these paths answers exactly as v11 does today', () => {
     // v11 has no rule for the landings, Name them all or Which member (no item lit);
-    // the bridge quiz URL ends with -quiz, so the v11 hub rule lights Groups / Quizzes.
+    // the bridge quiz URL ends with -quiz, so the v11 hub rule lights Groups (the Groups tab since UX-1 T5).
     for (const p of [...LANDINGS, ...NAME_ALL, ...WMA, '/name-all/stray-kids', '/personality/bts']) {
       expect(activeNav(p, false), p).toBeNull();
       expect(activeTab(p, false), p).toBeNull();
     }
     expect(activeNav(BRIDGE_PATH, false)).toBe('groups');
-    expect(activeTab(BRIDGE_PATH, false)).toBe('quizzes');
+    expect(activeTab(BRIDGE_PATH, false)).toBe('groups');
   });
 
   it('the default argument is the flag: unset in the test run, so v11 answers', () => {
@@ -109,6 +113,22 @@ describe('nav model, V12 pages', () => {
     for (const p of ['/guess-the-kpop-song/extra', '/fr', '/fr/other', '/x/stray-kids-name-all-members', '/which-member-are-you', '/-name-all-members']) {
       expect(activeNav(p, true), p).toBeNull();
       expect(activeTab(p, true), p).toBeNull();
+    }
+  });
+});
+
+describe('nav model, the You tab (KQ-FIX-1 P8)', () => {
+  it('lights on a profile page only when it is the visitor\x27s own', () => {
+    for (const v12 of [true, false]) {
+      expect(activeTab('/u/mingo', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/Mingo', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/mingo/quizzes', v12, undefined, undefined, 'mingo')).toBe('you');
+      expect(activeTab('/u/someone', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/u/mingoo', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/u/mingo', v12, undefined, undefined, null)).toBeNull();
+      expect(activeTab('/u', v12, undefined, undefined, 'mingo')).toBeNull();
+      expect(activeTab('/profile', v12, undefined, undefined, null)).toBe('you');
+      expect(activeTab('/settings', v12, undefined, undefined, null)).toBe('you');
     }
   });
 });

@@ -22,3 +22,10 @@ export const QotdNote = ON ? dynamic(() => import('./qotd-note').then((m) => m.Q
 export const QotdStatus = ON ? dynamic(() => import('./qotd-status').then((m) => m.QotdStatus)) : Off;
 export const ContinuePlaying = ON ? dynamic(() => import('./continue-playing').then((m) => m.ContinuePlaying)) : Off;
 export const BlindtestBand = ON ? dynamic(() => import('./blindtest-band').then((m) => m.BlindtestBand)) : Off;
+export const HomeStatus = ON ? dynamic(() => import('./home-status').then((m) => m.HomeStatus)) : Off;
+export const LocalDate = ON ? dynamic(() => import('./home-status').then((m) => m.LocalDate)) : Off;
+export const TodayCount = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayCount)) : Off;
+export const TodayEffects = ON ? dynamic(() => import('./today-progress').then((m) => m.TodayEffects)) : Off;
+export const GuestLine = ON ? dynamic(() => import('./today-progress').then((m) => m.GuestLine)) : Off;
+export const GroupPick = ON ? dynamic(() => import('./group-pick').then((m) => m.GroupPick)) : Off;
+export const GroupCorner = ON ? dynamic(() => import('./group-corner').then((m) => m.GroupCorner)) : Off;

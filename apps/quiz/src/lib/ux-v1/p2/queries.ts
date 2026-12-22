@@ -94,7 +94,9 @@ export async function getP2Page(
   facetRows: readonly P2FacetRow[],
   now: number,
 ): Promise<QuizCardData[]> {
-  if (f.level === null) {
+  // KQ-FIX-1 P4: "Most played" (the default order) comes from the facet rows too, so the quizzes under 5 questions can go
+  // after the others across every page; without facet rows (a failed read) it falls back to the live query.
+  if (f.level === null && !(f.sort === 'most_played' && facetRows.length > 0)) {
     return getBrowseQuizzes({
       groupId,
       quizType: f.type ? typeDb(f.type) : null,

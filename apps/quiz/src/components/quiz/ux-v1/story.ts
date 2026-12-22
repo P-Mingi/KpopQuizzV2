@@ -18,7 +18,8 @@ export interface StoryInput {
   title: string;
   score: number;
   maxScore: number;
-  beatPct: number | null;
+  /** KQ-FIX-1 P7: the line under the score (lib/quiz/beat-line.ts beatText), or null for none. */
+  beatLine: string | null;
   stamp: string;
 }
 
@@ -103,10 +104,10 @@ export async function renderStory(input: StoryInput): Promise<Blob | null> {
   ctx.fillStyle = 'rgba(255,255,255,.78)';
   ctx.fillText(`/${input.maxScore}`, 72 + sw, y + 118);
   y += 260;
-  if (input.beatPct !== null) {
+  if (input.beatLine !== null) {
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `500 44px ${font}`;
-    ctx.fillText(`You beat ${input.beatPct}% of players`, 72, y);
+    ctx.fillText(input.beatLine, 72, y);
   }
   ctx.font = `600 36px ${font}`;
   ctx.fillStyle = 'rgba(255,255,255,.82)';

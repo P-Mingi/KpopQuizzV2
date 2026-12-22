@@ -4,6 +4,7 @@
 // NEXT_PUBLIC_UX_V1 is on: the flag-off page runs none of this.
 
 import { unstable_cache } from 'next/cache';
+import { compareHofRows, hofTime } from '@/lib/quiz/play-guard';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
@@ -72,13 +73,15 @@ const hallOfFameV11 = unstable_cache(
       .eq('quiz_id', quizId);
     if (excludeRelaxed) q = q.eq('relaxed', false);
     const { data, error } = await q
+      // KQ1-03: no filter on the time. A play without a time (or with an implausible one, lib/quiz/play-guard.ts) stays in the list,
+      // shown without its time and ordered after the timed plays of its score (compareHofRows below); only "fastest" filters.
       .order('score', { ascending: false })
       .order('time_taken_seconds', { ascending: true, nullsFirst: false })
       .limit(40);
     if (error) throw new Error(`p4 hall of fame: ${error.message}`);
     const seen = new Set<string>();
     const out: P4HofRow[] = [];
-    for (const r of (data ?? []) as unknown as PlayRow[]) {
+    for (const r of [...((data ?? []) as unknown as PlayRow[])].sort(compareHofRows)) {
       if (r.player_id) {
         if (seen.has(r.player_id)) continue;
         seen.add(r.player_id);
@@ -88,13 +91,13 @@ const hallOfFameV11 = unstable_cache(
         person: p ? { username: p.username, avatarUrl: p.avatar_url, accent: p.name_accent, font: p.name_font, bias: p.bias } : null,
         score: r.score,
         total: r.total_questions,
-        timeSeconds: r.time_taken_seconds,
+        timeSeconds: hofTime(r),
       });
       if (out.length >= limit) break;
     }
     return out;
   },
-  ['p4:hall-of-fame:v1'],
+  ['p4:hall-of-fame:v3'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
 
@@ -111,13 +114,15 @@ const hallOfFameNoTeam = unstable_cache(
       .or(`player_id.is.null,player_id.not.in.${pgList(team)}`);
     if (excludeRelaxed) q = q.eq('relaxed', false);
     const { data, error } = await q
+      // KQ1-03: no filter on the time. A play without a time (or with an implausible one, lib/quiz/play-guard.ts) stays in the list,
+      // shown without its time and ordered after the timed plays of its score (compareHofRows below); only "fastest" filters.
       .order('score', { ascending: false })
       .order('time_taken_seconds', { ascending: true, nullsFirst: false })
       .limit(40);
     if (error) throw new Error(`p4 hall of fame: ${error.message}`);
-    return bestPerPlayer((data ?? []) as unknown as PlayRow[], limit);
+    return bestPerPlayer([...((data ?? []) as unknown as PlayRow[])].sort(compareHofRows), limit);
   },
-  ['p4:hall-of-fame:v12-noteam'],
+  ['p4:hall-of-fame:v12-noteam:v3'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
 
@@ -134,7 +139,7 @@ function bestPerPlayer(rows: PlayRow[], limit: number): P4HofRow[] {
       person: p ? { username: p.username, avatarUrl: p.avatar_url, accent: p.name_accent, font: p.name_font, bias: p.bias } : null,
       score: r.score,
       total: r.total_questions,
-      timeSeconds: r.time_taken_seconds,
+      timeSeconds: hofTime(r),
     });
     if (out.length >= limit) break;
   }

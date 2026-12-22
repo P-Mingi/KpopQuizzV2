@@ -35,6 +35,9 @@
 .p7-qact { display: flex; align-items: center; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
 .p7-note { font-size: 14px; color: var(--ux-muted); }
 .p7-note b { color: var(--ux-ink); font-weight: 600; }
+/* UX-1 T8 (prototype A .tlink, margin-top 8) under the play row */
+.p7-tlink { margin-top: 8px; }
+@media (max-width: 760px) { .p7-tlink { display: flex; width: 100%; } }
 .p7-best5 { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--ux-muted); margin-top: 14px; }
 .p7-best5 b { color: var(--ux-ink); font-weight: 600; }
 .p7-best5 .is-low b { color: var(--ux-pink-ink); }

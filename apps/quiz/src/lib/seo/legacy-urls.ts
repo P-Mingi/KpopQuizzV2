@@ -13,7 +13,7 @@
 //   - name-all-<generation>, name-songs-<album>, name-top-N-<group>-songs, name-N-<kind>-idols:
 //     generation, album, top songs and idol lists. No page plays them today: 410.
 
-import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
+import { hasStaticNameAllPage } from '@/lib/name-all/spellings';
 import { prettyPath } from '@/lib/name-all/round';
 
 export type LegacyAnswer = { status: 301; location: string } | { status: 410 };
@@ -44,7 +44,9 @@ export function legacyNameAllAnswer(pathname: string, prettyUrlsLive: boolean): 
   const named = NAME_ALL_GROUP_RE.exec(slug)?.[1];
   if (named && prettyUrlsLive) {
     const group = LEGACY_GROUP_ALIASES[named] ?? named;
-    if ((NAME_ALL_GROUPS as readonly string[]).includes(group)) return { status: 301, location: prettyPath(group) };
+    // KQ1-02: a sourced group's page may not exist (the middleware never reads the database), so it never gets this 301: it answers as it did
+    // before the page (410, or the hub for the one URL with clicks, CLICKED_LEGACY_REDIRECTS).
+    if (hasStaticNameAllPage(group)) return { status: 301, location: prettyPath(group) };
   }
   return { status: 410 };
 }

@@ -45,7 +45,7 @@ export function LockButton({ n, name }: { n: number; name: string }): React.Reac
   return (
     <button
       type="button" className="lockbtn" id="d-lock" aria-pressed={on === true} aria-busy={busy || on === null} disabled={on === null}
-      aria-label={on ? 'Unlock this card' : 'Lock this card'} title={on ? 'Locked: Recycle extras keeps every copy of it' : 'A locked card is never recycled'}
+      aria-label={on ? 'Unlock this card' : 'Lock this card'} title={on ? 'Locked: Recycle duplicates keeps every copy of it' : 'A locked card is never recycled'}
       // The capture of the click stops here: a lock never flips the card behind it.
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); change(); }}
     >

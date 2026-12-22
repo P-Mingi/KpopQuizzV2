@@ -7,6 +7,7 @@
 import { adsPerDay, timerPerDay } from '@/lib/cards/flags';
 import { adRewardMode } from '@/lib/cards/ad-reward';
 import { economySentences } from '@/lib/cards/economy';
+import { ACCOUNT_LINE } from '@/lib/cards/glossary';
 import { kcPath } from '@/lib/cards/kc-paths';
 import { CARDS_PRIVACY_FACTS } from '@/lib/cards/privacy-facts';
 import { PACK_SIZE, RARITY_LABEL } from '@/lib/cards/rules';
@@ -169,13 +170,13 @@ export function landingQuestions(): readonly LandingQuestion[] {
       more: [
         `Open: a free pack of ${PACK_SIZE} cards every ${packPeriodMin()} minutes, up to ${CONTRACT.STACK_CAP} waiting. The stack fills up again once a day.`,
         `Collect: every idol has up to ${numberWord(editionCount())} editions, from ${RARITY_LABEL.C} to ${RARITY_LABEL.L}, and each edition uses its own photo.`,
-        'Complete: sets and the weekly list give packs. Extra copies turn into shards, and shards craft the cards you miss.',
+        'Complete: sets and the weekly list give packs. Duplicates turn into shards, and shards craft the cards you miss.',
       ],
     },
     {
       id: 'free', q: 'Is KpopCards free?',
       lead: 'Yes, KpopCards is free to play: packs are never sold, and cards cannot be sold or turned into money.',
-      more: ['Sign in with your free Bunnyverse account to keep your cards. KpopCards is for players aged 15 and up.', adsLine],
+      more: [`Sign in to keep your cards. ${ACCOUNT_LINE} KpopCards is for players aged 15 and up.`, adsLine],
     },
     {
       id: 'gacha', q: 'Is it a gacha game?',

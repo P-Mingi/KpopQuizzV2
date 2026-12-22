@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { UxButton, UxIconButton } from '@/components/ux-v1/button';
+import { Icon } from '@/components/ux-v1/icon';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useIsClient } from '@/components/ux-v1/use-is-client';
 import { useUxToast } from '@/components/ux-v1/toast';
@@ -187,8 +188,9 @@ export function P4Follow({ username }: { username: string }): React.ReactElement
     void post(following ? 'unfollow' : 'follow');
   };
   return (
-    <button type="button" className="ux-lnk" aria-pressed={following} onClick={onClick} disabled={busy} data-ready={ready ? '' : undefined} data-synced={synced ? '' : undefined}>
-      {following ? 'Following' : 'Follow'}
+    // UX-1 Q14 (prototype D): a 32 px outline pill whose ::before widens the touch zone to 44 px (p4.css .p4-follow).
+    <button type="button" className="p4-follow" aria-pressed={following} onClick={onClick} disabled={busy} data-ready={ready ? '' : undefined} data-synced={synced ? '' : undefined}>
+      <Icon name={following ? 'check' : 'plus'} />{following ? 'Following' : 'Follow'}
     </button>
   );
 }

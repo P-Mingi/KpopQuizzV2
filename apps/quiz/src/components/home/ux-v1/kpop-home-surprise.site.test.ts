@@ -1,5 +1,5 @@
 // Surprise me on the kpopquiz.org home (owner, 2026-10-31, CR-015): the hub's component under kpop-h2, K-pop quizzes only, no link and no
-// random URL in the served HTML, passed by the page to UxHome's afterHeader slot, styled by a sheet only that page links.
+// random URL in the served HTML, passed by the page to UxHome's afterTrending slot (UX-2 F, it was afterHeader), styled by a sheet only that page links.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -39,7 +39,7 @@ describe('the block', () => {
   it('is the hub component under kpop-h2, reading the kpop pool, with a button and no link', async () => {
     const html = await block();
     expect(pool.calls).toEqual(['kpop']);
-    expect(html).toMatch(/^<div class="kpop-h2-surprise"><div class="kpop-h2-lede-row"><p class="kpop-h2-lede">Not sure what to play\?<\/p><button type="button" class="kpop-h2-ghost kpop-h2-btn"><svg [^>]*>[\s\S]*<\/svg>Surprise me<\/button><\/div><\/div>$/);
+    expect(html).toMatch(/^<div class="kpop-h2-surprise"><div class="kpop-h2-lede-row"><p class="kpop-h2-lede">Not sure\?<\/p><button type="button" class="kpop-h2-ghost kpop-h2-btn"><svg [^>]*>[\s\S]*<\/svg>Surprise me<\/button><\/div><\/div>$/);
     expect(html).not.toContain('hub-h2');
     expect(html).not.toContain('anime-h2');
     expect(html).not.toContain('<a ');
@@ -74,8 +74,8 @@ describe('the page and its sheet', () => {
   const page = readFileSync(`${SRC}app/(site)/page.tsx`, 'utf8');
   const sheet = readFileSync(`${SRC}styles/kpop/home-surprise.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('the home passes the block to the afterHeader slot', () => {
-    expect(page).toContain('afterHeader={<KpopHomeSurprise />}');
+  it('the home passes the block to the afterTrending slot (UX-2 F: it moved under Trending)', () => {
+    expect(page).toContain('afterTrending={<KpopHomeSurprise />}');
     expect(page).toContain("import '@/styles/kpop/home-surprise.css'");
   });
 

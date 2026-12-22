@@ -32,6 +32,8 @@ export interface P4RunQuiz {
   commentCount: number;
   /** Keep playing: one big next quiz + one row (16.7), other quizzes of the group from the page's related list. */
   keepPlaying: Array<{ slug: string; title: string; quizType: string; difficulty: string; plays: number; photo: string | null }>;
+  /** UX-1 Q8: the top quiz of each "Fans also play" group, for when every quiz of keepPlaying was played in 24 hours. The key exists only when there is one. */
+  alsoPlay?: Array<{ slug: string; title: string; quizType: string; difficulty: string; plays: number; groupName: string; groupSlug: string }>;
   /** The group's blindtest playlist (lib/blind-test-playlists.ts rule), when it has one. */
   playlist: { songs: number } | null;
   /**
@@ -48,6 +50,8 @@ export interface P4RunQuiz {
   bridge?: { kind: 'kpopdle' | 'otakudle'; href: string };
   /** Bunnyverse bridges: the row to KpopCards under a result. The key exists only with NET_CARDS_BRIDGES on (lib/cards-bridge/quiz-end.ts). */
   cardsBridge?: { href: string };
+  /** COMMUNITY-1 (board S35): the group's space (or the Lounge) and the request card. The key exists only with NET_COMMUNITY on (lib/community/server/entry.ts). */
+  communityEntry?: import('@/lib/community/server/entry').CommunityEntry;
 }
 
 export interface LoadedChallenge extends ChallengePublic {

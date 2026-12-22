@@ -31,7 +31,7 @@ describe('passport model', () => {
 
   it('stats: owner row (average hidden when unknown), public row (no play counts)', () => {
     expect(personalStats({ quizzesPlayed: 84, averagePct: 71, streak: 12, quizzesMade: 3, blindtestsPlayed: 31 }).map((c) => `${c.value} ${c.label}`))
-      .toEqual(['84 quizzes played', '71% average score', '12 days streak', '3 quizzes made', '31 blindtests played']);
+      .toEqual(['84 quizzes played', '71% average score', '12 days streak', '3 quizzes made', '31 blind tests played']);
     expect(personalStats({ quizzesPlayed: 0, averagePct: null, streak: 1, quizzesMade: 0, blindtestsPlayed: 0 }).map((c) => c.label)).not.toContain('average score');
     expect(publicStats({ streak: 0, groupsMastered: 2, quizzesMade: 1200, playsReceived: 51 }).map((c) => `${c.value} ${c.label}`))
       .toEqual(['0 days streak', '2 groups mastered', '1,200 quizzes made', '51 plays received']);

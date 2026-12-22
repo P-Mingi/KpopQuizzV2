@@ -4,7 +4,7 @@ import { verseWriteGate } from '@/lib/verse/api-gate';
 import { createServerClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { canCurateSpace } from '@/lib/verse/roles';
 import { resolveEntityGroupId } from '@/lib/verse/curate';
-import { underRateCap } from '@/lib/verse/moderation';
+import { rateCapRetryAfter, underRateCap } from '@/lib/verse/moderation';
 import { reportIsCommunity } from '@/lib/ux-v1/p8/community-write';
 import { isUxV12 } from '@/lib/ux-v12';
 
@@ -48,6 +48,12 @@ async function voteCommentShown(svc: Svc, ref: string): Promise<boolean | null> 
   return v.comment_hidden_at === null;
 }
 
+/** UX-1 W15: 20 reports an hour; the 429 says in Retry-After when the next one is allowed (the toast writes it in minutes). */
+async function rateLimited(userId: string): Promise<NextResponse> {
+  const sec = await rateCapRetryAfter('verse_flags', 'reporter', userId, 3600, 20);
+  return NextResponse.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(sec) } });
+}
+
 /** v12 (owner, 2026-10-06): a report on a vote comment of the daily debate. Its id is a
  *  uuid, so it rides in target_ref (target_id 0, migration v12-community-comments.sql);
  *  one report per account, and the 3rd hides the comment (the vote still counts). */
@@ -57,7 +63,7 @@ async function reportVoteComment(body: Record<string, unknown>): Promise<NextRes
   const supa = await createServerClient();
   const { data: { user } } = await supa.auth.getUser();
   if (!user) return NextResponse.json({ error: 'sign_in_required' }, { status: 401 });
-  if (!await underRateCap('verse_flags', 'reporter', user.id, 3600, 20)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  if (!await underRateCap('verse_flags', 'reporter', user.id, 3600, 20)) return rateLimited(user.id);
   const svc = createServiceRoleClient();
   if (!(await voteCommentShown(svc, ref))) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   const reason = body.reason ? String(body.reason).slice(0, 200) : 'Reported by a member';
@@ -83,7 +89,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const supa = await createServerClient();
   const { data: { user } } = await supa.auth.getUser();
   if (!user) return NextResponse.json({ error: 'sign_in_required' }, { status: 401 });
-  if (!await underRateCap('verse_flags', 'reporter', user.id, 3600, 20)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  if (!await underRateCap('verse_flags', 'reporter', user.id, 3600, 20)) return rateLimited(user.id);
 
   const svc = createServiceRoleClient();
   const target = await reportTarget(svc, targetType, targetId);

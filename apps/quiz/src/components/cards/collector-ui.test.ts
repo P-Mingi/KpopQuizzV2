@@ -78,7 +78,7 @@ describe('the binder', () => {
     expect(h).toContain('kc-missing');
     expect(h).toContain('>Missing<');
     expect(h).toMatch(/Group \d\d of \d+ \u00B7 Page 1/);
-    expect(h).toMatch(/Review \d+ extras|No extras to review/);
+    expect(h).toMatch(/Review \d+ duplicates?|No duplicates to review/);
     expect(h).not.toContain('Recycle ');
     expect(h).toContain('id="wishlist-link"');
     expect(BAD.test(h)).toBe(false);
@@ -188,9 +188,11 @@ describe('the review sheet', () => {
   it('recycle mode: the title, the toggles, the confirm with the exact count', () => {
     use(ON);
     const h = html(createElement(ReviewSheet, { mode: 'recycle', lines, onClose: vi.fn(), onDone: vi.fn() }));
-    expect(h).toContain('Review 5 extra copies');
-    expect(h).toContain('Keep 1 spare of Holo and up');
-    expect(h).toContain('Keep spares of my wishlist groups');
+    expect(h).toContain('Review 5 duplicates');
+    expect(h).toContain('aria-label="Review your duplicates"');
+    expect(h).toContain('One copy of each card always stays. Locked, Gold and Full Art cards are never recycled here.');
+    expect(h).toContain('Keep 1 duplicate of Holo and up');
+    expect(h).toContain('Keep duplicates of my wishlist groups');
     expect(h).toContain('Recycle 4 cards for 8 shards');
     expect(h).toContain('role="dialog"');
   });

@@ -25,7 +25,7 @@ test.describe('C2-003: the join page and a closed live mode', () => {
     const body = page.locator('.ux-live-join .ux-live-pbody');
     await expect(body).toHaveAttribute('data-open', 'no');
     await expect(body.locator('.ux-live-pmsg b')).toHaveText('Not open yet');
-    await expect(body.locator('.ux-live-pmsg span')).toHaveText('Live blindtest is not open yet. Come back soon.');
+    await expect(body.locator('.ux-live-pmsg span')).toHaveText('Live blind test is not open yet. Come back soon.');
     // the form stays (fail soft), under the notice
     await expect(page.getByLabel('Nickname')).toBeVisible();
     expect(writes).toEqual([]);

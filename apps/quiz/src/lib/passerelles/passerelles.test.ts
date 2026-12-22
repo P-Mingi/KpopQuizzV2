@@ -171,10 +171,14 @@ describe('links 2 and 13: the end of a quiz (lib/passerelles/quiz-end.ts)', () =
     expect(src('components/quiz/ux-v1/results.tsx')).toContain('{quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}');
     expect(src('components/quiz/ux-v1/run-context.tsx')).toMatch(/bridge\?: \{ kind: 'kpopdle' \| 'otakudle'; href: string \};/);
   });
-  it('the row sits under Next quiz, before the other rows', () => {
+  // KQ-FIX-1 P5 (owner, 2026-12-13): the next quiz of the group is the button under the score, and Keep playing lists the
+  // group's other quizzes first, then the quiz of the day, then this row. The row stays under Next quiz and in Keep playing.
+  it('the row sits under the Next quiz button, after the group\'s other quizzes and the quiz of the day', () => {
     const r = src('components/quiz/ux-v1/results.tsx');
-    expect(r.indexOf('Next quiz')).toBeLessThan(r.indexOf('<QuizEndBridge'));
-    expect(r.indexOf('<QuizEndBridge')).toBeLessThan(r.indexOf('{rest.map('));
+    expect(r.indexOf('data-testid="p4-next"')).toBeGreaterThan(-1);
+    expect(r.indexOf('data-testid="p4-next"')).toBeLessThan(r.indexOf('<QuizEndBridge'));
+    expect(r.indexOf('{rest.map(')).toBeLessThan(r.indexOf('<DailyKeepRow />'));
+    expect(r.indexOf('<DailyKeepRow />')).toBeLessThan(r.indexOf('<QuizEndBridge'));
   });
 });
 
@@ -381,7 +385,7 @@ describe('link 10: the Daily games module of the OtakuQuiz home (lib/ux-v1/p1/an
     // keeps its one place under Continue playing, loaded only when Kpopdle is not (the same choice as the former `??`).
     // SEO-2 T-02 changes this line: the loader starts with the health reads and is awaited here.
     expect(home).toContain('const kpopdle = await kpopdlePromise;');
-    expect(home).toContain('const animeDaily = kpopdle ? null : await loadAnimeDailyHome();');
+    expect(home).toContain('const animeDaily = kpopdle || IS_KPOP ? null : await loadAnimeDailyHome();');
     expect(home).toContain('{animeDaily ? <><ContinuePlaying />{animeDaily}</> : <ContinuePlaying />}');
     expect(home).toContain("from '@/lib/ux-v1/p1/anime-daily-home'");
     expect(home).not.toMatch(/from '[^']*(lib\/dle|components\/home\/ux-v1\/anime-daily-home|passerelles)/);

@@ -90,7 +90,7 @@ describe.each(FIXTURE_SLUGS)('the %s hub with the anime slots', (slug) => {
       expect(out).toContain(`Ways to play ${name} on OtakuQuiz`);
       expect(out).toContain(`href="/${hub.group.slug}-trivia"`);
       // nothing of kpop: no war, no MV pulse, no comeback, no Verse, no fans picked, no K-pop text
-      for (const kpop of ['Comeback', 'fandom war', 'MV pulse', '/verse/', 'Fans also play', 'Debut', 'blindtest songs']) expect(out, kpop).not.toContain(kpop);
+      for (const kpop of ['Comeback', 'fandom war', 'MV pulse', '/verse/', 'Fans also play', 'Debut', 'blindtest songs', 'blind test songs']) expect(out, kpop).not.toContain(kpop);
       expect(out).not.toMatch(BANNED);
       // no tagged question
       for (const quiz of readFixture(slug).quizzes) for (const x of quiz.questions) if ((x.spoiler?.arc ?? 0) > 0) expect(out).not.toContain(x.question ?? '\u0000');

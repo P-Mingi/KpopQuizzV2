@@ -45,7 +45,7 @@ let inflight: Promise<MeResponse> | null = null;
 // when no `sb-...-auth-token` cookie is present. If we cannot read cookies (SSR, a
 // privacy mode that throws), fall through to the fetch so behaviour is unchanged for
 // a signed-in user; the fetch itself still resolves to SIGNED_OUT on a 401.
-function hasAuthCookie(): boolean {
+export function hasAuthCookie(): boolean {
   try {
     if (typeof document === 'undefined') return true; // can't tell - don't skip
     return /(?:^|;\s*)sb-[a-z0-9-]+-auth-token/i.test(document.cookie);

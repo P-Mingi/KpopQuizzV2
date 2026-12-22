@@ -72,7 +72,7 @@ export function BtDailyCard(): React.ReactElement {
       onClick={(e) => { if (!hub || !plainClick(e)) return; e.preventDefault(); hub.playDaily(); }}
     >
       <Icon name="cal" size="lg" />
-      <h3>Blindtest of the day</h3>
+      <h3>Blind test of the day</h3>
       <p>Ten songs, the same for everyone. One try, then see your rank.</p>
       <span className="p6-ft">{foot}</span>
     </Link>
@@ -170,7 +170,7 @@ function PopularPhoto({ src, slug, name }: { src: string | null; slug: string; n
 function GroupRow({ g, onStart }: { g: BtGroup; onStart: (g: BtGroup, e: React.MouseEvent) => void }): React.ReactElement {
   return (
     <li>
-      <a className="p6-gi" href={`${BASE_PATH}/blindtest/group-${g.slug}`} aria-label={`${g.name} blindtest, ${g.songs} songs`} onClick={(e) => onStart(g, e)}>
+      <a className="p6-gi" href={`${BASE_PATH}/blindtest/group-${g.slug}`} aria-label={`${g.name} blind test, ${g.songs} songs`} onClick={(e) => onStart(g, e)}>
         <span className="p6-gn">{g.name}</span>
         <span className="p6-gc ux-num">{g.songs}<span className="p6-gcs"> songs</span></span>
         <Icon name="play" size="sm" className="p6-gp" />

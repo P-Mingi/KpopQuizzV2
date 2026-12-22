@@ -13,6 +13,7 @@ import {
   unlabelledReason,
 } from '@/lib/generations/generations';
 import { getGenerationRows, rowHubHref } from '@/lib/generations/rows';
+import { nameAllPageSlugs } from '@/lib/name-all/server';
 import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
 import { FOUNDER } from '@/lib/seo/org';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
@@ -146,7 +147,7 @@ export async function ArticleBody(): Promise<React.ReactElement> {
 
   // Name them all, by generation (the pretty game URLs exist with the v12 flags on).
   const nameAll = isUxV12()
-    ? NAME_ALL_GROUPS.map((slug) => groupGeneration(slug)).filter((g): g is GroupGeneration => Boolean(g?.label))
+    ? (await nameAllPageSlugs(NAME_ALL_GROUPS)).map((slug) => groupGeneration(slug)).filter((g): g is GroupGeneration => Boolean(g?.label))
     : [];
   // Buckets in generation order (a contested 3rd or 4th sits between the two).
   const bucketOrder = (g: GroupGeneration): number => g.label!.generation ?? (g.label!.range ? g.label!.range[0] + 0.5 : 9);

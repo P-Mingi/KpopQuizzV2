@@ -45,6 +45,17 @@ describe('the hand of packs', () => {
       for (const s of p.slots) { expect(s.x).toBeGreaterThanOrEqual(0); expect(s.x + s.w).toBeLessThanOrEqual(390); }
     }
   });
+  it('UX-1 T4: keeps one box height for a width, whatever the number of packs and the place of the Golden pack (the loading placeholder reserves it)', () => {
+    for (const w of [300, 334, 390, 520]) {
+      const hs = new Set<number>();
+      for (const n of [0, 1, 3, 5]) for (const g of [null, 1, 2, 4]) hs.add(planHand(n, g, w).height);
+      expect([...hs]).toEqual([Math.round(Math.round(Math.min(140, w * 0.36)) / 0.6) + 52]);
+    }
+    // with the Golden pack aside, the packs stand on the floor of the box: the bottom of the front pack is where it is without it
+    const plain = planHand(3, null, 334).slots.find((s) => s.index === 0)!;
+    const aside = planHand(3, 2, 334).slots.find((s) => s.index === 0)!;
+    expect(aside.y + aside.h).toBe(plain.y + plain.h);
+  });
 });
 
 describe('the inks', () => {

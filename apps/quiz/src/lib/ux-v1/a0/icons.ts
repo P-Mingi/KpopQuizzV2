@@ -25,6 +25,8 @@ export const UX_ICONS = {
   "x": ['0 0 24 24', '<path d="M6 6l12 12M18 6 6 18"/>'],
   "check": ['0 0 24 24', '<path d="m5 12.5 4.5 4.5L19 7.5"/>'],
   "play": ['0 0 24 24', '<path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>'],
+  // UX-1 T8: the prototype A pause glyph (two bars), for "Pause" after a blindtest answer
+  "pause": ['0 0 24 24', '<path d="M9 5v14M15 5v14"/>'],
   "share": ['0 0 24 24', '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>'],
   "heart": ['0 0 24 24', '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z"/>'],
   "msg": ['0 0 24 24', '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3.5V6a1 1 0 0 1 1-1Z"/>'],
@@ -63,6 +65,10 @@ export const UX_ICONS = {
   "note": ['0 0 24 24', '<path d="M6 3.5h8.5L19 8v12.5H6V3.5Z"/><path d="M14 3.5V8.5h5M9 12.5h6M9 16h6"/>'],
   "blog": ['0 0 24 24', '<path d="M5 4h14v16H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'],
   "debate": ['0 0 24 24', '<path d="M4 6.5h9M4 12h16M4 17.5h6"/>'],
+  // UX-1 (prototype D, Q14): the "Embed this quiz" code brackets.
+  "code": ['0 0 24 24', '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'],
+  // UX-1 (prototype D, Q13): the headphones of the blind test's sound line.
+  "headphones": ['0 0 24 24', '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type UxIconName = keyof typeof UX_ICONS;

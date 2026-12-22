@@ -69,7 +69,7 @@ const ERA_MODES: BlindTestMode[] = [
   },
   {
     id: '4th-gen', title: '4th gen',
-    description: 'Stray Kids, aespa, IVE, NewJeans, ITZY, (G)I-DLE, TXT',
+    description: 'Stray Kids, aespa, IVE, NewJeans, ITZY, i-dle, TXT',
     clip_point: 'chorus', clip_duration: 10, song_count: 10,
     difficulty: 'easy', filter: { generation: '4th' }, category: 'era',
   },
@@ -121,7 +121,7 @@ const SPECIAL_MODES: BlindTestMode[] = [
   },
   {
     id: '4th-gen-gg', title: '4th gen girl groups',
-    description: 'aespa, IVE, NewJeans, LE SSERAFIM, ITZY, (G)I-DLE mixed',
+    description: 'aespa, IVE, NewJeans, LE SSERAFIM, ITZY, i-dle mixed',
     clip_point: 'chorus', clip_duration: 10, song_count: 10,
     difficulty: 'easy', filter: { generation: '4th', gender: 'gg' }, category: 'special',
   },

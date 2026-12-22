@@ -19,8 +19,9 @@ export async function openApp(page: Page, sub = '', opts: { state?: string; noPa
   const qs = `${sub.includes('?') ? '&' : '?'}kcstate=${encodeURIComponent(opts.state || 'example')}${pack}`;
   await page.goto(`${APP_BASE}${APP_ROOT}${sub}${qs}`, { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => document.fonts && document.fonts.ready);
-  // the wallet arrives after the first paint (the mock loads lazily in development): wait for it, except in the guest view
-  if (opts.state !== 'guest') await page.waitForSelector('.wallet .pill', { timeout: 60_000 }).catch(() => {});
+  // the wallet arrives after the first paint (the mock loads lazily in development): wait for it, except in the guest view. UX-1 T4: the bar holds grey
+  // placeholder pills (no id) while it loads, so the answered wallet is its packs pill, #pill-packs (attached: the CSS hides it up to 480 px for the merged pill).
+  if (opts.state !== 'guest') await page.waitForSelector('#pill-packs', { state: 'attached', timeout: 60_000 }).catch(() => {});
 }
 
 /** Next dev compiles a route on its first request: hit every route once, with a long timeout, before the specs measure anything. */

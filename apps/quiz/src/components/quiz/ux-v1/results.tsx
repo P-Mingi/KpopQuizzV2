@@ -7,6 +7,7 @@ import { QuizInlineAdMount } from '@/components/ads/quiz-side-ad-mount';
 import { BragButton } from '@/components/discord/brag-button';
 import { DiscordResultsLine } from '@/components/discord/discord-results-line';
 import { LevelUpOverlay } from '@/components/quiz/level-up-overlay';
+import { SlowDownLine } from '@/components/quiz/slow-down-line';
 import { StreakBackup } from '@/components/quiz/streak-backup';
 import { ThisOrThatBonus } from '@/components/this-or-that/bonus';
 import { UxButton } from '@/components/ux-v1/button';
@@ -20,7 +21,7 @@ import { haptic } from '@/lib/haptics';
 import { decideResultDebate, peekResultDebate, readShownThisVisit, readVotedOnDevice } from '@/lib/result-debate/decide';
 import { getResultLabel } from '@/lib/korean-moments';
 import { getTitleForLevel } from '@/lib/level-titles';
-import { levelFor } from '@/lib/quiz/result-levels';
+import { levelFor, percentileShown } from '@/lib/quiz/result-levels';
 import { playPerfect } from '@/lib/sounds';
 import { SITE } from '@/lib/site/registry';
 import { formatCount } from '@/lib/utils';
@@ -28,20 +29,28 @@ import { streakView } from '@/lib/ux-v1/a0/streak';
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { formatDuration, maxScoreFor } from '@/lib/ux-v1/p4/engine';
 import { stampWords } from '@/lib/ux-v1/p4/format';
-import { parseStanding, rankLine } from '@/lib/ux-v1/p4/standing';
+import { pickNext, playedWithin } from '@/lib/ux-v1/p4/played';
+import { parseStanding, rankBeatPct, rankLine } from '@/lib/ux-v1/p4/standing';
 import { isCategoryGroup } from '@/lib/ux-v1/p3/model';
 import { isUxV12 } from '@/lib/ux-v12';
 
 import { P4Comments } from './comments';
 import { DailyDone, DailyKeepRow } from './daily-done';
 import { QuizEndBridge, QuizEndCards } from './quiz-end-bridge';
+import dynamic from 'next/dynamic';
 import { P4ReportButton } from './report';
 import { ResultDebate } from './result-debate';
+
+// COMMUNITY-1 (board S35): the entry points of the quiz loop, loaded only when the quiz page gave `communityEntry` (NET_COMMUNITY on).
+const COMMUNITY_ON = (process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true');
+const QuizTalkEntry = COMMUNITY_ON ? dynamic(() => import('@/components/community/cm/entry/quiz-talk-entry').then((m) => m.QuizTalkEntry), { ssr: false }) : null;
+const CommentsChatLine = COMMUNITY_ON ? dynamic(() => import('@/components/community/cm/entry/quiz-talk-entry').then((m) => m.CommentsChatLine), { ssr: false }) : null;
 
 import type { P4CommentResume } from '@/lib/ux-v1/p4/comments';
 import type { RunState } from '@/lib/ux-v1/p4/engine';
 import type { P4Standing } from '@/lib/ux-v1/p4/standing';
 import type { RunExtras } from './quiz-run';
+import { beatLine } from '@/lib/quiz/beat-line';
 import type { P4RunQuiz } from './run-context';
 
 // Bunnyverse: this build's base path, inlined by Next at build time ('' on kpop and hub, so the code is today's; '/anime' on the anime build).
@@ -83,7 +92,7 @@ function useCountUp(to: number, ms: number): number {
  * Like, Keep playing, comments folded, Report. Every number comes from the finished
  * run and the quiz played.
  */
-export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, onPlayAgain, onRank, pendingComment }: {
+export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, onPlayAgain, onRank, pendingComment, onRetrySave, retrying }: {
   quiz: P4RunQuiz;
   result: Result;
   extras: RunExtras;
@@ -95,11 +104,17 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   onRank: (r: { rank: number; total: number } | null) => void;
   /** the comment action kept by the sign-in sheet (16.6), for the comments below */
   pendingComment: P4CommentResume | null;
+  /** UX-1 W15: sends the failed save again (absent once saved, refused, or on a run restored from storage) */
+  onRetrySave?: (() => void) | undefined;
+  retrying?: boolean | undefined;
 }): React.ReactElement {
   const max = maxScoreFor(result.quizType, result.totalQuestions);
   const pct = max > 0 ? Math.round((result.score / max) * 100) : 0;
   const shown = useCountUp(result.score, 900);
   const stamp = stampWords(getResultLabel(result.score, max));
+  // UX-1 Q10 (prototype A): the sad mascot only in the "Good start" tier (under 40 %, on the same ratio as the stamp), so
+  // "Not bad!" at 45 % never gets a sad face.
+  const lowTier = max > 0 && result.score / max < 0.4;
   const good = quiz.averagePct === null ? pct >= 50 : pct >= quiz.averagePct;
   const signIn = useSignIn();
   const me = useUxMe();
@@ -124,6 +139,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   });
   const slotGuest = peekResultDebate()?.signedIn === false;
 
+  // UX-1 Q1: the guest card under the score; once the score is saved to an account it folds away in 200 ms (p4.css .p4-save.is-out)
+  const guestCard = signedIn === false && !claimed && !extras.refused;
+  const hadCard = useRef(false);
+  const [saveOut, setSaveOut] = useState(false);
+  useEffect(() => {
+    if (guestCard) { hadCard.current = true; return undefined; }
+    if (!hadCard.current) return undefined;
+    hadCard.current = false;
+    setSaveOut(true);
+    const t = window.setTimeout(() => setSaveOut(false), 200);
+    return () => window.clearTimeout(t);
+  }, [guestCard]);
+
   useEffect(() => { h1.current?.focus({ preventScroll: true }); }, []);
 
   // quiz-player: the perfect-run chime (the level-up overlay takes the slot when it shows)
@@ -139,7 +167,8 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   // rank line: your standing on this quiz's board (read only; guests only once the
   // get_quiz_rank_for_score migration is applied, else no line)
   useEffect(() => {
-    if (extras.outcome || signedIn === null) return;
+    // UX-1 T2: read once the save answered, so the board counts this play
+    if (extras.outcome || signedIn === null || extras.saving) return;
     let cancelled = false;
     fetch(`${BASE_PATH}/api/ux-v1/p4/standing?quiz=${quiz.id}&score=${result.score}`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
@@ -154,7 +183,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       .finally(() => { if (!cancelled) setStandingDone(true); });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz.id, result.score, signedIn, extras.outcome, claimed]);
+  }, [quiz.id, result.score, signedIn, extras.outcome, claimed, extras.saving, extras.saved]);
 
   // Audit 01 P1-5: a run launched from ?daily=quiz ends with the daily ending (results only render on the client after a run).
   const isDailyRun = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('daily') === 'quiz';
@@ -164,13 +193,27 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   const streak = me?.profile ? streakView(me.profile.daily_streak, me.profile.last_daily_date) : null;
   const streakSaved = streak && streak.state === 'played_today' ? streak.days : null;
   const levelTitle = result.leveledUp && result.newLevel !== null ? getTitleForLevel(result.newLevel) : null;
-  const [first, ...rest] = quiz.keepPlaying;
+  // UX-1 Q8 (prototype A): never a quiz this browser finished in the last 24 hours; the group played out, the first
+  // "Fans also play" quiz, said in one line. Read once: the results only render on the client, after the run.
+  const [played] = useState(() => playedWithin());
+  const { first, rest, other } = pickNext(quiz.keepPlaying, quiz.alsoPlay ?? [], played);
   const line = rankLine(standing);
+  // UX-1 T2 (prototype A, failed state): a play the server does not hold has no percentage and no rank, only the line
+  // that says so with Retry; they come back once Retry saves it.
+  const saveFailed = !extras.saving && !extras.saved && !extras.refused && !claimed;
+  // UX-1 Q2 (owner, 14/12): the card's "You beat N%" is read on the rank line's base (the quiz's board, the player
+  // counted), not on the plays of POST /play; a level-result quiz keeps its own floor on top (percentileShown).
+  const beat = beatLine({ score: result.score, max, percentile: percentileShown(rankBeatPct(line), quiz), firstPlay: extras.firstPlay === true });
+  const openSave = (): void => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } });
   const chipScore = standing?.signedIn && typeof standing.bestScore === 'number' ? `${standing.bestScore}/${maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}` : `${result.score}/${max}`;
 
-  // On a daily run the daily ending carries the primary share; Play again is demoted to a ghost button (audit 01 P1-5).
-  const shareBtn = <UxButton key="share" variant={isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
-  const againBtn = <UxButton key="again" variant={isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
+  // KQ-FIX-1 P5: the next quiz of the same group is the filled button under the score; Play again then Share follow as
+  // ghost buttons. Without a next quiz the old rule stands: on a daily run the daily ending carries the primary share and
+  // Play again is a ghost button (audit 01 P1-5); otherwise the primary button goes by score.
+  const nextFirst = Boolean(first);
+  const shareBtn = <UxButton key="share" variant={nextFirst || isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
+  const againBtn = <UxButton key="again" variant={nextFirst || isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
+  const nextLabel = other ? (isCategoryGroup(other.groupSlug) ? 'Next quiz' : `Next ${other.groupName} quiz`) : isCategoryGroup(quiz.groupSlug) ? 'Next quiz' : `Next ${quiz.groupName} quiz`;
 
   return (
     <div className="ux-stage p4-res-in" data-standing={standingDone ? (line ? 'rank' : 'none') : undefined}>
@@ -194,13 +237,19 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
             <div className="p4-k">{quiz.groupName} quiz</div>
             <div className="p4-t">{quiz.title}</div>
             <div className="p4-s" aria-hidden="true">{shown}<small>/{max}</small></div>
-            {result.percentile !== null ? <div className="p4-beat">You beat <b>{result.percentile}%</b> of players</div> : null}
+            {/* KQ-FIX-1 P7: Perfect score, First play of this quiz, or the percentile from 30 plays (lib/quiz/beat-line.ts). */}
+            {beat?.kind === 'perfect' ? <div className="p4-beat"><b>Perfect score</b></div>
+              // UX-1 T2: what the server says (the percentage) waits as a skeleton while the save runs
+              : extras.saving && !extras.outcome ? <div className="p4-beat" aria-hidden="true"><span className="p4-sk" style={{ width: 120 }} /></div>
+              : saveFailed ? <div className="p4-beat" aria-hidden="true" />
+              : beat?.kind === 'first' ? <div className="p4-beat">First play of this quiz</div>
+              : beat?.kind === 'beat' ? <div className="p4-beat">You beat <b>{beat.pct}%</b> of players</div> : null}
           </div>
         </div>
         {/* Run C1: the sticker is the KpopQuiz bunny, so only kpop shows it. */}
         {SITE.id === 'kpop' ? (
           // eslint-disable-next-line @next/next/no-img-element -- the site mascot sticker
-          <img className={`p4-msc${pct >= 50 ? ' is-bob' : ''}`} src={pct >= 50 ? `${BASE_PATH}/mascot/mascot-celebrate.png` : `${BASE_PATH}/mascot/mascot-sad.png`} alt="" width={68} height={68} />
+          <img className={`p4-msc${lowTier ? '' : ' is-bob'}`} src={lowTier ? `${BASE_PATH}/mascot/mascot-sad.png` : `${BASE_PATH}/mascot/mascot-celebrate.png`} alt="" width={68} height={68} />
         ) : null}
       </div>
 
@@ -212,18 +261,29 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         </p>
       ) : null}
 
+      {/* UX-1 Q1 (prototype A): a guest keeps the score through a card under the score card, its 48 px "Save my score"
+          button opening the same sign-in sheet (action p4-save, the claim-runs flow on the way back). Signed in: the XP line. */}
+      {guestCard || saveOut ? (
+        <SaveScoreCard score={result.score} max={max} out={!guestCard} onSave={openSave} />
+      ) : null}
+      {guestCard ? null : (
       <div className="p4-xpline" data-testid="p4-xpline">
-        {signedIn === true || claimed ? (
-          extras.saved || claimed ? (
-            <><Icon name="check" /><span>{result.xpEarned > 0 ? <b>+{result.xpEarned} XP</b> : <b>Saved to your passport</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
-          ) : <span className="ux-muted">Your score could not be saved this time.</span>
-        ) : signedIn === false ? (
-          <>
-            <span>Save your <b>{result.score}/{max}</b> and start a streak.</span>{' '}
-            <button type="button" className="ux-lnk" onClick={() => signIn({ title: `Save your ${result.score}/${max}`, sub: 'Sign in to keep this score, start a streak and join the hall of fame. No password needed.', action: { id: 'p4-save', payload: { quizId: quiz.id } } })}>Sign in to save</button>
-          </>
+        {extras.refused ? <SlowDownLine /> : signedIn === true || claimed ? (
+          // UX-1 T2 (prototype A): "Saving..." with the XP as a skeleton, then "Saved · +N XP"
+          extras.saving && !claimed ? (
+            <span className="p4-saving" role="status"><span className="p4-spin" aria-hidden="true" />Saving... <span className="p4-sk" aria-hidden="true" style={{ width: 56 }} /></span>
+          ) : extras.saved || claimed ? (
+            <><Icon name="check" /><span>{(extras.xp ?? result.xpEarned) > 0 ? <b>Saved · +{extras.xp ?? result.xpEarned} XP</b> : <b>Saved to your account</b>}{streakSaved ? ` · streak day ${streakSaved} saved` : ''}</span></>
+          ) : (
+            <SaveFailed onRetrySave={onRetrySave} retrying={retrying} />
+          )
         ) : null}
       </div>
+      )}
+      {/* UX-1 T2: with the end screen up before the save, a guest whose save failed reads it too (it was a 3 s toast) */}
+      {guestCard && !extras.saving && !extras.saved && onRetrySave ? (
+        <div className="p4-xpline" data-testid="p4-xpline-guest"><SaveFailed onRetrySave={onRetrySave} retrying={retrying} /></div>
+      ) : null}
       <StreakBackup signedIn={signedIn === true} />
 
       <UxStatsRow items={[
@@ -234,19 +294,83 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {extras.outcome ? (
         <p className="p4-rankline" data-testid="p4-rankline"><b>{extras.outcome.head}</b>{extras.outcome.tail}</p>
-      ) : standing && line ? (
+      ) : extras.saving ? (
+        // UX-1 T2: the rank waits for the save as a skeleton
+        <p className="p4-rankline" aria-hidden="true"><span className="p4-sk" style={{ width: 150 }} /></p>
+      ) : !saveFailed && standing && line ? (
+        // UX-1 Q2 (prototype A): the first play sets the score to beat; a signed-in player reads their place and best; a
+        // guest is not on the board, so the line says where the score would land and how to take the spot.
         <p className="p4-rankline" data-testid="p4-rankline">
-          <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')} players
-          {standing.signedIn && typeof standing.bestScore === 'number' ? <> · your best <b>{standing.bestScore}/{maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}</b></> : null}
+          {extras.firstPlay === true && line.rank === 1 && line.total === 1 ? (
+            <><b>#1</b> of 1 player · you set the score to beat</>
+          ) : standing.signedIn || claimed ? (
+            <>
+              <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')} {line.total === 1 ? 'player' : 'players'}
+              {typeof standing.bestScore === 'number' ? <> · your best <b>{standing.bestScore}/{maxScoreFor(result.quizType, standing.total ?? result.totalQuestions)}</b></> : null}
+            </>
+          ) : (
+            <>You&apos;d be <b>#{line.rank.toLocaleString('en-US')}</b> of {line.total.toLocaleString('en-US')}.{' '}<button type="button" className="ux-lnk" onClick={openSave}>Sign in to take the spot</button></>
+          )}
         </p>
       ) : null}
 
       {isDailyRun ? <DailyDone quiz={quiz} questions={result.questions} answers={result.answers} score={result.score} max={max} /> : null}
 
+      {/* KQ-FIX-1 P5: "Next {group} quiz" first, its title under it (same group). On a daily run the daily ending above
+          keeps the one primary button, so this one is a ghost button there. */}
+      {/* UX-1 Q8: the next quiz is one card (label, title, arrow), never a quiz played here in 24 hours. */}
+      {other && !isCategoryGroup(quiz.groupSlug) ? <p className="p4-nextover">You played every {quiz.groupName} quiz today. Try {other.groupName}.</p> : null}
+      {first ? (
+        <Link className={`p4-nextc${isDailyRun ? ' is-quiet' : ''}`} data-testid="p4-next" href={`/q/${first.slug}`}>
+          <span className="p4-nextc-txt">
+            <span className="p4-nextc-l">{nextLabel}</span>
+            <span className="p4-nextc-t">{first.title}</span>
+          </span>
+          <span className="p4-nextc-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+        </Link>
+      ) : null}
+
       <div className="p4-resact">
-        {isDailyRun || good ? [shareBtn, againBtn] : [againBtn, shareBtn]}
+        {nextFirst ? [againBtn, shareBtn] : isDailyRun || good ? [shareBtn, againBtn] : [againBtn, shareBtn]}
         <P4LikePill quizId={quiz.id} initial={quiz.likeCount} />
       </div>
+
+      <section className="ux-sec p4-keep" aria-labelledby="p4-keep-h">
+        <SectionHeader id="p4-keep-h" title="Keep playing" icon="play" action={{ href: `/${quiz.groupSlug}-quiz`, label: `All ${quiz.groupName} quizzes` }} />
+        {/* KQ-FIX-1 P5: the other quizzes of the same group first (the next one is the button above). */}
+        {rest.length > 0 ? (
+          <div className="ux-rows">
+            {rest.map((q) => (
+              <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
+                <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
+                <span className="ux-row-grow">
+                  <span className="ux-rt">{q.title}</span>
+                  <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty} · {formatCount(q.plays)} plays</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {/* Audit 01 P0-3, after the group (KQ-FIX-1 P5): the quiz of the day (then the daily blindtest once it is played), until played on this browser. Not on a daily run: the ending above has it. */}
+        {isDailyRun ? null : <DailyKeepRow />}
+        {/* P5 (CR-025), links 2 and 13: the daily game, under the quiz of the day. Only when the quiz page gave it. */}
+        {quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}
+        {quiz.cardsBridge ? <div className="ux-rows"><QuizEndCards href={quiz.cardsBridge.href} /></div> : null}
+        {QuizTalkEntry && quiz.communityEntry ? <QuizTalkEntry entry={quiz.communityEntry} quizTitle={quiz.title} score={result.score} max={max} playId={extras.playId} returnTo={`/q/${quiz.slug}`} /> : null}
+        <div className="ux-rows">
+          {SITE.features.blindTest ? (
+            <Link className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
+              <span className="ux-thumb is-bt"><Icon name="music" /></span>
+              <span className="ux-row-grow">
+                <span className="ux-rt">{quiz.playlist ? `${quiz.groupName} blindtest` : SITE.id === 'kpop' ? 'K-pop blindtest' : 'Blindtest'}</span>
+                <span className="ux-rs">{quiz.playlist ? `${quiz.playlist.songs} songs · guess from a ten-second clip` : 'Guess the song from a ten-second clip'}</span>
+              </span>
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      {/* KQ-FIX-1 P5: the debate, the Discord line and This or that move to the bottom, under Keep playing. */}
       {/* O1: the daily debate, one result in three, once per visit, only if not yet voted (lib/result-debate). */}
       {debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
       {/* EXISTS (quiz-player.tsx K2 + K7, WIRING-MAP R117): the Discord line, and Brag on a good
@@ -263,56 +387,42 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
       {/* Not after a General K-pop quiz: a category has no songs of its own to pick (owner, 2026-10-06). */}
       {isUxV12() && !isCategoryGroup(quiz.groupSlug) ? <ThisOrThatBonus groupSlug={quiz.groupSlug} groupName={quiz.groupName} /> : null}
 
-      <section className="ux-sec p4-keep" aria-labelledby="p4-keep-h">
-        <SectionHeader id="p4-keep-h" title="Keep playing" icon="play" action={{ href: `/${quiz.groupSlug}-quiz`, label: `All ${quiz.groupName} quizzes` }} />
-        {/* Audit 01 P0-3: the quiz of the day first (then the daily blindtest once it is played), until played on this browser. Not on a daily run: the ending above has it. */}
-        {isDailyRun ? null : <DailyKeepRow />}
-        {first ? (
-          <Link className="p4-nextq" href={`/q/${first.slug}`}>
-            <span className="ux-thumb">
-              {/* eslint-disable-next-line @next/next/no-img-element -- group photo thumb */}
-              {first.photo ? <img src={first.photo} alt="" loading="lazy" /> : <Icon name={QUIZ_TYPE_ICON[first.quizType] ?? 't-classic'} />}
-            </span>
-            <span className="ux-row-grow">
-              <span className="p4-lbl">Next quiz</span>
-              <span className="ux-rt">{first.title}</span>
-              <span className="ux-rs">{QUIZ_TYPE_LABEL[first.quizType] ?? 'Classic'} · {LEVEL[first.difficulty] ?? first.difficulty} · {formatCount(first.plays)} plays</span>
-            </span>
-            <span className="p4-go" aria-hidden="true"><Icon name="play" /></span>
-          </Link>
-        ) : null}
-        {/* P5 (CR-025), links 2 and 13: the daily game, right under "Next quiz". Only when the quiz page gave it. */}
-        {quiz.bridge ? <div className="ux-rows"><QuizEndBridge bridge={quiz.bridge} /></div> : null}
-        {quiz.cardsBridge ? <div className="ux-rows"><QuizEndCards href={quiz.cardsBridge.href} /></div> : null}
-        <div className="ux-rows">
-          {rest.map((q) => (
-            <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
-              <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
-              <span className="ux-row-grow">
-                <span className="ux-rt">{q.title}</span>
-                <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty} · {formatCount(q.plays)} plays</span>
-              </span>
-            </Link>
-          ))}
-          {SITE.features.blindTest ? (
-            <Link className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
-              <span className="ux-thumb is-bt"><Icon name="music" /></span>
-              <span className="ux-row-grow">
-                <span className="ux-rt">{quiz.playlist ? `${quiz.groupName} blindtest` : SITE.id === 'kpop' ? 'K-pop blindtest' : 'Blindtest'}</span>
-                <span className="ux-rs">{quiz.playlist ? `${quiz.playlist.songs} songs · guess from a ten-second clip` : 'Guess the song from a ten-second clip'}</span>
-              </span>
-            </Link>
-          ) : null}
-        </div>
-      </section>
-
       {/* ADS-3: under 1100 px, the 320 x 100 banner of the 2nd and the 3rd quiz of a visit (ad arm), here and nowhere else. Flag off at build: not rendered. */}
       {SIDE_AD_BUILT ? <QuizInlineAdMount quizId={quiz.id} /> : null}
 
       <section className="ux-sec">
         <P4Comments quizId={quiz.id} isClues={result.quizType === 'guess_from_clues'} count={quiz.commentCount} chip={`Your score ${chipScore} is shown`} pending={pendingComment} />
+        {CommentsChatLine && quiz.communityEntry ? <CommentsChatLine entry={quiz.communityEntry} /> : null}
         <div className="p4-report-c"><P4ReportButton quizId={quiz.id} /></div>
       </section>
+    </div>
+  );
+}
+
+/** UX-1 Q1 (prototype A): "Keep your 3/7", one line on how, and a full-width 48 px "Save my score" (the sign-in sheet). */
+/** UX-1 W15 (prototype D): the failed save says so and offers Retry (32 px, 44 px touch area). T2: also for guests. */
+function SaveFailed({ onRetrySave, retrying }: { onRetrySave?: (() => void) | undefined; retrying?: boolean | undefined }): React.ReactElement {
+  return (
+    <>
+      <Icon name="alert" className="p4-xp-warn" />
+      <span>We could not save your score.</span>
+      {onRetrySave ? (
+        <button type="button" className="ux-btn ux-btn-ghost ux-btn-sm p4-retry" disabled={retrying} aria-busy={retrying || undefined} onClick={onRetrySave}>
+          <Icon name="redo" size={14} />Retry
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function SaveScoreCard({ score, max, out, onSave }: { score: number; max: number; out: boolean; onSave: () => void }): React.ReactElement {
+  return (
+    <div className={`p4-save${out ? ' is-out' : ''}`} data-testid="p4-save" aria-hidden={out || undefined}>
+      <div className="p4-save-in">
+        <h2 className="p4-save-h">Keep your {score}/{max}</h2>
+        <p>Free, no password. Google, Discord or an email link.</p>
+        <UxButton variant="primary" size="lg" block onClick={onSave} disabled={out}>Save my score</UxButton>
+      </div>
     </div>
   );
 }

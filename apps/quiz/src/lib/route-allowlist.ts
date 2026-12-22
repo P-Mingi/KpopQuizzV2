@@ -37,6 +37,8 @@ export const KNOWN_ROUTES = [
   // ADS-READY-1 part B (2026-12-07): the side ad test asks who the visitor is here (app/api/ads/side-eligibility/route.ts: GET, private and no-store, 404 while
   // NET_QUIZ_SIDE_AD is off). Also covered by '/api/' below; named so the route cannot be dropped from the allowlist by accident.
   '/api/ads/side-eligibility',
+  // UX-2 D (2026-12-14): the data of "Your {Group} corner" on the kpopquiz.org home (app/api/home/group-corner/route.ts: GET ?slug=, public, cached an hour at the edge). Also covered by '/api/' below; named so it cannot be dropped by accident.
+  '/api/home/group-corner',
   // O1 audit 03 P2-1: the segment sitemaps, /sitemaps/<segment>.xml (app/sitemaps/[segment]/route.ts).
   '/sitemaps/',
   // '/me' (the passport, where /profile redirects) and '/notifications' (the
@@ -69,6 +71,9 @@ export const KNOWN_ROUTES = [
   // (the sites/[site] layout calls notFound() unless the param is the build's own site, and
   // anime and hub builds rewrite every public path under /sites/<site>).
   '/sites/',
+  // COMMUNITY-1 (plan 11.11, asked by ORCH): the folder of the kpop community pages (app/cm-k). Known so the build guard passes; every request to them
+  // answers the unknown-URL 404 (routing.ts middlewareStep 'not-found'): they are reached only through the NET_COMMUNITY rewrite of next.config.ts.
+  '/cm-k/',
   // SEO Mission 3, part F.2: the press kit.
   '/press',
   // CR-021 (owner decision of 2026-11-02): the photo credits of idols and groups. The page answers 404 like any unknown URL while no picture

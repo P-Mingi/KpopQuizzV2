@@ -708,7 +708,8 @@ for (const theme of THEMES) {
       await expect.poll(() => msc.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { message: 'the mascot image loads' }).toBe(true);
       await expect(gst.locator('.p10-gst-lead')).toHaveText(GUEST_LEAD);
       await expect(gst.getByRole('button', { name: 'Sign in' })).toHaveAttribute('aria-haspopup', 'dialog');
-      await expect(gst.getByRole('link', { name: 'Play a quiz first' })).toHaveAttribute('href', '/daily');
+      // UX-1 T9 (prototype C): "Play today's quiz" opens the quiz itself (/daily/play), in both states of /daily.
+      await expect(gst.getByRole('link', { name: "Play today's quiz" })).toHaveAttribute('href', '/daily/play');
       // nobody's passport: no band, no stats, no owner or visitor control
       await expect(page.locator('.p10-passport, .p10-band, .p10-stats, .p10-acts')).toHaveCount(0);
       // rendered by the server (no client fetch), status 200, still noindex, no canonical
@@ -771,14 +772,14 @@ for (const theme of THEMES) {
       expect(JSON.parse(calls[0]!.body ?? '{}')).toMatchObject({ email: 'p10-guest@example.com' });
     });
 
-    test('Play a quiz first opens today\'s daily quiz (GET /daily)', async ({ page }) => {
+    test("Play today's quiz opens today's daily quiz (GET /daily/play)", async ({ page }) => {
       test.skip(!(await openGuestPassport(page)), 'flag off');
-      const daily = await page.request.get('/daily', { maxRedirects: 0 });
+      const daily = await page.request.get('/daily/play', { maxRedirects: 0 });
       expect(daily.status()).toBe(307);
       const target = daily.headers()['location'] ?? '';
       expect(target).toMatch(/^\/(q\/[a-z0-9-]+\?daily=quiz|quizzes)$/);
       expect(calls, 'the invitation wrote nothing').toEqual([]);
-      await page.locator('.p10-gst').getByRole('link', { name: 'Play a quiz first' }).click();
+      await page.locator('.p10-gst').getByRole('link', { name: "Play today's quiz" }).click();
       await page.waitForURL((u) => `${u.pathname}${u.search}` === target, { timeout: 90_000 });
     });
 
@@ -788,13 +789,13 @@ for (const theme of THEMES) {
       const axe = await runAxe(page, { include: '.ux-page' });
       expect(axe, 'axe-core is available (resolved through eslint-config-next)').not.toBeNull();
       expect(axe).toEqual([]);
-      // keyboard from the top of the invitation: Sign in, then Play a quiz first
+      // keyboard from the top of the invitation: Sign in, then Play today's quiz
       await page.locator('.p10-gst').click({ position: { x: 4, y: 4 } });
       await page.keyboard.press('Tab');
       const signIn = page.locator('.p10-gst').getByRole('button', { name: 'Sign in' });
       await expect(signIn).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.locator('.p10-gst').getByRole('link', { name: 'Play a quiz first' })).toBeFocused();
+      await expect(page.locator('.p10-gst').getByRole('link', { name: "Play today's quiz" })).toBeFocused();
       await page.keyboard.press('Shift+Tab');
       await expect(signIn).toBeFocused();
       await page.keyboard.press('Enter');

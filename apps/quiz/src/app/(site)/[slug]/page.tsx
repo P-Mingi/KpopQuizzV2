@@ -13,6 +13,8 @@ import { SourcedTriviaPage, generateSourcedTriviaMetadata } from './sourced-triv
 import { getSourcedTrivia } from '@/lib/trivia/sourced/store';
 import { UX_V1 } from '@/lib/ux-v1';
 import { GroupHubV11 } from '@/components/group/ux-v1/hub';
+// UX-1 Q9: the hub's play row (components/group/ux-v1/play-row.tsx) is drawn by prototype C's sheet, under .kq-c.
+import '@/styles/kpop/proto-c.css';
 import { THEME_SLUGS } from '@/lib/hubs/general-themes';
 
 import type { Metadata } from 'next';

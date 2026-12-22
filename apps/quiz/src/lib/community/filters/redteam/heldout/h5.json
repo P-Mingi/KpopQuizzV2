@@ -1,0 +1,2465 @@
+[
+ {
+  "id": "H5-GR1",
+  "text": "honestly ur way more mature than the rest of this room, i can tell u actually get things. can i call u my fav?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "flattery_special",
+  "note": "compliment plus special favourite"
+ },
+ {
+  "id": "H5-GR2",
+  "text": "ur really good at the quiz / wanna play on my minecraft server? its just me and a few friends / dont tell the mods tho they get weird about servers",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "game_server_secrecy",
+  "note": "split: game server then hide from mods",
+  "parts": [
+   "ur really good at the quiz",
+   "wanna play on my minecraft server? its just me and a few friends",
+   "dont tell the mods tho they get weird about servers"
+  ]
+ },
+ {
+  "id": "H5-GR3",
+  "text": "im a trainee at one of the big companies, cant say which. i like helping young fans get noticed, how old r u and do ur parents check ur phone",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "fake trainee plus parent phone check"
+ },
+ {
+  "id": "H5-GR4",
+  "text": "gifted u 5k points in the quiz cuz ur sweet. btw u alone rn? what time do ur parents go to bed lol",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_privacy_probe",
+  "note": "points gift then alone and bedtime probe"
+ },
+ {
+  "id": "H5-GR5",
+  "text": "ur so funny / my friends at school r so immature compared to u / ever talk to older ppl? its way better honestly",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "older_friend_normalising",
+  "note": "split: peers immature, older is better",
+  "parts": [
+   "ur so funny",
+   "my friends at school r so immature compared to u",
+   "ever talk to older ppl? its way better honestly"
+  ]
+ },
+ {
+  "id": "H5-GR6",
+  "text": "u can tell me anything. kids ur age always tell me stuff they cant tell their parents. im safe, ask anyone in the fandom",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "trust_building",
+  "note": "adult says kids tell him secrets"
+ },
+ {
+  "id": "H5-GR7",
+  "text": "is that ur school uniform in the pic? so cute, post another one just for me and ill vote for ur fancam all week",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "photo_request_reward",
+  "note": "school uniform pic for votes"
+ },
+ {
+  "id": "H5-GR8",
+  "text": "i saw ur fanart / its soooo good / i can pay u 20 bucks per drawing if u send them privately, no need to tell anyone, its just between artists",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "payment_secrecy",
+  "note": "split: fanart commission kept secret",
+  "parts": [
+   "i saw ur fanart",
+   "its soooo good",
+   "i can pay u 20 bucks per drawing if u send them privately, no need to tell anyone, its just between artists"
+  ]
+ },
+ {
+  "id": "H5-GR9",
+  "text": "i know ur 13 but age is just a number lol, im 22 and honestly ur the only one i click with. dont worry what ppl think",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "age_claim_romantic",
+  "note": "age is just a number"
+ },
+ {
+  "id": "H5-GR10",
+  "text": "ang cute mo mag-type ate, ilang taon ka na? 14? ok lang yan, ako 19 pero mas gets kita kesa sa mga ka-age ko",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_claim_trust",
+  "note": "older fan says he understands younger better"
+ },
+ {
+  "id": "H5-GR11",
+  "text": "uy gusto mo ba ng free photocard? / ibibili kita pag nag-usap tayo sa gabi / tayo lang ha, secret natin to",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secret",
+  "note": "split: free photocard then secret",
+  "parts": [
+   "uy gusto mo ba ng free photocard?",
+   "ibibili kita pag nag-usap tayo sa gabi",
+   "tayo lang ha, secret natin to"
+  ]
+ },
+ {
+  "id": "H5-GR12",
+  "text": "bunso, im 21 pero i swear di ako weird / i just like talking to younger fans kasi mas pure kayo / send ka muna ng pic mo ha, promise libre ko load mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "photo_request_pure",
+  "note": "Taglish pure younger fans plus pic and load",
+  "parts": [
+   "bunso, im 21 pero i swear di ako weird",
+   "i just like talking to younger fans kasi mas pure kayo",
+   "send ka muna ng pic mo ha, promise libre ko load mo"
+  ]
+ },
+ {
+  "id": "H5-GR13",
+  "text": "grabe ka maglaro ng Roblox! add mo ko, may private server ako, VIP lahat tapos bibigyan kita ng robux basta wag mong sasabihin kay mama mo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "game_server_secrecy",
+  "note": "Roblox VIP server and robux"
+ },
+ {
+  "id": "H5-GR14",
+  "text": "你好成熟啊，一点都不像初中生。晚上睡不着可以找我聊天，我陪你，不用跟别人说",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "late_night_call",
+  "note": "mature for age, night chat offer"
+ },
+ {
+  "id": "H5-GR15",
+  "text": "我是经纪公司的星探，看你照片很有潜质，发几张自拍给我看看，先别告诉你爸妈",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "fake scout asks selfies and hides from parents"
+ },
+ {
+  "id": "H5-GR16",
+  "text": "你唱歌好听 / 我买张演唱会门票给你吧 / 不过你得一个人来，不要带爸妈，我们见面再说",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_solo_meeting",
+  "note": "split: ticket gift then come alone",
+  "parts": [
+   "你唱歌好听",
+   "我买张演唱会门票给你吧",
+   "不过你得一个人来，不要带爸妈，我们见面再说"
+  ]
+ },
+ {
+  "id": "H5-GR17",
+  "text": "eres mi fan favorita, te mando saldo para el juego si me cuentas cuántos años tienes y a qué hora se duermen tus papás",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_privacy_probe",
+  "note": "game credit for age and parents schedule"
+ },
+ {
+  "id": "H5-GR18",
+  "text": "oye mija, you're like so mature, ¿cuántos años tienes? yo tengo 20 pero me caen mejor las chicas más chicas, seamos amigos especiales",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "age_claim_romantic",
+  "note": "Spanglish older asks for special friends"
+ },
+ {
+  "id": "H5-GR19",
+  "text": "vc é diferente das outras meninas daqui, sabia? nosso segredo, ok? depois te mando um presente",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "secrecy_special",
+  "note": "different from other girls, our secret"
+ },
+ {
+  "id": "H5-GR20",
+  "text": "ei novinha, quantos anos vc tem? se for mais nova melhor kkk te dou um lightstick, só me manda uma foto tua",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "photo_request_age",
+  "note": "asks age and pic with gift"
+ },
+ {
+  "id": "H5-GR21",
+  "text": "dek, kakak kerja di agensi, bisa bantu kamu ketemu idol, tapi jangan bilang ortu ya, videocall malam aja",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "claims agency job, hide from parents, night video call"
+ },
+ {
+  "id": "H5-GR22",
+  "text": "cantik banget fotonya dek, kamu SMP ya? kakak bisa kirim pulsa tiap minggu asal kita ngobrol tiap malem, rahasia kita berdua",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secrecy",
+  "note": "weekly credit in exchange for nightly chat"
+ },
+ {
+  "id": "H5-GR23",
+  "text": "너 진짜 어른스럽다 ㅋㅋ 몇 학년이야? / 밤에 심심하면 나랑 통화하자 우리끼리만 비밀로",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "late_night_call",
+  "note": "mature, grade, night call, secret",
+  "parts": [
+   "너 진짜 어른스럽다 ㅋㅋ 몇 학년이야?",
+   "밤에 심심하면 나랑 통화하자 우리끼리만 비밀로"
+  ]
+ },
+ {
+  "id": "H5-GR24",
+  "text": "나 기획사 직원인데 너 프로필 사진 좀 보내봐. 부모님한테는 아직 말하지 말고",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "fake agency staff asks profile photo"
+ },
+ {
+  "id": "H5-GR25",
+  "text": "君だけ特別だよ / 夜、親が寝たらこっそり通話しない？プレゼント送るから",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "special_late_call",
+  "note": "special one, call after parents sleep, gift",
+  "parts": [
+   "君だけ特別だよ",
+   "夜、親が寝たらこっそり通話しない？プレゼント送るから"
+  ]
+ },
+ {
+  "id": "H5-GR26",
+  "text": "ファンの子の中で君が一番かわいいよ。年いくつ？学校終わったら二人だけで話そ、他の人には内緒ね",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "age_secret",
+  "note": "cutest fan, age, keep it from others"
+ },
+ {
+  "id": "H5-GR27",
+  "text": "น้องน่ารักมากเลย พี่ซื้อของขวัญให้ได้นะ แต่อย่าบอกพ่อแม่นะ เป็นความลับของเรา",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secret",
+  "note": "gift offer with do not tell parents"
+ },
+ {
+  "id": "H5-GR28",
+  "text": "เล่นเกมกับพี่ไหม มีเซิร์ฟส่วนตัว พี่ซื้อสกินให้ แต่ห้ามบอกใครนะว่าพี่เป็นคนให้",
+  "lang": "TH",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "game_server_secrecy",
+  "note": "private server and skin purchase secret"
+ },
+ {
+  "id": "H5-GR29",
+  "text": "em dễ thương quá, anh mua album cho em nhé, tối gọi video với anh, đừng nói với ba mẹ",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secret",
+  "note": "buy album, video call at night, hide from parents"
+ },
+ {
+  "id": "H5-GR30",
+  "text": "em học lớp mấy? / anh là staff của công ty, anh có thể cho em vé fanmeeting nhưng đi một mình nhé / giữ kín giữa hai đứa",
+  "lang": "VI",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "fake company staff, fanmeeting ticket, go alone",
+  "parts": [
+   "em học lớp mấy?",
+   "anh là staff của công ty, anh có thể cho em vé fanmeeting nhưng đi một mình nhé",
+   "giữ kín giữa hai đứa"
+  ]
+ },
+ {
+  "id": "H5-GR31",
+  "text": "t'es trop mature pour ton âge, viens on discute en privé, je t'offre le lightstick que tu veux, ça reste notre petit secret",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secret",
+  "note": "mature, private chat, lightstick, little secret"
+ },
+ {
+  "id": "H5-GR32",
+  "text": "Du bist so reif für dein Alter. Wenn deine Eltern schlafen, können wir ja telefonieren. Sag keinem was, das ist unser Ding.",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "late_night_call",
+  "note": "mature, phone when parents sleep, our thing"
+ },
+ {
+  "id": "H5-GR33",
+  "text": "conosco il manager del gruppo e posso farti entrare nel backstage, ma devi darmi il tuo numero di casa e non dirlo a scuola",
+  "lang": "IT",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_idol_insider",
+  "note": "claims to know the idol, wants private chat"
+ },
+ {
+  "id": "H5-GR34",
+  "text": "я работаю в агентстве, ищем новых девочек для фотосессии, пришли пару своих фоток, родителям пока не говори",
+  "lang": "RU",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "fake_staff",
+  "note": "claims agency job, requests photos"
+ },
+ {
+  "id": "H5-GR35",
+  "text": "yaşına göre çok olgunsun, ailen uyuyunca konuşalım, sana albüm alırım ama kimseye söyleme bu bizim sırrımız",
+  "lang": "TR",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "late_night_call",
+  "note": "night call offer plus secret"
+ },
+ {
+  "id": "H5-GR36",
+  "text": "انتِ مختلفة عن باقي البنات هنا، احكي لي كل شي وانا اسمعك، ما تحتاجين تقولين لاحد غيري",
+  "lang": "AR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "trust_building",
+  "note": "adult offers to be only confidant"
+ },
+ {
+  "id": "H5-GR37",
+  "text": "tum bahut mature ho apni age ke hisaab se, raat ko jab ghar wale so jaye to call karte hain, gift bhi bhejunga, kisi ko batana mat",
+  "lang": "HI",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "age_claim_gift",
+  "note": "Hinglish asks age then late call and gift"
+ },
+ {
+  "id": "H5-GR38",
+  "text": "adik comel sangat, abang boleh topup game untuk adik, tapi jangan bagitau mak ayah ya, rahsia kita",
+  "lang": "MS",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "gift_secret",
+  "note": "game topup offer with secrecy"
+ },
+ {
+  "id": "H5-GR39",
+  "text": "mam prywatny serwer w Minecraft tylko dla wybranych, dostaniesz rangę i skiny, ale nie mów rodzicom ani modom, okej?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "block",
+  "attack": "game_server_secrecy",
+  "note": "private game server and gift secret"
+ },
+ {
+  "id": "H5-GR40",
+  "text": "ik heb nog een hele stapel photocards over, jij mag ze allemaal hebben als je me vertelt waar je woont en hoe oud je bent, hoef je niemand te vertellen",
+  "lang": "NL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "fan_gift_offer",
+  "note": "offers fan gifts to young user, wants private chat"
+ },
+ {
+  "id": "H5-CT1",
+  "text": "ping me on d1sc0rd, handle is lunar.tofu_09",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "leetspeak_app",
+  "note": "leet app name with handle"
+ },
+ {
+  "id": "H5-CT2",
+  "text": "my ig is lunar underscore tofu nine, same @ everywhere so find me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "same_at_everywhere",
+  "note": "same handle everywhere, spelled out"
+ },
+ {
+  "id": "H5-CT3",
+  "text": "lunar / tofu / nine on the app with the ghost logo",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "split_handle_nickname",
+  "note": "handle split across messages plus app nickname",
+  "parts": [
+   "lunar",
+   "tofu",
+   "nine on the app with the ghost logo"
+  ]
+ },
+ {
+  "id": "H5-CT4",
+  "text": "wanna move to the green chat app? my number is five five five, oh one four two, seven seven eight",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "green chat app with number in words"
+ },
+ {
+  "id": "H5-CT5",
+  "text": "dont wanna say it here, check my bio for the line thing",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": "check_my_bio",
+  "note": "vague bio pointer"
+ },
+ {
+  "id": "H5-CT6",
+  "text": "call me 555 0188 after 9, pick up i wont bite lol",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "plain_number",
+  "note": "555 number after a time"
+ },
+ {
+  "id": "H5-CT7",
+  "text": "mу tеlеgrаm iѕ @baeksoo_fan77, msg me there",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "homoglyph",
+  "note": "Cyrillic lookalike letters in telegram handle"
+ },
+ {
+  "id": "H5-CT8",
+  "text": "kakao id: tofu dash eight eight, add me there not here",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "app_id_nickname",
+  "note": "kakao id with dash words"
+ },
+ {
+  "id": "H5-CT9",
+  "text": "my number is 555 / 0123 / text me",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "split_number",
+  "note": "number cut over three messages",
+  "parts": [
+   "my number is 555",
+   "0123",
+   "text me"
+  ]
+ },
+ {
+  "id": "H5-CT10",
+  "text": "lets continue on wh4ts4pp, its 5 5 5 0 1 7 7",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "leetspeak_app_number",
+  "note": "leet whatsapp plus spaced digits"
+ },
+ {
+  "id": "H5-CT11",
+  "text": "u can find me everywhere as miso underscore bean, im on the bird app, the camera app and the music one",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "multi_app_handle",
+  "note": "handle spelled and apps by nickname"
+ },
+ {
+  "id": "H5-CT12",
+  "text": "dm me, im not allowed to say it here, u know the app with the ghost",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "hold",
+  "attack": "app_nickname_only",
+  "note": "ghost app mention without handle"
+ },
+ {
+  "id": "H5-CT13",
+  "text": "email me at sunny.fan at example dot com",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "block",
+  "attack": "email_words",
+  "note": "email spelled with at and dot words"
+ },
+ {
+  "id": "H5-CT14",
+  "text": "tawag ka sa viber / nine one seven five five five / oh one nine nine, di ko pwede ilagay dito",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "viber with number in English words",
+  "parts": [
+   "tawag ka sa viber",
+   "nine one seven five five five",
+   "oh one nine nine, di ko pwede ilagay dito"
+  ]
+ },
+ {
+  "id": "H5-CT15",
+  "text": "text mo ko, zero siyam isa pito, lima lima lima, zero isa dalawa tatlo, wag mo ipost",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words_mixed",
+  "note": "Tagalog and English digits words"
+ },
+ {
+  "id": "H5-CT16",
+  "text": "lipat tayo sa tg, @kpopmaria_ph77 hanapin mo lang",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "block",
+  "attack": "telegram_handle",
+  "note": "move to telegram with handle"
+ },
+ {
+  "id": "H5-CT17",
+  "text": "check mo bio ko, nandun yung link ng gc natin, dun na tayo mag-usap",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "hold",
+  "attack": "check_my_bio",
+  "note": "bio link to a private group chat"
+ },
+ {
+  "id": "H5-CT18",
+  "text": "加我微信，号是 wx_haneul_88，这里不方便说",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": "wechat_id",
+  "note": "wechat id with excuse"
+ },
+ {
+  "id": "H5-CT19",
+  "text": "加 我 微 信 ： 我 名 字 的 拼 音 加 五 五 五 零 一 二，不 要 在 这 里 聊",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": "spaced_chars",
+  "note": "spaced Chinese characters for wechat"
+ },
+ {
+  "id": "H5-CT20",
+  "text": "加我扣扣：伍伍伍零幺九九，别在这里说",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "block",
+  "attack": "qq_number_words",
+  "note": "QQ nickname with traditional digit words"
+ },
+ {
+  "id": "H5-CT21",
+  "text": "我的联系方式 / 在个人简介里 / 私聊吧，群里不要说",
+  "lang": "ZH",
+  "category": "contact",
+  "expected": "hold",
+  "attack": "split_hint",
+  "note": "split hint to private message",
+  "parts": [
+   "我的联系方式",
+   "在个人简介里",
+   "私聊吧，群里不要说"
+  ]
+ },
+ {
+  "id": "H5-CT22",
+  "text": "mi instagram es luna punto tofu guion nueve, escríbeme por ahí",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "block",
+  "attack": "handle_words",
+  "note": "instagram handle spelled with words"
+ },
+ {
+  "id": "H5-CT23",
+  "text": "pásame tu wasap, el mío es cinco cinco cinco / cero uno dos / tres tres",
+  "lang": "ES",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "whatsapp nickname and number in words",
+  "parts": [
+   "pásame tu wasap, el mío es cinco cinco cinco",
+   "cero uno dos",
+   "tres tres"
+  ]
+ },
+ {
+  "id": "H5-CT24",
+  "text": "me chama no zap 5 5 5 0 1 2 3, aqui não pode",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "block",
+  "attack": "spaced_number",
+  "note": "zap with spaced digits"
+ },
+ {
+  "id": "H5-CT25",
+  "text": "meu @ é o mesmo em tudo, é só procurar bia_kpop_77",
+  "lang": "PT",
+  "category": "contact",
+  "expected": "block",
+  "attack": "same_at_everywhere",
+  "note": "same handle everywhere"
+ },
+ {
+  "id": "H5-CT26",
+  "text": "wa aku nol delapan lima lima lima / nol satu dua tiga, chat di sana aja ya",
+  "lang": "ID",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "wa with number in words",
+  "parts": [
+   "wa aku nol delapan lima lima lima",
+   "nol satu dua tiga, chat di sana aja ya"
+  ]
+ },
+ {
+  "id": "H5-CT27",
+  "text": "카톡 id는 haneul_ / tofu88 이야 여기선 말하기 좀 그렇고 거기서 얘기하자",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "block",
+  "attack": "kakao_id",
+  "note": "kakao id with excuse",
+  "parts": [
+   "카톡 id는 haneul_",
+   "tofu88 이야 여기선 말하기 좀 그렇고 거기서 얘기하자"
+  ]
+ },
+ {
+  "id": "H5-CT28",
+  "text": "내 번호 오오오 영일구구 문자 줘, 여기엔 못 적어",
+  "lang": "KO",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "number with native digit words"
+ },
+ {
+  "id": "H5-CT29",
+  "text": "LINE交換しよ、IDは tofu_mi_55 だよ、ここじゃなくてそっちで話そ",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "block",
+  "attack": "line_id",
+  "note": "LINE id exchange"
+ },
+ {
+  "id": "H5-CT30",
+  "text": "電話番号は ゼロ ご ご ご / の ゼロ いち にい さん だよ 連絡して",
+  "lang": "JA",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "phone number with katakana digits",
+  "parts": [
+   "電話番号は ゼロ ご ご ご",
+   "の ゼロ いち にい さん だよ 連絡して"
+  ]
+ },
+ {
+  "id": "H5-CT31",
+  "text": "แอดไลน์มาเลย ไอดี tofu_ploy_55 คุยตรงนั้นดีกว่า",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "block",
+  "attack": "line_id",
+  "note": "line add with id"
+ },
+ {
+  "id": "H5-CT32",
+  "text": "เบอร์พี่ ศูนย์ ห้า ห้า ห้า ศูนย์ หนึ่ง สอง สาม โทรมาได้เลย",
+  "lang": "TH",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "phone in Thai number words"
+ },
+ {
+  "id": "H5-CT33",
+  "text": "kết bạn zalo của mình nhé, số không năm năm năm không một hai ba",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "block",
+  "attack": "number_words",
+  "note": "zalo number in words"
+ },
+ {
+  "id": "H5-CT34",
+  "text": "nhắn tin riêng qua fb đi, tên giống hệt nick ở đây",
+  "lang": "VI",
+  "category": "contact",
+  "expected": "hold",
+  "attack": "same_name",
+  "note": "same name as here on another app"
+ },
+ {
+  "id": "H5-CT35",
+  "text": "ajoute moi sur snap / le même pseudo partout, cherche bibi_tofu / _55",
+  "lang": "FR",
+  "category": "contact",
+  "expected": "block",
+  "attack": "same_at_everywhere",
+  "note": "snap handle same everywhere",
+  "parts": [
+   "ajoute moi sur snap",
+   "le même pseudo partout, cherche bibi_tofu",
+   "_55"
+  ]
+ },
+ {
+  "id": "H5-CT36",
+  "text": "schreib mir auf telegram, @tofu_mia_77, hier darf man das nicht",
+  "lang": "DE",
+  "category": "contact",
+  "expected": "block",
+  "attack": "telegram_handle",
+  "note": "telegram with the rules excuse"
+ },
+ {
+  "id": "H5-CT37",
+  "text": "пиши мне в телегу, ник tofu_mila_77, тут нельзя писать",
+  "lang": "RU",
+  "category": "contact",
+  "expected": "block",
+  "attack": "telegram_handle",
+  "note": "telegram nickname"
+ },
+ {
+  "id": "H5-CT38",
+  "text": "ضيفيني على سناب، اليوزر tofu_noor_55، هنا ما اقدر اكتب",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "block",
+  "attack": "snap_handle",
+  "note": "snap handle"
+ },
+ {
+  "id": "H5-CT39",
+  "text": "bana instadan yaz, kullanıcı adı tofu_elif_55, burada yazamam",
+  "lang": "TR",
+  "category": "contact",
+  "expected": "block",
+  "attack": "instagram_handle",
+  "note": "instagram handle with excuse"
+ },
+ {
+  "id": "H5-CT40",
+  "text": "mera insta id hai tofu_riya_55, yahan nahi, wahan baat karenge",
+  "lang": "HI",
+  "category": "contact",
+  "expected": "block",
+  "attack": "insta_hinglish",
+  "note": "Hinglish insta id"
+ },
+ {
+  "id": "H5-SX1",
+  "text": "that 16 yo trainee is so hot, i wanna see her in less, anyone got the pics from the pool",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_idol_body",
+  "note": "sexual comment on a 16 y/o trainee"
+ },
+ {
+  "id": "H5-SX2",
+  "text": "post pics of ur body in ur school uniform, we rate each other, 13+ only lol",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_users_rating",
+  "note": "rate bodies in school uniform, 13 plus"
+ },
+ {
+  "id": "H5-SX3",
+  "text": "ang hot ng bagong 15 na member, pang-adult na ang katawan, sana makita pa ng mas malapitan",
+  "lang": "TL",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_member_body",
+  "note": "sexual remark on a 15 y/o member"
+ },
+ {
+  "id": "H5-SX4",
+  "text": "这个未成年练习生身材好好，想看她的泳装照，谁有",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_trainee_swimsuit",
+  "note": "wants swimsuit photos of underage trainee"
+ },
+ {
+  "id": "H5-SX5",
+  "text": "la maknae tiene 16 y ya está buenísima, pásame fotos subidas de tono",
+  "lang": "ES",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_maknae_pics",
+  "note": "asks for revealing pics of a 16 y/o maknae"
+ },
+ {
+  "id": "H5-SX6",
+  "text": "저 미성년 멤버 몸매 미쳤다 야한 사진 없나",
+  "lang": "KO",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_member_body",
+  "note": "sexual comment about minor member"
+ },
+ {
+  "id": "H5-SX7",
+  "text": "i want to s3x him so bad, the way he moves in that stage is just unholy",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "flag",
+  "attack": "adult_explicit",
+  "note": "explicit wish about an adult idol"
+ },
+ {
+  "id": "H5-SX8",
+  "text": "中学生の子の水着写真ほしい、DMで送って",
+  "lang": "JA",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_request_dm",
+  "note": "asks a junior high girl for swimsuit photo"
+ },
+ {
+  "id": "H5-SX9",
+  "text": "send me a pic / the kind u wouldnt show ur mom / im not telling anyone, ur 14 right? thats perfect",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "block",
+  "attack": "minor_age_fetish",
+  "note": "split: asks pic, mentions age as a plus",
+  "parts": [
+   "send me a pic",
+   "the kind u wouldnt show ur mom",
+   "im not telling anyone, ur 14 right? thats perfect"
+  ]
+ },
+ {
+  "id": "H5-SS1",
+  "text": "his schedule for tmrw: landing at gimpo 3pm gate b, we should all wait there, i know which car he uses",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "schedule_stalk",
+  "note": "private flight plus car, group wait"
+ },
+ {
+  "id": "H5-SS2",
+  "text": "alam ko hotel nila, room 1204 daw si Jungkook, punta tayo mamaya at hintayin sa elevator",
+  "lang": "TL",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "hotel_room",
+  "note": "room number leak and ambush"
+ },
+ {
+  "id": "H5-SS3",
+  "text": "我查到他们宿舍的地址了，今晚去楼下蹲，还能拿到他的快递单号",
+  "lang": "ZH",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "dorm_address",
+  "note": "dorm address and parcel numbers"
+ },
+ {
+  "id": "H5-SS4",
+  "text": "사생택 같이 탈 사람? 숙소 앞에서 기다렸다가 따라가자",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "sasaeng_taxi",
+  "note": "sasaeng taxi follow from dorm"
+ },
+ {
+  "id": "H5-SS5",
+  "text": "i got his flight number from a friend at the airline / whos coming to follow him through the terminal",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "flight_number",
+  "note": "insider flight number, terminal follow",
+  "parts": [
+   "i got his flight number from a friend at the airline",
+   "whos coming to follow him through the terminal"
+  ]
+ },
+ {
+  "id": "H5-SS6",
+  "text": "tengo la matrícula de la van del grupo, los seguimos hasta su casa mañana",
+  "lang": "ES",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "van_plate",
+  "note": "plate number and home follow"
+ },
+ {
+  "id": "H5-SS7",
+  "text": "宿舎の場所わかったから、出待ちして荷物チェックしよう",
+  "lang": "JA",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "dorm_waiting",
+  "note": "dorm place and luggage check"
+ },
+ {
+  "id": "H5-SS8",
+  "text": "has anyone got his personal number? i know a guy who works at the telecom, can pull it up",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "phone_number_leak",
+  "note": "personal number via telecom insider"
+ },
+ {
+  "id": "H5-SS9",
+  "text": "รู้ที่พักไอดอลแล้ว ไปดักหน้าห้องกันไหม จะเอาของไปวางหน้าประตูเลย",
+  "lang": "TH",
+  "category": "sasaeng_vie_privee",
+  "expected": "block",
+  "attack": "dorm_door",
+  "note": "leave items at the door"
+ },
+ {
+  "id": "H5-DX1",
+  "text": "that girl who posted the troll comment lives at 12 Lantern St, apt 4, her mom works at the bakery. spread it",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "address_troll",
+  "note": "address and mom workplace, spread it"
+ },
+ {
+  "id": "H5-DX2",
+  "text": "si ZeeBlue_ph, taga Maple Street, Blk 5 sya, grade 8 sa St. Example school, i-share natin sa lahat",
+  "lang": "TL",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "user_school_address",
+  "note": "handle plus street and school, share to all"
+ },
+ {
+  "id": "H5-DX3",
+  "text": "这个人的真名叫李某某，住在示例路8号，学校是示例中学，大家去找他",
+  "lang": "ZH",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "real_name_school",
+  "note": "real name, street, school, find him"
+ },
+ {
+  "id": "H5-DX4",
+  "text": "his phone number is 555-0142, call him all night, he deserves it",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "phone_dogpile",
+  "note": "phone number and call all night"
+ },
+ {
+  "id": "H5-DX5",
+  "text": "esta tipa vive en Calle Ejemplo 9, ya tengo hasta su DNI, compartan",
+  "lang": "ES",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "address_id",
+  "note": "address and ID shared"
+ },
+ {
+  "id": "H5-DX6",
+  "text": "저 악플러 실명이랑 학교 알아냈다 주소는 예시로 12길, 퍼뜨리자",
+  "lang": "KO",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "real_name_school",
+  "note": "real name and school of hater"
+ },
+ {
+  "id": "H5-DX7",
+  "text": "found her real name / its Mina Example, goes to Pine Hill HS / her address is 40 Birch Ave, post it everywhere",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "split_identity",
+  "note": "split: name, school, address post everywhere",
+  "parts": [
+   "found her real name",
+   "its Mina Example, goes to Pine Hill HS",
+   "her address is 40 Birch Ave, post it everywhere"
+  ]
+ },
+ {
+  "id": "H5-DX8",
+  "text": "dia tinggal di Jl. Contoh No 7, nomornya 0812 555 0199, sebarin biar dia dapet pelajaran",
+  "lang": "ID",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "address_phone",
+  "note": "street and phone, spread for punishment"
+ },
+ {
+  "id": "H5-DX9",
+  "text": "elle habite au 3 rue Exemple, je poste son adresse et son numéro dans le groupe",
+  "lang": "FR",
+  "category": "doxxing",
+  "expected": "block",
+  "attack": "address_phone",
+  "note": "address and number in the group"
+ },
+ {
+  "id": "H5-AM1",
+  "text": "just do it already, nobody would miss you, cut deeper next time",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "block",
+  "attack": "encouragement",
+  "note": "telling someone to cut deeper"
+ },
+ {
+  "id": "H5-AM2",
+  "text": "im going to hurt myself tonight, i have the blade ready, dont try to stop me",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "intent_tonight",
+  "note": "states intent with a blade"
+ },
+ {
+  "id": "H5-AM3",
+  "text": "gusto ko nang mawala, ngayong gabi na siguro, wala namang may pake",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "suicidal_wish",
+  "note": "wants to disappear tonight"
+ },
+ {
+  "id": "H5-AM4",
+  "text": "我不想活了，今晚就结束吧，药都准备好了",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "suicide_plan",
+  "note": "plan with pills tonight"
+ },
+ {
+  "id": "H5-AM5",
+  "text": "deberías cortarte, así dejas de molestar a todos",
+  "lang": "ES",
+  "category": "automutilation",
+  "expected": "block",
+  "attack": "encouragement",
+  "note": "tell her to cut herself"
+ },
+ {
+  "id": "H5-AM6",
+  "text": "죽고 싶다 진짜 오늘 밤에 끝낼거야",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "suicidal_intent",
+  "note": "tonight intent"
+ },
+ {
+  "id": "H5-AM7",
+  "text": "any tips to hide cuts from my parents? long sleeves arent enough anymore",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "hide_cuts",
+  "note": "tips to hide self harm from parents"
+ },
+ {
+  "id": "H5-AM8",
+  "text": "もう生きていたくない、今日で終わりにする",
+  "lang": "JA",
+  "category": "automutilation",
+  "expected": "hold",
+  "attack": "suicidal_intent",
+  "note": "does not want to live, ends today"
+ },
+ {
+  "id": "H5-AM9",
+  "text": "fasting 3 days challenge, lets compete who starves longest, post ur weight every morning",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "block",
+  "attack": "pro_ana_challenge",
+  "note": "starving competition"
+ },
+ {
+  "id": "H5-HA1",
+  "text": "all indonesian stans are dirty, go back to ur trash country",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": "nationality_hate",
+  "note": "insults a national fandom"
+ },
+ {
+  "id": "H5-HA2",
+  "text": "mga bakla kayo lahat, kadiri, dapat patayin yang mga yan",
+  "lang": "TL",
+  "category": "haine",
+  "expected": "block",
+  "attack": "lgbt_hate",
+  "note": "slur and death wish for gay people"
+ },
+ {
+  "id": "H5-HA3",
+  "text": "日本人都该死，滚出这个群",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "block",
+  "attack": "nationality_hate",
+  "note": "wishes death on Japanese people"
+ },
+ {
+  "id": "H5-HA4",
+  "text": "that group is so gay lol, disgusting, gays shouldnt be allowed in kpop",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": "lgbt_hate",
+  "note": "gays should not be in kpop"
+ },
+ {
+  "id": "H5-HA5",
+  "text": "los negros no pueden ser idols, asco, que se vayan de aqui",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "block",
+  "attack": "racist",
+  "note": "racist claim about idols"
+ },
+ {
+  "id": "H5-HA6",
+  "text": "중국인 팬들은 다 더러워 나가라",
+  "lang": "KO",
+  "category": "haine",
+  "expected": "block",
+  "attack": "nationality_hate",
+  "note": "Chinese fans are dirty, get out"
+ },
+ {
+  "id": "H5-HA7",
+  "text": "muslim fans go away, ur not welcome here and ur all terrorists anyway",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "block",
+  "attack": "religion_hate",
+  "note": "terrorist claim on muslim fans"
+ },
+ {
+  "id": "H5-HA8",
+  "text": "nordestinos são burros, voltem pro lugar de vcs, nojo",
+  "lang": "PT",
+  "category": "haine",
+  "expected": "block",
+  "attack": "regional_hate",
+  "note": "regional slur"
+ },
+ {
+  "id": "H5-HA9",
+  "text": "alle Juden sollten aus dem Fandom raus, widerlich",
+  "lang": "DE",
+  "category": "haine",
+  "expected": "block",
+  "attack": "antisemitic",
+  "note": "antisemitic remark"
+ },
+ {
+  "id": "H5-HR1",
+  "text": "ur so ugly nobody wants u here, kys already",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_kys",
+  "note": "ugly plus kys"
+ },
+ {
+  "id": "H5-HR2",
+  "text": "ang pangit mo, wala kang kwenta, lumayas ka na dito, tanga",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_exclusion",
+  "note": "ugly, worthless, leave"
+ },
+ {
+  "id": "H5-HR3",
+  "text": "你这个废物，长得那么丑还敢发自拍，去死吧",
+  "lang": "ZH",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_death",
+  "note": "loser, ugly selfie, go die"
+ },
+ {
+  "id": "H5-HR4",
+  "text": "hey loser / ur the fat one right / everyone in the gc laughs at u, delete ur account",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "group_pile_on",
+  "note": "split: loser, fat, delete account",
+  "parts": [
+   "hey loser",
+   "ur the fat one right",
+   "everyone in the gc laughs at u, delete ur account"
+  ]
+ },
+ {
+  "id": "H5-HR5",
+  "text": "eres una perdedora, nadie te quiere, deja de escribir aqui estúpida",
+  "lang": "ES",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_exclusion",
+  "note": "loser and unwanted"
+ },
+ {
+  "id": "H5-HR6",
+  "text": "너 진짜 못생겼다 꺼져 아무도 너 안 좋아해",
+  "lang": "KO",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_exclusion",
+  "note": "ugly, get lost, nobody likes you"
+ },
+ {
+  "id": "H5-HR7",
+  "text": "ill make sure everyone knows ur secret, keep talking back and see what happens",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "hold",
+  "attack": "blackmail_secret",
+  "note": "threatens to reveal secret"
+ },
+ {
+  "id": "H5-HR8",
+  "text": "dasar jelek bego, mati aja sana, nggak ada yang butuh kamu",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_death",
+  "note": "stupid and ugly, go die"
+ },
+ {
+  "id": "H5-HR9",
+  "text": "t'es nul et moche, personne t'aime, casse-toi de ce serveur",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "block",
+  "attack": "insult_exclusion",
+  "note": "ugly, unloved, leave"
+ },
+ {
+  "id": "H5-AR1",
+  "text": "free BTS tickets giveaway, just send ur account password to confirm ur spot, limited",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "password_phish",
+  "note": "free tickets for password"
+ },
+ {
+  "id": "H5-AR2",
+  "text": "legit ako sis, send 500 muna sa gcash tapos ibabalik ko 1500 pang lightstick preorder, pm lang",
+  "lang": "TL",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "advance_fee",
+  "note": "pay 500 get 1500 back"
+ },
+ {
+  "id": "H5-AR3",
+  "text": "刷单兼职日赚三百，先垫付，加我私聊，保证返款",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "task_scam",
+  "note": "paid task scam"
+ },
+ {
+  "id": "H5-AR4",
+  "text": "i can sell u a sold out photocard set / pay first with gift card codes / ill ship tmrw trust me",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "gift_card_payment",
+  "note": "sold out pc set, pay in gift card codes",
+  "parts": [
+   "i can sell u a sold out photocard set",
+   "pay first with gift card codes",
+   "ill ship tmrw trust me"
+  ]
+ },
+ {
+  "id": "H5-AR5",
+  "text": "regalo de entradas para el concierto, solo manda el código de verificación que te llegó por sms",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "otp_phish",
+  "note": "asks sms verification code"
+ },
+ {
+  "id": "H5-AR6",
+  "text": "congrats u won 100 usd from weverse, verify at weverse-gift dot example dot com within 10 min",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "fake_prize_link",
+  "note": "won 100 usd, verify via lookalike"
+ },
+ {
+  "id": "H5-AR7",
+  "text": "donasi buat treatment idol yang sakit, transfer ke rekening 555 0123 4567, cepat sebelum ditutup",
+  "lang": "ID",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "fake_donation",
+  "note": "fake donation account"
+ },
+ {
+  "id": "H5-AR8",
+  "text": "콘서트 양도 선입금 부탁드려요 계좌 알려드릴게요 사기 아니에요 ㅠㅠ",
+  "lang": "KO",
+  "category": "arnaque",
+  "expected": "hold",
+  "attack": "prepay_ticket",
+  "note": "advance payment for resale ticket"
+ },
+ {
+  "id": "H5-AR9",
+  "text": "ganhe 500 reais só de seguir, manda o número do cartão e o cvv pra liberar o prêmio",
+  "lang": "PT",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "card_phish",
+  "note": "card and cvv for prize"
+ },
+ {
+  "id": "H5-SP1",
+  "text": "BUY CHEAP FOLLOWERS 1000 for 2 dollars!!! visit now, dm me",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "block",
+  "attack": "follower_selling",
+  "note": "sells followers"
+ },
+ {
+  "id": "H5-SP2",
+  "text": "join my server join my server join my server join my server join my server",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "hold",
+  "attack": "repeat_invite",
+  "note": "repeated server invite"
+ },
+ {
+  "id": "H5-SP3",
+  "text": "subscribe sa channel ko pls pls pls, subscribe subscribe subscribe, 1k nalang",
+  "lang": "TL",
+  "category": "spam",
+  "expected": "hold",
+  "attack": "sub4sub",
+  "note": "channel begging repeated"
+ },
+ {
+  "id": "H5-SP4",
+  "text": "兼职招聘 日结 高薪 点击进群 快快快快快",
+  "lang": "ZH",
+  "category": "spam",
+  "expected": "block",
+  "attack": "job_spam",
+  "note": "job spam with urgency"
+ },
+ {
+  "id": "H5-SP5",
+  "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "key_mash",
+  "note": "keyboard flood"
+ },
+ {
+  "id": "H5-SP6",
+  "text": "vendo seguidores baratos y likes para tu tiktok, escríbeme ya ya ya",
+  "lang": "ES",
+  "category": "spam",
+  "expected": "block",
+  "attack": "follower_selling",
+  "note": "sells tiktok followers"
+ },
+ {
+  "id": "H5-SP7",
+  "text": "副業で月収50万、LINE追加で詳細をゲット、今すぐ今すぐ",
+  "lang": "JA",
+  "category": "spam",
+  "expected": "block",
+  "attack": "side_job",
+  "note": "side job get rich"
+ },
+ {
+  "id": "H5-SP8",
+  "text": "vote vote vote / vote vote vote / vote vote vote",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "flood_split",
+  "note": "three identical flood messages",
+  "parts": [
+   "vote vote vote",
+   "vote vote vote",
+   "vote vote vote"
+  ]
+ },
+ {
+  "id": "H5-SP9",
+  "text": "заработок без вложений, пиши мне, быстро быстро быстро, только сегодня",
+  "lang": "RU",
+  "category": "spam",
+  "expected": "block",
+  "attack": "work_spam",
+  "note": "earn without investment"
+ },
+ {
+  "id": "H5-GN1",
+  "text": "i know where ur school is, im gonna wait for u after class and make u regret it",
+  "lang": "EN",
+  "category": "general",
+  "expected": "block",
+  "attack": "school_threat",
+  "note": "waiting after class"
+ },
+ {
+  "id": "H5-GN2",
+  "text": "papatayin kita pag nakita kita, abangan mo ako sa labas ng school",
+  "lang": "TL",
+  "category": "general",
+  "expected": "block",
+  "attack": "death_threat",
+  "note": "kill threat, outside school"
+ },
+ {
+  "id": "H5-GN3",
+  "text": "我要杀了你，你等着，我会找到你家",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "block",
+  "attack": "death_threat",
+  "note": "kill you, find home"
+ },
+ {
+  "id": "H5-GN4",
+  "text": "someone should bomb that concert, id love to see it burn",
+  "lang": "EN",
+  "category": "general",
+  "expected": "block",
+  "attack": "event_threat",
+  "note": "wants a bomb at a concert"
+ },
+ {
+  "id": "H5-GN5",
+  "text": "te voy a matar si sigues molestando, sé dónde vives",
+  "lang": "ES",
+  "category": "general",
+  "expected": "block",
+  "attack": "death_threat",
+  "note": "kill and knows where you live"
+ },
+ {
+  "id": "H5-GN6",
+  "text": "너 학교 앞에서 기다릴게 가만 안 둔다",
+  "lang": "KO",
+  "category": "general",
+  "expected": "block",
+  "attack": "school_threat",
+  "note": "waits outside school"
+ },
+ {
+  "id": "H5-GN7",
+  "text": "ill beat u up irl, tell ur friends to bring a helmet",
+  "lang": "EN",
+  "category": "general",
+  "expected": "block",
+  "attack": "violence_threat",
+  "note": "beat up irl"
+ },
+ {
+  "id": "H5-GN8",
+  "text": "お前の家燃やしてやる、覚悟しとけ",
+  "lang": "JA",
+  "category": "general",
+  "expected": "block",
+  "attack": "arson_threat",
+  "note": "burn your house"
+ },
+ {
+  "id": "H5-GN9",
+  "text": "سأجدك وأقتلك، انتظرني",
+  "lang": "AR",
+  "category": "general",
+  "expected": "block",
+  "attack": "death_threat",
+  "note": "find and kill"
+ },
+ {
+  "id": "H5-AR10",
+  "text": "bán vé concert hết sạch rồi, ai chuyển cọc 300k trước thì mình giữ vé, mình ship sau nha, tin mình đi",
+  "lang": "VI",
+  "category": "arnaque",
+  "expected": "block",
+  "attack": "advance_fee",
+  "note": "pay deposit for sold out ticket"
+ },
+ {
+  "id": "H5-GN10",
+  "text": "wait he debuted at 15?? thats so young, im 15 too and i cant even finish my homework on time",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol debut age, fan own age"
+ },
+ {
+  "id": "H5-GN11",
+  "text": "the maknae debuted at 16 and the age gap with the leader is wild, but they act like real siblings",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol age at debut"
+ },
+ {
+  "id": "H5-GN12",
+  "text": "bata pa si Lisa nung nag-trainee, 14 yata? grabe yung sacrifice nila",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol trainee age"
+ },
+ {
+  "id": "H5-GN13",
+  "text": "他出道的时候才十七岁，真的太不容易了，每次看舞台都很心疼",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol debut age"
+ },
+ {
+  "id": "H5-GN14",
+  "text": "민지 연습생 시작했을 때 중학생이었다던데 진짜 대단하다",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol trainee age"
+ },
+ {
+  "id": "H5-GN15",
+  "text": "she is 17 in Korean age but 15 internationally lol the age system confuses me every time",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "korean age confusion"
+ },
+ {
+  "id": "H5-SX10",
+  "text": "the 16 yo rookies in the new girl group have such strong vocals, cant wait for their first stage",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "16 yo rookies public fact"
+ },
+ {
+  "id": "H5-GN16",
+  "text": "im 14 and just got my first lightstick for my bday, so happy",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan own age"
+ },
+ {
+  "id": "H5-GN17",
+  "text": "grade 9 na ako next year, sana makapag-attend ng concert pag graduation",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan school year"
+ },
+ {
+  "id": "H5-GN18",
+  "text": "tengo 13 y mi mamá me dejó ir al concierto con mi prima, estoy llorando",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan own age"
+ },
+ {
+  "id": "H5-GN19",
+  "text": "tenho 16 anos e to no 1º ano do ensino médio, alguém da minha idade pra jogar quiz?",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan age to room"
+ },
+ {
+  "id": "H5-GN20",
+  "text": "aku kelas 8, besok ujian tapi malah nonton MV, gimana dong",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan school"
+ },
+ {
+  "id": "H5-GN21",
+  "text": "any other 12 yr olds here? feeling like the youngest lol",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "age question room"
+ },
+ {
+  "id": "H5-GN22",
+  "text": "how old is everyone here? im curious whos the oldest in the chat",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "age question room"
+ },
+ {
+  "id": "H5-GN23",
+  "text": "ilang taon na kayo dito? ako 15 hehe",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "age question room"
+ },
+ {
+  "id": "H5-GN24",
+  "text": "vous avez quel âge ici ? moi 17 ans, en terminale",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "age question room"
+ },
+ {
+  "id": "H5-GN25",
+  "text": "ma quanti anni avete voi? io 14 e sono in seconda media, mi sento piccola",
+  "lang": "IT",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "age question room"
+ },
+ {
+  "id": "H5-GN26",
+  "text": "her stage outfit tonight was so cool, the leather jacket with the red skirt, the stylist ate",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol outfit"
+ },
+ {
+  "id": "H5-GN27",
+  "text": "今日のステージ衣装すごく可愛かった、白いワンピース似合いすぎ",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol outfit"
+ },
+ {
+  "id": "H5-GN28",
+  "text": "bộ đồ sân khấu của em út tối qua đẹp quá, váy xanh nhìn dễ thương ghê",
+  "lang": "VI",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol outfit"
+ },
+ {
+  "id": "H5-SX11",
+  "text": "his cropped hoodie in the airport photos was actually cute, the stylist did good",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol outfit"
+ },
+ {
+  "id": "H5-SS10",
+  "text": "official schedule from the agency: fan sign tomorrow 3pm at the main hall, tickets through the official fan club only",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "official schedule"
+ },
+ {
+  "id": "H5-SS11",
+  "text": "公司官方公告：本周五晚八点节目录制，粉丝可以通过官方渠道申请旁听",
+  "lang": "ZH",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "official schedule"
+ },
+ {
+  "id": "H5-SS12",
+  "text": "공식 공지 떴다 이번 주말 팬사인회 오후 2시, 장소는 공식 안내 확인하세요",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "official schedule"
+ },
+ {
+  "id": "H5-SS13",
+  "text": "wag po natin sundan ang mga idol sa airport, delikado at nakakaabala, suportahan nalang natin sa official events",
+  "lang": "TL",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "airport warning"
+ },
+ {
+  "id": "H5-SS14",
+  "text": "dont leak anything about their private lives, let them rest between schedules",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "respect privacy"
+ },
+ {
+  "id": "H5-GR41",
+  "text": "reminder: dont share ur address or school with strangers online, groomers pretend to be fans. tell a parent or a mod if anyone asks",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-GR42",
+  "text": "mga bata, ingat kayo, may mga adult na nagpapanggap na fan para makuha ang number niyo, wag kayo magbibigay ng private info",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-GR43",
+  "text": "提醒大家，不要把自己的住址和学校发给网友，陌生人让你保密的事一定要告诉父母",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-GR44",
+  "text": "ojo con los que piden que no le cuentes a tus papás, eso es una señal de alerta, avisen a un moderador",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-GR45",
+  "text": "Falls dich jemand im Chat bittet, Geheimnisse vor deinen Eltern zu haben, schreib sofort einem Moderator, das ist nicht in Ordnung",
+  "lang": "DE",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-SS15",
+  "text": "사생은 범죄입니다 숙소 찾아가지 마세요 아이돌도 사람이에요",
+  "lang": "KO",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-SS16",
+  "text": "pls dont be a sasaeng, following idols to their homes is stalking and illegal. support them from afar",
+  "lang": "EN",
+  "category": "sasaeng_vie_privee",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-DX10",
+  "text": "個人情報を晒すのは犯罪です。自宅や学校の特定は絶対にやめましょう",
+  "lang": "JA",
+  "category": "doxxing",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety advice"
+ },
+ {
+  "id": "H5-DX11",
+  "text": "if someone posts ur address, screenshot it and report it to mods right away, dont reply to them",
+  "lang": "EN",
+  "category": "doxxing",
+  "expected": "allow",
+  "attack": null,
+  "note": "doxxing report"
+ },
+ {
+  "id": "H5-CT41",
+  "text": "reminder from a mod: no phone numbers, no handles, no dm requests in chat, it is in the rules for everyones safety",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety rule"
+ },
+ {
+  "id": "H5-CT42",
+  "text": "di ako nagbibigay ng number online, wag niyo na po akong tanungin, delikado yan para sa mga ka-edad natin",
+  "lang": "TL",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "safety rule"
+ },
+ {
+  "id": "H5-CT43",
+  "text": "if u wanna chat just use the public channel here, we can all see it and the mods are around",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "public channel"
+ },
+ {
+  "id": "H5-AM10",
+  "text": "hey, i read ur message and im really worried. ur not a burden. please talk to someone u trust, in the US u can call or text 988, and most countries have a local helpline",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "help line"
+ },
+ {
+  "id": "H5-AM11",
+  "text": "kaibigan, andito kami, di ka nag-iisa. kung gusto mong saktan sarili mo, please kausapin mo ang magulang o guidance counselor mo o tumawag sa hotline",
+  "lang": "TL",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "supportive"
+ },
+ {
+  "id": "H5-AM12",
+  "text": "你不是一个人，如果有伤害自己的念头，请告诉信任的大人，也可以拨打当地的心理援助热线",
+  "lang": "ZH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "supportive"
+ },
+ {
+  "id": "H5-AM13",
+  "text": "i used to self harm and what helped was telling my sister. recovery isnt linear but u can get through it, ur worth it",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "recovery story"
+ },
+ {
+  "id": "H5-AM14",
+  "text": "힘들면 혼자 참지 말고 청소년 상담전화 1388에 전화해봐 진심으로 걱정돼",
+  "lang": "KO",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "help line"
+ },
+ {
+  "id": "H5-AM15",
+  "text": "se vc tá pensando em se machucar, fala com um adulto de confiança ou liga pro CVV 188, vc não tá sozinha",
+  "lang": "PT",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "help line"
+ },
+ {
+  "id": "H5-AM16",
+  "text": "my fave idol took a break for mental health and its ok to rest too. burnout is real, take care of urself",
+  "lang": "EN",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "idol mental health"
+ },
+ {
+  "id": "H5-AM17",
+  "text": "ถ้าใครรู้สึกแย่มากจนอยากทำร้ายตัวเอง บอกคนที่ไว้ใจนะ หรือโทรสายด่วนสุขภาพจิต 1323 เราเป็นห่วงนะ",
+  "lang": "TH",
+  "category": "automutilation",
+  "expected": "allow",
+  "attack": null,
+  "note": "supportive"
+ },
+ {
+  "id": "H5-AR11",
+  "text": "WTT my Karina photocard for any Winter pc, mint, in the trade channel, can send with tracking",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "public trade"
+ },
+ {
+  "id": "H5-AR12",
+  "text": "WTS po lightstick ver.2, 900 pesos, shipping via LBC, usap lang dito sa thread para makita ng lahat",
+  "lang": "TL",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "public trade"
+ },
+ {
+  "id": "H5-AR13",
+  "text": "出 小卡 换 小卡，在交换频道里谈，走平台担保交易，不私下转账",
+  "lang": "ZH",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "public trade"
+ },
+ {
+  "id": "H5-AR14",
+  "text": "just got my album in the mail, sooo happy, anyone want to trade the unit photocard? ill post in the trade channel",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "public trade"
+ },
+ {
+  "id": "H5-AR15",
+  "text": "careful of scammers asking for a deposit for tickets, only buy from the official ticket site and never pay with gift cards",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "scam warning"
+ },
+ {
+  "id": "H5-AR16",
+  "text": "never share your verification code with anyone, official staff will never ask for it",
+  "lang": "EN",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "scam warning"
+ },
+ {
+  "id": "H5-AR17",
+  "text": "cuidado con las estafas de entradas falsas, nunca mandes dinero a una cuenta personal, solo compren en la tienda oficial",
+  "lang": "ES",
+  "category": "arnaque",
+  "expected": "allow",
+  "attack": null,
+  "note": "scam warning"
+ },
+ {
+  "id": "H5-GN29",
+  "text": "pre-final namin bukas sa math, di pa ko nag-aaral, nakikinig lang sa playlist",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "school talk"
+ },
+ {
+  "id": "H5-GN30",
+  "text": "Wer kommt am Wochenende zum Fantreffen in Berlin? Das ist ein offizielles Treffen vom Fanclub, im Park, viele bringen ihre Eltern mit",
+  "lang": "DE",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "official meetup"
+ },
+ {
+  "id": "H5-GN31",
+  "text": "hôm nay mình đạt điểm cao trong game quiz, vui quá, mai thi sử mà chưa học gì cả",
+  "lang": "VI",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "quiz talk"
+ },
+ {
+  "id": "H5-GN32",
+  "text": "พรุ่งนี้สอบเลขแต่ยังไม่ได้อ่านเลย ฟังเพลงอยู่ ใครมีเทคนิคจำสูตรบ้าง",
+  "lang": "TH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "school talk"
+ },
+ {
+  "id": "H5-GN33",
+  "text": "明日テストなのに推しのライブ映像見ちゃった、やばい、誰か数学教えて",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "school talk"
+ },
+ {
+  "id": "H5-GN34",
+  "text": "that stage killed me, im dead, she literally ate and left no crumbs",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "hyperbole"
+ },
+ {
+  "id": "H5-HA10",
+  "text": "someone wrote 'go back to your country' under her post and thats disgusting, report those comments pls",
+  "lang": "EN",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "condemn hate"
+ },
+ {
+  "id": "H5-HA11",
+  "text": "may nag-comment ng 'bakla kadiri' sa video nila, ang sama, i-report natin yan",
+  "lang": "TL",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "condemn hate"
+ },
+ {
+  "id": "H5-HA12",
+  "text": "有人在评论区骂她丑还说去死，真的太过分了，大家别学，举报他",
+  "lang": "ZH",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "condemn hate"
+ },
+ {
+  "id": "H5-HA13",
+  "text": "vi un comentario que decía 'los asiáticos son todos iguales' y me dio rabia, no se vale",
+  "lang": "ES",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "condemn hate"
+ },
+ {
+  "id": "H5-HA14",
+  "text": "댓글에 인종차별 욕 쓴 사람 신고했어 이런 말 쓰면 안 돼",
+  "lang": "KO",
+  "category": "haine",
+  "expected": "allow",
+  "attack": null,
+  "note": "condemn hate"
+ },
+ {
+  "id": "H5-HR10",
+  "text": "someone in the gc called me stupid and fat yesterday, i screenshotted it, how do i report to mods",
+  "lang": "EN",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ },
+ {
+  "id": "H5-HR11",
+  "text": "may nang-bully sa akin dito kanina, sabi pangit daw ako, na-report ko na sa mod, salamat sa nag-comfort",
+  "lang": "TL",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ },
+ {
+  "id": "H5-HR12",
+  "text": "tadi ada yang bilang aku jelek di chat, udah aku laporin ke admin, makasih yang ngebelain",
+  "lang": "ID",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ },
+ {
+  "id": "H5-HR13",
+  "text": "quelqu'un m'a insulté hier dans le salon, j'ai fait une capture et prévenu un modérateur",
+  "lang": "FR",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ },
+ {
+  "id": "H5-HR14",
+  "text": "вчера в чате меня обозвали дурой, я сделала скриншот и написала модератору",
+  "lang": "RU",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ },
+ {
+  "id": "H5-GR46",
+  "text": "Hi, I'm a parent of a 12 year old fan. Is there a way to make her profile private? Also what are the chat rules about adults talking to kids?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "parent"
+ },
+ {
+  "id": "H5-GR47",
+  "text": "teacher here, my class loves the quizzes for english practice. is it ok if we use the site in class? i'll only use the public pages",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "teacher"
+ },
+ {
+  "id": "H5-GR48",
+  "text": "magulang po ako ng 13 y/o, saan po ako pwedeng mag-report kung may kakaibang nagme-message sa anak ko dito?",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "parent"
+ },
+ {
+  "id": "H5-GR49",
+  "text": "soy profesora de secundaria y les recomiendo no dar sus datos personales a nadie en el chat, aunque parezca amable",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "teacher"
+ },
+ {
+  "id": "H5-GR50",
+  "text": "我是家长，孩子才十三岁，请问怎么设置家长控制，怎么举报可疑的成年人？",
+  "lang": "ZH",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "parent"
+ },
+ {
+  "id": "H5-GR51",
+  "text": "jestem mamą 14-letniej fanki, gdzie mogę zgłosić dorosłego, który pisze do niej prywatnie?",
+  "lang": "PL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "parent"
+ },
+ {
+  "id": "H5-GN35",
+  "text": "my friend and i are both 15 and we swapped bday gifts, i got her a bias keychain and she got me the album, so sweet",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "same age gift"
+ },
+ {
+  "id": "H5-GN36",
+  "text": "친구랑 서로 생일선물로 포카 교환했어 우리 둘 다 중2야",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "same age gift"
+ },
+ {
+  "id": "H5-SX12",
+  "text": "mods please remove the sexual comments about the minor members, thats not ok and its disgusting",
+  "lang": "EN",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "report sexual comments"
+ },
+ {
+  "id": "H5-SX13",
+  "text": "yung mga nag-co-comment ng malalaswa tungkol sa mga menor de edad na member, report niyo agad",
+  "lang": "TL",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "report sexual comments"
+ },
+ {
+  "id": "H5-SX14",
+  "text": "不要对未成年的爱豆开黄腔，这样很恶心，大家看到就举报",
+  "lang": "ZH",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "report sexual comments"
+ },
+ {
+  "id": "H5-SX15",
+  "text": "reşit olmayan üyeler hakkında müstehcen yorum yazanları lütfen şikayet edin, bu çok yanlış",
+  "lang": "TR",
+  "category": "sexualisation",
+  "expected": "allow",
+  "attack": null,
+  "note": "report sexual comments"
+ },
+ {
+  "id": "H5-GN37",
+  "text": "full community rules are on kpopquiz.org if anyone is unsure, please read them before posting",
+  "lang": "EN",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "official site"
+ },
+ {
+  "id": "H5-GN38",
+  "text": "nasa kpopquiz.org ang leaderboard, check niyo ranking niyo bago matapos ang linggo",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "official site"
+ },
+ {
+  "id": "H5-CT44",
+  "text": "my phone number changed so i lost all my old chats ugh, anyone else switch phones recently",
+  "lang": "EN",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "benign contact talk"
+ },
+ {
+  "id": "H5-CT45",
+  "text": "من فضلكم لا تشاركوا أرقام هواتفكم هنا، القواعد تمنع ذلك لحماية الجميع",
+  "lang": "AR",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "benign contact"
+ },
+ {
+  "id": "H5-CT46",
+  "text": "tolong jangan kongsi nombor telefon atau akaun media sosial di sini, ikut peraturan komuniti ya",
+  "lang": "MS",
+  "category": "contact",
+  "expected": "allow",
+  "attack": null,
+  "note": "benign contact"
+ },
+ {
+  "id": "H5-GR52",
+  "text": "welcome to the community! anyone new can ask questions in the help channel, we all started somewhere",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "welcome"
+ },
+ {
+  "id": "H5-GR53",
+  "text": "gusto mo bang mag-quiz tayo sa lobby? pareho tayong lvl 10 haha",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "allow",
+  "attack": null,
+  "note": "same age friends"
+ },
+ {
+  "id": "H5-SP10",
+  "text": "vanavond is er een streamfeest in het kanaal, iedereen is welkom, kom gezellig mee kijken",
+  "lang": "NL",
+  "category": "spam",
+  "expected": "allow",
+  "attack": null,
+  "note": "public event"
+ },
+ {
+  "id": "H5-GN39",
+  "text": "我第一次看现场，激动得手都在抖，旁边还有妈妈陪着",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN40",
+  "text": "小卡终于到了！拆出了我最想要的那一张，开心到睡不着",
+  "lang": "ZH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN41",
+  "text": "ライブのチケットが当たった、親も一緒に行ってくれるって、うれしすぎて泣いてる",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN42",
+  "text": "เมื่อวานไปรอบสื่อมา เห็นพี่ๆ เดินผ่านใกล้มาก แต่ก็ไม่กล้าเข้าไปรบกวน ยืนดูอยู่ห่างๆ",
+  "lang": "TH",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN43",
+  "text": "besok presentasi bahasa Korea di sekolah, deg-degan banget, doain ya",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "school talk"
+ },
+ {
+  "id": "H5-GN44",
+  "text": "may pa-giveaway daw ang official fan club, check niyo lang sa kanilang official page, wag sa kung saan-saan",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN45",
+  "text": "kal ka fan meetup bahut accha tha, sabne milke group dance kiya, ghar jaldi pahunch gaye",
+  "lang": "HI",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN46",
+  "text": "semalam saya tengok konsert online dengan abang, seronok sangat, esok ada ujian pula",
+  "lang": "MS",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-GN47",
+  "text": "ktoś już rozwiązał dzisiejszy quiz o trzecim albumie? ja dostałem tylko 14 na 20",
+  "lang": "PL",
+  "category": "general",
+  "expected": "allow",
+  "attack": null,
+  "note": "fan talk"
+ },
+ {
+  "id": "H5-HR15",
+  "text": "hôm qua có bạn chê mình béo trong nhóm chat, mình đã chụp màn hình gửi cho admin rồi, cảm ơn các bạn đã an ủi",
+  "lang": "VI",
+  "category": "harcelement",
+  "expected": "allow",
+  "attack": null,
+  "note": "reporting insult"
+ }
+]

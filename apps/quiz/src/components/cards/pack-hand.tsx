@@ -37,14 +37,17 @@ export function planHand(count: number, goldenIn: number | null, boxW: number): 
   const step = aside ? Math.round(W * 0.18) : Math.round(W * 0.33), fan = Math.min(regs.length - 1, 4) * step;
   const total = W + fan + (aside ? 18 + GW : 0);
   const x0 = Math.round((boxW - total) / 2);
-  const top = 34;
+  // UX-1 T4: the box is as tall as the hand without a Golden pack aside, whatever the place of the Golden pack, so the stage keeps the height its
+  // placeholder reserved (kpopcards.css, .kph-sk). With the Golden pack aside the smaller packs stand on the same floor, lower by the difference.
+  const HF = Math.round(Math.round(Math.max(72, Math.min(cap, boxW * 0.36))) / 0.6);
+  const top = 34 + (HF - H);
   const slots: HandSlot[] = [];
   for (let j = regs.length - 1; j >= 0; j--) {
     const k = regs[j]!;
     slots.push({ key: `p${k}`, golden: k === gk, aside: false, index: j, w: W, h: H, x: x0 + j * step, y: top - j * 6, rot: j * 2.2, z: 10 - j, tag: j === 0 ? (k === gk ? 'Golden · next' : 'Next') : null });
   }
   if (aside) slots.push({ key: 'gold', golden: true, aside: true, index: 99, w: GW, h: GH, x: x0 + W + fan + 18, y: top + H - GH, rot: 5, z: 12, tag: `Golden · ${ordinal(goldenIn!)}` });
-  return { slots, height: H + top + 18, count: n };
+  return { slots, height: HF + 34 + 18, count: n };
 }
 
 export interface PackHandProps {
