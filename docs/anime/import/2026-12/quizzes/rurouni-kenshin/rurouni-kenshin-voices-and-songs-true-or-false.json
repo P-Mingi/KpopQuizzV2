@@ -1,0 +1,86 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Voices and Songs True or False",
+ "slug": "rurouni-kenshin-voices-and-songs-true-or-false",
+ "description": "Decide whether each claim about the English voice cast and the character songs is true or false.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Wendee Lee is the English voice of Yahiko Myojin.",
+   "correct": true,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-070"
+   ]
+  },
+  {
+   "question": "In English, Tae and Tsubame of the Akabeko have two different voice actresses.",
+   "correct": false,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-072"
+   ]
+  },
+  {
+   "question": "One actor, David Lucas, covers Shishio, Kanryu and Tomo Sakaki in the English dub.",
+   "correct": false,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-074"
+   ]
+  },
+  {
+   "question": "Yutaro Tsukayama has been voiced by two different actors.",
+   "correct": true,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-075"
+   ]
+  },
+  {
+   "question": "Richard Hayworth gives the villain Raijuta Isurugi his English voice.",
+   "correct": false,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-076"
+   ]
+  },
+  {
+   "question": "Ayame and Suzume have a character song of their own.",
+   "correct": true,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-085"
+   ]
+  }
+ ]
+}

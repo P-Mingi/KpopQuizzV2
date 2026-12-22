@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "one-piece",
+ "title": "Voices Behind the Crew: One Piece Japanese Cast",
+ "slug": "one-piece-voices-behind-the-crew-one-piece-japanese-cast",
+ "description": "Which Japanese voice actors play which pirates, including a few famous replacements and cameos from other series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Luffy is a boy, yet his Japanese voice actor is a woman. Who is she?",
+   "options": [
+    "Reiko Kiuchi",
+    "Kotono Mitsuishi",
+    "Yoko Matsuoka",
+    "Mayumi Tanaka"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-091"
+   ]
+  },
+  {
+   "question": "Chopper's regular voice actor Ikue Otani took leave in 2006. Who stepped in?",
+   "options": [
+    "Akemi Okamura",
+    "Kotono Mitsuishi",
+    "Kazue Ikura",
+    "Yoko Matsuoka"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-092"
+   ]
+  },
+  {
+   "question": "Who provides Zoro's voice in the Japanese version?",
+   "options": [
+    "Hideyuki Tanaka",
+    "Kazuya Nakai",
+    "Hiroaki Hirata",
+    "Yuichi Nagashima"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-093"
+   ]
+  },
+  {
+   "question": "Jinbe has been voiced by Katsuhisa Hoki since episode 440. Who played him first, for only three episodes, before passing away?",
+   "options": [
+    "Daisuke Gori",
+    "Toshiyuki Morikawa",
+    "Hirohiko Kakegawa",
+    "Hideyuki Tanaka"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 30,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-094"
+   ]
+  },
+  {
+   "question": "Which Warlord is voiced by the well-known actress Kotono Mitsuishi?",
+   "options": [
+    "Crocodile",
+    "Mihawk",
+    "Doflamingo",
+    "Boa Hancock"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 29,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-095"
+   ]
+  },
+  {
+   "question": "One actor began with a small part as Jango and later took on two bigger roles, one of them a Straw Hat. Who is he?",
+   "options": [
+    "Koichi Hashimoto",
+    "Hiroaki Hirata",
+    "Kazuki Yao",
+    "Ryuzaburo Otomo"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 22,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-096"
+   ]
+  },
+  {
+   "question": "Which actress voices Nico Robin?",
+   "options": [
+    "Junko Noda",
+    "Yuriko Yamaguchi",
+    "Kikuko Inoue",
+    "Akemi Okamura"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-097"
+   ]
+  },
+  {
+   "question": "Akio Otsuka gives his voice to a villain whose name partly echoes a real-life pirate. Which character?",
+   "options": [
+    "Blackbeard (Marshall D. Teach)",
+    "Eustass Kid",
+    "Jewelry Bonney",
+    "Trafalgar Law"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 31,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-098"
+   ]
+  },
+  {
+   "question": "Which actor voices Marco the Phoenix but is better known as the lead of Bleach?",
+   "options": [
+    "Toshio Furukawa",
+    "Koichi Hashimoto",
+    "Kinryu Arimoto",
+    "Masakazu Morita"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 31,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-099"
+   ]
+  },
+  {
+   "question": "Gol D. Roger died long before the main story begins. Who is his Japanese voice actor?",
+   "options": [
+    "Akio Otsuka",
+    "Mayumi Tanaka",
+    "Chikao Otsuka",
+    "Nobody, he is silent"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 6,
+    "scope": "anime"
+   },
+   "src": [
+    "one-piece-100"
+   ]
+  }
+ ]
+}

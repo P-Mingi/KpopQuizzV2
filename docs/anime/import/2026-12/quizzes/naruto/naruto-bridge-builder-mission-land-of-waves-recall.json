@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "naruto",
+ "title": "Naruto Bridge Builder Mission: Land of Waves Recall",
+ "slug": "naruto-bridge-builder-mission-land-of-waves-recall",
+ "description": "Eight questions on Team 7's early adventures, from the first mission to a clever bell trick years later.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which enemies do Team 7 meet first on their mission to the Land of Waves?",
+   "options": [
+    "The Demon Brothers",
+    "Zabuza",
+    "Haku",
+    "Gato's thugs"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-051"
+   ]
+  },
+  {
+   "question": "While fighting in the mist, Zabuza names eight vital spots to strike. Which list is correct?",
+   "options": [
+    "Brain, lungs, spine, heart, stomach, femur, liver, jugular vein",
+    "Heart, spine, lungs, brain, jugular vein, collar bone, liver, femur",
+    "Femur, liver, brain, stomach, jugular vein, spine, heart, gallbladder",
+    "Heart, spine, lungs, kidney, larynx, jugular vein, collar bone, liver"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-020"
+   ]
+  },
+  {
+   "question": "Against which opponent does Naruto first tap into the Nine-Tails' chakra?",
+   "options": [
+    "Haku",
+    "Sasuke Uchiha",
+    "Gaara",
+    "Neji Hyuga"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-013"
+   ]
+  },
+  {
+   "question": "Why is Naruto so upset after the Demon Brothers attack?",
+   "options": [
+    "Sasuke called him a coward",
+    "He froze up in fear and got hurt",
+    "He disliked Tazuna",
+    "The brothers harmed a baby animal"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-091"
+   ]
+  },
+  {
+   "question": "Years later, which trick lets Naruto and Sakura snatch Kakashi's bells?",
+   "options": [
+    "They threaten to give away how the new Icha Icha Paradise book ends",
+    "They scare him",
+    "They place exploding tags around him",
+    "Sakura flirts with him"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 8,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-052"
+   ]
+  },
+  {
+   "question": "Which phrase gives the rough English meaning of Sakura Haruno's name?",
+   "options": [
+    "Winter plum",
+    "Autumn maple",
+    "Spring cherry blossom",
+    "Summer lotus"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-044"
+   ]
+  },
+  {
+   "question": "When Team 7 first introduce themselves, Sasuke says there is someone he has sworn to do what to?",
+   "options": [
+    "Marry",
+    "Kill",
+    "Protect",
+    "Surpass"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-090"
+   ]
+  },
+  {
+   "question": "Kakashi's painful poke attack, A Thousand Years of Pain, belongs to which category of jutsu?",
+   "options": [
+    "Genjutsu",
+    "Ninjutsu",
+    "Fuinjutsu",
+    "Taijutsu"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-092"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "one-piece",
+ "title": "Down Into Impel Down: Luffy's Prison Break",
+ "slug": "one-piece-down-into-impel-down-luffy-s-prison-break",
+ "description": "A level-by-level trip through the undersea prison, who Luffy meets on each floor and how he escapes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who does Luffy run into on Level 1 of Impel Down and reluctantly team up with?",
+   "options": [
+    "Crocodile",
+    "Mr. 2",
+    "Buggy",
+    "Foxy"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-071"
+   ]
+  },
+  {
+   "question": "Who runs Impel Down as its warden?",
+   "options": [
+    "Shiliew",
+    "Magellan",
+    "Hannyabal",
+    "Saldeath"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-072"
+   ]
+  },
+  {
+   "question": "Ace is held on Level 6 along with Crocodile and which other prisoner?",
+   "options": [
+    "Jinbe",
+    "Daz Bones",
+    "Mr. 2",
+    "Mr. 3"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-073"
+   ]
+  },
+  {
+   "question": "After Buggy and Mr. 3 abandon him on Level 3, an old friend joins Luffy in the fight. Who?",
+   "options": [
+    "Zoro",
+    "Cody",
+    "Paulie",
+    "Mr. 2 Bon Kurei"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-074"
+   ]
+  },
+  {
+   "question": "Luffy and Magellan clash on Level 4. How does the battle end?",
+   "options": [
+    "Luffy wins",
+    "It ends in a draw",
+    "Magellan wins",
+    "It is stopped with no result"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-075"
+   ]
+  },
+  {
+   "question": "Mr. 2 is rescued by his idol, the so-called miracle person. Which Devil Fruit does Ivankov use?",
+   "options": [
+    "The Mane Mane no Mi",
+    "The Horu Horu no Mi",
+    "The Mato Mato no Mi",
+    "The Bane Bane no Mi"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-076"
+   ]
+  },
+  {
+   "question": "On the way out, Luffy meets the man who helped bring about Ace's capture. Who is it?",
+   "options": [
+    "Marshall D. Teach",
+    "Gekko Moriah",
+    "Bartholomew Kuma",
+    "Rob Lucci"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-077"
+   ]
+  },
+  {
+   "question": "Magellan's poison is hard to beat, but one fighter's Devil Fruit helps against it. Whose?",
+   "options": [
+    "Mr. 2's",
+    "Crocodile's",
+    "Daz Bones'",
+    "Mr. 3's"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-078"
+   ]
+  },
+  {
+   "question": "When Luffy's group leaps into the sea to flee, what catches them?",
+   "options": [
+    "Giant sea snakes",
+    "Giant crabs",
+    "Whale sharks",
+    "Dolphins"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-079"
+   ]
+  },
+  {
+   "question": "One ally remains at the gates so they cannot be sealed while the escapees flee. Who is it?",
+   "options": [
+    "Ivankov",
+    "Mr. 2 Bon Kurei",
+    "Mr. 3",
+    "Buggy"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 30,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-080"
+   ]
+  }
+ ]
+}

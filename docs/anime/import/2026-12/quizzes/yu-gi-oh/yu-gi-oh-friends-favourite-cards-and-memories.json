@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_34",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Friends, Favourite Cards and Memories",
+ "slug": "yu-gi-oh-friends-favourite-cards-and-memories",
+ "description": "Which card does each friend love most, what are their dreams, and what happened to Exodia? A look at the supporting cast.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which card is Bakura's all-time favourite?",
+   "options": [
+    "Cyber Jar",
+    "Chain Energy",
+    "Change of Heart",
+    "Copy Cat"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-003"
+   ]
+  },
+  {
+   "question": "Which card does Tea like best?",
+   "options": [
+    "Magician of Faith",
+    "Time Wizard",
+    "Graceful Charity",
+    "Maha Vailo"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-006"
+   ]
+  },
+  {
+   "question": "What career is Tea training for?",
+   "options": [
+    "Actress",
+    "Fashion designer",
+    "Singer",
+    "Professional dancer"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-056"
+   ]
+  },
+  {
+   "question": "Which card does Yugi hand over to Rebecca?",
+   "options": [
+    "Relinquished",
+    "Ties of Friendship",
+    "Blue-Eyes White Dragon",
+    "Toon World"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-059"
+   ]
+  },
+  {
+   "question": "Which girl is Joey Wheeler's sibling?",
+   "options": [
+    "Tea",
+    "Serenity",
+    "Mai",
+    "Rebecca"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-063"
+   ]
+  },
+  {
+   "question": "Which monster is Tristan's favourite card?",
+   "options": [
+    "Cyber Soldier",
+    "Super Roboyarou",
+    "Lava Battleguard",
+    "Cyber Commander"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-097"
+   ]
+  },
+  {
+   "question": "What became of Yugi's Exodia pieces after Weevil got his hands on them?",
+   "options": [
+    "Weevil dumped them into the sea.",
+    "Mako Tsunami stole them.",
+    "Rex Raptor tore them up.",
+    "Yugi kept all of them."
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-065"
+   ]
+  },
+  {
+   "question": "After winning Duelist Kingdom, where does Yugi go?",
+   "options": [
+    "He stays on the island",
+    "He duels Kaiba again",
+    "Back home",
+    "He duels Bakura"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-052"
+   ]
+  },
+  {
+   "question": "At an earlier tournament with Kaiba as a guest, Pegasus cheated with help from a child in the crowd. Who was his opponent?",
+   "options": [
+    "Yugi",
+    "Rebecca",
+    "Mokuba",
+    "Bandit Keith"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-086"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Saint Beasts and Tournament Teams",
+ "slug": "yu-yu-hakusho-saint-beasts-and-tournament-teams",
+ "description": "Artifacts, Saint Beasts, rival teams and cruel villains from the early adventures and the Dark Tournament. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Three stolen treasures are known together as the Artifacts of Darkness. Which list names all three correctly?",
+   "options": [
+    "Demon Compass, Magnifying Glass and Concentration Ring",
+    "Trial Sword, Idunn Box and Steaming Sphere",
+    "Orb of Baast, Forlorn Hope and Shadow Sword",
+    "Orb of Baast, Demon Compass and Shadow Sword"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-011"
+   ]
+  },
+  {
+   "question": "Rando conceals himself inside a particular fighter. What is that fighter called?",
+   "options": [
+    "Kibano",
+    "Suzaku",
+    "Suzuki",
+    "Shorin"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-012"
+   ]
+  },
+  {
+   "question": "The Saint Beasts are four guardians named after mythical animals. Which one is the third?",
+   "options": [
+    "Seiryu",
+    "Suzaku",
+    "Genbu",
+    "Byakko"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-013"
+   ]
+  },
+  {
+   "question": "The Toguro brothers get Yukina to weep in a cruel way. What do they do?",
+   "options": [
+    "They torture her",
+    "They kill her brother in front of her",
+    "They kill two birds she loved",
+    "They promise to free her"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-014"
+   ]
+  },
+  {
+   "question": "Several squads enter the Dark Tournament. Which of these is NOT one of the real teams?",
+   "options": [
+    "Team Masho",
+    "Team Rokuyukai",
+    "Team Uratogi",
+    "Team Shinobi"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-016"
+   ]
+  },
+  {
+   "question": "Genkai is killed during the Dark Tournament. Who is responsible?",
+   "options": [
+    "Kuwabara",
+    "Hiei",
+    "Aegichi",
+    "Younger Toguro"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-053"
+   ]
+  },
+  {
+   "question": "Yusuke is hurt after the fight with Suzaku, the Saint Beasts' leader. Which teammate heals him with spirit energy?",
+   "options": [
+    "Kuwabara",
+    "Hiei",
+    "Kurama",
+    "Yusuke heals himself"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-055"
+   ]
+  },
+  {
+   "question": "Yukina dearly loved some birds, and someone killed them. Who did it?",
+   "options": [
+    "Kuwabara",
+    "Hiei",
+    "Kurama",
+    "Elder Toguro"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-058"
+   ]
+  },
+  {
+   "question": "A man in a trenchcoat on a motorcycle starts trailing Yusuke. Who is he?",
+   "options": [
+    "Younger Toguro",
+    "Hiei",
+    "Kuwabara",
+    "Kurama"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-060"
+   ]
+  }
+ ]
+}

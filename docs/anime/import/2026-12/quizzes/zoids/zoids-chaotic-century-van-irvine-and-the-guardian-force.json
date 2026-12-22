@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids Chaotic Century: Van, Irvine and the Guardian Force",
+ "slug": "zoids-chaotic-century-van-irvine-and-the-guardian-force",
+ "description": "Test what you remember about the heroes and friends of Zoids: Chaotic Century, from coffee habits to family ties and crushes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Chaotic Century pilot takes his coffee without sugar or milk?",
+   "options": [
+    "Van",
+    "Irvine",
+    "Dr. D",
+    "Raven"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-001"
+   ]
+  },
+  {
+   "question": "Dan is the name of whose father in Chaotic Century?",
+   "options": [
+    "Van",
+    "Irvine",
+    "Thomas",
+    "Herman"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-002"
+   ]
+  },
+  {
+   "question": "When Raven was a small child, which person came to his rescue?",
+   "options": [
+    "Reese",
+    "Van",
+    "Dan",
+    "Zeke"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-004"
+   ]
+  },
+  {
+   "question": "Which of these women is the mother of Herman?",
+   "options": [
+    "Moonbay",
+    "Maria",
+    "The Republic's president",
+    "The president's assistant"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-007"
+   ]
+  },
+  {
+   "question": "Thomas Schubaltz has his heart set on which woman?",
+   "options": [
+    "Moonbay",
+    "Fiona",
+    "Maria",
+    "Reese"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-008"
+   ]
+  },
+  {
+   "question": "Who is the very first character to show up on screen in Chaotic Century?",
+   "options": [
+    "Bull",
+    "Fiona",
+    "Maria",
+    "Van"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-040"
+   ]
+  },
+  {
+   "question": "Which character is revealed to have come out of a capsule?",
+   "options": [
+    "Irvine",
+    "Van",
+    "Fiona",
+    "Maria"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-041"
+   ]
+  },
+  {
+   "question": "Which person has long dreamed of producing snow?",
+   "options": [
+    "Van",
+    "Russo",
+    "Irvine",
+    "Dr. D"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-042"
+   ]
+  },
+  {
+   "question": "Which pilot keeps insisting that he does not belong to the Guardian Force?",
+   "options": [
+    "Thomas",
+    "Irvine",
+    "Van",
+    "Fiona"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-047"
+   ]
+  },
+  {
+   "question": "Three of these characters turn up in every episode of Chaotic Century. Which one does not?",
+   "options": [
+    "Fiona",
+    "Van",
+    "Irvine",
+    "Zeke"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-050"
+   ]
+  },
+  {
+   "question": "Chaotic Century is set on which world?",
+   "options": [
+    "Neptune",
+    "Earth",
+    "Mars",
+    "Zi"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-046"
+   ]
+  }
+ ]
+}

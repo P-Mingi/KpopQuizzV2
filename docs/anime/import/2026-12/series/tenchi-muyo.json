@@ -1,0 +1,38 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "tenchi-muyo",
+    "name": "Tenchi Muyo!",
+    "site": "anime",
+    "display_color": "#1E3A8A",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "franchise",
+    "title_en": "Tenchi Muyo!",
+    "title_native": "天地無用!",
+    "aliases": [
+      "Tenchi Muyo! Ryo-Ohki",
+      "Tenchi Universe",
+      "Tenchi in Tokyo"
+    ],
+    "studios": [
+      {
+        "name": "AIC"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Masaki Kajishima",
+        "role": "story"
+      }
+    ],
+    "anime_start_year": 1992,
+    "status": "finished",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

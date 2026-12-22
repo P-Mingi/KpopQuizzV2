@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Angels and Their Origins",
+ "slug": "evangelion-angels-and-their-origins",
+ "description": "Ten questions about the Angels, Adam, Lilith and where the Evas came from. Heavy spoilers for the second half of the series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The twelfth Angel, Leliel, is made of what?",
+   "options": [
+    "A parasitic virus",
+    "Human souls",
+    "A Sea of Dirac",
+    "A dense AT Field"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-035"
+   ]
+  },
+  {
+   "question": "Which Angel beheads Unit-02?",
+   "options": [
+    "Sachiel",
+    "Zeruel",
+    "Shamshel",
+    "Bardiel"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-038"
+   ]
+  },
+  {
+   "question": "The ninth Angel, Matarael, has a name that is read as what?",
+   "options": [
+    "Angel of Rain",
+    "Angel of Fear",
+    "Angel of Hail",
+    "Angel of Might"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-043"
+   ]
+  },
+  {
+   "question": "According to the story, First Impact began when what happened?",
+   "options": [
+    "A white seed crashed into Earth",
+    "The last Angel was destroyed",
+    "The first Eva was built",
+    "A black seed crashed into Earth"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-070"
+   ]
+  },
+  {
+   "question": "Adam, the first Angel, was discovered in which region?",
+   "options": [
+    "Antarctica",
+    "Japan",
+    "New Zealand",
+    "Norway"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-071"
+   ]
+  },
+  {
+   "question": "Who are considered the descendants of Adam?",
+   "options": [
+    "Humans",
+    "Animals",
+    "The Angels",
+    "Plants"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-072"
+   ]
+  },
+  {
+   "question": "Adam's soul was reborn inside which Angel?",
+   "options": [
+    "Gaghiel",
+    "Tabris",
+    "Sachiel",
+    "Ramiel"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-074"
+   ]
+  },
+  {
+   "question": "Aside from Unit-01, whose genetic material were the Evas built from?",
+   "options": [
+    "Adam's",
+    "A monkey's",
+    "Lilith's",
+    "Yui's"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-076"
+   ]
+  },
+  {
+   "question": "How many eyes appear on the mask worn by Lilith?",
+   "options": [
+    "One",
+    "Two",
+    "Four",
+    "Seven"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-092"
+   ]
+  },
+  {
+   "question": "Which fluid leaks out of the wound in Lilith's side?",
+   "options": [
+    "Blood",
+    "LCL",
+    "Water",
+    "Sap"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-093"
+   ]
+  }
+ ]
+}

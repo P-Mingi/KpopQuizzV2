@@ -1,0 +1,104 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "slayers",
+ "title": "Slayers Soundtrack: Openings, Endings and the Voice Behind Them",
+ "slug": "slayers-soundtrack-openings-endings-and-the-voice-behind-them",
+ "description": "Five medium questions on the theme songs of the different Slayers seasons and the singer who performed them.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which tune plays over the opening credits of the original Slayers series?",
+   "options": [
+    "Give a Reason",
+    "Get Along",
+    "Breeze",
+    "Jama wa Sasenai"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-011"
+   ]
+  },
+  {
+   "question": "Slayers TRY begins each episode with which opening theme?",
+   "options": [
+    "Breeze",
+    "Just Be Conscious",
+    "Questions",
+    "Catch You Catch Me"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-012"
+   ]
+  },
+  {
+   "question": "Which song plays as the ending theme of Slayers NEXT?",
+   "options": [
+    "Heart",
+    "Give a Reason",
+    "Just Be Conscious",
+    "Jama wa Sasenai"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-013"
+   ]
+  },
+  {
+   "question": "Give a Reason serves as the opening theme of which Slayers season?",
+   "options": [
+    "Slayers TRY",
+    "Slayers Excellent",
+    "Slayers NEXT",
+    "The Slayers"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-014"
+   ]
+  },
+  {
+   "question": "Which singer performs all of these Slayers songs?",
+   "options": [
+    "Yue Horie",
+    "Megumi Hayashibara",
+    "Utada Hikaru",
+    "Faye Wong"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "slayers-015"
+   ]
+  }
+ ]
+}

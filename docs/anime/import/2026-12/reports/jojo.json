@@ -1,0 +1,19 @@
+{
+ "group_slug": "jojo",
+ "source_count": 21,
+ "used": 18,
+ "dropped": [
+  {
+   "id": "jojo-001",
+   "reason": "ambiguous count"
+  },
+  {
+   "id": "jojo-008",
+   "reason": "answer doubtful"
+  },
+  {
+   "id": "jojo-019",
+   "reason": "answer doubtful"
+  }
+ ]
+}

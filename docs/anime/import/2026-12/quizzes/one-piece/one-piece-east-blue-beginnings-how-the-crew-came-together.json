@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "one-piece",
+ "title": "East Blue Beginnings: How the Crew Came Together",
+ "slug": "one-piece-east-blue-beginnings-how-the-crew-came-together",
+ "description": "Questions on where the main characters come from and how their first friendships and dreams began.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "As a boy, Luffy looked up to one pirate above everyone else. Who was it?",
+   "options": [
+    "Shanks",
+    "Captain Smoker",
+    "Yasopp",
+    "Roronoa Zoro"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-016"
+   ]
+  },
+  {
+   "question": "Nami was found as a baby on a battlefield by a stranger who later became her adoptive sister. What is the sister's name?",
+   "options": [
+    "Bellemere",
+    "Arlong",
+    "Nico Robin",
+    "Nojiko"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-017"
+   ]
+  },
+  {
+   "question": "Besides meeting a perfect woman, which dream does Sanji chase on the seas?",
+   "options": [
+    "Catching the biggest fish alive",
+    "Becoming the best chef in the world",
+    "Finding the legendary All Blue",
+    "Opening his own restaurant"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-021"
+   ]
+  },
+  {
+   "question": "Which village was Luffy born in?",
+   "options": [
+    "Cocoyasi Village",
+    "Foosha Village",
+    "Shimotsuki Village",
+    "Syrup Village"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-036"
+   ]
+  },
+  {
+   "question": "As a child, Luffy was snatched by a mountain bandit. What was this bandit called?",
+   "options": [
+    "Higuma",
+    "Dadan",
+    "Bluejam",
+    "Nezumi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-048"
+   ]
+  },
+  {
+   "question": "Who was the first real opponent Luffy faced in the story?",
+   "options": [
+    "Axe Hand Morgan",
+    "Roronoa Zoro",
+    "Coby",
+    "Alvida"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-061"
+   ]
+  },
+  {
+   "question": "Coby is one of the earliest figures we meet, long before Luffy shows up. What does he hope to become one day?",
+   "options": [
+    "King of the pirates",
+    "A famous swordsman",
+    "A Navy admiral",
+    "A superhero"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-062"
+   ]
+  },
+  {
+   "question": "A man saved Sanji's life, took him in as an apprentice chef and taught him to fight. What is this man's name?",
+   "options": [
+    "Black Foot Zeff",
+    "Red Foot Zeff",
+    "Black Foot Zangief",
+    "Quick Foot Zangief"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-063"
+   ]
+  },
+  {
+   "question": "When Nami first shows up, which crew does she appear to be working for?",
+   "options": [
+    "The Arlong Pirates",
+    "The Buggy Pirates",
+    "The Straw Hat Pirates",
+    "The Baratie Pirates"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-064"
+   ]
+  },
+  {
+   "question": "Luffy's famous straw hat was lent to him by Shanks. Who wore it before Shanks did?",
+   "options": [
+    "Whitebeard",
+    "Monkey D. Dragon",
+    "Nobody, it was always Shanks' own",
+    "Gol D. Roger"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-070"
+   ]
+  }
+ ]
+}

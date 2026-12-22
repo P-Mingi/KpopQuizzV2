@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "star-blazers",
+ "title": "Star Blazers: The Comet Empire Crisis",
+ "slug": "star-blazers-the-comet-empire-crisis",
+ "description": "Questions about the second Star Blazers saga: a mysterious distress call, a new fleet of cruisers and a huge clash near the ringed planet.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which new enemy confronts the Star Force in the second season?",
+   "options": [
+    "The New Gamilons",
+    "The Comet Empire",
+    "Iscandar Rebels",
+    "Giant Killer Bees"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-049"
+   ]
+  },
+  {
+   "question": "When the Comet Empire saga opens, what is the Argo doing?",
+   "options": [
+    "Sitting in mothballs",
+    "Getting a wave motion upgrade in dry dock",
+    "Fighting alien raiders",
+    "Patrolling deep space"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-016"
+   ]
+  },
+  {
+   "question": "Faint calls for help reach the Earth Defense Council from far away. Who is sending them?",
+   "options": [
+    "Trelaina",
+    "Starsha",
+    "Minerva",
+    "Persephone"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-018"
+   ]
+  },
+  {
+   "question": "Which Star Force captain tries, without success, to stop the Argo from leaving to answer that call?",
+   "options": [
+    "Bell",
+    "Foster",
+    "Gideon",
+    "Anderson"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-019"
+   ]
+  },
+  {
+   "question": "The newer line of cruisers powered by wave motion technology carries which name?",
+   "options": [
+    "Orion",
+    "Virgo",
+    "Taurus",
+    "Andromeda"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-020"
+   ]
+  },
+  {
+   "question": "Leaving the Solar System, the Star Force helps Space Marines trapped by robot troops. On which world is that fight?",
+   "options": [
+    "Brumus",
+    "Quartro",
+    "Jupiter",
+    "Pluto"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-021"
+   ]
+  },
+  {
+   "question": "Which sergeant commands those Space Marines?",
+   "options": [
+    "Sgt. Allen",
+    "Sgt. Johnson",
+    "Sgt. Knox",
+    "Sgt. Schultz"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-022"
+   ]
+  },
+  {
+   "question": "Who rules the Comet Empire?",
+   "options": [
+    "Lysis",
+    "Zordar",
+    "Desslok",
+    "Cruck"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-023"
+   ]
+  },
+  {
+   "question": "The big showdown with the Comet Empire takes place near which planet?",
+   "options": [
+    "Uranus",
+    "Mars",
+    "Saturn",
+    "Neptune"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-024"
+   ]
+  },
+  {
+   "question": "In the great battle, Wildstar is wounded and Nova throws herself in front of him. How does Desslok react?",
+   "options": [
+    "He spares them both",
+    "He kills only Wildstar",
+    "He kills only Nova",
+    "Other crew kill him first"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "star-blazers-025"
+   ]
+  }
+ ]
+}

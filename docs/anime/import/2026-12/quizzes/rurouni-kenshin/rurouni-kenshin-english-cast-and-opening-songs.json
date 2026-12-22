@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin English Cast and Opening Songs",
+ "slug": "rurouni-kenshin-english-cast-and-opening-songs",
+ "description": "Which actors voice the heroes in the English dub, plus a few facts about the theme songs and character songs.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which actor provides the English voice of Kenshin Himura?",
+   "options": [
+    "Lex Lang",
+    "Joshua Seth",
+    "Richard Hayworth",
+    "Steve Blum"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-068"
+   ]
+  },
+  {
+   "question": "Who speaks for Kaoru Kamiya in the English dub?",
+   "options": [
+    "Dorothy Melendrez",
+    "Jane Allen",
+    "Wendee Lee",
+    "Mona Marshall"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-069"
+   ]
+  },
+  {
+   "question": "Lex Lang lends his voice to which character?",
+   "options": [
+    "Makoto Shishio",
+    "Sanosuke Sagara",
+    "Jin-e Udo",
+    "Shinta"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-071"
+   ]
+  },
+  {
+   "question": "Megumi Takani is voiced in English by whom?",
+   "options": [
+    "Lia Sargent",
+    "Elyse Floyd",
+    "Stevie Bloch",
+    "Jane Allen"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-073"
+   ]
+  },
+  {
+   "question": "Who is the English voice of Aoshi Shinomori?",
+   "options": [
+    "Terrance Stone",
+    "Greg Ayres",
+    "Richard Hayworth",
+    "Johnny Yong Bosch"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-077"
+   ]
+  },
+  {
+   "question": "Which title belongs to the song that opens the Rurouni Kenshin TV series?",
+   "options": [
+    "Sword in Motion",
+    "Sobakasu",
+    "Wandering Samurai",
+    "Rurouni Kenshin"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-061"
+   ]
+  },
+  {
+   "question": "Which band performed the series' first opening theme?",
+   "options": [
+    "Do As Infinity",
+    "Makoto Kawamoto",
+    "Megumi Hayashibara",
+    "Judy and Mary"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-078"
+   ]
+  },
+  {
+   "question": "Besides Niji, which other song from the Kenshin franchise is by L'Arc~en~Ciel?",
+   "options": [
+    "Ashita no Kakera",
+    "Kimi ni Fureru Dake De",
+    "The Fourth Avenue Cafe",
+    "Fukai Mori"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-080"
+   ]
+  },
+  {
+   "question": "Which title is one of Sanosuke's character songs?",
+   "options": [
+    "Ippatsu Yarou!",
+    "Journey",
+    "Sekai-bun no Ichi no Boku",
+    "Ai Suru Hito o Mamoru Tame ni"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-084"
+   ]
+  }
+ ]
+}

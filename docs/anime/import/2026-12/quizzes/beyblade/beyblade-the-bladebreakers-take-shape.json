@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "beyblade",
+ "title": "Beyblade: The Bladebreakers Take Shape",
+ "slug": "beyblade-the-bladebreakers-take-shape",
+ "description": "Questions on how the first team comes together: the early battles, the dragon sword, the name and the first championship.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Before teaming up with Tyson, which group did Kai belong to?",
+   "options": [
+    "The All Starz",
+    "The Blade Sharks",
+    "The White Tigers",
+    "The Majestics"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-001"
+   ]
+  },
+  {
+   "question": "Which member of the Bladebreakers never launches a blade himself?",
+   "options": [
+    "Chief",
+    "Kai",
+    "Ray",
+    "Tyson"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-002"
+   ]
+  },
+  {
+   "question": "What made Ray leave his hometown?",
+   "options": [
+    "He was ill and needed help",
+    "He wanted to get away from his friends",
+    "His family was moving",
+    "He wanted to learn new Beyblade techniques"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-005"
+   ]
+  },
+  {
+   "question": "Where did Max come across his bit beast?",
+   "options": [
+    "On the ground",
+    "In a picture frame",
+    "On a necklace",
+    "In his wallet"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-006"
+   ]
+  },
+  {
+   "question": "Which character is the main hero of the story?",
+   "options": [
+    "Max",
+    "Tyson",
+    "Kai",
+    "Kenny"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-011"
+   ]
+  },
+  {
+   "question": "Which blader is the first to battle Tyson?",
+   "options": [
+    "Billy",
+    "Carlos",
+    "Andrew",
+    "Kai"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-012"
+   ]
+  },
+  {
+   "question": "Dragoon was sealed inside what object before it ended up in a Beyblade?",
+   "options": [
+    "A wall",
+    "A necklace",
+    "The sky",
+    "A sword"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-013"
+   ]
+  },
+  {
+   "question": "Max and Tyson make a pact before the regional tournament. What do they agree on?",
+   "options": [
+    "That they will train together",
+    "That they will beat Kai",
+    "That both of them will reach the finals",
+    "That they will form their own team"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-015"
+   ]
+  },
+  {
+   "question": "The group decides on a team name. Which one?",
+   "options": [
+    "The Blade Destroyers",
+    "The Bladebreakers",
+    "The Bladebeaters",
+    "The Bladesharks"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-016"
+   ]
+  },
+  {
+   "question": "The squad enters its first championship on which continent?",
+   "options": [
+    "Asia",
+    "Africa",
+    "America",
+    "Europe"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-017"
+   ]
+  },
+  {
+   "question": "The Bladebreakers come together at which tournament?",
+   "options": [
+    "The world tournament",
+    "The American tournament",
+    "The Asian tournament",
+    "The regional tournament"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-036"
+   ]
+  },
+  {
+   "question": "Who speaks the last line of the first season, and what does he say?",
+   "options": [
+    "Max, declaring the team world champions",
+    "Tyson, declaring the team unbeatable",
+    "Tyson, shouting the classic launch cry",
+    "Kai, challenging Tyson to a rematch"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-025"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: Songs and Soundtracks",
+ "slug": "tenchi-muyo-songs-and-soundtracks",
+ "description": "Opening and ending themes, character songs and what happens on screen while they play.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The OVA volume 1 ending song Talent for Love has which Japanese title?",
+   "options": [
+    "Hiru No Tsuki",
+    "Tsuki No Tragedy",
+    "Renai No Sainou",
+    "Yume Wa Doko E Itta"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-083"
+   ]
+  },
+  {
+   "question": "The English dub of Washu's song Photon, Proton, Synchrotron in Tenchi Universe nods to which scientific idea?",
+   "options": [
+    "The Riemann Hypothesis",
+    "Heisenberg's Uncertainty Principle",
+    "The Pythagorean Theorem",
+    "Newton's Laws of Motion"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-084"
+   ]
+  },
+  {
+   "question": "Forevermore plays during which episode?",
+   "options": [
+    "Tenchi in Tokyo, episode 1",
+    "Tenchi Muyo OVA, episode 13",
+    "Tenchi Universe, episode 26",
+    "Tenchi Universe, episode 13"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-087"
+   ]
+  },
+  {
+   "question": "Which song serves as the theme of the film Tenchi Muyo in Love?",
+   "options": [
+    "I Love Tenchi",
+    "Manatsu No Eve",
+    "Alchemy of Love",
+    "Talent for Love"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-088"
+   ]
+  },
+  {
+   "question": "While Talent for Love plays in OVA volume 1, what is Ryo-ohki up to?",
+   "options": [
+    "Watching stars",
+    "Planting carrots",
+    "Sleeping",
+    "Flying as a spaceship"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-090"
+   ]
+  },
+  {
+   "question": "Which production features the song Dimension of Love?",
+   "options": [
+    "Tenchi in Tokyo",
+    "The Tenchi Muyo OVA",
+    "Tenchi Forever",
+    "Tenchi Universe"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-091"
+   ]
+  },
+  {
+   "question": "The extended edition of the Tenchi in Tokyo closing theme Yamerarenai Yamerarenai shows Sasami busy with several things. Which is NOT among them?",
+   "options": [
+    "Chatting",
+    "Reading manga",
+    "Dozing off",
+    "Eating midnight snacks"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-092"
+   ]
+  },
+  {
+   "question": "In that same extended closing theme, what does Tenchi do?",
+   "options": [
+    "Takes an afternoon nap",
+    "Stands around reading",
+    "Makes sidetrips",
+    "Plays pachinko"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-093"
+   ]
+  },
+  {
+   "question": "Washu sings Photon, Proton, Synchrotron in which Tenchi Universe episode?",
+   "options": [
+    "No Need for an Escape",
+    "No Need for Hunger",
+    "No Need for a Ghost",
+    "No Need for Hiding"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-094"
+   ]
+  },
+  {
+   "question": "During the volume 2 OVA ending The Lonely Moon, what is Ryo-ohki doing?",
+   "options": [
+    "Sleeping",
+    "Flying as a ship",
+    "Watching stars",
+    "Planting carrots"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-095"
+   ]
+  }
+ ]
+}

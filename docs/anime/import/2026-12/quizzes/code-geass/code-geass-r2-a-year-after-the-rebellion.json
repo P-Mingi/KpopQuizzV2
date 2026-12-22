@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass R2: A Year After the Rebellion",
+ "slug": "code-geass-r2-a-year-after-the-rebellion",
+ "description": "Early R2 events: lost memories, new viceroys, new geass users and fresh faces at Ashford. Contains spoilers for the second season.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A year after the Black Rebellion, where does Lelouch recover his memories of being Zero?",
+   "options": [
+    "Kamine Island",
+    "Ashford Academy",
+    "A train bound for Kyoto",
+    "Babel Tower"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-026"
+   ]
+  },
+  {
+   "question": "Lelouch's supposed brother Rolo has geass. What does it do?",
+   "options": [
+    "It moves his soul into other bodies",
+    "It shows him the immediate future",
+    "It freezes everyone's perception of time within a zone for a short while",
+    "It sends people back in time"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-029"
+   ]
+  },
+  {
+   "question": "Suzaku and two other Knights of the Round enroll at Ashford Academy. Which two?",
+   "options": [
+    "Anya and Bismarck",
+    "Bismarck and Luciano",
+    "Gino and Luciano",
+    "Anya and Gino"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-030"
+   ]
+  },
+  {
+   "question": "Lelouch tries refrain to forget his depression. Who turns up to stop him?",
+   "options": [
+    "Kallen",
+    "Rolo",
+    "C.C.",
+    "Ohgi"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-032"
+   ]
+  },
+  {
+   "question": "Empress Tianzi is arranged to marry into the Britannian royal family. Who is her intended groom?",
+   "options": [
+    "Prince Schneizel",
+    "Prince Odysseus",
+    "Emperor Charles",
+    "Earl Lloyd Asplund"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-034"
+   ]
+  },
+  {
+   "question": "The Chinese Federation captures Kallen. Which Black Knights member suggests falling back?",
+   "options": [
+    "Ohgi",
+    "Zero",
+    "Diethard",
+    "Rakshata"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-035"
+   ]
+  },
+  {
+   "question": "While Lelouch is away in the Chinese Federation, who stands in for him at Ashford Academy?",
+   "options": [
+    "Rolo",
+    "Villetta",
+    "C.C.",
+    "Sayoko"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-036"
+   ]
+  }
+ ]
+}

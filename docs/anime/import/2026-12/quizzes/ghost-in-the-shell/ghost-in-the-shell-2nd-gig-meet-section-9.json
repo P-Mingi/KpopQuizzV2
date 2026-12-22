@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "ghost-in-the-shell",
+ "title": "Ghost in the Shell 2nd Gig: Meet Section 9",
+ "slug": "ghost-in-the-shell-2nd-gig-meet-section-9",
+ "description": "Character details about Togusa, Paz, Batou, Borma, Ishikawa, Saito and Motoko: skills, weapons, backgrounds and prosthetics.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which talent was the main reason Section 9 recruited Togusa?",
+   "options": [
+    "Sharp shooting",
+    "Hostage negotiation",
+    "Criminal profiling",
+    "Driving"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-009"
+   ]
+  },
+  {
+   "question": "Togusa carries a gun unlike anyone else on the team. Which one?",
+   "options": [
+    "Toqpau IV",
+    "Seburo M5",
+    "Mateba revolver",
+    "Shinju Teq9"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-010"
+   ]
+  },
+  {
+   "question": "Paz knows the underworld inside out because he once belonged to which criminal organization?",
+   "options": [
+    "The Yakuza",
+    "The Triads",
+    "The Russian Mafia",
+    "The Italian Mafia"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-019"
+   ]
+  },
+  {
+   "question": "Which armed unit did Batou serve in before joining Section 9?",
+   "options": [
+    "Section 18",
+    "The Rangers",
+    "The Navy",
+    "The GRDN"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-029"
+   ]
+  },
+  {
+   "question": "According to Togusa, what does Batou spend his time and money on?",
+   "options": [
+    "Weight training gear",
+    "Modifying his car",
+    "Stamp collecting",
+    "Art"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-030"
+   ]
+  },
+  {
+   "question": "What specialty does Borma bring to the team?",
+   "options": [
+    "Sharpshooting",
+    "Explosives",
+    "Crime scene investigation",
+    "Weapons expertise"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-037"
+   ]
+  },
+  {
+   "question": "Borma has a prosthetic feature that looks like that of another team member. Whose is it?",
+   "options": [
+    "Batou's eyes",
+    "Saito's eye",
+    "Aramaki's hair",
+    "Ishikawa's beard"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-038"
+   ]
+  },
+  {
+   "question": "What is Ishikawa's special talent for Section 9?",
+   "options": [
+    "Hacking",
+    "Crime scene investigation",
+    "Sharpshooting",
+    "Weapons expertise"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-039"
+   ]
+  },
+  {
+   "question": "Among the team members other than their chief, who has the most years behind him?",
+   "options": [
+    "Batou",
+    "Borma",
+    "Ishikawa",
+    "Saito"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-040"
+   ]
+  },
+  {
+   "question": "How much of Motoko is artificial, as a share of her whole body?",
+   "options": [
+    "84.5%",
+    "0%",
+    "36%",
+    "100%"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-049"
+   ]
+  },
+  {
+   "question": "Saito's upgraded left eye uses what technology?",
+   "options": [
+    "BEV: Birds eye view",
+    "Hawk Eye",
+    "SAITO: Sight aiding information techno-organ",
+    "LRFS: Long range fire sight"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-059"
+   ]
+  },
+  {
+   "question": "Apart from his left eye, which other body part of Saito is prosthetic at this point in the story?",
+   "options": [
+    "His left arm",
+    "His heart",
+    "His lungs",
+    "His right leg"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-060"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Training Days: Roshi's Lessons and the Big Tournament",
+ "slug": "dragon-ball-training-days-roshis-lessons-and-the-big-tournament",
+ "description": "Questions on Goku and Krillin's training with Master Roshi and on the World Martial Arts Tournament they enter afterwards. Contains spoilers for the tournament's final match.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "When Krillin shows up at Roshi's home, what errand is he sent on together with Goku?",
+   "options": [
+    "Hunt for turtle shells",
+    "Track down a girl for Master Roshi",
+    "Relocate the hermit's house",
+    "Battle a dangerous foe"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-066"
+   ]
+  },
+  {
+   "question": "What happens to Launch each time she sneezes?",
+   "options": [
+    "She fires lasers",
+    "She lays an egg",
+    "She shrinks",
+    "She swaps into a different personality"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-067"
+   ]
+  },
+  {
+   "question": "Which of these jobs was never part of the daily training Master Roshi gave his students?",
+   "options": [
+    "Ploughing a field with bare hands",
+    "Swimming alongside sharks",
+    "Delivering honey to villagers",
+    "Searching a forest for a marked stone"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-068"
+   ]
+  },
+  {
+   "question": "Goku and Krillin prepare for the tournament under Roshi. About how long does that training last?",
+   "options": [
+    "Eight months",
+    "Five years",
+    "Two weeks",
+    "Three days"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-069"
+   ]
+  },
+  {
+   "question": "Which trio all manage to advance past the preliminary round of the World Martial Arts Tournament?",
+   "options": [
+    "Goku, Yamcha and Puar",
+    "Krillin, Yamcha and Launch",
+    "Goku, Krillin and Tien",
+    "Goku, Krillin and Yamcha"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-070"
+   ]
+  },
+  {
+   "question": "Fighting Bacterian, Goku has to point out that Krillin is missing what body part?",
+   "options": [
+    "A nose",
+    "Elbows",
+    "A backbone",
+    "Hair"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-071"
+   ]
+  },
+  {
+   "question": "As the rounds go on, Bulma, Yamcha and the others suspect that Jackie Chun is secretly which person?",
+   "options": [
+    "Master Roshi",
+    "Emperor Pilaf",
+    "Launch",
+    "The Ox-King"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-072"
+   ]
+  },
+  {
+   "question": "Which of these moves is never used during the tournament's final round?",
+   "options": [
+    "Drunken Boxing",
+    "Wolf Fang Fist",
+    "Kamehameha",
+    "Lightning Flash Surprise"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-073"
+   ]
+  },
+  {
+   "question": "What mishap occurs during the last fight of the tournament?",
+   "options": [
+    "Jackie Chun forfeits",
+    "Goku loses his belt",
+    "Krillin takes over the match",
+    "Goku turns into a giant ape"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-074"
+   ]
+  },
+  {
+   "question": "Who wins the final bout against Goku in the tournament?",
+   "options": [
+    "Krillin",
+    "Yamcha",
+    "Tien",
+    "Jackie Chun"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-075"
+   ]
+  }
+ ]
+}

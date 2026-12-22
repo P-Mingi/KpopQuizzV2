@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Common Ground: What Do These Characters Share?",
+ "slug": "inuyasha-common-ground-what-do-these-characters-share",
+ "description": "Ten questions that group several characters together and ask what links them. Contains spoilers for the Band of Seven and Naraku's detachments.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What do Kagome, Kikyo and Kaede have in common?",
+   "options": [
+    "Each loves Inuyasha",
+    "They are all the same age",
+    "Each has a younger sibling",
+    "Each fights with a bow and arrows"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-085"
+   ]
+  },
+  {
+   "question": "Which trait do Miroku and Shippo share?",
+   "options": [
+    "Both are demons",
+    "Both have a tail",
+    "Both have blue or green eyes",
+    "Both have killed a human"
+   ],
+   "correct": 2,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-087"
+   ]
+  },
+  {
+   "question": "What links Kagura, Kanna and Hakudoshi?",
+   "options": [
+    "Each is one of Naraku's offshoots",
+    "Each hunts Koga's wolves",
+    "Each is female",
+    "Each uses nearly identical attacks"
+   ],
+   "correct": 0,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-088"
+   ]
+  },
+  {
+   "question": "Bankotsu, Kikyo, Jakotsu and Rin share which experience?",
+   "options": [
+    "They all belonged to the Band of Seven",
+    "They were all killed and later brought back",
+    "They have all attacked Inuyasha",
+    "They all avoid fighting"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-089"
+   ]
+  },
+  {
+   "question": "What do Inuyasha, Shiori and Jinenji have in common?",
+   "options": [
+    "They can all conjure barriers",
+    "They are all half-demons",
+    "They have all met one another",
+    "They never retreat from a battle"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-090"
+   ]
+  },
+  {
+   "question": "Jaken, Rin and Ah-Un are bound together by which fact?",
+   "options": [
+    "They can all fly",
+    "They are all very young",
+    "They are all Naraku's servants",
+    "They all travel with Sesshomaru"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-091"
+   ]
+  },
+  {
+   "question": "Myoga and Totosai are alike in which way?",
+   "options": [
+    "Both are monks",
+    "Both knew Inuyasha's father",
+    "Both always fight beside Inuyasha",
+    "Both are extremely powerful"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-092"
+   ]
+  },
+  {
+   "question": "One thing is true of the whole main cast, from the hero's party to Sesshomaru, Kikyo, Koga and Kagura. What is it?",
+   "options": [
+    "They come from one village",
+    "They each hold a jewel shard",
+    "They are all either human or demon",
+    "They all despise Naraku"
+   ],
+   "correct": 3,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-093"
+   ]
+  },
+  {
+   "question": "Born to a human mother and a demon father, which of these characters shares Inuyasha's mixed blood?",
+   "options": [
+    "Shiori",
+    "Kikyo",
+    "Shippo",
+    "Kagome"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-095"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Disguises, Psychics and Odd Techniques",
+ "slug": "yu-yu-hakusho-disguises-psychics-and-odd-techniques",
+ "description": "Lesser-known fighters, their strange abilities and the cover identities they adopt in the tournament and tunnel sagas. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A fighter uses a move called the White Mist. Which character is it?",
+   "options": [
+    "Touya",
+    "Karasu",
+    "Rando",
+    "Bakken"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-072"
+   ]
+  },
+  {
+   "question": "A fake nurse puts up a force field that stops both Hiei and Genkai. What is the enchantress called?",
+   "options": [
+    "Ruka",
+    "Yumi",
+    "Kazza",
+    "Her name is never given"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-075"
+   ]
+  },
+  {
+   "question": "Which character leads the group known as the Spirit Warriors?",
+   "options": [
+    "Tikoro",
+    "Black Chimera",
+    "Bason",
+    "Topaz"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-078"
+   ]
+  },
+  {
+   "question": "Among the fighters, one is nicknamed the master of make-up. Who?",
+   "options": [
+    "Risho",
+    "Gama",
+    "Touya",
+    "Bakken"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-079"
+   ]
+  },
+  {
+   "question": "Suzuka, the self-styled beautiful fighter, goes undercover. Which alias does he choose?",
+   "options": [
+    "Hito",
+    "Joker",
+    "Shishi",
+    "Onji"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-080"
+   ]
+  },
+  {
+   "question": "Setting aside Murota, who is the first psychic Team Urameshi runs into once they reach Mushiyori City, where the tunnel opens?",
+   "options": [
+    "Sniper",
+    "Black Angel",
+    "Doctor",
+    "Gourmet"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-087"
+   ]
+  },
+  {
+   "question": "Yusuke blasts off Doctor's arm with his Spirit Gun. How does Doctor deal with the severed limb?",
+   "options": [
+    "He grows a new one",
+    "He uses it as a weapon",
+    "He reattaches it with psychic stitches",
+    "He hurls it back at Yusuke"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-088"
+   ]
+  },
+  {
+   "question": "Kuwabara's upgraded Spirit Sword can do something his earlier one could not. What is it?",
+   "options": [
+    "It splits into several blades",
+    "It turns invisible",
+    "It obeys his thoughts",
+    "It cuts through dimensions"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-089"
+   ]
+  }
+ ]
+}

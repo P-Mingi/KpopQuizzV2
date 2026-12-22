@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: Special Moves of the Guardians",
+ "slug": "sailor-moon-special-moves-of-the-guardians",
+ "description": "Attack names and the tools behind them, from Mercury's bubbles to the later Starlight moves. Contains spoilers for later seasons.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which bubble-based move does Sailor Mercury use to cloud the battlefield?",
+   "options": [
+    "Mercury Bubble Spray",
+    "Mercury Bubble Blast",
+    "Mercury Aqua Rhapsody",
+    "Mercury Ice Storm"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-037"
+   ]
+  },
+  {
+   "question": "Which move does Sailor Uranus use first in the anime?",
+   "options": [
+    "Submarine Reflection",
+    "Space Turbulence",
+    "World Shaking",
+    "Deep Submerge"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-050"
+   ]
+  },
+  {
+   "question": "Which of these is NOT one of Sailor Moon's own attacks?",
+   "options": [
+    "Moon Tiara Action",
+    "Pink Sugar Heart Attack",
+    "Starlight Honeymoon Therapy Kiss",
+    "Moon Gorgeous Meditation"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-051"
+   ]
+  },
+  {
+   "question": "Sailor Pluto fires Dead Scream and Time Stop using which item?",
+   "options": [
+    "Moon Stick",
+    "Rainbow Moon Calice",
+    "Key of Space-Time",
+    "Garnet Rod"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-052"
+   ]
+  },
+  {
+   "question": "Which Sailor Venus move involves a heart-shaped kiss?",
+   "options": [
+    "Venus Love-Me Chain",
+    "Crescent Beam Shower",
+    "Venus Love and Beauty Shock",
+    "Venus Crystal Power, Make Up!"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-053"
+   ]
+  },
+  {
+   "question": "Sailor Saturn's two anime techniques are which combination?",
+   "options": [
+    "Silent Wall and Silence Glaive Surprise",
+    "Silent Wall and Galactica Glaive Surprise",
+    "Silence Glaive Surprise and Galactica Cannon",
+    "Galactica Glaive Surprise and Galactica Cannon"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-054"
+   ]
+  },
+  {
+   "question": "Sailor Mars recites a long nine-part chant before which attack?",
+   "options": [
+    "Burning Mandala",
+    "Fire Soul",
+    "Akuryou Taisan",
+    "Kinmoku Fusion Tempest"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-056"
+   ]
+  },
+  {
+   "question": "Which Sailor Mercury attack has her play a harp?",
+   "options": [
+    "Mercury Aqua Mirage",
+    "Shine Aqua Illusion",
+    "Mercury Ice Storm",
+    "Mercury Aqua Rhapsody"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-057"
+   ]
+  },
+  {
+   "question": "Sailor Chibimoon summons Pegasus through which technique?",
+   "options": [
+    "Silver Crystal Power! Evil Power, Be Gone!",
+    "Twinkle Yell",
+    "Pink Sugar Heart Attack",
+    "Luna P Magic"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-058"
+   ]
+  },
+  {
+   "question": "Which attack belongs to Sailor Star Maker?",
+   "options": [
+    "Star Gentle Uterus",
+    "Star Sensitive Inferno",
+    "Star Serious Laser",
+    "Sailor Change Star"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-059"
+   ]
+  },
+  {
+   "question": "Which technique closes out the fights of Sailor Moon in season one?",
+   "options": [
+    "Moon Scepter Elimination",
+    "Rainbow Moon Heart Ache",
+    "Moon Tiara Magic",
+    "Moon Spiral Heart Attack"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-060"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: Nose Hair Fist and Family",
+ "slug": "bobobo-bo-bo-bobo-nose-hair-fist-and-family",
+ "description": "Test what you know about Bobobo himself: his strange martial art, his titles, his brothers and the oddities that live inside him.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Bobobo's trademark martial art is named after which part of the body?",
+   "options": [
+    "Nose hair",
+    "Toenails",
+    "Ear wax",
+    "Eyebrows"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-001"
+   ]
+  },
+  {
+   "question": "Which sibling of Bobobo ends up as the last villain of the original manga?",
+   "options": [
+    "Bababa-ba Ba-baba",
+    "Bububu-bu Bu-bubu",
+    "Bibibi-bi Bi-bibi",
+    "Bebebe-be Be-bebe"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "manga"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-002"
+   ]
+  },
+  {
+   "question": "Only one of Bobobo's brothers shows up in the TV anime. Which one?",
+   "options": [
+    "Bububu-bu Bu-bubu",
+    "Bebebe-be Be-bebe",
+    "Bababa-ba Ba-baba",
+    "Bibibi-bi Bi-bibi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-003"
+   ]
+  },
+  {
+   "question": "In the Shinsetsu Bobobo version, Bobobo wears a shirt of what color?",
+   "options": [
+    "Blue",
+    "Yellow",
+    "Green",
+    "Red"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-004"
+   ]
+  },
+  {
+   "question": "Which formal title does Bobobo hold in his martial lineage?",
+   "options": [
+    "Seventh Master of the Fist of Nose Hair",
+    "Third Master of the Fist of Nose Hair",
+    "Seventh Boss of the Ko-Patch",
+    "Seventh Lord of the Afro"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-005"
+   ]
+  },
+  {
+   "question": "Bobobo houses a few strange tenants within himself. Which name is NOT among them?",
+   "options": [
+    "Musical Group",
+    "Bill",
+    "Pokomi",
+    "Sally"
+   ],
+   "correct": 2,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-007"
+   ]
+  },
+  {
+   "question": "While he trained in the Snot Fo You style, Bobobo studied under which of these figures?",
+   "options": [
+    "Bibibi",
+    "Master Juice",
+    "Battleship",
+    "OVER"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-008"
+   ]
+  },
+  {
+   "question": "What is the armor Bobobo puts on for his duel with Captain Battleship made from?",
+   "options": [
+    "Cardboard",
+    "Metal",
+    "Plastic",
+    "Nose hair"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-009"
+   ]
+  },
+  {
+   "question": "Bobobo says one thing is worth more than money. What is it?",
+   "options": [
+    "Himself",
+    "Even more money",
+    "A guillotine from the French Revolution",
+    "Ordinary, boring daily life"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-010"
+   ]
+  }
+ ]
+}

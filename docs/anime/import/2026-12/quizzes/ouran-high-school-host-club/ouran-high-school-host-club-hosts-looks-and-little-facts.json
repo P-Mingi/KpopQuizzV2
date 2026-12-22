@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Hosts, Looks and Little Facts",
+ "slug": "ouran-high-school-host-club-hosts-looks-and-little-facts",
+ "description": "A mix of questions on what each host looks like, who has siblings and how the club is arranged.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Setting Kyoya aside, who is the first host to work out that Haruhi is a girl?",
+   "options": [
+    "Tamaki Suoh",
+    "Mitsukuni Haninozuka, called Honey",
+    "The twins",
+    "Takashi Morinozuka, called Mori"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-021"
+   ]
+  },
+  {
+   "question": "Three of these hosts have a brother. Which one does not?",
+   "options": [
+    "Honey",
+    "Hikaru",
+    "Kyoya",
+    "Tamaki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-022"
+   ]
+  },
+  {
+   "question": "What does Honey like to eat above everything else?",
+   "options": [
+    "Meat",
+    "Sweets",
+    "Vegetables",
+    "Chips"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-023"
+   ]
+  },
+  {
+   "question": "Which of these hosts never gets an episode centered on them?",
+   "options": [
+    "Mori",
+    "Kaoru",
+    "Kyoya",
+    "Honey"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-024"
+   ]
+  },
+  {
+   "question": "Honey carries a stuffed rabbit everywhere. What is it called?",
+   "options": [
+    "Kousa",
+    "Takashi",
+    "Usa",
+    "Mori"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-028"
+   ]
+  },
+  {
+   "question": "Before Haruhi arrives, how many host types does the club offer?",
+   "options": [
+    "Six",
+    "Five",
+    "Four",
+    "Seven"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-061"
+   ]
+  },
+  {
+   "question": "In the anime, how does Tamaki come to learn Haruhi's real gender?",
+   "options": [
+    "He always knew",
+    "He spots her student ID",
+    "He walks in while she is changing",
+    "Kyoya tells him"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-062"
+   ]
+  },
+  {
+   "question": "Which of the Hitachiin twins is the younger one?",
+   "options": [
+    "The show never says",
+    "Kaoru",
+    "Hikaru",
+    "Both were born at the same moment"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-064"
+   ]
+  },
+  {
+   "question": "What is the easiest way to tell Hikaru and Kaoru apart?",
+   "options": [
+    "Their height",
+    "Their hair color",
+    "Their eye color",
+    "The way their hair is parted"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-065"
+   ]
+  },
+  {
+   "question": "Which character is the small, blond boy of the group?",
+   "options": [
+    "Tamaki",
+    "Mori",
+    "Haruhi",
+    "Honey"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-072"
+   ]
+  }
+ ]
+}

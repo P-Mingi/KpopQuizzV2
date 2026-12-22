@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: True or False Demons and Detectives",
+ "slug": "yu-yu-hakusho-true-or-false-demons-and-detectives",
+ "description": "Decide whether each statement about Hiei, Kurama, the Toguro brothers and Sensui is right or wrong. Contains spoilers for later arcs.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Hiei is happy to face his own death once Shigure has been beaten.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-009"
+   ]
+  },
+  {
+   "question": "Elder Toguro is the head of Team Toguro.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-022"
+   ]
+  },
+  {
+   "question": "Sensui used to be a Spirit Detective himself.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-024"
+   ]
+  },
+  {
+   "question": "Kurama's demon name is Youko Kurama.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-027"
+   ]
+  },
+  {
+   "question": "Shinobu Sensui holds the title of the very first Spirit Detective on Earth.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-037"
+   ]
+  },
+  {
+   "question": "On the way into the tunnel, Kurama shifts into Youko Kurama as a side effect of a sudden jump in demon energy.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-052"
+   ]
+  },
+  {
+   "question": "Kuwabara is the one who defeats Genbu of the Four Saint Beasts.",
+   "correct": false,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-054"
+   ]
+  },
+  {
+   "question": "Gouki uses the Orb of Baast to abduct Keiko so he can reach Yusuke.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-056"
+   ]
+  },
+  {
+   "question": "Mr. Akashi puts Okubo's job at risk.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-057"
+   ]
+  }
+ ]
+}

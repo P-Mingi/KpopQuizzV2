@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_43",
+ "group_slug": "dragon-ball",
+ "title": "Dragon Ball Z: Androids, Garlic Jr. and Everyday Z Fighters",
+ "slug": "dragon-ball-z-androids-garlic-jr-and-everyday-z-fighters",
+ "description": "A grab bag from later Dragon Ball Z, covering Garlic Jr., Dr. Gero, Cell, Great Saiyaman and Majin Buu. Contains spoilers up to the Buu story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Garlic Jr. assembles a band of henchmen. What are they called?",
+   "options": [
+    "The Touch-Up Crew",
+    "The Spice Boys",
+    "The Power Onions",
+    "The Garlic Men"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 13,
+    "scope": "anime"
+   },
+   "src": [
+    "dragon-ball-022"
+   ]
+  },
+  {
+   "question": "Which city is closest to Dr. Gero's laboratory?",
+   "options": [
+    "North City",
+    "South City",
+    "West City",
+    "East City"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 13,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-014"
+   ]
+  },
+  {
+   "question": "Future Trunks warns the Z Fighters about the androids ahead of time. Who does he name as their maker?",
+   "options": [
+    "Dr. Gero",
+    "Frieza",
+    "Bulma",
+    "Raditz"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 13,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-055"
+   ]
+  },
+  {
+   "question": "Future Trunks confides to Goku that Vegeta is his father. Which character is listening in?",
+   "options": [
+    "Yamcha",
+    "Vegeta",
+    "Krillin",
+    "Piccolo"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 13,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-050"
+   ]
+  },
+  {
+   "question": "Which person gets the fame and praise for beating Cell?",
+   "options": [
+    "Videl",
+    "Hercule",
+    "Gohan",
+    "Goku"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 15,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-051"
+   ]
+  },
+  {
+   "question": "What colour is Great Saiyaman's vest?",
+   "options": [
+    "Blue",
+    "Green",
+    "Purple",
+    "Black"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 16,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-016"
+   ]
+  },
+  {
+   "question": "Majin Buu takes in a pet dog. What name does the dog carry?",
+   "options": [
+    "Garlic",
+    "Kame",
+    "Nail",
+    "Bee"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 18,
+    "scope": "both"
+   },
+   "src": [
+    "dragon-ball-052"
+   ]
+  }
+ ]
+}

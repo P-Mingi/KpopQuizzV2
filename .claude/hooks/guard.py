@@ -20,9 +20,12 @@ def block(msg):
     sys.exit(2)
 
 
-# 1) git push is owner-gated - the worker never pushes.
-if tool == "Bash" and re.search(r'(^|[;&|\s])git\s+push(\s|$)', cmd):
-    block("BLOCKED: git push is owner-gated (Working System V2). The worker never pushes; ask the owner.")
+# 1) git push is owner-gated. The owner allowed one exception (2026-12-21): a plain
+#    push of a claude/... branch to origin, alone on the command line, no force and
+#    no refspec. Every other push (main, any other branch, force, chained) stays blocked.
+CLAUDE_PUSH = re.compile(r'\s*(cd\s+\S+\s*&&\s*)?git\s+push\s+(-u\s+)?origin\s+claude/[A-Za-z0-9._-]+(\s+2>&1(\s*\|\s*tail\s+-\d+)?)?\s*')
+if tool == "Bash" and re.search(r'(^|[;&|\s])git\s+push(\s|$)', cmd) and not CLAUDE_PUSH.fullmatch(cmd):
+    block("BLOCKED: git push is owner-gated (Working System V2). Only a plain push of a claude/... branch to origin is allowed; ask the owner for anything else.")
 
 # 2) migrations are owner-run - never write supabase/migrations/ directly.
 if "supabase/migrations/" in path or (tool == "Bash" and "supabase/migrations/" in cmd and re.search(r'>\s*|tee|cp |mv ', cmd)):

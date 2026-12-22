@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: The First Ten Episodes Rundown",
+ "slug": "ouran-high-school-host-club-the-first-ten-episodes-rundown",
+ "description": "Revisit the early episodes of the anime, from Haruhi's secret to the club's first manager and a trip to the pool.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Haruhi joins the Host Club to work off a debt and poses as a boy. Of the club's members, who is the last one to realize she is a girl?",
+   "options": [
+    "Takashi Morinozuka, known as Mori",
+    "Kyoya Ootori",
+    "Tamaki Suoh",
+    "Mitsukuni Haninozuka, known as Honey"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-001"
+   ]
+  },
+  {
+   "question": "During the school health checkups, the club must keep Haruhi's secret safe. Who arranges a doctor willing to stay silent?",
+   "options": [
+    "Kyoya",
+    "Mori",
+    "Tamaki",
+    "Hikaru"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-003"
+   ]
+  },
+  {
+   "question": "A new person takes charge as the club's manager in the fourth episode. Who is she?",
+   "options": [
+    "Eclair Tonnerre",
+    "Renge Houshakuji",
+    "Momoka Kurakano",
+    "Misuzu Sonoda"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-004"
+   ]
+  },
+  {
+   "question": "After a quarrel, Hikaru and Kaoru change their hair color. Which two colors do they end up with?",
+   "options": [
+    "Black and white",
+    "Green and yellow",
+    "Orange and purple",
+    "Blue and pink"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-005"
+   ]
+  },
+  {
+   "question": "A young boy named Shiro Takaoji wants advice on winning over a girl from his school club. Which club do the two of them belong to?",
+   "options": [
+    "The Classical Music Club",
+    "The Drama Club",
+    "The Painting Club",
+    "The Gardening Club"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-006"
+   ]
+  },
+  {
+   "question": "The pool episode reveals that two hosts are skilled in martial arts. Which pair is it?",
+   "options": [
+    "Hikaru and Kaoru",
+    "Kyoya and Tamaki",
+    "Honey and Mori",
+    "Haruhi and Tamaki"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-007"
+   ]
+  },
+  {
+   "question": "The beach episode uncovers what scares Haruhi most. What is it?",
+   "options": [
+    "Being left alone",
+    "Thunder and lightning",
+    "The dark",
+    "Deep water"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-008"
+   ]
+  },
+  {
+   "question": "Girls from St. Lobelia Academy try to recruit Haruhi into their own group. What is that group called?",
+   "options": [
+    "The Nippon Club",
+    "The Banzai Club",
+    "The Fuji Club",
+    "The Zuka Club"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-009"
+   ]
+  },
+  {
+   "question": "Part of the story follows the hosts on their summer holiday. How many episodes does that vacation stretch across?",
+   "options": [
+    "Two",
+    "Three",
+    "Four",
+    "Five"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-027"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Behind the Frames: Which Studio Animated It?",
+ "slug": "mix-behind-the-frames-which-studio-animated-it",
+ "description": "Ten questions on which animation company made which anime, from Bones and Sunrise to Shaft and Production I.G.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which company handled the animation for the abyss-diving adventure Made in Abyss?",
+   "options": [
+    "Kinema Citrus",
+    "Trigger",
+    "8bit",
+    "Studio 3Hz"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-028"
+   ]
+  },
+  {
+   "question": "The drill-powered mecha story Gurren Lagann came out of which studio?",
+   "options": [
+    "Pierrot",
+    "Kyoto Animation",
+    "A-1 Pictures",
+    "Gainax"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-041"
+   ]
+  },
+  {
+   "question": "Soul Eater, with its meisters and living weapons, was animated by which studio?",
+   "options": [
+    "Xebec",
+    "Kyoto Animation",
+    "Bones",
+    "Production I.G"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-055"
+   ]
+  },
+  {
+   "question": "Which studio is responsible for the anime version of Ouran High School Host Club?",
+   "options": [
+    "Madhouse",
+    "Bones",
+    "Production I.G",
+    "Kyoto Animation"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-065"
+   ]
+  },
+  {
+   "question": "In 2016 Mob Psycho 100 reached TV screens. Which studio animated it?",
+   "options": [
+    "Bones",
+    "Shaft",
+    "A-1 Pictures",
+    "Madhouse"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-076"
+   ]
+  },
+  {
+   "question": "The bounty hunters of Cowboy Bebop were brought to life by which studio?",
+   "options": [
+    "Pierrot",
+    "Bones",
+    "Madhouse",
+    "Sunrise"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-082"
+   ]
+  },
+  {
+   "question": "Which title was the first original, regular-length TV series made by Studio Trigger?",
+   "options": [
+    "Inferno Cop",
+    "Gurren Lagann",
+    "Kill la Kill",
+    "Kiznaiver"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-058"
+   ]
+  },
+  {
+   "question": "The art-school slice of life Hidamari Sketch was animated at which studio?",
+   "options": [
+    "Trigger",
+    "Shaft",
+    "Production I.G",
+    "Kyoto Animation"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-104"
+   ]
+  },
+  {
+   "question": "Which studio produced the anime adaptation of Sword Art Online?",
+   "options": [
+    "A-1 Pictures",
+    "Silver Link",
+    "Production I.G",
+    "Kyoto Animation"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-108"
+   ]
+  },
+  {
+   "question": "The dystopian crime series Psycho-Pass was animated by which studio?",
+   "options": [
+    "Kyoto Animation",
+    "Shaft",
+    "Trigger",
+    "Production I.G"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-114"
+   ]
+  },
+  {
+   "question": "Which studio animated Log Horizon?",
+   "options": [
+    "Xebec",
+    "Production I.G",
+    "Sunrise",
+    "Satelite"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-138"
+   ]
+  }
+ ]
+}

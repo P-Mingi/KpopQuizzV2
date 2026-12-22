@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "megaman-nt-warrior",
+ "title": "Behind the Mic: English Voices of MegaMan NT Warrior",
+ "slug": "megaman-nt-warrior-behind-the-mic-english-voices",
+ "description": "Which voice actor played whom in the English dub of MegaMan NT Warrior.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who provides the English voice of Lan?",
+   "options": [
+    "Andy Toth",
+    "Andrew Francis",
+    "Alex Doduk",
+    "Ted Cole"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-011"
+   ]
+  },
+  {
+   "question": "MegaMan speaks in English thanks to which actor?",
+   "options": [
+    "Andrew Francis",
+    "Alex Doduk",
+    "Andy Toth",
+    "Ted Cole"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-012"
+   ]
+  },
+  {
+   "question": "Which actor voices Dex in the dub?",
+   "options": [
+    "Colin Murdock",
+    "Scott McNeil",
+    "Kirby Morrow",
+    "Tony Sampson"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-013"
+   ]
+  },
+  {
+   "question": "Whose voice is heard for Gutsman in English?",
+   "options": [
+    "Kirby Morrow",
+    "Scott McNeil",
+    "Tony Sampson",
+    "Colin Murdock"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-014"
+   ]
+  },
+  {
+   "question": "Which actor plays Glyde in the English version?",
+   "options": [
+    "Paul Dobson",
+    "Ted Cole",
+    "David Kaye",
+    "Ron Kalder"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-016"
+   ]
+  },
+  {
+   "question": "Roll is voiced in English by which actress?",
+   "options": [
+    "Britney Willson",
+    "Tabitha St. Germain",
+    "Janyse Jaud",
+    "Lenore Zann"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-018"
+   ]
+  },
+  {
+   "question": "Who is the English voice of Chaud?",
+   "options": [
+    "Bill Switzer",
+    "Donald Brown",
+    "David Kaye",
+    "Lee Tockar"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-019"
+   ]
+  },
+  {
+   "question": "Protoman is voiced in English by which actor?",
+   "options": [
+    "Bill Switzer",
+    "Lee Tockar",
+    "David Kaye",
+    "Donald Brown"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-020"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Rei Ayanami: Habits, Rooms and Rivals",
+ "slug": "evangelion-rei-ayanami-habits-rooms-and-rivals",
+ "description": "Ten questions about the quiet First Child: her looks, her home, her nicknames and one key battle. Contains a few spoilers from later episodes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Among the pilot designations, which number is given to Rei Ayanami?",
+   "options": [
+    "The Second Child",
+    "The Third Child",
+    "The Fifth Child",
+    "The First Child"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-001"
+   ]
+  },
+  {
+   "question": "Rei's standard plug suit, worn whenever she synchronizes with her Eva, is mostly which shade?",
+   "options": [
+    "Mostly white",
+    "Bright red",
+    "Mostly purple",
+    "Black and orange"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-002"
+   ]
+  },
+  {
+   "question": "Rei Ayanami has a striking resemblance to which woman tied to Shinji's family?",
+   "options": [
+    "Maya Ibuki",
+    "Naoko Akagi",
+    "Yui Ikari",
+    "Misato Katsuragi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-003"
+   ]
+  },
+  {
+   "question": "Rei's bare apartment holds a keepsake that once belonged to Gendo Ikari. What is it?",
+   "options": [
+    "A leather glove",
+    "A pair of eyeglasses",
+    "A handkerchief",
+    "A key card"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-005"
+   ]
+  },
+  {
+   "question": "Which description fits the look of Rei's apartment?",
+   "options": [
+    "Neat and tidy",
+    "Girly and colourful",
+    "Packed with ornaments",
+    "Messy and run-down"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-006"
+   ]
+  },
+  {
+   "question": "Asuka mockingly gives Rei which nickname?",
+   "options": [
+    "Princess",
+    "Wonder Girl",
+    "Little Genius",
+    "Miss Perfect"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-008"
+   ]
+  },
+  {
+   "question": "When Asuka complains about how emotionless Rei is, she compares her to which object?",
+   "options": [
+    "A mirror",
+    "A flower",
+    "A doll",
+    "A stone"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-009"
+   ]
+  },
+  {
+   "question": "Shinji is reminded of a mother figure when Rei does which everyday action?",
+   "options": [
+    "Wringing out a cloth",
+    "Cooking dinner",
+    "Mopping the floor",
+    "Brushing her hair"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-010"
+   ]
+  },
+  {
+   "question": "Which weapon does Rei use to finish off the Angel Arael?",
+   "options": [
+    "A progressive knife",
+    "The Lance of Longinus",
+    "An axe",
+    "A positron rifle"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-012"
+   ]
+  },
+  {
+   "question": "Which pilot is assigned to Evangelion Unit-00?",
+   "options": [
+    "Asuka Langley Soryu",
+    "Shinji Ikari",
+    "Rei Ayanami",
+    "Toji Suzuhara"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-100"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Swordplay, Fists and the Meiji Setting",
+ "slug": "rurouni-kenshin-swordplay-fists-and-the-meiji-setting",
+ "description": "Historical background, secret techniques and fighters' skills across the series. Contains spoilers for how Sanosuke's journey ends.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The main story takes place roughly how many years after the Meiji Restoration?",
+   "options": [
+    "6",
+    "10",
+    "8",
+    "12"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-020"
+   ]
+  },
+  {
+   "question": "Which period of rule came to an end right before the Meiji Era?",
+   "options": [
+    "Tokugawa",
+    "Heian",
+    "Sengoku",
+    "Muromachi"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-021"
+   ]
+  },
+  {
+   "question": "Under what alias did Sanosuke work as a mercenary?",
+   "options": [
+    "Zan Battousai",
+    "Zanza the assassin",
+    "Zanbatou Hitokiri",
+    "Zanza, a fighter for hire"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-023"
+   ]
+  },
+  {
+   "question": "Which character tells his opponent that talking is over and the sword should do the speaking?",
+   "options": [
+    "Yahiko",
+    "Sanosuke",
+    "Kenshin",
+    "Shishio"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-026"
+   ]
+  },
+  {
+   "question": "Which name belongs to Sanosuke's technique of two punches thrown in rapid succession?",
+   "options": [
+    "Kiwami Hazushi",
+    "Futae no Kiwami",
+    "Sanjuu no Kiwami",
+    "Kiwami Ryu Shou Sen"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-027"
+   ]
+  },
+  {
+   "question": "What is the ultimate secret technique of the Hiten Mitsurugi school?",
+   "options": [
+    "Kuzu Ryu Sen",
+    "Battou Jutsu",
+    "Shinken no Kamae",
+    "Ama Kakeru Ryu no Hirameki"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-040"
+   ]
+  },
+  {
+   "question": "Which Oniwabanshu member was beaten by Sanosuke?",
+   "options": [
+    "Shikijou",
+    "Hanya",
+    "Misao Makimachi",
+    "Aoshi Shinomori"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-041"
+   ]
+  },
+  {
+   "question": "Soujiro Seta's edge in combat comes mainly from what?",
+   "options": [
+    "Paralyzing his foes",
+    "A special sword",
+    "Incredible speed",
+    "Overwhelming strength"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-043"
+   ]
+  },
+  {
+   "question": "What nickname did the police give to the killer Jin-e?",
+   "options": [
+    "Kurogasa",
+    "Battousai",
+    "Hitokiri Kuro",
+    "Oni Shadow"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-045"
+   ]
+  },
+  {
+   "question": "Kenshin leaps high and brings his sword down on the enemy. What is that move called?",
+   "options": [
+    "Ryu Tsui Sen",
+    "Kuzu Ryu Sen",
+    "Ryu Sou Sen",
+    "Battou Jutsu"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-046"
+   ]
+  },
+  {
+   "question": "As the story closes, what does Sanosuke decide to do?",
+   "options": [
+    "Travel the world",
+    "Challenge Kenshin to a fight",
+    "Become a police officer",
+    "Settle down and raise a family"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-038"
+   ]
+  }
+ ]
+}

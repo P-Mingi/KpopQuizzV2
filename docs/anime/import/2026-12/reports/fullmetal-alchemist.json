@@ -1,0 +1,55 @@
+{
+ "group_slug": "fullmetal-alchemist",
+ "source_count": 107,
+ "used": 95,
+ "dropped": [
+  {
+   "id": "fullmetal-alchemist-001",
+   "reason": "Source answer 'brothers' is imprecise and canon differs between the two anime; cannot fix confidently"
+  },
+  {
+   "id": "fullmetal-alchemist-003",
+   "reason": "Edward's height differs between sources and conversions; cannot confirm"
+  },
+  {
+   "id": "fullmetal-alchemist-066",
+   "reason": "Rank timeline muddled and cannot be confirmed"
+  },
+  {
+   "id": "fullmetal-alchemist-067",
+   "reason": "Rank timeline muddled and cannot be confirmed"
+  },
+  {
+   "id": "fullmetal-alchemist-068",
+   "reason": "Vague timing, duplicates story facts, cannot confirm"
+  },
+  {
+   "id": "fullmetal-alchemist-090",
+   "reason": "duplicate of 076"
+  },
+  {
+   "id": "fullmetal-alchemist-091",
+   "reason": "Homunculi are not all related to the brothers; answer unclear"
+  },
+  {
+   "id": "fullmetal-alchemist-105",
+   "reason": "duplicate of 060"
+  },
+  {
+   "id": "fullmetal-alchemist-106",
+   "reason": "duplicate of 059"
+  },
+  {
+   "id": "fullmetal-alchemist-107",
+   "reason": "duplicate of 093"
+  },
+  {
+   "id": "fullmetal-alchemist-058",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "fullmetal-alchemist-074",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

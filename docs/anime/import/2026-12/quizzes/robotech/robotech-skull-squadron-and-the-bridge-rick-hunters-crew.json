@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "robotech",
+ "title": "Skull Squadron and the Bridge: Rick Hunter's Crew",
+ "slug": "robotech-skull-squadron-and-the-bridge-rick-hunters-crew",
+ "description": "Pilots, captains and romances in the Macross story of Robotech, with spoilers about deaths and marriages.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who is the captain of the SDF-1?",
+   "options": [
+    "Rick Hunter",
+    "Lynn Kyle",
+    "Henry Gloval",
+    "Claudia Grant"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-005"
+   ]
+  },
+  {
+   "question": "Does Rick Hunter and Lisa Hayes end up together?",
+   "options": [
+    "Yes, they get together",
+    "No, Rick ends up alone",
+    "No, Lisa leaves Earth",
+    "No, they are only friends"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-008"
+   ]
+  },
+  {
+   "question": "What happens to Roy Fokker in battle?",
+   "options": [
+    "He retires to Earth",
+    "He is captured by the Zentraedi",
+    "He survives and is promoted",
+    "He is killed"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-011"
+   ]
+  },
+  {
+   "question": "Which squadron did Roy Fokker lead first, before Rick Hunter took charge of it?",
+   "options": [
+    "Wolf",
+    "Skull",
+    "Ghost",
+    "Rogue"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-012"
+   ]
+  },
+  {
+   "question": "Max Sterling falls for Miriya, the finest pilot among the Zentraedi. How does their story go?",
+   "options": [
+    "He turns her down",
+    "They marry",
+    "She marries Rick",
+    "She dies before the wedding"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-013"
+   ]
+  },
+  {
+   "question": "Who is regarded as the best fighter pilot of the Robotech Defense Force?",
+   "options": [
+    "Rick Hunter",
+    "Ben Dixon",
+    "Roy Fokker",
+    "Max Sterling"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-019"
+   ]
+  },
+  {
+   "question": "What is the main fighter craft of the Robotech Forces?",
+   "options": [
+    "The Valkyrie Veritech",
+    "The Alpha Veritech",
+    "The Hovertank",
+    "The Bioroid"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-021"
+   ]
+  },
+  {
+   "question": "Which character is the lead of the series?",
+   "options": [
+    "Lynn Minmei",
+    "Lisa Hayes",
+    "Rick Hunter",
+    "Emil Lang"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-026"
+   ]
+  },
+  {
+   "question": "What finally turns the enemy fleet against its own cause and toward the humans?",
+   "options": [
+    "Mind control",
+    "Huge numbers",
+    "Airborne contaminants",
+    "Human emotions"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-027"
+   ]
+  }
+ ]
+}

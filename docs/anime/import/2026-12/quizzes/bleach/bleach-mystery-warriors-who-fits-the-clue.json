@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "bleach",
+ "title": "Bleach Mystery Warriors: Who Fits the Clue?",
+ "slug": "bleach-mystery-warriors-who-fits-the-clue",
+ "description": "Ten character descriptions covering Soul Reapers, a rogue gate guard, the Bounts and an Arrancar. Name who is being described. Contains spoilers for several arcs.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which fiery lieutenant of Squad 6 wields Zabimaru and has a proud, stubborn streak?",
+   "options": [
+    "Rangiku Matsumoto",
+    "Uryu Ishida",
+    "Renji Abarai",
+    "Izuru Kira"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-022"
+   ]
+  },
+  {
+   "question": "Which giant, armed with two huge axes, guards the gate of the Soul Society?",
+   "options": [
+    "Jidanbo Ikkanzaka",
+    "Don Kanonji",
+    "Zennosuke Kurumadani",
+    "Tessai Tsukabishi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-023"
+   ]
+  },
+  {
+   "question": "What name does Ikkaku Madarame give his zanpakuto, the weapon he used against Ichigo soon after Ichigo arrived?",
+   "options": [
+    "Fuji Kujaku",
+    "Haineko",
+    "Hisagomaru",
+    "Hozukimaru"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-024"
+   ]
+  },
+  {
+   "question": "Which captain leads Squad 11, the fiercest division, and fights on raw spiritual pressure alone?",
+   "options": [
+    "Yumichika Ayasegawa",
+    "Kenpachi Zaraki",
+    "Yachiru Kusajishi",
+    "Toshiro Hitsugaya"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-025"
+   ]
+  },
+  {
+   "question": "Ichigo faces a sparring opponent in an underground arena during the days before Rukia's execution, in order to reach bankai. Who is it?",
+   "options": [
+    "Haineko",
+    "Zangetsu",
+    "Hyorinmaru",
+    "Fuji Kujaku"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-026"
+   ]
+  },
+  {
+   "question": "Which cold, noble captain of Squad 6 fought Ichigo on Soukyoku Hill, wielding a blade whose name means a thousand blossoms?",
+   "options": [
+    "Izuru Kira and Wabisuke",
+    "Gin Ichimaru and Shinso",
+    "Sajin Komamura and Tenken",
+    "Byakuya Kuchiki and Senbonzakura"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-027"
+   ]
+  },
+  {
+   "question": "Which former Squad 11 member joined the Bounts and lives to serve their leader?",
+   "options": [
+    "Maki Ichinose",
+    "Hanataro Yamada",
+    "Zennosuke Kurumadani",
+    "Hiyori Sarugaki"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-028"
+   ]
+  },
+  {
+   "question": "Which ambitious Bount leader wants the Soul Society destroyed and controls wind with his doll Messer?",
+   "options": [
+    "Koga Go",
+    "Yoshino Soma",
+    "Jin Kariya",
+    "Mabashi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-029"
+   ]
+  },
+  {
+   "question": "Which light-blue-haired Espada, the sixth, wears a mask shaped like part of a jaw and wields Pantera?",
+   "options": [
+    "Szayel Aporro Granz",
+    "Nnoitra Jiruga",
+    "Yammy Llargo",
+    "Grimmjow Jaegerjacques"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-030"
+   ]
+  }
+ ]
+}

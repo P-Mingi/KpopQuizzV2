@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "bleach",
+ "title": "Bleach Lieutenants and Pals: Name the Soul Reaper",
+ "slug": "bleach-lieutenants-and-pals-name-the-soul-reaper",
+ "description": "Ten clue-based questions on lieutenants, seated officers and a few odd allies from the Soul Society and beyond. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which lieutenant, born into a lesser noble family, once admired Momo Hinamori and carries Wabisuke?",
+   "options": [
+    "Marechiyo Omaeda",
+    "Isane Kotetsu",
+    "Izuru Kira",
+    "Gin Ichimaru"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-051"
+   ]
+  },
+  {
+   "question": "Which small lieutenant presides over the Shinigami Women's Association and was born in Kusajishi in Rukongai?",
+   "options": [
+    "Rangiku Matsumoto",
+    "Nemu Kurotsuchi",
+    "Nanao Ise",
+    "Yachiru Kusajishi"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-053"
+   ]
+  },
+  {
+   "question": "Which friend of Ikkaku dislikes the number four in kanji and adores beautiful things?",
+   "options": [
+    "Kenpachi Zaraki",
+    "Yumichika Ayasegawa",
+    "Renji Abarai",
+    "Tetsuzaemon Iba"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-054"
+   ]
+  },
+  {
+   "question": "Which lieutenant enjoys sake and spent her time shopping during her stay in Karakura Town?",
+   "options": [
+    "Nemu Kurotsuchi",
+    "Rangiku Matsumoto",
+    "Nanao Ise",
+    "Isane Kotetsu"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-055"
+   ]
+  },
+  {
+   "question": "Who was sent to Karakura Town to stand in for Rukia after her arrest?",
+   "options": [
+    "Sojiro Kusaka",
+    "Maki Ichinose",
+    "Ran'Tao",
+    "Zennosuke Kurumadani"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 4,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-056"
+   ]
+  },
+  {
+   "question": "Who has lived in the Forest of Menos for over a century to reduce the number of hollows reaching the human world?",
+   "options": [
+    "Ashido Kano",
+    "Ran'Tao",
+    "Senna",
+    "Ganryu"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 7,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-058"
+   ]
+  },
+  {
+   "question": "Which lieutenant of Squad 9 has a 69 marked on his face and wears a choker?",
+   "options": [
+    "Renji Abarai",
+    "Tetsuzaemon Iba",
+    "Shuhei Hisagi",
+    "Izuru Kira"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-059"
+   ]
+  },
+  {
+   "question": "Which lazy captain calls his lieutenant Nanao-chan and carries Katen Kyokotsu?",
+   "options": [
+    "Jushiro Ukitake",
+    "Kaien Shiba",
+    "Tetsuzaemon Iba",
+    "Shunsui Kyoraku"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-060"
+   ]
+  },
+  {
+   "question": "In which squad does Renji Abarai serve?",
+   "options": [
+    "Squad 5",
+    "Squad 6",
+    "Squad 11",
+    "Squad 13"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-063"
+   ]
+  }
+ ]
+}

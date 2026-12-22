@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Cold Front: Briggs, Baschool and Beyond",
+ "slug": "fullmetal-alchemist-cold-front-briggs-baschool-and-beyond",
+ "description": "Brotherhood questions set in the frozen north and the mining town of Baschool, with a few side stories on the way. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What is the name of the boy King Bradley adopted as his son?",
+   "options": [
+    "Rory",
+    "Matthew",
+    "Selim",
+    "Frank"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-022"
+   ]
+  },
+  {
+   "question": "The cold hurts Edward's automail once he reaches the north. What reason is given?",
+   "options": [
+    "Its steel construction",
+    "Rust from the melting snow",
+    "A poor fit for the northern latitude",
+    "Nerves caused by the cold"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-023"
+   ]
+  },
+  {
+   "question": "Which homunculus bursts up through the floor into Fort Briggs?",
+   "options": [
+    "Envy",
+    "Wrath",
+    "Greed",
+    "Sloth"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-024"
+   ]
+  },
+  {
+   "question": "The tunnels under Fort Briggs join others to form a giant array. Where did the Elrics first see that pattern?",
+   "options": [
+    "Central Library",
+    "The Fifth Laboratory",
+    "Resembool",
+    "Fuhrer Bradley's palace"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-025"
+   ]
+  },
+  {
+   "question": "During Lieutenant General Raven's visit to Briggs, who ends his life?",
+   "options": [
+    "Miles",
+    "General Armstrong",
+    "Zolf Kimblee",
+    "Edward"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-026"
+   ]
+  },
+  {
+   "question": "Before its fortunes changed, the town of Baschool earned its living from what?",
+   "options": [
+    "Gambling",
+    "Tourism",
+    "Logging",
+    "Mining"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-027"
+   ]
+  },
+  {
+   "question": "Whose idea is it to approach Fort Briggs through underground passages?",
+   "options": [
+    "Yoki",
+    "Scar",
+    "Alphonse",
+    "Miles"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-028"
+   ]
+  },
+  {
+   "question": "Whom does Van Hohenheim help with his healing power?",
+   "options": [
+    "Scar",
+    "Dr. Marcoh",
+    "Izumi",
+    "Colonel Mustang"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-029"
+   ]
+  },
+  {
+   "question": "Reading the Ishvalan notes that link alchemy and alkahestry, May and Marcoh keep noticing which word?",
+   "options": [
+    "Power",
+    "Love",
+    "Magic",
+    "Gold"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-031"
+   ]
+  },
+  {
+   "question": "Whose alchemy forces Envy back into his true shape?",
+   "options": [
+    "Alphonse's",
+    "Dr. Marcoh's",
+    "Edward's",
+    "Scar's"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-032"
+   ]
+  }
+ ]
+}

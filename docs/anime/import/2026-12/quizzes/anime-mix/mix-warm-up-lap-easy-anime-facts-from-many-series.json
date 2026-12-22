@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Warm-Up Lap: Easy Anime Facts from Many Series",
+ "slug": "mix-warm-up-lap-easy-anime-facts-from-many-series",
+ "description": "Ten easy questions on creatures, weapons and story hooks from series such as Re:Zero, Digimon and Inuyasha.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In Re:Zero, the witch called Satella is tied to which sin?",
+   "options": [
+    "Sloth",
+    "Envy",
+    "Pride",
+    "Wrath"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-001"
+   ]
+  },
+  {
+   "question": "The Japanese version of Digimon names its last evolution tier by which word?",
+   "options": [
+    "Ultimate",
+    "Champion",
+    "Adult",
+    "Mega"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-003"
+   ]
+  },
+  {
+   "question": "The blade half wielded by Ryuko Matoi in Kill la Kill is what color?",
+   "options": [
+    "Green",
+    "Purple",
+    "Blue",
+    "Red"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-006"
+   ]
+  },
+  {
+   "question": "In Japan, what name is given to the cat Digimon that English fans call Gatomon?",
+   "options": [
+    "Nekomon",
+    "Catmon",
+    "Tailmon",
+    "Pawmon"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-014"
+   ]
+  },
+  {
+   "question": "What are the heroes of Inuyasha trying to gather across feudal Japan?",
+   "options": [
+    "Sacred Stones",
+    "Jewel Shards",
+    "Dragon Balls",
+    "Spirit Orbs"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-015"
+   ]
+  },
+  {
+   "question": "Who is the lead heroine of Full Metal Panic!?",
+   "options": [
+    "Kaname Chidori",
+    "Melissa Mao",
+    "Teletha Testarossa",
+    "Kyoko Tokiwa"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-019"
+   ]
+  },
+  {
+   "question": "What turned the cat Jibanyan into a yo-kai in Yo-kai Watch?",
+   "options": [
+    "He performed a magical ritual",
+    "He wore a cursed belly warmer",
+    "He ate too many chocobars",
+    "A truck ran him over"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-021"
+   ]
+  },
+  {
+   "question": "What are the two wolf children called in the 2012 film Wolf Children?",
+   "options": [
+    "Hana and Yuki",
+    "Ame and Hana",
+    "Ame and Yuki",
+    "Ame and Ren"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-024"
+   ]
+  },
+  {
+   "question": "Who poses as Junko Enoshima near the start of Danganronpa: Trigger Happy Havoc?",
+   "options": [
+    "Ryota Mitarai",
+    "Mukuro Ikusaba",
+    "Ultimate Imposter",
+    "Komaru Naegi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-025"
+   ]
+  },
+  {
+   "question": "Without realizing it, Haruhi Suzumiya is regarded by certain people around her as which kind of being?",
+   "options": [
+    "A god",
+    "An esper",
+    "An alien",
+    "A time traveler"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-026"
+   ]
+  },
+  {
+   "question": "Which online game traps the players in the story of Log Horizon?",
+   "options": [
+    "Elder Tale",
+    "Tower Unite",
+    "Sword Art Online",
+    "Yggdrasil"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-139"
+   ]
+  }
+ ]
+}

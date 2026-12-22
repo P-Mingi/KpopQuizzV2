@@ -1,0 +1,42 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "trigun",
+    "name": "Trigun",
+    "site": "anime",
+    "display_color": "#991B1B",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Trigun",
+    "title_native": "トライガン",
+    "aliases": [
+      "Trigun Maximum"
+    ],
+    "studios": [
+      {
+        "name": "Madhouse"
+      }
+    ],
+    "director": "Satoshi Nishimura",
+    "authors": [
+      {
+        "name": "Yasuhiro Nightow",
+        "role": "story_art"
+      }
+    ],
+    "anime_start_year": 1998,
+    "anime_end_year": 1998,
+    "manga_start_year": 1995,
+    "manga_end_year": 2007,
+    "status": "finished",
+    "episodes": 26,
+    "seasons": 1,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

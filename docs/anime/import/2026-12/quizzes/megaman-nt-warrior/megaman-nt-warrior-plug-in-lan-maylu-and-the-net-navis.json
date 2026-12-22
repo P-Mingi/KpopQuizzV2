@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "megaman-nt-warrior",
+ "title": "Plug In: Lan, Maylu and the Net Navis of MegaMan NT Warrior",
+ "slug": "megaman-nt-warrior-plug-in-lan-maylu-and-the-net-navis",
+ "description": "Basic questions on the heroes, villains and early episodes of MegaMan NT Warrior.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What kind of being is MegaMan?",
+   "options": [
+    "A robot",
+    "A Net Navi",
+    "A human",
+    "An animal"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-001"
+   ]
+  },
+  {
+   "question": "Which boy is the operator of MegaMan?",
+   "options": [
+    "Maylu",
+    "Dex",
+    "Mr. Wily",
+    "Lan Hikari"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-002"
+   ]
+  },
+  {
+   "question": "Maylu uses a Net Navi of her own. Which one?",
+   "options": [
+    "Roll",
+    "MegaMan",
+    "Gutsman",
+    "She has none"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-003"
+   ]
+  },
+  {
+   "question": "Which Net Navi serves as the villain of the premiere?",
+   "options": [
+    "Dustman",
+    "Charmeleon",
+    "Torchman",
+    "Protoman"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-004"
+   ]
+  },
+  {
+   "question": "Which villainous Navi shows up in episode two?",
+   "options": [
+    "Cutman",
+    "Zero",
+    "Elecman",
+    "Dynamoman"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-005"
+   ]
+  },
+  {
+   "question": "In the second episode, which animal bites Dex on the leg?",
+   "options": [
+    "A cat",
+    "A bear",
+    "An elephant",
+    "A wolf"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-006"
+   ]
+  },
+  {
+   "question": "Which of these is true about Yai? She is a snobby rich girl, a new classmate of Lan, and the owner of which Navi?",
+   "options": [
+    "Gutsman",
+    "Roll",
+    "Protoman",
+    "Glyde"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "megaman-nt-warrior-008"
+   ]
+  }
+ ]
+}

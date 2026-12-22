@@ -1,0 +1,91 @@
+{
+ "group_slug": "fruits-basket",
+ "source_count": 102,
+ "used": 81,
+ "dropped": [
+  {
+   "id": "fruits-basket-002",
+   "reason": "duplicate of fruits-basket-032"
+  },
+  {
+   "id": "fruits-basket-005",
+   "reason": "duplicate of fruits-basket-027"
+  },
+  {
+   "id": "fruits-basket-006",
+   "reason": "duplicate of fruits-basket-017"
+  },
+  {
+   "id": "fruits-basket-007",
+   "reason": "duplicate of fruits-basket-013"
+  },
+  {
+   "id": "fruits-basket-009",
+   "reason": "answer is the vague option All of these"
+  },
+  {
+   "id": "fruits-basket-020",
+   "reason": "ambiguous and borderline crude phrasing"
+  },
+  {
+   "id": "fruits-basket-023",
+   "reason": "duplicate of fruits-basket-036"
+  },
+  {
+   "id": "fruits-basket-044",
+   "reason": "duplicate of fruits-basket-035"
+  },
+  {
+   "id": "fruits-basket-045",
+   "reason": "answer depends on the adaptation, cannot confirm"
+  },
+  {
+   "id": "fruits-basket-046",
+   "reason": "duplicate of fruits-basket-017"
+  },
+  {
+   "id": "fruits-basket-049",
+   "reason": "answer is the vague option None of these, cannot confirm"
+  },
+  {
+   "id": "fruits-basket-059",
+   "reason": "yes/no with unclear speaker, cannot confirm"
+  },
+  {
+   "id": "fruits-basket-063",
+   "reason": "joke options and vague answer All of these"
+  },
+  {
+   "id": "fruits-basket-074",
+   "reason": "near duplicate of fruits-basket-016"
+  },
+  {
+   "id": "fruits-basket-078",
+   "reason": "cannot verify the fact"
+  },
+  {
+   "id": "fruits-basket-083",
+   "reason": "duplicate of fruits-basket-032"
+  },
+  {
+   "id": "fruits-basket-087",
+   "reason": "duplicate of fruits-basket-025"
+  },
+  {
+   "id": "fruits-basket-091",
+   "reason": "duplicate of fruits-basket-036"
+  },
+  {
+   "id": "fruits-basket-092",
+   "reason": "depends on a missing picture and unclear festival"
+  },
+  {
+   "id": "fruits-basket-065",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "fruits-basket-102",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

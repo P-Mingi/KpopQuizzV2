@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Little Details: Tunes, Signs and Cameos",
+ "slug": "evangelion-little-details-tunes-signs-and-cameos",
+ "description": "Eight hard questions about music, production credits, spin-off manga and tiny details you may have missed on screen. Some spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the film Death, Shinji and Asuka each warm up with a short piece before quartet practice. Which pieces, in that order?",
+   "options": [
+    "Vorspiel and Gavotte in Rondo",
+    "Gavotte in Rondo and Vorspiel",
+    "Adagio and Menuet",
+    "Menuet and Adagio"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-047"
+   ]
+  },
+  {
+   "question": "Which piece do Shinji, Rei, Asuka and Kaworu gather to play at their school rehearsal in Death?",
+   "options": [
+    "The fourth movement of Beethoven's Ninth",
+    "Vivaldi's Spring",
+    "Pachelbel's Canon",
+    "Mozart's Eine kleine Nachtmusik"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-059"
+   ]
+  },
+  {
+   "question": "Many companies worked on the franchise alongside Gainax. Which one contributed to both the TV series and the films?",
+   "options": [
+    "Starchild",
+    "Production I.G",
+    "MOVIC",
+    "Tatsunoko Productions"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-060"
+   ]
+  },
+  {
+   "question": "A sign in German hangs in front of Misato when she goes to Asuka's door in episode 24. What does it say?",
+   "options": [
+    "Perverts, keep out",
+    "Open this door and pray for your life",
+    "Reserved for Kaji",
+    "Entry forbidden"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-066"
+   ]
+  },
+  {
+   "question": "Which 2005 Kadokawa Shoten manga adapts the PS2 game Girlfriend of Steel 2 and its alternate-world setting?",
+   "options": [
+    "Shinji Ikari Raising Project",
+    "Angelic Days",
+    "Campus Apocalypse",
+    "Petit Eva"
+   ],
+   "correct": 1,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 3,
+    "scope": "manga"
+   },
+   "src": [
+    "evangelion-082"
+   ]
+  },
+  {
+   "question": "Asuka's German-language phone exchange with her stepmother in episode 22 was scripted by whom?",
+   "options": [
+    "Yoshiyuki Sadamoto",
+    "Hideaki Anno",
+    "Yuko Miyamura",
+    "Megumi Hayashibara"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-084"
+   ]
+  }
+ ]
+}

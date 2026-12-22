@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket Who's Who: Name That Character",
+ "slug": "fruits-basket-whos-who-name-that-character",
+ "description": "Ten clues about the main Fruits Basket cast, from Tohru's tragedy to Shigure's editor troubles. Contains mild spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which of these events happened to Tohru Honda before the story begins?",
+   "options": [
+    "She was adopted into the Sohma family.",
+    "She was cursed with the spirit of the ox.",
+    "Her mother died in an accident.",
+    "She was expelled from her old school."
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-001"
+   ]
+  },
+  {
+   "question": "How does Kyo Sohma feel about Yuki?",
+   "options": [
+    "He constantly picks fights with him and resents him.",
+    "He admires him and copies his habits.",
+    "He treats him as his closest friend.",
+    "He barely notices that Yuki exists."
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-003"
+   ]
+  },
+  {
+   "question": "Momiji Sohma comes from what mixed background?",
+   "options": [
+    "Half American and half Japanese",
+    "Half French and half Japanese",
+    "Half Korean and half Japanese",
+    "Half German and half Japanese"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-004"
+   ]
+  },
+  {
+   "question": "Which unusual talent is Saki Hanajima known for?",
+   "options": [
+    "She can control the weather around her.",
+    "She senses and sends out strange electric waves.",
+    "She can see events before they happen.",
+    "She can speak with animals."
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-008"
+   ]
+  },
+  {
+   "question": "A character who casts curses on others also has an elder sister. Who is it?",
+   "options": [
+    "Haru",
+    "Megumi",
+    "Rin",
+    "Ren"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-011"
+   ]
+  },
+  {
+   "question": "Which Sohma has white hair, a terrible sense of direction, and a darker alter ego?",
+   "options": [
+    "Kyo",
+    "Yuki",
+    "Akito",
+    "Haru"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-012"
+   ]
+  },
+  {
+   "question": "Which Sohma is a writer who enjoys tormenting the editor chasing his manuscripts?",
+   "options": [
+    "Shigure",
+    "Ayame",
+    "Hatori",
+    "Kagura"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-013"
+   ]
+  },
+  {
+   "question": "Which girl is wildly and loudly devoted to Kyo?",
+   "options": [
+    "Kisa",
+    "Saki",
+    "Kagura",
+    "Arisa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-015"
+   ]
+  },
+  {
+   "question": "Which boy has his own school fan club and is the object of Haru's affection?",
+   "options": [
+    "Kyo",
+    "Shigure",
+    "Momiji",
+    "Yuki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-016"
+   ]
+  },
+  {
+   "question": "Who sits at the top of the Sohma family as its head?",
+   "options": [
+    "Hatori",
+    "Akito",
+    "Ayame",
+    "Shigure"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-017"
+   ]
+  }
+ ]
+}

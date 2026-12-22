@@ -1,0 +1,46 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "katekyo-hitman-reborn",
+    "name": "Katekyo Hitman Reborn!",
+    "site": "anime",
+    "display_color": "#C2410C",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Katekyo Hitman Reborn!",
+    "title_native": "家庭教師ヒットマンREBORN!",
+    "aliases": [
+      "Reborn!",
+      "KHR"
+    ],
+    "studios": [
+      {
+        "name": "Artland"
+      }
+    ],
+    "director": "Kenichi Imaizumi",
+    "authors": [
+      {
+        "name": "Akira Amano",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Jump",
+    "publisher": "Shueisha",
+    "anime_start_year": 2006,
+    "anime_end_year": 2010,
+    "manga_start_year": 2004,
+    "manga_end_year": 2012,
+    "status": "finished",
+    "episodes": 203,
+    "volumes": 42,
+    "chapters": 409,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

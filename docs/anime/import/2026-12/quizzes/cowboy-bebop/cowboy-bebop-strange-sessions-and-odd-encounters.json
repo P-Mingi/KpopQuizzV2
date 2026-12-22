@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "cowboy-bebop",
+ "title": "Cowboy Bebop: Strange Sessions and Odd Encounters",
+ "slug": "cowboy-bebop-strange-sessions-and-odd-encounters",
+ "description": "A run through assorted episodes: a virus, a harmonica, a hangover and a trucker radio chase.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The vial in one episode holds a virus. What does it turn its victims into?",
+   "options": [
+    "Monkeys",
+    "Dogs",
+    "Corpses",
+    "Nothing at all"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-004"
+   ]
+  },
+  {
+   "question": "The young prodigy in Sympathy for the Devil performs on which instrument?",
+   "options": [
+    "Flute",
+    "Guitar",
+    "Piano",
+    "Harmonica"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-006"
+   ]
+  },
+  {
+   "question": "VT knew one other person besides Spike who really drank prairie oysters. Who was it?",
+   "options": [
+    "Her father",
+    "Herself",
+    "Her husband",
+    "Nobody"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-007"
+   ]
+  },
+  {
+   "question": "The plant spores on Venus can occasionally leave people with what condition?",
+   "options": [
+    "Paralysis",
+    "Blindness",
+    "An itchy rash",
+    "Death"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-008"
+   ]
+  },
+  {
+   "question": "Which man turned to dangerous associates in order to pay his sister's enormous medical bills?",
+   "options": [
+    "Roco",
+    "Alexander Russky",
+    "Spike Spiegel",
+    "Tetsuya Mataharo"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-020"
+   ]
+  },
+  {
+   "question": "On the stairs in Session 17, Spike sees which creature?",
+   "options": [
+    "A talking Ein",
+    "The Cheshire Cat",
+    "Himself",
+    "A frog"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-036"
+   ]
+  },
+  {
+   "question": "How many times do we watch Udai Taxim hurl one of his special knives?",
+   "options": [
+    "Two",
+    "Three",
+    "One",
+    "Four"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-052"
+   ]
+  },
+  {
+   "question": "Stella, the sister of Roco Bonnaro, lives inside what sort of structure?",
+   "options": [
+    "An old terraforming station",
+    "An old space shuttle",
+    "An old mosque",
+    "An old spaceport terminal"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-057"
+   ]
+  },
+  {
+   "question": "In which session is Spike suffering from a hangover?",
+   "options": [
+    "Session 07, Heavy Metal Queen",
+    "Session 03, Honky Tonk Women",
+    "Session 08, Waltz for Venus",
+    "Session 01, Asteroid Blues"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-058"
+   ]
+  },
+  {
+   "question": "When VT asks over CB radio for help, the truckers hunt for Decker's fleeing ship. Which one gives the last sighting?",
+   "options": [
+    "Otto",
+    "Sneaky Snake",
+    "Love Machine",
+    "Spider Mike"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-056"
+   ]
+  }
+ ]
+}

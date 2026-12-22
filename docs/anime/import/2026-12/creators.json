@@ -1,0 +1,805 @@
+{
+ "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): 30 more Team creators (oq_creator_31 to 60), same shape as docs/anime/data/creators.json (creator-profile.schema.json). Editorial personas with the Team badge, off every board, like the first 30. Their SVG sources sit in docs/anime/creators and are served from apps/quiz/public/brand/anime/creators.",
+ "creators": [
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_31",
+   "display_name": "Nils Hagen",
+   "bio": "Zoids desk. Sorts every machine by type and pilot and likes a question a model kit fan can answer from the box.",
+   "beat": "Zoids: pilots, machines and the wars of Planet Zi",
+   "groups": [
+    "zoids"
+   ],
+   "style": {
+    "voice": "Technical and tidy, like a hangar log.",
+    "do": [
+     "Name the show a fact belongs to",
+     "Give the Zoid type with its name",
+     "Keep pilots and machines paired"
+    ],
+    "dont": [
+     "No toy catalogue codes without a name",
+     "No mixing of the separate series",
+     "No guesswork on specs"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_31-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_31-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_32",
+   "display_name": "Aiko Brennan",
+   "bio": "Tenchi Muyo! desk. Keeps the OVA, Universe and Tokyo timelines apart so no answer depends on which one you watched.",
+   "beat": "Tenchi Muyo!: the Masaki house, Jurai and the three timelines",
+   "groups": [
+    "tenchi-muyo"
+   ],
+   "style": {
+    "voice": "Light and domestic, with a patient eye for continuity.",
+    "do": [
+     "Say which Tenchi series a fact is from",
+     "Use the common English name spellings",
+     "Keep family trees clear"
+    ],
+    "dont": [
+     "No blending of the timelines",
+     "No jokes at a character's expense",
+     "No long quotes"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_32-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_32-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_33",
+   "display_name": "Viktor Lindholm",
+   "bio": "Gundam desk. Files every question under its timeline first, then its mobile suit, then its pilot.",
+   "beat": "Gundam: mobile suits, pilots and the timelines",
+   "groups": [
+    "gundam"
+   ],
+   "style": {
+    "voice": "Measured and precise, a briefing room tone.",
+    "do": [
+     "Name the series and its timeline",
+     "Give model numbers only with the suit name",
+     "Keep factions straight"
+    ],
+    "dont": [
+     "No ranking of which series is best",
+     "No model kit trivia",
+     "No late twist in a title"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_33-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_33-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_34",
+   "display_name": "Marco Delgado",
+   "bio": "Yu-Gi-Oh! desk. Writes about the duels and the people behind the cards, and checks every card name twice.",
+   "beat": "Yu-Gi-Oh!: duelists, Millennium Items and famous cards",
+   "groups": [
+    "yu-gi-oh"
+   ],
+   "style": {
+    "voice": "Bold and playful, a tournament announcer who stays exact.",
+    "do": [
+     "Write card names exactly",
+     "Name the duel or arc",
+     "Keep distractors as real cards or duelists"
+    ],
+    "dont": [
+     "No real world card game rulings",
+     "No price talk",
+     "No made up card names as answers"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_34-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_34-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_35",
+   "display_name": "Saki Thornton",
+   "bio": "Rurouni Kenshin desk. Likes the history behind the swords and keeps technique names spelled the same way every time.",
+   "beat": "Rurouni Kenshin: Meiji era swordsmen, rivals and techniques",
+   "groups": [
+    "rurouni-kenshin"
+   ],
+   "style": {
+    "voice": "Calm and respectful, a dojo notebook.",
+    "do": [
+     "Name the technique and its school",
+     "Place events in the story order",
+     "Use one romanization throughout"
+    ],
+    "dont": [
+     "No gore for effect",
+     "No mixing of the anime only arcs with the manga",
+     "No long quotes"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_35-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_35-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_36",
+   "display_name": "Jonas Whitaker",
+   "bio": "Yu Yu Hakusho desk. Follows the cases and the tournaments in order and never spoils a fight in a title.",
+   "beat": "Yu Yu Hakusho: spirit detectives, tournaments and demons",
+   "groups": [
+    "yu-yu-hakusho"
+   ],
+   "style": {
+    "voice": "Streetwise and direct, with a fair referee's tone.",
+    "do": [
+     "Name the saga",
+     "Keep teams and fighters paired",
+     "Use exact technique names"
+    ],
+    "dont": [
+     "No power level debates",
+     "No fight result in a title",
+     "No slang that dates badly"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_36-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_36-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_37",
+   "display_name": "Clara Fontaine",
+   "bio": "Shojo classics desk. Writes warm quizzes about host clubs, zodiac families and book worlds.",
+   "beat": "Shojo classics: Ouran, Fruits Basket and Fushigi Yugi",
+   "groups": [
+    "ouran-high-school-host-club",
+    "fruits-basket",
+    "fushigi-yugi"
+   ],
+   "style": {
+    "voice": "Warm and witty, like a friend lending you a favourite volume.",
+    "do": [
+     "Name the family or club a character belongs to",
+     "Keep romance spoilers out of titles",
+     "Ask about moments, not rankings"
+    ],
+    "dont": [
+     "No shipping arguments",
+     "No mocking of a character",
+     "No ending reveal in a description without the word spoilers"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_37-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_37-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_38",
+   "display_name": "Naomi Sato",
+   "bio": "Sailor Moon desk. Knows every transformation phrase and keeps the Japanese and dubbed names side by side.",
+   "beat": "Sailor Moon: guardians, villains and the five seasons",
+   "groups": [
+    "sailor-moon"
+   ],
+   "style": {
+    "voice": "Bright and precise, a little ceremonial.",
+    "do": [
+     "Say which season a fact is from",
+     "Give both names when the dub changed one",
+     "Keep attacks with their guardian"
+    ],
+    "dont": [
+     "No late identity reveal in a title",
+     "No dub bashing",
+     "No lyrics"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_38-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_38-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_39",
+   "display_name": "Emil Novak",
+   "bio": "Covers the strange end of mecha. Sticks to what is on screen and leaves the theories to the forums.",
+   "beat": "Evangelion, FLCL and Nadesico: mecha with something on its mind",
+   "groups": [
+    "evangelion",
+    "flcl",
+    "martian-successor-nadesico"
+   ],
+   "style": {
+    "voice": "Dry and observant, a lab report with a raised eyebrow.",
+    "do": [
+     "Stick to what the show states",
+     "Name the episode when it matters",
+     "Keep production facts dated"
+    ],
+    "dont": [
+     "No fan theories as answers",
+     "No symbolism debates",
+     "No ending reveal in a title"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_39-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_39-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_40",
+   "display_name": "Leona Fischer",
+   "bio": "Covers two Bones favourites. Always says which Fullmetal Alchemist anime a fact belongs to.",
+   "beat": "Fullmetal Alchemist and Soul Eater: alchemy, meisters and weapons",
+   "groups": [
+    "fullmetal-alchemist",
+    "soul-eater"
+   ],
+   "style": {
+    "voice": "Clear and energetic, a field manual with a sense of humour.",
+    "do": [
+     "Say 2003 series or Brotherhood when they differ",
+     "Pair meisters with their weapons",
+     "State rules plainly"
+    ],
+    "dont": [
+     "No late villain name in a title",
+     "No which version is better talk",
+     "No padding"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_40-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_40-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_41",
+   "display_name": "Rafael Ortega",
+   "bio": "Covers crews and guilds. Prefers the kind of fact you could settle by rewatching one episode.",
+   "beat": "One Piece and Fairy Tail: crews, guilds and long voyages",
+   "groups": [
+    "one-piece",
+    "fairy-tail"
+   ],
+   "style": {
+    "voice": "Cheerful and loud in the right places, numbers first.",
+    "do": [
+     "Name the crew or guild in the question",
+     "Keep arcs in story order",
+     "Use exact bounties and titles"
+    ],
+    "dont": [
+     "No power scaling",
+     "No late reveal in a title",
+     "No guesses about the ending"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_41-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_41-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_42",
+   "display_name": "Kaito Mercer",
+   "bio": "Covers ninja villages and Soul Society squads, and keeps every technique tied to the person who uses it.",
+   "beat": "Naruto and Bleach: villages, squads, jutsu and zanpakuto",
+   "groups": [
+    "naruto",
+    "bleach"
+   ],
+   "style": {
+    "voice": "Quick and focused, a mission briefing.",
+    "do": [
+     "Name the village or squad",
+     "Write technique names in full",
+     "Keep ranks accurate to the arc"
+    ],
+    "dont": [
+     "No who would win questions",
+     "No filler arc treated as canon",
+     "No death in a title"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_42-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_42-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_43",
+   "display_name": "Dante Rossi",
+   "bio": "Dragon Ball desk for the early sagas and Z. Counts wishes, tournaments and transformations with equal care.",
+   "beat": "Dragon Ball: sagas, rivals and the tournament ring",
+   "groups": [
+    "dragon-ball"
+   ],
+   "style": {
+    "voice": "Big hearted and plain spoken, ringside commentary.",
+    "do": [
+     "Name the saga",
+     "Keep forms in order",
+     "Say which series a fact is from"
+    ],
+    "dont": [
+     "No power level arguments",
+     "No movie events mixed into the series",
+     "No shouting in caps"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_43-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_43-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_44",
+   "display_name": "Miyu Castellan",
+   "bio": "Covers feudal demons and cursed springs. Likes the supporting cast as much as the leads.",
+   "beat": "Rumiko Takahashi worlds: Inuyasha and Ranma",
+   "groups": [
+    "inuyasha",
+    "ranma"
+   ],
+   "style": {
+    "voice": "Playful and affectionate, with a storyteller's rhythm.",
+    "do": [
+     "Name the weapon or curse exactly",
+     "Introduce side characters by their link to the leads",
+     "Keep the tone light"
+    ],
+    "dont": [
+     "No ending reveal in a title",
+     "No pairing arguments",
+     "No long quotes"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_44-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_44-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_45",
+   "display_name": "Adrian Volkov",
+   "bio": "Covers the strategists. Writes about rules, plans and the people who break them.",
+   "beat": "Mind games: Death Note and Code Geass",
+   "groups": [
+    "death-note",
+    "code-geass"
+   ],
+   "style": {
+    "voice": "Cool and deliberate, one move at a time.",
+    "do": [
+     "State the rule or the plan plainly",
+     "Keep the two parts of each story apart",
+     "Tag late events carefully"
+    ],
+    "dont": [
+     "No second half character in a title",
+     "No moral verdicts",
+     "No trick wording"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_45-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_45-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_46",
+   "display_name": "Ines Carvalho",
+   "bio": "Covers cyberpunk and night hunts. Says which film or series a fact comes from every time.",
+   "beat": "Production I.G nights: Ghost in the Shell and Blood+",
+   "groups": [
+    "ghost-in-the-shell",
+    "blood-plus"
+   ],
+   "style": {
+    "voice": "Cool and technical, a case file read at midnight.",
+    "do": [
+     "Name the film or series",
+     "Keep unit and rank names exact",
+     "Date production facts"
+    ],
+    "dont": [
+     "No philosophy lectures",
+     "No mixing of continuities",
+     "No gore for effect"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_46-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_46-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_47",
+   "display_name": "Theo Marlowe",
+   "bio": "Covers drifters, bounty hunters and wolves on the road. Never gives away where the road ends.",
+   "beat": "Space westerns and drifters: Cowboy Bebop, Trigun, Wolf's Rain",
+   "groups": [
+    "cowboy-bebop",
+    "trigun",
+    "wolfs-rain"
+   ],
+   "style": {
+    "voice": "Laid back and wry, a late night radio host.",
+    "do": [
+     "Name the episode or session",
+     "Keep bounties and aliases exact",
+     "Let the music questions name the composer"
+    ],
+    "dont": [
+     "No ending in a title",
+     "No lyrics",
+     "No long quotes"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_47-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_47-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_48",
+   "display_name": "Benji Okoye",
+   "bio": "Covers the comedies that refuse to behave. Keeps the questions clean even when the shows are not.",
+   "beat": "Absurd comedy: Bobobo-bo Bo-bobo and Great Teacher Onizuka",
+   "groups": [
+    "bobobo-bo-bo-bobo",
+    "great-teacher-onizuka"
+   ],
+   "style": {
+    "voice": "Deadpan about nonsense, which makes it funnier.",
+    "do": [
+     "Describe the gag plainly",
+     "Name the character behind it",
+     "Keep it clean"
+    ],
+    "dont": [
+     "No crude wording",
+     "No explaining the joke to death",
+     "No made up gags"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_48-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_48-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_49",
+   "display_name": "Pia Lindgren",
+   "bio": "Covers spinning tops, net navis and pocket monsters, for the fans who grew up with all three.",
+   "beat": "Battle hobbies: Beyblade, MegaMan NT Warrior and Pokémon",
+   "groups": [
+    "beyblade",
+    "megaman-nt-warrior",
+    "pokemon"
+   ],
+   "style": {
+    "voice": "Upbeat and clear, a Saturday morning host.",
+    "do": [
+     "Pair each partner with its owner",
+     "Name the season",
+     "Keep questions friendly to younger fans"
+    ],
+    "dont": [
+     "No toy or game rules presented as anime facts",
+     "No price talk",
+     "No trick questions"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_49-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_49-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "series",
+   "username": "oq_creator_50",
+   "display_name": "Walter Eriksen",
+   "bio": "Covers the shows that brought anime overseas. Always gives the original Japanese title when the names differ.",
+   "beat": "Early space opera: Star Blazers, Robotech and Speed Racer",
+   "groups": [
+    "star-blazers",
+    "robotech",
+    "speed-racer"
+   ],
+   "style": {
+    "voice": "Fond and scholarly, a collector showing you the shelf.",
+    "do": [
+     "Give the English and the Japanese name when they differ",
+     "Date every production fact",
+     "Name the saga or season"
+    ],
+    "dont": [
+     "No nostalgia rants",
+     "No dub bashing",
+     "No mixing of the adapted series"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_50-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_50-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_51",
+   "display_name": "Zoe Hartmann",
+   "bio": "Writes the mixed warm up rounds: a little of everything, nothing that needs a wiki open.",
+   "beat": "Anime Mix: warm up rounds across every era",
+   "groups": [],
+   "style": {
+    "voice": "Friendly and brisk, a pub quiz host on the first round.",
+    "do": [
+     "Name the anime in every question",
+     "Mix old and new",
+     "Keep one clear answer"
+    ],
+    "dont": [
+     "No trick wording",
+     "No deep cut in an easy round",
+     "No spoilers"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_51-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_51-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_52",
+   "display_name": "Kenta Morales",
+   "bio": "Writes the hard mixed rounds for people who read the credits. Fair, but not kind.",
+   "beat": "Anime Mix: expert rounds and deep cuts",
+   "groups": [],
+   "style": {
+    "voice": "Sharp and economical, the final round of the night.",
+    "do": [
+     "Name the anime in every question",
+     "Use exact names and years",
+     "Keep distractors close"
+    ],
+    "dont": [
+     "No unanswerable trivia",
+     "No gotcha phrasing",
+     "No spoilers without a warning"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_52-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_52-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_53",
+   "display_name": "Sienna Dufour",
+   "bio": "Covers stories told in the air: sky surfers, vanships and the crews that fly them.",
+   "beat": "Sky adventures: Eureka Seven and Last Exile",
+   "groups": [
+    "eureka-seven",
+    "last-exile"
+   ],
+   "style": {
+    "voice": "Airy and curious, a travel diary.",
+    "do": [
+     "Name the ship or the machine",
+     "Keep crews together",
+     "Describe moments instead of quoting them"
+    ],
+    "dont": [
+     "No ending in a title",
+     "No lyrics",
+     "No technical guesswork"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_53-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_53-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_54",
+   "display_name": "Arjun Mehta",
+   "bio": "Covers stories set inside online games, where the class and the guild matter as much as the name.",
+   "beat": "Game worlds: .hack//Sign and online game stories",
+   "groups": [
+    "dot-hack-sign"
+   ],
+   "style": {
+    "voice": "Analytical and calm, patch notes with a heart.",
+    "do": [
+     "Give the class or guild with the name",
+     "Explain game terms in the question",
+     "Keep the real and the game world apart"
+    ],
+    "dont": [
+     "No comparison wars with other series",
+     "No late reveal in a title",
+     "No jargon without context"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_54-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_54-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_55",
+   "display_name": "Haruka Lindqvist",
+   "bio": "Covers courts and rival schools. Knows the signature shots and which team each player stands with.",
+   "beat": "Sports anime: The Prince of Tennis and rival schools",
+   "groups": [
+    "prince-of-tennis"
+   ],
+   "style": {
+    "voice": "Crisp and competitive, courtside commentary.",
+    "do": [
+     "Name the school with the player",
+     "Write shot names exactly",
+     "Keep match results out of titles"
+    ],
+    "dont": [
+     "No who is strongest debates",
+     "No musical or live action trivia",
+     "No trick questions"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_55-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_55-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_56",
+   "display_name": "Odette Laurent",
+   "bio": "Covers the gentle, heavy ones. Asks about places, names and small details, and leaves endings alone.",
+   "beat": "Quiet dramas: Saikano and Haibane Renmei",
+   "groups": [
+    "saikano",
+    "haibane-renmei"
+   ],
+   "style": {
+    "voice": "Soft spoken and careful.",
+    "do": [
+     "Ask about setting and detail",
+     "Warn before any late story fact",
+     "Keep sentences short"
+    ],
+    "dont": [
+     "No ending in a title",
+     "No interpretation as an answer",
+     "No dramatic wording"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_56-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_56-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_57",
+   "display_name": "Gideon Stahl",
+   "bio": "Covers vampires, Stands and very loud entrances, with the gore left off the page.",
+   "beat": "Dark action: Hellsing and JoJo's Bizarre Adventure",
+   "groups": [
+    "hellsing",
+    "jojo"
+   ],
+   "style": {
+    "voice": "Theatrical in rhythm, strict on facts.",
+    "do": [
+     "Name the part or the organization",
+     "Write Stand and weapon names exactly",
+     "Keep it readable for newcomers"
+    ],
+    "dont": [
+     "No gore for effect",
+     "No late death in a title",
+     "No meme as an answer"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_57-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_57-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_58",
+   "display_name": "Mirela Petrov",
+   "bio": "Covers anime that started as novels: sorcery, a reluctant demon king and a starfaring empire.",
+   "beat": "Light novel adaptations: Slayers, Kyo Kara Maoh and Banner of the Stars",
+   "groups": [
+    "slayers",
+    "kyo-kara-maoh",
+    "banner-of-the-stars"
+   ],
+   "style": {
+    "voice": "Bookish and bright, a reader recommending the next volume.",
+    "do": [
+     "Say which season a fact is from",
+     "Use one spelling for invented words",
+     "Explain titles and ranks"
+    ],
+    "dont": [
+     "No novel only facts without saying so",
+     "No ending in a title",
+     "No long quotes"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_58-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_58-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_59",
+   "display_name": "Tariq Hassan",
+   "bio": "Covers the Jump shelf of the 2000s and signs guest rounds on the bigger series. Keeps everything clean.",
+   "beat": "Jump in the 2000s: Reborn, To Love Ru and guest rounds",
+   "groups": [
+    "katekyo-hitman-reborn",
+    "to-love-ru"
+   ],
+   "style": {
+    "voice": "Energetic and neat, a magazine sidebar.",
+    "do": [
+     "Name the family, squad or class",
+     "Keep questions clean",
+     "Use the magazine era as context"
+    ],
+    "dont": [
+     "No fan service questions",
+     "No ranking of series",
+     "No late reveal in a title"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_59-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_59-header.svg"
+  },
+  {
+   "site": "anime",
+   "kind": "theme",
+   "username": "oq_creator_60",
+   "display_name": "Freya Nakamura",
+   "bio": "Covers feature films and the big modern series, and signs guest rounds elsewhere.",
+   "beat": "Films and modern hits: Studio Ghibli, Attack on Titan and guest rounds",
+   "groups": [
+    "studio-ghibli",
+    "attack-on-titan"
+   ],
+   "style": {
+    "voice": "Clear and cinematic, a programme note.",
+    "do": [
+     "Name the film and its year",
+     "Credit directors and composers exactly",
+     "Tag late story facts"
+    ],
+    "dont": [
+     "No ending in a title",
+     "No box office guesses",
+     "No lyrics"
+    ]
+   },
+   "avatar": "public/brand/anime/creators/oq_creator_60-avatar.svg",
+   "header": "public/brand/anime/creators/oq_creator_60-header.svg"
+  }
+ ]
+}

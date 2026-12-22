@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids New Century: Who Piloted Which Zoid",
+ "slug": "zoids-new-century-who-piloted-which-zoid",
+ "description": "Match the pilots of Zoids: New Century to the machines they fought in, including the first and second Zoid of each member of Blitz Team.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Bit's main machine in New Century is which Zoid?",
+   "options": [
+    "Liger Zero X",
+    "Shield Liger",
+    "Liger Zero",
+    "Blade Liger"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-051"
+   ]
+  },
+  {
+   "question": "Which Zoid did Leon switch to after his first one?",
+   "options": [
+    "Shield Liger",
+    "Liger Zero X",
+    "Blade Liger",
+    "Liger Zero"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-053"
+   ]
+  },
+  {
+   "question": "Brad's first Zoid was which of these?",
+   "options": [
+    "Shadow Fox",
+    "Gun Sniper",
+    "Dibison",
+    "Command Wolf"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-054"
+   ]
+  },
+  {
+   "question": "Jamie's opening Zoid in the show is which one?",
+   "options": [
+    "Raynos",
+    "Pteras",
+    "Command Wolf",
+    "Shadow Fox"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-058"
+   ]
+  },
+  {
+   "question": "Jamie moved from Pteras to which Zoid?",
+   "options": [
+    "Command Wolf",
+    "Pteras",
+    "Shadow Fox",
+    "Raynos"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-059"
+   ]
+  },
+  {
+   "question": "Which Zoid is the first one we see Harry at the controls of?",
+   "options": [
+    "Zaber Fang",
+    "Iron Kong",
+    "Dark Horn",
+    "Cannon Tortoise"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-060"
+   ]
+  },
+  {
+   "question": "After Dark Horn, which Zoid do we next see Harry pilot?",
+   "options": [
+    "Dark Horn",
+    "Cannon Tortoise",
+    "Zaber Fang",
+    "Iron Kong"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-061"
+   ]
+  },
+  {
+   "question": "Jack Sisco is the owner of which Zoid?",
+   "options": [
+    "Red Horn",
+    "Rev Raptor",
+    "Lightning Saix",
+    "Cannon Tortoise"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-064"
+   ]
+  }
+ ]
+}

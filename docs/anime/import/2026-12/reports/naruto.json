@@ -1,0 +1,35 @@
+{
+ "group_slug": "naruto",
+ "source_count": 97,
+ "used": 90,
+ "dropped": [
+  {
+   "id": "naruto-003",
+   "reason": "duplicate of naruto-076"
+  },
+  {
+   "id": "naruto-015",
+   "reason": "duplicate of naruto-045"
+  },
+  {
+   "id": "naruto-043",
+   "reason": "duplicate of naruto-005"
+  },
+  {
+   "id": "naruto-069",
+   "reason": "ambiguous answer, jonin and special jonin both examine"
+  },
+  {
+   "id": "naruto-089",
+   "reason": "duplicate of naruto-044"
+  },
+  {
+   "id": "naruto-096",
+   "reason": "answer outdated and cannot be corrected"
+  },
+  {
+   "id": "naruto-097",
+   "reason": "duplicate of naruto-066"
+  }
+ ]
+}

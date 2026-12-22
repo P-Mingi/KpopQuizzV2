@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "bleach",
+ "title": "Bleach Reaper Fact Sorter: Real or Fake?",
+ "slug": "bleach-reaper-fact-sorter-real-or-fake",
+ "description": "Seven statements about characters and zanpakuto. Decide which are true and which are false. Contains spoilers.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The childhood home shared by Rukia and Renji was a district in West Rukongai, number 78.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-065"
+   ]
+  },
+  {
+   "question": "Ichigo's father is a shinigami.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 20,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-070"
+   ]
+  },
+  {
+   "question": "Tobiume is released with the command Pop.",
+   "correct": false,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-074"
+   ]
+  },
+  {
+   "question": "Hanataro Yamada carries a zanpakuto.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-081"
+   ]
+  },
+  {
+   "question": "Ryujin Jakka is regarded as the strongest fire-based zanpakuto.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-083"
+   ]
+  },
+  {
+   "question": "Orihime first used her hidden power to protect Chizuru.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-088"
+   ]
+  },
+  {
+   "question": "The first hollow Chad ever faced was called Shrieker.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-090"
+   ]
+  }
+ ]
+}

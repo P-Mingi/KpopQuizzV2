@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_53",
+ "group_slug": "eureka-seven",
+ "title": "Eureka Seven: Remembered Lines and Moments",
+ "slug": "eureka-seven-remembered-lines-and-moments",
+ "description": "Match memorable lines and moments to who said them, to whom and when. Contains spoilers for plot beats late in the show.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which character wonders aloud if west is the side of the hand that holds a fork?",
+   "options": [
+    "Renton Thurston",
+    "Dominic Sorel",
+    "Master Norb",
+    "Eureka"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-021"
+   ]
+  },
+  {
+   "question": "Many characters repeat the advice that you should do things yourself instead of begging. Who originally said it, though we never hear him say it?",
+   "options": [
+    "Charles Beams",
+    "Renton Thurston",
+    "Holland Novac",
+    "Adroc Thurston"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-022"
+   ]
+  },
+  {
+   "question": "In which episode does Anemone say she will buy a little mirror to practice smiling?",
+   "options": [
+    "Episode 48, Ballet Mechanique",
+    "Episode 34, Inner Flight",
+    "Episode 50, Wish Upon A Star",
+    "Episode 47, Acperience 4"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-023"
+   ]
+  },
+  {
+   "question": "After his favorite spot for lifting is wrecked, Renton calls a certain city the worst. Which city?",
+   "options": [
+    "Warsaw",
+    "South Ailess",
+    "Bellforest",
+    "Ciudades del Cielo"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-024"
+   ]
+  },
+  {
+   "question": "Holland asks someone what he saw inside. Who is he talking to?",
+   "options": [
+    "Eureka",
+    "Talho Yuuki",
+    "Nirvash",
+    "Renton Thurston"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-025"
+   ]
+  },
+  {
+   "question": "Eureka asks Renton how to deal with Maeter after she vanishes and worries everyone. What does Renton suggest?",
+   "options": [
+    "A good slap",
+    "A good spanking",
+    "A good talk",
+    "A good punishment"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-026"
+   ]
+  },
+  {
+   "question": "Which character describes herself as a book without words?",
+   "options": [
+    "Anemone",
+    "Sakuya",
+    "Eureka",
+    "Renton"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-027"
+   ]
+  },
+  {
+   "question": "Renton calls Eureka sis and says there is a problem. What triggers that?",
+   "options": [
+    "He discovers she is a Coralian",
+    "He learns Eureka has three kids",
+    "He realizes he must leave his grandfather to join the Gekkostate",
+    "He never says this"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-028"
+   ]
+  },
+  {
+   "question": "Who tells people that it does not matter what anyone learned as long as it was fun, and in which episode?",
+   "options": [
+    "Renton, Join the Future",
+    "Renton, Keep on Movin",
+    "Master Norb, Join the Future",
+    "Master Norb, Keep on Movin"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-029"
+   ]
+  },
+  {
+   "question": "Renton grumbles that first love is only bitter, and someone overhears. Who?",
+   "options": [
+    "Talho",
+    "Eureka",
+    "Hilda",
+    "Holland"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-030"
+   ]
+  }
+ ]
+}

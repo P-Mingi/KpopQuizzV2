@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "blood-plus",
+ "title": "Saya Awakens: Family, Schools and the Zoo in Blood+",
+ "slug": "blood-plus-saya-awakens-family-schools-and-the-zoo",
+ "description": "Early story, people and places around Saya in Blood+, with a couple of spoilers about family members.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Saya is first seen training for a track-and-field event. Which one?",
+   "options": [
+    "Long jump",
+    "High jump",
+    "Pole vault",
+    "100 meter dash"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-001"
+   ]
+  },
+  {
+   "question": "Saya and Hagi go undercover at a girls' boarding school in Vietnam. Saya enrolls as a pupil. What role does Hagi take?",
+   "options": [
+    "Music teacher",
+    "New headmaster",
+    "Saya's private tutor",
+    "Gardener"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-003"
+   ]
+  },
+  {
+   "question": "At the school's yearly ball, Saya dances with a charming young man. Who is he?",
+   "options": [
+    "Solomon",
+    "Hagi",
+    "Karl",
+    "David"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-004"
+   ]
+  },
+  {
+   "question": "What is Joel's mansion known as?",
+   "options": [
+    "The Palace",
+    "The Forbidden Garden",
+    "The Zoo",
+    "The Cage"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-005"
+   ]
+  },
+  {
+   "question": "Why did Joel keep Diva shut away in a tower?",
+   "options": [
+    "She would not stay inside the mansion",
+    "She had tried too many times to kill Saya",
+    "He wanted to study her scientifically",
+    "To shelter her from sunlight"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-006"
+   ]
+  },
+  {
+   "question": "Joel, the original one, was how old when he died?",
+   "options": [
+    "72",
+    "66",
+    "75",
+    "81"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-007"
+   ]
+  },
+  {
+   "question": "Which three people make up the family Saya lives with?",
+   "options": [
+    "George, Mao and Kai",
+    "David, Kai and Riku",
+    "Julia, David and Riku",
+    "George, Riku and Kai"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-023"
+   ]
+  },
+  {
+   "question": "What becomes of George at the end of his story?",
+   "options": [
+    "A chiropteran tears him apart",
+    "Saya's blood turns him into crystal",
+    "He asks Kai to shoot him",
+    "Hagi kills him to protect Saya"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-002"
+   ]
+  },
+  {
+   "question": "To remember Riku, Kai carries something with him. What is it?",
+   "options": [
+    "A pendant made from Riku's crystallized body",
+    "Riku's favourite T-shirt",
+    "A watch from Riku",
+    "A ring"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-024"
+   ]
+  },
+  {
+   "question": "During a visit to the family crypt with Diva's daughters, what does Kai find?",
+   "options": [
+    "A note from Hagi",
+    "Saya's sword broken in two",
+    "A rose",
+    "Joel's diary"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "blood-plus-014"
+   ]
+  }
+ ]
+}

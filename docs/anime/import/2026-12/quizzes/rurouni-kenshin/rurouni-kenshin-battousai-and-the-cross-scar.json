@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Battousai and the Cross Scar",
+ "slug": "rurouni-kenshin-battousai-and-the-cross-scar",
+ "description": "Questions on Kenshin himself: his old names, the scar on his cheek, his reverse-blade sword and the vow he made after the Revolution.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How old is Kenshin Himura when the story begins?",
+   "options": [
+    "19",
+    "28",
+    "24",
+    "35"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-003"
+   ]
+  },
+  {
+   "question": "Which woman did Kenshin cut down without meaning to?",
+   "options": [
+    "Tomoe Yukishiro",
+    "Tomoe Kamiya",
+    "Tomoe Myojin",
+    "Tomoe Sagara"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-004"
+   ]
+  },
+  {
+   "question": "During the Bakumatsu Revolution, what fearsome title did Kenshin carry?",
+   "options": [
+    "Killer Ken",
+    "Battousai the Murderer",
+    "Battousai the Manslayer",
+    "Killer Manslayer"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-009"
+   ]
+  },
+  {
+   "question": "Who is responsible for the cross-shaped scar on Kenshin's cheek?",
+   "options": [
+    "A rival swordsman in a decisive battle",
+    "A training accident with his master",
+    "Nobody knows, its origin is a mystery",
+    "Tomoe's fiance"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-013"
+   ]
+  },
+  {
+   "question": "Before Hiko gave him the name Kenshin, what was the boy called?",
+   "options": [
+    "Soujiro",
+    "Shinta",
+    "Kenji",
+    "Seijuro"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-025"
+   ]
+  },
+  {
+   "question": "Kenshin describes himself with the word rurouni. What kind of person does it refer to?",
+   "options": [
+    "A wanderer",
+    "A hired assassin",
+    "A sword master",
+    "A noble warrior"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-024"
+   ]
+  },
+  {
+   "question": "After the Revolution, what solemn promise did Kenshin make about his sword?",
+   "options": [
+    "Never to return to Kyoto",
+    "Never to teach anyone",
+    "Never to take another life",
+    "Never to wander again"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-063"
+   ]
+  },
+  {
+   "question": "Which name belongs to the sword Kenshin carries?",
+   "options": [
+    "Zanbato",
+    "Tanto",
+    "Nodachi",
+    "Sakabato"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-062"
+   ]
+  },
+  {
+   "question": "In what way does Kenshin's sword differ from ordinary ones?",
+   "options": [
+    "It has an edge on each side",
+    "Its cutting edge faces the wrong way",
+    "It is far longer than any normal blade",
+    "It is sharper than any other sword"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-044"
+   ]
+  },
+  {
+   "question": "The sword style Kenshin practices is called Hiten what?",
+   "options": [
+    "Mitsurugi",
+    "Kasshin",
+    "Suisen",
+    "Ryuku"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-060"
+   ]
+  },
+  {
+   "question": "Kenshin has gone by many names. Which of these was never one of them?",
+   "options": [
+    "Battousai",
+    "Sessha",
+    "Shishou",
+    "Shinta"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-032"
+   ]
+  }
+ ]
+}

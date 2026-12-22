@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Titles, Codenames and Origins",
+ "slug": "fullmetal-alchemist-titles-codenames-and-origins",
+ "description": "Test what you know about State Alchemist codenames and a few big facts about where the story's mysteries begin. Contains spoilers for Brotherhood.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which title does Edward carry as a State Alchemist?",
+   "options": [
+    "Iron Blood",
+    "Strong Arm",
+    "Fullmetal",
+    "Azure"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-059"
+   ]
+  },
+  {
+   "question": "Which State Alchemist is known as the Flame Alchemist?",
+   "options": [
+    "Roy Mustang",
+    "Basque Gran",
+    "Alex Armstrong",
+    "Zolf Kimblee"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-060"
+   ]
+  },
+  {
+   "question": "Brigadier General Basque Gran goes by which alchemist title?",
+   "options": [
+    "Crystal",
+    "Fullmetal",
+    "Glutton",
+    "Iron Blood"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-061"
+   ]
+  },
+  {
+   "question": "Which codename belongs to the man who fused living beings into chimeras?",
+   "options": [
+    "Crystal Alchemist",
+    "Sewing-Life Alchemist",
+    "Strong Arm Alchemist",
+    "Flame Alchemist"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-062"
+   ]
+  },
+  {
+   "question": "Which alchemist is the one who heals the wounded using alchemy?",
+   "options": [
+    "Shou Tucker",
+    "Dr. Marcoh",
+    "Zolf Kimblee",
+    "Basque Gran"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-063"
+   ]
+  },
+  {
+   "question": "Which codename belongs to the man who steps in to rescue the brothers from Scar?",
+   "options": [
+    "Crystal Alchemist",
+    "Shock Alchemist",
+    "Corrupt Alchemist",
+    "Strong Arm Alchemist"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-064"
+   ]
+  },
+  {
+   "question": "Mustang jokes about what he would order if he ever became Fuhrer. What is it?",
+   "options": [
+    "Female soldiers wearing short skirts",
+    "No one under 18 serving as a State Alchemist",
+    "Every alchemist stationed in East Headquarters",
+    "Instant punishment for defying the military"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-065"
+   ]
+  },
+  {
+   "question": "When Ed sees the Gate in the flashback to the brothers' loss, which figure does he meet there?",
+   "options": [
+    "His mother",
+    "Greed",
+    "Truth",
+    "Hohenheim"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-083"
+   ]
+  },
+  {
+   "question": "In Brotherhood, which being created the seven homunculi?",
+   "options": [
+    "The military",
+    "Van Hohenheim",
+    "Edward and Alphonse",
+    "The being called Father"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-084"
+   ]
+  },
+  {
+   "question": "Which officer commands the northern stronghold of Fort Briggs?",
+   "options": [
+    "Colonel Mustang",
+    "General Armstrong",
+    "General Grumman",
+    "Captain Buccaneer"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-087"
+   ]
+  }
+ ]
+}

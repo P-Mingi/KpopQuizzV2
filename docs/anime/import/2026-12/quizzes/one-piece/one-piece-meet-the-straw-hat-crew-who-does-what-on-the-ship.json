@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "one-piece",
+ "title": "Meet the Straw Hat Crew: Who Does What on the Ship",
+ "slug": "one-piece-meet-the-straw-hat-crew-who-does-what-on-the-ship",
+ "description": "A friendly warm-up on the main pirate crew: who leads, who fights, who cooks and who keeps the ship together.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who leads the pirate crew and is rarely seen without the hat that gives the group its name?",
+   "options": [
+    "Zoro",
+    "Usopp",
+    "Luffy",
+    "Sanji"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-026"
+   ]
+  },
+  {
+   "question": "A fighter who carries three katanas into battle is which member of the crew?",
+   "options": [
+    "Brook",
+    "Zoro",
+    "Nami",
+    "Franky"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-027"
+   ]
+  },
+  {
+   "question": "Which crewmate handles the meals, kicks his enemies and goes weak at the sight of pretty women?",
+   "options": [
+    "Sanji",
+    "Luffy",
+    "Robin",
+    "Brook"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-028"
+   ]
+  },
+  {
+   "question": "Who steers the ship through the weather as its navigator, fighting with a staff that controls the sky?",
+   "options": [
+    "Robin",
+    "Luffy",
+    "Franky",
+    "Nami"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-029"
+   ]
+  },
+  {
+   "question": "Which crew member is the shipwright who rebuilt his own body into a cyborg?",
+   "options": [
+    "Usopp",
+    "Brook",
+    "Franky",
+    "Chopper"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-030"
+   ]
+  },
+  {
+   "question": "The crew's musician is a walking skeleton. What is his name?",
+   "options": [
+    "Nami",
+    "Brook",
+    "Chopper",
+    "Zoro"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-031"
+   ]
+  },
+  {
+   "question": "Which character can make extra limbs sprout from nearly any surface, except sea prism stone?",
+   "options": [
+    "Robin",
+    "Franky",
+    "Robert",
+    "Zoro"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-032"
+   ]
+  },
+  {
+   "question": "A sharpshooter with a slingshot and an extremely long nose rides with the crew. Who is he?",
+   "options": [
+    "Sanji",
+    "Chopper",
+    "Robin",
+    "Usopp"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-033"
+   ]
+  },
+  {
+   "question": "Which blue-nosed reindeer became human-like after eating a fruit and serves as the ship's doctor?",
+   "options": [
+    "Zoro",
+    "Sanji",
+    "Chopper",
+    "Luffy"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-034"
+   ]
+  },
+  {
+   "question": "The crew's jolly roger shows a skull. What does the skull wear?",
+   "options": [
+    "A bandana",
+    "A straw hat",
+    "An eye patch",
+    "A crown"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-035"
+   ]
+  }
+ ]
+}

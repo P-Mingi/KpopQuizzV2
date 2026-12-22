@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass: Right or Wrong Rebellion Facts",
+ "slug": "code-geass-right-or-wrong-rebellion-facts",
+ "description": "Decide whether each statement about Lelouch, Suzaku, Euphemia and the rest holds up. Contains spoilers from both seasons.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Shirley finds out that Lelouch is Zero while he is holding her at gunpoint.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-013"
+   ]
+  },
+  {
+   "question": "Lelouch did not mean for Euphemia to attack the Japanese.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-022"
+   ]
+  },
+  {
+   "question": "The first season ends without Lelouch killing Suzaku.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-025"
+   ]
+  },
+  {
+   "question": "When Suzaku hands Zero over to the emperor, he asks that Zero be kept alive.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-027"
+   ]
+  },
+  {
+   "question": "Once she is viceroy of Area 11, Nunnally asks for the Specially Administrative Zone of Japan to be restored.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-031"
+   ]
+  },
+  {
+   "question": "Viceroy Nunnally is behind the expulsion of a million Japanese people from their homeland.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-033"
+   ]
+  },
+  {
+   "question": "Lelouch admits to Suzaku that he is Zero during the United Federation of Nations resolution episode.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-041"
+   ]
+  },
+  {
+   "question": "Cornelia is the one who proposes a coup against Emperor Charles.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-045"
+   ]
+  },
+  {
+   "question": "Lelouch is named an enemy by his own sister Nunnally.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-048"
+   ]
+  }
+ ]
+}

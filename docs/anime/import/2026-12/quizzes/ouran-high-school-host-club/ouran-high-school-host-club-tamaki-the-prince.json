@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Tamaki the Prince",
+ "slug": "ouran-high-school-host-club-tamaki-the-prince",
+ "description": "Tamaki's founding of the club, his family roots, his habits and his favorite pastimes. A few details from his voice cast too.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Tamaki is the head of the Host Club. Which title does he hold?",
+   "options": [
+    "Vice-President",
+    "Treasurer",
+    "President",
+    "Secretary"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-070"
+   ]
+  },
+  {
+   "question": "Tamaki plays one musical instrument. Which is it?",
+   "options": [
+    "Violin",
+    "Flute",
+    "Harp",
+    "Piano"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-026"
+   ]
+  },
+  {
+   "question": "Tamaki sees himself as a particular figure in Haruhi's life. Which family role does he cast himself in?",
+   "options": [
+    "Her husband",
+    "Her sister",
+    "Her father",
+    "Her brother"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-030"
+   ]
+  },
+  {
+   "question": "Tamaki is half Japanese. His mother's side is from which country?",
+   "options": [
+    "England",
+    "China",
+    "Switzerland",
+    "France"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-031"
+   ]
+  },
+  {
+   "question": "Tamaki started the club alongside another student. Who?",
+   "options": [
+    "The Hitachiin twins",
+    "Kyoya Ootori",
+    "Haruhi Fujioka",
+    "Honey Haninozuka"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-032"
+   ]
+  },
+  {
+   "question": "When Tamaki feels gloomy or upset, where does he retreat to?",
+   "options": [
+    "Under a table",
+    "A corner of the room",
+    "Outside the room",
+    "He keeps it to himself"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-033"
+   ]
+  },
+  {
+   "question": "In the commoners' shopping mall, which kind of animal does Tamaki buy from a pet store?",
+   "options": [
+    "A fish",
+    "A hamster",
+    "A dog",
+    "A cat"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-034"
+   ]
+  },
+  {
+   "question": "Young Shiro Takaoji looks up to Tamaki. What does Shiro become to him?",
+   "options": [
+    "His bodyguard",
+    "His apprentice",
+    "His cousin",
+    "His rival"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-036"
+   ]
+  },
+  {
+   "question": "Which actor voices Tamaki in the English dub?",
+   "options": [
+    "Todd Haberkorn",
+    "Greg Ayres",
+    "Travis Willingham",
+    "Vic Mignogna"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-039"
+   ]
+  },
+  {
+   "question": "Among Tamaki's favorite games is one played with an empty tin. Which game?",
+   "options": [
+    "Table tennis",
+    "Kick the can",
+    "Soccer",
+    "Football"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-077"
+   ]
+  }
+ ]
+}

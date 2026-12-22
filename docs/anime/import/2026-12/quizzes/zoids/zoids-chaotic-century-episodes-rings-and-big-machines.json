@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids Chaotic Century: Episodes, Rings and Big Machines",
+ "slug": "zoids-chaotic-century-episodes-rings-and-big-machines",
+ "description": "A harder round on Zoids: Chaotic Century covering episode titles, side characters and giant Zoids. It touches the final episodes, so expect spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Zoid is Irvine piloting by the time Chaotic Century reaches its finale?",
+   "options": [
+    "Lightning Saix",
+    "Blade Liger",
+    "Konig Wolf",
+    "Command Wolf"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-006"
+   ]
+  },
+  {
+   "question": "Who sits at the controls of the Death Stinger?",
+   "options": [
+    "Prozen",
+    "Reese",
+    "Hiltz",
+    "Van"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-049"
+   ]
+  },
+  {
+   "question": "The emperor Prozen has which given name?",
+   "options": [
+    "Marcus",
+    "Charlie",
+    "Norris",
+    "Gunther"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-065"
+   ]
+  },
+  {
+   "question": "One episode shows the Guardian Force members discussing each hero and their Zoids, with plenty of flashbacks. What is it called?",
+   "options": [
+    "V-Report",
+    "G-File",
+    "Z-Report",
+    "Z-File"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-066"
+   ]
+  },
+  {
+   "question": "In the opening episode, the capsule that Fiona and Zeke emerge from has what color?",
+   "options": [
+    "Pink",
+    "Blue",
+    "Green",
+    "Red"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-067"
+   ]
+  },
+  {
+   "question": "Fiona first brings up Zoid Eve in which episode number?",
+   "options": [
+    "2",
+    "5",
+    "4",
+    "3"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-069"
+   ]
+  },
+  {
+   "question": "Which name belongs to the younger sister of Viola?",
+   "options": [
+    "Rosa",
+    "Jaro",
+    "Leena",
+    "Susan"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-070"
+   ]
+  },
+  {
+   "question": "Which character is known for teeth that glint in an odd way?",
+   "options": [
+    "Seevers",
+    "Stinger",
+    "McMann",
+    "Raven"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-071"
+   ]
+  },
+  {
+   "question": "In the final episode of the first season, who briefly jams the intake fan of the Death Saurer?",
+   "options": [
+    "Schubaltz",
+    "Herman",
+    "Irvine",
+    "Russo"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-072"
+   ]
+  },
+  {
+   "question": "Which episode introduces a huge Saber Tiger with three heads?",
+   "options": [
+    "Cerberus",
+    "Phantom",
+    "The Nightmare",
+    "The Doom Machine"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-073"
+   ]
+  },
+  {
+   "question": "Episode 44 is titled Assault of the Mega Monster. Which machine is that monster?",
+   "options": [
+    "The Hammergeyser",
+    "The Geno Breaker",
+    "The Death Stinger",
+    "The Geno Saurer"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-074"
+   ]
+  }
+ ]
+}

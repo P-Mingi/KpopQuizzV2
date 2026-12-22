@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "flcl",
+ "title": "Bats, Robots and Paintball: Inside FLCL",
+ "slug": "flcl-bats-robots-and-paintball-inside-the-story",
+ "description": "A quiz about the odd events, places and household details of FLCL, from the first run-in with Haruko to the paintball fight.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Naota never goes anywhere without a baseball bat. What is the reason?",
+   "options": [
+    "He is scared of the little people",
+    "He just enjoys baseball",
+    "His brother plays baseball",
+    "He needs it to fend off bullies"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-002"
+   ]
+  },
+  {
+   "question": "Naota and his father end up in a paintball duel in episode 5. What sets it off?",
+   "options": [
+    "The father is jealous that Naota accidentally kissed Haruko",
+    "Naota finished the last soda in the fridge",
+    "They were simply bored",
+    "Naota had been sneaking out and lying about it"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-009"
+   ]
+  },
+  {
+   "question": "Which town is home to Naota and Mamimi?",
+   "options": [
+    "Mechanica",
+    "Tokyo",
+    "Furikase",
+    "Mabase"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-021"
+   ]
+  },
+  {
+   "question": "What emerges from Naota's head when something comes out of it?",
+   "options": [
+    "A blue robot",
+    "A red robot",
+    "A giant cowboy hand",
+    "A giant hand"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-024"
+   ]
+  },
+  {
+   "question": "What is Haruko's very first move right after she hits Naota with her scooter?",
+   "options": [
+    "Smashing his head with her guitar",
+    "Shouting at Mamimi to keep away from him",
+    "Driving over him again",
+    "Giving him mouth-to-mouth"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-020"
+   ]
+  },
+  {
+   "question": "How does Haruko learn that Naota's brother has a girlfriend?",
+   "options": [
+    "She sees it in a baseball video sent to Naota",
+    "Mamimi tells her",
+    "She never learns about it",
+    "She finds a photo of the two together"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-014"
+   ]
+  },
+  {
+   "question": "Haruko gets herself into the Nandaba house. What is the reason she is there?",
+   "options": [
+    "She hit the father with her scooter as well",
+    "Naota invited her to dinner",
+    "She let herself in",
+    "She wanted to say sorry"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-023"
+   ]
+  },
+  {
+   "question": "Before Haruko crashes into their day, what are Naota and Mamimi in the middle of doing?",
+   "options": [
+    "Shouting \"Fooly Cooly\" at the sky",
+    "Relaxing by the river",
+    "Fetching a soda",
+    "Playing a song called Fire Starter"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-019"
+   ]
+  },
+  {
+   "question": "Which sleeping spot in Naota's room does Haruko claim?",
+   "options": [
+    "The couch",
+    "The lower bunk",
+    "The floor",
+    "The upper bunk"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "flcl-028"
+   ]
+  }
+ ]
+}

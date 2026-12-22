@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: Sasami, Ryo-ohki and Pretty Sammy",
+ "slug": "tenchi-muyo-sasami-ryo-ohki-and-pretty-sammy",
+ "description": "Details about Sasami and her Pretty Sammy alter ego, along with Ryo-ohki's owner and a few episode gags.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "About how many years old is Sasami?",
+   "options": [
+    "8",
+    "10",
+    "700",
+    "708"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-058"
+   ]
+  },
+  {
+   "question": "What is Sasami's height?",
+   "options": [
+    "103 cm",
+    "113 cm",
+    "123 cm",
+    "133 cm"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-059"
+   ]
+  },
+  {
+   "question": "In the OVA, Sasami offers to free Tenchi if he helps her take which item?",
+   "options": [
+    "Ayeka's crown",
+    "Yosho's sword",
+    "Ayeka's shoes",
+    "Ryoko's gems"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-060"
+   ]
+  },
+  {
+   "question": "In OVA episode 7, Sasami tempts Ryoko and Ayeka with what kind of reading material?",
+   "options": [
+    "Cookbooks",
+    "Fashion magazines",
+    "Newspapers",
+    "Romance comics"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-061"
+   ]
+  },
+  {
+   "question": "What is the mark on Sasami's forehead called?",
+   "options": [
+    "Emblem of Tree Power",
+    "Emblem of Trust",
+    "Emblem of True Power",
+    "Emblem of Tsunami"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-062"
+   ]
+  },
+  {
+   "question": "Sasami's blood group is which one?",
+   "options": [
+    "A",
+    "AB",
+    "B",
+    "O"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-063"
+   ]
+  },
+  {
+   "question": "Which friend does Sasami make aboard the ghost ship in Tenchi Universe?",
+   "options": [
+    "Mayuka",
+    "Yugi",
+    "Mirei",
+    "Minagi"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-064"
+   ]
+  },
+  {
+   "question": "In Pretty Sammy, Sasami's closest friend is named what?",
+   "options": [
+    "Minagi",
+    "Misao",
+    "Yugi",
+    "Miso"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-065"
+   ]
+  },
+  {
+   "question": "What kind of shop does Sasami's family run in Pretty Sammy?",
+   "options": [
+    "A computer shop",
+    "A record shop",
+    "An antique shop",
+    "A magic shop"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-066"
+   ]
+  },
+  {
+   "question": "The OVA episode titled I Love Tenchi hints at which character as the one speaking the title?",
+   "options": [
+    "Ayeka",
+    "Sasami",
+    "Ryoko",
+    "Ryo-ohki"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-068"
+   ]
+  },
+  {
+   "question": "Ryo-ohki belongs to which character during the Tokyo series?",
+   "options": [
+    "Sasami",
+    "Tenchi",
+    "Washu",
+    "Ryoko"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-069"
+   ]
+  }
+ ]
+}

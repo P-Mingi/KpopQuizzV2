@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_54",
+ "group_slug": "dot-hack-sign",
+ "title": ".hack//Roots: Haseo, the Brigade and the Guilds",
+ "slug": "dot-hack-sign-roots-haseo-the-brigade-and-the-guilds",
+ "description": "Questions on the related .hack//Roots anime: guild members, player classes, hidden AIs and Haseo's early adventures.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Roots is an anime spin-off tied to a video game in the G.U. series. Which title is it?",
+   "options": [
+    "hack//G.U. Redemption",
+    "hack//G.U. Rebirth",
+    "hack//Quarantine",
+    "hack//Fragment"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-001"
+   ]
+  },
+  {
+   "question": "Which artificial intelligence, created by Aura to fight AIDA, repeatedly meets Ovan with two other AIs, gets mistaken for another person and is attacked by Haseo?",
+   "options": [
+    "Azure Balmung",
+    "Pi",
+    "Azure Orca",
+    "Azure Flame Kite"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-002"
+   ]
+  },
+  {
+   "question": "The player behind the character Phyllo is how old in real life?",
+   "options": [
+    "62",
+    "49",
+    "65",
+    "70"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-003"
+   ]
+  },
+  {
+   "question": "Besides the Twilight Brigade, which guild tries to recruit Haseo?",
+   "options": [
+    "Canard",
+    "Moon Tree",
+    "TaN",
+    "Kestrel"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-004"
+   ]
+  },
+  {
+   "question": "The character that Tabby keeps pestering belongs to which class?",
+   "options": [
+    "Dual Gunner",
+    "Adept Rogue",
+    "Edge Punisher",
+    "Steam Gunner"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-005"
+   ]
+  },
+  {
+   "question": "Which 15-year-old left the Twilight Brigade and became a very capable player killer?",
+   "options": [
+    "Gord",
+    "Ovan",
+    "Bset",
+    "Sakisaka"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-006"
+   ]
+  },
+  {
+   "question": "Though she barely appears, Aina has a brother in Roots. Who is he?",
+   "options": [
+    "Phyllo",
+    "Haseo",
+    "Ovan",
+    "Yata"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-007"
+   ]
+  },
+  {
+   "question": "Aina plays which class?",
+   "options": [
+    "Harvest Cleric",
+    "Shadow Warlock",
+    "Macabre Dancer",
+    "Adept Rogue"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-008"
+   ]
+  },
+  {
+   "question": "What is the title of the final .hack//Roots episode?",
+   "options": [
+    "Breakup",
+    "Defeat",
+    "Determination",
+    "Truth"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-009"
+   ]
+  },
+  {
+   "question": "At which location does Haseo pick up a rare green diamond-shaped item?",
+   "options": [
+    "Arche Koeln Waterfall",
+    "Hulle Granz Cathedral",
+    "The Creator's Room",
+    "Coite-Bodher Battlefield"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "dot-hack-sign-010"
+   ]
+  }
+ ]
+}

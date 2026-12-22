@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_41",
+ "group_slug": "one-piece",
+ "title": "Skypiea to Enies Lobby: Gods, Gold and Government Agents",
+ "slug": "one-piece-skypiea-to-enies-lobby-gods-gold-and-government-agents",
+ "description": "Mid-journey adventures from the sky island and a doctor's tale to the great showdown with CP9 and the ship that followed.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Who was the man Chopper regarded as his father?",
+   "options": [
+    "Hiluluk",
+    "Kureha",
+    "Dalton",
+    "Wapol"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 11,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-039"
+   ]
+  },
+  {
+   "question": "Who is the only character shown to revive himself using his own power?",
+   "options": [
+    "Kizaru",
+    "Luffy",
+    "Ivankov",
+    "Enel"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 17,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-013"
+   ]
+  },
+  {
+   "question": "Priest Ohm of Skypiea keeps a dog. What is its name?",
+   "options": [
+    "Hoppy",
+    "Holy",
+    "Hody",
+    "Chou"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 17,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-046"
+   ]
+  },
+  {
+   "question": "Which CP9 agent has no Devil Fruit power at all?",
+   "options": [
+    "Kumadori",
+    "Califa",
+    "Kaku",
+    "Blueno"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-012"
+   ]
+  },
+  {
+   "question": "Two CP9 agents were given Devil Fruits for the Enies Lobby mission. Which fruit did Kalifa get?",
+   "options": [
+    "The Soap-Soap Fruit",
+    "The Wash-Wash Fruit",
+    "The Sheep-Sheep Fruit",
+    "The Bubble-Bubble Fruit"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-055"
+   ]
+  },
+  {
+   "question": "Whom was Chopper facing when he first used the form that needs three Rumble Balls at once?",
+   "options": [
+    "Mr. 4",
+    "Kumadori",
+    "Yoyoi",
+    "Gedatsu"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-089"
+   ]
+  },
+  {
+   "question": "The Going Merry was a caravel. What type of ship is the Thousand Sunny?",
+   "options": [
+    "A brig sloop",
+    "A caravel",
+    "A grand frigate",
+    "A frigate"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-045"
+   ]
+  },
+  {
+   "question": "Franky built the Thousand Sunny from a special timber. What is it called?",
+   "options": [
+    "Grand Wood",
+    "Sunlight Wood",
+    "Tom Wood",
+    "Adam Wood"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-038"
+   ]
+  }
+ ]
+}

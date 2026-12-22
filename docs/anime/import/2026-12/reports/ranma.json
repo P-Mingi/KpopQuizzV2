@@ -1,0 +1,11 @@
+{
+ "group_slug": "ranma",
+ "source_count": 20,
+ "used": 19,
+ "dropped": [
+  {
+   "id": "ranma-019",
+   "reason": "answer uncertain and may be wrong"
+  }
+ ]
+}

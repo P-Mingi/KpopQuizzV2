@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Early Adventures: Shards, Masks and Spider Webs",
+ "slug": "inuyasha-early-adventures-shards-masks-and-spider-webs",
+ "description": "Ten questions on the first run of episodes, from the first villains to how the travelling party comes together. Contains spoilers for events around the first duel with Sesshomaru.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In which order do Inuyasha and Kagome meet Shippo, Miroku and Sango?",
+   "options": [
+    "Miroku, Sango, Shippo",
+    "Sango, Shippo, Miroku",
+    "Shippo, Sango, Miroku",
+    "Shippo, Miroku, Sango"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-025"
+   ]
+  },
+  {
+   "question": "After Inuyasha cuts off Sesshomaru's left arm in their first duel, Naraku supplies a replacement. What is special about it?",
+   "options": [
+    "It already killed demons",
+    "It is a demon's arm holding a shard",
+    "It is a human arm holding a jewel shard",
+    "It was grown from one of Naraku's creations"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-065"
+   ]
+  },
+  {
+   "question": "Why does Shippo want to get hold of the jewel shards?",
+   "options": [
+    "To defeat Naraku",
+    "To become a full demon",
+    "To protect his family",
+    "To avenge his father's death"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-066"
+   ]
+  },
+  {
+   "question": "After the near-deadly duel with Sesshomaru, Inuyasha sends Kagome home through the well. Why can she not come back?",
+   "options": [
+    "Her grandfather sealed the well",
+    "Inuyasha keeps her jewel shards",
+    "Naraku's power blocks the well",
+    "She no longer wants to return"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-067"
+   ]
+  },
+  {
+   "question": "A haunted mask senses the shards Kagome carries home and awakens. What kind of mask is it?",
+   "options": [
+    "Kabuki",
+    "Hannya",
+    "Noh",
+    "Tengu"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-068"
+   ]
+  },
+  {
+   "question": "Why does Inuyasha hold such a grudge against Naraku?",
+   "options": [
+    "Naraku turned him and Kikyo against one another",
+    "Naraku holds many jewel shards",
+    "Naraku keeps endangering Kagome",
+    "Naraku corrupted the Shikon Jewel"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-072"
+   ]
+  },
+  {
+   "question": "Who first owned the fire cat Kirara?",
+   "options": [
+    "Sango",
+    "Kikyo",
+    "Midoriko",
+    "Nazuna"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-073"
+   ]
+  },
+  {
+   "question": "What colour does the Tetsusaiga turn when it tears through a barrier?",
+   "options": [
+    "Blue",
+    "Purple",
+    "Green",
+    "Red"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-079"
+   ]
+  },
+  {
+   "question": "Which enemy is the third one that Inuyasha and Kagome face?",
+   "options": [
+    "Sesshomaru",
+    "Mistress Centipede",
+    "Yura of the Hair",
+    "A crow demon"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-081"
+   ]
+  },
+  {
+   "question": "Which of Naraku's detachments is the first to appear on screen?",
+   "options": [
+    "Kanna",
+    "Goshinki",
+    "Juuroumaru",
+    "Kagura"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-076"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "site": "anime",
+ "account": "oq_creator_57",
+ "group_slug": "hellsing",
+ "title": "The No Life King: Alucard Under the Hellsing Name",
+ "slug": "hellsing-the-no-life-king-alucard-under-the-hellsing-name",
+ "description": "Alucard, his master, his familiars and his weapon in Hellsing, with spoilers about his relationship with Integra and Seras.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "For about how many years has Integra had Alucard serving her family?",
+   "options": [
+    "Five hundred",
+    "Ten",
+    "Fewer than twelve months",
+    "Twenty"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-013"
+   ]
+  },
+  {
+   "question": "What kind of animal does Alucard's familiar take the form of?",
+   "options": [
+    "A dog",
+    "A bat",
+    "A cat",
+    "A snake"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-004"
+   ]
+  },
+  {
+   "question": "Which creatures serve as familiars for Alucard?",
+   "options": [
+    "Gargoyles",
+    "Ravens",
+    "Hellhounds",
+    "Wraiths"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-020"
+   ]
+  },
+  {
+   "question": "Alucard has to do something so that Seras Victoria can be freed from him. What is it?",
+   "options": [
+    "Nothing, she can never be free",
+    "Die",
+    "Let her drink his blood by her own will",
+    "Just declare her free"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-009"
+   ]
+  },
+  {
+   "question": "A phrase is engraved on the side of Alucard's 454 Casull. Which one?",
+   "options": [
+    "Jesus Christ is in Heaven now",
+    "Clockwork Giant Pandas",
+    "From deep darkness to the No Life King",
+    "Heaven's Gate Open"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "hellsing-011"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Gundam Wing Endless Waltz Movie Facts",
+ "slug": "gundam-wing-endless-waltz-movie-facts",
+ "description": "Questions about the Gundam Wing movie Endless Waltz: its opening, its setting, the new mobile suits and how the pilots end up. It includes some spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The Endless Waltz movie opens on which kind of view?",
+   "options": [
+    "A political speech",
+    "A fierce battle",
+    "The vastness of outer space",
+    "A close-up of a Gundam"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-001"
+   ]
+  },
+  {
+   "question": "Which designation is given to Mariemaia's colony?",
+   "options": [
+    "LX-18999",
+    "3X-18999",
+    "X-18999",
+    "L3-X18999"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-003"
+   ]
+  },
+  {
+   "question": "In which city is the presidential residence located?",
+   "options": [
+    "Luxembourg",
+    "Brussels",
+    "Tokyo",
+    "New York"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-004"
+   ]
+  },
+  {
+   "question": "The events of the movie are set in which year?",
+   "options": [
+    "AC 194",
+    "AC 195",
+    "AC 196",
+    "AC 197"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-005"
+   ]
+  },
+  {
+   "question": "Mariemaia's forces use a new model of mobile suit. What is its name?",
+   "options": [
+    "Serpent",
+    "Taurus",
+    "Virgo",
+    "Venom"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-006"
+   ]
+  },
+  {
+   "question": "Which of these pilots is not shown with a partner at the end of the movie?",
+   "options": [
+    "Trowa",
+    "Heero",
+    "Duo",
+    "Wufei"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-007"
+   ]
+  },
+  {
+   "question": "When Heero first fights Wufei in the movie, which mobile suit is Heero in?",
+   "options": [
+    "Wing Zero",
+    "Leo",
+    "Serpent",
+    "Space Leo"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-008"
+   ]
+  }
+ ]
+}

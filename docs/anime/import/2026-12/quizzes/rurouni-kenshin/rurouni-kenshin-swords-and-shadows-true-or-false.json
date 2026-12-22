@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Swords and Shadows True or False",
+ "slug": "rurouni-kenshin-swords-and-shadows-true-or-false",
+ "description": "Judge each statement about Jin-e, Saito, Sanosuke and Kenshin's darker side as true or false.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Jin-e Udo has a past as a hitokiri.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-008"
+   ]
+  },
+  {
+   "question": "Sanosuke fights using the Kamiya Kasshin style.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-042"
+   ]
+  },
+  {
+   "question": "Saito commanded the first squad of the Shinsengumi during the Bakumatsu.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-048"
+   ]
+  },
+  {
+   "question": "In the anime, Saito's wife is called Tokio.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-054"
+   ]
+  },
+  {
+   "question": "Saito has no ties at all to the police force.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-055"
+   ]
+  },
+  {
+   "question": "Kenshin has slipped back into his Battousai persona during a fight after the Revolution ended.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-065"
+   ]
+  },
+  {
+   "question": "Shishio became the shadow assassin who came after Kenshin.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-066"
+   ]
+  }
+ ]
+}

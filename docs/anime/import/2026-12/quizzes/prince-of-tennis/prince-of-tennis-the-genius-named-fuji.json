@@ -1,0 +1,104 @@
+{
+ "site": "anime",
+ "account": "oq_creator_55",
+ "group_slug": "prince-of-tennis",
+ "title": "Prince of Tennis: The Genius Named Fuji",
+ "slug": "prince-of-tennis-the-genius-named-fuji",
+ "description": "Profile facts about Seigaku's Fuji Shuusuke: birthday, signature moves, family, drinks and voice acting.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "On which date is Fuji's birthday?",
+   "options": [
+    "January 7",
+    "February 29",
+    "April 14",
+    "October 18"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-021"
+   ]
+  },
+  {
+   "question": "Fuji's three counter shots form the Triple Counters. Which of these is not one of them?",
+   "options": [
+    "Houou Zutsumi",
+    "Higuma Otoshi",
+    "Tsubame Gaeshi",
+    "Hakugei"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-023"
+   ]
+  },
+  {
+   "question": "Which voice actor performs Fuji in the anime?",
+   "options": [
+    "Junko Minagawa",
+    "Kohei Kiyasu",
+    "Hiroki Takahashi",
+    "Yuki Kaida"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-026"
+   ]
+  },
+  {
+   "question": "Which name belongs to the sister of Fuji Shuusuke?",
+   "options": [
+    "Yumiko",
+    "Rinko",
+    "Yoshiko",
+    "Hanako"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-029"
+   ]
+  },
+  {
+   "question": "In the TeniPuri episodes, which part does Fuji act out?",
+   "options": [
+    "Cat",
+    "Mother",
+    "Grandmother",
+    "Daughter"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "prince-of-tennis-030"
+   ]
+  }
+ ]
+}

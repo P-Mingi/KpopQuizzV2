@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "bleach",
+ "title": "Bleach Home Front: Ichigo's Early Days",
+ "slug": "bleach-home-front-ichigo-s-early-days",
+ "description": "Nine questions about Ichigo's household, his abilities and the moment a Soul Reaper first shows up in his life.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How old is Ichigo at the start of the story?",
+   "options": [
+    "15",
+    "14",
+    "16",
+    "17"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-042"
+   ]
+  },
+  {
+   "question": "What business does the Kurosaki family run?",
+   "options": [
+    "A general store",
+    "An antique shop",
+    "A bookshop",
+    "A medical clinic"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-043"
+   ]
+  },
+  {
+   "question": "Ichigo can perceive which kind of beings that most people cannot?",
+   "options": [
+    "Witches",
+    "Ghosts",
+    "Aliens",
+    "Time travelers"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-044"
+   ]
+  },
+  {
+   "question": "What is Rukia Kuchiki's occupation?",
+   "options": [
+    "Soul Guardian",
+    "Soul Reaper",
+    "Spirit medium",
+    "Soul Smith"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-045"
+   ]
+  },
+  {
+   "question": "Which fluttering creature appears just before Rukia does?",
+   "options": [
+    "A raven",
+    "A bat",
+    "A firefly",
+    "A butterfly"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-046"
+   ]
+  },
+  {
+   "question": "Where do Soul Reapers send ghosts like the ones lingering around Ichigo?",
+   "options": [
+    "The Soul Society",
+    "The Netherworld",
+    "The Valley of Souls",
+    "Limbo"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-047"
+   ]
+  },
+  {
+   "question": "What is the general name for the swords of Soul Reapers?",
+   "options": [
+    "Bankai",
+    "Shikai",
+    "Zanpakuto",
+    "Kido"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-049"
+   ]
+  },
+  {
+   "question": "What happens when Rukia's sword is driven into Ichigo?",
+   "options": [
+    "He is sent to the Soul Society",
+    "He dies",
+    "Nothing at all",
+    "He becomes a Soul Reaper"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-050"
+   ]
+  }
+ ]
+}

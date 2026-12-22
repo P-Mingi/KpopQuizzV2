@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Symbols: Scripture, Psychology and Shapes",
+ "slug": "evangelion-symbols-scripture-psychology-and-shapes",
+ "description": "Test what you know about the Christian, Jewish and psychological ideas woven into the show. Includes light spoilers about Lilith and the Evas.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The series keeps coming back to one number as a marker of the divine. Which one is it?",
+   "options": [
+    "Two",
+    "Three",
+    "Seven",
+    "Five"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-016"
+   ]
+  },
+  {
+   "question": "Kaworu refers to humanity as the Lilim near the end. In Jewish and Christian apocrypha, Lilith is said to be the first wife of whom?",
+   "options": [
+    "Adam",
+    "Noah",
+    "Cain",
+    "Abraham"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-017"
+   ]
+  },
+  {
+   "question": "The fig leaf in the NERV emblem points to which idea?",
+   "options": [
+    "Harmony with nature",
+    "The harvesting of souls",
+    "A generous harvest",
+    "Humanity's fall from grace"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-019"
+   ]
+  },
+  {
+   "question": "The spear lodged in Lilith's side echoes the story of which Christian figure?",
+   "options": [
+    "Saint Peter",
+    "Jesus Christ",
+    "Saint John",
+    "Pontius Pilate"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-020"
+   ]
+  },
+  {
+   "question": "The Tree of Life image in the opening and on Gendo's office ceiling comes from Kabbalah. In that tradition it is a path toward what?",
+   "options": [
+    "Enlightenment",
+    "Inner peace",
+    "God",
+    "Immortality"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-021"
+   ]
+  },
+  {
+   "question": "Unit-01 sometimes moves without Shinji's input, such as raising an arm to shield him in the first episode. What does the show suggest about this?",
+   "options": [
+    "Evas can run with nobody in the cockpit",
+    "The Evas hold the souls of the pilots' mothers",
+    "Unit-01 is haunted by a vengeful spirit",
+    "The pilot's thoughts are being overridden by NERV"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-022"
+   ]
+  },
+  {
+   "question": "Many fans read Shinji, Rei and Asuka as embodying which psychological model?",
+   "options": [
+    "Freud's id, ego and superego",
+    "The four temperaments",
+    "The Big Five traits",
+    "Jung's seven archetypes"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-023"
+   ]
+  },
+  {
+   "question": "Which ordinary childhood plaything appears more than once in the show as a symbol?",
+   "options": [
+    "A jack-in-the-box",
+    "A toy car",
+    "Building blocks",
+    "A doll"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-024"
+   ]
+  },
+  {
+   "question": "Some analysts map the three main pilots onto personality disorder categories from which classification system?",
+   "options": [
+    "ICD-10's specific personality disorders",
+    "CCMD-3's mental disorders",
+    "The DSM clusters",
+    "The MMPI personality inventory"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-025"
+   ]
+  },
+  {
+   "question": "A line of poetry sits beneath the NERV emblem. Which line is it?",
+   "options": [
+    "God created us in his own image, and we created Evangelion",
+    "God's in his heaven, all's right with the world",
+    "We and our Evangelions are the saviours of mankind",
+    "Protecting mankind from the fate of destruction"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-056"
+   ]
+  }
+ ]
+}

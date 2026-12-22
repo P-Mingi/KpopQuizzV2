@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Starter Heroes: Easy Names from Popular Anime",
+ "slug": "mix-starter-heroes-easy-names-from-popular-anime",
+ "description": "Eleven easy questions on the heroes, sidekicks and mascots of famous anime, from Fairy Tail to One-Punch Man.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which epithet is attached to Natsu Dragneel in Fairy Tail?",
+   "options": [
+    "The Salamander",
+    "The Demon",
+    "The Phoenix",
+    "The Crimson Lion"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-002"
+   ]
+  },
+  {
+   "question": "Which of these characters is one of the sins in The Seven Deadly Sins?",
+   "options": [
+    "Sheska",
+    "Sakura",
+    "Ayano",
+    "Diane"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-012"
+   ]
+  },
+  {
+   "question": "Which of these characters is one of the leads of Noragami?",
+   "options": [
+    "Mayu",
+    "Mineha",
+    "Yukine",
+    "Karuha"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-013"
+   ]
+  },
+  {
+   "question": "Which My Hero Academia student can make objects float thanks to a gravity-based Quirk?",
+   "options": [
+    "Deku",
+    "Uraraka",
+    "Asui",
+    "Bakugo"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-016"
+   ]
+  },
+  {
+   "question": "Who moves in as Kobayashi's maid in Miss Kobayashi's Dragon Maid?",
+   "options": [
+    "Tohru",
+    "Lucoa",
+    "Kanna",
+    "Elma"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-018"
+   ]
+  },
+  {
+   "question": "What is the name of the corgi that lives aboard the Bebop in Cowboy Bebop?",
+   "options": [
+    "Rocket",
+    "Biscuit",
+    "Pogo",
+    "Einstein"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-022"
+   ]
+  },
+  {
+   "question": "Which girl is engaged to Ciel Phantomhive in Black Butler?",
+   "options": [
+    "Alexis Leon Midford",
+    "Angelina Dalles",
+    "Elizabeth Midford",
+    "Rachel Phantomhive"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-031"
+   ]
+  },
+  {
+   "question": "Which plush lion, actually a modified soul, tags along with Ichigo in Bleach?",
+   "options": [
+    "Chappy",
+    "Kon",
+    "Chad",
+    "Don Kanonji"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-038"
+   ]
+  },
+  {
+   "question": "Among these Hidden Leaf characters, who is the whisker-marked blond lead of the anime Naruto?",
+   "options": [
+    "Naruto",
+    "Tenten",
+    "Sasuke",
+    "Kakashi"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-033"
+   ]
+  },
+  {
+   "question": "Who turns out to be the lost Moon Princess in Sailor Moon?",
+   "options": [
+    "Sailor Venus",
+    "Sailor Mars",
+    "Sailor Jupiter",
+    "Sailor Moon"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-044"
+   ]
+  },
+  {
+   "question": "What is the name of the bald, caped lead of One-Punch Man?",
+   "options": [
+    "Sonic",
+    "Genos",
+    "Saitama",
+    "King"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-091"
+   ]
+  }
+ ]
+}

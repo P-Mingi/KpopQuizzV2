@@ -1,0 +1,55 @@
+{
+ "group_slug": "dragon-ball",
+ "source_count": 104,
+ "used": 92,
+ "dropped": [
+  {
+   "id": "dragon-ball-011",
+   "reason": "monster name on fake Namek uncertain, cannot verify"
+  },
+  {
+   "id": "dragon-ball-012",
+   "reason": "Spice Boys roster differs between dub and original, answer unreliable"
+  },
+  {
+   "id": "dragon-ball-023",
+   "reason": "obscure and unverifiable detail of Buu's design"
+  },
+  {
+   "id": "dragon-ball-047",
+   "reason": "answer believed wrong (Piccolo is a small flute) and no certain correction"
+  },
+  {
+   "id": "dragon-ball-054",
+   "reason": "scene described does not match canon clearly, answer unverifiable"
+  },
+  {
+   "id": "dragon-ball-081",
+   "reason": "near duplicate of dragon-ball-076 and dragon-ball-065"
+  },
+  {
+   "id": "dragon-ball-085",
+   "reason": "quote context unclear, cannot restate faithfully"
+  },
+  {
+   "id": "dragon-ball-102",
+   "reason": "answer unverifiable"
+  },
+  {
+   "id": "dragon-ball-103",
+   "reason": "answer unverifiable"
+  },
+  {
+   "id": "dragon-ball-010",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "dragon-ball-015",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "dragon-ball-042",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

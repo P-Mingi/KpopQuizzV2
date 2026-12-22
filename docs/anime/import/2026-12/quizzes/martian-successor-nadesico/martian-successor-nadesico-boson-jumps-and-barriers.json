@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "martian-successor-nadesico",
+ "title": "Boson Jumps and Barriers: The Machines and Enemies of Nadesico",
+ "slug": "martian-successor-nadesico-boson-jumps-and-barriers",
+ "description": "Ships, mecha, computers and the enemy forces of Martian Successor Nadesico.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which high-mobility battleship is the centre of the story?",
+   "options": [
+    "The Nergal",
+    "The Enterprise",
+    "The Nadesico",
+    "The Copernicus"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-001"
+   ]
+  },
+  {
+   "question": "The piloted giant robots in the series go by what name?",
+   "options": [
+    "Aestivalis",
+    "Zoids",
+    "Gundams",
+    "Evangelions"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-006"
+   ]
+  },
+  {
+   "question": "Which alien-sounding force is attacking Earth in the story?",
+   "options": [
+    "The Snarfs",
+    "The Brood",
+    "The Angels",
+    "The Jovians"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-009"
+   ]
+  },
+  {
+   "question": "What is the Nadesico's onboard computer called?",
+   "options": [
+    "HAL",
+    "Omoikane",
+    "Shishio",
+    "Juniper"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-010"
+   ]
+  },
+  {
+   "question": "Which song plays as the opening theme of the series?",
+   "options": [
+    "Those Passionate Days",
+    "You Get To Burning",
+    "Goat Holy",
+    "Mobile Battleship Nadesico"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-013"
+   ]
+  },
+  {
+   "question": "Where do the Jovians actually come from?",
+   "options": [
+    "Lizard-like robot aliens",
+    "Unknown aliens",
+    "Plain robots",
+    "They are humans from the past"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-015"
+   ]
+  },
+  {
+   "question": "What are the nuclear-powered satellites circling Earth named?",
+   "options": [
+    "The Big Barrier",
+    "The Big Shield",
+    "Nuclear Force Field",
+    "The Orbit Wall"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-017"
+   ]
+  },
+  {
+   "question": "Omoikane pictures a certain show to protect its memories. Which one?",
+   "options": [
+    "Heavy Armor Aestivalis",
+    "Gekiganger 5",
+    "Gekiganger 3",
+    "Any Aestivalis"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-021"
+   ]
+  }
+ ]
+}

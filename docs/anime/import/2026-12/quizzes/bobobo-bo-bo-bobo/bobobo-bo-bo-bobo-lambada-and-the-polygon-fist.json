@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: Lambada and the Polygon Fist",
+ "slug": "bobobo-bo-bo-bobo-lambada-and-the-polygon-fist",
+ "description": "A set of questions about the blocky fighter Lambada: his fist style, his loyalties, his fights and his voice actor.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which superfist style has Lambada mastered?",
+   "options": [
+    "The Fist of Arcades",
+    "The Forbidden Fist of the Door",
+    "The Fist of Dancing",
+    "The Fist of Polygons"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-054"
+   ]
+  },
+  {
+   "question": "Lambada serves which empire?",
+   "options": [
+    "The Former Chrome Dome Empire",
+    "The Chrome Dome Empire",
+    "The Reverse Chrome Dome Empire",
+    "The Neo-Chrome Dome Empire"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-055"
+   ]
+  },
+  {
+   "question": "Lambada takes on Bo-bobo's team at which attraction?",
+   "options": [
+    "The Arcade",
+    "The Triple Death Machine",
+    "The Roller Coaster",
+    "The Ferris Wheel"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-056"
+   ]
+  },
+  {
+   "question": "Which former Hair Hunt block did Lambada head?",
+   "options": [
+    "B-Block",
+    "A-Block",
+    "The former B-Block",
+    "The former A-Block"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-057"
+   ]
+  },
+  {
+   "question": "Which fighter falls first to Lambada?",
+   "options": [
+    "Rice",
+    "Don Patch",
+    "Bo-bobo",
+    "Rem"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-059"
+   ]
+  },
+  {
+   "question": "Why did Lambada's attacks fail when Bo-bobo took the fight into the arcade?",
+   "options": [
+    "The games were too advanced for his polygons",
+    "The old games were too primitive for his polygons",
+    "The games moved too slowly",
+    "The games ran too fast"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-060"
+   ]
+  },
+  {
+   "question": "Which team does Lambada join in the New Emperor Playoffs?",
+   "options": [
+    "Giga, OVER, Halekulani and Kitty Poo",
+    "General Lee Fishcake, Rem and Czar Baldy Bald III",
+    "The Big 4",
+    "Giga, Halekulani, Bad Bard and Haoh"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-061"
+   ]
+  },
+  {
+   "question": "Where was Lambada placed on the Table of Sacrifices?",
+   "options": [
+    "1:00",
+    "2:00",
+    "3:00",
+    "4:00"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-062"
+   ]
+  },
+  {
+   "question": "Who provides Lambada's voice in the English dub?",
+   "options": [
+    "Steve Staley",
+    "Megan Hollingshead",
+    "Mona Marshall",
+    "Michael Sorich"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-063"
+   ]
+  }
+ ]
+}

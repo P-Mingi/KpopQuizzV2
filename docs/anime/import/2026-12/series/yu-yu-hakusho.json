@@ -1,0 +1,46 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "yu-yu-hakusho",
+    "name": "Yu Yu Hakusho",
+    "site": "anime",
+    "display_color": "#166534",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Yu Yu Hakusho",
+    "title_native": "幽☆遊☆白書",
+    "aliases": [
+      "YuYu Hakusho",
+      "Ghost Files"
+    ],
+    "studios": [
+      {
+        "name": "Studio Pierrot"
+      }
+    ],
+    "director": "Noriyuki Abe",
+    "authors": [
+      {
+        "name": "Yoshihiro Togashi",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Jump",
+    "publisher": "Shueisha",
+    "anime_start_year": 1992,
+    "anime_end_year": 1995,
+    "manga_start_year": 1990,
+    "manga_end_year": 1994,
+    "status": "finished",
+    "episodes": 112,
+    "volumes": 19,
+    "chapters": 175,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

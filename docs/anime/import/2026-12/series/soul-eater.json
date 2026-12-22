@@ -1,0 +1,42 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "soul-eater",
+    "name": "Soul Eater",
+    "site": "anime",
+    "display_color": "#4C1D95",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Soul Eater",
+    "title_native": "ソウルイーター",
+    "studios": [
+      {
+        "name": "Bones"
+      }
+    ],
+    "director": "Takuya Igarashi",
+    "authors": [
+      {
+        "name": "Atsushi Ohkubo",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Monthly Shōnen Gangan",
+    "publisher": "Square Enix",
+    "anime_start_year": 2008,
+    "anime_end_year": 2009,
+    "manga_start_year": 2004,
+    "manga_end_year": 2013,
+    "status": "finished",
+    "episodes": 51,
+    "seasons": 1,
+    "volumes": 25,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

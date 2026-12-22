@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_56",
+ "group_slug": "haibane-renmei",
+ "title": "Old Home Residents: Who Does What in Haibane Renmei",
+ "slug": "haibane-renmei-old-home-residents-who-does-what-in-haibane-renmei",
+ "description": "Nine questions about the winged residents of Old Home and the jobs and habits that define each of them.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which newcomer arrives first as the main character of Old Home?",
+   "options": [
+    "Rakka",
+    "Hikari",
+    "Reki",
+    "Kana"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-001"
+   ]
+  },
+  {
+   "question": "Which Haibane works in the library and is fond of taking naps?",
+   "options": [
+    "Hikari",
+    "Kana",
+    "Kuu",
+    "Nemu"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-002"
+   ]
+  },
+  {
+   "question": "Which resident enjoys her work at the bakery?",
+   "options": [
+    "Reki",
+    "Kuu",
+    "Hikari",
+    "Rakka"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-003"
+   ]
+  },
+  {
+   "question": "Who is employed at the clock tower?",
+   "options": [
+    "Hikari",
+    "Kana",
+    "Nemu",
+    "Dai"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-004"
+   ]
+  },
+  {
+   "question": "Which resident looks after the other Haibane of Old Home?",
+   "options": [
+    "Reki",
+    "Rakka",
+    "The Housemaker",
+    "Kuu"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-005"
+   ]
+  },
+  {
+   "question": "Which Haibane loves spending time out in the open air?",
+   "options": [
+    "Shota",
+    "Yoka",
+    "Nemu",
+    "Kuu"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-006"
+   ]
+  },
+  {
+   "question": "About how old is Rakka in the story?",
+   "options": [
+    "11",
+    "15",
+    "13",
+    "17"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-007"
+   ]
+  },
+  {
+   "question": "Which character has the most tomboyish personality?",
+   "options": [
+    "Kuu",
+    "Kana",
+    "Dai",
+    "Hikari"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-008"
+   ]
+  },
+  {
+   "question": "Why does the young Haibane ask to be known as Hana?",
+   "options": [
+    "She loves flowers",
+    "She is the tomboy of the group",
+    "The name rhymes with Kana",
+    "She admires carpenters"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "haibane-renmei-009"
+   ]
+  }
+ ]
+}

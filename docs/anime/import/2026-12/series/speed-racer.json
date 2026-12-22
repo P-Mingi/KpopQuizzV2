@@ -1,0 +1,38 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "speed-racer",
+    "name": "Speed Racer",
+    "site": "anime",
+    "display_color": "#B91C1C",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Speed Racer",
+    "title_native": "マッハGoGoGo",
+    "aliases": [
+      "Mach GoGoGo"
+    ],
+    "studios": [
+      {
+        "name": "Tatsunoko Production"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Tatsuo Yoshida",
+        "role": "story_art"
+      }
+    ],
+    "anime_start_year": 1967,
+    "anime_end_year": 1968,
+    "status": "finished",
+    "episodes": 52,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

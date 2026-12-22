@@ -1,0 +1,86 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "evangelion",
+ "title": "Evangelion Small Print: Bombs, Computers and Typos",
+ "slug": "evangelion-small-print-bombs-computers-and-typos",
+ "description": "True or false round on tiny details of the show, from N2 bombs to a typo in the film. Some spoilers for the ending.",
+ "quiz_type": "true_false",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "N2 bombs appear in just two episodes of the TV series.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-028"
+   ]
+  },
+  {
+   "question": "In episode 7, a glimpse inside the Jet Alone shows a main console with about 640 plus 2048 terabytes of memory.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-031"
+   ]
+  },
+  {
+   "question": "Worldwide there are exactly six MAGI systems, split as two in Germany, one in China, one in the USA and two in Japan.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-061"
+   ]
+  },
+  {
+   "question": "Four of the nine Angels that Shinji defeats fall to him while Unit-01 is berserk.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-077"
+   ]
+  },
+  {
+   "question": "In End of Evangelion, an on-screen camera label for the Geo-Front misspells the word level as Lebel.",
+   "correct": true,
+   "kind": "production",
+   "spoiler": {
+    "arc": 4,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-083"
+   ]
+  },
+  {
+   "question": "In episode 17, a TV drama about a woman complaining of her boyfriend's kissing plays while Kaji bathes at Misato's home.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "evangelion-089"
+   ]
+  }
+ ]
+}

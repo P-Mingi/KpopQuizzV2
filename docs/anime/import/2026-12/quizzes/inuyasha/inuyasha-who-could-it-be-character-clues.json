@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha: Who Could It Be? Character Clues",
+ "slug": "inuyasha-who-could-it-be-character-clues",
+ "description": "Ten questions that describe a character by deeds and habits and ask you to name them. Contains spoilers for Kikyo's and Inuyasha's shared history.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which young wolf demon is smitten with Kagome even though she favors someone else?",
+   "options": [
+    "Miroku",
+    "Inuyasha",
+    "Shippo",
+    "Koga"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-048"
+   ]
+  },
+  {
+   "question": "Who covers for Kagome at school by inventing illnesses to explain her absences?",
+   "options": [
+    "Her grandfather",
+    "Her grandmother",
+    "Her father",
+    "Her sister"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-049"
+   ]
+  },
+  {
+   "question": "Which girl crosses through time constantly and misses most of her school days?",
+   "options": [
+    "Sango",
+    "Kagome",
+    "Kikyo",
+    "Myoga"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-050"
+   ]
+  },
+  {
+   "question": "Which cowardly flea follows Inuyasha, runs when danger arrives and supplies facts about his enemies?",
+   "options": [
+    "Jaken",
+    "Myoga",
+    "Rin",
+    "Sesshomaru"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-051"
+   ]
+  },
+  {
+   "question": "Which character is obsessed with taking his younger half-brother's sword, which cuts down a hundred demons in one strike, while his own heals a hundred?",
+   "options": [
+    "Jaken",
+    "Rin",
+    "Inuyasha",
+    "Sesshomaru"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-052"
+   ]
+  },
+  {
+   "question": "A priestess who had died was revived by a witch to serve her. Who is she?",
+   "options": [
+    "Kikyo",
+    "Sango",
+    "Kagome",
+    "Kaede"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-053"
+   ]
+  },
+  {
+   "question": "Which character once planned to use the jewel to become a full demon, until he fell for the priestess guarding it?",
+   "options": [
+    "Koga",
+    "Miroku",
+    "Inuyasha",
+    "Shippo"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-054"
+   ]
+  },
+  {
+   "question": "Which shape-shifter, who once invited demons into his body, wants the jewel in order to destroy Inuyasha?",
+   "options": [
+    "Shippo",
+    "Kanna",
+    "Naraku",
+    "Inuyasha"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-055"
+   ]
+  },
+  {
+   "question": "Which of these characters has captured Kagome's heart?",
+   "options": [
+    "Inuyasha",
+    "Koga",
+    "Hojo",
+    "Miroku"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-014"
+   ]
+  },
+  {
+   "question": "Besides Kagome, which character is able to pass through the Bone Eater's Well?",
+   "options": [
+    "Miroku",
+    "Shippo",
+    "Myoga",
+    "Inuyasha"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-018"
+   ]
+  }
+ ]
+}

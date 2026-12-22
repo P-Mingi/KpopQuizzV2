@@ -1,0 +1,32 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "megaman-nt-warrior",
+    "name": "MegaMan NT Warrior",
+    "site": "anime",
+    "display_color": "#1D4ED8",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "franchise",
+    "title_en": "MegaMan NT Warrior",
+    "title_native": "ロックマンエグゼ",
+    "aliases": [
+      "Rockman EXE",
+      "Mega Man Battle Network"
+    ],
+    "studios": [
+      {
+        "name": "Xebec"
+      }
+    ],
+    "anime_start_year": 2002,
+    "anime_end_year": 2006,
+    "status": "finished",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

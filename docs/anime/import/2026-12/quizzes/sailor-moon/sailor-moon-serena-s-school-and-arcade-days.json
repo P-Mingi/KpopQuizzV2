@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: Serena's School and Arcade Days",
+ "slug": "sailor-moon-serena-s-school-and-arcade-days",
+ "description": "Everyday life around Serena in the first season: school, the arcade, her family and a few early dates.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Why does Luna hold back from speaking when she first meets Serena?",
+   "options": [
+    "Serena frightens her",
+    "She is too shy",
+    "She is not yet sure Serena is the right girl",
+    "She has a sore throat"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-001"
+   ]
+  },
+  {
+   "question": "Besides the video games, what draws Serena to the Crown arcade?",
+   "options": [
+    "The free snacks",
+    "It is Sailor V's favorite hangout",
+    "The spider-themed drinks",
+    "Andrew, who works there"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-002"
+   ]
+  },
+  {
+   "question": "Queen Serenity is shown with hair of which color?",
+   "options": [
+    "Blonde",
+    "Blue",
+    "Silver",
+    "Pink"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-003"
+   ]
+  },
+  {
+   "question": "Which girl is Serena's closest friend at school?",
+   "options": [
+    "Molly",
+    "Lizzy",
+    "Melvin",
+    "Jess"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-005"
+   ]
+  },
+  {
+   "question": "Which name belongs to Serena's homeroom teacher?",
+   "options": [
+    "Miss Midori",
+    "Miss Haruna",
+    "Miss Takeuchi",
+    "Miss Norimaki"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-006"
+   ]
+  },
+  {
+   "question": "Where do Darien and Raye go on their first outing together?",
+   "options": [
+    "A cinema",
+    "A rowboat on a park lake",
+    "A fancy restaurant",
+    "A karate lesson"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-008"
+   ]
+  },
+  {
+   "question": "Where does the last showdown with Queen Beryl take place?",
+   "options": [
+    "Tokyo",
+    "Australia",
+    "New York",
+    "The North Pole"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-009"
+   ]
+  },
+  {
+   "question": "In the English dub, Serena's younger brother is called what?",
+   "options": [
+    "Salmon",
+    "Steven",
+    "Sammy",
+    "Scott"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-010"
+   ]
+  },
+  {
+   "question": "How do Serena and Darien meet for the first time?",
+   "options": [
+    "In the park",
+    "Only as Tuxedo Mask and Sailor Moon",
+    "Luna lands in his lap",
+    "A failed exam she tossed away hits him"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-012"
+   ]
+  },
+  {
+   "question": "On which date is Serena's birthday?",
+   "options": [
+    "June 3",
+    "June 30",
+    "July 30",
+    "August 3"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-091"
+   ]
+  },
+  {
+   "question": "Which gem decorates Sailor Mercury's tiara?",
+   "options": [
+    "A pearl",
+    "A sapphire",
+    "A ruby",
+    "A diamond"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-039"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Power Check: Abilities, Quirks and Special Races",
+ "slug": "mix-power-check-abilities-quirks-and-special-races",
+ "description": "Eleven medium questions about special powers, species and techniques across many popular anime.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which quantity can Accelerator manipulate in A Certain Magical Index?",
+   "options": [
+    "Quantums",
+    "Wormholes",
+    "Vectors",
+    "Velocity"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-052"
+   ]
+  },
+  {
+   "question": "What can Touma Kamijou's right hand do in A Certain Magical Index?",
+   "options": [
+    "Teleport",
+    "Cancel out esper and magical powers",
+    "Send telepathic messages",
+    "Generate electricity from his body"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-080"
+   ]
+  },
+  {
+   "question": "Who was the first fighter to reach Super Saiyan 2 in Dragon Ball Z?",
+   "options": [
+    "Gohan",
+    "Vegeta",
+    "Trunks",
+    "Goku"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-088"
+   ]
+  },
+  {
+   "question": "What is the name of the special power-granting artifacts some humans are born with in Highschool DxD?",
+   "options": [
+    "Imperial Arm",
+    "Blessed Artifact",
+    "Hallowed Relic",
+    "Sacred Gear"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-090"
+   ]
+  },
+  {
+   "question": "Which of Toriko's Heavenly Kings is gifted with an exceptionally sharp sense of hearing?",
+   "options": [
+    "Coco",
+    "Toriko",
+    "Zebra",
+    "Sunny"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-094"
+   ]
+  },
+  {
+   "question": "Which of these is NOT one of the Nen aura types in Hunter x Hunter?",
+   "options": [
+    "Specialization",
+    "Restoration",
+    "Emission",
+    "Transmutation"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-103"
+   ]
+  },
+  {
+   "question": "Which Abnormality does Medaka Kurokami carry in Medaka Box?",
+   "options": [
+    "The End",
+    "Fairness",
+    "Sandbox",
+    "Perfection"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-133"
+   ]
+  },
+  {
+   "question": "Koneko Toujou in Highschool DxD belongs to which supernatural race?",
+   "options": [
+    "Kappa",
+    "Kitsune",
+    "Nekomata",
+    "Human"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-100"
+   ]
+  },
+  {
+   "question": "Which race does Plum belong to in No Game No Life?",
+   "options": [
+    "Seiren",
+    "Dhampir",
+    "Imanity",
+    "Flugel"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-081"
+   ]
+  },
+  {
+   "question": "What is the device that supplies near-limitless energy in the anime Dimension W?",
+   "options": [
+    "Coils",
+    "Tesla",
+    "Collectors",
+    "Wires"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-102"
+   ]
+  },
+  {
+   "question": "Which role group does the Druid class belong to in Log Horizon?",
+   "options": [
+    "Mage",
+    "Healer",
+    "Warrior",
+    "Assassin"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-141"
+   ]
+  }
+ ]
+}

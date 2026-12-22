@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "banner-of-the-stars",
+ "title": "Lafiel and Jinto: People of the Abh Empire",
+ "slug": "banner-of-the-stars-lafiel-and-jinto-people-of-the-abh-empire",
+ "description": "Names, titles, customs and relatives of the Abh and their Terran friend in the Banner of the Stars series, with spoilers about the ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In the second series, Jinto receives a new official title. Which one?",
+   "options": [
+    "Junior Navigator",
+    "Deputy Territorial Ambassador",
+    "Staff Supply Sergeant",
+    "Senior Traffic Commander"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-001"
+   ]
+  },
+  {
+   "question": "There is one thing an Abriel is not supposed to do. What is it?",
+   "options": [
+    "Insult others",
+    "Laugh",
+    "Get drunk",
+    "Cry"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-005"
+   ]
+  },
+  {
+   "question": "On Midgrat, Samson says one act counts as the biggest insult. Which?",
+   "options": [
+    "Refusing a meal someone cooked for you",
+    "Ignoring a final wish",
+    "Lying to a friend",
+    "Calling someone by first name uninvited"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-007"
+   ]
+  },
+  {
+   "question": "After the first story, Jinto and Lafiel say they are heading to a certain world. Which one?",
+   "options": [
+    "Lakfakalle",
+    "Sufugnoff",
+    "Martine",
+    "Ilum"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-008"
+   ]
+  },
+  {
+   "question": "Which two names belong to the mother and father of Lafiel seen in Passage of the Stars?",
+   "options": [
+    "Kotoponi and Nefee",
+    "Beneej and Rulef",
+    "Dubus and Plakia",
+    "Sobaash and Atosuryua"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-009"
+   ]
+  },
+  {
+   "question": "The name Lafiel carries a meaning in Abh. What is it?",
+   "options": [
+    "Gem source of life",
+    "Sparkling elegance",
+    "River of stars",
+    "Silver sword of space"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-010"
+   ]
+  },
+  {
+   "question": "What new rank does Lafiel hold in Banner of the Stars?",
+   "options": [
+    "Flight Instructor",
+    "Vanguard Flyer",
+    "Fleet Engineer",
+    "Deca-Commander"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-011"
+   ]
+  },
+  {
+   "question": "Lafiel and Jinto eat a meal with the sister of a Crest of the Stars character. Whose sister is she?",
+   "options": [
+    "Lexshue",
+    "Baron Febdash",
+    "Teal Clint",
+    "Seelnay"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-014"
+   ]
+  },
+  {
+   "question": "What is the Bebaus clan famous for?",
+   "options": [
+    "Spectacular madness",
+    "Everlasting brilliance",
+    "Flawless elegance",
+    "Beautiful eccentricity"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-015"
+   ]
+  },
+  {
+   "question": "As a child in the zero-gravity garden, Lafiel played which game?",
+   "options": [
+    "Archery",
+    "Hide and seek",
+    "Jousting",
+    "Arcball"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-016"
+   ]
+  }
+ ]
+}

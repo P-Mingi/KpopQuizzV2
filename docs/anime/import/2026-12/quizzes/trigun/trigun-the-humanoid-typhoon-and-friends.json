@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "trigun",
+ "title": "Trigun: The Humanoid Typhoon and Friends",
+ "slug": "trigun-the-humanoid-typhoon-and-friends",
+ "description": "Meet the main cast of Trigun: Vash's insurance-agent shadows, the gun-toting priest, his twin brother and a few memorable foes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which two insurance agents are assigned to follow Vash around?",
+   "options": [
+    "Kagome and Sango",
+    "Milly and Meryl",
+    "Milly and Mary",
+    "Meryl and Minnie"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-001"
+   ]
+  },
+  {
+   "question": "Milly goes by a gun-related nickname. What is it?",
+   "options": [
+    "Gun Ho Milly",
+    "Big Gun Milly",
+    "Derringer Milly",
+    "Stun Gun Milly"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-002"
+   ]
+  },
+  {
+   "question": "Vash has a twin. What is the brother's name?",
+   "options": [
+    "Knives",
+    "Legato",
+    "Nicholas",
+    "Million Lives"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-003"
+   ]
+  },
+  {
+   "question": "Which member of the Gung-Ho Guns once trained Nicholas D. Wolfwood?",
+   "options": [
+    "Monev the Gale",
+    "Zazie the Beast",
+    "Chapel the Evergreen",
+    "Dominique the Cyclops"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-004"
+   ]
+  },
+  {
+   "question": "What do you call the huge cross-shaped weapon that Wolfwood carries?",
+   "options": [
+    "The Derringer",
+    "The Angel Arm",
+    "A .45 caliber pistol",
+    "The Cross Punisher"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-005"
+   ]
+  },
+  {
+   "question": "One of Vash's arms ends up in the hands of an enemy. Which enemy holds his left arm?",
+   "options": [
+    "Legato Bluesummers",
+    "Monev the Gale",
+    "Cane the Longshot",
+    "Chapel the Evergreen"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-007"
+   ]
+  },
+  {
+   "question": "What is Rem's family name?",
+   "options": [
+    "Everheart",
+    "Jackalyn",
+    "Saverem",
+    "Kyrasaki"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-011"
+   ]
+  },
+  {
+   "question": "What surname does Legato carry?",
+   "options": [
+    "Savers",
+    "Bluesummers",
+    "Winters",
+    "White"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-015"
+   ]
+  },
+  {
+   "question": "Rem believes Vash resembles another person. Who?",
+   "options": [
+    "Joey",
+    "Michael",
+    "Alex",
+    "Knives"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-017"
+   ]
+  },
+  {
+   "question": "Vash is famously fond of one sweet treat. Which?",
+   "options": [
+    "Donuts",
+    "Cake",
+    "Pie",
+    "Ice cream"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "trigun-018"
+   ]
+  }
+ ]
+}

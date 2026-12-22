@@ -1,0 +1,122 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "After War Gundam X: The Frost Brothers and Their Machines",
+ "slug": "gundam-x-after-war-and-the-frost-brothers",
+ "description": "Questions about After War Gundam X, from the Frost Brothers and their abilities to episode counts and the shot that changed history. It includes the ending, so expect spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which person pulled the trigger on the shot that altered the course of history in Gundam X?",
+   "options": [
+    "Jamil Neate",
+    "Lancerow Dowell",
+    "Garrod Ran",
+    "Fixx Bloodman"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-068"
+   ]
+  },
+  {
+   "question": "In Gundam X, the Newtype label Category F stands for which word?",
+   "options": [
+    "Freak",
+    "Failure",
+    "Fake",
+    "Four"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-072"
+   ]
+  },
+  {
+   "question": "During the Fort Severn arc, Shagia is knocked out of action when he shields Olba from an attack. What weapon hits his suit?",
+   "options": [
+    "The X Divider's Harmonica Cannon",
+    "Vertigo's bits",
+    "Grandeen's plasma torpedo",
+    "Ashtaron's beam crossbow"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-074"
+   ]
+  },
+  {
+   "question": "Which ability do the Frost Brothers share?",
+   "options": [
+    "Reading other people's minds",
+    "Telepathic contact and sharing each other's pain",
+    "Operating the Flash System",
+    "Foreseeing the future"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-075"
+   ]
+  },
+  {
+   "question": "How many episodes does the Gundam X series run for?",
+   "options": [
+    "51",
+    "50",
+    "47",
+    "39"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-076"
+   ]
+  },
+  {
+   "question": "Which pair of mobile suits belongs to Shagia and Olba?",
+   "options": [
+    "Gundam Belphagor and Crouda",
+    "Vertigo and Esperanza",
+    "Gundam Virsago and Gundam Ashtaron",
+    "Daughtress and Daughtress Neo"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-077"
+   ]
+  }
+ ]
+}

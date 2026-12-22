@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "naruto",
+ "title": "Naruto Clue Hunt: Match the Shinobi to the Hint",
+ "slug": "naruto-clue-hunt-match-the-shinobi-to-the-hint",
+ "description": "Ten short descriptions of ninja from the Hidden Leaf and beyond. Can you tell who each one is?",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which kunoichi has a vocal inner self that bursts out whenever her emotions boil over?",
+   "options": [
+    "Ino",
+    "Tenten",
+    "Hinata",
+    "Sakura"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-001"
+   ]
+  },
+  {
+   "question": "Rock Lee trains under which sensei?",
+   "options": [
+    "Gai",
+    "Kakashi",
+    "Iruka",
+    "Zabuza"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-002"
+   ]
+  },
+  {
+   "question": "Which kunoichi harbors a quiet crush on Naruto?",
+   "options": [
+    "Ino",
+    "Tenten",
+    "Hinata",
+    "Sakura"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-004"
+   ]
+  },
+  {
+   "question": "Which Leaf ninja fights side by side with a canine partner?",
+   "options": [
+    "Shikamaru",
+    "Kiba",
+    "Neji",
+    "Kankuro"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-005"
+   ]
+  },
+  {
+   "question": "Which fighter traps opponents inside a dome of ice mirrors?",
+   "options": [
+    "Haku",
+    "Zabuza",
+    "Neji",
+    "Kankuro"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-006"
+   ]
+  },
+  {
+   "question": "Which swordsman wields an enormous blade and hides himself with a mist technique?",
+   "options": [
+    "Shikamaru",
+    "Kakashi",
+    "Zabuza",
+    "Iruka"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-007"
+   ]
+  },
+  {
+   "question": "Which Sand Village ninja carries a puppet strapped to his back?",
+   "options": [
+    "Neji",
+    "Kankuro",
+    "Gaara",
+    "Kakashi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-008"
+   ]
+  },
+  {
+   "question": "Which Leaf ninja uses the Shadow Possession Jutsu and tends to quit things early?",
+   "options": [
+    "Sasuke",
+    "Naruto",
+    "Tenten",
+    "Shikamaru"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-009"
+   ]
+  },
+  {
+   "question": "Which of these fighters relies purely on taijutsu?",
+   "options": [
+    "Rock Lee",
+    "Gaara",
+    "Naruto Uzumaki",
+    "Sasuke Uchiha"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-012"
+   ]
+  },
+  {
+   "question": "Who is regarded as Kakashi's lifelong rival?",
+   "options": [
+    "Asuma",
+    "Kurenai",
+    "Gai",
+    "Tsunade"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-046"
+   ]
+  }
+ ]
+}

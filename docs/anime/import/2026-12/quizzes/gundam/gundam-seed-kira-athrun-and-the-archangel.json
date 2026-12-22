@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "gundam",
+ "title": "Gundam Seed: Kira, Athrun and the Archangel",
+ "slug": "gundam-seed-kira-athrun-and-the-archangel",
+ "description": "Characters, factions and key events from Mobile Suit Gundam Seed and a little of Destiny, from Heliopolis to the Archangel's journey. It contains some spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which two Gundam Seed characters turn out to be twins?",
+   "options": [
+    "Kira and Athrun",
+    "Tolle and Nicol",
+    "Kira and Cagalli",
+    "Dearka and Miriallia"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-009"
+   ]
+  },
+  {
+   "question": "In Seed Destiny, what fuels Shinn's hatred of Kira?",
+   "options": [
+    "Kira caused the death of Stellar",
+    "Kira took Lunamaria away from him",
+    "Kira once hit him",
+    "Kira injured Rey"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-011"
+   ]
+  },
+  {
+   "question": "May 18 is the birthday of which characters?",
+   "options": [
+    "Athrun",
+    "Kira and Cagalli",
+    "Yzak",
+    "Dearka"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-013"
+   ]
+  },
+  {
+   "question": "Before Kira bursts in, Cagalli is about to be married to which man?",
+   "options": [
+    "Dearka",
+    "Athrun",
+    "Yuna Seiran",
+    "Nicol"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-014"
+   ]
+  },
+  {
+   "question": "Who is the lead hero of Gundam Seed?",
+   "options": [
+    "Lacus Clyne",
+    "Kira Yamato",
+    "Athrun Zala",
+    "Cagalli Yula Athha"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-017"
+   ]
+  },
+  {
+   "question": "Which of Kira's close friends is forced to fight against him?",
+   "options": [
+    "Athrun Zala",
+    "Flay Allster",
+    "Nicol Amalfi",
+    "Dearka Elsman"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-018"
+   ]
+  },
+  {
+   "question": "Which man holds the post of ZAFT chairman during the war?",
+   "options": [
+    "Rau Le Creuset",
+    "Siegel Clyne",
+    "Miguel Aiman",
+    "Patrick Zala"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-022"
+   ]
+  },
+  {
+   "question": "The nickname Desert Tiger belongs to which character?",
+   "options": [
+    "Mu La Flaga",
+    "Andrew Waltfeld",
+    "Miriallia Haww",
+    "Kira Yamato"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-023"
+   ]
+  },
+  {
+   "question": "Lacus is always accompanied by a round robot. What is it called?",
+   "options": [
+    "Birdee",
+    "Fluffy",
+    "Haro",
+    "Jasmine"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-024"
+   ]
+  },
+  {
+   "question": "At the beginning of the series, which girl does Kira have a crush on?",
+   "options": [
+    "Miriallia Haww",
+    "Lacus Clyne",
+    "Natarle Badgiruel",
+    "Flay Allster"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-025"
+   ]
+  },
+  {
+   "question": "Which Earth location was the Archangel heading for as its intended landing site?",
+   "options": [
+    "Panama",
+    "Gibraltar",
+    "Alaska",
+    "The Gulf of Carpentaria"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-031"
+   ]
+  },
+  {
+   "question": "Which neutral nation had control over Heliopolis?",
+   "options": [
+    "PLANT",
+    "The Atlantic Federation",
+    "The Orb Union",
+    "The Eurasian Federation"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-032"
+   ]
+  }
+ ]
+}

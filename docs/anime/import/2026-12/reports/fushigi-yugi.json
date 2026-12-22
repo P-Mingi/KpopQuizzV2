@@ -1,0 +1,27 @@
+{
+ "group_slug": "fushigi-yugi",
+ "source_count": 46,
+ "used": 41,
+ "dropped": [
+  {
+   "id": "fushigi-yugi-012",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-019",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-039",
+   "reason": "crude/sexual content"
+  },
+  {
+   "id": "fushigi-yugi-040",
+   "reason": "answer cannot be verified"
+  },
+  {
+   "id": "fushigi-yugi-014",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

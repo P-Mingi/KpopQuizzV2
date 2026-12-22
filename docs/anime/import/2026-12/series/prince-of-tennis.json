@@ -1,0 +1,46 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "prince-of-tennis",
+    "name": "The Prince of Tennis",
+    "site": "anime",
+    "display_color": "#15803D",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "The Prince of Tennis",
+    "title_native": "テニスの王子様",
+    "aliases": [
+      "Prince of Tennis",
+      "TeniPuri"
+    ],
+    "studios": [
+      {
+        "name": "Trans Arts"
+      }
+    ],
+    "director": "Takayuki Hamana",
+    "authors": [
+      {
+        "name": "Takeshi Konomi",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Jump",
+    "publisher": "Shueisha",
+    "anime_start_year": 2001,
+    "anime_end_year": 2005,
+    "manga_start_year": 1999,
+    "manga_end_year": 2008,
+    "status": "finished",
+    "episodes": 178,
+    "volumes": 42,
+    "chapters": 379,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_40",
+ "group_slug": "fullmetal-alchemist",
+ "title": "Fullmetal Alchemist Entry Exam for New Fans",
+ "slug": "fullmetal-alchemist-entry-exam-for-new-fans",
+ "description": "Ten starter questions about the Elric brothers, their goal and the basic rules of alchemy. A gentle warm-up for anyone just beginning the series.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which family name do the two brothers at the center of the story share?",
+   "options": [
+    "Rockbell",
+    "Mustang",
+    "Elric",
+    "Armstrong"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-093"
+   ]
+  },
+  {
+   "question": "Edward's younger brother, who lives inside a suit of armor, goes by what first name?",
+   "options": [
+    "Alphonse",
+    "Alfons",
+    "Alvin",
+    "Aldo"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-100"
+   ]
+  },
+  {
+   "question": "The brothers' childhood friend who builds and repairs automail carries which surname?",
+   "options": [
+    "Rockwell",
+    "Crossbell",
+    "Stonebell",
+    "Rockbell"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-101"
+   ]
+  },
+  {
+   "question": "Which hair color does Edward have?",
+   "options": [
+    "Black",
+    "Blonde",
+    "Brown",
+    "Red"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-094"
+   ]
+  },
+  {
+   "question": "Which thing reliably sends Edward into a rage?",
+   "options": [
+    "Being praised in public",
+    "Being teased about his small size",
+    "Being asked about his arm",
+    "Missing a meal"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-102"
+   ]
+  },
+  {
+   "question": "The Elric brothers travel the country hunting for which legendary object?",
+   "options": [
+    "The Gate of Truth",
+    "The Sage's Crown",
+    "The Flamel Cross",
+    "The Philosopher's Stone"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-095"
+   ]
+  },
+  {
+   "question": "How old is Edward when he earns his State Alchemist qualification?",
+   "options": [
+    "12",
+    "10",
+    "14",
+    "16"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-096"
+   ]
+  },
+  {
+   "question": "Which of these people holds the rank of State Alchemist?",
+   "options": [
+    "Winry Rockbell",
+    "Alphonse Elric",
+    "Roy Mustang",
+    "Pinako Rockbell"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-097"
+   ]
+  },
+  {
+   "question": "Which animation studio produced the Fullmetal Alchemist anime?",
+   "options": [
+    "Madhouse",
+    "Trigger",
+    "Wit Studio",
+    "Bones"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-104"
+   ]
+  },
+  {
+   "question": "Within the world of alchemists, which act counts as the ultimate taboo?",
+   "options": [
+    "Turning metal into gold",
+    "Human transmutation",
+    "Practicing without a license",
+    "Using alchemy for crime"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fullmetal-alchemist-103"
+   ]
+  }
+ ]
+}

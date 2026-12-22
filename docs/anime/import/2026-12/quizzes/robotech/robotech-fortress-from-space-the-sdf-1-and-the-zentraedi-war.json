@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_50",
+ "group_slug": "robotech",
+ "title": "Fortress From Space: The SDF-1 and the Zentraedi War",
+ "slug": "robotech-fortress-from-space-the-sdf-1-and-the-zentraedi-war",
+ "description": "The giant ship, its crash, its enemies and its weapons in the Macross part of Robotech, with spoilers for its ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The SDF-1 fell to Earth in which year?",
+   "options": [
+    "1998",
+    "1999",
+    "2000",
+    "2009"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-001"
+   ]
+  },
+  {
+   "question": "The alien ship came down on a small island. What is it called?",
+   "options": [
+    "Easter Island",
+    "Guam",
+    "Guadalcanal",
+    "Macross Island"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-002"
+   ]
+  },
+  {
+   "question": "Which alien people arrive and start a war with the Robotech Forces?",
+   "options": [
+    "The Zentraedi",
+    "The Invid",
+    "The Robotech Masters",
+    "The Sentinels"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-003"
+   ]
+  },
+  {
+   "question": "Who commands the whole enemy fleet?",
+   "options": [
+    "Exedore",
+    "Breetai",
+    "Dolza",
+    "Khyron"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-004"
+   ]
+  },
+  {
+   "question": "Which enemy officer has a metal plate covering half of his face?",
+   "options": [
+    "Azonia",
+    "Exedore",
+    "Breetai",
+    "Khyron"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-009"
+   ]
+  },
+  {
+   "question": "For what purpose does the SDF-1 have to transform?",
+   "options": [
+    "To fire its main cannon",
+    "To move around",
+    "To run the shield",
+    "To win a bet"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-006"
+   ]
+  },
+  {
+   "question": "Two supercarriers fold into the SDF-1's arms. Which pair?",
+   "options": [
+    "Hyeieb and Frentyra",
+    "Rick and Lisa",
+    "Exebe and Zorex",
+    "Daedalus and Prometheus"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-007"
+   ]
+  },
+  {
+   "question": "Who built the SDF-1 before it ever reached Earth?",
+   "options": [
+    "The Robotech Masters",
+    "Zor",
+    "The Robotech Elders",
+    "Dr. Emil Lang"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-010"
+   ]
+  },
+  {
+   "question": "What happens to the SDF-1 by the end of the series?",
+   "options": [
+    "It is destroyed",
+    "It flies home intact",
+    "It becomes a museum",
+    "It is sold to the Zentraedi"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "robotech-014"
+   ]
+  }
+ ]
+}

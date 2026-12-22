@@ -1,0 +1,104 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "attack-on-titan",
+ "title": "Wall Maria Facts: Premiere Years, Directors and Titan Shifters",
+ "slug": "attack-on-titan-wall-maria-facts-premiere-years-directors-and-titan-shifters",
+ "description": "Five questions on when Attack on Titan aired, who directed it and who hides inside two famous Titans. Contains spoilers for Season 2.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In which year did the Attack on Titan anime make its debut?",
+   "options": [
+    "2013",
+    "2012",
+    "2014",
+    "2015"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "attack-on-titan-001"
+   ]
+  },
+  {
+   "question": "The second season of Attack on Titan started airing in which year?",
+   "options": [
+    "2018",
+    "2019",
+    "2020",
+    "2017"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "attack-on-titan-005"
+   ]
+  },
+  {
+   "question": "Which director led the Attack on Titan anime and also made Highschool of the Dead?",
+   "options": [
+    "Masashi Koizuka",
+    "Yuichiro Hayashi",
+    "Tetsuro Araki",
+    "Hajime Isayama"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "attack-on-titan-004"
+   ]
+  },
+  {
+   "question": "Whose true identity is hiding inside the Colossal Titan?",
+   "options": [
+    "Eren Jaeger",
+    "Bertolt Hoover",
+    "Reiner Braun",
+    "Sasha Braus"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "attack-on-titan-002"
+   ]
+  },
+  {
+   "question": "Which soldier is secretly the Armored Titan?",
+   "options": [
+    "Reiner Braun",
+    "Armin Arlert",
+    "Eren Jaeger",
+    "Mikasa Ackerman"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "attack-on-titan-003"
+   ]
+  }
+ ]
+}

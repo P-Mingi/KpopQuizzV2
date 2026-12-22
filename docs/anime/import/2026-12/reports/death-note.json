@@ -1,0 +1,99 @@
+{
+ "group_slug": "death-note",
+ "source_count": 93,
+ "used": 70,
+ "dropped": [
+  {
+   "id": "death-note-016",
+   "reason": "quote-based, answer ambiguous"
+  },
+  {
+   "id": "death-note-028",
+   "reason": "duplicate of 001"
+  },
+  {
+   "id": "death-note-035",
+   "reason": "count of users is ambiguous"
+  },
+  {
+   "id": "death-note-041",
+   "reason": "duplicate of 039"
+  },
+  {
+   "id": "death-note-048",
+   "reason": "last words claim cannot be verified"
+  },
+  {
+   "id": "death-note-050",
+   "reason": "scene cannot be verified"
+  },
+  {
+   "id": "death-note-051",
+   "reason": "duplicate of 008"
+  },
+  {
+   "id": "death-note-052",
+   "reason": "duplicate of 040"
+  },
+  {
+   "id": "death-note-053",
+   "reason": "duplicate of 006"
+  },
+  {
+   "id": "death-note-056",
+   "reason": "vague and unverifiable"
+  },
+  {
+   "id": "death-note-059",
+   "reason": "duplicate of 087"
+  },
+  {
+   "id": "death-note-061",
+   "reason": "duplicate of 029"
+  },
+  {
+   "id": "death-note-064",
+   "reason": "duplicate of 036"
+  },
+  {
+   "id": "death-note-067",
+   "reason": "duplicate of 008"
+  },
+  {
+   "id": "death-note-070",
+   "reason": "duplicate of 088"
+  },
+  {
+   "id": "death-note-074",
+   "reason": "duplicate of 075"
+  },
+  {
+   "id": "death-note-077",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "death-note-078",
+   "reason": "unclear and unverifiable"
+  },
+  {
+   "id": "death-note-081",
+   "reason": "duplicate of 058"
+  },
+  {
+   "id": "death-note-082",
+   "reason": "duplicate of 088"
+  },
+  {
+   "id": "death-note-084",
+   "reason": "duplicate of 072"
+  },
+  {
+   "id": "death-note-086",
+   "reason": "duplicate of 006"
+  },
+  {
+   "id": "death-note-092",
+   "reason": "scene cannot be verified"
+  }
+ ]
+}

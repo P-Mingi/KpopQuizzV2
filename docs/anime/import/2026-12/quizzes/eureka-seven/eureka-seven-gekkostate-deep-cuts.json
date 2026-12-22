@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_53",
+ "group_slug": "eureka-seven",
+ "title": "Eureka Seven: Gekkostate Deep Cuts",
+ "slug": "eureka-seven-gekkostate-deep-cuts",
+ "description": "Hard questions on the Gekkostate crew, their LFOs, the theme songs and episode naming. Contains spoilers for late episodes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Nearly every episode title borrows from a song or an album. Which of these bands has no episode named after its work?",
+   "options": [
+    "Oasis",
+    "De La Soul",
+    "Muse",
+    "Beastie Boys"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-001"
+   ]
+  },
+  {
+   "question": "Holland is often seen with a book by Sir James George Frazer. What is its title?",
+   "options": [
+    "Garnered Sheaves",
+    "Totenism",
+    "The Library",
+    "The Golden Bough"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-002"
+   ]
+  },
+  {
+   "question": "Counting Eureka's kids, how many people are on the Gekkostate crew before Renton signs on?",
+   "options": [
+    "Seventeen",
+    "Six",
+    "Seven",
+    "Ten"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-003"
+   ]
+  },
+  {
+   "question": "Holland promises to take Mrs. Tiptory wherever she likes, and she picks the Vodarac homeland. Which city does the Gekko deliver her to?",
+   "options": [
+    "Bellforest",
+    "City of Broken Angels",
+    "Ciudades del Cielo",
+    "Ciudad de Vida"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-004"
+   ]
+  },
+  {
+   "question": "What is the way to lure Sky Fish toward you?",
+   "options": [
+    "Run a special Nirvash program",
+    "Make contact with a Coralian",
+    "Dangle Sky Worms on a special hook",
+    "Feel positive emotions near a compact drive"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-005"
+   ]
+  },
+  {
+   "question": "What is the very first task Renton is given as a Gekkostate member?",
+   "options": [
+    "Cleaning the janitor closet that will become his room",
+    "Helping Eureka test the Nirvash",
+    "Going on a secret mission that turns out to be a prank",
+    "Rescuing Holland from a military ambush"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-006"
+   ]
+  },
+  {
+   "question": "In the English version, what is the name of Dr. Bear's idea that too much intelligent life could make reality collapse?",
+   "options": [
+    "The Limit of Intelligence",
+    "The Limit of Life",
+    "The Limit of Questions",
+    "The Limit of Spatial Structure"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-007"
+   ]
+  },
+  {
+   "question": "From episode 27 onward the opening is a song whose title means To the Center of the Sun. Which band performs it?",
+   "options": [
+    "Flow",
+    "Bivattchee",
+    "Nirgilis",
+    "Home Made Kazoku"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-008"
+   ]
+  },
+  {
+   "question": "Which LFO does Mathieu pilot?",
+   "options": [
+    "Terminus type R707",
+    "Terminus type R808",
+    "Terminus type R606",
+    "The Nirvash"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-009"
+   ]
+  },
+  {
+   "question": "At the end of episode 50, the book Axel is reading gives Eureka a family name. Which one?",
+   "options": [
+    "Thurston",
+    "Lotus",
+    "Novac",
+    "Coralian"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "eureka-seven-010"
+   ]
+  }
+ ]
+}

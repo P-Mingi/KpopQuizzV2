@@ -1,0 +1,45 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "ranma",
+    "name": "Ranma ½",
+    "site": "anime",
+    "display_color": "#DC2626",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Ranma ½",
+    "title_native": "らんま1/2",
+    "aliases": [
+      "Ranma 1/2",
+      "Ranma Nibun no Ichi"
+    ],
+    "studios": [
+      {
+        "name": "Studio Deen"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Rumiko Takahashi",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Sunday",
+    "publisher": "Shogakukan",
+    "anime_start_year": 1989,
+    "anime_end_year": 1992,
+    "manga_start_year": 1987,
+    "manga_end_year": 1996,
+    "status": "finished",
+    "episodes": 161,
+    "volumes": 38,
+    "chapters": 407,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

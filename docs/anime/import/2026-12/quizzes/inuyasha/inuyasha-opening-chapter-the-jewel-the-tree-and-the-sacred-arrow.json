@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Opening Chapter: The Jewel, the Tree and the Sacred Arrow",
+ "slug": "inuyasha-opening-chapter-the-jewel-the-tree-and-the-sacred-arrow",
+ "description": "Ten starter questions about the well, the Shikon Jewel, the sealed hero and the first things every viewer learns about him.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Kagome tumbles through the old well into feudal Japan for the first time. What age is she at that moment?",
+   "options": [
+    "Seventeen",
+    "Fifteen",
+    "Thirteen",
+    "Eighteen"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-001"
+   ]
+  },
+  {
+   "question": "What is the Japanese name of the jewel at the center of the story?",
+   "options": [
+    "Shihan no Tema",
+    "Shikon na Tama",
+    "Shikan no Tima",
+    "Shikon no Tama"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-003"
+   ]
+  },
+  {
+   "question": "Translated into English, what does the name Shikon no Tama mean?",
+   "options": [
+    "Gem of Lost Souls",
+    "Jewel of Four Souls",
+    "Ruby of Innocent Blood",
+    "Diamond of Shattered Hearts"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-045"
+   ]
+  },
+  {
+   "question": "Which character is responsible for shattering the Shikon Jewel into many pieces?",
+   "options": [
+    "Kikyo",
+    "Sango",
+    "Kagome",
+    "Midoriko"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-022"
+   ]
+  },
+  {
+   "question": "Who originally created the Shikon Jewel?",
+   "options": [
+    "Priestess Midoriko",
+    "Kikyo",
+    "Kagome",
+    "Kaede"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-026"
+   ]
+  },
+  {
+   "question": "For how many years is Inuyasha stuck to a tree before Kagome comes along?",
+   "options": [
+    "Eight",
+    "Twenty",
+    "Fifty",
+    "One hundred"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-005"
+   ]
+  },
+  {
+   "question": "Which priestess pins Inuyasha to the tree with a sacred arrow?",
+   "options": [
+    "Kaede",
+    "Kagome",
+    "Midoriko",
+    "Kikyo"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-064"
+   ]
+  },
+  {
+   "question": "Before the story starts, a sacred arrow fixes one white-haired figure to a tree trunk. Who is he?",
+   "options": [
+    "Sesshomaru",
+    "Totosai",
+    "Inuyasha",
+    "Kaede"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-094"
+   ]
+  },
+  {
+   "question": "Which description fits Inuyasha's nature as a half-human, half-dog being?",
+   "options": [
+    "A dog youkai",
+    "A cat hanyou",
+    "A cat youkai",
+    "A dog hanyou"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-031"
+   ]
+  },
+  {
+   "question": "On which night does Inuyasha lose his demon powers and become fully human?",
+   "options": [
+    "The night of a new moon",
+    "Whenever the moon is full",
+    "During a solar eclipse",
+    "He never does"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-042"
+   ]
+  }
+ ]
+}

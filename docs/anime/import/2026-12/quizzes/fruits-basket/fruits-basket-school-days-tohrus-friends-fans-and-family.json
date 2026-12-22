@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket School Days: Tohru's Friends, Fans and Family",
+ "slug": "fruits-basket-school-days-tohrus-friends-fans-and-family",
+ "description": "Questions on Tohru's life at school, her friends, her late mother and the fan club that surrounds Yuki. May include spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How old is Tohru Honda when the story opens?",
+   "options": [
+    "14",
+    "15",
+    "16",
+    "17"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-021"
+   ]
+  },
+  {
+   "question": "Which two classmates are Tohru's closest friends?",
+   "options": [
+    "Arisa Uotani and Saki Hanajima",
+    "Saki Hanajima and Kyo Sohma",
+    "Kyo Sohma and Yuki Sohma",
+    "Arisa Uotani and Yuki Sohma"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-025"
+   ]
+  },
+  {
+   "question": "What caused the death of Tohru's mother, Kyoko Honda?",
+   "options": [
+    "A long illness",
+    "A house fire",
+    "A fall while hiking",
+    "A traffic accident"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-028"
+   ]
+  },
+  {
+   "question": "What fearsome title did Kyoko Honda hold in her younger days?",
+   "options": [
+    "The Black Widow",
+    "The Red Butterfly",
+    "The Shadow of the Light",
+    "Death Hailer"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-098"
+   ]
+  },
+  {
+   "question": "Which person on this list belongs to Tohru's own family?",
+   "options": [
+    "Kagura",
+    "Kyoko",
+    "Kyo",
+    "Hana"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-019"
+   ]
+  },
+  {
+   "question": "What position does Makoto Takei hold at Tohru's school?",
+   "options": [
+    "President of the Prince Yuki fan club",
+    "Homeroom teacher of Tohru, Yuki and Kyo",
+    "Member of the gang Uo once belonged to",
+    "Student Council President"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-047"
+   ]
+  },
+  {
+   "question": "Which boy always wears his school tie the proper way?",
+   "options": [
+    "Yuki",
+    "Kyo",
+    "Haru",
+    "Momiji"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-050"
+   ]
+  },
+  {
+   "question": "Which member of the Prince Yuki fan club was so rattled by Hana that she kept hearing voices?",
+   "options": [
+    "Motoko Minagawa",
+    "Rika Aida",
+    "Minami Kinoshita",
+    "Makoto Takei"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-030"
+   ]
+  },
+  {
+   "question": "Admiring girls at school give Yuki which royal-sounding title?",
+   "options": [
+    "Almighty Sohma-kun",
+    "Pretty Boy Yuki",
+    "Y-chan",
+    "Prince Yuki"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-094"
+   ]
+  },
+  {
+   "question": "Which of Tohru's friends has a hard time getting along with Kyo?",
+   "options": [
+    "Saki Hanajima",
+    "Arisa Uotani",
+    "Motoko Minagawa",
+    "Kyoko Honda"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-093"
+   ]
+  },
+  {
+   "question": "What lay behind Tohru's illness in one mid-season episode?",
+   "options": [
+    "Eating too many leeks",
+    "Forgetting her homework",
+    "Stress over failing an exam",
+    "A cold caught in the rain"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-090"
+   ]
+  },
+  {
+   "question": "Which Sohma keeps turning up at Tohru's workplace?",
+   "options": [
+    "Momiji",
+    "Haru",
+    "Akito",
+    "Yuki"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-101"
+   ]
+  }
+ ]
+}

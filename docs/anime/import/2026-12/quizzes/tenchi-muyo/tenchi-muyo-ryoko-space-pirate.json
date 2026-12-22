@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: Ryoko, Space Pirate",
+ "slug": "tenchi-muyo-ryoko-space-pirate",
+ "description": "Ryoko's history, voices and looks, plus her manga double and a few odd episode details.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What drives Ryoko to land on Earth in the Universe series?",
+   "options": [
+    "A mission to assassinate someone",
+    "A crystal prison that dropped to Earth",
+    "A pursuit that ended in a crash",
+    "Her wish to meet Tenchi"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-048"
+   ]
+  },
+  {
+   "question": "On the school roof in the OVA, Ryoko hurls what at Tenchi?",
+   "options": [
+    "Bells",
+    "Knives",
+    "Balls",
+    "Chairs"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-049"
+   ]
+  },
+  {
+   "question": "Who provides Ryoko's English voice?",
+   "options": [
+    "K.T. Vogt",
+    "Petra Burchard",
+    "Jennifer Darling",
+    "Sherry Lynn"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-050"
+   ]
+  },
+  {
+   "question": "Ryoko's birthday falls on which date?",
+   "options": [
+    "June 28",
+    "September 21",
+    "August 23",
+    "April 15"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-051"
+   ]
+  },
+  {
+   "question": "Ryoko's hair is best described as which color?",
+   "options": [
+    "Blue",
+    "Green",
+    "Purple",
+    "Cyan"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-053"
+   ]
+  },
+  {
+   "question": "Which actress voices Ryoko in the original Japanese?",
+   "options": [
+    "Mayo Suzukaze",
+    "Yumi Takada",
+    "Ai Orikasa",
+    "Chisa Yokoyama"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-054"
+   ]
+  },
+  {
+   "question": "Who is tracking Ryoko down in the Universe series?",
+   "options": [
+    "Kagato",
+    "Naja",
+    "Nagi",
+    "Azuza"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-055"
+   ]
+  },
+  {
+   "question": "In the manga, which character looks just like Ryoko?",
+   "options": [
+    "Minagi",
+    "Zero",
+    "Sakuya",
+    "Yugi"
+   ],
+   "correct": 0,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-056"
+   ]
+  },
+  {
+   "question": "After a long hug, Misaki does what to Ryoko?",
+   "options": [
+    "Slams her against a wall",
+    "Simply lets her go",
+    "Compliments her looks",
+    "Tosses her into a lake"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-057"
+   ]
+  },
+  {
+   "question": "What name does Sasami want to give the egg that Ryoko was carrying?",
+   "options": [
+    "Tencho",
+    "Tenko",
+    "Ryo-ohki",
+    "Kat"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-106"
+   ]
+  }
+ ]
+}

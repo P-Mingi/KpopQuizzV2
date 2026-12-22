@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_39",
+ "group_slug": "martian-successor-nadesico",
+ "title": "Meet the Crew of the Mobile Battleship Nadesico",
+ "slug": "martian-successor-nadesico-meet-the-crew",
+ "description": "Match the personalities, skills and history of the Nadesico crew to their names, with spoilers about an early death.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The last survivor of the Utopia colony on Mars dreams of being a cook but ends up piloting. Who is he?",
+   "options": [
+    "Akatsuki Nagare",
+    "Akito Tenkawa",
+    "Gai Daigoji",
+    "Ranma Saotome"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-002"
+   ]
+  },
+  {
+   "question": "Which cheerful, blue-haired captain keeps letting her crush interfere with running the ship?",
+   "options": [
+    "Lina Inverse",
+    "Megumi Reinard",
+    "Ruri Hoshino",
+    "Yurika Misumaru"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-003"
+   ]
+  },
+  {
+   "question": "A young girl was engineered to be a perfect thinker and serves as navigator, linking straight into the computer. She often calls others fools. Who is she?",
+   "options": [
+    "Ruri Hoshino",
+    "Megumi Hayashibara",
+    "Nabiki Tendo",
+    "Ryoko Subaru"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-004"
+   ]
+  },
+  {
+   "question": "This robot-and-anime fanatic is the ship's ace pilot but is killed off within the first few episodes. Who?",
+   "options": [
+    "Akito Tenkawa",
+    "Gourry Gabriev",
+    "Gai Daigoji",
+    "Shogo Amakusa"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-005"
+   ]
+  },
+  {
+   "question": "Who works as communications officer, used to voice a kids' anime character, and takes war and death hard?",
+   "options": [
+    "Rei Ayanami",
+    "Asuka Langley Soryu",
+    "Megumi Reinard",
+    "Relena Dorlun"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-007"
+   ]
+  },
+  {
+   "question": "What is the link between Akito and Yurika from their time on Mars?",
+   "options": [
+    "He remembers a picture of the two as kids",
+    "He heard her introduce herself",
+    "He saw her face to face",
+    "He met her father"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-011"
+   ]
+  },
+  {
+   "question": "What does Ruri usually say, as a famous catchphrase, in Japanese?",
+   "options": [
+    "Wai, sugoi",
+    "Na, desu",
+    "Nani",
+    "Baka"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-016"
+   ]
+  },
+  {
+   "question": "Which show is Gai's absolute favourite?",
+   "options": [
+    "Mega Tokyo",
+    "Gekiganger 3",
+    "Gekiganger 5",
+    "Some other mecha show"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-018"
+   ]
+  },
+  {
+   "question": "By what means does Akito travel from Mars to Earth?",
+   "options": [
+    "A Boson Jump using a C.C.",
+    "A Chulip",
+    "The Chulip Crystal",
+    "An Aestivalis"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "martian-successor-nadesico-022"
+   ]
+  }
+ ]
+}

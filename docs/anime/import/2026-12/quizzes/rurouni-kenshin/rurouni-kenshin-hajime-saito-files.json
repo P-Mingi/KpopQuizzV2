@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Hajime Saito Files",
+ "slug": "rurouni-kenshin-hajime-saito-files",
+ "description": "Everything about the Shinsengumi captain turned policeman: his rank, his alias, his habits, his lunging technique and his Kyoto orders.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A swordsman who led the Shinsengumi's third unit and later joined the police is which character?",
+   "options": [
+    "Sanosuke Sagara",
+    "Hajime Saito",
+    "Makoto Shishio",
+    "Kenshin Himura"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-022"
+   ]
+  },
+  {
+   "question": "Which of these characters borrows both name and background from a real figure of history?",
+   "options": [
+    "Kenshin Himura",
+    "Makoto Shishio",
+    "Hajime Saito",
+    "Sanosuke Sagara"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-030"
+   ]
+  },
+  {
+   "question": "How is Saito's signature move Gatotsu carried out?",
+   "options": [
+    "A swift draw of the blade",
+    "A double fist blow",
+    "A slash that sprouts flames",
+    "A forward thrust with the sword held in his left hand"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-047"
+   ]
+  },
+  {
+   "question": "Saito's fighting art is centered on which technique?",
+   "options": [
+    "Gatotsu",
+    "Ama Kakeru Ryu no Hirameki",
+    "Futae no Kiwami",
+    "Ryu Tsui Sen"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-049"
+   ]
+  },
+  {
+   "question": "Once the Shinsengumi were treated as villains, what alias did Saito take?",
+   "options": [
+    "Sanosuke Zagara",
+    "Goro Fujita",
+    "Hiroshi Kurogasa",
+    "Soujiro Seta"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-050"
+   ]
+  },
+  {
+   "question": "Which habit is Saito known for?",
+   "options": [
+    "Biting his nails",
+    "Twirling his hair",
+    "Heavy drinking",
+    "Smoking"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-053"
+   ]
+  },
+  {
+   "question": "In what disguise does Saito first turn up in the anime?",
+   "options": [
+    "A traveling medicine seller",
+    "A police officer",
+    "A volunteer helper",
+    "A painter"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-057"
+   ]
+  },
+  {
+   "question": "Saito joins forces with his old rival Kenshin to stop which threat?",
+   "options": [
+    "Kanryu Takeda",
+    "Jin-e Udo",
+    "Makoto Shishio",
+    "Raijuta Isurugi"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-052"
+   ]
+  },
+  {
+   "question": "In the Kyoto storyline, what mission was Saito sent on?",
+   "options": [
+    "To eliminate Shishio",
+    "To watch over Kenshin",
+    "To spy on Shishio",
+    "To cut down Kenshin"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-056"
+   ]
+  }
+ ]
+}

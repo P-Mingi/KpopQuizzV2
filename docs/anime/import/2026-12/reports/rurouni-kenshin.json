@@ -1,0 +1,63 @@
+{
+ "group_slug": "rurouni-kenshin",
+ "source_count": 95,
+ "used": 81,
+ "dropped": [
+  {
+   "id": "rurouni-kenshin-010",
+   "reason": "duplicate of 024"
+  },
+  {
+   "id": "rurouni-kenshin-031",
+   "reason": "answer uncertain (Yahiko's weapon changes over the story)"
+  },
+  {
+   "id": "rurouni-kenshin-036",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "rurouni-kenshin-037",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "rurouni-kenshin-039",
+   "reason": "duplicate of 009"
+  },
+  {
+   "id": "rurouni-kenshin-051",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "rurouni-kenshin-058",
+   "reason": "duplicate of 009"
+  },
+  {
+   "id": "rurouni-kenshin-067",
+   "reason": "statement is inaccurate"
+  },
+  {
+   "id": "rurouni-kenshin-079",
+   "reason": "depends on a missing earlier question"
+  },
+  {
+   "id": "rurouni-kenshin-081",
+   "reason": "song lyric fill-in"
+  },
+  {
+   "id": "rurouni-kenshin-082",
+   "reason": "answer cannot be confirmed"
+  },
+  {
+   "id": "rurouni-kenshin-083",
+   "reason": "song lyric fill-in"
+  },
+  {
+   "id": "rurouni-kenshin-093",
+   "reason": "duplicate of 084"
+  },
+  {
+   "id": "rurouni-kenshin-094",
+   "reason": "vague, cannot be verified"
+  }
+ ]
+}

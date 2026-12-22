@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "cowboy-bebop",
+ "title": "Cowboy Bebop: Spike, Jet and Their Pasts",
+ "slug": "cowboy-bebop-spike-jet-and-their-pasts",
+ "description": "From Spike's fighting style and weapon to Jet's police history, how well do you know the two founders? Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which model of handgun does Spike carry?",
+   "options": [
+    "Desert Eagle",
+    "Colt Python",
+    "Jericho",
+    "Beretta 92F"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "cowboy-bebop-021"
+   ]
+  },
+  {
+   "question": "Spike's fighting style, Jeet Kune Do, was shaped by which martial arts film legend?",
+   "options": [
+    "Jackie Chan",
+    "Bruce Lee",
+    "Jean-Claude Van Damme",
+    "Gordon Liu"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "cowboy-bebop-022"
+   ]
+  },
+  {
+   "question": "Spike's martial arts hero said fighting should be like which natural element?",
+   "options": [
+    "Water",
+    "Earth",
+    "Air",
+    "Fire"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "cowboy-bebop-023"
+   ]
+  },
+  {
+   "question": "Which of Spike's body parts is artificial?",
+   "options": [
+    "His finger",
+    "His arm",
+    "His leg",
+    "His eye"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-045"
+   ]
+  },
+  {
+   "question": "Spike once belonged to which crime syndicate?",
+   "options": [
+    "The White Tiger",
+    "The Red Phoenix",
+    "The Red Dragon",
+    "The White Lion"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-031"
+   ]
+  },
+  {
+   "question": "Whom does Spike look for every now and then?",
+   "options": [
+    "Vicious",
+    "Julia",
+    "Jet",
+    "Faye"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-005"
+   ]
+  },
+  {
+   "question": "Which character is shown mostly in flashbacks throughout the series?",
+   "options": [
+    "Julia",
+    "Judy",
+    "Vicious",
+    "Pembroke"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-018"
+   ]
+  },
+  {
+   "question": "Before she became involved with Spike, Julia was the girlfriend of whom?",
+   "options": [
+    "Roco",
+    "Jet",
+    "Mao Yenrai",
+    "Vicious"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-044"
+   ]
+  },
+  {
+   "question": "Jet's police career with the ISSP took place on which moon?",
+   "options": [
+    "Europa",
+    "Io",
+    "Ganymede",
+    "Callisto"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-030"
+   ]
+  },
+  {
+   "question": "What nickname did Jet carry in the ISSP?",
+   "options": [
+    "The Black Cat",
+    "The Black Dog",
+    "The Black Death",
+    "The Black Nemesis"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-032"
+   ]
+  },
+  {
+   "question": "Which name belongs to the last woman Jet was seriously involved with?",
+   "options": [
+    "Alisa",
+    "Lisa",
+    "Elisa",
+    "Liza"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-033"
+   ]
+  },
+  {
+   "question": "Which world did Jet Black come from?",
+   "options": [
+    "Mars",
+    "Earth",
+    "Jupiter",
+    "Ganymede"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-039"
+   ]
+  }
+ ]
+}

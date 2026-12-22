@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "ouran-high-school-host-club",
+ "title": "Ouran High School Host Club: Kasanoda and the Hide-and-Seek Episode",
+ "slug": "ouran-high-school-host-club-kasanoda-and-hide-and-seek",
+ "description": "Details from the episodes where the feared Ritsu Kasanoda visits the club, plus a few follow-up scenes.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The episode right before Tamaki's Unwitting Depression is its direct predecessor. Which one is that?",
+   "options": [
+    "Covering the Famous Host Club",
+    "Mori-senpai Has an Apprentice Candidate",
+    "Until the Day It Becomes a Pumpkin",
+    "Honey's Three Bitter Days"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-041"
+   ]
+  },
+  {
+   "question": "Ritsu Kasanoda is called by many nicknames in that episode. Which of these is NOT one of them?",
+   "options": [
+    "Casanova",
+    "Young Lord",
+    "Godfather",
+    "Bossanova"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-042"
+   ]
+  },
+  {
+   "question": "Renge urges a friend to skip a lesson so she can watch Haruhi with Kasanoda. What kind of lesson is it?",
+   "options": [
+    "Piano",
+    "Harp",
+    "Math",
+    "Violin"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-043"
+   ]
+  },
+  {
+   "question": "When Tamaki is completely stunned, what color does he turn?",
+   "options": [
+    "Purple",
+    "Green",
+    "White",
+    "Blue"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-044"
+   ]
+  },
+  {
+   "question": "The twins dislike seeing Haruhi and Kasanoda together but hold back. What stops them?",
+   "options": [
+    "They are scared of Kasanoda",
+    "Kyoya has ordered them to stay out",
+    "They are too busy arguing over who gets to interrupt",
+    "Haruhi would not forgive them after the Karuizawa trip"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-045"
+   ]
+  },
+  {
+   "question": "Kasanoda gracefully accepts that friendship is all he and Haruhi will share. Which hosts hurry to his side afterward?",
+   "options": [
+    "Tamaki and the twins",
+    "Tamaki and Honey",
+    "Honey and the twins",
+    "Honey and Mori"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-047"
+   ]
+  },
+  {
+   "question": "Tamaki's shock sets off several mental pictures. Which one flashes first?",
+   "options": [
+    "A volcano erupting",
+    "Tamaki drifting in space",
+    "The sun blowing up",
+    "A dinosaur roaring"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-049"
+   ]
+  },
+  {
+   "question": "At the end of the episode Honey and Mori play hide-and-seek. Where do they hide?",
+   "options": [
+    "Behind a tree",
+    "Up in a tree",
+    "Inside a gazebo",
+    "Somewhere in the school"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-050"
+   ]
+  },
+  {
+   "question": "Which character is hoping to become Mori's apprentice in this storyline?",
+   "options": [
+    "Ritsu Kasanoda",
+    "Misuzu Sonoda",
+    "Shiro Takaoji",
+    "Kazukiyo Soga"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ouran-high-school-host-club-058"
+   ]
+  }
+ ]
+}

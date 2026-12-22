@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_44",
+ "group_slug": "inuyasha",
+ "title": "Inuyasha Words, Songs and Screen Facts",
+ "slug": "inuyasha-words-songs-and-screen-facts",
+ "description": "Ten questions on Japanese terms, theme songs, the English voice cast, the episode count and a few details of Inuyasha's gear and family.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How is the Wind Tunnel named in the original Japanese?",
+   "options": [
+    "Kaze no Kizu",
+    "Hiraikotsu",
+    "Kazaana",
+    "Fuujin no Mai"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-027"
+   ]
+  },
+  {
+   "question": "Which Japanese word is the original behind the command that makes Inuyasha eat dirt?",
+   "options": [
+    "Osuwari",
+    "Osuwagi",
+    "Oswei",
+    "Oswari"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-028"
+   ]
+  },
+  {
+   "question": "In Japanese, what does the word taijiya mean?",
+   "options": [
+    "Monk",
+    "Priestess",
+    "Dog demon",
+    "Slayer"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-029"
+   ]
+  },
+  {
+   "question": "Which word, spoken by Kagome, sends Inuyasha crashing into the ground?",
+   "options": [
+    "Heel",
+    "Sit",
+    "Stand",
+    "Down"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-039"
+   ]
+  },
+  {
+   "question": "Which group performs the first opening song, Change the World?",
+   "options": [
+    "BoA",
+    "Hitomi",
+    "Do As Infinity",
+    "V6"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "inuyasha-043"
+   ]
+  },
+  {
+   "question": "The song title Fukai Mori translates to what in English?",
+   "options": [
+    "Deep Ocean",
+    "Blue Sky",
+    "Deep Forest",
+    "Green Field"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "inuyasha-044"
+   ]
+  },
+  {
+   "question": "Who gives Inuyasha his voice in the English dub?",
+   "options": [
+    "Paul Dobson",
+    "Richard Cox",
+    "Donald Brown",
+    "David Kaye"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "inuyasha-074"
+   ]
+  },
+  {
+   "question": "How many episodes did the original Inuyasha TV series run for?",
+   "options": [
+    "298",
+    "356",
+    "178",
+    "167"
+   ],
+   "correct": 3,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "inuyasha-083"
+   ]
+  },
+  {
+   "question": "Inuyasha's red outfit is woven from what material?",
+   "options": [
+    "Cotton",
+    "Wolf hair",
+    "Fur of the Fire Rat",
+    "Sacred silk"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-011"
+   ]
+  },
+  {
+   "question": "Where is the tomb of Inuyasha and Sesshomaru's father hidden?",
+   "options": [
+    "In a cave",
+    "In Inuyasha's eye",
+    "In Sesshomaru's eye",
+    "Inside the jewel"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "inuyasha-009"
+   ]
+  }
+ ]
+}

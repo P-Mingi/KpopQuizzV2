@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_31",
+ "group_slug": "zoids",
+ "title": "Zoids Weak Points of the Battlefield Giants",
+ "slug": "zoids-weak-points-of-the-battlefield-giants",
+ "description": "Every Zoid has a flaw. Show how well you know the vulnerabilities, habits and best terrain of the machines from the Zoids franchise.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A Severe Tiger gives away its next strike by shifting its weight. Which foot makes a small motion first?",
+   "options": [
+    "Left front",
+    "Right front",
+    "Right rear",
+    "Left rear"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-026"
+   ]
+  },
+  {
+   "question": "Against a Death Saurer, which side should you target for the best chance?",
+   "options": [
+    "The flank",
+    "The top",
+    "The rear",
+    "The front"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-027"
+   ]
+  },
+  {
+   "question": "Which drawback comes with flying a Diloforce?",
+   "options": [
+    "It carries no weapons",
+    "It can only shoot at a distance",
+    "It moves very slowly",
+    "Its cockpit is exposed"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-028"
+   ]
+  },
+  {
+   "question": "Where is the Salamander at its weakest?",
+   "options": [
+    "Its neck, which sticks out as a target",
+    "Its wings, which are easy to damage",
+    "Its armament, which is only blades",
+    "Its range, which is too short for long trips"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-029"
+   ]
+  },
+  {
+   "question": "On what kind of ground does a Goriate perform best?",
+   "options": [
+    "Mountains",
+    "Open flat land",
+    "Water",
+    "Forest"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-030"
+   ]
+  },
+  {
+   "question": "What mishap is a Garius most prone to?",
+   "options": [
+    "Exploding",
+    "Freezing up",
+    "Losing control",
+    "Tipping over"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-032"
+   ]
+  },
+  {
+   "question": "Which body part is the weak spot of a Furolesios?",
+   "options": [
+    "The wings",
+    "The torso",
+    "The legs",
+    "The neck"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-033"
+   ]
+  },
+  {
+   "question": "What is the biggest trouble with a Mammoth?",
+   "options": [
+    "It is slow",
+    "It only fights up close",
+    "It runs hot too fast",
+    "Its systems tend to freeze"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-034"
+   ]
+  },
+  {
+   "question": "A Geruder leans on speed to finish its missions. What explains this?",
+   "options": [
+    "It only has close range attacks",
+    "It has little armor",
+    "It is short on weapons",
+    "Its main weapon is a battering ram"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-035"
+   ]
+  },
+  {
+   "question": "Before a Black Rhimos can use its horn drill, what action is required?",
+   "options": [
+    "Stopping its opponent",
+    "Standing still",
+    "Turning its main cannon off",
+    "Dropping its head"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-036"
+   ]
+  },
+  {
+   "question": "A Grappler is easiest to beat in which situation?",
+   "options": [
+    "When it is fighting at night",
+    "When it is part of a big group",
+    "When it is out in daylight",
+    "When it is on its own"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "zoids-037"
+   ]
+  }
+ ]
+}

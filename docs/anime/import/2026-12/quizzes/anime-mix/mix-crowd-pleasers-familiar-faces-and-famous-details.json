@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_51",
+ "group_slug": "anime-mix",
+ "title": "Crowd Pleasers: Familiar Faces and Famous Details",
+ "slug": "mix-crowd-pleasers-familiar-faces-and-famous-details",
+ "description": "Ten medium questions on well-known anime: music styles, famous duos, sports and characters fans keep talking about.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which anime is best known for a soundtrack packed with Eurobeat?",
+   "options": [
+    "Cowboy Bebop",
+    "Initial D",
+    "Wangan Midnight",
+    "Kino's Journey"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-007"
+   ]
+  },
+  {
+   "question": "Which anime stars the duo Kirito and Asuna?",
+   "options": [
+    "Sword Art Online",
+    "Death Note",
+    "Fairy Tail",
+    "One Piece"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-032"
+   ]
+  },
+  {
+   "question": "Under what shared name do the siblings Sora and Shiro play games in No Game No Life?",
+   "options": [
+    "Disboard",
+    "Immanity",
+    "Warbeasts",
+    "Blank"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-042"
+   ]
+  },
+  {
+   "question": "What is the name of the phone-based diary kept by Yuno Gasai in Future Diary?",
+   "options": [
+    "Justice Diary",
+    "Murder Diary",
+    "Yukiteru Diary",
+    "Escape Diary"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-043"
+   ]
+  },
+  {
+   "question": "Which sport is at the heart of the anime Eyeshield 21?",
+   "options": [
+    "Baseball",
+    "American football",
+    "Soccer",
+    "Basketball"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-073"
+   ]
+  },
+  {
+   "question": "Which Touhou character is famous for controlling dolls?",
+   "options": [
+    "Alice Margatroid",
+    "Marisa Kirisame",
+    "Flandre Scarlet",
+    "Clownpiece"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-089"
+   ]
+  },
+  {
+   "question": "What color is Rock's necktie in Black Lagoon?",
+   "options": [
+    "Black",
+    "Dark brown",
+    "Crimson",
+    "Teal"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-092"
+   ]
+  },
+  {
+   "question": "Which nickname follows Ikki Kurogane around at the start of Chivalry of a Failed Knight?",
+   "options": [
+    "Blazer",
+    "Princess",
+    "Worst One",
+    "Another One"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-095"
+   ]
+  },
+  {
+   "question": "By which hero name is Izuku Midoriya known in My Hero Academia?",
+   "options": [
+    "Saitama",
+    "Deku",
+    "Ground Zero",
+    "All Might"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-096"
+   ]
+  },
+  {
+   "question": "What name does Momonga order his servants to use for him in Overlord?",
+   "options": [
+    "Ainz Ooal Gown",
+    "Kugane Maruyama",
+    "Master",
+    "Yggdrasil"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-098"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "site": "anime",
+ "account": "oq_creator_38",
+ "group_slug": "sailor-moon",
+ "title": "Sailor Moon: Right or Wrong Statements",
+ "slug": "sailor-moon-right-or-wrong-statements",
+ "description": "Eight statements about Sailor Moon episodes and characters. Decide which are true and which are false. Contains spoilers for later arcs.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Lita wears a different school uniform from Serena because she is a year older.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-013"
+   ]
+  },
+  {
+   "question": "Sailor Mercury wears earrings.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-036"
+   ]
+  },
+  {
+   "question": "The other Sailor Scouts rarely seek out Sailor Mercury when they need advice.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-038"
+   ]
+  },
+  {
+   "question": "Sailor Moon manages to defeat Queen Beryl's powered-up form.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-061"
+   ]
+  },
+  {
+   "question": "Sailor Mercury has two special tools that none of the other Scouts own.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-072"
+   ]
+  },
+  {
+   "question": "Serena and Darien never learn that Rini is their own child.",
+   "correct": false,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "sailor-moon-096"
+   ]
+  },
+  {
+   "question": "Dr. Tomoe is upset when Chibiusa invites Hotaru to a picnic.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-101"
+   ]
+  },
+  {
+   "question": "Haruka does not want Chibiusa to be friends with Hotaru.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "sailor-moon-106"
+   ]
+  }
+ ]
+}

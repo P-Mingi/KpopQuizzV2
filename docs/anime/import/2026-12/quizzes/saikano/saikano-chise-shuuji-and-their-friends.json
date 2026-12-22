@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_56",
+ "group_slug": "saikano",
+ "title": "Chise, Shuuji and Their Friends in Saikano",
+ "slug": "saikano-chise-shuuji-and-their-friends",
+ "description": "Questions about the young couple and the people around them in Saikano, including spoilers about deaths and the ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "What reason does Chise give for ending things with Shuuji?",
+   "options": [
+    "She was unfaithful to him",
+    "She does not want to depend on anyone",
+    "He was unfaithful to her",
+    "She is tired of hurting him"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-004"
+   ]
+  },
+  {
+   "question": "Which friend loses their life in the earthquake that strikes the hometown of Chise and Shuuji?",
+   "options": [
+    "Akemi",
+    "Yukari",
+    "Atsushi",
+    "Tetsu"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-007"
+   ]
+  },
+  {
+   "question": "Who is the first of the friend group to die as the series goes on?",
+   "options": [
+    "Fuyumi",
+    "Atsushi",
+    "Yukari",
+    "Take"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-008"
+   ]
+  },
+  {
+   "question": "A fighter jet goes down and crashes on a mountain near the hometown. When Yukari finds its pilot, which nationality is he?",
+   "options": [
+    "French",
+    "American",
+    "Chinese",
+    "Japanese"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-009"
+   ]
+  },
+  {
+   "question": "After the couple relocates, which job does Chise pick up?",
+   "options": [
+    "Cook",
+    "Waitress",
+    "Nurse",
+    "She stays unemployed"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-012"
+   ]
+  },
+  {
+   "question": "And what work does Shuuji take on in the new town?",
+   "options": [
+    "Mechanic",
+    "Shop clerk",
+    "Cook",
+    "Fisherman"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-013"
+   ]
+  },
+  {
+   "question": "What name do Chise and Shuuji give the diary they hand back and forth?",
+   "options": [
+    "Animal Club",
+    "Pawprint Club",
+    "Kitty Club",
+    "Puppy Club"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-014"
+   ]
+  },
+  {
+   "question": "Which character is still alive when the series comes to a close?",
+   "options": [
+    "Tetsu",
+    "Chise",
+    "Shuuji",
+    "Kawahara"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-015"
+   ]
+  },
+  {
+   "question": "Atsushi goes to war for what reason?",
+   "options": [
+    "To protect Akemi",
+    "He had no other place to go",
+    "He was jealous of Shuuji",
+    "He wanted to serve his country"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-022"
+   ]
+  },
+  {
+   "question": "Where was Akemi's father at the moment she died?",
+   "options": [
+    "Already dead",
+    "Away searching for help",
+    "Next to her",
+    "Out of town"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "saikano-024"
+   ]
+  }
+ ]
+}

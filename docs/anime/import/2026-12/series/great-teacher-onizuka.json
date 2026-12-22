@@ -1,0 +1,44 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "great-teacher-onizuka",
+    "name": "Great Teacher Onizuka",
+    "site": "anime",
+    "display_color": "#A16207",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Great Teacher Onizuka",
+    "title_native": "グレート・ティーチャー・オニヅカ",
+    "aliases": [
+      "GTO"
+    ],
+    "studios": [
+      {
+        "name": "Studio Pierrot"
+      }
+    ],
+    "director": "Noriyuki Abe",
+    "authors": [
+      {
+        "name": "Tooru Fujisawa",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "Weekly Shōnen Magazine",
+    "publisher": "Kodansha",
+    "anime_start_year": 1999,
+    "anime_end_year": 2000,
+    "manga_start_year": 1997,
+    "manga_end_year": 2002,
+    "status": "finished",
+    "episodes": 43,
+    "volumes": 25,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

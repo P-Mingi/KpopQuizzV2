@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "beyblade",
+ "title": "Beyblade: Rivals, Allies and Family Ties",
+ "slug": "beyblade-rivals-allies-and-family-ties",
+ "description": "Everyone around the Bladebreakers: opposing teams, relatives, the manager, and one betrayal. Contains spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which member of the White Tigers is the youngest?",
+   "options": [
+    "Gary",
+    "Lee",
+    "Kevin",
+    "Mariah"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-018"
+   ]
+  },
+  {
+   "question": "At the practice camp set up by Mr. Dickenson, the team meets a young boy. Who is he?",
+   "options": [
+    "Gulliver",
+    "Antonio",
+    "Freddy",
+    "Oliver"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-019"
+   ]
+  },
+  {
+   "question": "What is the name of Max's mother?",
+   "options": [
+    "Judy",
+    "Susan",
+    "Emily",
+    "Marie"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-020"
+   ]
+  },
+  {
+   "question": "Which All Starz member launches his blade from a basketball?",
+   "options": [
+    "Steve",
+    "Emily",
+    "Michael",
+    "Eddy"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-021"
+   ]
+  },
+  {
+   "question": "Which Demolition Boy is known for feeling nothing but hatred?",
+   "options": [
+    "Tala",
+    "Ian",
+    "Bryan",
+    "Spencer"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-024"
+   ]
+  },
+  {
+   "question": "Who manages the Bladebreakers?",
+   "options": [
+    "Mr. Dickens",
+    "Mr. Dickenson",
+    "Mr. Dixon",
+    "Mr. Dickson"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-037"
+   ]
+  },
+  {
+   "question": "Whom does Tyson share his home with?",
+   "options": [
+    "His grandfather",
+    "Mr. Dickenson",
+    "His dad",
+    "Max's mother"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-038"
+   ]
+  },
+  {
+   "question": "Which Beyblade does Kai turn on his friends to obtain?",
+   "options": [
+    "Dragoon",
+    "Tripion",
+    "Galleon",
+    "Black Dranzer"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-039"
+   ]
+  },
+  {
+   "question": "Who is the team's chief opponent at the Asian tournament?",
+   "options": [
+    "The Demolition Boys",
+    "The All Starz",
+    "The White Tigers",
+    "Nobody, they skipped it"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-040"
+   ]
+  },
+  {
+   "question": "Who upgraded Max's blade ahead of the match against Kai?",
+   "options": [
+    "Kenny",
+    "His mother",
+    "His father",
+    "Grandpa"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-041"
+   ]
+  },
+  {
+   "question": "Which team takes the Asian tournament title?",
+   "options": [
+    "The Bladebreakers",
+    "The All Starz",
+    "The Blade Sharks",
+    "The Beybladers"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-007"
+   ]
+  }
+ ]
+}

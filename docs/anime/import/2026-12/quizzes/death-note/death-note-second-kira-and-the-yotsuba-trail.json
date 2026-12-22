@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "death-note",
+ "title": "Death Note Second Kira and the Yotsuba Trail",
+ "slug": "death-note-second-kira-and-the-yotsuba-trail",
+ "description": "From a new Kira on television to a corporate hunt: Misa's arrival, the Yotsuba suspects and the chase that followed. Contains spoilers for the middle of Part I.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In which Tokyo district did Misa Amane first spot Light?",
+   "options": [
+    "Aoyama",
+    "Shibuya",
+    "Roppongi",
+    "Ginza"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-013"
+   ]
+  },
+  {
+   "question": "What clue made L suspect Misa Amane of being the second Kira?",
+   "options": [
+    "She admitted it in a phone call",
+    "Her fingerprints matched the videos",
+    "Her hair was stuck on the tape sealing the envelopes",
+    "The return address was her own home"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-015"
+   ]
+  },
+  {
+   "question": "Which taskforce member staged his own death to stay safe from Kira?",
+   "options": [
+    "Ide",
+    "Matsuda",
+    "Aizawa",
+    "Mogi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-019"
+   ]
+  },
+  {
+   "question": "Who phoned during the Yotsuba meeting pretending to be L?",
+   "options": [
+    "Misa",
+    "Ide",
+    "Watari",
+    "Light"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-020"
+   ]
+  },
+  {
+   "question": "Where did Rem approach Misa to talk about Kira at the Yotsuba office?",
+   "options": [
+    "In a restroom",
+    "At taskforce headquarters",
+    "Outside the building",
+    "In the main lobby"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-021"
+   ]
+  },
+  {
+   "question": "Which Yotsuba executive did L's team identify as Kira?",
+   "options": [
+    "Suguru Shimura",
+    "Kyosuke Higuchi",
+    "Reiji Namikawa",
+    "Takeshi Ooi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-022"
+   ]
+  },
+  {
+   "question": "What colour was the car Higuchi drove while Aiber and Mogi chased him?",
+   "options": [
+    "Green",
+    "Blue",
+    "Red",
+    "Yellow"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-023"
+   ]
+  },
+  {
+   "question": "How did Higuchi die?",
+   "options": [
+    "Light wrote his name in a notebook",
+    "He shot himself",
+    "A police sniper shot him",
+    "L wrote his name in a notebook"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-024"
+   ]
+  },
+  {
+   "question": "Who is the second Kira?",
+   "options": [
+    "Kyosuke Higuchi",
+    "Sayu Yagami",
+    "Misa Amane",
+    "Naomi Misora"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-029"
+   ]
+  },
+  {
+   "question": "Who served as L's informant inside the Yotsuba group?",
+   "options": [
+    "Aratoshi Hatori",
+    "Reiji Namikawa",
+    "Masahiko Kida",
+    "Eiichi Takahashi"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-031"
+   ]
+  },
+  {
+   "question": "How did Light learn that a second Kira existed?",
+   "options": [
+    "The second Kira appeared in a public TV broadcast",
+    "The second Kira showed up at his house",
+    "The second Kira mailed him a notebook page",
+    "He realized he was the second Kira"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-062"
+   ]
+  },
+  {
+   "question": "What does Misa Amane want from her bond with Kira?",
+   "options": [
+    "To defeat him",
+    "To steal his notebook",
+    "To help L track him down",
+    "To assist him and stay by his side"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "death-note-057"
+   ]
+  }
+ ]
+}

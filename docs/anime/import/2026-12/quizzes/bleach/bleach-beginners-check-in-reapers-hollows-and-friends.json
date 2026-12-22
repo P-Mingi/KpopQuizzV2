@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_42",
+ "group_slug": "bleach",
+ "title": "Bleach Beginners Check-In: Reapers, Hollows and Friends",
+ "slug": "bleach-beginners-check-in-reapers-hollows-and-friends",
+ "description": "Ten opening questions about Ichigo, the Soul Reapers, hollows and the friends who follow him into the Soul Society.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How would you describe Ichigo Kurosaki when the story begins?",
+   "options": [
+    "A hospital intern",
+    "A wandering swordsman",
+    "A high school student",
+    "A police cadet"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-001"
+   ]
+  },
+  {
+   "question": "Which English term is often used for shinigami in the English dub?",
+   "options": [
+    "Soul Reapers",
+    "Death Gods",
+    "Spirit Hunters",
+    "Grim Wardens"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "anime"
+   },
+   "src": [
+    "bleach-002"
+   ]
+  },
+  {
+   "question": "What name is given to the masked evil spirits that Ichigo learns to fight?",
+   "options": [
+    "Bounts",
+    "Mod Souls",
+    "Quincies",
+    "Hollows"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-003"
+   ]
+  },
+  {
+   "question": "Soul Reapers who battle masked spirits make their home in which realm?",
+   "options": [
+    "Hueco Mundo",
+    "The Soul Society",
+    "Karakura Town",
+    "The Dangai"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-004"
+   ]
+  },
+  {
+   "question": "What sort of shop does Urahara run in Ichigo's town?",
+   "options": [
+    "A sushi bar",
+    "A candy store",
+    "A karate dojo",
+    "A bookstore"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-005"
+   ]
+  },
+  {
+   "question": "Ichigo sets out for the realm where Rukia is imprisoned with four companions. Who are they?",
+   "options": [
+    "Renji, Rangiku, Ikkaku and Yumichika",
+    "Kon, Karin, Yuzu and Tatsuki",
+    "Keigo, Mizuiro, Tatsuki and Kon",
+    "Orihime, Chad, Uryu and Yoruichi"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-006"
+   ]
+  },
+  {
+   "question": "Every division of the Gotei 13 is led by which kind of officer?",
+   "options": [
+    "A captain",
+    "A chancellor",
+    "A marshal",
+    "A samurai lord"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-007"
+   ]
+  },
+  {
+   "question": "The Quincy among Ichigo's friends fights with a spirit weapon resembling what?",
+   "options": [
+    "A katana",
+    "A machine gun",
+    "A bow and arrows",
+    "A mace"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-008"
+   ]
+  },
+  {
+   "question": "Orihime's spirit power takes which form?",
+   "options": [
+    "A pair of spirit pistols",
+    "A giant boomerang",
+    "Twin daggers",
+    "Six small fairy-like spirits"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-009"
+   ]
+  },
+  {
+   "question": "Chad begins with no special powers. What form does his spirit power eventually take?",
+   "options": [
+    "A machete that cuts through anything",
+    "Armor on his right arm that fires energy blasts",
+    "A scythe made of blood",
+    "A heavy battle-axe"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "bleach-010"
+   ]
+  }
+ ]
+}

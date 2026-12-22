@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_52",
+ "group_slug": "anime-mix",
+ "title": "Credits Roll: Creators, Studios and Where It All Started",
+ "slug": "mix-credits-roll-creators-studios-and-where-it-all-started",
+ "description": "Twelve questions on who created famous manga and anime, which studios animated them and what format each work began in.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Samurai revenge tale Afro Samurai was animated by which studio?",
+   "options": [
+    "Production I.G",
+    "Gonzo",
+    "Kyoto Animation",
+    "Xebec"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-120"
+   ]
+  },
+  {
+   "question": "xxxHolic reached the screen through which animation house?",
+   "options": [
+    "Production I.G",
+    "Kyoto Animation",
+    "Xebec",
+    "Sunrise"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-128"
+   ]
+  },
+  {
+   "question": "Which legendary manga creator drew and wrote Astro Boy?",
+   "options": [
+    "Yoshihiro Tatsumi",
+    "Mitsuteri Yokoyama",
+    "Takao Saito",
+    "Osamu Tezuka"
+   ],
+   "correct": 3,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-010"
+   ]
+  },
+  {
+   "question": "One of these titles was NOT created by Naoki Urasawa. Which one?",
+   "options": [
+    "20th Century Boys",
+    "Monster",
+    "My Father's Journal",
+    "Billy Bat"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-060"
+   ]
+  },
+  {
+   "question": "Who is the mangaka behind Monster Hunter Orage?",
+   "options": [
+    "Hirohiko Araki",
+    "Hiro Mashima",
+    "Keiichi Hikami",
+    "Shin Yamamoto"
+   ],
+   "correct": 1,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-124"
+   ]
+  },
+  {
+   "question": "The spiraling horror manga Uzumaki was drawn by which artist?",
+   "options": [
+    "Junji Ito",
+    "Shintaro Kago",
+    "Sui Ishida",
+    "Kazuo Umezu"
+   ],
+   "correct": 0,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-126"
+   ]
+  },
+  {
+   "question": "The manga Ping Pong began its serialization in which year?",
+   "options": [
+    "2003",
+    "2014",
+    "2010",
+    "1996"
+   ],
+   "correct": 3,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-129"
+   ]
+  },
+  {
+   "question": "Which of these works began its life as a manga, not as an anime or a light novel?",
+   "options": [
+    "High School DxD",
+    "Gurren Lagann",
+    "Akira",
+    "Cowboy Bebop"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-009"
+   ]
+  },
+  {
+   "question": "Before any anime was made, Clannad first appeared as what kind of work?",
+   "options": [
+    "A manga",
+    "A visual novel",
+    "An anime",
+    "A light novel"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-035"
+   ]
+  },
+  {
+   "question": "Seiji Kishi has directed many anime, but one of these was not his work. Which?",
+   "options": [
+    "Another",
+    "Danganronpa: The Animation",
+    "Humanity Has Declined",
+    "Assassination Classroom"
+   ],
+   "correct": 0,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-097"
+   ]
+  },
+  {
+   "question": "Under what title was Smile Precure released for English-speaking audiences?",
+   "options": [
+    "Fairy Tale Patrol",
+    "Sparkle Girls",
+    "Glitter Force",
+    "Power Princesses"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-030"
+   ]
+  }
+ ]
+}

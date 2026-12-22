@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "kyo-kara-maoh",
+ "title": "Shin Makoku Notes: Shinou, Keys and Kingdoms in Kyo Kara Maoh",
+ "slug": "kyo-kara-maoh-shin-makoku-notes-shinou-keys-and-kingdoms",
+ "description": "Lore of the Mazoku world in Kyo Kara Maoh: kingdoms, boxes, keys and who teaches whom, with spoilers.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In which land do the Mazoku live?",
+   "options": [
+    "Shin Suzaku",
+    "Shin Roku",
+    "Shin Makoku",
+    "Shin Maryoku"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-011"
+   ]
+  },
+  {
+   "question": "Who is Shinou?",
+   "options": [
+    "The founding king of Shin Makoku",
+    "The strongest magician",
+    "The god who made the Mazoku",
+    "The best-known king of Shin Makoku"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-012"
+   ]
+  },
+  {
+   "question": "Who is the lead character of the story, who is also the Demon King?",
+   "options": [
+    "Ken",
+    "Conrad",
+    "Wolfram",
+    "Yuri"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-013"
+   ]
+  },
+  {
+   "question": "One character's left arm is the key to the box called The End of the Wind. Whose arm is it?",
+   "options": [
+    "Yozak",
+    "Conrad",
+    "Gwendal",
+    "Gunter"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-014"
+   ]
+  },
+  {
+   "question": "Who goes by the name of the Great Sage?",
+   "options": [
+    "Greta",
+    "Yozak",
+    "Gunter",
+    "Ken"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-017"
+   ]
+  },
+  {
+   "question": "Which character, along with Conrad, survived the Luttenberg army?",
+   "options": [
+    "Yozak",
+    "Gwendal",
+    "Adelbert",
+    "Cecilie"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-018"
+   ]
+  },
+  {
+   "question": "Who gives Yuri lessons on the history of Shin Makoku?",
+   "options": [
+    "The Great One",
+    "Ginter",
+    "Gunter",
+    "The Great Sage"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-019"
+   ]
+  },
+  {
+   "question": "Which girl is the princess of the lost kingdom of Zorashia?",
+   "options": [
+    "Nicola",
+    "Cecilie",
+    "Gisela",
+    "Greta"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "kyo-kara-maoh-020"
+   ]
+  }
+ ]
+}

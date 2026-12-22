@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "Gundam The 08th MS Team: Shiro, Aina and the Jungle War",
+ "slug": "gundam-08th-ms-team-shiro-aina-and-the-jungle-war",
+ "description": "A quiz on Mobile Suit Gundam: The 08th MS Team, covering its setting, its soldiers and their dreams, and a few early events.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "At the start of the series, which character is piloting a Ball?",
+   "options": [
+    "Terry Sanders",
+    "Shiro Amada",
+    "Eledore Massis",
+    "Karen Joshua"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-078"
+   ]
+  },
+  {
+   "question": "Which part of the world serves as the setting of the series?",
+   "options": [
+    "Europe",
+    "North Africa",
+    "Seattle",
+    "Southeast Asia"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-079"
+   ]
+  },
+  {
+   "question": "Karen Joshua is approached by a man wondering about her incoming superior. Who is he?",
+   "options": [
+    "Dorian Recuva",
+    "Terry Sanders",
+    "Jidan Nickard",
+    "Eledore Massis"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-080"
+   ]
+  },
+  {
+   "question": "Shiro was born in which space colony cluster?",
+   "options": [
+    "Side 1",
+    "Side 2",
+    "Side 3",
+    "Side 7"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-081"
+   ]
+  },
+  {
+   "question": "Who is the pilot of the Zaku that Shiro faces in battle?",
+   "options": [
+    "Aina Saharin",
+    "Ginias Saharin",
+    "Jidan Nickard",
+    "Yuri Kapinsky"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-082"
+   ]
+  },
+  {
+   "question": "What is the single rule that the 08th MS Team lives by?",
+   "options": [
+    "Everyone repairs their own mobile suit",
+    "Everyone goes into battle against Zeon",
+    "Everyone supports each other",
+    "Everyone returns alive"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-083"
+   ]
+  },
+  {
+   "question": "Eledore dreams of a future career. Which one?",
+   "options": [
+    "Teacher",
+    "Music star",
+    "Doctor",
+    "Writer"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-085"
+   ]
+  },
+  {
+   "question": "Norris Packard flies for Zeon and mentors Aina Saharin. What rank does he hold?",
+   "options": [
+    "Captain",
+    "Commander",
+    "Lieutenant",
+    "Colonel"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-087"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "group_slug": "zoids",
+ "source_count": 115,
+ "used": 104,
+ "dropped": [
+  {
+   "id": "zoids-012",
+   "reason": "odd-one-out answer is not supportable"
+  },
+  {
+   "id": "zoids-018",
+   "reason": "conflicts with zoids-104 (Bit is on Blitz Team) and is ambiguous"
+  },
+  {
+   "id": "zoids-062",
+   "reason": "ambiguous options, unclear what is asked"
+  },
+  {
+   "id": "zoids-063",
+   "reason": "ambiguous question, cannot verify the answer"
+  },
+  {
+   "id": "zoids-009",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-044",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-052",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-055",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-056",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-057",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "zoids-068",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

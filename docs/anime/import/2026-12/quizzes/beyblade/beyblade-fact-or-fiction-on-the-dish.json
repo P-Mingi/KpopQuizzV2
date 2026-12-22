@@ -1,0 +1,86 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "beyblade",
+ "title": "Beyblade: Fact or Fiction on the Dish",
+ "slug": "beyblade-fact-or-fiction-on-the-dish",
+ "description": "Six statements about the early story. Decide which ones are true and which are made up.",
+ "quiz_type": "true_false",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "A scientist father of Max is employed at a high-tech research lab.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-003"
+   ]
+  },
+  {
+   "question": "Early in the series, Tyson rescues a puppy.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-014"
+   ]
+  },
+  {
+   "question": "At the Olympian Tournament, the Majestics are the squad that Tyson's team has to beat.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-022"
+   ]
+  },
+  {
+   "question": "Kai betrays the team shortly before the World Championships but later returns to it.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-023"
+   ]
+  },
+  {
+   "question": "After the Asian tournament, nobody at home wants to battle Tyson.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-042"
+   ]
+  },
+  {
+   "question": "The Majestics are made up of Johnny, Robert, Oliver and Enrique.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "beyblade-043"
+   ]
+  }
+ ]
+}

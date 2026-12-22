@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_34",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! Card Rules and Monster Stats Warm-Up",
+ "slug": "yu-gi-oh-card-rules-and-monster-stats-warm-up",
+ "description": "Start here for essential spells, Exodia, monster levels and a few stat checks.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which spell lets a player draw two cards from the top of the deck?",
+   "options": [
+    "Graceful Charity",
+    "Jar of Greed",
+    "Pot of Greed",
+    "Card of Safe Return"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-007"
+   ]
+  },
+  {
+   "question": "Which spell clears every monster from the field, yours and your rival's alike?",
+   "options": [
+    "Dark Hole",
+    "Raigeki",
+    "Mirror Force",
+    "Harpie's Feather Duster"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-014"
+   ]
+  },
+  {
+   "question": "What is the outcome when a duelist holds all five Exodia pieces in hand?",
+   "options": [
+    "Nothing happens.",
+    "That duelist loses on the spot.",
+    "The match ends in a draw.",
+    "That duelist wins on the spot."
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-016"
+   ]
+  },
+  {
+   "question": "How many attack points does Invigoration add to an Earth monster?",
+   "options": [
+    "300",
+    "400",
+    "500",
+    "1000"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-020"
+   ]
+  },
+  {
+   "question": "Which rare card does Yugi's grandfather own?",
+   "options": [
+    "Red-Eyes Black Dragon",
+    "Blue-Eyes White Dragon",
+    "Dark Magician",
+    "Summoned Skull"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-041"
+   ]
+  },
+  {
+   "question": "What is Exodia's complete card name?",
+   "options": [
+    "Exodia of the Lost Time",
+    "Explosive Exodia",
+    "The Great Exodia",
+    "Exodia, the Forbidden One"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-042"
+   ]
+  },
+  {
+   "question": "What level does Gaia the Fierce Knight have?",
+   "options": [
+    "7",
+    "6",
+    "8",
+    "9"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-018"
+   ]
+  },
+  {
+   "question": "How many defense points does Silver Fang have?",
+   "options": [
+    "500",
+    "900",
+    "800",
+    "1200"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-012"
+   ]
+  },
+  {
+   "question": "How high is Summoned Skull's defense?",
+   "options": [
+    "1100",
+    "1300",
+    "2500",
+    "1200"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-053"
+   ]
+  },
+  {
+   "question": "Which character is the protagonist of the series?",
+   "options": [
+    "Kaiba",
+    "Yugi",
+    "Tristan",
+    "Pegasus"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-040"
+   ]
+  }
+ ]
+}

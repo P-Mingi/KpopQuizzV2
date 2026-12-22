@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_36",
+ "group_slug": "yu-yu-hakusho",
+ "title": "Yu Yu Hakusho: Hiei's Past and Demon World Trials",
+ "slug": "yu-yu-hakusho-hiei-past-and-demon-world-trials",
+ "description": "Questions about Hiei's backstory, his family ties and the tests he faces in Demon World. Contains spoilers for the later story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Hiei asks Koenma how Spirit World would rank him as a demon. Which class does Koenma give him?",
+   "options": [
+    "Upper B class",
+    "Low A class",
+    "Special B class",
+    "Middle B class"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-002"
+   ]
+  },
+  {
+   "question": "Hiei is thrown off a cliff by an ice maiden from the world where he was born. What is her name?",
+   "options": [
+    "Hina",
+    "Rui",
+    "Yukina",
+    "Juri"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-004"
+   ]
+  },
+  {
+   "question": "Hiei had a third eye implanted, the Jagan Eye. What two goals pushed him to do it?",
+   "options": [
+    "Finding Yoko Kurama and his mother's tear gem",
+    "Tracking down Yukina and Yoko Kurama",
+    "Finding the ice world and Yukina",
+    "Finding his mother's tear gem and the ice world"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-008"
+   ]
+  },
+  {
+   "question": "Hiei is ready to kill Tarukane for what he did to Yukina, but someone convinces him to hold back. Who stops him?",
+   "options": [
+    "Kurama",
+    "Yukina",
+    "Kuwabara",
+    "Yusuke"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-059"
+   ]
+  },
+  {
+   "question": "Yusuke asks Hiei to help save Kuwabara, and Hiei says he hates the guy. What finally pushes Hiei to join in?",
+   "options": [
+    "Sensui threatens Yukina, and Hiei loses his temper",
+    "Hiei changes his mind and never explains why",
+    "Yusuke hauls him into the cave of Demon's Door and he gives in",
+    "Two ugly demons appear, and Hiei remembers he dislikes tourists even more than humans"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-066"
+   ]
+  },
+  {
+   "question": "Once Sensui's defeat is behind them, two of the three Demon World kings invite Hiei and Kurama over. Which king extends the invitation to Hiei?",
+   "options": [
+    "Raizen",
+    "Yomi",
+    "Mukuro",
+    "None of the three"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-067"
+   ]
+  },
+  {
+   "question": "In Demon World, Hiei has to cut through hundreds of A-class demons, and then Shigure appears out of his past. In the flashback, what burden does Hiei say he carries?",
+   "options": [
+    "He is a fire apparition",
+    "He carries no particular burden",
+    "He is the forbidden child of the Koorime",
+    "He is the last survivor of his clan"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-068"
+   ]
+  },
+  {
+   "question": "Yusuke sets up a Demon World Tournament where the winner becomes king. Hiei and Yusuke each face one of the two surviving former kings. Who stands across from Hiei?",
+   "options": [
+    "Yomi",
+    "Yomi's son",
+    "Mukuro",
+    "Nobody, because Kurama takes that fight"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-069"
+   ]
+  },
+  {
+   "question": "The series closes with the whole gang, including Botan, Shizuru, Keiko and Yukina, on a beach. What is Hiei doing?",
+   "options": [
+    "Swimming with the group",
+    "Sparring with random apparitions",
+    "Sitting up in a tree",
+    "Staying behind in Demon World"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-070"
+   ]
+  },
+  {
+   "question": "Hiei now holds a certain demon class, and he was ranked lower when he first showed up. Which pair of classes is correct, now and then?",
+   "options": [
+    "Now S, previously A",
+    "Now A, previously C",
+    "Now C, previously D",
+    "Now B, previously D"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-yu-hakusho-086"
+   ]
+  }
+ ]
+}

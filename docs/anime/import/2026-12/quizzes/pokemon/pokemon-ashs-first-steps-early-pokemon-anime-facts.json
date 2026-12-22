@@ -1,0 +1,140 @@
+{
+ "site": "anime",
+ "account": "oq_creator_49",
+ "group_slug": "pokemon",
+ "title": "Ash's First Steps: Early Pokemon Anime Facts",
+ "slug": "pokemon-ashs-first-steps-early-pokemon-anime-facts",
+ "description": "Seven questions on Ash Ketchum's early adventures, banned episodes, a pilot idea and one movie prince.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "easy",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How old is Ash Ketchum when he sets off on his journey in the Pokémon anime?",
+   "options": [
+    "10",
+    "9",
+    "11",
+    "12"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-001"
+   ]
+  },
+  {
+   "question": "Which Pokémon became the second one Ash ever caught?",
+   "options": [
+    "Pidgey",
+    "Pikachu",
+    "Charmander",
+    "Caterpie"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-003"
+   ]
+  },
+  {
+   "question": "Which of Ash's Pokémon is famous for refusing to stay inside its Poké Ball?",
+   "options": [
+    "Pidgeotto",
+    "Bulbasaur",
+    "Pikachu",
+    "Squirtle"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-002"
+   ]
+  },
+  {
+   "question": "Which Pokémon was originally planned as Ash's starter in the pilot episode of the cartoon?",
+   "options": [
+    "Pikachu",
+    "Clefairy",
+    "Jigglypuff",
+    "Eevee"
+   ],
+   "correct": 1,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-009"
+   ]
+  },
+  {
+   "question": "Why is Misty afraid of Gyarados in Pokémon Chronicles?",
+   "options": [
+    "She crawled into one's mouth as a baby",
+    "She finds its look scary",
+    "It is part Bug type",
+    "It once injured her badly"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-004"
+   ]
+  },
+  {
+   "question": "In the ninth Pokémon movie, which Pokémon is known as the Prince of the Sea?",
+   "options": [
+    "May",
+    "Ash",
+    "Phantom",
+    "Manaphy"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-006"
+   ]
+  },
+  {
+   "question": "After the Episode 38 incident, which Pokémon family was barred from main roles in the anime?",
+   "options": [
+    "The Magby line",
+    "The Elekid line",
+    "The Porygon line",
+    "The Pikachu line"
+   ],
+   "correct": 2,
+   "kind": "production",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "pokemon-007"
+   ]
+  }
+ ]
+}

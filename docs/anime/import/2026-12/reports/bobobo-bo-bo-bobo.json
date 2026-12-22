@@ -1,0 +1,43 @@
+{
+ "group_slug": "bobobo-bo-bo-bobo",
+ "source_count": 63,
+ "used": 54,
+ "dropped": [
+  {
+   "id": "bobobo-bo-bo-bobo-011",
+   "reason": "opinion-style question"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-028",
+   "reason": "answer 'He didn't' unreliable, cannot verify"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-030",
+   "reason": "duplicate of bobobo-bo-bo-bobo-001"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-032",
+   "reason": "joke question"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-034",
+   "reason": "joke question"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-041",
+   "reason": "duplicate of bobobo-bo-bo-bobo-046"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-045",
+   "reason": "duplicate of bobobo-bo-bo-bobo-035"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-058",
+   "reason": "true/false with unclear outcome, cannot rewrite faithfully"
+  },
+  {
+   "id": "bobobo-bo-bo-bobo-019",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

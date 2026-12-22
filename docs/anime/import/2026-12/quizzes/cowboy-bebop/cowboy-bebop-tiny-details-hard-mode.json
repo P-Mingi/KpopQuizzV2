@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_47",
+ "group_slug": "cowboy-bebop",
+ "title": "Cowboy Bebop: Tiny Details, Hard Mode",
+ "slug": "cowboy-bebop-tiny-details-hard-mode",
+ "description": "Deep-cut trivia about prices, props, music and one final scene. Contains spoilers for the ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "The inventor of Spike's fighter craft restored and later flew which space shuttle?",
+   "options": [
+    "Discovery",
+    "Enterprise",
+    "Challenger",
+    "Columbia"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-024"
+   ]
+  },
+  {
+   "question": "Three of these music styles appear in session titles of the series. Which one does not?",
+   "options": [
+    "Samba",
+    "Blues",
+    "Tango",
+    "Jazz"
+   ],
+   "correct": 2,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-025"
+   ]
+  },
+  {
+   "question": "What color is Andy's horse?",
+   "options": [
+    "Black",
+    "Brown",
+    "Grey",
+    "White"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-026"
+   ]
+  },
+  {
+   "question": "Just before collapsing after his last duel with Vicious, Spike says which word?",
+   "options": [
+    "Bang",
+    "Dead",
+    "Goodbye",
+    "Carry"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-047"
+   ]
+  },
+  {
+   "question": "Which 1990s TV show is playing for the owner of the Electronic Antiques shop?",
+   "options": [
+    "Seinfeld",
+    "Friends",
+    "Cowboy Bebop",
+    "Beverly Hills 90210"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-049"
+   ]
+  },
+  {
+   "question": "What price tag does a watermelon carry?",
+   "options": [
+    "2000 woolong",
+    "100 woolong",
+    "1000 woolong",
+    "200 woolong"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-050"
+   ]
+  },
+  {
+   "question": "Spike questions a junkyard worker and says he would sooner have which animal than a woman?",
+   "options": [
+    "Aardvark",
+    "Armadillo",
+    "Anteater",
+    "Alpaca"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-051"
+   ]
+  },
+  {
+   "question": "How large is the bounty on Mao Yenrai?",
+   "options": [
+    "Twenty-eight million woolong",
+    "Twelve million woolong",
+    "Fifty million woolong",
+    "Three and a half million woolong"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-054"
+   ]
+  },
+  {
+   "question": "Which long-dead musician gives Jet useful advice in a dream?",
+   "options": [
+    "Louis Armstrong",
+    "B.B. King",
+    "Fats Domino",
+    "Charlie Parker"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "anime"
+   },
+   "src": [
+    "cowboy-bebop-055"
+   ]
+  }
+ ]
+}

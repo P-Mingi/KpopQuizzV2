@@ -1,0 +1,110 @@
+{
+ "site": "anime",
+ "account": "oq_creator_33",
+ "group_slug": "gundam",
+ "title": "Gundam True or False: Universal Century Pilots and Machines",
+ "slug": "gundam-true-or-false-universal-century-pilots-and-machines",
+ "description": "True or false statements about the Universal Century Gundam stories, from Zeta and Char's Counterattack to the 08th MS Team and the original series.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Quattro Bajeena is Char Aznable under another name.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-035"
+   ]
+  },
+  {
+   "question": "Char's red mobile suit in Char's Counterattack is the Sazabi.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-043"
+   ]
+  },
+  {
+   "question": "In the movie, Chan Agi is the love interest of Amuro Ray.",
+   "correct": true,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-049"
+   ]
+  },
+  {
+   "question": "Before the 08th MS Team story starts, Terry Sanders had enjoyed nothing but good luck.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-084"
+   ]
+  },
+  {
+   "question": "A girl named Allie, waiting in the space colonies, is Michel's girlfriend.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-086"
+   ]
+  },
+  {
+   "question": "Shiro Amada flies a Ball to help a wounded GM fight off a Zaku.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-090"
+   ]
+  },
+  {
+   "question": "The Z'Gok was designed for use in space.",
+   "correct": false,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-092"
+   ]
+  },
+  {
+   "question": "Kai Shiden, the cynical teenager aboard White Base, becomes a detective once the war is over.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "gundam-101"
+   ]
+  }
+ ]
+}

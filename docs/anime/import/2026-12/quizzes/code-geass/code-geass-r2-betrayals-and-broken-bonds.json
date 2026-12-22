@@ -1,0 +1,212 @@
+{
+ "site": "anime",
+ "account": "oq_creator_45",
+ "group_slug": "code-geass",
+ "title": "Code Geass R2: Betrayals and Broken Bonds",
+ "slug": "code-geass-r2-betrayals-and-broken-bonds",
+ "description": "The darker stretch of R2: lost friends, exposed secrets and a final reckoning. Contains heavy spoilers for the ending.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "V.V. creates the Geass Canceler. Who is hit by it in the episode where it first appears?",
+   "options": [
+    "V.V.",
+    "Lord Jeremiah",
+    "Princess Cornelia",
+    "General Bartley"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-037"
+   ]
+  },
+  {
+   "question": "How does Shirley die?",
+   "options": [
+    "She takes her own life",
+    "Lelouch kills her",
+    "Suzaku kills her",
+    "Rolo kills her"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-038"
+   ]
+  },
+  {
+   "question": "The details of C.C.'s geass contract come out. What was Lelouch meant to do to complete it?",
+   "options": [
+    "Kill her",
+    "Take his own life once his geass runs out of control",
+    "Fall in love with her",
+    "Destroy the Sword of Akasha"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-040"
+   ]
+  },
+  {
+   "question": "Britannia captures Lelouch. Who frees him?",
+   "options": [
+    "Lord Jeremiah",
+    "Lord Guilford",
+    "Suzaku",
+    "Rolo"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-042"
+   ]
+  },
+  {
+   "question": "The Black Knights discover who Zero really is. Who exposes the truth to them?",
+   "options": [
+    "Emperor Charles",
+    "Lord Jeremiah",
+    "Prince Schneizel",
+    "Suzaku Kururugi"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-044"
+   ]
+  },
+  {
+   "question": "A story revelation explains the death of Lelouch's mother Marianne. Which character is responsible for it?",
+   "options": [
+    "V.V.",
+    "Princess Cornelia",
+    "Emperor Charles",
+    "C.C."
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-046"
+   ]
+  },
+  {
+   "question": "Two months after beating Schneizel, Lelouch is killed by someone dressed as Zero. Who is it?",
+   "options": [
+    "C.C.",
+    "Kallen",
+    "Lord Jeremiah",
+    "Suzaku"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-050"
+   ]
+  },
+  {
+   "question": "Honorary Britannian Suzaku Kururugi pilots which experimental Knightmare frame?",
+   "options": [
+    "Guren",
+    "Vincent",
+    "Tristan",
+    "Lancelot"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-052"
+   ]
+  },
+  {
+   "question": "Which revolutionary weapon appeared first on the Gawain?",
+   "options": [
+    "Hadron Cannon",
+    "Slash Harken",
+    "Maser Vibration Sword",
+    "Zero Beam"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-063"
+   ]
+  },
+  {
+   "question": "Which character invented the dreaded F.L.E.I.J.A. bomb?",
+   "options": [
+    "Rakshata Chawla",
+    "V.V.",
+    "Nina Einstein",
+    "Lloyd Asplund"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-043"
+   ]
+  },
+  {
+   "question": "Schneizel commands an airborne fortress holding every F.L.E.I.J.A. in the world. What is its name?",
+   "options": [
+    "Xanadu",
+    "Labyrinth",
+    "Atlantis",
+    "Damocles"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "code-geass-047"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "group_slug": "soul-eater",
+ "source_count": 40,
+ "used": 32,
+ "dropped": [
+  {
+   "id": "soul-eater-008",
+   "reason": "crude and not a clean fact"
+  },
+  {
+   "id": "soul-eater-014",
+   "reason": "duplicate of soul-eater-040"
+  },
+  {
+   "id": "soul-eater-024",
+   "reason": "duplicate of soul-eater-016"
+  },
+  {
+   "id": "soul-eater-032",
+   "reason": "vague question"
+  },
+  {
+   "id": "soul-eater-033",
+   "reason": "duplicate of soul-eater-023"
+  },
+  {
+   "id": "soul-eater-037",
+   "reason": "duplicate of soul-eater-017"
+  },
+  {
+   "id": "soul-eater-026",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "soul-eater-030",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

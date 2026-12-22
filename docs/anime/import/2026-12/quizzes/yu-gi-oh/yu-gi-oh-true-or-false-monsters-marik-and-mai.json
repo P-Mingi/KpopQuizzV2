@@ -1,0 +1,98 @@
+{
+ "site": "anime",
+ "account": "oq_creator_34",
+ "group_slug": "yu-gi-oh",
+ "title": "Yu-Gi-Oh! True or False: Monsters, Marik and Mai",
+ "slug": "yu-gi-oh-true-or-false-monsters-marik-and-mai",
+ "description": "Seven statements about cards and characters from the series. Decide which are true and which are false, with a light spoiler about Marik.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Mai does not own Harpie's Pet Dragon.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-025"
+   ]
+  },
+  {
+   "question": "Once Yami Marik is gone, Marik sides with the Pharaoh.",
+   "correct": true,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-037"
+   ]
+  },
+  {
+   "question": "Blue-Eyes White Dragon has 3500 attack points.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-043"
+   ]
+  },
+  {
+   "question": "In the anime, Baby Dragon and Time Wizard can only be combined through the Polymerization card.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-062"
+   ]
+  },
+  {
+   "question": "Thousand Dragon has 2000 defense points.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-072"
+   ]
+  },
+  {
+   "question": "Pegasus stays unafraid when Yugi summons Magician of Black Chaos.",
+   "correct": false,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-075"
+   ]
+  },
+  {
+   "question": "Joey summons Black Skull Dragon just once before the Duel Monsters tournament ends.",
+   "correct": true,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "yu-gi-oh-077"
+   ]
+  }
+ ]
+}

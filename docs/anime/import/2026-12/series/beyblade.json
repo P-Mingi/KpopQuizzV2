@@ -1,0 +1,48 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "beyblade",
+    "name": "Beyblade",
+    "site": "anime",
+    "display_color": "#1E40AF",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Beyblade",
+    "title_native": "爆転シュート ベイブレード",
+    "aliases": [
+      "Beyblade V-Force",
+      "Beyblade G-Revolution"
+    ],
+    "studios": [
+      {
+        "name": "Madhouse"
+      },
+      {
+        "name": "Nippon Animedia"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Takao Aoki",
+        "role": "story_art"
+      }
+    ],
+    "magazine": "CoroCoro Comic",
+    "publisher": "Shogakukan",
+    "anime_start_year": 2001,
+    "anime_end_year": 2003,
+    "manga_start_year": 1999,
+    "manga_end_year": 2004,
+    "status": "finished",
+    "episodes": 154,
+    "seasons": 3,
+    "volumes": 14,
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

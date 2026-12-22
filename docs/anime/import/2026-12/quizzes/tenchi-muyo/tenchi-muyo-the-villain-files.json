@@ -1,0 +1,230 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: The Villain Files",
+ "slug": "tenchi-muyo-the-villain-files",
+ "description": "Everything about the series antagonist Kagato across the different Tenchi continuities. Contains spoilers for the OVA and Tenchi Universe.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which eye coloring does Kagato have in the original OVA?",
+   "options": [
+    "Green",
+    "Black with blue sclera",
+    "Red with yellow sclera",
+    "Yellow"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-009"
+   ]
+  },
+  {
+   "question": "What is Kagato's family tie to Yosho in Tenchi Universe?",
+   "options": [
+    "Cousin",
+    "Brother",
+    "Old friend",
+    "They never met"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-010"
+   ]
+  },
+  {
+   "question": "Tokyo's story has someone finish off Kagato. Who is it?",
+   "options": [
+    "Yosho",
+    "Tenchi",
+    "Ryoko",
+    "Nobody, he never shows up there"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-011"
+   ]
+  },
+  {
+   "question": "What is the name of the ship Kagato commands in the OVA?",
+   "options": [
+    "Soja",
+    "Yagami",
+    "Yukinojo",
+    "Tsunami"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-012"
+   ]
+  },
+  {
+   "question": "What does Kagato hope to gain by getting hold of the master key in the OVA?",
+   "options": [
+    "A more impressive appearance",
+    "Stronger personal abilities",
+    "Control over Tsunami's power",
+    "A way to win Ryoko back"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-013"
+   ]
+  },
+  {
+   "question": "Kagato's height in Tenchi Universe is listed as which figure?",
+   "options": [
+    "6'0\"",
+    "6'6\"",
+    "6'11\"",
+    "7'0\""
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-014"
+   ]
+  },
+  {
+   "question": "In Tenchi Universe, Kagato's eyes are what color?",
+   "options": [
+    "Green",
+    "Yellow",
+    "Black with blue sclera",
+    "Red with yellow sclera"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-015"
+   ]
+  },
+  {
+   "question": "Tenchi Universe gives Kagato an elder protector. What is this protector called?",
+   "options": [
+    "Hakkou",
+    "Tessei",
+    "Kuze",
+    "Tetta"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-020"
+   ]
+  },
+  {
+   "question": "Which title does Kagato claim for himself in Tenchi Universe?",
+   "options": [
+    "King",
+    "Senator",
+    "Emperor",
+    "Judge"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-021"
+   ]
+  },
+  {
+   "question": "Which animal keeps watch over Washu aboard the Soja?",
+   "options": [
+    "Alligator",
+    "Snake",
+    "Dog",
+    "Horse"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-022"
+   ]
+  },
+  {
+   "question": "Kagato is a clone of which person?",
+   "options": [
+    "Seina",
+    "Naja",
+    "Yosho",
+    "Azuza"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-023"
+   ]
+  },
+  {
+   "question": "In which version of the story does Kagato abduct Ryoko?",
+   "options": [
+    "The No Need for Tenchi manga",
+    "Tenchi Universe",
+    "The OVA",
+    "Tenchi in Tokyo"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-052"
+   ]
+  }
+ ]
+}

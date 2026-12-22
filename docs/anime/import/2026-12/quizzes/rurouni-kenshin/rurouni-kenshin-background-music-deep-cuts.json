@@ -1,0 +1,158 @@
+{
+ "site": "anime",
+ "account": "oq_creator_35",
+ "group_slug": "rurouni-kenshin",
+ "title": "Rurouni Kenshin Background Music Deep Cuts",
+ "slug": "rurouni-kenshin-background-music-deep-cuts",
+ "description": "Track by track through the score: which piece goes with which scene, what some titles mean, and which tune belonged to a villain.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which piece of score hints at the fateful meeting of young Shinta and his future master?",
+   "options": [
+    "The Sound of Snow Falling",
+    "Japan Running Amok - The Darkness of Isshin",
+    "Elegy of Massacre",
+    "In Memories - A Boy Meets the Man"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-086"
+   ]
+  },
+  {
+   "question": "Makoto Shishio's theme goes by what name?",
+   "options": [
+    "Warrior's Blue",
+    "The Last Wolf Suite",
+    "Ippatsu Yarou",
+    "Journey"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-087"
+   ]
+  },
+  {
+   "question": "Which track plays strongly while the Sekihoutai is wiped out?",
+   "options": [
+    "Minagoroshi no Elegy",
+    "Kanashimi ni Tamesarete mo",
+    "Boree no Kooshin",
+    "Ashita no Kakera"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-088"
+   ]
+  },
+  {
+   "question": "Which track's title translates as Undanceable Waltz?",
+   "options": [
+    "Unmei no Haguruma",
+    "Yumigaeru Miburoo",
+    "Omoi Odorenai Warutsu",
+    "Boree no Kooshin"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-089"
+   ]
+  },
+  {
+   "question": "Which background piece was first titled Tsuki mo Naku, Hoshi mo Naku?",
+   "options": [
+    "Starless",
+    "Sound of Snow Falling",
+    "Quiet Life",
+    "Let it Rain"
+   ],
+   "correct": 0,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-090"
+   ]
+  },
+  {
+   "question": "Which background piece hints at the events leading up to the duel between Kenshin and Shishio?",
+   "options": [
+    "Amakakeru Ryu no Hirameki",
+    "Sakura no Shita ni",
+    "Nihon Meiso - Isshin no Yami",
+    "Unmei no Haguruma"
+   ],
+   "correct": 3,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-091"
+   ]
+  },
+  {
+   "question": "A calm tune underscored the wait of those left behind for the return of Kenshin, Sanosuke and Aoshi. Which one?",
+   "options": [
+    "Indigo",
+    "Starless",
+    "Na Go Mi",
+    "Departure"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-092"
+   ]
+  },
+  {
+   "question": "Which track, released as a piano solo, a piano and guitar version and a director's cut mix, often scores partings?",
+   "options": [
+    "Starless",
+    "Departure",
+    "Kaoru to Misao",
+    "Hisan"
+   ],
+   "correct": 1,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "rurouni-kenshin-095"
+   ]
+  }
+ ]
+}

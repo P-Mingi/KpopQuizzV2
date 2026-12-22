@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_60",
+ "group_slug": "one-piece",
+ "title": "Warlords, Revolutionaries and Other Pillars of the World",
+ "slug": "one-piece-warlords-revolutionaries-and-other-pillars-of-the-world",
+ "description": "Facts about the wider world: oceans, warlords, famous parentage and who stands on which side.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Warlords are linked to animals by their names. Which of these pairings is wrong?",
+   "options": [
+    "Bartholomew Kuma and the leopard",
+    "Donquixote Doflamingo and the flamingo",
+    "Boa Hancock and the snake",
+    "Gecko Moria and the lizard"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 29,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-006"
+   ]
+  },
+  {
+   "question": "In which sea was Sanji born?",
+   "options": [
+    "East Blue",
+    "West Blue",
+    "The Grand Line",
+    "North Blue"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-008"
+   ]
+  },
+  {
+   "question": "Counting Luffy, how many people have owned his straw hat?",
+   "options": [
+    "One",
+    "Two",
+    "Three",
+    "Four"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-009"
+   ]
+  },
+  {
+   "question": "Which of these characters has never been part of the Revolutionary Army?",
+   "options": [
+    "Emporio Ivankov",
+    "Silvers Rayleigh",
+    "Inazuma",
+    "Bartholomew Kuma"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-011"
+   ]
+  },
+  {
+   "question": "When the story begins, how many Warlords of the Sea exist?",
+   "options": [
+    "Seven",
+    "Two",
+    "Five",
+    "Six"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 12,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-020"
+   ]
+  },
+  {
+   "question": "Which of these was never one of the Warlords of the Sea?",
+   "options": [
+    "Blackbeard",
+    "Crocodile",
+    "Jinbe",
+    "Whitebeard"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-065"
+   ]
+  },
+  {
+   "question": "Shanks and Buggy share a past. What do they have in common?",
+   "options": [
+    "Both own Devil Fruits",
+    "Both can use two kinds of Haki",
+    "Both were apprentices on Gol D. Roger's ship",
+    "Both are close friends of Luffy"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-068"
+   ]
+  },
+  {
+   "question": "Who is Luffy's father?",
+   "options": [
+    "Garp",
+    "Dragon",
+    "Gol D. Roger",
+    "It was never revealed"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 31,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-110"
+   ]
+  },
+  {
+   "question": "Three of these are Ancient Weapons. Which one is not?",
+   "options": [
+    "Jupiter",
+    "Poseidon",
+    "Uranus",
+    "Pluton"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 23,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-111"
+   ]
+  },
+  {
+   "question": "Which girl escaped slavery and went on to serve as an agent for the army fighting the corrupt government?",
+   "options": [
+    "Nico Robin",
+    "Boa Hancock",
+    "Emporio Ivankov",
+    "Koala"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 37,
+    "scope": "both"
+   },
+   "src": [
+    "one-piece-112"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "naruto",
+ "title": "Naruto Fact or Fib: Clans, Jonin and Missions",
+ "slug": "naruto-fact-or-fib-clans-jonin-and-missions",
+ "description": "Five quick statements about the Naruto world. Decide which are true and which are false.",
+ "quiz_type": "true_false",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Konoha's jonin come in two types: regular and special.",
+   "correct": true,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-067"
+   ]
+  },
+  {
+   "question": "Sasuke is the last remaining member of the Uchiha clan.",
+   "correct": false,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-071"
+   ]
+  },
+  {
+   "question": "Kakashi belongs to the Uchiha clan.",
+   "correct": false,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-073"
+   ]
+  },
+  {
+   "question": "Whenever Naruto gets furious, some of the Nine-Tails' chakra leaks out.",
+   "correct": true,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "naruto-080"
+   ]
+  },
+  {
+   "question": "In the manga, a Genin has been assigned to an A-rank mission at least once.",
+   "correct": true,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 2,
+    "scope": "manga"
+   },
+   "src": [
+    "naruto-087"
+   ]
+  }
+ ]
+}

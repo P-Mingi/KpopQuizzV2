@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_32",
+ "group_slug": "tenchi-muyo",
+ "title": "Tenchi Muyo: Series, Films and Episode Titles",
+ "slug": "tenchi-muyo-series-films-and-episode-titles",
+ "description": "A tour of the different Tenchi continuities, their films and their episode names.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which characters end up stuck in the Soja's reverse dimension in the OVA?",
+   "options": [
+    "Only Ayeka",
+    "Only Washu",
+    "Only Mihoshi",
+    "Ayeka, Washu and Mihoshi"
+   ],
+   "correct": 3,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-019"
+   ]
+  },
+  {
+   "question": "Where does Kain come from in the Tenchi story?",
+   "options": [
+    "Earth",
+    "It is unknown",
+    "Jurai",
+    "Sub-space"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-070"
+   ]
+  },
+  {
+   "question": "Which continuity does the film Daughter of Darkness build on?",
+   "options": [
+    "The OVA series",
+    "Tenchi in Tokyo",
+    "Tenchi Universe",
+    "None, it stands apart from every series"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-071"
+   ]
+  },
+  {
+   "question": "Tenchi Forever picks up the story of which series?",
+   "options": [
+    "None in particular",
+    "Tenchi Universe",
+    "The OVA series",
+    "Tenchi in Tokyo"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-072"
+   ]
+  },
+  {
+   "question": "Which of these was never an episode title in the OVA series?",
+   "options": [
+    "The Advent of the Goddess",
+    "Here Comes Jurai",
+    "Showdown with Kagato",
+    "Mihoshi Falls to the Land of the Stars"
+   ],
+   "correct": 2,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-073"
+   ]
+  },
+  {
+   "question": "Tenchi Universe never aired an episode under which of these titles?",
+   "options": [
+    "No Need for Introductions",
+    "No Need for Karma",
+    "No Need for Ryoko",
+    "No Need for Memories"
+   ],
+   "correct": 0,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-074"
+   ]
+  },
+  {
+   "question": "Which of these is not the name of a Tenchi in Tokyo episode?",
+   "options": [
+    "Four's a Crowd",
+    "We Need Money",
+    "Yugi's Shadow",
+    "Here, There, and Everywhere"
+   ],
+   "correct": 1,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-075"
+   ]
+  },
+  {
+   "question": "On their road trip through America in Ryoko's ideal world, Ryoko and Tenchi never visit which city?",
+   "options": [
+    "Las Vegas",
+    "New York",
+    "San Francisco",
+    "Chicago"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-076"
+   ]
+  },
+  {
+   "question": "Which episode opens Tenchi Universe?",
+   "options": [
+    "No Need for Worries!",
+    "No Need for Partners!",
+    "No Need for Discussions!",
+    "No Need for Memories!"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "tenchi-muyo-100"
+   ]
+  }
+ ]
+}

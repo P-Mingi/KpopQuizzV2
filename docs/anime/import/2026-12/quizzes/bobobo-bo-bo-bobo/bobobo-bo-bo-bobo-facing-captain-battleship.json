@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_48",
+ "group_slug": "bobobo-bo-bo-bobo",
+ "title": "Bobobo-bo Bo-bobo: Facing Captain Battleship",
+ "slug": "bobobo-bo-bo-bobo-facing-captain-battleship",
+ "description": "Captain Battleship, his assassin squad, his past with the Nose Hair fist and the fights that decided his fate.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Captain Battleship goes by what name in Japan?",
+   "options": [
+    "Gunkan",
+    "Heppokomaru",
+    "Tsuru Tsurulina",
+    "Senkan"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-020"
+   ]
+  },
+  {
+   "question": "What is the name of Battleship's elite squad of assassins?",
+   "options": [
+    "The Battleship 6 Quintet",
+    "The Battleship Five Quartet",
+    "The Nu Gang",
+    "Hair Hunt Block Battleship"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-021"
+   ]
+  },
+  {
+   "question": "For what reason did Battleship dismiss Suki?",
+   "options": [
+    "Suki worked for OVER",
+    "Battleship simply felt like it",
+    "Suki was too old",
+    "Suki ruined a mission"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-022"
+   ]
+  },
+  {
+   "question": "Why did Battleship miss out on becoming the next Nose Hair fist master?",
+   "options": [
+    "He did not come from the Hair Kingdom",
+    "He was too evil",
+    "He was not skilled enough",
+    "He refused the training"
+   ],
+   "correct": 0,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-023"
+   ]
+  },
+  {
+   "question": "Who beat Battleship in episode 32?",
+   "options": [
+    "Halekulani",
+    "OVER",
+    "Giga",
+    "Kittypoo"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-024"
+   ]
+  },
+  {
+   "question": "In episode 21, Battleship merges with what?",
+   "options": [
+    "Suzu",
+    "Gum",
+    "His own ship",
+    "The Don Patch Sword"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-025"
+   ]
+  },
+  {
+   "question": "Which attack delivered the finishing blow to Battleship?",
+   "options": [
+    "Nose Hair Wave",
+    "Bobobo Beam",
+    "Nose Hair Alley",
+    "Nose Hair Slash"
+   ],
+   "correct": 2,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-026"
+   ]
+  },
+  {
+   "question": "Which of these is NOT a member of the Battleship Five Quartet?",
+   "options": [
+    "Radio Man",
+    "Tough Looking Guy",
+    "Gum",
+    "Loincloth Lloyd"
+   ],
+   "correct": 0,
+   "kind": "odd_one_out",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-027"
+   ]
+  },
+  {
+   "question": "What happened to Gasser's hometown, Poo Poo City, at Battleship's hands?",
+   "options": [
+    "He rebuilt it",
+    "He destroyed it",
+    "He moved it to Mars",
+    "He never went there"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "bobobo-bo-bo-bobo-029"
+   ]
+  }
+ ]
+}

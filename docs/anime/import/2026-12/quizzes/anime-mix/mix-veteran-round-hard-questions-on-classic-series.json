@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_52",
+ "group_slug": "anime-mix",
+ "title": "Veteran Round: Hard Questions on Classic Series",
+ "slug": "mix-veteran-round-hard-questions-on-classic-series",
+ "description": "Ten hard questions about Bleach, Hunter x Hunter, Monster, Evangelion and other classics. Contains light spoilers for a couple of endings.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which pachinko machine is the infamous gamble in Kaiji?",
+   "options": [
+    "The Dragon",
+    "The Undefeated",
+    "The Bog",
+    "The Devil"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-062"
+   ]
+  },
+  {
+   "question": "Who is the final villain of the Bleach manga?",
+   "options": [
+    "Sosuke Aizen",
+    "Yhwach",
+    "Ulquiorra Cifer",
+    "Kugo Ginjo"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-077"
+   ]
+  },
+  {
+   "question": "What hero name does Saitama go by in One-Punch Man?",
+   "options": [
+    "Caped Baldy",
+    "Strong Fist",
+    "Justice Puncher",
+    "Mad Boxer"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-113"
+   ]
+  },
+  {
+   "question": "Which name belongs to the young lead of Hunter x Hunter?",
+   "options": [
+    "Gan",
+    "Gin",
+    "Gen",
+    "Gon"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-119"
+   ]
+  },
+  {
+   "question": "What is the Zoldyck family of Hunter x Hunter famous for?",
+   "options": [
+    "Banditry",
+    "Ninjutsu",
+    "Assassination",
+    "Hunting"
+   ],
+   "correct": 2,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-122"
+   ]
+  },
+  {
+   "question": "In the Naruto manga, which family name does Tsunade carry?",
+   "options": [
+    "Yamanaka",
+    "Senju",
+    "Uzumaki",
+    "Haruno"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-123"
+   ]
+  },
+  {
+   "question": "Goku's elder sibling across the Dragon Ball series goes by what name?",
+   "options": [
+    "Raditz",
+    "Vegeta",
+    "Gohan",
+    "Bardock"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-132"
+   ]
+  },
+  {
+   "question": "What is the school called in the story of Gosick?",
+   "options": [
+    "St. Bernadette",
+    "St. Augustine",
+    "St. Mary",
+    "St. Marguerite"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-135"
+   ]
+  },
+  {
+   "question": "Which song is the on-air callsign of Stefan Verdemann's KWFM radio station in Urasawa's Monster?",
+   "options": [
+    "What a Wonderful World",
+    "Singing in the Rain",
+    "Over the Rainbow",
+    "When You Wish upon a Star"
+   ],
+   "correct": 2,
+   "kind": "music",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-136"
+   ]
+  },
+  {
+   "question": "The film The End of Evangelion closes with a final murmured remark. What kind of remark is it?",
+   "options": [
+    "A curse aimed at Shinji",
+    "An expression of disgust",
+    "A single word of denial",
+    "A defiant boast"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "anime-mix-137"
+   ]
+  }
+ ]
+}

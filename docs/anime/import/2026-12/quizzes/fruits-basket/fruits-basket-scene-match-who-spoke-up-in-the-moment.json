@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket Scene Match: Who Spoke Up in the Moment?",
+ "slug": "fruits-basket-scene-match-who-spoke-up-in-the-moment",
+ "description": "Work out which character is behind famous moments and outbursts, described in our own words. Includes spoilers for the final stretch.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "On the day of the endurance run, who chose to stay away from class?",
+   "options": [
+    "Yuki",
+    "Kyo",
+    "Uo",
+    "Hana"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-053"
+   ]
+  },
+  {
+   "question": "Kana is asked what snow becomes once it melts. What is her answer?",
+   "options": [
+    "Spring",
+    "Water",
+    "Beauty",
+    "Happiness"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-054"
+   ]
+  },
+  {
+   "question": "Who calls out to Kyo, alarmed because a door will not open?",
+   "options": [
+    "Kazuma",
+    "Kyo",
+    "Tohru",
+    "Kagura"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-055"
+   ]
+  },
+  {
+   "question": "Who snaps that being tired is no reason to walk around under a frilly pink umbrella?",
+   "options": [
+    "Tohru",
+    "Kyo",
+    "Hatori",
+    "Haru"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-056"
+   ]
+  },
+  {
+   "question": "Which character warns that others will be made to share in the family's pain?",
+   "options": [
+    "Kyo",
+    "Akito",
+    "Tohru",
+    "Shigure"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-057"
+   ]
+  },
+  {
+   "question": "Who tells someone to quit yelling as if they were ruler of the whole world?",
+   "options": [
+    "Hana",
+    "Hatori",
+    "Kyo",
+    "Haru"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-058"
+   ]
+  },
+  {
+   "question": "Which character keeps insisting that the blame does not rest with them?",
+   "options": [
+    "Kyo",
+    "Tohru",
+    "Kazuma",
+    "Yuki"
+   ],
+   "correct": 0,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-060"
+   ]
+  },
+  {
+   "question": "Who declares being fed up with always running away from problems?",
+   "options": [
+    "Kyo",
+    "Hana",
+    "Yuki",
+    "Kagura"
+   ],
+   "correct": 2,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-061"
+   ]
+  },
+  {
+   "question": "Who sings a cheery mealtime tune to call Kyo to the table?",
+   "options": [
+    "Akito",
+    "Haru",
+    "Uo",
+    "Shigure"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-062"
+   ]
+  },
+  {
+   "question": "Who excitedly announces that an outing together counts as a date?",
+   "options": [
+    "Tohru",
+    "Kagura",
+    "Yuki",
+    "Ayame"
+   ],
+   "correct": 1,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-064"
+   ]
+  }
+ ]
+}

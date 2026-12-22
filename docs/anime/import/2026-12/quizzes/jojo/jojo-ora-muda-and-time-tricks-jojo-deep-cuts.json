@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_57",
+ "group_slug": "jojo",
+ "title": "Ora, Muda and Time Tricks: JoJo Deep Cuts",
+ "slug": "jojo-ora-muda-and-time-tricks-jojo-deep-cuts",
+ "description": "Harder facts about settings, release years, time-bending powers and a famous catchphrase.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Stardust Crusaders sends its heroes across several countries. Which of these is not one of them?",
+   "options": [
+    "India",
+    "Philippines",
+    "Pakistan",
+    "Egypt"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-002"
+   ]
+  },
+  {
+   "question": "Which hero appears across the greatest number of parts?",
+   "options": [
+    "Jotaro Kujo",
+    "Josuke Higashikata",
+    "Joseph Joestar",
+    "Giorno Giovanna"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-007"
+   ]
+  },
+  {
+   "question": "Which character is able to speed time up?",
+   "options": [
+    "Jotaro Kujo",
+    "Jolyne Cujoh",
+    "Kujo Jotaro",
+    "Enrico Pucci"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-010"
+   ]
+  },
+  {
+   "question": "Which of these names does not belong to a character in the series?",
+   "options": [
+    "Risotto Nero",
+    "Jean-Pierre Polnareff",
+    "JoJo Kikasu",
+    "George Joestar"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 5,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-011"
+   ]
+  },
+  {
+   "question": "In which year is Part 7 set?",
+   "options": [
+    "1888",
+    "1890",
+    "1999",
+    "2003"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 7,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-012"
+   ]
+  },
+  {
+   "question": "How many Stands does Enrico Pucci use over the course of Stone Ocean?",
+   "options": [
+    "Three",
+    "Two",
+    "Four",
+    "Five"
+   ],
+   "correct": 0,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 6,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-014"
+   ]
+  },
+  {
+   "question": "Which hero is known for a weary catchphrase that roughly means good grief?",
+   "options": [
+    "Joseph Joestar",
+    "Koichi Hirose",
+    "Jolyne Cujoh",
+    "Jotaro Kujo"
+   ],
+   "correct": 3,
+   "kind": "quote",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-015"
+   ]
+  },
+  {
+   "question": "In what year did the first part of the story, Phantom Blood, debut?",
+   "options": [
+    "1983",
+    "1995",
+    "1987",
+    "2013"
+   ],
+   "correct": 2,
+   "kind": "manga",
+   "spoiler": {
+    "arc": 0,
+    "scope": "manga"
+   },
+   "src": [
+    "jojo-016"
+   ]
+  },
+  {
+   "question": "Which of these Stands has no ability related to time?",
+   "options": [
+    "Made in Heaven",
+    "20th Century Boy",
+    "The World",
+    "Star Platinum"
+   ],
+   "correct": 1,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 7,
+    "scope": "both"
+   },
+   "src": [
+    "jojo-020"
+   ]
+  }
+ ]
+}

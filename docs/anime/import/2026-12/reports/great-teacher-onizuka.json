@@ -1,0 +1,31 @@
+{
+ "group_slug": "great-teacher-onizuka",
+ "source_count": 20,
+ "used": 14,
+ "dropped": [
+  {
+   "id": "great-teacher-onizuka-005",
+   "reason": "crude description of a character"
+  },
+  {
+   "id": "great-teacher-onizuka-007",
+   "reason": "duplicate of great-teacher-onizuka-011"
+  },
+  {
+   "id": "great-teacher-onizuka-010",
+   "reason": "crude description of a character"
+  },
+  {
+   "id": "great-teacher-onizuka-015",
+   "reason": "answer conflicts with other source data"
+  },
+  {
+   "id": "great-teacher-onizuka-019",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  },
+  {
+   "id": "great-teacher-onizuka-020",
+   "reason": "answer not certain: dropped on the owner's rule of 2026-12-21 (an unsure answer is dropped, not kept)"
+  }
+ ]
+}

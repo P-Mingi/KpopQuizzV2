@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_37",
+ "group_slug": "fruits-basket",
+ "title": "Fruits Basket Spotlight on Hatori: Doctor, Dragon, Friend",
+ "slug": "fruits-basket-spotlight-on-hatori-doctor-dragon-friend",
+ "description": "Ten tougher questions on Hatori Sohma, his friends, habits and choices. Contains spoilers for later parts of the story.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "hard",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "At the Sohma summer house, who woke Hatori from a nap on the couch?",
+   "options": [
+    "Ayame",
+    "Tohru",
+    "Shigure",
+    "Kyo"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-066"
+   ]
+  },
+  {
+   "question": "How does Hatori's height compare with Shigure and Ayame?",
+   "options": [
+    "Both of them are taller than he is.",
+    "Only Shigure is taller than he is.",
+    "Only Ayame is taller than he is.",
+    "He is taller than both of them."
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-067"
+   ]
+  },
+  {
+   "question": "Hatori learns that Shigure and Akito are making use of Tohru. What stance does he take?",
+   "options": [
+    "He promises to support them fully.",
+    "He will not join them, but he will not fight them either.",
+    "He will step in only if Tohru is in danger.",
+    "He vows to stop them by any means."
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 3,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-068"
+   ]
+  },
+  {
+   "question": "Hatori chaperoned Momiji at the Cultural Festival. Who told him he was not doing a very good job?",
+   "options": [
+    "Shigure",
+    "Yuki",
+    "Kyo",
+    "Tohru"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-070"
+   ]
+  },
+  {
+   "question": "Which of these is NOT something people call Hatori?",
+   "options": [
+    "Ha'ri",
+    "Haa-san",
+    "Tori-san",
+    "Haa-kun"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-071"
+   ]
+  },
+  {
+   "question": "Hatori likes Western culture. Which of his belongings is not Western in style?",
+   "options": [
+    "His house",
+    "His car",
+    "His books",
+    "His clothes"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-072"
+   ]
+  },
+  {
+   "question": "What did Shigure and Ayame name as Hatori's greatest weakness?",
+   "options": [
+    "He is too strict.",
+    "He is too independent.",
+    "He is too kind.",
+    "He bottles up his feelings."
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-073"
+   ]
+  },
+  {
+   "question": "Which of Hatori's eyes has almost lost its sight?",
+   "options": [
+    "Both eyes",
+    "His right eye",
+    "Neither of them",
+    "His left eye"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 2,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-048"
+   ]
+  },
+  {
+   "question": "Who is the woman Hatori was once going to marry?",
+   "options": [
+    "Kagura",
+    "Kana",
+    "Kyoko",
+    "Rin"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 1,
+    "scope": "both"
+   },
+   "src": [
+    "fruits-basket-010"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_59",
+ "group_slug": "katekyo-hitman-reborn",
+ "title": "Varia Quality: Squalo, Xanxus and the Assassin Squad of Reborn!",
+ "slug": "katekyo-hitman-reborn-varia-quality-assassin-squad",
+ "description": "Everything about the Varia members in Katekyo Hitman Reborn!, from their looks to their weapons, with spoilers for the Varia and Future arcs.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "Which Varia member is the first one the viewer meets?",
+   "options": [
+    "Belphegor",
+    "Marmon",
+    "Superbi Squalo",
+    "Xanxus"
+   ],
+   "correct": 2,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-011"
+   ]
+  },
+  {
+   "question": "Who sits at the head of the Varia?",
+   "options": [
+    "Xanxus",
+    "Squalo",
+    "Lussuria",
+    "Leviathan"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-012"
+   ]
+  },
+  {
+   "question": "One Varia member sports a moustache. Which?",
+   "options": [
+    "Belphegor",
+    "Marmon",
+    "Flan",
+    "Leviathan"
+   ],
+   "correct": 3,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-013"
+   ]
+  },
+  {
+   "question": "What hair colour does Lussuria have in the Varia arc?",
+   "options": [
+    "Brown",
+    "Green",
+    "Black",
+    "Purple"
+   ],
+   "correct": 1,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-014"
+   ]
+  },
+  {
+   "question": "Marmon, also called Viper, has a pacifier around the neck. Why?",
+   "options": [
+    "He simply likes it",
+    "He is an Arcobaleno",
+    "He is a real baby",
+    "He was made to wear it"
+   ],
+   "correct": 1,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-015"
+   ]
+  },
+  {
+   "question": "Which Varia member fights mainly with knives and wires?",
+   "options": [
+    "Marmon",
+    "Squalo",
+    "Xanxus",
+    "Belphegor"
+   ],
+   "correct": 3,
+   "kind": "ability",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-016"
+   ]
+  },
+  {
+   "question": "Gola Moska, the last Varia member shown in that arc, is a machine. Who is secretly inside operating it?",
+   "options": [
+    "The Vongola Ninth",
+    "Lambo",
+    "Reborn",
+    "I-Pin"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-017"
+   ]
+  },
+  {
+   "question": "By the time of the Future arc, which Varia member is no longer around?",
+   "options": [
+    "Lussuria",
+    "Gola Moska",
+    "Marmon",
+    "Bel"
+   ],
+   "correct": 2,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-018"
+   ]
+  },
+  {
+   "question": "In the Future arc, who steps in to host Haru's Haru-Haru Dangerous Interview Corner at the end of some episodes?",
+   "options": [
+    "Squalo",
+    "Bel",
+    "Leviathan",
+    "Lussuria"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "katekyo-hitman-reborn-020"
+   ]
+  }
+ ]
+}

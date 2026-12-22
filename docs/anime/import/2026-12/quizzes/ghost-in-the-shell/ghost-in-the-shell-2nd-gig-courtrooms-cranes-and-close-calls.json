@@ -1,0 +1,176 @@
+{
+ "site": "anime",
+ "account": "oq_creator_46",
+ "group_slug": "ghost-in-the-shell",
+ "title": "Ghost in the Shell 2nd Gig: Courtrooms, Cranes and Close Calls",
+ "slug": "ghost-in-the-shell-2nd-gig-courtrooms-cranes-and-close-calls",
+ "description": "Personal and character-driven episodes: a trial, a childhood flashback, a ruined city and a woman obsessed with Paz.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "In Trial, a prosecutor goes after Togusa. Which tactic does the prosecutor NOT use?",
+   "options": [
+    "Bribery",
+    "Blackmail",
+    "Trick questions",
+    "Accusations of racism and discrimination"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-003"
+   ]
+  },
+  {
+   "question": "How does Motoko rescue Togusa during his trial?",
+   "options": [
+    "She testifies as a witness",
+    "She hacks Togusa's cyber brain",
+    "She hacks the judge's cyber brain",
+    "She hacks the prosecutor's cyber brain"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-004"
+   ]
+  },
+  {
+   "question": "In Motoko's childhood flashback in Affection, which origami creature is the young boy obsessed with folding?",
+   "options": [
+    "Cranes",
+    "Dragons",
+    "Swans",
+    "Snakes"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-005"
+   ]
+  },
+  {
+   "question": "As she leaves the shop, how does Motoko hint to the old lady that she was the girl in the story?",
+   "options": [
+    "She says she never found him either",
+    "She says that girl was her",
+    "She says that girl is still looking for the first boy she loved",
+    "She admits she was in love with him"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-006"
+   ]
+  },
+  {
+   "question": "What color is Motoko's hair when she appears as her CGI self online?",
+   "options": [
+    "Brown",
+    "Blue",
+    "Black",
+    "Blonde"
+   ],
+   "correct": 0,
+   "kind": "character",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-050"
+   ]
+  },
+  {
+   "question": "Togusa travels to a formerly glorious city during Excavation. Which one?",
+   "options": [
+    "Paris",
+    "New York",
+    "London",
+    "Tokyo"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-023"
+   ]
+  },
+  {
+   "question": "Why did Kotan Kamji end up dead?",
+   "options": [
+    "He knew something he should not have",
+    "Money",
+    "Revenge",
+    "He killed himself"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-024"
+   ]
+  },
+  {
+   "question": "In Make Up, Paz's ex becomes obsessed with him and frames him for murder. Whom does she kill?",
+   "options": [
+    "Only a cop",
+    "A cop and a face sculptor",
+    "Only a face sculptor",
+    "Nobody"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-051"
+   ]
+  },
+  {
+   "question": "Paz's ex builds a replica of Paz and then tries to kill the real one. How does their fight end?",
+   "options": [
+    "The episode never says who survives",
+    "Paz survives",
+    "Both survive",
+    "She survives"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "ghost-in-the-shell-052"
+   ]
+  }
+ ]
+}

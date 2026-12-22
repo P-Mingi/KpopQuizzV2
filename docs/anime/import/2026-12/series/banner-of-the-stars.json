@@ -1,0 +1,37 @@
+{
+  "$comment": "OtakuQuiz import lot 2026-12 (owner request of 2026-12-20): the basic sheet of a new series. No arc, no character, no theme. Written from general knowledge without a source check (owner decision for this lot); a field that was not known for sure is left out.",
+  "group": {
+    "slug": "banner-of-the-stars",
+    "name": "Banner of the Stars",
+    "site": "anime",
+    "display_color": "#312E81",
+    "text_color": "#FFFFFF"
+  },
+  "series": {
+    "type": "anime_manga",
+    "title_en": "Banner of the Stars",
+    "title_native": "星界の戦旗",
+    "aliases": [
+      "Seikai no Senki",
+      "Crest of the Stars"
+    ],
+    "studios": [
+      {
+        "name": "Sunrise"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Hiroyuki Morioka",
+        "role": "story"
+      }
+    ],
+    "anime_start_year": 2000,
+    "status": "finished",
+    "tier": "C",
+    "published": true
+  },
+  "arcs": [],
+  "characters": [],
+  "themes": []
+}

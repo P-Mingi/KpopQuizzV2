@@ -1,0 +1,194 @@
+{
+ "site": "anime",
+ "account": "oq_creator_58",
+ "group_slug": "banner-of-the-stars",
+ "title": "Lobnas II and the Fleet: Battles of Banner of the Stars",
+ "slug": "banner-of-the-stars-lobnas-ii-and-the-fleet-battles",
+ "description": "Operations, ships and negotiations from the war in Banner of the Stars, with spoilers about how battles are resolved.",
+ "quiz_type": "multiple_choice",
+ "difficulty": "medium",
+ "language": "en",
+ "title_gives_nothing_away": true,
+ "questions": [
+  {
+   "question": "How many different people say they are the territorial representative of Lobnas II?",
+   "options": [
+    "Two",
+    "Six",
+    "Four",
+    "Ten"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-002"
+   ]
+  },
+  {
+   "question": "The Abh Empire helps a group of prisoners leave Lobnas II first. Which group?",
+   "options": [
+    "The women",
+    "The young men",
+    "The children",
+    "The elderly"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-003"
+   ]
+  },
+  {
+   "question": "What does Jinto promise the prisoners who stay behind?",
+   "options": [
+    "Better housing",
+    "Better kitchens",
+    "A chance to live on another island",
+    "Artificial birth technology"
+   ],
+   "correct": 3,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-004"
+   ]
+  },
+  {
+   "question": "While Lobnas II is being emptied, how does Spoor buy time from United Mankind?",
+   "options": [
+    "She has the crew wash the ship outside",
+    "She drags out the negotiations",
+    "She fakes a communications blackout",
+    "She claims every message needs translating"
+   ],
+   "correct": 1,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-006"
+   ]
+  },
+  {
+   "question": "The Abh launch a major operation against United Mankind and its allies. What is its name?",
+   "options": [
+    "Spirit Whale",
+    "Phantom Flame",
+    "Silent Ghost",
+    "Blue Specter"
+   ],
+   "correct": 1,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-012"
+   ]
+  },
+  {
+   "question": "Which animal lives aboard the Basroil?",
+   "options": [
+    "A snake",
+    "A fish",
+    "A bird",
+    "A cat"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-013"
+   ]
+  },
+  {
+   "question": "In the thick of a fight, Nereis picks an odd activity. What does he do?",
+   "options": [
+    "Takes a bath",
+    "Changes clothes",
+    "Writes poems",
+    "Has dinner"
+   ],
+   "correct": 0,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-017"
+   ]
+  },
+  {
+   "question": "As the Basroil blows up, Lafiel is asked how she would feel if Jinto died. What does she say?",
+   "options": [
+    "Angry",
+    "Lonely",
+    "Sad",
+    "Indifferent"
+   ],
+   "correct": 2,
+   "kind": "episode",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-018"
+   ]
+  },
+  {
+   "question": "What is the replacement ship for the Basroil called?",
+   "options": [
+    "Gamroil",
+    "Bosroth",
+    "Lashkau",
+    "Basroil, a new ship with the same name"
+   ],
+   "correct": 3,
+   "kind": "lore",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-019"
+   ]
+  },
+  {
+   "question": "Who comes out on top in the battle at the Aptic Gate?",
+   "options": [
+    "The Abh Empire",
+    "United Mankind",
+    "Neither side, it is a draw",
+    "The Four Nations Alliance"
+   ],
+   "correct": 0,
+   "kind": "arc",
+   "spoiler": {
+    "arc": 0,
+    "scope": "both"
+   },
+   "src": [
+    "banner-of-the-stars-020"
+   ]
+  }
+ ]
+}
