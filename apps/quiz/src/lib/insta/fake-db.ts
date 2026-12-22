@@ -61,6 +61,7 @@ export function fakeDb(tables: Record<string, Row[]> = {}, opts: { identity?: Re
       const hit = rows.filter((r) => filters.every((f) => f(r)));
       if (op === 'update') for (const r of hit) Object.assign(r, payload);
       if (op === 'delete') state.tables[table] = rows.filter((r) => !hit.includes(r));
+      if (single) return { data: hit[0] ?? null, error: single === 'single' && !hit[0] ? { message: 'no row' } : null };
       return { data: hit, error: null };
     };
 
@@ -74,6 +75,8 @@ export function fakeDb(tables: Record<string, Row[]> = {}, opts: { identity?: Re
       in: (k: string, v: unknown[]) => { filters.push((r) => v.includes(r[k])); return api; },
       gte: (k: string, v: string) => { filters.push((r) => String(r[k]) >= v); return api; },
       lt: (k: string, v: string) => { filters.push((r) => String(r[k]) < v); return api; },
+      neq: (k: string, v: unknown) => { filters.push((r) => r[k] !== v); return api; },
+      gt: (k: string, v: number) => { filters.push((r) => Number(r[k]) > v); return api; },
       not: (k: string, o: string, v: unknown) => { if (o === 'is') filters.push((r) => (r[k] ?? null) !== v); return api; },
       order: (k: string, o?: { ascending?: boolean }) => { orderKey ??= k; asc = o?.ascending !== false; return api; },
       limit: () => api,
