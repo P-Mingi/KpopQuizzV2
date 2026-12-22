@@ -239,11 +239,14 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 
 /* ---------------- Open 5: five packs, 25 cards ---------------- */
 .v7-mpacks{position:absolute;left:50%;top:var(--cy);width:0;height:0}
-.v7-mpk{position:absolute;left:0;top:0;width:var(--mpW);height:calc(var(--mpW) * 1.6);margin:calc(var(--mpW) * -.8) 0 0 calc(var(--mpW) / -2);will-change:transform}
-.v7-mpk .v7-mp-body,.v7-mpk .v7-mp-flap{position:absolute;inset:0}
-.v7-mpk .v7-mp-flap{will-change:transform,opacity}
-.v7-mpk .v7-mp-light{position:absolute;left:-40%;right:-40%;bottom:calc(100% - var(--tearY,13.5%));height:200%;transform-origin:50% 100%;opacity:0;background:radial-gradient(40% 100% at 50% 100%,rgba(var(--lc,255,240,250),.9),transparent 72%)}
-.v7-mpk .v7-pf{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.v7-mpk{position:absolute;left:0;top:0;width:var(--mpW);height:var(--mpH);margin:calc(var(--mpH) / -2) 0 0 calc(var(--mpW) / -2);will-change:transform}
+.v7-mp-host{position:absolute;inset:0}
+/* the light pack of Open 5 is drawn flat and still: no perspective, no 3D context, no promoted layer under a mask (five printed packs are 500 nodes on screen at once) */
+.v7-mpk .kp.lite{perspective:none}
+.v7-mpk .kp.lite .kp-float,.v7-mpk .kp.lite .kp-obj,.v7-mpk .kp.lite .kp-front,.v7-mpk .kp.lite .kp-strips{transform-style:flat}
+.v7-mpk .kp.lite .kp-back,.v7-mpk .kp.lite .kp-side,.v7-mpk .kp.lite .kp-inner,.v7-mpk .kp.lite .kp-emerge{display:none}
+.v7-mpk .kp.lite *{will-change:auto}
+.v7-mpk .kp.lite .kp-strips{will-change:transform}
 .v7-mpk-sh{position:absolute;left:10%;right:10%;bottom:-9%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
 .v7-mgrid{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .v7-mc{position:absolute;left:0;top:0;width:var(--mcW);aspect-ratio:55/85;padding:0;border:0;background:none;will-change:transform;pointer-events:auto}

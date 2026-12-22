@@ -102,6 +102,13 @@ export function polyStrip(i: number): string {
   return poly(pts.map(([x, y]): Pt => [lx(x), ly(y)]));
 }
 
+/** The whole flap as ONE piece (the light mini pack of Open 5): the serrated top, the sides down to the tear and the ragged line, in the box of the flap (percent). */
+export function polyFlap(): string {
+  const ly = (y: number): number => (y / STRIP_H) * 100;
+  const pts: Pt[] = [...teeth(false), ...sidePts(true, 0, TY + 0.05), ...RAG.slice().reverse(), ...sidePts(false, 0, TY + 0.05).reverse()];
+  return poly(pts.map(([x, y]): Pt => [x, ly(y)]));
+}
+
 /* ------------------------------------------------------------------------------------------ the Lightstick Sea */
 const STAGE = { x: 0.5, y: 0.705 };
 const BEAM = { axis: -103, half: 9.5 };

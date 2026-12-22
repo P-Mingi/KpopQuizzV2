@@ -22,7 +22,8 @@ import { cardsReady, setLight } from './card-light';
 import { Pack3D } from './pack-3d';
 import { reducedMotion } from './fx';
 import { BEAM_BLUE, BEAM_PINK, beamSprite, prepareWorld, worldNow } from './spotlight-world';
-import { backHTML, cardHTML, faceHTML, polyBody, polyTop } from './v7-cards';
+import { backHTML, cardHTML } from './v7-cards';
+import { miniPackBox, miniPackProps, miniPackShell } from './v7-mini-packs';
 import { $, $$, Core, EASE, EXPO_IN, EXPO_OUT, INOUT, clamp, cx, el, lerp, rnd, spring } from './v7-core';
 import { Fx } from './v7-fx';
 import { V7Sound } from './v7-sound';
@@ -102,6 +103,8 @@ export class Engine {
   /** The printed pack (PACK lane's Pack3D) and its React root; the engine moves it only through the handle. */
   private p3: Pack3DHandle | null = null;
   private p3root: Root | null = null;
+  /** The roots of the five printed mini packs of Open 5 (one Pack3D each), unmounted with the slots. */
+  private mroots: Root[] = [];
   private last = 0;
   private janitor = 0;
   private offs: (() => void)[] = [];
@@ -346,9 +349,15 @@ export class Engine {
   }
   private emergeNode(): HTMLElement | null { return this.p3?.el.querySelector<HTMLElement>('.kp-emerge') ?? null; }
   private dropPack(): void {
+    this.dropMini();
     const r = this.p3root;
     this.p3 = null; this.p3root = null;
     if (r) setTimeout(() => r.unmount(), 0);
+  }
+  private dropMini(): void {
+    const rs = this.mroots;
+    this.mroots = [];
+    if (rs.length) setTimeout(() => rs.forEach((r) => r.unmount()), 0);
   }
   /** Steps `f` from 0 to 1 over `ms` of the scaled clock. */
   private ramp(ms: number, f: (k: number) => void): void {
@@ -1296,28 +1305,38 @@ export class Engine {
     const { mpW, spread } = miniPacks(L, npk);
     const wrap = el('div', `mpacks${G.warn ? ' warn' : ''}`);
     wrap.style.setProperty('--mpW', `${mpW}px`); wrap.style.setProperty('--lc', LC[G.warn ?? 'none']); wrap.style.setProperty('--tearY', `${TEAR_V7.lineY}%`);
-    const title = this.o.title;
+    wrap.style.setProperty('--mpH', `${miniPackBox(mpW).h}px`);
+    const mph: (Pack3DHandle | null)[] = Array.from({ length: npk }, () => null);
+    this.mroots = [];
+    R.mph = mph;
     for (let k = 0; k < npk; k++) {
       const o = k - (npk - 1) / 2;
       const p = el('div', 'mpk');
       p.dataset.k = String(k);
       p.style.transform = `translate3d(${o * spread}px,${o * o * 6}px,0) rotate(${o * 6}deg)`;
       p.dataset.base = p.style.transform;
-      p.innerHTML = `<i class="v7-mpk-sh"></i><i class="v7-mp-light"></i><div class="v7-mp-body" style="clip-path:${polyBody()}">${faceHTML(title)}</div><div class="v7-mp-flap" style="clip-path:${polyTop()}">${faceHTML(title)}</div>`;
+      p.innerHTML = miniPackShell();
       wrap.appendChild(p);
+      // the printed pack of the single opening, small: the same component, moved only through its handle
+      const root = createRoot(p.querySelector<HTMLElement>('.v7-mp-host')!);
+      this.mroots.push(root);
+      root.render(createElement(Pack3D, { ...miniPackProps({ k, w: mpW, golden: !!this.o.golden, inks: this.o.inks }), ref: (h: Pack3DHandle | null) => { mph[k] = h; if (h) { h.setLightColor(LC[G.warn ?? 'none']); h.pose(0, 0, 0, 1, true); h.light(o * 0.3, 0); } } }));
     }
     if (G.warn) { const hl = el('i', 'halo'); Object.assign(hl.style, { position: 'absolute', left: `${-mpW * 3}px`, top: `${-mpW * 1.4}px`, width: `${mpW * 6}px`, height: `${mpW * 2.8}px` }); hl.style.setProperty('--lc', LC[G.warn]); wrap.prepend(hl); }
     this.n.scene.appendChild(wrap);
     R.mwrap = wrap; R.mpks = $$('.mpk', wrap); R.torn = Array.from({ length: npk }, () => 0);
+    // the slots stand still once they have come in: their boxes are read once, so a swipe never forces a layout of five printed packs per move
+    R.mrect = null;
+    this.later(() => { if (R.mpks && !R.torn[0]) R.mrect = (R.mpks as HTMLElement[]).map((q) => q.getBoundingClientRect()); }, this.rm ? 0 : 900);
     this.setHint(this.o.golden ? '' : `<b>${this.isTouch() ? 'Swipe' : 'Drag'} across the ${npk} packs</b> · or tap`);
     if (G.warn) this.buzz(VIBE_V7.warn);
     if (this.rm) this.fade(wrap, 1, RM_FADE);
     else (R.mpks as HTMLElement[]).forEach((p, k) => this.anim(p, [{ transform: `translate3d(0,${drop ? -L.vh : 60}px,0) scale(.8)`, opacity: drop ? 1 : 0 }, { transform: p.dataset.base!, opacity: 1 }], { duration: 700, delay: k * 60, easing: spring(0.55) }));
     let d: { id: number; x0: number; lx: number; moved: boolean } | null = null;
     const hit = (x: number): void => {
-      (R.mpks as HTMLElement[]).forEach((p, k) => {
+      (R.mpks as HTMLElement[]).forEach((_p, k) => {
         if (R.torn[k]) return;
-        const r = p.getBoundingClientRect();
+        const r = this.miniRect(k);
         const mx = r.left + r.width / 2;
         if (d && (d.lx - mx) * (x - mx) <= 0 && d.lx !== x) this.tearMini(k, x > d.lx ? 1 : -1);
       });
@@ -1335,6 +1354,11 @@ export class Engine {
     host.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up);
     this.offs.push(() => { host.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); });
   }
+  /** The box of slot k: the one read after the entrance, else a live read. */
+  private miniRect(k: number): DOMRect {
+    const c = this.R.mrect as DOMRect[] | null;
+    return c?.[k] ?? (this.R.mpks as HTMLElement[])[k]!.getBoundingClientRect();
+  }
   private tearAllAuto(): void {
     const tok = this.G.token;
     let n = 0;
@@ -1344,17 +1368,21 @@ export class Engine {
     const R = this.R;
     const G = this.G;
     if (R.torn[k]) return;
+    const h = (R.mph as (Pack3DHandle | null)[])[k];
+    // the printed pack mounts a moment after the slot: a tear that comes first waits for it (nothing is lost)
+    if (!h) { this.later(() => { if (!this.dead && !R.torn[k]) this.tearMini(k, dir); }, 60); return; }
     R.torn[k] = 1;
-    const p = (R.mpks as HTMLElement[])[k]!;
     const tok = G.token;
     this.snd.rip(0.8 + k * 0.08); this.buzz(VIBE_V7.tearTick);
-    const flap = $('.mp-flap', p);
-    const light = $('.mp-light', p);
-    if (this.rm) this.fade(flap, 0, RM_FADE);
+    // one slide tears the whole film (setTear 1), then the flap flies on the same handle as the pack alone
+    h.setTear(1, dir);
+    if (this.rm) h.flap(0.75, dir, 0.7);
     else {
-      this.anim(flap, [{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: `translate3d(${dir * 40}%,-120%,0) rotate(${dir * 30}deg)`, opacity: 1, offset: 0.6 }, { transform: `translate3d(${dir * 60}%,-90%,0) rotate(${dir * 48}deg)`, opacity: 0 }], { duration: 640 });
-      this.anim(light, [{ transform: 'scaleY(.2)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.3 }, { transform: 'scaleY(1.1)', opacity: 0 }], { duration: 900, easing: EXPO_OUT });
-      const r = p.getBoundingClientRect();
+      let age = 0;
+      const fly = { step: (dt: number): void => { age += dt; h.flap(age, dir, 0.7); if (age > 0.75) fly.end(); }, end: (): void => { this.core.sims.delete(fly); h.flap(0.75, dir, 0.7); } };
+      this.core.sims.add(fly);
+      this.ramp(900, (q) => h.mouth(q < 0.3 ? q / 0.3 : Math.max(0, 1 - (q - 0.3) / 0.7)));
+      const r = this.miniRect(k);
       this.fx.burst(r.left + r.width / 2, r.top + r.height * 0.14, { n: 12, colors: TEARCOL[G.warn === 'L' ? 'UR' : G.warn ?? 'none'], speed: 360, angle: -Math.PI / 2, spread: 0.8, g: 500, size: 2.2, life: 0.9, jx: r.width * 0.3 });
     }
     if ((R.torn as number[]).every((t) => t)) {
@@ -1373,8 +1401,8 @@ export class Engine {
     G.phase = 'mdeal';
     this.setHint('');
     const npk = (R.mpks as HTMLElement[]).length;
-    (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, opacity: 1, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.5}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)`, opacity: 0 }], { duration: 560, delay: k * 40 }); });
-    this.later(() => { if (R.mwrap) (R.mwrap as HTMLElement).remove(); }, red ? 220 : 800);
+    (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.75}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)` }], { duration: 560, delay: k * 40, fill: 'forwards' }); });
+    this.later(() => { if (R.mwrap) { (R.mwrap as HTMLElement).remove(); this.dropMini(); } }, red ? 220 : 800);
     const order = gridOrder(this.rows);
     const geo = gridGeom(L, order.length, this.o.reserve ?? 0, !!this.o.more?.ladder);
     const grid = el('div', 'mgrid');
