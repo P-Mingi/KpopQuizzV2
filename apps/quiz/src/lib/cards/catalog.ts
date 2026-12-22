@@ -324,8 +324,8 @@ async function readCatalog(now: number, typesOn: boolean, day: string, key: stri
     // The cards out of packs (owner decision 2026-11-18): a player who owns one keeps it in the binder. A failed read lists none: the catalog stays whole.
     fetchAllRows<CardRow>(() => db.from('cards_catalog').select('*').eq('in_packs', false).order('card_no', { ascending: true })).catch((): CardRow[] => []),
   ]);
-  const entities = allEntities.filter((e) => e.active === true);
-  const inactiveGroups = allEntities.filter((e) => e.active !== true && e.kind === 'group');
+  const entities = allEntities.filter((e) => e.active !== false); // active is NOT NULL DEFAULT TRUE (001): a row without the field is an active one
+  const inactiveGroups = allEntities.filter((e) => e.active === false && e.kind === 'group');
   // Lot 6: the age lock is computed by the database at read time; the answer is cached with the catalog (5 minutes), so a pocket opens by itself.
   let answer: AgeLockRow[] | null = [];
   if (entities.some((e) => e.age_lock === true)) {
