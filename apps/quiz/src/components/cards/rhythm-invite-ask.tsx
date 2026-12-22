@@ -7,7 +7,7 @@ import type { PendingInvite } from './rhythm-zone';
 export function RhythmInviteAsk({ invite, onAdd, onDismiss }: { invite: PendingInvite; onAdd: () => void; onDismiss: () => void }): React.ReactElement {
   return (
     <div className="wrap kcu-invite-ask" role="region" aria-labelledby="kcu-invite-ask-t" data-testid="kcu-invite-ask">
-      <p id="kcu-invite-ask-t"><b>{invite.nick}</b> invited you. Add {invite.nick} as a friend? You see each other&rsquo;s collections. There is no chat.</p>
+      <p id="kcu-invite-ask-t"><b>{invite.nick}</b> invited you. Add {invite.nick} as a friend? You see each other&apos;s collections. There is no chat.</p>
       <div className="kcu-invite-act">
         <button type="button" className="btn-primary" id="kcu-invite-ask-add" onClick={onAdd}>Add {invite.nick}</button>
         <button type="button" className="btn-quiet" id="kcu-invite-ask-no" onClick={onDismiss}>Not now</button>

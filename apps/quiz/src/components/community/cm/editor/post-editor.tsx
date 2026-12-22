@@ -222,7 +222,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
             <button type="button" className="cm-tool" aria-label="Heading 3" aria-pressed={editor?.isActive('heading', { level: 3 }) ?? false} onClick={() => chain()?.toggleHeading({ level: 3 }).run()}>H3</button>
             <button type="button" className="cm-tool" aria-label="Bullet list" aria-pressed={editor?.isActive('bulletList') ?? false} onClick={() => chain()?.toggleBulletList().run()}>&bull;</button>
             <button type="button" className="cm-tool" aria-label="Numbered list" aria-pressed={editor?.isActive('orderedList') ?? false} onClick={() => chain()?.toggleOrderedList().run()}>1.</button>
-            <button type="button" className="cm-tool" aria-label="Quote" aria-pressed={editor?.isActive('blockquote') ?? false} onClick={() => chain()?.toggleBlockquote().run()}>&ldquo;</button>
+            <button type="button" className="cm-tool" aria-label="Quote" aria-pressed={editor?.isActive('blockquote') ?? false} onClick={() => chain()?.toggleBlockquote().run()}>{'"'}</button>
             <button type="button" className="cm-tool" aria-label="Divider" onClick={() => chain()?.setHorizontalRule().run()}>{'─'}</button>
             <button type="button" className="cm-tool" aria-label="Spoiler block" aria-pressed={editor?.isActive('spoiler') ?? false} onClick={() => { if (editor?.isActive('spoiler')) chain()?.lift('spoiler').run(); else chain()?.wrapIn('spoiler').run(); }}><Icon name="eye" /></button>
             <button type="button" className="cm-tool" aria-label="Link" aria-pressed={editor?.isActive('link') ?? false} onClick={() => void addLink()}><Icon name="link" /></button>

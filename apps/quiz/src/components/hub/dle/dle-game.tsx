@@ -661,7 +661,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
   const targetGroup = target ? (g.series ? g.series.name : firstValue(target.attrs[w.subKey]?.v)) : '';
   const targetTone = target ? firstValue(target.attrs[w.subKey]?.v) || targetGroup : '';
   const targetParent = target ? parentName(g, w.subKey, target.attrs) : '';
-  // The words shown for it ("L’Attaque des Titans" in French); the quiz is still looked up by the name as stored.
+  // The words shown for it ("L'Attaque des Titans" in French); the quiz is still looked up by the name as stored.
   const targetShown = g.series ? targetParent : valueLabel(w.subKey, targetParent, locale);
   const quizHref = targetParent ? quizLinks[targetParent] : undefined;
   const blindHref = targetParent ? blindLinks?.[targetParent] : undefined;

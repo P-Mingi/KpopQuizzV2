@@ -24,7 +24,7 @@ const right1 = (): DleCell[] => r1('correct', 'correct', 'correct', 'correct');
 const s2 = (...s: ('correct' | 'near' | 'wrong')[]) => ['gender', 'village', 'rank'].map((k, i) => ({ ...cell(k, s[i] ?? 'wrong'), value: { v: i === 0 ? 'male' : i === 1 ? 'Konoha' : 'x' } }));
 const COLUMNS: DleStepColumn[] = [
   { key: 'gender', kind: 'single' },
-  { key: 'village', kind: 'single', label: { en: 'Village', fr: 'Village' }, help: { en: 'Home village', fr: 'Village d’origine' } },
+  { key: 'village', kind: 'single', label: { en: 'Village', fr: 'Village' }, help: { en: 'Home village', fr: 'Village d\'origine' } },
   { key: 'rank', kind: 'single', label: { en: 'Rank', fr: 'Rang' }, help: { en: 'Rank', fr: 'Rang' } },
 ];
 const ids = (list: string[]): Map<string, DlePoolEntity> => new Map(list.map((id) => [id, { id, name: `N-${id}`, search: [], attrs: { series: { v: id.startsWith('o') ? 'Bleach' : 'Naruto' } }, thumb: null } as DlePoolEntity]));
@@ -82,10 +82,10 @@ describe('state A, first visit', () => {
   const html = page(A);
   it('the stepper with 1 current and 2 not reached, the helper of the first guess, the step 1 board with its empty row', () => {
     expect(pillStates(html)).toEqual(['current', 'next']);
-    expect(html).toContain('Propose n’importe quel personnage. Les cases te disent si tu es dans le bon anime.');
+    expect(html).toContain('Propose n&#x27;importe quel personnage. Les cases te disent si tu es dans le bon anime.');
     expect(html).toContain('data-testid="dle-board1"');
     expect(html).toContain('dle-empty-row');
-    expect(html).toContain('Étape 1 : l’anime');
+    expect(html).toContain('Étape 1 : l&#x27;anime');
     expect(html).not.toContain('dle-chip');
     expect(html).not.toContain('dle-step2');
     expect(html).not.toContain('dle-found');
@@ -94,7 +94,7 @@ describe('state A, first visit', () => {
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);
     expect(html).toContain('Étape 1 sur 2');
     expect(html).toContain('Étape 2 sur 2, pas atteinte');
-    expect(html).toContain('Trouve l’anime');
+    expect(html).toContain('Trouve l&#x27;anime');
     expect(html).toContain('Trouve le personnage');
   });
   it('the stepper does not reuse the classes of the games switch', () => {
@@ -126,8 +126,8 @@ describe('the first visit has no play yet: the pool of the game says it is in tw
 describe('state B, step 1 with guesses', () => {
   const html = page(B);
   it('the helper of a miss, the board of step 1 with its count, newest first', () => {
-    expect(html).toContain('Dès que la case Série passe au vert, l’anime est trouvé.');
-    expect(html).not.toContain('Propose n’importe quel personnage');
+    expect(html).toContain('Dès que la case Série passe au vert, l&#x27;anime est trouvé.');
+    expect(html).not.toContain('Propose n&#x27;importe quel personnage');
     expect(html).toContain('(2)');
     expect(html.indexOf('>N-o1<')).toBeLessThan(html.indexOf('>N-a<'));
     expect(html).not.toContain('dle-empty-row');
@@ -143,19 +143,19 @@ describe('state C, the anime just found', () => {
   it('1 done and 2 current, the found card with the title, the body and the count', () => {
     expect(pillStates(html)).toEqual(['done', 'current']);
     expect(html).toContain('data-testid="dle-found"');
-    expect(html).toContain('Bien joué, c’est Naruto !');
+    expect(html).toContain('Bien joué, c&#x27;est Naruto !');
     expect(html).toContain('Anime trouvé en 3 essais. Étape 2 : trouve le personnage parmi ses 12.');
     // The card is plain text a screen reader can read (no live region of its own, nothing hidden from it); the find is announced by the polite region of the game.
     expect(html).not.toMatch(/data-testid="dle-found"[^>]*role=|role="status"[^>]*data-testid="dle-found"/);
     const card = html.slice(html.indexOf('data-testid="dle-found"'), html.indexOf('</div>', html.indexOf('data-testid="dle-found"')));
     expect(card).not.toContain('aria-hidden');
     expect(card).not.toContain('hub-dle-sr');
-    expect(html).not.toContain('Propose n’importe quel personnage');
+    expect(html).not.toContain('Propose n&#x27;importe quel personnage');
     expect(html).not.toContain('Dès que la case Série');
   });
   it('the chip with its button closed, then the board of step 2 with the founding row, then the folded board of step 1', () => {
     expect(html).toContain('Anime : Naruto · trouvé en 3 essais');
-    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="dle-board1-fold"[^>]*>Voir l’étape 1<\/button>/);
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="dle-board1-fold"[^>]*>Voir l&#x27;étape 1<\/button>/);
     const chip = html.indexOf('dle-chip');
     const board2At = html.indexOf('dle-step2');
     const fold = html.indexOf('id="dle-board1-fold"');
@@ -167,14 +167,14 @@ describe('state C, the anime just found', () => {
     expect(html).toMatch(/id="dle-board1-fold"[^>]*data-open="false"/);
     expect(html).toContain('inert');
   });
-  it('with Voir l’étape 1 open: the button says so, the board of step 1 is below the board of step 2 and stays', () => {
+  it('with Voir l\'étape 1 open: the button says so, the board of step 1 is below the board of step 2 and stays', () => {
     const open = page(C, { open: true });
     expect(open).toMatch(/aria-expanded="true"/);
-    expect(open).toContain('>Masquer l’étape 1</button>');
+    expect(open).toContain('>Masquer l&#x27;étape 1</button>');
     expect(open).toMatch(/id="dle-board1-fold"[^>]*data-open="true"/);
     expect(open).not.toMatch(/id="dle-board1-fold"[^>]*inert/);
     expect(open.indexOf('dle-step2')).toBeLessThan(open.indexOf('data-testid="dle-board1"'));
-    expect(open).toContain('Étape 1 : l’anime');
+    expect(open).toContain('Étape 1 : l&#x27;anime');
   });
   it('the motion only when the anime was just found: the pop of the check and the slide of the card', () => {
     const live = page(C, { animate: true });
@@ -227,7 +227,7 @@ describe('state F, gave up', () => {
     expect(html).not.toContain('dle-found"');
   });
   it('the words of the result card of a give up, in both languages, ready for the answer', () => {
-    expect(stepCopy('fr').gaveUpStart1).toBe('Tu as abandonné avant de trouver l’anime. La réponse était');
+    expect(stepCopy('fr').gaveUpStart1).toBe('Tu as abandonné avant de trouver l\'anime. La réponse était');
     expect(stepCopy('fr').gaveUpStart2(3)).toBe('Tu as abandonné. Anime trouvé en 3 essais. La réponse était');
     expect(stepCopy('en').gaveUpStart1).toBe('You gave up before finding the anime. The answer was');
     expect(stepCopy('en').gaveUpStart2(3)).toBe('You gave up. Anime found in 3 guesses. The answer was');
@@ -260,8 +260,8 @@ describe('the anime found on the first guess', () => {
   const html = page(FIRST);
   it('the card says "Du premier coup" and explains the founding row', () => {
     expect(stageOf(FIRST)).toBe('C');
-    expect(html).toContain('Du premier coup, c’est Naruto !');
-    expect(html).toContain('Ce personnage compte déjà comme ton premier essai de l’étape 2.');
+    expect(html).toContain('Du premier coup, c&#x27;est Naruto !');
+    expect(html).toContain('Ce personnage compte déjà comme ton premier essai de l&#x27;étape 2.');
     expect(html).not.toContain('Bien joué');
   });
   it('the chip says first try, and the step 1 board is never empty: it holds the one row', () => {
@@ -274,7 +274,7 @@ describe('the anime found on the first guess', () => {
   });
   it('in English', () => {
     const en = page(FIRST, { locale: 'en' });
-    expect(en).toContain('First try, it’s Naruto!');
+    expect(en).toContain('First try, it&#x27;s Naruto!');
     expect(en).toContain('This character already counts as your first guess in step 2.');
     expect(en).toContain('Anime: Naruto · found first try');
   });
@@ -290,7 +290,7 @@ describe('the wrong anime guard', () => {
     expect(wrongAnime(e('Bleach'), stepView(null))).toBe(false);
   });
   it('the words in both languages', () => {
-    expect(stepCopy('fr').wrongAnime('Naruto')).toBe('Ce personnage n’est pas de Naruto. Choisis dans la liste.');
+    expect(stepCopy('fr').wrongAnime('Naruto')).toBe('Ce personnage n\'est pas de Naruto. Choisis dans la liste.');
     expect(stepCopy('en').wrongAnime('Naruto')).toBe('That character is not from Naruto. Pick one from the list.');
   });
   it('send() checks it before the server is called, shows the words and keeps the focus in the input', () => {
@@ -367,7 +367,7 @@ describe('the French singulars', () => {
     expect(fr.gaveUpStart2(1)).toBe('Tu as abandonné. Anime trouvé en 1 essai. La réponse était');
     expect(fr.shareTries(1)).toBe('1 essai');
     expect(fr.wonLine(1, 1, 1)).toBe('Trouvé en 1 essai : anime en 1, personnage en 1.');
-    expect(fr.announceFound(1, 'Naruto')).toBe('Anime trouvé en 1 essai : Naruto. L’étape 2 est ouverte.');
+    expect(fr.announceFound(1, 'Naruto')).toBe('Anime trouvé en 1 essai : Naruto. L\'étape 2 est ouverte.');
   });
   it('and 1 guess, 1 character in English', () => {
     const en = stepCopy('en');
@@ -389,7 +389,7 @@ describe('the words of the design, in both languages, with no dash and no ellips
       for (const s of all) { expect(s.length).toBeGreaterThan(1); expect(s).not.toMatch(NO_DASH); }
     }
     expect(stepCopy('fr').badge1).toBe('Étape 1');
-    expect(stepCopy('fr').placeholder1).toBe('Un personnage d’anime, n’importe lequel');
+    expect(stepCopy('fr').placeholder1).toBe('Un personnage d\'anime, n\'importe lequel');
     expect(stepCopy('en').placeholder1).toBe('Any anime character');
     expect(stepCopy('fr').wideHint(9)).toBe('Fais glisser pour voir les 9 colonnes');
     expect(stepCopy('en').wideHint(9)).toBe('Swipe to see all 9 columns');
@@ -446,9 +446,9 @@ describe('review of OTK3 (ORCH, 2026-11-27): the find is announced by the polite
   const sc = stepCopy('fr');
   it('on the guess that finds the anime the polite region gets the announceFound words, in both languages', () => {
     const v = stepView(C);
-    expect(foundAnnouncement(sc, v, 3, 'Naruto', true)).toBe('Anime trouvé en 3 essais : Naruto. L’étape 2 est ouverte.');
+    expect(foundAnnouncement(sc, v, 3, 'Naruto', true)).toBe('Anime trouvé en 3 essais : Naruto. L\'étape 2 est ouverte.');
     expect(foundAnnouncement(stepCopy('en'), v, 3, 'Naruto', true)).toBe('Anime found in 3 guesses: Naruto. Step 2 is open.');
-    expect(foundAnnouncement(sc, stepView(FIRST), 1, 'Naruto', true)).toBe('Anime trouvé en 1 essai : Naruto. L’étape 2 est ouverte.');
+    expect(foundAnnouncement(sc, stepView(FIRST), 1, 'Naruto', true)).toBe('Anime trouvé en 1 essai : Naruto. L\'étape 2 est ouverte.');
   });
   it('nothing on a return visit (no find in this visit), on a later guess, and before the anime is found', () => {
     expect(foundAnnouncement(sc, stepView(C), 3, 'Naruto', false)).toBe('');
@@ -518,7 +518,7 @@ describe('review of OTK3 (ORCH, 2026-11-27): the phone layout keeps the chip tex
     expect(css).toMatch(/hub-dle-chiptxt \{ flex: 0 1 auto; max-width: 100%;/);
   });
   it('the placeholder of step 1 is the words of the owner, and its size follows the width of the phone', () => {
-    expect(stepCopy('fr').placeholder1).toBe('Un personnage d’anime, n’importe lequel');
+    expect(stepCopy('fr').placeholder1).toBe('Un personnage d\'anime, n\'importe lequel');
     expect(css).toMatch(/hub-dle-in2::placeholder \{ font-size: clamp\(12px, calc\(\(100vw - 124px\) \/ 18\.9\), 13\.5px\); \}/);
   });
   it('OTK3 fit at 360 (owner request 2026-11-27): tight phone paddings and gap, Valider keeps its 58 px height, the font floor is 12 px, no ellipsis in the phone block', () => {

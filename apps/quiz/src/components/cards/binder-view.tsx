@@ -399,7 +399,7 @@ export function BinderView({ ads, only = null }: { ads: AdsContext; /** One grou
   if (f.kind !== 'all') chips.push({ key: 'kind', label: kindBtns.find(([v]) => v === f.kind)?.[1] ?? '', clear: () => refilter({ ...f, kind: 'all' }) });
   for (const r of RARITIES) if (f.rar[r]) chips.push({ key: `r${r}`, label: RARITY_LABEL[r], clear: () => refilter({ ...f, rar: { ...f.rar, [r]: false } }) });
   if (show !== 'all') chips.push({ key: 'show', label: showBtns.find(([v]) => v === show)?.[1] ?? '', clear: () => refilter(f, 'all') });
-  if (f.q.trim()) chips.push({ key: 'q', label: `\u201C${f.q.trim()}\u201D`, clear: () => refilter({ ...f, q: '' }) });
+  if (f.q.trim()) chips.push({ key: 'q', label: `"${f.q.trim()}"`, clear: () => refilter({ ...f, q: '' }) });
   const nFilters = chips.filter((x) => x.key !== 'q').length;
   const shown = list.filter((i) => !(i.locked && i.soon)).length;
   const doneLabel = shown ? `Show ${shown} card${shown === 1 ? '' : 's'}` : 'No card matches';

@@ -39,7 +39,7 @@ const TRENDING_FLOOR = 3;
 export function generateMetadata(): Metadata {
   const description = 'Every K-pop fandom gets a home: members, discography, eras, collections and community, fan-built on open sourced data. Find your fandom and start building.';
   return {
-    title: { absolute: 'KpopVerse · where fans build their fandom’s home' },
+    title: { absolute: 'KpopVerse · where fans build their fandom\'s home' },
     description,
     alternates: { canonical: 'https://kpopquiz.org/verse' },
     // O1 audit 03 P0-3: while the Verse is hidden this URL is a ~75 word teaser. noindex,follow until it opens.
@@ -141,7 +141,7 @@ export default async function VerseHomePage(): Promise<React.ReactElement> {
       <header className="mb-10 grid grid-cols-1 items-center gap-10 sm:mb-14 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div>
           <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-primary sm:text-5xl">
-            Fans build their fandom&rsquo;s <span style={{ color: VIOLET }}>home</span> here
+            Fans build their fandom&apos;s <span style={{ color: VIOLET }}>home</span> here
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
             Every K-pop fandom gets a space: members, discography, eras, collections and community, fan-built on open sourced data and credited to the people who make it.
@@ -273,7 +273,7 @@ export default async function VerseHomePage(): Promise<React.ReactElement> {
       {/* 8. CLAIM YOUR FANDOM - the recruitment band, now with the ladder in miniature */}
       <section className="mb-12 rounded-2xl px-6 py-10 sm:px-10" style={{ background: 'color-mix(in srgb, var(--verse-accent) 12%, var(--bg-surface))', border: '1px solid color-mix(in srgb, var(--verse-accent) 22%, transparent)' }}>
         <p className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--verse-brand-text)' }}>Claim your fandom</p>
-        <h2 className="mt-2 max-w-2xl text-2xl font-extrabold leading-tight text-primary sm:text-3xl">Run your fandom&rsquo;s home. Get credited for it.</h2>
+        <h2 className="mt-2 max-w-2xl text-2xl font-extrabold leading-tight text-primary sm:text-3xl">Run your fandom&apos;s home. Get credited for it.</h2>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary">
           Curators shape a space: what it says, how it looks, what the community builds. You own your work and your name is on it. No gatekeepers, no scraping, just the fandom done right.
         </p>

@@ -29,7 +29,7 @@ describe('the four daily games are the ones that carry the live numbers', () => 
 describe('the meta line and the rank line (shared by the four games)', () => {
   it.each([
     ['en', 3, '3 players today'], ['en', 1, '1 player today'], ['en', 2400, '2,400 players today'],
-    ['fr', 3, '3 joueurs aujourd’hui'], ['fr', 1, '1 joueur aujourd’hui'],
+    ['fr', 3, '3 joueurs aujourd&#x27;hui'], ['fr', 1, '1 joueur aujourd&#x27;hui'],
   ] as const)('meta line, %s, %i players: %s', (locale, n, line) => {
     const t = text(meta(locale, n));
     expect(t).toContain(line);
@@ -38,7 +38,7 @@ describe('the meta line and the rank line (shared by the four games)', () => {
   });
 
   it('meta line: the French count over 999 uses the thin space of formatCount', () => {
-    expect(meta('fr', 2400)).toMatch(/2.400\u00a0joueurs aujourd’hui/);
+    expect(meta('fr', 2400)).toMatch(/2.400\u00a0joueurs aujourd&#x27;hui/);
   });
 
   it('meta line: no count when it is 0, absent or null (L40 not applied), and the rest of the line stays', () => {
@@ -53,11 +53,11 @@ describe('the meta line and the rank line (shared by the four games)', () => {
     ['en', 1, 3, 'You are the first to find Mingi today out of 3 players'],
     ['en', 2, 3, '1 player found Mingi before you today out of 3 players'],
     ['en', 5, 12, '4 players found Mingi before you today out of 12 players'],
-    ['fr', 1, 3, 'Tu es le premier à trouver Mingi aujourd’hui sur 3 joueurs'],
-    ['fr', 2, 3, '1 joueur a trouvé Mingi avant toi aujourd’hui sur 3 joueurs'],
-    ['fr', 5, 12, '4 joueurs ont trouvé Mingi avant toi aujourd’hui sur 12 joueurs'],
+    ['fr', 1, 3, 'Tu es le premier à trouver Mingi aujourd&#x27;hui sur 3 joueurs'],
+    ['fr', 2, 3, '1 joueur a trouvé Mingi avant toi aujourd&#x27;hui sur 3 joueurs'],
+    ['fr', 5, 12, '4 joueurs ont trouvé Mingi avant toi aujourd&#x27;hui sur 12 joueurs'],
     ['en', 1, 1, 'You are the first to find Mingi today out of 1 player'],
-    ['fr', 1, 1, 'Tu es le premier à trouver Mingi aujourd’hui sur 1 joueur'],
+    ['fr', 1, 1, 'Tu es le premier à trouver Mingi aujourd&#x27;hui sur 1 joueur'],
   ] as const)('result card, %s, rank %i of %i', (locale, rank, players, line) => {
     expect(text(rankLine(locale, { rank, players }))).toBe(line);
   });

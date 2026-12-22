@@ -25,14 +25,14 @@ export const VALUE_FR: Readonly<Record<string, string>> = {
   'Revolutionary Army': 'Armée révolutionnaire',
   'World Government': 'Gouvernement mondial',
   Underworld: 'Monde souterrain',
-  'Arabasta Kingdom': 'Royaume d’Alabasta',
+  'Arabasta Kingdom': 'Royaume d\'Alabasta',
   'Charlotte Family': 'Famille Charlotte',
   'Shimotsuki Family': 'Famille Shimotsuki',
   // One Piece: the main affiliation of a character (CR-024, owner 2026-11-08; names that read the same in French are not in this table)
   'Blackbeard Pirates': 'Pirates de Barbe Noire',
   'Bonney Pirates': 'Pirates de Bonney',
   'Thriller Bark Pirates': 'Pirates de Thriller Bark',
-  'Arlong Pirates': 'Pirates d’Arlong',
+  'Arlong Pirates': 'Pirates d\'Arlong',
   'Kouzuki Family': 'Famille Kozuki',
   'Fire Tank Pirates': 'Pirates du Fire Tank',
   'Mokomo Dukedom': 'Duché de Mokomo',
@@ -47,9 +47,8 @@ export const VALUE_FR: Readonly<Record<string, string>> = {
   'Sun Pirates': 'Pirates du Soleil',
   'Caribou Pirates': 'Pirates de Caribou',
   'New Giant Warrior Pirates': 'Nouveaux Pirates Géants',
-  'Golden Lion Pirates': 'Pirates du Lion d’or',
+  'Golden Lion Pirates': 'Pirates du Lion d\'or',
   'On Air Pirates': 'Pirates On Air',
-  "Party's Bar": 'Party’s Bar',
   "God's Army": 'Armée de Dieu',
   'Evil Black Drum Kingdom': 'Royaume de Drum',
   'Bellamy Pirates': 'Pirates de Bellamy',
@@ -57,7 +56,7 @@ export const VALUE_FR: Readonly<Record<string, string>> = {
   'Germa Kingdom': 'Royaume de Germa',
   'Vinsmoke Family': 'Famille Vinsmoke',
   'Ryugu Kingdom': 'Royaume de Ryugu',
-  'Alvida Pirates': 'Pirates d’Alvida',
+  'Alvida Pirates': 'Pirates d\'Alvida',
   'Drake Pirates': 'Pirates de Drake',
   // Dragon Ball: races, planets, organisations
   Human: 'Humain',
@@ -80,8 +79,8 @@ export const VALUE_FR: Readonly<Record<string, string>> = {
   // A planet or a sea that no allowed source gives (L36): said, never a "?".
   Unknown: 'Inconnu',
   // Anime series, when a column shows one (Otakudle, all series)
-  'Attack on Titan': 'L’Attaque des Titans',
-  'The Apothecary Diaries': 'Les Carnets de l’apothicaire',
+  'Attack on Titan': 'L\'Attaque des Titans',
+  'The Apothecary Diaries': 'Les Carnets de l\'apothicaire',
   'Detective Conan': 'Détective Conan',
 };
 

@@ -96,7 +96,7 @@ export function QuoteModule({ placement }: ModuleProps): React.ReactElement | nu
   const attribution = typeof placement.props?.attribution === 'string' ? placement.props.attribution : '';
   return (
     <blockquote className="v-module" style={{ maxWidth: 'var(--v-measure)' }}>
-      <span aria-hidden className="block text-4xl font-black leading-none" style={{ color: 'var(--verse-accent)' }}>&ldquo;</span>
+      <span aria-hidden className="block text-4xl font-black leading-none" style={{ color: 'var(--verse-accent)' }}>&quot;</span>
       <p className="mt-1 font-semibold leading-tight" style={{ fontSize: 'clamp(1.2rem, 2.4vw, 1.7rem)', color: 'var(--verse-ink)', letterSpacing: 'var(--v-tracking-tight)' }}>{text}</p>
       {attribution ? <cite className="mt-3 block text-[11px] not-italic uppercase tracking-[0.12em] text-tertiary">{attribution}</cite> : null}
     </blockquote>

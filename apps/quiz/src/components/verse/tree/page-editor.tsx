@@ -51,7 +51,7 @@ const PALETTE: { t: Kind | 'x'; ic: string; l: string; d: string; lock?: boolean
   { t: 'heading', ic: 'H2', l: 'Section heading', d: 'Feeds the outline', level: 2 },
   { t: 'heading', ic: 'H3', l: 'Sub-heading', d: 'Level 3', level: 3 },
   { t: 'list', ic: '•', l: 'List', d: 'Bulleted' },
-  { t: 'quote', ic: '“', l: 'Quote', d: 'With attribution' },
+  { t: 'quote', ic: '"', l: 'Quote', d: 'With attribution' },
   { t: 'callout', ic: '\u{1F4A1}', l: 'Callout', d: 'A highlighted note' },
   { t: 'divider', ic: '─', l: 'Divider', d: 'A thin rule' },
   { t: 'image', ic: '\u{1F4F7}', l: 'Image', d: 'Via the moderated rail' },
@@ -345,7 +345,7 @@ export function PageEditor({ groupId, initialBlocks, onBlocksChange }: {
           <div className="ped-menu" style={{ left: menu.x, top: menu.y }}>
             <div className="sh">Turn into</div>
             <div className="turn">
-              {([['paragraph', '¶'], ['heading', 'H2'], ['heading3', 'H3'], ['list', '•'], ['quote', '“']] as const).map(([k, ic]) => (
+              {([['paragraph', '¶'], ['heading', 'H2'], ['heading3', 'H3'], ['list', '•'], ['quote', '"']] as const).map(([k, ic]) => (
                 <button key={k} onClick={() => { turnInto(menu.id, k === 'heading3' ? 'heading' : k as Kind, k === 'heading' ? 2 : k === 'heading3' ? 3 : undefined); setMenu(null); }}>{ic}</button>
               ))}
             </div>
@@ -367,7 +367,7 @@ export function PageEditor({ groupId, initialBlocks, onBlocksChange }: {
             <input autoFocus value={picker.q} placeholder="Link a page..." onChange={(e) => setPicker({ ...picker, q: e.target.value })} />
             <div className="lst">
               {picker.hits.map((h) => <button key={h.slug} onClick={() => applyPageLink(h.slug, picker.q || h.title)}>{h.title} <span>{h.slug}</span></button>)}
-              {picker.q.trim() ? <button className="ghost" onClick={() => applyPageLink(picker.q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), picker.q)}>+ Ghost link &ldquo;{picker.q}&rdquo; (creates the page later)</button> : null}
+              {picker.q.trim() ? <button className="ghost" onClick={() => applyPageLink(picker.q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), picker.q)}>+ Ghost link &quot;{picker.q}&quot; (creates the page later)</button> : null}
             </div>
           </div>
         </>

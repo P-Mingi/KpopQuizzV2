@@ -180,7 +180,8 @@ export async function DleGamePage({ game, locale }: { game: DleGameId; locale: D
               {quizLinks[yGroup] ? <> · <a href={quizLinks[yGroup]}>{t.quizOf(yShown)}</a></> : null}
             </p>
           )) : null}
-          <details className="hub-dle-howto">
+          {/* How to play is open by default (owner, 2026-12-14, AdSense review: the rules show without a click). The questions and the pool table stay closed. */}
+          <details className="hub-dle-howto" open>
             <summary>
               <span>{howtoMark ? <IconMark cfg={howtoMark.cfg} png={howtoMark.png} state="done" size={20} glyph={20} slot="howto" /> : <Ic d={D.help} size={20} />}<h2>{w.howTitle}</h2></span>
               <Ic d={D.chev} size={20} className="hub-dle-chev" />

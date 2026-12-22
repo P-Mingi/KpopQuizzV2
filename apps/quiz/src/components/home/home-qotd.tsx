@@ -96,7 +96,7 @@ export function HomeQotd({ quiz }: Props) {
           )}
           {/* K8 - light cross-promo BELOW the CTA, balanced by the spacer in GOTD. */}
           <div className="daily-discord-line">
-            <DiscordContextLine campaign="daily" text="Today’s quiz is in the Discord too" quiet />
+            <DiscordContextLine campaign="daily" text="Today's quiz is in the Discord too" quiet />
           </div>
         </div>
       </div>

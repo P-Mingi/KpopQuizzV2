@@ -20,7 +20,7 @@ const cell = (key: string, status: 'correct' | 'near' | 'wrong', arrow: 'up' | '
 const r1 = (...s: ('correct' | 'wrong')[]) => s.map((x, i) => cell(['series', 'genres', 'year', 'studio'][i]!, x));
 const COLUMNS: DleStepColumn[] = [
   { key: 'gender', kind: 'single' },
-  { key: 'village', kind: 'single', label: { en: 'Village', fr: 'Village' }, help: { en: 'Home village', fr: 'Village d’origine' } },
+  { key: 'village', kind: 'single', label: { en: 'Village', fr: 'Village' }, help: { en: 'Home village', fr: 'Village d\'origine' } },
   { key: 'rank', kind: 'ordinal', label: { en: 'Rank', fr: 'Rang' }, help: { en: 'Rank, arrows', fr: 'Rang, flèches' } },
   { key: 'clans', kind: 'multi', label: { en: 'Clans', fr: 'Clans' }, help: { en: 'Clans', fr: 'Clans' } },
 ];
@@ -75,15 +75,15 @@ describe('step 2', () => {
   it('the words of the columns: gender is the app, the columns of the data carry both languages, One Piece and Dragon Ball use their own game', () => {
     const own = (id: DleGameId) => gameCopy(id, 'fr').columns;
     expect(columnWords(COLUMNS[0]!, 'naruto', 'fr', own).label).toBe('Genre');
-    expect(columnWords(COLUMNS[1]!, 'naruto', 'fr', own)).toEqual({ label: 'Village', help: 'Village d’origine' });
+    expect(columnWords(COLUMNS[1]!, 'naruto', 'fr', own)).toEqual({ label: 'Village', help: 'Village d\'origine' });
     expect(columnWords(COLUMNS[2]!, 'naruto', 'en', own).label).toBe('Rank');
     expect(columnWords({ key: 'haki', kind: 'multi' }, 'one-piece', 'fr', own).label).toBe('Haki');
     expect(columnWords({ key: 'bounty', kind: 'number' }, 'one-piece', 'fr', own).label).toBe('Prime');
   });
   it('the words of the values: ordinals in the language, lists joined, gender translated, the columns of One Piece through the app', () => {
     expect(stepText(COLUMNS[0]!, 'naruto', { v: 'female' }, 'fr')).toBe('Féminin');
-    expect(stepText(COLUMNS[2]!, 'naruto', { v: 1, l: 'Academy student', lf: 'Élève de l’Académie' }, 'fr')).toBe('Élève de l’Académie');
-    expect(stepText(COLUMNS[2]!, 'naruto', { v: 1, l: 'Academy student', lf: 'Élève de l’Académie' }, 'en')).toBe('Academy student');
+    expect(stepText(COLUMNS[2]!, 'naruto', { v: 1, l: 'Academy student', lf: 'Élève de l\'Académie' }, 'fr')).toBe('Élève de l\'Académie');
+    expect(stepText(COLUMNS[2]!, 'naruto', { v: 1, l: 'Academy student', lf: 'Élève de l\'Académie' }, 'en')).toBe('Academy student');
     expect(stepText(COLUMNS[2]!, 'naruto', { v: 3, l: 'Chunin' }, 'fr')).toBe('Chunin');
     expect(stepText(COLUMNS[3]!, 'naruto', { v: ['Uchiha', 'Uzumaki'] }, 'en')).toBe('Uchiha, Uzumaki');
     expect(stepText({ key: 'height_cm', kind: 'number' }, 'one-piece', { v: 174 }, 'en')).toBe('174 cm');
@@ -153,8 +153,8 @@ describe('the words and the page', () => {
     }
   });
   it('the sentences of the owner', () => {
-    expect(stepCopy('fr').foundTitle('Naruto') + ' ' + stepCopy('fr').foundBody(2, 12)).toBe('Bien joué, c’est Naruto ! Anime trouvé en 2 essais. Étape 2 : trouve le personnage parmi ses 12.');
-    expect(stepCopy('en').foundTitle('Naruto') + ' ' + stepCopy('en').foundBody(2, 12)).toBe('Nice, it’s Naruto! Anime found in 2 guesses. Step 2: find the character among its 12.');
+    expect(stepCopy('fr').foundTitle('Naruto') + ' ' + stepCopy('fr').foundBody(2, 12)).toBe('Bien joué, c\'est Naruto ! Anime trouvé en 2 essais. Étape 2 : trouve le personnage parmi ses 12.');
+    expect(stepCopy('en').foundTitle('Naruto') + ' ' + stepCopy('en').foundBody(2, 12)).toBe('Nice, it\'s Naruto! Anime found in 2 guesses. Step 2: find the character among its 12.');
     expect(stepCopy('fr').placeholder('Naruto')).toBe('Un personnage de Naruto');
     expect(stepCopy('fr').wonLine(6, 2, 4)).toBe('Trouvé en 6 essais : anime en 2, personnage en 4.');
     expect(stepCopy('en').wonLine(6, 2, 4)).toBe('Found in 6 guesses: anime in 2, character in 4.');

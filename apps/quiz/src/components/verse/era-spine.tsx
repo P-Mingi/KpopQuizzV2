@@ -120,7 +120,7 @@ export function EraSpine({ eras, groupSlug, debut }: Props): React.ReactElement 
                 ) : (
                   canEdit ? (
                     <p className="mt-1.5 text-sm text-tertiary">
-                      <button onClick={() => setEditing(e.id)} className="font-semibold no-underline" style={{ color: 'var(--verse-ink)' }}>Add this era&rsquo;s story</button>
+                      <button onClick={() => setEditing(e.id)} className="font-semibold no-underline" style={{ color: 'var(--verse-ink)' }}>Add this era&apos;s story</button>
                     </p>
                   ) : null
                 )}

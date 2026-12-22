@@ -28,7 +28,7 @@ beforeEach(() => { vi.stubEnv('CARDS_UI_FIXTURE', '1'); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 const DASH = new RegExp(`[${String.fromCharCode(0x2013)}${String.fromCharCode(0x2014)}]`);
-const decode = (s: string): string => s.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&rsquo;/g, '’');
+const decode = (s: string): string => s.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, '\'');
 const count = (html: string, re: RegExp): number => (html.match(re) ?? []).length;
 const ldBlocks = (html: string): Record<string, unknown>[] => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]!) as Record<string, unknown>);
 

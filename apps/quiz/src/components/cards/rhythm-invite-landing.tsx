@@ -67,7 +67,7 @@ export function RhythmInviteLanding({ peek }: { peek: InvitePeek }): React.React
   return (
     <div className="wrap page kcu-landing" data-testid="kcu-landing">
       <h1 className="h1">{nick} invited you to KpopCards</h1>
-      <p className="lede">KpopCards is a free K-pop photocard game. Add {nick} as a friend to see each other&rsquo;s collections. There is no chat.</p>
+      <p className="lede">KpopCards is a free K-pop photocard game. Add {nick} as a friend to see each other&apos;s collections. There is no chat.</p>
       {cards.length > 0 ? (
         <ul className="kcu-fan" aria-label={`Cards of ${nick}`}>
           {cards.map((c) => <li key={c.n}><CardFront card={c} /></li>)}

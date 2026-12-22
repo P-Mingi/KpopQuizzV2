@@ -47,7 +47,7 @@ const JUNK_PATTERNS: readonly RegExp[] = [
   // part of a real album title (TWICE "Formula of Love: O+T=<3").
   /(?:^|\s)[:;]-?[()[\]DPp](?=\s|$)/u,
   // Talking to the player about the quiz itself.
-  /\byou(?:'re|’re| are| were)? (?:so |very |totally |absolutely )?(?:right|correct|wrong)\b/iu,
+  /\byou(?:'re|\u2019re| are| were)? (?:so |very |totally |absolutely )?(?:right|correct|wrong)\b/iu,
   /\bcorrect me\b/iu,
   /\b(?:thanks?|thank you) for playing\b/iu,
   /\bcongrats\b/iu,

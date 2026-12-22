@@ -31,13 +31,13 @@ export function ordinal(n: number, locale: DleLocale): string {
 }
 
 export interface LiveCopy {
-  /** "1 234 joueurs aujourd’hui" */
+  /** "1 234 joueurs aujourd'hui" */
   readonly playersToday: (n: number) => string;
   /** "prochain dans", before the clock */
   readonly nextShort: string;
   /** "Hier : ", before the name of yesterday's answer */
   readonly yesterdayShort: string;
-  /** From the rank of the win (solve_rank), the finders before the player: "3 joueurs ont trouvé Mikasa avant toi aujourd’hui". */
+  /** From the rank of the win (solve_rank), the finders before the player: "3 joueurs ont trouvé Mikasa avant toi aujourd'hui". */
   readonly rankLine: (name: string, rank: number) => string;
   /** "sur 1 234 joueurs" */
   readonly outOf: (n: number) => string;
@@ -56,13 +56,13 @@ const WORDS: Readonly<Record<DleLocale, LiveCopy>> = {
     outOf: (n) => `out\u00A0of\u00A0${formatCount(n, 'en')}\u00A0${n === 1 ? 'player' : 'players'}`,
   },
   fr: {
-    playersToday: (n) => `${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'} aujourd’hui`,
+    playersToday: (n) => `${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'} aujourd'hui`,
     nextShort: 'prochain dans',
     yesterdayShort: 'Hier : ',
     rankLine: (name, rank) => {
       const k = rank - 1;
-      if (k <= 0) return `Tu es le premier à trouver ${name} aujourd’hui`;
-      return k === 1 ? `1\u00A0joueur a trouvé ${name} avant toi aujourd’hui` : `${formatCount(k, 'fr')}\u00A0joueurs ont trouvé ${name} avant toi aujourd’hui`;
+      if (k <= 0) return `Tu es le premier à trouver ${name} aujourd'hui`;
+      return k === 1 ? `1\u00A0joueur a trouvé ${name} avant toi aujourd'hui` : `${formatCount(k, 'fr')}\u00A0joueurs ont trouvé ${name} avant toi aujourd'hui`;
     },
     outOf: (n) => `sur\u00A0${formatCount(n, 'fr')}\u00A0${n === 1 ? 'joueur' : 'joueurs'}`,
   },

@@ -56,7 +56,7 @@ export const DLE_WORLDS: readonly DleWorld[] = [
     id: 'kpopdle', brand: 'Kpopdle', universe: 'kpop', tone: 'k', wordmarkHead: 'Kpop', coverSlot: 'home:kpopdle', bannerSlot: 'banner:kpopdle',
     vertical: { text: '오늘의 아이돌', lang: 'ko' },
     hopIcon: 'idol', hopIconSlot: 'link-k',
-    what: { en: 'Guess today’s K-pop idol', fr: 'Devine l’idol K-pop du jour' },
+    what: { en: 'Guess today\'s K-pop idol', fr: 'Devine l\'idol K-pop du jour' },
     sub: { en: 'Unlimited guesses', fr: 'Essais illimités' },
     spoiler: false,
     modes: [
@@ -70,8 +70,8 @@ export const DLE_WORLDS: readonly DleWorld[] = [
     id: 'otakudle', brand: 'Otakudle', universe: 'anime', tone: 'a', wordmarkHead: 'Otaku', coverSlot: 'home:otakudle', bannerSlot: 'banner:otakudle',
     vertical: { text: 'オタクドル', lang: 'ja' },
     hopIcon: 'eye', hopIconSlot: 'link-o',
-    what: { en: 'Guess today’s anime character', fr: 'Devine le personnage d’anime du jour' },
-    sub: { en: 'One anime character a day, the same for everyone', fr: 'Un personnage d’anime par jour, le même pour tout le monde' },
+    what: { en: 'Guess today\'s anime character', fr: 'Devine le personnage d\'anime du jour' },
+    sub: { en: 'One anime character a day, the same for everyone', fr: 'Un personnage d\'anime par jour, le même pour tout le monde' },
     spoiler: true,
     modes: [
       { id: 'char', game: 'otakudle', icon: 'char', slot: 'daily:mode-char', iconSlot: 'o-char', name: { en: 'Character of the day', fr: 'Personnage du jour' }, step: { en: 'Character', fr: 'Personnage' } },
