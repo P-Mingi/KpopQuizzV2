@@ -160,7 +160,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
         <div className="v7-r-floor" />
       </div>
       <div className="v7-r-tint" aria-hidden="true" />
-      <div className="v7-takeover" aria-hidden="true"><i className="v7-prism" /><i className="v7-prism2" /></div>
+      <div className="v7-takeover" aria-hidden="true"><div className="v7-world"><i className="v7-w-beam" /><i className="v7-w-beam v7-w-b2" /></div><i className="v7-prism" /><i className="v7-prism2" /></div>
       <div className="v7-rays" aria-hidden="true"><i /></div>
       <div className="v7-r-dim" aria-hidden="true" />
       <i className="v7-flash" aria-hidden="true" />

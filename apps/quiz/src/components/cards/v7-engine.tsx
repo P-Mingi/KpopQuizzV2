@@ -21,6 +21,7 @@ import { createRoot } from 'react-dom/client';
 import { cardsReady, setLight } from './card-light';
 import { Pack3D } from './pack-3d';
 import { reducedMotion } from './fx';
+import { BEAM_BLUE, BEAM_PINK, beamSprite, prepareWorld, worldNow } from './spotlight-world';
 import { backHTML, cardHTML, faceHTML, polyBody, polyTop } from './v7-cards';
 import { $, $$, Core, EASE, EXPO_IN, EXPO_OUT, INOUT, clamp, cx, el, lerp, rnd, spring } from './v7-core';
 import { Fx } from './v7-fx';
@@ -120,6 +121,8 @@ export class Engine {
       rays: $('.rays', root), tint: $('.r-tint', root), dim: $('.r-dim', root), flashN: $('.flash', root), takeover: $('.takeover', root), toName: $('.to-name', root), toast: $('.toast', root),
       far: $('.r-far', root), spot: $('.r-spot', root), slit: $('.slit', root), live: $('.live', root), ffBtn: $('.ff', root), allBtn: $('.ghost', root), binder: root.querySelector('[data-v7-binder]'),
     };
+    // C2: the Spotlight world of every Full Art of this opening is made now, so the hit frame only reads it (kit R2 note 3).
+    for (const r of this.rows) if (r.r === 'L' && r.card.img) void prepareWorld(r.card.img.src);
     this.layout();
     this.bind();
     this.last = performance.now();
@@ -270,7 +273,7 @@ export class Engine {
     n.scene.innerHTML = ''; n.label.innerHTML = ''; n.tray.innerHTML = ''; this.setHint('');
     n.shardsBox.innerHTML = ''; n.toName.innerHTML = ''; n.toName.style.opacity = '0';
     [n.takeover, n.rays, n.tint, n.dim, n.flashN].forEach((x) => { x.style.opacity = '0'; });
-    n.rays.className = cx('rays'); n.takeover.classList.remove('v7-on');
+    n.rays.className = cx('rays'); n.takeover.classList.remove('v7-on', 'v7-world-on'); n.takeover.style.removeProperty('--wimg');
     [$('.hud', n.app), $('.ctrls', n.app), n.tray, n.hint, n.label].forEach((x) => { x.style.opacity = '1'; x.style.pointerEvents = ''; });
     n.ffBtn.hidden = false; n.allBtn.hidden = false;
     n.cam.style.transform = '';
@@ -762,6 +765,7 @@ export class Engine {
     const to = this.n.takeover;
     const nm = this.n.toName;
     to.classList.add('v7-on');
+    const world = this.worldIn(c, to);
     to.style.setProperty('--ta', c.pal[0]); to.style.setProperty('--tb', c.pal[1]);
     nm.style.setProperty('--tn', String(Math.max(1, c.card.name.length)));
     nm.innerHTML = `<div class="v7-nm">${[...c.card.name].map((ch) => `<span>${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`).join('')}</div><div class="v7-sub">${c.group ? `${c.group} · ` : ''}${LABEL.L}</div>`;
@@ -775,6 +779,7 @@ export class Engine {
       this.dimChrome(0, RM_FADE);
       return;
     }
+    if (world) this.worldMotion(to);
     this.fade(to, 1, 650, 0, EASE); this.fade(this.n.dim, 0, 500, 200);
     this.setRays('rays on prism', this.L.cy + takeoverScale(this.L).dy);
     this.anim(this.n.rays, [{ opacity: 0.25, transform: 'scale(.7)' }, { opacity: 0.85, transform: 'none' }], { duration: 900, easing: EXPO_OUT });
@@ -786,7 +791,31 @@ export class Engine {
     const n = c.card.name.length;
     this.fade(sub, 0.85, 400, 380 + n * 70 + 120);
   }
+  /** C2: the Spotlight world under the takeover, when the photo's world is ready; otherwise the palette takeover alone, as before. */
+  private worldIn(c: EngineRow, to: HTMLElement): boolean {
+    const url = c.card.img ? worldNow(c.card.img.src) : null;
+    to.classList.toggle('v7-world-on', !!url);
+    if (!url) return false;
+    to.style.setProperty('--wimg', `url(${url})`);
+    const [b1, b2] = $$('.w-beam', to);
+    if (b1) b1.style.backgroundImage = `url(${beamSprite(BEAM_PINK)})`;
+    if (b2) b2.style.backgroundImage = `url(${beamSprite(BEAM_BLUE)})`;
+    return true;
+  }
+  /** The two beams swing, a few frames after the hit so the hit frame stays light. The world itself is the takeover's own background
+   *  (painted once, no layer of its own, no drift): measured at CPU 4x, a layer of its own cost 4 to 6 fps on the Full Art moment. */
+  private worldMotion(to: HTMLElement): void {
+    this.later(() => $$('.w-beam', to).forEach((b, k) => this.anim(b, [{ transform: `rotate(${k ? 24 : -24}deg)` }, { transform: `rotate(${k ? 8 : -8}deg)` }, { transform: `rotate(${k ? 24 : -24}deg)` }], { duration: 4200 + k * 700, iterations: Infinity, easing: 'ease-in-out' })), 60);
+  }
+  /** The world's endless beams stop once the takeover has faded, so nothing animates behind the summary. */
+  private worldOff(): void {
+    const to = this.n.takeover;
+    $$('.w-beam', to).forEach((x) => x.getAnimations().forEach((a) => a.cancel()));
+    to.classList.remove('v7-world-on');
+    to.style.removeProperty('--wimg');
+  }
   private takeoverOut(): void {
+    if (this.n.takeover.classList.contains('v7-world-on')) { const tok = this.G.token; this.later(() => { if (tok === this.G.token) this.worldOff(); }, 440); }
     this.fade(this.n.takeover, 0, 420); this.fade(this.n.toName, 0, 260); this.fade(this.n.rays, 0, 420);
     this.dimChrome(1, 400); this.n.label.style.opacity = '1';
   }

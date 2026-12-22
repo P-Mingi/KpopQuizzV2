@@ -49,6 +49,15 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 .v7-takeover .v7-prism{position:absolute;left:50%;top:56%;width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;opacity:.55;
   background:repeating-conic-gradient(from 0deg,rgba(255,92,158,0) 0deg 5deg,rgba(255,92,158,.42) 7deg,rgba(255,194,75,.38) 9deg,rgba(124,242,154,.34) 11deg,rgba(79,195,255,.4) 13deg,rgba(167,123,255,.4) 15deg,rgba(255,255,255,0) 17deg 24deg);
   animation:kcv7-spin 26s linear infinite}
+/* C2: the Spotlight world (kit DESIGN-PACK): the photo's side strips, blurred by a 120 x 190 bitmap (--wimg), continue past the card under two
+   stage beams. Shown only when the bitmap is ready (.v7-world-on); otherwise the palette above stays alone. The photo and its shade are the
+   takeover's own background, painted once: no layer of their own (measured, CPU 4x). Only the two beams move, by transform. */
+.v7-takeover.v7-world-on{background:radial-gradient(80% 60% at 50% 42%,rgba(8,4,12,.6),rgba(8,4,12,.74) 70%,rgba(6,3,9,.92)),linear-gradient(180deg,rgba(0,0,0,.4),transparent 24%,transparent 72%,rgba(0,0,0,.7)),var(--wimg) 50% 30%/cover no-repeat,#05020B}
+.v7-takeover .v7-world{position:absolute;inset:0;display:none;overflow:hidden}
+.v7-takeover.v7-world-on .v7-world{display:block}
+.v7-w-beam{position:absolute;top:-10%;left:50%;width:48vmax;height:120%;margin-left:-24vmax;transform-origin:50% 0;background-size:100% 100%;transform:rotate(-24deg);will-change:transform}
+.v7-w-beam.v7-w-b2{transform:rotate(24deg)}
+.v7-takeover.v7-world-on .v7-prism{opacity:.4}
 .v7-takeover .v7-prism2{position:absolute;inset:0;background:radial-gradient(closest-side at 50% 56%,rgba(255,255,255,.0) 30%,rgba(5,2,11,.55) 100%)}
 @keyframes kcv7-spin{to{transform:rotate(360deg)}}
 
