@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 
 import type { IdolPage } from '@/lib/kpopcards/contract';
 import { kcPath } from '@/lib/cards/kc-paths';
+import { sectionSlug } from '@/lib/cards/ui-model';
 import { RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 
 import { CardFront, Gem, LOCK_ICON } from './card-art';
@@ -35,7 +36,7 @@ export function IdolView({ slug }: { slug: string }): React.ReactElement {
   const have = info.cards.filter((c) => owned.has(c.n)).length;
   return (
     <div className={`wrap page${col ? ' kcu-col' : ''}`}>
-      <p><Link className="back-link" href={info.group ? kcPath.group(info.group.toLowerCase().replace(/[^a-z0-9]+/g, '-')) : kcPath.collection}><span aria-hidden="true">&larr;</span> {info.group ?? 'Collection'}</Link></p>
+      <p><Link className="back-link" href={info.group ? kcPath.group(sectionSlug(info.group)) : kcPath.collection}><span aria-hidden="true">&larr;</span> {info.group ?? 'Collection'}</Link></p>
       <h1 className="h1" id="t-idol">{info.name}</h1>
       <p className="lede">{info.group ?? 'Soloist'}{info.debutYear ? ` · debut ${info.debutYear}` : ''}</p>
       <div className="tags"><span className="tag num">{open ? `${have} of ${info.cards.length} cards` : `${info.cards.length} cards`}</span>{quizzes.map((q) => <a key={q.url} className="btn-outline sm" href={q.url} target="_blank" rel="noopener">{q.title}</a>)}</div>

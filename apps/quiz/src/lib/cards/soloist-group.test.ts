@@ -11,7 +11,7 @@ import { sectionsOf } from '@/lib/kpopcards/model';
 import { cardsStats } from '@/lib/kpopcards/seo';
 import { worldFrom } from '@/lib/kpopcards/server';
 import { buildCatalog, groupLineOf, groupLineRows } from './catalog';
-import { SOLOIST, buildSlim } from './ui-model';
+import { SOLOIST, buildSlim, sectionSlug } from './ui-model';
 import { fromPayload } from './ui-catalog';
 
 import type { EntityRow } from './catalog';
@@ -176,5 +176,16 @@ describe('kq-guardian: no group line may be taken for another group, and no publ
   });
   it('the counts of /kpopcards (text, meta, JSON-LD) are the same with and without the group lines', () => {
     expect(cardsStats(fromPayload(after()))).toEqual(cardsStats(fromPayload(before())));
+  });
+});
+
+describe('kq-seo-lead: the back link of the idol page reaches the section of its group', () => {
+  it('a group name with punctuation or accents gives the same id to the binder section and to the back link', () => {
+    for (const name of ['f(x)', 'Kep1er!', 'Cherry Bullet ', 'Dreamcatcher']) {
+      const p = buildCatalog([card('idol:z')], [ent('idol:z', 'idol', 'Z', 'group:x')], [], NOW, undefined, new Set(), null, [], undefined, [ent('group:x', 'group', name)]);
+      const slim = buildSlim(fromPayload(p));
+      expect(slim.sections.find((s) => s.name === name)?.id).toBe(sectionSlug(name));
+    }
+    expect(sectionSlug('f(x)')).toBe('f-x');
   });
 });

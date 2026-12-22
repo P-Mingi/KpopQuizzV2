@@ -78,7 +78,9 @@ export const PANO_SECTION = 'panoramas';
  *  in another group, so none means a soloist. */
 export const SOLOIST = 'Soloist';
 
-const slug = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** The id of a binder section (and of its /kpopcards/collection/<id> page): the one rule, shared with the back link of the idol page. */
+export const sectionSlug = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = sectionSlug;
 export const EVENTS_SECTION = 'events';
 /** The section of every person without a group line (the prototype's "Soloists" page of the binder). */
 export const SOLOISTS_SECTION = 'Soloists';
