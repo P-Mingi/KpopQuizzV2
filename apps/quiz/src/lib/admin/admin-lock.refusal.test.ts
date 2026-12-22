@@ -180,7 +180,7 @@ describe('the kpop admin layout: its nav and its title never reach a refused vis
 
 describe('admin routes: the admin 404 JSON for every method, before any read', () => {
   it('covers every route under api/admin, the catch-all included', () => {
-    expect(ROUTES.length).toBe(57); // 54 + 3 of COMMUNITY-1
+    expect(ROUTES.length).toBe(58); // 54 + 3 of COMMUNITY-1 + admin/social/import (SOCIAL-1 S1c)
   });
 
   for (const [name, auth, enrol] of REFUSED) {

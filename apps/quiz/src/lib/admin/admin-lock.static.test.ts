@@ -150,7 +150,7 @@ function importedBody(text: string, name: string, file: string): string | null {
 
 describe('every route under api/admin is guarded, method by method', () => {
   it('finds the 45 routes of ADMIN-0, the MFA route, the catch-all, the Cards photo review (2026-11-12) and the three routes of lot 3 DLE (2026-11-13: the non-free deletion and the two of the owner\'s preview), the three of the INSTA-1 panel (2026-12-09: upload, slide, zip), all under api/admin (a route in a page tree would need its own review)', () => {
-    expect(adminRoutes.length).toBe(57); // 54 + 3 of COMMUNITY-1 (admin/community/[...path], gifs, gifs/[id]/still)
+    expect(adminRoutes.length).toBe(58); // 54 + 3 of COMMUNITY-1 (admin/community/[...path], gifs, gifs/[id]/still) + 1 of SOCIAL-1 S1c (admin/social/import)
     expect(adminRoutes.filter((f) => !f.startsWith(`${API_ADMIN}/`))).toEqual([]);
   });
 

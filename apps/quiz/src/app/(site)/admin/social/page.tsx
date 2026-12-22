@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { addDays, isoDay, parseWeek } from '@/components/admin/insta/week';
+import { ImportPanel } from '@/components/admin/social/ImportPanel';
 import { SocialBoard } from '@/components/admin/social/SocialBoard';
 import { toCard } from '@/components/admin/social/types';
 import { requireAdmin } from '@/lib/admin/guard';
@@ -29,6 +30,7 @@ async function SocialPageBody({ searchParams }: { searchParams: Promise<{ week?:
       prevWeek={isoDay(addDays(start, -7))}
       nextWeek={isoDay(end)}
       thisWeek={isoDay(parseWeek(undefined, now))}
+      importPanel={live ? <ImportPanel /> : null}
     />
   );
 }
