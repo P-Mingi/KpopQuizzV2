@@ -201,3 +201,10 @@ describe('V12 routes: known only with both flags on', () => {
     }
   });
 });
+
+describe('SOCIAL-1 S1d: a .xml feed runs the middleware and comes out as itself (kq-seo-lead)', () => {
+  it('runs /feeds/pinterest/bts-quiz.xml, a known route that is no file of public/', () => {
+    expect(runsMiddleware('/feeds/pinterest/bts-quiz.xml')).toBe(true);
+    expect(isKnownRoute('/feeds/pinterest/bts-quiz.xml')).toBe(true);
+  });
+});

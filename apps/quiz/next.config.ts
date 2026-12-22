@@ -152,7 +152,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // COMMUNITY-1 (plan 11.11, lane CMC, asked by ORCH): the community pages live in folders no URL reaches (kpop app/cm-k/community, anime and hub
     // app/sites/[site]/cm/community). Only with NET_COMMUNITY on does /community/** go there; off, no rule exists and every community URL is today's, byte for byte.
-    // The internal paths are no route of any map: a direct request to /cm-k/..., /cm/... or /sites/<site>/cm/... answers the unknown-URL 404 of the build (routing.ts middlewareStep).
+    // The internal paths are no route of any map: a direct request to /cm-k/..., /cm/... or /sites/<site>/cm/... answers the unknown-URL 404 of the build (middleware.ts:
+    // its explicit /cm-k/ and /cm/ check before middlewareStep; a direct /sites/... path is a 404 on every build, see the /sites/ entry of lib/route-allowlist.ts).
     const communityRewrites = !flagOn(process.env.NET_COMMUNITY) ? [] : [
       // kpop: no catch-all, the public path is rewritten directly. anime and hub: beforeFiles rules run in sequence, so this one comes AFTER the catch-all of rewritesFor and
       // matches the path it left (/sites/<site>/community/**, never a direct /sites/<site>/sites/...).

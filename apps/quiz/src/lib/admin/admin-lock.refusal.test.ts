@@ -92,7 +92,7 @@ async function expectAdminNotFound(res: Response, label: string): Promise<void> 
 
 describe('admin pages: notFound() (or the MFA page for an admin it serves), before any read, and no title from generateMetadata', () => {
   it('covers every page of both admin trees', () => {
-    expect(PAGES.length).toBe(38); // 37 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests)
+    expect(PAGES.length).toBe(39); // 37 + /admin/community (COMMUNITY-1, brief D.md S2: extend the admin lock tests) + /admin/social (SOCIAL-1 S1b)
   });
 
   for (const [name, auth, enrol] of REFUSED) {
@@ -180,7 +180,7 @@ describe('the kpop admin layout: its nav and its title never reach a refused vis
 
 describe('admin routes: the admin 404 JSON for every method, before any read', () => {
   it('covers every route under api/admin, the catch-all included', () => {
-    expect(ROUTES.length).toBe(57); // 54 + 3 of COMMUNITY-1
+    expect(ROUTES.length).toBe(58); // 54 + 3 of COMMUNITY-1 + admin/social/import (SOCIAL-1 S1c)
   });
 
   for (const [name, auth, enrol] of REFUSED) {

@@ -90,3 +90,10 @@ describe('ADS-READY-1 part B: the side ad route', () => {
     for (const flags of FLAGS) expect(isKnownRouteWith('/api/ads/side-eligibility', flags), JSON.stringify(flags)).toBe(true);
   });
 });
+
+describe('SOCIAL-1 S1d: the Pinterest feeds', () => {
+  it('/feeds/pinterest/ is named in the allowlist and a board feed is known in every flag state', () => {
+    expect(KNOWN_ROUTES).toContain('/feeds/pinterest/');
+    for (const flags of FLAGS) expect(isKnownRouteWith('/feeds/pinterest/bts-quiz.xml', flags), JSON.stringify(flags)).toBe(true);
+  });
+});

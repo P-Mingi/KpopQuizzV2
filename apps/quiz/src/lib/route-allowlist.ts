@@ -41,6 +41,9 @@ export const KNOWN_ROUTES = [
   '/api/home/group-corner',
   // O1 audit 03 P2-1: the segment sitemaps, /sitemaps/<segment>.xml (app/sitemaps/[segment]/route.ts).
   '/sitemaps/',
+  // SOCIAL-1 S1d: the Pinterest RSS feeds, /feeds/pinterest/<board>.xml (app/feeds/pinterest/[board]/route.ts): noindex, in no sitemap, a 404 for any
+  // board outside lib/social/boards.ts.
+  '/feeds/pinterest/',
   // '/me' (the passport, where /profile redirects) and '/notifications' (the
   // bell) are real signed-in pages that were never allowlisted, so the
   // unknown-route rule 301'd them to / and made both unreachable. They guard
@@ -72,7 +75,8 @@ export const KNOWN_ROUTES = [
   // anime and hub builds rewrite every public path under /sites/<site>).
   '/sites/',
   // COMMUNITY-1 (plan 11.11, asked by ORCH): the folder of the kpop community pages (app/cm-k). Known so the build guard passes; every request to them
-  // answers the unknown-URL 404 (routing.ts middlewareStep 'not-found'): they are reached only through the NET_COMMUNITY rewrite of next.config.ts.
+  // answers the unknown-URL 404 (middleware.ts: the explicit /cm-k/ and /cm/ check, before middlewareStep, flag on or off): they are reached only
+  // through the NET_COMMUNITY rewrite of next.config.ts.
   '/cm-k/',
   // SEO Mission 3, part F.2: the press kit.
   '/press',

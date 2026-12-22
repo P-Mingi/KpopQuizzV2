@@ -40,6 +40,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps): Promi
         <Link href="/admin/quiz/search" className="text-secondary hover:text-primary whitespace-nowrap">Edit Quizzes</Link>
         <Link href="/admin/ai-visibility" className="text-secondary hover:text-primary whitespace-nowrap">AI Visibility</Link>
         <Link href="/admin/pulse" className="text-secondary hover:text-primary whitespace-nowrap">Pulse</Link>
+        <Link href="/admin/social" className="text-secondary hover:text-primary whitespace-nowrap">Social</Link>
         <Link href="/admin/industry" className="text-secondary hover:text-primary whitespace-nowrap">Industry</Link>
         <Link href="/admin/verse" className="text-secondary hover:text-primary whitespace-nowrap">Verse</Link>
         <Link href="/admin/verse/entities" className="text-secondary hover:text-primary whitespace-nowrap">Entities</Link>
