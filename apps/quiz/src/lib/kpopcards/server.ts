@@ -64,8 +64,33 @@ export const statusOf = (e: ApiError): number => ERROR_STATUS[e.error];
 
 const GENDER_THEME: Record<string, ThemeId | undefined> = { girl: 'girls', boy: 'boys' };
 
+/**
+ * CARDS-C1a: an idol whose group has no card in packs is no soloist (its group line shows the real group, lib/cards/catalog.ts groupLineOf), so it leaves the
+ * Soloists pack at once. Whether it joins the Girl groups or Boy groups pack depends on the database: cards_theme_of (110) still calls it a soloist until
+ * the file C1a is applied, and cards_open refuses a card that is not in the pool of its pack, so `lineGroupThemes` stays false (these idols are in
+ * All idols only) until loadWorld has seen the database say the same. A soloist, and an idol whose group is unknown, stay 'solo'.
+ */
+export interface WorldOpts { lineGroupThemes?: boolean }
+
+/** The theme an idol of a group with no card would take once the database follows (null: none). Pure. */
+function lineThemeOf(types: ReadonlyMap<string, string>, groupId: string): ThemeId | null {
+  return GENDER_THEME[types.get(groupId) ?? ''] ?? null;
+}
+
+/** The idols that sit under a group with no card and a girl or boy type: the only ones whose pack depends on the database (id, expected theme). Pure. */
+export function lineThemeProbe(cat: Pick<CatalogPayload, 'cards' | 'entities'>, types: ReadonlyMap<string, string>): { id: string; theme: ThemeId } | null {
+  const withCard = new Set(cat.cards.map((c) => c.entity));
+  const byId = new Map(cat.entities.map((e) => [e.id, e]));
+  for (const e of cat.entities) {
+    if (e.kind !== 'idol' || e.locked || !e.groupId || withCard.has(e.groupId) || byId.get(e.groupId)?.kind !== 'group') continue;
+    const t = lineThemeOf(types, e.groupId);
+    if (t) return { id: e.id, theme: t };
+  }
+  return null;
+}
+
 /** The catalog as a World: the theme of each group and idol, the way cards_theme_of (110) decides it. Pure. */
-export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Partial<Pick<CatalogPayload, 'panoramas' | 'retired' | 'variants'>>, types: ReadonlyMap<string, string>): World {
+export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Partial<Pick<CatalogPayload, 'panoramas' | 'retired' | 'variants'>>, types: ReadonlyMap<string, string>, opts: WorldOpts = {}): World {
   const entities: UiEntity[] = cat.entities.map((e) => ({
     id: e.id, kind: e.kind, name: e.name, group: e.group, debutYear: e.debutYear, sortKey: e.sortKey, lockReasons: e.lockReasons, ...(e.endYear !== undefined ? { endYear: e.endYear } : {}),
     ...(e.locked ? { locked: true as const } : {}),
@@ -85,11 +110,12 @@ export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Part
       if (t) themeOf.set(e.id, t);
     } else if (e.kind === 'idol') {
       const g = e.groupId ? byId.get(e.groupId) : undefined;
-      if (!e.groupId || !g || g.kind !== 'group' || !groupHasCard.has(e.groupId)) themeOf.set(e.id, 'solo');
-      else {
-        const t = GENDER_THEME[types.get(e.groupId) ?? ''];
+      if (!e.groupId || !g || g.kind !== 'group') themeOf.set(e.id, 'solo');
+      else if (groupHasCard.has(e.groupId) || opts.lineGroupThemes) {
+        const t = lineThemeOf(types, e.groupId);
         if (t) themeOf.set(e.id, t);
-      }
+      } else if (g.locked) themeOf.set(e.id, 'solo'); // the group is age-locked (no card until it opens): the rule of today, the age rule is not touched here
+      // else: a member of a group with no card (CARDS-C1a): not a soloist, and in no themed pack until the database follows.
     }
   }
   // Lot 7: the panoramas of the catalog (absent before file 118: then no answer carries a panorama).
@@ -105,7 +131,14 @@ export async function loadWorld(db: ServiceDb, now: number = Date.now()): Promis
   const cat = await loadCatalog(now);
   const { data } = await db.from('cards_group_types').select('entity_id, gender').limit(1000);
   const types = new Map(((data ?? []) as { entity_id: string; gender: string }[]).map((r) => [r.entity_id, r.gender]));
-  const world = worldFrom(cat, types);
+  // CARDS-C1a: the database answers for ONE idol of a group with no card; fail closed (a failed call or another answer keeps these idols out of the girl and boy packs).
+  const probe = lineThemeProbe(cat, types);
+  let follows = false;
+  if (probe) {
+    const r = await db.rpc('cards_theme_of', { p_entity: probe.id });
+    follows = !r.error && r.data === probe.theme;
+  }
+  const world = worldFrom(cat, types, { lineGroupThemes: follows });
   cachedWorld = { at: now, world };
   return world;
 }

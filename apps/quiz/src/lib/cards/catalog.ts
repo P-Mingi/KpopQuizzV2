@@ -21,11 +21,13 @@ interface CardRow {
   variant?: string | null;
 }
 /** end_year comes with file 102 (lot 2): absent before it. */
-interface EntityRow {
+export interface EntityRow {
   id: string; kind: CardKind; name: string; group_id: string | null; debut_year: number | null; sort_key: string;
   lock_reasons: Record<string, string> | null; end_year?: number | null;
   /** age_lock comes with file 116 (lot 6): absent before it. */
   age_lock?: boolean | null;
+  /** cards_entities.active: read with the rows themselves since CARDS-C1a (one read gives the active subjects and the groups that only name their idols). */
+  active?: boolean | null;
 }
 interface PhotoRow {
   id: number; slot: number; source: PhotoSource; source_page: string; author: string; author_url: string | null; licence: string;
@@ -137,19 +139,49 @@ export function panoImage(p: ImagePhotoRow, parts: GroupParts, someSmall2x: bool
   return { url: null, url2x: null, partUrls: null, ...common };
 }
 
+/**
+ * CARDS-C1a (owner decision of Mingi, 2026-12-22): the group line of an idol is the NAME of the group row its group_id points to, whether or not that
+ * group has a card, so an idol whose group has no card in packs (cards_build_catalog 103 sets such a row inactive) shows its real group instead of
+ * "Soloist". null stays null: no group_id (a true soloist), or a group_id that points to no known row (a group unknown to the database). This is the ONE
+ * place that decides it: the entity, the card and the out-of-packs card of buildCatalog all read it.
+ */
+export function groupLineOf(groupId: string | null | undefined, names: ReadonlyMap<string, { name: string }>): string | null {
+  if (!groupId) return null;
+  const name = names.get(groupId)?.name;
+  return typeof name === 'string' && name.trim() !== '' ? name : null;
+}
+
+/**
+ * The rows that only NAME a group: the inactive group rows (no card in packs) that an active entity points to by group_id. They are listed as
+ * entities without a card, never as a card source (buildCatalog keeps cards of active entities only), and they are never age-locked.
+ */
+export function groupLineRows(active: readonly EntityRow[], inactive: readonly EntityRow[]): EntityRow[] {
+  const have = new Set(active.map((e) => e.id));
+  const wanted = new Set(active.map((e) => e.group_id).filter((g): g is string => typeof g === 'string' && g !== ''));
+  return inactive.filter((r) => r.kind === 'group' && wanted.has(r.id) && !have.has(r.id) && r.name.trim() !== '');
+}
+
 /** Builds the payload from the table reads (pure, tested without a database). */
-export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: PhotoRow[], generatedAt: string, base?: string, locked: ReadonlySet<string> = new Set(), panoramaRows: readonly PanoramaRow[] | null = null, retiredRows: readonly CardRow[] = [], variantOpts: VariantOpts = NO_VARIANTS): CatalogPayload {
+export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: PhotoRow[], generatedAt: string, base?: string, locked: ReadonlySet<string> = new Set(), panoramaRows: readonly PanoramaRow[] | null = null, retiredRows: readonly CardRow[] = [], variantOpts: VariantOpts = NO_VARIANTS, lineRows: readonly EntityRow[] = []): CatalogPayload {
   const ent = new Map(entities.map((e) => [e.id, e]));
+  // CARDS-C1a: the names a group line may take: the active rows, then the group rows with no card (groupLineRows). Only `ent` is a source of cards.
+  const names = new Map<string, { name: string }>(ent);
+  const lines = lineRows.filter((r) => r.kind === 'group' && !ent.has(r.id));
+  for (const r of lines) names.set(r.id, r);
   const photo = new Map(photos.map((p) => [p.id, p]));
   const outEntities: CatalogEntity[] = entities.map((e) => {
     const lockReasons: Partial<Record<Rarity, LockReason>> = {};
     for (const [k, v] of Object.entries(e.lock_reasons ?? {})) if (RAR.has(k) && LOCKS.has(v)) lockReasons[k as Rarity] = v as LockReason;
     return {
-      id: e.id, kind: e.kind, name: e.name, groupId: e.group_id, group: e.group_id ? (ent.get(e.group_id)?.name ?? null) : null,
+      id: e.id, kind: e.kind, name: e.name, groupId: e.group_id, group: groupLineOf(e.group_id, names),
       debutYear: e.debut_year, sortKey: e.sort_key, lockReasons, ...(typeof e.end_year === 'number' ? { endYear: e.end_year } : {}),
       ...(locked.has(e.id) ? { locked: true as const } : {}),
     };
   });
+  // CARDS-C1a: a group that only names its idols is an entity with no card (no pocket, no pack); it keeps the section of its idols under their real group.
+  for (const r of lines) {
+    outEntities.push({ id: r.id, kind: 'group', name: r.name, groupId: null, group: null, debutYear: r.debut_year, sortKey: r.sort_key, lockReasons: {}, ...(typeof r.end_year === 'number' ? { endYear: r.end_year } : {}) });
+  }
   const outCards: CatalogCard[] = [];
   // Lot 2: the other half of a pair is the card of the same subject, edition and the other part.
   // Lot 7: the parts of a photo, by subject, edition and part (the photo gives 2 or 3 cards).
@@ -186,7 +218,7 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
     const pr = part !== 0 ? panoByKey.get(`${c.entity_id}|${c.rarity}`) : undefined;
     outCards.push({
       n: c.card_no, num: c.num, entity: c.entity_id, kind: e.kind, rarity: c.rarity, edition: c.edition, name: e.name,
-      group: e.group_id ? (ent.get(e.group_id)?.name ?? null) : e.kind === 'group' ? e.name : null,
+      group: e.group_id ? groupLineOf(e.group_id, names) : e.kind === 'group' ? e.name : null,
       debutYear: e.debut_year, ...(typeof e.end_year === 'number' ? { endYear: e.end_year } : {}), photo: credit,
       ...(p && photoYearOf(p.event_date) !== null ? { photoYear: photoYearOf(p.event_date) } : {}),
       image: p ? cardImage(p, base, c) : null,
@@ -221,7 +253,7 @@ export function buildCatalog(cards: CardRow[], entities: EntityRow[], photos: Ph
     const p = c.photo_id === null ? undefined : photo.get(c.photo_id);
     const row: CatalogCard = {
       n: c.card_no, num: c.num, entity: c.entity_id, kind: e.kind, rarity: c.rarity, edition: c.edition, name: e.name,
-      group: e.group_id ? (ent.get(e.group_id)?.name ?? null) : e.kind === 'group' ? e.name : null,
+      group: e.group_id ? groupLineOf(e.group_id, names) : e.kind === 'group' ? e.name : null,
       debutYear: e.debut_year, ...(typeof e.end_year === 'number' ? { endYear: e.end_year } : {}),
       photo: p ? { id: p.id, slot: p.slot, author: p.author, authorUrl: p.author_url, licence: p.licence, licenceUrl: p.licence_url, source: p.source, sourcePage: p.source_page, shareAlike: p.share_alike, modified: p.modified } : null,
       image: p ? cardImage(p, base) : null, retired: true,
@@ -276,13 +308,14 @@ export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayl
 
 async function readCatalog(now: number, typesOn: boolean, day: string, key: string): Promise<CatalogPayload> {
   const db = createServiceRoleClient();
-  const [cards, entities, photos, retiredRows] = await Promise.all([
+  const [cards, allEntities, photos, retiredRows] = await Promise.all([
     fetchAllRows<CardRow>(() =>
       // '*': part and small_2x exist only once file 102 is applied; before it every card reads as a whole card.
       db.from('cards_catalog').select('*').eq('in_packs', true).order('card_no', { ascending: true })),
     fetchAllRows<EntityRow>(() =>
-      // '*': end_year exists only once file 102 is applied.
-      db.from('cards_entities').select('*').eq('active', true).order('id', { ascending: true })),
+      // '*': end_year exists only once file 102 is applied. CARDS-C1a: the inactive rows come in the same read (no extra request): the active ones are
+      // the subjects, the inactive GROUPS only name their idols (groupLineRows).
+      db.from('cards_entities').select('*').order('id', { ascending: true })),
     fetchAllRows<PhotoRow>(() =>
       // '*': parts, file_parts and file_pano exist only once file 118 is applied (a missing column reads as a pair, no panorama file).
       db.from('cards_photos')
@@ -291,6 +324,8 @@ async function readCatalog(now: number, typesOn: boolean, day: string, key: stri
     // The cards out of packs (owner decision 2026-11-18): a player who owns one keeps it in the binder. A failed read lists none: the catalog stays whole.
     fetchAllRows<CardRow>(() => db.from('cards_catalog').select('*').eq('in_packs', false).order('card_no', { ascending: true })).catch((): CardRow[] => []),
   ]);
+  const entities = allEntities.filter((e) => e.active === true);
+  const inactiveGroups = allEntities.filter((e) => e.active !== true && e.kind === 'group');
   // Lot 6: the age lock is computed by the database at read time; the answer is cached with the catalog (5 minutes), so a pocket opens by itself.
   let answer: AgeLockRow[] | null = [];
   if (entities.some((e) => e.age_lock === true)) {
@@ -310,7 +345,7 @@ async function readCatalog(now: number, typesOn: boolean, day: string, key: stri
     const r = await db.rpc('cards_variant_today', { p_day: day, p_new_types: true });
     if (!r.error && Array.isArray(r.data)) for (const x of r.data as Array<{ card_no?: unknown }>) if (typeof x.card_no === 'number') today.add(x.card_no);
   }
-  const payload = buildCatalog(cards, entities, photos, new Date(now).toISOString(), undefined, lockedIds(entities, answer), panoramas, retiredRows, { on: typesOn, today });
+  const payload = buildCatalog(cards, entities, photos, new Date(now).toISOString(), undefined, lockedIds(entities, answer), panoramas, retiredRows, { on: typesOn, today }, groupLineRows(entities, inactiveGroups));
   cached = { at: now, key, payload };
   return payload;
 }
