@@ -52,7 +52,7 @@ describe('the answer states', () => {
     expect(res).toEqual({ state: 'ready', data: FIXTURE_DLE_ANSWER });
     expect(calls).toEqual([['dle_admin_stats', { p_from: '2026-03-04', p_to: TODAY, p_game: null }]]);
   });
-  it('missing when L43 is not applied (PostgREST PGRST202 or Postgres 42883)', async () => {
+  it('missing when L57 is not applied (PostgREST PGRST202 or Postgres 42883)', async () => {
     expect(await loadDleStats(rpcOf({ error: { code: 'PGRST202', message: 'Could not find the function public.dle_admin_stats' } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'missing' });
     expect(await loadDleStats(rpcOf({ error: { code: '42883', message: 'function dle_admin_stats does not exist' } }), DEFAULT_DLE_QUERY, TODAY)).toEqual({ state: 'missing' });
   });

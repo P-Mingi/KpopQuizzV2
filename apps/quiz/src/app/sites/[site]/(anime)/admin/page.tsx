@@ -41,7 +41,7 @@ export default async function AnimeAdminPage({ searchParams }: AdminProps): Prom
   // Owner, 2026-11-23: the KpopCards tab reads cards_admin_stats (SQL 128) with the service role, after the gate above; the filters are the URL.
   const cardsStats = tab === 'cards-stats' ? { query: parseStatsQuery(params) } : null;
   const cardsResult = cardsStats ? await loadCardsStats(createServiceRoleClient, cardsStats.query) : null;
-  // Owner, 2026-11-27: the Jeux du jour tab reads dle_admin_stats (SQL L43) with the service role, after the gate above; the period and the game are the URL.
+  // Owner, 2026-11-27: the Jeux du jour tab reads dle_admin_stats (SQL L57) with the service role, after the gate above; the period and the game are the URL.
   // The day is the UTC dle day.
   const dleQuery = tab === 'dle-stats' ? parseDleQuery(params) : null;
   const dleResult = dleQuery ? await loadDleStats(createServiceRoleClient, dleQuery, new Date().toISOString().slice(0, 10)) : null;

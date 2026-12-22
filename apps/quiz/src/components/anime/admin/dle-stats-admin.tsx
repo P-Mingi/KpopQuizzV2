@@ -1,5 +1,5 @@
 // DLE4 (owner, 2026-11-27): the tab "Jeux du jour" of /admin on bunnyverse.org/anime. A summary card per daily game, a table per day, simple CSS bars for the
-// number of guesses of the wins, and for Otakudle its two steps. The page has already passed the admin gate (requireAdmin) and read dle_admin_stats (SQL L43)
+// number of guesses of the wins, and for Otakudle its two steps. The page has already passed the admin gate (requireAdmin) and read dle_admin_stats (SQL L57)
 // with the service role (admin/page.tsx); this only draws the answer. Only aggregates are ever drawn. The filters are real links (the URL), so a view is a
 // bookmark and works before any script.
 import Link from 'next/link';
@@ -59,7 +59,7 @@ function Filters({ query }: { query: DleQuery }): React.ReactElement {
 /** What the tab draws for an answer of the database (or its absence). Pure: the tests render it with made-up answers. */
 export function DleStatsView({ result, query }: { result: DleResult; query: DleQuery }): React.ReactElement {
   if (result.state === 'missing') {
-    return <p className="anime-adm-state" data-testid="dle-stats-missing">Statistiques indisponibles : colle L43 dans l&apos;éditeur SQL de Supabase.</p>;
+    return <p className="anime-adm-state" data-testid="dle-stats-missing">Statistiques indisponibles : colle L57 dans l&apos;éditeur SQL de Supabase.</p>;
   }
   if (result.state === 'error') {
     return <p className="anime-adm-state" data-testid="dle-stats-error">Les statistiques n&apos;ont pas pu être lues. Recharge l&apos;onglet dans un instant.</p>;

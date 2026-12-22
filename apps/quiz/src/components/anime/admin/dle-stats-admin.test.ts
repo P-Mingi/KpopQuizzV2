@@ -14,17 +14,17 @@ const view = (result: DleResult, q: DleQuery = DEFAULT_DLE_QUERY): string => ren
 const ready = (): string => view({ state: 'ready', data: FIXTURE_DLE_ANSWER });
 
 describe('the Jeux du jour tab', () => {
-  it('before L43 it says only that the statistics are unavailable and what to paste', () => {
+  it('before L57 it says only that the statistics are unavailable and what to paste', () => {
     const out = view({ state: 'missing' });
-    expect(out).toBe('<p class="anime-adm-state" data-testid="dle-stats-missing">Statistiques indisponibles : colle L43 dans l&#x27;éditeur SQL de Supabase.</p>');
+    expect(out).toBe('<p class="anime-adm-state" data-testid="dle-stats-missing">Statistiques indisponibles : colle L57 dans l&#x27;éditeur SQL de Supabase.</p>');
     expect(out).not.toContain('<table');
     expect(out).not.toContain('dle-stats-totals');
     expect(out).not.toContain('<nav');
   });
-  it('says when the database could not be read, without the L43 line', () => {
+  it('says when the database could not be read, without the L57 line', () => {
     const out = view({ state: 'error' });
     expect(out).toContain('data-testid="dle-stats-error"');
-    expect(out).not.toContain('L43');
+    expect(out).not.toContain('L57');
   });
   it('draws the scope, the totals, a card for each game and the table of the days', () => {
     const out = ready();

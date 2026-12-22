@@ -1,4 +1,4 @@
--- L43-l1-dle-admin-stats.sql (owner request of 2026-11-27, lane DLE4 of run O1: the daily games statistics in the admin)
+-- L57-l1-dle-admin-stats.sql (owner request of 2026-11-27, lane DLE4 of run O1: the daily games statistics in the admin)
 --
 -- What:   in ONE DO block, one new function, read only: public.dle_admin_stats(p_from date, p_to date, p_game text default null) returns jsonb.
 --         It reads dle_plays, dle_daily_stats, dle_games and dle_entities and gives ONE answer, aggregates only:
@@ -36,7 +36,7 @@
 -- Verify: select (select coalesce(sum((d -> 'steps' ->> 'anime_found')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d where d ->> 'game' = 'otakudle') = (select coalesce(sum((g -> 'steps' ->> 'anime_found')::int), 0) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'games') g where g ->> 'game' = 'otakudle');   expect true
 -- Verify: select bool_and((d ? 'steps') = (d ->> 'game' = 'otakudle')) from jsonb_array_elements(public.dle_admin_stats(null, null, null) -> 'days') d;   expect true
 -- Verify: select public.dle_admin_stats(null, null, null)::text !~ '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}';   expect true
--- Undo:   L43-l1-dle-admin-stats.rollback.sql (drops the function; no data to undo)
+-- Undo:   L57-l1-dle-admin-stats.rollback.sql (drops the function; no data to undo)
 -- o1-transaction: single, ONE DO block (atomic on its own, in psql and in the Supabase SQL Editor). Idempotent: a second run changes nothing.
 
 do $o1l43$
@@ -45,10 +45,10 @@ begin
 
   -- Prerequisites: the tables of 019 and the column of L40.
   if to_regclass('public.dle_plays') is null or to_regclass('public.dle_daily_stats') is null or to_regclass('public.dle_games') is null or to_regclass('public.dle_entities') is null then
-    raise exception 'L43: the dle tables of 019 are missing';
+    raise exception 'L57: the dle tables of 019 are missing';
   end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'dle_plays' and column_name = 'solve_rank') then
-    raise exception 'L43: apply L40 first (dle_plays.solve_rank)';
+    raise exception 'L57: apply L40 first (dle_plays.solve_rank)';
   end if;
 
   execute $o1l43f1$
@@ -214,8 +214,8 @@ end $$;
   grant execute on function public.dle_admin_stats(date, date, text) to service_role;
 
   -- Self-check.
-  if to_regprocedure('public.dle_admin_stats(date, date, text)') is null then raise exception 'L43: dle_admin_stats is missing'; end if;
+  if to_regprocedure('public.dle_admin_stats(date, date, text)') is null then raise exception 'L57: dle_admin_stats is missing'; end if;
   if has_function_privilege('anon', 'public.dle_admin_stats(date, date, text)', 'execute') or has_function_privilege('authenticated', 'public.dle_admin_stats(date, date, text)', 'execute')
-    or not has_function_privilege('service_role', 'public.dle_admin_stats(date, date, text)', 'execute') then raise exception 'L43: the grants are wrong'; end if;
-  raise notice 'L43: dle_admin_stats is live';
+    or not has_function_privilege('service_role', 'public.dle_admin_stats(date, date, text)', 'execute') then raise exception 'L57: the grants are wrong'; end if;
+  raise notice 'L57: dle_admin_stats is live';
 end $o1l43$;

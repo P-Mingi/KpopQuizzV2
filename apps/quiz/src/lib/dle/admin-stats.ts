@@ -1,7 +1,7 @@
 // DLE4 (owner, 2026-11-27): the figures behind the tab "Jeux du jour" of /admin on bunnyverse.org/anime. The page reads ONE database function,
-// dle_admin_stats (docs/pending-migrations/multisite/launch/L43-l1-dle-admin-stats.sql, applied by the owner), with the service role after requireAdmin.
+// dle_admin_stats (docs/pending-migrations/multisite/launch/L57-l1-dle-admin-stats.sql, applied by the owner), with the service role after requireAdmin.
 // This module is the pure part: the filters of the URL, the arguments of the call (the UTC day is injected, never read here), the three states of the answer
-// (ready, L43 not applied, unreadable) and the view model the tab draws. No figure is made up here: a missing function is said plainly, never filled in.
+// (ready, L57 not applied, unreadable) and the view model the tab draws. No figure is made up here: a missing function is said plainly, never filled in.
 import { isMissingFunction } from '@/lib/cards/admin-stats';
 
 export const DLE_PERIODS = [

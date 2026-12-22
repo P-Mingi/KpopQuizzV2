@@ -1,7 +1,7 @@
--- L43-l1-dle-admin-stats.rollback.sql (the undo of L43)
+-- L57-l1-dle-admin-stats.rollback.sql (the undo of L57)
 --
 -- What:   in ONE DO block, drops public.dle_admin_stats(date, date, text). Nothing else is touched; there is no data to undo.
--- Why:    the undo of L43-l1-dle-admin-stats.sql. The admin tab "Jeux du jour" then says "Statistiques indisponibles" and the rest of the site is unchanged.
+-- Why:    the undo of L57-l1-dle-admin-stats.sql. The admin tab "Jeux du jour" then says "Statistiques indisponibles" and the rest of the site is unchanged.
 -- Rows:   0 rows written; drops one function.
 -- WHEN:   apply by the owner at any time.
 -- Verify: select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname = 'dle_admin_stats';   expect 0
@@ -14,6 +14,6 @@ begin
 
   drop function if exists public.dle_admin_stats(date, date, text);
 
-  if to_regprocedure('public.dle_admin_stats(date, date, text)') is not null then raise exception 'L43 rollback: dle_admin_stats is still there'; end if;
-  raise notice 'L43 rollback: dle_admin_stats is gone';
+  if to_regprocedure('public.dle_admin_stats(date, date, text)') is not null then raise exception 'L57 rollback: dle_admin_stats is still there'; end if;
+  raise notice 'L57 rollback: dle_admin_stats is gone';
 end $o1l43r$;

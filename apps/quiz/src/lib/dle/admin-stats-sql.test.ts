@@ -1,4 +1,4 @@
-// Lane DLE4 (owner request of 2026-11-27: the daily games statistics in the admin). L43 (public.dle_admin_stats) on PGlite with the repo's dle harness: 019, 020 and L40, then seeded plays on FIXED dates
+// Lane DLE4 (owner request of 2026-11-27: the daily games statistics in the admin). L57 (public.dle_admin_stats) on PGlite with the repo's dle harness: 019, 020 and L40, then seeded plays on FIXED dates
 // (no clock: the dates are constants, so this test holds at any time of day). Proof: every count, the guess figures, the distribution, the signed-in split, the median time, the hints, the two-step figures of
 // otakudle, the filters, the errors, the privacy of the answer, the grants, the Verify lines of the header, a second run that changes nothing, the rollback.
 import { readFileSync } from 'node:fs';
@@ -13,8 +13,8 @@ import type { PGlite } from '@electric-sql/pglite';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const UP = 'L43-l1-dle-admin-stats.sql';
-const DOWN = 'L43-l1-dle-admin-stats.rollback.sql';
+const UP = 'L57-l1-dle-admin-stats.sql';
+const DOWN = 'L57-l1-dle-admin-stats.rollback.sql';
 const read = (f: string): string => readFileSync(path.join(MIGRATIONS, 'launch', f), 'utf8');
 const D1 = '2026-03-10';
 const D2 = '2026-03-11';
@@ -100,15 +100,15 @@ beforeAll(async () => {
   await play('otakudle', D2, 'won', ['o-a1', 'o-b1'], { secs: 30 });
 });
 
-describe('before L43', () => {
-  it('the function is not there, and L43 stops with its own message on a database without L40', async () => {
+describe('before L57', () => {
+  it('the function is not there, and L57 stops with its own message on a database without L40', async () => {
     expect(await one<number>(db, `select count(*)::int from pg_proc where proname = 'dle_admin_stats'`)).toBe(0);
     const old = await freshDb();
-    expect(await failure(old, read(UP))).toMatch(/L43: apply L40 first/);
+    expect(await failure(old, read(UP))).toMatch(/L57: apply L40 first/);
   });
 });
 
-describe('after L43', () => {
+describe('after L57', () => {
   beforeAll(async () => { await db.exec(read(UP)); });
 
   it('kpopdle-idol: every count, the guess figures, the distribution, the split, the median time and the hints, all days', async () => {
