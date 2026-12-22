@@ -27,8 +27,13 @@ export interface StepView {
 
 const NONE: StepView = { two: false, found: false, series: null, seriesLabel: null, anime: 0, character: 0, total: null, columns: [] };
 
-export function stepView(play: DlePlayState | null | undefined): StepView {
-  if (!play || (play.step !== 1 && play.step !== 2)) return NONE;
+/**
+ * ready: the page knows before any play that Otakudle is in two steps (stepsReady below), so a first visit, with no play yet, already shows step 1. A play that comes back without the step fields
+ * is still the one board game, ready or not.
+ */
+export function stepView(play: DlePlayState | null | undefined, ready = false): StepView {
+  if (!play) return ready ? { ...NONE, two: true } : NONE;
+  if (play.step !== 1 && play.step !== 2) return NONE;
   if (play.step === 1) return { ...NONE, two: true };
   return {
     two: true,
@@ -90,9 +95,35 @@ export function offered(entities: readonly DlePoolEntity[], v: StepView): readon
   return entities.filter((e) => e.attrs.series?.v === v.seriesLabel);
 }
 
+/** Where a play stands on the page (owner design of 2026-11-27): A first visit, B step 1 with guesses, C anime just found (no step 2 guess beyond the founding row), D step 2 with guesses, E won, F1 gave up in step 1, F2 gave up in step 2. G (a return visit) is C or D with no motion. */
+export type StepStage = 'A' | 'B' | 'C' | 'D' | 'E' | 'F1' | 'F2';
+export type PillState = 'current' | 'done' | 'stopped' | 'next';
+
+export function stepStage(v: StepView, status: DlePlayState['status'] | undefined, guesses: number): StepStage | null {
+  if (!v.two) return null;
+  const over = status !== undefined && status !== 'playing';
+  if (!v.found) return over ? 'F1' : guesses === 0 ? 'A' : 'B';
+  if (over) return status === 'won' ? 'E' : 'F2';
+  return v.character <= 1 ? 'C' : 'D';
+}
+
+/** The state of the two pills of the stepper at each stage. */
+export function pills(stage: StepStage): readonly [PillState, PillState] {
+  switch (stage) {
+    case 'A': case 'B': return ['current', 'next'];
+    case 'C': case 'D': return ['done', 'current'];
+    case 'E': return ['done', 'done'];
+    case 'F1': return ['stopped', 'next'];
+    default: return ['done', 'stopped'];
+  }
+}
+
+/** A character of another anime than the one found: the client never sends it (the server would count it as a wrong row of step 1). */
+export function wrongAnime(entity: Pick<DlePoolEntity, 'attrs'>, v: StepView): boolean {
+  return v.found && !!v.seriesLabel && entity.attrs.series?.v !== v.seriesLabel;
+}
+
 export interface StepCopy {
-  readonly bannerTitle: (n: number, series: string) => string;
-  readonly bannerText: (total: number | null) => string;
   readonly board1Title: string;
   readonly board2Title: string;
   readonly board1Caption: string;
@@ -100,7 +131,9 @@ export interface StepCopy {
   readonly placeholder: (series: string) => string;
   readonly proposeLabel: (series: string) => string;
   readonly wonLine: (total: number, anime: number, character: number) => string;
-  readonly gaveUpLine: (total: number, anime: number | null) => string;
+  /** The start of the sentence the answer finishes, in the result card of a give up: before the anime was found, and after it. */
+  readonly gaveUpStart1: string;
+  readonly gaveUpStart2: (anime: number) => string;
   readonly shareOutcome: (total: number, anime: number, character: number) => string;
   readonly shareLine1: string;
   readonly shareLine2: string;
@@ -110,14 +143,40 @@ export interface StepCopy {
   readonly rowHead2: string;
   readonly announceFound: (n: number, series: string) => string;
   readonly stepSr: (n: 1 | 2) => string;
+  // The two pill stepper, the helper line, the badge and the placeholder of step 1, the count line, the found card, the chip, the wrong anime and the wide board hint (OTK3, owner design of 2026-11-27).
+  readonly stepper1: string;
+  readonly stepper2: string;
+  readonly stepperDone: string;
+  readonly stepperStopped: string;
+  readonly stepperNext: string;
+  readonly stepperLabel: string;
+  readonly helper1Zero: string;
+  readonly helper1Miss: string;
+  readonly badge1: string;
+  readonly badge2: string;
+  readonly placeholder1: string;
+  readonly count2: (k: number) => string;
+  readonly foundTitle: (series: string) => string;
+  readonly foundBody: (n: number, k: number | null) => string;
+  readonly foundTitleFirst: (series: string) => string;
+  readonly foundBodyFirst: string;
+  readonly chip: (series: string, n: number) => string;
+  readonly chipFirst: (series: string) => string;
+  readonly chipOpen: string;
+  readonly chipClose: string;
+  readonly wrongAnime: (series: string) => string;
+  readonly wideHint: (columns: number) => string;
+  /** The lines of the share: "1 Anime : 3 essais", "2 Personnage : 4 essais"; the words that follow the label. */
+  readonly shareTries: (n: number) => string;
+  readonly shareFirst: string;
+  readonly shareGaveUp: string;
+  readonly shareGaveUpFound: (anime: number) => string;
 }
 
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 
 const COPY: Readonly<Record<DleLocale, StepCopy>> = {
   en: {
-    bannerTitle: (n, s) => `Anime found in ${n} ${plural(n, 'guess', 'guesses')}: ${s}.`,
-    bannerText: (k) => (k === null ? 'Now find the character.' : `Now find the character among its ${k}.`),
     board1Title: 'Step 1: the anime',
     board2Title: 'Step 2: the character',
     board1Caption: 'Each guess compared with the anime of the day',
@@ -125,7 +184,8 @@ const COPY: Readonly<Record<DleLocale, StepCopy>> = {
     placeholder: (s) => `A character of ${s}`,
     proposeLabel: (s) => `Propose a character of ${s}`,
     wonLine: (t, a, c) => `Found in ${t} ${plural(t, 'guess', 'guesses')}: anime in ${a}, character in ${c}.`,
-    gaveUpLine: (t, a) => (a === null ? `You gave up after ${t} ${plural(t, 'guess', 'guesses')}, before finding the anime.` : `You gave up after ${t} ${plural(t, 'guess', 'guesses')}: anime found in ${a}.`),
+    gaveUpStart1: 'You gave up before finding the anime. The answer was',
+    gaveUpStart2: (a) => `You gave up. Anime found in ${a} ${plural(a, 'guess', 'guesses')}. The answer was`,
     shareOutcome: (t, a, c) => `found in ${t} ${plural(t, 'guess', 'guesses')} (anime in ${a}, character in ${c})`,
     shareLine1: 'Anime',
     shareLine2: 'Character',
@@ -135,10 +195,34 @@ const COPY: Readonly<Record<DleLocale, StepCopy>> = {
     rowHead2: 'Character',
     announceFound: (n, s) => `Anime found in ${n} ${plural(n, 'guess', 'guesses')}: ${s}. Step 2 is open.`,
     stepSr: (n) => `Step ${n} of 2`,
+    stepper1: 'Find the anime',
+    stepper2: 'Find the character',
+    stepperDone: 'done',
+    stepperStopped: 'gave up',
+    stepperNext: 'not reached',
+    stepperLabel: 'Steps of the game',
+    helper1Zero: 'Guess any character. The cells tell you if you have the right anime.',
+    helper1Miss: 'As soon as the Series cell turns green, you have the anime.',
+    badge1: 'Step 1',
+    badge2: 'Step 2',
+    placeholder1: 'Any anime character',
+    count2: (k) => `${k} ${plural(k, 'character', 'characters')}`,
+    foundTitle: (s) => `Nice, it’s ${s}!`,
+    foundBody: (n, k) => `Anime found in ${n} ${plural(n, 'guess', 'guesses')}. Step 2: find the character${k === null ? '.' : ` among its ${k}.`}`,
+    foundTitleFirst: (s) => `First try, it’s ${s}!`,
+    foundBodyFirst: 'This character already counts as your first guess in step 2.',
+    chip: (s, n) => `Anime: ${s} · found in ${n} ${plural(n, 'guess', 'guesses')}`,
+    chipFirst: (s) => `Anime: ${s} · found first try`,
+    chipOpen: 'Show step 1',
+    chipClose: 'Hide step 1',
+    wrongAnime: (s) => `That character is not from ${s}. Pick one from the list.`,
+    wideHint: (c) => `Swipe to see all ${c} columns`,
+    shareTries: (n) => `${n} ${plural(n, 'guess', 'guesses')}`,
+    shareFirst: 'first try',
+    shareGaveUp: 'gave up',
+    shareGaveUpFound: (a) => `gave up, anime found in ${a}`,
   },
   fr: {
-    bannerTitle: (n, s) => `Anime trouvé en ${n} ${plural(n, 'essai', 'essais')} : ${s}.`,
-    bannerText: (k) => (k === null ? 'Trouve maintenant le personnage.' : `Trouve maintenant le personnage parmi ses ${k}.`),
     board1Title: 'Étape 1 : l’anime',
     board2Title: 'Étape 2 : le personnage',
     board1Caption: 'Chaque essai comparé avec l’anime du jour',
@@ -146,7 +230,8 @@ const COPY: Readonly<Record<DleLocale, StepCopy>> = {
     placeholder: (s) => `Un personnage de ${s}`,
     proposeLabel: (s) => `Proposer un personnage de ${s}`,
     wonLine: (t, a, c) => `Trouvé en ${t} ${plural(t, 'essai', 'essais')} : anime en ${a}, personnage en ${c}.`,
-    gaveUpLine: (t, a) => (a === null ? `Tu as abandonné après ${t} ${plural(t, 'essai', 'essais')}, avant d’avoir trouvé l’anime.` : `Tu as abandonné après ${t} ${plural(t, 'essai', 'essais')} : anime trouvé en ${a}.`),
+    gaveUpStart1: 'Tu as abandonné avant de trouver l’anime. La réponse était',
+    gaveUpStart2: (a) => `Tu as abandonné. Anime trouvé en ${a} ${plural(a, 'essai', 'essais')}. La réponse était`,
     shareOutcome: (t, a, c) => `trouvé en ${t} ${plural(t, 'essai', 'essais')} (anime en ${a}, personnage en ${c})`,
     shareLine1: 'Anime',
     shareLine2: 'Personnage',
@@ -156,6 +241,32 @@ const COPY: Readonly<Record<DleLocale, StepCopy>> = {
     rowHead2: 'Personnage',
     announceFound: (n, s) => `Anime trouvé en ${n} ${plural(n, 'essai', 'essais')} : ${s}. L’étape 2 est ouverte.`,
     stepSr: (n) => `Étape ${n} sur 2`,
+    stepper1: 'Trouve l’anime',
+    stepper2: 'Trouve le personnage',
+    stepperDone: 'terminée',
+    stepperStopped: 'abandon',
+    stepperNext: 'pas atteinte',
+    stepperLabel: 'Étapes du jeu',
+    helper1Zero: 'Propose n’importe quel personnage. Les cases te disent si tu es dans le bon anime.',
+    helper1Miss: 'Dès que la case Série passe au vert, l’anime est trouvé.',
+    badge1: 'Étape 1',
+    badge2: 'Étape 2',
+    placeholder1: 'Un personnage d’anime, n’importe lequel',
+    count2: (k) => `${k} ${plural(k, 'personnage', 'personnages')}`,
+    foundTitle: (s) => `Bien joué, c’est ${s} !`,
+    foundBody: (n, k) => `Anime trouvé en ${n} ${plural(n, 'essai', 'essais')}. Étape 2 : trouve le personnage${k === null ? '.' : k === 1 ? ' parmi son seul personnage.' : ` parmi ses ${k}.`}`,
+    foundTitleFirst: (s) => `Du premier coup, c’est ${s} !`,
+    foundBodyFirst: 'Ce personnage compte déjà comme ton premier essai de l’étape 2.',
+    chip: (s, n) => `Anime : ${s} · trouvé en ${n} ${plural(n, 'essai', 'essais')}`,
+    chipFirst: (s) => `Anime : ${s} · trouvé du premier coup`,
+    chipOpen: 'Voir l’étape 1',
+    chipClose: 'Masquer l’étape 1',
+    wrongAnime: (s) => `Ce personnage n’est pas de ${s}. Choisis dans la liste.`,
+    wideHint: (c) => `Fais glisser pour voir les ${c} colonnes`,
+    shareTries: (n) => `${n} ${plural(n, 'essai', 'essais')}`,
+    shareFirst: 'du premier coup',
+    shareGaveUp: 'abandon',
+    shareGaveUpFound: (a) => `abandon, anime trouvé en ${a}`,
   },
 };
 
@@ -163,3 +274,7 @@ export const stepCopy = (locale: DleLocale): StepCopy => COPY[locale];
 
 /** Is this game the one that has two steps (only the Otakudle across all series). */
 export const hasSteps = (game: DleGameId): boolean => game === 'otakudle' && !dleGame(game).series;
+
+/** The pool of Otakudle after L42 has only the 4 columns of the work (series, genres, year, studio): the gender, species and role columns moved to step 2. Before L42 the pool has them, and the page is the one board game. */
+export const stepsReady = (game: DleGameId, attributes: readonly { readonly key: string }[] | undefined): boolean =>
+  hasSteps(game) && !!attributes && attributes.length > 0 && !attributes.some((a) => a.key === 'gender');

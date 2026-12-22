@@ -180,6 +180,20 @@ describe('the two steps on the real data', () => {
     expect([s.status, s.step, s.step1_guesses, s.step2_guesses]).toEqual(['won', 2, 1, 1]);
   });
 
+  it('a step 2 guess of another anime that gets past the client is accepted and counted: a wrong row of step 1 with no step 2 cells, an error for the hints, the counts of step 2 unchanged (OTK3)', async () => {
+    const chars = await pool('naruto');
+    const t = await aim(chars[0]!.entity_id);
+    const other = (await rows<{ entity_id: string }>(db, `select entity_id from public.dle_entities where game_id = '${GAME}' and in_pool and balance_key <> 'naruto' order by entity_id limit 2`)).map((r) => r.entity_id);
+    let s = await guess(t, chars[1]!.entity_id);
+    expect([s.step, s.step1_guesses, s.step2_guesses, s.guesses.length]).toEqual([2, 1, 1, 1]);
+    s = await guess(t, other[0]!);
+    expect(s.status).toBe('playing');
+    expect([s.step, s.step1_guesses, s.step2_guesses, s.guesses.length]).toEqual([2, 1, 1, 2]);
+    expect(s.guesses[1]!.step2).toBeUndefined();
+    expect(s.guesses[1]!.result.find((c) => c.key === 'series')!.status).toBe('wrong');
+    expect(s.step2_total).toBe(chars.length);
+  });
+
   it('a give up before the anime is found keeps one board; after, it keeps both', async () => {
     const chars = await pool('bleach');
     const t = await aim(chars[0]!.entity_id);
