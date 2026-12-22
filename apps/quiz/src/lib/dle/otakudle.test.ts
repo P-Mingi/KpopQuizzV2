@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { dleClient } from './client';
-import { dleCopy, gameCopy, valueLabel } from './copy';
+import { gameCopy, valueLabel } from './copy';
 import { dleGame } from './games';
 import { rpcAs } from './game-fixture';
 import { eraseData } from './local';
@@ -501,7 +501,7 @@ describe('the screen drawn on the server', () => {
     entities: [{ id: '1', name: 'Eren Yeager', search: ['Eren Yeager', 'エレン'], attrs: { series: { v: 'Attack on Titan' }, studio: { v: ['Wit Studio'] } }, thumb: null }],
   };
 
-  it('one H1, no "How far are you?" (no selector, no radio, no legend), the steps that have no page say soon, no target; Kpopdle has none either', async () => {
+  it('one H1, no "How far are you?" (no selector, no radio, no legend), only the steps that have a page (none soon, ADS-HUB AH1), no target; Kpopdle has none either', async () => {
     const { DleGame } = await import('@/components/hub/dle/dle-game');
     for (const locale of ['en', 'fr'] as const) {
       const w = gameCopy('otakudle', locale);
@@ -509,9 +509,9 @@ describe('the screen drawn on the server', () => {
       expect(html.match(/<h1/g)).toHaveLength(1);
       expect(html).toContain(w.h1.replace(/'/g, '&#x27;'));
       expect(html).not.toMatch(/How far are you|Où en es-tu|<fieldset|<legend|type="radio"|hub-dle-seg|hub-dle-progress/);
-      // CR-024: "One Otakudle per series" became the two games of One Piece and Dragon Ball, both built: only "Series of the day" is still soon.
-      expect(html.match(/hub-dle-stepstate-soon/g)).toHaveLength(1);
-      expect(html).toContain(dleCopy(locale).soon);
+      // CR-024: One Piece and Dragon Ball are built; "Series of the day" has no game and is not drawn (ADS-HUB AH1, owner 2026-12-22).
+      expect(html).not.toContain('hub-dle-stepstate-soon');
+      expect(html.match(/class="hub-dle-step"/g)).toHaveLength(3);
       expect(html).not.toContain('Eren Yeager');
       expect(html).toContain(locale === 'fr' ? 'Otakudle n° 4' : 'Otakudle no. 4');
       // DLE2-A: the two hint cards became one line of two items under the input.

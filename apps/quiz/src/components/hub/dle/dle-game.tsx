@@ -14,7 +14,7 @@ import { suggest } from '@/lib/dle/search';
 import { correctCounts, shareTextSteps } from '@/lib/dle/share';
 import { board1, board2, columnWords, offered, pills, stepCopy, stepStage, stepText, stepView, stepsReady, wrongAnime } from '@/lib/dle/steps';
 import { utcDate } from '@/lib/dle/day';
-import { burrowHref, liveGame, nextLiveMode, worldOf } from '@/lib/dle/worlds';
+import { burrowHref, liveGame, liveModes, nextLiveMode, worldOf } from '@/lib/dle/worlds';
 import { withBasePath } from '@/lib/site/base-path';
 
 import { clock, deviceStore, useDleClient, useDlePreview, useResetCountdown } from './dle-hooks';
@@ -711,9 +711,12 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
           ) : <li aria-current="page">{g.brand} · {g.guess[locale]}</li>}
         </ol>
 
+        {/* ADS-HUB AH1 (kq-seo-lead): a world with one game has no steps to switch between, so no nav at all. */}
+        {liveModes(world).length > 1 ? (
         <nav aria-label={w.stepsLabel} className="hub-dle-z2 hub-dle-switch">
           <ol className="hub-dle-steps">
-            {world.modes.map((m) => {
+            {/* ADS-HUB AH1: only the steps that have a game (no "soon" step on an indexable page). */}
+            {liveModes(world).map((m) => {
               const live = liveGame(m);
               const isHere = m.game === game;
               const state = isHere ? (over && won ? 'done' : 'current') : live ? 'next' : 'soon';
@@ -747,6 +750,7 @@ export function DleGame({ locale, game, gameNo, stats: initialStats, pool, pictu
             })}
           </ol>
         </nav>
+        ) : null}
 
         <DleMetaLine locale={locale} gameNo={no !== null ? t.gameNo(w.noLabel ?? `${g.brand} ${world.modes.find((m) => m.game === game)!.step[locale]}`, no) : null} players={players} clockText={clock(left)} />
         <h1 id="dle-h1">{w.h1}</h1>

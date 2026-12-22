@@ -470,13 +470,13 @@ describe('the chain: Otakudle, then One Piece, then Dragon Ball; Dragon Ball is 
     expect(render('kpopdle-idol', 'en', true, 'TWICE')).not.toContain(t.allDone);
   });
 
-  it('the steps of each page: four, the current one marked, the series of the day still "soon"', async () => {
+  it('the steps of each page: the three games that exist, the current one marked, no "soon" step (ADS-HUB AH1)', async () => {
     const { DleGame } = await import('@/components/hub/dle/dle-game');
     for (const id of SERIES_GAMES) {
       for (const l of LOCALES) {
         const html = renderToStaticMarkup(createElement(DleGame, { locale: l, game: id, gameNo: 4, stats: null, pool: id === 'otakudle-one-piece' ? OP_POOL : DB_POOL, pictures: {}, quizLinks: {}, kpopName: 'OtakuQuiz' }));
-        expect(html.match(/class="hub-dle-step"/g), `${id} ${l}`).toHaveLength(4);
-        expect(html.match(/hub-dle-stepstate-soon/g)).toHaveLength(1);
+        expect(html.match(/class="hub-dle-step"/g), `${id} ${l}`).toHaveLength(3);
+        expect(html).not.toContain('hub-dle-stepstate-soon');
         expect(html.match(/aria-current="step"/g)).toHaveLength(1);
         for (const href of ['/otakudle', '/otakudle/one-piece', '/otakudle/dragon-ball']) expect(html).toContain(`href="${localePath(href, l)}"`);
         expect(html.match(/<h1/g)).toHaveLength(1);

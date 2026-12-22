@@ -54,7 +54,9 @@ describe('fix 11 and 17: the brand and the link to /about', () => {
   });
   it('the "Who makes" answer links Bunnyverse to /about in both languages', () => {
     for (const g of builtGames()) for (const l of ['en', 'fr'] as const) {
-      const q = gameQuestions(g.id, l)[2]!;
+      // ADS-HUB AH2: "Who makes" is the last question since three were added before it.
+      const qs = gameQuestions(g.id, l);
+      const q = qs[qs.length - 1]!;
       expect(q.link).toEqual({ text: 'Bunnyverse', href: '/about' });
       expect(q.a.startsWith('Bunnyverse')).toBe(true);
     }

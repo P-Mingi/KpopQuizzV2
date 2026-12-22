@@ -5,7 +5,7 @@ import { builtGames } from './games';
 import { dleCopy, gameCopy } from './copy';
 import { isDleOff, settleDleRead } from './read';
 import { BURROW_SEO, GAME_SEO, gameAnswerBlock, gameJsonLd } from './seo';
-import { gameIntro, gameQuestions } from './seo-text';
+import { dailySections, gameIntro, gameQuestions } from './seo-text';
 
 const LOCALES = ['en', 'fr'] as const;
 const SUFFIX = ' | Bunnyverse';
@@ -43,10 +43,10 @@ describe('the words under the game', () => {
     }
   });
 
-  it('each game has its three questions, answered in the first sentence, with the brand and no dash', () => {
+  it('each game has its six questions (ADS-HUB AH2), answered in the first sentence, with the brand and no dash', () => {
     for (const g of builtGames()) for (const l of LOCALES) {
       const qs = gameQuestions(g.id, l);
-      expect(qs, `${g.id} ${l}`).toHaveLength(3);
+      expect(qs, `${g.id} ${l}`).toHaveLength(6);
       for (const x of qs) {
         expect(x.q, x.q).toMatch(/\?$/);
         expect(x.a.length, x.q).toBeGreaterThan(40);
@@ -54,9 +54,23 @@ describe('the words under the game', () => {
       }
       const label = g.series ? `${g.brand} ${g.series.name}` : g.brand;
       expect(qs[0]!.q).toContain(label);
-      expect(qs[2]!.a.startsWith(`Bunnyverse ${l === 'en' ? 'makes' : 'fait'} ${label}`), `${g.id} ${l}`).toBe(true);
+      expect(qs[qs.length - 1]!.a.startsWith(`Bunnyverse ${l === 'en' ? 'makes' : 'fait'} ${label}`), `${g.id} ${l}`).toBe(true);
     }
-    expect(gameQuestions('kpopdle-idol', 'en').map((x) => x.q)).toEqual(['When does Kpopdle reset?', 'Can I play past days?', 'Who makes Kpopdle?']);
+    // ADS-HUB AH2 (owner, 2026-12-22): three more questions before "Who makes": a made-up example game, the hints, the streak.
+    expect(gameQuestions('kpopdle-idol', 'en').map((x) => x.q)).toEqual(['When does Kpopdle reset?', 'Can I play past days?', 'What does a game of Kpopdle look like?', 'How do the hints of Kpopdle work?', 'Does Kpopdle keep my streak?', 'Who makes Kpopdle?']);
+    expect(gameQuestions('kpopdle-idol', 'en')[3]!.a).toContain('After 5 mistakes: The group\'s fandom. After 10 mistakes: First letter of the stage name.');
+    // kq-guardian: the labels keep their case; only the second label of a French pair is lowered.
+    expect(gameQuestions('otakudle', 'en')[3]!.a).toContain('After 5 mistakes: Japanese voice actor.');
+    expect(gameQuestions('otakudle-one-piece', 'en')[3]!.a).toContain('After 5 mistakes: Devil Fruit name.');
+    expect(gameQuestions('otakudle-dragon-ball', 'en')[3]!.a).toContain('After 5 mistakes: Signature technique or Japanese voice actor.');
+    expect(gameQuestions('otakudle-dragon-ball', 'fr')[3]!.a).toContain('Après 5 erreurs : Technique signature ou doubleur japonais.');
+    for (const g of builtGames()) for (const l of LOCALES) expect(gameQuestions(g.id, l)[3]!.a, `${g.id} ${l}`).not.toMatch(/japanese|devil Fruit|ou Doubleur/);
+    for (const l of ['en', 'fr'] as const) {
+      const d = dailySections(l);
+      expect(d).toHaveLength(3);
+      expect(d[0]!.a).toContain('03:00 UTC');
+      for (const x of [...d, ...gameQuestions('otakudle', l)]) expect(`${x.q} ${x.a}`).not.toMatch(/[\u2013\u2014\u2026]/);
+    }
   });
 
   it('the answer block names "{Game} by Bunnyverse" and carries the real size of the pool and its date', () => {
