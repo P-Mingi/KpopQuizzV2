@@ -1,5 +1,5 @@
 // SOCIAL-1 S1a: the data layer of the social queue. SERVER ONLY: the service role client bypasses RLS (the tables are closed to browsers,
-// docs/chantier/sql/SOCIAL-1.sql). Every caller sits behind requireAdmin (lib/admin/guard.ts). Every helper takes the client first so a test
+// docs/chantier/sql/SOCIAL-1.sql). Every caller sits behind requireAdmin (lib/admin/guard.ts), except the public Pinterest feed (lib/social/feed.ts), which only selects due approved Pins. Every helper takes the client first so a test
 // can pass a fake.
 //  - insertPosts: idempotency_key unique, `on conflict do nothing`: a draft imported twice is one row;
 //  - movePost: `update ... where id = $1 and status in (from) returning *`: a post moves only from a status the move allows (contract.ts MOVES).

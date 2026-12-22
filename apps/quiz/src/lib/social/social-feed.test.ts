@@ -21,7 +21,7 @@ describe('boards', () => {
 });
 
 describe('feed items', () => {
-  it('keeps a due Pin whose quiz is published, drops one whose quiz is gone or whose link leaves the site', () => {
+  it('keeps a due Pin whose quiz is indexable, drops one whose quiz is gone or floored, or whose link is not a quiz page', () => {
     const items = feedItems([
       row('00000000-0000-4000-8000-000000000001'),
       row('00000000-0000-4000-8000-000000000002', { link_url: 'https://kpopquiz.org/q/removed-quiz?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz' }),
@@ -29,11 +29,16 @@ describe('feed items', () => {
       row('00000000-0000-4000-8000-000000000004', { link_url: 'https://kpopquiz.org/bts-quiz?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz' }),
       row('00000000-0000-4000-8000-000000000005', { link_url: 'https://kpopquiz.org/no-such-page-at-all-x?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz' }),
       row('00000000-0000-4000-8000-000000000006', { media: [] }),
+      row('00000000-0000-4000-8000-000000000007', { link_url: 'https://kpopquiz.org/admin?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz' }),
+      row('00000000-0000-4000-8000-000000000008', { link_url: 'https://kpopquiz.org/settings/profile?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz' }),
     ], new Set(['invented-quiz']));
-    expect(items.map((i) => i.guid)).toEqual(['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004']);
+    expect(items.map((i) => i.guid)).toEqual(['00000000-0000-4000-8000-000000000001']);
     expect(items[0]!.pubDate).toBe('Sun, 20 Dec 2026 10:00:00 GMT');
     expect(quizSlugOf('https://kpopquiz.org/q/abc-1?x=1')).toBe('abc-1');
     expect(quizSlugOf('https://kpopquiz.org/bts-quiz')).toBeNull();
+    expect(quizSlugOf('https://www.kpopquiz.org/q/abc-1')).toBeNull();
+    expect(quizSlugOf('http://kpopquiz.org/q/abc-1')).toBeNull();
+    expect(quizSlugOf('https://kpopquiz.org/q/abc/x')).toBeNull();
   });
   it('writes escaped RSS 2.0 with enclosure, media:content, a stable guid and the UTM link', () => {
     const xml = rssXml('bts-quiz', feedItems([row('00000000-0000-4000-8000-000000000001')], new Set(['invented-quiz'])));
@@ -61,5 +66,20 @@ describe('in the feed (computed, nothing written)', () => {
     expect(inFeed({ platform: 'pinterest', status: 'approved', scheduled_at: '2026-12-22T12:01:00Z' }, now)).toBe(false);
     expect(inFeed({ platform: 'pinterest', status: 'guarded', scheduled_at: '2026-12-22T11:00:00Z' }, now)).toBe(false);
     expect(inFeed({ platform: 'instagram', status: 'approved', scheduled_at: '2026-12-22T11:00:00Z' }, now)).toBe(false);
+  });
+});
+
+describe('link targets (kq-guardian S1d)', () => {
+  it('a Pin links only to a quiz page; no post links to an admin, account, API or noindex page', async () => {
+    const { checkLink } = await import('./draft');
+    const pin = (path: string) => checkLink('pinterest', 'bts-quiz', `https://kpopquiz.org${path}?utm_source=pinterest&utm_medium=social&utm_campaign=bts-quiz`);
+    expect(pin('/q/invented-quiz').reason).toBeNull();
+    for (const p of ['/bts-quiz', '/admin', '/settings', '/', '/q/a/b']) expect(pin(p).reason, p).not.toBeNull();
+    const ig = (path: string) => checkLink('instagram', 'kpopquiz', `https://kpopquiz.org${path}?utm_source=instagram&utm_medium=social&utm_campaign=week_52`);
+    expect(ig('/bts-quiz').reason).toBeNull();
+    expect(ig('/q/invented-quiz').reason).toBeNull();
+    for (const p of ['/admin', '/admin/social', '/api/x', '/auth/callback', '/settings', '/onboarding', '/login', '/me', '/notifications', '/profile/x', '/feeds/pinterest/bts-quiz.xml']) {
+      expect(ig(p).reason, p).not.toBeNull();
+    }
   });
 });

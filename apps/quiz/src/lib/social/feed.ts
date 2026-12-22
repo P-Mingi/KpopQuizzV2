@@ -3,15 +3,20 @@
 // item's link on the claimed domain: https://help.pinterest.com/en-gb/node/1616).
 // The feed WRITES NOTHING (owner, 2026-12-22): a post is in its board's feed while it is approved and its scheduled_at has passed; the panel
 // shows it as "Dans le flux Pinterest"; the status published comes later (SOCIAL-3 or a click). A GET from any robot changes nothing.
-// Items: the 50 latest, each link a target that answers 200 and is indexable (a /q/<slug> quiz still published, any other path a known route).
+// Items: the 50 latest, each link a fan quiz page /q/<slug> that is indexable today: published on kpopquiz.org and not under the UGC quality
+// floor (the two rules of the page's own robots, app/(site)/q/[slug]/page.tsx). Any other link leaves the feed (lib/social/link-target.ts).
 import { unstable_cache } from 'next/cache';
 
-import { isKnownRoute } from '@/lib/route-allowlist';
+import { getTeamIds } from '@/lib/editorial/accounts';
+import { getQuizExplainedAt } from '@/lib/db/queries/quiz-explanations';
+import { isQuizHeadFrozen } from '@/lib/seo/quiz-title-overrides';
+import { belowUgcFloor, floorQuestionCount, ugcFloorOn } from '@/lib/seo/ugc-quality-floor';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
 
 import { PINTEREST_BOARDS } from './boards';
 import { hasLongDash, SOCIAL_TAG } from './contract';
+import { quizSlugOfPath } from './link-target';
 import { socialDb } from './store';
 
 export { inFeed } from './feed-state';
@@ -42,24 +47,23 @@ export interface FeedItem {
   readonly image: { readonly url: string; readonly bytes: number; readonly mime: string };
 }
 
-const QUIZ_PATH = /^\/q\/([a-z0-9-]{1,200})$/;
-
-/** The slug of a /q/<slug> link, else null. */
+/** The slug of a https://kpopquiz.org/q/<slug> link, else null. */
 export function quizSlugOf(link: string): string | null {
-  try { return QUIZ_PATH.exec(new URL(link).pathname)?.[1] ?? null; } catch { return null; }
+  try {
+    const u = new URL(link);
+    return u.protocol === 'https:' && u.hostname === 'kpopquiz.org' ? quizSlugOfPath(u.pathname) : null;
+  } catch { return null; }
 }
 
-/** The items of a feed, from its due rows (newest first) and the slugs of the quizzes still published. Pure. */
-export function feedItems(rows: readonly FeedRow[], publishedQuizzes: ReadonlySet<string>): FeedItem[] {
+/** The items of a feed, from its due rows (newest first) and the slugs of the quizzes indexable today. Pure. */
+export function feedItems(rows: readonly FeedRow[], indexableQuizzes: ReadonlySet<string>): FeedItem[] {
   const out: FeedItem[] = [];
   for (const r of rows) {
     const img = r.media[0];
     if (!img || !r.link_url || !r.title || !r.scheduled_at) continue;
-    let u: URL;
-    try { u = new URL(r.link_url); } catch { continue; }
-    if (u.protocol !== 'https:' || u.hostname !== 'kpopquiz.org') continue;
     const slug = quizSlugOf(r.link_url);
-    if (slug ? !publishedQuizzes.has(slug) : !isKnownRoute(u.pathname)) continue;
+    if (!slug || !indexableQuizzes.has(slug)) continue;
+    const u = new URL(r.link_url);
     if (hasLongDash(r.title) || hasLongDash(r.caption)) continue;
     out.push({ guid: r.id, title: r.title, description: r.caption, link: u.toString(), pubDate: new Date(r.scheduled_at).toUTCString(), image: { url: img.url, bytes: img.bytes, mime: img.mime } });
     if (out.length === FEED_LIMIT) break;
@@ -109,18 +113,41 @@ export async function duePins(db: Db, board: Board, now: Date): Promise<FeedRow[
   return (data ?? []) as FeedRow[];
 }
 
-/** Which of these quiz slugs are still published on kpopquiz.org (public read, same filter as /q/[slug]). */
-async function publishedSlugs(slugs: readonly string[]): Promise<Set<string>> {
+interface QuizFloorRow { id: string; slug: string; questions: unknown; created_at: string; total_completions: number | null; creator_id: string | null }
+
+/**
+ * Which of these quiz slugs are indexable today: published on kpopquiz.org (public read, same filter as /q/[slug]) and, with NET_UGC_FLOOR
+ * on, not under the quality floor, read exactly as the page reads it (a quiz of the freeze list is never floored; a failed read of the Team
+ * accounts or of an explanation date is unknown, never 'none').
+ */
+async function indexableSlugs(slugs: readonly string[]): Promise<Set<string>> {
   if (slugs.length === 0) return new Set();
-  const { data, error } = await forSite(createPublicReadClient().from('quizzes').select('slug')).in('slug', [...slugs]).eq('status', 'published');
-  if (error) throw new Error(`social publishedSlugs: ${error.message}`);
-  return new Set(((data ?? []) as { slug: string }[]).map((r) => r.slug));
+  const { data, error } = await forSite(createPublicReadClient().from('quizzes').select('id, slug, questions, created_at, total_completions, creator_id'))
+    .in('slug', [...slugs]).eq('status', 'published');
+  if (error) throw new Error(`social indexableSlugs: ${error.message}`);
+  const rows = (data ?? []) as unknown as QuizFloorRow[];
+  if (!ugcFloorOn()) return new Set(rows.map((r) => r.slug));
+  const team = await getTeamIds().catch(() => null);
+  const out = new Set<string>();
+  for (const q of rows) {
+    if (!isQuizHeadFrozen(q.slug)) {
+      const explained = await getQuizExplainedAt(q.id, q.slug).then((v) => v !== undefined, () => null);
+      const floored = belowUgcFloor({
+        slug: q.slug, questionCount: floorQuestionCount(q.questions, null), createdAt: q.created_at, completedPlays: q.total_completions ?? 0,
+        team: team === null || team.size === 0 ? null : q.creator_id !== null && team.has(q.creator_id),
+        verifiedExplanation: explained,
+      });
+      if (floored) continue;
+    }
+    out.add(q.slug);
+  }
+  return out;
 }
 
 async function readFeed(board: Board): Promise<string> {
   const rows = await duePins(socialDb(), board, new Date());
   const slugs = [...new Set(rows.map((r) => (r.link_url ? quizSlugOf(r.link_url) : null)).filter((s): s is string => s !== null))];
-  return rssXml(board, feedItems(rows, await publishedSlugs(slugs)));
+  return rssXml(board, feedItems(rows, await indexableSlugs(slugs)));
 }
 
 /** The cached feed of a board (tag social: every panel or import write expires it). */

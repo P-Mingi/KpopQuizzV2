@@ -19,6 +19,7 @@
 //   guardian_verdict  { "verdict": "PASS", "at": "...", "notes": "..." }: anything but PASS is refused
 // No em dash (U+2014) and no en dash (U+2013) anywhere in the text.
 import { CAPTION_MAX, FORMATS_OF, hasLongDash, PILLARS, PLATFORMS, TITLE_MAX } from './contract';
+import { linkablePath, quizSlugOfPath } from './link-target';
 import { isBoard } from './boards';
 
 import type { Format, Pillar, Platform } from './contract';
@@ -93,6 +94,8 @@ export function checkLink(platform: Platform, account: string, raw: unknown): { 
     return { url: null, reason: `link_url doit pointer vers https://${hosts.join(' ou https://')} (sans www, sans #).` };
   }
   if (u.pathname.length > 1 && u.pathname.endsWith('/')) return { url: null, reason: 'link_url ne doit pas finir par une barre oblique.' };
+  if (platform === 'pinterest' && !quizSlugOfPath(u.pathname)) return { url: null, reason: 'link_url : un Pin pointe vers une page de quiz, https://kpopquiz.org/q/<slug>.' };
+  if (!linkablePath(u.pathname)) return { url: null, reason: `link_url : ${u.pathname} n'est pas une page publique indexable (admin, compte, API ou page en noindex).` };
   const p = u.searchParams;
   const keys = [...p.keys()];
   if (keys.some((k) => !['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].includes(k)) || new Set(keys).size !== keys.length) {
