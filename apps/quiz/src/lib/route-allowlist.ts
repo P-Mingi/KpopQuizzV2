@@ -72,7 +72,8 @@ export const KNOWN_ROUTES = [
   // anime and hub builds rewrite every public path under /sites/<site>).
   '/sites/',
   // COMMUNITY-1 (plan 11.11, asked by ORCH): the folder of the kpop community pages (app/cm-k). Known so the build guard passes; every request to them
-  // answers the unknown-URL 404 (routing.ts middlewareStep 'not-found'): they are reached only through the NET_COMMUNITY rewrite of next.config.ts.
+  // answers the unknown-URL 404 (middleware.ts: the explicit /cm-k/ and /cm/ check, before middlewareStep, flag on or off): they are reached only
+  // through the NET_COMMUNITY rewrite of next.config.ts.
   '/cm-k/',
   // SEO Mission 3, part F.2: the press kit.
   '/press',
