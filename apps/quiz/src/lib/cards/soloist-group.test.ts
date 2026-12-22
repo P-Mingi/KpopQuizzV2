@@ -1,5 +1,5 @@
 // CARDS-C1a (owner decision of Mingi, 2026-12-22): an idol whose group has no card in packs shows its real group, not "Soloist". The one rule is
-// groupLineOf (lib/cards/catalog.ts); the theme rule is worldFrom (lib/kpopcards/server.ts). A true soloist and an idol of an unknown group stay "Soloist".
+// groupLineOf (lib/cards/catalog.ts); the pack rule (worldFrom, lib/kpopcards/server.ts) stays the one of cards_theme_of (110). A true soloist and an idol of an unknown group stay "Soloist".
 import { Fragment, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({}) })
 
 import { CardFront } from '@/components/cards/card-art';
 import { sectionsOf } from '@/lib/kpopcards/model';
-import { dbFollowsLineThemes, lineThemeProbe, worldFrom } from '@/lib/kpopcards/server';
+import { worldFrom } from '@/lib/kpopcards/server';
 import { buildCatalog, groupLineOf, groupLineRows } from './catalog';
 import { SOLOIST, buildSlim } from './ui-model';
 import { fromPayload } from './ui-catalog';
@@ -127,52 +127,35 @@ describe('the binder and the card: the section and the line of the card', () => 
   });
 });
 
-describe('the server world: the Soloists pack and the sections', () => {
-  const themes = (opts?: { lineGroupThemes?: boolean }) => {
-    const w = worldFrom(after(), TYPES, opts);
+describe('the server world: the packs do not change, only the group line does (ORCH 2026-12-23)', () => {
+  const themes = (p: ReturnType<typeof after>) => {
+    const w = worldFrom(p, TYPES);
     return Object.fromEntries(['idol:momo', 'idol:jennie', 'idol:rose', 'idol:felix', 'idol:iu', 'idol:ghost'].map((id) => [id, w.themeOf.get(id) ?? null]));
   };
-  it('until the database follows, a member of a group with no card stays in the Soloists pack (the rule of 110), so the draw and cards_open agree', () => {
-    expect(themes()).toEqual({ 'idol:momo': 'girls', 'idol:jennie': 'solo', 'idol:rose': 'solo', 'idol:felix': 'solo', 'idol:iu': 'solo', 'idol:ghost': 'solo' });
+  const poolCounts = (p: ReturnType<typeof after>) => {
+    const w = worldFrom(p, TYPES);
+    const n: Record<string, number> = {};
+    for (const c of w.cards) { const k = w.themeOf.get(c.entity) ?? 'none'; n[k] = (n[k] ?? 0) + 1; }
+    return n;
+  };
+  it('the pack of every idol is the rule of cards_theme_of (110): a member of a group with no card is in the Soloists pack', () => {
+    expect(themes(after())).toEqual({ 'idol:momo': 'girls', 'idol:jennie': 'solo', 'idol:rose': 'solo', 'idol:felix': 'solo', 'idol:iu': 'solo', 'idol:ghost': 'solo' });
   });
-  it('once the database follows, such an idol takes the type of its group (none for a group of no type)', () => {
-    expect(themes({ lineGroupThemes: true })).toEqual({ 'idol:momo': 'girls', 'idol:jennie': 'girls', 'idol:rose': 'girls', 'idol:felix': null, 'idol:iu': 'solo', 'idol:ghost': 'solo' });
-  });
-  it('the Soloists pack holds the true soloists and the idols of an unknown group, never the 3 members', () => {
-    const w = worldFrom(after(), TYPES, { lineGroupThemes: true });
-    const solo = w.cards.filter((c) => w.themeOf.get(c.entity) === 'solo').map((c) => c.name).sort();
-    expect(solo).toEqual(['Ghost', 'IU']);
-    // the same world with the line rows absent from the payload (the old read) is the old rule: Jennie, Rose and Felix are group-less there, hence soloists
-    const old = worldFrom(before(), TYPES);
-    expect(old.cards.filter((c) => old.themeOf.get(c.entity) === 'solo').map((c) => c.name).sort()).toEqual(['Felix', 'Ghost', 'IU', 'Jennie', 'Rose']);
+  it('the same pack for every subject with or without the group lines: the counts per theme before and after are equal', () => {
+    expect(themes(after())).toEqual(themes(before()));
+    expect(poolCounts(after())).toEqual(poolCounts(before()));
+    expect(poolCounts(after())).toEqual({ girls: 2, solo: 5 });
   });
   it('the sections of the server binder: one per group, the members under their real group, the true soloists under Soloists', () => {
     const secs = sectionsOf(worldFrom(after(), TYPES));
     const byName = Object.fromEntries(secs.map((s) => [s.name, s.ids.filter((i) => i.startsWith('idol:')).sort()]));
     expect(byName).toEqual({ BLACKPINK: ['idol:jennie', 'idol:rose'], SEVENTEEN: ['idol:felix'], TWICE: ['idol:momo'], Soloists: ['idol:ghost', 'idol:iu'] });
   });
-  it('the probe names one idol whose pack depends on the database (a member of a group with no card) and the theme of the new rule', () => {
-    const p = lineThemeProbe(after(), TYPES)!;
-    expect(['idol:jennie', 'idol:rose', 'idol:felix']).toContain(p.id);
-    expect(p.theme).toBe(p.id === 'idol:felix' ? null : 'girls');
-    // a group of no type: the probe still asks, and the new rule answers no themed pack
-    expect(lineThemeProbe(after(), new Map([['group:twice', 'girl']]))!.theme).toBeNull();
-    expect(lineThemeProbe(before(), TYPES)).toBeNull();
-  });
-  it('the database follows only when it answers the new rule: the old answer solo, another answer or an error keep the rule of 110', () => {
-    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'girls' })).toBe(true);
-    expect(dbFollowsLineThemes({ theme: null }, { error: null, data: null })).toBe(true);
-    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'solo' })).toBe(false);
-    expect(dbFollowsLineThemes({ theme: null }, { error: null, data: 'solo' })).toBe(false);
-    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: { message: 'x' }, data: 'girls' })).toBe(false);
-    expect(dbFollowsLineThemes({ theme: 'girls' }, { error: null, data: 'boys' })).toBe(false);
-  });
 });
 
 describe('an age-locked group keeps the rule of today', () => {
-  it('its members stay in the Soloists pack until the database follows (the age rule is not touched here), then take the group type', () => {
+  it('its members stay in the Soloists pack (the age rule is not touched here)', () => {
     const p = buildCatalog(CARDS, ACTIVE, [], NOW, undefined, new Set(['group:twice']), null, [], undefined, groupLineRows(ACTIVE, INACTIVE));
     expect(worldFrom(p, TYPES).themeOf.get('idol:momo')).toBe('solo');
-    expect(worldFrom(p, TYPES, { lineGroupThemes: true }).themeOf.get('idol:momo')).toBe('girls');
   });
 });
