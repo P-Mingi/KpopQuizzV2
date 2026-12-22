@@ -19,6 +19,7 @@ import {
 import { parseDay, parsePool, readDay, readKpopGroupSlugs, readPool } from './read';
 import { BURROW_SEO, DLE_FR_REVIEW, DLE_FR_REVIEWED, GAME_SEO, breadcrumbJsonLd, dleAlternates, dleSitemapRows, gameAnswerBlock, gameJsonLd, itemListJsonLd } from './seo';
 import { parseShareImage } from './share-image';
+import { dailySections } from './seo-text';
 import { DLE_WORLDS, liveGame, liveModes, worldHref, worldOf } from './worlds';
 
 import type { PGlite } from '@electric-sql/pglite';
@@ -448,6 +449,11 @@ describe('the screens', () => {
     expect(html).toContain('オタクドル');
     expect(html).toContain('40 fans found it today');
     expect(html).toContain('<details class="hub-dle-about">');
+    // ADS-HUB AH2: the reset, the streaks and the account are visible sections of the server HTML.
+    for (const x of dailySections('en')) {
+      expect(html).toContain(x.q);
+      expect(html.replace(/&#x27;/g, "'")).toContain(x.a);
+    }
     expect(html).toContain(dleCopy('en').about1.replace(/'/g, '&#x27;'));
     expect(html).toContain('href="https://kpopquiz.org/twice-quiz"');
     expect(html).toContain('Mina');

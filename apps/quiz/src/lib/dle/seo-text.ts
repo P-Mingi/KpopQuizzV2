@@ -76,14 +76,16 @@ export function gameQuestions(game: DleGameId, locale: DleLocale): readonly DleQ
   ];
 }
 
-/** The hint labels of a game, in order, each with the number of mistakes that opens it. A hint that falls back on a second clue names both. */
+/** The hint labels of a game, in order, each with the number of mistakes that opens it. A hint that falls back on a second clue names both. The labels keep
+ * their own case (kq-guardian: "Japanese", "Devil Fruit"); only the second label of a French pair is lowered, French nouns take no capital there. */
 function hintSteps(game: DleGameId, locale: DleLocale): { label: string; after: number }[] {
   const labels = gameCopy(game, locale).hints as Readonly<Record<string, string>>;
-  const or = locale === 'fr' ? ' ou ' : ' or ';
+  const fr = locale === 'fr';
+  const second = (s: string): string => (fr ? s.charAt(0).toLowerCase() + s.slice(1) : s);
   return dleGame(game).hints.map((h) => {
     const alt = (h as { or?: readonly string[] }).or;
-    const label = alt && alt.length > 1 ? alt.map((k) => labels[k] ?? k).join(or) : (labels[h.key] ?? h.key);
-    return { label: label.charAt(0).toLowerCase() + label.slice(1), after: h.after };
+    const label = alt && alt.length > 1 ? alt.map((k, i) => (i === 0 ? (labels[k] ?? k) : second(labels[k] ?? k))).join(fr ? ' ou ' : ' or ') : (labels[h.key] ?? h.key);
+    return { label, after: h.after };
   });
 }
 
@@ -97,8 +99,8 @@ function moreQuestions(game: DleGameId, locale: DleLocale): DleQuestion[] {
   const hintsA = hs.length === 0
     ? (fr ? `${label} n'a pas d'indice : seules les cases guident la partie.` : `${label} has no hints: only the cells guide the game.`)
     : fr
-      ? `Les indices s'ouvrent avec les erreurs, jamais avant : ${hs.map((h, i) => `${i === 0 ? 'le premier' : 'le suivant'}, ${h.label}, après ${h.after} erreurs`).join(' ; ')}. Tant qu'un indice est fermé, sa carte affiche le nombre d'essais qui reste avant qu'il s'ouvre.`
-      : `Hints open with mistakes, never before: ${hs.map((h, i) => `${i === 0 ? 'the first' : 'the next'}, ${h.label}, after ${h.after} mistakes`).join('; ')}. While a hint is closed, its card shows how many guesses are left before it opens.`;
+      ? `Les indices s'ouvrent avec les erreurs, jamais avant. ${hs.map((h) => `Après ${h.after} erreurs : ${h.label}.`).join(' ')} Tant qu'un indice est fermé, sa carte affiche le nombre d'essais qui reste avant qu'il s'ouvre.`
+      : `Hints open with mistakes, never before. ${hs.map((h) => `After ${h.after} mistakes: ${h.label}.`).join(' ')} While a hint is closed, its card shows how many guesses are left before it opens.`;
   const example = kpop
     ? (fr
       ? `Voici une partie inventée. Ton premier essai est une idol qui a débuté trois ans avant l'idol du jour : la case Début est grise, avec une flèche qui dit que la réponse est plus récente. Ton deuxième essai a débuté un an avant la réponse : la case devient jaune, car un an d'écart compte comme proche. Quand tu tapes l'idol du jour, toutes les cases sont pleines, la partie s'arrête et le résultat montre le nombre d'essais, avec un texte à partager qui ne dit pas la réponse.`
