@@ -9,6 +9,7 @@ import { utcDate } from '@/lib/dle/day';
 import { builtGames, dleGame, localePath } from '@/lib/dle/games';
 import { readHistory, recordPlay, universeStreak } from '@/lib/dle/local';
 import { DLE_WORLDS, coverImage, liveGame, liveModes, modeImage, worldHref } from '@/lib/dle/worlds';
+import { dailySections } from '@/lib/dle/seo-text';
 import { GameMark, firstSavedIcon } from '@/components/photos/game-mark';
 import { withBasePath } from '@/lib/site/base-path';
 
@@ -307,6 +308,13 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
             </section>
           );
         })}
+        {/* ADS-HUB AH2: the reset, the streaks and the account, visible text in the server HTML (lib/dle/seo-text.ts dailySections). */}
+        {dailySections(locale).map((x, i) => (
+          <section key={x.q} aria-labelledby={`dle-daily-q${i}`}>
+            <h2 id={`dle-daily-q${i}`}>{x.q}</h2>
+            <p>{x.a}</p>
+          </section>
+        ))}
       </div>
     </main>
   );
