@@ -423,26 +423,3 @@ export interface TotBracketEntry {
   loser_id: string;
   round: number;
 }
-
-// ============================================================
-// Pinterest Cards V2
-// ============================================================
-
-export type PinterestCardVariant = 'editorial' | 'neon' | 'y2k';
-export type PinterestGenerationStatus = 'pending' | 'generating' | 'ready' | 'failed';
-export type PinterestPostStatus = 'unposted' | 'queued' | 'posted' | 'failed';
-
-export interface QuizPinterestCard {
-  id: string;
-  quiz_id: string;
-  variant: PinterestCardVariant;
-  card_image_url: string | null;
-  generation_status: PinterestGenerationStatus;
-  generation_error: string | null;
-  generated_at: string | null;
-  pinterest_status: PinterestPostStatus;
-  pinterest_posted_at: string | null;
-  pinterest_pin_id: string | null;
-  created_at: string;
-  updated_at: string;
-}
