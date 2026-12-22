@@ -91,7 +91,10 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const live = DLE_WORLDS.flatMap((w) => liveModes(w));
+  // ADS-HUB AH1 (V2-SOON-MODES option A): only the modes that have a game are drawn, and a world with none is not drawn at all, so no
+  // indexable page of the hub names a game that does not exist yet (no "soon" or "bientot" line).
+  const shownWorlds = DLE_WORLDS.filter((w) => liveModes(w).length > 0);
+  const live = shownWorlds.flatMap((w) => liveModes(w));
   const total = live.length;
   const doneN = live.filter((m) => stateOf(m, plays).kind === 'done').length;
   const mascot = total > 0 && doneN === total ? 'celebrate' : doneN > 0 ? 'default' : 'sleep';
@@ -134,7 +137,7 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
           </div>
           <div className="hub-dle-modes">
             <span className="hub-dle-dots">
-              {w.modes.map((m) => {
+              {modes.map((m) => {
                 const s = stateOf(m, plays);
                 const img = modeImage(images, m);
                 const mark = firstSavedIcon(icons, m.iconSlot);
@@ -195,7 +198,7 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
 
       <div className="hub-dle-cols">
         <section aria-label={t.gamesLabel} className="hub-dle-games">
-          {DLE_WORLDS.map(worldBlock)}
+          {shownWorlds.map(worldBlock)}
         </section>
 
         <aside aria-label={t.day} className="hub-dle-side">
@@ -212,11 +215,11 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
                 ))}
               </p>
             ) : null}
-            {DLE_WORLDS.map((w) => (
+            {shownWorlds.map((w) => (
               <div key={w.id} className={`hub-dle-daygroup hub-dle-${w.tone}`}>
                 <p className="hub-dle-grouplabel">{w.brand}</p>
                 <ul className="hub-dle-lines">
-                  {w.modes.map((m) => {
+                  {liveModes(w).map((m) => {
                     const g = liveGame(m);
                     const s = stateOf(m, plays);
                     const img = modeImage(images, m);

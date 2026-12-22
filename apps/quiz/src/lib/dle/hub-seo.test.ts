@@ -14,6 +14,7 @@ import { gameCopy } from './copy';
 import { DAILY_PATH, builtGames, dleGame, localePath } from './games';
 import { BURROW_SEO, DLE_FR_REVIEWED, GAME_SEO, dleRobots, dleSitemapRows, gameAnswerBlock } from './seo';
 import { gameIntro, gameQuestions } from './seo-text';
+import { liveModes, worldOf } from './worlds';
 
 import type { DleGameId } from './games';
 import type { DleDay, DleLocale, DlePool } from './types';
@@ -332,7 +333,7 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
     }
   });
 
-  it('SEO-LAUNCH-1: the server HTML runs the game switch, H1, the game, How to play, then the three questions, each an h2 with its answer in the HTML', async () => {
+  it('SEO-LAUNCH-1: the server HTML runs the game switch (when the world has two games or more), H1, the game, How to play, then the questions, each an h2 with its answer in the HTML', async () => {
     gate.open = true;
     gate.live = new Set(ALL_GAMES);
     for (const p of GAME_PAGES) {
@@ -340,7 +341,8 @@ describe('the pages, the flag on: one H1, the answer block, the JSON-LD, the lin
       const w = gameCopy(p.game!, p.locale);
       const marks = [
         // DLE2-A: the breadcrumb, then the game switch, then the meta line and the H1, the game, How to play, the questions (no answer block since the owner's 2026-11-26 request).
-        html.indexOf('hub-dle-steps'), html.indexOf('<h1'), html.indexOf(w.howTitle),
+        // ADS-HUB AH1 (kq-seo-lead): a world with one game (Kpopdle today) has no game switch; every other page keeps it first.
+        ...(liveModes(worldOf(p.game!)).length > 1 ? [html.indexOf('hub-dle-steps')] : []), html.indexOf('<h1'), html.indexOf(w.howTitle),
         ...gameQuestions(p.game!, p.locale).map((x) => html.indexOf(`<h2>${x.q}</h2>`)),
       ];
       for (const m of marks) expect(m, `${p.path} marks ${marks.join(',')}`).toBeGreaterThan(-1);

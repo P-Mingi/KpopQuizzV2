@@ -396,7 +396,7 @@ describe('the screens', () => {
     entities: [{ id: '1', name: 'Mina', search: ['Mina', '미나'], attrs: { group: { v: ['TWICE'] } }, thumb: null }],
   };
 
-  it('the game drawn on the server: one H1, the steps, the box, locked hints, soon for what has no page; no result, no answer', async () => {
+  it('the game drawn on the server: one H1, the steps of the games that exist (none says soon, ADS-HUB AH1), the box, locked hints; no result, no answer', async () => {
     const { DleGame } = await import('@/components/hub/dle/dle-game');
     for (const locale of ['en', 'fr'] as const) {
       const html = renderToStaticMarkup(createElement(DleGame, { locale, game: 'kpopdle-idol', gameNo: 4, stats: null, pool: POOL, pictures: {}, quizLinks: {}, kpopName: 'KpopQuiz' }));
@@ -404,8 +404,17 @@ describe('the screens', () => {
       expect(html).toContain(gameCopy('kpopdle-idol', locale).h1.replace(/'/g, '&#x27;'));
       expect(html).toContain('id="dle-guess"');
       expect(html).toContain(dleCopy(locale).hintIn(5));
-      expect(html).toContain(dleCopy(locale).soon);
-      expect(html).toContain(`href="${localePath('/kpopdle', locale)}"`);
+      // ADS-HUB AH1 (owner, 2026-12-22): a mode with no game is not drawn on an indexable page: one step per live mode, none soon.
+      expect(html).not.toContain('hub-dle-stepstate-soon');
+      // One game in the Kpopdle world: no steps nav at all (kq-seo-lead); a world with two or more draws one step per game.
+      const n = liveModes(worldOf('kpopdle-idol')).length;
+      if (n > 1) {
+        expect(html.match(/class="hub-dle-step"/g)).toHaveLength(n);
+        expect(html).toContain(`href="${localePath('/kpopdle', locale)}"`);
+      } else {
+        // The only step linked the page to itself; with no nav there is no self-link either.
+        expect(html).not.toContain('hub-dle-switch');
+      }
       expect(html).not.toContain('hub-dle-result');
       // no number of fans under the floor of 100 plays: the server's stats are null
       expect(html).not.toContain(dleCopy(locale).fansLine('').trim());
@@ -419,7 +428,7 @@ describe('the screens', () => {
     expect(html).not.toContain('id="dle-guess"');
   });
 
-  it('the Terrier: two blocks, rows, the closed about in the HTML, Otakudle a real tile with no image, its modes without a page say soon; a spoiler stays hidden', async () => {
+  it('the Terrier: two blocks, rows, the closed about in the HTML, Otakudle a real tile with no image, only the modes that have a page (ADS-HUB AH1); a spoiler stays hidden', async () => {
     const { BurrowBoard } = await import('@/components/hub/dle/burrow-board');
     const answer = { id: '1', name: 'Mina', attrs: { group: { v: ['TWICE'] } }, thumb: null };
     const html = renderToStaticMarkup(createElement(BurrowBoard, {
@@ -430,10 +439,11 @@ describe('the screens', () => {
     expect(html.match(/<article/g)).toHaveLength(2);
     expect(html).toContain('href="/kpopdle"');
     expect(html).toContain('href="/otakudle"');
-    // The two games of one series have their rows and are links (CR-024); "Series of the day" still says soon.
+    // The two games of one series have their rows and are links (CR-024); "Series of the day" has no game, so it is not drawn (ADS-HUB AH1).
     expect(html).toContain('href="/otakudle/one-piece"');
     expect(html).toContain('href="/otakudle/dragon-ball"');
-    expect(html).toContain('hub-dle-row-soon');
+    expect(html).not.toMatch(/hub-dle-row-soon|hub-dle-cta-soon|hub-dle-mdot-soon|hub-dle-mbare-soon/);
+    expect(html.match(/class="hub-dle-row"/g)).toHaveLength(DLE_WORLDS.flatMap((w) => liveModes(w)).length);
     expect(html).toContain('오늘의 아이돌');
     expect(html).toContain('オタクドル');
     expect(html).toContain('40 fans found it today');
