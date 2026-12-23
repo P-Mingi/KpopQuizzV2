@@ -1,0 +1,40 @@
+name: Search Console daily reading
+
+# Reads Search Console (read-only service account) and stores the numbers in Supabase through token-guarded functions.
+# Public repo, public logs: the script prints counts only. Never add a step that prints or uploads its data.
+# Secrets: GSC_SERVICE_ACCOUNT, SEO_INGEST_TOKEN (new), QUIZ_SUPABASE_URL, QUIZ_SUPABASE_ANON_KEY (already there).
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC, clear of the other jobs and of the database's night window
+  workflow_dispatch:
+    inputs:
+      backfill_days:
+        description: Days of pages and queries to read (28 for the first run)
+        default: '7'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gsc-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/seo/gsc-collect.mjs
+        env:
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+          SEO_INGEST_TOKEN: ${{ secrets.SEO_INGEST_TOKEN }}
+          SUPABASE_URL: ${{ secrets.QUIZ_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.QUIZ_SUPABASE_ANON_KEY }}
+          BACKFILL_DAYS: ${{ inputs.backfill_days }}
