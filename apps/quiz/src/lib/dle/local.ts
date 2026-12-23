@@ -16,6 +16,12 @@ export interface KeyStore {
 const K_TOKEN = 'dle:v1:token';
 const K_HISTORY = 'dle:v1:history';
 const K_SETTINGS = 'dle:v1:settings';
+/**
+ * STREAK-SYNC: the finished plays of the signed-in account (dle_my_days of L58), kept apart from the device's own plays, and the account this device was claimed
+ * for. Never the account id itself: a sha256 of it (accountKey of account-sync.ts), and both keys leave the device when the account signs out.
+ */
+const K_ACCOUNT = 'dle:v1:account';
+const K_CLAIMED = 'dle:v1:claimed';
 /** The key of the "How far are you?" choice, which Otakudle no longer has (CR-026): never written again, still erased with the rest. */
 const K_RETIRED_PROGRESS = 'dle:v1:progress';
 
@@ -78,14 +84,75 @@ function cleanHistory(raw: unknown): LocalHistory {
   return out;
 }
 
-export const readHistory = (store: KeyStore): LocalHistory => cleanHistory(readJson(store, K_HISTORY));
+/** The plays finished on this device only. */
+export const readDeviceHistory = (store: KeyStore): LocalHistory => cleanHistory(readJson(store, K_HISTORY));
 
-/** Records a play that is over; called again with the same day it changes nothing (the server's state is the truth). */
+/** The plays of the signed-in account last read from the server (empty when signed out or before the first read). */
+export function readAccountHistory(store: KeyStore): LocalHistory {
+  const raw = readJson(store, K_ACCOUNT) as { v?: unknown; history?: unknown } | null;
+  return raw && raw.v === 1 ? cleanHistory(raw.history) : {};
+}
+
+/** The key of the account the cached plays belong to (null with none). */
+export function accountDaysOwner(store: KeyStore): string | null {
+  const raw = readJson(store, K_ACCOUNT) as { v?: unknown; owner?: unknown } | null;
+  return raw && raw.v === 1 && typeof raw.owner === 'string' ? raw.owner : null;
+}
+
+/** The union of two histories: every day of both; on a day both have, the first one's play stays. */
+function union(first: LocalHistory, second: LocalHistory): LocalHistory {
+  const out: Record<string, Record<string, LocalPlay>> = {};
+  for (const g of new Set([...Object.keys(second), ...Object.keys(first)])) out[g] = { ...(second[g] ?? {}), ...(first[g] ?? {}) };
+  return out;
+}
+
+/**
+ * What the pages show (stats, streaks, the games left today): the device's plays and, signed in, the account's (owner decision 2026-12-23: the union
+ * of the days on screen). The device's play stays on a day both have. Anything public reads the server days only, never this.
+ */
+export const readHistory = (store: KeyStore): LocalHistory => union(readDeviceHistory(store), readAccountHistory(store));
+
+/** Records a play that is over, on the device; called again with the same day it changes nothing (the server's state is the truth). */
 export function recordPlay(store: KeyStore, game: string, date: string, play: LocalPlay): LocalHistory {
-  const h = readHistory(store);
+  const h = readDeviceHistory(store);
   const next: LocalHistory = { ...h, [game]: { ...(h[game] ?? {}), [date]: play } };
   write(store, K_HISTORY, JSON.stringify(next));
-  return next;
+  return union(next, readAccountHistory(store));
+}
+
+/** One finished play of the account, as dle_my_days gives it. */
+export interface AccountDay { readonly game: string; readonly date: string; readonly won: boolean; readonly guesses: number }
+
+/** Keeps the account's plays (replacing the last read) with the key of their account; anything that is not a play is dropped. */
+export function writeAccountDays(store: KeyStore, days: readonly AccountDay[], owner: string): LocalHistory {
+  const raw: Record<string, Record<string, LocalPlay>> = {};
+  for (const d of days) {
+    if (!d || typeof d.game !== 'string' || typeof d.date !== 'string') continue;
+    (raw[d.game] ??= {})[d.date] = { won: d.won, guesses: d.guesses };
+  }
+  const history = cleanHistory(raw);
+  write(store, K_ACCOUNT, JSON.stringify({ v: 1, owner, history }));
+  return history;
+}
+
+/** Another account, or no fresh read: the cached account plays leave the screen of this device. */
+export function clearAccountDays(store: KeyStore): void {
+  try { store.removeItem(K_ACCOUNT); } catch { /* nothing to remove */ }
+}
+
+/** Signed out: nothing of the account stays on this device (its plays and the key of the claim). */
+export function forgetAccount(store: KeyStore): void {
+  for (const k of [K_ACCOUNT, K_CLAIMED]) {
+    try { store.removeItem(k); } catch { /* nothing to remove */ }
+  }
+}
+
+/** The key of the account the guest plays of this device were last given to (dle_claim_device), so the claim runs once per device and sign-in. */
+export function claimedFor(store: KeyStore): string | null {
+  try { return store.getItem(K_CLAIMED); } catch { return null; }
+}
+export function markClaimed(store: KeyStore, key: string): void {
+  write(store, K_CLAIMED, key);
 }
 
 export interface GameStats {
@@ -192,7 +259,7 @@ export function languageHint(choice: LangChoice, browserLanguage: string | undef
 
 /** The stats of this device as text, to paste on another device (board: "Transférer mes données"). */
 export function exportData(store: KeyStore): string {
-  return JSON.stringify({ v: 1, history: readHistory(store), settings: readSettings(store) });
+  return JSON.stringify({ v: 1, history: readDeviceHistory(store), settings: readSettings(store) });
 }
 
 /** Adds pasted stats to this device's; returns false for text that is not an export. A day this device already has stays. */
@@ -201,7 +268,7 @@ export function importData(store: KeyStore, text: string): boolean {
   try { raw = JSON.parse(text) as typeof raw; } catch { return false; }
   if (!raw || raw.v !== 1) return false;
   const incoming = cleanHistory(raw.history);
-  const mine = readHistory(store);
+  const mine = readDeviceHistory(store);
   const merged: Record<string, Record<string, LocalPlay>> = {};
   for (const g of new Set([...Object.keys(incoming), ...Object.keys(mine)])) merged[g] = { ...(incoming[g] ?? {}), ...(mine[g] ?? {}) };
   write(store, K_HISTORY, JSON.stringify(merged));
@@ -209,7 +276,7 @@ export function importData(store: KeyStore, text: string): boolean {
 }
 
 export function eraseData(store: KeyStore): void {
-  for (const k of [K_HISTORY, K_SETTINGS, K_TOKEN, K_RETIRED_PROGRESS]) {
+  for (const k of [K_HISTORY, K_SETTINGS, K_TOKEN, K_RETIRED_PROGRESS, K_ACCOUNT, K_CLAIMED]) {
     try { store.removeItem(k); } catch { /* nothing to erase */ }
   }
 }

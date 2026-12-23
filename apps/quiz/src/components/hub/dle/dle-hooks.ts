@@ -3,11 +3,13 @@
 // Daily games step 4: the browser side of the pages of the Terrier: this device's storage, the calls to Postgres, the countdown.
 import { useEffect, useMemo, useState } from 'react';
 
+import { syncAccount } from '@/lib/dle/account-sync';
 import { dleClient } from '@/lib/dle/client';
 import { secondsUntilReset } from '@/lib/dle/day';
 import { PREVIEW_INDEX_PATH, makePreview } from '@/lib/dle/preview';
 import { createBrowserClient } from '@/lib/supabase/client';
 
+import type { SyncResult } from '@/lib/dle/account-sync';
 import type { DleClient, DleRpc } from '@/lib/dle/client';
 import type { KeyStore } from '@/lib/dle/local';
 import type { DlePreview } from '@/lib/dle/preview';
@@ -30,6 +32,37 @@ export function useDleClient(): DleClient {
     const rpc: DleRpc = (fn, args) => createBrowserClient().rpc(fn, args) as unknown as ReturnType<DleRpc>;
     return dleClient(rpc, deviceStore());
   }, []);
+}
+
+/** STREAK-SYNC: one sync per page load, whatever the number of components that ask for it. */
+let accountSync: Promise<SyncResult> | null = null;
+
+async function runAccountSync(): Promise<SyncResult> {
+  try {
+    const supabase = createBrowserClient();
+    const { data } = await supabase.auth.getSession();
+    const rpc: DleRpc = (fn, args) => supabase.rpc(fn, args) as unknown as ReturnType<DleRpc>;
+    const result = await syncAccount(rpc, deviceStore(), data.session?.user?.id ?? null);
+    window.dispatchEvent(new Event('dle:history'));
+    return result;
+  } catch {
+    return 'device_only';
+  }
+}
+
+/**
+ * The account's days beside the device's (lib/dle/account-sync.ts): null until the browser knows, then 'synced' (signed in, the union is on screen),
+ * 'signed_out' or 'device_only' (any failure, L58 not applied yet included: the device's plays only, no error shown).
+ */
+export function useAccountSync(): SyncResult | null {
+  const [result, setResult] = useState<SyncResult | null>(null);
+  useEffect(() => {
+    let alive = true;
+    accountSync ??= runAccountSync();
+    void accountSync.then((r) => { if (alive) setResult(r); });
+    return () => { alive = false; };
+  }, []);
+  return result;
 }
 
 /** The seconds to the reset, ticking; null until the browser runs it (the server never prints a clock it would have to correct). */
