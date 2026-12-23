@@ -784,7 +784,7 @@
       "file": "apps/quiz/src/app/sites/[site]/cm/community/page.tsx",
       "twin": "apps/quiz/src/app/cm-k/community/page.tsx",
       "mustImport": [
-        "@/components/community/cm/pages/home-page"
+        "@/components/community/cm/pages/spaces-hub-page"
       ],
       "renders": [
         "components/community/ux-v1/feed.tsx",
@@ -793,7 +793,7 @@
         "debate-panel.tsx",
         "editor.tsx",
         "viewer.tsx",
-        "components/community/cm/pages/home-page.tsx (NET_COMMUNITY on)"
+        "components/community/cm/pages/spaces-hub-page.tsx (NET_COMMUNITY on)"
       ],
       "allowed": [
         "T",
@@ -806,7 +806,7 @@
       ],
       "owner": "CMC",
       "body": "shared",
-      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders legacy-home.tsx, the page moved unchanged); on, it renders the shared community home (board S02, S03). The anime home has no daily debate panel and no Team strip. The file is shared with row H-15."
+      "notes": "F: no war strip (war-strip.tsx is not imported). A5: the thread spoiler flair. COMMUNITY-1: with NET_COMMUNITY off the page is today's (the dispatcher renders legacy-home.tsx, the page moved unchanged); on, the kpop twin renders the Spaces hub (CM-4, prototype V2 variant A: spaces-hub-page.tsx), no longer the community home, and the old debate, featured posts, events, requests and Team strip are off its screen. The anime page still renders the shared community home (home-page.tsx), which has no daily debate panel and no Team strip. The file is shared with row H-15."
     },
     {
       "id": "23b",

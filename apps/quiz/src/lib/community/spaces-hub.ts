@@ -5,6 +5,7 @@
 import { plainText, tokenize } from './chat-format';
 
 import type { CmEntities, CmHistoryItem, CmPostCard, CmSpaceView } from './contract.types';
+import type { CirclePerson, PulseResult } from './spaces-pulse.types';
 
 export type HubIcon = 'lounge' | 'board' | 'news' | 'mega' | 'dance';
 export type HubTone = '' | 'k' | 'y' | 'g';
@@ -122,4 +123,37 @@ export function emptyRoomLine(s: Pick<CmSpaceView, 'slug' | 'kind' | 'chat_chann
   if (s.slug === 'dance-covers') return 'No messages yet. Post your favourite cover';
   if (s.chat_channel_id === null) return 'Nothing posted yet';
   return 'No messages yet. Say hi first';
+}
+
+/** The text of an unread badge: the number, "99+" above 99. Zero, a negative or a non-number is no badge text at all. */
+export function unreadLabel(n: number | null | undefined): string | null {
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < 1) return null;
+  return n > 99 ? '99+' : String(Math.floor(n));
+}
+
+/** Fewer than 3 people active is a number nobody should read as a crowd (and a small count points at single fans): it is not shown. */
+export const ACTIVE_MIN = 3;
+export function shownActive(active: number | null | undefined): number | null {
+  return typeof active === 'number' && Number.isFinite(active) && active >= ACTIVE_MIN ? Math.floor(active) : null;
+}
+
+export interface RowActivity { unreadCount: number | null; mention: boolean; online: number | null }
+
+/** What the pulse says about one space. No pulse, or no row for that space: nothing (the row falls back to the dot of the viewer state). */
+export function activityOf(pulse: PulseResult | null, spaceId: number): RowActivity | null {
+  const s = pulse?.spaces.find((x) => x.space_id === spaceId);
+  return s ? { unreadCount: s.unread > 0 ? s.unread : null, mention: s.mention === true, online: shownActive(s.active) } : null;
+}
+
+/** "N fans online": the busiest space, never a sum (one fan in 3 spaces is one fan). Null under the minimum or without a pulse. */
+export function fansOnline(pulse: PulseResult | null): number | null {
+  if (!pulse) return null;
+  let best: number | null = null;
+  for (const s of pulse.spaces) { const n = shownActive(s.active); if (n !== null && (best === null || n > best)) best = n; }
+  return best;
+}
+
+/** The circle of the viewer: accepted friends and the Team, and nobody else. The pulse is the only source; a malformed entry is dropped. */
+export function circleOf(pulse: PulseResult | null): CirclePerson[] {
+  return (pulse?.circle ?? []).filter((p) => typeof p.user_id === 'string' && p.user_id !== '' && typeof p.name === 'string' && p.name.trim() !== '');
 }

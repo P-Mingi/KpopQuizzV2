@@ -3,6 +3,10 @@
 
 import Link from 'next/link';
 
+import { unreadLabel } from '@/lib/community/spaces-hub';
+import { initialsOf } from '../ui';
+
+import type { CirclePerson } from '@/lib/community/spaces-pulse.types';
 import type { LastLine, SpaceLook } from '@/lib/community/spaces-hub';
 import type { HotPost } from '@/lib/community/spaces-hub';
 
@@ -50,8 +54,9 @@ function Line({ row }: { row: RowData }): React.ReactElement {
 }
 
 export function UnreadBadge({ count }: { count?: number | null | undefined }): React.ReactElement {
-  return typeof count === 'number' && count > 0
-    ? <span className="cms-badge" aria-label={`${count} unread`}>{count}</span>
+  const text = unreadLabel(count);
+  return text
+    ? <span className="cms-badge" aria-label={`${text} unread`}>{text}</span>
     : <span className="cms-badge is-dot" role="img" aria-label="New messages" />;
 }
 
@@ -135,5 +140,42 @@ export function RequestRow({ small }: { small?: boolean }): React.ReactElement {
       <span className="tx"><b>Request a space</b>{small ? null : <small>Tell the team why, with 3 rules</small>}</span>
       {small ? null : <Glyph name="chev" />}
     </Link>
+  );
+}
+
+const TONES = ['', 'b', 'g', 'y'] as const;
+const toneOf = (id: string): string => TONES[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length]!;
+const safeSrc = (u: string | null): string | null => (u && /^(https:\/\/|\/)/.test(u) ? u : null);
+
+/** The avatar of a person of the circle only: their picture when they have one, else initials. The Team gets a plain ink disc. */
+export function PersonAva({ p, size }: { p: CirclePerson; size?: 'sm' | 'lg' }): React.ReactElement {
+  const src = safeSrc(p.avatar_url);
+  const cls = ['cms-avs', size ?? '', p.team ? 't' : toneOf(p.user_id)].filter(Boolean).join(' ');
+  return <span className={cls} aria-hidden="true">{src ? <img src={src} alt="" width={34} height={34} loading="lazy" decoding="async" /> : p.team ? 'T' : initialsOf(p.name)}</span>;
+}
+
+/** "N fans online now": the count comes from the pulse, the faces only from the circle. No circle, no faces. */
+export function FansBand({ fans, circle }: { fans: number; circle: CirclePerson[] }): React.ReactElement {
+  const faces = circle.slice(0, 5);
+  const friends = circle.filter((c) => !c.team).length;
+  const team = circle.filter((c) => c.team).length;
+  const parts = [friends > 0 ? `${friends} of your ${friends === 1 ? 'friend' : 'friends'}` : null, team > 0 ? `${team} from the Team` : null].filter(Boolean);
+  return (
+    <div className="cms-card cms-onl" data-testid="fans-band">
+      {faces.length > 0 ? <span className="cms-stack">{faces.map((p) => <PersonAva key={p.user_id} p={p} />)}{circle.length > faces.length ? <span className="more">+{circle.length - faces.length}</span> : null}</span> : null}
+      <span className="tx"><b>{fans} fans online now</b>{parts.length > 0 ? parts.join(' · ') : 'Say hi in the Lounge'}</span>
+    </div>
+  );
+}
+
+/** The right column of the desktop screen: friends and the Team who are online. Never a fan outside the circle. */
+export function OnlinePanel({ circle, state }: { circle: CirclePerson[]; state: 'loading' | 'guest' | 'in' }): React.ReactElement {
+  return (
+    <aside className="cms-right" aria-label="Online now" data-testid="online-panel">
+      <h2 className="cms-rh">{circle.length > 0 ? `Online now · ${circle.length}` : 'Online now'}</h2>
+      {circle.length > 0
+        ? circle.map((p) => <div className="cms-memb" key={p.user_id} data-testid="circle-person"><PersonAva p={p} /><span>{p.name}<small>{p.team ? 'Team' : 'Friend'}</small></span></div>)
+        : state === 'loading' ? null : <p className="cms-rule" style={{ marginTop: 0 }}>{state === 'in' ? 'None of your friends or the Team are online right now.' : 'Sign in to see your friends and the Team here.'}</p>}
+    </aside>
   );
 }

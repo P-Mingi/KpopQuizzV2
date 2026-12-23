@@ -12,16 +12,17 @@ import { JoinButton } from '../home/join-button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { UxButton } from '@/components/ux-v1/button';
 import { appHref, call } from '@/lib/community/client';
-import { emptyRoomLine, lastLineOfMessages, lookOf, stampTime } from '@/lib/community/spaces-hub';
+import { activityOf, circleOf, emptyRoomLine, fansOnline, lastLineOfMessages, lookOf, stampTime } from '@/lib/community/spaces-hub';
 import { spaceLabel } from '@/lib/community/space-label';
 
 import { useCmViewer } from '../viewer';
 
 import { Bell } from './bell';
-import { DiscoverRow, HotRow, LiveCard, RequestRow, SideRow, SpaceRow } from './hub-parts';
+import { DiscoverRow, FansBand, HotRow, LiveCard, OnlinePanel, RequestRow, SideRow, SpaceRow } from './hub-parts';
 
 import type { CmHistory } from '@/lib/community/contract.types';
 import type { HotPost, LastLine } from '@/lib/community/spaces-hub';
+import type { PulseResult } from '@/lib/community/spaces-pulse.types';
 import type { RowData } from './hub-parts';
 
 export type Lines = Record<number, { line: LastLine | null; failed: boolean } | undefined>;
@@ -36,8 +37,8 @@ export interface HubSpace {
 export interface HubProps {
   spaces: HubSpace[]; hot: HotPost[]; hotFailed: boolean; nowMs: number; dateLabel: string;
   dayOne: { on: boolean; openedLabel: string | null };
-  /** Unread counts, mentions and online counts per space. No deployed read gives them yet: the page leaves this out and the rows draw none. */
-  activity?: Record<number, { unreadCount?: number | null; mention?: boolean | null; online?: number | null } | undefined>;
+  /** cm_spaces_pulse: unread counts, mentions, active counts per space and the circle (friends and Team). The page passes null until the read is wired: the rows then draw today's honest state (a dot), never a number. */
+  pulse: PulseResult | null;
   /** The last lines already read (a test starts from them). */
   seed?: Lines;
 }
@@ -67,7 +68,7 @@ export function HubIsland(p: HubProps): React.ReactElement {
     const look = lookOf(s);
     const href = `/community/${s.slug}`;
     const dot = joined.get(s.id)?.unread_dot === true;
-    const a = p.activity?.[s.id];
+    const a = activityOf(p.pulse, s.id);
     const base = { id: s.id, name: s.name, href, look, unread: member && (dot || (a?.unreadCount ?? 0) > 0), ...(member && a ? { unreadCount: a.unreadCount, mention: a.mention, online: a.online } : {}) };
     if (!member) return { ...base, last: null, lastState: 'ok', empty: s.tagline ?? s.label, time: stampTime(s.last_message_at, p.nowMs) };
     if (s.chat_channel_id === null || !chatOn) {
@@ -84,9 +85,11 @@ export function HubIsland(p: HubProps): React.ReactElement {
   const others = p.spaces.filter((s) => !joined.has(s.id));
   const liveRows = mine.filter((s) => s.talking >= 2);
   const noneYet = p.spaces.length === 0;
+  const circle = circleOf(p.pulse);
+  const fans = fansOnline(p.pulse);
 
   return (
-    <div className="cms-root" data-testid="spaces-hub" data-state={v.status}>
+    <div className="cms-root has-right" data-testid="spaces-hub" data-state={v.status}>
       <aside className="cms-side" aria-label="Community">
         <div className="cms-topbar">
           <div className="cms-seg"><span className="on" aria-current="page">Spaces</span></div>
@@ -134,6 +137,7 @@ export function HubIsland(p: HubProps): React.ReactElement {
           </>
         ) : (
           <>
+            {fans !== null ? <FansBand fans={fans} circle={circle} /> : null}
             {liveRows.length > 0 ? (<>
               <div className="cms-sech"><h2>Live now</h2><Link href={`/community/${liveRows[0]!.slug}`}>Open {liveRows[0]!.name}</Link></div>
               <ul className="cms-livew" role="list">{liveRows.map((s) => <LiveCard key={s.id} row={rowOf(s, true)} talking={s.talking} />)}</ul>
@@ -164,6 +168,7 @@ export function HubIsland(p: HubProps): React.ReactElement {
         )}
         {p.dayOne.on ? null : <RequestRow />}
       </main>
+      <OnlinePanel circle={circle} state={v.status === 'in' ? 'in' : v.status === 'guest' ? 'guest' : 'loading'} />
     </div>
   );
 }

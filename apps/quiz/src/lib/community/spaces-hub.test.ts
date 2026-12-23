@@ -1,7 +1,7 @@
 // CM-4: the model of the Spaces screen. A number that is not given is not drawn; a message that cannot be read is skipped.
 import { describe, expect, it } from 'vitest';
 
-import { dayOneOf, emptyRoomLine, hotPosts, lastLineOfMessages, lastLineOfPost, lookOf, orderSpaces, stampDate, stampTime } from './spaces-hub';
+import { activityOf, circleOf, fansOnline, shownActive, unreadLabel, dayOneOf, emptyRoomLine, hotPosts, lastLineOfMessages, lastLineOfPost, lookOf, orderSpaces, stampDate, stampTime } from './spaces-hub';
 
 import type { CmHistoryItem, CmPostCard } from './contract.types';
 
@@ -74,6 +74,43 @@ describe('hot posts', () => {
   });
   it('caps the list', () => {
     expect(hotPosts([{ space, posts: [1, 2, 3, 4, 5].map((i) => post(i, { heart_count: i })) }], NOW)).toHaveLength(3);
+  });
+});
+
+describe('day one boundary', () => {
+  const lounge = (opened_at: string | null) => ({ slug: 'lounge', kind: 'lounge' as const, status: 'open' as const, opened_at });
+  it('is on up to the last second of the 48 hours and off at 48 hours exactly', () => {
+    const at = (ms: number) => new Date(NOW - ms).toISOString();
+    expect(dayOneOf([lounge(at(47 * 3600_000 + 59 * 60_000 + 59_000))], NOW).on).toBe(true);
+    expect(dayOneOf([lounge(at(48 * 3600_000))], NOW).on).toBe(false);
+    expect(dayOneOf([lounge(at(48 * 3600_000 + 1000))], NOW).on).toBe(false);
+    expect(dayOneOf([lounge(at(-1000))], NOW).on).toBe(false);
+  });
+});
+
+describe('pulse helpers', () => {
+  it('labels unread: number, 99+, nothing for zero or junk', () => {
+    expect(unreadLabel(1)).toBe('1'); expect(unreadLabel(99)).toBe('99'); expect(unreadLabel(100)).toBe('99+'); expect(unreadLabel(5000)).toBe('99+');
+    for (const v of [0, -3, NaN, null, undefined]) expect(unreadLabel(v as number | null)).toBeNull();
+  });
+  it('shows an active count from 3', () => {
+    expect([null, 0, 1, 2].map((n) => shownActive(n))).toEqual([null, null, null, null]);
+    expect(shownActive(3)).toBe(3); expect(shownActive(40)).toBe(40);
+  });
+  it('takes the busiest space for fans online, never a sum', () => {
+    const p = { circle: [], spaces: [{ space_id: 1, unread: 0, mention: false, active: 9 }, { space_id: 2, unread: 0, mention: false, active: 4 }, { space_id: 3, unread: 0, mention: false, active: 2 }] };
+    expect(fansOnline(p)).toBe(9);
+    expect(fansOnline({ circle: [], spaces: [{ space_id: 3, unread: 0, mention: false, active: 2 }] })).toBeNull();
+    expect(fansOnline(null)).toBeNull();
+  });
+  it('finds the row of a space and nothing for a missing one', () => {
+    const p = { circle: [], spaces: [{ space_id: 1, unread: 0, mention: true, active: 5 }] };
+    expect(activityOf(p, 1)).toEqual({ unreadCount: null, mention: true, online: 5 });
+    expect(activityOf(p, 2)).toBeNull(); expect(activityOf(null, 1)).toBeNull();
+  });
+  it('drops a circle entry with no id or no name', () => {
+    const c = [{ user_id: '', name: 'x', avatar_url: null, team: false }, { user_id: 'a', name: ' ', avatar_url: null, team: false }, { user_id: 'b', name: 'Bo', avatar_url: null, team: false }];
+    expect(circleOf({ spaces: [], circle: c }).map((x) => x.user_id)).toEqual(['b']);
   });
 });
 

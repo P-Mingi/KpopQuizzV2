@@ -51,7 +51,7 @@ export async function SpacesHubPage(): Promise<React.ReactElement> {
       <P8ViewerProvider>
         <CmViewerProvider>
           <HubIsland
-            spaces={rows} hot={hot} hotFailed={open.length > 0 && boards.every((b) => b === null)} nowMs={nowMs} dateLabel={stampDate(nowMs)}
+            spaces={rows} pulse={null} hot={hot} hotFailed={open.length > 0 && boards.every((b) => b === null)} nowMs={nowMs} dateLabel={stampDate(nowMs)}
             dayOne={{ on: dayOne.on, openedLabel: openedLabel(lounge?.opened_at ?? null, nowMs) }}
           />
         </CmViewerProvider>
