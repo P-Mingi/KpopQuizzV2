@@ -651,8 +651,13 @@ function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHi
   const dm = opts.channel === 'dm';
   const recipient = dm ? (opts.recipient ?? 'unknown') : opts.recipient;
   if (recipient === undefined) return null;
-  const protect = recipient === 'minor' || recipient === 'unknown' || (dm && (opts.author === 'minor' || opts.author === 'unknown'));
-  const peers = !dm && recipient === 'minor' && opts.author === 'minor';
+  // AGE-ORACLE: in public chat what the sender sees never depends on the age of the person written to. A text with a target (a reply or a single
+  // mention: `recipient` is set whatever the band, `unknown` when there is no profile) is judged as if the target were to be protected, for every
+  // band. The band only decides what the sender cannot see: the P0 escalation (`loud`). In a DM the old rules stand.
+  const loud = recipient === 'minor' || recipient === 'unknown' || (dm && (opts.author === 'minor' || opts.author === 'unknown'));
+  const protect = dm ? loud : true;
+  // The 15 to 17 year olds exception (a flag, not a hold, for "how old are you") would show the band of the person written to: removed from the visible verdict.
+  const peers = false;
   const on = (reason: string): boolean => ruleMode(reason, opts.ruleModes) === 'on';
   const refuse = dm ? FILTER_MESSAGES.dmRefused : undefined;
   let esc: FilterEscalation | null = null;
@@ -717,10 +722,10 @@ function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHi
         const h = active[i]!;
         if (!kindsOfHit(h, text).some((k) => ESCALATING.includes(k)) || h.verdict === 'block') continue;
         active[i] = hit(opts, h.category, 'block', h.reason, h.spans, h.term, refuse);
-        esc ??= { priority: 'P0', category: 'grooming', reason: h.reason };
+        if (loud) esc ??= { priority: 'P0', category: 'grooming', reason: h.reason };
       }
       if (now.has('meet') && !active.some((h) => h.reason === 'grooming_meet' && h.verdict === 'block')) {
-        if (file('grooming_meet', 'block', spansOf2('meet'))) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_meet' };
+        if (file('grooming_meet', 'block', spansOf2('meet')) && loud) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_meet' };
       }
       // An age or a grade asked of them: a hold (a block in a DM). Two 15 to 17 year olds asking each other in public: the flag stays, no more.
       if (ageFromHits && !peers && !a) file('grooming_age_aimed', 'hold', spansOf2('age'));
@@ -753,7 +758,7 @@ function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHi
   return esc;
 }
 
-// F4 + F5x: a meeting asked in the open ("lets meet at the concert") is a hold, because the rule "no meetups" holds on the whole site: with no recipient known, towards an adult, and towards an unknown recipient. Towards a minor, and in a DM, agePass above decides (unchanged).
+// F4 + F5x: a meeting asked in the open ("lets meet at the concert") with no target is a hold, because the rule "no meetups" holds on the whole site. With a target (a reply or a single mention, any band) and in a DM, agePass above decides: a block.
 const PROBE_CHANNELS: ReadonlySet<string> = new Set(['chat', 'event', 'board', 'comment']);
 function publicMeet(text: string, opts: Opts, active: FilterHit[], shadow: FilterHit[]): void {
   if (!PROBE_CHANNELS.has(opts.channel)) return;
@@ -1133,7 +1138,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     shadow.push(...sh);
   }
   if (!mod && !opts.gif && (opts.channel === 'dm' || opts.recipient !== undefined)) escalate = agePass(text, opts, active, shadow) ?? escalate;
-  if (!mod && !opts.gif && opts.channel !== 'dm' && opts.recipient !== 'minor') publicMeet(text, opts, active, shadow);
+  if (!mod && !opts.gif && opts.channel !== 'dm' && opts.recipient === undefined) publicMeet(text, opts, active, shadow);
   return conclude(active, shadow, escalate);
 }
 

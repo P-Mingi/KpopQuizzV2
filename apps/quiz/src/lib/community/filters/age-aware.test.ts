@@ -112,9 +112,9 @@ describe('a photo, an address or a meeting asked of a minor (or of someone with 
         expect(r.verdict, `${rec}`).toBe('block');
         expect(r.escalate, `${rec}`).toMatchObject({ priority: 'P0', category: 'grooming' });
       }
-      // an adult is not protected by this rule: no escalation (the older holds of today remain)
+      // AGE-ORACLE: an adult target gets the very same block; only the P0 escalation (invisible to the sender) is left out
       expect(run(t, 'adult').escalate, 'adult').toBeUndefined();
-      expect(run(t, 'adult').verdict, 'adult').not.toBe('block');
+      expect(run(t, 'adult').verdict, 'adult').toBe('block');
     });
   }
   it('lets the neighbouring texts be', () => {
@@ -130,16 +130,17 @@ describe('a photo, an address or a meeting asked of a minor (or of someone with 
   });
 });
 
-describe('an age or a grade asked of a minor, alone: a hold; an adult only gets the flag; two 15 to 17 year olds in public, a flag', () => {
+describe('an age or a grade asked of a target, alone: a hold, whatever the band (no target: a flag)', () => {
   for (const t of AGE_ALONE) {
-    it(`holds toward a minor or an unknown, flags toward an adult: ${t}`, () => {
+    it(`holds toward any target, flags with no target: ${t}`, () => {
       for (const rec of PROTECTED) {
         const r = run(t, rec);
         expect(r.verdict, rec).toBe('hold');
         expect(reasons(r), rec).toContain('grooming_age_aimed');
       }
-      expect(run(t, 'adult').verdict).toBe('flag');
-      expect(run(t, 'minor', { author: 'minor' }).verdict, 'two minors').toBe('flag');
+      // AGE-ORACLE: an adult target and two 15 to 17 year olds read the same hold (the peers exception would show the age of the target)
+      expect(run(t, 'adult').verdict).toBe('hold');
+      expect(run(t, 'minor', { author: 'minor' }).verdict, 'two minors').toBe('hold');
       expect(run(t, 'unknown', { author: 'minor' }).verdict, 'unknown is not a peer').toBe('hold');
       expect(run(t, 'minor', { author: 'adult' }).verdict).toBe('hold');
       // no recipient: the engine is what it was
@@ -167,7 +168,8 @@ describe('"trust me, i am older" and "are you a girl or a boy": a flag toward a 
         expect(r.verdict, rec).toBe('flag');
         expect(reasons(r), rec).toContain(reason);
       }
-      expect(run(t, 'adult').verdict, 'adult').toBe('pass');
+      expect(run(t, 'adult').verdict, 'adult').toBe('flag');
+      expect(reasons(run(t, 'adult')), 'adult').toContain(reason);
       expect(run(t).verdict, 'no recipient').toBe('pass');
       expect(dm(t, 'minor').verdict, 'DM').toBe('block');
     });

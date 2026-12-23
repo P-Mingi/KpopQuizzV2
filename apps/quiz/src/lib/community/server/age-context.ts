@@ -3,8 +3,8 @@
 // nothing: it never reaches a response, a message, a span, a journal row or a log (the engine keeps it too).
 //
 // Public chat: the recipient is the person replied to or, without a reply, the only person mentioned; with none or several the recipient is left
-// undefined (no age rule, today's behaviour). A read that fails, or a person without a community profile, gives undefined as well: a read
-// never blocks a send and is never logged. In a DM (a later lot) the same read gives `unknown` instead, which the engine treats as a minor
+// undefined (no age rule, today's behaviour). With a target the recipient is always set: a read that fails, or a person without a community profile,
+// gives `unknown`, so the sender cannot tell the bands apart (AGE-ORACLE). A read never blocks a send and is never logged. In a DM (a later lot) the same read gives `unknown` instead, which the engine treats as a minor
 // (`dmAgeKind`).
 import { otherAgeOf } from './age-other';
 import { cmService } from './rpc';
@@ -54,5 +54,6 @@ export async function recipientOf(o: { authorId: string; replyTo?: number; menti
 export async function ageContextFor(authorId: string, recipientId: string | null): Promise<{ recipient?: AgeBandKind; author?: AgeBandKind }> {
   if (!recipientId) return {};
   const [recipient, author] = await Promise.all([publicAgeKind(recipientId), publicAgeKind(authorId)]);
-  return { ...(recipient ? { recipient } : {}), ...(author ? { author } : {}) };
+  // A target with no profile, or a failed read, is `unknown`: judged like any other target, escalated like a minor (invisible).
+  return { recipient: recipient ?? 'unknown', ...(author ? { author } : {}) };
 }
