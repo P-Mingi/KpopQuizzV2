@@ -55,6 +55,10 @@ export interface ChatRoomProps extends ChatHooks {
   /** `cm_members.notif` label ("Mentions and replies" or "Nothing"). */
   notifLabel?: string;
   onNotification?: (type: string) => void;
+  /** CM-3a: the sticker picker button, mounted in the composer by lane CM-3b. */
+  stickerSlot?: React.ReactNode;
+  /** CM-3a: display names of the fans typing now. No realtime event carries this yet, so a page passes none and no line shows. */
+  typingNames?: readonly string[];
 }
 
 /** What the message menu's Report hands to lane D's report sheet (R-D-30): the message, its room and the author's display name, null on a tombstone. */
@@ -199,7 +203,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 ) : null}
                 <MessageList
                   ref={list} rows={snap.rows} ctx={ctx} me={{ name: viewer.name, avatar: viewer.avatar, handle: viewer.handle }} unreadFromSeq={snap.unreadFromSeq} hasMoreBefore={snap.hasMoreBefore}
-                  onLoadOlder={() => void store.loadOlder()} onAtBottom={(b) => store.setAtBottom(b)} onRetry={(n) => void store.retry(n)} onDiscard={(n) => store.discard(n)} label={`Messages in #${room.name}`}
+                  typing={props.typingNames} onLoadOlder={() => void store.loadOlder()} onAtBottom={(b) => store.setAtBottom(b)} onRetry={(n) => void store.retry(n)} onDiscard={(n) => store.discard(n)} label={`Messages in #${room.name}`}
                 />
                 <JumpToLatest show={!snap.atBottom} count={snap.newBelow} onJump={() => { list.current?.toBottom(true); store.setAtBottom(true); void store.markRead(); }} />
               </>
@@ -237,7 +241,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             store={store} roomName={room.name} spaceId={space.id} spaceName={space.word ?? space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
-            prefill={prefill} hint={hint}
+            prefill={prefill} hint={hint} stickerSlot={props.stickerSlot}
           />
         )}
       </section>

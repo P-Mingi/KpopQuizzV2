@@ -37,7 +37,7 @@ export function ReactionBar({ m, onToggle, onReactors, disabled }: ReactionBarPr
             onPointerUp={() => { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }}
             onPointerLeave={() => { if (timer.current) { window.clearTimeout(timer.current); timer.current = null; } }}
           >
-            <ReactionIcon name={r} size={16} /><span>{n}</span>
+            <span className="cmc-rxi"><ReactionIcon name={r} size={14} />{n}</span>
           </button>
         );
       })}

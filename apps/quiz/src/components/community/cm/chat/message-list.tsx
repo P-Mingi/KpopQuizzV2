@@ -4,16 +4,17 @@
 // messages when they reach the top (the scroll position is kept), shows the unread divider, and above 200 rows renders only the
 // window around the viewport (a spacer above and below; heights measured, 76 px estimated). 500 rows is the most the store keeps.
 
-import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { VIRTUALISE_ABOVE } from '@/lib/community/chat-store';
-import { UxAvatar } from '@/components/ux-v1/avatar';
+import { layoutRows } from '@/lib/community/chat-layout';
 import { GifTile } from '../gifs/gif-tile';
 import { CHAT } from './copy';
 import { MessageBody } from './message-body';
 import { MessageRow } from './message-row';
 import { JoinLine, UnreadDivider } from './small';
 import { QuizCard } from './cards';
+import { TypingIndicator } from './typing-indicator';
 
 import type { PendingRow, Row } from '@/lib/community/chat-store';
 import type { RowCtx } from './message-row';
@@ -31,12 +32,16 @@ export interface MessageListProps {
   onRetry: (nonce: string) => void;
   onDiscard: (nonce: string) => void;
   label: string;
+  /** Display names of the fans typing now. Empty or absent: no line (the room has no source for it yet). */
+  typing?: readonly string[] | undefined;
 }
 
 const EST = 76;
+/** Smooth scrolling only when the reader has not asked for reduced motion. */
+const smoothOk = (): boolean => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const OVERSCAN = 700;
 
-export const MessageList = forwardRef<MessageListHandle, MessageListProps>(function MessageList({ rows, ctx, me, unreadFromSeq, hasMoreBefore, onLoadOlder, onAtBottom, onRetry, onDiscard, label }, ref) {
+export const MessageList = forwardRef<MessageListHandle, MessageListProps>(function MessageList({ rows, ctx, me, unreadFromSeq, hasMoreBefore, onLoadOlder, onAtBottom, onRetry, onDiscard, label, typing }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const prevHeight = useRef(0);
@@ -63,7 +68,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
 
   const toBottom = useCallback((smooth = false): void => {
     const el = box.current; if (!el) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth && smoothOk() ? 'smooth' : 'auto' });
     stick.current = true;
   }, []);
   useImperativeHandle(ref, () => ({
@@ -71,7 +76,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
     scrollToId: (id: number): boolean => {
       const el = box.current?.querySelector<HTMLElement>(`#m${id}`);
       if (!el) return false;
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.scrollIntoView({ block: 'center', behavior: smoothOk() ? 'smooth' : 'auto' });
       el.classList.add('is-flash'); window.setTimeout(() => el.classList.remove('is-flash'), 1600);
       return true;
     },
@@ -105,7 +110,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
   const slice = rows.slice(s, e);
   const spaceTop = virtual ? (top[s] ?? 0) : 0;
   const spaceBottom = virtual ? Math.max(0, total - (top[e] ?? total)) : 0;
-  let dividerShown = false;
+  const layout = useMemo(() => layoutRows(rows, { me: ctx.me, unreadFromSeq, now: Date.now() }), [rows, ctx.me, unreadFromSeq]);
 
   return (
     <div ref={box} className="cmc-scroll" role="log" aria-label={label} aria-relevant="additions" tabIndex={0} onScroll={onScroll} data-virtual={virtual || undefined}>
@@ -113,29 +118,31 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
       <ol className="cmc-list">
         {spaceTop > 0 ? <li aria-hidden="true" style={{ height: spaceTop }} /> : null}
         {slice.map((r) => {
-          const wrap = (n: React.ReactNode): React.ReactNode => <li key={r.key} data-rk={r.key} className="cmc-rk">{n}</li>;
+          const L = layout.get(r.key);
+          const day = L?.day ? <DaySep label={L.day} /> : null;
+          const wrap = (n: React.ReactNode): React.ReactNode => <li key={r.key} data-rk={r.key} className="cmc-rk">{day}{n}</li>;
           if (r.kind === 'join') return wrap(<JoinLine line={r.line} />);
-          if (r.kind === 'pending') return wrap(<PendingView p={r} me={me} onRetry={onRetry} onDiscard={onDiscard} />);
-          const showDiv = !dividerShown && unreadFromSeq !== null && r.m.seq === unreadFromSeq;
-          if (showDiv) dividerShown = true;
+          if (r.kind === 'pending') return wrap(<PendingView p={r} me={me} grouped={L?.grouped ?? false} onRetry={onRetry} onDiscard={onDiscard} />);
           const mentioned = !!r.m.entities?.mentions.some((x) => x.user_id === ctx.me) || r.m.reply?.handle === ctx.meHandle;
-          return wrap(<>{showDiv ? <UnreadDivider /> : null}<ul className="cmc-one"><MessageRow m={r.m} ctx={ctx} mentioned={mentioned && r.m.author?.id !== ctx.me} /></ul></>);
+          return wrap(<>{L?.divider ? <UnreadDivider /> : null}<ul className="cmc-one"><MessageRow m={r.m} ctx={ctx} grouped={L?.grouped ?? false} mentioned={mentioned && r.m.author?.id !== ctx.me} /></ul></>);
         })}
         {spaceBottom > 0 ? <li aria-hidden="true" style={{ height: spaceBottom }} /> : null}
       </ol>
+      <TypingIndicator names={typing ?? []} />
     </div>
   );
 });
 
-function PendingView({ p, me, onRetry, onDiscard }: { p: PendingRow; me: { name: string; avatar: string | null; handle: string }; onRetry: (n: string) => void; onDiscard: (n: string) => void }): React.ReactElement {
+function DaySep({ label }: { label: string }): React.ReactElement { return <p className="cmc-day" role="separator" aria-label={label}><span>{label}</span></p>; }
+
+function PendingView({ p, me, grouped, onRetry, onDiscard }: { p: PendingRow; me: { name: string; avatar: string | null; handle: string }; grouped: boolean; onRetry: (n: string) => void; onDiscard: (n: string) => void }): React.ReactElement {
   const waiting = p.state === 'waiting';
   return (
     <ul className="cmc-one">
-      <li className="cmc-row is-pending" data-pending={p.state} aria-busy={!waiting}>
-        <span className="cmc-av"><UxAvatar name={me.name} src={me.avatar} size={36} /></span>
-        <div className="cmc-main">
-          <div className="cmc-head"><span className="cmc-who">@{me.handle}</span><span className="cmc-edited">{waiting ? CHAT.notSent : CHAT.sending}</span></div>
-          {p.body ? <MessageBody body={p.body} entities={null} /> : null}
+      <li className={`cmc-row cmc-m is-mine is-pending${grouped ? ' is-grouped' : ''}`} data-pending={p.state} aria-busy={!waiting}>
+        <div className="cmc-bdy cmc-main">
+          <div className="cmc-head"><span className="cmc-who cmc-sr">@{me.handle}</span><span className="cmc-edited">{waiting ? CHAT.notSent : CHAT.sending}</span></div>
+          {p.body ? <div className="cmc-bub"><MessageBody body={p.body} entities={null} /></div> : null}
           {p.gif && p.gif.w && p.gif.h ? <GifTile gif={{ p: p.gif.p, id: p.gif.id, w: p.gif.w, h: p.gif.h, ...(p.gif.alt ? { alt: p.gif.alt } : {}) }} autoplay={false} /> : null}
           {p.embed?.kind === 'quiz' ? <QuizCard embed={p.embed} /> : null}
           {waiting ? (
