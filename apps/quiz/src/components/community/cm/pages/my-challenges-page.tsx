@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { UxPage } from '@/components/ux-v1/page';
-import { readMyChallenges } from '@/lib/community/server/challenges';
+import { MY_CHALLENGES_PATH, readMyChallenges } from '@/lib/community/server/challenges';
 import { verifiedUser } from '@/lib/community/server/session';
 import { SITE } from '@/lib/site/registry';
 
@@ -72,7 +72,7 @@ export function MyChallengesView({ sent, results }: { sent: SentRow[]; results: 
 
 export async function MyChallengesPage(): Promise<React.ReactElement> {
   const user = await verifiedUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(`/login?next=${encodeURIComponent(MY_CHALLENGES_PATH)}`);
   const origin = (process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? SITE.url).replace(/\/$/, '');
   const data = await readMyChallenges(user.id, { origin });
   return (
