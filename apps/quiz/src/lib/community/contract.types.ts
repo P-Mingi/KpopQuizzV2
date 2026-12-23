@@ -437,7 +437,7 @@ type Svc<T> = T & ArgActor;
 // text and the console's rule switch. Rule ids are the `reason` codes of `filters/rules.ts`.
 export type AutomodMode = 'on' | 'shadow' | 'off';
 /** The surfaces a decision is logged for (`cm_automod_decisions.surface`). */
-export type AutomodSurface = 'chat' | 'event' | 'mod' | 'board' | 'comment' | 'gif_alt' | 'profile';
+export type AutomodSurface = 'chat' | 'event' | 'mod' | 'board' | 'comment' | 'gif_alt' | 'profile' | 'dm';
 export interface AutomodRuleRef { id: string; version: number; mode: 'on' | 'shadow'; category: string }
 /** One row of `cm_automod_log(p_rows)`. No text, ever: the spans are offsets. */
 export interface AutomodDecisionIn {

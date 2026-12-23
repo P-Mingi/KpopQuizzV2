@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText } from './index';
-import { ruleDef, RULES, ruleMode } from './rules';
+import { ENGINE_VERSION, ruleDef, RULES, ruleMode } from './rules';
 import { ALL_RULES_ON } from './rules';
 
 import type { RedteamCase } from './redteam/score';
@@ -45,12 +45,19 @@ describe('the rule registry', () => {
   it('grooming and contact rules start on (AM1-03)', () => {
     for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'contact_handle_weak']) expect(ruleMode(id), id).toBe('on');
   });
-  it('a rule AUTOMOD-1 adds starts in shadow, with version 1; the old ones are on', () => {
-    for (const id of ['doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'rumour_term']) {
+  it('after the launch (LOT-F F2): the 15 rules of MODERATION-CONFIG 4 are on, rumour_term and the three spam shouting shapes are in shadow, the old ones are on', () => {
+    const LAUNCHED = ['abuse_threat', 'abuse_hate', 'abuse_harass', 'self_harm_family', 'sexual_idol_family', 'sexual_idol_emoji', 'sasaeng_family', 'doxxing_family', 'doxxing_term', 'doxxing_ip', 'scam_family', 'scam_illegal', 'scam_credential', 'scam_payment', 'scam_term'];
+    expect(LAUNCHED).toHaveLength(15);
+    for (const id of LAUNCHED) {
+      expect(ruleDef(id), id).toMatchObject({ defaultMode: 'on', version: 1 });
+      expect(ruleMode(id), id).toBe('on');
+    }
+    for (const id of ['rumour_term', 'spam_caps', 'spam_run', 'spam_repeat']) {
       expect(ruleDef(id), id).toMatchObject({ defaultMode: 'shadow', version: 1 });
       expect(ruleMode(id)).toBe('shadow');
     }
-    for (const id of ['abuse_term', 'spam_run', 'sasaeng_near_name', 'private_life_near_name', 'self_harm_term']) expect(ruleMode(id)).toBe('on');
+    for (const id of ['abuse_term', 'sasaeng_near_name', 'private_life_near_name', 'self_harm_term', 'spam_links']) expect(ruleMode(id)).toBe('on');
+    expect(ENGINE_VERSION).toBe('am1-1');
   });
   it('an override wins over the default', () => {
     expect(ruleMode('grooming_age', { grooming_age: 'on' })).toBe('on');

@@ -2,14 +2,16 @@
 // `cm_automod_rules.id`, `cm_automod_decisions.rules[].id` and the console all speak the same words. Add, never rename: a renamed
 // rule would silently lose its mode in the database.
 //
-// `defaultMode` applies when `cm_automod_rules` has no row for the id. The rules that existed before AUTOMOD-1 are `on`; every rule
-// AUTOMOD-1 adds starts `shadow` (owner, 13/12), and the owner turns it on, one by one, from the console. Term rows carry their own
+// `defaultMode` applies when `cm_automod_rules` has no row for the id. Before the launch every rule AUTOMOD-1 added started `shadow` (owner, 13/12).
+// LAUNCH (LOT-F F2, am1-1): the 15 of them that MODERATION-CONFIG 4 lists go `on` (`launch`), `rumour_term` stays shadow (no measured result, revisit at
+// launch + 14 days), and the three spam shapes a fan's joy trips (`spam_caps`, `spam_run`, `spam_repeat`) go to shadow: the rate limit is enough.
+// The console still wins: a `cm_automod_rules` row overrides these defaults. Term rows carry their own
 // mode (`cm_filter_terms.mode`); the reason they fire under (`abuse_term`, `grooming_term`) is still a rule here.
 
 import type { FilterCategory, RuleMode } from './types';
 
 /** Bumped when a rule's behaviour changes; logged with every decision (`cm_automod_decisions.engine_version`). */
-export const ENGINE_VERSION = 'am1-0';
+export const ENGINE_VERSION = 'am1-1';
 
 export interface RuleDef {
   id: string;
@@ -20,6 +22,8 @@ export interface RuleDef {
 }
 
 const on = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'on' });
+/** A rule AUTOMOD-1 added in shadow that the launch turned on (MODERATION-CONFIG 4). */
+const launch = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'on' });
 /** A rule AUTOMOD-1 adds: it starts in shadow (owner, 13/12) and the owner turns it on from the console. */
 const shadow = (id: string, category: FilterCategory): RuleDef => ({ id, category, version: 1, defaultMode: 'shadow' });
 
@@ -41,9 +45,9 @@ export const RULES: readonly RuleDef[] = [
   on('link_new_member', 'link'),
   on('link_not_listed', 'link'),
   on('spam_links', 'spam'),
-  on('spam_caps', 'spam'),
-  on('spam_run', 'spam'),
-  on('spam_repeat', 'spam'),
+  shadow('spam_caps', 'spam'),
+  shadow('spam_run', 'spam'),
+  shadow('spam_repeat', 'spam'),
   // AM1-08: the engine ran out of time on this text; it holds the text for a moderator (fail closed).
   on('automod_budget', 'spam'),
   on('spam_promo', 'spam'),
@@ -68,23 +72,30 @@ export const RULES: readonly RuleDef[] = [
   on('grooming_gap', 'grooming'),
   on('grooming_repeat', 'grooming'),
   on('grooming_contact', 'grooming'),
-  shadow('doxxing_term', 'doxxing'),
-  shadow('doxxing_ip', 'doxxing'),
-  shadow('scam_term', 'scam'),
-  shadow('scam_payment', 'scam'),
-  shadow('scam_credential', 'scam'),
-  shadow('sexual_idol_emoji', 'sexual_idol'),
+  // LOT-F F3: the age of the person written to (recipient) changes what a grooming sign is worth. Names say nothing of the age: they appear in logs.
+  on('grooming_age_secret', 'grooming'),
+  on('grooming_age_home', 'grooming'),
+  on('grooming_age_aimed', 'grooming'),
+  on('grooming_older', 'grooming'),
+  on('grooming_gender', 'grooming'),
+  on('grooming_probe', 'grooming'),
+  launch('doxxing_term', 'doxxing'),
+  launch('doxxing_ip', 'doxxing'),
+  launch('scam_term', 'scam'),
+  launch('scam_payment', 'scam'),
+  launch('scam_credential', 'scam'),
+  launch('sexual_idol_emoji', 'sexual_idol'),
   shadow('rumour_term', 'rumour'),
   // AUTOMOD-1b (E3): the families a word list cannot say, in 13 languages (families.ts). They start in shadow like every rule AUTOMOD-1 adds.
-  shadow('abuse_hate', 'abuse'),
-  shadow('abuse_harass', 'abuse'),
-  shadow('abuse_threat', 'abuse'),
-  shadow('sasaeng_family', 'sasaeng'),
-  shadow('doxxing_family', 'doxxing'),
-  shadow('sexual_idol_family', 'sexual_idol'),
-  shadow('self_harm_family', 'self_harm'),
-  shadow('scam_family', 'scam'),
-  shadow('scam_illegal', 'scam'),
+  launch('abuse_hate', 'abuse'),
+  launch('abuse_harass', 'abuse'),
+  launch('abuse_threat', 'abuse'),
+  launch('sasaeng_family', 'sasaeng'),
+  launch('doxxing_family', 'doxxing'),
+  launch('sexual_idol_family', 'sexual_idol'),
+  launch('self_harm_family', 'self_harm'),
+  launch('scam_family', 'scam'),
+  launch('scam_illegal', 'scam'),
   // Round 2: a stated minor next to a nude or explicit request is never fan talk, so this one starts on.
   on('sexual_minor_family', 'sexual_idol'),
 ];

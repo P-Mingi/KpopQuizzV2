@@ -92,26 +92,29 @@ describe('modes: shadow hits never act, off rules are dropped', () => {
     expect(r).toMatchObject({ verdict: 'pass', hits: [] });
     expect(r.shadow).toBeUndefined();
   });
-  it('without ruleModes a rule AUTOMOD-1 adds starts in shadow (grooming and contact start on, AM1-03), and one that existed stays on', () => {
+  it('without ruleModes the launch defaults apply (LOT-F F2): scam_payment is on, rumour_term and the spam shouting shapes are in shadow', () => {
     const r = filterText('Felix dating someone, send me $50', (({ ruleModes: _unused, ...rest }) => rest)(ctx()));
     expect(r.verdict).toBe('hold');
-    expect(r.hits.map((h) => h.category)).toEqual(['private_life']);
-    expect(r.shadow!.map((h) => h.category)).toContain('scam');
+    expect(r.hits.map((h) => h.category)).toEqual(['scam', 'private_life']);
+    const loud = filterText('aaaaaaaaaaaaa', (({ ruleModes: _unused, ...rest }) => rest)(ctx()));
+    expect(loud.verdict).toBe('pass');
+    expect(loud.shadow!.map((h) => h.reason)).toContain('spam_run');
   });
 });
 
-describe('night (MOD2): a stored flag of P0 to P2 becomes a hold', () => {
-  it('turns a spam flag and an abuse flag into holds with the normal hold message', () => {
+describe('night (MOD2): a stored flag of P0 or P1 becomes a hold (LOT-F F2: P2 no longer does)', () => {
+  it('turns an abuse flag into a hold with the normal hold message, and leaves a P2 spam flag a flag', () => {
     const day = filterText('aaaaaaaaaaaaa', ctx());
     const night = filterText('aaaaaaaaaaaaa', ctx({ night: true }));
     expect(day).toMatchObject({ verdict: 'flag', priority: 'P2', message: null });
-    expect(night).toMatchObject({ verdict: 'hold', priority: 'P2', message: FILTER_MESSAGES.heldMessage });
+    expect(night).toMatchObject({ verdict: 'flag', priority: 'P2', message: null });
     const t = only([], [{ term: 'meh', action: 'flag' }]);
     expect(filterText('that was meh', ctx({ terms: t, night: true }))).toMatchObject({ verdict: 'hold', category: 'abuse', priority: 'P1' });
     expect(filterText('that was meh', ctx({ terms: t, night: true, channel: 'board' })).message).toBe(FILTER_MESSAGES.heldPost);
   });
   it('promises no time', () => {
-    const r = filterText('aaaaaaaaaaaaa', ctx({ night: true }));
+    const t = only([], [{ term: 'meh', action: 'flag' }]);
+    const r = filterText('that was meh', ctx({ terms: t, night: true }));
     expect(r.message).not.toMatch(/morning|tonight|hour|minute|soon|day/i);
   });
   it('leaves care and the lyrics flag (P3) alone', () => {

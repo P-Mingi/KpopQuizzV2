@@ -18,6 +18,10 @@ export const FILTER_MESSAGES = {
   gifAltNoLinkOrMention: 'A GIF description cannot hold a link or a mention.',
   /** GIF search (17.13 gif.term_blocked) */
   gifTermBlocked: 'That search is not allowed here. Try another word.',
+  /** LOT-F F3, a DM that is refused (DM.md 1): the same words whatever the age of either person, and never the word that tripped it. */
+  dmRefused: 'This message can\'t be sent.',
+  /** A DM the engine ran out of time on: a DM is never held for a moderator. */
+  dmTryAgain: 'Please try again.',
 } as const;
 
 /** The private card shown to the author when a self-harm term fired (S08 state 7, 17.13 gif.care). */

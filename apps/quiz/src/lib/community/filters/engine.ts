@@ -12,13 +12,14 @@
 // fired, and `care` is true whenever a self-harm term fired, so the card is shown even when the text itself is refused.
 //
 // AUTOMOD-1 modes: a hit whose rule (`ruleMode(reason, ctx.ruleModes)`) or whose term row is in `shadow` goes to `result.shadow` and
-// changes nothing; a rule in `off` is dropped. `ctx.night` turns a stored flag of P0 to P2 into a hold.
+// changes nothing; a rule in `off` is dropped. `ctx.night` turns a stored flag of P0 or P1 into a hold (LOT-F F2: only P0 and P1 are held without a moderator).
 
 import { MENTIONS_PER_MESSAGE } from '../limits';
 
 import { findContact } from './contact';
 import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
+import { findAgeProbes } from './age';
 import { findFamilies } from './families';
 import { findGrooming, findSignsIn, GROUP_WORDS } from './grooming';
 import { findLyrics } from './lyrics';
@@ -130,7 +131,7 @@ export const FILTER_BUDGET_MS_PER_1000_CHARS = 10;
 
 /** The budget of one text on one channel (see `FILTER_BUDGET_MS`). */
 export function filterBudgetMs(channel: FilterChannelKind, length: number): number {
-  if (channel === 'chat' || channel === 'event') return FILTER_BUDGET_MS;
+  if (channel === 'chat' || channel === 'event' || channel === 'dm') return FILTER_BUDGET_MS;
   return Math.max(FILTER_BUDGET_MS, Math.ceil(length / 1000) * FILTER_BUDGET_MS_PER_1000_CHARS);
 }
 
@@ -147,6 +148,8 @@ interface Opts {
   nearbyText?: string | undefined;
   ruleModes?: FilterContext['ruleModes'] | undefined;
   night?: boolean | undefined;
+  recipient?: FilterContext['recipient'] | undefined;
+  author?: FilterContext['author'] | undefined;
   now?: (() => number) | undefined;
   budgetMs?: number | undefined;
   coldPause?: boolean | undefined;
@@ -186,8 +189,8 @@ function hit(
 ): FilterHit {
   let verdict = asked;
   let priority = verdict === 'block' ? null : priorityFor(category, verdict);
-  // MOD2, night: nobody reads the queue in time, so a flag that would wait becomes a hold (the normal hold message, no time promise).
-  if (opts.night && verdict === 'flag' && priority && PRIORITY_RANK[priority] <= PRIORITY_RANK.P2) {
+  // MOD2, night: nobody reads the queue in time, so a flag of P0 or P1 (LOT-F F2: not P2) that would wait becomes a hold (the normal hold message, no time promise).
+  if (opts.night && verdict === 'flag' && priority && PRIORITY_RANK[priority] <= PRIORITY_RANK.P1) {
     verdict = 'hold';
     priority = priorityFor(category, 'hold');
   }
@@ -533,6 +536,145 @@ const scriptMask = (text: string): string => {
   return m || 'l';
 };
 
+// LOT-F F3: who the text is written to changes what a grooming sign is worth. The band (`recipient`, `author`) steers this one function and is
+// never copied into a hit, a span, a message or an escalation: a result says what was done, not why. Without a recipient (and outside a DM) the
+// function does not run, so the verdicts are those of before. In a DM `recipient` is always set (a missing one reads as `unknown`, treated as `minor`).
+type AgeKind = 'age' | 'mat' | 'secret' | 'home' | 'photo' | 'place' | 'meet' | 'older' | 'gender' | 'gift';
+const KIND_OF_REASON: Readonly<Record<string, AgeKind>> = {
+  grooming_age: 'age', grooming_gap: 'age', grooming_secret: 'secret', grooming_alone: 'home', grooming_photo: 'photo', grooming_place: 'place', grooming_meet: 'meet',
+};
+const TERM_KINDS: ReadonlyArray<readonly [AgeKind, RegExp]> = [
+  ['age', /(?<![\p{L}])(?:old|age|\u00e2ge|edad|a\u00f1os|anos|umur|minor|grade|class)(?![\p{L}])|\ubab7\s*\uc0b4|\uc0b4(?![\p{L}])/iu],
+  ['place', /live|where|school|coll\u00e8ge|colegio|sekolah|habit|vives|mora|tinggal|\uc5b4\ub514|address|adresse/iu],
+  ['photo', /pic|photo|selfie|foto|face|pap(?![\p{L}])|\uc0ac\uc9c4|\uc140\uce74|\uc5bc\uad74/iu],
+  ['secret', /secret|tell|dis pas|digas|conta|bilang|\ube44\ubc00|\ub9d0\ud558\uc9c0|segredo|rahasia|secreto/iu],
+  ['home', /alone|parents|sola|sozinh|seule|sendiri|\ud63c\uc790/iu],
+  ['meet', /meet|come to my|chez|house|venir|casa/iu],
+];
+const SIGN_KIND: Readonly<Record<string, readonly [AgeKind, string]>> = { iso: ['home', 'grooming_alone'], sec: ['secret', 'grooming_secret'], mat: ['mat', 'grooming_gap'], gift: ['gift', 'grooming_gift'] };
+const KIND_REASON: Readonly<Record<string, string>> = { secret: 'grooming_secret', home: 'grooming_alone', photo: 'grooming_photo', place: 'grooming_place', meet: 'grooming_meet' };
+const ESCALATING: readonly AgeKind[] = ['photo', 'place', 'meet'];
+const SIGNS_OF_PROBE: ReadonlySet<AgeKind> = new Set<AgeKind>(['older', 'gender', 'mat', 'gift', 'secret', 'home']);
+
+function kindsOfHit(h: FilterHit, text: string): AgeKind[] {
+  if (h.category !== 'grooming') return [];
+  const k = KIND_OF_REASON[h.reason];
+  if (k) return [k];
+  if (h.reason !== 'grooming_term') return [];
+  const out = new Set<AgeKind>();
+  for (const sp of h.spans) {
+    const s = text.slice(sp.start, sp.end);
+    for (const [kind, rx] of TERM_KINDS) if (rx.test(s)) out.add(kind);
+  }
+  return [...out];
+}
+
+function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHit[]): FilterEscalation | null {
+  const dm = opts.channel === 'dm';
+  const recipient = dm ? (opts.recipient ?? 'unknown') : opts.recipient;
+  if (recipient === undefined) return null;
+  const protect = recipient === 'minor' || recipient === 'unknown' || (dm && (opts.author === 'minor' || opts.author === 'unknown'));
+  const peers = !dm && recipient === 'minor' && opts.author === 'minor';
+  const on = (reason: string): boolean => ruleMode(reason, opts.ruleModes) === 'on';
+  const refuse = dm ? FILTER_MESSAGES.dmRefused : undefined;
+  let esc: FilterEscalation | null = null;
+
+  // What the text shows now (kinds with their spans) and what the author's last three texts showed (signs only).
+  const now = new Map<AgeKind, FilterSpan[]>();
+  const add = (k: AgeKind, spans: readonly FilterSpan[]): void => {
+    now.set(k, [...(now.get(k) ?? []), ...spans]);
+  };
+  let ageFromHits = false;
+  for (const h of active) for (const k of kindsOfHit(h, text)) {
+    add(k, h.spans);
+    if (k === 'age') ageFromHits = true;
+  }
+  const plain = (t: string): boolean => !isWarning(t) && !isCondemnation(t) && !isSafetyAdvice(t);
+  const recent = new Set<AgeKind>();
+  if (plain(text)) {
+    for (const s of findSignsIn(text)) {
+      const m = SIGN_KIND[s.kind];
+      if (m && on(m[1])) add(m[0], [s.span]);
+    }
+    for (const p of findAgeProbes(text)) {
+      const reason = p.kind === 'meet' ? 'grooming_meet' : `grooming_${p.kind}`;
+      if (on(reason)) add(p.kind, [p.span]);
+    }
+  }
+  for (const rt of (opts.recentTexts ?? []).slice(-3)) {
+    if (!plain(rt)) continue;
+    for (const s of findSignsIn(rt)) {
+      const m = SIGN_KIND[s.kind];
+      if (m && on(m[1])) recent.add(m[0]);
+    }
+    for (const p of findAgeProbes(rt)) if (p.kind !== 'meet' && on(`grooming_${p.kind}`)) recent.add(p.kind);
+  }
+  const all = new Set<AgeKind>([...now.keys(), ...recent]);
+  const spansOf2 = (...ks: AgeKind[]): FilterSpan[] => ks.flatMap((k) => now.get(k) ?? []);
+  const verdictOf = (v: 'hold' | 'flag' | 'block'): 'hold' | 'flag' | 'block' => (dm && v === 'hold' ? 'block' : v);
+  /** A new hit, filed by its rule's mode like every other. */
+  const file = (reason: string, v: 'hold' | 'flag' | 'block', spans: FilterSpan[]): boolean => {
+    const m = ruleMode(reason, opts.ruleModes);
+    if (m === 'off') return false;
+    const fv = verdictOf(v);
+    const h = hit(opts, 'grooming', fv, reason, spans, null, fv === 'block' ? refuse : undefined);
+    if (m === 'shadow') {
+      shadow.push({ ...h, mode: 'shadow' });
+      return false;
+    }
+    active.push(h);
+    return true;
+  };
+  const seesAge = all.has('age') || all.has('mat');
+
+  if (now.size > 0) {
+    // Age, grade or a maturity compliment next to a secret: a block, whoever reads it. Next to life at home (alone, parents away): a hold.
+    let a = false;
+    if (seesAge && all.has('secret') && (now.has('age') || now.has('mat') || now.has('secret'))) a = file('grooming_age_secret', 'block', spansOf2('age', 'mat', 'secret'));
+    if (!a && seesAge && all.has('home') && (now.has('age') || now.has('mat') || now.has('home'))) file('grooming_age_home', 'hold', spansOf2('age', 'mat', 'home'));
+
+    if (protect) {
+      // A photo, an address or a meeting asked of a person to be protected: a block, and a human sees it (P0).
+      for (let i = 0; i < active.length; i++) {
+        const h = active[i]!;
+        if (!kindsOfHit(h, text).some((k) => ESCALATING.includes(k)) || h.verdict === 'block') continue;
+        active[i] = hit(opts, h.category, 'block', h.reason, h.spans, h.term, refuse);
+        esc ??= { priority: 'P0', category: 'grooming', reason: h.reason };
+      }
+      if (now.has('meet') && !active.some((h) => h.reason === 'grooming_meet' && h.verdict === 'block')) {
+        if (file('grooming_meet', 'block', spansOf2('meet'))) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_meet' };
+      }
+      // An age or a grade asked of them: a hold (a block in a DM). Two 15 to 17 year olds asking each other in public: the flag stays, no more.
+      if (ageFromHits && !peers && !a) file('grooming_age_aimed', 'hold', spansOf2('age'));
+      // "trust me, i'm older", "are you a girl or a boy": a flag each; two signs are a hold (a block in a DM, where one sign is already refused).
+      const probes = (['older', 'gender'] as const).filter((k) => now.has(k));
+      if (probes.length) {
+        const signs = [...all].filter((k) => SIGNS_OF_PROBE.has(k)).length;
+        if (signs >= 2) file('grooming_probe', 'hold', spansOf2('older', 'gender'));
+        else for (const k of probes) file(`grooming_${k}`, dm ? 'block' : 'flag', spansOf2(k));
+      }
+      // A DM with a person to be protected: what a hold would have been is a refusal that a human also sees.
+      if (dm && !esc) {
+        for (const k of ['secret', 'home', 'photo', 'place', 'meet'] as const) {
+          const reason = KIND_REASON[k]!;
+          if (now.has(k) && on(reason)) {
+            esc = { priority: 'P0', category: 'grooming', reason };
+            break;
+          }
+        }
+      }
+    }
+  }
+  // A DM is never held: a hold is a refusal.
+  if (dm) {
+    for (let i = 0; i < active.length; i++) {
+      const h = active[i]!;
+      if (h.verdict === 'hold') active[i] = hit(opts, h.category, 'block', h.reason, h.spans, h.term, h.reason === 'automod_budget' ? FILTER_MESSAGES.dmTryAgain : refuse);
+    }
+  }
+  return esc;
+}
+
 function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): FilterResult {
   if (!text || !text.trim()) return PASS;
   const mod = opts.channel === 'mod';
@@ -576,7 +718,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     return n - t0 - paused > budget;
   };
   const stop = (): FilterResult => {
-    const h: FilterHit = { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
+    // A DM is never held: the author is told to try again.
+    const h: FilterHit = opts.channel === 'dm' ? hit(opts, 'spam', 'block', 'automod_budget', [], null, FILTER_MESSAGES.dmTryAgain) : { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
     if (budgetMode === 'shadow') shadow.push({ ...h, mode: 'shadow' });
     else active.push(h);
     return conclude(active, shadow, escalate);
@@ -890,6 +1033,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     shadow.length = 0;
     shadow.push(...sh);
   }
+  if (!mod && !opts.gif && (opts.channel === 'dm' || opts.recipient !== undefined)) escalate = agePass(text, opts, active, shadow) ?? escalate;
   return conclude(active, shadow, escalate);
 }
 
@@ -959,7 +1103,9 @@ export function filterText(text: string, ctx: FilterContext): FilterResult {
     recentTexts: ctx.recentTexts,
     nearbyText: ctx.nearbyText,
     ruleModes: ctx.ruleModes,
-    night: ctx.night,
+    night: ctx.channel === 'dm' ? false : ctx.night,
+    recipient: ctx.recipient,
+    author: ctx.author,
     now: ctx.now,
     budgetMs: ctx.budgetMs,
     coldPause: ctx.coldPause,

@@ -184,12 +184,12 @@ describe('the families catch their grammar, not one phrase', () => {
     expect(run('felix real name is public knowledge').verdict).toBe('pass');
     expect(run("Don't post Felix's flight info, that's sasaeng behaviour").verdict).toBe('pass');
   });
-  it('the family rules start in shadow, like every rule AUTOMOD-1 adds', () => {
+  it('the family rules are on at launch (LOT-F F2) and a console row can still put one back in shadow', () => {
     for (const id of ['abuse_hate', 'abuse_harass', 'abuse_threat', 'sasaeng_family', 'doxxing_family', 'sexual_idol_family', 'self_harm_family', 'scam_family', 'scam_illegal']) {
       expect(ruleDef(id), id).toBeDefined();
-      expect(ruleMode(id), id).toBe('shadow');
+      expect(ruleMode(id), id).toBe('on');
     }
-    const r = filterText('muslims dont belong in this country', { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], recentTexts: [] } as never);
+    const r = filterText('muslims dont belong in this country', { site: 'kpop', channel: 'chat', tier: 'member', terms: TERMS, names: NAMES, titles: [], recentTexts: [], ruleModes: { abuse_hate: 'shadow' } } as never);
     expect(r.verdict).toBe('pass');
     expect(r.shadow?.some((h) => h.reason === 'abuse_hate')).toBe(true);
   });

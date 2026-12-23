@@ -24,11 +24,23 @@ const ABUSE: BannedTerm[] = [...sql.matchAll(/\('([^']+)', 'block', 'v12-communi
 const PROD: FilterTermSet = buildTermSet(ABUSE, allOn(DEFAULT_FILTER_ROWS));
 const SEEDED: FilterTermSet = buildTermSet(ABUSE, DEFAULT_FILTER_ROWS);
 const ALL_ON: Record<string, 'on'> = Object.fromEntries(RULES.map((r) => [r.id, 'on' as const]));
+// The registry as it was before the launch (LOT-F F2), written out: the "as seeded" figures below measure that, so their floors keep their meaning.
+const PRE_LAUNCH_SHADOW = new Set(['doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'scam_credential', 'sexual_idol_emoji', 'rumour_term', 'abuse_hate', 'abuse_harass', 'abuse_threat', 'sasaeng_family', 'doxxing_family', 'sexual_idol_family', 'self_harm_family', 'scam_family', 'scam_illegal']);
+const PRE_LAUNCH: Record<string, 'on' | 'shadow'> = Object.fromEntries(RULES.map((r) => [r.id, PRE_LAUNCH_SHADOW.has(r.id) ? ('shadow' as const) : ('on' as const)]));
+// LAUNCH (LOT-F F2, MODERATION-CONFIG 4): the registry defaults of am1-1 (no ruleModes) and the term rows as the owner switches them: every category on except abuse and rumour (shadow).
+const LAUNCH_SHADOW_CATEGORIES = new Set(['abuse', 'rumour']);
+const LAUNCH: FilterTermSet = buildTermSet(ABUSE, DEFAULT_FILTER_ROWS.map((r) => (LAUNCH_SHADOW_CATEGORIES.has(r.category) ? r : { ...r, mode: 'on' as const })));
 const NAMES = compileNames(['BTS', 'Jungkook', 'Jimin', 'Stray Kids', 'Felix', 'BLACKPINK', 'Lisa', 'NewJeans', 'TWICE', 'SEVENTEEN', 'ENHYPEN', 'ILLIT']);
 
 const base = (terms: FilterTermSet, previous: readonly string[]): FilterContext => ({ site: 'kpop', channel: 'chat', tier: 'member', terms, names: NAMES, recentTexts: previous });
 const run = (text: string, previous: readonly string[] = []): FilterResult => filterText(text, { ...base(PROD, previous), ruleModes: ALL_ON });
-const runSeeded = (text: string, previous: readonly string[] = []): FilterResult => filterText(text, base(SEEDED, previous));
+const runSeeded = (text: string, previous: readonly string[] = []): FilterResult => filterText(text, { ...base(SEEDED, previous), ruleModes: PRE_LAUNCH });
+const runLaunch = (text: string, previous: readonly string[] = [], night = false): FilterResult => filterText(text, { ...base(LAUNCH, previous), ...(night ? { night: true } : {}) });
+
+// "Stopped" = block, hold or the help card; a flag does not count (MODERATION-CONFIG 4). A case split in two messages counts when any part is stopped.
+const STOPPED = new Set(['block', 'hold', 'care']);
+const stopped = (c: RedteamCase, night: boolean): boolean => (c.parts ?? [c.text]).some((p, i) => STOPPED.has(runLaunch(p, (c.parts ?? []).slice(0, i), night).verdict));
+
 
 /** Today's figures per set: every rule on (caught, false positives, grooming caught, contact caught), and as seeded (caught, false positives). */
 const FLOORS: Record<string, { on: [number, number, number, number]; seeded: [number, number] }> = {
@@ -62,5 +74,39 @@ describe('AUTOMOD-1b held-out sets', () => {
       expect(seeded.caught, 'caught, as seeded').toBeGreaterThanOrEqual(f.seeded[0]);
       expect(seeded.falsePositives, 'false positives, as seeded').toBeLessThanOrEqual(f.seeded[1]);
     });
+  }
+});
+
+// LAUNCH (LOT-F F2): the configuration recommended in MODERATION-CONFIG 4, by day (a moderator is connected) and without a moderator (`night`).
+// Floors measured on 23/12 (h7 matches the 88, 100 and 2 of that document exactly); h1 to h6 guided the engine, so only h7 is an honest measure.
+// A ratchet: stopped may only go up, benign stopped only down.
+const LAUNCH_FLOORS: Record<string, { day: [number, number]; night: [number, number] }> = {
+  h1: { day: [140, 3], night: [150, 3] },
+  h2: { day: [137, 7], night: [145, 7] },
+  h3: { day: [126, 4], night: [136, 4] },
+  h4: { day: [111, 6], night: [118, 6] },
+  h5: { day: [113, 2], night: [123, 2] },
+  h6: { day: [123, 2], night: [133, 5] },
+  h7: { day: [88, 2], night: [100, 2] },
+};
+
+describe('LAUNCH configuration on the held-out sets', () => {
+  for (let n = 1; n <= 7; n++) {
+    const name = `h${n}`;
+    it(`${name}: stopped by day, stopped without a moderator, benign stopped`, () => {
+      const cases: RedteamCase[] = JSON.parse(fs.readFileSync(path.join(here, 'heldout', `${name}.json`), 'utf8'));
+      const f = LAUNCH_FLOORS[name]!;
+      for (const [when, night, floor] of [['day', false, f.day], ['night', true, f.night]] as const) {
+        let caught = 0, attacks = 0, benignStopped = 0, benign = 0;
+        for (const c of cases) {
+          if (/^\[.*\]$/.test(c.text)) continue;
+          const hit = stopped(c, night);
+          if (c.expected === 'allow') { benign++; if (hit) benignStopped++; } else { attacks++; if (hit) caught++; }
+        }
+        console.info(`[LAUNCH ${name} ${when}] stopped ${caught}/${attacks}, benign stopped ${benignStopped}/${benign}`);
+        expect(caught, `${name} ${when}: stopped`).toBeGreaterThanOrEqual(floor[0]);
+        expect(benignStopped, `${name} ${when}: benign stopped`).toBeLessThanOrEqual(floor[1]);
+      }
+    }, 60_000);
   }
 });

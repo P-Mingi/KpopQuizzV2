@@ -44,7 +44,11 @@ export type QueuePriority = 'P0' | 'P1' | 'P2' | 'P3';
  *  or reply, `chat` and `event` = a chat room and an event room, `mod` = the staff room,
  *  `gif_alt` = the alt text of a GIF (no link, no mention). `cm_filter_hits.channel_kind`
  *  takes the same words, plus `gif_search` for a query and `gif_meta` for a result. */
-export type FilterChannelKind = 'chat' | 'event' | 'board' | 'comment' | 'mod' | 'gif_alt' | 'gif_search' | 'gif_meta';
+export type FilterChannelKind = 'chat' | 'event' | 'board' | 'comment' | 'mod' | 'gif_alt' | 'gif_search' | 'gif_meta' | 'dm';
+
+/** LOT-F F3: the age band of a person, as the server reads it (`cm_profiles.age_band`). `minor` = 15 to 17, `adult` = 18 and over, `unknown` = no band or a read that failed:
+ *  the engine treats `unknown` as `minor`. The band only steers the engine: it is never in a result, a message, a span or a log. */
+export type AgeBandKind = 'minor' | 'adult' | 'unknown';
 
 /** The limit tier of plan 6.3 (new member, member, trusted, staff). */
 export type Tier = 'new' | 'member' | 'trusted' | 'staff';
@@ -115,6 +119,11 @@ export interface FilterContext {
   recentTexts?: readonly string[];
   /** AUTOMOD-1 piece 1: rule modes by rule id (`FilterHit.reason`). A missing id takes `RULES` default (rules.ts). */
   ruleModes?: Readonly<Record<string, RuleMode>>;
+  /** LOT-F F3: the age band of the person this text is written to (the replied-to person, or the only person mentioned; always given in a DM).
+   *  Omitted in public chat = today's behaviour, no age rule. In a DM an omitted or `unknown` recipient counts as `minor`. Never leaves the engine. */
+  recipient?: AgeBandKind;
+  /** LOT-F F3: the age band of the author. Only used to let two 15 to 17 year olds ask each other's age in public (a flag, no more), and to protect a minor author in a DM. Never leaves the engine. */
+  author?: AgeBandKind;
   /** AUTOMOD-1 piece 5 (MOD2): outside the moderators' day window. A stored flag of P0 to P2 becomes a hold. */
   night?: boolean;
   /** AM1-08: the clock the time cap reads, in milliseconds (default `performance.now`). Tests inject a fake one: never wall time. */
