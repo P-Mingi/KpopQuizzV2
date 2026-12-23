@@ -12,10 +12,11 @@
 //     the script until the TCF answer comes; then the request goes out, a refusal included (Google serves limited ads), personalised only with the consent for
 //     purposes 1, 3 and 4 and no known minor, and the visit is written in the browser only with the consent for purpose 1. This file and the hub's ads-client
 //     are the two places that read the TCF API (gate R6 of lib/cards/ads-rules.test.ts lists both).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { sideAdController } from '@/lib/ads/quiz-side-ad-client';
-import { SIDE_AD, formatSize, railPlace, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs, storageAllowed } from '@/lib/ads/quiz-side-ad';
+import { SIDE_AD, formatSize, railPlace, requestAllowed, requestMode, sideAdConfig, sideAdContext, sideAdKnownMinor, sideAdPublicEnv, sideAdScriptAttrs, sideAdUnitAttrs, storageAllowed } from '@/lib/ads/quiz-side-ad';
+import { minorStore } from '@/lib/ads/quiz-side-minor';
 
 import type { RailPhase, SideAdConfig } from '@/lib/ads/quiz-side-ad';
 import type { SideAdFormat, SideAdRegion } from '@/lib/analytics';
@@ -93,9 +94,14 @@ export function requestSideAd(o: {
   const ctl = sideAdController();
   const cleanups: Array<() => void> = [];
   const { cfg, region } = o;
-  const ctx = sideAdContext(cfg, region);
+  // LOT-F F1: what the browser knows of the visitor's age (the route is asked once per session, only with a session; a guest or the community off: nothing).
+  const minor = minorStore();
+  void minor.resolve();
   void (async () => {
     if (!(await o.ready(stopped))) return;
+    // A minor, or an answer that has not come yet, is requested as a minor (non personalised, age tagged); every later read of the context uses this one value.
+    const ctx = sideAdContext(cfg, region, sideAdKnownMinor(await minor.settled()));
+    if (stop) return;
     const attrs = sideAdScriptAttrs(cfg, ctx.knownMinor);
     if (!attrs || !ctl.claimRequest()) return;
     const w = window as W;
@@ -151,7 +157,9 @@ export function requestSideAd(o: {
 export default function QuizSideRail({ region, phase, format = '300x600', preview = false }: { region: SideAdRegion; phase: RailPhase; format?: SideAdFormat; preview?: boolean }): React.ReactElement {
   const cfg = useMemo(() => unitConfig(preview), [preview]);
   const size = formatSize(format);
-  const unit = useMemo(() => sideAdUnitAttrs(cfg, sideAdContext(cfg, region).knownMinor, format), [cfg, region, format]);
+  const store = useMemo(() => minorStore(), []);
+  const minor = useSyncExternalStore(store.subscribe, store.get, () => 'guest' as const);
+  const unit = useMemo(() => sideAdUnitAttrs(cfg, sideAdContext(cfg, region, sideAdKnownMinor(minor)).knownMinor, format), [cfg, region, format, minor]);
   const asideRef = useRef<HTMLElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);

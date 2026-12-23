@@ -6,9 +6,10 @@
 //   - 48 px of space above and below, so it stands at least 48 px from any button or link.
 //   - The request waits until the banner nears the screen (IntersectionObserver, 300 px ahead), then goes through the same path as the rail (requestSideAd):
 //     once per quiz, non personalised unless Google's consent message allows it, paused in a consent region until the answer.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import { SIDE_AD, sideAdContext, sideAdUnitAttrs } from '@/lib/ads/quiz-side-ad';
+import { SIDE_AD, sideAdContext, sideAdKnownMinor, sideAdUnitAttrs } from '@/lib/ads/quiz-side-ad';
+import { minorStore } from '@/lib/ads/quiz-side-minor';
 
 import { UNIT_CLASS, requestSideAd, unitConfig } from './quiz-side-rail';
 
@@ -38,7 +39,9 @@ function whenNear(el: () => Element | null, stopped: () => boolean): Promise<boo
 
 export default function QuizInlineAd({ region, preview = false }: { region: SideAdRegion; preview?: boolean }): React.ReactElement {
   const cfg = useMemo(() => unitConfig(preview), [preview]);
-  const unit = useMemo(() => sideAdUnitAttrs(cfg, sideAdContext(cfg, region).knownMinor, '320x100'), [cfg, region]);
+  const store = useMemo(() => minorStore(), []);
+  const minor = useSyncExternalStore(store.subscribe, store.get, () => 'guest' as const);
+  const unit = useMemo(() => sideAdUnitAttrs(cfg, sideAdContext(cfg, region, sideAdKnownMinor(minor)).knownMinor, '320x100'), [cfg, region, minor]);
   const boxRef = useRef<HTMLElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   const [status, setStatus] = useState<Status>('pending');

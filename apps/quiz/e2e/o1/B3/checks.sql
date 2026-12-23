@@ -619,10 +619,10 @@ select pg_temp.chk('004 world_follows: own follow only, never kpop, never self',
   and pg_temp.dml('authenticated', pg_temp.uid('B'), format($q$insert into public.world_follows (site_id, follower_id, followed_id) values ('anime', %L, %L)$q$, pg_temp.uid('C'), pg_temp.uid('B'))) like 'ERR:%'
   and pg_temp.dml('authenticated', pg_temp.uid('B'), format($q$insert into public.world_follows (site_id, follower_id, followed_id) values ('kpop', %L, %L)$q$, pg_temp.uid('B'), pg_temp.uid('C'))) like 'ERR:%'
   and pg_temp.dml('authenticated', pg_temp.uid('B'), format($q$insert into public.world_follows (site_id, follower_id, followed_id) values ('anime', %L, %L)$q$, pg_temp.uid('B'), pg_temp.uid('B'))) like 'ERR:%');
-select pg_temp.chk('004 world_follows: counters follow the insert, a public read',
+select pg_temp.chk('004 world_follows: counters follow the insert, a visitor reads none (public read is closed)',
   (select following_count from public.world_memberships where user_id = pg_temp.uid('B') and site_id = 'anime') = 1
   and (select follower_count from public.world_memberships where user_id = pg_temp.uid('C') and site_id = 'anime') = 1
-  and pg_temp.as_role('anon', null, $q$select count(*)::text from public.world_follows$q$) = '1');
+  and pg_temp.as_role('anon', null, $q$select count(*)::text from public.world_follows$q$) = '0');
 select pg_temp.dml('authenticated', pg_temp.uid('C'), $q$delete from public.world_follows$q$) as r1 \gset
 select pg_temp.dml('authenticated', pg_temp.uid('B'), $q$delete from public.world_follows$q$) as r2 \gset
 select pg_temp.chk('004 world_follows: own delete only, counters follow the delete',

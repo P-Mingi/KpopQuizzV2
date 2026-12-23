@@ -2,6 +2,8 @@
 // The pages of lane U call it and pass the result to the ad components as a prop. Off or unconfigured: `enabled: false` and nothing is rendered.
 import { headers } from 'next/headers';
 
+import { communityOn } from '@/lib/community/flags';
+import { adsKnownMinor } from '@/lib/community/server/ads-minor';
 import { SITE_ID } from '@/lib/site/registry';
 
 import { adsContext } from './ads';
@@ -11,12 +13,15 @@ import { adsOffFor } from './ads-exclude';
 import type { AdsContext } from './ads';
 
 /**
- * Does the site KNOW this player is under 18? Today it holds no age of any player: no birth date, no age question at sign-up (the terms ask for 15 or
- * older and a parent's yes under 18, as a promise, not a field), no age range in the profile or the passport. So nobody is a known minor and this answers
- * false. When an age exists one day, read it here and return isKnownMinor(age): the tag and the non personalised mode already follow from it.
+ * Does the site KNOW this player is under 18? LOT-F F1: with NET_COMMUNITY on, the age band of the community profile decides (lib/community/server/ads-minor.ts):
+ * any band under 18 is a minor, a failed read is a minor, signed out or no community profile is not known. NET_COMMUNITY off: false, and nothing is called
+ * (no session read, no database read), so the page is today's, byte for byte. The band itself never leaves that module.
  */
 async function playerKnownMinor(): Promise<boolean> {
-  return false;
+  if (!communityOn()) return false;
+  let uid: string | null = null;
+  try { uid = await sessionUserId(); } catch { uid = null; }
+  return adsKnownMinor(uid);
 }
 
 export async function readAdsContext(): Promise<AdsContext> {

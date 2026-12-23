@@ -84,6 +84,11 @@ export async function sharedFakeCommunity(): Promise<FakeCommunity> {
   return shared;
 }
 
+/** The fake store when a test injected one (or local development asked for it), else null: for the few server reads that are not an RPC (ads-minor.ts). */
+export async function fakeCommunityIfWanted(): Promise<FakeCommunity | null> {
+  return fakeWanted() ? sharedFakeCommunity() : null;
+}
+
 async function supabaseFor(identity: CmIdentity): Promise<{ rpc: (name: string, args: unknown) => PromiseLike<{ data: unknown; error: PgLikeError | null }> }> {
   const mod = await import('@/lib/supabase/server');
   if (identity.kind === 'service') return mod.createServiceRoleClient() as never;
