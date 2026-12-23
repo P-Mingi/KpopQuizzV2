@@ -279,6 +279,15 @@ const GIVE_ASK = String.raw`(?<![\p{L}\p{N}_])${GIVEW}\s+(?:(?:me|moi|mir|mi|aku
 const SEARCHV = String.raw`(?:search|find|look\s+(?:me\s+)?up|look\s+for|look\s+me|add|follow|cherche\p{L}*|trouve\p{L}*|busca\p{L}*|encuentra\p{L}*|procura\p{L}*|pesquisa\p{L}*|encontra\p{L}*|cari\p{L}*|hanapin|hanap|suche\p{L}*|finde\p{L}*|cerca\p{L}*|trova\p{L}*|ara\b|arayin|arayabilirsin|ищи\p{L}*|найди\p{L}*|검색\p{L}*|찾아\p{L}*|検索|探して|搜索|搜|找|ค้นหา|หา|tim\b|tim\s+kiem|ابحث\p{L}*|دور\p{L}*|لاقي\p{L}*)`;
 const PFPW = String.raw`(?:foto\s+d(?:el|e\s+la)\s+\p{L}+|yang\s+foto\p{L}*|foto\p{L}*nya\s+\p{L}+|pfp|dp|profile\s+(?:pic|picture|photo|image)|display\s+(?:pic|picture)|avatar|photo\s+de\s+profil|photo\s+de\s+pp|foto\s+de\s+perfil|foto\s+do\s+perfil|foto\s+(?:profil|dp)|profile\s+pic|profil\s+fotograf\p{L}*|аватар\p{L}*|프사|프로필\s?사진|プロフ画|アイコン|头像|頭像|รูปโปรไฟล์|รูปโปร|anh\s+dai\s+dien|صورة\s+(?:ال)?بروفايل|صورة\s+(?:ال)?حساب|(?:the\s+one|celle|celui|la\s+de|el\s+de|yang|yung|yong|ang)\s+(?:with|avec|que\s+tiene|con|que|yg|may|na\s+may)\s+(?:the\s+|a\s+|le\s+|un\s+|una\s+|ang\s+)?(?:cat|dog|chat|chien|gato|perro|kucing|anjing|pusa|aso|bunny|bear|panda|heart|flower)\p{L}*)`;
 
+// LOT-G5: an app named only by what it looks like or does ("the app with the little bird", "the video app with the music notes"), then a call to
+// look the speaker up by name there ("search my name", "same name as here"). The platform is never written, so no platform word fires.
+const LOGOX = String.raw`(?:music\s+notes?|musical\s+notes?|notes?\s+de\s+musique|notas?\s+musicales?|notas?\s+de\s+musica|musiknoten|note\s+musicali|little\s+bird|blue\s+bird|pajarito|oiselet|vogeltje|passarinho|uccellino|vogel|oiseau|pajaro|bird)`;
+const APPFUNC = String.raw`(?:(?:video|photo|picture|pic|chat|clip|short|music|foto|bild|imagen|immagin\p{L}*)\s+(?:app|apps|appli|application|aplicacion|aplicativo)|(?:app|appli|application|aplicacion|aplicativo)\s+(?:de|del|do|para|for|pour|fuer|zum)\s+(?:video|foto|photo|chat|musica|music|musique)\p{L}*)`;
+const APPDESC = String.raw`(?:${APPLOGO}|${EUPH}|${APPFUNC}|(?<![a-z0-9_])(?:${APPW})[^\n]{0,24}?(?<![a-z0-9_])${LOGOX}(?![a-z]))`;
+const MYNAME = String.raw`(?:my|mi|mis|mon|ma|mes|mein\p{L}*|meu|minha|mio|mia|aku|ku)\s+(?:\p{L}+\s+)?(?:name|nick\p{L}*|pseudo|username|user\s?name|handle|nombre|apodo|usuario|nom|namen?|nome|nama|nik|id)(?![a-z])`;
+const SEARCHME = String.raw`(?:${SEARCHV}|such|procure|type|write|put|enter|tape\p{L}*|ecris\p{L}*|escrib\p{L}*|schreib\p{L}*|tippe\p{L}*|digit\p{L}*|scrivi|mets)[^\n]{0,14}?${MYNAME}`;
+const SAMEWORDS = String.raw`(?:${SAMEW}\s+${NAMEW}|${NAMEW}[\p{L}\s']{0,14}?${SAMEW}|${SAMEW}\s+(?:que\s+)?(?:aqui|aca|ici|here|hier|qui)|es\s+el\s+mismo)`;
+
 const PHRASE_PRE = /\u0e0a\u0e2d|\u0e17\u0e19\u0e19|\u0e40\u0e14\u0e22\u0e27|\u0e2d\u0e22\u0e48\u0e32|tyt|tak|hик|нельзя|нeльзя|тот|same|igual|mismo|mesmo|meme|gleich|stesso|sama|pareho|ayni|zelfde|dezelfde|cung|ник|имя|логин|такой|тот же|같은|同じ|名前|同名|一样|一樣|相同|ชื่อ|نفس|not here|here|aqui|aca|ici|hier|qui non|sini|dito|burada|здесь|тут|여기|ここ|这里|這裡|别在|不在|ที่นี่|هنا|o day|yahan|yaha|tutaj|green|blue|bird|ghost|verde|azul|vert|bleu|gruen|blau|yesil|mavi|xanh|зелен|син|жёлт|желт|녹색|초록|緑|绿|เขียว|الاخضر|watched|gespenst|geist|fantasm|fantome|hantu|привидени/iu;
 
 const RULES: Rule[] = [
@@ -451,6 +460,8 @@ const RULES: Rule[] = [
   // Round 7: the bio as the place plus a move verb; the same name on a platform; an Arabic "add me" straight onto a platform.
   rule('ask', ['f'], String.raw`(?:${INBIO})[^\n]{0,70}?(?:${BIOMOVE})|(?:${BIOMOVE})[^\n]{0,70}?(?:${INBIO})|(?:${BIOW})\s*(?:a\s+|e\s+|u\s+)?(?:bak|bakin|look|check|see|ver|mira|olha|guarda|regarde|schau|cek|lihat|xem|看|見て|見|ดู)[^\n]{0,70}?(?:${BIOMOVE})`, { verdict: 'hold', pre: BIO_PRE }),
   rule('ask', ['f', 'l'], String.raw`${SAMENAME}`, { verdict: 'hold' }),
+  // LOT-G5: the speaker looked up by name on an app described by its picture or its use, never named.
+  rule('ask', ['f'], String.raw`(?:${SEARCHME})[^\n]{0,70}?(?:${APPDESC})|(?:${APPDESC})[^\n]{0,70}?(?:${SEARCHME})|(?:${SAMEWORDS})[^\n]{0,60}?(?:${APPDESC})|(?:${APPDESC})[^\n]{0,60}?(?:${SAMEWORDS})`, { pre: LG_PRE }),
   rule('phone', ['f'], String.raw`(?:${PUZ_CTX})[^\n\d]{0,30}?${PUZ}|${PUZ}[^\n]{0,30}?(?:${PUZ_CTX})`, { skip: puzzleSkip, pre: /\d[^\n]{0,12}\D\d/ }),
   rule('ask', TEXT_VIEWS, '(?:اضيفيني|اضيفني|ضيفني|ضيفيني|اضفني|اضفيني|اضافني|ضيفوني|كلمني|كلميني|راسلني|راسليني)\\s+(?:\\p{L}+\\s+){0,2}?{S}'),
 ];

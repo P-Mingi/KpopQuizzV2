@@ -17,6 +17,7 @@ import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
 import { findRound3 } from './families3';
 import { findPrims } from './prims';
+import { G5_DEFS, setTalk } from './g5';
 
 import type { FilterSpan } from './types';
 
@@ -793,7 +794,7 @@ add('cjk', 'abuse_threat', 'abuse', 'block', '', r`(?:杀了你|殺了你|弄死
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 const EDGE_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_R = '(?![a-z0-9\\u00c0-\\u024f])';
-const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
+const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/(?<!\(\?)</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
 
 const SCRIPT_TEST: Record<Script, RegExp> = {
   latin: /[a-z]/,
@@ -804,6 +805,8 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
   arabic: /[\u0600-\u06ff]/,
 };
 
+// LOT-F G5: passive ideation, French racism, the home of an idol (g5.ts).
+for (const d of G5_DEFS) defs.push(d);
 const GROUPS = new Map<string, Def[]>();
 for (const d of defs) {
   const k = `${d.script}|${d.reason}|${d.action}|${d.flags}`;
@@ -856,6 +859,8 @@ export function findFamilies(text: string): FamilyMatch[] {
         const s = m.index ?? 0;
         // "my flight", "my hotel room": a fan's own trip is no stakeout.
         if (p.reason === 'sasaeng_family' && OWN_BEFORE.test(sq.text.slice(Math.max(0, s - 16), s))) continue;
+        // A scene filmed in a flat ("jimin in a flat on the 5th floor, new drama") is no home address.
+        if (p.reason === 'doxxing_family' && p.needsName && (filmingLocationTalk(text) || setTalk(text))) continue;
         const sp = spanOf(sq, s, s + m[0].length);
         out.push({ reason: p.reason, category: p.category, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: p.needsName, notNearName: p.notNearName });
       }

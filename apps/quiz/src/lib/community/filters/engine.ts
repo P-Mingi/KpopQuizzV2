@@ -21,6 +21,7 @@ import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WE
 import { PROTECTED_TITLES } from './defaults';
 import { findAgeProbes } from './age';
 import { findFamilies } from './families';
+import { findCredentialVote } from './g5';
 import { findGrooming, findSignsIn, GROUP_WORDS, secretNoun } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
@@ -957,7 +958,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       pushRows('scam', 'scam_term', by('scam').filter((f) => !weakSignal(f, text)));
       const pay = patternSpans(text, SEND_MONEY);
       if (pay.length) push(hit(opts, 'scam', 'hold', 'scam_payment', pay, null));
-      const cred = patternSpans(text, CREDENTIAL);
+      const cred = [...patternSpans(text, CREDENTIAL), ...findCredentialVote(text)];
       if (cred.length) push(hit(opts, 'scam', 'hold', 'scam_credential', cred, null));
     }
     if (!opts.gif && opts.recentKeys?.length) {
