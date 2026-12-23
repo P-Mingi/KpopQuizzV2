@@ -21,6 +21,8 @@ import { BadgeShelf } from '@/components/profile/badge-shelf';
 import { loadCollectionKpop } from '@/lib/cards-bridge/collection';
 import { SITE_ID } from '@/lib/site/registry';
 import { YouMoreRows } from '@/components/profile/ux-v1/you-more-rows';
+import { commonPassportHref } from '@/lib/passport-ui/common-passport';
+import { p1 } from '@/lib/passport-ui/copy';
 
 import type { Metadata } from 'next';
 import type { BadgeDefinition } from '@/lib/db/types';
@@ -196,7 +198,10 @@ export default async function MyPassportPage(): Promise<React.ReactElement> {
     const uxCollection = await loadCollectionKpop(user.id);
     // UX-1 T5: Community and Leaderboard left the kpopquiz.org phone bar; the You page carries them above the tabs.
     const more = SITE_ID === 'kpop' ? <YouMoreRows /> : null;
-    return uxCollection ? <UxPassport {...props} more={more} footer={uxCollection} /> : <UxPassport {...props} more={more} />;
+    // ME-PASSPORT (owner, 2026-12-23): /me stays the detailed KpopQuiz passport and always links the common Bunnyverse passport
+    // (bunnyverse.org/passport, through the signed-in jump), as the OtakuQuiz /me does. No redirect: the common passport links back here.
+    const whole = <p className="ux-help"><a className="ux-lnk" href={commonPassportHref()}>{p1('me.wholePassport')}</a></p>;
+    return <UxPassport {...props} more={more} footer={uxCollection ? <>{uxCollection}{whole}</> : whole} />;
   }
 
   // Bunnyverse Cards (lane B, NET_CARDS_BRIDGES, off by default): the Collection section. Null while off: the tree below is today's.
